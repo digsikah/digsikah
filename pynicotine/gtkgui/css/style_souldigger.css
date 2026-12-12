@@ -2105,3 +2105,9 @@ popover.sd-palette-popover > contents { padding: 8px; }
 .sd-palette-list > row.sd-palette-row:selected { background-color: var(--sd-hover); color: var(--sd-t0);
                                                   box-shadow: inset 3px 0 var(--sd-accent); }
 .sd-palette-list > row.sd-palette-row:focus-visible { outline: none; }
+
+/* D-451: barra de les 24 hores d'un horari (Timeline de LightSwitch, PowerToys) */
+.sd-timeline-bar { min-height: 8px; border-radius: 4px; background-color: var(--sd-l2); }
+.sd-timeline-slot { min-width: 1px; }
+.sd-timeline-slot.sd-on { background-color: var(--sd-accent); }
+.sd-timeline-slot.sd-now { box-shadow: inset 2px 0 var(--sd-t0); }

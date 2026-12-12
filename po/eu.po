@@ -15426,6 +15426,13 @@ msgstr "Joan hona: %s"
 msgid "Search Settings for “%s”"
 msgstr "Bilatu «%s» Ezarpenetan"
 
+msgid "The schedule is empty: the start and end are the same"
+msgstr "Ordutegia hutsik dago: hasiera eta amaiera berdinak dira"
+
+#, python-format
+msgid "Uploads are limited every day from %(start)s to %(end)s"
+msgstr "Igoerak egunero mugatzen dira %(start)s-(e)tik %(end)s-(e)ra"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

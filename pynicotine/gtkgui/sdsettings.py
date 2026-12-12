@@ -592,6 +592,10 @@ class SouldiggerSettings:
 
         from pynicotine.gtkgui.sdrenameview import RenamePatterns  # pylint: disable=import-outside-toplevel
         rename_patterns = RenamePatterns()
+        from pynicotine.gtkgui.widgets.sdtimeline import ScheduleTimeline  # pylint: disable=import-outside-toplevel
+        self.schedule_timeline = ScheduleTimeline(
+            lambda: (config.sections["souldigger"]["slowdown_schedule_from"],
+                     config.sections["souldigger"]["slowdown_schedule_to"]))
 
         def _renaming():
             return config.sections["souldigger"]["rename_enabled"]
@@ -682,6 +686,9 @@ class SouldiggerSettings:
             Row("time", _("From"), "", "souldigger", "slowdown_schedule_from",
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("time", _("To"), "", "souldigger", "slowdown_schedule_to",
+                sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
+            # D-451: the hours of the schedule on a bar of the whole day
+            Row("custom", "", callback=lambda: self.schedule_timeline.widget,
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("choice", _("Limit during those hours"), _("Downloads aren't affected"),
                 "souldigger", "slowdown_schedule_speed",
@@ -1222,6 +1229,8 @@ class SouldiggerSettings:
         return box
 
     def update_sensitivity(self):
+
+        self.schedule_timeline.refresh()
 
         for _section_id, row in self.all_rows:
             child_box = getattr(row, "child_box", None)

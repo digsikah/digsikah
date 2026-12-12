@@ -15333,6 +15333,13 @@ msgstr "Vai a %s"
 msgid "Search Settings for “%s”"
 msgstr "Cerca «%s» nelle impostazioni"
 
+msgid "The schedule is empty: the start and end are the same"
+msgstr "L'orario è vuoto: l'inizio e la fine coincidono"
+
+#, python-format
+msgid "Uploads are limited every day from %(start)s to %(end)s"
+msgstr "Gli upload sono limitati ogni giorno dalle %(start)s alle %(end)s"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

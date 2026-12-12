@@ -15295,6 +15295,13 @@ msgstr "Ves a %s"
 msgid "Search Settings for “%s”"
 msgstr "Cerca «%s» a Configuració"
 
+msgid "The schedule is empty: the start and end are the same"
+msgstr "L'horari és buit: l'inici i el final són iguals"
+
+#, python-format
+msgid "Uploads are limited every day from %(start)s to %(end)s"
+msgstr "Les pujades es limiten cada dia de %(start)s a %(end)s"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."
