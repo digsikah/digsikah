@@ -70,7 +70,7 @@ class I18nTest(TestCase):
 
         for system_language, expected in (
             ("ca_ES", "ca"), ("ca", "ca"), ("es_MX", "es_ES"), ("es-ES", "es_ES"), ("de_AT", "de"),
-            ("fr_CA.UTF-8", "fr"), ("it_IT", "it"), ("en_US", "en"), ("en_GB", "en"), ("pt_BR", "en"),
+            ("fr_CA.UTF-8", "fr"), ("it_IT", "it"), ("eu_ES", "eu"), ("en_US", "en"), ("en_GB", "en"), ("pt_BR", "en"),
             ("nl_NL", "en"), ("", "en"), (None, "en")
         ):
             self.assertEqual(match_offered_language(system_language), expected, system_language)
