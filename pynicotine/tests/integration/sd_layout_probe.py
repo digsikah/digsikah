@@ -19,7 +19,6 @@ def main():
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
-    from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
     box_classes = {"sd-card", "sd-empty-card", "sd-home-page", "sd-segmented", "sd-selector-bar",
                    "sd-chat-sidebar"}
@@ -52,12 +51,6 @@ def main():
                 continue
 
             rect = bounds(widget, window.widget)
-            parent = widget.get_parent()
-
-            # SelectorBar (D-384): the first tab is pulled 12 px out so its text lines up with the edge
-            if rect and (widget.has_css_class("sd-selector-bar")
-                         or (parent is not None and parent.has_css_class("sd-selector-bar"))):
-                rect = (rect[0] + round(12 * get_ui_scale()), rect[1], rect[2], rect[3])
 
             # Not the arrows of a row of tabs and other tiny bits
             if rect and rect[2] - rect[0] > 20 and rect[3] - rect[1] > 20:
@@ -123,12 +116,35 @@ def main():
                     and widget.get_icon_name() not in {"pan-start-symbolic", "pan-end-symbolic"}):
                 unnamed.append(widget.get_icon_name())
 
+        # D-407: the tabs inside a section go in the first row of the page, outside every card, at the left
+        # edge (as «Downloads | Uploads» in Transfers)
+        selector_bars = []
+
+        for widget in walk(window.notebook.widget):
+            if not widget.has_css_class("sd-selector-bar") or not widget.get_mapped():
+                continue
+
+            ancestor = widget.get_parent()
+            in_card = False
+
+            while ancestor is not None and ancestor is not window.notebook.widget:
+                if {"sd-card", "sd-chat-sidebar", "sd-chat-card"} & set(ancestor.get_css_classes()):
+                    in_card = True
+
+                ancestor = ancestor.get_parent()
+
+            rect = bounds(widget, window.widget)
+
+            if rect:
+                selector_bars.append({"x": rect[0], "in_card": in_card})
+
         leftmost = min(edges, key=lambda edge: edge[0])
         topmost = min(edges, key=lambda edge: edge[1])
 
         return {
             "left_chain": chain(leftmost), "top_chain": chain(topmost),
             "logo": logo, "first_tab": first_tab, "unnamed": sorted(set(unnamed)),
+            "selector_bars": selector_bars,
             # D-401: how narrow the window can be made on this page (Snap, half a screen)
             "min_width": window.notebook.get_current_page().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
             if window.notebook.get_current_page() is not None else 0,

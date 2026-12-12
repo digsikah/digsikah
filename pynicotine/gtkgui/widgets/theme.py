@@ -11,6 +11,7 @@ import sys
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
+from gi.repository import GObject
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -1034,3 +1035,89 @@ def install_accessible_names():
 
     Gtk.Widget.__init__ = init
     Gtk.Widget.set_tooltip_text = set_tooltip_text
+
+
+def _windows_accelerator_text(text):
+    """GTK writes «Shift+Ctrl+D»; Windows always puts the modifiers as Ctrl, Alt, Shift (D-408)."""
+
+    names = _px_scaling_state.get("modifier_names")
+
+    if names is None:
+        names = []
+
+        for accelerator in ("<Control>a", "<Alt>a", "<Shift>a", "<Super>a"):
+            _success, key, mods = Gtk.accelerator_parse(accelerator)
+            names.append(Gtk.accelerator_get_label(key, mods).rsplit("+", 1)[0])
+
+        _px_scaling_state["modifier_names"] = names
+
+    parts = text.split("+")
+
+    if len(parts) < 3:
+        return text
+
+    modifiers, key = parts[:-1], parts[-1]
+
+    if not set(modifiers) <= set(names):
+        return text
+
+    return "+".join(sorted(modifiers, key=names.index) + [key])
+
+
+def _on_popover_show(popover, *_args):
+
+    if not isinstance(popover, Gtk.Popover):
+        # The hook is on the «show» signal of every widget
+        return True
+
+    # A flyout opened from a button lines up with the button on the side where there's room, so it never
+    # touches the edge of the window or the screen (Windows 11; Víctor, 12-12: the menu of the account
+    # touched the right edge). Menus that open at the mouse pointer (right click) keep GTK's placement.
+    parent = popover.get_parent()
+    has_pointing_to, _rect = popover.get_pointing_to()
+    root = parent.get_root() if parent is not None else None
+
+    if parent is not None and root is not None and not has_pointing_to and popover.get_halign() == Gtk.Align.FILL:
+        success, bounds = parent.compute_bounds(root)
+
+        if success:
+            middle = bounds.get_x() + bounds.get_width() / 2
+            popover.set_halign(Gtk.Align.END if middle > root.get_width() / 2 else Gtk.Align.START)
+
+    # Shortcuts in menus: Ctrl+Shift+D, as everywhere in Windows. GTK fills them in a moment later
+    _fix_accelerators(popover)
+    GLib.idle_add(_fix_accelerators, popover)
+    return True
+
+
+def _fix_accelerators(popover):
+
+    stack = [popover]
+
+    while stack:
+        widget = stack.pop()
+
+        if widget.get_css_name() == "accelerator" and isinstance(widget, Gtk.Label):
+            text = widget.get_label()
+            fixed = _windows_accelerator_text(text)
+
+            if fixed != text:
+                widget.set_label(fixed)
+
+        child = widget.get_first_child()
+
+        while child is not None:
+            stack.append(child)
+            child = child.get_next_sibling()
+
+    return False
+
+
+def install_popover_rules():
+    """D-408: placement of flyouts and the order of shortcuts in menus, for every popover."""
+
+    if _px_scaling_state.get("popovers_installed") or GTK_API_VERSION < 4:
+        return
+
+    _px_scaling_state["popovers_installed"] = True
+    GObject.add_emission_hook(Gtk.Popover, "show", _on_popover_show)
