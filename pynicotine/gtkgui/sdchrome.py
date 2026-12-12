@@ -98,6 +98,10 @@ class SouldiggerChrome:
         window.notebook.widget.set_margin_start(NOTEBOOK_MARGIN)
         window.notebook.widget.set_margin_end(NOTEBOOK_MARGIN)
 
+        # D-375: the same 20 px above the first row and below the last box (Víctor: the same at the four sides)
+        window.notebook.widget.set_margin_top(NOTEBOOK_MARGIN)
+        window.notebook.widget.set_margin_bottom(NOTEBOOK_MARGIN)
+
         # 12 px in the whole main window, as in the mockups. Without it, buttons, fields, drop-downs and
         # trees took the 14 px of the dialogs (about 15 px on the PC at 125 %; PC test M1)
         add_css_class(window.widget, "sd-main")
@@ -522,6 +526,10 @@ class SouldiggerChrome:
 
         for tab in self.window.tabs.values():
             toolbar_content = next(iter(tab.toolbar), None)
+
+            if toolbar_content is not None and tab.toolbar is self.window.search_toolbar:
+                # Search's bar goes inside the card, with its own air (search.py)
+                continue
 
             if toolbar_content is not None:
                 toolbar_content.set_margin_start(12)

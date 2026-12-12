@@ -330,7 +330,7 @@ class SouldiggerSettings:
         # Sidebar: search field and the 12 sections
         # D-373: 20 px from the window edge, as the cards of every section
         sidebar = Gtk.Box(css_classes=["sd-settings-nav"], orientation=Gtk.Orientation.VERTICAL, spacing=8,
-                          width_request=240, margin_start=EDGE, margin_end=12, margin_top=12, margin_bottom=12)
+                          width_request=240, margin_start=EDGE, margin_end=12, margin_top=EDGE, margin_bottom=EDGE)
         self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search settings"))
         self.search_entry.connect("search-changed", self.on_search_changed)
         sidebar.append(self.search_entry)

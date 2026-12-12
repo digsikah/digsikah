@@ -40,6 +40,7 @@ def main():
 
     def measure(window):
         edges = []
+        boxes = []
 
         for widget in walk(window.notebook.widget):
             if not (box_classes & set(widget.get_css_classes()) or isinstance(widget, row_types)):
@@ -51,8 +52,36 @@ def main():
             if rect and rect[2] - rect[0] > 20 and rect[3] - rect[1] > 20:
                 edges.append(rect)
 
+                if box_classes & set(widget.get_css_classes()) and "sd-segmented" not in widget.get_css_classes():
+                    boxes.append(rect)
+
+        # The big boxes that aren't inside another one, and the space between neighbours
+        outer = [box for box in boxes if not any(
+            other != box and other[0] <= box[0] and other[1] <= box[1] and other[2] >= box[2]
+            and other[3] >= box[3] for other in boxes)]
+        gaps = []
+
+        for box in outer:
+            for other in outer:
+                if other[0] >= box[2] and other[1] < box[3] and other[3] > box[1]:
+                    gaps.append(other[0] - box[2])
+                elif other[1] >= box[3] and other[0] < box[2] and other[2] > box[0]:
+                    gaps.append(other[1] - box[3])
+
         notebook = bounds(window.notebook.widget, window.widget)
+        tab_row = status_bar = None
+
+        for widget in walk(window.widget):
+            classes = widget.get_css_classes()
+
+            if "sd-tabrow" in classes and tab_row is None:
+                tab_row = bounds(widget, window.widget)
+
+            elif "sd-statusbar" in classes and status_bar is None:
+                status_bar = bounds(widget, window.widget)
+
         return {
+            "tab_row": tab_row, "status_bar": status_bar, "gaps": sorted(set(gaps)),
             "window": [window.widget.get_width(), window.widget.get_height()],
             "notebook": notebook,
             "left": min(edge[0] for edge in edges), "right": max(edge[2] for edge in edges),
