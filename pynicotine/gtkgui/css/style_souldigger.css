@@ -1741,13 +1741,13 @@ notebook.sd-search-tabs > header button.sd-search-add { min-height: 24px; min-wi
     color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00));
 }
 
-/* D-382, guies de Windows 11 (Geometry): «in-page elements… 4px corner radius»; 8 px només per a finestres,
+/* D-383, guies de Windows 11 (Geometry): «in-page elements… 4px corner radius»; 8 px només per a finestres,
    menús, diàlegs i avisos. Les targetes grans de les seccions passen de 8 a 4 px, com .sd-card */
 .sd-empty-card, .sd-chat-sidebar, .sd-chat-card { border-radius: 4px; }
 /* «16epx between surface and edge text» (Content layout and spacing): el text d'una targeta, a 16 px */
 .sd-browse-home { margin: 16px; }
 
-/* D-383: les pestanyes de dins de les seccions són un SelectorBar de Windows 11 («navigate between a limited
+/* D-384: les pestanyes de dins de les seccions són un SelectorBar de Windows 11 («navigate between a limited
    number of views… only one option can be selected»): text sol (sense icones ni separadors), mida Body
    (14 px), la triada en color de text principal sense negreta i una ratlleta curta d'accent a sota. Les
    pestanyes grans de dalt (NavigationView) són al nivell de base, amb icona, separadors i ratlleta més

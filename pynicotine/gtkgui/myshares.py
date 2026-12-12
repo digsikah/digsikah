@@ -217,7 +217,7 @@ class MyShares:
         self.view_buttons = {}
         group_button = None
 
-        # D-383: the section tabs are a selector bar (SelectorBar of Windows 11)
+        # D-384: the section tabs are a selector bar (SelectorBar of Windows 11)
         tabs = Gtk.Box(valign=Gtk.Align.CENTER)
         tabs.add_css_class("sd-selector-bar")
         top_bar.append(tabs)

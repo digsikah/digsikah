@@ -491,7 +491,7 @@ class Searches(IconNotebook):
         search_bar = toolbar.get_first_child()
 
         if page is not None and page is self.sd_new_search_page:
-            # D-382: 16 px from the card's edges, as Windows' «16epx between surface and edge text»
+            # D-383: 16 px from the card's edges, as Windows' «16epx between surface and edge text»
             search_bar.set_margin_start(16)
             search_bar.set_margin_end(16)
             search_bar.set_margin_top(15)  # counting the card's 1 px border

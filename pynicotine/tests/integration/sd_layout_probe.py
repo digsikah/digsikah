@@ -52,7 +52,7 @@ def main():
             rect = bounds(widget, window.widget)
             parent = widget.get_parent()
 
-            # SelectorBar (D-383): the first tab is pulled 12 px out so its text lines up with the edge
+            # SelectorBar (D-384): the first tab is pulled 12 px out so its text lines up with the edge
             if rect and (widget.has_css_class("sd-selector-bar")
                          or (parent is not None and parent.has_css_class("sd-selector-bar"))):
                 rect = (rect[0] + 12, rect[1], rect[2], rect[3])

@@ -145,7 +145,7 @@ class UsersView:
         self.card_scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True, vexpand=True)
         add_css_class(self.card_scroll, "sd-card")
         add_css_class(self.card_scroll, "sd-user-card")
-        # D-382: 16 px from the card's edges, as Windows' «16epx between surface and edge text»
+        # D-383: 16 px from the card's edges, as Windows' «16epx between surface and edge text»
         self.card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_start=16, margin_end=16,
                             margin_top=16, margin_bottom=16)
         self.card_scroll.set_child(self.card)
