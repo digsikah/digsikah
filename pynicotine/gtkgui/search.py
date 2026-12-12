@@ -47,6 +47,8 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
+from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.sdowned import BETTER
@@ -317,7 +319,9 @@ class Searches(IconNotebook):
                                        for orientation in (Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL))
 
         if placeholder.get_size_request()[0] != button_width:
-            placeholder.set_size_request(button_width, button_height)
+            # Already measured in real pixels: not scaled again for Windows (at 150 % and 175 % the row of
+            # searches grew taller with each frame)
+            set_size_request_unscaled(placeholder, button_width, button_height)
 
         is_shown = placeholder.get_mapped()
 
@@ -358,11 +362,12 @@ class Searches(IconNotebook):
         start = int(min(last_tab_end + 4, place.get_x()) if last_tab_end else place.get_x())
         top = int(place_y + (place_height - button_height) / 2)
 
+        # Positions on screen: not scaled again for Windows (at 150 % the «+» fell far from the tabs)
         if button.get_margin_start() != start:
-            button.set_margin_start(start)
+            set_margin_unscaled(button, "start", start)
 
         if button.get_margin_top() != max(top, 0):
-            button.set_margin_top(max(top, 0))
+            set_margin_unscaled(button, "top", max(top, 0))
 
         return GLib.SOURCE_CONTINUE
 

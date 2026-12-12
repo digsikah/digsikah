@@ -203,7 +203,7 @@ def install_px_scaling():
         return original
 
     for method_name in ("set_margin_start", "set_margin_end", "set_margin_top", "set_margin_bottom"):
-        wrap(Gtk.Widget, method_name)
+        _px_scaling_state[method_name] = wrap(Gtk.Widget, method_name)
 
     _px_scaling_state["set_size_request"] = wrap(Gtk.Widget, "set_size_request")
     wrap(Gtk.Box, "set_spacing")
@@ -221,6 +221,18 @@ def set_size_request_unscaled(widget, width, height):
         original(widget, width, height)
     else:
         widget.set_size_request(width, height)
+
+
+def set_margin_unscaled(widget, side, value):
+    """For margins computed from positions on screen (side: start, end, top or bottom)."""
+
+    method_name = f"set_margin_{side}"
+    original = _px_scaling_state.get(method_name)
+
+    if original is not None:
+        original(widget, value)
+    else:
+        getattr(widget, method_name)(value)
 
 
 def scale_ui_xml(ui_content):

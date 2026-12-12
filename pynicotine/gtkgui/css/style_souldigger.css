@@ -1837,7 +1837,10 @@ button.sd-chip.sd-view-chip:checked .sd-t2 { color: var(--sd-t2); }
 /* D-395: una sola línia vertical a l'esquerra, a 20 px de la vora (25 al 125 %): el logotip, la icona de la
    primera pestanya de dalt, els camps i les caixes de cada secció. El text de dins de les caixes va 16 px més
    endins (Windows: «16epx between surface and edge text»). La pestanya conserva la seva zona de clic */
-headerbar.sd-titlebar { padding-left: 21px; }  /* 1 px of the window frame is inside the bar */
+/* 1 px of the window frame is inside the bar. The EDGE goes apart from that pixel, which must not grow with
+   the Windows scale (at 150 % and 175 % «21px» became 32 and 37 instead of 31 and 36; lines of 1 px don't scale) */
+headerbar.sd-titlebar { padding-left: 20px; }
+headerbar.sd-titlebar > windowhandle > box { padding-left: 1px; }
 .sd-tabrow button.sd-maintab.sd-first-maintab { margin-left: -16px; }
 
 /* D-396 (en Víctor: «molt pla, molt blanc»): les capçaleres d'àlbum de les llistes (Transferències, Cerca,
