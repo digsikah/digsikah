@@ -55,6 +55,7 @@ from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 from pynicotine.utils import open_file_path
 from pynicotine.utils import open_folder_path
+from pynicotine.utils import natural_sort_key
 
 
 class UserBrowses(IconNotebook):
@@ -1563,7 +1564,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             return
 
         files = self._get_folder_files(browsed_user, folder_path)
-        subfolders = sorted(self.sd_folder_children.get(folder_path, ()), key=str.lower) if self.sd_layout else []
+        subfolders = (sorted(self.sd_folder_children.get(folder_path, ()), key=natural_sort_key)
+                      if self.sd_layout else [])
 
         if hasattr(self, "sd_files_stack"):
             self.sd_files_stack.set_visible_child_name("files" if files or subfolders else "empty")

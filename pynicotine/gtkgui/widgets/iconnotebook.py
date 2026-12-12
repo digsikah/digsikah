@@ -414,6 +414,15 @@ class IconNotebook:
             status = core.users.statuses.get(username, UserStatus.OFFLINE)
             self.set_user_status(page, text, status)
 
+        self._update_pages_button_visibility()
+
+    def _update_pages_button_visibility(self):
+        """The ˅ with all the tabs only shows when there are enough tabs to need it, or unread ones (PC review of
+        4720ae9: a lone ˅ next to two tabs looked like a leftover)."""
+
+        self.pages_button_container.set_visible(
+            self.parent_page is not None and (bool(self.unread_pages) or self.get_n_pages() >= 5))
+
     def prepend_page(self, page, text, focus_callback=None, read_callback=None, close_callback=None,
                      username=None):
         self.insert_page(page, text, focus_callback, read_callback, close_callback, username, position=0)
@@ -433,6 +442,7 @@ class IconNotebook:
         self.widget.remove_page(self.page_num(page))
         self._remove_unread_page(page)
         self.popup_menu_pages.clear()
+        self._update_pages_button_visibility()
 
         tab_label = self.tab_labels.pop(page)
         tab_label.destroy()
@@ -463,6 +473,7 @@ class IconNotebook:
 
     def update_pages_menu_button(self):
 
+        self._update_pages_button_visibility()
         tab_pos = self.get_tab_pos()
 
         if self.unread_pages:

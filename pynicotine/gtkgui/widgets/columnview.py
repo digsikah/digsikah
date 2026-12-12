@@ -30,6 +30,7 @@ from pynicotine.gtkgui.widgets.theme import get_text_scale
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.treeview import TreeView
 from pynicotine.utils import get_decimal_separator
+from pynicotine.utils import natural_sort_key
 
 
 class Row(GObject.Object):
@@ -1063,8 +1064,13 @@ class ColumnTreeView:
 
         try:
             if isinstance(value_a, str) and isinstance(value_b, str):
-                value_a = value_a.casefold()
-                value_b = value_b.casefold()
+                # «2.» before «10.», as the Windows Explorer sorts names (PC review of 4720ae9)
+                if any(char.isdigit() for char in value_a) and any(char.isdigit() for char in value_b):
+                    value_a = natural_sort_key(value_a)
+                    value_b = natural_sort_key(value_b)
+                else:
+                    value_a = value_a.casefold()
+                    value_b = value_b.casefold()
 
             return Gtk.Ordering.SMALLER if value_a < value_b else Gtk.Ordering.LARGER
 
