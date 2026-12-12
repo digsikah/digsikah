@@ -120,6 +120,7 @@ class UserBrowses(IconNotebook):
         add_css_class(browse_button, "suggested-action")
         add_css_class(browse_button, "sd-browse-button")
         browse_button.connect("clicked", self.on_get_shares)
+        self.sd_browse_button = browse_button
 
         history_button = Gtk.MenuButton(icon_name="sd-history-symbolic", valign=Gtk.Align.CENTER, margin_start=8,
                                         tooltip_text=_("Saved Lists"))
@@ -176,7 +177,7 @@ class UserBrowses(IconNotebook):
         self.widget.connect("switch-page", self.on_sd_switch_page)
 
     def _sd_arrange_home(self):
-        """Browse with no list open (D-356): recent people, people you follow and saved lists, in place of
+        """Browse with no list open (D-357): recent people, people you follow and saved lists, in place of
         Nicotine+'s empty frame. It goes in the box that shows while no list is open."""
 
         from pynicotine.gtkgui.sdbrowsehome import BrowseHome
@@ -214,6 +215,12 @@ class UserBrowses(IconNotebook):
         username = username or self.get_sd_current_username()
         entry = self.window.userbrowse_entry
         self.update_sd_history_menu(username)
+
+        # One accent button (D-360): «Browse» with no list open; with a list, «Download Folder» is
+        if username is None:
+            add_css_class(self.sd_browse_button, "suggested-action")
+        else:
+            remove_css_class(self.sd_browse_button, "suggested-action")
 
         if username is None:
             self.sd_header.set_visible(False)

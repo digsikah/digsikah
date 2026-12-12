@@ -126,8 +126,8 @@ class Downloads(Transfers):
         self.own_minimum_title = Gtk.Label(xalign=0, wrap=True)
         self.own_minimum_title.add_css_class("sd-banner-title")
         self.own_minimum_text = Gtk.Label(xalign=0, wrap=True)
+        # Not in the accent colour: the empty page's «Search for the First Time» already is (D-360)
         share_button = Gtk.Button(label=_("Share a Folder"), valign=Gtk.Align.CENTER)
-        share_button.add_css_class("suggested-action")
         share_button.connect("clicked", self.on_share_folder)
 
         text_box.append(self.own_minimum_title)

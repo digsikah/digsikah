@@ -379,26 +379,21 @@ class Searches(IconNotebook):
             page = Gtk.Box(visible=True)
             content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, hexpand=True, visible=True)
             page.append(content)
-            # As the other empty pages (W-Buides): icon, title and text inside a card
-            add_css_class(content, "sd-empty-card")
-            empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER,
-                            vexpand=True, visible=True)
-            icon = Gtk.Image(icon_name="sd-search-symbolic", visible=True)
-            add_css_class(icon, "sd-empty-icon")
-            empty.append(icon)
-            title = Gtk.Label(label=_("Search for an artist, a record or a song"), visible=True)
-            add_css_class(title, "sd-empty-title")
-            empty.append(title)
-            status = Gtk.Label(
-                label=_("Enter a search term to search for files shared by other online users"),
-                wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=66, visible=True)
-            add_css_class(status, "sd-empty-text")
-            empty.append(status)
-            content.append(empty)
+            # Before searching (D-361): your last searches, your wishes and the search tips, in blocks under
+            # the search bar, as in Wishes (no card around them all: the blocks are the cards)
+            from pynicotine.gtkgui.sdsearchhome import SearchHome
+            self.sd_search_home = SearchHome(self)
+            content.append(self.sd_search_home.widget)
             self.append_page(page, _("New Search"), close_callback=self.on_close_new_search_tab)
             self.sd_new_search_page = page
 
         self.set_current_page(self.sd_new_search_page)
+
+        if self.switch_page_handler is None and self.wishes_page is not None:
+            # At start-up the tab signals aren't connected yet: without this, the first visit to Search
+            # showed the bar above the tabs and an empty page under it
+            self.sd_new_search_page.get_first_child().set_visible(True)
+            self._sd_move_bar(self.sd_new_search_page)
         self.window.search_entry.set_text("")
         self.window.search_entry.grab_focus()
         return True

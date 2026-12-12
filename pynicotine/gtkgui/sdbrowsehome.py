@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Browse with no list open (D-356): instead of Nicotine+'s big empty frame with a sentence in the
+"""Browse with no list open (D-357): instead of Nicotine+'s big empty frame with a sentence in the
 middle, three blocks you can use: the people you browsed lately, the people you follow (online first)
 and your saved lists. One click opens their list."""
 

@@ -286,7 +286,7 @@ class SouldiggerChrome:
             add_css_class(button, "sd-icon-button")
             end_box.append(button)
 
-        # You, at the top right (D-357): your initial and a status dot. Its menu takes you to your profile,
+        # You, at the top right (D-358): your initial and a status dot. Its menu takes you to your profile,
         # history and statistics, and changes your status. «My Profile» leaves the ··· menu.
         end_box.append(self._create_me_button())
 
@@ -321,7 +321,7 @@ class SouldiggerChrome:
         add_css_class(self.me_button, "sd-icon-button")
         add_css_class(self.me_button, "sd-me-button")
 
-        overlay = Gtk.Overlay()
+        overlay = Gtk.Overlay(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
         self.me_initial = Gtk.Label(xalign=0.5, valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
         add_css_class(self.me_initial, "sd-me-initial")
         overlay.set_child(self.me_initial)

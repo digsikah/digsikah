@@ -261,7 +261,7 @@ class Config:
             },
             "userbrowse": {
                 "expand_folders": True,
-                "sd_recent": []  # Souldigger (D-356): [[username, timestamp], …] for Browse with no list open
+                "sd_recent": []  # Souldigger (D-357): [[username, timestamp], …] for Browse with no list open
             },
             "userinfo": {
                 "descr": "''",
