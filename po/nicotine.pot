@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 17:37+0000\n"
+"POT-Creation-Date: 2026-12-12 17:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,16 +18,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: data/org.nicotine_plus.Nicotine.desktop.in:4
+#: data/org.nicotine_plus.Nicotine.desktop.in:5
 msgid "Soulseek Client"
 msgstr ""
 
-#: data/org.nicotine_plus.Nicotine.desktop.in:5 pynicotine/__init__.py:36
+#: data/org.nicotine_plus.Nicotine.desktop.in:6 pynicotine/__init__.py:36
 #: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:116
 msgid "Graphical client for the Soulseek peer-to-peer network"
 msgstr ""
 
-#: data/org.nicotine_plus.Nicotine.desktop.in:10
+#: data/org.nicotine_plus.Nicotine.desktop.in:11
 msgid "Soulseek;Nicotine;sharing;chat;messaging;P2P;peer-to-peer;GTK;"
 msgstr ""
 
@@ -7633,8 +7633,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:564
 msgid ""
-"Useless shortcuts and files created by Windows or macOS. Covers, .cue "
-"and .log files are still downloaded"
+"Useless shortcuts and files created by Windows or macOS. Covers, .cue and ."
+"log files are still downloaded"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:567
@@ -9998,17 +9998,21 @@ msgstr ""
 msgid "Gift Privileges"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/columnview.py:1541
+#: pynicotine/gtkgui/widgets/columnview.py:866
+msgid "Default column widths"
+msgstr ""
+
+#: pynicotine/gtkgui/widgets/columnview.py:1661
 #, python-format
 msgid "%(bits)s-bit · %(rate)s kHz"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/columnview.py:1547
+#: pynicotine/gtkgui/widgets/columnview.py:1667
 #, python-format
 msgid "~%(bitrate)s kbps · VBR"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/columnview.py:1549
+#: pynicotine/gtkgui/widgets/columnview.py:1669
 #, python-format
 msgid "%(bitrate)s kbps"
 msgstr ""
@@ -13413,8 +13417,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:435
 msgid ""
-"Only show results from users who have at least one upload slot available, "
-"i.e. files that are available immediately."
+"Only show results from users who have at least one upload slot available, i."
+"e. files that are available immediately."
 msgstr ""
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:456

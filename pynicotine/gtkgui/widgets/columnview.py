@@ -268,6 +268,10 @@ class ColumnTreeView:
         self._resize_column = None
         self._resize_start_width = 0
         self._resize_min_width = 0
+        self._resize_payer = None       # (column, start width, minimum width): the column that gives or takes the space
+        self._last_resize_press = (None, 0)
+        self._resizable_column_ids = set()
+        self._default_widths = {}       # Width of each column before any drag, to go back to it (D-429)
         self._compact_hidden = set()   # Columns hidden only while the window is narrow (D-421)
         self.has_tree = has_tree
         self.column_index = {}
@@ -456,19 +460,34 @@ class ColumnTreeView:
                 # Amplades de la maqueta, a l'escala de Windows (D-295). Les desades ja hi són
                 width = round(width * get_ui_scale())
 
-            if self._persistent_widths and column_type != "icon":
-                width = properties.get("width", width)
-
             if isinstance(width, int) and width > 0 and title and not column_data.get("hide_header"):
                 # D-396: never narrower than its title, in any language («Geschwindigkeit», «Avanzamento»):
                 # the text, the header's padding and room for the sort arrow
-                title_width, _title_height = self.widget.create_pango_layout(title).get_pixel_size()
-                width = max(width, title_width + round(36 * get_ui_scale()))
+                width = max(width, self._get_title_min_width(title))
+
+            self._default_widths[column_id] = width
+
+            if (self._persistent_widths and column_type != "icon"
+                    and not column_data.get("expand_column")):
+                # D-429: the elastic column (File) takes what's left, so its width isn't kept: a width saved
+                # by an earlier version pushed the last columns out of the window for good
+                saved_width = properties.get("width")
+
+                if isinstance(saved_width, int) and saved_width > 0:
+                    width = saved_width
+
+                    if title and not column_data.get("hide_header"):
+                        width = max(width, self._get_title_min_width(title))
 
             if isinstance(width, int) and width > 0:
                 column.set_fixed_width(width)
 
-            column.set_resizable(column_type != "icon")
+            # D-429: GTK's own resizing is off, because it took the drag from ours (it runs first) and pushed the
+            # last columns out of the window. The lines between titles are dragged with _add_resize_grips()
+            column.set_resizable(False)
+
+            if column_type != "icon":
+                self._resizable_column_ids.add(column_id)
             column.set_expand(bool(column_data.get("expand_column")))
             column.set_visible(bool(properties.get("visible", column_data.get("default_visible", True))))
             column.set_id(column_id)
@@ -554,7 +573,7 @@ class ColumnTreeView:
             success, bounds = title.compute_bounds(header)
             next_success, next_bounds = next_title.compute_bounds(header)
 
-            if not success or not next_success or not column.get_resizable():
+            if not success or not next_success or column.get_id() not in self._resizable_column_ids:
                 continue
 
             # The line is drawn between two titles, which have margins: measure from the line itself, not
@@ -569,43 +588,66 @@ class ColumnTreeView:
 
         return None
 
-    def _freeze_widths_for_resize(self, resized_column):
-        """As in Windows, the line follows the pointer and the columns on its right move: the columns up to
-        the dragged one keep their width (a column that filled the space would shrink instead), and the last
-        column fills what's left."""
+    def _get_title_min_width(self, title):
+        """Never narrower than its title (D-396): the text, the header's padding and room for the sort arrow."""
 
-        titles = self._get_visible_titles()
-        index = next((position for position, (column, _title) in enumerate(titles) if column is resized_column),
-                     None)
+        title_width, _title_height = self.widget.create_pango_layout(title or "").get_pixel_size()
+        return max(round(32 * get_ui_scale()), title_width + round(36 * get_ui_scale()))
 
-        if index is None:
-            return
+    def _get_column_min_width(self, column):
+
+        if not column.get_title():
+            return max(self._default_widths.get(column.get_id()) or 0, round(32 * get_ui_scale()))
+
+        return self._get_title_min_width(column.get_title())
+
+    def _get_allocated_widths(self):
+        """{column: width} of the visible columns, counting the margins of each title (the space up to the
+        next one)."""
 
         header = self._get_header()
+        titles = self._get_visible_titles()
+        widths = {}
 
-        for position, (column, title) in enumerate(titles[:index + 1]):
-            if column.get_expand():
-                # The width of the column counts the margins of its title (the space up to the next title)
+        for position, (column, title) in enumerate(titles):
+            width = title.get_width()
+
+            if position + 1 < len(titles):
                 success, bounds = title.compute_bounds(header)
                 next_success, next_bounds = titles[position + 1][1].compute_bounds(header)
-                width = title.get_width()
 
                 if success and next_success:
                     width = round(next_bounds.get_x() - bounds.get_x())
 
-                column.set_fixed_width(width)
-                column.set_expand(False)
+            widths[column] = width
 
-        last_column, _title = titles[-1]
+        return widths
 
-        if last_column is not resized_column:
-            # Only its own content as minimum, so it gives way before the list gets wider than the view.
-            # A column without a title (the button of each row, «Request access») keeps its width: with only
-            # its content as minimum, the button was cut (D-411)
-            if last_column.get_title():
-                last_column.set_fixed_width(-1)
+    def _find_resize_payer(self, resized_column):
+        """D-429: the list never gets wider than the view. The elastic column (File) gives or takes the space
+        of the dragged one; when the File column itself is dragged, the column on its right does."""
 
-            last_column.set_expand(True)
+        titles = self._get_visible_titles()
+        columns = [column for column, _title in titles]
+
+        if resized_column.get_expand():
+            index = columns.index(resized_column)
+
+            for column in columns[index + 1:]:
+                if column.get_id() in self._resizable_column_ids:
+                    return column
+
+            return None
+
+        expand_columns = [column for column in columns if column.get_expand() and column is not resized_column]
+
+        if not expand_columns:
+            return None
+
+        # The nearest elastic column on the left (File, before Size), otherwise the first one
+        index = columns.index(resized_column)
+        on_left = [column for column in expand_columns if columns.index(column) < index]
+        return on_left[-1] if on_left else expand_columns[0]
 
     def on_resize_begin(self, gesture, start_x, _start_y):
 
@@ -617,27 +659,96 @@ class ColumnTreeView:
 
         # Claimed: the press doesn't sort the column on the right
         gesture.set_state(Gtk.EventSequenceState.CLAIMED)
-        self._resize_column, self._resize_start_width = found
+        resized_column, _start_width = found
 
-        # Never narrower than its title (D-396), so a title is never cut while dragging
-        title = self._resize_column.get_title() or ""
-        title_width, _title_height = self.widget.create_pango_layout(title).get_pixel_size()
-        self._resize_min_width = max(round(32 * get_ui_scale()), title_width + round(36 * get_ui_scale()))
-        self._freeze_widths_for_resize(self._resize_column)
-        self._resize_column.set_fixed_width(self._resize_start_width)
+        if self._is_double_click(resized_column):
+            self._reset_column_from_line(resized_column)
+            return
+
+        payer = self._find_resize_payer(resized_column)
+        widths = self._get_allocated_widths()
+
+        # The elastic columns keep exactly the width they have now, so what one column gains, the other loses
+        for column, width in widths.items():
+            if column.get_expand():
+                column.set_fixed_width(width)
+
+        self._resize_column = resized_column
+        self._resize_start_width = widths[resized_column]
+        self._resize_min_width = self._get_column_min_width(resized_column)
+        self._resize_payer = (payer, widths[payer], self._get_column_min_width(payer)) if payer else None
+        resized_column.set_fixed_width(self._resize_start_width)
 
     def on_resize_update(self, _gesture, offset_x, _offset_y):
 
-        if self._resize_column is not None:
-            self._resize_column.set_fixed_width(
-                max(self._resize_min_width, round(self._resize_start_width + offset_x)))
+        if self._resize_column is None:
+            return
+
+        # Never narrower than its minimum
+        offset = max(round(offset_x), self._resize_min_width - self._resize_start_width)
+
+        if self._resize_payer is not None:
+            # No wider than what the other column can give
+            payer_column, payer_start_width, payer_min_width = self._resize_payer
+            offset = min(offset, payer_start_width - payer_min_width)
+            payer_column.set_fixed_width(payer_start_width - offset)
+
+        self._resize_column.set_fixed_width(self._resize_start_width + offset)
+
+    def _restore_elastic_widths(self):
+        """The elastic columns go back to their usual minimum (or less, if they have less room now), so they
+        keep filling the view when the window changes size."""
+
+        for column in self._view_columns.values():
+            if column.get_expand():
+                default_width = self._default_widths.get(column.get_id()) or -1
+                width = column.get_fixed_width()
+                column.set_fixed_width(min(default_width, width) if width > 0 and default_width > 0 else default_width)
 
     def on_resize_end(self, *_args):
 
         if self._resize_column is not None:
             # D-411: the widths are kept for the next time (they were only kept while the window was open)
             self._resize_column = None
+            self._resize_payer = None
+            self._restore_elastic_widths()
             self.save_columns()
+
+    def _is_double_click(self, column):
+        """A second press on the same line within the double click time of the system. A gesture of its own
+        for it stopped the drag (D-429)."""
+
+        now = time.monotonic()
+        last_column, last_time = self._last_resize_press
+        self._last_resize_press = (column, now)
+        double_click_time = Gtk.Settings.get_default().get_property("gtk-double-click-time") / 1000
+
+        if last_column is column and now - last_time <= double_click_time:
+            self._last_resize_press = (None, 0)
+            return True
+
+        return False
+
+    def _reset_column_from_line(self, column):
+        """Double click on the line between two titles: that column goes back to its usual width (D-429)."""
+
+        if column.get_expand():
+            # The File column has no width of its own: the line belongs to the column on its right
+            column = self._find_resize_payer(column)
+
+        if column is not None:
+            self._reset_column_widths((column,))
+
+    def _reset_column_widths(self, columns):
+
+        for column in columns:
+            column.set_fixed_width(self._default_widths.get(column.get_id()) or -1)
+
+        self._restore_elastic_widths()
+        self.save_columns()
+
+    def on_reset_column_widths(self, *_args):
+        self._reset_column_widths(list(self._view_columns.values()))
 
     def on_header_motion(self, controller, pos_x, _pos_y):
 
@@ -745,6 +856,15 @@ class ColumnTreeView:
             action.connect("change-state", self.on_toggle_column, column)
             action_group.add_action(action)
             menu.append(title, f"columns.toggle-{column_id}")
+
+        # D-429: back to the widths of the mockup, after dragging the lines between the titles
+        action = Gio.SimpleAction(name="reset-widths")
+        action.connect("activate", self.on_reset_column_widths)
+        action_group.add_action(action)
+
+        reset_section = Gio.Menu()
+        reset_section.append(_("Default column widths"), "columns.reset-widths")
+        menu.append_section(None, reset_section)
 
         self.widget.insert_action_group("columns", action_group)
 
