@@ -685,9 +685,22 @@ class OwnProfileView:
             picture = Gtk.Picture.new_for_filename(picture_path)
             picture.set_can_shrink(True)
             picture.set_content_fit(Gtk.ContentFit.COVER)
-            picture.set_size_request(-1, 160)
+            picture.set_size_request(-1, 200)
             add_css_class(picture, "sd-profile-picture")
-            left.append(picture)
+        else:
+            # D-372: your initial where the picture goes, as in someone else's profile
+            picture = Gtk.Label(label=username[:1].upper(), height_request=200)
+            add_css_class(picture, "sd-profile-picture-empty")
+
+        # The picture others see with your text; until now it could only be chosen in Nicotine+
+        picture_overlay = Gtk.Overlay(child=picture)
+        picture_button = Gtk.Button(icon_name="sd-edit-symbolic", halign=Gtk.Align.END, valign=Gtk.Align.END,
+                                    margin_end=8, margin_bottom=8,
+                                    tooltip_text=_("Choose the picture others see in your profile"))
+        add_css_class(picture_button, "sd-profile-picture-button")
+        picture_button.connect("clicked", self.on_choose_picture)
+        picture_overlay.add_overlay(picture_button)
+        left.append(picture_overlay)
 
         name_row = Gtk.Box(spacing=8)
         name_row.append(_label(username, css_classes=("sd-user-card-name",)))
@@ -951,6 +964,21 @@ class OwnProfileView:
 
         if self.page_id == "profile" and self.widget.get_mapped():
             self.refresh()
+
+    def on_choose_picture(self, *_args):
+
+        from pynicotine.gtkgui.widgets.filechooser import ImageChooser  # pylint: disable=import-outside-toplevel
+        ImageChooser(application=self.users_view.window.application,
+                     callback=self.on_picture_chosen).present()
+
+    def on_picture_chosen(self, selected, _data):
+
+        if not selected:
+            return
+
+        config.sections["userinfo"]["pic"] = selected[0]
+        config.write_configuration()
+        self.refresh()
 
     def on_edit_about(self, *_args):
 

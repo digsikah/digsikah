@@ -202,8 +202,8 @@ class MyShares:
             return
 
         self.container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True,
-                                 margin_start=12, margin_end=12, margin_top=12, margin_bottom=12)
-        self.container.add_css_class("sd-myshares")
+                                 margin_start=12, margin_end=12, margin_top=0, margin_bottom=12)
+        self.container.add_css_class("sd-myshares")  # D-373: the first row 12 px under the tabs, as everywhere
         window.myshares_ui.container.append(self.container)
 
         # Views
@@ -212,7 +212,7 @@ class MyShares:
 
         # One switcher on the left, like «Downloads | Uploads» and «Searches | Wishes 3» (D-330).
         # Tab text 24 px from the window edge, like the other pages
-        self.top_bar = top_bar = Gtk.Box(spacing=12, margin_start=4)
+        self.top_bar = top_bar = Gtk.Box(spacing=12)
         top_bar.add_css_class("sd-compact-bar")  # 26 px buttons, as in the mockup (PC test M3)
         self.view_buttons = {}
         group_button = None

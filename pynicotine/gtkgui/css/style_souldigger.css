@@ -1712,3 +1712,21 @@ menubutton.sd-stat-row > button:active { background-color: var(--sd-press); }
     background-repeat: no-repeat;
 }
 .sd-segmented > button.sd-view-tab:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: 0; }
+
+/* D-372: el perfil d'un altre, pantalla sencera com W-Perfils; el lloc de la foto, també sense foto */
+label.sd-profile-picture-empty {
+    border-radius: 4px;
+    background-color: var(--sd-row2);
+    color: var(--sd-accent);
+    font-size: 64px;
+    font-weight: 600;
+}
+button.sd-profile-picture-button { min-width: 32px; min-height: 32px; padding: 0; border-radius: 4px; background-color: color-mix(in srgb, var(--sd-win) 85%, transparent); }
+button.sd-person-crumb { padding: 0 8px; min-height: 32px; font-size: 20px; font-weight: 400; color: var(--sd-t2); }
+button.sd-person-crumb:hover { color: var(--sd-t0); }
+label.sd-person-title { font-size: 20px; font-weight: 600; color: var(--sd-t00); margin-left: 8px; }
+
+/* D-373: a la Cerca, les pestanyes de les cerques obertes són la primera fila: 12 px sota la barra de dalt
+   (com la primera fila de totes les seccions) i 12 px sobre la targeta */
+notebook.sd-search-tabs > header > tabs > tab { margin-top: 0; margin-bottom: 12px; }
+notebook.sd-search-tabs > header button.sd-search-add { min-height: 24px; min-width: 24px; margin: 0 4px 12px 4px; }

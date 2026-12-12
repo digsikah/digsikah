@@ -1,0 +1,432 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Someone else's profile, the whole page wide, as W-Perfils (D-372).
+
+The same layout as your own profile: on the left their picture, name, status and numbers with the
+buttons; on the right «About Me», «Only for You» (your private rating and note, what you've downloaded
+from each other), the artists they share most, their rules and your relationship. The card in Users stays
+as the quick view."""
+
+from collections import Counter
+
+from gi.repository import Gdk
+from gi.repository import GLib
+from gi.repository import Gtk
+from gi.repository import Pango
+
+from pynicotine.core import core
+from pynicotine.gtkgui.widgets.sdclamp import Clamp
+from pynicotine.gtkgui.sdprofile import _bar
+from pynicotine.gtkgui.sdprofile import _card
+from pynicotine.gtkgui.sdprofile import _clear
+from pynicotine.gtkgui.sdprofile import _get_database
+from pynicotine.gtkgui.sdprofile import _label
+from pynicotine.gtkgui.sdprofile import get_own_top_artists
+from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.search import SearchMode
+from pynicotine.slskmessages import UserStatus
+from pynicotine.utils import human_speed
+from pynicotine.utils import humanize
+
+
+def get_artist_counts(username):
+    """Files per artist in their list, if you've browsed it: the folder above each album."""
+
+    browsed_user = core.userbrowse.users.get(username) if core.userbrowse is not None else None
+
+    if browsed_user is None or not browsed_user.num_files:
+        return None
+
+    counts = Counter()
+
+    for folders in (browsed_user.public_folders, browsed_user.private_folders):
+        for folder_path, files in folders.items():
+            parts = [part for part in folder_path.split("\\") if part and not part.endswith(":")]
+
+            if len(parts) >= 2:
+                counts[parts[-2]] += len(files)
+
+    return counts
+
+
+class PersonProfileView:
+
+    CONTENT_WIDTH = 1000  # as your own profile (D-345)
+
+    def __init__(self, users_view):
+
+        self.users_view = users_view
+        self.username = None
+        self.user_info = {}  # username: (num_upload_slots, num_queued_uploads, slot_available)
+
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=12, margin_end=12,
+                              margin_bottom=12, hexpand=True, vexpand=True)
+        add_css_class(self.widget, "sd-own-profile")
+
+        # ← and «Users › name», lined up with the page below, as in W-Perfils
+        toolbar = Gtk.Box(spacing=8, margin_top=8)
+        add_css_class(toolbar, "sd-own-profile-bar")
+        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back to Users"),
+                                 valign=Gtk.Align.CENTER)
+        add_css_class(back_button, "flat")
+        add_css_class(back_button, "sd-icon-button")
+        back_button.connect("clicked", self.on_back)
+        toolbar.append(back_button)
+
+        crumb = Gtk.Button(label=_("Users"), valign=Gtk.Align.CENTER)
+        add_css_class(crumb, "flat")
+        add_css_class(crumb, "sd-person-crumb")
+        crumb.connect("clicked", self.on_back)
+        toolbar.append(crumb)
+        separator = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(separator, "sd-crumb-sep")
+        toolbar.append(separator)
+        self.title_label = _label(css_classes=("sd-person-title",))
+        toolbar.append(self.title_label)
+        self.widget.append(Clamp(toolbar, self.CONTENT_WIDTH))
+
+        self.page_box = Gtk.Box(spacing=12, hexpand=True, vexpand=True)
+        self.widget.append(Gtk.ScrolledWindow(child=Clamp(self.page_box, self.CONTENT_WIDTH),
+                                              hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
+
+    # Showing #
+
+    def show(self, username):
+
+        self.username = username
+
+        if core.users.login_status != UserStatus.OFFLINE:
+            # Their picture, text and upload slots
+            core.userinfo.show_user(username, refresh=True, switch_page=False)
+
+        self.refresh()
+
+    def refresh(self):
+
+        username = self.username
+
+        if not username:
+            return
+
+        root = self.widget.get_root()
+        focus = root.get_focus() if root is not None else None
+
+        if isinstance(focus, Gtk.Text) and focus.is_ancestor(self.page_box):
+            # Typing the note: a new status or their numbers wait, or what you wrote would be lost
+            return
+
+        _clear(self.page_box)
+        self.title_label.set_label(username)
+        database = _get_database()
+        person = database.get_person(username) if database is not None else None
+
+        self.page_box.append(self._build_left(username))
+
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
+        description = self.users_view.descriptions.get(username)
+
+        from pynicotine.sdprofiletext import split_rules  # pylint: disable=import-outside-toplevel
+        description, rules = split_rules(description or "")
+
+        right.append(self._build_about(username, description))
+        right.append(self._build_only_for_you(username, person, database))
+        right.append(self._build_artists(username))
+
+        if rules:
+            rules_card = _card(_("Their Rules"))
+
+            for rule in rules:
+                rules_card.append(_label(rule, css_classes=("sd-profile-rule",), wrap=True))
+
+            right.append(rules_card)
+
+        right.append(self.users_view._build_relationship(username, database))  # pylint: disable=protected-access
+        self.page_box.append(right)
+
+    # Left: who they are #
+
+    def _build_left(self, username):
+
+        users_view = self.users_view
+        left = _card(spacing=12)
+        left.set_size_request(320, -1)
+        left.set_hexpand(False)
+        left.set_valign(Gtk.Align.START)
+
+        left.append(self._build_picture(username))
+
+        name_row = Gtk.Box(spacing=8)
+        name_row.append(_label(username, css_classes=("sd-user-card-name",)))
+        uses_souldigger = core.souldigger is not None and core.souldigger.uses_souldigger(username)
+
+        if uses_souldigger:
+            mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Souldigger"),
+                             valign=Gtk.Align.CENTER)
+            add_css_class(mark, "sd-users-mark")
+            name_row.append(mark)
+
+        status = users_view._get_status(username)  # pylint: disable=protected-access
+        dot = Gtk.Box(valign=Gtk.Align.CENTER)
+        add_css_class(dot, "sd-status-dot")
+        add_css_class(dot, {UserStatus.ONLINE: "sd-status-online", UserStatus.AWAY: "sd-status-away"}.get(
+            status, "sd-status-offline"))
+        name_row.append(dot)
+        left.append(name_row)
+
+        status_text = {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
+        left.append(_label(status_text, css_classes=("sd-t2",)))
+
+        if uses_souldigger:
+            row = Gtk.Box(spacing=8)
+            row.append(Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START))
+            row.append(_label(_("Uses Souldigger"), wrap=True))
+            left.append(row)
+
+        left.append(Gtk.Separator())
+
+        num_files = users_view._get_num_files(username)  # pylint: disable=protected-access
+        watched_user = core.users.watched.get(username)
+        speed = watched_user.stats.upload_speed if watched_user is not None else 0
+        info = self.user_info.get(username)
+        rows = [
+            (_("They Share"), humanize(num_files) if num_files else "—"),
+            (_("Upload speed"), human_speed(speed) if speed else "—")
+        ]
+
+        if info is not None:
+            num_slots, num_queued, slot_available = info
+            rows.append((_("Upload slots"), (_("%s · one free now") if slot_available else _("%s · all busy"))
+                         % humanize(num_slots)))
+            rows.append((_("In Queue"), humanize(num_queued)))
+
+        for title, value in rows:
+            row = Gtk.Box(spacing=8)
+            row.append(_label(title, css_classes=("sd-t2",), hexpand=True))
+            row.append(_label(value, css_classes=("sd-profile-value",), ellipsize=False))
+            left.append(row)
+
+        left.append(self._build_buttons(username))
+        return left
+
+    def _build_picture(self, username):
+
+        picture_bytes = self.users_view.pictures.get(username)
+
+        if picture_bytes:
+            try:
+                texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(picture_bytes))
+                picture = Gtk.Picture(paintable=texture, can_shrink=True, content_fit=Gtk.ContentFit.COVER,
+                                      height_request=200)
+                add_css_class(picture, "sd-profile-picture")
+                return picture
+
+            except GLib.Error:
+                pass
+
+        # No picture: their initial, big, where the picture goes (the same place in every profile)
+        placeholder = Gtk.Label(label=username[:1].upper(), height_request=200)
+        add_css_class(placeholder, "sd-profile-picture-empty")
+        return placeholder
+
+    def _build_buttons(self, username):
+
+        users_view = self.users_view
+        grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True, margin_top=8)
+
+        # Browse is the main action here (one accent button per page, D-360)
+        browse = users_view._icon_and_label("sd-browse-symbolic", _("Browse"))  # pylint: disable=protected-access
+        browse_button = Gtk.Button(child=browse)
+        add_css_class(browse_button, "suggested-action")
+        browse_button.connect("clicked", users_view.on_browse, username)
+        grid.attach(browse_button, 0, 0, 1, 1)
+
+        from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
+
+        if is_following(username):
+            follow_button = Gtk.Button(
+                child=users_view._icon_and_label("sd-person-symbolic", _("Following")),  # pylint: disable=protected-access
+                tooltip_text=_("Click to stop following them"))
+            follow_button.connect("clicked", self.on_unfollow, username)
+        else:
+            follow_button = Gtk.Button(
+                child=users_view._icon_and_label("sd-person-add-symbolic", _("Follow")))  # pylint: disable=protected-access
+            follow_button.connect("clicked", self.on_follow, username)
+
+        grid.attach(follow_button, 1, 0, 1, 1)
+
+        message_button = Gtk.Button(
+            child=users_view._icon_and_label("sd-chat-symbolic", _("Message")))  # pylint: disable=protected-access
+        message_button.connect("clicked", users_view.on_message, username)
+        grid.attach(message_button, 0, 1, 1, 1)
+
+        more_button = Gtk.MenuButton(
+            child=users_view._icon_and_label("sd-more-symbolic", _("More")))  # pylint: disable=protected-access
+        users_view.more_menu.set_menu_button(more_button)
+        grid.attach(more_button, 1, 1, 1, 1)
+        return grid
+
+    # Right #
+
+    def _build_about(self, username, description):
+
+        card = _card(_("About Me"))
+
+        if description:
+            text = _label(description, wrap=True)
+            text.set_selectable(True)
+            card.append(text)
+        else:
+            if username in self.users_view.descriptions:
+                text = _("Their profile is empty.")
+            elif core.users.login_status == UserStatus.OFFLINE:
+                text = _("Connect to see their profile.")
+            else:
+                text = _("Asking for their profile…")
+
+            card.append(_label(text, css_classes=("sd-t2",), wrap=True))
+
+        return card
+
+    def _build_only_for_you(self, username, person, database):
+
+        users_view = self.users_view
+        card = _card(_("Only for You"))
+
+        # The same stars and note as the card in Users, saved by themselves
+        stars_row = Gtk.Box(spacing=8)
+        stars_box = Gtk.Box(spacing=2)
+        stars = (person["stars"] if person is not None else None) or 0
+        star_buttons = []
+
+        for number in range(1, 6):
+            star = Gtk.Button(icon_name="sd-star-symbolic", tooltip_text=ngettext(
+                "%(num)s star", "%(num)s stars", number) % {"num": number})
+            add_css_class(star, "flat")
+            add_css_class(star, "sd-rating-star")
+            star.set_sensitive(database is not None)
+            star.connect("clicked", self.on_star_clicked, username, number)
+            motion = Gtk.EventControllerMotion()
+            motion.connect("enter", lambda _controller, _x, _y, number=number: users_view._paint_stars(  # pylint: disable=protected-access
+                star_buttons, number))
+            star.add_controller(motion)
+            stars_box.append(star)
+            star_buttons.append(star)
+
+        leave_motion = Gtk.EventControllerMotion()
+        leave_motion.connect("leave", lambda *_args: users_view._paint_stars(star_buttons, stars))  # pylint: disable=protected-access
+        stars_box.add_controller(leave_motion)
+        users_view._paint_stars(star_buttons, stars)  # pylint: disable=protected-access
+        stars_row.append(stars_box)
+        stars_row.append(_label(_("Your Rating (Private)"), css_classes=("sd-t2",)))
+        card.append(stars_row)
+
+        note_entry = Gtk.Entry(text=(person["private_note"] if person is not None else None) or "",
+                               placeholder_text=_("Your Note (Private)"), sensitive=database is not None)
+        add_css_class(note_entry, "sd-note-entry")
+        note_entry.connect("activate", users_view.on_note_changed, username)
+        focus_controller = Gtk.EventControllerFocus()
+        focus_controller.connect("leave", lambda *_args: users_view.on_note_changed(note_entry, username))
+        note_entry.add_controller(focus_controller)
+        card.append(note_entry)
+
+        if database is not None:
+            num_albums = len({
+                row["virtual_path"].rpartition("\\")[0]
+                for row in database.get_transfers(direction="down", username=username, limit=5000)
+                if row["result"] == "done" and row["virtual_path"]})
+            num_up = database.count_finished_transfers(username, "up")
+
+            for title, value in (
+                (_("They Downloaded"),
+                 ngettext("%(num)s file", "%(num)s files", num_up) % {"num": humanize(num_up)}),
+                (_("You Downloaded"),
+                 ngettext("%(num)s album", "%(num)s albums", num_albums) % {"num": humanize(num_albums)})
+            ):
+                row = Gtk.Box(spacing=8)
+                row.append(_label(title, css_classes=("sd-t2",), hexpand=True))
+                row.append(_label(value, css_classes=("sd-profile-value",), ellipsize=False))
+                card.append(row)
+
+        return card
+
+    def _build_artists(self, username):
+
+        card = _card(_("Artists They Share Most"))
+        counts = get_artist_counts(username)
+
+        if not counts:
+            # Only from their list: we don't ask for it without you knowing
+            row = Gtk.Box(spacing=12)
+            row.append(_label(_("Browse their folders to see the artists they share most and the ones you have "
+                                "in common."), css_classes=("sd-t2",), wrap=True, hexpand=True))
+            button = Gtk.Button(label=_("Browse"), valign=Gtk.Align.CENTER)
+            button.connect("clicked", self.users_view.on_browse, username)
+            row.append(button)
+            card.append(row)
+            return card
+
+        top = counts.most_common(6)
+        maximum = top[0][1]
+
+        for index, (artist, count) in enumerate(top, start=1):
+            line = Gtk.Box(spacing=12)
+            position = _label(str(index), css_classes=("sd-t2",))
+            position.set_width_chars(2)
+            line.append(position)
+
+            name_button = Gtk.Button(label=artist, tooltip_text=_("Search their folders for this artist"))
+            add_css_class(name_button, "flat")
+            add_css_class(name_button, "sd-profile-name-button")
+            name_button.connect("clicked", self.on_artist_clicked, artist)
+            name_button.set_size_request(160, -1)
+            name_button.get_child().set_xalign(0)
+            name_button.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+            line.append(name_button)
+            line.append(_bar(count / maximum))
+            value = _label(humanize(count), xalign=1, css_classes=("sd-t2",))
+            value.set_width_chars(6)
+            line.append(value)
+            card.append(line)
+
+        # «You have 23 artists in common: Stereolab, Broadcast…» (from your own shares)
+        own_artists = {artist.lower() for artist, _count in get_own_top_artists(100000)}
+        common = [artist for artist, _count in counts.most_common() if artist.lower() in own_artists]
+
+        if common:
+            card.append(Gtk.Separator())
+            names = ", ".join(common[:4]) + ("…" if len(common) > 4 else "")
+            card.append(_label(ngettext("You have %(num)s artist in common: %(names)s",
+                                        "You have %(num)s artists in common: %(names)s",
+                                        len(common)) % {"num": humanize(len(common)), "names": names},
+                               css_classes=("sd-t2",), wrap=True))
+
+        return card
+
+    # Events #
+
+    def on_user_info_response(self, msg):
+        self.user_info[msg.username] = (msg.num_upload_slots, msg.num_queued_uploads, msg.slot_available)
+
+    def on_back(self, *_args):
+        self.users_view.hide_person_profile()
+
+    def on_follow(self, _button, username):
+
+        from pynicotine.gtkgui.sdusers import follow  # pylint: disable=import-outside-toplevel
+        follow(username)
+        self.users_view.queue_refresh()
+
+    def on_unfollow(self, _button, username):
+
+        from pynicotine.gtkgui.sdusers import unfollow  # pylint: disable=import-outside-toplevel
+        unfollow(username)
+        self.users_view.queue_refresh()
+
+    def on_star_clicked(self, button, username, number):
+        self.users_view.on_star_clicked(button, username, number)
+
+    def on_artist_clicked(self, _button, artist):
+
+        core.search.do_search(artist, SearchMode.USER, users=[self.username])
+

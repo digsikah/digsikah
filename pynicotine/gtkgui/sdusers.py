@@ -158,6 +158,12 @@ class UsersView:
         self.widget.add_named(self.own_profile.widget, "me")
         Accelerator("Escape", self.own_profile.widget, self.on_own_profile_escape)
 
+        # Someone else's profile, the whole page wide too (D-372)
+        from pynicotine.gtkgui.sdpersonprofile import PersonProfileView
+        self.person_profile = PersonProfileView(self)
+        self.widget.add_named(self.person_profile.widget, "person")
+        Accelerator("Escape", self.person_profile.widget, self.on_person_profile_escape)
+
         self.more_menu = PopupMenu(window.application)
         self.more_menu.add_items(
             ("#" + _("Send Them a Folder…"), self.on_send_folder),
@@ -222,9 +228,22 @@ class UsersView:
             self.show_own_profile()
             return
 
-        self.hide_own_profile()
+        # D-372: «Profile» from anywhere opens their whole profile; the list keeps them selected for ←
         self.show_person(username)
         self._select_row(username)
+        self.show_person_profile(username)
+
+    def show_person_profile(self, username):
+
+        self.widget.set_visible_child_name("person")
+        self.person_profile.show(username)
+
+    def hide_person_profile(self):
+        self.widget.set_visible_child_name("people")
+
+    def on_person_profile_escape(self, *_args):
+        self.hide_person_profile()
+        return True
 
     def show_own_profile(self, page_id=None):
 
@@ -371,6 +390,10 @@ class UsersView:
         # With nobody selected, the empty card also changes: «You don't follow anyone yet» was left
         # after the list had loaded (PC test F2)
         self.show_person(self.selected_username)
+
+        if self.widget.get_visible_child_name() == "person":
+            self.person_profile.refresh()
+
         return False
 
     def get_following(self):
@@ -605,6 +628,7 @@ class UsersView:
             return
 
         self.descriptions[username] = (msg.description or "").strip()
+        self.person_profile.on_user_info_response(msg)
 
         if msg.picture:
             self.pictures[username] = msg.picture
@@ -752,9 +776,9 @@ class UsersView:
         buttons = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
         add_css_class(buttons, "sd-user-card-buttons")
 
-        profile_button = Gtk.MenuButton(child=self._icon_and_label("sd-person-symbolic", _("Profile")),
-                                        valign=Gtk.Align.CENTER)
-        profile_button.set_popover(self._build_profile_popover(username))
+        # D-372: their whole profile, as W-Perfils (it was a small window with the picture and text)
+        profile_button = _icon_button("sd-person-symbolic", _("Profile"))
+        profile_button.connect("clicked", lambda *_args: self.show_person_profile(username))
         buttons.append(profile_button)
 
         browse_button = _icon_button("sd-browse-symbolic", _("Browse"))
@@ -800,42 +824,6 @@ class UsersView:
         content.append(Gtk.Image(icon_name=icon_name))
         content.append(Gtk.Label(label=text))
         return content
-
-    def _build_profile_popover(self, username):
-        """Their picture and description, as they wrote them in their own program."""
-
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=8, margin_end=8,
-                          margin_top=8, margin_bottom=8)
-        picture_bytes = self.pictures.get(username)
-
-        if picture_bytes:
-            try:
-                texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(picture_bytes))
-                picture = Gtk.Picture(paintable=texture, can_shrink=True, width_request=240, height_request=240)
-                content.append(picture)
-
-            except GLib.Error:
-                pass
-
-        description = self.descriptions.get(username)
-
-        if description:
-            text = _label(description, wrap=True)
-            text.set_max_width_chars(48)
-            text.set_selectable(True)
-            content.append(text)
-
-        if not picture_bytes and not description:
-            if username in self.descriptions:
-                text = _("Their profile is empty.")
-            elif core.users.login_status == UserStatus.OFFLINE:
-                text = _("Connect to see their profile.")
-            else:
-                text = _("Asking for their profile…")
-
-            content.append(_label(text, css_classes=("dim-label",)))
-
-        return Gtk.Popover(child=content)
 
     def _build_numbers(self, username, database, is_own):
 

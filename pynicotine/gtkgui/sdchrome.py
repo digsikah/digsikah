@@ -94,8 +94,9 @@ class SouldiggerChrome:
         window.notebook.widget.set_show_tabs(False)
         # 8 px more air on both sides of every page, so that their 12 px margins become 20 (Víctor, 12-12:
         # «everything too tight at the sides»); the tab row and the status bar follow in the CSS
-        window.notebook.widget.set_margin_start(8)
-        window.notebook.widget.set_margin_end(8)
+        from pynicotine.gtkgui.sdlayout import NOTEBOOK_MARGIN  # pylint: disable=import-outside-toplevel
+        window.notebook.widget.set_margin_start(NOTEBOOK_MARGIN)
+        window.notebook.widget.set_margin_end(NOTEBOOK_MARGIN)
 
         # 12 px in the whole main window, as in the mockups. Without it, buttons, fields, drop-downs and
         # trees took the 14 px of the dialogs (about 15 px on the PC at 125 %; PC test M1)
@@ -525,6 +526,11 @@ class SouldiggerChrome:
             if toolbar_content is not None:
                 toolbar_content.set_margin_start(12)
                 toolbar_content.set_margin_end(12)
+
+                # D-373: the first row 12 px under the tabs (the page already starts there) and 12 px
+                # above the card, the same in every section (it was 6 and 6, the .ui's)
+                toolbar_content.set_margin_top(0)
+                toolbar_content.set_margin_bottom(12)
 
     # Pages that share a tab #
 

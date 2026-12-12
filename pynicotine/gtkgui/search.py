@@ -180,6 +180,9 @@ class Searches(IconNotebook):
 
             # The old «Wishlist» button: «Searches | Wishes» replaces it
             self.window.search_end.get_first_child().set_visible(False)
+
+            # D-373: the empty box left 6 px more air at the right of «Search» than at the left of the tabs
+            self.window.search_end.set_visible(False)
             self.tab_labels[self.wishes_page.container].set_start_icon_name("sd-star-symbolic")
             self._sd_set_up_tab_row()
             self._sd_set_up_mode_switchers()
