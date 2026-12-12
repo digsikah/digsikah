@@ -1888,3 +1888,6 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
    capsule is tight around them */
 button.sd-maintab:focus-visible,
 .sd-selector-bar > button.sd-view-tab:focus-visible { outline-offset: -2px; border-radius: 4px; }
+
+/* D-423: the small progress ring next to a line that is waiting (e.g. «Asking for their profile…») */
+spinner.sd-inline-spinner { min-width: 16px; min-height: 16px; color: var(--sd-accent); }

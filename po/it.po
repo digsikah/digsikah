@@ -17443,3 +17443,6 @@ msgstr "_Aggiorna Profilo"
 
 #~ msgid "File P_roperties"
 #~ msgstr "P_roprietà File"
+
+msgid "They didn't answer. They may have just gone offline."
+msgstr "Non ha risposto. Forse si è appena disconnessa."

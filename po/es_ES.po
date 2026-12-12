@@ -16933,3 +16933,6 @@ msgstr "_Actualizar el perfil"
 
 #~ msgid "URL Catching"
 #~ msgstr "Captura de URL"
+
+msgid "They didn't answer. They may have just gone offline."
+msgstr "No ha respondido. Quizá se acaba de desconectar."

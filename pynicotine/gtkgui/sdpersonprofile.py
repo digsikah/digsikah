@@ -8,6 +8,8 @@ buttons; on the right «About Me», «Only for You» (your private rating and no
 from each other), the artists they share most, their rules and your relationship. The card in Users stays
 as the quick view."""
 
+import time
+
 from collections import Counter
 
 from gi.repository import Gdk
@@ -53,12 +55,15 @@ def get_artist_counts(username):
 class PersonProfileView:
 
     CONTENT_WIDTH = 1000  # as your own profile (D-345)
+    ANSWER_TIMEOUT = 20  # seconds without their profile before we say they didn't answer (D-423)
 
     def __init__(self, users_view):
 
         self.users_view = users_view
         self.username = None
         self.user_info = {}  # username: (num_upload_slots, num_queued_uploads, slot_available)
+        self._asked_at = {}  # username: when we asked for their profile (D-423)
+        self._answer_timer = None
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=12, margin_end=12,
                               margin_bottom=12, hexpand=True, vexpand=True)
@@ -99,6 +104,13 @@ class PersonProfileView:
         if core.users.login_status != UserStatus.OFFLINE:
             # Their picture, text and upload slots
             core.userinfo.show_user(username, refresh=True, switch_page=False)
+            self._asked_at[username] = time.monotonic()
+
+            # D-423: if no answer comes, say so instead of waiting for ever
+            if self._answer_timer is not None:
+                GLib.source_remove(self._answer_timer)
+
+            self._answer_timer = GLib.timeout_add_seconds(self.ANSWER_TIMEOUT + 1, self._on_answer_timeout)
 
         self.refresh()
 
@@ -278,14 +290,39 @@ class PersonProfileView:
             text.set_selectable(True)
             card.append(text)
         else:
+            asked_at = self._asked_at.get(username)
+            waiting = no_answer = False
+
             if username in self.users_view.descriptions:
                 text = _("Their profile is empty.")
             elif core.users.login_status == UserStatus.OFFLINE:
                 text = _("Connect to see their profile.")
+            elif asked_at is not None and time.monotonic() - asked_at > self.ANSWER_TIMEOUT:
+                # D-423: an error says what happened, the likely cause and what you can do
+                text = _("They didn't answer. They may have just gone offline.")
+                no_answer = True
             else:
                 text = _("Asking for their profile…")
+                waiting = True
 
-            card.append(_label(text, css_classes=("sd-t2",), wrap=True))
+            row = Gtk.Box(spacing=8)
+
+            if waiting:
+                # The progress ring of every wait (D-404), small, next to the text
+                spinner = Gtk.Spinner(spinning=True, valign=Gtk.Align.CENTER)
+                add_css_class(spinner, "sd-inline-spinner")
+                row.append(spinner)
+
+            row.append(_label(text, css_classes=("sd-t2",), wrap=True))
+
+            if no_answer:
+                retry = Gtk.Button(label=_("Try again"), valign=Gtk.Align.CENTER)
+                add_css_class(retry, "flat")
+                add_css_class(retry, "sd-link-button")
+                retry.connect("clicked", lambda *_args: self.show(username))
+                row.append(retry)
+
+            card.append(row)
 
         return card
 
@@ -405,6 +442,15 @@ class PersonProfileView:
         return card
 
     # Events #
+
+    def _on_answer_timeout(self):
+
+        self._answer_timer = None
+
+        if self.username and self.username not in self.users_view.descriptions:
+            self.refresh()
+
+        return False
 
     def on_user_info_response(self, msg):
         self.user_info[msg.username] = (msg.num_upload_slots, msg.num_queued_uploads, msg.slot_available)

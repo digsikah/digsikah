@@ -17987,3 +17987,6 @@ msgstr "Profil _Aktualisieren"
 
 #~ msgid "Use the first available listening port from the following range:"
 #~ msgstr "Lausche am ersten freien Port in diesem Bereich:"
+
+msgid "They didn't answer. They may have just gone offline."
+msgstr "Keine Antwort. Vielleicht ist die Person gerade offline gegangen."
