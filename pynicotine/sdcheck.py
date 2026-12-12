@@ -19,6 +19,7 @@ history (check_result) and to the «souldigger-file-checked» event.
 import os
 import queue
 import struct
+import sys
 import threading
 
 from pynicotine.config import config
@@ -89,8 +90,24 @@ def is_mp3_cut(file_path):
         return None
 
 
+def _add_frozen_library_path():
+    """In the Windows program, the sound library of FLAC Detective (libsndfile-1.dll) is in the «lib» folder,
+    and soundfile looks for it by name in PATH."""
+
+    if not getattr(sys, "frozen", False):
+        return
+
+    lib_path = os.path.join(os.path.dirname(sys.executable), "lib")
+    paths = os.environ.get("PATH", "").split(os.pathsep)
+
+    if lib_path not in paths:
+        os.environ["PATH"] = os.pathsep.join([lib_path] + paths)
+
+
 def check_flac(file_path):
     """FLAC Detective's verdict, or None if it isn't installed."""
+
+    _add_frozen_library_path()
 
     try:
         import logging  # pylint: disable=import-outside-toplevel

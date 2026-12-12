@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import glob
+import importlib.util
 import os
 import platform
 import re
@@ -80,6 +81,17 @@ INCLUDED_MODULES = [MODULE_NAME, "gi"] + list(
     # pylint: disable=no-member
     {module for module in sys.stdlib_module_names if not module.startswith("_")}.difference(EXCLUDED_MODULES)
 )
+
+# Souldigger (D-365): FLAC Detective and what it needs, when installed (build-aux/windows/dependencies.py).
+# Outside the zip: numpy, scipy and the sound library load DLLs from their own folders
+FLAC_CHECK_MODULES = [
+    module for module in ("flac_detective", "numpy", "scipy", "soundfile", "mutagen", "rich", "cffi",
+                          "_cffi_backend")
+    if importlib.util.find_spec(module) is not None
+]
+INCLUDED_MODULES += FLAC_CHECK_MODULES
+EXCLUDED_MODULES += ["flac_detective.gui", "flac_detective.models", "torch", "librosa", "PySide6",
+                     "matplotlib", "beets"]
 
 include_files: list[tuple[str, str]] = []
 
@@ -289,6 +301,10 @@ def add_translations() -> None:
 # GTK
 add_gtk()
 
+# The sound library of FLAC Detective, found by name at run time (pynicotine/sdcheck.py)
+if sys.platform == "win32" and "soundfile" in FLAC_CHECK_MODULES:
+    add_file(file_path=os.path.join(LIB_PATH, "libsndfile-1.dll"), output_path="lib/libsndfile-1.dll")
+
 # Translations
 add_translations()
 
@@ -308,7 +324,7 @@ setup(
             "excludes": EXCLUDED_MODULES,
             "include_files": include_files,
             "zip_include_packages": ZIP_INCLUDE_PACKAGES,
-            "zip_exclude_packages": [MODULE_NAME],
+            "zip_exclude_packages": [MODULE_NAME] + FLAC_CHECK_MODULES,
             "optimize": 2
         },
         "bdist_msi": {

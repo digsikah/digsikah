@@ -4,6 +4,9 @@
 
 import os
 import subprocess
+import sys
+
+FLAC_DETECTIVE_VERSION = "2.6.1"
 
 
 def install_pacman():
@@ -30,7 +33,14 @@ def install_pacman():
                 f"{prefix}-python-pylint",
                 f"{prefix}-python-setuptools",
                 f"{prefix}-python-wheel",
-                f"{prefix}-webp-pixbuf-loader"]
+                f"{prefix}-webp-pixbuf-loader",
+                # Souldigger: FLAC Detective, the checker of fake FLACs (D-220, D-365)
+                f"{prefix}-python-mutagen",
+                f"{prefix}-python-numpy",
+                f"{prefix}-python-pip",
+                f"{prefix}-python-rich",
+                f"{prefix}-python-scipy",
+                f"{prefix}-python-soundfile"]
 
     subprocess.check_call(["pacman", "--noconfirm", "-S", "--needed"] + packages)
 
@@ -43,5 +53,26 @@ def install_pacman():
     subprocess.check_call(["pacman", "--noconfirm", "-U"] + downgrade_packages)
 
 
+def install_flac_detective():
+    """Souldigger (D-365): FLAC Detective from PyPI, its dependencies from MSYS2 above. Without its optional
+    AI model (16 MB, and it would need PyTorch) and without its own window (PySide6)."""
+
+    import shutil  # pylint: disable=import-outside-toplevel
+
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "--no-deps", "--no-cache-dir",
+                           "--break-system-packages", f"flac-detective=={FLAC_DETECTIVE_VERSION}"])
+
+    import flac_detective  # pylint: disable=import-outside-toplevel,import-error
+
+    package_path = os.path.dirname(flac_detective.__file__)
+
+    for folder_name in ("models", "gui"):
+        folder_path = os.path.join(package_path, folder_name)
+
+        if os.path.isdir(folder_path):
+            shutil.rmtree(folder_path)
+
+
 if __name__ == "__main__":
     install_pacman()
+    install_flac_detective()
