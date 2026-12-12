@@ -15159,6 +15159,9 @@ msgstr "Més informació: %s"
 msgid "Use system setting"
 msgstr "Fes servir la configuració del sistema"
 
+msgid "Copied"
+msgstr "Copiat"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

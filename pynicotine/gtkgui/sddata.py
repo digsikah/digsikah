@@ -7,8 +7,8 @@ from gi.repository import Gtk
 
 from pynicotine.config import config
 from pynicotine.core import core
-from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.sdcopy import copy_with_button
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import human_size
 from pynicotine.utils import open_uri
@@ -195,12 +195,13 @@ class ReportErrorDialog(Dialog):
     def update_preview(self, *_args):
         self.preview_view.get_buffer().set_text(self.get_report())
 
-    def on_copy(self, *_args):
-        clipboard.copy_text(self.get_report())
+    def on_copy(self, button, *_args):
+        # ✓ «Copied» on the button for a moment (D-450)
+        copy_with_button(button, self.get_report())
 
-    def on_copy_and_open(self, *_args):
+    def on_copy_and_open(self, button, *_args):
 
         from pynicotine.sdprivacy import ISSUES_URL
 
-        self.on_copy()
+        self.on_copy(button)
         open_uri(ISSUES_URL)

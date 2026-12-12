@@ -2005,3 +2005,12 @@ image.sd-settings-row-icon { color: var(--sd-t0); -gtk-icon-size: 16px; }
 }
 .sd-own-minimum.sd-blocked > image { color: var(--sd-red); }
 .sd-main infobar.info { background-color: var(--sd-card); color: var(--sd-t0); }
+
+/* «Copied» (D-450): a small note above the status bar after a copy from a menu, as a WinUI TeachingTip */
+.sd-copied-toast > contents {
+  padding: 6px 12px;
+}
+
+.sd-copied-toast image {
+  color: var(--sd-accent);
+}

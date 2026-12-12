@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 20:06+0000\n"
+"POT-Creation-Date: 2026-12-12 20:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -507,7 +507,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/application.py:617
 #: pynicotine/gtkgui/dialogs/preferences.py:2298
-#: pynicotine/gtkgui/sdchrome.py:469 pynicotine/gtkgui/sdhelp.py:323
+#: pynicotine/gtkgui/sdchrome.py:476 pynicotine/gtkgui/sdhelp.py:323
 #: pynicotine/plugins/core_commands/__init__.py:51
 msgid "Quit Souldigger"
 msgstr ""
@@ -930,7 +930,7 @@ msgid "All public rooms"
 msgstr ""
 
 #: pynicotine/gtkgui/chatrooms.py:1180 pynicotine/gtkgui/privatechat.py:568
-#: pynicotine/gtkgui/sdchrome.py:470 pynicotine/gtkgui/sdpersonprofile.py:277
+#: pynicotine/gtkgui/sdchrome.py:477 pynicotine/gtkgui/sdpersonprofile.py:277
 #: pynicotine/gtkgui/sdprofile.py:566 pynicotine/gtkgui/sdusers.py:861
 #: pynicotine/gtkgui/wishes.py:130
 msgid "More"
@@ -2013,7 +2013,7 @@ msgstr ""
 #: pynicotine/gtkgui/dialogs/shortcuts.py:37
 #: pynicotine/gtkgui/mainwindow.py:1123 pynicotine/gtkgui/privatechat.py:470
 #: pynicotine/gtkgui/sdbrowsehome.py:186 pynicotine/gtkgui/sdchatperson.py:56
-#: pynicotine/gtkgui/sdchrome.py:585 pynicotine/gtkgui/sdpersonprofile.py:191
+#: pynicotine/gtkgui/sdchrome.py:592 pynicotine/gtkgui/sdpersonprofile.py:191
 #: pynicotine/gtkgui/sdprofile.py:731 pynicotine/gtkgui/sdsettings.py:743
 #: pynicotine/gtkgui/widgets/iconnotebook.py:627
 #: pynicotine/gtkgui/widgets/theme.py:636
@@ -2332,7 +2332,7 @@ msgid "Pick a File Name for Config Backup"
 msgstr ""
 
 #: pynicotine/gtkgui/dialogs/roomlist.py:41 pynicotine/gtkgui/sdchat.py:107
-#: pynicotine/gtkgui/sdchrome.py:919
+#: pynicotine/gtkgui/sdchrome.py:926
 msgid "All Rooms"
 msgstr ""
 
@@ -2415,12 +2415,12 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: pynicotine/gtkgui/dialogs/shortcuts.py:35 pynicotine/gtkgui/sdchrome.py:144
-#: pynicotine/gtkgui/sdchrome.py:603
+#: pynicotine/gtkgui/dialogs/shortcuts.py:35 pynicotine/gtkgui/sdchrome.py:148
+#: pynicotine/gtkgui/sdchrome.py:610
 msgid "Connect"
 msgstr ""
 
-#: pynicotine/gtkgui/dialogs/shortcuts.py:36 pynicotine/gtkgui/sdchrome.py:607
+#: pynicotine/gtkgui/dialogs/shortcuts.py:36 pynicotine/gtkgui/sdchrome.py:614
 msgid "Disconnect"
 msgstr ""
 
@@ -2884,7 +2884,7 @@ msgstr ""
 msgid "Everything…"
 msgstr ""
 
-#: pynicotine/gtkgui/downloads.py:130 pynicotine/gtkgui/sdchrome.py:917
+#: pynicotine/gtkgui/downloads.py:130 pynicotine/gtkgui/sdchrome.py:924
 msgid "Share a folder"
 msgstr ""
 
@@ -3095,12 +3095,12 @@ msgstr ""
 msgid "My shares"
 msgstr ""
 
-#: pynicotine/gtkgui/mainwindow.py:1134 pynicotine/gtkgui/sdchrome.py:585
+#: pynicotine/gtkgui/mainwindow.py:1134 pynicotine/gtkgui/sdchrome.py:592
 msgid "Connected"
 msgstr ""
 
-#: pynicotine/gtkgui/mainwindow.py:1134 pynicotine/gtkgui/sdchrome.py:585
-#: pynicotine/gtkgui/sdchrome.py:799
+#: pynicotine/gtkgui/mainwindow.py:1134 pynicotine/gtkgui/sdchrome.py:592
+#: pynicotine/gtkgui/sdchrome.py:806
 msgid "Disconnected"
 msgstr ""
 
@@ -4165,7 +4165,7 @@ msgstr ""
 msgid "Conversations"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py:147 pynicotine/gtkgui/sdchrome.py:596
+#: pynicotine/gtkgui/sdchat.py:147 pynicotine/gtkgui/sdchrome.py:603
 #: pynicotine/gtkgui/sdprofile.py:543
 msgid "History"
 msgstr ""
@@ -4201,7 +4201,7 @@ msgstr ""
 msgid "There's no room with that name. Press Enter to create “%s”."
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py:404 pynicotine/gtkgui/sdchrome.py:841
+#: pynicotine/gtkgui/sdchat.py:404 pynicotine/gtkgui/sdchrome.py:848
 msgid "You're not in any room"
 msgstr ""
 
@@ -4301,180 +4301,180 @@ msgstr[1] ""
 msgid "Transfers"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:200
+#: pynicotine/gtkgui/sdchrome.py:204
 msgid "Reconnecting…"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:201
+#: pynicotine/gtkgui/sdchrome.py:205
 msgid ""
 "You're not connected. Searches, chats and transfers will continue when you "
 "connect."
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:240 pynicotine/gtkgui/sdimportdialog.py:91
+#: pynicotine/gtkgui/sdchrome.py:247 pynicotine/gtkgui/sdimportdialog.py:91
 #: pynicotine/gtkgui/sdtour.py:96 pynicotine/gtkgui/sdwizard.py:161
 msgid "Back"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:299
+#: pynicotine/gtkgui/sdchrome.py:306
 msgid "Minimize"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:300 pynicotine/gtkgui/sdrenameview.py:56
+#: pynicotine/gtkgui/sdchrome.py:307 pynicotine/gtkgui/sdrenameview.py:56
 #: pynicotine/gtkgui/sdsettings.py:2021
 msgid "Restore"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:300
+#: pynicotine/gtkgui/sdchrome.py:307
 msgid "Maximize"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:301
+#: pynicotine/gtkgui/sdchrome.py:308
 msgid "Close"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:462 pynicotine/gtkgui/sdhelp.py:312
+#: pynicotine/gtkgui/sdchrome.py:469 pynicotine/gtkgui/sdhelp.py:312
 #: pynicotine/gtkgui/sdtour.py:42 pynicotine/gtkgui/ui/settings/plugin.ui:136
 msgid "Settings"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:466
+#: pynicotine/gtkgui/sdchrome.py:473
 msgid "Help and shortcuts"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:467
+#: pynicotine/gtkgui/sdchrome.py:474
 msgid "Guided tour"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:468
+#: pynicotine/gtkgui/sdchrome.py:475
 msgid "About Souldigger"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:475
+#: pynicotine/gtkgui/sdchrome.py:482
 msgid "Open the downloads folder"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:547 pynicotine/gtkgui/sdchrome.py:586
-#: pynicotine/gtkgui/sdchrome.py:595 pynicotine/gtkgui/sdusers.py:358
+#: pynicotine/gtkgui/sdchrome.py:554 pynicotine/gtkgui/sdchrome.py:593
+#: pynicotine/gtkgui/sdchrome.py:602 pynicotine/gtkgui/sdusers.py:358
 msgid "My profile"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:597 pynicotine/gtkgui/sdprofile.py:543
+#: pynicotine/gtkgui/sdchrome.py:604 pynicotine/gtkgui/sdprofile.py:543
 msgid "Statistics"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:605
+#: pynicotine/gtkgui/sdchrome.py:612
 msgid "Set as connected"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:605
+#: pynicotine/gtkgui/sdchrome.py:612
 msgid "Set as away"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:701
+#: pynicotine/gtkgui/sdchrome.py:708
 msgid "Light mode"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:701
+#: pynicotine/gtkgui/sdchrome.py:708
 msgid "Dark mode"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:824
+#: pynicotine/gtkgui/sdchrome.py:831
 msgid "You haven't downloaded anything yet"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:825
+#: pynicotine/gtkgui/sdchrome.py:832
 msgid ""
 "Search for an artist or a record. What you download will show up here, "
 "grouped by album, and will move to your downloads folder when it's complete."
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:828 pynicotine/gtkgui/sdchrome.py:976
+#: pynicotine/gtkgui/sdchrome.py:835 pynicotine/gtkgui/sdchrome.py:983
 msgid "Nobody has downloaded anything from you yet"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:829
+#: pynicotine/gtkgui/sdchrome.py:836
 msgid ""
 "Your files are already visible on the network. When someone downloads "
 "something from you, you'll see who, what and when here."
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:832
+#: pynicotine/gtkgui/sdchrome.py:839
 msgid "No profile is open"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:833
+#: pynicotine/gtkgui/sdchrome.py:840
 msgid ""
 "Open someone's profile from a search result, the chat or the people you "
 "follow."
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:835
+#: pynicotine/gtkgui/sdchrome.py:842
 msgid "No private conversations"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:836
+#: pynicotine/gtkgui/sdchrome.py:843
 msgid ""
 "Start one from a search result, someone's profile or the people you follow."
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:838 pynicotine/gtkgui/sdusers.py:698
+#: pynicotine/gtkgui/sdchrome.py:845 pynicotine/gtkgui/sdusers.py:698
 msgid "You don't follow anyone yet"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:839
+#: pynicotine/gtkgui/sdchrome.py:846
 msgid ""
 "You can follow someone from the chat, from search results or from their "
 "profile."
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:842
+#: pynicotine/gtkgui/sdchrome.py:849
 msgid "Join one from “All rooms” on the left, or create a private room."
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:894
+#: pynicotine/gtkgui/sdchrome.py:901
 msgid "Open the folder"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:913
+#: pynicotine/gtkgui/sdchrome.py:920
 msgid "Make your first search"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:949
+#: pynicotine/gtkgui/sdchrome.py:956
 #, python-format
 msgid ""
 "Search for an artist or a record. What you download will show up here, "
 "grouped by album, and will move to your “%s” folder when it's complete."
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:968
+#: pynicotine/gtkgui/sdchrome.py:975
 msgid "You don't share anything yet"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:971
+#: pynicotine/gtkgui/sdchrome.py:978
 msgid ""
 "Share a folder so others can find your music. When someone downloads "
 "something from you, you'll see who, what and when here."
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:979
+#: pynicotine/gtkgui/sdchrome.py:986
 #, python-format
 msgid ""
 "Your %s files are already visible on the network. When someone downloads "
 "something from you, you'll see who, what and when here."
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:1020
+#: pynicotine/gtkgui/sdchrome.py:1027
 #, python-format
 msgid "You share %(num)s files"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:1023
+#: pynicotine/gtkgui/sdchrome.py:1030
 #, python-format
 msgid "You share %(num)s files (%(locked)s locked)"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:1029
+#: pynicotine/gtkgui/sdchrome.py:1036
 #, python-format
 msgid "minimum to download from you: %s files"
 msgstr ""
@@ -10441,6 +10441,10 @@ msgstr ""
 msgid ""
 "Do you really want to make %(user)s the new owner of your private room "
 "%(room)s?"
+msgstr ""
+
+#: pynicotine/gtkgui/widgets/sdcopy.py:21
+msgid "Copied"
 msgstr ""
 
 #: pynicotine/gtkgui/widgets/textentry.py:28

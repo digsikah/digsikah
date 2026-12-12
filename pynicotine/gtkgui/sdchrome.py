@@ -85,6 +85,10 @@ class SouldiggerChrome:
         window.sd_player = MiniPlayer(window, self.status_bar)
         sdspectrogramview.install(window.application)
 
+        # «Copied» after a copy from a menu (D-450)
+        from pynicotine.gtkgui.widgets.sdcopy import CopiedToast
+        self.copied_toast = CopiedToast(self.status_bar)
+
         from pynicotine.gtkgui.sdchat import ChatSidebar
         self.chat_sidebar = ChatSidebar(window)
 
@@ -211,6 +215,9 @@ class SouldiggerChrome:
 
         if getattr(self.window, "sd_player", None) is not None:
             self.window.sd_player.destroy()
+
+        if getattr(self, "copied_toast", None) is not None:
+            self.copied_toast.destroy()
 
         if self._timer_id is not None:
             GLib.source_remove(self._timer_id)

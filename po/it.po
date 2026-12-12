@@ -15197,6 +15197,9 @@ msgstr "Ulteriori informazioni: %s"
 msgid "Use system setting"
 msgstr "Usa impostazione di sistema"
 
+msgid "Copied"
+msgstr "Copiato"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."
