@@ -15273,6 +15273,26 @@ msgstr "_Freskatu profila"
 msgid "They can't be reached right now. This is their list from %s."
 msgstr "Une honetan ezin da harekin konektatu. Hau da bere zerrenda (%s)."
 
+msgid "View spectrogram"
+msgstr "Ikusi espektrograma"
+
+#, python-format
+msgid "Spectrogram of %s"
+msgstr "%s fitxategiaren espektrograma"
+
+msgid "Reading the song…"
+msgstr "Abestia irakurtzen…"
+
+msgid "Couldn't read this song"
+msgstr "Ezin izan da abesti hau irakurri"
+
+#, python-format
+msgid "%s kHz"
+msgstr "%s kHz"
+
+msgid "A real FLAC usually reaches 20–22 kHz. If the colors stop flat at about 16 kHz, it's probably an MP3 saved as FLAC."
+msgstr "Benetako FLAC batek 20–22 kHz-eraino iristen da normalean. Koloreak 16 kHz inguruan bat-batean amaitzen badira, ziurrenik FLAC gisa gordetako MP3 bat da."
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

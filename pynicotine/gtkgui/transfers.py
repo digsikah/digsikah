@@ -340,6 +340,9 @@ class Transfers:
                 ("#" + "open_file", self.on_open_file),
                 # The small player (D-092, D-420): hidden while it's off in Settings
                 *((("=" + _("Play"), self._on_sd_play),) if type(self).__name__ == "Downloads" else ()),
+                # With the FLAC Detective add-on (D-432)
+                *((("=" + _("View spectrogram"), self._on_sd_spectrogram),)
+                  if type(self).__name__ == "Downloads" else ()),
                 ("#" + _("Open folder"), self.on_open_file_manager),
                 ("", None)
             )
@@ -1969,7 +1972,8 @@ class Transfers:
             (_("Find another source"), bool(statuses - finished)),
             # Only finished downloads can be opened; an album header opens its folder instead
             ("open_file", not is_downloads or bool(statuses & finished)),
-            (_("Play"), is_downloads and self._has_sd_playable_file())
+            (_("Play"), is_downloads and self._has_sd_playable_file()),
+            (_("View spectrogram"), is_downloads and self._get_sd_spectrogram_file() is not None)
         ):
             action = menu.actions.get(label)
 
@@ -2151,6 +2155,17 @@ class Transfers:
     def _has_sd_playable_file(self):
         from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
         return sdplayer.get_playable_download(self.selected_transfers) is not None
+
+    def _get_sd_spectrogram_file(self):
+        from pynicotine.gtkgui import sdspectrogramview  # pylint: disable=import-outside-toplevel
+        return sdspectrogramview.get_finished_download(self.selected_transfers)
+
+    def _on_sd_spectrogram(self, *_args):
+
+        file_path = self._get_sd_spectrogram_file()
+
+        if file_path:
+            self.window.application.lookup_action("sd-spectrogram").activate(GLib.Variant("s", file_path))
 
     def _on_sd_play(self, *_args):
 

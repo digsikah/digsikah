@@ -80,8 +80,10 @@ class SouldiggerChrome:
         self._arrange_empty_states()
 
         # The small player, above the status bar (D-092, D-420)
+        from pynicotine.gtkgui import sdspectrogramview
         from pynicotine.gtkgui.sdplayer import MiniPlayer
         window.sd_player = MiniPlayer(window, self.status_bar)
+        sdspectrogramview.install(window.application)
 
         from pynicotine.gtkgui.sdchat import ChatSidebar
         self.chat_sidebar = ChatSidebar(window)

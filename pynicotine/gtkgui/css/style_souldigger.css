@@ -1960,3 +1960,18 @@ spinner.sd-inline-spinner { min-width: 16px; min-height: 16px; color: var(--sd-a
 .sd-drop-zone-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 .sd-drop-zone-folder { font-size: var(--sd-fs-body); color: var(--sd-t0); }
 .sd-drop-zone-note { color: var(--sd-t2); }
+
+/* The spectrogram (D-432): its picture keeps the corners of the cards, and the kHz lines are faint */
+.sd-spectrogram {
+  border-radius: 4px;
+}
+
+.sd-spectrogram-line {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.sd-spectrogram-label {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}

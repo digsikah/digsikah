@@ -1,0 +1,178 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""«View spectrogram» (D-432): right click on a finished FLAC or MP3 in Downloads, or on a song in Shared
+folders. Only with the FLAC Detective add-on, which brings what it needs to read the sound."""
+
+import os
+import threading
+
+from gi.repository import Gdk
+from gi.repository import Gio
+from gi.repository import GLib
+from gi.repository import Gtk
+from gi.repository import Pango
+
+from pynicotine import sdspectrogram
+from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.sdstate import StateView
+from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.utils import get_decimal_separator
+from pynicotine.utils import human_length
+
+ACTION_NAME = "sd-spectrogram"
+FREQUENCY_LINES = (5000, 10000, 15000, 20000, 40000)
+
+
+def install(application):
+    """The «app.sd-spectrogram» action of the menus."""
+
+    if application.lookup_action(ACTION_NAME) is not None:
+        return
+
+    action = Gio.SimpleAction(name=ACTION_NAME, parameter_type=GLib.VariantType("s"))
+    action.connect("activate", lambda _action, value: SpectrogramDialog(application, value.get_string()).present())
+    application.add_action(action)
+
+
+def get_finished_download(selected_transfers):
+    """The finished song selected in Downloads whose spectrogram can be shown, or None."""
+
+    if len(selected_transfers) != 1:
+        return None
+
+    from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+    from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
+
+    transfer = next(iter(selected_transfers))
+
+    if transfer.status != TransferStatus.FINISHED:
+        return None
+
+    file_path = core.downloads.get_current_download_file_path(transfer)
+    return file_path if sdspectrogram.can_show(file_path) else None
+
+
+def _khz(frequency):
+    return f"{frequency / 1000:g}".replace(".", get_decimal_separator())
+
+
+class SpectrogramDialog(Dialog):
+
+    WIDTH = 800
+    HEIGHT = 400
+
+    def __init__(self, application, file_path):
+
+        self.file_path = file_path
+        self._closed = False
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_bottom=24,
+                      margin_start=24, margin_end=24)
+
+        self.details_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, visible=False)
+        add_css_class(self.details_label, "dim-label")
+        box.append(self.details_label)
+
+        self.stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=True)
+        self.state = StateView(icon_name="sd-music-note-symbolic")
+        self.state.show_waiting(_("Reading the song…"))
+        self.stack.add_named(self.state.widget, "state")
+
+        self.overlay = Gtk.Overlay(halign=Gtk.Align.CENTER)
+        self.picture = Gtk.Picture(can_shrink=False, content_fit=Gtk.ContentFit.FILL)
+        self.picture.set_size_request(self.WIDTH, self.HEIGHT)
+        add_css_class(self.picture, "sd-spectrogram")
+        self.overlay.set_child(self.picture)
+
+        image_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        image_box.append(self.overlay)
+        time_row = Gtk.Box()
+        self.start_label = Gtk.Label(label=human_length(0), xalign=0, hexpand=True)
+        self.end_label = Gtk.Label(xalign=1)
+
+        for label in (self.start_label, self.end_label):
+            add_css_class(label, "dim-label")
+            time_row.append(label)
+
+        image_box.append(time_row)
+        self.stack.add_named(image_box, "image")
+        self.stack.set_size_request(self.WIDTH, self.HEIGHT + 24)
+        box.append(self.stack)
+
+        hint = Gtk.Label(
+            label=_("A real FLAC usually reaches 20–22 kHz. If the colors stop flat at about 16 kHz, it's "
+                    "probably an MP3 saved as FLAC."),
+            xalign=0, wrap=True, max_width_chars=80)
+        add_css_class(hint, "dim-label")
+        box.append(hint)
+
+        super().__init__(
+            application=application,
+            content_box=box,
+            close_callback=self.on_close,
+            title=_("Spectrogram of %s") % os.path.basename(file_path),
+            width=self.WIDTH + 48,
+            resizable=False
+        )
+
+        thread = threading.Thread(target=self._compute, name="SpectrogramThread", daemon=True)
+        thread.start()
+
+    def on_close(self, *_args):
+        self._closed = True
+
+    def _compute(self):
+
+        try:
+            result = sdspectrogram.compute(self.file_path, width=self.WIDTH, height=self.HEIGHT)
+
+        except Exception as error:  # pylint: disable=broad-except
+            GLib.idle_add(self._show_error, str(error))
+            return
+
+        GLib.idle_add(self._show_result, result)
+
+    def _show_error(self, error):
+
+        if not self._closed:
+            self.state.show_error(_("Couldn't read this song"), error)
+
+        return False
+
+    def _show_result(self, result):
+
+        if self._closed:
+            return False
+
+        texture = Gdk.MemoryTexture.new(
+            result.width, result.height, Gdk.MemoryFormat.R8G8B8, GLib.Bytes.new(result.pixels), result.width * 3)
+        self.picture.set_paintable(texture)
+
+        for frequency in FREQUENCY_LINES:
+            if frequency >= result.sample_rate / 2:
+                break
+
+            row = result.get_row_of_frequency(frequency)
+            line = Gtk.Box(valign=Gtk.Align.START, hexpand=True, margin_top=row, height_request=1, can_target=False)
+            add_css_class(line, "sd-spectrogram-line")
+            label = Gtk.Label(label=_("%s kHz") % _khz(frequency), valign=Gtk.Align.START,
+                              halign=Gtk.Align.START, margin_top=max(row - 18, 0), margin_start=6, can_target=False)
+            add_css_class(label, "sd-spectrogram-label")
+            self.overlay.add_overlay(line)
+            self.overlay.add_overlay(label)
+
+        details = [result.format_name]
+
+        if result.bit_depth:
+            details.append(
+                _("%(bits)s-bit · %(rate)s kHz") % {"bits": result.bit_depth, "rate": _khz(result.sample_rate)})
+        else:
+            details.append(_("%s kHz") % _khz(result.sample_rate))
+
+        details.append(human_length(result.duration))
+        self.details_label.set_label(" · ".join(detail for detail in details if detail))
+        self.details_label.set_visible(True)
+        self.end_label.set_label(human_length(result.duration))
+        self.stack.set_visible_child_name("image")
+        return False

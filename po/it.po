@@ -15162,6 +15162,26 @@ msgstr "_Aggiorna Profilo"
 msgid "They can't be reached right now. This is their list from %s."
 msgstr "Al momento non è raggiungibile. Questo è il suo elenco del %s."
 
+msgid "View spectrogram"
+msgstr "Mostra lo spettrogramma"
+
+#, python-format
+msgid "Spectrogram of %s"
+msgstr "Spettrogramma di %s"
+
+msgid "Reading the song…"
+msgstr "Lettura del brano…"
+
+msgid "Couldn't read this song"
+msgstr "Impossibile leggere questo brano"
+
+#, python-format
+msgid "%s kHz"
+msgstr "%s kHz"
+
+msgid "A real FLAC usually reaches 20–22 kHz. If the colors stop flat at about 16 kHz, it's probably an MP3 saved as FLAC."
+msgstr "Un FLAC vero di solito arriva a 20–22 kHz. Se i colori si interrompono di netto intorno ai 16 kHz, probabilmente è un MP3 salvato come FLAC."
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

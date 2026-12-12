@@ -24,6 +24,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.accessrequests import GrantDuration
+from pynicotine import sdspectrogram
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
@@ -971,6 +972,12 @@ class MyShares:
             item = Gio.MenuItem.new(_("Play"), None)
             item.set_action_and_target_value("app.sd-play-file", GLib.Variant("s", row["path"]))
             item.set_attribute_value("accel", GLib.Variant("s", "<Primary>space"))
+            section.append_item(item)
+
+        if not row["is_folder"] and sdspectrogram.can_show(row["path"]):
+            # With the FLAC Detective add-on (D-432)
+            item = Gio.MenuItem.new(_("View spectrogram"), None)
+            item.set_action_and_target_value("app.sd-spectrogram", GLib.Variant("s", row["path"]))
             section.append_item(item)
 
         menu.append_section(None, section)
