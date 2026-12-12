@@ -19,6 +19,7 @@ def main():
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
     box_classes = {"sd-card", "sd-empty-card", "sd-home-page", "sd-segmented", "sd-selector-bar",
                    "sd-chat-sidebar"}
@@ -44,6 +45,7 @@ def main():
     def measure(window):
         edges = []
         boxes = []
+        owners = {}
 
         for widget in walk(window.notebook.widget):
             if not (box_classes & set(widget.get_css_classes()) or isinstance(widget, row_types)):
@@ -55,11 +57,12 @@ def main():
             # SelectorBar (D-384): the first tab is pulled 12 px out so its text lines up with the edge
             if rect and (widget.has_css_class("sd-selector-bar")
                          or (parent is not None and parent.has_css_class("sd-selector-bar"))):
-                rect = (rect[0] + 12, rect[1], rect[2], rect[3])
+                rect = (rect[0] + round(12 * get_ui_scale()), rect[1], rect[2], rect[3])
 
             # Not the arrows of a row of tabs and other tiny bits
             if rect and rect[2] - rect[0] > 20 and rect[3] - rect[1] > 20:
                 edges.append(rect)
+                owners[rect] = widget
 
                 if box_classes & set(widget.get_css_classes()) and not row_classes & set(widget.get_css_classes()):
                     boxes.append(rect)
@@ -89,7 +92,24 @@ def main():
             elif "sd-statusbar" in classes and status_bar is None:
                 status_bar = bounds(widget, window.widget)
 
+        def chain(rect):
+            # What sets the air on that side: each parent up to the notebook, with its margins
+            widget = owners[rect]
+            links = []
+
+            while widget is not None and widget is not window.notebook.widget.get_parent():
+                links.append(f"{type(widget).__name__}{sorted(widget.get_css_classes())}"
+                             f" m={widget.get_margin_start()},{widget.get_margin_end()},{widget.get_margin_top()}"
+                             f",{widget.get_margin_bottom()}")
+                widget = widget.get_parent()
+
+            return links
+
+        leftmost = min(edges, key=lambda edge: edge[0])
+        topmost = min(edges, key=lambda edge: edge[1])
+
         return {
+            "left_chain": chain(leftmost), "top_chain": chain(topmost),
             "tab_row": tab_row, "status_bar": status_bar, "gaps": sorted(set(gaps)),
             "window": [window.widget.get_width(), window.widget.get_height()],
             "notebook": notebook,
