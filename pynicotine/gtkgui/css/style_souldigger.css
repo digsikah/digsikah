@@ -2139,8 +2139,10 @@ separator.sd-tabrow-separator { min-height: 16px; min-width: 1px; margin: 0 6px;
    top are the highest level: Body 14 and 18 px icons (they were 12 and 16, smaller than the selectors under
    them). The selectors inside a section (Downloads/Uploads, Profile/History, 7/30 days…) go one step below,
    at 12 as the rest of the main window. In Settings and dialogs, where the text is 14, they stay at 14 */
-button.sd-maintab { font-size: var(--sd-fs-body); }
-button.sd-maintab image { -gtk-icon-size: 18px; }
+/* 13 px, between Caption and Body (Víctor: 12 was too small and 14 too big, «punt intermig»); the icons stay
+   at 16, the size Fluent icons are drawn for */
+button.sd-maintab { font-size: 13px; }
+button.sd-maintab image { -gtk-icon-size: 16px; }
 /* In every state: an older :hover rule put them back at 14 and the piece grew under the mouse (Víctor) */
 .sd-selector-bar > button.sd-view-tab,
 .sd-selector-bar > button.sd-view-tab:hover,
