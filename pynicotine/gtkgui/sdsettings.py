@@ -85,6 +85,64 @@ def ask_to_restart(application):
     ).present()
 
 
+# Windows 11 Settings, PowerToys and WinUI Gallery put a Fluent icon on every card (HeaderIcon); the options
+# that live inside another card don't have one. An option not in this list gets its section's icon
+OPTION_ICONS = {
+    "Start with Windows": "sd-windows-symbolic", "Start screen": "sd-panel-left-symbolic",
+    "When you close the window, stay in the tray": "sd-caption-minimize-symbolic",
+    "Open hidden in the tray": "sd-eye-off-symbolic", "Language": "sd-globe-symbolic",
+    "Small player": "sd-headphones-symbolic", "Check for new versions": "sd-retry-symbolic",
+    "If you close it while someone is downloading from you": "sd-arrow-upload-symbolic",
+    "Tell me about beta versions too": "sd-info-symbolic",
+    "Theme": "sd-theme-dark-symbolic", "Accent color": "sd-color-symbolic", "Font size": "sd-text-size-symbolic", "Tab order": "sd-drag-handle-symbolic",
+    "Theme button in the top bar": "sd-theme-light-symbolic",
+    "Shared folders": "sd-shared-folder-symbolic", "Minimum files to download from you": "sd-document-symbolic",
+    "Grace period to get started": "sd-history-symbolic", "Automatic rules": "sd-settings-symbolic",
+    "Rescan shares every day": "sd-retry-symbolic", "Folder tree when opening": "sd-folder-open-symbolic",
+    "Slow down anyone who downloads a lot without sharing anything": "sd-prohibited-symbolic",
+    "Message for people who don't share": "sd-chat-symbolic",
+    "Message when someone tries to download something locked": "sd-lock-symbolic",
+    "Message when you give access": "sd-lock-open-symbolic",
+    "Let other Souldigger users find me": "sd-logo-symbolic",
+    "Download folder": "sd-folder-symbolic", "Also share what you download": "sd-shared-folder-symbolic",
+    "Number on the Transfers tab": "sd-transfers-symbolic", "Folder for files being downloaded": "sd-folder-symbolic",
+    "Folder for files you're sent": "sd-folder-add-symbolic", "Who can send you folders": "sd-person-symbolic",
+    "Download limit": "sd-arrow-download-symbolic", "Ask before downloading a big folder": "sd-info-symbolic",
+    "Tell me if I wait too long in a queue": "sd-history-symbolic",
+    "Skip junk files when you download a folder": "sd-filter-symbolic",
+    "Remove finished ones automatically": "sd-clear-symbolic", "Check the files when they finish": "sd-eye-symbolic",
+    "Clean up the names of what you download": "sd-edit-symbolic",
+    "Upload limit": "sd-arrow-upload-symbolic", "Queue order": "sd-users-symbolic",
+    "Within each level": "sd-users-symbolic", "On a schedule": "sd-history-symbolic",
+    "In full screen": "sd-caption-maximize-symbolic", "On battery": "sd-battery-symbolic", "Upload slots per user": "sd-arrow-upload-symbolic",
+    "Maximum in queue per user": "sd-arrow-upload-symbolic", "Small files skip the queue": "sd-document-symbolic",
+    "Your groups have no queue limit": "sd-users-symbolic",
+    "Save the search history": "sd-history-symbolic", "Clear the search history": "sd-clear-symbolic",
+    "Mark what you already have": "sd-eye-symbolic", "Quick filters": "sd-filter-symbolic",
+    "Check for new folders from people you follow": "sd-person-symbolic",
+    "Maximum results per search": "sd-search-symbolic",
+    "Set me as away automatically": "sd-person-symbolic", "Automatic reply when you're away": "sd-arrow-reply-symbolic",
+    "Watched words": "sd-eye-symbolic", "Separate messages from strangers": "sd-person-add-symbolic",
+    "Show who joins and leaves rooms": "sd-users-symbolic", "Hide messages with filtered words": "sd-eye-off-symbolic",
+    "Hide junk in rooms": "sd-eye-off-symbolic", "Send pasted text line by line": "sd-send-symbolic",
+    "Accept invitations to private rooms": "sd-chat-symbolic", "Read all public rooms at once": "sd-globe-symbolic",
+    "How it works": "sd-info-symbolic", "About me, my rules and who sees them": "sd-person-symbolic",
+    "Show my picture": "sd-person-symbolic",
+    "Do not disturb": "sd-alert-off-symbolic", "Sounds": "sd-speaker-symbolic",
+    "Username": "sd-person-symbolic", "Password": "sd-key-symbolic", "Can others connect to you?": "sd-globe-symbolic",
+    "Open the port automatically (UPnP)": "sd-globe-symbolic",
+    "Make a backup every week": "sd-history-symbolic", "Backup folder": "sd-folder-symbolic",
+    "How many backups to keep": "sd-document-symbolic", "Save private chats": "sd-chat-symbolic",
+    "Save chat rooms": "sd-chat-symbolic", "Save the transfer history": "sd-transfers-symbolic",
+    "Logs folder": "sd-folder-open-symbolic", "Save an error log": "sd-document-symbolic",
+    "Import data from another program": "sd-arrow-download-symbolic", "Delete my data": "sd-remove-symbolic",
+    "Souldigger": "sd-logo-symbolic", "Updates": "sd-retry-symbolic", "Source code": "sd-open-external-symbolic",
+    "Original project: Nicotine+": "sd-heart-symbolic", "Privilege days you have left": "sd-star-symbolic",
+    "Become privileged": "sd-star-filled-symbolic", "Make a donation": "sd-heart-symbolic",
+    "Help and keyboard shortcuts": "sd-info-symbolic"
+}
+
+
 class Row:
     """One option: a title, a line that explains it, and its control."""
 
@@ -343,6 +401,8 @@ class SouldiggerSettings:
     def __init__(self, application):
 
         self.application = application
+        self._option_icons = None
+        self._section_icons = None
         self.sections = self._get_sections()
         self.section_boxes = {}
         self.sidebar_rows = {}
@@ -956,6 +1016,8 @@ class SouldiggerSettings:
                 card = last_card = None
                 continue
 
+            row.page_icon = None
+
             if row.sensitive is not None and last_card is not None:
                 # U-16: options that depend on the switch above go inside its card, as the items of a
                 # Windows 11 SettingsExpander, and only show while the switch is on
@@ -977,6 +1039,7 @@ class SouldiggerSettings:
                 add_css_class(card, "sd-settings-card")
                 parent.append(card)
 
+            row.page_icon = self._get_option_icon(row, section_id)
             row_widget = self._create_row(row)
 
             if card.get_first_child() is not None:
@@ -998,6 +1061,17 @@ class SouldiggerSettings:
                                       hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.section_boxes[section_id] = scrolled
         return scrolled
+
+    def _get_option_icon(self, row, section_id):
+
+        if row.kind in {"custom", "note"}:
+            return None
+
+        if self._option_icons is None:
+            self._option_icons = {_(title): icon for title, icon in OPTION_ICONS.items()}
+            self._section_icons = {sid: icon for sid, _title, icon, _rows in self.sections}
+
+        return self._option_icons.get(row.title) or self._section_icons.get(section_id)
 
     @staticmethod
     def _get_page_intros():
@@ -1089,7 +1163,18 @@ class SouldiggerSettings:
             texts.append(subtitle)
             row.subtitle_label = subtitle
 
-        box.append(texts)
+        page_icon = getattr(row, "page_icon", None)
+
+        if page_icon:
+            # The card's icon on the left, 16 px, as Windows 11 Settings' HeaderIcon
+            head = Gtk.Box(spacing=16, hexpand=True)
+            icon = Gtk.Image(icon_name=page_icon, valign=Gtk.Align.CENTER)
+            add_css_class(icon, "sd-settings-row-icon")
+            head.append(icon)
+            head.append(texts)
+            box.append(head)
+        else:
+            box.append(texts)
 
         if row.kind == "order":
             # The title above and the control below, full width (D-337): the list on the right was lost

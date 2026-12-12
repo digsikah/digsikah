@@ -1965,3 +1965,5 @@ spinner.sd-inline-spinner { min-width: 16px; min-height: 16px; color: var(--sd-a
 .sd-drop-zone-note { color: var(--sd-t2); }
 /* PowerToys-like page intro: the «Learn more» link lines up with the sentence above it */
 button.sd-link.sd-intro-link { padding: 0; }
+/* Windows 11 Settings: a 16 px icon at the left of every card (HeaderIcon), in the text colour */
+image.sd-settings-row-icon { color: var(--sd-t0); -gtk-icon-size: 16px; }
