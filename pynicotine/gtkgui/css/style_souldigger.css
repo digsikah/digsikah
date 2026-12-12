@@ -1891,3 +1891,22 @@ button.sd-maintab:focus-visible,
 
 /* D-423: the small progress ring next to a line that is waiting (e.g. «Asking for their profile…») */
 spinner.sd-inline-spinner { min-width: 16px; min-height: 16px; color: var(--sd-accent); }
+
+/* D-424: the selectors of options (Theme, Downloads/Uploads, 7/30 days…) look like the tabs inside a section
+   (D-405), as both are Windows' Segmented control: a soft grey capsule and the chosen piece lighter, with its
+   thin border. In light mode the chosen one used to be greyer than the rest and was hard to tell */
+.sd-segmented:not(.sd-selector-bar) {
+    padding: 2px;
+    border-radius: 6px;
+    border-spacing: 2px;
+    box-shadow: none;
+    background-color: color-mix(in srgb, var(--sd-t00) 5%, transparent);
+}
+.sd-segmented:not(.sd-selector-bar) > button { border-radius: 4px; }
+.sd-segmented:not(.sd-selector-bar) > button:checked,
+.sd-segmented:not(.sd-selector-bar) > button:checked:hover {
+    color: var(--sd-t00);
+    background-image: none;
+    background-color: var(--sd-ctl);
+    box-shadow: 0 0 0 1px var(--sd-ctl-stroke), 0 1px 2px rgba(0, 0, 0, 0.12);
+}
