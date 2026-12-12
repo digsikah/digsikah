@@ -219,6 +219,10 @@ class SouldiggerChrome:
         if getattr(self, "copied_toast", None) is not None:
             self.copied_toast.destroy()
 
+        if getattr(self, "transfers_progress_timer_id", None):
+            GLib.source_remove(self.transfers_progress_timer_id)
+            self.transfers_progress_timer_id = None
+
         if self._timer_id is not None:
             GLib.source_remove(self._timer_id)
             self._timer_id = None
@@ -397,6 +401,34 @@ class SouldiggerChrome:
 
         return True
 
+    def _update_transfers_progress(self):
+        """The pie on the Transfers tab (D-456): bytes received of the downloads that are on their way."""
+
+        from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
+
+        done = total = 0
+
+        if core.downloads is not None:
+            for transfer in core.downloads.transfers.values():
+                if transfer.status == TransferStatus.TRANSFERRING and transfer.size:
+                    done += min(transfer.current_byte_offset or 0, transfer.size)
+                    total += transfer.size
+
+        step = round(done * 20 / total) * 5 if total else None
+
+        if step != self.transfers_progress_step:
+            if self.transfers_progress_step is not None:
+                self.transfers_progress.remove_css_class(f"sd-p{self.transfers_progress_step}")
+
+            if step is not None:
+                add_css_class(self.transfers_progress, f"sd-p{step}")
+                self.transfers_progress.set_tooltip_text(_("Downloading: %s %%") % step)
+
+            self.transfers_progress.set_visible(step is not None)
+            self.transfers_progress_step = step
+
+        return True
+
     def apply_compact(self, is_compact):
         """Below 1008 px, as Windows 11 apps: the top tabs keep their icon (the name goes to the tooltip),
         and the card on the right of a private chat hides by itself, without changing your choice."""
@@ -440,6 +472,12 @@ class SouldiggerChrome:
             content.append(label_widget)
             self.group_labels[group_id] = label_widget
 
+            if group_id == "transfers":
+                # D-456: how far the downloads have got, while some are on their way
+                self.transfers_progress = Gtk.Box(visible=False, valign=Gtk.Align.CENTER, can_target=False)
+                add_css_class(self.transfers_progress, "sd-tab-progress")
+                content.append(self.transfers_progress)
+
             badge = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
             add_css_class(badge, "sd-badge")
             content.append(badge)
@@ -458,6 +496,8 @@ class SouldiggerChrome:
         add_drop_target(self.window.downloads_page)
 
         self.update_tab_order()
+        self.transfers_progress_step = None
+        self.transfers_progress_timer_id = GLib.timeout_add_seconds(1, self._update_transfers_progress)
 
         end_box = Gtk.Box(spacing=2, hexpand=True, halign=Gtk.Align.END, valign=Gtk.Align.CENTER)
         add_css_class(end_box, "sd-tabrow-end")

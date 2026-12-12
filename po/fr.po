@@ -15487,6 +15487,10 @@ msgstr "Tab"
 msgid "Del"
 msgstr "Suppr"
 
+#, python-format
+msgid "Downloading: %s %%"
+msgstr "Téléchargement : %s %%"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."
