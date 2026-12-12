@@ -337,7 +337,7 @@ class Transfers:
         if not self.window.application.isolated_mode:
             self.popup_menu.add_items(
                 ("#" + "open_file", self.on_open_file),
-                ("#" + _("Open Folder"), self.on_open_file_manager),
+                ("#" + _("Open folder"), self.on_open_file_manager),
                 ("", None)
             )
 
@@ -345,24 +345,24 @@ class Transfers:
         is_downloads = (type(self).__name__ == "Downloads")
         self.popup_menu.add_items(
             ("#" + (_("Pause") if is_downloads else _("Abort")), self.on_abort_transfer),
-            ("#" + (_("Try Again") if is_downloads else _("Retry")), self.on_retry_transfer)
+            ("#" + (_("Try again") if is_downloads else _("Retry")), self.on_retry_transfer)
         )
 
         if is_downloads:
-            self.popup_menu.add_items(("#" + _("Find Another Source"), self._on_sd_find_another_source))
+            self.popup_menu.add_items(("#" + _("Find another source"), self._on_sd_find_another_source))
 
         self.sd_popup_menu_clear = PopupMenu(self.window.application)
         self.sd_popup_menu_clear.add_items(
-            ("#" + _("The Finished Ones"), self.on_clear_finished),  # pylint: disable=no-member
-            ("#" + _("The Failed Ones"), self._on_sd_clear_failed),
-            *((("#" + _("The Paused Ones"), self.on_clear_paused),) if is_downloads else ()),
+            ("#" + _("All finished"), self.on_clear_finished),  # pylint: disable=no-member
+            ("#" + _("All failed"), self._on_sd_clear_failed),
+            *((("#" + _("All paused"), self.on_clear_paused),) if is_downloads else ()),
             ("", None),
             ("#" + _("Everything…"), self.on_try_clear_all)  # pylint: disable=no-member
         )
         self.sd_popup_menu_clear.update_model()
 
         self.popup_menu.add_items(
-            ("#" + _("Remove From List"), self.on_remove_transfer),
+            ("#" + _("Remove from list"), self.on_remove_transfer),
             ("", None),
             ("#" + _("Copy Link"), self.on_copy_file_url),
             (">" + _("Clear"), self.sd_popup_menu_clear),
@@ -370,7 +370,7 @@ class Transfers:
             ("@", self.popup_menu_users)
         )
         self.popup_menu.update_model()
-        self.popup_menu.set_accel_label(_("Remove From List"), "Delete")
+        self.popup_menu.set_accel_label(_("Remove from list"), "Delete")
 
         if not self.window.application.isolated_mode:
             self.popup_menu.set_accel_label("open_file", "Return")
@@ -487,15 +487,15 @@ class Transfers:
 
         if type(self).__name__ == "Downloads":
             # As in the mockup, also for failed downloads (Resume is for paused ones)
-            buttons.append(("sd-retry-symbolic", _("_Try Again"), self.on_retry_transfer))
+            buttons.append(("sd-retry-symbolic", _("_Try again"), self.on_retry_transfer))
 
         if not self.window.application.isolated_mode:
-            buttons.append(("sd-folder-open-symbolic", _("_Open Folder"), self.on_open_file_manager))
+            buttons.append(("sd-folder-open-symbolic", _("_Open folder"), self.on_open_file_manager))
 
         buttons += [
             None,
             ("sd-remove-symbolic", _("_Remove"), self.on_remove_transfer),
-            ("sd-clear-symbolic", _("Clear _Finished"), self.on_clear_finished)  # pylint: disable=no-member
+            ("sd-clear-symbolic", _("Clear _finished"), self.on_clear_finished)  # pylint: disable=no-member
         ]
 
         for button_data in buttons:
@@ -827,7 +827,7 @@ class Transfers:
             "all": len(albums),
             "incomplete": len(incomplete)
         }
-        labels = {"all": _("All"), "incomplete": _("Incomplete Albums")}
+        labels = {"all": _("All"), "incomplete": _("Incomplete albums")}
 
         for show_id, chip in self.sd_show_chips.items():
             text = f"{labels[show_id]}  {humanize(counts[show_id])}"
@@ -862,7 +862,7 @@ class Transfers:
 
         if self._count_missing(transfers):
             # Neutral button with a magnifier, as in the mockup (PC review M9)
-            return _("Find Missing"), "sd-row-neutral", "sd-search-symbolic"
+            return _("Find missing"), "sd-row-neutral", "sd-search-symbolic"
 
         return "", None
 
@@ -1068,7 +1068,7 @@ class Transfers:
             is_flac = transfer.virtual_path.lower().endswith(".flac")
 
             if result == "suspect":
-                return _("FLAC suspect")
+                return _("Suspicious FLAC")
 
             if result == "broken":
                 return _("Broken file")
@@ -1812,7 +1812,7 @@ class Transfers:
 
         popup.add_items(
             ("", None),
-            ("#" + (_("Select All Their Transfers")
+            ("#" + (_("Select all their transfers")
              if SOULDIGGER_THEME_ENABLED else _("Select User's Transfers")), self.on_select_user_transfers, user)
         )
         popup.update_model()
@@ -1957,8 +1957,8 @@ class Transfers:
 
         for label, enabled in (
             (_("Pause") if is_downloads else _("Abort"), bool(statuses & running)),
-            (_("Try Again") if is_downloads else _("Retry"), bool(statuses - running - finished)),
-            (_("Find Another Source"), bool(statuses - finished)),
+            (_("Try again") if is_downloads else _("Retry"), bool(statuses - running - finished)),
+            (_("Find another source"), bool(statuses - finished)),
             # Only finished downloads can be opened; an album header opens its folder instead
             ("open_file", not is_downloads or bool(statuses & finished))
         ):

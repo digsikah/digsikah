@@ -604,7 +604,7 @@ class Application:
         buttons = [
             ("cancel", _("_No")),
             ("quit", _("_Quit")),
-            ("run_background", _("_Run in Background"))
+            ("run_background", _("_Stay in the tray"))
         ]
 
         OptionDialog(
@@ -1158,13 +1158,13 @@ class Application:
         if SOULDIGGER_THEME_ENABLED:
             OptionDialog(
                 application=self,
-                title=_("Souldigger Has to Close"),
-                message=_("Something went wrong and Souldigger needs to close. If you tell us, we can fix it: "
-                          "«Report the Error» shows you exactly what would be sent."),
+                title=_("Souldigger has to close"),
+                message=_("Something went wrong and Souldigger needs to close. If you tell us about it, we can fix "
+                          "it: “Report the Error” shows you exactly what would be sent."),
                 long_message=error,
                 buttons=[
                     ("quit", _("_Close Souldigger")),
-                    ("sd_report", _("_Report the Error…"))
+                    ("sd_report", _("_Report the error…"))
                 ],
                 callback=self._show_critical_error_dialog_response,
                 callback_data=(loop, error)

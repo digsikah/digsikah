@@ -165,9 +165,9 @@ class UsersView:
 
         self.more_menu = PopupMenu(window.application)
         self.more_menu.add_items(
-            ("#" + _("Send Them a Folder…"), self.on_send_folder),
-            ("#" + _("Copy Username"), self.on_copy_username),
-            ("#" + _("Gift Privileges…"), self.on_gift_privileges)
+            ("#" + _("Send them a folder…"), self.on_send_folder),
+            ("#" + _("Copy username"), self.on_copy_username),
+            ("#" + _("Gift privileges…"), self.on_gift_privileges)
         )
         self.more_menu.update_model()
 
@@ -266,9 +266,9 @@ class UsersView:
         group_button = None
 
         for view_id, title in (
-            ("following", _("I Follow")),
+            ("following", _("I follow")),
             ("suggestions", _("Suggestions")),
-            ("banned", _("Banned People"))
+            ("banned", _("Banned people"))
         ):
             button = Gtk.ToggleButton(label=title, group=group_button, active=(view_id == self.view_id))
             add_css_class(button, "sd-view-tab")
@@ -300,14 +300,14 @@ class UsersView:
         self.me_avatar = _label("", css_classes=("sd-avatar", "sd-avatar-small"), xalign=0.5, ellipsize=False)
         self.me_avatar.set_valign(Gtk.Align.CENTER)
         me_content.append(self.me_avatar)
-        me_content.append(Gtk.Label(label=_("My Profile")))
+        me_content.append(Gtk.Label(label=_("My profile")))
         me_button.set_child(me_content)
         me_button.connect("clicked", lambda *_args: self.show_own_profile())
         toolbar.append(me_button)
         self._update_me_button()
 
         # The page's main action, in the accent colour (one per page, D-360)
-        follow_button = _icon_button("sd-person-add-symbolic", _("Follow Someone"),
+        follow_button = _icon_button("sd-person-add-symbolic", _("Follow someone"),
                                      css_classes=("suggested-action", "sd-users-follow"))
         follow_button.connect("clicked", self.on_follow_someone)
         toolbar.append(follow_button)
@@ -371,11 +371,11 @@ class UsersView:
         num_news = sum(self._news_counts.values())
 
         self.news_title.set_label(
-            _("News From the People You Follow") if not num_news else
-            ngettext("News From the People You Follow · %(num)s new folder",
-                     "News From the People You Follow · %(num)s new folders", num_news) % {"num": humanize(num_news)})
+            _("News from people you follow") if not num_news else
+            ngettext("News from people you follow · %(num)s new folder",
+                     "News from people you follow · %(num)s new folders", num_news) % {"num": humanize(num_news)})
         self.news_fold_button.set_icon_name("sd-chevron-down-symbolic" if is_folded else "sd-chevron-up-symbolic")
-        self.news_fold_button.set_tooltip_text(_("Show") if is_folded else _("Fold"))
+        self.news_fold_button.set_tooltip_text(_("Expand") if is_folded else _("Collapse"))
 
         while (child := self.news_box.get_first_child()) is not None:
             self.news_box.remove(child)
@@ -385,8 +385,8 @@ class UsersView:
 
         self.news_box.set_visible(bool(rows) and not is_folded)
         self.news_empty.set_visible(not rows and not is_folded)
-        self.news_empty.set_label(_("Nothing new yet. Once a day, while they're connected, we look at the list "
-                                    "of each person you follow and show here the folders they add."))
+        self.news_empty.set_label(_("Nothing new yet. Once a day, while they're online, we check the list of each "
+                                    "person you follow and show the folders they add here."))
 
     def _build_news_item(self, row):
         """A new folder: its name, who and when. A click opens it in Browse."""
@@ -485,7 +485,7 @@ class UsersView:
         self.search_entry.set_placeholder_text({
             "following": _("Search the people you follow"),
             "suggestions": _("Search suggestions"),
-            "banned": _("Search the people you banned")
+            "banned": _("Search the people you've banned")
         }[view_id])
         self.refresh_list()
 
@@ -591,8 +591,8 @@ class UsersView:
         }[self.view_id]()
 
         for index, text in enumerate((
-            _("Person"), _("They Share"), _("You Downloaded"), _("They Downloaded"),
-            _("What the Ban Blocks") if self.view_id == "banned" else _("Relationship"), ""
+            _("Person"), _("They share"), _("You downloaded"), _("They downloaded"),
+            _("What the ban covers") if self.view_id == "banned" else _("Relationship"), ""
         )):
             self.header_labels[index].set_label(text)
 
@@ -616,14 +616,14 @@ class UsersView:
 
         if has_people and query:
             self.empty_icon.set_from_icon_name("sd-search-symbolic")
-            title = _("Nobody matches «%s».") % self.search_entry.get_text().strip()
+            title = _("Nobody matches “%s”.") % self.search_entry.get_text().strip()
             text = ""
 
         elif self.view_id == "following":
             # W-Buides: nobody followed yet
             title = _("You don't follow anyone yet")
-            text = _("You can follow someone from the chat, from search results or from their profile. "
-                     "When someone downloads a lot from you, we'll suggest them in Suggestions.")
+            text = _("You can follow someone from the chat, from search results or from their profile. When someone "
+                     "downloads a lot from you, they'll show up in Suggestions.")
 
         elif self.view_id == "suggestions":
             title = _("No suggestions yet")
@@ -684,7 +684,7 @@ class UsersView:
         parts = []
 
         if groups:
-            parts.append(_("Group «%s»") % groups[0] if len(groups) == 1 else
+            parts.append(_("Group “%s”") % groups[0] if len(groups) == 1 else
                          ngettext("%(num)s group", "%(num)s groups", len(groups)) % {"num": len(groups)})
 
         if has_access:
@@ -727,7 +727,7 @@ class UsersView:
 
         if person is not None and person["notify_status"] or (
                 username in core.buddies.users and core.buddies.users[username].notify_status):
-            bell = Gtk.Image(icon_name="sd-activity-symbolic", tooltip_text=_("Alerts when they connect"))
+            bell = Gtk.Image(icon_name="sd-activity-symbolic", tooltip_text=_("Alert when they come online"))
             add_css_class(bell, "sd-users-bell")
             person_box.append(bell)
 
@@ -861,8 +861,8 @@ class UsersView:
 
         EntryDialog(
             application=self.window.application,
-            title=_("Follow Someone"),
-            message=_("Write the username of the person you want to follow."),
+            title=_("Follow someone"),
+            message=_("Enter the username of the person you want to follow."),
             action_button_label=_("_Follow"),
             callback=self.on_follow_someone_response
         ).present()
@@ -935,7 +935,7 @@ class UsersView:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(box, "sd-stat-tile")
         add_css_class(box, "sd-relationship")
-        box.append(_label(_("Your Relationship"), css_classes=("dim-label", "sd-relationship-title")))
+        box.append(_label(_("Your relationship"), css_classes=("dim-label", "sd-relationship-title")))
 
         # Access to locked files
         access_text = _("They have no access to your locked files.")
@@ -968,7 +968,7 @@ class UsersView:
                 groups = sorted(reason for reason in reasons if reason)
 
                 if groups:
-                    access_text = _("They have access because they're in the group «%s».") % "», «".join(groups)
+                    access_text = _("They have access because they're in the group “%s”.") % "», «".join(groups)
                 else:
                     access_text = _("You gave them access yourself.")
 
@@ -978,12 +978,12 @@ class UsersView:
                     access_text += " " + _("No expiry.")
 
             elif group_names:
-                access_text = _("They're in the group «%s», which doesn't open anything yet.") % "», «".join(
+                access_text = _("They're in the group “%s”, which doesn't open anything yet.") % "», «".join(
                     sorted(group_names.values()))
 
         change_button = Gtk.Button(label=_("Change…"), valign=Gtk.Align.CENTER)
         change_button.connect("clicked", self.on_change_access)
-        box.append(self._relationship_row("sd-key-symbolic", _("Access to Locked Files"), access_text,
+        box.append(self._relationship_row("sd-key-symbolic", _("Access to locked files"), access_text,
                                           change_button))
 
         # Ban
@@ -1003,12 +1003,12 @@ class UsersView:
             if ban["expires_at"]:
                 ban_text += " " + _("Until %s.") % GLib.DateTime.new_from_unix_local(ban["expires_at"]).format("%x")
 
-            ban_button = Gtk.Button(label=_("Remove Ban"), valign=Gtk.Align.CENTER)
+            ban_button = Gtk.Button(label=_("Remove ban"), valign=Gtk.Align.CENTER)
             ban_button.connect("clicked", self.on_remove_ban, username)
             title = _("Banned")
         else:
-            ban_text = _("If you ban them, you choose whether they can't download from you, whether you don't "
-                         "want to see their messages, or both. It can be temporary.")
+            ban_text = _("If you ban them, you choose whether to stop them downloading from you, to stop seeing "
+                         "their messages, or both. It can be temporary.")
             ban_button = Gtk.Button(label=_("Ban…"), valign=Gtk.Align.CENTER)
             add_css_class(ban_button, "sd-ban-button")
             ban_button.connect("clicked", self.on_ban, username)

@@ -53,8 +53,8 @@ class GroupsList:
                         margin_start=24, margin_end=24, halign=Gtk.Align.CENTER)
         empty.append(Gtk.Label(label=_("You don't have any groups yet"), css_classes=["heading"]))
         empty.append(Gtk.Label(
-            label=_("A group opens your locked things to several people at once. Make one here, or when "
-                    "you lock something for a group."), wrap=True, max_width_chars=60, justify=2,
+            label=_("A group opens your locked items to several people at once. Create one here, or when you lock "
+                    "something for a group."), wrap=True, max_width_chars=60, justify=2,
             css_classes=["dim-label"]))
         self.list_box.set_placeholder(empty)
 
@@ -115,12 +115,12 @@ class GroupsList:
         if group_grants:
             for grant in group_grants:
                 opens_row.append(self._create_chip(
-                    "sd-lock-symbolic", self.real_name(grant["path"]), _("Stop Opening It to the Group"),
+                    "sd-lock-symbolic", self.real_name(grant["path"]), _("Stop opening it to the group"),
                     self.on_revoke, grant["id"]))
             opens_box.append(opens_row)
         else:
             opens_box.append(_label(
-                _("Nothing yet. Lock something in «Files and Locks» and choose this group."),
+                _("Nothing yet. Lock something in “Files and locks” and choose this group."),
                 css_classes=("dim-label",), wrap=True, hexpand=True))
 
         box.append(opens_box)
@@ -135,9 +135,9 @@ class GroupsList:
 
         for username in members:
             people_row.append(self._create_chip(
-                "sd-person-symbolic", username, _("Remove from Group"), self.on_remove_member, group["id"], username))
+                "sd-person-symbolic", username, _("Remove from group"), self.on_remove_member, group["id"], username))
 
-        add_button = Gtk.Button(label=_("Add Person…"))
+        add_button = Gtk.Button(label=_("Add person…"))
         add_css_class(add_button, "sd-chip")
         add_button.connect("clicked", self.on_add_member, group["id"], group["name"])
         people_row.append(add_button)
@@ -174,8 +174,8 @@ class GroupsList:
 
         EntryDialog(
             application=self.window.application,
-            title=_("New Group"),
-            message=_("Give the group a name, like «Friends» or «Vinyl club»:"),
+            title=_("New group"),
+            message=_("Give the group a name, like “Friends” or “Vinyl club”:"),
             action_button_label=_("_Create"),
             callback=self.on_new_group_response
         ).present()
@@ -195,8 +195,8 @@ class GroupsList:
 
         EntryDialog(
             application=self.window.application,
-            title=_("Rename Group"),
-            message=_("New name for «%s»:") % name,
+            title=_("Rename group"),
+            message=_("New name for “%s”:") % name,
             default=name,
             action_button_label=_("_Rename"),
             callback=self.on_rename_response,
@@ -227,10 +227,10 @@ class GroupsList:
             application=self.window.application,
             title=_("Delete the Group?"),
             message=ngettext(
-                "«%(group)s» goes away, and its %(num)s person loses what the group opened to them. "
-                "Nothing else changes.",
-                "«%(group)s» goes away, and its %(num)s people lose what the group opened to them. "
-                "Nothing else changes.", num_members) % {"group": name, "num": num_members},
+                "“%(group)s” will be deleted, and its %(num)s member loses what the group opened to them. Nothing "
+                "else changes.",
+                "“%(group)s” will be deleted, and its %(num)s members lose what the group opened to them. Nothing "
+                "else changes.", num_members) % {"group": name, "num": num_members},
             buttons=[("cancel", _("_Cancel")), ("ok", _("Delete"))],
             destructive_response_id="ok",
             callback=on_response
@@ -242,8 +242,8 @@ class GroupsList:
 
         EntryDialog(
             application=self.window.application,
-            title=_("Add Person to «%s»") % name,
-            message=_("Write their username:"),
+            title=_("Add person to “%s”") % name,
+            message=_("Enter their username:"),
             action_button_label=_("_Add"),
             callback=self.on_add_member_response,
             callback_data=group_id

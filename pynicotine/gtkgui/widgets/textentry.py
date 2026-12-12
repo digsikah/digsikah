@@ -100,7 +100,7 @@ class MessageEntry:
         add_css_class(self.container, "sd-composer")
         add_css_class(self.widget, "sd-composer-entry")
 
-        attach_button = Gtk.Button(icon_name="sd-attach-symbolic", tooltip_text=_("Send Them a Folder…"),
+        attach_button = Gtk.Button(icon_name="sd-attach-symbolic", tooltip_text=_("Send them a folder…"),
                                    valign=Gtk.Align.CENTER, visible=attach_callback is not None)
         attach_button.connect("clicked", self._on_sd_attach)
 
@@ -133,7 +133,7 @@ class MessageEntry:
 
         self.sd_reply_label = Gtk.Label(xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(self.sd_reply_label, "sd-t2")
-        close_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Cancel Reply"),
+        close_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Cancel reply"),
                                   valign=Gtk.Align.CENTER)
         add_css_class(close_button, "flat")
         close_button.connect("clicked", lambda *_args: self.clear_reply())
@@ -273,7 +273,7 @@ class MessageEntry:
 
         if SOULDIGGER_THEME_ENABLED and self.send_message_callback is not None and entity:
             # «Write to indie… Type @ to mention someone», as in the mockup (only in rooms, D-107)
-            placeholder = _("Write to %s…") % entity
+            placeholder = _("Message %s…") % entity
 
             if entity in core.chatrooms.joined_rooms:
                 placeholder += " " + _("Type @ to mention someone")

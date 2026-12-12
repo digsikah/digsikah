@@ -33,6 +33,9 @@ TOP_DOWNLOADERS = 15
 SEARCHED_LIKES = 10
 SEARCH_INTERVAL = 45     # seconds between two background searches
 SEARCH_LIFETIME = 60     # seconds a background search keeps collecting answers
+# A popular artist brings thousands of answers in a minute: enough people, then the search stops (PC test, 12-12)
+MAX_USERS_PER_SEARCH = 100
+MAX_PEOPLE = 50
 
 
 def _normalize(name):
@@ -91,6 +94,11 @@ def _get_own_library():
     return artists, albums
 
 
+def _capitalize(name):
+    """Each word with a capital («chase & status» → «Chase & Status»), for a like whose spelling we don't know."""
+    return " ".join(word[:1].upper() + word[1:] for word in name.split())
+
+
 def _create_wrap_box():
     """Chips one after the other, wrapping to the next line (a FlowBox spreads them out)."""
 
@@ -129,6 +137,8 @@ class DiscoverPage:
         self._likes_to_search = []
         self._hidden_searches = {}      # token: like
         self._search_timer_id = None
+        self._merge_timer_id = None
+        self._search_users = {}         # token: usernames that answered
 
         # IconNotebook shows and hides the first child of a page
         self.container = Gtk.Box()
@@ -179,7 +189,7 @@ class DiscoverPage:
 
         refresh_content = Gtk.Box(spacing=8)
         refresh_content.append(Gtk.Image(icon_name="sd-retry-symbolic"))
-        refresh_content.append(Gtk.Label(label=_("Look Again")))
+        refresh_content.append(Gtk.Label(label=_("Look again")))
         self.refresh_button = Gtk.Button(child=refresh_content, valign=Gtk.Align.CENTER,
                                          tooltip_text=_("Ask Soulseek again for people with your tastes"))
         self.refresh_button.connect("clicked", self.on_refresh)
@@ -187,8 +197,8 @@ class DiscoverPage:
 
         tastes_row = Gtk.Box(spacing=8)
         tastes_label = Gtk.Label(label=_("Your tastes:"), valign=Gtk.Align.START, margin_top=0, margin_end=4,
-                                 tooltip_text=_("Your «Likes» on Soulseek. At first they are the artists you share "
-                                                "most; add or remove what you want."))
+                                 tooltip_text=_("Your Soulseek “Likes”. At first, they're the artists you share "
+                                                "most; add or remove whatever you want."))
         add_css_class(tastes_label, "sd-t2")
         tastes_row.append(tastes_label)
 
@@ -207,7 +217,7 @@ class DiscoverPage:
         # Left: similar people
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=340, hexpand=False)
         add_css_class(left, "sd-card")
-        title = Gtk.Label(label=_("People With Similar Tastes"), xalign=0, margin_start=12, margin_end=12,
+        title = Gtk.Label(label=_("People with similar tastes"), xalign=0, margin_start=12, margin_end=12,
                           margin_top=12, margin_bottom=8)
         add_css_class(title, "sd-profile-card-title")
         left.append(title)
@@ -221,8 +231,8 @@ class DiscoverPage:
         left.append(scrolled)
 
         note = Gtk.Label(
-            label=_("You don't need to follow anyone: click anyone to see what they have. When you pick someone, "
-                    "we ask for their list and compare it with yours, as when you browse them."),
+            label=_("You don't need to follow anyone: click someone to see what they have. When you pick someone, we "
+                    "ask for their list and compare it with yours, just like when you browse their folders."),
             wrap=True, max_width_chars=40, xalign=0, margin_start=12, margin_end=12, margin_top=8,
             margin_bottom=12)
         add_css_class(note, "sd-t2")
@@ -351,8 +361,7 @@ class DiscoverPage:
             chip = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
             add_css_class(chip, "sd-chip")
             # Not among your artists either: at least each word with a capital («chase & status»)
-            chip.append(Gtk.Label(label=names.get(item) or " ".join(word[:1].upper() + word[1:]
-                                                                    for word in item.split())))
+            chip.append(Gtk.Label(label=names.get(item) or _capitalize(item)))
             remove_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Remove"))
             add_css_class(remove_button, "flat")
             add_css_class(remove_button, "sd-chip-remove")
@@ -539,6 +548,7 @@ class DiscoverPage:
             core.search.remove_hidden_search(token)
 
         self._hidden_searches.clear()
+        self._search_users.clear()
         self._likes_to_search.clear()
 
     def _search_next_like(self):
@@ -558,6 +568,8 @@ class DiscoverPage:
 
     def _end_search(self, token):
 
+        self._search_users.pop(token, None)
+
         if self._hidden_searches.pop(token, None) is not None:
             core.search.remove_hidden_search(token)
 
@@ -575,10 +587,28 @@ class DiscoverPage:
         if like is None or username == core.users.login_username:
             return
 
+        users = self._search_users.setdefault(msg.token, set())
+        users.add(username)
+
         num_files = len(msg.public_files) + len(msg.private_files)
         matches = self.artist_matches.setdefault(username, {})
         matches[like] = matches.get(like, 0) + num_files
+
+        if len(users) >= MAX_USERS_PER_SEARCH:
+            # Enough: the network stops reading more answers to it
+            self._hidden_searches.pop(msg.token, None)
+            self._search_users.pop(msg.token, None)
+            core.search.remove_hidden_search(msg.token)
+
+        # The list is redone at most every 2 s, not at each of the hundreds of answers
+        if self._merge_timer_id is None:
+            self._merge_timer_id = GLib.timeout_add(2000, self._on_merge_timer)
+
+    def _on_merge_timer(self):
+
+        self._merge_timer_id = None
         self._merge_people()
+        return False
 
     def _merge_people(self):
         """Everyone found, best first: each of your artists they share counts most, then how much they download
@@ -596,7 +626,12 @@ class DiscoverPage:
             scores[username] = scores.get(username, 0) + min(count, 9)
 
         scores.pop(core.users.login_username, None)
-        self.similar_users = sorted(scores.items(), key=lambda item: -item[1])[:50]
+        ranked = sorted(scores.items(), key=lambda item: -item[1])
+
+        # Those who download from you always keep their place, however many share your artists
+        kept = [item for item in ranked if item[0] in self.downloaders]
+        others = [item for item in ranked if item[0] not in self.downloaders][:max(MAX_PEOPLE - len(kept), 0)]
+        self.similar_users = sorted(kept + others, key=lambda item: -item[1])
 
         if self.similar_users:
             self._nobody_found = False
@@ -607,7 +642,7 @@ class DiscoverPage:
 
         if core.users.login_status == UserStatus.OFFLINE:
             self._set_empty(self.people_empty, _("You're not connected"),
-                            _("When you're connected, here you'll see people with tastes like yours."))
+                            _("When you're connected, you'll see people with tastes like yours here."))
 
         elif not config.sections["interests"]["likes"]:
             self._set_empty(self.people_empty, _("Tell us what you like"),
@@ -677,14 +712,16 @@ class DiscoverPage:
                 names = config.sections["souldigger"]["likes_names"]
                 badge.set_text(ngettext("%s of your artists", "%s of your artists", len(matches))
                                % humanize(len(matches)))
-                reason = _("Shares %s") % ", ".join(names.get(like, like) for like in list(matches)[:4])
+                # «Parov Stelar» as on the chips, not «parov stelar» (PC review T7)
+                reason = _("Shares %s") % ", ".join(
+                    names.get(like) or _capitalize(like) for like in list(matches)[:4])
 
             elif num_downloads:
                 badge.set_text(_("Downloads from you"))
                 reason = ngettext("Has downloaded %s file from you", "Has downloaded %s files from you",
                                   num_downloads) % humanize(num_downloads)
             else:
-                badge.set_text(_("By «Likes»"))
+                badge.set_text(_("By “Likes”"))
                 reason = _("Likes some of the same things as you")
 
             top.append(badge)
@@ -720,11 +757,14 @@ class DiscoverPage:
         self.view_tabs.set_visible(False)
 
         if not has_person:
-            self.person_name.set_text(_("Pick someone on the left"))
-            self.person_reason.set_text(_("You'll see what they have that you don't, and what you have in common."))
+            # The standard empty screen, nothing on top (PC review V5)
+            self.person_name.set_visible(False)
+            self.person_reason.set_visible(False)
             self._fill_folders()
             return
 
+        self.person_name.set_visible(True)
+        self.person_reason.set_visible(True)
         self.person_name.set_text(username)
 
         if username not in self.libraries and username not in self.requested:
@@ -799,7 +839,7 @@ class DiscoverPage:
                     item["reason"] = _("You like %s") % artist
                     item["order"] = 0
                 elif artist_key and artist_key in own_artists:
-                    item["reason"] = _("By %s, whom you also share") % artist
+                    item["reason"] = _("By %s, an artist you also share") % artist
                     item["order"] = 1
                     common_artists.setdefault(artist_key, artist)
                 else:
@@ -821,7 +861,8 @@ class DiscoverPage:
         username = self.selected_username
 
         if username is None:
-            self._set_empty(self.folders_empty, "", "")
+            self._set_empty(self.folders_empty, _("Pick someone on the left"),
+                            _("You'll see what they have that you don't, and what you have in common."))
             return
 
         if username not in self.libraries:
@@ -833,7 +874,7 @@ class DiscoverPage:
         comparison = self.comparisons.get(username)
 
         if comparison is None:
-            self.person_reason.set_text(_("We couldn't get their list. They may be offline or not accept "
+            self.person_reason.set_text(_("We couldn't get their list. They may be offline or not accepting "
                                           "connections."))
             self._set_empty(self.folders_empty, _("We couldn't get their list"),
                             _("They may be offline. Try again later."))
@@ -845,10 +886,10 @@ class DiscoverPage:
         if common_artists:
             self.person_reason.set_text(_("You both have %s.") % ", ".join(common_artists[:5]))
         else:
-            self.person_reason.set_text(_("You don't share the same artists yet: a good place to discover."))
+            self.person_reason.set_text(_("You don't share any artists yet: a good place to discover something new."))
 
         for view, (_button, label, count) in self.view_buttons.items():
-            label.set_text(_("Only %s Has It") % username if view == "only" else _("In Common"))
+            label.set_text(_("Only %s has it") % username if view == "only" else _("In common"))
             count.set_text(humanize(len(comparison[view])))
 
         items = comparison[self.view]
@@ -900,7 +941,7 @@ class DiscoverPage:
             return row
 
         if item["locked"]:
-            button = Gtk.Button(label=_("Request Access"), valign=Gtk.Align.CENTER)
+            button = Gtk.Button(label=_("Request access"), valign=Gtk.Align.CENTER)
             add_css_class(button, "sd-row-request")
         else:
             content = Gtk.Box(spacing=6)

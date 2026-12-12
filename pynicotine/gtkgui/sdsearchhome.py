@@ -68,12 +68,12 @@ class SearchHome:
 
         header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         header.append(_label(_("Search for an artist, a record or a song"), css_classes=("sd-browse-home-title",)))
-        header.append(_label(_("Write what you're looking for above. Your last searches and your wishes are "
-                               "here, one click away."), css_classes=("sd-t2",), wrap=True))
+        header.append(_label(_("Type what you're looking for above. Your recent searches and your wishes are here, "
+                               "one click away."), css_classes=("sd-t2",), wrap=True))
         content.append(header)
 
         # Last searches, as chips
-        self.recent_card, recent_title_row = self._card(_("Recent Searches"))
+        self.recent_card, recent_title_row = self._card(_("Recent searches"))
         self.clear_button = _link(_("Clear"), self.on_clear_history)
         self.clear_button.set_tooltip_text(_("Forget your search history"))
         recent_title_row.append(self.clear_button)
@@ -145,7 +145,7 @@ class SearchHome:
             search_button.connect("clicked", self.on_search_again, term)
             chip.append(search_button)
 
-            remove_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Remove from History"),
+            remove_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Remove from history"),
                                        valign=Gtk.Align.CENTER)
             add_css_class(remove_button, "flat")
             add_css_class(remove_button, "sd-search-home-chip-remove")
@@ -179,15 +179,15 @@ class SearchHome:
             self.found_list.remove(child)
 
         if not wishes:
-            summary = _("Note down the records you can't find. We'll keep searching for them every few minutes, "
-                        "and tell you when they show up.")
+            summary = _("Add the records you can't find. We'll keep searching for them every few minutes and let you "
+                        "know when they show up.")
 
         elif found:
             summary = ngettext("%(num)s wish found, waiting for you:", "%(num)s wishes found, waiting for you:",
                                len(found)) % {"num": humanize(len(found))}
         else:
-            summary = ngettext("%(num)s wish still searched for. Nothing found yet.",
-                               "%(num)s wishes still searched for. Nothing found yet.",
+            summary = ngettext("Still searching for %(num)s wish. Nothing found yet.",
+                               "Still searching for %(num)s wishes. Nothing found yet.",
                                num_pending) % {"num": humanize(num_pending)}
 
         self.wishes_summary.set_text(summary)

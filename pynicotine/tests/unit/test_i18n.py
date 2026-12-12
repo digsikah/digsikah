@@ -118,6 +118,9 @@ class I18nTest(TestCase):
         )
         offending = []
 
+        english = {msgid: msgstr for _sources, msgid, msgstr in self._read_po_entries(
+            os.path.join(BASE_PATH, "po", "en.po")) if msgstr}
+
         for language, _name in OFFERED_LANGUAGES:
             # English (D-389) is the source text itself: the texts of any .po, with their msgid as the translation
             po_language = "ca" if language == "en" else language
@@ -126,7 +129,8 @@ class I18nTest(TestCase):
                 sources, msgid, msgstr = entry
 
                 if language == "en":
-                    msgstr = msgid
+                    # Shown as written in the code, or as po/en.po adapts it (D-392)
+                    msgstr = english.get(msgid, msgid)
 
                 if "Nicotine" not in msgstr:
                     continue
@@ -194,6 +198,122 @@ class I18nTest(TestCase):
                             offending.append((relative_path, element.tag, " ".join(texts).strip()))
 
         self.assertFalse(offending, offending)
+
+    def test_english_sentence_case(self):
+        """Souldigger (D-392): English is written as Windows 11 writes it, with sentence-style
+        capitalization: «Add folder», not «Add Folder». A text in title case has to be either rewritten
+        in the code (our own texts) or adapted in po/en.po (texts inherited from Nicotine+)."""
+
+        english = {}
+
+        for entry in self._read_po_texts(os.path.join(BASE_PATH, "po", "en.po")):
+            for key, value in entry.items():
+                if key.startswith("msgstr") and value:
+                    english[entry["msgid_plural"] if key == "msgstr[1]" else entry["msgid"]] = value
+
+        offending = []
+
+        for entry in self._read_po_texts(os.path.join(BASE_PATH, "po", "nicotine.pot")):
+            if entry["sources"] <= {"pynicotine/networkfilter.py"}:
+                # Country names
+                continue
+
+            for key in ("msgid", "msgid_plural"):
+                text = entry.get(key)
+
+                if not text:
+                    continue
+
+                shown = english.get(text, text)
+
+                if self._is_title_case(shown):
+                    offending.append(shown)
+
+        self.assertFalse(offending, offending)
+
+    # Words that keep their capital letter inside a text: names, and the main sections of Souldigger
+    KEEP_CAPITALIZED = {
+        "Souldigger", "Soulseek", "Soulseek's", "SoulseekQt", "Nicotine", "Nicotine+", "GitHub", "Windows",
+        "Mac", "Linux", "Apple", "Microsoft", "Google", "Drive", "OneDrive", "Dropbox", "Discogs", "Bandcamp",
+        "Sponsors", "English", "I", "I'll", "Wi", "Fi", "Ctrl", "Alt", "Shift", "Enter", "Esc", "Up", "Left",
+        "Right", "Down", "Search", "Transfers", "Downloads", "Uploads", "Chat", "Browse", "Users", "Wishes",
+        "Settings", "Help", "Discover", "Statistics", "Activity", "Debug", "Audioscrobbler", "Jan", "Feb", "Mar",
+        "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat",
+        "Sun", "January", "February", "March", "April", "June", "July", "August", "September", "October",
+        "November", "December", "Vorbis", "Picard", "Opus"
+    }
+
+    # Texts that name a section on purpose: «In Shared folders», «open Access requests»
+    ALLOWED_TITLE_TEXTS = {"In Shared folders", "%s · open Access requests"}
+
+    @classmethod
+    def _is_title_case(cls, text):
+        """A short label (no full sentence) with an inner word in capitals that isn't a name. Each part
+        after «:», «·», «›» or «→» starts again, and quoted names (“Likes”) don't count."""
+
+        import re
+
+        if (text in cls.ALLOWED_TITLE_TEXTS or text.startswith("[Debug]") or "I/O" in text
+                or re.search(r"[.!?]\s|[.!?]$", text.replace("…", ""))):
+            return False
+
+        words = re.findall(r"[A-Za-z0-9][A-Za-z0-9'’+.]*", text)
+
+        if len(words) < 2 or len(words) > 10:
+            return False
+
+        for part in re.split(r"[:·›→]|“[^”]*”", text):
+            for word in re.findall(r"[A-Za-z0-9][A-Za-z0-9'’+.]*", part)[1:]:
+                core = word.strip("'’.")
+
+                if not core[:1].isupper() or core in cls.KEEP_CAPITALIZED or ".fm" in core:
+                    continue
+
+                if len(core) > 1 and (core.isupper() or any(letter.isupper() or letter.isdigit()
+                                                            for letter in core[1:])):
+                    # FLAC, MP3, F1, UPnP, McDonald…
+                    continue
+
+                return True
+
+        return False
+
+    @staticmethod
+    def _read_po_texts(po_path):
+        """Each entry of a .po file as {"sources", "msgid", "msgid_plural", "msgstr", "msgstr[0]"…},
+        without obsolete ones."""
+
+        import ast
+
+        entries = []
+        entry = {"sources": set()}
+        current = None
+
+        with open(po_path, encoding="utf-8") as file_handle:
+            for line in (*file_handle, ""):
+                line = line.strip()
+
+                if not line:
+                    if "msgid" in entry:
+                        entries.append(entry)
+
+                    entry = {"sources": set()}
+                    current = None
+
+                elif line.startswith("#:"):
+                    entry["sources"].update(reference.rpartition(":")[0] for reference in line[2:].split())
+
+                elif line.startswith("#"):
+                    continue
+
+                elif line.startswith(("msgid", "msgstr")):
+                    current, _separator, text = line.partition(" ")
+                    entry[current] = ast.literal_eval(text)
+
+                elif line.startswith('"') and current:
+                    entry[current] += ast.literal_eval(line)
+
+        return entries
 
     @staticmethod
     def _read_po_entries(po_path):

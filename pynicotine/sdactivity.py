@@ -138,7 +138,7 @@ class Activity:
 
         names = [item["name"] or os.path.basename(item["path"]) for item in db.get_access_request_items(request_id)]
         core.notifications.show_notification(
-            _("Wants «%s»") % ", ".join(names) if names else "",
+            _("Wants “%s”") % ", ".join(names) if names else "",
             title=_("%s asks you for access") % request["username"], target=make_target("requests"))
 
     def _wish_found(self, query):
@@ -148,14 +148,14 @@ class Activity:
         self.add("wish", query=query, users=num_users)
 
         if is_kind_enabled("wish") and not is_do_not_disturb():
-            core.notifications.show_notification(query, title=_("Wish Found"), target=make_target("wishes"))
+            core.notifications.show_notification(query, title=_("Wish found"), target=make_target("wishes"))
 
     def _wish_downloaded(self, query):
 
         self.add("wish_done", query=query)
 
         if is_kind_enabled("done") and not is_do_not_disturb():
-            core.notifications.show_download_notification(query, title=_("Wish Downloaded"))
+            core.notifications.show_download_notification(query, title=_("Wish downloaded"))
 
     def _folder_download_finished(self, folder_path):
         self.add("done", folder=os.path.basename(folder_path.rstrip("\\/")) or folder_path, path=folder_path)
@@ -203,4 +203,4 @@ class Activity:
             # A denied upload isn't in Uploads: their card, where you can let them through or ban them
             core.notifications.show_notification(
                 _("%(user)s only shares %(num)s files: uploads denied") % {"user": username, "num": num_files},
-                title=_("Leecher Blocked"), target=make_target("person", username))
+                title=_("Leecher blocked"), target=make_target("person", username))

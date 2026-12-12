@@ -511,5 +511,5 @@ class Privacy:
 
         if is_kind_enabled("version") and not is_do_not_disturb() and core.notifications is not None:
             core.notifications.show_notification(
-                _("Souldigger %s is out. It doesn't install by itself.") % tag_name, title=_("New Version"),
+                _("Souldigger %s is out. It doesn't install on its own.") % tag_name, title=_("New version"),
                 target=make_target("url", url))

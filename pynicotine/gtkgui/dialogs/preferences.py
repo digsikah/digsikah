@@ -343,7 +343,7 @@ class DownloadsPage:
             container=self.sent_files_permission_container,
             items=(
                 (_("No one"), 0),
-                (_("People in Your Groups"), 3)   # Souldigger (D-260)
+                (_("People in your groups"), 3)   # Souldigger (D-260)
             )
         )
 

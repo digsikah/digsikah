@@ -1367,7 +1367,7 @@ button.sd-users-news-item:hover { background-color: var(--sd-hover); }
 image.sd-users-news-icon { color: var(--sd-accent); }
 label.sd-users-news-name { color: var(--sd-t00); }
 label.sd-users-news-count { color: var(--sd-accent); font-size: var(--sd-fs-small); }
-.sd-avatar.sd-avatar-small { min-width: 20px; min-height: 20px; font-size: 11px; }
+.sd-avatar.sd-avatar-small { min-width: 20px; min-height: 20px; font-size: var(--sd-fs-small); }
 image.sd-users-mark { color: var(--sd-accent); }
 image.sd-users-bell { color: var(--sd-t2); -gtk-icon-size: 12px; }
 button.sd-users-follow { min-height: 32px; }
@@ -1577,7 +1577,7 @@ notebook.sd-search-tabs > header > tabs > tab button:hover { background-color: v
 label.sd-profile-card-title { font-weight: 600; color: var(--sd-t00); }
 label.sd-profile-value { font-weight: 600; color: var(--sd-t00); }
 .sd-profile-tile { padding: 12px 16px; }
-label.sd-profile-tile-value { font-size: 24px; font-weight: 600; color: var(--sd-t00); }
+label.sd-profile-tile-value { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 label.sd-profile-tile-value.sd-profile-red { color: var(--sd-red); }
 .sd-profile-picture { border-radius: 4px; }
 .sd-status-dot.sd-status-away { background-color: var(--sd-away); }
@@ -1651,7 +1651,7 @@ label.sd-me-initial {
     min-width: 22px;
     min-height: 22px;
     border-radius: 11px;
-    font-size: 11px;
+    font-size: var(--sd-fs-small);
     font-weight: 600;
     color: var(--sd-accent);
     background-color: var(--sd-l1);
@@ -1792,3 +1792,14 @@ notebook.sd-search-tabs > header button.sd-search-add { min-height: 24px; min-wi
     background-repeat: no-repeat;
 }
 .sd-selector-bar > button.sd-view-tab:first-child { margin-left: -12px; }  /* the text starts at the edge */
+
+/* D-391 (triat per en Víctor): les pestanyes de dins de les seccions es marquen
+   només amb el text, com el Pivot de Windows. La triada en blanc i semibold, les altres en gris. L'accent i
+   la ratlleta queden només per a la navegació de dalt, perquè els dos nivells no es confonguin */
+.sd-selector-bar > button.sd-view-tab:checked,
+.sd-selector-bar > button.sd-view-tab:checked:hover {
+    color: var(--sd-t00);
+    font-weight: 600;
+    background-image: none;
+}
+.sd-selector-bar > button.sd-view-tab:checked:hover { background-color: var(--sd-hover); }

@@ -1479,7 +1479,7 @@ def format_quality(basename, attributes, markup=False):
     if attributes is not None:
         if attributes.bit_depth and attributes.sample_rate:
             high_resolution = attributes.bit_depth >= 24
-            quality = _("%(bits)s bits · %(rate)s kHz") % {
+            quality = _("%(bits)s-bit · %(rate)s kHz") % {
                 "bits": attributes.bit_depth,
                 "rate": f"{attributes.sample_rate / 1000:g}".replace(".", get_decimal_separator())}
 

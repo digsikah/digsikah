@@ -88,9 +88,9 @@ class Searches(IconNotebook):
         # Search scope, as in the mockup (D-064)
         self.modes = {
             SearchMode.GLOBAL: _("_Everyone"),
-            SearchMode.BUDDIES: _("_People I Follow"),
-            SearchMode.ROOMS: _("In a _Room"),
-            SearchMode.USER: _("A _User")
+            SearchMode.BUDDIES: _("_People I follow"),
+            SearchMode.ROOMS: _("In a _room"),
+            SearchMode.USER: _("A _user")
         }
 
         mode_menu = PopupMenu(window.application)
@@ -1111,7 +1111,7 @@ class Search:
                 ("#" + "download_folders", self.on_download_folders),
                 ("#" + "download_files_to", self.on_download_files_to),
                 ("", None),
-                ("#" + _("Browse Their Folders"), self.on_browse_folder),
+                ("#" + _("Browse their folders"), self.on_browse_folder),
                 ("#" + _("Copy Link"), self.on_copy_file_url),
                 # The person's menu, the same everywhere (D-332), in «name ›» (see populate_popup_menu_users)
                 ("@", self.popup_menu_users)
@@ -1222,9 +1222,9 @@ class Search:
         for chip_id, label in (
             ("flac", _("FLAC")),
             ("mp3_320", _("MP3 320")),
-            ("free_slot", _("Free Slot")),
-            ("hide_owned", _("Hide What I Have")),
-            ("flac_24", _("FLAC 24 bits"))
+            ("free_slot", _("Free slot")),
+            ("hide_owned", _("Hide what I have")),
+            ("flac_24", _("FLAC 24-bit"))
         ):
             chip = Gtk.ToggleButton(label=label)
             add_css_class(chip, "sd-chip")
@@ -1242,7 +1242,7 @@ class Search:
 
         # In the filters panel: keep these filters as a chip
         save_button = Gtk.Button(
-            label=_("Save as Quick Filter"), valign=Gtk.Align.START, tooltip_text=_("Add a chip with these filters"))
+            label=_("Save as quick filter"), valign=Gtk.Align.START, tooltip_text=_("Add a chip with these filters"))
         add_css_class(save_button, "flat")
         save_button.connect("clicked", self.on_save_quick_filter)
         self.clear_undo_filters_button.get_parent().append(save_button)
@@ -1335,7 +1335,7 @@ class Search:
             parts.append(file_type.upper())
 
         if values.get("sd_hires"):
-            parts.append(_("24 bits"))
+            parts.append(_("24-bit"))
 
         if bitrate:
             parts.append(_("%s kbps") % bitrate)
@@ -1351,9 +1351,9 @@ class Search:
             parts.append("-" + str(values["filterout"]))
 
         for filter_id, label in (
-            ("filterslot", _("Free Slot")),
+            ("filterslot", _("Free slot")),
             ("filterpublic", _("Public")),
-            ("sd_hide_owned", _("Not Mine"))
+            ("sd_hide_owned", _("Not mine"))
         ):
             if values.get(filter_id):
                 parts.append(label)
@@ -1434,9 +1434,9 @@ class Search:
             "size": {"position": 1, "width": 90, "sensitive_column": None},
             "quality": {"column_type": "text", "position": 2, "width": 170, "use_markup": True,
                         "text_callback": self.get_quality_text, "sensitive_column": None,
-                        "header_info": _("What the other person's program says about the file. A FLAC can be an "
-                                         "MP3 in disguise: when the download finishes, Souldigger can check it and "
-                                         "mark it «FLAC checked» or «FLAC suspect».")},
+                        "header_info": _("What the other person's program says about the file. A FLAC can be an MP3 "
+                                         "in disguise: when the download finishes, Souldigger can check it and mark "
+                                         "it “FLAC checked” or “Suspicious FLAC”.")},
             "speed": {"column_type": "text", "title": _("Queue · Speed"), "position": 3, "width": 170,
                       "text_callback": self.get_queue_speed_text, "sensitive_column": None},
             "row_action": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
@@ -1495,7 +1495,7 @@ class Search:
             return "", None
 
         if not tree_view.get_row_value(row, "public_data"):
-            return _("Request Access"), "sd-row-request"
+            return _("Request access"), "sd-row-request"
 
         # A button with ↓ and a border, as in the mockup (PC review of 2f251d1, R9: it read as plain text)
         return _("Download"), "sd-row-download", "sd-arrow-download-symbolic"
@@ -2417,7 +2417,7 @@ class Search:
         if SOULDIGGER_THEME_ENABLED:
             # W-Cerca: a bordered button with a star, «Save as Wish» / «In Wishes» (accent)
             icon_name = "sd-star-symbolic"
-            label = _("In Wishes") if is_wish else _("Save as Wish")
+            label = _("In Wishes") if is_wish else _("Save as wish")
             remove_css_class(self.add_wish_button, "flat")
             add_css_class(self.add_wish_button, "sd-wish-button")
 
@@ -2459,7 +2459,7 @@ class Search:
 
         popup.add_items(
             ("", None),
-            ("#" + (_("Select All Their Results")
+            ("#" + (_("Select all their results")
              if SOULDIGGER_THEME_ENABLED else _("Select User's Results")), self.on_select_user_results, username)
         )
         popup.update_model()

@@ -50,7 +50,7 @@ class SouldiggerChrome:
         ("chat", _("Chat"), "sd-chat-symbolic", ("private", "chatrooms"), (_("Messages"), _("Rooms"))),
         ("browse", _("Browse"), "sd-browse-symbolic", ("userbrowse",), ()),
         ("users", _("Users"), "sd-users-symbolic", ("userlist",), ()),
-        ("myshares", _("My Shares"), "sd-shared-folder-symbolic", ("myshares",), ())
+        ("myshares", _("My shares"), "sd-shared-folder-symbolic", ("myshares",), ())
     )
     HIDDEN_PAGES = ("interests", "userinfo")  # Discover: v2 (D-218). Profiles: in Users (W-Usuaris, D-303)
 
@@ -284,8 +284,8 @@ class SouldiggerChrome:
         settings_button.set_action_name("app.preferences")
 
         menu = Gio.Menu()
-        menu.append(_("Help and Shortcuts"), "app.keyboard-shortcuts")
-        menu.append(_("Guided Tour"), "app.guided-tour")
+        menu.append(_("Help and shortcuts"), "app.keyboard-shortcuts")
+        menu.append(_("Guided tour"), "app.guided-tour")
         menu.append(_("About Souldigger"), "app.about")
         menu.append(_("Quit Souldigger"), "app.quit")
         self.more_button = more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
@@ -365,7 +365,7 @@ class SouldiggerChrome:
 
         self.me_menu = Gio.Menu()
         self.me_button = Gtk.MenuButton(menu_model=self.me_menu, valign=Gtk.Align.CENTER,
-                                        tooltip_text=_("My Profile"))
+                                        tooltip_text=_("My profile"))
         add_css_class(self.me_button, "sd-icon-button")
         add_css_class(self.me_button, "sd-me-button")
 
@@ -404,7 +404,7 @@ class SouldiggerChrome:
             status, "sd-offline"))
 
         status_text = {UserStatus.ONLINE: _("Connected"), UserStatus.AWAY: _("Away")}.get(status, _("Disconnected"))
-        self.me_button.set_tooltip_text(f"{username} · {status_text}" if username else _("My Profile"))
+        self.me_button.set_tooltip_text(f"{username} · {status_text}" if username else _("My profile"))
 
         # Your name and status on top, then your pages, then the status you can change to
         self.me_menu.remove_all()
@@ -413,7 +413,7 @@ class SouldiggerChrome:
         self.me_menu.append_section(None, header)
 
         pages = Gio.Menu()
-        pages.append(_("My Profile"), "app.sd-my-profile")
+        pages.append(_("My profile"), "app.sd-my-profile")
         pages.append(_("History"), "app.sd-my-history")
         pages.append(_("Statistics"), "app.sd-my-stats")
         self.me_menu.append_section(None, pages)
@@ -423,7 +423,7 @@ class SouldiggerChrome:
         if status == UserStatus.OFFLINE:
             status_section.append(_("Connect"), "app.connect")
         else:
-            status_section.append(_("Set as Connected") if status == UserStatus.AWAY else _("Set as Away"),
+            status_section.append(_("Set as connected") if status == UserStatus.AWAY else _("Set as away"),
                                   "app.away")
             status_section.append(_("Disconnect"), "app.disconnect")
 
@@ -519,7 +519,7 @@ class SouldiggerChrome:
 
         self.theme_button.set_visible(config.sections["ui"].get("sd_theme_button", True))
         self.theme_button.set_icon_name("sd-theme-dark-symbolic" if is_dark else "sd-theme-light-symbolic")
-        self.theme_button.set_tooltip_text(_("Light Mode") if is_dark else _("Dark Mode"))
+        self.theme_button.set_tooltip_text(_("Light mode") if is_dark else _("Dark mode"))
 
     def _align_toolbars(self):
         """The fields and buttons of each page's top bar start where the card under them starts
@@ -657,7 +657,7 @@ class SouldiggerChrome:
                 _("You can follow someone from the chat, from search results or from their profile.")),
             "chatrooms": (
                 "sd-chat-symbolic", _("You're not in any room"),
-                _("Join one from «All Rooms» on the left, or create a private room."))
+                _("Join one from “All rooms” on the left, or create a private room."))
         }
 
         for page_id, (icon_name, title, text) in empty_states.items():
@@ -717,7 +717,7 @@ class SouldiggerChrome:
 
         window = self.window
         actions = {
-            "downloads": (_("Search for the First Time"), "sd-search-symbolic",
+            "downloads": (_("Make your first search"), "sd-search-symbolic",
                           lambda *_args: window.change_main_page(window.search_page)),
             # No button: no need to push people to lock things (Víctor, 12-12)
             "uploads": None,

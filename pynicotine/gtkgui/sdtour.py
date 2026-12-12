@@ -25,26 +25,26 @@ class GuidedTour:
         self._moving = False
 
         self.stops = (
-            (self._main_tabs, None, _("The Main Tabs"),
-             _("Here are the sections of the program. Each tab remembers where you left it.")),
+            (self._main_tabs, None, _("The main tabs"),
+             _("Here are the sections of the program. Each tab remembers where you left off.")),
             (self._search_tab, "search", _("Search"),
              _("Search for music on the whole network. Your Wishes are inside too.")),
             (self._transfers_tab, "downloads", _("Your Downloads"),
-             _("They download grouped by album. When an album is complete, we check that the files are fine: "
-               "fake FLACs and cut files.")),
+             _("Downloads are grouped by album. When an album is complete, we check that the files are fine: no fake "
+               "FLACs or cut-off files.")),
             (self._people_tabs, None, _("Chat, Browse and Users"),
-             _("Talk to people in the rooms, look at the music someone shares and follow them. If you trust "
-               "them, give them access to your locked things: only that person or a whole group.")),
-            (self._myshares_tab, None, _("My Shares"),
+             _("Talk to people in the rooms, look at the music someone shares and follow them. If you trust them, "
+               "give them access to your locked items: just that person or a whole group.")),
+            (self._myshares_tab, None, _("My shares"),
              _("The most important one: here you lock your gems and see who has access to them.")),
             (self._bell, None, _("Activity"),
              _("Access requests, wishes found and finished albums. Everything stays here for 30 days.")),
             (self._settings, None, _("Settings"),
              _("Everything can be changed. The most technical options are at the end of each section, under "
-               "«Advanced Options», so they don't get in your way.")),
-            (self._status_bar, None, _("The Status Bar"),
-             _("On the left, your status: click it to set yourself away. Next to it, how many files you share "
-               "and the minimum you ask for. You can take this tour again from the menu ··· › Guided Tour."))
+               "“Advanced options”, so they don't get in your way.")),
+            (self._status_bar, None, _("The status bar"),
+             _("On the left, your status: click it to set yourself as away. Next to it, how many files you share and "
+               "the minimum you ask for. You can take this tour again from the ··· menu › Guided Tour."))
         )
 
         self._create_popover()
@@ -70,7 +70,7 @@ class GuidedTour:
         header = Gtk.Box(spacing=8)
         self.counter_label = Gtk.Label(xalign=0, hexpand=True)
         add_css_class(self.counter_label, "dim-label")
-        close_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Skip the Tour"))
+        close_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Skip the tour"))
         add_css_class(close_button, "flat")
         close_button.connect("clicked", self.on_skip)
         header.append(self.counter_label)
@@ -90,7 +90,7 @@ class GuidedTour:
             self.dots.append(dot)
 
         footer = Gtk.Box(spacing=8)
-        skip_button = Gtk.Button(label=_("Skip the Tour"))
+        skip_button = Gtk.Button(label=_("Skip the tour"))
         add_css_class(skip_button, "flat")
         skip_button.connect("clicked", self.on_skip)
         self.back_button = Gtk.Button(label=_("Back"))

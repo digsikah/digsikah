@@ -851,7 +851,7 @@ class MainWindow(Window):
             ("userlist", _("Buddies"), "system-users-symbolic"),
             ("chatrooms", _("Chat Rooms"), "user-available-symbolic"),
             ("interests", _("Interests"), "emblem-default-symbolic"),
-            ("myshares", _("My Shares"), "changes-prevent-symbolic")
+            ("myshares", _("My shares"), "changes-prevent-symbolic")
         ):
             tab = self.tabs[tab_id]
             self.notebook.append_page(tab.page, tab_text, focus_callback=tab.on_focus)

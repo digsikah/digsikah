@@ -131,7 +131,7 @@ class UserBrowses(IconNotebook):
         self.sd_browse_button = browse_button
 
         history_button = Gtk.MenuButton(icon_name="sd-history-symbolic", valign=Gtk.Align.CENTER, margin_start=8,
-                                        tooltip_text=_("Saved Lists"))
+                                        tooltip_text=_("Saved lists"))
         add_css_class(history_button, "sd-wish-button")
         self.sd_history_menu = PopupMenu(self.window.application)
         self.sd_history_menu.set_menu_button(history_button)
@@ -309,9 +309,9 @@ class UserBrowses(IconNotebook):
         current_username = current_username or self.get_sd_current_username()
 
         if current_username is not None:
-            menu.add_items(("#" + _("Save List"), self.on_sd_save_list))
+            menu.add_items(("#" + _("Save list"), self.on_sd_save_list))
 
-        menu.add_items(("#" + _("Open a Saved List…"), self.on_sd_open_saved_list))
+        menu.add_items(("#" + _("Open a saved list…"), self.on_sd_open_saved_list))
         menu.update_model()
 
     def on_sd_save_list(self, *_args):
@@ -823,11 +823,11 @@ class UserBrowse:
         # As File Explorer (D-379): show or hide the folder tree, ← back and ↑ to the folder above
         nav_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
         self.sd_tree_button = Gtk.ToggleButton(icon_name="sd-panel-left-symbolic", active=show_tree,
-                                               tooltip_text=_("Show the Folder Tree"))
+                                               tooltip_text=_("Show the folder tree"))
         self.sd_back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back (Alt+Left)"),
                                          sensitive=False)
         self.sd_up_button = Gtk.Button(icon_name="sd-arrow-up-symbolic",
-                                       tooltip_text=_("Up to the Folder Above (Alt+Up)"), sensitive=False)
+                                       tooltip_text=_("Up to the folder above (Alt+Up)"), sensitive=False)
 
         for button in (self.sd_tree_button, self.sd_back_button, self.sd_up_button):
             add_css_class(button, "flat")
@@ -845,14 +845,14 @@ class UserBrowse:
             Accelerator("<Alt>Up", widget, self._on_sd_up)
 
         if not is_own_list:
-            hide_owned_button = Gtk.ToggleButton(label=_("Hide What I Have"), valign=Gtk.Align.CENTER)
+            hide_owned_button = Gtk.ToggleButton(label=_("Hide what I have"), valign=Gtk.Align.CENTER)
             add_css_class(hide_owned_button, "sd-wish-button")
             hide_owned_button.connect("toggled", self._on_sd_hide_owned_toggled)
             path_header.append(hide_owned_button)
 
             download_content = Gtk.Box(spacing=8)
             download_content.append(Gtk.Image(icon_name="sd-arrow-download-symbolic"))
-            download_content.append(Gtk.Label(label=_("Download Folder")))
+            download_content.append(Gtk.Label(label=_("Download the folder")))
             self.sd_download_folder_button = Gtk.Button(child=download_content, valign=Gtk.Align.CENTER,
                                                         sensitive=False)
             add_css_class(self.sd_download_folder_button, "suggested-action")
@@ -2124,9 +2124,9 @@ class UserBrowse:
             # trusted level invisible files. Access is given per person or group.
             ("#" + _("_Everyone"), callback, PermissionLevel.PUBLIC),
             ("#" + _("_Locked"), callback, PermissionLevel.BUDDY),
-            ("#" + _("_Invisible"), callback, PermissionLevel.TRUSTED),
+            ("#" + _("_Hidden"), callback, PermissionLevel.TRUSTED),
             ("", None),
-            ("#" + _("_Same as Parent Folder"), callback, None)
+            ("#" + _("_Same as parent folder"), callback, None)
         )
         return lock_popup_menu
 

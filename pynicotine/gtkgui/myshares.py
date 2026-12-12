@@ -130,7 +130,7 @@ def _format_expiry(grant):
         return _("While in the group")
 
     if grant["single_use"]:
-        return _("One download · not done yet")
+        return _("One download · not used yet")
 
     if grant["expires_at"] is None:
         return _("Forever")
@@ -225,8 +225,8 @@ class MyShares:
         top_bar.append(tabs)
 
         for page_id, title in (
-            ("files", _("Files and Locks")),
-            ("access", _("Who Has Access")),
+            ("files", _("Files and locks")),
+            ("access", _("Who has access")),
             ("requests", _("Requests"))
         ):
             tab_box = Gtk.Box(spacing=4)
@@ -282,12 +282,12 @@ class MyShares:
         # The page's main action, in the accent colour (D-360). While something is selected, «With
         # Permission» takes the accent instead: only one accent button at a time
         self.add_folder_button = add_folder_button = Gtk.Button(
-            child=self._icon_and_label("sd-folder-add-symbolic", _("Add Folder")))
+            child=self._icon_and_label("sd-folder-add-symbolic", _("Add folder")))
         add_folder_button.add_css_class("suggested-action")
         add_folder_button.connect("clicked", self.on_add_folder)
         files_tools.append(add_folder_button)
 
-        preview_button = Gtk.Button(child=self._icon_and_label("sd-eye-symbolic", _("See It As…")))
+        preview_button = Gtk.Button(child=self._icon_and_label("sd-eye-symbolic", _("See it as…")))
         preview_button.connect("clicked", self.on_preview_clicked)
         files_tools.append(preview_button)
 
@@ -314,15 +314,14 @@ class MyShares:
         # No shared folders yet: an empty page with «Add Folder» instead of two empty cards (D-332)
         self.files_stack = Gtk.Stack(vexpand=True)
         self.files_stack.add_named(self._build_files_view(), "files")
-        add_button = Gtk.Button(child=self._icon_and_label("sd-folder-add-symbolic", _("Add Folder")))
+        add_button = Gtk.Button(child=self._icon_and_label("sd-folder-add-symbolic", _("Add folder")))
         add_button.add_css_class("suggested-action")
         add_button.connect("clicked", self.on_add_folder)
         no_folders = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(no_folders, "sd-card")
         no_folders.append(self._create_empty_state(
-            "sd-shared-folder-symbolic", _("You don't share any folder yet"),
-            _("Share the folders with your music. You choose what is open to everyone and what goes with a "
-              "lock."), button=add_button))
+            "sd-shared-folder-symbolic", _("You don't share any folders yet"),
+            _("Share your music folders. You choose what's open to everyone and what's locked."), button=add_button))
         self.files_stack.add_named(no_folders, "empty")
         self.stack.add_named(self.files_stack, "files")
         self.stack.add_named(self._build_access_view(), "access")
@@ -414,11 +413,11 @@ class MyShares:
         Accelerator("<Primary>f", self.container, self.on_folder_search_accelerator)
 
         # «Com funcionen els candaus? Mostra-ho»
-        help_text = _label(_("Locked: everyone sees it, and asks you for access. Invisible: only people with "
-                             "access see it."), wrap=True)
+        help_text = _label(_("Locked: everyone can see it and ask you for access. Hidden: only people with access "
+                             "can see it."), wrap=True)
         help_text.set_max_width_chars(36)
         help_popover = Gtk.Popover(child=help_text)
-        help_button = Gtk.MenuButton(label=_("Show Me"), popover=help_popover, valign=Gtk.Align.CENTER)
+        help_button = Gtk.MenuButton(label=_("Show me"), popover=help_popover, valign=Gtk.Align.CENTER)
         help_button.add_css_class("flat")
         help_button.add_css_class("sd-link-button")
 
@@ -462,7 +461,7 @@ class MyShares:
             (_("Name"), "name", True),
             (_("Size"), "size", False),
             (_("Origin"), "origin", False),
-            (_("Who Can Download It"), "who", True)
+            (_("Who can download it"), "who", True)
         ):
             column_factory = Gtk.SignalListItemFactory()
             column_factory.connect("setup", self._setup_cell)
@@ -479,10 +478,10 @@ class MyShares:
         lock_label = _label(_("Lock:"), css_classes=("dim-label",), ellipsize=False)
 
         self.permission_button = Gtk.Button(child=self._icon_and_label("sd-lock-symbolic",
-                                                                       _("With Permission")))
+                                                                       _("On request")))
         self.permission_button.connect("clicked", self.on_lock_with_permission)
 
-        self.group_button = Gtk.MenuButton(child=self._icon_and_label("sd-users-symbolic", _("A Group…")))
+        self.group_button = Gtk.MenuButton(child=self._icon_and_label("sd-users-symbolic", _("A group…")))
         self.group_popover = Gtk.Popover()
         self.group_popover.connect("show", self.on_group_popover_show)
         self.group_button.set_popover(self.group_popover)
@@ -491,21 +490,21 @@ class MyShares:
         # to close something again after giving access, remove all its access
         # Not in the mockup: small icon buttons, so that the bar fits at 1100 px
         self.revoke_all_button = Gtk.Button(child=Gtk.Image(icon_name="sd-remove-symbolic"),
-                                            tooltip_text=_("Remove All Access"), css_classes=["flat"])
+                                            tooltip_text=_("Remove all access"), css_classes=["flat"])
         self.revoke_all_button.connect("clicked", self.on_revoke_all_access)
 
-        invisible_label = _label(_("Invisible"), ellipsize=False)
+        invisible_label = _label(_("Hidden"), ellipsize=False)
         self.invisible_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
         self.invisible_handler = self.invisible_switch.connect("notify::active", self.on_invisible_toggled)
 
         self.note_button = Gtk.Button(
             child=Gtk.Image(icon_name="sd-edit-symbolic"), css_classes=["flat"],
-            tooltip_text=_("Public Note…") + "\n" + _("Only people who use Souldigger see it"))
+            tooltip_text=_("Public note…") + "\n" + _("Only people who use Souldigger can see it"))
         self.note_button.connect("clicked", self.on_note_clicked)
         self.note_popover = Gtk.Popover(position=Gtk.PositionType.TOP)
         self.note_popover.set_parent(self.note_button)
 
-        self.unlock_button = Gtk.Button(icon_name="sd-lock-open-symbolic", tooltip_text=_("Remove Lock"))
+        self.unlock_button = Gtk.Button(icon_name="sd-lock-open-symbolic", tooltip_text=_("Remove lock"))
         self.unlock_button.connect("clicked", self.on_unlock)
 
         # As in the mockup: «N selected · Lock: [With Permission] [A Group…] | Invisible ◯ | 🔓». The
@@ -527,14 +526,14 @@ class MyShares:
         self.preview_bar = Gtk.Box(spacing=12, visible=False)
         self.preview_bar.add_css_class("sd-preview-bar")
         self.preview_bar.append(Gtk.Image(icon_name="sd-eye-symbolic"))
-        self.preview_bar.append(_label(_("You see it as"), ellipsize=False))
+        self.preview_bar.append(_label(_("You're seeing it as"), ellipsize=False))
         self.preview_dropdown = Gtk.DropDown(model=Gtk.StringList())
         self.preview_dropdown.connect("notify::selected", self.on_preview_person_changed)
         self.preview_bar.append(self.preview_dropdown)
         self.preview_hint = _label(css_classes=("dim-label",))
         self.preview_hint.set_hexpand(True)
         self.preview_bar.append(self.preview_hint)
-        back_button = Gtk.Button(label=_("Back to Your View"))
+        back_button = Gtk.Button(label=_("Back to your view"))
         back_button.connect("clicked", self.on_preview_back)
         self.preview_bar.append(back_button)
 
@@ -550,10 +549,10 @@ class MyShares:
         self.file_list_stack.add_named(file_scroll, "files")
         self.file_list_stack.add_named(self._create_empty_state(
             "sd-folder-symbolic", _("This folder is empty"),
-            _("Put music in it and it will be shared by itself: the rescan is automatic.")), "empty")
+            _("Put music in it and it will be shared on its own: rescanning is automatic.")), "empty")
         self.file_list_stack.add_named(self._create_empty_state(
             "sd-eye-off-symbolic", _("They don't see anything here"),
-            _("Everything in this folder is invisible to this person.")), "empty-preview")
+            _("Everything in this folder is hidden from this person.")), "empty-preview")
         right_box.append(self.file_list_stack)
         right_box.append(self.action_bar)
         paned.set_end_child(right_box)
@@ -571,11 +570,11 @@ class MyShares:
         # and a path where each part opens that folder
         nav_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
         tree_button = Gtk.ToggleButton(icon_name="sd-panel-left-symbolic", active=tree_visible,
-                                       tooltip_text=_("Show the Folder Tree"))
+                                       tooltip_text=_("Show the folder tree"))
         back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back (Alt+Left)"),
                                  sensitive=False)
         up_button = Gtk.Button(icon_name="sd-arrow-up-symbolic",
-                               tooltip_text=_("Up to the Folder Above (Alt+Up)"), sensitive=False)
+                               tooltip_text=_("Up to the folder above (Alt+Up)"), sensitive=False)
 
         for button in (tree_button, back_button, up_button):
             button.add_css_class("flat")
@@ -593,7 +592,7 @@ class MyShares:
         crumb_box = Gtk.Box(spacing=0, hexpand=True, valign=Gtk.Align.CENTER)
         add_css_class(crumb_box, "sd-path-bar")
         path_box.append(crumb_box)
-        path_hint = _label(_("Tick the boxes to choose more than one"), css_classes=("dim-label",))
+        path_hint = _label(_("Select the checkboxes to choose more than one"), css_classes=("dim-label",))
         path_hint.set_xalign(1)
         path_box.append(path_hint)
 
@@ -643,7 +642,7 @@ class MyShares:
         lock_icon.set_visible(mode != PathMode.PUBLIC)
         lock_icon.set_from_icon_name(
             "sd-eye-off-symbolic" if mode == PathMode.INVISIBLE else "sd-lock-symbolic")
-        lock_icon.set_tooltip_text(_("Invisible") if mode == PathMode.INVISIBLE else _("Locked"))
+        lock_icon.set_tooltip_text(_("Hidden") if mode == PathMode.INVISIBLE else _("Locked"))
 
     def _setup_check_cell(self, _factory, list_item):
 
@@ -701,7 +700,7 @@ class MyShares:
         chip = Gtk.Box(spacing=4, visible=False, valign=Gtk.Align.CENTER)
         chip.add_css_class("sd-chip")
         chip.append(Gtk.Image(icon_name="sd-eye-off-symbolic"))
-        chip.append(Gtk.Label(label=_("invisible")))
+        chip.append(Gtk.Label(label=_("hidden")))
         box.append(chip)
         list_item.set_child(box)
 
@@ -839,7 +838,7 @@ class MyShares:
         menu = Gio.Menu()
 
         for label, action_name in ((_("Open in File Manager"), "myshares.open-folder"),
-                                   (_("Stop Sharing This Folder…"), "myshares.stop-sharing")):
+                                   (_("Stop sharing this folder…"), "myshares.stop-sharing")):
             item = Gio.MenuItem.new(label, None)
             item.set_action_and_target_value(action_name, GLib.Variant("s", folder_path))
             menu.append_item(item)
@@ -910,24 +909,24 @@ class MyShares:
         section = Gio.Menu()
 
         if any(mode == PathMode.PUBLIC for mode in modes):
-            section.append(_("Lock With Permission"), "myshares.lock")
+            section.append(_("Lock on request"), "myshares.lock")
 
         if any(mode != PathMode.PUBLIC for mode in modes):
-            section.append(_("Remove Lock"), "myshares.unlock")
+            section.append(_("Remove lock"), "myshares.unlock")
 
         if self.revoke_all_button.get_sensitive():
-            section.append(_("Remove All Access"), "myshares.revoke-all")
+            section.append(_("Remove all access"), "myshares.revoke-all")
 
         if all(mode == PathMode.INVISIBLE for mode in modes):
-            section.append(_("Make Visible"), "myshares.visible")
+            section.append(_("Unhide"), "myshares.visible")
         else:
-            section.append(_("Make Invisible"), "myshares.invisible")
+            section.append(_("Hide"), "myshares.invisible")
 
         menu.append_section(None, section)
 
         if len(selected_paths) == 1:
             section = Gio.Menu()
-            section.append(_("Public Note…"), "myshares.note")
+            section.append(_("Public note…"), "myshares.note")
             menu.append_section(None, section)
 
         widget = gesture.get_widget()
@@ -963,9 +962,9 @@ class MyShares:
         OptionDialog(
             application=self.window.application,
             title=_("Stop Sharing This Folder?"),
-            message=_("People won't see «%s» any more. Nothing is deleted from your computer, and if you share "
-                      "it again, its locks and accesses will still be there.") % folder_path,
-            buttons=[("cancel", _("_Cancel")), ("ok", _("Stop Sharing"))],
+            message=_("People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it "
+                      "again, its locks and access permissions will still be there.") % folder_path,
+            buttons=[("cancel", _("_Cancel")), ("ok", _("Stop sharing"))],
             destructive_response_id="ok",
             callback=on_response
         ).present()
@@ -985,7 +984,7 @@ class MyShares:
 
         FolderChooser(
             application=self.window.application,
-            title=_("Add Folder"),
+            title=_("Add folder"),
             callback=on_selected,
             select_multiple=True
         ).present()
@@ -1138,11 +1137,11 @@ class MyShares:
         people = {grant["username"] for grant in grants if grant["username"]}
 
         if groups and not people:
-            text = _("Group «%(group)s»") % {"group": ", ".join(groups)}
+            text = _("Group “%(group)s”") % {"group": ", ".join(groups)}
         elif people and not groups:
             text = ngettext("%(num)s person", "%(num)s people", len(people)) % {"num": len(people)}
         elif groups and people:
-            text = ngettext("Group «%(group)s» and %(num)s person", "Group «%(group)s» and %(num)s people",
+            text = ngettext("Group “%(group)s” and %(num)s person", "Group “%(group)s” and %(num)s people",
                             len(people)) % {"group": ", ".join(groups), "num": len(people)}
         else:
             text = _("Nobody yet")
@@ -1319,8 +1318,8 @@ class MyShares:
         self.action_bar.set_visible(not active)
         self.check_column.set_visible(not active)
         self.file_selection.unselect_all()
-        self.path_hint.set_text(_("Only for looking: nothing can be changed here") if active
-                                else _("Tick the boxes to choose more than one"))
+        self.path_hint.set_text(_("View only: nothing can be changed here") if active
+                                else _("Select the checkboxes to choose more than one"))
 
         database = _get_database()
         ban = database.get_ban(self.preview_as) if active and self.preview_as and database is not None else None
@@ -1330,7 +1329,7 @@ class MyShares:
         elif active and self.preview_as:
             self.preview_hint.set_text(_("With the access you gave them"))
         else:
-            self.preview_hint.set_text(_("Locked things can be seen; invisible ones, no"))
+            self.preview_hint.set_text(_("Locked items can be seen; hidden ones can't"))
 
         self.refresh_files()
 
@@ -1348,7 +1347,7 @@ class MyShares:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=8, margin_end=8,
                       margin_top=8, margin_bottom=8)
         box.set_size_request(380, -1)
-        box.append(_label(_("Public note of «%(item)s»") % {"item": os.path.basename(path)},
+        box.append(_label(_("Public note of “%(item)s”") % {"item": os.path.basename(path)},
                           css_classes=("heading",)))
         entry = Gtk.Entry(text=note or "", max_length=80, activates_default=True)
         box.append(entry)
@@ -1358,7 +1357,7 @@ class MyShares:
         box.append(note_help)
 
         buttons = Gtk.Box(spacing=8, halign=Gtk.Align.END)
-        remove_button = Gtk.Button(label=_("Remove Note"), sensitive=bool(note))
+        remove_button = Gtk.Button(label=_("Remove note"), sensitive=bool(note))
         remove_button.add_css_class("flat")
         remove_button.connect("clicked", self.on_note_saved, path, None)
         save_button = Gtk.Button(label=_("Save"))
@@ -1535,8 +1534,7 @@ class MyShares:
     def _create_access_empty_state():
         return MyShares._create_empty_state(
             "sd-lock-symbolic", _("Nobody has access to your locked files"),
-            _("When you give someone access to something with a lock, or accept their request, they'll show up "
-              "here."))
+            _("When you give someone access to something locked, or accept their request, they'll show up here."))
 
     @staticmethod
     def _create_empty_state(icon_name, title_text, text, button=None):
@@ -1588,7 +1586,7 @@ class MyShares:
             self.access_filter_buttons[filter_id] = (button, count_label)
             group_button = group_button or button
 
-        self.new_group_button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("New Group…")),
+        self.new_group_button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("New group…")),
                                            hexpand=True, halign=Gtk.Align.END, visible=False)
         self.new_group_button.connect("clicked", self.groups_list.on_new_group)
         filter_bar.append(self.new_group_button)
@@ -1636,7 +1634,7 @@ class MyShares:
         self.access_header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.access_header.append(self._access_row_box(
             _label(_("Person"), css_classes=("dim-label",)),
-            _label(_("What They Can Access"), css_classes=("dim-label",)),
+            _label(_("What they can access"), css_classes=("dim-label",)),
             _label(_("How"), css_classes=("dim-label",)), _label(_("Expiry"), css_classes=("dim-label",)),
             None, header=True))
         self.access_header.append(Gtk.Separator())
@@ -1770,12 +1768,12 @@ class MyShares:
             ngettext("%(num)s person has access to your locked files",
                      "%(num)s people have access to your locked files", len(people)) % {"num": len(people)})
         self.access_detail.set_text(
-            "· " + _("%(groups)s by group, %(people)s individual") % {
+            "· " + _("%(groups)s by group, %(people)s individually") % {
                 "groups": num_in_groups, "people": num_individual} if people else "")
 
         if len(locked_without_access) == 1:
             self.access_nobody.set_text(
-                _("Nobody can download «%(item)s»") % {"item": locked_without_access[0]})
+                _("Nobody can download “%(item)s”") % {"item": locked_without_access[0]})
         elif locked_without_access:
             self.access_nobody.set_text(
                 ngettext("Nobody can download %(num)s locked file", "Nobody can download %(num)s locked files",
@@ -1789,11 +1787,11 @@ class MyShares:
             person.append(_label(row["username"], css_classes=("heading",)))
 
             if row["group_id"] is not None:
-                button = Gtk.Button(label=_("Remove from Group"))
+                button = Gtk.Button(label=_("Remove from group"))
                 button.connect("clicked", self.on_remove_from_group, row["group_id"], row["username"])
                 how_icon = "system-users-symbolic"
             else:
-                button = Gtk.Button(label=_("Remove Access"))
+                button = Gtk.Button(label=_("Remove access"))
                 button.connect("clicked", self.on_remove_access, row["grant_ids"])
                 how_icon = "avatar-default-symbolic"
 
@@ -1838,9 +1836,9 @@ class MyShares:
         self.request_tab_buttons = {}
 
         for page_id, tab_title in (
-            ("pending", _("Pending Requests")),
+            ("pending", _("Pending requests")),
             ("answered", _("Answers")),
-            ("rules", _("Automatic Rules"))
+            ("rules", _("Automatic rules"))
         ):
             tab_box = Gtk.Box(spacing=6)
             tab_box.append(Gtk.Label(label=tab_title))
@@ -1863,7 +1861,7 @@ class MyShares:
         self.request_list.add_css_class("sd-request-list")
         self.request_list.set_placeholder(self._create_empty_state(
             "sd-lock-symbolic", _("No pending requests"),
-            _("When someone wants one of your gems, it will show up here.")))
+            _("When someone asks for one of your locked files, the request will show up here.")))
         self.request_list.connect("row-selected", self.on_request_selected)
         request_list_card = Gtk.ScrolledWindow(child=self.request_list, vexpand=True, width_request=260,
                                                hscrollbar_policy=Gtk.PolicyType.NEVER)
@@ -1917,8 +1915,8 @@ class MyShares:
 
         for key, title, description in (
             ("requests_accept_groups", _("Automatically accept people in your groups"),
-             _("Someone in a group downloads what you gave to that group without asking. "
-               "Following someone gives them no access.")),
+             _("Anyone in a group can download what you opened to that group without asking. Following someone "
+               "doesn't give them access.")),
             ("requests_accept_downloaded", _("Accept people who already downloaded from you without problems"),
              _("Useful for trusted people who aren't in any group yet.")),
             ("requests_ignore_repeats", _("Ignore repeated requests from the same user for 24 h"),
@@ -1940,8 +1938,8 @@ class MyShares:
             card.append(row)
             box.append(card)
 
-        note = _label(_("Rules answer the requests that match them automatically. The others wait for you "
-                        "in Pending, also those that arrive while you're away."),
+        note = _label(_("Rules automatically answer the requests that match them. The rest wait for you in Pending, "
+                        "including those that arrive while you're away."),
                       css_classes=("sd-t2", "sd-small"), wrap=True)
         note.set_margin_top(8)
         note.set_margin_start(16)
@@ -2117,7 +2115,7 @@ class MyShares:
 
         if len(items) == 1:
             mode = database.get_effective_rule(items[0]["path"])[1]
-            current = {PathMode.LOCKED: _("With permission"), PathMode.INVISIBLE: _("Invisible")}.get(
+            current = {PathMode.LOCKED: _("On request"), PathMode.INVISIBLE: _("Hidden")}.get(
                 mode, _("No lock"))
             self.request_detail.append(_label(_("Current lock: %(lock)s") % {"lock": current},
                                               css_classes=("dim-label",)))
@@ -2134,7 +2132,7 @@ class MyShares:
         self.reply_view.add_css_class("sd-reply")
         self.reply_view.set_size_request(-1, 64)
         reply_placeholder = _label(
-            _("For example: «I'll give it to you if you send me Haha Sound» · it arrives as a private message, "
+            _("For example: “I'll give it to you if you send me Haha Sound” · it's sent as a private message, "
               "whether you accept or not"), css_classes=("dim-label",), wrap=True)
         reply_placeholder.set_can_target(False)
         reply_placeholder.set_valign(Gtk.Align.START)
@@ -2202,9 +2200,9 @@ class MyShares:
 
         stat_rows = [
             (_("Shares"), cls._files_text(num_shared)) if num_shared is not None else None,
-            (_("Downloaded From You"), cls._files_text(database.count_finished_transfers(username, "up"))),
-            (_("You Downloaded From Them"), cls._files_text(database.count_finished_transfers(username, "down"))),
-            (_("Your Rating"), None)
+            (_("Downloaded from you"), cls._files_text(database.count_finished_transfers(username, "up"))),
+            (_("You downloaded from them"), cls._files_text(database.count_finished_transfers(username, "down"))),
+            (_("Your rating"), None)
         ]
 
         for stat_row in stat_rows:
@@ -2271,7 +2269,7 @@ class MyShares:
 
     def _update_give_button(self):
         self.give_button.set_label(
-            _("Give Access · %(duration)s") % {"duration": DURATION_LABELS[self.grant_duration].lower()})
+            _("Give access · %(duration)s") % {"duration": DURATION_LABELS[self.grant_duration].lower()})
 
     def on_duration_chosen(self, _button, duration):
 
