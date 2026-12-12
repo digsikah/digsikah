@@ -305,6 +305,15 @@ class SouldiggerChrome:
         end_box.append(more_button)
 
         self.tab_row.append(end_box)
+
+        # The flyouts of the top bar open 8 px under its bottom line, as in Windows 11 (Víctor, 12-12:
+        # the Activity box touched the line). Each popover gets its offset just before it shows.
+        for button in (self.bell.button, self.me_button, more_button):
+            popover = button.get_popover()
+
+            if popover is not None:
+                popover.set_has_arrow(False)  # Windows 11 flyouts have no arrow
+                popover.connect("show", self.on_top_popover_show, button)
         self.window.content.prepend(self.tab_row)
         self.update_theme_button()
 
@@ -313,6 +322,24 @@ class SouldiggerChrome:
         if LIBADWAITA_API_VERSION:
             from gi.repository import Adw  # pylint: disable=no-name-in-module
             Adw.StyleManager.get_default().connect("notify::dark", self.update_theme_button)
+
+    def on_top_popover_show(self, popover, button):
+
+        from gi.repository import Graphene
+
+        point = Graphene.Point()
+        point.y = button.get_height()
+        success, row_point = button.compute_point(self.tab_row, point)
+
+        if not success:
+            return
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale
+        gap = max(0, self.tab_row.get_height() - row_point.y)
+        offset = int(gap + 8 * get_ui_scale())
+
+        if popover.get_offset()[1] != offset:
+            popover.set_offset(0, offset)
 
     def _create_me_button(self):
 
