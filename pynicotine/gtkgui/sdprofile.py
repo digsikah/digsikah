@@ -482,6 +482,8 @@ class OwnProfileView:
     CONTENT_WIDTH = 1000  # as Windows 11 Settings (D-345)
     WIDE_CONTENT_WIDTH = 1400  # History and Statistics: lists and charts, not a column of text (D-355)
     STATS_BLOCKS = ("genres", "artists", "people", "formats", "countries", "hours")
+    # D-385: two columns by theme, so cards of different heights leave no holes
+    STATS_GROUPS = (("music", ("artists", "genres", "formats")), ("people", ("people", "countries", "hours")))
 
     def __init__(self, users_view):
 
@@ -550,12 +552,19 @@ class OwnProfileView:
         self.summary_label = _label(css_classes=("sd-t2",), ellipsize=False)
         toolbar.append(self.summary_label)
 
-        # D-355: «Customize» (which blocks, in what order) and «Export CSV», only on Statistics/History
+        # D-385: «Customize» in sight (which cards, in what order), only on Statistics
+        self.customize_button = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=_("Choose the cards to show"))
+        customize_content = Gtk.Box(spacing=8)
+        customize_content.append(Gtk.Image(icon_name="sd-settings-symbolic"))
+        customize_content.append(Gtk.Label(label=_("Customize")))
+        self.customize_button.set_child(customize_content)
+        self.customize_button.connect("clicked", self.on_stats_customize)
+
+        # D-355: «Export CSV», on Statistics and History
         self.stats_menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
                                                 valign=Gtk.Align.CENTER)
         add_css_class(self.stats_menu_button, "flat")
         menu = Gio.Menu()
-        menu.append(_("Customize Statistics…"), "sdstats.customize")
         menu.append(_("Export as CSV…"), "sdstats.export")
         self.stats_menu_button.set_menu_model(menu)
 
@@ -571,6 +580,7 @@ class OwnProfileView:
             (("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("Always"))),
             self.period, self.on_period_toggled)
         toolbar.append(self.period_box)
+        toolbar.append(self.customize_button)
         toolbar.append(self.stats_menu_button)
         return toolbar
 
@@ -597,6 +607,7 @@ class OwnProfileView:
             widget.set_visible(not is_profile)
 
         self.summary_label.set_visible(self.page_id == "stats" and self.data is not None)
+        self.customize_button.set_visible(self.page_id == "stats")
 
         if self.data is not None:
             text = (ngettext("%(num)s file uploaded", "%(num)s files uploaded", self.data.num_files)
@@ -1257,26 +1268,49 @@ class OwnProfileView:
             "countries": lambda: self._build_countries(data, is_up),
             "hours": lambda: self._build_hours_card(data, is_up)
         }
-        grid = Gtk.Grid(column_spacing=12, row_spacing=12, column_homogeneous=True)
-        row = column = 0
+        group_titles = self._get_stats_group_titles(is_up)
+        columns = Gtk.Box(spacing=12, homogeneous=True)
 
-        for block_id in self._get_stats_order():
-            if block_id in config.sections["souldigger"]["stats_hidden"]:
+        for group_id, block_ids in self._get_stats_groups():
+            shown = [block_id for block_id in block_ids
+                     if block_id not in config.sections["souldigger"]["stats_hidden"]]
+
+            if not shown:
                 continue
 
-            card = builders[block_id]()
-            card.set_valign(Gtk.Align.START)
-            card.set_hexpand(True)
-            card.set_size_request(-1, -1)
+            column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
+            title = _label(group_titles[group_id], css_classes=("sd-group-title",))
+            title.set_margin_top(4)
+            column.append(title)
 
-            grid.attach(card, column, row, 1, 1)
-            column += 1
+            for block_id in shown:
+                card = builders[block_id]()
+                card.set_hexpand(True)
+                column.append(card)
 
-            if column == 3:
-                row += 1
-                column = 0
+            columns.append(column)
 
-        self.stats_box.append(grid)
+        if columns.get_first_child() is None:
+            note = _label(_("All the cards are hidden. Choose which to show with «Customize»."),
+                          css_classes=("sd-t2",), wrap=True)
+            note.set_margin_top(12)
+            self.stats_box.append(note)
+            return
+
+        self.stats_box.append(columns)
+
+    @staticmethod
+    def _get_stats_group_titles(is_up):
+        return {
+            "music": _("What They Download") if is_up else _("What You Download"),
+            "people": _("Who and When") if is_up else _("From Whom and When")
+        }
+
+    def _get_stats_groups(self):
+        """The cards of each column, in the order chosen in «Customize»."""
+
+        order = self._get_stats_order()
+        return [(group_id, sorted(block_ids, key=order.index)) for group_id, block_ids in self.STATS_GROUPS]
 
     def _get_stats_order(self):
 
@@ -1285,18 +1319,16 @@ class OwnProfileView:
         return order + [block_id for block_id in self.STATS_BLOCKS if block_id not in order]
 
     def _build_figures(self, data, is_up, artists):
-        """Files, size, different artists, different users and favourite hour, as in History."""
+        """Files, size, different artists and different users, as in History. The favourite hour is on the
+        hours card (D-385)."""
 
         tiles = Gtk.Box(spacing=12, homogeneous=True)
-        favourite_hour = max(range(24), key=lambda hour: data.hours[hour]) if any(data.hours) else None
 
         for title, value in (
             (_("Files Uploaded") if is_up else _("Files Downloaded"), humanize(data.num_files)),
             (_("Data Sent") if is_up else _("Data Received"), human_size(data.num_bytes)),
             (_("Different Artists"), humanize(len(artists)) if artists is not None else "…"),
-            (_("Different Users"), humanize(data.num_people)),
-            (_("Favourite Hour"), f"{favourite_hour}–{(favourite_hour + 1) % 24} h"
-             if favourite_hour is not None else "—")
+            (_("Different Users"), humanize(data.num_people))
         ):
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             add_css_class(tile, "sd-card")
@@ -1392,6 +1424,12 @@ class OwnProfileView:
     def _build_hours_card(self, data, is_up):
 
         card = _card(_("What Time They Download From You") if is_up else _("What Time You Download"))
+
+        if any(data.hours):
+            favourite_hour = max(range(24), key=lambda hour: data.hours[hour])
+            card.append(_label(_("Busiest hour: %s") % f"{favourite_hour}–{(favourite_hour + 1) % 24} h",
+                               css_classes=("sd-t2",)))
+
         card.append(self._build_hours(data, height=72))
         return card
 
@@ -1404,8 +1442,7 @@ class OwnProfileView:
         for name, callback, parameter_type in (
             ("search", self.on_stats_search, "s"), ("wish", self.on_stats_wish, "s"),
             ("browse", self.on_stats_browse, "s"), ("profile", self.on_stats_profile, "s"),
-            ("discover", self.on_stats_discover, "s"), ("customize", self.on_stats_customize, None),
-            ("export", self.on_stats_export, None)
+            ("discover", self.on_stats_discover, "s"), ("export", self.on_stats_export, None)
         ):
             action = Gio.SimpleAction(name=name, parameter_type=GLib.VariantType(parameter_type)
                                       if parameter_type else None)
@@ -1440,38 +1477,42 @@ class OwnProfileView:
     def on_stats_customize(self, *_args):
 
         popover = Gtk.Popover(has_arrow=False)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=8, margin_end=8, margin_top=8,
-                      margin_bottom=8)
-        box.append(_label(_("Blocks to show, and their order"), css_classes=("sd-profile-card-title",)))
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=12, margin_end=12,
+                      margin_top=12, margin_bottom=12)
+        box.append(_label(_("Cards to show, and their order"), css_classes=("sd-profile-card-title",)))
         names = {
             "genres": _("Genres"), "artists": _("Artists and Star Albums"), "people": _("People"),
             "formats": _("Formats"), "countries": _("Countries"), "hours": _("Hours")
         }
-        order = self._get_stats_order()
         hidden = config.sections["souldigger"]["stats_hidden"]
+        group_titles = self._get_stats_group_titles(self.direction == "up")
 
-        for index, block_id in enumerate(order):
-            line = Gtk.Box(spacing=4)
-            check = Gtk.CheckButton(label=names[block_id], active=block_id not in hidden, hexpand=True)
-            check.connect("toggled", self.on_stats_block_toggled, block_id)
-            line.append(check)
+        for group_id, block_ids in self._get_stats_groups():
+            title = _label(group_titles[group_id], css_classes=("sd-t2",))
+            title.set_margin_top(8)
+            box.append(title)
 
-            for icon_name, step, tooltip in (("sd-chevron-down-symbolic", 1, _("Move Down")),
-                                             ("sd-chevron-down-symbolic", -1, _("Move Up"))):
-                button = Gtk.Button(icon_name=icon_name, tooltip_text=tooltip,
-                                    sensitive=0 <= index + step < len(order))
-                add_css_class(button, "flat")
+            for index, block_id in enumerate(block_ids):
+                line = Gtk.Box(spacing=4)
+                check = Gtk.CheckButton(label=names[block_id], active=block_id not in hidden, hexpand=True)
+                check.connect("toggled", self.on_stats_block_toggled, block_id)
+                line.append(check)
 
-                if step < 0:
-                    add_css_class(button, "sd-flip-vertical")
+                for step, tooltip in ((-1, _("Move Up")), (1, _("Move Down"))):
+                    button = Gtk.Button(icon_name="sd-chevron-down-symbolic", tooltip_text=tooltip,
+                                        sensitive=0 <= index + step < len(block_ids))
+                    add_css_class(button, "flat")
 
-                button.connect("clicked", self.on_stats_block_moved, block_id, step, popover)
-                line.append(button)
+                    if step < 0:
+                        add_css_class(button, "sd-flip-vertical")
 
-            box.append(line)
+                    button.connect("clicked", self.on_stats_block_moved, block_ids, block_id, step, popover)
+                    line.append(button)
+
+                box.append(line)
 
         popover.set_child(box)
-        popover.set_parent(self.stats_menu_button)
+        popover.set_parent(self.customize_button)
         popover.connect("closed", lambda widget: GLib.idle_add(widget.unparent))
         popover.popup()
 
@@ -1488,11 +1529,13 @@ class OwnProfileView:
         config.write_configuration()
         self._fill_stats()
 
-    def on_stats_block_moved(self, _button, block_id, step, popover):
+    def on_stats_block_moved(self, _button, group_block_ids, block_id, step, popover):
+        """Up or down inside its column."""
 
         order = self._get_stats_order()
-        index = order.index(block_id)
-        order[index], order[index + step] = order[index + step], order[index]
+        other_id = group_block_ids[group_block_ids.index(block_id) + step]
+        index, other_index = order.index(block_id), order.index(other_id)
+        order[index], order[other_index] = other_id, block_id
         config.sections["souldigger"]["stats_order"] = order
         config.write_configuration()
         popover.popdown()

@@ -300,6 +300,7 @@ class Config:
                 "likes_seeded": [],  # D-350: artists already put in «Likes» by themselves (normalized)
                 "start_page": "transfers",  # Souldigger: the screen at start (a top tab group, or "last")
                 "nicotine_room_removed": False,
+                "stats_curious_hidden": False,
                 "likes_names": {},  # «Parov Stelar» for «parov stelar»: the server keeps likes in lower case
                 "check_updates": True,  # D-150, D-269: once a day, on Souldigger's GitHub releases
                 "beta_updates": False,  # D-280: only offered to who already has a test version
@@ -700,6 +701,12 @@ class Config:
 
             if "nicotine" in autojoin:
                 autojoin.remove("nicotine")
+
+        # D-385: the more curious Statistics cards (hours, countries) start hidden, also in configs from before
+        if not self.sections["souldigger"]["stats_curious_hidden"]:
+            self.sections["souldigger"]["stats_curious_hidden"] = True
+            hidden = self.sections["souldigger"]["stats_hidden"]
+            hidden.extend(block_id for block_id in ("countries", "hours") if block_id not in hidden)
 
         # «Same as the system» or a language that isn't complete yet: never a mix (D-296)
         language = self.sections["ui"]["language"] = get_offered_language(self.sections["ui"]["language"])
