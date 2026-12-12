@@ -1665,3 +1665,10 @@ flowbox.sd-search-home-chips > flowboxchild { padding: 0; }
 .sd-search-home-chip > button.sd-search-home-chip-remove:hover { opacity: 1; }
 label.sd-search-home-empty { margin: 0 8px 4px 8px; }
 image.sd-search-home-found { color: var(--sd-accent); }
+/* Discover: the ✕ of a like right after the name, without a big gap */
+.sd-chip button.sd-chip-remove { min-width: 16px; min-height: 16px; padding: 0; margin: 0 -4px 0 0; }
+/* Statistics: the rows are plain lines, as in the mockup; only the pointer over them shows they open a menu */
+menubutton.sd-stat-row > button,
+menubutton.sd-stat-row > button:checked { background: none; box-shadow: none; border: none; }
+menubutton.sd-stat-row > button:hover { background-color: var(--sd-hover); }
+menubutton.sd-stat-row > button:active { background-color: var(--sd-press); }

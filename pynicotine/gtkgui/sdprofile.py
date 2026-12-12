@@ -1037,8 +1037,6 @@ class OwnProfileView:
 
             is_leech = is_up and username in data.not_sharing
             level = _bar(num_files / maximum, "sd-profile-bar-red" if is_leech else None)
-            level.set_size_request(48, -1)
-            level.set_hexpand(False)
             line.append(level)
 
             if is_leech and not num_files:
@@ -1049,7 +1047,7 @@ class OwnProfileView:
                 files_text = ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
                 text = f"{files_text} · {human_size(num_bytes)}"
 
-            line.append(_label(text, xalign=1, css_classes=("sd-t2",), hexpand=True))
+            line.append(_label(text, xalign=1, css_classes=("sd-t2",)))
             card.append(line)
 
         if is_up and data.not_sharing:
@@ -1238,19 +1236,9 @@ class OwnProfileView:
                 continue
 
             card = builders[block_id]()
-            card.set_valign(Gtk.Align.FILL if block_id == "hours" else Gtk.Align.START)
+            card.set_valign(Gtk.Align.START)
             card.set_hexpand(True)
             card.set_size_request(-1, -1)
-
-            if block_id == "hours":
-                # The hours chart across the whole width (D-355)
-                if column:
-                    row += 1
-
-                grid.attach(card, 0, row, 3, 1)
-                row += 1
-                column = 0
-                continue
 
             grid.attach(card, column, row, 1, 1)
             column += 1
@@ -1375,7 +1363,7 @@ class OwnProfileView:
     def _build_hours_card(self, data, is_up):
 
         card = _card(_("What Time They Download From You") if is_up else _("What Time You Download"))
-        card.append(self._build_hours(data, height=180))
+        card.append(self._build_hours(data, height=72))
         return card
 
     # Statistics menu #
@@ -1548,8 +1536,17 @@ class OwnProfileView:
             self._read_tags(missing)
             return card
 
-        genres = Counter(self.tags[row["local_path"]][0] for row in done)
-        untagged = genres.pop(None, 0)
+        # «Rock» and «rock» together, with the spelling seen most
+        spellings = Counter(self.tags[row["local_path"]][0] for row in done)
+        untagged = spellings.pop(None, 0)
+        genres = Counter()
+        names = {}
+
+        for genre, count in spellings.most_common():
+            key = genre.lower()
+            names.setdefault(key, genre)
+            genres[names[key]] += count
+
         total = sum(genres.values()) + untagged
         top = genres.most_common(7)
         others = sum(genres.values()) - sum(count for _genre, count in top)
@@ -1643,7 +1640,11 @@ class OwnProfileView:
                 artist = next((value.strip() for value in (tag.artist, tag.albumartist)
                                if is_artist_name((value or "").strip())), None)
                 album = LEADING_YEAR_PATTERN.sub("", (tag.album or "").strip()).strip()
-                found[local_path] = (genre.title() if genre else None, artist, album or None)
+                # As written in the tag («UK Garage»); only a genre all in lower case gets capitals
+                if genre and genre == genre.lower():
+                    genre = " ".join(word[:1].upper() + word[1:] for word in genre.split())
+
+                found[local_path] = (genre or None, artist, album or None)
 
             for local_path in local_paths[5000:]:
                 found[local_path] = (None, None, None)
@@ -1705,7 +1706,7 @@ class OwnProfileView:
         top_hours = get_peak_hours(data.hours)
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        bars = Gtk.Box(spacing=4, height_request=height, homogeneous=True, vexpand=False)
+        bars = Gtk.Box(spacing=2, height_request=height, homogeneous=True, vexpand=False)
 
         for hour, count in enumerate(data.hours):
             column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, tooltip_text=f"{hour} h · {humanize(count)}",

@@ -1237,11 +1237,23 @@ class Transfers:
         """Album row: "Artist — Album" (normal weight, as in the mockup; PC test M8), then the user
         and the quality in grey."""
 
-        parts = [part for part in folder_path.split("\\") if part]
-        title = parts[-1] if parts else folder_path
+        from pynicotine.gtkgui.sdprofile import LEADING_YEAR_PATTERN  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdprofile import is_artist_name  # pylint: disable=import-outside-toplevel
 
-        if len(parts) >= 2 and not parts[-2].startswith("@@"):
-            title = f"{parts[-2]} — {title}"
+        parts = [part for part in folder_path.split("\\") if part]
+        album = parts[-1] if parts else folder_path
+        artist = None
+
+        if " - " in album and is_artist_name(album.partition(" - ")[0]):
+            # «Artist - Album» in the folder's own name
+            artist, _separator, album = album.partition(" - ")
+
+        elif len(parts) >= 2 and not parts[-2].startswith("@@") and is_artist_name(parts[-2]):
+            # The folder above, if it can be an artist: never «1. EURODANCE» or «V.A» (PC review of 94f50aa)
+            artist = parts[-2]
+
+        album = LEADING_YEAR_PATTERN.sub("", album).strip() or album
+        title = f"{LEADING_YEAR_PATTERN.sub('', artist).strip()} — {album}" if artist else album
 
         details = "   ·   ".join(part for part in (username, quality) if part)
         return (f"{escape_markup(title, quote=False)}"

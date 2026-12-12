@@ -384,6 +384,26 @@ class TextView:
             self.message_entry.grab_focus_without_selecting()
 
 
+_ISO_LOG_TIME_PATTERN = re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})\D+(\d{1,2}):(\d{2})(?::(\d{2}))?")
+_LOCAL_LOG_TIME_PATTERN = re.compile(r"(\d{1,4})[/.-](\d{1,2})[/.-](\d{1,4})\D+(\d{1,2}):(\d{2})(?::(\d{2}))?")
+_LOCAL_DATE_ORDER = []
+
+
+def _get_local_date_order():
+    """«dmy», «mdy» or «ymd»: the order of the date of the system's language, as the logs write it."""
+
+    if not _LOCAL_DATE_ORDER:
+        text = time.strftime("%x", (2033, 11, 22, 0, 0, 0, 0, 1, -1))
+        positions = {key: text.find(value) for key, value in (("y", "33"), ("m", "11"), ("d", "22"))}
+
+        if min(positions.values()) < 0:
+            _LOCAL_DATE_ORDER.append("dmy")
+        else:
+            _LOCAL_DATE_ORDER.append("".join(sorted(positions, key=positions.get)))
+
+    return _LOCAL_DATE_ORDER[0]
+
+
 class ChatView(TextView):
 
     def __init__(self, *args, status_users=None, room_name_event=None, username_event=None, **kwargs):
@@ -554,17 +574,29 @@ class ChatView(TextView):
 
     @staticmethod
     def _sd_get_time(timestamp, timestamp_string):
-        """The moment of a message: now, its timestamp, or the date and hour written in the log."""
+        """The moment of a message: now, its timestamp, or the date and hour written in the log. The logs
+        use the date of the system's language («12/12/2026 13:48:41» on Windows), or 2026-12-12."""
 
         if timestamp_string is None:
             return timestamp or time.time()
 
-        match = re.search(r"(\d{4})-(\d{1,2})-(\d{1,2})\D+(\d{1,2}):(\d{2})(?::(\d{2}))?", timestamp_string)
+        match = _ISO_LOG_TIME_PATTERN.search(timestamp_string)
 
-        if match is None:
-            return None
+        if match is not None:
+            year, month, day, hour, minute, second = (int(value or 0) for value in match.groups())
+        else:
+            match = _LOCAL_LOG_TIME_PATTERN.search(timestamp_string)
 
-        year, month, day, hour, minute, second = (int(value or 0) for value in match.groups())
+            if match is None:
+                return None
+
+            first, second_number, third, hour, minute, second = (int(value or 0) for value in match.groups())
+            order = _get_local_date_order()
+            values = dict(zip(order, (first, second_number, third)))
+            year, month, day = values["y"], values["m"], values["d"]
+
+            if year < 100:
+                year += 2000
 
         try:
             return time.mktime((year, month, day, hour, minute, second, 0, 0, -1))

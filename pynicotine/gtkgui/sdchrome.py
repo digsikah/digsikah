@@ -29,6 +29,17 @@ from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
 
 
+def _unbreakable_path(path):
+    """A folder path that doesn't break in two lines at «C:» or a «\\» (PC review of 94f50aa)."""
+
+    joiner = "\u2060"
+
+    for separator in (":", "\\", "/"):
+        path = path.replace(separator, f"{joiner}{separator}{joiner}")
+
+    return path
+
+
 class SouldiggerChrome:
 
     GROUPS = (
@@ -691,7 +702,8 @@ class SouldiggerChrome:
         if text_label is not None and core.downloads is not None:
             text_label.set_text(
                 _("Search for an artist or a record. What you download will show up here, grouped by album, "
-                  "and will move to %s when it's complete.") % core.downloads.get_default_download_folder())
+                  "and will move to %s when it's complete.") % _unbreakable_path(
+                      core.downloads.get_default_download_folder()))
 
         text_label = self.empty_text_labels.get("uploads")
 

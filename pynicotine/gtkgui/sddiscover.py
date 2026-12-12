@@ -116,6 +116,9 @@ class DiscoverPage:
         self.view = "only"
         self.own_library = None
         self._filling_people = False
+        self._wait_timer_id = None
+        self._item_counts = {}          # username: how many of your likes they share (from ItemSimilarUsers)
+        self._nobody_found = False
 
         # IconNotebook shows and hides the first child of a page
         self.container = Gtk.Box()
@@ -128,6 +131,7 @@ class DiscoverPage:
 
         for event_name, callback in (
             ("similar-users", self.on_similar_users),
+            ("item-similar-users", self.on_item_similar_users),
             ("shared-file-list-response", self.on_shared_file_list),
             ("shared-file-list-failed", self.on_shared_file_list_failed),
             ("add-interest", self.on_likes_changed),
@@ -308,19 +312,42 @@ class DiscoverPage:
 
     def _update_likes(self):
 
+        names = config.sections["souldigger"]["likes_names"]
+
         while (child := self.likes_box.get_first_child()) is not None:
+            # A tooltip shown over a chip that goes away stayed in the corner of the window
+            remove_button = child.get_last_child()
+
+            if remove_button is not None:
+                remove_button.set_has_tooltip(False)
+
             self.likes_box.remove(child)
 
         for item in config.sections["interests"]["likes"]:
-            chip = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
+            chip = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
             add_css_class(chip, "sd-chip")
-            chip.append(Gtk.Label(label=item))
+            chip.append(Gtk.Label(label=names.get(item, item)))
             remove_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Remove"))
             add_css_class(remove_button, "flat")
             add_css_class(remove_button, "sd-chip-remove")
             remove_button.connect("clicked", self.on_remove_like, item)
             chip.append(remove_button)
             self.likes_box.append(chip)
+
+    @staticmethod
+    def add_like(name):
+        """Adds it to the likes, and remembers how it was written: the server only knows it in lower case."""
+
+        name = " ".join(name.split())
+        item = name.lower()
+
+        if not item:
+            return
+
+        if name != item:
+            config.sections["souldigger"]["likes_names"][item] = name
+
+        core.interests.add_thing_i_like(name)
 
     def on_add_like(self, *_args):
 
@@ -330,12 +357,14 @@ class DiscoverPage:
             return
 
         self.add_entry.set_text("")
-        core.interests.add_thing_i_like(item)
+        self.add_like(item)
         self.on_refresh()
 
     @staticmethod
-    def on_remove_like(_button, item):
-        core.interests.remove_thing_i_like(item)
+    def on_remove_like(button, item):
+        button.set_has_tooltip(False)
+        config.sections["souldigger"]["likes_names"].pop(item, None)
+        GLib.idle_add(core.interests.remove_thing_i_like, item)
 
     def seed_likes(self, *_args):
         """D-350: the artists you share most become your «Likes». What you remove doesn't come back by itself."""
@@ -362,7 +391,7 @@ class DiscoverPage:
             seeded.append(key)
 
             if key not in likes:
-                core.interests.add_thing_i_like(artist)
+                self.add_like(artist)
                 added = True
 
         if added:
@@ -396,10 +425,56 @@ class DiscoverPage:
             self._update_people_empty()
             return
 
+        self._nobody_found = False
         core.interests.request_similar_users()
 
         if not config.sections["interests"]["likes"]:
             self._update_people_empty()
+            return
+
+        # The server often answers SimilarUsers with nobody, or not at all: then each like is asked on its own
+        self._restart_wait(6, self._ask_each_like)
+        self._update_people_empty()
+
+    def _restart_wait(self, seconds, callback):
+
+        if self._wait_timer_id is not None:
+            GLib.source_remove(self._wait_timer_id)
+
+        self._wait_timer_id = GLib.timeout_add_seconds(seconds, callback) if callback else None
+
+    def _ask_each_like(self):
+
+        self._wait_timer_id = None
+        self._item_counts = {}
+
+        for item in config.sections["interests"]["likes"][:10]:
+            core.interests.request_item_similar_users(item)
+
+        self._restart_wait(10, self._on_nobody_found)
+        return False
+
+    def _on_nobody_found(self):
+
+        self._wait_timer_id = None
+
+        if not self.similar_users:
+            self._nobody_found = True
+            self._update_people_empty()
+
+        return False
+
+    def on_item_similar_users(self, msg):
+
+        if msg.item not in config.sections["interests"]["likes"]:
+            return
+
+        for user in msg.users:
+            if user.username != core.users.login_username:
+                self._item_counts[user.username] = self._item_counts.get(user.username, 0) + 1
+
+        self.similar_users = sorted(self._item_counts.items(), key=lambda item: -item[1])[:50]
+        self._fill_people()
 
     def _update_people_empty(self):
 
@@ -410,14 +485,26 @@ class DiscoverPage:
         elif not config.sections["interests"]["likes"]:
             self._set_empty(self.people_empty, _("Tell us what you like"),
                             _("Add a few artists or genres above. Soulseek finds people who like the same."))
+        elif self._nobody_found:
+            self._set_empty(self.people_empty, _("Nobody found yet"),
+                            _("Soulseek didn't find anyone who likes the same. Add more artists or genres, "
+                              "or try again later."))
         else:
             self._set_empty(self.people_empty, _("Looking for people…"),
                             _("Soulseek answers in a few seconds. If nobody shows up, add more things you like."))
 
     def on_similar_users(self, msg):
 
-        self.similar_users = [(user.username, user.rating) for user in msg.users
+        self.similar_users = [(user.username, user.rating or 0) for user in msg.users
                               if user.username != core.users.login_username][:50]
+
+        if not self.similar_users:
+            if self._wait_timer_id is not None and not self._item_counts:
+                self._restart_wait(0, None)
+                self._ask_each_like()
+            return
+
+        self._restart_wait(0, None)
         self._fill_people()
 
     def _fill_people(self):
