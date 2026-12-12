@@ -369,6 +369,10 @@ class UserBrowses(IconNotebook):
         if self.get_n_pages():
             return True
 
+        if self.sd_home is not None:
+            # As the other search fields: grey until you click it (Víctor, 12-12), not focused on arrival
+            return True
+
         if self.window.userbrowse_entry.is_sensitive():
             self.window.userbrowse_entry.grab_focus()
             return True
