@@ -262,7 +262,7 @@ class RequestLibrary:
         if msg.username == self.username:
             self.update(core.userbrowse.users.get(self.username))
 
-    def on_shared_file_list_failed(self, username, **_kwargs):
+    def on_shared_file_list_failed(self, username, *_args, **_kwargs):
 
         if username == self.username:
             self.status_label.set_label(_("We couldn't get their list. Maybe they're offline."))
