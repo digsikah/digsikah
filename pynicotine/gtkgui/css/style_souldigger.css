@@ -2222,3 +2222,15 @@ menubutton.sd-stat-row > button { padding: 2px 4px; min-height: 0; }
 .sd-segmented > button:hover:not(:checked),
 .sd-segmented > button:checked + button:not(:checked),
 .sd-segmented > button:hover + button:not(:checked) { background-image: none; }
+
+/* D-476 (Víctor, 13-12, replaces the accent line of D-474): no line under the chosen piece. The piece keeps
+   its raised look, but its grey is tinted with a soft, washed-out accent (the accent mixed into the grey of
+   the control, not the vivid accent), and its thin border takes a touch of it too */
+.sd-selector-bar > button.sd-view-tab:checked,
+.sd-selector-bar > button.sd-view-tab:checked:hover,
+.sd-segmented > button:checked,
+.sd-segmented > button:checked:hover {
+    background-image: none;
+    background-color: color-mix(in srgb, var(--sd-accent) 22%, var(--sd-ctl));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--sd-accent) 30%, var(--sd-ctl-stroke)), 0 1px 2px rgba(0, 0, 0, 0.12);
+}
