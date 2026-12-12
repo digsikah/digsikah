@@ -129,7 +129,7 @@ class I18nTest(TestCase):
                 sources, msgid, msgstr = entry
 
                 if language == "en":
-                    # Shown as written in the code, or as po/en.po adapts it (D-391)
+                    # Shown as written in the code, or as po/en.po adapts it (D-392)
                     msgstr = english.get(msgid, msgid)
 
                 if "Nicotine" not in msgstr:
@@ -200,7 +200,7 @@ class I18nTest(TestCase):
         self.assertFalse(offending, offending)
 
     def test_english_sentence_case(self):
-        """Souldigger (D-391): English is written as Windows 11 writes it, with sentence-style
+        """Souldigger (D-392): English is written as Windows 11 writes it, with sentence-style
         capitalization: «Add folder», not «Add Folder». A text in title case has to be either rewritten
         in the code (our own texts) or adapted in po/en.po (texts inherited from Nicotine+)."""
 

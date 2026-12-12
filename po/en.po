@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Souldigger (D-391): English as Windows 11 writes it, with sentence-style capitalization
+# Souldigger (D-392): English as Windows 11 writes it, with sentence-style capitalization
 # («Add folder», not «Add Folder»). Souldigger's own texts are already written this way in the code;
 # this file only adapts the texts inherited from Nicotine+, so their code stays as it is and the
 # monthly merge from Nicotine+ keeps working. test_i18n fails if a title-case text has no entry here.
