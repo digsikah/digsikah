@@ -497,7 +497,7 @@ msgstr "Stai ancora caricando file. Vuoi davvero uscire?"
 
 #: pynicotine/gtkgui/application.py:604
 msgid "Wait for uploads to finish"
-msgstr "Attendere che i carichi finiscano"
+msgstr "Aspetta che finiscano gli upload"
 
 #: pynicotine/gtkgui/application.py:606
 msgid "Do you really want to exit?"
@@ -15546,14 +15546,16 @@ msgstr "_Aggiorna profilo"
 msgid "Experimental features"
 msgstr "Funzionalità sperimentali"
 
-msgid "Nothing to try right now. New features that still need testing will appear here, turned off, so you can try them before they're part of Souldigger."
-msgstr "Al momento non c'è niente da provare. Le nuove funzionalità che devono ancora essere testate appariranno qui, disattivate, così potrai provarle prima che facciano parte di Souldigger."
+msgid ""
+"Nothing to try right now. New features that still need testing will appear "
+"here, turned off, so you can try them before they're part of Souldigger."
+msgstr ""
+"Al momento non c'è niente da provare. Le nuove funzionalità che devono ancora"
+" essere testate appariranno qui, disattivate, così potrai provarle prima che "
+"facciano parte di Souldigger."
 
 msgid "Quick access"
 msgstr "Accesso rapido"
-
-#~ msgid "System"
-#~ msgstr "Sistema"
 
 msgid "Download speed, last 3 minutes"
 msgstr "Velocità di download degli ultimi 3 minuti"
@@ -15579,6 +15581,9 @@ msgstr "L'orario è vuoto: l'inizio e la fine coincidono"
 #, python-format
 msgid "Uploads are limited every day from %(start)s to %(end)s"
 msgstr "Gli upload sono limitati ogni giorno dalle %(start)s alle %(end)s"
+
+#~ msgid "System"
+#~ msgstr "Sistema"
 
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create a "

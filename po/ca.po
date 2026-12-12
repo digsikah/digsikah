@@ -496,7 +496,7 @@ msgstr "Encara estàs pujant fitxers. Segur que vols sortir?"
 
 #: pynicotine/gtkgui/application.py:604
 msgid "Wait for uploads to finish"
-msgstr "Espereu que acabin les pujades"
+msgstr "Espera que acabin les pujades"
 
 #: pynicotine/gtkgui/application.py:606
 msgid "Do you really want to exit?"
@@ -15523,14 +15523,16 @@ msgstr "_Actualitza el Perfil"
 msgid "Experimental features"
 msgstr "Funcions experimentals"
 
-msgid "Nothing to try right now. New features that still need testing will appear here, turned off, so you can try them before they're part of Souldigger."
-msgstr "Ara no hi ha res per provar. Les funcions noves que encara s'han de provar sortiran aquí, apagades, perquè les puguis provar abans que formin part de Souldigger."
+msgid ""
+"Nothing to try right now. New features that still need testing will appear "
+"here, turned off, so you can try them before they're part of Souldigger."
+msgstr ""
+"Ara no hi ha res per provar. Les funcions noves que encara s'han de provar "
+"sortiran aquí, apagades, perquè les puguis provar abans que formin part de "
+"Souldigger."
 
 msgid "Quick access"
 msgstr "Accés ràpid"
-
-#~ msgid "System"
-#~ msgstr "Sistema"
 
 msgid "Download speed, last 3 minutes"
 msgstr "Velocitat de baixada dels últims 3 minuts"
@@ -15556,6 +15558,9 @@ msgstr "L'horari és buit: l'inici i el final són iguals"
 #, python-format
 msgid "Uploads are limited every day from %(start)s to %(end)s"
 msgstr "Les pujades es limiten cada dia de %(start)s a %(end)s"
+
+#~ msgid "System"
+#~ msgstr "Sistema"
 
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create a "
