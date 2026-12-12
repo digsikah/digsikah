@@ -1489,14 +1489,19 @@ class MyShares:
         note.set_margin_top(8)
         note.set_margin_bottom(8)
 
-        box.append(summary_box)
-        box.append(Gtk.Separator())
-        box.append(self._access_row_box(
+        self.access_summary_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.access_summary_box.append(summary_box)
+        self.access_summary_box.append(Gtk.Separator())
+        box.append(self.access_summary_box)
+        # The summary and the column titles only over a list: with nobody, the empty page alone (as the other lists)
+        self.access_header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.access_header.append(self._access_row_box(
             _label(_("Person"), css_classes=("dim-label",)),
             _label(_("What They Can Access"), css_classes=("dim-label",)),
             _label(_("How"), css_classes=("dim-label",)), _label(_("Expiry"), css_classes=("dim-label",)),
             None, header=True))
-        box.append(Gtk.Separator())
+        self.access_header.append(Gtk.Separator())
+        box.append(self.access_header)
         box.append(Gtk.ScrolledWindow(child=self.access_list, vexpand=True))
         box.append(Gtk.Separator())
         box.append(note)
@@ -1614,6 +1619,8 @@ class MyShares:
                     locked_without_access.append(os.path.basename(file_path))
 
         people = {row["username"] for row in rows.values()}
+        self.access_header.set_visible(bool(rows))
+        self.access_summary_box.set_visible(bool(rows))  # «0 people…» repeated the empty page
         self.groups_list.refresh()
         self.access_filter_buttons["people"][1].set_text(humanize(len(people)))
         self.access_filter_buttons["groups"][1].set_text(humanize(self.groups_list.get_num_groups()))
