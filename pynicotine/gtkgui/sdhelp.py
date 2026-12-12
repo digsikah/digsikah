@@ -342,6 +342,7 @@ def get_topics():
         ("shortcuts", _("Keyboard Shortcuts"), None, [(None, [
             ("F1", _("This help")),
             ("Ctrl+,", _("Settings")),
+            ("Ctrl+Shift+P", _("Command palette: type what you want to do")),
             ("Ctrl+F", _("Search inside the list you have open")),
             ("Ctrl+Shift+W", _("Wishes")),
             ("Ctrl+W", _("Close the search or chat tab")),

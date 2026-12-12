@@ -93,6 +93,11 @@ class SouldiggerChrome:
         from pynicotine.gtkgui.widgets.sdcopy import CopiedToast
         self.copied_toast = CopiedToast(self.status_bar)
 
+        # Ctrl+Shift+P: type what you want to do (D-454). Created the first time
+        from pynicotine.gtkgui.widgets.accelerator import Accelerator
+        self.command_palette = None
+        Accelerator("<Primary><Shift>p", window.widget, self.on_command_palette)
+
         from pynicotine.gtkgui.sdchat import ChatSidebar
         self.chat_sidebar = ChatSidebar(window)
 
@@ -226,6 +231,9 @@ class SouldiggerChrome:
         if getattr(self, "speed_graph", None) is not None:
             self.speed_graph.destroy()
 
+        if getattr(self, "command_palette", None) is not None:
+            self.command_palette.destroy()
+
         if getattr(self, "transfers_progress_timer_id", None):
             GLib.source_remove(self.transfers_progress_timer_id)
             self.transfers_progress_timer_id = None
@@ -314,6 +322,15 @@ class SouldiggerChrome:
             self.home = Home(self.window)
 
         self.home.present()
+
+    def on_command_palette(self, *_args):
+
+        if self.command_palette is None:
+            from pynicotine.gtkgui.sdpalette import CommandPalette  # pylint: disable=import-outside-toplevel
+            self.command_palette = CommandPalette(self.window)
+
+        self.command_palette.present()
+        return True
 
     @staticmethod
     def on_open_downloads_folder(*_args):

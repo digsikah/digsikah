@@ -2096,3 +2096,12 @@ button.sd-chat-arrow:hover {
 @media (prefers-reduced-motion: reduce) {
     .sd-skeleton-bar { animation: none; }
 }
+
+/* D-454: paleta d'ordres (CommandPalette de Windows Terminal) */
+popover.sd-palette-popover > contents { padding: 8px; }
+.sd-palette-list { background-color: transparent; }
+.sd-palette-list > row.sd-palette-row { min-height: 32px; padding: 0; border-radius: 4px; }
+.sd-palette-list > row.sd-palette-row:hover { background-color: var(--sd-hover); }
+.sd-palette-list > row.sd-palette-row:selected { background-color: var(--sd-hover); color: var(--sd-t0);
+                                                  box-shadow: inset 3px 0 var(--sd-accent); }
+.sd-palette-list > row.sd-palette-row:focus-visible { outline: none; }

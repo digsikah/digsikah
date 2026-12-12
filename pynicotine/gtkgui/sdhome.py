@@ -18,6 +18,18 @@ from pynicotine.utils import human_speed
 REFRESH_TIME = 2  # seconds, only while it's open
 
 
+def pause_downloads():
+    """Stops the downloads on their way; they stay in the list, to resume them (also the command palette)."""
+
+    from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
+
+    on_their_way = {TransferStatus.TRANSFERRING, TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED,
+                    TransferStatus.QUEUED_PRIVILEGED, TransferStatus.GETTING_STATUS}
+    downloads = {transfer: None for transfer in core.downloads.transfers.values()
+                 if transfer.status in on_their_way}
+    core.downloads.abort_downloads(downloads)
+
+
 class _Card:
 
     def __init__(self, icon_name, title, button_label, callback):
@@ -180,14 +192,7 @@ class Home:
         self.update()
 
     def on_pause_downloads(self, *_args):
-
-        from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
-
-        on_their_way = {TransferStatus.TRANSFERRING, TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED,
-                        TransferStatus.QUEUED_PRIVILEGED, TransferStatus.GETTING_STATUS}
-        downloads = {transfer: None for transfer in core.downloads.transfers.values()
-                     if transfer.status in on_their_way}
-        core.downloads.abort_downloads(downloads)
+        pause_downloads()
         self.update()
 
     def on_wishes(self, *_args):

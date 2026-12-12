@@ -15411,6 +15411,21 @@ msgstr[1] "%s zure erantzunaren zain"
 msgid "Download speed, last 3 minutes"
 msgstr "Deskarga-abiadura azken 3 minutuetan"
 
+msgid "Command palette: type what you want to do"
+msgstr "Komando-paleta: idatzi zer egin nahi duzun"
+
+msgid "Type a command"
+msgstr "Idatzi komando bat"
+
+msgid "Command palette"
+msgstr "Komando-paleta"
+
+msgid "Go to %s"
+msgstr "Joan hona: %s"
+
+msgid "Search Settings for “%s”"
+msgstr "Bilatu «%s» Ezarpenetan"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

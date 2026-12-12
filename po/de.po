@@ -15458,6 +15458,21 @@ msgstr[1] "%s warten auf deine Antwort"
 msgid "Download speed, last 3 minutes"
 msgstr "Download-Geschwindigkeit der letzten 3 Minuten"
 
+msgid "Command palette: type what you want to do"
+msgstr "Befehlspalette: Tippen Sie ein, was Sie tun möchten"
+
+msgid "Type a command"
+msgstr "Befehl eingeben"
+
+msgid "Command palette"
+msgstr "Befehlspalette"
+
+msgid "Go to %s"
+msgstr "Zu %s wechseln"
+
+msgid "Search Settings for “%s”"
+msgstr "„%s“ in den Einstellungen suchen"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."
