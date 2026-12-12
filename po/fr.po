@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 16:29+0000\n"
+"POT-Creation-Date: 2026-12-12 16:30+0000\n"
 "PO-Revision-Date: 2026-09-13 16:12+0000\n"
 "Last-Translator: John Doe <thraex@numericable.fr>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/nicotine-plus/"
@@ -948,7 +948,7 @@ msgstr "%s a rejoint le salon"
 msgid "%s left the room"
 msgstr "%s a quitté le salon"
 
-#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:624
+#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:633
 msgid "All public rooms"
 msgstr "Tous les salons publics"
 
@@ -4028,7 +4028,7 @@ msgstr "hors ligne"
 msgid "Show the person's details"
 msgstr "Afficher la fiche de la personne"
 
-#: pynicotine/gtkgui/privatechat.py:559 pynicotine/gtkgui/sdchat.py:870
+#: pynicotine/gtkgui/privatechat.py:559 pynicotine/gtkgui/sdchat.py:879
 msgid "View profile"
 msgstr "Voir le profil"
 
@@ -4284,7 +4284,7 @@ msgstr "Salons"
 msgid "Rooms you're in"
 msgstr "Salons où vous êtes"
 
-#: pynicotine/gtkgui/sdchat.py:144 pynicotine/gtkgui/sdchat.py:843
+#: pynicotine/gtkgui/sdchat.py:144 pynicotine/gtkgui/sdchat.py:852
 msgid "New private room"
 msgstr "Nouveau salon privé"
 
@@ -4343,49 +4343,49 @@ msgstr ""
 msgid "Join the room"
 msgstr "Entrer dans le salon"
 
-#: pynicotine/gtkgui/sdchat.py:607
+#: pynicotine/gtkgui/sdchat.py:616
 msgid "Message requests"
 msgstr "Demandes de message"
 
-#: pynicotine/gtkgui/sdchat.py:630
+#: pynicotine/gtkgui/sdchat.py:639
 msgid "Muted room"
 msgstr "Salon en sourdine"
 
-#: pynicotine/gtkgui/sdchat.py:633
+#: pynicotine/gtkgui/sdchat.py:642
 msgid "Someone wrote your name"
 msgstr "Quelqu'un a écrit votre nom"
 
-#: pynicotine/gtkgui/sdchat.py:671 pynicotine/gtkgui/sdchat.py:920
+#: pynicotine/gtkgui/sdchat.py:680 pynicotine/gtkgui/sdchat.py:929
 msgid "Leave room"
 msgstr "Quitter le salon"
 
-#: pynicotine/gtkgui/sdchat.py:674 pynicotine/gtkgui/sdchat.py:758
+#: pynicotine/gtkgui/sdchat.py:683 pynicotine/gtkgui/sdchat.py:767
 msgid "Close conversation"
 msgstr "Fermer la conversation"
 
-#: pynicotine/gtkgui/sdchat.py:711
+#: pynicotine/gtkgui/sdchat.py:720
 #, python-format
 msgid "You: %s"
 msgstr "Vous : %s"
 
-#: pynicotine/gtkgui/sdchat.py:844
+#: pynicotine/gtkgui/sdchat.py:853
 msgid "Only the people you add can enter a private room. Give it a name:"
 msgstr ""
 "Seules les personnes que vous ajoutez peuvent y entrer. Donnez-lui un nom :"
 
-#: pynicotine/gtkgui/sdchat.py:845 pynicotine/gtkgui/sdgroups.py:179
+#: pynicotine/gtkgui/sdchat.py:854 pynicotine/gtkgui/sdgroups.py:179
 msgid "_Create"
 msgstr "_Créer"
 
-#: pynicotine/gtkgui/sdchat.py:908
+#: pynicotine/gtkgui/sdchat.py:917
 msgid "Unmute room"
 msgstr "Réactiver le son"
 
-#: pynicotine/gtkgui/sdchat.py:908
+#: pynicotine/gtkgui/sdchat.py:917
 msgid "Mute room"
 msgstr "Mettre le salon en sourdine"
 
-#: pynicotine/gtkgui/sdchat.py:918
+#: pynicotine/gtkgui/sdchat.py:927
 msgid "Rejoin at startup"
 msgstr "Revenir à l'ouverture"
 

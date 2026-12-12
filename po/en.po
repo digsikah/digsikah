@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Souldigger\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 16:29+0000\n"
+"POT-Creation-Date: 2026-12-12 16:30+0000\n"
 "PO-Revision-Date: 2026-12-12 16:40+0100\n"
 "Last-Translator: Souldigger\n"
 "Language-Team: English\n"
@@ -966,7 +966,7 @@ msgstr ""
 msgid "%s left the room"
 msgstr ""
 
-#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:624
+#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:633
 #, fuzzy
 #| msgid "All Rooms"
 msgid "All public rooms"
@@ -4120,7 +4120,7 @@ msgstr "User offline"
 msgid "Show the person's details"
 msgstr ""
 
-#: pynicotine/gtkgui/privatechat.py:559 pynicotine/gtkgui/sdchat.py:870
+#: pynicotine/gtkgui/privatechat.py:559 pynicotine/gtkgui/sdchat.py:879
 #, fuzzy
 #| msgid "View User _Profile"
 msgid "View profile"
@@ -4388,7 +4388,7 @@ msgstr "All rooms"
 msgid "Rooms you're in"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py:144 pynicotine/gtkgui/sdchat.py:843
+#: pynicotine/gtkgui/sdchat.py:144 pynicotine/gtkgui/sdchat.py:852
 #, fuzzy
 #| msgid "Private Rooms"
 msgid "New private room"
@@ -4455,52 +4455,52 @@ msgstr ""
 msgid "Join the room"
 msgstr "_Join room"
 
-#: pynicotine/gtkgui/sdchat.py:607
+#: pynicotine/gtkgui/sdchat.py:616
 #, fuzzy
 #| msgid "Message Buddies"
 msgid "Message requests"
 msgstr "Message buddies"
 
-#: pynicotine/gtkgui/sdchat.py:630
+#: pynicotine/gtkgui/sdchat.py:639
 msgid "Muted room"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py:633
+#: pynicotine/gtkgui/sdchat.py:642
 msgid "Someone wrote your name"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py:671 pynicotine/gtkgui/sdchat.py:920
+#: pynicotine/gtkgui/sdchat.py:680 pynicotine/gtkgui/sdchat.py:929
 #, fuzzy
 #| msgid "_Leave Room"
 msgid "Leave room"
 msgstr "_Leave room"
 
-#: pynicotine/gtkgui/sdchat.py:674 pynicotine/gtkgui/sdchat.py:758
+#: pynicotine/gtkgui/sdchat.py:683 pynicotine/gtkgui/sdchat.py:767
 msgid "Close conversation"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py:711
+#: pynicotine/gtkgui/sdchat.py:720
 #, python-format
 msgid "You: %s"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py:844
+#: pynicotine/gtkgui/sdchat.py:853
 msgid "Only the people you add can enter a private room. Give it a name:"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py:845 pynicotine/gtkgui/sdgroups.py:179
+#: pynicotine/gtkgui/sdchat.py:854 pynicotine/gtkgui/sdgroups.py:179
 msgid "_Create"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py:908
+#: pynicotine/gtkgui/sdchat.py:917
 msgid "Unmute room"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py:908
+#: pynicotine/gtkgui/sdchat.py:917
 msgid "Mute room"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py:918
+#: pynicotine/gtkgui/sdchat.py:927
 msgid "Rejoin at startup"
 msgstr ""
 
