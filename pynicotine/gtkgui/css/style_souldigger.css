@@ -238,6 +238,7 @@ button {
 button:hover    { background-color: var(--sd-ctl-hover); }
 button:active   { background-color: var(--sd-ctl-press); color: color-mix(in srgb, currentColor 78.6%, transparent); }
 button:disabled { color: var(--sd-td); box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke); }
+menubutton:disabled > button { color: var(--sd-td); box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke); filter: opacity(var(--disabled-opacity, 0.5)); }
 
 /* Botó principal: un per pantalla (D-005) */
 button.suggested-action,
@@ -906,6 +907,14 @@ menubutton.suggested-action > button {
     box-shadow: inset 0 0 0 1px var(--sd-l2), inset 3px 0 var(--sd-accent);
 }
 .sd-own-minimum > image { color: var(--sd-accent); }
+/* U-1: not connected, a discreet grey strip at the top of every section (W-Estats) */
+.sd-offline-banner {
+    padding: 8px 8px 8px 16px;
+    border-radius: 4px;
+    background-color: var(--sd-card);
+    box-shadow: inset 0 0 0 1px var(--sd-l2);
+}
+.sd-offline-banner > image { color: var(--sd-t2); }
 .sd-own-minimum .sd-banner-title { font-weight: 600; }
 .sd-own-minimum.sd-blocked {
     background-color: var(--sd-redtint);
@@ -1221,7 +1230,7 @@ image.sd-scope-icon { color: var(--sd-t2); }
 button.sd-wish-button { min-height: 32px; padding: 0 12px; background-color: var(--sd-card); border: 1px solid var(--sd-l3); box-shadow: none; }
 button.sd-wish-button:hover { background-color: var(--sd-hover); }
 button.sd-wish-button.sd-on { color: var(--sd-accent); border-color: var(--sd-accent); }
-notebook.sd-search-tabs > header button.sd-search-add { min-height: 28px; min-width: 28px; padding: 0; margin: 0 4px; }
+button.sd-search-add.sd-search-add-floating { min-height: 28px; min-width: 28px; padding: 0; }
 /* Pantalles buides (W-Buides, D-299) */
 .sd-empty-state { margin: 24px; }
 /* W-Buides: the empty page inside a card, 12 px from the edges like the lists */
@@ -1247,6 +1256,9 @@ label.sd-empty-hint { color: var(--sd-t2); font-size: var(--sd-fs-body); margin:
     box-shadow: inset 0 0 0 1px var(--sd-l1);
 }
 .sd-chat-sidebar entry.sd-chat-search, .sd-chat-sidebar searchentry.sd-chat-search { margin: 0 12px 8px 12px; }
+/* D-416: ✎ «Missatge nou» al costat del cercador de persones */
+.sd-chat-sidebar .sd-chat-search-row > searchentry.sd-chat-search { margin-right: 0; }
+.sd-chat-sidebar button.sd-chat-new-message { margin: 0 12px 8px 0; padding: 0; min-width: 32px; }
 .sd-chat-section { margin: 8px 12px 2px 16px; min-height: 24px; color: var(--sd-t2); font-size: var(--sd-fs-list); }
 .sd-chat-section > label { color: var(--sd-t2); font-size: var(--sd-fs-list); }
 .sd-chat-section button.sd-link-button { color: var(--sd-accent); min-height: 24px; padding: 0 4px; font-size: var(--sd-fs-list); }
@@ -1581,6 +1593,7 @@ label.sd-profile-tile-value.sd-profile-red { color: var(--sd-red); }
 .sd-profile-picture { border-radius: 4px; }
 .sd-status-dot.sd-status-away { background-color: var(--sd-away); }
 .sd-status-dot.sd-status-offline { background-color: var(--sd-t3); }
+.sd-status-dot.sd-status-error { background-color: var(--sd-red); }
 levelbar.sd-profile-bar > trough { min-height: 4px; padding: 0; border: none; border-radius: 2px; background-color: var(--sd-l2); box-shadow: none; }
 levelbar.sd-profile-bar > trough > block { min-height: 4px; border: none; border-radius: 2px; box-shadow: none; }
 levelbar.sd-profile-bar > trough > block.filled { background-color: var(--sd-accent); }
@@ -1749,7 +1762,7 @@ label.sd-person-title { font-size: 20px; font-weight: 600; color: var(--sd-t00);
 /* D-373: a la Cerca, les pestanyes de les cerques obertes són la primera fila: 12 px sota la barra de dalt
    (com la primera fila de totes les seccions) i 12 px sobre la targeta */
 notebook.sd-search-tabs > header > tabs > tab { margin-top: 0; margin-bottom: 12px; }
-notebook.sd-search-tabs > header button.sd-search-add { min-height: 24px; min-width: 24px; margin: 0 4px 12px 4px; }
+.sd-main button.sd-search-add.sd-search-add-floating { min-height: 24px; min-width: 24px; }
 
 /* D-377: el segment actiu ja no repeteix la ratlleta de les pestanyes de dalt: queda omplert amb un to
    suau d'èmfasi i el text en color d'èmfasi (Víctor: «pot tenir color d'accent, però d'una altra forma») */

@@ -70,7 +70,18 @@ class ChatSidebar:
         add_css_class(self.search_entry, "sd-chat-search")
         self.search_entry.connect("activate", self.on_search_activate)
         self.search_entry.connect("search-changed", self.on_search_changed)
-        self.widget.append(self.search_entry)
+
+        # D-416 (U-12): ✎ «New message» next to the field that finds people, on the Messages side
+        search_row = Gtk.Box(spacing=8, visible=True)
+        add_css_class(search_row, "sd-chat-search-row")
+        self.search_entry.set_hexpand(True)
+        search_row.append(self.search_entry)
+        self.new_message_button = Gtk.Button(icon_name="sd-edit-symbolic", valign=Gtk.Align.CENTER,
+                                             tooltip_text=_("New message"), visible=True)
+        add_css_class(self.new_message_button, "sd-chat-new-message")
+        self.new_message_button.connect("clicked", self.on_new_message)
+        search_row.append(self.new_message_button)
+        self.widget.append(search_row)
 
         self.side_stack = Gtk.Stack(vexpand=True, visible=True)
         self.widget.append(self.side_stack)
@@ -254,6 +265,7 @@ class ChatSidebar:
             self.search_entry.set_text("")
 
         self.search_entry.set_placeholder_text(_("Search people") if page_id == "private" else _("Search rooms"))
+        self.new_message_button.set_visible(page_id == "private")
 
         for side_page_id, (button, _marker) in self.side_buttons.items():
             button.set_active(side_page_id == page_id)
@@ -427,7 +439,7 @@ class ChatSidebar:
                 _("Pick one from the list on the left, or enter one of the busiest rooms right now:"))
         else:
             self.suggestions_text.set_text(
-                _("Pick one from the list on the left, or type a name in the field to create a room."))
+                _("Pick one from the list on the left, or create your own with “New private room”."))
 
         for num_users, room_name, _is_private in public_rooms:
             content = Gtk.Box(spacing=6, visible=True)
@@ -879,6 +891,27 @@ class ChatSidebar:
             action_button_label=_("_Create"),
             callback=self.on_new_private_room_response
         ).present()
+
+    def on_new_message(self, *_args):
+
+        from pynicotine.gtkgui.widgets.dialogs import EntryDialog
+
+        EntryDialog(
+            application=self.window.application,
+            title=_("New message"),
+            message=_("Who do you want to write to? Type their Soulseek username:"),
+            action_button_label=_("_Write"),
+            droplist=sorted(core.buddies.users),
+            callback=self.on_new_message_response
+        ).present()
+
+    @staticmethod
+    def on_new_message_response(dialog, *_args):
+
+        username = dialog.get_entry_value().strip()
+
+        if username:
+            core.privatechat.show_user(username)
 
     def on_new_private_room_response(self, dialog, *_args):
 

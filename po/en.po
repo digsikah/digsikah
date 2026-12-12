@@ -842,13 +842,11 @@ msgstr ""
 
 #: pynicotine/gtkgui/chatrooms.py:577
 msgid "Search activity log…"
-msgstr ""
+msgstr "Search activity log"
 
 #: pynicotine/gtkgui/chatrooms.py:584 pynicotine/gtkgui/privatechat.py:358
-#, fuzzy
-#| msgid "Delete Chat Log…"
 msgid "Search chat log…"
-msgstr "Delete chat log…"
+msgstr "Search chat log"
 
 #: pynicotine/gtkgui/chatrooms.py:680 pynicotine/gtkgui/chatrooms.py:692
 #: pynicotine/gtkgui/privatechat.py:407
@@ -3223,10 +3221,8 @@ msgid "Users who like %(item)s"
 msgstr "User offline (%(user)s)"
 
 #: pynicotine/gtkgui/mainwindow.py:261
-#, fuzzy
-#| msgid "Search Files"
 msgid "Search log…"
-msgstr "Search files"
+msgstr "Search log"
 
 #: pynicotine/gtkgui/mainwindow.py:471 pynicotine/gtkgui/privatechat.py:663
 #, python-format
@@ -5416,10 +5412,8 @@ msgid ""
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py:145
-#, fuzzy
-#| msgid "_Copy & Search"
 msgid "How to Search"
-msgstr "_Copy & search"
+msgstr "How to search"
 
 #: pynicotine/gtkgui/sdhelp.py:146
 msgid "A few tricks to find exactly what you're looking for:"
@@ -6958,16 +6952,12 @@ msgid "In red, people who don't share: they count as denied requests."
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1111
-#, fuzzy
-#| msgid "Clear All Uploads"
 msgid "All Uploads"
-msgstr "Clear all uploads"
+msgstr "All uploads"
 
 #: pynicotine/gtkgui/sdprofile.py:1111
-#, fuzzy
-#| msgid "Clear All Downloads"
 msgid "All Downloads"
-msgstr "Clear all downloads"
+msgstr "All downloads"
 
 #: pynicotine/gtkgui/sdprofile.py:1113
 #, fuzzy
@@ -7029,10 +7019,8 @@ msgid "Different artists"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1333
-#, fuzzy
-#| msgid "Abort Users"
 msgid "Different Users"
-msgstr "Abort users"
+msgstr "Different users"
 
 #: pynicotine/gtkgui/sdprofile.py:1346
 msgid "Most downloaded artists"
@@ -7738,10 +7726,8 @@ msgid "In English, so everyone can understand it. %item% is what you unlocked"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:510
-#, fuzzy
-#| msgid "Similar Users"
 msgid "Souldigger Users"
-msgstr "Similar users"
+msgstr "Souldigger users"
 
 #: pynicotine/gtkgui/sdsettings.py:511
 msgid "Let other Souldigger users find me"
@@ -9483,14 +9469,10 @@ msgid "Discover"
 msgstr ""
 
 #: pynicotine/gtkgui/search.py:273 pynicotine/gtkgui/search.py:399
-#, fuzzy
-#| msgid "Network Searches"
 msgid "New Search"
-msgstr "Network searches"
+msgstr "New search"
 
 #: pynicotine/gtkgui/search.py:437 pynicotine/gtkgui/ui/mainwindow.ui:65
-#, fuzzy
-#| msgid "Search Term"
 msgid "Search term…"
 msgstr "Search term"
 
@@ -10673,14 +10655,12 @@ msgid ""
 msgstr ""
 
 #: pynicotine/gtkgui/widgets/textentry.py:28
-#, fuzzy
-#| msgid "_Send Message"
 msgid "Send message…"
-msgstr "_Send message"
+msgstr "Send message"
 
 #: pynicotine/gtkgui/widgets/textentry.py:28
 msgid "Run command…"
-msgstr ""
+msgstr "Run command"
 
 #: pynicotine/gtkgui/widgets/textentry.py:82
 msgid "Command Help"
@@ -10897,11 +10877,11 @@ msgstr ""
 
 #: pynicotine/gtkgui/wishes.py:133
 msgid "Import Wishes…"
-msgstr ""
+msgstr "Import wishes…"
 
 #: pynicotine/gtkgui/wishes.py:134
 msgid "Export Wishes…"
-msgstr ""
+msgstr "Export wishes…"
 
 #: pynicotine/gtkgui/wishes.py:157
 #, fuzzy
@@ -11047,16 +11027,12 @@ msgid "Active"
 msgstr ""
 
 #: pynicotine/gtkgui/wishes.py:442
-#, fuzzy
-#| msgid "Add Wishes"
 msgid "Pending Wishes"
-msgstr "Add wishes"
+msgstr "Pending wishes"
 
 #: pynicotine/gtkgui/wishes.py:442
-#, fuzzy
-#| msgid "Add Wishes"
 msgid "Found Wishes"
-msgstr "Add wishes"
+msgstr "Found wishes"
 
 #: pynicotine/gtkgui/wishes.py:443
 #, fuzzy
@@ -11112,10 +11088,8 @@ msgstr "In queue"
 
 #: pynicotine/gtkgui/wishes.py:743 pynicotine/gtkgui/wishes.py:768
 #: pynicotine/gtkgui/wishes.py:784
-#, fuzzy
-#| msgid "Add Wishes"
 msgid "Import Wishes"
-msgstr "Add wishes"
+msgstr "Import wishes"
 
 #: pynicotine/gtkgui/wishes.py:759
 #, python-format
@@ -11151,18 +11125,15 @@ msgid "“Download automatically” for all imported wishes"
 msgstr ""
 
 #: pynicotine/gtkgui/wishes.py:791
-#, fuzzy, python-format
-#| msgid "Add Wishes"
+#, python-format
 msgid "Add %s wish"
 msgid_plural "Add %s Wishes"
-msgstr[0] "Add wishes"
-msgstr[1] "Add wishes"
+msgstr[0] "Add %s wish"
+msgstr[1] "Add %s wishes"
 
 #: pynicotine/gtkgui/wishes.py:808
-#, fuzzy
-#| msgid "Edit Wish"
 msgid "Export Wishes"
-msgstr "Edit wish"
+msgstr "Export wishes"
 
 #: pynicotine/headless/application.py:40
 msgid "No graphical environment available, using headless (no GUI) mode"
@@ -13361,10 +13332,8 @@ msgid "Unable to restore previous file %(path)s: %(error)s"
 msgstr ""
 
 #: pynicotine/gtkgui/ui/buddies.ui:36 pynicotine/gtkgui/ui/mainwindow.ui:1161
-#, fuzzy
-#| msgid "Add _Buddy"
 msgid "Add buddy…"
-msgstr "Add _buddy"
+msgstr "Add buddy"
 
 #: pynicotine/gtkgui/ui/chatrooms.ui:91
 msgid "Chat Room Command Help"
@@ -13389,10 +13358,8 @@ msgid "License"
 msgstr ""
 
 #: pynicotine/gtkgui/ui/dialogs/chathistory.ui:28
-#, fuzzy
-#| msgid "Search Term"
 msgid "Search users…"
-msgstr "Search term"
+msgstr "Search users"
 
 #: pynicotine/gtkgui/ui/dialogs/chathistory.ui:94
 msgid "No Chat History"
@@ -13523,10 +13490,8 @@ msgid "A_pply"
 msgstr ""
 
 #: pynicotine/gtkgui/ui/dialogs/roomlist.ui:27
-#, fuzzy
-#| msgid "Search Term"
 msgid "Search rooms…"
-msgstr "Search term"
+msgstr "Search rooms"
 
 #: pynicotine/gtkgui/ui/dialogs/roomlist.ui:54
 msgid "Refresh Rooms"
@@ -13583,10 +13548,8 @@ msgid "_Reset…"
 msgstr "Reset settings…"
 
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:30
-#, fuzzy
-#| msgid "Search Term"
 msgid "Search wish terms…"
-msgstr "Search term"
+msgstr "Search wish terms"
 
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:161
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:177
@@ -13619,11 +13582,11 @@ msgstr "Clear _all…"
 
 #: pynicotine/gtkgui/ui/interests.ui:19
 msgid "Add something you like…"
-msgstr ""
+msgstr "Add something you like"
 
 #: pynicotine/gtkgui/ui/interests.ui:28
 msgid "Add something you dislike…"
-msgstr ""
+msgstr "Add something you dislike"
 
 #: pynicotine/gtkgui/ui/interests.ui:45
 msgid "Personal Interests"
@@ -13639,13 +13602,13 @@ msgstr "Refresh recommendations"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:49
 msgid "Room…"
-msgstr ""
+msgstr "Room"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:58 pynicotine/gtkgui/ui/mainwindow.ui:689
 #: pynicotine/gtkgui/ui/mainwindow.ui:836
 #: pynicotine/gtkgui/ui/mainwindow.ui:982
 msgid "Username…"
-msgstr ""
+msgstr "Username"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:68
 msgid ""
@@ -13725,7 +13688,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:1282
 msgid "Join or create room…"
-msgstr ""
+msgstr "Join or create room"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:1340
 msgid "All _Rooms"
@@ -13784,7 +13747,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/popovers/roomwall.ui:54
 msgid "Set wall message…"
-msgstr ""
+msgstr "Set wall message"
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:23
 #: pynicotine/gtkgui/ui/settings/search.ui:143
@@ -14008,8 +13971,6 @@ msgid "Private Chat Command Help"
 msgstr "Private chat command help"
 
 #: pynicotine/gtkgui/ui/search.ui:18
-#, fuzzy
-#| msgid "Include Text"
 msgid "Include text…"
 msgstr "Include text"
 
@@ -14022,8 +13983,6 @@ msgid ""
 msgstr ""
 
 #: pynicotine/gtkgui/ui/search.ui:29
-#, fuzzy
-#| msgid "Exclude Text"
 msgid "Exclude text…"
 msgstr "Exclude text"
 
@@ -14036,8 +13995,6 @@ msgid ""
 msgstr ""
 
 #: pynicotine/gtkgui/ui/search.ui:41
-#, fuzzy
-#| msgid "File Type"
 msgid "File type…"
 msgstr "File type"
 
@@ -14047,8 +14004,6 @@ msgid "File type, e.g. flac wav or !mp3 !m4a"
 msgstr ""
 
 #: pynicotine/gtkgui/ui/search.ui:53
-#, fuzzy
-#| msgid "File Size"
 msgid "File size…"
 msgstr "File size"
 
@@ -14059,7 +14014,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/search.ui:65
 msgid "Bitrate…"
-msgstr ""
+msgstr "Bitrate"
 
 #: pynicotine/gtkgui/ui/search.ui:67
 #: pynicotine/gtkgui/ui/settings/search.ui:334
@@ -14068,7 +14023,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/search.ui:77
 msgid "Duration…"
-msgstr ""
+msgstr "Duration"
 
 #: pynicotine/gtkgui/ui/search.ui:79
 #: pynicotine/gtkgui/ui/settings/search.ui:365
@@ -14076,10 +14031,8 @@ msgid "Duration, e.g. >6:00 <12:00 !6:54"
 msgstr ""
 
 #: pynicotine/gtkgui/ui/search.ui:89
-#, fuzzy
-#| msgid "Country Code:"
 msgid "Country code…"
-msgstr "Country code:"
+msgstr "Country code"
 
 #: pynicotine/gtkgui/ui/search.ui:91
 #: pynicotine/gtkgui/ui/settings/search.ui:396

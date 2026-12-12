@@ -20,6 +20,7 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.dialogs.download import Download
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
@@ -115,9 +116,12 @@ class UserBrowses(IconNotebook):
         toolbar_box.set_margin_start(12)
         toolbar_box.set_margin_end(12)
 
+        # U-15: the main field of the first row stretches, as in every section (D-400)
         entry = self.window.userbrowse_entry
         entry.set_width_chars(22)
-        entry.set_max_width_chars(22)
+        entry.set_hexpand(True)
+        self.userbrowse_combobox.widget.set_hexpand(True)
+        self.window.userbrowse_title.set_hexpand(True)
         add_css_class(entry, "sd-browse-entry")
 
         # The ▾ of the entry: its recent names go in the 🕘 menu
@@ -807,6 +811,12 @@ class UserBrowse:
                                 can_target=False)
         add_css_class(search_hint, "sd-shortcut-hint")
         search_box.add_overlay(search_hint)
+        sdlayout.keep_room_for_hint(self.search_entry, search_hint)
+
+        if self.sd_layout:
+            # U-6: type to jump to a folder or a file, as in File Explorer
+            sdlayout.add_column_view_type_ahead(self.folder_tree_view, "folder")
+            sdlayout.add_column_view_type_ahead(self.file_list_view, "filename")
         self.search_entry.connect("changed", lambda entry: search_hint.set_visible(not entry.get_text()))
 
         self.folder_tree_container.set_vexpand(True)

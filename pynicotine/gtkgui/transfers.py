@@ -23,6 +23,7 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.application import GTK_API_VERSION
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets import ui
@@ -716,6 +717,7 @@ class Transfers:
                                   margin_end=12, can_target=False)
         add_css_class(shortcut_hint, "sd-shortcut-hint")
         search_overlay.add_overlay(shortcut_hint)
+        sdlayout.keep_room_for_hint(self.sd_search_entry, shortcut_hint)
         self.sd_search_entry.connect(
             "changed", lambda entry: shortcut_hint.set_visible(not entry.get_text()))
         Accelerator("<Primary>f", self.container, self.on_show_search_accelerator)

@@ -11,7 +11,7 @@ can come later.
 from gi.repository import Gtk
 
 from pynicotine.core import core
-from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 from pynicotine.utils import open_uri
@@ -309,6 +309,8 @@ def get_topics():
             ("Ctrl+F", _("Search inside the list you have open")),
             ("Ctrl+Shift+W", _("Wishes")),
             ("Ctrl+W", _("Close the search or chat tab")),
+            ("Ctrl+Tab", _("Next tab: searches, people in Browse, conversations")),
+            ("Ctrl+Shift+Tab", _("Previous tab")),
             ("Delete", _("Remove what you've selected from the list (Transfers)")),
             ("Ctrl+Z", _("Undo what you just removed (Transfers)")),
             ("Ctrl+Shift+A", _("Switch between away and online")),
@@ -339,45 +341,65 @@ def get_topics():
     ]
 
 
-class HelpDialog(Dialog):
+class HelpDialog:
+    """F1, inside the main window as Settings (D-417, U-20): ← in the title bar or Esc go back. «Suggest a
+    change» and «Report an error» at the foot of every page; the guided tour inside the first page."""
+
+    CONTENT_WIDTH = 1000  # The same column as Settings
 
     def __init__(self, application):
 
+        from pynicotine.gtkgui.sdlayout import EDGE  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.accelerator import Accelerator  # pylint: disable=import-outside-toplevel
+
+        self.application = application
         self.pages = {}
         self.pending_topic = None
 
         content = Gtk.Box(vexpand=True)
-        self.sidebar = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, width_request=220)
-        add_css_class(self.sidebar, "sd-settings-sidebar")
-        add_css_class(self.sidebar, "navigation-sidebar")
-        self.sidebar.connect("row-selected", self.on_topic_selected)
+        add_css_class(content, "sd-settings")
+        add_css_class(content, "sd-help")
 
-        sidebar_scrolled = Gtk.ScrolledWindow(child=self.sidebar, hscrollbar_policy=Gtk.PolicyType.NEVER)
-        add_css_class(sidebar_scrolled, "sd-help-sidebar")
+        # The same sidebar as Settings, 20 px from the window edges (D-373)
+        nav = Gtk.Box(css_classes=["sd-settings-nav"], orientation=Gtk.Orientation.VERTICAL, spacing=8,
+                      width_request=240, margin_start=EDGE, margin_end=12, margin_top=EDGE, margin_bottom=EDGE)
+        self.sidebar = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
+        add_css_class(self.sidebar, "sd-settings-sidebar")
+        self.sidebar.connect("row-selected", self.on_topic_selected)
+        nav.append(Gtk.ScrolledWindow(child=self.sidebar, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
         self.stack = Gtk.Stack(hexpand=True, vexpand=True)
 
-        content.append(sidebar_scrolled)
+        content.append(nav)
         content.append(self.stack)
 
-        suggest_button = Gtk.Button(label=_("Suggest a change"))
-        add_css_class(suggest_button, "flat")
-        suggest_button.connect("clicked", self.on_suggest)
-        report_button = Gtk.Button(label=_("Report an error"))
-        add_css_class(report_button, "flat")
-        report_button.connect("clicked", self.on_report_error)
-        tour_button = Gtk.Button(label=_("Take the guided tour"))
-        tour_button.connect("clicked", self.on_tour)
+        self.widget = content
+        Accelerator("Escape", content, self.on_escape)
 
-        super().__init__(
-            application=application,
-            content_box=content,
-            buttons_start=(suggest_button, report_button),
-            buttons_end=(tour_button,),
-            show_callback=self.on_show,
-            title=_("Help"),
-            width=900,
-            height=600
-        )
+    def present(self):
+
+        chrome = getattr(self.application.window, "sd_chrome", None)
+
+        if chrome is not None:
+            chrome.show_settings(self.widget, name="help")
+
+        self.on_show()
+
+    def close(self):
+
+        chrome = getattr(self.application.window, "sd_chrome", None)
+
+        if chrome is not None:
+            chrome.hide_settings()
+
+    def is_visible(self):
+        return self.widget.get_mapped()
+
+    def destroy(self):
+        """Nothing to do: the main window takes it away."""
+
+    def on_escape(self, *_args):
+        self.close()
+        return True
 
     def _build(self):
 
@@ -395,12 +417,18 @@ class HelpDialog(Dialog):
             row.topic_id = topic_id
             self.sidebar.append(row)
 
-            page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=16, margin_bottom=16,
+            page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=20, margin_bottom=20,
                            margin_start=24, margin_end=24)
             page.append(_label(title, "sd-wizard-title"))
 
             if intro:
                 page.append(_label(intro))
+
+            if topic_id == "soulseek":
+                # The guided tour goes inside the page, not in a bar at the top (U-20)
+                page.append(self._support_box(
+                    _("New to Souldigger?"), _("A short tour shows you where everything is, in two minutes."),
+                    _("Take the guided tour"), self.on_tour))
 
             for heading, items in sections:
                 if heading:
@@ -426,9 +454,28 @@ class HelpDialog(Dialog):
             if topic_id == "soulseek":
                 page.append(self._support_boxes())
 
-            scrolled = Gtk.ScrolledWindow(child=page, hscrollbar_policy=Gtk.PolicyType.NEVER)
+            page.append(self._footer())
+            scrolled = Gtk.ScrolledWindow(child=Clamp(page, self.CONTENT_WIDTH, start=True),
+                                          hscrollbar_policy=Gtk.PolicyType.NEVER)
             self.stack.add_named(scrolled, topic_id)
             self.pages[topic_id] = scrolled
+
+    def _footer(self):
+        """At the foot of every page (U-20): «Suggest a change» and «Report an error»."""
+
+        footer = Gtk.Box(spacing=8, margin_top=24)
+        add_css_class(footer, "sd-help-footer")
+        footer.append(_label(_("Something missing or wrong in this page?"), "sd-t2", wrap=False))
+
+        for label, callback in ((_("Suggest a change"), self.on_suggest),
+                                (_("Report an error"), self.on_report_error)):
+            button = Gtk.Button(label=label)
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-link")
+            button.connect("clicked", callback)
+            footer.append(button)
+
+        return footer
 
     def _support_box(self, title, text, button_label, callback):
 

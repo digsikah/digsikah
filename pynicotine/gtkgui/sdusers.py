@@ -334,6 +334,7 @@ class UsersView:
                                 can_target=False)
         add_css_class(search_hint, "sd-shortcut-hint")
         search_box.add_overlay(search_hint)
+        sdlayout.keep_room_for_hint(self.search_entry, search_hint)
         self.search_hint = search_hint
         self.search_entry.connect("changed", lambda entry: search_hint.set_visible(
             not entry.get_text() and not self.is_compact))
@@ -524,6 +525,17 @@ class UsersView:
         self.list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         add_css_class(self.list_box, "sd-users-list")
         self.list_box.connect("row-activated", self.on_row_activated)
+
+        # U-6: type to jump to a person, as in File Explorer
+        def get_people_rows():
+            return [row for row in self.list_box if getattr(row, "sd_username", None) and row.get_child_visible()]
+
+        def select_person(position):
+            row = get_people_rows()[position]
+            row.grab_focus()
+
+        sdlayout.add_type_ahead(self.list_box, lambda: len(get_people_rows()),
+                                lambda position: get_people_rows()[position].sd_username, select_person)
 
         # D-404: the same empty screen as every section
         self.state_view = StateView("sd-users-symbolic")

@@ -138,13 +138,17 @@ def main():
             if rect:
                 selector_bars.append({"x": rect[0], "in_card": in_card})
 
+        # U-1: while you're not connected, a strip at the top of every section, above the first row
+        banner = next((bounds(widget, window.widget) for widget in walk(window.widget)
+                       if widget.has_css_class("sd-offline-banner")), None)
+
         leftmost = min(edges, key=lambda edge: edge[0])
         topmost = min(edges, key=lambda edge: edge[1])
 
         return {
             "left_chain": chain(leftmost), "top_chain": chain(topmost),
             "logo": logo, "first_tab": first_tab, "unnamed": sorted(set(unnamed)),
-            "selector_bars": selector_bars,
+            "selector_bars": selector_bars, "offline_banner": banner,
             # D-401: how narrow the window can be made on this page (Snap, half a screen)
             "min_width": window.notebook.get_current_page().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
             if window.notebook.get_current_page() is not None else 0,

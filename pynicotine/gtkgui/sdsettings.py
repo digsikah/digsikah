@@ -89,7 +89,7 @@ class Row:
     def __init__(self, kind, title, subtitle="", section=None,  # pylint: disable=too-many-positional-arguments
                  key=None, options=None, minimum=0, maximum=0,
                  unit="", get=None, set=None,  # pylint: disable=redefined-builtin
-                 apply=None, button=None, callback=None, sensitive=None, link=None):
+                 apply=None, button=None, callback=None, sensitive=None, link=None, placeholder=None):
 
         self.kind = kind
         self.title = title
@@ -107,6 +107,7 @@ class Row:
         self.callback = callback
         self.sensitive = sensitive
         self.link = link  # "page": goes to another place in Souldigger (›); "web": opens the browser (↗)
+        self.placeholder = placeholder  # U-19: the grey hint of a field is an example, or nothing
         self.widget = None
 
     changed_callback = None
@@ -581,9 +582,10 @@ class SouldiggerSettings:
             Row("switch", _("On a schedule"),
                 _("Every day, during these hours, uploads are limited to the speed you choose. Downloads aren't "
                   "affected"), "souldigger", "slowdown_schedule"),
-            Row("text", _("From"), _("For example, 09:00"), "souldigger", "slowdown_schedule_from",
+            # U-17: Windows' time picker, not a text field with «For example, 09:00» under it
+            Row("time", _("From"), "", "souldigger", "slowdown_schedule_from",
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
-            Row("text", _("To"), _("For example, 18:00"), "souldigger", "slowdown_schedule_to",
+            Row("time", _("To"), "", "souldigger", "slowdown_schedule_to",
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("choice", _("Limit during those hours"), _("Downloads aren't affected"),
                 "souldigger", "slowdown_schedule_speed",
@@ -649,14 +651,14 @@ class SouldiggerSettings:
             Row("choice", _("Set me as away automatically"),
                 _("If you don't use the computer for this long"), "server", "autoaway",
                 options=[(0, _("Never"))] + [(value, _("After %s min") % value) for value in (5, 10, 15, 30, 60)]),
-            Row("text", _("Automatic reply when you're away"), _("Empty: no reply"), "server", "autoreply"),
+            Row("text", _("Automatic reply when you're away"), _("Empty: no reply"), "server", "autoreply",
+                placeholder=_("I'm not around right now, I'll answer you later")),
             group(_("Messages and rooms")),
             # D-107: mentions with @ always; these words too
             Row("text", _("Watched words"),
-                _("Separated by commas, e.g. Stereolab, Broadcast. A message containing one of them is highlighted "
-                  "and "
-                  "notifies "
-                  "you, just like when someone mentions you with @"), get=_get_watched_words, set=_set_watched_words),
+                _("Separated by commas. A message containing one of them is highlighted and notifies you, just "
+                  "like when someone mentions you with @"), get=_get_watched_words, set=_set_watched_words,
+                placeholder="Stereolab, Broadcast"),
             # D-319
             Row("switch", _("Separate messages from strangers"),
                 _("Messages from people you don't follow and who aren't in your groups wait in “Message requests”, "
@@ -762,6 +764,9 @@ class SouldiggerSettings:
                 get=_get_port, set=_set_port, minimum=1024, maximum=65535, apply=_reconnect)
         ]
 
+        # U-18: when the last one was made, as Windows Backup does
+        self.backup_row = Row("button", _("Backup"), self._get_last_backup_text(), button=_("Make a backup now"),
+                              callback=self.on_backup_now)
         tools = [
             group(_("Backup")),
             Row("switch", _("Make a backup every week"),
@@ -773,7 +778,7 @@ class SouldiggerSettings:
                 key="backup_folder"),
             Row("choice", _("How many backups to keep"), _("When there are more, we delete the oldest one"),
                 "souldigger", "backup_keep", options=[(value, str(value)) for value in (2, 4, 8, 12)]),
-            Row("button", _("Backup"), "", button=_("Make a backup now"), callback=self.on_backup_now),
+            self.backup_row,
             group(_("Logs")),
             Row("switch", _("Save private chats"), _("So you can read them again"), "logging", "privatechat"),
             Row("switch", _("Save chat rooms"), "", "logging", "chatrooms"),
@@ -885,6 +890,7 @@ class SouldiggerSettings:
 
         box.append(header)
         card = None
+        last_card = None
         advanced_box = None
 
         for row in rows:
@@ -902,7 +908,7 @@ class SouldiggerSettings:
                 add_css_class(advanced_note, "sd-t2")
                 advanced_box.append(advanced_note)
                 box.append(advanced_box)
-                card = None
+                card = last_card = None
 
                 if num_advanced:
                     link.connect("clicked", self.on_scroll_to, advanced_box)
@@ -914,7 +920,22 @@ class SouldiggerSettings:
                 label = Gtk.Label(label=row.title, xalign=0, margin_top=20, margin_bottom=4)
                 add_css_class(label, "sd-group-title")
                 parent.append(label)
-                card = None
+                card = last_card = None
+                continue
+
+            if row.sensitive is not None and last_card is not None:
+                # U-16: options that depend on the switch above go inside its card, as the items of a
+                # Windows 11 SettingsExpander, and only show while the switch is on
+                row_widget = self._create_row(row)
+                row_widget.set_margin_start(48)
+                child_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+                add_css_class(child_box, "sd-settings-child")
+                child_box.append(Gtk.Separator())
+                child_box.append(row_widget)
+                last_card.append(child_box)
+                row.child_box = child_box
+                child_box.set_visible(bool(row.sensitive()))
+                self.all_rows.append((section_id, row))
                 continue
 
             if card is None:
@@ -930,6 +951,7 @@ class SouldiggerSettings:
 
             card.append(row_widget)
             self.all_rows.append((section_id, row))
+            last_card = card
 
             # Each option in its own card, the advanced ones too, as in Windows 11 Settings (D-338)
             card = None
@@ -958,12 +980,28 @@ class SouldiggerSettings:
         add_css_class(title, "sd-settings-row-title")
         texts.append(title)
 
+        if row.kind == "folder":
+            # U-3: as in Windows 11 › Settings › Storage, the path on the line under the title, cut in the
+            # middle if it doesn't fit, and the whole path in the tooltip. The button stays on the right
+            row.widget = Gtk.Label(xalign=0, ellipsize=2, max_width_chars=70)  # Pango.EllipsizeMode.MIDDLE
+            add_css_class(row.widget, "sd-t2")
+            add_css_class(row.widget, "sd-small")
+            self._set_folder_label(row)
+            texts.append(row.widget)
+
         if row.subtitle:
             # The accent colour's explanation in two short lines, as in mockup 23 (PC review M12)
             subtitle = Gtk.Label(label=row.subtitle, xalign=0, wrap=True,
                                  max_width_chars=40 if row.key == "sd_accent" else 70)
             add_css_class(subtitle, "sd-t2")
             add_css_class(subtitle, "sd-small")
+
+            if row.callback == self.on_open_logs:  # pylint: disable=comparison-with-callable
+                # A path (U-3): one line, cut in the middle, whole in the tooltip
+                subtitle.set_wrap(False)
+                subtitle.set_ellipsize(2)  # Pango.EllipsizeMode.MIDDLE
+                subtitle.set_tooltip_text(row.subtitle)
+
             texts.append(subtitle)
             row.subtitle_label = subtitle
 
@@ -1008,6 +1046,11 @@ class SouldiggerSettings:
     def update_sensitivity(self):
 
         for _section_id, row in self.all_rows:
+            child_box = getattr(row, "child_box", None)
+
+            if child_box is not None:
+                child_box.set_visible(bool(row.sensitive()))
+
             box = getattr(row, "row_box", None)
 
             if box is not None:
@@ -1058,7 +1101,8 @@ class SouldiggerSettings:
             return row.widget
 
         if row.kind == "text":
-            row.widget = Gtk.Entry(text=str(row.get_value() or ""), width_chars=28)
+            row.widget = Gtk.Entry(text=str(row.get_value() or ""), width_chars=28,
+                                   placeholder_text=row.placeholder or "")
             row.widget.connect("changed", self.on_text_changed, row)
 
             if row.key not in self.LONG_TEXT_KEYS:
@@ -1079,15 +1123,14 @@ class SouldiggerSettings:
             box.append(restore)
             return box
 
+        if row.kind == "time":
+            return self._create_time_picker(row)
+
         if row.kind == "folder":
-            box = Gtk.Box(spacing=8)
-            row.widget = Gtk.Label(label=self._get_folder_text(row), ellipsize=1, max_width_chars=32)
-            add_css_class(row.widget, "sd-t2")
+            # The path is under the title (U-3)
             button = Gtk.Button(label=_("Change…"))
             button.connect("clicked", self.on_change_folder, row)
-            box.append(row.widget)
-            box.append(button)
-            return box
+            return button
 
         if row.kind == "button":
             button = Gtk.Button(label=row.button)
@@ -1101,6 +1144,53 @@ class SouldiggerSettings:
             return row.widget
 
         return None
+
+    @staticmethod
+    def _parse_time(value):
+
+        hours, _separator, minutes = str(value or "").partition(":")
+
+        try:
+            return min(max(int(hours), 0), 23), min(max(int(minutes), 0), 59)
+        except ValueError:
+            return 0, 0
+
+    def _create_time_picker(self, row):
+        """U-17: «[09] : [00]», hours and minutes side by side in one control, as Windows' TimePicker."""
+
+        hours, minutes = self._parse_time(row.get_value())
+        minute_values = sorted(set(range(0, 60, 5)) | {minutes})
+        box = Gtk.Box(valign=Gtk.Align.CENTER, homogeneous=True)
+        add_css_class(box, "linked")
+        add_css_class(box, "sd-time-picker")
+
+        hour_dropdown = Gtk.DropDown.new_from_strings([f"{value:02d}" for value in range(24)])
+        hour_dropdown.set_selected(hours)
+        hour_dropdown.update_property([Gtk.AccessibleProperty.LABEL], [_("Hour")])
+        minute_dropdown = Gtk.DropDown.new_from_strings([f"{value:02d}" for value in minute_values])
+        minute_dropdown.set_selected(minute_values.index(minutes))
+        minute_dropdown.update_property([Gtk.AccessibleProperty.LABEL], [_("Minute")])
+
+        def on_changed(*_args):
+            row.set_value(f"{hour_dropdown.get_selected():02d}:"
+                          f"{minute_values[minute_dropdown.get_selected()]:02d}")
+
+        hour_dropdown.connect("notify::selected", on_changed)
+        minute_dropdown.connect("notify::selected", on_changed)
+        box.append(hour_dropdown)
+        box.append(minute_dropdown)
+        row.widget = box
+        row.time_dropdowns = (hour_dropdown, minute_dropdown, minute_values)
+        return box
+
+    def _set_time_picker(self, row, value):
+
+        hour_dropdown, minute_dropdown, minute_values = row.time_dropdowns
+        hours, minutes = self._parse_time(value)
+        hour_dropdown.set_selected(hours)
+
+        if minutes in minute_values:
+            minute_dropdown.set_selected(minute_values.index(minutes))
 
     @staticmethod
     def _on_switch_state(switch, _param, label):
@@ -1326,8 +1416,9 @@ class SouldiggerSettings:
 
         stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=True)
         # An empty text looks empty, with a grey hint, not «—» (PC review C6)
-        preview_label = Gtk.Label(label=row.widget.get_text() or _("Click to type"), ellipsize=3, xalign=0,
-                                  max_width_chars=28)
+        # U-19: empty, it shows the field's example in grey, or nothing (no «Click to type»)
+        preview_label = Gtk.Label(label=row.widget.get_text() or row.placeholder or "", ellipsize=3, xalign=0,
+                                  max_width_chars=28, width_chars=28)
 
         if not row.widget.get_text():
             add_css_class(preview_label, "sd-t2")
@@ -1338,7 +1429,7 @@ class SouldiggerSettings:
 
         def show_preview(*_args):
             text = row.widget.get_text()
-            preview_label.set_label(text or _("Click to type"))
+            preview_label.set_label(text or row.placeholder or "")
 
             if text:
                 preview_label.remove_css_class("sd-t2")
@@ -1529,6 +1620,12 @@ class SouldiggerSettings:
         value = row.get_value()
         return os.path.normpath(os.path.expandvars(value)) if value else "—"
 
+    def _set_folder_label(self, row):
+
+        text = self._get_folder_text(row)
+        row.widget.set_label(text)
+        row.widget.set_tooltip_text(text)
+
     def update_values(self):
         """What changed elsewhere (the theme button, the share downloads switch…)."""
 
@@ -1688,7 +1785,7 @@ class SouldiggerSettings:
 
             if folder_path:
                 row.set_value(folder_path)
-                row.widget.set_label(self._get_folder_text(row))
+                self._set_folder_label(row)
 
         FolderChooser(
             application=self.application,
@@ -1709,7 +1806,8 @@ class SouldiggerSettings:
             for row in rows:
                 default = row.get_default()
 
-                if default is None or row.kind not in {"switch", "choice", "number", "text", "folder", "order"}:
+                if default is None or row.kind not in {"switch", "choice", "number", "text", "folder", "order",
+                                                       "time"}:
                     continue
 
                 row.set_value(list(default) if row.kind == "order" else default)
@@ -1737,7 +1835,10 @@ class SouldiggerSettings:
                     row.widget.set_text(str(default))
 
                 elif row.kind == "folder":
-                    row.widget.set_label(self._get_folder_text(row))
+                    self._set_folder_label(row)
+
+                elif row.kind == "time":
+                    self._set_time_picker(row, default)
 
         OptionDialog(
             application=self.application,
@@ -1840,8 +1941,35 @@ class SouldiggerSettings:
         if core.port_checker is not None:
             core.port_checker.check_status(_get_port())
 
+    @staticmethod
+    def _get_last_backup_text():
+
+        from pynicotine.gtkgui.sdprofile import format_when  # pylint: disable=import-outside-toplevel
+        from pynicotine.sddb import SouldiggerDatabase  # pylint: disable=import-outside-toplevel
+        from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
+
+        if core.souldigger is None:
+            return ""
+
+        try:
+            backups = SouldiggerDatabase.list_backups(core.souldigger.get_backup_folder())
+            last_backup_time = os.path.getmtime(encode_path(backups[-1])) if backups else None
+
+        except (OSError, AttributeError):
+            last_backup_time = None
+
+        if not last_backup_time:
+            return _("No backup yet")
+
+        return _("Last backup: %s") % format_when(last_backup_time)
+
     def on_backup_now(self):
+
         core.souldigger.backup_now()
+        subtitle_label = getattr(self.backup_row, "subtitle_label", None)
+
+        if subtitle_label is not None:
+            subtitle_label.set_label(self._get_last_backup_text())
 
     @staticmethod
     def on_open_logs():

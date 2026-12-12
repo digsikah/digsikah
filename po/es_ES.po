@@ -822,11 +822,11 @@ msgstr "Cre_ar"
 
 #: pynicotine/gtkgui/chatrooms.py:577
 msgid "Search activity log…"
-msgstr "Buscar el registro de la actividad…"
+msgstr "Buscar el registro de la actividad"
 
 #: pynicotine/gtkgui/chatrooms.py:584 pynicotine/gtkgui/privatechat.py:358
 msgid "Search chat log…"
-msgstr "Buscar en el registro del chat…"
+msgstr "Buscar en el registro del chat"
 
 #: pynicotine/gtkgui/chatrooms.py:680 pynicotine/gtkgui/chatrooms.py:692
 #: pynicotine/gtkgui/privatechat.py:407
@@ -3125,7 +3125,7 @@ msgstr "Usuarios a los que les gusta %(item)s"
 
 #: pynicotine/gtkgui/mainwindow.py:261
 msgid "Search log…"
-msgstr "Registro de la búsqueda…"
+msgstr "Registro de la búsqueda"
 
 #: pynicotine/gtkgui/mainwindow.py:471 pynicotine/gtkgui/privatechat.py:663
 #, python-format
@@ -9545,7 +9545,7 @@ msgstr "Búsqueda nueva"
 
 #: pynicotine/gtkgui/search.py:437 pynicotine/gtkgui/ui/mainwindow.ui:65
 msgid "Search term…"
-msgstr "Término de búsqueda…"
+msgstr "Término de búsqueda"
 
 #: pynicotine/gtkgui/search.py:758 pynicotine/gtkgui/wishes.py:176
 msgid "Wish"
@@ -10660,11 +10660,11 @@ msgstr ""
 
 #: pynicotine/gtkgui/widgets/textentry.py:28
 msgid "Send message…"
-msgstr "Enviar mensaje…"
+msgstr "Enviar mensaje"
 
 #: pynicotine/gtkgui/widgets/textentry.py:28
 msgid "Run command…"
-msgstr "Ejecutar un comando…"
+msgstr "Ejecutar un comando"
 
 #: pynicotine/gtkgui/widgets/textentry.py:82
 msgid "Command Help"
@@ -10874,11 +10874,11 @@ msgstr "Nuevo deseo: artista, álbum o canción"
 
 #: pynicotine/gtkgui/wishes.py:133
 msgid "Import Wishes…"
-msgstr "Importar deseos…"
+msgstr "Importar deseos"
 
 #: pynicotine/gtkgui/wishes.py:134
 msgid "Export Wishes…"
-msgstr "Exportar deseos…"
+msgstr "Exportar deseos"
 
 #: pynicotine/gtkgui/wishes.py:157
 msgid "Search your wishes"
@@ -13342,7 +13342,7 @@ msgstr "No ha sido posible restaurar el archivo anterior %(path)s: %(error)s"
 
 #: pynicotine/gtkgui/ui/buddies.ui:36 pynicotine/gtkgui/ui/mainwindow.ui:1161
 msgid "Add buddy…"
-msgstr "Añadir amigo…"
+msgstr "Añadir amigo"
 
 #: pynicotine/gtkgui/ui/chatrooms.ui:91
 msgid "Chat Room Command Help"
@@ -13366,7 +13366,7 @@ msgstr "Licencia"
 
 #: pynicotine/gtkgui/ui/dialogs/chathistory.ui:28
 msgid "Search users…"
-msgstr "Buscar usuarios…"
+msgstr "Buscar usuarios"
 
 #: pynicotine/gtkgui/ui/dialogs/chathistory.ui:94
 msgid "No Chat History"
@@ -13512,7 +13512,7 @@ msgstr "A_plicar"
 
 #: pynicotine/gtkgui/ui/dialogs/roomlist.ui:27
 msgid "Search rooms…"
-msgstr "Buscar las salas…"
+msgstr "Buscar las salas"
 
 #: pynicotine/gtkgui/ui/dialogs/roomlist.ui:54
 msgid "Refresh Rooms"
@@ -13568,7 +13568,7 @@ msgstr "_Reiniciar…"
 
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:30
 msgid "Search wish terms…"
-msgstr "Términos de búsqueda de deseos…"
+msgstr "Términos de búsqueda de deseos"
 
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:161
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:177
@@ -13601,11 +13601,11 @@ msgstr "_Limpiar todo…"
 
 #: pynicotine/gtkgui/ui/interests.ui:19
 msgid "Add something you like…"
-msgstr "Añade algo que te guste…"
+msgstr "Añade algo que te guste"
 
 #: pynicotine/gtkgui/ui/interests.ui:28
 msgid "Add something you dislike…"
-msgstr "Añade algo que no te guste…"
+msgstr "Añade algo que no te guste"
 
 #: pynicotine/gtkgui/ui/interests.ui:45
 msgid "Personal Interests"
@@ -13621,13 +13621,13 @@ msgstr "Actualizar las recomendaciones"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:49
 msgid "Room…"
-msgstr "Sala…"
+msgstr "Sala"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:58 pynicotine/gtkgui/ui/mainwindow.ui:689
 #: pynicotine/gtkgui/ui/mainwindow.ui:836
 #: pynicotine/gtkgui/ui/mainwindow.ui:982
 msgid "Username…"
-msgstr "Nombre de usuario…"
+msgstr "Nombre de usuario"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:68
 msgid ""
@@ -13724,7 +13724,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:1282
 msgid "Join or create room…"
-msgstr "Únete o crea una sala…"
+msgstr "Únete o crea una sala"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:1340
 msgid "All _Rooms"
@@ -13781,7 +13781,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/popovers/roomwall.ui:54
 msgid "Set wall message…"
-msgstr "Establecer mensaje en el muro…"
+msgstr "Establecer mensaje en el muro"
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:23
 #: pynicotine/gtkgui/ui/settings/search.ui:143
@@ -14050,7 +14050,7 @@ msgstr "Ayuda de las órdenes del chat privado"
 
 #: pynicotine/gtkgui/ui/search.ui:18
 msgid "Include text…"
-msgstr "Incluir texto…"
+msgstr "Incluir texto"
 
 #: pynicotine/gtkgui/ui/search.ui:20
 #: pynicotine/gtkgui/ui/settings/search.ui:222
@@ -14065,7 +14065,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/search.ui:29
 msgid "Exclude text…"
-msgstr "Excluir texto…"
+msgstr "Excluir texto"
 
 #: pynicotine/gtkgui/ui/search.ui:31
 #: pynicotine/gtkgui/ui/settings/search.ui:247
@@ -14080,7 +14080,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/search.ui:41
 msgid "File type…"
-msgstr "Tipo de archivo…"
+msgstr "Tipo de archivo"
 
 #: pynicotine/gtkgui/ui/search.ui:43
 #: pynicotine/gtkgui/ui/settings/search.ui:275
@@ -14089,7 +14089,7 @@ msgstr "Tipo de archivo, por ejemplo, flac|wav|ape o !mp3|!m4a"
 
 #: pynicotine/gtkgui/ui/search.ui:53
 msgid "File size…"
-msgstr "Tamaño del archivo…"
+msgstr "Tamaño del archivo"
 
 #: pynicotine/gtkgui/ui/search.ui:55
 #: pynicotine/gtkgui/ui/settings/search.ui:303
@@ -14098,7 +14098,7 @@ msgstr "Tamaño del archivo, por ejemplo >10,5 m <1 g"
 
 #: pynicotine/gtkgui/ui/search.ui:65
 msgid "Bitrate…"
-msgstr "Tasa de bits…"
+msgstr "Tasa de bits"
 
 #: pynicotine/gtkgui/ui/search.ui:67
 #: pynicotine/gtkgui/ui/settings/search.ui:334
@@ -14107,7 +14107,7 @@ msgstr "Tasa de bits, por ejemplo 256 <1412"
 
 #: pynicotine/gtkgui/ui/search.ui:77
 msgid "Duration…"
-msgstr "Duración…"
+msgstr "Duración"
 
 #: pynicotine/gtkgui/ui/search.ui:79
 #: pynicotine/gtkgui/ui/settings/search.ui:365
@@ -14116,7 +14116,7 @@ msgstr "Duración, por ejemplo >6:00 <12:00 !6:54"
 
 #: pynicotine/gtkgui/ui/search.ui:89
 msgid "Country code…"
-msgstr "Código de país…"
+msgstr "Código de país"
 
 #: pynicotine/gtkgui/ui/search.ui:91
 #: pynicotine/gtkgui/ui/settings/search.ui:396
@@ -16915,3 +16915,80 @@ msgstr "Comprueba que haya espacio libre en el disco y vuelve a intentarlo."
 
 msgid "Locked: this person only lets in the people they choose. Ask for access and they decide; if they say yes, it downloads."
 msgstr "Con candado: esta persona solo deja entrar a quien elige. Pídele acceso y lo decide; si te dice que sí, se descarga."
+
+msgid "I'm not around right now, I'll answer you later"
+msgstr "Ahora no estoy, te respondo más tarde"
+
+#, python-format
+msgid "Search for an artist or a record. What you download will show up here, grouped by album, and will move to your “%s” folder when it's complete."
+msgstr "Busca un artista o un disco. Lo que descargues aparecerá aquí, agrupado por álbum, y se moverá a tu carpeta «%s» cuando esté completo."
+
+msgid "Share a folder so others can find your music. When someone downloads something from you, you'll see who, what and when here."
+msgstr "Comparte una carpeta para que los demás encuentren tu música. Cuando alguien te descargue algo, aquí verás quién, qué y cuándo."
+
+msgid "We couldn't read your shared folders."
+msgstr "No hemos podido leer tus carpetas compartidas."
+
+msgid "You don't share anything yet"
+msgstr "Aún no compartes nada"
+
+msgid "You're not connected. Searches, chats and transfers will continue when you connect."
+msgstr "No estás conectado. Las búsquedas, los chats y las transferencias seguirán cuando te conectes."
+
+msgid "A short tour shows you where everything is, in two minutes."
+msgstr "Una visita corta te enseña dónde está cada cosa, en dos minutos."
+
+msgid "Click to see why, in Shared folders"
+msgstr "Haz clic para ver por qué, en Carpetas compartidas"
+
+msgid "Hour"
+msgstr "Hora"
+
+#, python-format
+msgid "Last backup: %s"
+msgstr "Última copia: %s"
+
+msgid "Minute"
+msgstr "Minuto"
+
+msgid "New message"
+msgstr "Mensaje nuevo"
+
+msgid "New to Souldigger?"
+msgstr "¿Empiezas con Souldigger?"
+
+msgid "Next tab: searches, people in Browse, conversations"
+msgstr "Pestaña siguiente: búsquedas, personas en Explorar, conversaciones"
+
+msgid "No backup yet"
+msgstr "Aún no se ha hecho ninguna copia"
+
+msgid "Open the folder"
+msgstr "Abrir la carpeta"
+
+msgid "Pick one from the list on the left, or create your own with “New private room”."
+msgstr "Elige una de la lista de la izquierda, o crea la tuya con «Nueva sala privada»."
+
+msgid "Previous tab"
+msgstr "Pestaña anterior"
+
+msgid "Reconnecting…"
+msgstr "Reconectando…"
+
+msgid "Rescan failed"
+msgstr "Falló el reescaneo"
+
+msgid "Separated by commas. A message containing one of them is highlighted and notifies you, just like when someone mentions you with @"
+msgstr "Separadas por comas. Un mensaje que contenga una se destaca y te avisa, igual que cuando alguien te menciona con @"
+
+msgid "Shares not updated"
+msgstr "Compartidos sin actualizar"
+
+msgid "Something missing or wrong in this page?"
+msgstr "¿Falta o falla algo en esta página?"
+
+msgid "Who do you want to write to? Type their Soulseek username:"
+msgstr "¿A quién quieres escribir? Escribe su nombre de usuario de Soulseek:"
+
+msgid "_Write"
+msgstr "_Escribir"

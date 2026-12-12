@@ -67,8 +67,19 @@ class LayoutTest(TestCase):
                 with self.subTest(scale=scale, section=section):
                     self.assertAlmostEqual(result["left"], edge, delta=0.5, msg=f"left {why}")
                     self.assertAlmostEqual(result["right"], width - edge, delta=0.5, msg="right")
-                    self.assertAlmostEqual(result["top"] - result["tab_row"][3], edge, delta=0.5,
-                                           msg=f"top (what sets it: {result['top_chain']})")
+                    banner = result.get("offline_banner")
+
+                    if banner:
+                        # U-1: the strip «You're not connected» takes the place of the first row, with the
+                        # same air, and the section goes on GAP px under it
+                        self.assertAlmostEqual(banner[1] - result["tab_row"][3], edge, delta=0.5, msg="banner top")
+                        self.assertAlmostEqual(banner[0], edge, delta=0.5, msg="banner left")
+                        self.assertAlmostEqual(banner[2], width - edge, delta=0.5, msg="banner right")
+                        self.assertAlmostEqual(result["top"] - banner[3], gap, delta=0.5,
+                                               msg=f"top under the banner (what sets it: {result['top_chain']})")
+                    else:
+                        self.assertAlmostEqual(result["top"] - result["tab_row"][3], edge, delta=0.5,
+                                               msg=f"top (what sets it: {result['top_chain']})")
                     self.assertAlmostEqual(result["status_bar"][1] - result["bottom"], edge, delta=0.5,
                                            msg="bottom")
 

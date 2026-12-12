@@ -207,6 +207,9 @@ class I18nTest(TestCase):
         english = {}
 
         for entry in self._read_po_texts(os.path.join(BASE_PATH, "po", "en.po")):
+            if entry.get("fuzzy"):
+                continue
+
             for key, value in entry.items():
                 if key.startswith("msgstr") and value:
                     english[entry["msgid_plural"] if key == "msgstr[1]" else entry["msgid"]] = value
@@ -302,6 +305,10 @@ class I18nTest(TestCase):
 
                 elif line.startswith("#:"):
                     entry["sources"].update(reference.rpartition(":")[0] for reference in line[2:].split())
+
+                elif line.startswith("#,"):
+                    # A fuzzy entry isn't used by msgfmt: the program shows the msgid
+                    entry["fuzzy"] = "fuzzy" in line
 
                 elif line.startswith("#"):
                     continue

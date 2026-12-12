@@ -916,7 +916,7 @@ class Scanner:
 class Shares:
     __slots__ = ("share_dbs", "initialized", "compressed_shares", "share_db_paths",
                  "file_path_index", "_scanner_process", "_scanner_reader", "_rescan_daily_timer_id",
-                 "_requested_share_times")
+                 "_requested_share_times", "last_scan_error")
 
     BACKSLASH_SENTINEL = "@@BACKSLASH@@"
 
@@ -924,6 +924,7 @@ class Shares:
 
         self.share_dbs = {}
         self.initialized = False
+        self.last_scan_error = ""  # Souldigger (U-9): why the last rescan failed, shown in Shared folders
         self.compressed_shares = {
             PermissionLevel.PUBLIC: SharedFileListResponse(permission_level=PermissionLevel.PUBLIC),
             PermissionLevel.BUDDY: SharedFileListResponse(permission_level=PermissionLevel.BUDDY),
@@ -1709,6 +1710,7 @@ class Shares:
         successful = False
         current_folder_count = None
         last_count_update = time.monotonic()
+        last_message = ""
 
         while True:
             try:
@@ -1723,6 +1725,11 @@ class Shares:
 
             elif isinstance(item, ScannerLogMessage):
                 log.add(item.msg, item.msg_args)
+
+                try:
+                    last_message = item.msg % item.msg_args if item.msg_args else item.msg
+                except (TypeError, ValueError, KeyError):
+                    last_message = item.msg
 
             elif isinstance(item, tuple):
                 self.file_path_index = item
@@ -1751,6 +1758,9 @@ class Shares:
             # Already closed in the main thread
             pass
 
+        # The last thing the scanner said is the reason, if it failed
+        self.last_scan_error = "" if successful else last_message
+
         if emit_event is not None:
             emit_event("shares-ready", successful)
 
@@ -1774,8 +1784,9 @@ class Shares:
                         "buddy_streams", "trusted_files", "trusted_streams"
                     })
 
-            except Exception:
+            except Exception as error:
                 successful = False
+                self.last_scan_error = str(error)
 
         self.start_rescan_daily_timer()
 
