@@ -1730,3 +1730,13 @@ label.sd-person-title { font-size: 20px; font-weight: 600; color: var(--sd-t00);
    (com la primera fila de totes les seccions) i 12 px sobre la targeta */
 notebook.sd-search-tabs > header > tabs > tab { margin-top: 0; margin-bottom: 12px; }
 notebook.sd-search-tabs > header button.sd-search-add { min-height: 24px; min-width: 24px; margin: 0 4px 12px 4px; }
+
+/* D-377: el segment actiu ja no repeteix la ratlleta de les pestanyes de dalt: queda omplert amb un to
+   suau d'èmfasi i el text en color d'èmfasi (Víctor: «pot tenir color d'accent, però d'una altra forma») */
+.sd-segmented > button.sd-view-tab:checked,
+.sd-segmented > button.sd-view-tab:checked:hover {
+    background-image: none;
+    background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
+    /* Una mica cap al color del text: més clar en fosc i més fosc en clar, perquè es llegeixi bé */
+    color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00));
+}
