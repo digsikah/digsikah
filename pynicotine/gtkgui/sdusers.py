@@ -23,10 +23,12 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
+from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
@@ -121,6 +123,7 @@ class UsersView:
 
     # Width of the columns after «Person», the same in the header and in every row (D-380)
     COLUMN_WIDTHS = (96, 120, 120, 220, 112)
+    NARROW_HIDDEN_COLUMNS = (1, 2, 3)
 
     def __init__(self, window):
 
@@ -137,6 +140,9 @@ class UsersView:
         self._group_names = {}      # username: [names of your groups they're in]
         self._access = {}           # username: (has access, expiry or None)
         self._news_counts = {}      # username: new folders in the last 30 days (D-381)
+        self.is_compact = False     # window under 1008 px (D-401)
+        self.number_columns = []
+        self.compact_labels = []
 
         # D-380: no list on the left and short card on the right any more. One bar on top and the
         # list the whole width; a click opens their whole profile (D-372). No top margin: the page
@@ -144,6 +150,7 @@ class UsersView:
         self.people_widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=12,
                                      margin_end=12, margin_bottom=12, margin_top=0, hexpand=True, vexpand=True)
         add_css_class(self.people_widget, "sd-users-view")
+        sdlayout.connect_compact(self.on_compact_changed)
 
         self.people_widget.append(self._build_toolbar())
         self.people_widget.append(self._build_news_card())
@@ -279,19 +286,33 @@ class UsersView:
 
         toolbar.append(tabs)
 
-        self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search the people you follow"), width_chars=26,
+        # D-401: the field and the buttons don't set the window's minimum width; in a narrow window
+        # the buttons keep only their icon (as a CommandBar)
+        actions = Gtk.Box(spacing=8, hexpand=True)
+        toolbar.append(sdlayout.shrinkable(actions))
+
+        self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search the people you follow"), width_chars=12,
                                             valign=Gtk.Align.CENTER)
         add_css_class(self.search_entry, "sd-panel-search")
         self.search_entry.connect("search-changed", self.on_search_changed)
-        search_box = Gtk.Overlay(child=self.search_entry, valign=Gtk.Align.CENTER, hexpand=True,
-                                 halign=Gtk.Align.END)
+        # D-399: first row as the CommandBar: tabs, the main field (stretched), the accent action, the rest
+        search_box = Gtk.Overlay(child=self.search_entry, valign=Gtk.Align.CENTER, hexpand=True)
         search_hint = Gtk.Label(label=_("Ctrl+F"), halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=12,
                                 can_target=False)
         add_css_class(search_hint, "sd-shortcut-hint")
         search_box.add_overlay(search_hint)
-        self.search_entry.connect("changed", lambda entry: search_hint.set_visible(not entry.get_text()))
-        toolbar.append(search_box)
+        self.search_hint = search_hint
+        self.search_entry.connect("changed", lambda entry: search_hint.set_visible(
+            not entry.get_text() and not self.is_compact))
+        actions.append(search_box)
         Accelerator("<Primary>f", self.people_widget, self.on_search_accelerator)
+
+        # The page's main action, in the accent colour (one per page, D-360)
+        follow_button = _icon_button("sd-person-add-symbolic", _("Follow someone"),
+                                     css_classes=("suggested-action", "sd-users-follow"))
+        follow_button.connect("clicked", self.on_follow_someone)
+        actions.append(follow_button)
+        self.compact_labels = [(follow_button, follow_button.get_child().get_last_child(), None)]
 
         # You: your profile, history and statistics (D-336)
         me_button = Gtk.Button(tooltip_text=_("Profile, history and statistics"), valign=Gtk.Align.CENTER)
@@ -300,19 +321,30 @@ class UsersView:
         self.me_avatar = _label("", css_classes=("sd-avatar", "sd-avatar-small"), xalign=0.5, ellipsize=False)
         self.me_avatar.set_valign(Gtk.Align.CENTER)
         me_content.append(self.me_avatar)
-        me_content.append(Gtk.Label(label=_("My profile")))
+        me_label = Gtk.Label(label=_("My profile"))
+        me_content.append(me_label)
         me_button.set_child(me_content)
         me_button.connect("clicked", lambda *_args: self.show_own_profile())
-        toolbar.append(me_button)
+        actions.append(me_button)
+        self.compact_labels.append((me_button, me_label, me_button.get_tooltip_text()))
         self._update_me_button()
 
-        # The page's main action, in the accent colour (one per page, D-360)
-        follow_button = _icon_button("sd-person-add-symbolic", _("Follow someone"),
-                                     css_classes=("suggested-action", "sd-users-follow"))
-        follow_button.connect("clicked", self.on_follow_someone)
-        toolbar.append(follow_button)
-
         return toolbar
+
+    def on_compact_changed(self, is_compact):
+        """D-401: in a narrow window, the bar's buttons keep their icon (the name goes to the tooltip) and
+        the list keeps the person, the relationship and the actions."""
+
+        self.is_compact = is_compact
+
+        for button, label, tooltip in self.compact_labels:
+            label.set_visible(not is_compact)
+            button.set_tooltip_text(label.get_label() if is_compact else tooltip)
+
+        for column in self.number_columns:
+            column.set_visible(not is_compact)
+
+        self.search_hint.set_visible(not is_compact and not self.search_entry.get_text())
 
     def _update_me_button(self):
 
@@ -433,6 +465,11 @@ class UsersView:
         column.append(widget)
         row_box.append(column)
 
+        if index in self.NARROW_HIDDEN_COLUMNS:
+            # D-401: the numbers go away in a narrow window; the profile has them
+            column.set_visible(not self.is_compact)
+            self.number_columns.append(column)
+
     def _build_list_card(self):
 
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
@@ -448,31 +485,21 @@ class UsersView:
             self.header_labels.append(label)
             self._put(self.header, index, label)
 
-        card.append(self.header)
+        card.append(sdlayout.shrinkable(self.header))
 
         self.list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         add_css_class(self.list_box, "sd-users-list")
         self.list_box.connect("row-activated", self.on_row_activated)
 
-        self.empty_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER,
-                                 halign=Gtk.Align.CENTER, vexpand=True, margin_top=48, margin_bottom=48,
-                                 margin_start=24, margin_end=24)
-        self.empty_icon = Gtk.Image(icon_name="sd-users-symbolic")
-        add_css_class(self.empty_icon, "sd-empty-icon")
-        self.empty_title = _label(css_classes=("sd-empty-title",), xalign=0.5, ellipsize=False, wrap=True)
-        self.empty_title.set_justify(Gtk.Justification.CENTER)
-        self.empty_text = _label(css_classes=("sd-empty-text",), xalign=0.5, ellipsize=False, wrap=True)
-        self.empty_text.set_justify(Gtk.Justification.CENTER)
-        self.empty_text.set_max_width_chars(66)
-
-        for widget in (self.empty_icon, self.empty_title, self.empty_text):
-            self.empty_box.append(widget)
+        # D-404: the same empty screen as every section
+        self.state_view = StateView("sd-users-symbolic")
+        self.empty_box = self.state_view.widget
 
         list_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
         list_content.append(self.list_box)
         list_content.append(self.empty_box)
 
-        scroll = Gtk.ScrolledWindow(child=list_content, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        scroll = Gtk.ScrolledWindow(child=list_content, hscrollbar_policy=Gtk.PolicyType.EXTERNAL, vexpand=True)
         card.append(scroll)
         return card
 
@@ -578,6 +605,7 @@ class UsersView:
 
         _clear(self.list_box)
         self.rows.clear()
+        self.number_columns = self.number_columns[:len(self.NARROW_HIDDEN_COLUMNS)]  # the header's
         query = self.search_entry.get_text().strip().lower()
         matches = (lambda username: query in username.lower()) if query else (lambda _username: True)
         database = _get_database()
@@ -612,10 +640,10 @@ class UsersView:
         if has_rows:
             return
 
-        self.empty_icon.set_from_icon_name("sd-users-symbolic")
+        icon_name = "sd-users-symbolic"
 
         if has_people and query:
-            self.empty_icon.set_from_icon_name("sd-search-symbolic")
+            icon_name = "sd-search-symbolic"
             title = _("Nobody matches “%s”.") % self.search_entry.get_text().strip()
             text = ""
 
@@ -631,14 +659,12 @@ class UsersView:
                      "so you can follow them or thank them.")
 
         else:
-            self.empty_icon.set_from_icon_name("sd-prohibited-symbolic")
+            icon_name = "sd-prohibited-symbolic"
             title = _("You haven't banned anyone")
             text = _("Someone you ban can't download from you or browse your folders. You can ban "
                      "someone from their profile or from the right-click menu.")
 
-        self.empty_title.set_label(title)
-        self.empty_text.set_label(text)
-        self.empty_text.set_visible(bool(text))
+        self.state_view.show_empty(title, text, icon_name=icon_name)
 
     def _get_status(self, username):
         return core.users.statuses.get(username, UserStatus.OFFLINE)

@@ -296,6 +296,9 @@ class SouldiggerChrome:
             if getattr(page, "sd_person_pane", None) is not None:
                 page.sd_sync_person_pane()
 
+        from pynicotine.gtkgui import sdlayout  # pylint: disable=import-outside-toplevel
+        sdlayout.emit_compact(is_compact)
+
     def _create_tab_row(self):
 
         self.tab_row = Gtk.Box()

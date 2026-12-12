@@ -43,6 +43,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
+from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.sdowned import OWNED
 from pynicotine.shares import FileTypes
 from pynicotine.shares import LOCKED_FOLDER_SUFFIX
@@ -535,6 +536,8 @@ class UserBrowse:
         self.sd_back_history = []      # folders you came from, for ← and Alt+←
         self.sd_owned_folders = {}     # folder path: OWNED when you have every file right inside it
         self._sd_going_back = False
+        self.sd_page_stack = None
+        self.sd_state = None
 
         self.search_folder_paths = []
         self.query = None
@@ -868,16 +871,10 @@ class UserBrowse:
 
         # A folder without files of its own (the top of someone's list, most of the time): say so
         # instead of an empty list (PC review of 2f251d1, R8)
-        empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER,
-                        halign=Gtk.Align.CENTER, margin_start=24, margin_end=24)
-        empty_icon = Gtk.Image(icon_name="sd-folder-symbolic")
-        add_css_class(empty_icon, "sd-empty-icon")
-        # Now that the folders inside show up too (D-379), only a really empty folder gets here
-        empty_title = Gtk.Label(label=_("This folder is empty"))
-        add_css_class(empty_title, "sd-empty-title")
-
-        for widget in (empty_icon, empty_title):
-            empty.append(widget)
+        # Now that the folders inside show up too (D-379), only a really empty folder gets here (D-404)
+        empty_state = StateView("sd-folder-symbolic")
+        empty_state.show_empty(_("This folder is empty"))
+        empty = empty_state.widget
 
         self.sd_files_stack = Gtk.Stack(vexpand=True)
         self.sd_files_stack.add_named(self.file_list_container, "files")
@@ -891,7 +888,16 @@ class UserBrowse:
         paned.set_shrink_start_child(False)
         paned.set_end_child(right_card)
         paned.set_shrink_end_child(False)
-        content_box.append(paned)
+        # D-404: while their list comes, or if it doesn't, the common state screen instead of an empty paned
+        self.sd_state = StateView("sd-folder-symbolic")
+        state_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, margin_start=12, margin_end=12,
+                             margin_bottom=12)
+        add_css_class(state_card, "sd-card")
+        state_card.append(self.sd_state.widget)
+        self.sd_page_stack = Gtk.Stack(vexpand=True)
+        self.sd_page_stack.add_named(paned, "list")
+        self.sd_page_stack.add_named(state_card, "state")
+        content_box.append(self.sd_page_stack)
 
     def _on_sd_hide_owned_toggled(self, button):
 
@@ -1082,13 +1088,21 @@ class UserBrowse:
         self.rebuild_model()
         self.info_bar.set_visible(False)
 
-        if is_empty:
+        if self.sd_page_stack is not None:
+            self.sd_page_stack.set_visible_child_name("state" if is_empty else "list")
+
+            if is_empty:
+                self.sd_state.show_empty(
+                    _("Their list is empty"),
+                    _("Either they aren't sharing anything, or they share it only with some people."))
+
+        if is_empty and self.sd_page_stack is None:
             self.info_bar.show_info_message(
                 _("User's list of shared files is empty. Either the user is not sharing anything, "
                   "or they are sharing files privately.")
             )
             self.retry_button.set_visible(False)
-        else:
+        elif not is_empty:
             self.browse_queued_path()
 
         self.set_finished()
@@ -1108,8 +1122,15 @@ class UserBrowse:
             error_message = _("Cannot request information from the user, possibly due to "
                               "a closed listening port or temporary connectivity issue")
 
-        self.info_bar.show_error_message(error_message)
-        self.retry_button.set_visible(retry_enabled)
+        if self.sd_page_stack is not None and self.folder_tree_view.is_empty():
+            # Nothing to show yet: say it in the middle, with «Try again» (D-404)
+            self.sd_state.show_error(_("Couldn't get their list"), error_message,
+                                     retry_callback=self.on_refresh if retry_enabled else None)
+            self.sd_page_stack.set_visible_child_name("state")
+        else:
+            self.info_bar.show_error_message(error_message)
+            self.retry_button.set_visible(retry_enabled)
+
         self.set_finished()
 
     def pulse_progress(self, repeat=True):
@@ -1144,7 +1165,14 @@ class UserBrowse:
         self.indeterminate_progress = self.refreshing = True
         self.info_bar.set_visible(False)
 
-        self.progress_bar.get_parent().set_reveal_child(True)
+        if self.sd_page_stack is not None and self.folder_tree_view.is_empty():
+            # The first time: the progress ring in the middle, instead of the bar (D-404)
+            self.sd_state.show_waiting(_("Asking for %s's list…") % self.username,
+                                       _("A long list can take a minute."))
+            self.sd_page_stack.set_visible_child_name("state")
+        else:
+            self.progress_bar.get_parent().set_reveal_child(True)
+
         self.progress_bar.pulse()
         GLib.timeout_add(320, self.pulse_progress, False)
         GLib.timeout_add(1000, self.pulse_progress)
