@@ -15315,6 +15315,9 @@ msgid_plural "%s waiting for your answer"
 msgstr[0] "%s attende la tua risposta"
 msgstr[1] "%s attendono la tua risposta"
 
+msgid "Download speed, last 3 minutes"
+msgstr "Velocità di download degli ultimi 3 minuti"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."
