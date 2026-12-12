@@ -16536,3 +16536,26 @@ msgstr "Envía el texto pegado línea por línea"
 
 msgid "A text with several lines goes out as several messages (up to 4 in a room and 8 in private), instead of one long line"
 msgstr "Un texto de varias líneas sale en varios mensajes (hasta 4 en una sala y 8 en privado), en lugar de una sola línea larga"
+
+msgid "Only for You"
+msgstr "Solo para ti"
+
+msgid "%s · one free now"
+msgstr "%s · una libre ahora"
+
+msgid "%s · all busy"
+msgstr "%s · todas ocupadas"
+
+msgid "Browse their folders to see the artists they share most and the ones you have in common."
+msgstr "Navega por sus carpetas para ver los artistas que más comparte y los que tenéis en común."
+
+msgid "Search their folders for this artist"
+msgstr "Busca este artista en sus carpetas"
+
+msgid "Choose the picture others see in your profile"
+msgstr "Elige la foto que ven los demás en tu perfil"
+
+msgid "You have %(num)s artist in common: %(names)s"
+msgid_plural "You have %(num)s artists in common: %(names)s"
+msgstr[0] "Tenéis %(num)s artista en común: %(names)s"
+msgstr[1] "Tenéis %(num)s artistas en común: %(names)s"

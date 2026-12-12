@@ -17047,3 +17047,26 @@ msgstr "Invia il testo incollato riga per riga"
 
 msgid "A text with several lines goes out as several messages (up to 4 in a room and 8 in private), instead of one long line"
 msgstr "Un testo di più righe parte in più messaggi (fino a 4 in un canale e 8 in privato), invece di una sola riga lunga"
+
+msgid "Only for You"
+msgstr "Solo per te"
+
+msgid "%s · one free now"
+msgstr "%s · uno libero ora"
+
+msgid "%s · all busy"
+msgstr "%s · tutti occupati"
+
+msgid "Browse their folders to see the artists they share most and the ones you have in common."
+msgstr "Sfoglia le sue cartelle per vedere gli artisti che condivide di più e quelli che avete in comune."
+
+msgid "Search their folders for this artist"
+msgstr "Cerca questo artista nelle sue cartelle"
+
+msgid "Choose the picture others see in your profile"
+msgstr "Scegli la foto che gli altri vedono nel tuo profilo"
+
+msgid "You have %(num)s artist in common: %(names)s"
+msgid_plural "You have %(num)s artists in common: %(names)s"
+msgstr[0] "Avete %(num)s artista in comune: %(names)s"
+msgstr[1] "Avete %(num)s artisti in comune: %(names)s"

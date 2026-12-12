@@ -16216,3 +16216,26 @@ msgstr "Envia el text enganxat línia per línia"
 
 msgid "A text with several lines goes out as several messages (up to 4 in a room and 8 in private), instead of one long line"
 msgstr "Un text de diverses línies surt en diversos missatges (fins a 4 en una sala i 8 en privat), en lloc d'una sola línia llarga"
+
+msgid "Only for You"
+msgstr "Només per a tu"
+
+msgid "%s · one free now"
+msgstr "%s · una lliure ara"
+
+msgid "%s · all busy"
+msgstr "%s · totes ocupades"
+
+msgid "Browse their folders to see the artists they share most and the ones you have in common."
+msgstr "Navega per les seves carpetes per veure els artistes que més comparteix i els que teniu en comú."
+
+msgid "Search their folders for this artist"
+msgstr "Busca aquest artista a les seves carpetes"
+
+msgid "Choose the picture others see in your profile"
+msgstr "Tria la foto que veuen els altres al teu perfil"
+
+msgid "You have %(num)s artist in common: %(names)s"
+msgid_plural "You have %(num)s artists in common: %(names)s"
+msgstr[0] "Teniu %(num)s artista en comú: %(names)s"
+msgstr[1] "Teniu %(num)s artistes en comú: %(names)s"

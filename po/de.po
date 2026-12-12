@@ -17584,3 +17584,26 @@ msgstr "Eingefügten Text Zeile für Zeile senden"
 
 msgid "A text with several lines goes out as several messages (up to 4 in a room and 8 in private), instead of one long line"
 msgstr "Ein Text mit mehreren Zeilen wird als mehrere Nachrichten gesendet (bis zu 4 in einem Raum und 8 privat) statt als eine lange Zeile"
+
+msgid "Only for You"
+msgstr "Nur für dich"
+
+msgid "%s · one free now"
+msgstr "%s · einer jetzt frei"
+
+msgid "%s · all busy"
+msgstr "%s · alle belegt"
+
+msgid "Browse their folders to see the artists they share most and the ones you have in common."
+msgstr "Durchsuche die Ordner, um die Künstler zu sehen, die am meisten geteilt werden, und die ihr gemeinsam habt."
+
+msgid "Search their folders for this artist"
+msgstr "Diesen Künstler in den Ordnern suchen"
+
+msgid "Choose the picture others see in your profile"
+msgstr "Wähle das Bild, das andere in deinem Profil sehen"
+
+msgid "You have %(num)s artist in common: %(names)s"
+msgid_plural "You have %(num)s artists in common: %(names)s"
+msgstr[0] "Ihr habt %(num)s Künstler gemeinsam: %(names)s"
+msgstr[1] "Ihr habt %(num)s Künstler gemeinsam: %(names)s"

@@ -26,6 +26,7 @@ from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.dialogs import EntryDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets import sdtheme
+from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -326,8 +327,9 @@ class SouldiggerSettings:
         add_css_class(container, "sd-settings")
 
         # Sidebar: search field and the 12 sections
+        # D-373: 20 px from the window edge, as the cards of every section
         sidebar = Gtk.Box(css_classes=["sd-settings-nav"], orientation=Gtk.Orientation.VERTICAL, spacing=8,
-                          width_request=240, margin_start=12, margin_end=12, margin_top=12, margin_bottom=12)
+                          width_request=240, margin_start=EDGE, margin_end=12, margin_top=12, margin_bottom=12)
         self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search settings"))
         self.search_entry.connect("search-changed", self.on_search_changed)
         sidebar.append(self.search_entry)
