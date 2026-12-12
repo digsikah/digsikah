@@ -290,7 +290,7 @@ class I18nTest(TestCase):
         current = None
 
         with open(po_path, encoding="utf-8") as file_handle:
-            for line in [*file_handle, ""]:
+            for line in (*file_handle, ""):
                 line = line.strip()
 
                 if not line:

@@ -1045,8 +1045,8 @@ class OwnProfileView:
 
         self.history_box.append(tiles)
 
+        # «Who downloads most from you» is on Statistics only, not twice (PC review V8)
         body = Gtk.Box(spacing=12, vexpand=True)
-        body.append(self._build_top_people(data, is_up))
         body.append(self._build_history_list(data, is_up))
         self.history_box.append(body)
 

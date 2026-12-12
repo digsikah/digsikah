@@ -485,11 +485,13 @@ class SouldiggerSettings:
             group(_("People who don't share")),
             Row("switch", _("Slow down anyone who downloads a lot without sharing anything"),
                 _("An optional rule, on top of the minimum"), "souldigger", "heavy_downloaders"),
-            Row("choice", _("If someone has downloaded more than"), _("files from me and shares nothing"),
+            # One sentence per row, not split between the title and the line under it (PC review V9)
+            Row("choice", _("Files downloaded without sharing"),
+                _("How many files someone who shares nothing can download from you before this rule applies"),
                 "souldigger", "heavy_downloaders_files",
-                options=[(value, str(value)) for value in (20, 50, 100, 200, 500)],
+                options=[(value, ngettext("%s file", "%s files", value) % value) for value in (20, 50, 100, 200, 500)],
                 sensitive=lambda: config.sections["souldigger"]["heavy_downloaders"]),
-            Row("choice", _("Then"), "", "souldigger", "heavy_downloaders_action",
+            Row("choice", _("What happens then"), "", "souldigger", "heavy_downloaders_action",
                 options=[("slow", _("Slow them down")), ("deny", _("Don't let them download"))],
                 sensitive=lambda: config.sections["souldigger"]["heavy_downloaders"]),
             Row("text", _("Message for people who don't share"),
@@ -604,8 +606,10 @@ class SouldiggerSettings:
                 "souldigger", "upload_slots_per_user", options=[(value, str(value)) for value in (1, 2, 3, 4, 5)]),
             Row("choice", _("Maximum in queue per user"),
                 _("How much one person can have waiting, adding up the size of all their files"), "transfers",
-                "queuelimit", options=[(value, f"{value // 1024} GB" if value >= 1024 else f"{value} MB")
-                                       for value in (256, 512, 1024, 2048, 5120)]),
+                "queuelimit", options=[
+                    # The value you have, even if it isn't one of ours, with its unit (PC review V10)
+                    (value, f"{value // 1024} GB" if value >= 1024 and not value % 1024 else f"{value} MB")
+                    for value in sorted({256, 512, 1024, 2048, 5120, config.sections["transfers"]["queuelimit"]})]),
             Row("switch", _("Small files skip the queue"),
                 _("Those under 100 kB (covers, .cue, .log) don't queue"), "souldigger", "small_files_now"),
             Row("switch", _("Your groups have no queue limit"),

@@ -1859,7 +1859,7 @@ class MyShares:
         self.request_list.add_css_class("sd-request-list")
         self.request_list.set_placeholder(self._create_empty_state(
             "sd-lock-symbolic", _("No pending requests"),
-            _("When someone asks for one of your gems, the request will show up here.")))
+            _("When someone asks for one of your locked files, the request will show up here.")))
         self.request_list.connect("row-selected", self.on_request_selected)
         request_list_card = Gtk.ScrolledWindow(child=self.request_list, vexpand=True, width_request=260,
                                                hscrollbar_policy=Gtk.PolicyType.NEVER)

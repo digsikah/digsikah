@@ -281,6 +281,26 @@ class PopupMenu:
 
         self.menu_section = None
 
+    def _hide_tooltip_under_menu(self, pos_x, pos_y, menu):
+        """Souldigger (PC review E3): the row's tooltip (a path in two lines) stayed over the first item
+        of the menu. Off while the menu is open."""
+
+        widget = self.parent.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT) if self.parent is not None else None
+
+        while widget is not None and widget is not self.parent and not widget.get_has_tooltip():
+            widget = widget.get_parent()
+
+        if widget is None or widget is self.parent or not widget.get_has_tooltip():
+            return
+
+        widget.set_has_tooltip(False)
+
+        def on_closed(popover):
+            widget.set_has_tooltip(True)
+            popover.disconnect(handler_id)
+
+        handler_id = menu.connect("closed", on_closed)
+
     def popup(self, pos_x, pos_y, controller=None, menu=None):
 
         if menu is None:
@@ -299,6 +319,7 @@ class PopupMenu:
             rectangle.width = rectangle.height = 4
 
             menu.set_pointing_to(rectangle)
+            self._hide_tooltip_under_menu(pos_x, pos_y, menu)
             menu.popup()
             return
 
