@@ -9,7 +9,7 @@ from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
-from pynicotine.gtkgui.widgets.sdclamp import Clamp
+from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 
@@ -62,9 +62,10 @@ class SearchHome:
                                       visible=True)
         self.widget = scrolled
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        # D-376: the whole card wide, the two blocks side by side, as Browse
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP)
         add_css_class(content, "sd-browse-home")
-        scrolled.set_child(Clamp(content, 1000, start=True))
+        scrolled.set_child(content)
 
         header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         header.append(_label(_("Search for an artist, a record or a song"), css_classes=("sd-browse-home-title",)))
@@ -85,7 +86,9 @@ class SearchHome:
         self.recent_empty = _label(css_classes=("sd-t2",), wrap=True)
         add_css_class(self.recent_empty, "sd-search-home-empty")
         self.recent_card.append(self.recent_empty)
-        content.append(self.recent_card)
+        columns = Gtk.Box(spacing=GAP, homogeneous=True)
+        content.append(columns)
+        columns.append(self.recent_card)
 
         # Wishes at a glance, with the found ones first
         self.wishes_card, wishes_title_row = self._card(_("Wishes"))
@@ -97,7 +100,7 @@ class SearchHome:
         add_css_class(self.found_list, "sd-browse-home-list")
         self.found_list.connect("row-activated", self.on_found_activated)
         self.wishes_card.append(self.found_list)
-        content.append(self.wishes_card)
+        columns.append(self.wishes_card)
 
         # How to search, in one line, as the ⓘ of the field
         tips = Gtk.Box(spacing=8)
@@ -112,7 +115,7 @@ class SearchHome:
     @staticmethod
     def _card(title):
 
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.START)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         add_css_class(card, "sd-browse-home-card")
 
         title_row = Gtk.Box(spacing=8)

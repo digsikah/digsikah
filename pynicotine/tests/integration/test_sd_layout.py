@@ -21,8 +21,8 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class LayoutTest(TestCase):
-    """D-373: the air around the big boxes of every section is the same: EDGE px at the sides, GAP px under
-    the tabs and above the status bar."""
+    """D-373, D-375: the air around the big boxes of every section is the same EDGE px at the four sides,
+    and GAP px between boxes."""
 
     @classmethod
     def setUpClass(cls):
@@ -49,10 +49,12 @@ class LayoutTest(TestCase):
 
         for section, result in self.results.items():
             width = result["window"][0]
-            notebook = result["notebook"]
 
             with self.subTest(section=section):
                 self.assertAlmostEqual(result["left"], EDGE, delta=0.5, msg="left")
                 self.assertAlmostEqual(result["right"], width - EDGE, delta=0.5, msg="right")
-                self.assertAlmostEqual(result["top"], notebook[1], delta=0.5, msg="top")
-                self.assertAlmostEqual(result["bottom"], notebook[3] - GAP, delta=0.5, msg="bottom")
+                self.assertAlmostEqual(result["top"] - result["tab_row"][3], EDGE, delta=0.5, msg="top")
+                self.assertAlmostEqual(result["status_bar"][1] - result["bottom"], EDGE, delta=0.5, msg="bottom")
+
+                for gap in result["gaps"]:
+                    self.assertAlmostEqual(gap, GAP, delta=0.5, msg="space between boxes")

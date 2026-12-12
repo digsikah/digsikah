@@ -38,6 +38,7 @@ from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
+from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
@@ -483,6 +484,21 @@ class Searches(IconNotebook):
 
         # The toolbar itself is shown by the main window; on «Wishes» only its content hides
         toolbar.get_first_child().set_visible(not on_fixed_page)
+
+        # D-375: inside the card of a new search, 12 px from its edges; above a search's results, a row
+        # like the first row of every section: GAP px under the tabs and GAP px above what follows
+        search_bar = toolbar.get_first_child()
+
+        if page is not None and page is self.sd_new_search_page:
+            search_bar.set_margin_start(12)
+            search_bar.set_margin_end(12)
+            search_bar.set_margin_top(11)  # 12 px from the card's top edge, counting its 1 px border (D-342)
+            search_bar.set_margin_bottom(6)
+        else:
+            search_bar.set_margin_start(12)
+            search_bar.set_margin_end(12)
+            search_bar.set_margin_top(0)
+            search_bar.set_margin_bottom(GAP)
         self.sd_filters_tab = next((tab for tab in self.pages.values() if tab.container is page), None)
         self.sd_update_filters_proxy()
 
@@ -1219,7 +1235,7 @@ class Search:
 
         # Same 12 px from the edge as the list below (PC test M5)
         chips_row.set_margin_start(12)
-        chips_row.set_margin_end(12)
+        chips_row.set_margin_end(0)  # D-375: «Save as Wish» ends where the list ends
         self.update_quick_filter_chips()
 
         # In the filters panel: keep these filters as a chip

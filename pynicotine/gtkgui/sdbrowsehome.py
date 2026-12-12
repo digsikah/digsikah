@@ -14,7 +14,7 @@ from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
-from pynicotine.gtkgui.widgets.sdclamp import Clamp
+from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
@@ -100,9 +100,10 @@ class BrowseHome:
         add_css_class(self.widget, "sd-home-page")
         self.widget.append(scrolled)
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        # D-376: the whole card wide, three columns side by side (it was 1000 px and heavy on the left)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP)
         add_css_class(content, "sd-browse-home")
-        scrolled.set_child(Clamp(content, 1000, start=True))
+        scrolled.set_child(content)
 
         # Title and one line, as the other empty pages (W-Buides), but at the top: the blocks are the content
         header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -112,7 +113,7 @@ class BrowseHome:
               "result, the chat or their profile."), css_classes=("sd-t2",), wrap=True))
         content.append(header)
 
-        columns = Gtk.Box(spacing=16, homogeneous=True)
+        columns = Gtk.Box(spacing=GAP, homogeneous=True)
         content.append(columns)
 
         self.recent_card, self.recent_list, recent_title_row = self._card(_("Browsed Lately"))
@@ -139,7 +140,7 @@ class BrowseHome:
         add_css_class(open_button, "sd-link")
         open_button.connect("clicked", self.on_open_saved_list)
         saved_title_row.append(open_button)
-        content.append(self.saved_card)
+        columns.append(self.saved_card)
 
         own_button = Gtk.Button(halign=Gtk.Align.START)
         own_content = Gtk.Box(spacing=8)
@@ -156,7 +157,8 @@ class BrowseHome:
     @staticmethod
     def _card(title):
 
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.START)
+        # The three as tall as the tallest, so the row looks even
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         add_css_class(card, "sd-browse-home-card")
 
         title_row = Gtk.Box(spacing=8)
