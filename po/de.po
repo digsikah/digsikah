@@ -8257,7 +8257,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:584
 msgid "Queue order"
-msgstr "Reihenfolge der Warteschlange:"
+msgstr "Reihenfolge der Warteschlange"
 
 #: pynicotine/gtkgui/sdsettings.py:585
 msgid ""
@@ -9876,7 +9876,7 @@ msgstr "_Leute, denen ich folge"
 
 #: pynicotine/gtkgui/search.py:98
 msgid "In a _room"
-msgstr "In einem Raum…"
+msgstr "In einem _Raum"
 
 #: pynicotine/gtkgui/search.py:99
 msgid "A _user"
@@ -10478,7 +10478,7 @@ msgstr "_Speichere Freigabeliste auf Festplatte"
 
 #: pynicotine/gtkgui/userbrowse.py:604 pynicotine/gtkgui/userbrowse.py:696
 msgid "_Lock"
-msgstr "_Abschließen:"
+msgstr "_Schloss"
 
 #: pynicotine/gtkgui/userbrowse.py:614 pynicotine/gtkgui/userbrowse.py:626
 msgid "Copy _Folder Path"
@@ -13174,7 +13174,7 @@ msgstr "%s bittet dich um Zugriff"
 
 #: pynicotine/sdactivity.py:151
 msgid "Wish found"
-msgstr "Wunsch gefunden:"
+msgstr "Wunsch gefunden"
 
 #: pynicotine/sdactivity.py:158
 msgid "Wish downloaded"
