@@ -60,3 +60,56 @@ class Clamp(Gtk.Widget):
         if self.child is not None:
             self.child.unparent()
             self.child = None
+
+
+class FieldWidth(Gtk.Widget):
+    """The main field of a bar (search, username…), as Windows' AutoSuggestBox: it grows with the window up
+    to a readable width and then stops, and the buttons stay right after it. It used to stretch from edge
+    to edge on a big screen (Víctor, 12-12, Browse at 2560 px). In a narrow window it shrinks as before."""
+
+    __gtype_name__ = "SouldiggerFieldWidth"
+
+    def __init__(self, child, maximum):
+
+        super().__init__(hexpand=False, valign=child.get_valign())
+        self.child = child
+        self.maximum = maximum
+        child.set_hexpand(False)
+        child.set_parent(self)
+
+    def _get_maximum(self):
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale
+        return int(self.maximum * get_ui_scale())
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.CONSTANT_SIZE
+
+    def do_measure(self, orientation, for_size):
+
+        minimum, natural, min_baseline, nat_baseline = self.child.measure(orientation, for_size)
+
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            return minimum, max(minimum, self._get_maximum()), -1, -1
+
+        return minimum, natural, min_baseline, nat_baseline
+
+    def do_size_allocate(self, width, height, baseline):
+        self.child.allocate(width, height, baseline, None)
+
+    def do_dispose(self):
+
+        if self.child is not None:
+            self.child.unparent()
+            self.child = None
+
+
+def cap_field_width(widget, maximum=480):
+    """Puts the field in a FieldWidth in the same place of its parent box."""
+
+    parent = widget.get_parent()
+    previous = widget.get_prev_sibling()
+    parent.remove(widget)
+    wrapper = FieldWidth(widget, maximum)
+    parent.insert_child_after(wrapper, previous)
+    return wrapper
