@@ -53,8 +53,8 @@ class Row(GObject.Object):
 class _Cell:
     """The widgets of one cell while it's bound to a row."""
 
-    __slots__ = ("view", "column_id", "column_data", "widget", "label", "expander", "row", "list_item", "end_image",
-                 "tag_label", "button_image", "button_label")
+    __slots__ = ("view", "column_id", "column_data", "widget", "label", "expander", "row", "list_item",
+                 "start_image", "end_image", "tag_label", "button_image", "button_label")
 
     def __init__(self, view, column_id, column_data):
 
@@ -66,6 +66,7 @@ class _Cell:
         self.expander = None
         self.row = None
         self.list_item = None
+        self.start_image = None
         self.end_image = None
         self.tag_label = None
         self.button_image = None
@@ -144,6 +145,12 @@ class _Cell:
                         attributes.insert(Pango.attr_weight_new(weight))
 
                 target.set_attributes(attributes)
+
+            if self.start_image is not None:
+                # Icon before the text that changes with the row, e.g. a folder among files (D-379)
+                start_icon_name = row.values[view.column_index[column_data["start_icon_column"]]]
+                self.start_image.set_visible(bool(start_icon_name))
+                self.start_image.set_from_icon_name(start_icon_name or None)
 
             if self.end_image is not None:
                 # Small icon after the text, e.g. the lock of a locked folder
@@ -243,7 +250,8 @@ class ColumnTreeView:
     def __init__(self, window, parent, columns, has_tree=False, multi_select=False,
                  persistent_sort=False, persistent_widths=True, name=None, secondary_name=None,
                  activate_row_callback=None, focus_in_callback=None, select_row_callback=None,
-                 delete_accelerator_callback=None, search_entry=None, column_overrides=None):
+                 delete_accelerator_callback=None, search_entry=None, column_overrides=None,
+                 group_sort_callback=None):
 
         if column_overrides:
             columns = {column_id: {**column_data, **column_overrides.get(column_id, {})}
@@ -312,6 +320,14 @@ class ColumnTreeView:
 
         self._default_sorter = Gtk.CustomSorter.new(self._compare_default_rows)
         self._sorter = Gtk.MultiSorter()
+
+        if group_sort_callback is not None:
+            # Always first, whatever column and direction you sort by: e.g. folders before files, as in
+            # File Explorer (D-379). The callback returns a number; smaller goes first.
+            self._sorter.append(Gtk.CustomSorter.new(
+                lambda row_a, row_b, *_args: self._compare_values(
+                    group_sort_callback(row_a), group_sort_callback(row_b))))
+
         self._sorter.append(self.widget.get_sorter())
         self._sorter.append(self._default_sorter)
         self._row_sorter = Gtk.TreeListRowSorter.new(self._sorter)
@@ -722,7 +738,8 @@ class ColumnTreeView:
 
             cell.label = cell.widget = label
 
-            if column_data.get("start_icon") or column_data.get("end_icon_column") or column_data.get("tag_callback"):
+            if (column_data.get("start_icon") or column_data.get("start_icon_column")
+                    or column_data.get("end_icon_column") or column_data.get("tag_callback")):
                 # «🗀 Name 🔒», as in the folder trees of the mockups
                 box = Gtk.Box(spacing=8)
 
@@ -730,6 +747,11 @@ class ColumnTreeView:
                     start_image = Gtk.Image(icon_name=column_data["start_icon"])
                     add_css_class(start_image, "sd-cell-start-icon")
                     box.append(start_image)
+
+                elif column_data.get("start_icon_column"):
+                    cell.start_image = Gtk.Image(visible=False)
+                    add_css_class(cell.start_image, "sd-cell-start-icon")
+                    box.append(cell.start_image)
 
                 label.set_hexpand(False)
                 box.append(label)

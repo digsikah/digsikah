@@ -260,7 +260,8 @@ class Config:
             },
             "userbrowse": {
                 "expand_folders": True,
-                "sd_recent": []  # Souldigger (D-357): [[username, timestamp], …] for Browse with no list open
+                "sd_recent": [],  # Souldigger (D-357): [[username, timestamp], …] for Browse with no list open
+                "sd_show_tree": True  # Souldigger (D-379): the folder tree next to the folders and files
             },
             "userinfo": {
                 "descr": "''",
@@ -284,6 +285,7 @@ class Config:
                 "chat_requests": [],
                 "room_joins": "followed",
                 "myshares_tree": "folded",
+                "myshares_show_tree": True,  # D-379: the folder tree next to the folders and files
                 "myshares_expanded": [],
                 "tab_order": ["transfers", "chat", "search", "users", "browse", "myshares"],
                 "backup_weekly": True,
