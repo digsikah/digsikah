@@ -19,7 +19,6 @@ def main():
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
-    from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
     box_classes = {"sd-card", "sd-empty-card", "sd-home-page", "sd-segmented", "sd-selector-bar",
                    "sd-chat-sidebar"}
@@ -52,12 +51,6 @@ def main():
                 continue
 
             rect = bounds(widget, window.widget)
-            parent = widget.get_parent()
-
-            # SelectorBar (D-384): the first tab is pulled 12 px out so its text lines up with the edge
-            if rect and (widget.has_css_class("sd-selector-bar")
-                         or (parent is not None and parent.has_css_class("sd-selector-bar"))):
-                rect = (rect[0] + round(12 * get_ui_scale()), rect[1], rect[2], rect[3])
 
             # Not the arrows of a row of tabs and other tiny bits
             if rect and rect[2] - rect[0] > 20 and rect[3] - rect[1] > 20:

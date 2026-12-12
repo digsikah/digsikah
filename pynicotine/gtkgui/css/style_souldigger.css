@@ -1839,3 +1839,33 @@ columnview > listview > row > cell.sd-group-row:first-child label { font-weight:
    on hi hauria la icona; l'error amb la icona d'avís en groc */
 spinner.sd-state-spinner { min-width: 32px; min-height: 32px; color: var(--sd-accent); }
 .sd-state-error image.sd-empty-icon { color: var(--sd-warn); }
+
+/* D-405: les pestanyes de dins de les seccions, com el control Segmented de Windows: el grup dins una càpsula
+   gris i la triada com una peça més clara a sobre, sense accent (l'accent és només de les pestanyes de dalt).
+   La càpsula comença a la línia de l'esquerra de la secció. Substitueix el «només text» de D-391 */
+.sd-selector-bar {
+    background-color: color-mix(in srgb, var(--sd-t00) 5%, transparent);
+    border-radius: 6px;
+    padding: 2px;
+    border-spacing: 2px;
+}
+.sd-selector-bar > button.sd-view-tab,
+.sd-selector-bar > button.sd-view-tab:hover {
+    min-height: 28px;
+    padding: 0 10px;  /* + the 2 px of the capsule = 12 px of air before the first text */
+    border-radius: 4px;
+    font-weight: normal;
+    color: var(--sd-t2);
+    background-image: none;
+    box-shadow: none;
+}
+.sd-selector-bar > button.sd-view-tab:hover { color: var(--sd-t0); background-color: color-mix(in srgb, var(--sd-t00) 5%, transparent); }
+.sd-selector-bar > button.sd-view-tab:checked,
+.sd-selector-bar > button.sd-view-tab:checked:hover {
+    color: var(--sd-t00);
+    font-weight: 600;
+    background-color: var(--sd-ctl);
+    background-image: none;
+    box-shadow: 0 0 0 1px var(--sd-ctl-stroke), 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.sd-selector-bar > button.sd-view-tab:first-child { margin-left: 0; }

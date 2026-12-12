@@ -908,6 +908,11 @@ class SouldiggerChrome:
     def update_counts(self):
 
         window = self.window
+
+        if getattr(window.notebook, "widget", None) is None:
+            # The window is closing
+            return
+
         unread_main_pages = window.notebook.unread_pages
 
         # Chat: number of private conversations with new messages, as in the mockup

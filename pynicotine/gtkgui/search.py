@@ -469,6 +469,10 @@ class Searches(IconNotebook):
         # D-394: the bar always stays at the top of the section, above the row of searches, like the first
         # row of every section and like «Wishes» and «Discover» (it used to go inside the card of a new
         # search, and the three views of Search had it in different places; PC review V2)
+        if toolbar.get_parent() is None:
+            # The window is closing
+            return
+
         if toolbar.get_parent() is not self.sd_toolbar_home:
             toolbar.get_parent().remove(toolbar)
             self.sd_toolbar_home.prepend(toolbar)
