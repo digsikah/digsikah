@@ -1544,6 +1544,19 @@ class SouldiggerSettings:
             elif row.kind == "label":
                 row.widget.set_label(str(value))
 
+            elif row.kind == "choice" and row.widget.has_css_class("sd-segmented"):
+                # Light · Dark · System, also when the theme changed with the button of the top bar
+                button = row.widget.get_first_child()
+
+                for option_value, _label in row.options:
+                    if button is None:
+                        break
+
+                    if option_value == value and not button.get_active():
+                        button.set_active(True)
+
+                    button = button.get_next_sibling()
+
     # Events #
 
     def present(self):

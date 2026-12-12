@@ -694,6 +694,7 @@ class Transfers:
         for show_id in ("all", "incomplete"):
             chip = Gtk.ToggleButton(valign=Gtk.Align.CENTER, active=(show_id == "all"))
             add_css_class(chip, "sd-chip")
+            add_css_class(chip, "sd-view-chip")  # D-394: picks a view, so neutral, not accent
 
             if group is None:
                 group = chip

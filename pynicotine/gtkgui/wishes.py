@@ -100,8 +100,9 @@ class WishesPage:
 
         # As in the mockup: the new wish on its own row, and the chips and search field below it
         # (in one row, they made the window 1182 px wide)
+        # D-394: in the same place as the first row of «Searches» (the bar of the section)
         rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=12, margin_end=12,
-                       margin_top=8, margin_bottom=8)
+                       margin_top=0, margin_bottom=12)
         add_row = self.add_row = Gtk.Box(spacing=8)
         toolbar = Gtk.Box(spacing=8)
         add_css_class(toolbar, "sd-show-bar")
@@ -140,6 +141,7 @@ class WishesPage:
         for filter_id in self.FILTERS:
             chip = Gtk.ToggleButton(valign=Gtk.Align.CENTER, active=(filter_id == self.show_filter))
             add_css_class(chip, "sd-chip")
+            add_css_class(chip, "sd-view-chip")  # D-394: picks a view, so neutral, not accent
 
             if group is None:
                 group = chip

@@ -246,7 +246,14 @@ class SouldiggerChrome:
                 add_css_class(separator, "sd-tab-sep")
                 self.tabs_box.append(separator)
 
-            self.tabs_box.append(self.group_buttons[group_id])
+            button = self.group_buttons[group_id]
+            self.tabs_box.append(button)
+
+            # D-395: the icon of the first tab on the same line as the logo and the boxes of the section
+            if index:
+                button.remove_css_class("sd-first-maintab")
+            else:
+                button.add_css_class("sd-first-maintab")
 
     def _create_tab_row(self):
 
