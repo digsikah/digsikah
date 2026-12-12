@@ -17035,3 +17035,15 @@ msgstr "_Aggiorna Profilo"
 
 #~ msgid "File P_roperties"
 #~ msgstr "P_roprietà File"
+
+msgid "Hide junk in rooms"
+msgstr "Nascondi la spazzatura nei canali"
+
+msgid "Drawings made of letters and endless texts. Only on your screen"
+msgstr "Disegni fatti di lettere e testi interminabili. Solo sul tuo schermo"
+
+msgid "Send pasted text line by line"
+msgstr "Invia il testo incollato riga per riga"
+
+msgid "A text with several lines goes out as several messages (up to 4 in a room and 8 in private), instead of one long line"
+msgstr "Un testo di più righe parte in più messaggi (fino a 4 in un canale e 8 in privato), invece di una sola riga lunga"

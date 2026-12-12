@@ -613,6 +613,13 @@ class SouldiggerSettings:
                 _("They're only hidden on your screen; nobody else knows"), "words", "censorwords"),
             Row("text", _("Filtered words"), _("Separated by commas"), get=_get_censored_words,
                 set=_set_censored_words, sensitive=lambda: config.sections["words"]["censorwords"]),
+            # D-371: what the Spamfilter and Multi Paste plugins of Nicotine+ did
+            Row("switch", _("Hide junk in rooms"),
+                _("Drawings made of letters and endless texts. Only on your screen"), "souldigger",
+                "room_spam_filter"),
+            Row("switch", _("Send pasted text line by line"),
+                _("A text with several lines goes out as several messages (up to 4 in a room and 8 in private), "
+                  "instead of one long line"), "souldigger", "split_lines"),
             Row("switch", _("Accept invitations to private rooms"), "", "server", "private_chatrooms",
                 apply=lambda: self.application.room_list.toggle_room_invitations(
                     config.sections["server"]["private_chatrooms"])),

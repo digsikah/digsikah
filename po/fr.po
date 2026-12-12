@@ -17135,3 +17135,15 @@ msgstr "_Actualiser le profil"
 
 #~ msgid "Away Mode"
 #~ msgstr "Mode absent"
+
+msgid "Hide junk in rooms"
+msgstr "Masquer les messages indésirables dans les salons"
+
+msgid "Drawings made of letters and endless texts. Only on your screen"
+msgstr "Dessins faits de lettres et textes interminables. Uniquement sur votre écran"
+
+msgid "Send pasted text line by line"
+msgstr "Envoyer le texte collé ligne par ligne"
+
+msgid "A text with several lines goes out as several messages (up to 4 in a room and 8 in private), instead of one long line"
+msgstr "Un texte de plusieurs lignes part en plusieurs messages (jusqu'à 4 dans un salon et 8 en privé), au lieu d'une seule longue ligne"

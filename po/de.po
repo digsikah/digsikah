@@ -17572,3 +17572,15 @@ msgstr "Profil _Aktualisieren"
 
 #~ msgid "Use the first available listening port from the following range:"
 #~ msgstr "Lausche am ersten freien Port in diesem Bereich:"
+
+msgid "Hide junk in rooms"
+msgstr "Müll in Räumen ausblenden"
+
+msgid "Drawings made of letters and endless texts. Only on your screen"
+msgstr "Bilder aus Buchstaben und endlose Texte. Nur auf deinem Bildschirm"
+
+msgid "Send pasted text line by line"
+msgstr "Eingefügten Text Zeile für Zeile senden"
+
+msgid "A text with several lines goes out as several messages (up to 4 in a room and 8 in private), instead of one long line"
+msgstr "Ein Text mit mehreren Zeilen wird als mehrere Nachrichten gesendet (bis zu 4 in einem Raum und 8 privat) statt als eine lange Zeile"

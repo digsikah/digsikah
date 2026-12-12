@@ -16524,3 +16524,15 @@ msgstr "_Actualizar el perfil"
 
 #~ msgid "URL Catching"
 #~ msgstr "Captura de URL"
+
+msgid "Hide junk in rooms"
+msgstr "Oculta el spam de las salas"
+
+msgid "Drawings made of letters and endless texts. Only on your screen"
+msgstr "Dibujos hechos con letras y textos interminables. Solo en tu pantalla"
+
+msgid "Send pasted text line by line"
+msgstr "Envía el texto pegado línea por línea"
+
+msgid "A text with several lines goes out as several messages (up to 4 in a room and 8 in private), instead of one long line"
+msgstr "Un texto de varias líneas sale en varios mensajes (hasta 4 en una sala y 8 en privado), en lugar de una sola línea larga"

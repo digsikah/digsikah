@@ -279,6 +279,8 @@ class Config:
                 "chat_side": "chatrooms",
                 "room_hint_seen": False,
                 "separate_strangers": True,
+                "room_spam_filter": True,  # D-371
+                "split_lines": True,  # D-371
                 "chat_requests": [],
                 "room_joins": "followed",
                 "myshares_tree": "folded",

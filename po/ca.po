@@ -16204,3 +16204,15 @@ msgstr "_Actualitza el Perfil"
 
 #~ msgid "Icon theme folder (requires restart):"
 #~ msgstr "Carpeta de temes d'icones (cal reiniciar):"
+
+msgid "Hide junk in rooms"
+msgstr "Amaga la brossa a les sales"
+
+msgid "Drawings made of letters and endless texts. Only on your screen"
+msgstr "Dibuixos fets amb lletres i textos inacabables. Només a la teva pantalla"
+
+msgid "Send pasted text line by line"
+msgstr "Envia el text enganxat línia per línia"
+
+msgid "A text with several lines goes out as several messages (up to 4 in a room and 8 in private), instead of one long line"
+msgstr "Un text de diverses línies surt en diversos missatges (fins a 4 en una sala i 8 en privat), en lloc d'una sola línia llarga"

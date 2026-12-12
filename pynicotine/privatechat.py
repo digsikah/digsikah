@@ -30,7 +30,9 @@ from pynicotine.slskmessages import (
 from pynicotine.utils import (
     censor_text,
     find_whole_word,
-    replace_text
+    is_room_spam,
+    replace_text,
+    split_message_lines
 )
 
 
@@ -181,13 +183,20 @@ class PrivateChat:
         if config.sections["words"]["replacewords"] and not is_ctcp_query:
             message = replace_text(message, config.sections["words"]["autoreplaced"])
 
-        # Server rejects messages containing newlines, filter them
-        message = message.replace("\r", "").replace("\n", " ")
+        # D-371: a pasted text with line breaks goes out line by line (at most 8 messages in private)
+        if config.sections["souldigger"].get("split_lines", True) and not is_ctcp_query:
+            messages = split_message_lines(message, max_lines=8)
+        else:
+            messages = [message]
 
-        core.send_message_to_server(MessageUser(username=username, message=message))
-        core.pluginhandler.outgoing_private_chat_notification(username, message)
+        for message in messages:
+            # Server rejects messages containing newlines, filter them
+            message = message.replace("\r", "").replace("\n", " ")
 
-        events.emit("message-user", MessageUser(username=username, message=message, is_new_message=True))
+            core.send_message_to_server(MessageUser(username=username, message=message))
+            core.pluginhandler.outgoing_private_chat_notification(username, message)
+
+            events.emit("message-user", MessageUser(username=username, message=message, is_new_message=True))
 
     def send_message_users(self, target: MessageTarget, message: str) -> None:
 

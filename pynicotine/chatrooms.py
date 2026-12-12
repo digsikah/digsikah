@@ -48,7 +48,9 @@ from pynicotine.slskmessages import (
 from pynicotine.utils import (
     censor_text,
     find_whole_word,
-    replace_text
+    is_room_spam,
+    replace_text,
+    split_message_lines
 )
 
 
@@ -241,11 +243,18 @@ class ChatRooms:
         if config.sections["words"]["replacewords"]:
             message = replace_text(message, config.sections["words"]["autoreplaced"])
 
-        # Server rejects messages containing newlines, filter them
-        message = message.replace("\r", "").replace("\n", " ")
+        # D-371: a pasted text with line breaks goes out line by line (at most 4 messages in a room)
+        if config.sections["souldigger"].get("split_lines", True):
+            messages = split_message_lines(message, max_lines=4)
+        else:
+            messages = [message]
 
-        core.send_message_to_server(SayChatroom(room_name=room_name, message=message))
-        core.pluginhandler.outgoing_public_chat_notification(room_name, message)
+        for message in messages:
+            # Server rejects messages containing newlines, filter them
+            message = message.replace("\r", "").replace("\n", " ")
+
+            core.send_message_to_server(SayChatroom(room_name=room_name, message=message))
+            core.pluginhandler.outgoing_public_chat_notification(room_name, message)
 
     def request_remove_room_operator(self, room_name, username) -> None:
         core.send_message_to_server(RemoveRoomOperator(room_name=room_name, username=username))
@@ -608,6 +617,12 @@ class ChatRooms:
                     raise StopEventPropagation()
 
                 if core.network_filter.is_user_ip_ignored(username):
+                    raise StopEventPropagation()
+
+                # D-371: drawings made of letters and endless texts don't reach the screen
+                if (config.sections["souldigger"].get("room_spam_filter", True)
+                        and username != core.users.login_username and is_room_spam(msg.message)):
+                    log.add_debug("Hid junk from user %s in room %s", (username, room_name))
                     raise StopEventPropagation()
 
             event = core.pluginhandler.incoming_public_chat_event(room_name, username, msg.message)

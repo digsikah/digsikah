@@ -405,6 +405,32 @@ def replace_text(text: str, replacements: dict[str, str]) -> str:
     return text
 
 
+def split_message_lines(message: str, max_lines: int) -> list[str]:
+    """Souldigger (D-371): a pasted text with line breaks goes out as one message per line, as the server
+    doesn't accept line breaks. The quote of a reply («> name: …», D-108) stays with the line under it, and
+    what doesn't fit in max_lines goes together in the last message."""
+
+    lines = [line.strip() for line in message.replace("\r", "").split("\n") if line.strip()]
+
+    if len(lines) > 1 and lines[0].startswith("> "):
+        lines[:2] = [f"{lines[0]}\n{lines[1]}"]
+
+    if len(lines) > max_lines > 0:
+        lines[max_lines - 1:] = [" ".join(lines[max_lines - 1:])]
+
+    return lines
+
+
+def is_room_spam(message: str) -> bool:
+    """Souldigger (D-371): drawings made of letters and endless texts in rooms (the limits of the Spamfilter
+    plugin of Nicotine+)."""
+
+    if len(message) >= 200 and len(set(message)) < 10:
+        return True
+
+    return len(message) > 400
+
+
 def execute_command(command: str, replacement: str | None = None, background: bool = True,
                     returnoutput: bool = False, hidden: bool = False, placeholder: str = "$") -> bytes | Literal[True]:
     """Executes a string with commands, with partial support for bash-style
