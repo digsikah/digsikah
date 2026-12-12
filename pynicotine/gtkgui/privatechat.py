@@ -528,11 +528,14 @@ class PrivateChat:
 
     def sd_sync_person_pane(self):
 
-        visible = config.sections["ui"].get("sd_chat_details", True)
+        chosen = config.sections["ui"].get("sd_chat_details", True)
 
-        if self.sd_pane_button.get_active() != visible:
-            self.sd_pane_button.set_active(visible)
+        if self.sd_pane_button.get_active() != chosen:
+            self.sd_pane_button.set_active(chosen)
 
+        # D-401: in a narrow window it hides by itself, and comes back when it's wide again
+        chrome = self.window.sd_chrome
+        visible = chosen and not (chrome is not None and chrome.is_compact)
         self.sd_person_pane.widget.set_visible(visible)
         self.sd_reading_width.set_active(not visible)
 

@@ -16,6 +16,7 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FileChooser
 from pynicotine.gtkgui.widgets.filechooser import FileChooserSave
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
+from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.logfacility import log
@@ -107,7 +108,7 @@ class WishesPage:
         toolbar = Gtk.Box(spacing=8)
         add_css_class(toolbar, "sd-show-bar")
         rows.append(add_row)
-        rows.append(toolbar)
+        rows.append(shrinkable(toolbar))  # D-401: narrow windows
 
         # The star says it's not the search field (D-322)
         self.add_entry = Gtk.Entry(

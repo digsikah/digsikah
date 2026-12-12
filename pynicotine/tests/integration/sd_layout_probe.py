@@ -118,6 +118,9 @@ def main():
         return {
             "left_chain": chain(leftmost), "top_chain": chain(topmost),
             "logo": logo, "first_tab": first_tab,
+            # D-401: how narrow the window can be made on this page (Snap, half a screen)
+            "min_width": window.notebook.get_current_page().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+            if window.notebook.get_current_page() is not None else 0,
             "fractional": sorted({value for edge in edges for value in edge if value != int(value)}),
             "tab_row": tab_row, "status_bar": status_bar, "gaps": sorted(set(gaps)),
             "window": [window.widget.get_width(), window.widget.get_height()],

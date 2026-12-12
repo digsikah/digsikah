@@ -60,6 +60,8 @@ class SouldiggerChrome:
         self.snap_layouts = None
         self.group_buttons = {}
         self.group_badges = {}
+        self.group_labels = {}
+        self.is_compact = None
         self.group_of_page = {}
         self.last_page_of_group = {}
         self.sub_buttons = {}   # page_id: {page_id: (button, count label)}
@@ -79,6 +81,7 @@ class SouldiggerChrome:
 
         self._create_header_bar()
         self._create_tab_row()
+        self.window.widget.add_tick_callback(self._on_window_tick)
         self._align_toolbars()
         self._create_sub_switchers()
         self._arrange_status_bar()
@@ -255,17 +258,63 @@ class SouldiggerChrome:
             else:
                 button.add_css_class("sd-first-maintab")
 
+    # Narrow window (D-401) #
+
+    COMPACT_WIDTH = 1008  # Windows' breakpoint between «small» and «medium» windows, in effective px
+
+    def _on_window_tick(self, *_args):
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+
+        width = self.window.widget.get_width()
+
+        if width <= 0:
+            return True
+
+        is_compact = width < round(self.COMPACT_WIDTH * get_ui_scale())
+
+        if is_compact != self.is_compact:
+            self.is_compact = is_compact
+            self.apply_compact(is_compact)
+
+        return True
+
+    def apply_compact(self, is_compact):
+        """Below 1008 px, as Windows 11 apps: the top tabs keep their icon (the name goes to the tooltip),
+        and the card on the right of a private chat hides by itself, without changing your choice."""
+
+        for group_id, label in self.group_labels.items():
+            label.set_visible(not is_compact)
+            self.group_buttons[group_id].set_tooltip_text(label.get_label() if is_compact else None)
+
+        if is_compact:
+            add_css_class(self.window.widget, "sd-compact")
+        else:
+            self.window.widget.remove_css_class("sd-compact")
+
+        for page in getattr(self.window.privatechat, "pages", {}).values():
+            if getattr(page, "sd_person_pane", None) is not None:
+                page.sd_sync_person_pane()
+
     def _create_tab_row(self):
 
         self.tab_row = Gtk.Box()
         add_css_class(self.tab_row, "sd-tabrow")
         self.tabs_box = Gtk.Box()
-        self.tab_row.append(self.tabs_box)
+
+        # D-401: the tabs don't set the window's minimum width, so it can be made narrow (Snap, half a
+        # screen); below 1008 px they keep only their icon (watch_width)
+        tabs_scroller = Gtk.ScrolledWindow(child=self.tabs_box, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
+                                           vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=True,
+                                           propagate_natural_height=True)
+        self.tab_row.append(tabs_scroller)
 
         for group_id, label, icon_name, _page_ids, _sub_labels in self.GROUPS:
             content = Gtk.Box(spacing=8)
             content.append(Gtk.Image(icon_name=icon_name))
-            content.append(Gtk.Label(label=label))
+            label_widget = Gtk.Label(label=label)
+            content.append(label_widget)
+            self.group_labels[group_id] = label_widget
 
             badge = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
             add_css_class(badge, "sd-badge")

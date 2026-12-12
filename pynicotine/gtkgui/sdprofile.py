@@ -19,6 +19,7 @@ from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -504,7 +505,7 @@ class OwnProfileView:
         add_css_class(self.widget, "sd-own-profile")
 
         # Reading pages: no wider than a readable column, centred (D-345), the tabs above lined up with it
-        self.toolbar_clamp = Clamp(self._build_toolbar(), self.CONTENT_WIDTH)
+        self.toolbar_clamp = Clamp(shrinkable(self._build_toolbar()), self.CONTENT_WIDTH)  # D-401: narrow windows
         self.widget.append(self.toolbar_clamp)
 
         self.stack = Gtk.Stack(hexpand=True, vexpand=True, transition_type=Gtk.StackTransitionType.CROSSFADE)
