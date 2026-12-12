@@ -2114,3 +2114,9 @@ popover.sd-palette-popover > contents { padding: 8px; }
 
 /* D-452: accés ràpid de la safata (Quick Access de PowerToys), un flyout sobre la barra de tasques */
 window.sd-quick-access { border-radius: 8px; background-color: var(--sd-fly); border: 1px solid var(--sd-l2); }
+
+/* The strip to move the dialogs without a title bar (What's new, pictures): no line under it, as a
+ * ContentDialog, that has none */
+window.dialog > windowhandle.titlebar { border: none; box-shadow: none; background: none; }
+/* A check box in the band below starts at the same 24 px as the text above it */
+window.dialog .sd-dialog-footer > checkbutton { padding-left: 0; margin-left: 0; }

@@ -86,7 +86,8 @@ class WhatsNewDialog(Dialog):
 
         # Windows 11 ContentDialog, as the other dialogs (D-297, D-343): title and text on the left, with room
         # around them, and the button in the band below, on the right
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_bottom=24,
+        # 24 px from the top as a ContentDialog: 16 of the strip to move it and 8 here
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_top=8, margin_bottom=24,
                       margin_start=24, margin_end=24)
         title_label = Gtk.Label(label=_("What's new in Souldigger"), xalign=0, wrap=True)
         add_css_class(title_label, "sd-dialog-title")

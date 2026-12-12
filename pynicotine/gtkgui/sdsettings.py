@@ -446,7 +446,7 @@ class SouldiggerSettings:
 
         # Results of the search: every option that matches, from all sections
         self.results_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24,
-                                   margin_end=24, margin_top=20, margin_bottom=24)
+                                   margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
         results_scrolled = Gtk.ScrolledWindow(child=Clamp(self.results_box, self.CONTENT_WIDTH),
                                               hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.stack.add_named(results_scrolled, "search-results")
@@ -984,8 +984,9 @@ class SouldiggerSettings:
     def _create_page(self, section_id, title, rows):
 
         # 4 px between cards, as in Windows 11 Settings (D-338)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24, margin_end=24,
-                      margin_top=20, margin_bottom=24)
+        # The same air as the sidebar and every section at the right and at the bottom: EDGE (D-373)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24, margin_end=EDGE,
+                      margin_top=EDGE, margin_bottom=EDGE)
 
         header = Gtk.Box(spacing=12, margin_bottom=8)
         title_label = Gtk.Label(label=title, xalign=0, hexpand=True)

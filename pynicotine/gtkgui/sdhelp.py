@@ -8,6 +8,7 @@ mockup (formats, bitrate, fake FLACs, tags, supporting artists, glossary)
 can come later.
 """
 
+from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.core import core
@@ -452,6 +453,8 @@ class HelpDialog:
 
     def _build(self):
 
+        from pynicotine.gtkgui.sdlayout import EDGE  # pylint: disable=import-outside-toplevel
+
         while (row := self.sidebar.get_row_at_index(0)) is not None:
             self.sidebar.remove(row)
 
@@ -469,8 +472,9 @@ class HelpDialog:
             row.topic_id = topic_id
             self.sidebar.append(row)
 
-            page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=20, margin_bottom=20,
-                           margin_start=24, margin_end=24)
+            # As the pages of Settings: 24 px after the sidebar, EDGE at the other sides (D-373)
+            page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=EDGE, margin_bottom=EDGE,
+                           margin_start=24, margin_end=EDGE)
             page.append(_label(title, "sd-wizard-title"))
 
             if intro:
@@ -586,6 +590,17 @@ class HelpDialog:
 
         if row is not None:
             self.stack.set_visible_child_name(row.topic_id)
+            # Always from the top: the focus going to the links at the bottom scrolled the page down
+            GLib.idle_add(self._scroll_to_top, row.topic_id)
+
+    def _scroll_to_top(self, topic_id):
+
+        scrolled = self.pages.get(topic_id)
+
+        if scrolled is not None:
+            scrolled.get_vadjustment().set_value(0)
+
+        return False
 
     @staticmethod
     def on_suggest(*_args):
