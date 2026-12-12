@@ -139,7 +139,7 @@ class SouldiggerWizard(Dialog):
         sidebar.append(brand)
 
         self.step_rows = []
-        names = (_("Your Account"), _("Your Folders"), _("Locks (optional)"), _("Appearance"))
+        names = (_("Your account"), _("Your folders"), _("Locks (optional)"), _("Appearance"))
 
         # As in mockup 4: only the names, with the current step marked (no numbers or ✓, PC review A3)
         for name in names:
@@ -290,7 +290,7 @@ class SouldiggerWizard(Dialog):
     def _create_folders_page(self):
 
         page = self._page()
-        page.append(_label(_("Your Folders"), "sd-wizard-title"))
+        page.append(_label(_("Your folders"), "sd-wizard-title"))
 
         note = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         add_css_class(note, "sd-wizard-note")
@@ -300,7 +300,7 @@ class SouldiggerWizard(Dialog):
         page.append(note)
 
         self.shares_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        add_button = Gtk.Button(label=_("Add Another"), halign=Gtk.Align.START)
+        add_button = Gtk.Button(label=_("Add another"), halign=Gtk.Align.START)
         add_css_class(add_button, "flat")
         add_button.connect("clicked", self.on_add_share)
 
@@ -363,7 +363,7 @@ class SouldiggerWizard(Dialog):
             text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
             text.append(_label(folder_path, "sd-wizard-path", wrap=False, ellipsize=2))
             text.append(_label(self._get_count_text(folder_path), "dim-label", wrap=False))
-            remove_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Stop Sharing"),
+            remove_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Stop sharing"),
                                        valign=Gtk.Align.CENTER)
             add_css_class(remove_button, "flat")
             remove_button.connect("clicked", self.on_remove_share, virtual_name)
@@ -444,7 +444,7 @@ class SouldiggerWizard(Dialog):
 
         FolderChooser(
             application=self.application,
-            title=_("Music You Share"),
+            title=_("Music you share"),
             callback=self.on_add_share_selected,
             select_multiple=True
         ).present()
@@ -646,7 +646,7 @@ class SouldiggerWizard(Dialog):
         self.port_subtitle_label = _label("", "dim-label")
         port_text.append(self.port_title_label)
         port_text.append(self.port_subtitle_label)
-        self.port_fix_button = Gtk.Button(label=_("How to Fix It"), valign=Gtk.Align.CENTER, visible=False)
+        self.port_fix_button = Gtk.Button(label=_("How to fix it"), valign=Gtk.Align.CENTER, visible=False)
         self.port_fix_button.connect("clicked", self.on_fix_port)
         port_row.append(port_text)
         port_row.append(self.port_fix_button)
@@ -657,7 +657,7 @@ class SouldiggerWizard(Dialog):
         tour.append(_label(_("We'll show you where everything is with small bubbles, one per area of the screen. It "
                              "takes about 2 minutes and you can skip it whenever you want. If you don't want it, "
                              "press “Start”.")))
-        tour_button = Gtk.Button(label=_("Take the Tour"), halign=Gtk.Align.START)
+        tour_button = Gtk.Button(label=_("Take the tour"), halign=Gtk.Align.START)
         tour_button.connect("clicked", self.on_take_tour)
         tour.append(tour_button)
         tour.append(_label(_("You can take it again whenever you want from the menu ··· › Guided Tour."),

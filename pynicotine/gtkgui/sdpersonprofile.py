@@ -134,7 +134,7 @@ class PersonProfileView:
         right.append(self._build_artists(username))
 
         if rules:
-            rules_card = _card(_("Their Rules"))
+            rules_card = _card(_("Their rules"))
 
             for rule in rules:
                 rules_card.append(_label(rule, css_classes=("sd-profile-rule",), wrap=True))
@@ -190,7 +190,7 @@ class PersonProfileView:
         speed = watched_user.stats.upload_speed if watched_user is not None else 0
         info = self.user_info.get(username)
         rows = [
-            (_("They Share"), humanize(num_files) if num_files else "—"),
+            (_("They share"), humanize(num_files) if num_files else "—"),
             (_("Upload speed"), human_speed(speed) if speed else "—")
         ]
 
@@ -270,7 +270,7 @@ class PersonProfileView:
 
     def _build_about(self, username, description):
 
-        card = _card(_("About Me"))
+        card = _card(_("About me"))
 
         if description:
             text = _label(description, wrap=True)
@@ -291,7 +291,7 @@ class PersonProfileView:
     def _build_only_for_you(self, username, person, database):
 
         users_view = self.users_view
-        card = _card(_("Only for You"))
+        card = _card(_("Only for you"))
 
         # The same stars and note as the card in Users, saved by themselves
         stars_row = Gtk.Box(spacing=8)
@@ -318,11 +318,11 @@ class PersonProfileView:
         stars_box.add_controller(leave_motion)
         users_view._paint_stars(star_buttons, stars)  # pylint: disable=protected-access
         stars_row.append(stars_box)
-        stars_row.append(_label(_("Your Rating (Private)"), css_classes=("sd-t2",)))
+        stars_row.append(_label(_("Your rating (private)"), css_classes=("sd-t2",)))
         card.append(stars_row)
 
         note_entry = Gtk.Entry(text=(person["private_note"] if person is not None else None) or "",
-                               placeholder_text=_("Your Note (Private)"), sensitive=database is not None)
+                               placeholder_text=_("Your note (private)"), sensitive=database is not None)
         add_css_class(note_entry, "sd-note-entry")
         note_entry.connect("activate", users_view.on_note_changed, username)
         focus_controller = Gtk.EventControllerFocus()
@@ -338,9 +338,9 @@ class PersonProfileView:
             num_up = database.count_finished_transfers(username, "up")
 
             for title, value in (
-                (_("They Downloaded"),
+                (_("They downloaded"),
                  ngettext("%(num)s file", "%(num)s files", num_up) % {"num": humanize(num_up)}),
-                (_("You Downloaded"),
+                (_("You downloaded"),
                  ngettext("%(num)s album", "%(num)s albums", num_albums) % {"num": humanize(num_albums)})
             ):
                 row = Gtk.Box(spacing=8)
@@ -352,7 +352,7 @@ class PersonProfileView:
 
     def _build_artists(self, username):
 
-        card = _card(_("Artists They Share Most"))
+        card = _card(_("Artists they share most"))
         counts = get_artist_counts(username)
 
         if not counts:

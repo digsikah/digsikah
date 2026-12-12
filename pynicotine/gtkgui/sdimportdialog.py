@@ -102,7 +102,7 @@ class ImportDialog(Dialog):
             content_box=content,
             buttons_start=(self.cancel_button, self.back_button),
             buttons_end=(self.bring_button, self.continue_button),
-            title=_("Import Your Data"),
+            title=_("Import your data"),
             width=640,
             height=600
         )
@@ -136,7 +136,7 @@ class ImportDialog(Dialog):
         page.append(_card(_label("Nicotine+", "sd-wizard-field-title"), _label(subtitle, "dim-label"),
                           *([_label(found.label, "dim-label")] if found is not None else []), nicotine_button))
 
-        qt_button = Gtk.Button(label=_("Choose the File…"), halign=Gtk.Align.START)
+        qt_button = Gtk.Button(label=_("Choose the file…"), halign=Gtk.Align.START)
         qt_button.connect("clicked", self.on_choose_soulseekqt)
         page.append(_card(
             _label("SoulseekQt", "sd-wizard-field-title"),
@@ -145,9 +145,9 @@ class ImportDialog(Dialog):
             qt_button))
 
         other_buttons = Gtk.Box(spacing=8)
-        folder_button = Gtk.Button(label=_("Choose a Folder…"))
+        folder_button = Gtk.Button(label=_("Choose a folder…"))
         folder_button.connect("clicked", self.on_choose_folder)
-        backup_button = Gtk.Button(label=_("Choose a Backup…"))
+        backup_button = Gtk.Button(label=_("Choose a backup…"))
         backup_button.connect("clicked", self.on_choose_backup)
         other_buttons.append(folder_button)
         other_buttons.append(backup_button)
@@ -169,7 +169,7 @@ class ImportDialog(Dialog):
         self.load_nicotine(source)
 
     def on_choose_folder(self, *_args):
-        FolderChooser(application=self.application, title=_("Nicotine+ Folder"),
+        FolderChooser(application=self.application, title=_("Nicotine+ folder"),
                       callback=self.on_folder_selected).present()
 
     def on_folder_selected(self, selected, _data):
@@ -186,7 +186,7 @@ class ImportDialog(Dialog):
         self.load_nicotine(source)
 
     def on_choose_backup(self, *_args):
-        FileChooser(application=self.application, title=_("Nicotine+ Backup"),
+        FileChooser(application=self.application, title=_("Nicotine+ backup"),
                     callback=self.on_backup_selected).present()
 
     def on_backup_selected(self, selected, _data):
@@ -203,7 +203,7 @@ class ImportDialog(Dialog):
         self.load_nicotine(source)
 
     def on_choose_soulseekqt(self, *_args):
-        FileChooser(application=self.application, title=_("SoulseekQt File"),
+        FileChooser(application=self.application, title=_("SoulseekQt file"),
                     callback=self.on_soulseekqt_selected).present()
 
     def on_soulseekqt_selected(self, selected, _data):
@@ -311,7 +311,7 @@ class ImportDialog(Dialog):
             self.items_box.remove(child)
 
         self.checks.clear()
-        self.items_box.append(_label(_("What You Import from %s") % self.source_name, "sd-wizard-title"))
+        self.items_box.append(_label(_("What you import from %s") % self.source_name, "sd-wizard-title"))
 
         if self.has_data:
             self.items_box.append(_card(_label(
@@ -324,7 +324,7 @@ class ImportDialog(Dialog):
             _label(_("Close Nicotine+ first"), "sd-wizard-field-title"),
             _label(_("Nicotine+ is open. Close it before you continue: this way it saves its latest data and you "
                      "won't disconnect each other (Soulseek only lets you in once with the same username).")))
-        check_again_button = Gtk.Button(label=_("Check Again"), halign=Gtk.Align.START)
+        check_again_button = Gtk.Button(label=_("Check again"), halign=Gtk.Align.START)
         check_again_button.connect("clicked", lambda *_args: self.update_running())
         self.running_card.append(check_again_button)
         self.items_box.append(self.running_card)

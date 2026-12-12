@@ -179,7 +179,7 @@ class DiscoverPage:
 
         refresh_content = Gtk.Box(spacing=8)
         refresh_content.append(Gtk.Image(icon_name="sd-retry-symbolic"))
-        refresh_content.append(Gtk.Label(label=_("Look Again")))
+        refresh_content.append(Gtk.Label(label=_("Look again")))
         self.refresh_button = Gtk.Button(child=refresh_content, valign=Gtk.Align.CENTER,
                                          tooltip_text=_("Ask Soulseek again for people with your tastes"))
         self.refresh_button.connect("clicked", self.on_refresh)
@@ -207,7 +207,7 @@ class DiscoverPage:
         # Left: similar people
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=340, hexpand=False)
         add_css_class(left, "sd-card")
-        title = Gtk.Label(label=_("People With Similar Tastes"), xalign=0, margin_start=12, margin_end=12,
+        title = Gtk.Label(label=_("People with similar tastes"), xalign=0, margin_start=12, margin_end=12,
                           margin_top=12, margin_bottom=8)
         add_css_class(title, "sd-profile-card-title")
         left.append(title)
@@ -848,7 +848,7 @@ class DiscoverPage:
             self.person_reason.set_text(_("You don't share any artists yet: a good place to discover something new."))
 
         for view, (_button, label, count) in self.view_buttons.items():
-            label.set_text(_("Only %s Has It") % username if view == "only" else _("In Common"))
+            label.set_text(_("Only %s has it") % username if view == "only" else _("In common"))
             count.set_text(humanize(len(comparison[view])))
 
         items = comparison[self.view]
@@ -900,7 +900,7 @@ class DiscoverPage:
             return row
 
         if item["locked"]:
-            button = Gtk.Button(label=_("Request Access"), valign=Gtk.Align.CENTER)
+            button = Gtk.Button(label=_("Request access"), valign=Gtk.Align.CENTER)
             add_css_class(button, "sd-row-request")
         else:
             content = Gtk.Box(spacing=6)

@@ -77,12 +77,12 @@ def get_topics():
                "and backups. We get each user's country from a list that comes with the program "
                "(IP2Location), without asking anyone. And an error is only sent if you send it, after "
                "reading it.")),
-            (_("To delete it all from this computer"), _("Settings › Tools › Delete My Data."))
+            (_("To delete it all from this computer"), _("Settings › Tools › Delete my data."))
         ])
     ]
 
     return [
-        ("soulseek", _("How Soulseek Works"), None, [(None, [
+        ("soulseek", _("How Soulseek works"), None, [(None, [
             (_("Soulseek is people, not a server"),
              _("You download directly from other users' computers, and they from yours. If someone "
                "disconnects, the download stops until they come back.")),
@@ -103,7 +103,7 @@ def get_topics():
                "use the ✕ that appears when you hover over it. If a room is too busy, you can mute it: you stay in "
                "it, but it only notifies you when someone mentions your name."))
         ])]),
-        ("manners", _("Soulseek Etiquette"),
+        ("manners", _("Soulseek etiquette"),
          _("Soulseek has worked since 2001 thanks to some unwritten rules. These are the most common:"), [(None, [
              (_("Share"), _("It's the foundation of everything. Tidy, well-tagged folders are best.")),
              (_("Don't take everything at once"),
@@ -120,11 +120,11 @@ def get_topics():
               _("If you close the program, anyone downloading from you is left with unfinished downloads. That's why "
                 "Souldigger stays in the tray."))
          ])]),
-        ("locks", _("Locks and Trades"),
+        ("locks", _("Locks and trades"),
          _("With locks, you can share everything but keep your gems for whoever you choose."), [(None, [
              (_("What others see"),
               _("Locked files can be seen, but they can't be downloaded without permission. Next to them is the "
-                "“Request Access” button.")),
+                "“Request access” button.")),
              (_("Two ways to lock"),
               _("“On request”: you decide on each request. “A group”: anyone in the group can download it. And "
                 "“Hidden”: anyone without access doesn't even see it in searches.")),
@@ -136,8 +136,8 @@ def get_topics():
                 "opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows "
                 "who you follow.")),
              (_("Who has access"),
-              _("In My Shares › Who Has Access you see all the permissions you've given and you can take "
-                "them away whenever you want.")),
+              _("In My shares › Who has access you see all the permissions you've given and you can take them away "
+                "whenever you want.")),
              (_("If you say no"),
               _("You can give access to only part of what they ask for. What you deny can't be asked for "
                 "again for 7 days."))
@@ -153,7 +153,7 @@ def get_topics():
               _('For example: "tender buttons" -live. The Soulseek network only understands separate words '
                 "and the hyphen; Souldigger does the exact phrase by filtering the results."))
          ])]),
-        ("formats", _("Audio Formats"),
+        ("formats", _("Audio formats"),
          _("“Lossy” means the format throws away part of the sound to take less space; it can't be recovered. "
            "“Lossless” means that, when played, the sound is identical to the original. Sizes are per minute of "
            "stereo."), [
@@ -198,7 +198,7 @@ def get_topics():
                   _("Never, for the same reason: more size and the same quality."))
              ])
          ]),
-        ("bitrate", _("Bitrate and Quality"),
+        ("bitrate", _("Bitrate and quality"),
          _("The bitrate is the amount of data per second of music, in kbps. In lossy formats, the more kbps, the "
            "less sound is thrown away and the more space the file takes."), [(None, [
              (_("128 kbps"),
@@ -218,7 +218,7 @@ def get_topics():
              (_("In lossless formats"),
               _("The bitrate only says how much space it takes: it doesn't mean more or less quality."))
          ])]),
-        ("fakeflac", _("How to Spot a Fake FLAC"),
+        ("fakeflac", _("How to spot a fake FLAC"),
          _("A fake FLAC is an MP3 (or another lossy format) converted to FLAC. It takes the space of a FLAC, "
            "but it sounds like the MP3 it comes from."), [
              (None, [
@@ -244,7 +244,7 @@ def get_topics():
                     "Downloads."))
              ])
          ]),
-        ("tags", _("Tags and Covers"),
+        ("tags", _("Tags and covers"),
          _("Tags are data saved inside the file: artist, album, year, track number, genre and, often, the "
            "cover."), [
              (None, [
@@ -266,7 +266,7 @@ def get_topics():
                  (_("foobar2000"), _("A free player for Windows that also edits tags."))
              ])
          ]),
-        ("ports", _("Ports and Connection"),
+        ("ports", _("Ports and connection"),
          _("For others to be able to download from you, your computer has to accept incoming connections "
            "through a port, a kind of numbered door."), [(None, [
              (_("If the port is open"),
@@ -281,10 +281,10 @@ def get_topics():
               _("You have to open the port manually in the router settings (“port forwarding”). The number is in "
                 "Settings › Connection. There you can also check if it's open."))
          ])]),  # noqa: E122
-        ("privacy", _("Privacy and Data"),
+        ("privacy", _("Privacy and data"),
          _("Souldigger doesn't collect anything about you: no usage statistics, no ads, no account with us. "
            "What leaves your computer is what Soulseek needs to work, or what you ask for."), privacy_sections),
-        ("artists", _("Support the Artists"),
+        ("artists", _("Support the artists"),
          _("Sharing files is the heart of Soulseek, and we celebrate it. But artists make a living from music, and "
            "what you download took someone a lot of work. If you really like a record, here are ways to give "
            "something back:"), [(None, [
@@ -359,13 +359,13 @@ class HelpDialog(Dialog):
         content.append(sidebar_scrolled)
         content.append(self.stack)
 
-        suggest_button = Gtk.Button(label=_("Suggest a Change"))
+        suggest_button = Gtk.Button(label=_("Suggest a change"))
         add_css_class(suggest_button, "flat")
         suggest_button.connect("clicked", self.on_suggest)
-        report_button = Gtk.Button(label=_("Report an Error"))
+        report_button = Gtk.Button(label=_("Report an error"))
         add_css_class(report_button, "flat")
         report_button.connect("clicked", self.on_report_error)
-        tour_button = Gtk.Button(label=_("Take the Guided Tour"))
+        tour_button = Gtk.Button(label=_("Take the guided tour"))
         tour_button.connect("clicked", self.on_tour)
 
         super().__init__(

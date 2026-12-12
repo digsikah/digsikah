@@ -115,12 +115,12 @@ class GroupsList:
         if group_grants:
             for grant in group_grants:
                 opens_row.append(self._create_chip(
-                    "sd-lock-symbolic", self.real_name(grant["path"]), _("Stop Opening It to the Group"),
+                    "sd-lock-symbolic", self.real_name(grant["path"]), _("Stop opening it to the group"),
                     self.on_revoke, grant["id"]))
             opens_box.append(opens_row)
         else:
             opens_box.append(_label(
-                _("Nothing yet. Lock something in “Files and Locks” and choose this group."),
+                _("Nothing yet. Lock something in “Files and locks” and choose this group."),
                 css_classes=("dim-label",), wrap=True, hexpand=True))
 
         box.append(opens_box)
@@ -135,9 +135,9 @@ class GroupsList:
 
         for username in members:
             people_row.append(self._create_chip(
-                "sd-person-symbolic", username, _("Remove from Group"), self.on_remove_member, group["id"], username))
+                "sd-person-symbolic", username, _("Remove from group"), self.on_remove_member, group["id"], username))
 
-        add_button = Gtk.Button(label=_("Add Person…"))
+        add_button = Gtk.Button(label=_("Add person…"))
         add_css_class(add_button, "sd-chip")
         add_button.connect("clicked", self.on_add_member, group["id"], group["name"])
         people_row.append(add_button)
@@ -174,7 +174,7 @@ class GroupsList:
 
         EntryDialog(
             application=self.window.application,
-            title=_("New Group"),
+            title=_("New group"),
             message=_("Give the group a name, like “Friends” or “Vinyl club”:"),
             action_button_label=_("_Create"),
             callback=self.on_new_group_response
@@ -195,7 +195,7 @@ class GroupsList:
 
         EntryDialog(
             application=self.window.application,
-            title=_("Rename Group"),
+            title=_("Rename group"),
             message=_("New name for “%s”:") % name,
             default=name,
             action_button_label=_("_Rename"),
@@ -242,7 +242,7 @@ class GroupsList:
 
         EntryDialog(
             application=self.window.application,
-            title=_("Add Person to “%s”") % name,
+            title=_("Add person to “%s”") % name,
             message=_("Enter their username:"),
             action_button_label=_("_Add"),
             callback=self.on_add_member_response,

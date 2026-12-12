@@ -80,7 +80,7 @@ class ActivityBell:
         header = Gtk.Box(spacing=8, margin_start=16, margin_end=12, margin_top=12, margin_bottom=8)
         title = Gtk.Label(label=_("Activity"), xalign=0, hexpand=True)
         add_css_class(title, "sd-subtitle")
-        self.read_button = Gtk.Button(label=_("Mark All as Read"), valign=Gtk.Align.CENTER)
+        self.read_button = Gtk.Button(label=_("Mark all as read"), valign=Gtk.Align.CENTER)
         add_css_class(self.read_button, "flat")
         add_css_class(self.read_button, "sd-link")
         self.read_button.connect("clicked", self.on_mark_all_read)
@@ -145,7 +145,7 @@ class ActivityBell:
             icon = Gtk.Image(icon_name="sd-activity-symbolic", pixel_size=32)
             add_css_class(icon, "sd-t3")
             empty.append(icon)
-            empty_title = Gtk.Label(label=_("Nothing New"), justify=Gtk.Justification.CENTER)
+            empty_title = Gtk.Label(label=_("Nothing new"), justify=Gtk.Justification.CENTER)
             add_css_class(empty_title, "sd-strong")
             empty.append(empty_title)
             empty_text = Gtk.Label(label=_("Here you'll see requests, found wishes, finished albums and messages "
@@ -239,7 +239,7 @@ class ActivityBell:
             return (
                 _("%(user)s asks you for access to %(item)s") % {
                     "user": bold(request["username"]), "item": quoted(", ".join(names))},
-                _("%s · open Access Requests") % when,
+                _("%s · open Access requests") % when,
                 self.show_access_requests
             )
 

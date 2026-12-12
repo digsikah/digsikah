@@ -114,7 +114,7 @@ class BanDialog(Dialog):
             placeholder_text=_("Why did you ban them? For example: “downloads everything and shares nothing”"),
             max_length=200, text=(ban["note"] or "") if ban is not None else "")
         content.append(self.note_entry)
-        content.append(_label(_("You'll find them in Users › Banned People. If the ban has an end date, it's lifted "
+        content.append(_label(_("You'll find them in Users › Banned people. If the ban has an end date, it's lifted "
                                 "automatically on that day."), css_classes=("dim-label",), wrap=True))
 
         # Buttons

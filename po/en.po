@@ -1,0 +1,1807 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Souldigger (D-391): English as Windows 11 writes it, with sentence-style capitalization
+# («Add folder», not «Add Folder»). Souldigger's own texts are already written this way in the code;
+# this file only adapts the texts inherited from Nicotine+, so their code stays as it is and the
+# monthly merge from Nicotine+ keeps working. test_i18n fails if a title-case text has no entry here.
+msgid ""
+msgstr ""
+"Project-Id-Version: Souldigger\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-12 16:40+0100\n"
+"Last-Translator: Souldigger\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: data/org.nicotine_plus.Nicotine.desktop.in:5
+msgid "Soulseek Client"
+msgstr "Soulseek client"
+
+#: data/org.nicotine_plus.Nicotine.metainfo.xml.in:30
+#: data/org.nicotine_plus.Nicotine.metainfo.xml.in:46
+#: pynicotine/gtkgui/mainwindow.py:845
+#: pynicotine/plugins/core_commands/__init__.py:17
+#: pynicotine/gtkgui/ui/mainwindow.ui:205
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:634
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:820
+#: pynicotine/gtkgui/ui/userbrowse.ui:153
+msgid "Search Files"
+msgstr "Search files"
+
+#: data/org.nicotine_plus.Nicotine.metainfo.xml.in:38
+#: data/org.nicotine_plus.Nicotine.metainfo.xml.in:54
+#: pynicotine/gtkgui/dialogs/shortcuts.py:76
+#: pynicotine/gtkgui/dialogs/shortcuts.py:105
+#: pynicotine/gtkgui/mainwindow.py:848 pynicotine/gtkgui/ui/mainwindow.ui:802
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:670
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:842
+msgid "Browse Shares"
+msgstr "Browse shares"
+
+#: data/org.nicotine_plus.Nicotine.metainfo.xml.in:42
+#: data/org.nicotine_plus.Nicotine.metainfo.xml.in:58
+#: pynicotine/gtkgui/mainwindow.py:850 pynicotine/gtkgui/widgets/trayicon.py:79
+#: pynicotine/plugins/core_commands/__init__.py:15
+#: pynicotine/gtkgui/ui/mainwindow.ui:1100
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:694
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:886
+msgid "Private Chat"
+msgstr "Private chat"
+
+#: data/org.nicotine_plus.Nicotine.metainfo.xml.in:80
+msgid "Nicotine+ Team"
+msgstr "Nicotine+ team"
+
+#: pynicotine/buddies.py:306
+msgid "Buddy Status"
+msgstr "Buddy status"
+
+#: pynicotine/downloads.py:269 pynicotine/downloads.py:432
+msgid "Download Folder Error"
+msgstr "Download folder error"
+
+#: pynicotine/downloads.py:638
+msgid "File Downloaded"
+msgstr "File downloaded"
+
+#: pynicotine/downloads.py:679
+msgid "Folder Downloaded"
+msgstr "Folder downloaded"
+
+#: pynicotine/gtkgui/application.py:341
+msgid "Soulseek Pri_vileges"
+msgstr "Soulseek pri_vileges"
+
+#: pynicotine/gtkgui/application.py:370
+msgid "Browse _Public Shares"
+msgstr "Browse _public shares"
+
+#: pynicotine/gtkgui/application.py:371
+msgid "Browse _Buddy Shares"
+msgstr "Browse _buddy shares"
+
+#: pynicotine/gtkgui/application.py:372
+msgid "Browse _Trusted Shares"
+msgstr "Browse _trusted shares"
+
+#: pynicotine/gtkgui/application.py:381 pynicotine/gtkgui/application.py:454
+msgid "_Rescan Shares"
+msgstr "_Rescan shares"
+
+#: pynicotine/gtkgui/application.py:382 pynicotine/gtkgui/application.py:456
+msgid "Configure _Shares"
+msgstr "Configure _shares"
+
+#: pynicotine/gtkgui/application.py:411
+msgid "_Keyboard Shortcuts"
+msgstr "_Keyboard shortcuts"
+
+#: pynicotine/gtkgui/application.py:412
+msgid "_Setup Assistant"
+msgstr "_Setup assistant"
+
+#: pynicotine/gtkgui/application.py:413
+msgid "_Transfer Statistics"
+msgstr "_Transfer statistics"
+
+#: pynicotine/gtkgui/application.py:418
+msgid "Report a _Bug"
+msgstr "Report a _bug"
+
+#: pynicotine/gtkgui/application.py:419
+msgid "Improve T_ranslations"
+msgstr "Improve t_ranslations"
+
+#: pynicotine/gtkgui/application.py:455
+msgid "_Browse Shares"
+msgstr "_Browse shares"
+
+#: pynicotine/gtkgui/application.py:607
+msgid "_Run in Background"
+msgstr "_Run in background"
+
+#: pynicotine/gtkgui/application.py:633
+msgid "Shares Not Available"
+msgstr "Shares not available"
+
+#: pynicotine/gtkgui/application.py:639
+msgid "_Force Rescan"
+msgstr "_Force rescan"
+
+#: pynicotine/gtkgui/application.py:660
+msgid "Room Invitation Rejected"
+msgstr "Room invitation rejected"
+
+#: pynicotine/gtkgui/application.py:665
+msgid "Open _Private Chat"
+msgstr "Open _private chat"
+
+#: pynicotine/gtkgui/application.py:1035
+msgid "Message Downloading Users"
+msgstr "Message downloading users"
+
+#: pynicotine/gtkgui/application.py:1049
+msgid "Message Buddies"
+msgstr "Message buddies"
+
+#: pynicotine/gtkgui/application.py:1082
+msgid "Select a Saved Shares List File"
+msgstr "Select a saved shares list file"
+
+#: pynicotine/gtkgui/application.py:1176
+msgid "Critical Error"
+msgstr "Critical error"
+
+#: pynicotine/gtkgui/application.py:1182
+msgid "_Copy & Report Bug"
+msgstr "_Copy & report bug"
+
+#: pynicotine/gtkgui/buddies.py:106
+msgid "Last Seen"
+msgstr "Last seen"
+
+#: pynicotine/gtkgui/buddies.py:131
+msgid "Add User _Note…"
+msgstr "Add user _note…"
+
+#: pynicotine/gtkgui/buddies.py:539
+msgid "Add User Note"
+msgstr "Add user note"
+
+#: pynicotine/gtkgui/chatrooms.py:683 pynicotine/gtkgui/chatrooms.py:696
+#: pynicotine/gtkgui/privatechat.py:405
+msgid "Copy All"
+msgstr "Copy all"
+
+#: pynicotine/gtkgui/chatrooms.py:685
+msgid "Clear Activity View"
+msgstr "Clear activity view"
+
+#: pynicotine/gtkgui/chatrooms.py:695 pynicotine/gtkgui/chatrooms.py:909
+#: pynicotine/gtkgui/privatechat.py:404 pynicotine/gtkgui/privatechat.py:496
+#: pynicotine/gtkgui/search.py:1115 pynicotine/gtkgui/transfers.py:367
+msgid "Copy Link"
+msgstr "Copy link"
+
+#: pynicotine/gtkgui/chatrooms.py:701
+msgid "View Room Log"
+msgstr "View room log"
+
+#: pynicotine/gtkgui/chatrooms.py:704
+msgid "Delete Room Log…"
+msgstr "Delete room log…"
+
+#: pynicotine/gtkgui/chatrooms.py:706 pynicotine/gtkgui/privatechat.py:415
+msgid "Clear Message View"
+msgstr "Clear message view"
+
+#: pynicotine/gtkgui/chatrooms.py:711 pynicotine/gtkgui/dialogs/roomlist.py:83
+#: pynicotine/gtkgui/dialogs/roomlist.py:297
+msgid "_Leave Room"
+msgstr "_Leave room"
+
+#: pynicotine/gtkgui/chatrooms.py:877 pynicotine/gtkgui/dialogs/roomlist.py:271
+msgid "Room Owner"
+msgstr "Room owner"
+
+#: pynicotine/gtkgui/chatrooms.py:882
+msgid "Room Operator"
+msgstr "Room operator"
+
+#: pynicotine/gtkgui/chatrooms.py:965 pynicotine/gtkgui/mainwindow.py:485
+msgid "Mentioned by %(user)s in Room %(room)s"
+msgstr "Mentioned by %(user)s in room %(room)s"
+
+#: pynicotine/gtkgui/chatrooms.py:985 pynicotine/gtkgui/mainwindow.py:495
+msgid "Message by Watched User %(user)s in Room %(room)s"
+msgstr "Message by watched user %(user)s in room %(room)s"
+
+#: pynicotine/gtkgui/chatrooms.py:997
+msgid "Message by %(user)s in Room %(room)s"
+msgstr "Message by %(user)s in room %(room)s"
+
+#: pynicotine/gtkgui/chatrooms.py:1294 pynicotine/gtkgui/chatrooms.py:1637
+#: pynicotine/gtkgui/ui/chatrooms.ui:211
+msgid "Room Wall"
+msgstr "Room wall"
+
+#: pynicotine/gtkgui/chatrooms.py:1562 pynicotine/gtkgui/ui/chatrooms.ui:192
+msgid "Add Room Member"
+msgstr "Add room member"
+
+#: pynicotine/gtkgui/chatrooms.py:1613
+msgid "Hide Room Users"
+msgstr "Hide room users"
+
+#: pynicotine/gtkgui/chatrooms.py:1613 pynicotine/gtkgui/ui/chatrooms.ui:106
+msgid "Show Room Users"
+msgstr "Show room users"
+
+#: pynicotine/gtkgui/chatrooms.py:1631
+msgid "R_oom Wall [%d]"
+msgstr "R_oom wall [%d]"
+
+#: pynicotine/gtkgui/chatrooms.py:1632
+msgid "%(num)s Unread Message"
+msgid_plural "%(num)s Unread Messages"
+msgstr[0] "%(num)s unread message"
+msgstr[1] "%(num)s unread messages"
+
+#: pynicotine/gtkgui/chatrooms.py:1636 pynicotine/gtkgui/ui/chatrooms.ui:226
+msgid "R_oom Wall"
+msgstr "R_oom wall"
+
+#: pynicotine/gtkgui/dialogs/about.py:460
+msgid "Download Release"
+msgstr "Download release"
+
+#: pynicotine/gtkgui/dialogs/chathistory.py:41 pynicotine/gtkgui/sdchat.py:156
+msgid "Chat History"
+msgstr "Chat history"
+
+#: pynicotine/gtkgui/dialogs/chathistory.py:64
+msgid "Latest Message"
+msgstr "Latest message"
+
+#: pynicotine/gtkgui/dialogs/chathistory.py:77
+msgid "_Open Chat"
+msgstr "_Open chat"
+
+#: pynicotine/gtkgui/dialogs/chathistory.py:79
+#: pynicotine/gtkgui/privatechat.py:413
+msgid "Delete Chat Log…"
+msgstr "Delete chat log…"
+
+#: pynicotine/gtkgui/dialogs/chathistory.py:283
+#: pynicotine/gtkgui/ui/dialogs/chathistory.ui:36
+msgid "Message User"
+msgstr "Message user"
+
+#: pynicotine/gtkgui/dialogs/download.py:60
+msgid "Download Files"
+msgstr "Download files"
+
+#: pynicotine/gtkgui/dialogs/download.py:93
+msgid "Folder / File"
+msgstr "Folder / file"
+
+#: pynicotine/gtkgui/dialogs/download.py:139 pynicotine/gtkgui/search.py:1127
+#: pynicotine/gtkgui/transfers.py:394 pynicotine/gtkgui/userbrowse.py:603
+#: pynicotine/gtkgui/userbrowse.py:615 pynicotine/gtkgui/userbrowse.py:696
+#: pynicotine/gtkgui/userbrowse.py:708
+msgid "F_ile Properties"
+msgstr "F_ile properties"
+
+#: pynicotine/gtkgui/dialogs/download.py:512
+msgid "User Offline (%(user)s)"
+msgstr "User offline (%(user)s)"
+
+#: pynicotine/gtkgui/dialogs/download.py:514
+msgid "Incomplete Folder Contents (%(user)s)"
+msgstr "Incomplete folder contents (%(user)s)"
+
+#: pynicotine/gtkgui/dialogs/download.py:572
+msgid "Rename Folder"
+msgstr "Rename folder"
+
+#: pynicotine/gtkgui/dialogs/download.py:720 pynicotine/gtkgui/search.py:2946
+#: pynicotine/gtkgui/transfers.py:1852 pynicotine/gtkgui/userbrowse.py:2402
+msgid "Collapse All"
+msgstr "Collapse all"
+
+#: pynicotine/gtkgui/dialogs/download.py:724
+#: pynicotine/gtkgui/dialogs/shortcuts.py:84 pynicotine/gtkgui/search.py:2953
+#: pynicotine/gtkgui/search.py:2961 pynicotine/gtkgui/transfers.py:1859
+#: pynicotine/gtkgui/transfers.py:1867 pynicotine/gtkgui/userbrowse.py:2406
+#: pynicotine/gtkgui/ui/dialogs/download.ui:269
+#: pynicotine/gtkgui/ui/mainwindow.ui:357
+#: pynicotine/gtkgui/ui/mainwindow.ui:582 pynicotine/gtkgui/ui/search.ui:247
+#: pynicotine/gtkgui/ui/userbrowse.ui:112
+msgid "Expand All"
+msgstr "Expand all"
+
+#: pynicotine/gtkgui/dialogs/fastconfigure.py:64
+msgid "Setup Assistant"
+msgstr "Setup assistant"
+
+#: pynicotine/gtkgui/dialogs/fastconfigure.py:90
+#: pynicotine/gtkgui/dialogs/preferences.py:711
+msgid "Virtual Folder"
+msgstr "Virtual folder"
+
+#: pynicotine/gtkgui/dialogs/fastconfigure.py:181
+#: pynicotine/gtkgui/dialogs/preferences.py:962
+msgid "Add a Shared Folder"
+msgstr "Add a shared folder"
+
+#: pynicotine/gtkgui/dialogs/fastconfigure.py:214
+#: pynicotine/gtkgui/dialogs/preferences.py:1004
+msgid "Edit Shared Folder"
+msgstr "Edit shared folder"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py:51
+#: pynicotine/gtkgui/dialogs/shortcuts.py:78
+#: pynicotine/gtkgui/dialogs/shortcuts.py:88
+#: pynicotine/gtkgui/dialogs/shortcuts.py:94
+msgid "File Properties"
+msgstr "File properties"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py:68
+msgid "File Properties  -  %(num)s of %(total)s  /  %(size)s"
+msgstr "File properties  -  %(num)s of %(total)s  /  %(size)s"
+
+#: pynicotine/gtkgui/dialogs/pluginsettings.py:410
+msgid "%s Settings"
+msgstr "%s settings"
+
+#: pynicotine/gtkgui/dialogs/pluginsettings.py:429
+msgid "Add Item"
+msgstr "Add item"
+
+#: pynicotine/gtkgui/dialogs/pluginsettings.py:459
+msgid "Edit Item"
+msgstr "Edit item"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:266
+#: pynicotine/gtkgui/ui/settings/network.ui:89
+msgid "Log In As"
+msgstr "Log in as"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:272
+msgid "_Log In"
+msgstr "_Log in"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:300
+#: pynicotine/gtkgui/sdsettings.py:1811
+#: pynicotine/gtkgui/ui/settings/network.ui:148
+msgid "Change Password"
+msgstr "Change password"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:355
+#: pynicotine/gtkgui/dialogs/preferences.py:1165
+msgid "Open File"
+msgstr "Open file"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:356
+#: pynicotine/gtkgui/dialogs/preferences.py:1166
+#: pynicotine/gtkgui/myshares.py:840 pynicotine/gtkgui/myshares.py:868
+#: pynicotine/gtkgui/myshares.py:904
+#: pynicotine/gtkgui/widgets/filechooser.py:288
+msgid "Open in File Manager"
+msgstr "Open in file manager"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:363
+#: pynicotine/gtkgui/dialogs/preferences.py:1173
+msgid "Browse Folder"
+msgstr "Browse folder"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:546
+msgid "Invalid Regular Expression: %s"
+msgstr "Invalid regular expression: %s"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:583
+msgid "Add Download Filter"
+msgstr "Add download filter"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:617
+msgid "Edit Download Filter"
+msgstr "Edit download filter"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:730
+#: pynicotine/gtkgui/dialogs/preferences.py:739
+msgid "Accessible To"
+msgstr "Accessible to"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:745
+#: pynicotine/gtkgui/dialogs/preferences.py:3507
+#: pynicotine/gtkgui/dialogs/preferences.py:3577
+#: pynicotine/gtkgui/transfers.py:329 pynicotine/gtkgui/userbrowse.py:600
+#: pynicotine/gtkgui/userbrowse.py:693
+msgid "Open in File _Manager"
+msgstr "Open in file _manager"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:766
+msgid "Applies To"
+msgstr "Applies to"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:784
+#: pynicotine/gtkgui/sdsettings.py:847 pynicotine/gtkgui/ui/userinfo.ui:205
+msgid "Shared Folders"
+msgstr "Shared folders"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:907
+msgid "Buddy Share Visibility"
+msgstr "Buddy share visibility"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:1063
+msgid "Add Share Filter"
+msgstr "Add share filter"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:1096
+msgid "Edit Share Filter"
+msgstr "Edit share filter"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:1183
+msgid "Round Robin"
+msgstr "Round robin"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:1184
+msgid "First In, First Out"
+msgstr "First in, first out"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:1351
+#: pynicotine/gtkgui/dialogs/preferences.py:1559
+msgid "IP Address"
+msgstr "IP address"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:1438
+msgid "Ignore Users"
+msgstr "Ignore users"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:1488
+msgid "Ignore IP Addresses"
+msgstr "Ignore IP addresses"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:1665
+msgid "Ban Users"
+msgstr "Ban users"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:1715
+msgid "Ban IP Addresses"
+msgstr "Ban IP addresses"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2006
+msgid "Add Keyword"
+msgstr "Add keyword"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2037
+msgid "Edit Keyword"
+msgstr "Edit keyword"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2074
+msgid "Censor Patterns"
+msgstr "Censor patterns"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2104
+msgid "Edit Censored Pattern"
+msgstr "Edit censored pattern"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2137
+msgid "Add Replacement"
+msgstr "Add replacement"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2169
+msgid "Edit Replacement"
+msgstr "Edit replacement"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2319
+msgid "Separate Buddies tab"
+msgstr "Separate buddies tab"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2320
+msgid "Sidebar in Chat Rooms tab"
+msgstr "Sidebar in chat rooms tab"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2474
+msgid "Tab Changed"
+msgstr "Tab changed"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2475
+msgid "Tab Highlight"
+msgstr "Tab highlight"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2480
+msgid "Online (Tray)"
+msgstr "Online (tray)"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2481
+msgid "Away (Tray)"
+msgstr "Away (tray)"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2482
+msgid "Offline (Tray)"
+msgstr "Offline (tray)"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:2483
+msgid "Message (Tray)"
+msgstr "Message (tray)"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3187
+msgid "Add URL Handler"
+msgstr "Add URL handler"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3216
+msgid "Edit Command"
+msgstr "Edit command"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3397
+msgid "Now Playing (typically \"%(artist)s - %(title)s\")"
+msgstr "Now playing (typically \"%(artist)s - %(title)s\")"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3410
+msgid "Track Number"
+msgstr "Track number"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3509
+msgid "Reset Settings…"
+msgstr "Reset settings…"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3563
+msgid "Error Loading Plugin %(name)s"
+msgstr "Error loading plugin %(name)s"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3585
+msgid "No Plugin Selected"
+msgstr "No plugin selected"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3682
+msgid "Select a Zip File"
+msgstr "Select a zip file"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3812
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:35
+msgid "User Interface"
+msgstr "User interface"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3817
+msgid "User Profile"
+msgstr "User profile"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3819
+#: pynicotine/gtkgui/ui/settings/nowplaying.ui:20
+msgid "Now Playing"
+msgstr "Now playing"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3821
+#: pynicotine/gtkgui/ui/settings/ban.ui:21
+msgid "Banned Users"
+msgstr "Banned users"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3822
+#: pynicotine/gtkgui/ui/settings/ignore.ui:21
+msgid "Ignored Users"
+msgstr "Ignored users"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:3823
+#: pynicotine/gtkgui/ui/settings/urlhandlers.ui:16
+msgid "URL Handlers"
+msgstr "URL handlers"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:4230
+msgid "Pick a File Name for Config Backup"
+msgstr "Pick a file name for config backup"
+
+#: pynicotine/gtkgui/dialogs/roomlist.py:41 pynicotine/gtkgui/sdchat.py:119
+#: pynicotine/gtkgui/sdchrome.py:724
+msgid "All Rooms"
+msgstr "All rooms"
+
+#: pynicotine/gtkgui/dialogs/roomlist.py:82
+#: pynicotine/gtkgui/dialogs/roomlist.py:296
+msgid "_Join Room"
+msgstr "_Join room"
+
+#: pynicotine/gtkgui/dialogs/roomlist.py:85
+#: pynicotine/gtkgui/dialogs/roomlist.py:299
+msgid "Delete Private Room…"
+msgstr "Delete private room…"
+
+#: pynicotine/gtkgui/dialogs/roomlist.py:86
+#: pynicotine/gtkgui/dialogs/roomlist.py:300
+msgid "Cancel Room Membership"
+msgstr "Cancel room membership"
+
+#: pynicotine/gtkgui/dialogs/roomlist.py:276
+msgid "Room Member"
+msgstr "Room member"
+
+#: pynicotine/gtkgui/dialogs/roomlist.py:390
+#: pynicotine/gtkgui/ui/dialogs/roomlist.ui:37
+msgid "Create New Room"
+msgstr "Create new room"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:27
+#: pynicotine/gtkgui/dialogs/shortcuts.py:39 pynicotine/gtkgui/sdhelp.py:306
+msgid "Keyboard Shortcuts"
+msgstr "Keyboard shortcuts"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:38
+msgid "Rescan Shares"
+msgstr "Rescan shares"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:41
+msgid "Confirm Quit"
+msgstr "Confirm quit"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:45
+msgid "Next Widget"
+msgstr "Next widget"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:46
+msgid "Previous Widget"
+msgstr "Previous widget"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:47
+#: pynicotine/gtkgui/ui/mainwindow.ui:31
+msgid "Main Menu"
+msgstr "Main menu"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:48
+msgid "Context Menu"
+msgstr "Context menu"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:49
+msgid "Change Main Tab"
+msgstr "Change main tab"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:50
+msgid "Focus Top Bar"
+msgstr "Focus top bar"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:51
+msgid "Focus Next View"
+msgstr "Focus next view"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:52
+#: pynicotine/gtkgui/ui/mainwindow.ui:1807
+msgid "Show Log Pane"
+msgstr "Show log pane"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:54
+#: pynicotine/gtkgui/dialogs/shortcuts.py:101
+msgid "Secondary Tabs"
+msgstr "Secondary tabs"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:55
+msgid "Previous Tab"
+msgstr "Previous tab"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:56
+msgid "Next Tab"
+msgstr "Next tab"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:57
+msgid "Reopen Tab"
+msgstr "Reopen tab"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:58
+#: pynicotine/gtkgui/widgets/iconnotebook.py:108
+msgid "Close Tab"
+msgstr "Close tab"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:61
+msgid "Copy Cell"
+msgstr "Copy cell"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:62
+#: pynicotine/gtkgui/dialogs/shortcuts.py:71
+#: pynicotine/gtkgui/ui/dialogs/download.ui:176
+msgid "Select All"
+msgstr "Select all"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:64
+msgid "Remove Row"
+msgstr "Remove row"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:70
+msgid "Insert Emoji"
+msgstr "Insert emoji"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:73
+#: pynicotine/gtkgui/dialogs/shortcuts.py:82
+msgid "Next Match"
+msgstr "Next match"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:74
+#: pynicotine/gtkgui/dialogs/shortcuts.py:83
+msgid "Previous Match"
+msgstr "Previous match"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:77
+msgid "Transfer To"
+msgstr "Transfer to"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:79
+msgid "Save List to Disk"
+msgstr "Save list to disk"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:86
+#: pynicotine/gtkgui/dialogs/shortcuts.py:106
+msgid "File Search"
+msgstr "File search"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:87
+msgid "Result Filters"
+msgstr "Result filters"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:91
+#: pynicotine/gtkgui/dialogs/shortcuts.py:104
+msgid "File Transfers"
+msgstr "File transfers"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:92
+msgid "Resume Transfer"
+msgstr "Resume transfer"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:93
+msgid "Abort Transfer"
+msgstr "Abort transfer"
+
+#: pynicotine/gtkgui/dialogs/shortcuts.py:100
+msgid "Main Tabs"
+msgstr "Main tabs"
+
+#: pynicotine/gtkgui/dialogs/statistics.py:60
+msgid "Transfer Statistics"
+msgstr "Transfer statistics"
+
+#: pynicotine/gtkgui/dialogs/statistics.py:83
+msgid "Total Since %(date)s"
+msgstr "Total since %(date)s"
+
+#: pynicotine/gtkgui/dialogs/statistics.py:113
+#: pynicotine/gtkgui/ui/settings/downloads.ui:548
+#: pynicotine/gtkgui/ui/settings/downloads.ui:564
+#: pynicotine/gtkgui/ui/settings/shares.ui:306
+#: pynicotine/gtkgui/ui/settings/shares.ui:322
+msgid "Reset All"
+msgstr "Reset all"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:30
+#: pynicotine/gtkgui/ui/settings/search.ui:262
+msgid "File Type:"
+msgstr "File type:"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:34
+#: pynicotine/gtkgui/ui/settings/search.ui:383
+msgid "Country Code:"
+msgstr "Country code:"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:35
+#: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:424
+#: pynicotine/gtkgui/ui/search.ui:392
+#: pynicotine/gtkgui/ui/settings/search.ui:412
+#: pynicotine/gtkgui/ui/userinfo.ui:265
+msgid "Upload Slot Available"
+msgstr "Upload slot available"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:36
+#: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:445
+#: pynicotine/gtkgui/ui/search.ui:408
+#: pynicotine/gtkgui/ui/settings/search.ui:437
+msgid "Public Files"
+msgstr "Public files"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:65
+msgid "Automatic Search"
+msgstr "Automatic search"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:72
+msgid "Search Term"
+msgstr "Search term"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:80
+msgid "Custom Filters"
+msgstr "Custom filters"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:111 pynicotine/gtkgui/interests.py:188
+#: pynicotine/gtkgui/interests.py:197 pynicotine/gtkgui/interests.py:209
+#: pynicotine/gtkgui/userinfo.py:358
+msgid "_Search for Item"
+msgstr "_Search for item"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:114
+msgid "Set Custom _Filters…"
+msgstr "Set custom _filters…"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:116
+msgid "Reset Seen Results"
+msgstr "Reset seen results"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:117
+msgid "Reset Filters"
+msgstr "Reset filters"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:197
+msgid "Custom Filters Active (%(num)s Enabled)"
+msgid_plural "Custom Filters Active (%(num)s Enabled)"
+msgstr[0] "Custom filters active (%(num)s enabled)"
+msgstr[1] "Custom filters active (%(num)s enabled)"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:261
+msgid "Add Wishes"
+msgstr "Add wishes"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:310
+msgid "Edit Wish"
+msgstr "Edit wish"
+
+#: pynicotine/gtkgui/dialogs/wishlist.py:377 pynicotine/gtkgui/downloads.py:417
+#: pynicotine/gtkgui/downloads.py:434 pynicotine/gtkgui/transfers.py:404
+#: pynicotine/gtkgui/uploads.py:154 pynicotine/gtkgui/uploads.py:171
+msgid "Clear All"
+msgstr "Clear all"
+
+#: pynicotine/gtkgui/downloads.py:76
+msgid "Finished / Filtered"
+msgstr "Finished / filtered"
+
+#: pynicotine/gtkgui/downloads.py:413
+msgid "Clear Queued Downloads"
+msgstr "Clear queued downloads"
+
+#: pynicotine/gtkgui/downloads.py:430
+msgid "Clear All Downloads"
+msgstr "Clear all downloads"
+
+#: pynicotine/gtkgui/interests.py:187 pynicotine/gtkgui/interests.py:196
+#: pynicotine/gtkgui/interests.py:208 pynicotine/gtkgui/userinfo.py:357
+msgid "_Recommendations for Item"
+msgstr "_Recommendations for item"
+
+#: pynicotine/gtkgui/interests.py:205 pynicotine/gtkgui/interests.py:597
+#: pynicotine/gtkgui/userinfo.py:354
+msgid "I _Like This"
+msgstr "I _like this"
+
+#: pynicotine/gtkgui/interests.py:206 pynicotine/gtkgui/interests.py:600
+#: pynicotine/gtkgui/userinfo.py:355
+msgid "I _Dislike This"
+msgstr "I _dislike this"
+
+#: pynicotine/gtkgui/interests.py:288 pynicotine/gtkgui/interests.py:487
+#: pynicotine/gtkgui/ui/interests.ui:202
+msgid "Similar Users"
+msgstr "Similar users"
+
+#: pynicotine/gtkgui/interests.py:291 pynicotine/gtkgui/interests.py:432
+msgid "Popular Interests"
+msgstr "Popular interests"
+
+#: pynicotine/gtkgui/mainwindow.py:467 pynicotine/gtkgui/privatechat.py:577
+msgid "Mentioned by %(user)s in Private"
+msgstr "Mentioned by %(user)s in private"
+
+#: pynicotine/gtkgui/mainwindow.py:470 pynicotine/gtkgui/privatechat.py:584
+msgid "Keyword %(keyword)s Mentioned by %(user)s in Private"
+msgstr "Keyword %(keyword)s mentioned by %(user)s in private"
+
+#: pynicotine/gtkgui/mainwindow.py:475 pynicotine/gtkgui/privatechat.py:594
+msgid "Private Message from %(user)s"
+msgstr "Private message from %(user)s"
+
+#: pynicotine/gtkgui/mainwindow.py:506 pynicotine/gtkgui/search.py:1805
+msgid "Wishlist Results Found"
+msgstr "Wishlist results found"
+
+#: pynicotine/gtkgui/mainwindow.py:849 pynicotine/gtkgui/ui/mainwindow.ui:948
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:682
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:864
+msgid "User Profiles"
+msgstr "User profiles"
+
+#: pynicotine/gtkgui/mainwindow.py:852 pynicotine/gtkgui/widgets/trayicon.py:80
+#: pynicotine/plugins/core_commands/__init__.py:13
+#: pynicotine/gtkgui/ui/mainwindow.ui:1403
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:719
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:908
+msgid "Chat Rooms"
+msgstr "Chat rooms"
+
+#: pynicotine/gtkgui/mainwindow.py:1251
+msgid "Copy _All"
+msgstr "Copy _all"
+
+#: pynicotine/gtkgui/mainwindow.py:1256
+msgid "View _Debug Logs"
+msgstr "View _debug logs"
+
+#: pynicotine/gtkgui/mainwindow.py:1257
+msgid "View _Transfer Logs"
+msgstr "View _transfer logs"
+
+#: pynicotine/gtkgui/mainwindow.py:1261
+msgid "_Log Categories"
+msgstr "_Log categories"
+
+#: pynicotine/gtkgui/mainwindow.py:1263
+msgid "Clear Log View"
+msgstr "Clear log view"
+
+#: pynicotine/gtkgui/mainwindow.py:1335
+msgid "Scanning Shares"
+msgstr "Scanning shares"
+
+#: pynicotine/gtkgui/mainwindow.py:1341
+msgid "Scanned Folders: %s"
+msgstr "Scanned folders: %s"
+
+#: pynicotine/gtkgui/mainwindow.py:1344
+msgid "Preparing Shares"
+msgstr "Preparing shares"
+
+#: pynicotine/gtkgui/mainwindow.py:1361
+msgid "Stop Scanning"
+msgstr "Stop scanning"
+
+#: pynicotine/gtkgui/mainwindow.py:1373
+msgid "Rescan Failed"
+msgstr "Rescan failed"
+
+#: pynicotine/gtkgui/popovers/roomwall.py:39
+#: pynicotine/gtkgui/ui/popovers/roomwall.ui:57
+msgid "Remove Message"
+msgstr "Remove message"
+
+#: pynicotine/gtkgui/privatechat.py:393 pynicotine/gtkgui/search.py:1142
+#: pynicotine/gtkgui/userbrowse.py:582 pynicotine/gtkgui/userinfo.py:348
+#: pynicotine/gtkgui/widgets/iconnotebook.py:768
+msgid "Close All Tabs…"
+msgstr "Close all tabs…"
+
+#: pynicotine/gtkgui/privatechat.py:394 pynicotine/gtkgui/search.py:1143
+#: pynicotine/gtkgui/userbrowse.py:583 pynicotine/gtkgui/userinfo.py:349
+msgid "_Close Tab"
+msgstr "_Close tab"
+
+#: pynicotine/gtkgui/privatechat.py:410
+msgid "View Chat Log"
+msgstr "View chat log"
+
+#: pynicotine/gtkgui/sdpersonprofile.py:201 pynicotine/gtkgui/search.py:976
+#: pynicotine/gtkgui/ui/dialogs/fileproperties.ui:283
+msgid "In Queue"
+msgstr "In queue"
+
+#: pynicotine/gtkgui/search.py:999 pynicotine/gtkgui/transfers.py:177
+#: pynicotine/gtkgui/userbrowse.py:632
+#: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:143
+msgid "File Type"
+msgstr "File type"
+
+#: pynicotine/gtkgui/search.py:1099 pynicotine/gtkgui/transfers.py:312
+msgid "Copy File Path"
+msgstr "Copy file path"
+
+#: pynicotine/gtkgui/search.py:1100 pynicotine/gtkgui/transfers.py:313
+msgid "Copy File URL"
+msgstr "Copy file URL"
+
+#: pynicotine/gtkgui/search.py:1101 pynicotine/gtkgui/transfers.py:314
+msgid "Copy Folder URL"
+msgstr "Copy folder URL"
+
+#: pynicotine/gtkgui/search.py:1129 pynicotine/gtkgui/transfers.py:400
+#: pynicotine/gtkgui/widgets/popupmenu.py:521
+msgid "View User _Profile"
+msgstr "View user _profile"
+
+#: pynicotine/gtkgui/search.py:1130 pynicotine/gtkgui/transfers.py:401
+msgid "_Browse Folder"
+msgstr "_Browse folder"
+
+#: pynicotine/gtkgui/search.py:1133 pynicotine/gtkgui/transfers.py:405
+#: pynicotine/gtkgui/widgets/popupmenu.py:488
+msgid "User Actions"
+msgstr "User actions"
+
+#: pynicotine/gtkgui/search.py:1139
+msgid "Search _Again"
+msgstr "Search _again"
+
+#: pynicotine/gtkgui/search.py:1140
+msgid "Copy Search Term"
+msgstr "Copy search term"
+
+#: pynicotine/gtkgui/search.py:1568
+msgid "Clear Filters"
+msgstr "Clear filters"
+
+#: pynicotine/gtkgui/search.py:1571
+msgid "Restore Filters"
+msgstr "Restore filters"
+
+#: pynicotine/gtkgui/search.py:2331
+msgid "_Result Filters [%d]"
+msgstr "_Result filters [%d]"
+
+#: pynicotine/gtkgui/search.py:2333 pynicotine/gtkgui/ui/search.ui:206
+msgid "_Result Filters"
+msgstr "_Result filters"
+
+#: pynicotine/gtkgui/search.py:2344
+msgid "%(num)s Filter Enabled"
+msgid_plural "%(num)s Filters Enabled"
+msgstr[0] "%(num)s filter enabled"
+msgstr[1] "%(num)s filters enabled"
+
+#: pynicotine/gtkgui/search.py:2463
+msgid "Select User's Results"
+msgstr "Select user's results"
+
+#: pynicotine/gtkgui/search.py:2675
+msgid "Download _File"
+msgstr "Download _file"
+
+#: pynicotine/gtkgui/search.py:2675
+msgid "Download _Files"
+msgstr "Download _files"
+
+#: pynicotine/gtkgui/search.py:2679 pynicotine/gtkgui/userbrowse.py:2033
+msgid "Download File _To…"
+msgstr "Download file _to…"
+
+#: pynicotine/gtkgui/search.py:2679 pynicotine/gtkgui/userbrowse.py:2033
+msgid "Download Files _To…"
+msgstr "Download files _to…"
+
+#: pynicotine/gtkgui/search.py:2691
+msgid "_Download Folder…"
+msgstr "_Download folder…"
+
+#: pynicotine/gtkgui/search.py:2691
+msgid "_Download Folders…"
+msgstr "_Download folders…"
+
+#: pynicotine/gtkgui/search.py:2783 pynicotine/gtkgui/userbrowse.py:2083
+msgid "Select Destination Folder for Files"
+msgstr "Select destination folder for files"
+
+#: pynicotine/gtkgui/transfers.py:230
+msgid "Time Elapsed"
+msgstr "Time elapsed"
+
+#: pynicotine/gtkgui/transfers.py:316
+msgid "Search for Folder Name"
+msgstr "Search for folder name"
+
+#: pynicotine/gtkgui/transfers.py:317
+msgid "Search for File Name"
+msgstr "Search for file name"
+
+#: pynicotine/gtkgui/transfers.py:403
+msgid "_Copy & Search"
+msgstr "_Copy & search"
+
+#: pynicotine/gtkgui/transfers.py:1816
+msgid "Select User's Transfers"
+msgstr "Select user's transfers"
+
+#: pynicotine/gtkgui/transfers.py:1942 pynicotine/gtkgui/userbrowse.py:692
+msgid "_Open File"
+msgstr "_Open file"
+
+#: pynicotine/gtkgui/transfers.py:1942
+msgid "_Open Files"
+msgstr "_Open files"
+
+#: pynicotine/gtkgui/uploads.py:59
+msgid "Finished / Cancelled / Failed"
+msgstr "Finished / cancelled / failed"
+
+#: pynicotine/gtkgui/uploads.py:60
+msgid "Finished / Cancelled"
+msgstr "Finished / cancelled"
+
+#: pynicotine/gtkgui/uploads.py:65
+msgid "User Logged Off"
+msgstr "User logged off"
+
+#: pynicotine/gtkgui/uploads.py:150
+msgid "Clear Queued Uploads"
+msgstr "Clear queued uploads"
+
+#: pynicotine/gtkgui/uploads.py:167
+msgid "Clear All Uploads"
+msgstr "Clear all uploads"
+
+#: pynicotine/gtkgui/userbrowse.py:581
+msgid "_Save Shares List to Disk"
+msgstr "_Save shares list to disk"
+
+#: pynicotine/gtkgui/userbrowse.py:605 pynicotine/gtkgui/userbrowse.py:617
+msgid "Copy _Folder Path"
+msgstr "Copy _folder path"
+
+#: pynicotine/gtkgui/userbrowse.py:606 pynicotine/gtkgui/userbrowse.py:618
+msgid "Copy Folder _URL"
+msgstr "Copy folder _URL"
+
+#: pynicotine/gtkgui/userbrowse.py:638
+msgid "File Name"
+msgstr "File name"
+
+#: pynicotine/gtkgui/userbrowse.py:698 pynicotine/gtkgui/userbrowse.py:710
+msgid "Copy _File Path"
+msgstr "Copy _file path"
+
+#: pynicotine/gtkgui/userbrowse.py:699 pynicotine/gtkgui/userbrowse.py:711
+msgid "Copy File _URL"
+msgstr "Copy file _URL"
+
+#: pynicotine/gtkgui/userbrowse.py:1252
+msgid "Folder Actions"
+msgstr "Folder actions"
+
+#: pynicotine/gtkgui/userbrowse.py:1709
+msgid "Upload _Folder…"
+msgstr "Upload _folder…"
+
+#: pynicotine/gtkgui/userbrowse.py:1709
+msgid "Upload _Folders…"
+msgstr "Upload _folders…"
+
+#: pynicotine/gtkgui/userbrowse.py:1713
+msgid "Upload Folder & _Subfolders…"
+msgstr "Upload folder & _subfolders…"
+
+#: pynicotine/gtkgui/userbrowse.py:1713
+msgid "Upload Folders & _Subfolders…"
+msgstr "Upload folders & _subfolders…"
+
+#: pynicotine/gtkgui/userbrowse.py:1719
+msgid "Download _Folder"
+msgstr "Download _folder"
+
+#: pynicotine/gtkgui/userbrowse.py:1719
+msgid "Download _Folders"
+msgstr "Download _folders"
+
+#: pynicotine/gtkgui/userbrowse.py:1723
+msgid "Download Folder & _Subfolders…"
+msgstr "Download folder & _subfolders…"
+
+#: pynicotine/gtkgui/userbrowse.py:1723
+msgid "Download Folders & _Subfolders…"
+msgstr "Download folders & _subfolders…"
+
+#: pynicotine/gtkgui/userbrowse.py:1806
+msgid "Upload Folder (with Subfolders) To User"
+msgstr "Upload folder (with subfolders) to user"
+
+#: pynicotine/gtkgui/userbrowse.py:1807
+msgid "Upload Folders (with Subfolders) To User"
+msgstr "Upload folders (with subfolders) to user"
+
+#: pynicotine/gtkgui/userbrowse.py:1809
+msgid "Upload Folder To User"
+msgstr "Upload folder to user"
+
+#: pynicotine/gtkgui/userbrowse.py:1809
+msgid "Upload Folders To User"
+msgstr "Upload folders to user"
+
+#: pynicotine/gtkgui/userbrowse.py:2023
+msgid "Up_load File…"
+msgstr "Up_load file…"
+
+#: pynicotine/gtkgui/userbrowse.py:2023
+msgid "Up_load Files…"
+msgstr "Up_load files…"
+
+#: pynicotine/gtkgui/userbrowse.py:2029
+msgid "_Download File"
+msgstr "_Download file"
+
+#: pynicotine/gtkgui/userbrowse.py:2029
+msgid "_Download Files"
+msgstr "_Download files"
+
+#: pynicotine/gtkgui/userbrowse.py:2112
+msgid "Upload File To User"
+msgstr "Upload file to user"
+
+#: pynicotine/gtkgui/userinfo.py:371
+msgid "_Copy Picture"
+msgstr "_Copy picture"
+
+#: pynicotine/gtkgui/userinfo.py:372
+msgid "_Save Picture"
+msgstr "_Save picture"
+
+#: pynicotine/gtkgui/userinfo.py:374
+msgid "_Hide Picture"
+msgstr "_Hide picture"
+
+#: pynicotine/gtkgui/userinfo.py:528
+msgid "Hide Pi_cture"
+msgstr "Hide pi_cture"
+
+#: pynicotine/gtkgui/userinfo.py:540 pynicotine/gtkgui/ui/userinfo.ui:704
+msgid "Show Pi_cture"
+msgstr "Show pi_cture"
+
+#: pynicotine/gtkgui/userinfo.py:616
+msgid "Remove _Buddy"
+msgstr "Remove _buddy"
+
+#: pynicotine/gtkgui/userinfo.py:616
+msgid "Add _Buddy"
+msgstr "Add _buddy"
+
+#: pynicotine/gtkgui/userinfo.py:620
+msgid "Unban User"
+msgstr "Unban user"
+
+#: pynicotine/gtkgui/userinfo.py:620 pynicotine/gtkgui/widgets/popupmenu.py:540
+#: pynicotine/gtkgui/widgets/popupmenu.py:637
+msgid "Ban User"
+msgstr "Ban user"
+
+#: pynicotine/gtkgui/userinfo.py:624
+msgid "Unignore User"
+msgstr "Unignore user"
+
+#: pynicotine/gtkgui/userinfo.py:624 pynicotine/gtkgui/widgets/popupmenu.py:541
+#: pynicotine/gtkgui/widgets/popupmenu.py:638
+msgid "Ignore User"
+msgstr "Ignore user"
+
+#: pynicotine/gtkgui/userinfo.py:817 pynicotine/gtkgui/ui/userinfo.ui:75
+msgid "Privileged User"
+msgstr "Privileged user"
+
+#: pynicotine/gtkgui/userinfo.py:858
+msgid "Gift Privileges"
+msgstr "Gift privileges"
+
+#: pynicotine/gtkgui/widgets/filechooser.py:25
+msgid "Select a File"
+msgstr "Select a file"
+
+#: pynicotine/gtkgui/widgets/filechooser.py:166
+msgid "Select a Folder"
+msgstr "Select a folder"
+
+#: pynicotine/gtkgui/widgets/filechooser.py:188
+msgid "Select an Image"
+msgstr "Select an image"
+
+#: pynicotine/gtkgui/widgets/iconnotebook.py:458
+msgid "Close All"
+msgstr "Close all"
+
+#: pynicotine/gtkgui/widgets/iconnotebook.py:471
+msgid "%s Unread Tab"
+msgid_plural "%s Unread Tabs"
+msgstr[0] "%s unread tab"
+msgstr[1] "%s unread tabs"
+
+#: pynicotine/gtkgui/widgets/iconnotebook.py:474
+msgid "All Tabs"
+msgstr "All tabs"
+
+#: pynicotine/gtkgui/widgets/iconnotebook.py:767
+#: pynicotine/gtkgui/widgets/iconnotebook.py:772
+msgid "Re_open Closed Tab"
+msgstr "Re_open closed tab"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:477
+msgid "%(num)s File Selected"
+msgid_plural "%(num)s Files Selected"
+msgstr[0] "%(num)s file selected"
+msgstr[1] "%(num)s files selected"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:524
+#: pynicotine/gtkgui/ui/userinfo.ui:504
+msgid "_Send Message"
+msgstr "_Send message"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:527
+#: pynicotine/gtkgui/ui/userinfo.ui:538
+msgid "_Browse Files"
+msgstr "_Browse files"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:536
+#: pynicotine/gtkgui/widgets/popupmenu.py:631
+msgid "_Add Buddy"
+msgstr "_Add buddy"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:543
+#: pynicotine/gtkgui/widgets/popupmenu.py:639
+msgid "Ban IP Address"
+msgstr "Ban IP address"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:544
+#: pynicotine/gtkgui/widgets/popupmenu.py:640
+msgid "Ignore IP Address"
+msgstr "Ignore IP address"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:545
+msgid "Show IP A_ddress"
+msgstr "Show IP a_ddress"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:547
+#: pynicotine/gtkgui/widgets/popupmenu.py:649
+msgid "Private Rooms"
+msgstr "Private rooms"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:656
+msgid "Make Owner of %s"
+msgstr "Make owner of %s"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:674
+msgid "Remove from Private Room %s"
+msgstr "Remove from private room %s"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:677
+msgid "Add to Private Room %s"
+msgstr "Add to private room %s"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:684
+msgid "Remove as Operator of %s"
+msgstr "Remove as operator of %s"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py:688
+msgid "Add as Operator of %s"
+msgstr "Add as operator of %s"
+
+#: pynicotine/gtkgui/widgets/textentry.py:82
+msgid "Command Help"
+msgstr "Command help"
+
+#: pynicotine/gtkgui/widgets/textentry.py:564
+msgid "Find Previous Match"
+msgstr "Find previous match"
+
+#: pynicotine/gtkgui/widgets/textentry.py:565
+msgid "Find Next Match"
+msgstr "Find next match"
+
+#: pynicotine/gtkgui/widgets/theme.py:575
+msgid "Unreadable Folder"
+msgstr "Unreadable folder"
+
+#: pynicotine/gtkgui/widgets/treeview.py:912
+msgid "Sorted Column"
+msgstr "Sorted column"
+
+#: pynicotine/gtkgui/widgets/treeview.py:913
+msgid "Column Widths"
+msgstr "Column widths"
+
+#: pynicotine/gtkgui/widgets/treeview.py:950
+msgid "_Sort Ascending"
+msgstr "_Sort ascending"
+
+#: pynicotine/gtkgui/widgets/treeview.py:950
+msgid "_Sort Descending"
+msgstr "_Sort descending"
+
+#: pynicotine/gtkgui/widgets/treeview.py:957
+msgid "Column _Position"
+msgstr "Column _position"
+
+#: pynicotine/gtkgui/widgets/treeview.py:1131
+msgid "Group by Folder"
+msgstr "Group by folder"
+
+#: pynicotine/gtkgui/widgets/treeview.py:1134
+msgid "Group by User"
+msgstr "Group by user"
+
+#: pynicotine/nowplaying.py:151 pynicotine/nowplaying.py:162
+#: pynicotine/nowplaying.py:170 pynicotine/nowplaying.py:186
+#: pynicotine/nowplaying.py:194 pynicotine/nowplaying.py:227
+#: pynicotine/nowplaying.py:251 pynicotine/nowplaying.py:297
+#: pynicotine/nowplaying.py:307 pynicotine/nowplaying.py:315
+#: pynicotine/nowplaying.py:329 pynicotine/nowplaying.py:344
+msgid "Now Playing Error"
+msgstr "Now playing error"
+
+#: pynicotine/plugins/core_commands/__init__.py:16
+msgid "Network Filters"
+msgstr "Network filters"
+
+#: pynicotine/uploads.py:792 pynicotine/gtkgui/ui/userinfo.ui:322
+msgid "Queued Uploads"
+msgstr "Queued uploads"
+
+#: pynicotine/userbrowse.py:339
+msgid "User Statistics"
+msgstr "User statistics"
+
+#: pynicotine/users.py:313
+msgid "Cannot Connect"
+msgstr "Cannot connect"
+
+#: pynicotine/users.py:366 pynicotine/users.py:522
+msgid "User IP Address"
+msgstr "User IP address"
+
+#: pynicotine/users.py:479
+msgid "Server Announcement (%(date)s): %(message)s"
+msgstr "Server announcement (%(date)s): %(message)s"
+
+#: pynicotine/users.py:483
+msgid "Server Announcement"
+msgstr "Server announcement"
+
+#: pynicotine/users.py:516
+msgid "Password Changed"
+msgstr "Password changed"
+
+#: pynicotine/users.py:529
+msgid "User Offline"
+msgstr "User offline"
+
+#: pynicotine/gtkgui/ui/chatrooms.ui:91
+msgid "Chat Room Command Help"
+msgstr "Chat room command help"
+
+#: pynicotine/gtkgui/ui/dialogs/chathistory.ui:94
+msgid "No Chat History"
+msgstr "No chat history"
+
+#: pynicotine/gtkgui/ui/dialogs/download.ui:24
+msgid "Download (Paused)"
+msgstr "Download (paused)"
+
+#: pynicotine/gtkgui/ui/dialogs/download.ui:192
+msgid "Select _All"
+msgstr "Select _all"
+
+#: pynicotine/gtkgui/ui/dialogs/download.ui:207
+msgid "Deselect All"
+msgstr "Deselect all"
+
+#: pynicotine/gtkgui/ui/dialogs/download.ui:223
+msgid "Deselect _All"
+msgstr "Deselect _all"
+
+#: pynicotine/gtkgui/ui/dialogs/download.ui:238
+msgid "Reset Selection"
+msgstr "Reset selection"
+
+#: pynicotine/gtkgui/ui/dialogs/download.ui:254
+msgid "_Reset Selection"
+msgstr "_Reset selection"
+
+#: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:408
+msgid "Download Files to Folder"
+msgstr "Download files to folder"
+
+#: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:429
+msgid "Share Folders"
+msgstr "Share folders"
+
+#: pynicotine/gtkgui/ui/dialogs/fileproperties.ui:24
+msgid "Previous File"
+msgstr "Previous file"
+
+#: pynicotine/gtkgui/ui/dialogs/fileproperties.ui:38
+msgid "Next File"
+msgstr "Next file"
+
+#: pynicotine/gtkgui/ui/dialogs/fileproperties.ui:315
+msgid "Last Speed"
+msgstr "Last speed"
+
+#: pynicotine/gtkgui/ui/dialogs/roomlist.ui:54
+msgid "Refresh Rooms"
+msgstr "Refresh rooms"
+
+#: pynicotine/gtkgui/ui/dialogs/roomlist.ui:112
+msgid "No Chat Rooms"
+msgstr "No chat rooms"
+
+#: pynicotine/gtkgui/ui/dialogs/statistics.ui:26
+msgid "Current Session"
+msgstr "Current session"
+
+#: pynicotine/gtkgui/ui/dialogs/statistics.ui:43
+#: pynicotine/gtkgui/ui/dialogs/statistics.ui:173
+msgid "Completed Downloads"
+msgstr "Completed downloads"
+
+#: pynicotine/gtkgui/ui/dialogs/statistics.ui:72
+#: pynicotine/gtkgui/ui/dialogs/statistics.ui:202
+msgid "Downloaded Size"
+msgstr "Downloaded size"
+
+#: pynicotine/gtkgui/ui/dialogs/statistics.ui:102
+#: pynicotine/gtkgui/ui/dialogs/statistics.ui:232
+msgid "Completed Uploads"
+msgstr "Completed uploads"
+
+#: pynicotine/gtkgui/ui/dialogs/statistics.ui:131
+#: pynicotine/gtkgui/ui/dialogs/statistics.ui:261
+msgid "Uploaded Size"
+msgstr "Uploaded size"
+
+#: pynicotine/gtkgui/ui/dialogs/wishlist.ui:161
+#: pynicotine/gtkgui/ui/dialogs/wishlist.ui:177
+msgid "Clear All…"
+msgstr "Clear all…"
+
+#: pynicotine/gtkgui/ui/downloads.ui:145
+msgid "Clear All Finished/Filtered Downloads"
+msgstr "Clear all finished/filtered downloads"
+
+#: pynicotine/gtkgui/ui/downloads.ui:161 pynicotine/gtkgui/ui/uploads.ui:162
+msgid "Clear Finished"
+msgstr "Clear finished"
+
+#: pynicotine/gtkgui/ui/downloads.ui:176
+msgid "Clear Specific Downloads"
+msgstr "Clear specific downloads"
+
+#: pynicotine/gtkgui/ui/downloads.ui:185 pynicotine/gtkgui/ui/uploads.ui:186
+msgid "Clear _All…"
+msgstr "Clear _all…"
+
+#: pynicotine/gtkgui/ui/interests.ui:45
+msgid "Personal Interests"
+msgstr "Personal interests"
+
+#: pynicotine/gtkgui/ui/interests.ui:79
+msgid "Personal Dislikes"
+msgstr "Personal dislikes"
+
+#: pynicotine/gtkgui/ui/interests.ui:154
+msgid "Refresh Recommendations"
+msgstr "Refresh recommendations"
+
+#: pynicotine/gtkgui/ui/mainwindow.ui:103
+msgid "Search Scope"
+msgstr "Search scope"
+
+#: pynicotine/gtkgui/ui/mainwindow.ui:372
+#: pynicotine/gtkgui/ui/mainwindow.ui:597 pynicotine/gtkgui/ui/search.ui:261
+msgid "File Grouping Mode"
+msgstr "File grouping mode"
+
+#: pynicotine/gtkgui/ui/mainwindow.ui:745
+msgid "_Open List"
+msgstr "_Open list"
+
+#: pynicotine/gtkgui/ui/mainwindow.ui:892
+msgid "_Personal Profile"
+msgstr "_Personal profile"
+
+#: pynicotine/gtkgui/ui/mainwindow.ui:1037
+msgid "Chat _History"
+msgstr "Chat _history"
+
+#: pynicotine/gtkgui/ui/mainwindow.ui:1192 pynicotine/gtkgui/ui/uploads.ui:131
+msgid "_Message All"
+msgstr "_Message all"
+
+#: pynicotine/gtkgui/ui/mainwindow.ui:1340
+msgid "All _Rooms"
+msgstr "All _rooms"
+
+#: pynicotine/gtkgui/ui/mainwindow.ui:1706
+msgid "Downloading (Speed / Active Users)"
+msgstr "Downloading (speed / active users)"
+
+#: pynicotine/gtkgui/ui/mainwindow.ui:1738
+msgid "Uploading (Speed / Active Users)"
+msgstr "Uploading (speed / active users)"
+
+#: pynicotine/gtkgui/ui/popovers/downloadspeeds.ui:34
+#: pynicotine/gtkgui/ui/settings/downloads.ui:178
+msgid "Download Speed Limits"
+msgstr "Download speed limits"
+
+#: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:23
+#: pynicotine/gtkgui/ui/settings/search.ui:143
+msgid "Search Result Filters"
+msgstr "Search result filters"
+
+#: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:61
+msgid "Result Filter Usage"
+msgstr "Result filter usage"
+
+#: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:73
+msgid "Include Text"
+msgstr "Include text"
+
+#: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:122
+msgid "Exclude Text"
+msgstr "Exclude text"
+
+#: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:186
+msgid "File Size"
+msgstr "File size"
+
+#: pynicotine/gtkgui/ui/popovers/uploadspeeds.ui:34
+#: pynicotine/gtkgui/ui/settings/uploads.ui:111
+msgid "Upload Speed Limits"
+msgstr "Upload speed limits"
+
+#: pynicotine/gtkgui/ui/privatechat.ui:53
+msgid "Private Chat Command Help"
+msgstr "Private chat command help"
+
+#: pynicotine/gtkgui/ui/search.ui:222
+msgid "Store Wishlist Filters"
+msgstr "Store wishlist filters"
+
+#: pynicotine/gtkgui/ui/settings/ban.ui:249
+#: pynicotine/gtkgui/ui/settings/ignore.ui:183
+msgid "IP Addresses"
+msgstr "IP addresses"
+
+#: pynicotine/gtkgui/ui/settings/chats.ui:675
+msgid "Chat Completion"
+msgstr "Chat completion"
+
+#: pynicotine/gtkgui/ui/settings/downloads.ui:386
+msgid "Download Filters"
+msgstr "Download filters"
+
+#: pynicotine/gtkgui/ui/settings/log.ui:229
+msgid "Folder Locations"
+msgstr "Folder locations"
+
+#: pynicotine/gtkgui/ui/settings/network.ui:105
+msgid "_Log In As"
+msgstr "_Log in as"
+
+#: pynicotine/gtkgui/ui/settings/network.ui:164
+msgid "Change Pass_word"
+msgstr "Change pass_word"
+
+#: pynicotine/gtkgui/ui/settings/network.ui:274
+msgid "Port Check"
+msgstr "Port check"
+
+#: pynicotine/gtkgui/ui/settings/network.ui:289
+msgid "_Port Check"
+msgstr "_Port check"
+
+#: pynicotine/gtkgui/ui/settings/network.ui:313
+msgid "Away Status"
+msgstr "Away status"
+
+#: pynicotine/gtkgui/ui/settings/nowplaying.ui:111
+msgid "Now Playing Format"
+msgstr "Now playing format"
+
+#: pynicotine/gtkgui/ui/settings/nowplaying.ui:136
+msgid "Now Playing message format:"
+msgstr "Now playing message format:"
+
+#: pynicotine/gtkgui/ui/settings/nowplaying.ui:167
+msgid "_Test Configuration"
+msgstr "_Test configuration"
+
+#: pynicotine/gtkgui/ui/settings/search.ui:154
+msgid "Result Filter Help"
+msgstr "Result filter help"
+
+#: pynicotine/gtkgui/ui/settings/search.ui:468
+msgid "Network Searches"
+msgstr "Network searches"
+
+#: pynicotine/gtkgui/ui/settings/search.ui:616
+msgid "Clear Search History"
+msgstr "Clear search history"
+
+#: pynicotine/gtkgui/ui/settings/search.ui:664
+msgid "Clear Filter History"
+msgstr "Clear filter history"
+
+#: pynicotine/gtkgui/ui/settings/shares.ui:141
+msgid "File Manager"
+msgstr "File manager"
+
+#: pynicotine/gtkgui/ui/settings/shares.ui:157
+msgid "File _Manager"
+msgstr "File _manager"
+
+#: pynicotine/gtkgui/ui/settings/shares.ui:452
+msgid "Visible To"
+msgstr "Visible to"
+
+#: pynicotine/gtkgui/ui/settings/shares.ui:468
+msgid "_Visible To"
+msgstr "_Visible to"
+
+#: pynicotine/gtkgui/ui/settings/uploads.ui:222
+#: pynicotine/gtkgui/ui/userinfo.ui:292
+msgid "Upload Slots"
+msgstr "Upload slots"
+
+#: pynicotine/gtkgui/ui/settings/uploads.ui:313
+msgid "Queue Limits"
+msgstr "Queue limits"
+
+#: pynicotine/gtkgui/ui/settings/userinfo.ui:10
+#: pynicotine/gtkgui/ui/settings/userinfo.ui:26
+msgid "Remove Picture"
+msgstr "Remove picture"
+
+#: pynicotine/gtkgui/ui/settings/userinfo.ui:45
+msgid "Self Description"
+msgstr "Self description"
+
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:1349
+msgid "User Statuses"
+msgstr "User statuses"
+
+#: pynicotine/gtkgui/ui/settings/userinterface.ui:1489
+msgid "Text Entries"
+msgstr "Text entries"
+
+#: pynicotine/gtkgui/ui/uploads.ui:76
+msgid "Abort Users"
+msgstr "Abort users"
+
+#: pynicotine/gtkgui/ui/uploads.ui:92
+msgid "Abort _Users"
+msgstr "Abort _users"
+
+#: pynicotine/gtkgui/ui/uploads.ui:116
+msgid "Message All"
+msgstr "Message all"
+
+#: pynicotine/gtkgui/ui/uploads.ui:146
+msgid "Clear All Finished/Cancelled Uploads"
+msgstr "Clear all finished/cancelled uploads"
+
+#: pynicotine/gtkgui/ui/uploads.ui:177
+msgid "Clear Specific Uploads"
+msgstr "Clear specific uploads"
+
+#: pynicotine/gtkgui/ui/userbrowse.ui:170
+msgid "Save Shares List to Disk"
+msgstr "Save shares list to disk"
+
+#: pynicotine/gtkgui/ui/userbrowse.ui:206
+msgid "Refresh Files"
+msgstr "Refresh files"
+
+#: pynicotine/gtkgui/ui/userinfo.ui:127
+msgid "Edit Profile"
+msgstr "Edit profile"
+
+#: pynicotine/gtkgui/ui/userinfo.ui:175
+msgid "Shared Files"
+msgstr "Shared files"
+
+#: pynicotine/gtkgui/ui/userinfo.ui:235
+msgid "Upload Speed"
+msgstr "Upload speed"
+
+#: pynicotine/gtkgui/ui/userinfo.ui:395
+msgid "Add Interests"
+msgstr "Add interests"
+
+#: pynicotine/gtkgui/ui/userinfo.ui:665
+msgid "_Gift Privileges…"
+msgstr "_Gift privileges…"
+
+#: pynicotine/gtkgui/ui/userinfo.ui:737
+msgid "_Refresh Profile"
+msgstr "_Refresh profile"
+
+#: pynicotine/gtkgui/dialogs/preferences.py:1870
+msgid "Auto-Replace"
+msgstr "Auto-replace"

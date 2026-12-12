@@ -66,7 +66,7 @@ def build_profile_text(requesting_username=None, followed=None):
     rules = get_rules()
 
     if rules and can_see(options["profile_rules_visible"], requesting_username, followed):
-        blocks.append("\n".join([_("My Rules") + ":"] + [f"· {rule}" for rule in rules]))
+        blocks.append("\n".join([_("My rules") + ":"] + [f"· {rule}" for rule in rules]))
 
     sections = get_sections()
 
@@ -81,7 +81,7 @@ def split_rules(text):
     """Someone else's profile text, read back: («the rest of the text», [rules]). Finds the block that
     Souldigger writes, «My Rules:» and a «· rule» per line, in English or in our language."""
 
-    headers = {"my rules:", (_("My Rules") + ":").lower()}
+    headers = {"my rules:", (_("My rules") + ":").lower()}
     blocks = (text or "").replace("\r\n", "\n").split("\n\n")
     rest = []
     rules = []

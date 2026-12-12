@@ -577,7 +577,7 @@ class OwnProfileView:
         toolbar.append(self.period_label)
 
         self.period_box = self._segmented(
-            (("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("All Time"))),
+            (("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("All time"))),
             self.period, self.on_period_toggled)
         toolbar.append(self.period_box)
         toolbar.append(self.customize_button)
@@ -765,7 +765,7 @@ class OwnProfileView:
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
 
         description = unescape(config.sections["userinfo"]["descr"] or "").strip()
-        about = self._text_block_card(_("About Me"), None, self.on_edit_about, is_empty=not description,
+        about = self._text_block_card(_("About me"), None, self.on_edit_about, is_empty=not description,
                                       example=_("Others see this text in your profile, in any program."))
         self.about_label = None
 
@@ -778,7 +778,7 @@ class OwnProfileView:
         self._build_text_blocks(right)
 
         artists = self._get_own_top_artists()
-        artists_card = _card(_("The Artists I Share Most"))
+        artists_card = _card(_("The artists I share most"))
 
         if artists:
             maximum = artists[0][1]
@@ -812,7 +812,7 @@ class OwnProfileView:
 
         rules = get_rules()
         rules_card = self._text_block_card(
-            _("My Rules"), "profile_rules_visible", self.on_edit_rules, is_empty=not rules,
+            _("My rules"), "profile_rules_visible", self.on_edit_rules, is_empty=not rules,
             example=_("For example: “Ask before downloading a whole discography.”"))
 
         for rule in rules:
@@ -823,7 +823,7 @@ class OwnProfileView:
 
         sections = get_sections()
         sections_card = self._text_block_card(
-            _("More About Me"), "profile_sections_visible", self.on_edit_sections, is_empty=not sections,
+            _("More about me"), "profile_sections_visible", self.on_edit_sections, is_empty=not sections,
             example=_("Short lines such as “Looking for: Japanese jazz from the 70s” or “Favorite labels: Warp, "
                       "Ninja Tune”."))
 
@@ -847,7 +847,7 @@ class OwnProfileView:
 
     @staticmethod
     def _visibility_text(value):
-        return {"everyone": _("Everyone"), "following": _("People I Follow"), "nobody": _("Only Me")}[value]
+        return {"everyone": _("Everyone"), "following": _("People I follow"), "nobody": _("Only me")}[value]
 
     def _text_block_card(self, title, visibility_key, edit_callback, is_empty=False, example=None):
         """A block of the profile text. Empty, it's a single line with «Add…» (D-346); who sees it is a small
@@ -926,7 +926,7 @@ class OwnProfileView:
     def on_edit_rules(self, *_args):
 
         from pynicotine.sdprofiletext import get_rules
-        self._edit_lines(_("My Rules"), _("One rule per line. Others read them in your profile."),
+        self._edit_lines(_("My rules"), _("One rule per line. Others read them in your profile."),
                          "\n".join(get_rules()), self.on_rules_saved)
 
     def on_rules_saved(self, dialog, *_args):
@@ -941,7 +941,7 @@ class OwnProfileView:
         from pynicotine.sdprofiletext import get_sections
         current = "\n".join(f"{title}: {text}" if title and text else (title or text)
                             for title, text in get_sections())
-        self._edit_lines(_("More About Me"), _("One per line, as “Title: text”."), current, self.on_sections_saved)
+        self._edit_lines(_("More about me"), _("One per line, as “Title: text”."), current, self.on_sections_saved)
 
     def on_sections_saved(self, dialog, *_args):
 
@@ -998,7 +998,7 @@ class OwnProfileView:
         current = unescape(config.sections["userinfo"]["descr"] or "")
         EntryDialog(
             application=self.users_view.window.application,
-            title=_("About Me"),
+            title=_("About me"),
             message=_("Others see this text in your profile, in any Soulseek program."),
             default=current,
             multiline=True,
@@ -1022,13 +1022,13 @@ class OwnProfileView:
         is_up = (self.direction == "up")
 
         tiles = Gtk.Box(spacing=12, homogeneous=True)
-        refused_title = _("Denied Requests") if is_up else _("Albums")
+        refused_title = _("Denied requests") if is_up else _("Albums")
         refused_value = humanize(data.num_refused) if is_up else humanize(data.num_albums)
 
         for title, value, css_class in (
-            (_("Files Uploaded") if is_up else _("Files Downloaded"), humanize(data.num_files), None),
-            (_("Data Sent") if is_up else _("Data Received"), human_size(data.num_bytes), None),
-            (_("Different People"), humanize(data.num_people), None),
+            (_("Files uploaded") if is_up else _("Files downloaded"), humanize(data.num_files), None),
+            (_("Data sent") if is_up else _("Data received"), human_size(data.num_bytes), None),
+            (_("Different people"), humanize(data.num_people), None),
             (refused_title, refused_value, "sd-profile-red" if is_up and data.num_refused else None)
         ):
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -1052,7 +1052,7 @@ class OwnProfileView:
 
     def _build_top_people(self, data, is_up):
 
-        card = _card(_("Who Downloads Most From You") if is_up else _("Who You Download Most From"))
+        card = _card(_("Who downloads most from you") if is_up else _("Who you download most from"))
         card.set_size_request(320, -1)
         card.set_hexpand(False)
 
@@ -1302,8 +1302,8 @@ class OwnProfileView:
     @staticmethod
     def _get_stats_group_titles(is_up):
         return {
-            "music": _("What They Download") if is_up else _("What You Download"),
-            "people": _("Who and When") if is_up else _("From Whom and When")
+            "music": _("What they download") if is_up else _("What you download"),
+            "people": _("Who and when") if is_up else _("From whom and when")
         }
 
     def _get_stats_groups(self):
@@ -1325,9 +1325,9 @@ class OwnProfileView:
         tiles = Gtk.Box(spacing=12, homogeneous=True)
 
         for title, value in (
-            (_("Files Uploaded") if is_up else _("Files Downloaded"), humanize(data.num_files)),
-            (_("Data Sent") if is_up else _("Data Received"), human_size(data.num_bytes)),
-            (_("Different Artists"), humanize(len(artists)) if artists is not None else "…"),
+            (_("Files uploaded") if is_up else _("Files downloaded"), humanize(data.num_files)),
+            (_("Data sent") if is_up else _("Data received"), human_size(data.num_bytes)),
+            (_("Different artists"), humanize(len(artists)) if artists is not None else "…"),
             (_("Different Users"), humanize(data.num_people))
         ):
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -1341,7 +1341,7 @@ class OwnProfileView:
 
     def _build_artists(self, artists, albums, is_up):
 
-        card = _card(_("Most Downloaded Artists") if is_up else _("Artists You Download Most"))
+        card = _card(_("Most downloaded artists") if is_up else _("Artists you download most"))
 
         if artists is None:
             card.append(_label(_("Reading the tags of the files…"), css_classes=("sd-t2",)))
@@ -1359,7 +1359,7 @@ class OwnProfileView:
             card.append(self._clickable(line, self._item_menu(artist)))
 
         if albums:
-            title = _label(_("Top Albums"), css_classes=("sd-profile-card-title",))
+            title = _label(_("Top albums"), css_classes=("sd-profile-card-title",))
             title.set_margin_top(12)
             card.append(title)
 
@@ -1383,7 +1383,7 @@ class OwnProfileView:
         menu.append(_("Add to Wishes"), Gio.Action.print_detailed_name("sdstats.wish", GLib.Variant("s", term)))
 
         for username in list(users)[:3]:
-            label = (_("View %s's Profile") if is_up else _("Browse %s")) % username
+            label = (_("View %s's profile") if is_up else _("Browse %s")) % username
             action = "sdstats.profile" if is_up else "sdstats.browse"
             menu.append(label, Gio.Action.print_detailed_name(action, GLib.Variant("s", username)))
 
@@ -1405,7 +1405,7 @@ class OwnProfileView:
 
     def _build_countries(self, data, is_up):
 
-        card = _card(_("Where They Download From") if is_up else _("Where You Download From"))
+        card = _card(_("Where they download from") if is_up else _("Where you download from"))
 
         if not data.countries:
             # The country is known once Soulseek gives the person's address (W-Estadístiques)
@@ -1423,7 +1423,7 @@ class OwnProfileView:
 
     def _build_hours_card(self, data, is_up):
 
-        card = _card(_("What Time They Download From You") if is_up else _("What Time You Download"))
+        card = _card(_("What time they download from you") if is_up else _("What time you download"))
 
         if any(data.hours):
             favourite_hour = max(range(24), key=lambda hour: data.hours[hour])
@@ -1481,7 +1481,7 @@ class OwnProfileView:
                       margin_top=12, margin_bottom=12)
         box.append(_label(_("Cards to show, and their order"), css_classes=("sd-profile-card-title",)))
         names = {
-            "genres": _("Genres"), "artists": _("Artists and Top Albums"), "people": _("People"),
+            "genres": _("Genres"), "artists": _("Artists and top albums"), "people": _("People"),
             "formats": _("Formats"), "countries": _("Countries"), "hours": _("Hours")
         }
         hidden = config.sections["souldigger"]["stats_hidden"]
@@ -1593,7 +1593,7 @@ class OwnProfileView:
 
     def _build_genres(self, data, is_up):
 
-        card = _card(_("Genres They Download Most") if is_up else _("Genres You Download Most"))
+        card = _card(_("Genres they download most") if is_up else _("Genres you download most"))
         done = [row for row in data.rows if row["result"] in DONE_RESULTS and row["local_path"]]
 
         if not done:
@@ -1628,14 +1628,14 @@ class OwnProfileView:
 
         if untagged:
             # As one more row, so the percentages add up to 100 (PC review of c901ac4)
-            top.append((_("No Genre Tag"), untagged))
+            top.append((_("No genre tag"), untagged))
 
         maximum = max((count for _genre, count in top), default=1)
 
         for genre, count in top:
             line = self._stat_line(genre, count / maximum, f"{round(100 * count / total)} %")
 
-            if genre in (_("Others"), _("No Genre Tag")):
+            if genre in (_("Others"), _("No genre tag")):
                 card.append(line)
                 continue
 
@@ -1643,7 +1643,7 @@ class OwnProfileView:
             menu = Gio.Menu()
             menu.append(_("Search for “%s”") % genre,
                         Gio.Action.print_detailed_name("sdstats.search", GLib.Variant("s", genre)))
-            menu.append(_("Find People Who Like It"),
+            menu.append(_("Find people who like it"),
                         Gio.Action.print_detailed_name("sdstats.discover", GLib.Variant("s", genre)))
             card.append(self._clickable(line, menu))
 

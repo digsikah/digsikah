@@ -142,7 +142,7 @@ class RequestLibrary:
 
         open_content = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
         open_content.append(Gtk.Image(icon_name="sd-folder-open-symbolic"))
-        open_content.append(Gtk.Label(label=_("Open It All")))
+        open_content.append(Gtk.Label(label=_("Open it all")))
         open_button = Gtk.Button(child=open_content)
         open_button.connect("clicked", self.on_open_all)
         footer.append(open_button)
@@ -156,7 +156,7 @@ class RequestLibrary:
     def show_user(self, username):
 
         self.username = username
-        self.title.set_label(_("%s's Library") % username)
+        self.title.set_label(_("%s's library") % username)
         browsed_user = core.userbrowse.users.get(username)
 
         if browsed_user is None or browsed_user.num_files is None:

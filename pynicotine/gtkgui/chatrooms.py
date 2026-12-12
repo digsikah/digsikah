@@ -1173,7 +1173,7 @@ class ChatRoom:
         from pynicotine.gtkgui.sdchat import create_room_menu
 
         is_global = (self.room_name == core.chatrooms.GLOBAL_ROOM_NAME)
-        header, self.sd_header_count = create_chat_header(_("All Public Rooms") if is_global else self.room_name)
+        header, self.sd_header_count = create_chat_header(_("All public rooms") if is_global else self.room_name)
         self.chat_container.prepend(header)
 
         # D-315: ··· with the same as the right click on the room in the left column
@@ -1206,7 +1206,7 @@ class ChatRoom:
         for widget in (self.chat_container, self.users_container):
             widget.set_overflow(Gtk.Overflow.HIDDEN)
 
-        self.users_description_label.set_label(_("In the Room"))
+        self.users_description_label.set_label(_("In the room"))
 
         if is_global:
             # Nobody is «in» the feed of all public rooms: the conversation takes the whole width
@@ -1234,7 +1234,7 @@ class ChatRoom:
             label=_("While you're in this room you'll get all its messages, even if you're looking at something "
                     "else. When you leave it, you'll stop getting them."),
             xalign=0, wrap=True, hexpand=True, visible=True))
-        ok_button = Gtk.Button(label=_("Got It"), valign=Gtk.Align.CENTER, visible=True)
+        ok_button = Gtk.Button(label=_("Got it"), valign=Gtk.Align.CENTER, visible=True)
         ok_button.connect("clicked", self.on_sd_room_hint_ok)
         hint.append(ok_button)
         self.chat_container.insert_child_after(hint, header)
@@ -1319,7 +1319,7 @@ class ChatRoom:
         self.users_label.set_text(humanize(user_count))
 
         if self.sd_header_count is not None:
-            self.users_description_label.set_label(_("In the Room · %s") % humanize(user_count))
+            self.users_description_label.set_label(_("In the room · %s") % humanize(user_count))
 
         if self.sd_header_count is not None and not self.is_global:
             self.sd_header_count.set_text(
@@ -1473,7 +1473,7 @@ class ChatRoom:
         private_room = core.chatrooms.private_rooms.get(self.room_name)
 
         self.users_description_label.set_label(
-            _("In the Room · %s") % humanize(len(msg.users)) if self.sd_header_count is not None
+            _("In the room · %s") % humanize(len(msg.users)) if self.sd_header_count is not None
             else _("Members") if self.is_private else _("Online"))
         self.add_room_member_button.set_visible(
             private_room is not None

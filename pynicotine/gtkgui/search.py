@@ -88,9 +88,9 @@ class Searches(IconNotebook):
         # Search scope, as in the mockup (D-064)
         self.modes = {
             SearchMode.GLOBAL: _("_Everyone"),
-            SearchMode.BUDDIES: _("_People I Follow"),
-            SearchMode.ROOMS: _("In a _Room"),
-            SearchMode.USER: _("A _User")
+            SearchMode.BUDDIES: _("_People I follow"),
+            SearchMode.ROOMS: _("In a _room"),
+            SearchMode.USER: _("A _user")
         }
 
         mode_menu = PopupMenu(window.application)
@@ -1111,7 +1111,7 @@ class Search:
                 ("#" + "download_folders", self.on_download_folders),
                 ("#" + "download_files_to", self.on_download_files_to),
                 ("", None),
-                ("#" + _("Browse Their Folders"), self.on_browse_folder),
+                ("#" + _("Browse their folders"), self.on_browse_folder),
                 ("#" + _("Copy Link"), self.on_copy_file_url),
                 # The person's menu, the same everywhere (D-332), in «name ›» (see populate_popup_menu_users)
                 ("@", self.popup_menu_users)
@@ -1222,8 +1222,8 @@ class Search:
         for chip_id, label in (
             ("flac", _("FLAC")),
             ("mp3_320", _("MP3 320")),
-            ("free_slot", _("Free Slot")),
-            ("hide_owned", _("Hide What I Have")),
+            ("free_slot", _("Free slot")),
+            ("hide_owned", _("Hide what I have")),
             ("flac_24", _("FLAC 24-bit"))
         ):
             chip = Gtk.ToggleButton(label=label)
@@ -1242,7 +1242,7 @@ class Search:
 
         # In the filters panel: keep these filters as a chip
         save_button = Gtk.Button(
-            label=_("Save as Quick Filter"), valign=Gtk.Align.START, tooltip_text=_("Add a chip with these filters"))
+            label=_("Save as quick filter"), valign=Gtk.Align.START, tooltip_text=_("Add a chip with these filters"))
         add_css_class(save_button, "flat")
         save_button.connect("clicked", self.on_save_quick_filter)
         self.clear_undo_filters_button.get_parent().append(save_button)
@@ -1351,9 +1351,9 @@ class Search:
             parts.append("-" + str(values["filterout"]))
 
         for filter_id, label in (
-            ("filterslot", _("Free Slot")),
+            ("filterslot", _("Free slot")),
             ("filterpublic", _("Public")),
-            ("sd_hide_owned", _("Not Mine"))
+            ("sd_hide_owned", _("Not mine"))
         ):
             if values.get(filter_id):
                 parts.append(label)
@@ -1495,7 +1495,7 @@ class Search:
             return "", None
 
         if not tree_view.get_row_value(row, "public_data"):
-            return _("Request Access"), "sd-row-request"
+            return _("Request access"), "sd-row-request"
 
         # A button with ↓ and a border, as in the mockup (PC review of 2f251d1, R9: it read as plain text)
         return _("Download"), "sd-row-download", "sd-arrow-download-symbolic"
@@ -2417,7 +2417,7 @@ class Search:
         if SOULDIGGER_THEME_ENABLED:
             # W-Cerca: a bordered button with a star, «Save as Wish» / «In Wishes» (accent)
             icon_name = "sd-star-symbolic"
-            label = _("In Wishes") if is_wish else _("Save as Wish")
+            label = _("In Wishes") if is_wish else _("Save as wish")
             remove_css_class(self.add_wish_button, "flat")
             add_css_class(self.add_wish_button, "sd-wish-button")
 
@@ -2459,7 +2459,7 @@ class Search:
 
         popup.add_items(
             ("", None),
-            ("#" + (_("Select All Their Results")
+            ("#" + (_("Select all their results")
              if SOULDIGGER_THEME_ENABLED else _("Select User's Results")), self.on_select_user_results, username)
         )
         popup.update_model()

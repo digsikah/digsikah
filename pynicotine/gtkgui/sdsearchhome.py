@@ -73,7 +73,7 @@ class SearchHome:
         content.append(header)
 
         # Last searches, as chips
-        self.recent_card, recent_title_row = self._card(_("Recent Searches"))
+        self.recent_card, recent_title_row = self._card(_("Recent searches"))
         self.clear_button = _link(_("Clear"), self.on_clear_history)
         self.clear_button.set_tooltip_text(_("Forget your search history"))
         recent_title_row.append(self.clear_button)
@@ -145,7 +145,7 @@ class SearchHome:
             search_button.connect("clicked", self.on_search_again, term)
             chip.append(search_button)
 
-            remove_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Remove from History"),
+            remove_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Remove from history"),
                                        valign=Gtk.Align.CENTER)
             add_css_class(remove_button, "flat")
             add_css_class(remove_button, "sd-search-home-chip-remove")

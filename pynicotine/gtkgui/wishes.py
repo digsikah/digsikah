@@ -34,7 +34,7 @@ from pynicotine.utils import humanize
 def get_quality_labels():
     return {
         "any": _("Any"),
-        "mp3_320": _("320 or More"),
+        "mp3_320": _("320 or more"),
         "flac": _("FLAC")
     }
 
@@ -170,7 +170,7 @@ class WishesPage:
         add_css_class(list_side, "sd-wish-card")
 
         header = self._create_row_box()
-        for index, text in enumerate((_("Wish"), _("Minimum Quality"), _("Download Automatically"), _("Status"))):
+        for index, text in enumerate((_("Wish"), _("Minimum quality"), _("Download automatically"), _("Status"))):
             label = Gtk.Label(label=text, xalign=0)
             add_css_class(label, "sd-t2")
             self._put(header, index, label)
@@ -241,11 +241,11 @@ class WishesPage:
 
         # As in the mockup: «Search Now» on the left, «Remove Wish» on the right
         buttons = Gtk.Box(spacing=8)
-        self.search_now_button = self._create_icon_button("sd-search-symbolic", _("Search Now"))
+        self.search_now_button = self._create_icon_button("sd-search-symbolic", _("Search now"))
         self.search_now_button.connect("clicked", self.on_search_now)
         self.discard_button = Gtk.Button(label=_("Discard"))
         self.discard_button.connect("clicked", self.on_discard)
-        self.remove_button = self._create_icon_button("sd-remove-symbolic", _("Remove Wish"))
+        self.remove_button = self._create_icon_button("sd-remove-symbolic", _("Remove wish"))
         self.remove_button.connect("clicked", self.on_remove)
 
         buttons.append(self.search_now_button)
@@ -275,7 +275,7 @@ class WishesPage:
         self.empty_text = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=60)
         add_css_class(self.empty_text, "sd-empty-text")
         # No accent here: «Add» above already is the page's accent button (one per page, D-360)
-        self.empty_button = Gtk.Button(label=_("Add Your First Wish"), halign=Gtk.Align.CENTER, margin_top=4)
+        self.empty_button = Gtk.Button(label=_("Add your first wish"), halign=Gtk.Align.CENTER, margin_top=4)
         add_css_class(self.empty_button, "sd-empty-button")
         self.empty_button.connect("clicked", lambda *_args: self.add_entry.grab_focus())
 
@@ -377,7 +377,7 @@ class WishesPage:
         if state == PENDING:
             if core.wishes.is_slow(row):
                 return _("We haven't found it in 3 months, and now we search for it once a day. If you want to "
-                         "search for it right now, press “Search Now”.")
+                         "search for it right now, press “Search now”.")
 
             if row["auto_download"]:
                 return _("Nobody online has it right now. We'll keep trying and, when it shows up, we'll download it "
@@ -390,7 +390,7 @@ class WishesPage:
                 return _("%s has it. It's downloading, and you'll find it in Transfers.") % row["source_user"]
 
             if not sources:
-                return _("We found it earlier. Press “Search Now” to see who has it now.")
+                return _("We found it earlier. Press “Search now” to see who has it now.")
 
             if all(source.locked for source in sources):
                 return _("It's only available locked. You can ask for access with a message.")
@@ -399,7 +399,7 @@ class WishesPage:
             text = ngettext("%s user has it.", "%s users have it.", num_users) % humanize(num_users)
 
             if not row["auto_download"]:
-                text += " " + _("Since “Download Automatically” is off, we'll wait for you to choose where to "
+                text += " " + _("Since “Download automatically” is off, we'll wait for you to choose where to "
                                 "download it from.")
 
             return text
@@ -538,7 +538,7 @@ class WishesPage:
         quality = Gtk.DropDown.new_from_strings([quality_labels[key] for key in QUALITIES])
         quality.set_valign(Gtk.Align.CENTER)
         quality.set_halign(Gtk.Align.START)
-        quality.set_tooltip_text(_("Minimum Quality"))
+        quality.set_tooltip_text(_("Minimum quality"))
 
         # Plain text as in the mockup; it shows it's a drop-down when the pointer is over it
         add_css_class(quality, "sd-flat-dropdown")
@@ -551,7 +551,7 @@ class WishesPage:
         auto = bool(row["auto_download"])
         switch = Gtk.Switch(active=auto, valign=Gtk.Align.CENTER)
         switch.set_sensitive(row["state"] in ACTIVE_STATES)
-        auto_label = Gtk.Label(label=_("Yes") if auto else _("No, Ask Me"), xalign=0)
+        auto_label = Gtk.Label(label=_("Yes") if auto else _("No, ask me"), xalign=0)
 
         if not auto:
             add_css_class(auto_label, "sd-t2")
@@ -608,7 +608,7 @@ class WishesPage:
         self.sources_scrolled.set_visible(bool(sources))
         self.sources_header.set_visible(bool(sources))
         self.search_now_button.set_visible(is_active)
-        self.discard_button.set_label(_("Discard") if is_active else _("Look for It Again"))
+        self.discard_button.set_label(_("Discard") if is_active else _("Look for it again"))
 
     def _create_source_row(self, query, source):
 
@@ -627,7 +627,7 @@ class WishesPage:
         queue = Gtk.Label(label=queue_text, xalign=0, width_chars=9)
         add_css_class(queue, "sd-t2")
 
-        button = Gtk.Button(label=_("Request Access") if source.locked else _("Download"), valign=Gtk.Align.CENTER)
+        button = Gtk.Button(label=_("Request access") if source.locked else _("Download"), valign=Gtk.Align.CENTER)
         add_css_class(button, "sd-row-request" if source.locked else "sd-row-button")
         button.connect("clicked", self.on_download_source, query, source)
 
@@ -685,7 +685,7 @@ class WishesPage:
     def on_auto_toggled(self, switch, _param, query, label):
 
         active = switch.get_active()
-        label.set_label(_("Yes") if active else _("No, Ask Me"))
+        label.set_label(_("Yes") if active else _("No, ask me"))
 
         if active:
             remove_css_class(label, "sd-t2")
@@ -782,10 +782,10 @@ class WishesPage:
             message=message,
             long_message=(_("We don't connect to Discogs: we only read the CSV file you exported from it.")
                           if file_path.lower().endswith(".csv") else None),
-            option_label=_("“Download Automatically” for all imported wishes"),
+            option_label=_("“Download automatically” for all imported wishes"),
             buttons=[
                 ("cancel", _("_Cancel")),
-                ("ok", ngettext("Add %s Wish", "Add %s Wishes", len(new_wishes)) % humanize(len(new_wishes)))
+                ("ok", ngettext("Add %s wish", "Add %s Wishes", len(new_wishes)) % humanize(len(new_wishes)))
             ],
             callback=self.on_import_response,
             callback_data=new_wishes
