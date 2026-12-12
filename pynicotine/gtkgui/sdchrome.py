@@ -533,7 +533,7 @@ class SouldiggerChrome:
         self.transfers_progress_step = None
         self.transfers_progress_timer_id = GLib.timeout_add_seconds(1, self._update_transfers_progress)
 
-        end_box = Gtk.Box(spacing=2, hexpand=True, halign=Gtk.Align.END, valign=Gtk.Align.CENTER)
+        end_box = Gtk.Box(spacing=4, hexpand=True, halign=Gtk.Align.END, valign=Gtk.Align.CENTER)
         add_css_class(end_box, "sd-tabrow-end")
 
         self.theme_button = Gtk.Button(icon_name="sd-theme-dark-symbolic")
@@ -576,6 +576,10 @@ class SouldiggerChrome:
 
         # You, at the top right (D-358): your initial and a status dot. Its menu takes you to your profile,
         # history and statistics, and changes your status. «My Profile» leaves the ··· menu.
+        # D-467: apart from the tools, after a thin line, as the account in Windows apps
+        account_separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        add_css_class(account_separator, "sd-tabrow-separator")
+        end_box.append(account_separator)
         end_box.append(self._create_me_button())
 
         add_css_class(more_button, "sd-icon-button")

@@ -63,7 +63,10 @@ class ActivityBell:
         self.dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START, visible=False)
         add_css_class(self.dot, "sd-bell-dot")
 
-        overlay = Gtk.Overlay(child=Gtk.Image(icon_name="sd-activity-symbolic"))
+        # The overlay as big as the icon, not the button: the dot sits on the bell's corner, as WinUI's
+        # InfoBadge, instead of floating at the corner of the button (Víctor, 12-12)
+        overlay = Gtk.Overlay(child=Gtk.Image(icon_name="sd-activity-symbolic"), halign=Gtk.Align.CENTER,
+                              valign=Gtk.Align.CENTER)
         overlay.add_overlay(self.dot)
 
         # Its right edge lines up with the bell, so it doesn't touch the edge of the window (Víctor, 12-12)

@@ -2134,3 +2134,16 @@ window.dialog .sd-dialog-footer > checkbutton { padding-left: 0; margin-left: 0;
     background-position: center bottom 1px;
     background-repeat: no-repeat;
 }
+
+/* D-467: the icons at the top right. 4 px between them, a thin line before your initial (the account apart
+   from the tools), and the dots as WinUI's InfoBadge: the bell's on the corner of the bell, 6 px, with a ring
+   of the bar's colour so it doesn't touch the lines of the icon; the status dot on the edge of the circle */
+separator.sd-tabrow-separator { min-height: 16px; min-width: 1px; margin: 0 6px; background-color: var(--sd-l2); }
+.sd-bell-dot {
+    min-width: 6px;
+    min-height: 6px;
+    border-radius: 3px;
+    margin: -2px -2px 0 0;
+    box-shadow: 0 0 0 1.5px var(--sd-win);
+}
+.sd-me-dot { margin: 0 -1px -1px 0; }
