@@ -1424,8 +1424,8 @@ class MainWindow(Window):
             self.scan_progress_container.set_tooltip_text(_("Click to see why, in Shared folders"))
             self.scan_progress_stack.set_visible(False)
 
-            if not getattr(self, "sd_scan_click", None):
-                self.sd_scan_click = click = Gtk.GestureClick()
+            if not getattr(self.scan_progress_container, "sd_scan_click", None):
+                self.scan_progress_container.sd_scan_click = click = Gtk.GestureClick()
                 click.connect("released", lambda *_args: self.change_main_page(self.myshares.page)
                               if self.scan_progress_container.has_css_class("error") else None)
                 self.scan_progress_container.add_controller(click)

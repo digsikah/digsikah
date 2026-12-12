@@ -1093,7 +1093,7 @@ class SouldiggerSettings:
             if box is not None:
                 box.set_sensitive(bool(row.sensitive()))
 
-    def _create_control(self, row):
+    def _create_control(self, row):  # pylint: disable=too-many-return-statements
 
         if row.kind == "switch":
             # «On» / «Off» next to the switch, as in Windows 11 Settings (D-338)

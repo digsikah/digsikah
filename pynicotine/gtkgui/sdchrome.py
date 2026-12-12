@@ -356,8 +356,6 @@ class SouldiggerChrome:
         """U-2: each top tab teaches its shortcut, Ctrl+1…6 in the order you see them. In a narrow
         window the name goes to the tooltip too (D-401)."""
 
-        from pynicotine.gtkgui.sdlayout import with_shortcut  # pylint: disable=import-outside-toplevel
-
         for index, (group_id, *_rest) in enumerate(self.get_ordered_groups()):
             button = self.group_buttons.get(group_id)
             label = self.group_labels.get(group_id)
@@ -396,7 +394,7 @@ class SouldiggerChrome:
 
         self.is_compact_tabs = is_compact
 
-        for group_id, label in self.group_labels.items():
+        for label in self.group_labels.values():
             label.set_visible(not is_compact)
 
         self._update_tab_tooltips()
