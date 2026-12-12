@@ -1580,6 +1580,7 @@ class MyShares:
             chip_box.append(count_label)
             button = Gtk.ToggleButton(child=chip_box, group=group_button, valign=Gtk.Align.CENTER)
             button.add_css_class("sd-chip")
+            button.add_css_class("sd-view-chip")  # D-394: chips that choose a view are neutral
             button.connect("toggled", self.on_access_filter_toggled, filter_id)
             filter_bar.append(button)
             self.access_filter_buttons[filter_id] = (button, count_label)
@@ -1848,6 +1849,7 @@ class MyShares:
 
             button = Gtk.ToggleButton(child=tab_box, group=group_button)
             button.add_css_class("sd-chip")
+            button.add_css_class("sd-view-chip")  # D-394: chips that choose a view are neutral
             button.connect("toggled", self.on_request_tab_toggled, page_id)
             header.append(button)
             self.request_tab_buttons[page_id] = button
