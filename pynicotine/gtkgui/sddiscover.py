@@ -174,7 +174,7 @@ class DiscoverPage:
         self.add_row.append(self.refresh_button)
 
         tastes_row = Gtk.Box(spacing=8)
-        tastes_label = Gtk.Label(label=_("Your tastes:"), valign=Gtk.Align.START, margin_top=6,
+        tastes_label = Gtk.Label(label=_("Your tastes:"), valign=Gtk.Align.START, margin_top=6, margin_end=4,
                                  tooltip_text=_("Your «Likes» on Soulseek. At first they are the artists you share "
                                                 "most; add or remove what you want."))
         add_css_class(tastes_label, "sd-t2")
@@ -322,6 +322,16 @@ class DiscoverPage:
                 remove_button.set_has_tooltip(False)
 
             self.likes_box.remove(child)
+
+        # Likes saved before the names were remembered: the spelling of the artists you share
+        if any(item not in names for item in config.sections["interests"]["likes"]):
+            from pynicotine.gtkgui.sdprofile import get_own_top_artists  # pylint: disable=import-outside-toplevel
+
+            for artist, _count in get_own_top_artists(SEEDED_LIKES * 5, None):
+                key = " ".join(artist.split()).lower()
+
+                if key != artist and key in config.sections["interests"]["likes"]:
+                    names.setdefault(key, " ".join(artist.split()))
 
         for item in config.sections["interests"]["likes"]:
             chip = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
