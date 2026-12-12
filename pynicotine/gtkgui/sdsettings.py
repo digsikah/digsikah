@@ -591,10 +591,12 @@ class SouldiggerSettings:
         ]
 
         search = [
+            group(_("Search History")),
             Row("switch", _("Save the search history"),
                 _("The last searches appear when you type in the search bar"), "searches", "enable_history",
                 apply=self.on_populate_search_history),
             Row("button", _("Clear the search history"), "", button=_("Delete"), callback=self.on_clear_history),
+            group(_("Results")),
             # D-061
             Row("switch", _("Mark what you already have"),
                 _("In the results, «you have it» on files you already share or downloaded, and «↑ better quality» "
