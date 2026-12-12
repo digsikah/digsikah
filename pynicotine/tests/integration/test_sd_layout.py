@@ -16,6 +16,9 @@ from pynicotine.gtkgui.sdlayout import GAP
 DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_layout_data")
 CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
 SCALES = (1.0, 1.25)
+MIN_WINDOW_WIDTH = 640
+# Being redone (D-379, D-380): take them out of here when their bars fit in a narrow window
+NARROW_PENDING = {"users", "myshares"}
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
 
@@ -75,6 +78,13 @@ class LayoutTest(TestCase):
 
                     # Whole pixels: with halves, borders blur and a field ends up half a pixel off its box
                     self.assertEqual(result["fractional"], [], msg="half pixels")
+
+                    # D-401: a window of half a 1280 px screen still fits (Windows' «small» windows go to 640)
+                    self.assertEqual(result["unnamed"], [], msg="buttons with an icon and no name (tooltip)")
+
+                    if section not in NARROW_PENDING:
+                        self.assertLessEqual(result["min_width"], round(MIN_WINDOW_WIDTH * scale) - 2 * edge,
+                                             msg="the page doesn't let the window be narrower")
 
                     for space in result["gaps"]:
                         self.assertAlmostEqual(space, gap, delta=0.5, msg="space between boxes")

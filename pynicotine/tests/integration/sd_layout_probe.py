@@ -112,12 +112,26 @@ def main():
 
             return links
 
+        # D-402: every button with only an icon has a name (its tooltip), for keyboards and screen readers
+        unnamed = []
+
+        for widget in walk(window.widget):
+            if (isinstance(widget, (Gtk.Button, Gtk.MenuButton)) and widget.get_icon_name()
+                    and not widget.get_label() and not widget.get_tooltip_text()
+                    and not isinstance(widget.get_parent(), Gtk.MenuButton)
+                    # GTK's own arrows to scroll a row of tabs
+                    and widget.get_icon_name() not in {"pan-start-symbolic", "pan-end-symbolic"}):
+                unnamed.append(widget.get_icon_name())
+
         leftmost = min(edges, key=lambda edge: edge[0])
         topmost = min(edges, key=lambda edge: edge[1])
 
         return {
             "left_chain": chain(leftmost), "top_chain": chain(topmost),
-            "logo": logo, "first_tab": first_tab,
+            "logo": logo, "first_tab": first_tab, "unnamed": sorted(set(unnamed)),
+            # D-401: how narrow the window can be made on this page (Snap, half a screen)
+            "min_width": window.notebook.get_current_page().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+            if window.notebook.get_current_page() is not None else 0,
             "fractional": sorted({value for edge in edges for value in edge if value != int(value)}),
             "tab_row": tab_row, "status_bar": status_bar, "gaps": sorted(set(gaps)),
             "window": [window.widget.get_width(), window.widget.get_height()],

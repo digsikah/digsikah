@@ -33,3 +33,14 @@ def follow_first_column(widget, paned):
 
     paned.connect("notify::position", update)
     update()
+
+
+def shrinkable(widget):
+    """D-401: a row that doesn't set the window's minimum width (Snap, half a screen). It keeps its natural
+    width when there's room; in a narrow window, what doesn't fit is cut at the end instead."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    return Gtk.ScrolledWindow(child=widget, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
+                              vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=True,
+                              propagate_natural_height=True, hexpand=widget.get_hexpand())

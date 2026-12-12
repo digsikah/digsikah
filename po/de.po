@@ -17859,3 +17859,6 @@ msgstr "Profil _Aktualisieren"
 
 #~ msgid "Use the first available listening port from the following range:"
 #~ msgstr "Lausche am ersten freien Port in diesem Bereich:"
+
+msgid "Show the person's details"
+msgstr "Steckbrief der Person anzeigen"

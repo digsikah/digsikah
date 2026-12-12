@@ -1002,3 +1002,35 @@ def update_tag_visuals(tag):
     underline_style = Pango.Underline.SINGLE if username_style == "underline" else Pango.Underline.NONE
     if tag_props.underline != underline_style:
         tag_props.underline = underline_style
+
+
+def _name_icon_button(widget, text):
+
+    if text and isinstance(widget, (Gtk.Button, Gtk.MenuButton)) and widget.get_icon_name() \
+            and not widget.get_label():
+        widget.update_property([Gtk.AccessibleProperty.LABEL], [text])
+
+
+def install_accessible_names():
+    """D-402: a button with only an icon is read by screen readers with the text of its tooltip
+    (Windows: every control needs a name). Done once, for every button made after it."""
+
+    if _px_scaling_state.get("names_installed") or GTK_API_VERSION < 4:
+        return
+
+    _px_scaling_state["names_installed"] = True
+    original_init = Gtk.Widget.__init__
+    original_set_tooltip_text = Gtk.Widget.set_tooltip_text
+
+    def init(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+
+        if "icon_name" in kwargs and kwargs.get("tooltip_text"):
+            _name_icon_button(self, kwargs["tooltip_text"])
+
+    def set_tooltip_text(self, text):
+        original_set_tooltip_text(self, text)
+        _name_icon_button(self, text)
+
+    Gtk.Widget.__init__ = init
+    Gtk.Widget.set_tooltip_text = set_tooltip_text

@@ -17316,3 +17316,6 @@ msgstr "_Aggiorna Profilo"
 
 #~ msgid "File P_roperties"
 #~ msgstr "P_roprietà File"
+
+msgid "Show the person's details"
+msgstr "Mostra la scheda della persona"

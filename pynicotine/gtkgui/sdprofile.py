@@ -19,6 +19,7 @@ from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -480,7 +481,8 @@ class OwnProfileView:
     """Perfil · Historial · Estadístiques, with ← back to the list of people."""
 
     CONTENT_WIDTH = 1000  # as Windows 11 Settings (D-345)
-    WIDE_CONTENT_WIDTH = 1400  # History and Statistics: lists and charts, not a column of text (D-355)
+    # D-398: History and Statistics as wide as Profile (it was 1400, D-355): the page jumped when switching tabs
+    WIDE_CONTENT_WIDTH = CONTENT_WIDTH
     STATS_BLOCKS = ("genres", "artists", "people", "formats", "countries", "hours")
     # D-385: two columns by theme, so cards of different heights leave no holes
     STATS_GROUPS = (("music", ("artists", "genres", "formats")), ("people", ("people", "countries", "hours")))
@@ -503,7 +505,7 @@ class OwnProfileView:
         add_css_class(self.widget, "sd-own-profile")
 
         # Reading pages: no wider than a readable column, centred (D-345), the tabs above lined up with it
-        self.toolbar_clamp = Clamp(self._build_toolbar(), self.CONTENT_WIDTH)
+        self.toolbar_clamp = Clamp(shrinkable(self._build_toolbar()), self.CONTENT_WIDTH)  # D-401: narrow windows
         self.widget.append(self.toolbar_clamp)
 
         self.stack = Gtk.Stack(hexpand=True, vexpand=True, transition_type=Gtk.StackTransitionType.CROSSFADE)

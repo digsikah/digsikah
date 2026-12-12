@@ -16807,3 +16807,6 @@ msgstr "_Actualizar el perfil"
 
 #~ msgid "URL Catching"
 #~ msgstr "Captura de URL"
+
+msgid "Show the person's details"
+msgstr "Mostrar la ficha de la persona"

@@ -46,6 +46,7 @@ from pynicotine.gtkgui.widgets.theme import USER_STATUS_ICON_NAMES
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.gtkgui.widgets.theme import install_accessible_names
 from pynicotine.gtkgui.widgets.theme import install_px_scaling
 from pynicotine.gtkgui.widgets.theme import set_global_style
 from pynicotine.gtkgui.widgets.theme import set_use_header_bar
@@ -69,6 +70,7 @@ class MainWindow(Window):
             # code have to follow the scale too. It used to start with the CSS, after the window was built,
             # so the pages kept 8 + 12 px where the CSS had grown (PC test: 2 px off in Users and My Shares)
             install_px_scaling()
+            install_accessible_names()
         self.auto_away = False
         self.away_timer_id = None
         self.away_cooldown_time = 0

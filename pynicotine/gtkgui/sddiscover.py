@@ -185,6 +185,8 @@ class DiscoverPage:
         add_content.append(Gtk.Image(icon_name="sd-add-symbolic"))
         add_content.append(Gtk.Label(label=_("Add")))
         add_button = Gtk.Button(child=add_content, valign=Gtk.Align.CENTER)
+        # D-400: the section's main action in the accent colour, right after the field, as in every bar
+        add_css_class(add_button, "suggested-action")
         add_button.connect("clicked", self.on_add_like)
         self.add_row.append(add_button)
 

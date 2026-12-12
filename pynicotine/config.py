@@ -431,6 +431,7 @@ class Config:
                 "sd_font_size": "normal",
                 "sd_theme": "system",  # Souldigger: light, dark or the same as Windows
                 "sd_theme_button": True,  # Souldigger: the sun and moon button in the top bar
+                "sd_chat_details": True,  # Souldigger (D-397): the person's card on the right of a private chat
                 "header_bar": True,
                 "icontheme": "",
                 "chatme": "#908E8B",
