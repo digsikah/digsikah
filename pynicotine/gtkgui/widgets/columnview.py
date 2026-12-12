@@ -1578,9 +1578,8 @@ class ColumnTreeView:
 
         self.select_row_at(pos_x, pos_y)
 
-    def select_row_at(self, pos_x, pos_y):
-        """Selects the row under the pointer, keeping the selection if the row is already in it.
-        The context menu calls it too: its click can arrive before ours (PC test, D-295)."""
+    def get_position_at(self, pos_x, pos_y):
+        """The position of the row under the pointer, or None."""
 
         widget = self.widget.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT)
         cell = None
@@ -1595,14 +1594,29 @@ class ColumnTreeView:
             widget = widget.get_parent()
 
         if cell is None or cell.list_item is None:
-            return
+            return None
 
         position = cell.list_item.get_position()
+        return None if position == Gtk.INVALID_LIST_POSITION else position
 
-        if position == Gtk.INVALID_LIST_POSITION:
-            return
+    def get_row_at(self, pos_x, pos_y):
+        """The row under the pointer (its iterator) and whether it's selected, or (None, False)."""
 
-        if not self.selection.is_selected(position):
+        position = self.get_position_at(pos_x, pos_y)
+        tree_row = self.view_model.get_item(position) if position is not None else None
+
+        if tree_row is None:
+            return None, False
+
+        return tree_row.get_item(), self.selection.is_selected(position)
+
+    def select_row_at(self, pos_x, pos_y):
+        """Selects the row under the pointer, keeping the selection if the row is already in it.
+        The context menu calls it too: its click can arrive before ours (PC test, D-295)."""
+
+        position = self.get_position_at(pos_x, pos_y)
+
+        if position is not None and not self.selection.is_selected(position):
             self.selection.select_item(position, True)
 
     def on_copy_cell_data_accelerator(self, *_args):

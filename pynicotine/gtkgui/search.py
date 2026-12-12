@@ -1156,6 +1156,10 @@ class Search:
             self.tree_view.group_row_class = "sd-group-row"
             self.tree_view.default_sort_callback = self.compare_result_groups
 
+            # Drag what you've selected to Transfers to download it (D-089, D-431)
+            from pynicotine.gtkgui.sddragresults import add_drag_source  # pylint: disable=import-outside-toplevel
+            add_drag_source(self)
+
             # "214 results · 38 users" on the right, instead of the counter on the left
             self.results_button.get_parent().set_visible(False)
             self.expand_button.set_visible(False)

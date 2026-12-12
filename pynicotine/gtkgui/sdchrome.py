@@ -444,6 +444,12 @@ class SouldiggerChrome:
             self.group_buttons[group_id] = button
             self.group_badges[group_id] = badge
 
+        # Drop search results on Transfers to download them (D-089, D-431)
+        from pynicotine.gtkgui.sddragresults import add_drop_target  # pylint: disable=import-outside-toplevel
+        add_drop_target(self.group_buttons["transfers"],
+                        on_dropped=lambda: self.window.change_main_page(self.window.downloads_page))
+        add_drop_target(self.window.downloads_page)
+
         self.update_tab_order()
 
         end_box = Gtk.Box(spacing=2, hexpand=True, halign=Gtk.Align.END, valign=Gtk.Align.CENTER)
