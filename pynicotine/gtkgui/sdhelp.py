@@ -343,6 +343,7 @@ def get_topics():
             ("F1", _("This help")),
             ("Ctrl+,", _("Settings")),
             ("Ctrl+Shift+P", _("Command palette: type what you want to do")),
+            ("Ctrl+1–6", _("Go to a tab at the top, in the order you see them")),
             ("Ctrl+F", _("Search inside the list you have open")),
             ("Ctrl+Shift+W", _("Wishes")),
             ("Ctrl+W", _("Close the search or chat tab")),

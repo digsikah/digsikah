@@ -84,11 +84,16 @@ class WhatsNewDialog(Dialog):
         if items is None:
             items = [item for _number, entry_items in get_news() for item in entry_items]
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_bottom=24,
+        # Windows 11 ContentDialog, as the other dialogs (D-297, D-343): title and text on the left, with room
+        # around them, and the button in the band below, on the right
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_bottom=24,
                       margin_start=24, margin_end=24)
+        title_label = Gtk.Label(label=_("What's new in Souldigger"), xalign=0, wrap=True)
+        add_css_class(title_label, "sd-dialog-title")
+        box.append(title_label)
 
         for title, text in items:
-            item_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            item_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             title_label = Gtk.Label(label=title, xalign=0, wrap=True, max_width_chars=60)
             add_css_class(title_label, "sd-wizard-field-title")
             text_label = Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=60)
@@ -97,27 +102,45 @@ class WhatsNewDialog(Dialog):
             item_box.append(text_label)
             box.append(item_box)
 
+        # In the band below, so it stays in sight however long the list is
         self.show_check = Gtk.CheckButton(label=_("Show what's new after an update"), active=is_enabled(),
-                                          margin_top=8)
+                                          valign=Gtk.Align.CENTER)
         self.show_check.connect("toggled", self.on_show_toggled)
-        box.append(self.show_check)
 
         scrolled = Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
-                                      max_content_height=520)
+                                      max_content_height=520, vexpand=True)
 
         ok_button = Gtk.Button(label=_("Got it"))
         add_css_class(ok_button, "suggested-action")
         ok_button.connect("clicked", lambda *_args: self.close())
 
+        footer = Gtk.Box()
+        add_css_class(footer, "dialog-action-box")
+        add_css_class(footer, "sd-dialog-footer")
+        action_area = Gtk.Box(homogeneous=True, hexpand=True, halign=Gtk.Align.END)
+        add_css_class(action_area, "dialog-action-area")
+        action_area.append(ok_button)
+        footer.append(self.show_check)
+        footer.append(action_area)
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.append(scrolled)
+        content.append(footer)
+
         super().__init__(
             application=application,
-            content_box=scrolled,
-            buttons_end=(ok_button,),
+            content_box=content,
             default_button=ok_button,
             title=_("What's new in Souldigger"),
             width=560,
             resizable=False
         )
+
+        # No title bar, as a ContentDialog: only a strip to move it, like the confirmation dialogs
+        self.widget.set_titlebar(Gtk.WindowHandle(child=Gtk.Box(height_request=16)))
+
+        for css_class in ("dialog", "messagedialog", "sd-content-dialog"):
+            add_css_class(self.widget, css_class)
 
     @staticmethod
     def on_show_toggled(check_button):

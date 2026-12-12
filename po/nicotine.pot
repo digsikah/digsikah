@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 20:41+0000\n"
+"POT-Creation-Date: 2026-12-12 20:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -508,7 +508,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/application.py:617
 #: pynicotine/gtkgui/dialogs/preferences.py:2298
-#: pynicotine/gtkgui/sdchrome.py:548 pynicotine/gtkgui/sdhelp.py:356
+#: pynicotine/gtkgui/sdchrome.py:548 pynicotine/gtkgui/sdhelp.py:357
 #: pynicotine/plugins/core_commands/__init__.py:51
 msgid "Quit Souldigger"
 msgstr ""
@@ -951,7 +951,7 @@ msgid ""
 "looking at something else. When you leave it, you'll stop getting them."
 msgstr ""
 
-#: pynicotine/gtkgui/chatrooms.py:1237 pynicotine/gtkgui/sdnews.py:108
+#: pynicotine/gtkgui/chatrooms.py:1237 pynicotine/gtkgui/sdnews.py:113
 msgid "Got it"
 msgstr ""
 
@@ -1171,7 +1171,7 @@ msgid ""
 "lifted automatically on that day."
 msgstr ""
 
-#: pynicotine/gtkgui/dialogs/ban.py:121 pynicotine/gtkgui/sdhelp.py:376
+#: pynicotine/gtkgui/dialogs/ban.py:121 pynicotine/gtkgui/sdhelp.py:377
 #: pynicotine/gtkgui/sdusers.py:1087
 msgid "Ban"
 msgstr ""
@@ -2128,7 +2128,7 @@ msgid "Duration"
 msgstr ""
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3402
-#: pynicotine/gtkgui/sdhelp.py:359
+#: pynicotine/gtkgui/sdhelp.py:360
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:278
 msgid "Bitrate"
 msgstr ""
@@ -2339,7 +2339,7 @@ msgstr ""
 msgid "All Rooms"
 msgstr ""
 
-#: pynicotine/gtkgui/dialogs/roomlist.py:57 pynicotine/gtkgui/sdhelp.py:373
+#: pynicotine/gtkgui/dialogs/roomlist.py:57 pynicotine/gtkgui/sdhelp.py:374
 msgid "Room"
 msgstr ""
 
@@ -4586,7 +4586,7 @@ msgstr ""
 msgid "Copy and open GitHub"
 msgstr ""
 
-#: pynicotine/gtkgui/sddata.py:176 pynicotine/gtkgui/sdhelp.py:507
+#: pynicotine/gtkgui/sddata.py:176 pynicotine/gtkgui/sdhelp.py:508
 msgid "Report an error"
 msgstr ""
 
@@ -5122,7 +5122,7 @@ msgid ""
 "most common:"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:144 pynicotine/gtkgui/sdhelp.py:362
+#: pynicotine/gtkgui/sdhelp.py:144 pynicotine/gtkgui/sdhelp.py:363
 msgid "Share"
 msgstr ""
 
@@ -5797,10 +5797,14 @@ msgid "Command palette: type what you want to do"
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py:346
+msgid "Go to a tab at the top, in the order you see them"
+msgstr ""
+
+#: pynicotine/gtkgui/sdhelp.py:347
 msgid "Search inside the list you have open"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:347 pynicotine/gtkgui/sdhelp.py:364
+#: pynicotine/gtkgui/sdhelp.py:348 pynicotine/gtkgui/sdhelp.py:365
 #: pynicotine/gtkgui/sdhome.py:97 pynicotine/gtkgui/sdimportdialog.py:280
 #: pynicotine/gtkgui/sdpalette.py:99 pynicotine/gtkgui/sdsearchhome.py:93
 #: pynicotine/gtkgui/search.py:177 pynicotine/gtkgui/search.py:406
@@ -5808,198 +5812,198 @@ msgstr ""
 msgid "Wishes"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:348
+#: pynicotine/gtkgui/sdhelp.py:349
 msgid "Close the search or chat tab"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:349
+#: pynicotine/gtkgui/sdhelp.py:350
 msgid "Next tab: searches, people in Browse, conversations"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:350
+#: pynicotine/gtkgui/sdhelp.py:351
 msgid "Previous tab"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:351
+#: pynicotine/gtkgui/sdhelp.py:352
 msgid "Remove what you've selected from the list (Transfers)"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:352
+#: pynicotine/gtkgui/sdhelp.py:353
 msgid "Undo what you just removed (Transfers)"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:353
+#: pynicotine/gtkgui/sdhelp.py:354
 msgid "Play or pause (if you have the small player on)"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:354
+#: pynicotine/gtkgui/sdhelp.py:355
 msgid "Switch between away and online"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:355
+#: pynicotine/gtkgui/sdhelp.py:356
 msgid "Rescan your shares now (it usually happens automatically)"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:358
+#: pynicotine/gtkgui/sdhelp.py:359
 msgid "Glossary"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:359
+#: pynicotine/gtkgui/sdhelp.py:360
 msgid "Data per second of an audio file, in kbps."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:360
+#: pynicotine/gtkgui/sdhelp.py:361
 msgid "Lock"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:360
+#: pynicotine/gtkgui/sdhelp.py:361
 msgid ""
 "A mark you put on a folder or file: everyone can see it, but only people "
 "with access can download it."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:362
+#: pynicotine/gtkgui/sdhelp.py:363
 msgid "The folders you let others download."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:363 pynicotine/gtkgui/transfers.py:205
+#: pynicotine/gtkgui/sdhelp.py:364 pynicotine/gtkgui/transfers.py:205
 #: pynicotine/gtkgui/wishes.py:228
 msgid "Queue"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:363
+#: pynicotine/gtkgui/sdhelp.py:364
 msgid "The waiting list to download from someone."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:364
+#: pynicotine/gtkgui/sdhelp.py:365
 msgid "Searches Souldigger repeats automatically until it finds what you want."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:365
+#: pynicotine/gtkgui/sdhelp.py:366
 msgid "Spectrogram"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:365
+#: pynicotine/gtkgui/sdhelp.py:366
 msgid "A drawing of the frequencies of a sound. It helps spot fake FLACs."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:366
+#: pynicotine/gtkgui/sdhelp.py:367
 msgid "Tags"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:366
+#: pynicotine/gtkgui/sdhelp.py:367
 msgid "Data inside the file: artist, album, year…"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:367
+#: pynicotine/gtkgui/sdhelp.py:368
 msgid "Fake FLAC"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:367
+#: pynicotine/gtkgui/sdhelp.py:368
 msgid "A lossy file converted to FLAC."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:368
+#: pynicotine/gtkgui/sdhelp.py:369
 msgid "Leecher"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:368
+#: pynicotine/gtkgui/sdhelp.py:369
 msgid ""
 "Someone who downloads but doesn't share. Here, anyone who shares less than "
 "the minimum you set."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:370
+#: pynicotine/gtkgui/sdhelp.py:371
 msgid "Slots"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:370
+#: pynicotine/gtkgui/sdhelp.py:371
 msgid "How many files each person can download from you at once."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:371
+#: pynicotine/gtkgui/sdhelp.py:372
 msgid "Privileges"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:371
+#: pynicotine/gtkgui/sdhelp.py:372
 msgid ""
 "A perk Soulseek gives to people who donate: they go first in queues. You can "
 "give some of your days to someone."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:373
+#: pynicotine/gtkgui/sdhelp.py:374
 msgid "A public chat about a topic."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:374
+#: pynicotine/gtkgui/sdhelp.py:375
 msgid "Lossless"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:374
+#: pynicotine/gtkgui/sdhelp.py:375
 msgid "A format that keeps the sound exactly the same as the original."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:375
+#: pynicotine/gtkgui/sdhelp.py:376
 msgid "UPnP"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:375
+#: pynicotine/gtkgui/sdhelp.py:376
 msgid "A system that lets the program open the router's port automatically."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:376
+#: pynicotine/gtkgui/sdhelp.py:377
 msgid ""
 "A restriction on a user: you don't see their messages, they can't download "
 "anything from you, or both. It can have an end date."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:468
+#: pynicotine/gtkgui/sdhelp.py:469
 msgid "New to Souldigger?"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:468
+#: pynicotine/gtkgui/sdhelp.py:469
 msgid "A short tour shows you where everything is, in two minutes."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:469
+#: pynicotine/gtkgui/sdhelp.py:470
 msgid "Take the guided tour"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:504
+#: pynicotine/gtkgui/sdhelp.py:505
 msgid "Something missing or wrong in this page?"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:506
+#: pynicotine/gtkgui/sdhelp.py:507
 msgid "Suggest a change"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:535 pynicotine/gtkgui/sdsettings.py:939
+#: pynicotine/gtkgui/sdhelp.py:536 pynicotine/gtkgui/sdsettings.py:939
 msgid "Support Soulseek"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:536
+#: pynicotine/gtkgui/sdhelp.py:537
 msgid ""
 "Soulseek is free and runs on donations. If you donate, you get “privileges” "
 "for a while: you go first in everyone's queues. It's done on the official "
 "website, and Souldigger gets nothing from it."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:538 pynicotine/gtkgui/sdsettings.py:945
+#: pynicotine/gtkgui/sdhelp.py:539 pynicotine/gtkgui/sdsettings.py:945
 msgid "Open slsknet.org"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:544 pynicotine/gtkgui/sdsettings.py:948
+#: pynicotine/gtkgui/sdhelp.py:545 pynicotine/gtkgui/sdsettings.py:948
 msgid "Support Souldigger"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:545
+#: pynicotine/gtkgui/sdhelp.py:546
 msgid ""
 "Souldigger is free and open source. If it's useful to you, you can make a "
 "donation. It doesn't put you ahead in any queue: it's just a way of saying "
 "thank you."
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:547 pynicotine/gtkgui/sdsettings.py:951
+#: pynicotine/gtkgui/sdhelp.py:548 pynicotine/gtkgui/sdsettings.py:951
 msgid "Open GitHub Sponsors"
 msgstr ""
 
@@ -6518,12 +6522,12 @@ msgid ""
 "messages, with “@” if someone mentions you."
 msgstr ""
 
-#: pynicotine/gtkgui/sdnews.py:100 pynicotine/gtkgui/sdsettings.py:506
-msgid "Show what's new after an update"
+#: pynicotine/gtkgui/sdnews.py:91 pynicotine/gtkgui/sdnews.py:134
+msgid "What's new in Souldigger"
 msgstr ""
 
-#: pynicotine/gtkgui/sdnews.py:117
-msgid "What's new in Souldigger"
+#: pynicotine/gtkgui/sdnews.py:106 pynicotine/gtkgui/sdsettings.py:506
+msgid "Show what's new after an update"
 msgstr ""
 
 #: pynicotine/gtkgui/sdpalette.py:43
