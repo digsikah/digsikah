@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Browse keeps the last list of each person for 30 days, to show it when they can't be reached (D-114)."""
+
+import os
+import shutil
+import tempfile
+import time
+
+from unittest import TestCase
+
+from pynicotine import sdbrowsecache
+from pynicotine.config import config
+from pynicotine.slskmessages import FileAttributes
+from pynicotine.slskmessages import SharedFile
+from pynicotine.userbrowse import UserBrowse
+
+
+class BrowseCacheTest(TestCase):
+
+    def setUp(self):
+        self.temp_path = tempfile.mkdtemp()
+        self.old_data_folder_path = config.data_folder_path
+        config.data_folder_path = self.temp_path
+
+    def tearDown(self):
+        config.data_folder_path = self.old_data_folder_path
+        shutil.rmtree(self.temp_path)
+
+    def test_kept_list_round_trip(self):
+
+        files = [SharedFile(1, "01 - Song.flac", 1000, None, FileAttributes())]
+        # pylint: disable=protected-access
+        UserBrowse._run_task_save_disk(sdbrowsecache.get_path("laia_m"), {"music\\Album": files}, {})
+
+        self.assertIsNotNone(sdbrowsecache.get_saved_time("laia_m"))
+        self.assertIsNone(sdbrowsecache.get_saved_time("nobody"))
+
+        msg = UserBrowse._run_task_parse_disk("laia_m", sdbrowsecache.get_path("laia_m"))
+        self.assertEqual(msg.username, "laia_m")
+        self.assertEqual([folder_path for folder_path, _files in msg.public_folders], ["music\\Album"])
+
+    def test_old_lists_are_forgotten(self):
+
+        file_path = sdbrowsecache.get_path("old_friend")
+        # pylint: disable=protected-access
+        UserBrowse._run_task_save_disk(file_path, {"music\\Album": []}, {})
+        old_time = time.time() - (sdbrowsecache.KEEP_DAYS + 1) * 86400
+        os.utime(file_path, (old_time, old_time))
+
+        self.assertIsNone(sdbrowsecache.get_saved_time("old_friend"))
+        sdbrowsecache.prune()
+        self.assertFalse(os.path.exists(file_path))
+
+    def test_prune_without_folder(self):
+        sdbrowsecache.prune()

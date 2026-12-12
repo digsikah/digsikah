@@ -3333,6 +3333,9 @@ class SharedFileListResponse(PeerMessage):
     public_shares: Database | None = field(default=None, repr=False)
     buddy_shares: Database | None = field(default=None, repr=False)
     trusted_shares: Database | None = field(default=None, repr=False)
+    # Souldigger: loaded from a file, and when a kept list was saved (D-114)
+    sd_from_disk: bool = field(default=False, repr=False)
+    sd_saved_time: float | None = field(default=None, repr=False)
 
     @staticmethod
     def merge_share_groups(share_groups) -> dict[str, bytes]:

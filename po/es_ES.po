@@ -15209,6 +15209,10 @@ msgstr "_Regalar privilegios…"
 msgid "_Refresh Profile"
 msgstr "_Actualizar el perfil"
 
+#, python-format
+msgid "They can't be reached right now. This is their list from %s."
+msgstr "Ahora mismo no se puede conectar con esta persona. Esta es su lista del %s."
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

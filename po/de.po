@@ -15312,6 +15312,10 @@ msgstr "_Privilegien verschenken …"
 msgid "_Refresh Profile"
 msgstr "Profil _Aktualisieren"
 
+#, python-format
+msgid "They can't be reached right now. This is their list from %s."
+msgstr "Diese Person ist gerade nicht erreichbar. Das ist ihre Liste vom %s."
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

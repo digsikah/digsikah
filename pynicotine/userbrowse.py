@@ -10,6 +10,7 @@ from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from pynicotine import sdbrowsecache
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
@@ -162,7 +163,7 @@ class UserBrowse:
     def request_user_shares(self, username: str) -> None:
 
         if core.users.login_status == UserStatus.OFFLINE:
-            events.emit("shared-file-list-failed", username, is_offline=True)
+            self._list_failed(username, is_offline=True)
             return
 
         core.send_message_to_network_thread(
@@ -199,6 +200,7 @@ class UserBrowse:
                 events.emit_main_thread("shared-file-list-failed", username, disk_error=error)
                 return
 
+            msg.sd_from_disk = True
             events.emit_main_thread("shared-file-list-response", msg)
 
         pool = self._create_task_pool(TaskType.PROCESS)
@@ -549,6 +551,50 @@ class UserBrowse:
             "error": error
         })
 
+    def _list_failed(self, username: str, is_offline: bool = False) -> None:
+        """They can't be reached: show the last list we saw, if it's recent (D-114)."""
+
+        browsed_user = self.users.get(username)
+        saved_time = sdbrowsecache.get_saved_time(username)
+
+        if saved_time is None or browsed_user is None or browsed_user.public_folders or browsed_user.private_folders:
+            events.emit("shared-file-list-failed", username, is_offline)
+            return
+
+        def finish_task(future: Future) -> None:
+
+            try:
+                msg = future.result()
+
+            except Exception as error:  # pylint: disable=broad-except
+                log.add_debug("Cannot load saved list of shared files for %s: %s", (username, error))
+                events.emit_main_thread("shared-file-list-failed", username, is_offline)
+                return
+
+            msg.sd_from_disk = True
+            msg.sd_saved_time = saved_time
+            events.emit_main_thread("shared-file-list-response", msg)
+
+        pool = self._create_task_pool(TaskType.PROCESS)
+        future = pool.submit(self._run_task_parse_disk, username, sdbrowsecache.get_path(username))
+        future.add_done_callback(finish_task)
+
+    def _save_to_cache(self, username: str, browsed_user: BrowsedUser) -> None:
+
+        def finish_task(future: Future) -> None:
+            error = future.exception()
+
+            if error is not None:
+                log.add_debug("Cannot keep list of shared files for %s: %s", (username, error))
+
+        sdbrowsecache.prune()
+        pool = self._create_task_pool(TaskType.THREAD)
+        future = pool.submit(
+            self._run_task_save_disk, sdbrowsecache.get_path(username),
+            browsed_user.public_folders, browsed_user.private_folders
+        )
+        future.add_done_callback(finish_task)
+
     def _peer_connection_error(self, username: str, conn_type: ConnectionType, msgs, is_offline: bool = False) -> None:
 
         if not msgs:
@@ -562,7 +608,7 @@ class UserBrowse:
                 core.send_message_to_network_thread(
                     RemoveAllowedResponse(msg_class=SharedFileListResponse, response_id=username)
                 )
-                events.emit("shared-file-list-failed", username, is_offline)
+                self._list_failed(username, is_offline)
                 break
 
     def _shared_file_list_response(self, msg: SharedFileListResponse) -> None:
@@ -587,6 +633,11 @@ class UserBrowse:
             browsed_user.num_folders = num_folders
             browsed_user.num_files = num_files
             browsed_user.shared_size = shared_size
+
+            local_username = core.users.login_username or config.sections["server"]["login"]
+
+            if not msg.sd_from_disk and username != local_username and num_files:
+                self._save_to_cache(username, browsed_user)
 
         core.send_message_to_network_thread(RemoveAllowedResponse(SharedFileListResponse, username))
 

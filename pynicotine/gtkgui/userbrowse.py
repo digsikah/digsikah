@@ -7,6 +7,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
+import time
 
 from collections import Counter
 
@@ -1107,6 +1108,14 @@ class UserBrowse:
                 self.sd_state.show_empty(
                     _("Their list is empty"),
                     _("Either they aren't sharing anything, or they share it only with some people."))
+
+        if msg.sd_saved_time is not None and not is_empty:
+            # They can't be reached: this is the list we kept (D-114)
+            self.info_bar.show_info_message(
+                _("They can't be reached right now. This is their list from %s.")
+                % time.strftime("%x", time.localtime(msg.sd_saved_time))
+            )
+            self.retry_button.set_visible(True)
 
         if is_empty and self.sd_page_stack is None:
             self.info_bar.show_info_message(

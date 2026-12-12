@@ -15269,6 +15269,10 @@ msgstr "_Oparitu pribilegioak…"
 msgid "_Refresh Profile"
 msgstr "_Freskatu profila"
 
+#, python-format
+msgid "They can't be reached right now. This is their list from %s."
+msgstr "Une honetan ezin da harekin konektatu. Hau da bere zerrenda (%s)."
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."
