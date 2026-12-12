@@ -39,6 +39,7 @@ from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -82,6 +83,7 @@ class Searches(IconNotebook):
         )
 
         self.sd_search_home = None  # before the first search (D-361)
+        sdlayout.connect_compact(self.on_compact_changed)
         self.page = window.search_page
         self.page.id = "search"
         self.toolbar = window.search_toolbar
@@ -706,6 +708,15 @@ class Searches(IconNotebook):
         while self.search_combobox.get_num_items() > core.search.SEARCH_HISTORY_LIMIT:
             self.search_combobox.remove_pos(-1)
 
+    # In a narrow window, the less useful columns of the results step aside (D-421)
+    COMPACT_HIDDEN_COLUMNS = ("size",)
+
+    def on_compact_changed(self, is_compact, pages=None):
+
+        for page in pages or self.pages.values():
+            if page.sd_albums:
+                page.tree_view.set_compact_hidden(self.COMPACT_HIDDEN_COLUMNS, is_compact)
+
     def create_page(self, token, text, mode=None, mode_label=None, room_name=None, users=None,
                     show_page=True):
 
@@ -715,6 +726,7 @@ class Searches(IconNotebook):
             self.pages[token] = page = Search(
                 self, text=text, token=token, mode=mode, mode_label=mode_label,
                 room_name=room_name, users=users, show_page=show_page)
+            self.on_compact_changed(sdlayout.is_compact(), pages=(page,))
         else:
             mode_label = page.mode_label
 
