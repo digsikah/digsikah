@@ -15418,6 +15418,12 @@ msgstr "Utiliser le paramètre système"
 msgid "Copied"
 msgstr "Copié"
 
+msgid "Go to the message that mentions you"
+msgstr "Aller au message qui vous mentionne"
+
+msgid "Go to the newest messages"
+msgstr "Aller aux messages les plus récents"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

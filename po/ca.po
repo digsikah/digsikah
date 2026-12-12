@@ -15162,6 +15162,12 @@ msgstr "Fes servir la configuració del sistema"
 msgid "Copied"
 msgstr "Copiat"
 
+msgid "Go to the message that mentions you"
+msgstr "Ves al missatge que t'esmenta"
+
+msgid "Go to the newest messages"
+msgstr "Ves als missatges més nous"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

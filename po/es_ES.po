@@ -15243,6 +15243,12 @@ msgstr "Usar la configuración del sistema"
 msgid "Copied"
 msgstr "Copiado"
 
+msgid "Go to the message that mentions you"
+msgstr "Ir al mensaje que te menciona"
+
+msgid "Go to the newest messages"
+msgstr "Ir a los mensajes más nuevos"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

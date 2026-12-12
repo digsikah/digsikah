@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 20:11+0000\n"
+"POT-Creation-Date: 2026-12-12 20:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3954,11 +3954,11 @@ msgstr ""
 msgid "%s ago"
 msgstr ""
 
-#: pynicotine/gtkgui/sdbell.py:36 pynicotine/gtkgui/widgets/textview.py:618
+#: pynicotine/gtkgui/sdbell.py:36 pynicotine/gtkgui/widgets/textview.py:630
 msgid "Today"
 msgstr ""
 
-#: pynicotine/gtkgui/sdbell.py:39 pynicotine/gtkgui/widgets/textview.py:621
+#: pynicotine/gtkgui/sdbell.py:39 pynicotine/gtkgui/widgets/textview.py:633
 msgid "Yesterday"
 msgstr ""
 
@@ -10443,6 +10443,14 @@ msgid ""
 "%(room)s?"
 msgstr ""
 
+#: pynicotine/gtkgui/widgets/sdchatarrows.py:45
+msgid "Go to the message that mentions you"
+msgstr ""
+
+#: pynicotine/gtkgui/widgets/sdchatarrows.py:49
+msgid "Go to the newest messages"
+msgstr ""
+
 #: pynicotine/gtkgui/widgets/sdcopy.py:21
 msgid "Copied"
 msgstr ""
@@ -10493,39 +10501,39 @@ msgstr ""
 msgid "Find Next Match"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/textview.py:624
+#: pynicotine/gtkgui/widgets/textview.py:636
 msgid "Monday"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/textview.py:624
+#: pynicotine/gtkgui/widgets/textview.py:636
 msgid "Tuesday"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/textview.py:624
+#: pynicotine/gtkgui/widgets/textview.py:636
 msgid "Wednesday"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/textview.py:624
+#: pynicotine/gtkgui/widgets/textview.py:636
 msgid "Thursday"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/textview.py:624
+#: pynicotine/gtkgui/widgets/textview.py:636
 msgid "Friday"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/textview.py:624
+#: pynicotine/gtkgui/widgets/textview.py:636
 msgid "Saturday"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/textview.py:625
+#: pynicotine/gtkgui/widgets/textview.py:637
 msgid "Sunday"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/textview.py:767
+#: pynicotine/gtkgui/widgets/textview.py:779
 msgid "Automatic message"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/textview.py:826
+#: pynicotine/gtkgui/widgets/textview.py:838
 msgid "--- old messages above ---"
 msgstr ""
 

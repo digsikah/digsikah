@@ -15293,6 +15293,12 @@ msgstr "Erabili sistemaren ezarpena"
 msgid "Copied"
 msgstr "Kopiatuta"
 
+msgid "Go to the message that mentions you"
+msgstr "Joan aipatzen zaituen mezura"
+
+msgid "Go to the newest messages"
+msgstr "Joan mezu berrienetara"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

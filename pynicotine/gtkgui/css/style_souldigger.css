@@ -2014,3 +2014,31 @@ image.sd-settings-row-icon { color: var(--sd-t0); -gtk-icon-size: 16px; }
 .sd-copied-toast image {
   color: var(--sd-accent);
 }
+
+/* D-459: the round arrows of a chat, floating at the bottom right, as Unigram's ChatHistoryArrows */
+button.sd-chat-arrow {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 18px;
+  background-color: var(--sd-fly);
+  border: 1px solid var(--sd-card-stroke);
+  box-shadow: var(--sd-e1);
+  font-weight: 600;
+}
+
+button.sd-chat-arrow:hover {
+  background-color: var(--sd-card);
+}
+
+.sd-chat-arrow-count {
+  min-width: 16px;
+  min-height: 16px;
+  margin: -10px -10px 0 0;
+  padding: 0 4px;
+  border-radius: 8px;
+  background-color: var(--sd-accent);
+  color: var(--sd-onA);
+  font-size: 12px;
+  font-weight: 600;
+}

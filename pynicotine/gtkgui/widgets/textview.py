@@ -487,6 +487,10 @@ class ChatView(TextView):
         self.sd_columns = True
         self._update_sd_tag_colors()
 
+        # D-459: «go to the end» and «@» arrows when you've scrolled up to read
+        from pynicotine.gtkgui.widgets.sdchatarrows import ChatArrows
+        self.sd_arrows = ChatArrows(self)
+
     def _on_sd_width_changed(self, adjustment, *_args):
 
         # Not while GTK lays out the text view: changing a margin then aborts the program
@@ -559,6 +563,10 @@ class ChatView(TextView):
 
     def _sd_insert(self, line, message_type, message, prepend=False):
 
+        arrows = getattr(self, "sd_arrows", None)
+        was_at_bottom = arrows is None or prepend or message_type == MessageType.LOCAL or arrows.is_at_bottom()
+        mention_line = None
+
         self._insert_line(line, prepend=prepend)
 
         if message_type == MessageType.HILITE and self._sd_mentions_you(message):
@@ -571,6 +579,10 @@ class ChatView(TextView):
                 end_iter.forward_to_line_end()
 
             self.textbuffer.apply_tag(self.sd_mention_tag, start_iter, end_iter)
+            mention_line = line_number
+
+        if not was_at_bottom:
+            arrows.message_added(was_at_bottom, mention_line)
 
     @staticmethod
     def _sd_get_time(timestamp, timestamp_string):
@@ -903,6 +915,9 @@ class ChatView(TextView):
     def clear(self):
         super().clear()
         self.user_tags.clear()
+
+        if getattr(self, "sd_arrows", None) is not None:
+            self.sd_arrows.clear()
 
     def get_room_tag(self, room_name):
         return self.create_tag("urlcolor", primary_callback=self.room_name_event, callback_arg=room_name)
