@@ -1622,7 +1622,7 @@ msgstr "Niemand"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:346
 msgid "People in your groups"
-msgstr "Leute aus deinen Gruppen"
+msgstr "Benutzer aus deinen Gruppen"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:351
 #: pynicotine/gtkgui/dialogs/preferences.py:1161
@@ -3682,7 +3682,7 @@ msgstr ""
 #: pynicotine/gtkgui/myshares.py:1661 pynicotine/gtkgui/sdgroups.py:131
 #: pynicotine/gtkgui/sdprofile.py:1480
 msgid "People"
-msgstr "Personen"
+msgstr "Benutzer"
 
 #: pynicotine/gtkgui/myshares.py:1661
 msgid "Groups"
@@ -3700,7 +3700,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:1721 pynicotine/gtkgui/sdusers.py:668
 msgid "Person"
-msgstr "Person"
+msgstr "Benutzer"
 
 #: pynicotine/gtkgui/myshares.py:1722
 msgid "What they can access"
@@ -3797,7 +3797,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:2035
 msgid "Automatically accept people in your groups"
-msgstr "Personen aus deinen Gruppen automatisch akzeptieren"
+msgstr "Benutzer aus deinen Gruppen automatisch akzeptieren"
 
 #: pynicotine/gtkgui/myshares.py:2036
 msgid ""
@@ -4035,7 +4035,7 @@ msgstr "offline"
 
 #: pynicotine/gtkgui/privatechat.py:519
 msgid "Show the person's details"
-msgstr "Steckbrief der Person anzeigen"
+msgstr "Steckbrief des Benutzers anzeigen"
 
 #: pynicotine/gtkgui/privatechat.py:559 pynicotine/gtkgui/sdchat.py:937
 msgid "View profile"
@@ -4224,12 +4224,12 @@ msgstr "Zuletzt durchsucht"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:121
 msgid "Forget the people you browsed lately"
-msgstr "Zuletzt durchsuchte Personen vergessen"
+msgstr "Zuletzt durchsuchte Benutzer vergessen"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:129
 #: pynicotine/gtkgui/sdimportdialog.py:242 pynicotine/gtkgui/sdsettings.py:651
 msgid "People you follow"
-msgstr "Personen, denen du folgst"
+msgstr "Benutzer, denen du folgst"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:137 pynicotine/gtkgui/userbrowse.py:141
 msgid "Saved lists"
@@ -4310,7 +4310,7 @@ msgstr "Räume"
 
 #: pynicotine/gtkgui/sdchat.py:267
 msgid "Search people"
-msgstr "Personen suchen"
+msgstr "Benutzer suchen"
 
 #: pynicotine/gtkgui/sdchat.py:267
 msgid "Search rooms"
@@ -4319,7 +4319,7 @@ msgstr "Räume suchen"
 #: pynicotine/gtkgui/sdchat.py:335
 #, python-format
 msgid "%s people"
-msgstr "%s Personen"
+msgstr "%s Benutzer"
 
 #: pynicotine/gtkgui/sdchat.py:363
 msgid "The list of rooms shows up when you're connected."
@@ -4774,7 +4774,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py:224
 msgid "People with similar tastes"
-msgstr "Leute mit ähnlichem Geschmack"
+msgstr "Benutzer mit ähnlichem Geschmack"
 
 #: pynicotine/gtkgui/sddiscover.py:238
 msgid ""
@@ -4822,7 +4822,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py:649
 msgid "Looking for people…"
-msgstr "Leute werden gesucht…"
+msgstr "Benutzer werden gesucht…"
 
 #: pynicotine/gtkgui/sddiscover.py:650
 msgid ""
@@ -5020,7 +5020,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdgroups.py:140
 msgid "Add person…"
-msgstr "Person hinzufügen…"
+msgstr "Benutzer hinzufügen…"
 
 #: pynicotine/gtkgui/sdgroups.py:177
 msgid "New group"
@@ -5061,7 +5061,7 @@ msgstr[1] ""
 #: pynicotine/gtkgui/sdgroups.py:245
 #, python-format
 msgid "Add person to “%s”"
-msgstr "Person zu „%s“ hinzufügen"
+msgstr "Benutzer zu „%s“ hinzufügen"
 
 #: pynicotine/gtkgui/sdgroups.py:246
 msgid "Enter their username:"
@@ -6524,7 +6524,7 @@ msgstr "Für immer gesperrt mit „Ich will seine Nachrichten nicht sehen“"
 
 #: pynicotine/gtkgui/sdimportdialog.py:257
 msgid "People you don't share with"
-msgstr "Leute, mit denen du nicht teilst"
+msgstr "Benutzer, mit denen du nicht teilst"
 
 #: pynicotine/gtkgui/sdimportdialog.py:257
 msgid "Banned forever with “Can't download anything from me”"
@@ -7156,7 +7156,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:855 pynicotine/gtkgui/sdsettings.py:549
 msgid "People I follow"
-msgstr "Leute, denen ich folge"
+msgstr "Benutzer, denen ich folge"
 
 #: pynicotine/gtkgui/sdprofile.py:855
 msgid "Only me"
@@ -7456,7 +7456,7 @@ msgstr "Ohne Genre-Tag"
 
 #: pynicotine/gtkgui/sdprofile.py:1642
 msgid "Find people who like it"
-msgstr "Leute finden, die das mögen"
+msgstr "Benutzer finden, die das mögen"
 
 #: pynicotine/gtkgui/sdprofile.py:1646
 msgid "From the genre tag of the files."
@@ -8143,7 +8143,7 @@ msgstr "Niemand"
 
 #: pynicotine/gtkgui/sdsettings.py:550
 msgid "People in my groups"
-msgstr "Personen aus meinen Gruppen"
+msgstr "Benutzer aus meinen Gruppen"
 
 #: pynicotine/gtkgui/sdsettings.py:551
 msgid "While downloading"
@@ -8455,7 +8455,7 @@ msgstr "Alle löschen"
 
 #: pynicotine/gtkgui/sdsettings.py:653
 msgid "Check for new folders from people you follow"
-msgstr "Nach neuen Ordnern der Personen suchen, denen du folgst"
+msgstr "Nach neuen Ordnern der Benutzer suchen, denen du folgst"
 
 #: pynicotine/gtkgui/sdsettings.py:654
 msgid ""
@@ -8538,7 +8538,7 @@ msgstr "Die Liste rechts zeigt immer, wer im Raum ist"
 
 #: pynicotine/gtkgui/sdsettings.py:682
 msgid "Only people I follow"
-msgstr "Nur Leute, denen ich folge"
+msgstr "Nur Benutzer, denen ich folge"
 
 #: pynicotine/gtkgui/sdsettings.py:684
 msgid "Hide messages with filtered words"
@@ -9505,7 +9505,7 @@ msgstr "abwesend"
 
 #: pynicotine/gtkgui/sdusers.py:937
 msgid "Enter the username of the person you want to follow."
-msgstr "Gib den Benutzernamen der Person ein, der du folgen willst."
+msgstr "Gib den Namen des Benutzers ein, dem du folgen willst."
 
 #: pynicotine/gtkgui/sdusers.py:938
 msgid "_Follow"
@@ -9872,7 +9872,7 @@ msgstr "_Alle"
 
 #: pynicotine/gtkgui/search.py:97
 msgid "_People I follow"
-msgstr "_Leute, denen ich folge"
+msgstr "_Benutzer, denen ich folge"
 
 #: pynicotine/gtkgui/search.py:98
 msgid "In a _room"

@@ -1063,7 +1063,7 @@ msgstr "Amaga els usuaris de la sala"
 
 #: pynicotine/gtkgui/chatrooms.py:1613 pynicotine/gtkgui/ui/chatrooms.ui:106
 msgid "Show Room Users"
-msgstr "Mostra la gent de la sala"
+msgstr "Mostra els usuaris de la sala"
 
 #: pynicotine/gtkgui/chatrooms.py:1631
 #, python-format
@@ -1224,7 +1224,7 @@ msgstr "Envia un missatge"
 
 #: pynicotine/gtkgui/dialogs/chathistory.py:284
 msgid "Enter the name of the user you want to message:"
-msgstr "Escriu el nom de la persona a qui vols escriure:"
+msgstr "Escriu el nom de l'usuari a qui vols escriure:"
 
 #: pynicotine/gtkgui/dialogs/chathistory.py:302
 #: pynicotine/gtkgui/privatechat.py:623
@@ -1607,7 +1607,7 @@ msgstr "Ningú"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:346
 msgid "People in your groups"
-msgstr "gent dels teus grups"
+msgstr "usuaris dels teus grups"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:351
 #: pynicotine/gtkgui/dialogs/preferences.py:1161
@@ -3651,7 +3651,7 @@ msgstr ""
 #: pynicotine/gtkgui/myshares.py:1661 pynicotine/gtkgui/sdgroups.py:131
 #: pynicotine/gtkgui/sdprofile.py:1480
 msgid "People"
-msgstr "Persones"
+msgstr "Usuaris"
 
 #: pynicotine/gtkgui/myshares.py:1661
 msgid "Groups"
@@ -3668,7 +3668,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:1721 pynicotine/gtkgui/sdusers.py:668
 msgid "Person"
-msgstr "Persona"
+msgstr "Usuari"
 
 #: pynicotine/gtkgui/myshares.py:1722
 msgid "What they can access"
@@ -3764,7 +3764,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:2035
 msgid "Automatically accept people in your groups"
-msgstr "Accepta automàticament la gent dels teus grups"
+msgstr "Accepta automàticament els usuaris dels teus grups"
 
 #: pynicotine/gtkgui/myshares.py:2036
 msgid ""
@@ -4000,7 +4000,7 @@ msgstr "no hi és"
 
 #: pynicotine/gtkgui/privatechat.py:519
 msgid "Show the person's details"
-msgstr "Mostra la fitxa de la persona"
+msgstr "Mostra la fitxa de l'usuari"
 
 #: pynicotine/gtkgui/privatechat.py:559 pynicotine/gtkgui/sdchat.py:937
 msgid "View profile"
@@ -4189,12 +4189,12 @@ msgstr "Navegats fa poc"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:121
 msgid "Forget the people you browsed lately"
-msgstr "Oblida la gent que has navegat fa poc"
+msgstr "Oblida els usuaris que has navegat fa poc"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:129
 #: pynicotine/gtkgui/sdimportdialog.py:242 pynicotine/gtkgui/sdsettings.py:651
 msgid "People you follow"
-msgstr "Gent que segueixes"
+msgstr "Usuaris que segueixes"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:137 pynicotine/gtkgui/userbrowse.py:141
 msgid "Saved lists"
@@ -4275,7 +4275,7 @@ msgstr "Sales"
 
 #: pynicotine/gtkgui/sdchat.py:267
 msgid "Search people"
-msgstr "Cerca persones"
+msgstr "Cerca usuaris"
 
 #: pynicotine/gtkgui/sdchat.py:267
 msgid "Search rooms"
@@ -4284,7 +4284,7 @@ msgstr "Cerca sales"
 #: pynicotine/gtkgui/sdchat.py:335
 #, python-format
 msgid "%s people"
-msgstr "%s persones"
+msgstr "%s usuaris"
 
 #: pynicotine/gtkgui/sdchat.py:363
 msgid "The list of rooms shows up when you're connected."
@@ -4733,7 +4733,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py:224
 msgid "People with similar tastes"
-msgstr "Gent amb gustos semblants"
+msgstr "Usuaris amb gustos semblants"
 
 #: pynicotine/gtkgui/sddiscover.py:238
 msgid ""
@@ -4777,7 +4777,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py:649
 msgid "Looking for people…"
-msgstr "Buscant gent…"
+msgstr "Buscant usuaris…"
 
 #: pynicotine/gtkgui/sddiscover.py:650
 msgid ""
@@ -4972,7 +4972,7 @@ msgstr "Res encara. Posa un candau a «Fitxers i candaus» i tria aquest grup."
 
 #: pynicotine/gtkgui/sdgroups.py:140
 msgid "Add person…"
-msgstr "Afegeix una persona…"
+msgstr "Afegeix un usuari…"
 
 #: pynicotine/gtkgui/sdgroups.py:177
 msgid "New group"
@@ -5013,7 +5013,7 @@ msgstr[1] ""
 #: pynicotine/gtkgui/sdgroups.py:245
 #, python-format
 msgid "Add person to “%s”"
-msgstr "Afegeix una persona a «%s»"
+msgstr "Afegeix un usuari a «%s»"
 
 #: pynicotine/gtkgui/sdgroups.py:246
 msgid "Enter their username:"
@@ -6452,7 +6452,7 @@ msgstr "Vetats per sempre amb «No vull veure els seus missatges»"
 
 #: pynicotine/gtkgui/sdimportdialog.py:257
 msgid "People you don't share with"
-msgstr "Gent amb qui no comparteixes"
+msgstr "Usuaris amb qui no comparteixes"
 
 #: pynicotine/gtkgui/sdimportdialog.py:257
 msgid "Banned forever with “Can't download anything from me”"
@@ -7078,7 +7078,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:855 pynicotine/gtkgui/sdsettings.py:549
 msgid "People I follow"
-msgstr "Gent que segueixo"
+msgstr "Usuaris que segueixo"
 
 #: pynicotine/gtkgui/sdprofile.py:855
 msgid "Only me"
@@ -7378,7 +7378,7 @@ msgstr "Sense etiqueta de gènere"
 
 #: pynicotine/gtkgui/sdprofile.py:1642
 msgid "Find people who like it"
-msgstr "Troba gent a qui agrada"
+msgstr "Troba usuaris a qui agrada"
 
 #: pynicotine/gtkgui/sdprofile.py:1646
 msgid "From the genre tag of the files."
@@ -8049,7 +8049,7 @@ msgstr "Ningú"
 
 #: pynicotine/gtkgui/sdsettings.py:550
 msgid "People in my groups"
-msgstr "La gent dels meus grups"
+msgstr "Els usuaris dels meus grups"
 
 #: pynicotine/gtkgui/sdsettings.py:551
 msgid "While downloading"
@@ -8358,7 +8358,7 @@ msgstr "Esborra'ls tots"
 
 #: pynicotine/gtkgui/sdsettings.py:653
 msgid "Check for new folders from people you follow"
-msgstr "Busca les carpetes noves de la gent que segueixes"
+msgstr "Busca les carpetes noves dels usuaris que segueixes"
 
 #: pynicotine/gtkgui/sdsettings.py:654
 msgid ""
@@ -8439,7 +8439,7 @@ msgstr "La llista de la dreta sempre diu qui hi ha a la sala"
 
 #: pynicotine/gtkgui/sdsettings.py:682
 msgid "Only people I follow"
-msgstr "Només la gent que segueixo"
+msgstr "Només els usuaris que segueixo"
 
 #: pynicotine/gtkgui/sdsettings.py:684
 msgid "Hide messages with filtered words"
@@ -9387,7 +9387,7 @@ msgstr "absent"
 
 #: pynicotine/gtkgui/sdusers.py:937
 msgid "Enter the username of the person you want to follow."
-msgstr "Escriu el nom d'usuari de la persona que vols seguir."
+msgstr "Escriu el nom de l'usuari que vols seguir."
 
 #: pynicotine/gtkgui/sdusers.py:938
 msgid "_Follow"
@@ -9751,7 +9751,7 @@ msgstr "_Tothom"
 
 #: pynicotine/gtkgui/search.py:97
 msgid "_People I follow"
-msgstr "Gent que _segueixo"
+msgstr "Usuaris que _segueixo"
 
 #: pynicotine/gtkgui/search.py:98
 msgid "In a _room"
