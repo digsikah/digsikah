@@ -353,8 +353,8 @@ class UsersView:
         self.list_box.connect("row-activated", self.on_row_activated)
 
         self.empty_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER,
-                                 halign=Gtk.Align.CENTER, vexpand=True, margin_top=48, margin_bottom=48, margin_start=24,
-                                 margin_end=24)
+                                 halign=Gtk.Align.CENTER, vexpand=True, margin_top=48, margin_bottom=48,
+                                 margin_start=24, margin_end=24)
         self.empty_icon = Gtk.Image(icon_name="sd-users-symbolic")
         add_css_class(self.empty_icon, "sd-empty-icon")
         self.empty_title = _label(css_classes=("sd-empty-title",), xalign=0.5, ellipsize=False, wrap=True)
