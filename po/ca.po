@@ -15216,6 +15216,21 @@ msgstr "Què ha canviat a les últimes versions"
 msgid "See what's new"
 msgstr "Mira les novetats"
 
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Shift"
+msgstr "Maj"
+
+msgid "Space"
+msgstr "Espai"
+
+msgid "Tab"
+msgstr "Tab"
+
+msgid "Del"
+msgstr "Supr"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

@@ -74,6 +74,7 @@ def show_if_updated(application):
 
     WhatsNewDialog(application, [item for items in unseen for item in items]).present()
     mark_seen()
+    config.write_configuration()  # Seen even if Souldigger doesn't close normally
 
 
 class WhatsNewDialog(Dialog):

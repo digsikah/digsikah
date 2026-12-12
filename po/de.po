@@ -15394,6 +15394,21 @@ msgstr "Was sich in den letzten Versionen geändert hat"
 msgid "See what's new"
 msgstr "Neuigkeiten ansehen"
 
+msgid "Ctrl"
+msgstr "Strg"
+
+msgid "Shift"
+msgstr "Umschalt"
+
+msgid "Space"
+msgstr "Leertaste"
+
+msgid "Tab"
+msgstr "Tab"
+
+msgid "Del"
+msgstr "Entf"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

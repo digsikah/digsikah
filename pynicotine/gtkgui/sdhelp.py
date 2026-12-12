@@ -17,6 +17,38 @@ from pynicotine.utils import humanize
 from pynicotine.utils import open_uri
 
 
+
+def _get_key_names():
+    """The names on the keys, as Windows writes them in each language (D-449)."""
+
+    return {
+        # TRANSLATORS: The Ctrl key, as printed on keyboards in your language
+        "Ctrl": _("Ctrl"),
+        # TRANSLATORS: The Shift key, as printed on keyboards in your language (short)
+        "Shift": _("Shift"),
+        # TRANSLATORS: The space bar, as Windows names it in shortcuts
+        "Space": _("Space"),
+        # TRANSLATORS: The Tab key
+        "Tab": _("Tab"),
+        # TRANSLATORS: The Delete key, as printed on keyboards in your language (short)
+        "Del": _("Del")
+    }
+
+
+def _keycaps(shortcut):
+    """A shortcut drawn as keys, one box per key (D-449), as PowerToys' ShortcutControl."""
+
+    key_names = _get_key_names()
+    box = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
+    box.set_size_request(160, -1)
+
+    for key in shortcut.split("+"):
+        key_label = Gtk.Label(label=key_names.get(key, key))
+        add_css_class(key_label, "sd-keycap")
+        box.append(key_label)
+
+    return box
+
 def _label(text, css_class=None, wrap=True, **kwargs):
 
     label = Gtk.Label(label=text, xalign=0, wrap=wrap, max_width_chars=70, **kwargs)
@@ -315,7 +347,7 @@ def get_topics():
             ("Ctrl+W", _("Close the search or chat tab")),
             ("Ctrl+Tab", _("Next tab: searches, people in Browse, conversations")),
             ("Ctrl+Shift+Tab", _("Previous tab")),
-            ("Delete", _("Remove what you've selected from the list (Transfers)")),
+            ("Del", _("Remove what you've selected from the list (Transfers)")),
             ("Ctrl+Z", _("Undo what you just removed (Transfers)")),
             ("Ctrl+Space", _("Play or pause (if you have the small player on)")),
             ("Ctrl+Shift+A", _("Switch between away and online")),
@@ -446,9 +478,7 @@ class HelpDialog:
                     if topic_id == "shortcuts":
                         item = Gtk.Box(spacing=12)
                         add_css_class(item, "sd-help-item")
-                        key_label = _label(item_title, "sd-help-key", wrap=False)
-                        key_label.set_size_request(120, -1)
-                        item.append(key_label)
+                        item.append(_keycaps(item_title))
                         item.append(_label(item_text))
                     else:
                         item.append(_label(item_title, "sd-wizard-field-title"))

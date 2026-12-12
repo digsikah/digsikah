@@ -2042,3 +2042,15 @@ button.sd-chat-arrow:hover {
   font-size: 12px;
   font-weight: 600;
 }
+
+/* D-449: shortcuts drawn as keys in Help, one box per key, as PowerToys' ShortcutControl */
+.sd-keycap {
+  min-width: 16px;
+  padding: 2px 8px;
+  border: 1px solid var(--sd-card-stroke);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background-color: var(--sd-card);
+  color: var(--sd-t00);
+  font-weight: 600;
+}

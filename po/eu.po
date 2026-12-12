@@ -15347,6 +15347,21 @@ msgstr "Zer aldatu den azken bertsioetan"
 msgid "See what's new"
 msgstr "Ikusi berritasunak"
 
+msgid "Ctrl"
+msgstr "Ktrl"
+
+msgid "Shift"
+msgstr "Maius"
+
+msgid "Space"
+msgstr "Zuriunea"
+
+msgid "Tab"
+msgstr "Tab"
+
+msgid "Del"
+msgstr "Ezab"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."
