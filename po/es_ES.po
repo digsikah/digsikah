@@ -437,7 +437,7 @@ msgstr "Examinar los _compartidos de amigos de confianza"
 
 #: pynicotine/gtkgui/application.py:381 pynicotine/gtkgui/application.py:454
 msgid "_Rescan Shares"
-msgstr "_Reescanear compartidos"
+msgstr "_Volver a escanear las carpetas compartidas"
 
 #: pynicotine/gtkgui/application.py:382 pynicotine/gtkgui/application.py:456
 msgid "Configure _Shares"
@@ -2497,7 +2497,7 @@ msgstr "Desconectar"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:38
 msgid "Rescan Shares"
-msgstr "Reescanear compartidos"
+msgstr "Volver a escanear las carpetas compartidas"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:41
 msgid "Confirm Quit"
@@ -3269,7 +3269,7 @@ msgstr "Falló el reescaneo"
 
 #: pynicotine/gtkgui/mainwindow.py:1423
 msgid "Shares not updated"
-msgstr "Compartidos sin actualizar"
+msgstr "Carpetas compartidas sin actualizar"
 
 #: pynicotine/gtkgui/mainwindow.py:1424
 msgid "Click to see why, in Shared folders"
@@ -13050,7 +13050,7 @@ msgstr "Lista de compartidos"
 
 #: pynicotine/plugins/core_commands/__init__.py:223
 msgid "Rescan shares"
-msgstr "Reescanear los compartidos"
+msgstr "Volver a escanear las carpetas compartidas"
 
 #: pynicotine/plugins/core_commands/__init__.py:230
 msgid "Start global file search"

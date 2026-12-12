@@ -213,6 +213,10 @@ class SouldiggerChrome:
             _("Reconnecting…") if connecting else
             _("You're not connected. Searches, chats and transfers will continue when you connect."))
 
+        if is_offline:
+            # The status bar says the same as the strip: «Reconnecting…» while it tries, not «Disconnected»
+            self.window.user_status_label.set_text(_("Reconnecting…") if connecting else _("Disconnected"))
+
         # The first row of the section keeps 12 px under the strip, and 20 px under the tabs without it
         self.window.notebook.widget.set_margin_top(0 if is_offline else NOTEBOOK_MARGIN)
 

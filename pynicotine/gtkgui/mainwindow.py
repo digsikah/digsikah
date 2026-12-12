@@ -1133,6 +1133,10 @@ class MainWindow(Window):
             # B-Win11: «Connectat» / «Desconnectat», as in the status menu of the mockup
             status_text = _("Connected") if status == UserStatus.ONLINE else _("Disconnected")
 
+            if status == UserStatus.OFFLINE and getattr(getattr(self, "sd_chrome", None), "offline_connecting", False):
+                # The same as the strip at the top while it tries again on its own
+                status_text = _("Reconnecting…")
+
         if self.user_status_button.get_tooltip_text() != username:
             # Hide widget to keep tooltips for other widgets visible
             self.user_status_button.set_visible(False)

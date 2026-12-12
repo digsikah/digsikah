@@ -59,6 +59,16 @@ def _label(text, css_class=None, wrap=True, **kwargs):
     return label
 
 
+# An icon for each topic in the sidebar, as the sections of Settings (D-445)
+TOPIC_ICONS = {
+    "soulseek": "sd-users-symbolic", "manners": "sd-person-symbolic", "locks": "sd-lock-symbolic",
+    "search": "sd-search-symbolic", "formats": "sd-music-note-symbolic", "bitrate": "sd-headphones-symbolic",
+    "fakeflac": "sd-checkmark-symbolic", "tags": "sd-edit-symbolic", "ports": "sd-config-connection-symbolic",
+    "privacy": "sd-config-privacy-symbolic", "artists": "sd-heart-symbolic", "shortcuts": "sd-key-symbolic",
+    "glossary": "sd-document-symbolic"
+}
+
+
 def _get_minimum():
     return core.leechrules.get_minimum() if core.leechrules is not None else 0
 
@@ -451,8 +461,11 @@ class HelpDialog:
         self.pages.clear()
 
         for topic_id, title, intro, sections in get_topics():
-            row = Gtk.ListBoxRow(child=_label(title, margin_top=8, margin_bottom=8, margin_start=12,
-                                              margin_end=12))
+            # The same rows as the sidebar of Settings: icon and title
+            label_box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=8)
+            label_box.append(Gtk.Image(icon_name=TOPIC_ICONS.get(topic_id, "sd-info-symbolic")))
+            label_box.append(_label(title, wrap=False))
+            row = Gtk.ListBoxRow(child=label_box)
             row.topic_id = topic_id
             self.sidebar.append(row)
 

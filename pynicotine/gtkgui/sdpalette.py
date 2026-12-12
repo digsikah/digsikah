@@ -94,10 +94,10 @@ class CommandPalette:
                              lambda: application.lookup_action("disconnect").activate()))
 
         commands += [
-            (_("Home"), "sd-home-symbolic", None, "", chrome.on_show_home),
+            (_("Go to %s") % _("Home"), "sd-home-symbolic", None, "", chrome.on_show_home),
             (_("Pause downloads"), "sd-arrow-download-symbolic", None, _("Downloads"), self._pause_downloads),
             (_("Open the downloads folder"), "sd-folder-symbolic", None, "", chrome.on_open_downloads_folder),
-            (_("Wishes"), "sd-star-symbolic", "Ctrl+Shift+W", "", self.window.search.show_wishes),
+            (_("Go to %s") % _("Wishes"), "sd-star-symbolic", "Ctrl+Shift+W", "", self.window.search.show_wishes),
             (_("Rescan shares"), "sd-shared-folder-symbolic", "Ctrl+Shift+R", _("My shares"),
              lambda: application.lookup_action("rescan-shares").activate()),
             # «Light mode» or «Dark mode», as the button at the top says
@@ -106,7 +106,7 @@ class CommandPalette:
             (_("Settings"), "sd-settings-symbolic", "Ctrl+,", "", application.on_preferences),
             (_("Help and shortcuts"), "sd-help-symbolic", "F1", "",
              lambda: application.lookup_action("keyboard-shortcuts").activate()),
-            (_("See what's new"), "sd-star-symbolic", None, "", self._show_whats_new),
+            (_("See what's new"), "sd-sparkle-symbolic", None, "", self._show_whats_new),
             (_("About Souldigger"), "sd-info-symbolic", None, "", application.on_about)
         ]
         return commands

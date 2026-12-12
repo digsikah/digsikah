@@ -40,6 +40,21 @@ def _row(icon_name, title):
     return box, value_label
 
 
+def _tile(icon_name, label):
+    """A button with the icon above a short label, as the tiles of Windows 11's quick settings: long labels
+    wrap to a second line instead of being cut with «…»."""
+
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=4, margin_bottom=4)
+    icon = Gtk.Image(icon_name=icon_name)
+    label_widget = Gtk.Label(label=label, wrap=True, justify=Gtk.Justification.CENTER, lines=2)
+    label_widget.set_ellipsize(3)  # Pango.EllipsizeMode.END, only past the second line
+    box.append(icon)
+    box.append(label_widget)
+    button = Gtk.Button(child=box)
+    button.update_property([Gtk.AccessibleProperty.LABEL], [label])
+    return button, icon, label_widget
+
+
 class QuickAccess:
 
     def __init__(self, application):
@@ -70,17 +85,16 @@ class QuickAccess:
 
         # The quick buttons, two by two, as the tiles of Windows 11's quick settings
         grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
-        self.away_button = Gtk.Button(label=_("Away"))
+        self.away_button, self.away_icon, self.away_label = _tile("sd-person-symbolic", _("Away"))
         self.away_button.connect("clicked", self.on_away)
-        self.pause_button = Gtk.Button(label=_("Pause downloads"))
+        self.pause_button, _icon, _label = _tile("sd-pause-symbolic", _("Pause downloads"))
         self.pause_button.connect("clicked", self.on_pause_downloads)
-        folder_button = Gtk.Button(label=_("Download folder"))
+        folder_button, _icon, _label = _tile("sd-folder-symbolic", _("Download folder"))
         folder_button.connect("clicked", self.on_open_downloads_folder)
-        settings_button = Gtk.Button(label=_("Settings"))
+        settings_button, _icon, _label = _tile("sd-settings-symbolic", _("Settings"))
         settings_button.connect("clicked", self.on_settings)
 
         for index, button in enumerate((self.away_button, self.pause_button, folder_button, settings_button)):
-            button.get_child().set_ellipsize(3)  # Pango.EllipsizeMode.END
             grid.attach(button, index % 2, index // 2, 1, 1)
 
         open_button = Gtk.Button(label=_("Show Souldigger"))
@@ -163,14 +177,21 @@ class QuickAccess:
         from pynicotine.gtkgui import sdhome  # pylint: disable=import-outside-toplevel
 
         status = core.users.login_status
-        self.connection_label.set_label(sdhome.describe_connection())
+        self.connection_label.set_label(sdhome.describe_connection(self.application.window))
         self.downloads_label.set_label(sdhome.describe_transfers(core.downloads))
         self.uploads_label.set_label(sdhome.describe_transfers(core.uploads))
 
         if status == UserStatus.OFFLINE:
-            self.away_button.set_label(_("Connect"))
+            label, icon_name = _("Connect"), "sd-globe-symbolic"
         else:
-            self.away_button.set_label(_("Back online") if status == UserStatus.AWAY else _("Away"))
+            label, icon_name = (_("Back online") if status == UserStatus.AWAY else _("Away")), "sd-person-symbolic"
+
+        # While it already tries again on its own, «Connect» does nothing new (as Home and the strip)
+        self.away_button.set_sensitive(status != UserStatus.OFFLINE or not getattr(
+            getattr(self.application.window, "sd_chrome", None), "offline_connecting", False))
+        self.away_label.set_label(label)
+        self.away_icon.set_from_icon_name(icon_name)
+        self.away_button.update_property([Gtk.AccessibleProperty.LABEL], [label])
 
         self.pause_button.set_sensitive(sdhome.has_downloads_on_their_way())
         return True

@@ -442,7 +442,7 @@ msgstr "Par_courir les partages pour amis de confiance"
 
 #: pynicotine/gtkgui/application.py:381 pynicotine/gtkgui/application.py:454
 msgid "_Rescan Shares"
-msgstr "_Réexaminer mes partages"
+msgstr "_Réanalyser les dossiers partagés"
 
 #: pynicotine/gtkgui/application.py:382 pynicotine/gtkgui/application.py:456
 msgid "Configure _Shares"
@@ -2528,7 +2528,7 @@ msgstr "Se déconnecter"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:38
 msgid "Rescan Shares"
-msgstr "Réanalyser les partages"
+msgstr "Réanalyser les dossiers partagés"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:41
 msgid "Confirm Quit"
@@ -3306,7 +3306,7 @@ msgstr "Échec de la nouvelle analyse"
 
 #: pynicotine/gtkgui/mainwindow.py:1423
 msgid "Shares not updated"
-msgstr "Partages non mis à jour"
+msgstr "Dossiers partagés non mis à jour"
 
 #: pynicotine/gtkgui/mainwindow.py:1424
 msgid "Click to see why, in Shared folders"
@@ -6276,7 +6276,7 @@ msgstr "Passer en absent ou revenir en ligne"
 msgid "Rescan your shares now (it usually happens automatically)"
 msgstr ""
 "Réanalyser vos dossiers partagés maintenant (cela se fait normalement tout "
-"seul)Réanalyser vos partages maintenant (cela se fait normalement tout seul)"
+"seul)"
 
 #: pynicotine/gtkgui/sdhelp.py:358
 msgid "Glossary"
@@ -13219,7 +13219,7 @@ msgstr "Lister les partages"
 
 #: pynicotine/plugins/core_commands/__init__.py:223
 msgid "Rescan shares"
-msgstr "Réexaminer mes partages"
+msgstr "Réanalyser les dossiers partagés"
 
 #: pynicotine/plugins/core_commands/__init__.py:230
 msgid "Start global file search"

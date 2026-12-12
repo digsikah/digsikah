@@ -18,12 +18,16 @@ from pynicotine.utils import human_speed
 REFRESH_TIME = 2  # seconds, only while it's open
 
 
-def describe_connection():
-    """«Connected as víctor», also in the quick access of the tray (D-452)."""
+def describe_connection(window=None):
+    """«Connected as víctor», also in the quick access of the tray (D-452). While it tries again on its own,
+    «Reconnecting…», as the strip at the top of the window and the status bar."""
 
     status = core.users.login_status
 
     if status == UserStatus.OFFLINE:
+        if getattr(getattr(window, "sd_chrome", None), "offline_connecting", False):
+            return _("Reconnecting…")
+
         return _("You're not connected")
 
     if status == UserStatus.AWAY:
@@ -98,11 +102,23 @@ class _Card:
         texts.append(title_label)
         texts.append(self.value_label)
 
-        self.button = Gtk.Button(label=button_label, valign=Gtk.Align.CENTER)
-        self.button.connect("clicked", callback)
-
         row.append(icon)
         row.append(texts)
+
+        if button_label is None:
+            # A place to go: the whole card is clickable, with ›, as the cards of Settings that take you
+            # somewhere (D-338) and Windows 11 Settings
+            chevron = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
+            add_css_class(chevron, "sd-t2")
+            row.append(chevron)
+            self.button = Gtk.Button(child=row)
+            add_css_class(self.button, "sd-settings-link")
+            self.button.connect("clicked", callback)
+            self.widget.append(self.button)
+            return
+
+        self.button = Gtk.Button(label=button_label, valign=Gtk.Align.CENTER)
+        self.button.connect("clicked", callback)
         row.append(self.button)
         self.widget.append(row)
 
@@ -138,12 +154,12 @@ class Home:
         page.append(actions)
 
         self.connection = _Card("sd-globe-symbolic", _("Connection"), _("Connect"), self.on_connect)
-        self.downloads = _Card("sd-arrow-download-symbolic", _("Downloads"), _("Open"),
+        self.downloads = _Card("sd-arrow-download-symbolic", _("Downloads"), None,
                                lambda *_args: self._go_to(window.downloads_page))
-        self.uploads = _Card("sd-arrow-upload-symbolic", _("Uploads"), _("Open"),
+        self.uploads = _Card("sd-arrow-upload-symbolic", _("Uploads"), None,
                              lambda *_args: self._go_to(window.uploads_page))
-        self.wishes = _Card("sd-star-symbolic", _("Wishes"), _("Open"), self.on_wishes)
-        self.requests = _Card("sd-lock-symbolic", _("Access requests"), _("Open"), self.on_requests)
+        self.wishes = _Card("sd-star-symbolic", _("Wishes"), None, self.on_wishes)
+        self.requests = _Card("sd-lock-symbolic", _("Access requests"), None, self.on_requests)
 
         for card in (self.connection, self.downloads, self.uploads, self.wishes, self.requests):
             page.append(card.widget)
@@ -165,9 +181,11 @@ class Home:
     def update(self):
 
         status = core.users.login_status
-        self.connection.set_value(describe_connection())
+        self.connection.set_value(describe_connection(self.window))
 
-        self.connection.button.set_visible(status == UserStatus.OFFLINE)
+        # As the strip at the top: no «Connect» while it's already trying again on its own
+        connecting = getattr(self.window.sd_chrome, "offline_connecting", False)
+        self.connection.button.set_visible(status == UserStatus.OFFLINE and not connecting)
         self.away_button.set_label(_("Back online") if status == UserStatus.AWAY else _("Away"))
         self.away_button.set_sensitive(status != UserStatus.OFFLINE)
 

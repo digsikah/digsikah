@@ -434,7 +434,7 @@ msgstr "Arakatu _konfiantzazkoentzako partekatutakoak"
 
 #: pynicotine/gtkgui/application.py:381 pynicotine/gtkgui/application.py:454
 msgid "_Rescan Shares"
-msgstr "_Eskaneatu berriro partekatutakoak"
+msgstr "_Eskaneatu berriro partekatutako karpetak"
 
 #: pynicotine/gtkgui/application.py:382 pynicotine/gtkgui/application.py:456
 msgid "Configure _Shares"
@@ -2496,7 +2496,7 @@ msgstr "Deskonektatu"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:38
 msgid "Rescan Shares"
-msgstr "Eskaneatu berriro partekatutakoak"
+msgstr "Eskaneatu berriro partekatutako karpetak"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:41
 msgid "Confirm Quit"
@@ -3179,7 +3179,7 @@ msgstr "Interesak"
 #: pynicotine/gtkgui/mainwindow.py:858 pynicotine/gtkgui/sdchrome.py:45
 #: pynicotine/gtkgui/sdtour.py:38 pynicotine/gtkgui/ui/mainwindow.ui:1500
 msgid "My shares"
-msgstr "Nire partekatutakoak"
+msgstr "Partekatutako karpetak"
 
 #: pynicotine/gtkgui/mainwindow.py:1134 pynicotine/gtkgui/sdchrome.py:647
 msgid "Connected"
@@ -3269,7 +3269,7 @@ msgstr "Berriro eskaneatzeak huts egin du"
 
 #: pynicotine/gtkgui/mainwindow.py:1423
 msgid "Shares not updated"
-msgstr "Partekatzeak eguneratu gabe"
+msgstr "Partekatutako karpetak eguneratu gabe"
 
 #: pynicotine/gtkgui/mainwindow.py:1424
 msgid "Click to see why, in Shared folders"
@@ -6223,8 +6223,7 @@ msgstr "Aldatu kanpoan eta konektatuta artean"
 msgid "Rescan your shares now (it usually happens automatically)"
 msgstr ""
 "Eskaneatu berriro partekatutako karpetak orain (normalean automatikoki egiten"
-" da)Eskaneatu berriro partekatutakoak orain (normalean automatikoki egiten "
-"da)"
+" da)"
 
 #: pynicotine/gtkgui/sdhelp.py:358
 msgid "Glossary"
@@ -13124,7 +13123,7 @@ msgstr "Zerrendatu partekatutakoak"
 
 #: pynicotine/plugins/core_commands/__init__.py:223
 msgid "Rescan shares"
-msgstr "Eskaneatu berriro partekatutakoak"
+msgstr "Eskaneatu berriro partekatutako karpetak"
 
 #: pynicotine/plugins/core_commands/__init__.py:230
 msgid "Start global file search"
