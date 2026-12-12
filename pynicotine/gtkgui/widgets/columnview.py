@@ -267,6 +267,7 @@ class ColumnTreeView:
         self.iterators = {}
         self._resize_column = None
         self._resize_start_width = 0
+        self._resize_min_width = 0
         self.has_tree = has_tree
         self.column_index = {}
         self._columns = columns
@@ -546,17 +547,24 @@ class ColumnTreeView:
         """The resizable column whose right line is under the pointer, or None."""
 
         header = self._get_header()
+        titles = self._get_visible_titles()
 
-        for column, title in self._get_visible_titles()[:-1]:
+        for (column, title), (_next_column, next_title) in zip(titles, titles[1:]):
             success, bounds = title.compute_bounds(header)
+            next_success, next_bounds = next_title.compute_bounds(header)
 
-            if not success or not column.get_resizable():
+            if not success or not next_success or not column.get_resizable():
                 continue
 
+            # The line is drawn between two titles, which have margins: measure from the line itself, not
+            # from the end of the title (D-411: the grip missed the line by 8 px and GTK's own, thinner one
+            # took over, which also sorted the column)
             right_edge = bounds.get_x() + bounds.get_width()
+            line_x = (right_edge + next_bounds.get_x()) / 2
 
-            if abs(pos_x - right_edge) <= self.RESIZE_GRIP_WIDTH:
-                return column, int(bounds.get_width())
+            if abs(pos_x - line_x) <= self.RESIZE_GRIP_WIDTH:
+                # The width of the column counts the margins of its title
+                return column, round(bounds.get_width() + next_bounds.get_x() - right_edge)
 
         return None
 
@@ -572,16 +580,30 @@ class ColumnTreeView:
         if index is None:
             return
 
-        for column, title in titles[:index + 1]:
+        header = self._get_header()
+
+        for position, (column, title) in enumerate(titles[:index + 1]):
             if column.get_expand():
-                column.set_fixed_width(title.get_width())
+                # The width of the column counts the margins of its title (the space up to the next title)
+                success, bounds = title.compute_bounds(header)
+                next_success, next_bounds = titles[position + 1][1].compute_bounds(header)
+                width = title.get_width()
+
+                if success and next_success:
+                    width = round(next_bounds.get_x() - bounds.get_x())
+
+                column.set_fixed_width(width)
                 column.set_expand(False)
 
         last_column, _title = titles[-1]
 
         if last_column is not resized_column:
-            # Only its own content as minimum, so it gives way before the list gets wider than the view
-            last_column.set_fixed_width(-1)
+            # Only its own content as minimum, so it gives way before the list gets wider than the view.
+            # A column without a title (the button of each row, «Request access») keeps its width: with only
+            # its content as minimum, the button was cut (D-411)
+            if last_column.get_title():
+                last_column.set_fixed_width(-1)
+
             last_column.set_expand(True)
 
     def on_resize_begin(self, gesture, start_x, _start_y):
@@ -595,16 +617,26 @@ class ColumnTreeView:
         # Claimed: the press doesn't sort the column on the right
         gesture.set_state(Gtk.EventSequenceState.CLAIMED)
         self._resize_column, self._resize_start_width = found
+
+        # Never narrower than its title (D-396), so a title is never cut while dragging
+        title = self._resize_column.get_title() or ""
+        title_width, _title_height = self.widget.create_pango_layout(title).get_pixel_size()
+        self._resize_min_width = max(round(32 * get_ui_scale()), title_width + round(36 * get_ui_scale()))
         self._freeze_widths_for_resize(self._resize_column)
         self._resize_column.set_fixed_width(self._resize_start_width)
 
     def on_resize_update(self, _gesture, offset_x, _offset_y):
 
         if self._resize_column is not None:
-            self._resize_column.set_fixed_width(max(32, round(self._resize_start_width + offset_x)))
+            self._resize_column.set_fixed_width(
+                max(self._resize_min_width, round(self._resize_start_width + offset_x)))
 
     def on_resize_end(self, *_args):
-        self._resize_column = None
+
+        if self._resize_column is not None:
+            # D-411: the widths are kept for the next time (they were only kept while the window was open)
+            self._resize_column = None
+            self.save_columns()
 
     def on_header_motion(self, controller, pos_x, _pos_y):
 
@@ -871,10 +903,10 @@ class ColumnTreeView:
             return False
 
         tooltip_callback = cell.column_data.get("tooltip_callback")
+        value = tooltip_callback(self, row) if tooltip_callback else None
 
-        if tooltip_callback:
-            value = tooltip_callback(self, row)
-        else:
+        if value is None:
+            # No text of its own: the whole text, when it doesn't fit
             value = row.values[self.column_index[cell.column_id]]
 
             if cell.column_data["column_type"] == "text" and isinstance(cell.label, Gtk.Label):

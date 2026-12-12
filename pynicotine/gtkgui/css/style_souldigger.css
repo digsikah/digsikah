@@ -1736,6 +1736,11 @@ label.sd-profile-picture-empty {
     font-size: 64px;
     font-weight: 600;
 }
+/* D-406: editor de la foto del perfil (diàleg «Foto del perfil»). Marc 3:2 fix; fora del marc, enfosquit */
+.sd-crop-area { border-radius: 4px; background-color: var(--sd-row2); }
+.sd-crop-area:focus-visible { outline: 2px solid var(--sd-t0); outline-offset: -2px; }
+.sd-crop-shade { background-color: rgba(0, 0, 0, 0.55); }
+.sd-crop-frame { border: 2px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
 button.sd-profile-picture-button { min-width: 32px; min-height: 32px; padding: 0; border-radius: 4px; background-color: color-mix(in srgb, var(--sd-win) 85%, transparent); }
 button.sd-person-crumb { padding: 0 8px; min-height: 32px; font-size: 20px; font-weight: 400; color: var(--sd-t2); }
 button.sd-person-crumb:hover { color: var(--sd-t0); }
@@ -1871,3 +1876,9 @@ spinner.sd-state-spinner { min-width: 32px; min-height: 32px; color: var(--sd-ac
 
 /* D-408: the shortcut of a menu item goes on the right, apart from the text, as in Windows 11 menus */
 popover.menu modelbutton accelerator { margin-left: 24px; }
+
+/* D-409: the ring of the chosen colour is thin, as in Windows 11 › Personalization › Colors: a gap of the
+   colour of the card and a 1 px line (it was 2 px, «massa gruixut i tosco») */
+button.sd-swatch:hover { box-shadow: 0 0 0 1px var(--sd-l3); }
+button.sd-swatch:checked,
+button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0 0 3px var(--sd-t0); }

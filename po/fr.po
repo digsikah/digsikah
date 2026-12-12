@@ -15095,6 +15095,52 @@ msgstr "_Donner des privilèges…"
 msgid "_Refresh Profile"
 msgstr "_Actualiser le profil"
 
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag to move the picture. Use the mouse wheel to zoom."
+msgstr "Faites glisser pour déplacer la photo. Utilisez la molette de la souris pour zoomer."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Zoom"
+msgstr "Zoom"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag the picture to place it, and zoom in or out. Others will see what's inside the frame."
+msgstr "Faites glisser la photo pour la placer, puis zoomez ou dézoomez. Les autres verront ce qui se trouve dans le cadre."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "This part is small. It may look blurry in your profile."
+msgstr "Cette partie est petite. Elle risque d’être floue dans votre profil."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Choose another picture…"
+msgstr "Choisir une autre photo…"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Profile picture"
+msgstr "Photo du profil"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Souldigger can't open this picture"
+msgstr "Souldigger ne peut pas ouvrir cette photo"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Try a JPG or PNG file."
+msgstr "Essayez avec un fichier JPG ou PNG."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+#, python-format
+msgid "Souldigger saves a copy of %(width)s × %(height)s pixels, so it reaches others quickly. Your file isn't changed."
+msgstr "Souldigger enregistre une copie de %(width)s × %(height)s pixels, pour qu’elle arrive vite aux autres. Votre fichier n’est pas modifié."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "The picture couldn't be saved"
+msgstr "Impossible d’enregistrer la photo"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Check that there's free space on the disk and try again."
+msgstr "Vérifiez qu’il reste de l’espace libre sur le disque, puis réessayez."
+
 #~ msgid "I follow"
 #~ msgstr "Je suis"
 
@@ -17487,3 +17533,6 @@ msgstr "_Actualiser le profil"
 
 #~ msgid "Away Mode"
 #~ msgstr "Mode absent"
+
+msgid "Locked: this person only lets in the people they choose. Ask for access and they decide; if they say yes, it downloads."
+msgstr "Verrouillé : cette personne ne laisse entrer que les personnes qu'elle choisit. Demandez-lui l'accès et elle décide ; si elle accepte, le téléchargement commence."

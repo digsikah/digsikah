@@ -14976,5 +14976,54 @@ msgstr "_Oparitu pribilegioak…"
 msgid "_Refresh Profile"
 msgstr "_Freskatu profila"
 
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag to move the picture. Use the mouse wheel to zoom."
+msgstr "Arrastatu irudia mugitzeko. Erabili saguaren gurpila handitzeko."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Zoom"
+msgstr "Zooma"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag the picture to place it, and zoom in or out. Others will see what's inside the frame."
+msgstr "Arrastatu irudia kokatzeko, eta handitu edo txikitu. Besteek markoaren barruan dagoena ikusiko dute."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "This part is small. It may look blurry in your profile."
+msgstr "Zati hau txikia da. Lausotuta ikus daiteke zure profilean."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Choose another picture…"
+msgstr "Aukeratu beste irudi bat…"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Profile picture"
+msgstr "Profileko irudia"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Souldigger can't open this picture"
+msgstr "Souldigger-ek ezin du irudi hau ireki"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Try a JPG or PNG file."
+msgstr "Saiatu JPG edo PNG fitxategi batekin."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+#, python-format
+msgid "Souldigger saves a copy of %(width)s × %(height)s pixels, so it reaches others quickly. Your file isn't changed."
+msgstr "Souldigger-ek %(width)s × %(height)s pixeleko kopia bat gordetzen du, besteengana azkar irits dadin. Zure fitxategia ez da aldatzen."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "The picture couldn't be saved"
+msgstr "Ezin izan da irudia gorde"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Check that there's free space on the disk and try again."
+msgstr "Egiaztatu diskoan leku librea dagoela eta saiatu berriro."
+
 #~ msgid "I follow"
 #~ msgstr "Jarraitzen ditudanak"
+
+msgid "Locked: this person only lets in the people they choose. Ask for access and they decide; if they say yes, it downloads."
+msgstr "Giltzarrapoarekin: pertsona honek berak aukeratzen dituenak bakarrik uzten ditu sartzen. Eskatu sarbidea eta berak erabakiko du; baietz esaten badu, deskargatuko da."
