@@ -94,6 +94,11 @@ def _get_own_library():
     return artists, albums
 
 
+def _capitalize(name):
+    """Each word with a capital («chase & status» → «Chase & Status»), for a like whose spelling we don't know."""
+    return " ".join(word[:1].upper() + word[1:] for word in name.split())
+
+
 def _create_wrap_box():
     """Chips one after the other, wrapping to the next line (a FlowBox spreads them out)."""
 
@@ -356,8 +361,7 @@ class DiscoverPage:
             chip = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
             add_css_class(chip, "sd-chip")
             # Not among your artists either: at least each word with a capital («chase & status»)
-            chip.append(Gtk.Label(label=names.get(item) or " ".join(word[:1].upper() + word[1:]
-                                                                    for word in item.split())))
+            chip.append(Gtk.Label(label=names.get(item) or _capitalize(item)))
             remove_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Remove"))
             add_css_class(remove_button, "flat")
             add_css_class(remove_button, "sd-chip-remove")
@@ -708,7 +712,9 @@ class DiscoverPage:
                 names = config.sections["souldigger"]["likes_names"]
                 badge.set_text(ngettext("%s of your artists", "%s of your artists", len(matches))
                                % humanize(len(matches)))
-                reason = _("Shares %s") % ", ".join(names.get(like, like) for like in list(matches)[:4])
+                # «Parov Stelar» as on the chips, not «parov stelar» (PC review T7)
+                reason = _("Shares %s") % ", ".join(
+                    names.get(like) or _capitalize(like) for like in list(matches)[:4])
 
             elif num_downloads:
                 badge.set_text(_("Downloads from you"))
@@ -751,11 +757,14 @@ class DiscoverPage:
         self.view_tabs.set_visible(False)
 
         if not has_person:
-            self.person_name.set_text(_("Pick someone on the left"))
-            self.person_reason.set_text(_("You'll see what they have that you don't, and what you have in common."))
+            # The standard empty screen, nothing on top (PC review V5)
+            self.person_name.set_visible(False)
+            self.person_reason.set_visible(False)
             self._fill_folders()
             return
 
+        self.person_name.set_visible(True)
+        self.person_reason.set_visible(True)
         self.person_name.set_text(username)
 
         if username not in self.libraries and username not in self.requested:
@@ -852,7 +861,8 @@ class DiscoverPage:
         username = self.selected_username
 
         if username is None:
-            self._set_empty(self.folders_empty, "", "")
+            self._set_empty(self.folders_empty, _("Pick someone on the left"),
+                            _("You'll see what they have that you don't, and what you have in common."))
             return
 
         if username not in self.libraries:

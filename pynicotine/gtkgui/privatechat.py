@@ -7,6 +7,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from gi.repository import GLib
+from gi.repository import Gtk
 
 from pynicotine.config import config
 from pynicotine.core import core
@@ -394,6 +395,9 @@ class PrivateChat:
                 ("#" + _("_Close Tab"), self.on_close)
             )
 
+        if SOULDIGGER_THEME_ENABLED:
+            self._sd_add_header_actions(header)
+
         self.popup_menu = PopupMenu(self.window.application, self.chat_view.widget, self.on_popup_menu_chat)
         self.popup_menu.add_items(
             ("#" + _("Reply"), self.on_reply_message),
@@ -495,6 +499,36 @@ class PrivateChat:
         menu.actions[_("Copy")].set_enabled(self.chat_view.get_has_selection())
         menu.actions[_("Copy Link")].set_enabled(bool(self.chat_view.get_url_for_current_pos()))
         menu.actions[_("Reply")].set_enabled(bool(self.chat_view.get_message_for_current_pos()[0]))
+
+    def _sd_add_header_actions(self, header):
+        """Profile, Browse and ··· on the right of the header, as on the rows of Users (PC review V4)."""
+
+        for icon_name, tooltip_text, callback in (
+            ("sd-person-symbolic", _("View profile"), lambda *_args: core.userinfo.show_user(self.username)),
+            ("sd-browse-symbolic", _("Browse"), lambda *_args: core.userbrowse.browse_user(self.username))
+        ):
+            button = Gtk.Button(icon_name=icon_name, tooltip_text=tooltip_text, valign=Gtk.Align.CENTER)
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-icon-button")
+            button.connect("clicked", callback)
+            header.append(button)
+
+        more_button = Gtk.Button(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER)
+        add_css_class(more_button, "flat")
+        add_css_class(more_button, "sd-icon-button")
+        more_button.connect("clicked", self._sd_on_header_more_clicked)
+        header.append(more_button)
+
+    def _sd_on_header_more_clicked(self, button):
+
+        self.popup_menu_user_tab.update_model()
+        self.popup_menu_user_tab.toggle_user_items()
+
+        popover = Gtk.PopoverMenu(menu_model=self.popup_menu_user_tab.model, has_arrow=False,
+                                  halign=Gtk.Align.END)
+        popover.set_parent(button)
+        popover.connect("closed", lambda popover: GLib.idle_add(popover.unparent))
+        popover.popup()
 
     def on_popup_menu_user(self, _menu, _widget):
         self.popup_menu_user_tab.toggle_user_items()

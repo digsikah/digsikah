@@ -604,7 +604,7 @@ class Application:
         buttons = [
             ("cancel", _("_No")),
             ("quit", _("_Quit")),
-            ("run_background", _("_Run in Background"))
+            ("run_background", _("_Stay in the tray"))
         ]
 
         OptionDialog(
