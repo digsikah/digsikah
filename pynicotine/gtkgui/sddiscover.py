@@ -33,6 +33,9 @@ TOP_DOWNLOADERS = 15
 SEARCHED_LIKES = 10
 SEARCH_INTERVAL = 45     # seconds between two background searches
 SEARCH_LIFETIME = 60     # seconds a background search keeps collecting answers
+# A popular artist brings thousands of answers in a minute: enough people, then the search stops (PC test, 12-12)
+MAX_USERS_PER_SEARCH = 100
+MAX_PEOPLE = 50
 
 
 def _normalize(name):
@@ -129,6 +132,8 @@ class DiscoverPage:
         self._likes_to_search = []
         self._hidden_searches = {}      # token: like
         self._search_timer_id = None
+        self._merge_timer_id = None
+        self._search_users = {}         # token: usernames that answered
 
         # IconNotebook shows and hides the first child of a page
         self.container = Gtk.Box()
@@ -539,6 +544,7 @@ class DiscoverPage:
             core.search.remove_hidden_search(token)
 
         self._hidden_searches.clear()
+        self._search_users.clear()
         self._likes_to_search.clear()
 
     def _search_next_like(self):
@@ -558,6 +564,8 @@ class DiscoverPage:
 
     def _end_search(self, token):
 
+        self._search_users.pop(token, None)
+
         if self._hidden_searches.pop(token, None) is not None:
             core.search.remove_hidden_search(token)
 
@@ -575,10 +583,28 @@ class DiscoverPage:
         if like is None or username == core.users.login_username:
             return
 
+        users = self._search_users.setdefault(msg.token, set())
+        users.add(username)
+
         num_files = len(msg.public_files) + len(msg.private_files)
         matches = self.artist_matches.setdefault(username, {})
         matches[like] = matches.get(like, 0) + num_files
+
+        if len(users) >= MAX_USERS_PER_SEARCH:
+            # Enough: the network stops reading more answers to it
+            self._hidden_searches.pop(msg.token, None)
+            self._search_users.pop(msg.token, None)
+            core.search.remove_hidden_search(msg.token)
+
+        # The list is redone at most every 2 s, not at each of the hundreds of answers
+        if self._merge_timer_id is None:
+            self._merge_timer_id = GLib.timeout_add(2000, self._on_merge_timer)
+
+    def _on_merge_timer(self):
+
+        self._merge_timer_id = None
         self._merge_people()
+        return False
 
     def _merge_people(self):
         """Everyone found, best first: each of your artists they share counts most, then how much they download
@@ -596,7 +622,12 @@ class DiscoverPage:
             scores[username] = scores.get(username, 0) + min(count, 9)
 
         scores.pop(core.users.login_username, None)
-        self.similar_users = sorted(scores.items(), key=lambda item: -item[1])[:50]
+        ranked = sorted(scores.items(), key=lambda item: -item[1])
+
+        # Those who download from you always keep their place, however many share your artists
+        kept = [item for item in ranked if item[0] in self.downloaders]
+        others = [item for item in ranked if item[0] not in self.downloaders][:max(MAX_PEOPLE - len(kept), 0)]
+        self.similar_users = sorted(kept + others, key=lambda item: -item[1])
 
         if self.similar_users:
             self._nobody_found = False
