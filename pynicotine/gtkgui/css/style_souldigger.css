@@ -1358,6 +1358,15 @@ label.sd-users-name { color: var(--sd-t00); }
 label.sd-users-note { font-style: italic; }
 list.sd-users-list .sd-row-actions button { min-height: 28px; min-width: 28px; padding: 0; }
 list.sd-users-list > row:not(:hover):not(:focus-within) .sd-row-actions { opacity: 0; }
+/* D-381: news of the people you follow */
+.sd-users-news { padding: 8px 12px 12px 12px; }
+label.sd-users-news-title { font-weight: 600; color: var(--sd-t00); }
+flowbox.sd-users-news-list > flowboxchild { padding: 0; }
+button.sd-users-news-item { padding: 6px 8px; border-radius: 4px; }
+button.sd-users-news-item:hover { background-color: var(--sd-hover); }
+image.sd-users-news-icon { color: var(--sd-accent); }
+label.sd-users-news-name { color: var(--sd-t00); }
+label.sd-users-news-count { color: var(--sd-accent); font-size: var(--sd-fs-small); }
 .sd-avatar.sd-avatar-small { min-width: 20px; min-height: 20px; font-size: 11px; }
 image.sd-users-mark { color: var(--sd-accent); }
 image.sd-users-bell { color: var(--sd-t2); -gtk-icon-size: 12px; }

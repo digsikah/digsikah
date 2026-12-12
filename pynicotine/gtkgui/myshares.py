@@ -538,40 +538,8 @@ class MyShares:
         back_button.connect("clicked", self.on_preview_back)
         self.preview_bar.append(back_button)
 
-        path_box = Gtk.Box(spacing=8)
-
-        # As File Explorer and Browse (D-379): show or hide the tree, ← back, ↑ to the folder above,
-        # and a path where each part opens that folder
-        nav_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
-        self.tree_button = Gtk.ToggleButton(icon_name="sd-panel-left-symbolic", active=left_box.get_visible(),
-                                            tooltip_text=_("Show the Folder Tree"))
-        self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back (Alt+Left)"),
-                                      sensitive=False)
-        self.up_button = Gtk.Button(icon_name="sd-arrow-up-symbolic",
-                                    tooltip_text=_("Up to the Folder Above (Alt+Up)"), sensitive=False)
-
-        for button in (self.tree_button, self.back_button, self.up_button):
-            button.add_css_class("flat")
-            button.add_css_class("sd-icon-button")
-            nav_box.append(button)
-
-        self.tree_button.connect("toggled", self.on_tree_toggled)
-        self.back_button.connect("clicked", self.on_back)
-        self.up_button.connect("clicked", self.on_up)
-        Accelerator("<Alt>Left", self.container, self.on_back)
-        Accelerator("<Alt>Up", self.container, self.on_up)
-        Accelerator("BackSpace", self.file_view, self.on_up)
-        path_box.append(nav_box)
-
-        self.crumb_box = Gtk.Box(spacing=0, hexpand=True, valign=Gtk.Align.CENTER)
-        add_css_class(self.crumb_box, "sd-path-bar")
-        path_box.append(self.crumb_box)
-        self.path_hint = _label(_("Tick the boxes to choose more than one"), css_classes=("dim-label",))
-        self.path_hint.set_xalign(1)
-        path_box.append(self.path_hint)
-
-        self.path_hint.set_visible(False)  # not in the mockup; the checkboxes say it
-        path_box.add_css_class("sd-breadcrumb-bar")
+        (path_box, self.tree_button, self.back_button, self.up_button, self.crumb_box,
+         self.path_hint) = self._build_path_box(left_box.get_visible())
 
         right_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         add_css_class(right_box, "sd-card")
@@ -594,6 +562,44 @@ class MyShares:
         self.file_rows = []
         self._update_action_bar()
         return paned
+
+    def _build_path_box(self, tree_visible):
+
+        path_box = Gtk.Box(spacing=8)
+
+        # As File Explorer and Browse (D-379): show or hide the tree, ← back, ↑ to the folder above,
+        # and a path where each part opens that folder
+        nav_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
+        tree_button = Gtk.ToggleButton(icon_name="sd-panel-left-symbolic", active=tree_visible,
+                                       tooltip_text=_("Show the Folder Tree"))
+        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back (Alt+Left)"),
+                                 sensitive=False)
+        up_button = Gtk.Button(icon_name="sd-arrow-up-symbolic",
+                               tooltip_text=_("Up to the Folder Above (Alt+Up)"), sensitive=False)
+
+        for button in (tree_button, back_button, up_button):
+            button.add_css_class("flat")
+            button.add_css_class("sd-icon-button")
+            nav_box.append(button)
+
+        tree_button.connect("toggled", self.on_tree_toggled)
+        back_button.connect("clicked", self.on_back)
+        up_button.connect("clicked", self.on_up)
+        Accelerator("<Alt>Left", self.container, self.on_back)
+        Accelerator("<Alt>Up", self.container, self.on_up)
+        Accelerator("BackSpace", self.file_view, self.on_up)
+        path_box.append(nav_box)
+
+        crumb_box = Gtk.Box(spacing=0, hexpand=True, valign=Gtk.Align.CENTER)
+        add_css_class(crumb_box, "sd-path-bar")
+        path_box.append(crumb_box)
+        path_hint = _label(_("Tick the boxes to choose more than one"), css_classes=("dim-label",))
+        path_hint.set_xalign(1)
+        path_box.append(path_hint)
+
+        path_hint.set_visible(False)  # not in the mockup; the checkboxes say it
+        path_box.add_css_class("sd-breadcrumb-bar")
+        return path_box, tree_button, back_button, up_button, crumb_box, path_hint
 
     def _setup_folder_row(self, _factory, list_item):
 
