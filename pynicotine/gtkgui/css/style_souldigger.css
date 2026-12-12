@@ -1348,8 +1348,17 @@ columnview.sd-browse-tree expander { -gtk-icon-size: 12px; color: var(--sd-t2); 
 
 /* Usuaris (W-Usuaris, D-303) */
 .sd-users-tabs button.sd-view-tab { min-height: 32px; padding: 0 6px; }
-list.sd-users-list > row { min-height: 30px; font-size: var(--sd-fs-list); }
-list.sd-users-list > row.sd-current { font-weight: normal; }
+/* D-380: the list the whole width, with columns, as the other lists (Wishes) */
+.sd-users-header { min-height: 32px; padding: 0 12px; border-bottom: 1px solid var(--sd-l1); }
+list.sd-users-list { background-color: transparent; }
+list.sd-users-list > row { min-height: 36px; padding: 0 12px; font-size: var(--sd-fs-list); border-radius: 4px; }
+list.sd-users-list > row:hover { background-color: var(--sd-hover); }
+list.sd-users-list > row.sd-current { background-color: var(--sd-sel); background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; }
+label.sd-users-name { color: var(--sd-t00); }
+label.sd-users-note { font-style: italic; }
+list.sd-users-list .sd-row-actions button { min-height: 28px; min-width: 28px; padding: 0; }
+list.sd-users-list > row:not(:hover):not(:focus-within) .sd-row-actions { opacity: 0; }
+.sd-avatar.sd-avatar-small { min-width: 20px; min-height: 20px; font-size: 11px; }
 image.sd-users-mark { color: var(--sd-accent); }
 image.sd-users-bell { color: var(--sd-t2); -gtk-icon-size: 12px; }
 button.sd-users-follow { min-height: 32px; }
@@ -1585,9 +1594,7 @@ button.sd-profile-name-button label { color: var(--sd-t00); }
 .sd-hour-bar { background-color: var(--sd-l4); border-radius: 2px 2px 0 0; }
 @media (prefers-color-scheme: dark) { .sd-hour-bar { background-color: var(--sd-t3); } }
 .sd-hour-bar.sd-hour-bar-top { background-color: var(--sd-accent); }
-button.sd-users-me { padding: 6px 8px; border-radius: 4px; }
-button.sd-users-me:hover { background-color: var(--sd-hover); }
-label.sd-users-me-name { font-weight: 600; color: var(--sd-t00); }
+button.sd-users-me { min-height: 32px; padding: 0 10px 0 6px; }
 .sd-own-profile-bar .sd-segmented > button { padding: 0 12px; }
 /* Víctor, 12-12: the controls of a bar in a row are all 32 px, top and bottom edges aligned */
 .sd-main menubutton.popup > button, .sd-main button.sd-search-button, .sd-main button.sd-filters-proxy { min-height: 32px; padding-top: 0; padding-bottom: 0; }

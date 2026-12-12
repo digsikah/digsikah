@@ -1041,6 +1041,26 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             (username, direction))
         return row["num"]
 
+    def summarize_people(self) -> dict[str, tuple[int, int]]:
+        """For the list in Users (D-380), in one go: username: (albums we downloaded from them, files they
+        downloaded from us). An album is a folder with at least one finished file."""
+
+        albums = {}
+        files_up = {}
+
+        for row in self._query(
+                "SELECT username, direction, virtual_path FROM transfer_history WHERE result = 'done'"):
+            username = row["username"]
+
+            if row["direction"] == "up":
+                files_up[username] = files_up.get(username, 0) + 1
+
+            elif row["virtual_path"]:
+                albums.setdefault(username, set()).add(row["virtual_path"].rpartition("\\")[0])
+
+        return {username: (len(albums.get(username, ())), files_up.get(username, 0))
+                for username in set(albums) | set(files_up)}
+
     # Wishes (D-068) #
 
     def add_wish(self, query: str, auto_download: bool = False, created_at: int | None = None) -> bool:
