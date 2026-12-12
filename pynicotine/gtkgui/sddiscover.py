@@ -20,6 +20,7 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -182,6 +183,7 @@ class DiscoverPage:
                                    primary_icon_name="sd-heart-symbolic", valign=Gtk.Align.CENTER)
         self.add_entry.connect("activate", self.on_add_like)
         self.add_row.append(self.add_entry)
+        sdlayout.cap_field(self.add_entry)  # D-462
 
         add_content = Gtk.Box(spacing=8)
         add_content.append(Gtk.Image(icon_name="sd-add-symbolic"))

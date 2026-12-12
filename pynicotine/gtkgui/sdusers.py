@@ -339,6 +339,8 @@ class UsersView:
         self.search_entry.connect("changed", lambda entry: search_hint.set_visible(
             not entry.get_text() and not self.is_compact))
         actions.append(search_box)
+        # D-462: it grows up to a readable width, and «Follow someone» stays right after it
+        sdlayout.cap_field(search_box)
         Accelerator("<Primary>f", self.people_widget, self.on_search_accelerator)
 
         # The page's main action, in the accent colour (one per page, D-360)

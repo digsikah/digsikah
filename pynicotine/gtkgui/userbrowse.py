@@ -117,11 +117,10 @@ class UserBrowses(IconNotebook):
         toolbar_box.set_margin_start(12)
         toolbar_box.set_margin_end(12)
 
-        # U-15: the main field of the first row stretches, as in every section (D-400)
+        # U-15, D-462: the main field of the first row grows up to a readable width, as in every section
         entry = self.window.userbrowse_entry
         entry.set_width_chars(22)
         entry.set_hexpand(True)
-        self.userbrowse_combobox.widget.set_hexpand(True)
         self.window.userbrowse_title.set_hexpand(True)
         self.window.userbrowse_title.set_halign(Gtk.Align.FILL)
         entry.set_placeholder_text(_("Username…"))  # the one in mainwindow.ui could stay in English
@@ -150,6 +149,10 @@ class UserBrowses(IconNotebook):
 
         for widget in (browse_button, history_button, self.sd_stats_label):
             self.window.userbrowse_title.append(widget)  # pylint: disable=no-member
+
+        from pynicotine.gtkgui.sdlayout import FIELD_MAX_WIDTH  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdclamp import cap_field_width  # pylint: disable=import-outside-toplevel
+        cap_field_width(self.userbrowse_combobox.widget, FIELD_MAX_WIDTH)
 
         # «Open List» goes in the 🕘 menu
         for widget in self.window.userbrowse_end:

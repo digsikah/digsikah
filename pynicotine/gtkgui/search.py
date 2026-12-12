@@ -534,12 +534,17 @@ class Searches(IconNotebook):
         search_bar.set_margin_end(12)
         search_bar.set_margin_top(11)  # 12 px from the card's top edge, counting its 1 px border (D-342)
 
-        # The field takes all the room up to «Filters» and «Search», as in the mockup
+        # D-462: the field grows with the window up to a readable width, and «Search» stays right after it
+        # (it used to stretch from edge to edge on a big screen)
         widget = entry
 
-        while widget is not None and widget is not window.search_title:
+        while widget.get_parent() is not window.search_title:
             widget.set_hexpand(True)
             widget = widget.get_parent()
+
+        from pynicotine.gtkgui.sdlayout import FIELD_MAX_WIDTH  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdclamp import cap_field_width  # pylint: disable=import-outside-toplevel
+        cap_field_width(widget, FIELD_MAX_WIDTH)
 
         history_button = next(iter(self.search_combobox.dropdown), None)
 

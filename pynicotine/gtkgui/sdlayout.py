@@ -13,6 +13,8 @@ EDGE = 20
 GAP = 12
 PAGE_MARGIN = 12
 NOTEBOOK_MARGIN = EDGE - PAGE_MARGIN
+# D-462: the main field of a bar grows up to this and stops (Windows' AutoSuggestBox), the buttons right after it
+FIELD_MAX_WIDTH = 480
 _compact_callbacks = []
 _compact_state = {"is_compact": False}
 
@@ -66,6 +68,14 @@ def shrinkable(widget):
     return Gtk.ScrolledWindow(child=widget, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
                               vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=True,
                               propagate_natural_height=True, hexpand=widget.get_hexpand())
+
+
+def cap_field(widget):
+    """D-462: the main field of a bar grows with the window up to FIELD_MAX_WIDTH, and the buttons stay right
+    after it, as Windows' AutoSuggestBox. It used to stretch from edge to edge on a big screen."""
+
+    from pynicotine.gtkgui.widgets.sdclamp import cap_field_width  # pylint: disable=import-outside-toplevel
+    return cap_field_width(widget, FIELD_MAX_WIDTH)
 
 
 def with_shortcut(text, shortcut):
