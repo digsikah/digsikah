@@ -283,8 +283,8 @@ class UsersView:
                                             valign=Gtk.Align.CENTER)
         add_css_class(self.search_entry, "sd-panel-search")
         self.search_entry.connect("search-changed", self.on_search_changed)
-        search_box = Gtk.Overlay(child=self.search_entry, valign=Gtk.Align.CENTER, hexpand=True,
-                                 halign=Gtk.Align.END)
+        # D-399: first row as the CommandBar: tabs, the main field (stretched), the accent action, the rest
+        search_box = Gtk.Overlay(child=self.search_entry, valign=Gtk.Align.CENTER, hexpand=True)
         search_hint = Gtk.Label(label=_("Ctrl+F"), halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=12,
                                 can_target=False)
         add_css_class(search_hint, "sd-shortcut-hint")
@@ -292,6 +292,12 @@ class UsersView:
         self.search_entry.connect("changed", lambda entry: search_hint.set_visible(not entry.get_text()))
         toolbar.append(search_box)
         Accelerator("<Primary>f", self.people_widget, self.on_search_accelerator)
+
+        # The page's main action, in the accent colour (one per page, D-360)
+        follow_button = _icon_button("sd-person-add-symbolic", _("Follow someone"),
+                                     css_classes=("suggested-action", "sd-users-follow"))
+        follow_button.connect("clicked", self.on_follow_someone)
+        toolbar.append(follow_button)
 
         # You: your profile, history and statistics (D-336)
         me_button = Gtk.Button(tooltip_text=_("Profile, history and statistics"), valign=Gtk.Align.CENTER)
@@ -305,12 +311,6 @@ class UsersView:
         me_button.connect("clicked", lambda *_args: self.show_own_profile())
         toolbar.append(me_button)
         self._update_me_button()
-
-        # The page's main action, in the accent colour (one per page, D-360)
-        follow_button = _icon_button("sd-person-add-symbolic", _("Follow someone"),
-                                     css_classes=("suggested-action", "sd-users-follow"))
-        follow_button.connect("clicked", self.on_follow_someone)
-        toolbar.append(follow_button)
 
         return toolbar
 
