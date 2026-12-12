@@ -2166,22 +2166,22 @@ window.dialog .sd-segmented > button:checked:hover { font-size: var(--sd-fs-body
    the two levels don't look alike. Under the mouse, only a soft change of background */
 .sd-selector-bar > button.sd-view-tab:hover,
 .sd-segmented > button:hover { background-image: none; }
+/* D-474 (Víctor, card 13-12: variant A, replaces the accent fill of D-471): the chosen piece is a lighter raised
+   piece with its thin border and a short accent line at the bottom, as WinUI's SelectorBar. The capsule gets a
+   thin border too, so the group can be seen */
+.sd-segmented, .sd-selector-bar { box-shadow: inset 0 0 0 1px var(--sd-l2); }
 .sd-selector-bar > button.sd-view-tab:checked,
 .sd-selector-bar > button.sd-view-tab:checked:hover,
 .sd-segmented > button:checked,
 .sd-segmented > button:checked:hover {
-    color: var(--sd-onA);
+    color: var(--sd-t00);
     font-weight: 600;
-    background-color: var(--sd-accent);
-    background-image: none;
-    box-shadow: none;
-}
-.sd-selector-bar > button.sd-view-tab:checked:hover,
-.sd-segmented > button:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
-.sd-selector-bar > button.sd-view-tab:checked label.sd-subtab-count,
-.sd-segmented > button:checked label.sd-subtab-count {
-    color: var(--sd-onA);
-    background-color: color-mix(in srgb, var(--sd-onA) 22%, transparent);
+    background-color: var(--sd-ctl);
+    box-shadow: 0 0 0 1px var(--sd-ctl-stroke), 0 1px 2px rgba(0, 0, 0, 0.12);
+    background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
+    background-size: 16px 3px;
+    background-position: center bottom 2px;
+    background-repeat: no-repeat;
 }
 
 /* The number next to «Uploads» is a small neutral badge, not text glued to the word */
