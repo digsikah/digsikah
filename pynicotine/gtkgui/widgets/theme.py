@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import math
 import os
 import random
 import re
@@ -163,7 +164,7 @@ def _scale_px(value, scale):
     if isinstance(value, bool) or not isinstance(value, int) or value <= 1:
         return value
 
-    return round(value * scale)
+    return math.floor(value * scale + 0.5)  # halves up, like the CSS (D-395)
 
 
 def install_px_scaling():
@@ -252,8 +253,10 @@ def scale_css_px(css, scale=None):
         if abs(value) <= 1:
             return match.group(0)
 
-        new_value = round(value * scale, 1)
-        return f"{new_value:g}px"
+        # D-395: whole pixels. With halves (10 px → 12.5 at 125 %), GTK rounded sizes in different ways
+        # and a field ended half a pixel left of the box under it, with a blurred border (PC, 12-12)
+        new_value = math.floor(value * scale + 0.5) if value > 0 else -math.floor(-value * scale + 0.5)
+        return f"{new_value}px"
 
     return re.sub(r"(?<![\w.#-])(-?\d+(?:\.\d+)?)px", replace, css)
 

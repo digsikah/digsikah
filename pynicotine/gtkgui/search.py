@@ -39,6 +39,7 @@ from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.sdlayout import GAP
+from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
@@ -356,10 +357,12 @@ class Searches(IconNotebook):
                     count_label.set_text(humanize(num_found))
                     count_label.set_visible(bool(num_found))
 
-        # The row of searches stays on Wishes and Discover too (D-362): «Searches | Wishes | Discover»
-        # was in the 2nd row on Searches and in the 1st on the others, and jumped when switching
-        if not self.widget.get_show_tabs():
-            self.widget.set_show_tabs(True)
+        # D-394: the row of searches belongs to «Searches» only (PC review V3). «Searches | Wishes |
+        # Discover» no longer jumps: it's in the first row of the section in the three views
+        show_tabs = current_mode == "searches"
+
+        if self.widget.get_show_tabs() != show_tabs:
+            self.widget.set_show_tabs(show_tabs)
 
     def on_sd_mode_clicked(self, _button, mode):
 
@@ -415,9 +418,6 @@ class Searches(IconNotebook):
         if page is self.sd_new_search_page:
             self.sd_new_search_page = None
 
-        if self.window.search_toolbar.get_parent() is self._sd_bar_target(page):
-            self._sd_move_bar(None)
-
     def _sd_arrange_search_field(self):
         """W-Cerca (D-300): globe on the scope button, ⓘ with the search tips inside the field,
         and no ▾ history button next to it (the history still opens with the Down key)."""
@@ -459,48 +459,27 @@ class Searches(IconNotebook):
             self.search_combobox.dropdown.set_size_request(width=1, height=-1)
             self.search_combobox.widget.remove_css_class("linked")
 
-    def _sd_bar_target(self, page):
-
-        if page is self.sd_new_search_page:
-            return page.get_first_child()
-
-        for tab in self.pages.values():
-            if tab.container is page:
-                return tab.container.get_first_child()
-
-        return None
-
     def _sd_move_bar(self, page):
 
         toolbar = self.window.search_toolbar
-        target = self._sd_bar_target(page) if page is not None else None
         on_fixed_page = page in self._sd_fixed_pages()
 
-        if target is None:
-            target = self.sd_toolbar_home
-
-        if toolbar.get_parent() is not target:
+        # D-394: the bar always stays at the top of the section, above the row of searches, like the first
+        # row of every section and like «Wishes» and «Discover» (it used to go inside the card of a new
+        # search, and the three views of Search had it in different places; PC review V2)
+        if toolbar.get_parent() is not self.sd_toolbar_home:
             toolbar.get_parent().remove(toolbar)
-            target.prepend(toolbar)
+            self.sd_toolbar_home.prepend(toolbar)
 
-        # The toolbar itself is shown by the main window; on «Wishes» only its content hides
-        toolbar.get_first_child().set_visible(not on_fixed_page)
-
-        # D-375: inside the card of a new search, 12 px from its edges; above a search's results, a row
-        # like the first row of every section: GAP px under the tabs and GAP px above what follows
+        # The toolbar itself is shown by the main window; on «Wishes» and «Discover» only its content hides,
+        # and they show their own first row in the same place
         search_bar = toolbar.get_first_child()
+        search_bar.set_visible(not on_fixed_page)
+        search_bar.set_margin_start(PAGE_MARGIN)
+        search_bar.set_margin_end(PAGE_MARGIN)
+        search_bar.set_margin_top(0)
+        search_bar.set_margin_bottom(GAP)
 
-        if page is not None and page is self.sd_new_search_page:
-            # D-383: 16 px from the card's edges, as Windows' «16epx between surface and edge text»
-            search_bar.set_margin_start(16)
-            search_bar.set_margin_end(16)
-            search_bar.set_margin_top(15)  # counting the card's 1 px border
-            search_bar.set_margin_bottom(0)
-        else:
-            search_bar.set_margin_start(12)
-            search_bar.set_margin_end(12)
-            search_bar.set_margin_top(0)
-            search_bar.set_margin_bottom(GAP)
         self.sd_filters_tab = next((tab for tab in self.pages.values() if tab.container is page), None)
         self.sd_update_filters_proxy()
 
@@ -712,10 +691,6 @@ class Searches(IconNotebook):
             return
 
         page.clear()
-
-        if self.wishes_page is not None and self.window.search_toolbar.get_parent() is self._sd_bar_target(
-                page.container):
-            self._sd_move_bar(None)
 
         if page.show_page:
             self.remove_page(page.container, page_args=(page.text, page.mode, page.room_name, page.searched_users))
