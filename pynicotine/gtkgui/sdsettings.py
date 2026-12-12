@@ -195,7 +195,8 @@ OPTION_ICONS = {
     'Save an error log': "sd-fl-document-error-symbolic",
     'Import data from another program': "sd-fl-arrow-import-symbolic",
     'Delete my data': "sd-fl-delete-symbolic",
-    'Enable plugins': "sd-fl-puzzle-piece-symbolic",
+    'FLAC Detective': "sd-fl-puzzle-piece-symbolic",
+    'Install an add-on from a file': "sd-attach-symbolic",
     'Linux and Mac': "sd-fl-desktop-symbolic",
     'Free software · GPL 3.0 or later': "sd-fl-certificate-symbolic",
     'Third-party licenses': "sd-document-symbolic",
@@ -484,6 +485,9 @@ class SouldiggerSettings:
         self.all_rows = []
         Row.changed_callback = self.update_sensitivity
 
+        from pynicotine.events import events
+        events.connect("souldigger-addon-changed", self.update_addons)
+
         container = Gtk.Box()
         add_css_class(container, "sd-settings")
 
@@ -759,8 +763,10 @@ class SouldiggerSettings:
                 _("Finished downloads disappear from the list. The files are never touched"), "transfers",
                 "autoclear_downloads"),
             Row("switch", _("Check the files when they finish"),
-                _("Tells you if a FLAC looks like a converted MP3 or if a file is cut short or can't be opened. It "
-                  "never deletes anything on its own"), "transfers", "sd_check_files"),
+                # D-606: the FLAC part needs the add-on (Tools › Add-ons); cut files are checked without it
+                _("Tells you if a file is cut short or can't be opened and, if you install the FLAC Detective "
+                  "add-on, if a FLAC looks like a converted MP3. It never deletes anything on its own"), "transfers",
+                "sd_check_files"),
             # D-086, D-429: names from the tags, with a preview (B-Config)
             Row("switch", _("Clean up the names of what you download"),
                 _("Gives tidy names to folders and files, from their tags, and removes the junk sharers leave in "
@@ -1033,10 +1039,13 @@ class SouldiggerSettings:
             Row("button", _("Delete my data"),
                 _("Settings, database, backups and logs on this computer. Your music is never touched"),
                 button=_("Delete my data…"), callback=self.on_delete_data),
+            # D-367, D-399: only our own add-ons, checked and translated; none of the plugins of Nicotine+
+            group(_("Add-ons")),
+            Row("addon", "FLAC Detective", key="flac_detective", get=lambda: None),
             ADVANCED,
-            group(_("Plugins")),
-            Row("switch", _("Enable plugins"),
-                _("Extensions made by other people. Turn them on only if you trust them"), "plugins", "enable"),
+            Row("button", _("Install an add-on from a file"),
+                _("For tests, before it's published: the add-on's .zip, also as GitHub Actions gives it to you"),
+                button=_("Choose file…"), callback=self.on_install_addon_file)
         ]
 
         about = [
@@ -1285,7 +1294,7 @@ class SouldiggerSettings:
             "privacy": (_("What Souldigger sends and what others can see in your profile"), "privacy"),
             "notifications": (_("What Souldigger tells you about, and how"), None),
             "connection": (_("Your Soulseek account and how others connect to you"), "ports"),
-            "tools": (_("Backups, logs, your data and plugins"), None)
+            "tools": (_("Backups, logs, your data and add-ons"), None)
         }
 
     def _append_page_intro(self, box, section_id):
@@ -1342,7 +1351,7 @@ class SouldiggerSettings:
             self._set_folder_label(row)
             texts.append(row.widget)
 
-        if row.subtitle:
+        if row.subtitle or row.kind == "addon":
             # The accent colour's explanation in two short lines, as in mockup 23 (PC review M12)
             subtitle = Gtk.Label(label=row.subtitle, xalign=0, wrap=True,
                                  max_width_chars=40 if row.key == "sd_accent" else 70)
@@ -1505,6 +1514,16 @@ class SouldiggerSettings:
             button = Gtk.Button(label=_("Change…"))
             button.connect("clicked", self.on_change_folder, row)
             return button
+
+        if row.kind == "addon":
+            box = Gtk.Box(spacing=12)
+            row.spinner = Gtk.Spinner(visible=False)
+            row.widget = Gtk.Button()
+            row.widget.connect("clicked", self.on_addon_button, row)
+            box.append(row.spinner)
+            box.append(row.widget)
+            self._update_addon_row(row)
+            return box
 
         if row.kind == "button":
             button = Gtk.Button(label=row.button)
@@ -1995,6 +2014,53 @@ class SouldiggerSettings:
         subtitle_label.set_label(_("Now: %(name)s. %(text)s") % {"name": name, "text": row.subtitle})
 
     @staticmethod
+    def _get_addon_texts(addon_id):
+        """What the add-on does, its state, and the label of its button (None: no button)."""
+
+        from pynicotine import sdaddons
+
+        descriptions = {
+            "flac_detective": _("Checks whether the FLACs you download are real or come from an MP3 or another "
+                                "lossy file. It takes up about 50 MB and is downloaded from GitHub")
+        }
+        description = descriptions.get(addon_id, "")
+        state = core.addons.get_state(addon_id) if core.addons is not None else sdaddons.STATE_NOT_INSTALLED
+        error = core.addons.get_last_error(addon_id) if core.addons is not None else None
+
+        if state == sdaddons.STATE_WORKING:
+            return description, _("Downloading and installing…"), None
+
+        if state == sdaddons.STATE_SYSTEM:
+            return description, _("Already installed in Python on this computer"), None
+
+        if state == sdaddons.STATE_INSTALLED:
+            return description, _("Installed"), _("Uninstall")
+
+        if state == sdaddons.STATE_OUTDATED:
+            return description, error or _("Made for another version of Souldigger"), _("Update")
+
+        return description, error, _("Install")
+
+    def _update_addon_row(self, row):
+
+        from pynicotine import sdaddons
+
+        description, state_text, button_label = self._get_addon_texts(row.key)
+        row.subtitle_label.set_label(" · ".join(text for text in (description, state_text) if text))
+        is_working = core.addons is not None and core.addons.get_state(row.key) == sdaddons.STATE_WORKING
+
+        row.spinner.set_visible(is_working)
+        row.spinner.set_spinning(is_working)
+        row.widget.set_visible(button_label is not None)
+        row.widget.set_label(button_label or "")
+
+    def update_addons(self, *_args):
+
+        for _section_id, row in self.all_rows:
+            if row.kind == "addon" and row.widget is not None:
+                self._update_addon_row(row)
+
+    @staticmethod
     def _get_folder_text(row):
 
         value = row.get_value()
@@ -2412,6 +2478,61 @@ class SouldiggerSettings:
             return _("No backup yet")
 
         return _("Last backup: %s") % format_when(last_backup_time)
+
+    def on_addon_button(self, _button, row):
+
+        from pynicotine import sdaddons
+
+        if core.addons is None:
+            return
+
+        if core.addons.get_state(row.key) != sdaddons.STATE_INSTALLED:
+            core.addons.download(row.key)
+            return
+
+        from pynicotine.gtkgui.widgets.dialogs import OptionDialog
+
+        def on_response(_dialog, response_id, _data):
+
+            if response_id == "ok":
+                core.addons.remove(row.key)
+
+        OptionDialog(
+            application=self.application,
+            title=_("Uninstall %s") % row.title,
+            message=_("The FLACs you download won't be checked any more. You can install it again whenever you "
+                      "want."),
+            buttons=[("cancel", _("_Cancel")), ("ok", _("Uninstall"))],
+            callback=on_response
+        ).present()
+
+    def on_install_addon_file(self):
+
+        from pynicotine import sdaddons
+        from pynicotine.gtkgui.widgets.dialogs import MessageDialog
+        from pynicotine.gtkgui.widgets.filechooser import FileChooser
+
+        def on_selected(selected, _data):
+
+            file_path = next(iter(selected), None)
+
+            if not file_path or core.addons is None:
+                return
+
+            try:
+                addon_id = core.addons.install_from_file(file_path)
+                message = _("%s is installed.") % sdaddons.ADDONS[addon_id].name
+
+            except sdaddons.AddonError as error:
+                message = str(error)
+
+            MessageDialog(application=self.application, title=_("Add-ons"), message=message).present()
+
+        FileChooser(
+            application=self.application,
+            title=_("Install an add-on from a file"),
+            callback=on_selected
+        ).present()
 
     def on_backup_now(self):
 

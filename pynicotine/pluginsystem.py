@@ -443,14 +443,8 @@ class PluginHandler:
         log.add(_("Loading plugin system"))
         self.enable_plugin("core_commands")
 
-        if not config.sections["plugins"]["enable"]:
-            return
-
-        to_enable = config.sections["plugins"]["enabled"]
-        log.add_debug("Enabled plugins: %s", ', '.join(to_enable))
-
-        for plugin in to_enable:
-            self.enable_plugin(plugin)
+        # Souldigger (D-367): none of the plugins of Nicotine+ and nothing made by others. Only the chat
+        # commands, built in. Our own add-ons are in sdaddons.py
 
     def _quit(self) -> None:
 

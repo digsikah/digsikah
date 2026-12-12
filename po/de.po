@@ -8615,13 +8615,8 @@ msgid "Check the files when they finish"
 msgstr "Dateien nach dem Herunterladen prüfen"
 
 #: pynicotine/gtkgui/sdsettings.py:712
-msgid ""
-"Tells you if a FLAC looks like a converted MP3 or if a file is cut short or "
-"can't be opened. It never deletes anything on its own"
-msgstr ""
-"Sagt dir, wenn ein FLAC wie ein umgewandeltes MP3 aussieht oder eine Datei "
-"abgeschnitten ist oder sich nicht öffnen lässt. Es löscht nie etwas von "
-"selbst"
+msgid "Tells you if a file is cut short or can't be opened and, if you install the FLAC Detective add-on, if a FLAC looks like a converted MP3. It never deletes anything on its own"
+msgstr "Sagt dir, ob eine Datei abgeschnitten ist oder sich nicht öffnen lässt, und – wenn du die Erweiterung FLAC Detective installierst – ob ein FLAC wie ein umgewandeltes MP3 aussieht. Es löscht nie etwas von selbst"
 
 #: pynicotine/gtkgui/sdsettings.py:715
 msgid "Clean up the names of what you download"
@@ -9615,8 +9610,8 @@ msgid "Your Soulseek account and how others connect to you"
 msgstr "Dein Soulseek-Konto und wie andere sich mit dir verbinden"
 
 #: pynicotine/gtkgui/sdsettings.py:1181
-msgid "Backups, logs, your data and plugins"
-msgstr "Sicherungen, Protokolle, deine Daten und Plugins"
+msgid "Backups, logs, your data and add-ons"
+msgstr "Sicherungen, Protokolle, deine Daten und Erweiterungen"
 
 #: pynicotine/gtkgui/sdsettings.py:1201
 #, python-format
@@ -19752,3 +19747,102 @@ msgstr "Du kannst noch hinzufügen: %s"
 #, python-format
 msgid "%(num)s of %(total)s"
 msgstr "%(num)s von %(total)s"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "This file is not a Souldigger add-on"
+msgstr "Diese Datei ist keine Souldigger-Erweiterung"
+
+#: Souldigger add-ons (D-367, D-399)
+#, python-format
+msgid "Souldigger was updated: downloading the add-on %s again"
+msgstr "Souldigger wurde aktualisiert: Die Erweiterung %s wird erneut heruntergeladen"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "This add-on is for another system"
+msgstr "Diese Erweiterung ist für ein anderes System"
+
+#: Souldigger add-ons (D-367, D-399)
+#, python-format
+msgid "This add-on is for another version of Souldigger. Download the one for version %s"
+msgstr "Diese Erweiterung ist für eine andere Version von Souldigger. Lade die für Version %s herunter"
+
+#: Souldigger add-ons (D-367, D-399)
+#, python-format
+msgid "Add-on installed: %s"
+msgstr "Erweiterung installiert: %s"
+
+#: Souldigger add-ons (D-367, D-399)
+#, python-format
+msgid "There's no published version of Souldigger %s with this add-on yet. You can install it from a file"
+msgstr "Es gibt noch keine veröffentlichte Version von Souldigger %s mit dieser Erweiterung. Du kannst sie aus einer Datei installieren"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "We couldn't download it. Check your connection and try again later."
+msgstr "Wir konnten sie nicht herunterladen. Prüfe deine Verbindung und versuche es später erneut."
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "We couldn't install it. Try again later."
+msgstr "Wir konnten sie nicht installieren. Versuche es später erneut."
+
+#: Souldigger add-ons (D-367, D-399)
+#, python-format
+msgid "Couldn't install the add-on %(name)s: %(error)s"
+msgstr "Die Erweiterung %(name)s konnte nicht installiert werden: %(error)s"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "Add-ons"
+msgstr "Erweiterungen"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "Install an add-on from a file"
+msgstr "Erweiterung aus einer Datei installieren"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "For tests, before it's published: the add-on's .zip, also as GitHub Actions gives it to you"
+msgstr "Für Tests, bevor sie veröffentlicht ist: die .zip-Datei der Erweiterung, auch so, wie GitHub Actions sie dir gibt"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "Choose file…"
+msgstr "Datei auswählen…"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "Checks whether the FLACs you download are real or come from an MP3 or another lossy file. It takes up about 50 MB and is downloaded from GitHub"
+msgstr "Prüft, ob die FLAC-Dateien, die du herunterlädst, echt sind oder aus einer MP3 oder einer anderen verlustbehafteten Datei stammen. Sie belegt etwa 50 MB und wird von GitHub heruntergeladen"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "Downloading and installing…"
+msgstr "Wird heruntergeladen und installiert…"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "Already installed in Python on this computer"
+msgstr "Bereits im Python dieses Computers installiert"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "Installed"
+msgstr "Installiert"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "Made for another version of Souldigger"
+msgstr "Für eine andere Version von Souldigger"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "Update"
+msgstr "Aktualisieren"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "Install"
+msgstr "Installieren"
+
+#: Souldigger add-ons (D-367, D-399)
+#, python-format
+msgid "Uninstall %s"
+msgstr "%s deinstallieren"
+
+#: Souldigger add-ons (D-367, D-399)
+msgid "The FLACs you download won't be checked any more. You can install it again whenever you want."
+msgstr "Die FLAC-Dateien, die du herunterlädst, werden nicht mehr geprüft. Du kannst die Erweiterung jederzeit wieder installieren."
+
+#: Souldigger add-ons (D-367, D-399)
+#, python-format
+msgid "%s is installed."
+msgstr "%s ist installiert."

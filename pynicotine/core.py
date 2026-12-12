@@ -51,6 +51,7 @@ if TYPE_CHECKING:
     from pynicotine.sdwishes import Wishes
     from pynicotine.sdactivity import Activity
     from pynicotine.sdprivacy import Privacy
+    from pynicotine.sdaddons import Addons
     from pynicotine.sdfollownews import FollowNews
     from pynicotine.uploads import Uploads
     from pynicotine.userbrowse import UserBrowse
@@ -67,7 +68,7 @@ class Core:
                  "uploads", "interests", "userbrowse", "userinfo", "buddies", "privatechat",
                  "chatrooms", "pluginhandler", "now_playing", "portmapper", "notifications",
                  "port_checker", "accessrequests", "souldigger", "leechrules", "slowdown",
-                 "filechecker", "covers", "ownedfiles", "wishes", "activity", "privacy", "follownews",
+                 "filechecker", "covers", "ownedfiles", "wishes", "activity", "privacy", "follownews", "addons",
                  "_network_thread", "cli_interface_address", "cli_listen_port", "cli_rescanning", "enabled_components")
 
     def __init__(self):
@@ -100,6 +101,7 @@ class Core:
         self.activity: Activity | None = None
         self.privacy: Privacy | None = None
         self.follownews: FollowNews | None = None
+        self.addons: Addons | None = None
 
         self.cli_interface_address: str | None = None
         self.cli_listen_port: int | None = None
@@ -117,7 +119,7 @@ class Core:
                 "notifications", "network_filter", "now_playing", "statistics", "port_checker",
                 "search", "downloads", "uploads", "interests", "userbrowse", "userinfo", "buddies",
                 "chatrooms", "privatechat", "pluginhandler", "accessrequests", "souldigger", "leechrules",
-                "slowdown", "filechecker", "ownedfiles", "wishes", "activity", "privacy", "follownews"
+                "slowdown", "filechecker", "ownedfiles", "wishes", "activity", "privacy", "follownews", "addons"
             }
 
         self.enabled_components = enabled_components
@@ -275,6 +277,11 @@ class Core:
             # Souldigger: the log for errors and new versions on GitHub (D-269, D-273)
             from pynicotine.sdprivacy import Privacy
             self.privacy = Privacy()
+
+        if "addons" in enabled_components:
+            # Souldigger: our own add-ons, such as FLAC Detective (D-366, D-367, D-399)
+            from pynicotine.sdaddons import Addons
+            self.addons = Addons()
 
     def _init_signal_handler(self) -> None:
         """Handle Ctrl+C and "kill" exit gracefully."""
