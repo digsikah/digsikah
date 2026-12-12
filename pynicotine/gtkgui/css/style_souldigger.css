@@ -1967,3 +1967,25 @@ spinner.sd-inline-spinner { min-width: 16px; min-height: 16px; color: var(--sd-a
 button.sd-link.sd-intro-link { padding: 0; }
 /* Windows 11 Settings: a 16 px icon at the left of every card (HeaderIcon), in the text colour */
 image.sd-settings-row-icon { color: var(--sd-t0); -gtk-icon-size: 16px; }
+
+/* T7 (D-445): one style for every notice, as the WinUI InfoBar. Four levels with the same shape (radius 4,
+   1 px edge, no side stripe); only the tint and the icon colour change.
+   Information: card colour and accent icon · Warning: amber · Error: red */
+.sd-banner, .sd-own-minimum, .sd-offline-banner, .sd-main infobar {
+    border-radius: 4px;
+    background-color: var(--sd-card);
+    box-shadow: inset 0 0 0 1px var(--sd-l2);
+}
+.sd-banner image, .sd-own-minimum > image, .sd-offline-banner > image { color: var(--sd-accent); }
+.sd-banner.sd-warning, .sd-own-minimum.sd-stuck, .sd-main infobar.warning {
+    background-color: color-mix(in srgb, var(--sd-warn) 10%, var(--sd-card));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-warn) 35%, transparent);
+}
+.sd-banner.sd-warning image, .sd-own-minimum.sd-stuck > image { color: var(--sd-warn); }
+.sd-own-minimum.sd-blocked, .sd-main infobar.error {
+    background-color: color-mix(in srgb, var(--sd-red) 12%, var(--sd-card));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-red) 35%, transparent);
+    color: var(--sd-t00);
+}
+.sd-own-minimum.sd-blocked > image { color: var(--sd-red); }
+.sd-main infobar.info { background-color: var(--sd-card); color: var(--sd-t0); }
