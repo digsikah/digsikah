@@ -210,7 +210,7 @@ class CropArea(Gtk.Widget):
 
         frame_right = frame_x + frame_width
         frame_bottom = frame_y + frame_height
-        top, bottom, left, right = self.shades
+        top, bottom, left, right = self.shades[:4]  # pylint: disable=unbalanced-tuple-unpacking
         self._place(top, 0, 0, width, frame_y)
         self._place(bottom, 0, frame_bottom, width, height - frame_bottom)
         self._place(left, 0, frame_y, frame_x, frame_height)
