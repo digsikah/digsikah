@@ -910,8 +910,8 @@ class SouldiggerChrome:
         window = self.window
 
         if getattr(window.notebook, "widget", None) is None:
-            # The window is closing
-            return
+            # The window is closing: the timer stops
+            return False
 
         unread_main_pages = window.notebook.unread_pages
 
