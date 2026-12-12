@@ -527,6 +527,12 @@ class SouldiggerSettings:
                 "public_interest", set=core.souldigger.set_public_interest)
         ]
 
+        from pynicotine.gtkgui.sdrenameview import RenamePatterns  # pylint: disable=import-outside-toplevel
+        rename_patterns = RenamePatterns()
+
+        def _renaming():
+            return config.sections["souldigger"]["rename_enabled"]
+
         downloads = [
             group(_("Where and how")),
             Row("folder", _("Download folder"), "", "transfers", "downloaddir"),
@@ -571,7 +577,17 @@ class SouldiggerSettings:
                 "autoclear_downloads"),
             Row("switch", _("Check the files when they finish"),
                 _("Tells you if a FLAC looks like a converted MP3 or if a file is cut short or can't be opened. It "
-                  "never deletes anything on its own"), "transfers", "sd_check_files")
+                  "never deletes anything on its own"), "transfers", "sd_check_files"),
+            # D-086, D-429: names from the tags, with a preview (B-Config)
+            Row("switch", _("Clean up the names of what you download"),
+                _("Gives tidy names to folders and files, from their tags, and removes the junk sharers leave in "
+                  "them. When it's off, the original names are kept"), "souldigger", "rename_enabled"),
+            Row("custom", "", callback=lambda: rename_patterns.widget, sensitive=_renaming),
+            Row("switch", _("If it has no tags, clean up the original name"),
+                _("Removes things like [FLAC], [320], (www…), usernames and underscores, and leaves a single space "
+                  "between words"), "souldigger", "rename_clean_untagged", sensitive=_renaming,
+                apply=rename_patterns.preview.update),
+            Row("custom", "", callback=lambda: rename_patterns.preview.widget, sensitive=_renaming)
         ]
 
         uploads = [
@@ -983,6 +999,11 @@ class SouldiggerSettings:
         return scrolled
 
     def _create_row(self, row):
+
+        if row.kind == "custom":
+            # A block of its own under an option, e.g. the name patterns (D-429)
+            row.widget = row.callback()
+            return row.widget
 
         if row.kind == "note":
             label = Gtk.Label(label=row.title, xalign=0, wrap=True, margin_start=16, margin_end=16, margin_top=12,
@@ -1646,7 +1667,7 @@ class SouldiggerSettings:
         """What changed elsewhere (the theme button, the share downloads switch…)."""
 
         for _section_id, row in self.all_rows:
-            if row.widget is None:
+            if row.widget is None or row.kind == "custom":
                 continue
 
             value = row.get_value()

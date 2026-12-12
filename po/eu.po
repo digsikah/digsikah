@@ -15131,6 +15131,87 @@ msgstr "%s karpeta"
 msgid "%(folder)s · %(files)s files · %(size)s"
 msgstr "%(folder)s · %(files)s fitxategi · %(size)s"
 
+#: pynicotine/sdrename.py
+#, python-format
+msgid "Couldn't rename '%(file)s': %(error)s"
+msgstr "Ezin izan zaio izena aldatu «%(file)s» fitxategiari: %(error)s"
+
+#: pynicotine/sdrename.py
+msgid "Folder name pattern"
+msgstr "Karpeta-izenaren eredua"
+
+#: pynicotine/sdrename.py
+msgid "File name pattern"
+msgstr "Fitxategi-izenaren eredua"
+
+#: pynicotine/sdrename.py
+msgid "Add:"
+msgstr "Gehitu:"
+
+#: pynicotine/sdrename.py
+msgid "Preview"
+msgstr "Aurrebista"
+
+#: pynicotine/sdrename.py
+msgid "Before"
+msgstr "Lehen"
+
+#: pynicotine/sdrename.py
+msgid "After"
+msgstr "Gero"
+
+#: pynicotine/sdrename.py
+msgid "Only the names of files and folders change: tags are never touched. Characters Windows doesn't accept are replaced."
+msgstr "Fitxategien eta karpeten izenak bakarrik aldatzen dira: etiketak ez dira inoiz ukitzen. Windows-ek onartzen ez dituen karaktereak ordezten dira."
+
+#: pynicotine/sdrename.py
+msgid "Clean up the names of what you download"
+msgstr "Garbitu deskargatzen duzunaren izenak"
+
+#: pynicotine/sdrename.py
+msgid "Gives tidy names to folders and files, from their tags, and removes the junk sharers leave in them. When it's off, the original names are kept"
+msgstr "Izen txukunak jartzen dizkie karpetei eta fitxategiei, etiketetatik abiatuta, eta partekatzaileek uzten duten zaborra kentzen du. Desaktibatuta badago, jatorrizko izenak mantentzen dira"
+
+#: pynicotine/sdrename.py
+msgid "If it has no tags, clean up the original name"
+msgstr "Etiketarik ez badu, garbitu jatorrizko izena"
+
+#: pynicotine/sdrename.py
+msgid "Removes things like [FLAC], [320], (www…), usernames and underscores, and leaves a single space between words"
+msgstr "[FLAC], [320], (www…), erabiltzaile-izenak eta azpimarrak bezalakoak kentzen ditu, eta hitzen artean zuriune bakarra uzten du"
+
+#: pynicotine/sdrename.py
+msgid "artist"
+msgstr "artista"
+
+#: pynicotine/sdrename.py
+msgid "album"
+msgstr "albuma"
+
+#: pynicotine/sdrename.py
+msgid "year"
+msgstr "urtea"
+
+#: pynicotine/sdrename.py
+msgid "track"
+msgstr "pista"
+
+#: pynicotine/sdrename.py
+msgid "title"
+msgstr "izenburua"
+
+#: pynicotine/sdrename.py
+msgid "format"
+msgstr "formatua"
+
+#: pynicotine/sdrename.py
+msgid "genre"
+msgstr "generoa"
+
+#: pynicotine/sdrename.py
+msgid "user"
+msgstr "erabiltzailea"
+
 #~ msgid "Browse someone's folders"
 #~ msgstr "Arakatu norbaiten karpetak"
 

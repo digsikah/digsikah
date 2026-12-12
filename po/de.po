@@ -15170,6 +15170,87 @@ msgstr "%s Ordner"
 msgid "%(folder)s · %(files)s files · %(size)s"
 msgstr "%(folder)s · %(files)s Dateien · %(size)s"
 
+#: pynicotine/sdrename.py
+#, python-format
+msgid "Couldn't rename '%(file)s': %(error)s"
+msgstr "„%(file)s“ konnte nicht umbenannt werden: %(error)s"
+
+#: pynicotine/sdrename.py
+msgid "Folder name pattern"
+msgstr "Muster für den Ordnernamen"
+
+#: pynicotine/sdrename.py
+msgid "File name pattern"
+msgstr "Muster für den Dateinamen"
+
+#: pynicotine/sdrename.py
+msgid "Add:"
+msgstr "Hinzufügen:"
+
+#: pynicotine/sdrename.py
+msgid "Preview"
+msgstr "Vorschau"
+
+#: pynicotine/sdrename.py
+msgid "Before"
+msgstr "Vorher"
+
+#: pynicotine/sdrename.py
+msgid "After"
+msgstr "Nachher"
+
+#: pynicotine/sdrename.py
+msgid "Only the names of files and folders change: tags are never touched. Characters Windows doesn't accept are replaced."
+msgstr "Nur die Namen von Dateien und Ordnern ändern sich: Die Tags werden nie angefasst. Zeichen, die Windows nicht akzeptiert, werden ersetzt."
+
+#: pynicotine/sdrename.py
+msgid "Clean up the names of what you download"
+msgstr "Namen deiner Downloads aufräumen"
+
+#: pynicotine/sdrename.py
+msgid "Gives tidy names to folders and files, from their tags, and removes the junk sharers leave in them. When it's off, the original names are kept"
+msgstr "Gibt Ordnern und Dateien ordentliche Namen aus ihren Tags und entfernt den Müll, den Teilende darin hinterlassen. Ausgeschaltet bleiben die Originalnamen"
+
+#: pynicotine/sdrename.py
+msgid "If it has no tags, clean up the original name"
+msgstr "Ohne Tags den Originalnamen aufräumen"
+
+#: pynicotine/sdrename.py
+msgid "Removes things like [FLAC], [320], (www…), usernames and underscores, and leaves a single space between words"
+msgstr "Entfernt Dinge wie [FLAC], [320], (www…), Benutzernamen und Unterstriche und lässt nur ein Leerzeichen zwischen den Wörtern"
+
+#: pynicotine/sdrename.py
+msgid "artist"
+msgstr "Künstler"
+
+#: pynicotine/sdrename.py
+msgid "album"
+msgstr "Album"
+
+#: pynicotine/sdrename.py
+msgid "year"
+msgstr "Jahr"
+
+#: pynicotine/sdrename.py
+msgid "track"
+msgstr "Track"
+
+#: pynicotine/sdrename.py
+msgid "title"
+msgstr "Titel"
+
+#: pynicotine/sdrename.py
+msgid "format"
+msgstr "Format"
+
+#: pynicotine/sdrename.py
+msgid "genre"
+msgstr "Genre"
+
+#: pynicotine/sdrename.py
+msgid "user"
+msgstr "Benutzer"
+
 #~ msgid "Browse someone's folders"
 #~ msgstr "Ordner von jemandem durchsuchen"
 

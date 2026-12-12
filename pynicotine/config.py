@@ -311,6 +311,10 @@ class Config:
                 "follow_news": True,  # D-381, D-387: once a day, the new folders of the people you follow
                 "users_news_folded": False,  # D-381: the news block at the top of Users, folded
                 "sound_pack": "",  # D-427: "windows", "retro" or "none"; empty: from the old «Sounds» switch
+                "rename_enabled": False,  # D-086, D-429: «Clean up the names of what you download»
+                "rename_folder_pattern": "{artist}\\{year} - {album}",
+                "rename_file_pattern": "{track} - {title}",
+                "rename_clean_untagged": True,
                 "player_enabled": False,  # D-092, D-420: the small player, off by default
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)
                 "player_volume": 70,

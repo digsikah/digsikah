@@ -411,6 +411,51 @@ class DownloadsTest(TestCase):
         core.downloads.clear_downloads(downloads=[missing])
         self.assertEqual(os.listdir(destination), ["01.mp3"])
 
+    @staticmethod
+    def _flac_bytes(tags):
+        """A tiny FLAC file with only its STREAMINFO and Vorbis comments, enough to read the tags."""
+
+        import struct  # pylint: disable=import-outside-toplevel
+
+        streaminfo = struct.pack(">HH", 4096, 4096) + b"\x00" * 6 + bytes.fromhex("0ac442f00000ac44") + b"\x00" * 16
+        comments = [f"{key}={value}".encode() for key, value in tags.items()]
+        vendor = b"souldigger"
+        body = struct.pack("<I", len(vendor)) + vendor + struct.pack("<I", len(comments))
+        body += b"".join(struct.pack("<I", len(comment)) + comment for comment in comments)
+        return (b"fLaC" + bytes([0]) + len(streaminfo).to_bytes(3, "big") + streaminfo
+                + bytes([0x84]) + len(body).to_bytes(3, "big") + body)
+
+    def test_album_names_cleaned_up(self):
+        """Souldigger (D-086, D-429): with «Clean up the names», the album folder and its files get their
+        names from the tags; a file without tags loses the junk of its name; Transfers still finds them."""
+
+        destination = os.path.join(DATA_FOLDER_PATH, "[FLAC] stereolab__dots (1997) www.musicz.ru")
+        config.sections["souldigger"]["rename_enabled"] = True
+        core.downloads.transfers.clear()
+
+        tags = {"ARTIST": "Stereolab", "ALBUM": "Dots and Loops", "DATE": "1997", "TRACKNUMBER": "3",
+                "TITLE": "Brakhage"}
+        flac = self._flac_bytes(tags)
+
+        try:
+            core.downloads.enqueue_download("albumuser", "music\\Dots\\03_stereolab-brakhage.flac",
+                                            folder_path=destination, size=len(flac))
+            core.downloads.enqueue_download("albumuser", "music\\Dots\\[320] bonus__track_albumuser.mp3",
+                                            folder_path=destination, size=1)
+            transfers = list(core.downloads.transfers.values())
+            tagged, untagged = transfers[0], transfers[1]
+            self._finish_with_file(tagged, flac)
+            self._finish_with_file(untagged)
+
+            album_folder = os.path.join(DATA_FOLDER_PATH, "Stereolab", "1997 - Dots and Loops")
+            self.assertEqual(sorted(os.listdir(album_folder)), ["03 - Brakhage.flac", "bonus track.mp3"])
+            self.assertFalse(os.path.isdir(destination))
+            self.assertEqual(core.downloads.get_current_download_file_path(tagged),
+                             os.path.join(album_folder, "03 - Brakhage.flac"))
+
+        finally:
+            config.sections["souldigger"]["rename_enabled"] = False
+
     def test_delete_stale_incomplete_downloads(self):
         """Verify that only files matching the pattern for incomplete downloads are deleted."""
 

@@ -27,6 +27,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from socket import socket
 
+from pynicotine import sdrename
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
@@ -358,6 +359,19 @@ class Downloads(Transfers):
 
         info = self._read_album_staging_info(staging_folder_path)
         destination = info.get("destination") or folder_path
+        files = info.get("files", {})
+        new_names = self._get_album_new_names(staging_folder_path, files) if sdrename.is_enabled() else {}
+
+        if new_names.get(None):
+            # The album folder, from the tags (D-429), under the download folder (or where you chose)
+            username = next(iter(files.values()), (None,))[0]
+            root_folder_path = self.get_default_download_folder(username)
+
+            if not destination.startswith(root_folder_path.rstrip(os.sep) + os.sep):
+                root_folder_path = os.path.dirname(destination)
+
+            destination = safe_path_join(root_folder_path, *new_names[None])
+
         moved_files = []
 
         try:
@@ -370,7 +384,8 @@ class Downloads(Transfers):
                     if basename == self.ALBUM_STAGING_INFO or not entry.is_file():
                         continue
 
-                    final_basename = self.get_download_basename(basename, destination, avoid_conflict=True)
+                    final_basename = self.get_download_basename(
+                        new_names.get(basename) or basename, destination, avoid_conflict=True)
                     final_file_path = safe_path_join(destination, final_basename)
                     shutil.move(entry.path, encode_path(final_file_path))
                     moved_files.append((basename, final_file_path))
@@ -388,13 +403,16 @@ class Downloads(Transfers):
             return
 
         log.add_download(_("Album complete, moved to %s"), destination)
-        files = info.get("files", {})
 
         for basename, final_file_path in moved_files:
             username, virtual_path, size = files.get(basename, (None, None, None))
 
             if username is None:
                 continue
+
+            if new_names:
+                # So that Transfers still finds it (D-429)
+                sdrename.remember(username, virtual_path, final_file_path)
 
             self._file_downloaded_actions(username, final_file_path)
             core.pluginhandler.download_finished_notification(username, virtual_path, final_file_path)
@@ -404,6 +422,57 @@ class Downloads(Transfers):
 
         if username:
             self._folder_downloaded_actions(username, destination)
+
+    @staticmethod
+    def _get_album_new_names(staging_folder_path, files):
+        """New names for the files kept aside, and under None the album folder (D-086, D-429)."""
+
+        new_names = {}
+        folder_parts = None
+
+        for basename, (username, virtual_path, _size) in sorted(files.items()):
+            file_path = os.path.join(staging_folder_path, basename)
+            values = sdrename.read_tags(file_path, username)
+            new_name = sdrename.get_file_name(file_path, values, username)
+
+            if new_name and new_name != basename:
+                new_names[basename] = new_name
+
+            if folder_parts is None and values.get("artist") and values.get("album"):
+                folder_name = virtual_path.rpartition("\\")[0].rpartition("\\")[2]
+                folder_parts = sdrename.get_folder_parts(folder_name, values, username)
+
+        if folder_parts is None and files:
+            # No file with artist and album: at most, the original folder name cleaned up
+            username, virtual_path, _size = next(iter(files.values()))
+            folder_name = virtual_path.rpartition("\\")[0].rpartition("\\")[2]
+            folder_parts = sdrename.get_folder_parts(folder_name, {}, username)
+
+        if folder_parts:
+            new_names[None] = folder_parts
+
+        return new_names
+
+    def _rename_loose_file(self, username, virtual_path, file_path):
+
+        values = sdrename.read_tags(file_path, username)
+        new_name = sdrename.get_file_name(file_path, values, username)
+        folder_path, basename = os.path.split(file_path)
+
+        if not new_name or new_name == basename:
+            return file_path
+
+        new_basename = self.get_download_basename(new_name, folder_path, avoid_conflict=True)
+        new_file_path = safe_path_join(folder_path, new_basename)
+        try:
+            shutil.move(encode_path(file_path), encode_path(new_file_path))
+
+        except OSError as error:
+            log.add(_("Couldn't rename '%(file)s': %(error)s"), {"file": file_path, "error": error})
+            return file_path
+
+        sdrename.remember(username, virtual_path, new_file_path)
+        return new_file_path
 
     def _move_finished_transfer(self, transfer: Transfer, incomplete_file_path):
 
@@ -703,8 +772,11 @@ class Downloads(Transfers):
         super()._finish_transfer(transfer)
 
         staged = False
+        is_album = not already_exists and self._is_album_download(transfer)
+        # D-086, D-429: with «Clean up the names», the whole album gets its new names when it's moved
+        rename_album = is_album and sdrename.is_enabled()
 
-        if not already_exists and self._is_album_download(transfer) and self._album_has_unfinished_files(transfer):
+        if is_album and (rename_album or self._album_has_unfinished_files(transfer)):
             # The album arrives whole (D-266)
             download_file_path = self._stage_album_file(transfer, incomplete_file_path)
             staged = download_file_path is not None
@@ -732,7 +804,15 @@ class Downloads(Transfers):
                     "file": virtual_path
                 }
             )
+
+            if rename_album and not self._album_has_unfinished_files(transfer):
+                self._move_album_when_whole(transfer.folder_path)
+
             return
+
+        if sdrename.is_enabled() and not self._is_album_download(transfer):
+            # A loose file: only its name changes (D-429)
+            download_file_path = self._rename_loose_file(username, virtual_path, download_file_path)
 
         # Attempt to show notification and execute commands
         self._file_downloaded_actions(username, download_file_path)
@@ -967,6 +1047,12 @@ class Downloads(Transfers):
 
         if not download_folder_path:
             download_folder_path = self.get_default_download_folder(username)
+
+        renamed_file_path = sdrename.find(username, virtual_path)
+
+        if renamed_file_path and os.stat(encode_path(renamed_file_path)).st_size == size:
+            # Downloaded before and renamed from its tags (D-429)
+            return renamed_file_path, True
 
         basename = self.get_download_basename(virtual_path, download_folder_path)
         basename_no_extension, extension = os.path.splitext(basename)
