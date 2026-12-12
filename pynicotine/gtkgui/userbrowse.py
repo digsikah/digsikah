@@ -533,6 +533,7 @@ class UserBrowse:
         self.sd_folder_info = {}       # folder path: [files, size, length, Counter of formats, locked]
         self.sd_folder_children = {}   # folder path: set of the folder paths right inside it
         self.sd_back_history = []      # folders you came from, for ← and Alt+←
+        self.sd_owned_folders = {}     # folder path: OWNED when you have every file right inside it
         self._sd_going_back = False
 
         self.search_folder_paths = []
@@ -833,15 +834,15 @@ class UserBrowse:
             add_css_class(button, "sd-icon-button")
             nav_box.append(button)
 
-        self.sd_tree_button.connect("toggled", self.on_sd_tree_toggled)
-        self.sd_back_button.connect("clicked", self.on_sd_back)
-        self.sd_up_button.connect("clicked", self.on_sd_up)
+        self.sd_tree_button.connect("toggled", self._on_sd_tree_toggled)
+        self.sd_back_button.connect("clicked", self._on_sd_back)
+        self.sd_up_button.connect("clicked", self._on_sd_up)
         path_header.append(nav_box)
         path_header.append(self.path_bar_container)
 
         for widget in (self.container, self.folder_tree_view.widget, self.file_list_view.widget):
-            Accelerator("<Alt>Left", widget, self.on_sd_back)
-            Accelerator("<Alt>Up", widget, self.on_sd_up)
+            Accelerator("<Alt>Left", widget, self._on_sd_back)
+            Accelerator("<Alt>Up", widget, self._on_sd_up)
 
         if not is_own_list:
             hide_owned_button = Gtk.ToggleButton(label=_("Hide What I Have"), valign=Gtk.Align.CENTER)
@@ -1511,7 +1512,7 @@ class UserBrowse:
 
         return "sd-document-symbolic"
 
-    def sd_open_folder(self, folder_path, focus_list=True):
+    def _sd_open_folder(self, folder_path, focus_list=True):
         """Opens a folder from the list, the path or the buttons, and keeps the tree on it (D-379)."""
 
         iterator = self.folder_tree_view.iterators.get(folder_path)
@@ -1524,7 +1525,7 @@ class UserBrowse:
         if focus_list:
             self.file_list_view.grab_focus()
 
-    def on_sd_back(self, *_args):
+    def _on_sd_back(self, *_args):
 
         while self.sd_back_history:
             folder_path = self.sd_back_history.pop()
@@ -1533,7 +1534,7 @@ class UserBrowse:
                 self._sd_going_back = True
 
                 try:
-                    self.sd_open_folder(folder_path)
+                    self._sd_open_folder(folder_path)
                 finally:
                     self._sd_going_back = False
 
@@ -1542,16 +1543,16 @@ class UserBrowse:
         self._update_sd_navigation_buttons()
         return True
 
-    def on_sd_up(self, *_args):
+    def _on_sd_up(self, *_args):
 
         parent_path = (self.active_folder_path or "").rpartition("\\")[0]
 
         if parent_path:
-            self.sd_open_folder(parent_path)
+            self._sd_open_folder(parent_path)
 
         return True
 
-    def on_sd_tree_toggled(self, button):
+    def _on_sd_tree_toggled(self, button):
 
         is_visible = button.get_active()
         config.sections["userbrowse"]["sd_show_tree"] = is_visible
@@ -1578,7 +1579,7 @@ class UserBrowse:
 
             self.selected_files[basename] = file_size
 
-    def get_selected_sd_folders(self):
+    def _get_selected_sd_folders(self):
         """Folders selected among the files (D-379)."""
 
         if not self.sd_layout:
@@ -2038,7 +2039,7 @@ class UserBrowse:
 
         folder_path = self.active_folder_path
         browsed_user = core.userbrowse.users[self.username]
-        selected_folders = self.get_selected_sd_folders() if include_folders else []
+        selected_folders = self._get_selected_sd_folders() if include_folders else []
 
         if selected_folders:
             # Folders selected among the files: everything inside them (D-379)
@@ -2252,7 +2253,7 @@ class UserBrowse:
 
         if self.sd_layout and iterator is not None and self._is_sd_folder_row(tree_view, iterator):
             # Double click or Enter on a folder: go inside, as in File Explorer (D-379)
-            self.sd_open_folder(tree_view.get_row_value(iterator, "sd_folder_data"))
+            self._sd_open_folder(tree_view.get_row_value(iterator, "sd_folder_data"))
             return
 
         self.select_files()
@@ -2278,7 +2279,7 @@ class UserBrowse:
 
         if self.sd_layout:
             # As File Explorer (D-379): to the folder above
-            return self.on_sd_up()
+            return self._on_sd_up()
 
         self.folder_tree_view.grab_focus()
         return True

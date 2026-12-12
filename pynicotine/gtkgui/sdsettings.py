@@ -629,6 +629,11 @@ class SouldiggerSettings:
                 _("Saved from the filters of a search with “Save as Quick Filter”. They show up as chips under the "
                   "search bar; right-click one to remove it"), button=_("Delete All"),
                 callback=self.on_clear_quick_filters),
+            group(_("People You Follow")),
+            # D-381, D-387
+            Row("switch", _("Check for new folders from people you follow"),
+                _("Once a day, while they're online, we check their list, one person at a time, and show what's new "
+                  "at the top of Users"), "souldigger", "follow_news"),
             ADVANCED,
             Row("choice", _("Maximum results per search"),
                 _("More results take longer to arrive and use more memory"), "searches", "maxresults",

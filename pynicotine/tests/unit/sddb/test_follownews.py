@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The new folders of the people you follow (D-381, D-387), and the numbers of the Users list (D-380)."""
+
+import os
+import shutil
+import tempfile
+
+from unittest import TestCase
+
+from pynicotine.sddb import SouldiggerDatabase
+
+
+class FollowNewsTest(TestCase):
+
+    def setUp(self):
+        self.temp_path = tempfile.mkdtemp()
+        self.db = SouldiggerDatabase(os.path.join(self.temp_path, "data", "souldigger.db"))
+        self.db.open()
+        self.db.follow("vinil_bcn")
+
+    def tearDown(self):
+        self.db.close()
+        shutil.rmtree(self.temp_path)
+
+    def test_first_list_is_the_starting_point(self):
+
+        new_paths = self.db.record_followed_folders("vinil_bcn", {"A\\Album 1": 10, "A\\Album 2": 8}, now=1000)
+
+        self.assertEqual(new_paths, [])
+        self.assertEqual(self.db.get_followed_scan_time("vinil_bcn"), 1000)
+        self.assertEqual(self.db.get_followed_news(since=0), [])
+
+    def test_folders_that_show_up_later_are_new(self):
+
+        self.db.record_followed_folders("vinil_bcn", {"A\\Album 1": 10}, now=1000)
+        new_paths = self.db.record_followed_folders("vinil_bcn", {"A\\Album 1": 10, "A\\Album 2": 8}, now=2000)
+
+        self.assertEqual(new_paths, ["A\\Album 2"])
+        news = self.db.get_followed_news(since=0)
+        self.assertEqual([(row["username"], row["folder_path"], row["num_files"], row["first_seen"])
+                          for row in news], [("vinil_bcn", "A\\Album 2", 8, 2000)])
+        self.assertEqual(self.db.count_followed_news(since=0), {"vinil_bcn": 1})
+        self.assertEqual(self.db.count_followed_news(since=3000), {})
+
+        # Seen again the next day: still new, not twice
+        self.assertEqual(self.db.record_followed_folders(
+            "vinil_bcn", {"A\\Album 1": 10, "A\\Album 2": 9}, now=3000), [])
+        self.assertEqual(len(self.db.get_followed_news(since=0)), 1)
+
+    def test_gone_folders_and_unfollow_are_forgotten(self):
+
+        self.db.record_followed_folders("vinil_bcn", {"A\\Album 1": 10}, now=1000)
+        self.db.record_followed_folders("vinil_bcn", {"A\\Album 2": 8}, now=2000)
+        self.db.record_followed_folders("vinil_bcn", {}, now=3000)
+        self.assertEqual(self.db.get_followed_news(since=0), [])
+
+        self.db.record_followed_folders("vinil_bcn", {"A\\Album 3": 4}, now=4000)
+        self.db.unfollow("vinil_bcn")
+        self.assertIsNone(self.db.get_followed_scan_time("vinil_bcn"))
+        self.assertEqual(self.db.get_followed_news(since=0), [])
+
+    def test_summary_of_people(self):
+
+        self.db.add_transfer("down", "vinil_bcn", "@@a\\Artist\\Album 1\\01.flac", "done")
+        self.db.add_transfer("down", "vinil_bcn", "@@a\\Artist\\Album 1\\02.flac", "done")
+        self.db.add_transfer("down", "vinil_bcn", "@@a\\Artist\\Album 2\\01.flac", "done")
+        self.db.add_transfer("down", "vinil_bcn", "@@a\\Artist\\Album 3\\01.flac", "failed")
+        self.db.add_transfer("up", "vinil_bcn", "@@b\\x.flac", "done")
+        self.db.add_transfer("up", "laia_m", "@@b\\y.flac", "done")
+
+        self.assertEqual(self.db.summarize_people(), {"vinil_bcn": (2, 1), "laia_m": (0, 1)})

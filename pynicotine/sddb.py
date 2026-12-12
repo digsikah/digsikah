@@ -248,6 +248,25 @@ SCHEMA_MIGRATIONS = (
     """
     ALTER TABLE transfer_history ADD COLUMN reason TEXT;
     """,
+
+    # Version 6: the folders of the people you follow, to know which ones are new (D-381, D-387).
+    # The first list of a person is the starting point (is_new = 0); folders that show up in the
+    # following daily lists are new. followed_scans says when we last looked at each person's list.
+    """
+    CREATE TABLE followed_folders (
+        username    TEXT NOT NULL,
+        folder_path TEXT NOT NULL,
+        num_files   INTEGER NOT NULL DEFAULT 0,
+        first_seen  INTEGER NOT NULL,
+        is_new      INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (username, folder_path)
+    );
+    CREATE INDEX followed_folders_new ON followed_folders(is_new, first_seen);
+    CREATE TABLE followed_scans (
+        username   TEXT PRIMARY KEY,
+        scanned_at INTEGER NOT NULL
+    );
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -482,6 +501,9 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         with self.transaction() as connection:
             connection.execute(
                 "UPDATE people SET following = 0, followed_at = NULL WHERE username = ?", (username,))
+            # Their folders were only kept to find the new ones (D-381)
+            connection.execute("DELETE FROM followed_folders WHERE username = ?", (username,))
+            connection.execute("DELETE FROM followed_scans WHERE username = ?", (username,))
 
     def get_following(self) -> list[str]:
         return [row["username"] for row in self._query(
@@ -1060,6 +1082,62 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
         return {username: (len(albums.get(username, ())), files_up.get(username, 0))
                 for username in set(albums) | set(files_up)}
+
+    # New folders of the people you follow (D-381, D-387) #
+
+    def get_followed_scan_time(self, username: str) -> int | None:
+
+        row = self._query_one("SELECT scanned_at FROM followed_scans WHERE username = ?", (username,))
+        return row["scanned_at"] if row is not None else None
+
+    def record_followed_folders(self, username: str, folders: dict[str, int], now: int | None = None) -> list[str]:
+        """Saves the folders (path: number of files) of someone you follow and returns the new ones.
+        The first time, nothing is new: it's the starting point. Folders that are gone are forgotten."""
+
+        now = now or _now()
+        is_first = self.get_followed_scan_time(username) is None
+        known = {row["folder_path"] for row in self._query(
+            "SELECT folder_path FROM followed_folders WHERE username = ?", (username,))}
+        new_paths = [] if is_first else [path for path in folders if path not in known]
+
+        with self.transaction() as connection:
+            connection.executemany(
+                "DELETE FROM followed_folders WHERE username = ? AND folder_path = ?",
+                [(username, path) for path in known - set(folders)])
+            connection.executemany(
+                """INSERT INTO followed_folders (username, folder_path, num_files, first_seen, is_new)
+                   VALUES (?, ?, ?, ?, ?)
+                   ON CONFLICT (username, folder_path) DO UPDATE SET num_files = excluded.num_files""",
+                [(username, path, num_files, now, int(path in new_paths and not is_first))
+                 for path, num_files in folders.items()])
+            connection.execute(
+                """INSERT INTO followed_scans (username, scanned_at) VALUES (?, ?)
+                   ON CONFLICT (username) DO UPDATE SET scanned_at = excluded.scanned_at""", (username, now))
+
+        return new_paths
+
+    def get_followed_news(self, since: int, limit: int = 8) -> list[sqlite3.Row]:
+        """The newest folders of people you still follow, newest first."""
+
+        return self._query(
+            """SELECT f.username, f.folder_path, f.num_files, f.first_seen FROM followed_folders f
+               JOIN people p ON p.username = f.username
+               WHERE f.is_new = 1 AND f.first_seen >= ? AND p.following = 1
+               ORDER BY f.first_seen DESC, f.folder_path LIMIT ?""", (since, limit))
+
+    def count_followed_news(self, since: int) -> dict[str, int]:
+        """username: number of new folders since then."""
+
+        return {row["username"]: row["num"] for row in self._query(
+            """SELECT username, COUNT(*) AS num FROM followed_folders
+               WHERE is_new = 1 AND first_seen >= ? GROUP BY username""", (since,))}
+
+    def forget_followed(self, username: str) -> None:
+        """When you stop following someone, their folders are no longer kept."""
+
+        with self.transaction() as connection:
+            connection.execute("DELETE FROM followed_folders WHERE username = ?", (username,))
+            connection.execute("DELETE FROM followed_scans WHERE username = ?", (username,))
 
     # Wishes (D-068) #
 

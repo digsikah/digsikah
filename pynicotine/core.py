@@ -51,6 +51,7 @@ if TYPE_CHECKING:
     from pynicotine.sdwishes import Wishes
     from pynicotine.sdactivity import Activity
     from pynicotine.sdprivacy import Privacy
+    from pynicotine.sdfollownews import FollowNews
     from pynicotine.uploads import Uploads
     from pynicotine.userbrowse import UserBrowse
     from pynicotine.userinfo import UserInfo
@@ -66,7 +67,7 @@ class Core:
                  "uploads", "interests", "userbrowse", "userinfo", "buddies", "privatechat",
                  "chatrooms", "pluginhandler", "now_playing", "portmapper", "notifications",
                  "port_checker", "update_checker", "accessrequests", "souldigger", "leechrules", "slowdown",
-                 "filechecker", "ownedfiles", "wishes", "activity", "privacy", "_network_thread",
+                 "filechecker", "ownedfiles", "wishes", "activity", "privacy", "follownews", "_network_thread",
                  "cli_interface_address", "cli_listen_port", "cli_rescanning", "enabled_components")
 
     def __init__(self):
@@ -98,6 +99,7 @@ class Core:
         self.wishes: Wishes | None = None
         self.activity: Activity | None = None
         self.privacy: Privacy | None = None
+        self.follownews: FollowNews | None = None
 
         self.cli_interface_address: str | None = None
         self.cli_listen_port: int | None = None
@@ -115,7 +117,7 @@ class Core:
                 "notifications", "network_filter", "now_playing", "statistics", "port_checker", "update_checker",
                 "search", "downloads", "uploads", "interests", "userbrowse", "userinfo", "buddies",
                 "chatrooms", "privatechat", "pluginhandler", "accessrequests", "souldigger", "leechrules",
-                "slowdown", "filechecker", "ownedfiles", "wishes", "activity", "privacy"
+                "slowdown", "filechecker", "ownedfiles", "wishes", "activity", "privacy", "follownews"
             }
 
         self.enabled_components = enabled_components
@@ -262,6 +264,11 @@ class Core:
             # Souldigger: the activity center, the bell (D-150)
             from pynicotine.sdactivity import Activity
             self.activity = Activity()
+
+        if "follownews" in enabled_components and "userbrowse" in enabled_components:
+            # Souldigger: the new folders of the people you follow, once a day (D-381, D-387)
+            from pynicotine.sdfollownews import FollowNews
+            self.follownews = FollowNews()
 
         if "privacy" in enabled_components:
             # Souldigger: the log for errors and new versions on GitHub (D-269, D-273)

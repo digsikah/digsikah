@@ -250,7 +250,7 @@ class ColumnTreeView:
     def __init__(self, window, parent, columns, has_tree=False, multi_select=False,
                  persistent_sort=False, persistent_widths=True, name=None, secondary_name=None,
                  activate_row_callback=None, focus_in_callback=None, select_row_callback=None,
-                 delete_accelerator_callback=None, search_entry=None, column_overrides=None,
+                 delete_accelerator_callback=None, search_entry=None, column_overrides=None, *,
                  group_sort_callback=None):
 
         if column_overrides:

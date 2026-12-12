@@ -136,6 +136,7 @@ class UsersView:
         self._summary = {}          # username: (albums you downloaded, files they downloaded)
         self._group_names = {}      # username: [names of your groups they're in]
         self._access = {}           # username: (has access, expiry or None)
+        self._news_counts = {}      # username: new folders in the last 30 days (D-381)
 
         # D-380: no list on the left and short card on the right any more. One bar on top and the
         # list the whole width; a click opens their whole profile (D-372). No top margin: the page
@@ -145,6 +146,7 @@ class UsersView:
         add_css_class(self.people_widget, "sd-users-view")
 
         self.people_widget.append(self._build_toolbar())
+        self.people_widget.append(self._build_news_card())
         self.people_widget.append(self._build_list_card())
 
         # Your own profile, history and statistics, the whole page wide (D-336)
@@ -178,6 +180,7 @@ class UsersView:
             ("unban-user", self.queue_refresh),
             ("ignore-user", self.queue_refresh),
             ("unignore-user", self.queue_refresh),
+            ("souldigger-follow-news", self.queue_refresh),
             ("user-info-response", self.on_user_info_response),
             ("user-stats", self.on_user_stats),
             ("user-status", self.on_user_status)
@@ -315,6 +318,105 @@ class UsersView:
 
         username = core.users.login_username or config.sections["server"]["login"] or "—"
         self.me_avatar.set_label(username[:1].upper())
+
+    # News of the people you follow (D-381, D-387) #
+
+    def _build_news_card(self):
+
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        add_css_class(card, "sd-card")
+        add_css_class(card, "sd-users-news")
+
+        header = Gtk.Box(spacing=8)
+        self.news_title = _label(css_classes=("sd-users-news-title",), hexpand=True)
+        header.append(self.news_title)
+        self.news_fold_button = Gtk.Button(valign=Gtk.Align.CENTER)
+        add_css_class(self.news_fold_button, "flat")
+        add_css_class(self.news_fold_button, "sd-icon-button")
+        self.news_fold_button.connect("clicked", self.on_news_fold_clicked)
+        header.append(self.news_fold_button)
+        card.append(header)
+
+        self.news_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=4,
+                                    min_children_per_line=1, column_spacing=8, row_spacing=4)
+        add_css_class(self.news_box, "sd-users-news-list")
+        card.append(self.news_box)
+
+        self.news_empty = _label(css_classes=("sd-t2",), wrap=True)
+        card.append(self.news_empty)
+
+        self.news_card = card
+        return card
+
+    def on_news_fold_clicked(self, *_args):
+
+        config.sections["souldigger"]["users_news_folded"] = not config.sections["souldigger"].get(
+            "users_news_folded", False)
+        self.refresh_news()
+
+    def refresh_news(self):
+
+        follow_news = core.follownews
+        is_shown = (self.view_id == "following" and follow_news is not None and follow_news.is_enabled()
+                    and bool(self.get_following()))
+        self.news_card.set_visible(is_shown)
+
+        if not is_shown:
+            self._news_counts = {}
+            return
+
+        self._news_counts = follow_news.count_news()
+        rows = follow_news.get_news(limit=8)
+        is_folded = config.sections["souldigger"].get("users_news_folded", False)
+        num_news = sum(self._news_counts.values())
+
+        self.news_title.set_label(
+            _("News From People You Follow") if not num_news else
+            ngettext("News From People You Follow · %(num)s new folder",
+                     "News From People You Follow · %(num)s new folders", num_news) % {"num": humanize(num_news)})
+        self.news_fold_button.set_icon_name("sd-chevron-down-symbolic" if is_folded else "sd-chevron-up-symbolic")
+        self.news_fold_button.set_tooltip_text(_("Expand") if is_folded else _("Collapse"))
+
+        while (child := self.news_box.get_first_child()) is not None:
+            self.news_box.remove(child)
+
+        for row in rows:
+            self.news_box.append(self._build_news_item(row))
+
+        self.news_box.set_visible(bool(rows) and not is_folded)
+        self.news_empty.set_visible(not rows and not is_folded)
+        self.news_empty.set_label(_("Nothing new yet. Once a day, while they're online, we check the list of each "
+                                    "person you follow and show the folders they add here."))
+
+    def _build_news_item(self, row):
+        """A new folder: its name, who and when. A click opens it in Browse."""
+
+        from pynicotine.gtkgui.sdbell import time_ago  # pylint: disable=import-outside-toplevel
+
+        username = row["username"]
+        folder_path = row["folder_path"]
+        parts = [part for part in folder_path.split("\\") if part]
+        name = parts[-1] if parts else folder_path
+
+        content = Gtk.Box(spacing=8)
+        icon = Gtk.Image(icon_name="sd-folder-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(icon, "sd-users-news-icon")
+        content.append(icon)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        texts.append(_label(name, css_classes=("sd-users-news-name",)))
+        texts.append(_label(f"{username} · {time_ago(row['first_seen'])}", css_classes=("sd-t2", "sd-small")))
+        content.append(texts)
+
+        button = Gtk.Button(child=content, tooltip_text=folder_path)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-users-news-item")
+        button.connect("clicked", self.on_news_item_clicked, username, folder_path)
+        return button
+
+    @staticmethod
+    def on_news_item_clicked(_button, username, folder_path):
+        # The path ends with «\\»: Browse opens that folder with no file chosen
+        core.userbrowse.browse_user(username, path=folder_path + "\\")
 
     # The list #
 
@@ -480,6 +582,7 @@ class UsersView:
         matches = (lambda username: query in username.lower()) if query else (lambda _username: True)
         database = _get_database()
         self._load_relationships(database)
+        self.refresh_news()
 
         usernames = {
             "following": self.get_following,
@@ -627,6 +730,17 @@ class UsersView:
             bell = Gtk.Image(icon_name="sd-activity-symbolic", tooltip_text=_("Alert when they come online"))
             add_css_class(bell, "sd-users-bell")
             person_box.append(bell)
+
+        num_news = self._news_counts.get(username)
+
+        if num_news:
+            # New folders since the last days (D-381)
+            news_label = _label(ngettext("%(num)s new", "%(num)s new", num_news) % {"num": humanize(num_news)},
+                                css_classes=("sd-users-news-count",))
+            news_label.set_tooltip_text(ngettext("%(num)s new folder in the last 30 days",
+                                                 "%(num)s new folders in the last 30 days", num_news)
+                                        % {"num": humanize(num_news)})
+            person_box.append(news_label)
 
         if status == UserStatus.AWAY:
             person_box.append(_label(_("away"), css_classes=("dim-label",)))
