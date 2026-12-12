@@ -291,7 +291,7 @@ class Config:
                 "myshares_tree": "folded",
                 "myshares_show_tree": True,  # D-379: the folder tree next to the folders and files
                 "myshares_expanded": [],
-                "tab_order": ["transfers", "chat", "search", "users", "browse", "myshares"],
+                "tab_order": ["transfers", "chat", "search", "users", "myshares"],
                 "backup_weekly": True,
                 "backup_folder": "",
                 "backup_keep": 4,

@@ -18,6 +18,11 @@ def get_news():
     """[(number, [(title, text)])], the newest first. Add a new number at the top for each version."""
 
     return [
+        (2, [
+            (_("Users and Browse, together"),
+             _("Users is now about the people on Soulseek and you. Each person you open is a tab, as the searches, "
+               "with Profile and Folders. Browsed lately and Saved lists are next to the people you follow.")),
+        ]),
         (1, [
             (_("Small player"),
              _("Listen to what you download without leaving Souldigger. Turn it on in Settings › General.")),
@@ -30,7 +35,7 @@ def get_news():
              _("Souldigger can give tidy names to what you download, from its tags, and add the cover of an album "
                "if it's missing. Both are off: see Settings › Downloads.")),
             (_("Lists of offline users"),
-             _("Browse shows the last list you saw of a user who's offline, for 30 days.")),
+             _("A person's Folders show the last list you saw while they're offline, for 30 days.")),
             (_("Small details"),
              _("Copying says “Copied”, and a chat shows an arrow to go back to the newest messages, with “@” if "
                "someone mentions you."))

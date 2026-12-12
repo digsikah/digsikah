@@ -40,11 +40,12 @@ class SouldiggerChrome:
         ("transfers", _("Transfers"), "sd-transfers-symbolic", ("downloads", "uploads"),
          (_("Downloads"), _("Uploads"))),
         ("chat", _("Chat"), "sd-chat-symbolic", ("private", "chatrooms"), (_("Messages"), _("Rooms"))),
-        ("browse", _("Browse"), "sd-browse-symbolic", ("userbrowse",), ()),
-        ("users", _("Users"), "sd-users-symbolic", ("userlist",), ()),
+        # D-472: Users and Browse are one section; each person is a tab with «Profile» and «Folders»
+        ("users", _("Users"), "sd-users-symbolic", ("userbrowse",), ()),
         ("myshares", _("My shares"), "sd-shared-folder-symbolic", ("myshares",), ())
     )
-    HIDDEN_PAGES = ("interests", "userinfo")  # Discover: v2 (D-218). Profiles: in Users (W-Usuaris, D-303)
+    # Discover: v2 (D-218). Profiles: in Users (W-Usuaris, D-303). The old Users page: inside Users › People (D-472)
+    HIDDEN_PAGES = ("interests", "userinfo", "userlist")
 
     def __init__(self, window):
 
@@ -104,7 +105,7 @@ class SouldiggerChrome:
         # Users: following list and the person's card, instead of Nicotine+'s buddy list and profiles
         from pynicotine.gtkgui.sdusers import UsersView
         window.sd_users = UsersView(window)
-        window.sd_users.install(window.userlist_page)
+        window.sd_users.install(window.userbrowse)
 
         window.notebook.widget.set_show_tabs(False)
         # 8 px more air on both sides of every page, so that their 12 px margins become 20 (Víctor, 12-12:
@@ -701,7 +702,6 @@ class SouldiggerChrome:
         users_view = getattr(self.window, "sd_users", None)
 
         if users_view is not None:
-            self.window.change_main_page(self.window.userlist_page)
             users_view.show_own_profile(page_id)
 
     def on_group_toggled(self, button, group_id):

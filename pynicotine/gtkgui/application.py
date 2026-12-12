@@ -699,8 +699,11 @@ class Application:
             # Souldigger: Settings in 12 sections (D-126, D-190). Nicotine+'s preferences window never
             # opens (D-327)
             if page_id == "ignored-users":
-                # Bans are in Users
+                # Bans are in Users › People › Banned people
                 self.window.change_main_page(self.window.userlist_page)
+
+                if self.window.sd_users is not None:
+                    self.window.sd_users.view_buttons["banned"].set_active(True)
                 return
 
             if self.sd_settings is None:
@@ -813,7 +816,6 @@ class Application:
         users_view = getattr(self.window, "sd_users", None)
 
         if users_view is not None:
-            self.window.change_main_page(self.window.userlist_page)
             users_view.show_own_profile()
 
     def start_tour(self):

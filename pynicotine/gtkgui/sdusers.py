@@ -186,22 +186,33 @@ class UsersView:
         sdlayout.connect_compact(self.on_compact_changed)
 
         self.people_widget.append(self._build_toolbar())
-        self.people_widget.append(self._build_news_card())
-        self.people_widget.append(self._build_list_card())
 
-        # Your own profile, history and statistics, the whole page wide (D-336)
+        # D-472: «Browsed lately» and «Saved lists», from Browse, are two more views of the same selector
+        people_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
+        people_box.append(self._build_news_card())
+        people_box.append(self._build_list_card())
+        self.view_stack = Gtk.Stack(hexpand=True, vexpand=True)
+        self.view_stack.add_named(people_box, "people")
+        self._add_browse_views(window)
+        self.people_widget.append(self.view_stack)
+
+        # D-472: Users and Browse are one section. This is its first tab («People»); each person you open is a
+        # tab of their own, with «Profile» and «Folders» (yours also «History» and «Statistics»). The profile
+        # views are one each, and go into the tab you're looking at
         from pynicotine.gtkgui.sdprofile import OwnProfileView
         self.own_profile = OwnProfileView(self)
-        self.widget = Gtk.Stack(hexpand=True, vexpand=True, transition_type=Gtk.StackTransitionType.CROSSFADE)
-        self.widget.add_named(self.people_widget, "people")
-        self.widget.add_named(self.own_profile.widget, "me")
         Accelerator("Escape", self.own_profile.widget, self.on_own_profile_escape)
 
-        # Someone else's profile, the whole page wide too (D-372)
         from pynicotine.gtkgui.sdpersonprofile import PersonProfileView
         self.person_profile = PersonProfileView(self)
-        self.widget.add_named(self.person_profile.widget, "person")
         Accelerator("Escape", self.person_profile.widget, self.on_person_profile_escape)
+
+        # Inside a tab, the tab says whose it is: no «← Users › name» row, no «Profile · History · Statistics»
+        self.person_profile.widget.get_first_child().set_visible(False)
+        self.own_profile.back_button.set_visible(False)
+        self.own_profile.tabs_box.set_visible(False)
+
+        self.widget = self.people_widget
 
         self.more_menu = PopupMenu(window.application)
         self.more_menu.add_items(
@@ -231,22 +242,17 @@ class UsersView:
 
     # Page #
 
-    def install(self, page):
-        """Takes the place of the buddy list in the «Users» page. The main notebook shows and hides
-        the first child of each page, so the view goes in a box that becomes that child."""
+    def install(self, userbrowses):
+        """D-472: the «People» tab of Users, the first one, which can't be closed."""
 
-        old_content = page.get_first_child()
-        holder = Gtk.Box(visible=old_content.get_visible(), hexpand=True, vexpand=True)
-        page.remove(old_content)
-        holder.append(self.widget)
-        page.prepend(holder)
-        holder.connect("map", self.on_map)
+        userbrowses.sd_install_home(self.widget)
+        self.widget.connect("map", self.on_map)
 
     def on_map(self, *_args):
         self.refresh_list()
 
     def show_user(self, username, switch_page=True):
-        """Someone's profile, opened from anywhere. Yours is a page of its own."""
+        """Someone's profile, opened from anywhere: their tab in Users, on «Profile»."""
 
         own_username = core.users.login_username or config.sections["server"]["login"]
 
@@ -256,38 +262,33 @@ class UsersView:
         if not username:
             return
 
-        if switch_page:
-            self.window.change_main_page(self.window.userlist_page)
-
         if username == own_username:
-            self.show_own_profile()
+            self.show_own_profile(switch_page=switch_page)
             return
 
-        # D-372: «Profile» from anywhere opens their whole profile; the list keeps them marked for ←
         self.show_person(username)
-        self.show_person_profile(username)
+        self.window.userbrowse.sd_open_person(username, "profile", switch_page=switch_page)
 
     def show_person_profile(self, username):
-
-        self.widget.set_visible_child_name("person")
-        self.person_profile.show(username)
+        self.show_user(username)
 
     def hide_person_profile(self):
-
-        self.widget.set_visible_child_name("people")
+        self.window.userbrowse.sd_show_home()
         self._select_row(self.selected_username)
 
     def on_person_profile_escape(self, *_args):
         self.hide_person_profile()
         return True
 
-    def show_own_profile(self, page_id=None):
+    def show_own_profile(self, page_id=None, switch_page=True):
 
-        self.widget.set_visible_child_name("me")
-        self.own_profile.show(page_id)
+        own_username = core.users.login_username or config.sections["server"]["login"]
+
+        if own_username:
+            self.window.userbrowse.sd_open_person(own_username, page_id or "profile", switch_page=switch_page)
 
     def hide_own_profile(self):
-        self.widget.set_visible_child_name("people")
+        self.window.userbrowse.sd_show_home()
 
     def on_own_profile_escape(self, *_args):
         self.hide_own_profile()
@@ -308,7 +309,9 @@ class UsersView:
         for view_id, title in (
             ("following", _("Following")),
             ("suggestions", _("Suggestions")),
-            ("banned", _("Banned people"))
+            ("banned", _("Banned people")),
+            ("recent", _("Browsed lately")),
+            ("saved", _("Saved lists"))
         ):
             button = Gtk.ToggleButton(label=title, group=group_button, active=(view_id == self.view_id))
             add_css_class(button, "sd-view-tab")
@@ -330,6 +333,7 @@ class UsersView:
         self.search_entry.connect("search-changed", self.on_search_changed)
         # D-399: first row as the CommandBar: tabs, the main field (stretched), the accent action, the rest
         search_box = Gtk.Overlay(child=self.search_entry, valign=Gtk.Align.CENTER, hexpand=True)
+        self.search_box = search_box
         search_hint = Gtk.Label(label=_("Ctrl+F"), halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=12,
                                 can_target=False)
         add_css_class(search_hint, "sd-shortcut-hint")
@@ -366,6 +370,29 @@ class UsersView:
         self._update_me_button()
 
         return toolbar
+
+    def _add_browse_views(self, window):
+        """«Browsed lately» (with «See your own folders as others see them») and «Saved lists», each in the
+        same card as the list of people."""
+
+        browse_home = window.userbrowse.sd_home
+
+        if browse_home is None:
+            return
+
+        for view_id, cards in (("recent", (browse_home.recent_card, browse_home.own_button)),
+                               ("saved", (browse_home.saved_card,))):
+            content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+
+            for card in cards:
+                content.append(card)
+
+            scroll = Gtk.ScrolledWindow(child=content, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+            card_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+            add_css_class(card_box, "sd-card")
+            add_css_class(card_box, "sd-users-browse-card")
+            card_box.append(scroll)
+            self.view_stack.add_named(card_box, view_id)
 
     def on_compact_changed(self, is_compact):
         """D-401: in a narrow window, the bar's buttons keep their icon (the name goes to the tooltip) and
@@ -557,6 +584,16 @@ class UsersView:
             return
 
         self.view_id = view_id
+
+        if view_id in {"recent", "saved"}:
+            # Browse's two lists (D-472): no search field, they're short
+            self.view_stack.set_visible_child_name(view_id)
+            self.search_box.set_visible(False)
+            self.window.userbrowse.sd_home.refresh()
+            return
+
+        self.view_stack.set_visible_child_name("people")
+        self.search_box.set_visible(True)
         self.search_entry.set_placeholder_text({
             "following": _("Search the people you follow"),
             "suggestions": _("Search suggestions"),
@@ -581,7 +618,7 @@ class UsersView:
         self._refresh_timer_id = None
         self.refresh_list()
 
-        if self.widget.get_visible_child_name() == "person":
+        if self.person_profile.widget.get_mapped():
             self.person_profile.refresh()
 
         return False
@@ -650,6 +687,12 @@ class UsersView:
                 self._access[username] = (True, expiry)
 
     def refresh_list(self):
+
+        if self.view_id not in self.VIEWS:
+            # «Browsed lately» or «Saved lists» (D-472)
+            if self.window.userbrowse.sd_home is not None:
+                self.window.userbrowse.sd_home.refresh()
+            return
 
         _clear(self.list_box)
         self.rows.clear()

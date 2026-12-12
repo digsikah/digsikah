@@ -991,6 +991,12 @@ class MainWindow(Window):
         return True
 
     def change_main_page(self, page):
+
+        if page is self.userlist_page and self.sd_users is not None:
+            # D-472: the old Users page is the «People» tab of Users now
+            self.userbrowse.sd_show_home()
+            return
+
         self.show_tab(page)
         self.notebook.set_current_page(page)
 
@@ -1050,7 +1056,7 @@ class MainWindow(Window):
         if start_page != "last":
             # Souldigger: the start screen chosen in Settings › General (the Chat on the side seen last, D-317)
             start_pages = {"search": "search", "transfers": "downloads", "downloads": "downloads",
-                           "browse": "userbrowse", "users": "userlist", "myshares": "myshares",
+                           "browse": "userbrowse", "users": "userbrowse", "myshares": "myshares",
                            "chat": config.sections["souldigger"].get("chat_side") or "private"}
             last_tab_id = start_pages.get(start_page, last_tab_id)
         tab = self.tabs.get(last_tab_id)

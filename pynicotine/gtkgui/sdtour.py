@@ -32,7 +32,7 @@ class GuidedTour:
             (self._transfers_tab, "downloads", _("Your Downloads"),
              _("Downloads are grouped by album. When an album is complete, we check that the files are fine: no fake "
                "FLACs or cut-off files.")),
-            (self._people_tabs, None, _("Chat, Browse and Users"),
+            (self._people_tabs, None, _("Chat and Users"),
              _("Talk to people in the rooms, look at the music someone shares and follow them. If you trust them, "
                "give them access to your locked items: just that person or a whole group.")),
             (self._myshares_tab, None, _("My shares"),
@@ -120,7 +120,7 @@ class GuidedTour:
         return [self.chrome.group_buttons["transfers"]]
 
     def _people_tabs(self):
-        return [self.chrome.group_buttons[group_id] for group_id in ("chat", "browse", "users")]
+        return [self.chrome.group_buttons[group_id] for group_id in ("chat", "users")]
 
     def _myshares_tab(self):
         return [self.chrome.group_buttons["myshares"]]

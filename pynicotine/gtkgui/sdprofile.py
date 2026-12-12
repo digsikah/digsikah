@@ -498,6 +498,8 @@ class OwnProfileView:
         self.tags = {}              # local path: (genre, artist, album), read from the files' tags in a thread
         self._tag_thread = None
         self.history_filter = ""
+        self.back_button = self.tabs_box = None
+        self.sd_in_tab = False
         self.about_label = None
         self._history_rows = []
 
@@ -534,8 +536,10 @@ class OwnProfileView:
         add_css_class(back_button, "sd-icon-button")
         back_button.connect("clicked", self.on_back)
         toolbar.append(back_button)
+        self.back_button = back_button
 
         tabs = Gtk.Box(valign=Gtk.Align.CENTER)
+        self.tabs_box = tabs
         add_css_class(tabs, "sd-subtabs")
         add_css_class(tabs, "sd-selector-bar")
         self.page_buttons = {}
@@ -635,6 +639,11 @@ class OwnProfileView:
 
         # The tabs above line up with the page below
         maximum = self.CONTENT_WIDTH if self.page_id == "profile" else self.WIDE_CONTENT_WIDTH
+
+        if self.sd_in_tab:
+            # In the row of the tab's sub-tabs (D-472): the controls stay at the right end
+            maximum = 100000
+            self.toolbar_clamp.start = True
 
         if self.toolbar_clamp.maximum != maximum:
             self.toolbar_clamp.maximum = maximum

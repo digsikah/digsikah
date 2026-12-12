@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Browse with no list open (D-357): instead of Nicotine+'s big empty frame with a sentence in the
-middle, three blocks you can use: the people you browsed lately, the people you follow (online first)
-and your saved lists. One click opens their list."""
+"""Browse's lists (D-357): the people you browsed lately and your saved lists. One click opens their
+folders. Since D-472 they're two views of Users › People, next to the people you follow."""
 
 import os
 import time
@@ -14,10 +13,8 @@ from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
-from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
-from pynicotine.utils import humanize
 
 MAX_RECENT = 8
 MAX_ROWS = 8
@@ -93,29 +90,8 @@ class BrowseHome:
         self.watched = set()
         self.person_menu = None
 
-        # Inside a card, as the content of the other sections (Víctor, 12-12: «it's bare»)
-        scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True, vexpand=True)
-        self.widget = Gtk.Box(hexpand=True, vexpand=True)
-        add_css_class(self.widget, "sd-card")
-        add_css_class(self.widget, "sd-home-page")
-        self.widget.append(scrolled)
-
-        # D-376: the whole card wide, three columns side by side (it was 1000 px and heavy on the left)
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP)
-        add_css_class(content, "sd-browse-home")
-        scrolled.set_child(content)
-
-        # Title and one line, as the other empty pages (W-Buides), but at the top: the blocks are the content
-        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        header.append(_label(_("Browse other users' folders"), css_classes=("sd-browse-home-title",)))
-        header.append(_label(
-            _("Enter a username above, or choose someone below. You can also open their folders from a search "
-              "result, the chat or their profile."), css_classes=("sd-t2",), wrap=True))
-        content.append(header)
-
-        columns = Gtk.Box(spacing=GAP, homogeneous=True)
-        content.append(columns)
-
+        # D-472: Browse is part of Users now. Its two lists are two views of the «People» tab, next to the people
+        # you follow (no second «People you follow» block, as there was here)
         self.recent_card, self.recent_list, recent_title_row = self._card(_("Browsed lately"))
         clear_button = Gtk.Button(label=_("Clear"), valign=Gtk.Align.CENTER,
                                   tooltip_text=_("Forget the people you browsed lately"))
@@ -124,15 +100,6 @@ class BrowseHome:
         clear_button.connect("clicked", self.on_clear_recent)
         recent_title_row.append(clear_button)
         self.clear_button = clear_button
-        columns.append(self.recent_card)
-
-        self.following_card, self.following_list, following_title_row = self._card(_("People you follow"))
-        self.all_following_button = Gtk.Button(valign=Gtk.Align.CENTER)
-        add_css_class(self.all_following_button, "flat")
-        add_css_class(self.all_following_button, "sd-link")
-        self.all_following_button.connect("clicked", self.on_show_users)
-        following_title_row.append(self.all_following_button)
-        columns.append(self.following_card)
 
         self.saved_card, self.saved_list, saved_title_row = self._card(_("Saved lists"))
         open_button = Gtk.Button(label=_("Open a saved list…"), valign=Gtk.Align.CENTER)
@@ -140,9 +107,8 @@ class BrowseHome:
         add_css_class(open_button, "sd-link")
         open_button.connect("clicked", self.on_open_saved_list)
         saved_title_row.append(open_button)
-        columns.append(self.saved_card)
 
-        own_button = Gtk.Button(halign=Gtk.Align.START)
+        own_button = Gtk.Button(halign=Gtk.Align.START, margin_start=8)
         own_content = Gtk.Box(spacing=8)
         own_content.append(Gtk.Image(icon_name="sd-eye-symbolic"))
         own_content.append(Gtk.Label(label=_("See your own folders as others see them")))
@@ -150,9 +116,7 @@ class BrowseHome:
         add_css_class(own_button, "flat")
         add_css_class(own_button, "sd-link")
         own_button.connect("clicked", self.on_browse_own)
-        content.append(own_button)
-
-        scrolled.connect("map", self.refresh)
+        self.own_button = own_button
 
     @staticmethod
     def _card(title):
@@ -249,7 +213,6 @@ class BrowseHome:
             return
 
         self._refresh_recent()
-        self._refresh_following()
         self._refresh_saved()
 
     def _refresh_recent(self):
@@ -274,45 +237,6 @@ class BrowseHome:
             pass
 
         self.recent_list.connect("row-activated", self.on_row_activated)
-
-    def _get_following(self):
-
-        usernames = set(core.buddies.users)
-        database = _get_database()
-
-        if database is not None:
-            usernames.update(database.get_following())
-
-        order = {UserStatus.ONLINE: 0, UserStatus.AWAY: 1}
-        return sorted(usernames, key=lambda username: (
-            order.get(core.users.statuses.get(username, UserStatus.OFFLINE), 2), username.lower()))
-
-    def _refresh_following(self):
-
-        _clear(self.following_list)
-        following = self._get_following()
-
-        for username in following[:MAX_ROWS]:
-            self._watch(username)
-            num_files = self._num_files(username)
-            detail = ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)} \
-                if num_files else ""
-            self.following_list.append(self._person_row(username, detail))
-
-        if not following:
-            self.following_list.append(self._empty_row(
-                _("When you follow someone, from the chat, a search result or their profile, you'll have them "
-                  "here, one click away.")))
-
-        self.all_following_button.set_visible(len(following) > MAX_ROWS)
-        self.all_following_button.set_label(_("See all (%s)") % humanize(len(following)))
-
-        try:
-            self.following_list.disconnect_by_func(self.on_row_activated)
-        except TypeError:
-            pass
-
-        self.following_list.connect("row-activated", self.on_row_activated)
 
     def _get_saved_lists(self):
 
@@ -390,11 +314,7 @@ class BrowseHome:
     def on_open_saved_list(self, *_args):
         self.window.application.lookup_action("load-shares-from-disk").activate()
 
-    def on_show_users(self, *_args):
-        self.window.change_main_page(self.window.userlist_page)
-
-    @staticmethod
-    def on_browse_own(*_args):
+    def on_browse_own(self, *_args):
         core.userbrowse.browse_local_shares(new_request=True)
 
     def on_person_right_click(self, gesture, _num_press, pos_x, pos_y, username):
@@ -423,5 +343,5 @@ class BrowseHome:
 
     def on_user_status(self, msg):
 
-        if msg.username in self.watched and self.widget.get_mapped():
+        if msg.username in self.watched and self.recent_card.get_mapped():
             self.refresh()
