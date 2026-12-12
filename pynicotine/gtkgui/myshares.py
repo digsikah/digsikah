@@ -217,9 +217,9 @@ class MyShares:
         self.view_buttons = {}
         group_button = None
 
-        # D-370: the section tabs go in a segmented selector
+        # D-383: the section tabs are a selector bar (SelectorBar of Windows 11)
         tabs = Gtk.Box(valign=Gtk.Align.CENTER)
-        tabs.add_css_class("sd-segmented")
+        tabs.add_css_class("sd-selector-bar")
         top_bar.append(tabs)
 
         for page_id, title in (

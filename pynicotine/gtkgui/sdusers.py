@@ -145,8 +145,9 @@ class UsersView:
         self.card_scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True, vexpand=True)
         add_css_class(self.card_scroll, "sd-card")
         add_css_class(self.card_scroll, "sd-user-card")
-        self.card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_start=20, margin_end=20,
-                            margin_top=20, margin_bottom=20)
+        # D-382: 16 px from the card's edges, as Windows' «16epx between surface and edge text»
+        self.card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_start=16, margin_end=16,
+                            margin_top=16, margin_bottom=16)
         self.card_scroll.set_child(self.card)
         self.people_widget.append(self.card_scroll)
 
@@ -287,7 +288,7 @@ class UsersView:
 
         tabs = Gtk.Box(margin_start=12, margin_end=12, margin_top=8, halign=Gtk.Align.START)
         add_css_class(tabs, "sd-users-tabs")
-        add_css_class(tabs, "sd-segmented")
+        add_css_class(tabs, "sd-selector-bar")
         self.view_buttons = {}
         group_button = None
 

@@ -103,7 +103,7 @@ class RequestLibrary:
         header.append(self.title)
 
         tabs = Gtk.Box(halign=Gtk.Align.START, margin_top=4)
-        add_css_class(tabs, "sd-segmented")
+        add_css_class(tabs, "sd-selector-bar")
         self.all_button = Gtk.ToggleButton(label=_("All"), active=True)
         self.locked_button = Gtk.ToggleButton(group=self.all_button)
 

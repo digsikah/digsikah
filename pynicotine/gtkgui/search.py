@@ -310,7 +310,7 @@ class Searches(IconNotebook):
         switcher = Gtk.Box(valign=Gtk.Align.CENTER, visible=True)
         add_css_class(switcher, "sd-subtabs")
         add_css_class(switcher, "sd-search-modes")
-        add_css_class(switcher, "sd-segmented")
+        add_css_class(switcher, "sd-selector-bar")
         buttons = {}
 
         for mode, label in (("searches", _("Searches")), ("wishes", _("Wishes")), ("discover", _("Discover"))):
@@ -491,10 +491,11 @@ class Searches(IconNotebook):
         search_bar = toolbar.get_first_child()
 
         if page is not None and page is self.sd_new_search_page:
-            search_bar.set_margin_start(12)
-            search_bar.set_margin_end(12)
-            search_bar.set_margin_top(11)  # 12 px from the card's top edge, counting its 1 px border (D-342)
-            search_bar.set_margin_bottom(6)
+            # D-382: 16 px from the card's edges, as Windows' «16epx between surface and edge text»
+            search_bar.set_margin_start(16)
+            search_bar.set_margin_end(16)
+            search_bar.set_margin_top(15)  # counting the card's 1 px border
+            search_bar.set_margin_bottom(0)
         else:
             search_bar.set_margin_start(12)
             search_bar.set_margin_end(12)

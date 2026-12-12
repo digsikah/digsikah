@@ -20,7 +20,9 @@ def main():
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
-    box_classes = {"sd-card", "sd-empty-card", "sd-home-page", "sd-segmented", "sd-chat-sidebar"}
+    box_classes = {"sd-card", "sd-empty-card", "sd-home-page", "sd-segmented", "sd-selector-bar",
+                   "sd-chat-sidebar"}
+    row_classes = {"sd-segmented", "sd-selector-bar"}
     row_types = (Gtk.Button, Gtk.Entry, Gtk.MenuButton, Gtk.ColumnView, Gtk.DropDown)
     results = {}
 
@@ -48,12 +50,18 @@ def main():
                 continue
 
             rect = bounds(widget, window.widget)
+            parent = widget.get_parent()
+
+            # SelectorBar (D-383): the first tab is pulled 12 px out so its text lines up with the edge
+            if rect and (widget.has_css_class("sd-selector-bar")
+                         or (parent is not None and parent.has_css_class("sd-selector-bar"))):
+                rect = (rect[0] + 12, rect[1], rect[2], rect[3])
 
             # Not the arrows of a row of tabs and other tiny bits
             if rect and rect[2] - rect[0] > 20 and rect[3] - rect[1] > 20:
                 edges.append(rect)
 
-                if box_classes & set(widget.get_css_classes()) and "sd-segmented" not in widget.get_css_classes():
+                if box_classes & set(widget.get_css_classes()) and not row_classes & set(widget.get_css_classes()):
                     boxes.append(rect)
 
         # The big boxes that aren't inside another one, and the space between neighbours

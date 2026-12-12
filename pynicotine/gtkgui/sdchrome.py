@@ -558,7 +558,7 @@ class SouldiggerChrome:
                 # Text 24 px from the window edge, as in the mockup (PC review M7)
                 switcher = Gtk.Box(valign=Gtk.Align.CENTER)
                 add_css_class(switcher, "sd-subtabs")
-                add_css_class(switcher, "sd-segmented")
+                add_css_class(switcher, "sd-selector-bar")
                 buttons = {}
 
                 for sub_page_id, sub_label in zip(page_ids, sub_labels):

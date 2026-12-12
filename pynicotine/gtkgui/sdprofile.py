@@ -532,7 +532,7 @@ class OwnProfileView:
 
         tabs = Gtk.Box(valign=Gtk.Align.CENTER)
         add_css_class(tabs, "sd-subtabs")
-        add_css_class(tabs, "sd-segmented")
+        add_css_class(tabs, "sd-selector-bar")
         self.page_buttons = {}
         group_button = None
 

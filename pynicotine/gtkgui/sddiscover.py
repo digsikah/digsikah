@@ -253,7 +253,7 @@ class DiscoverPage:
 
         tabs = self.view_tabs = Gtk.Box(margin_start=12, margin_end=12, margin_top=8, halign=Gtk.Align.START)
         add_css_class(tabs, "sd-subtabs")
-        add_css_class(tabs, "sd-segmented")
+        add_css_class(tabs, "sd-selector-bar")
         self.view_buttons = {}
         group = None
 

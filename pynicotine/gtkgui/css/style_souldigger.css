@@ -1740,3 +1740,39 @@ notebook.sd-search-tabs > header button.sd-search-add { min-height: 24px; min-wi
     /* Una mica cap al color del text: més clar en fosc i més fosc en clar, perquè es llegeixi bé */
     color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00));
 }
+
+/* D-382, guies de Windows 11 (Geometry): «in-page elements… 4px corner radius»; 8 px només per a finestres,
+   menús, diàlegs i avisos. Les targetes grans de les seccions passen de 8 a 4 px, com .sd-card */
+.sd-empty-card, .sd-chat-sidebar, .sd-chat-card { border-radius: 4px; }
+/* «16epx between surface and edge text» (Content layout and spacing): el text d'una targeta, a 16 px */
+.sd-browse-home { margin: 16px; }
+
+/* D-383: les pestanyes de dins de les seccions són un SelectorBar de Windows 11 («navigate between a limited
+   number of views… only one option can be selected»): text sol (sense icones ni separadors), mida Body
+   (14 px), la triada en color de text principal sense negreta i una ratlleta curta d'accent a sota. Les
+   pestanyes grans de dalt (NavigationView) són al nivell de base, amb icona, separadors i ratlleta més
+   llarga. La càpsula (.sd-segmented) queda per a opcions (7 dies / 30 dies, Pujades/Baixades…) */
+.sd-selector-bar { border-spacing: 4px; margin-right: 0; }
+.sd-selector-bar > button.sd-view-tab,
+.sd-selector-bar > button.sd-view-tab:hover {
+    min-height: 32px;
+    padding: 0 12px 2px 12px;
+    border-radius: 4px;
+    font-size: var(--sd-fs-body);
+    font-weight: normal;
+    color: var(--sd-t2);
+    background-color: transparent;
+    background-image: none;
+}
+.sd-selector-bar > button.sd-view-tab:hover { color: var(--sd-t0); background-color: var(--sd-hover); }
+.sd-selector-bar > button.sd-view-tab:checked,
+.sd-selector-bar > button.sd-view-tab:checked:hover {
+    color: var(--sd-t00);
+    font-weight: normal;
+    background-color: transparent;
+    background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
+    background-size: 16px 3px;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+}
+.sd-selector-bar > button.sd-view-tab:first-child { margin-left: -12px; }  /* the text starts at the edge */
