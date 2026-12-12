@@ -589,6 +589,10 @@ def set_global_css():
         add_provider_func(display, SOULDIGGER_ACCENT_PROVIDER, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         update_souldigger_css()
 
+        # Contrast themes and animation effects of Windows (D-440, D-441)
+        from pynicotine.gtkgui.widgets import sdaccess  # pylint: disable=import-outside-toplevel
+        sdaccess.install(display)
+
     if LIBADWAITA_API_VERSION and (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20):
         # El proveïdor es crea després de triar el mode fosc: li apliquem ara
         on_dark_mode_media_query(Adw.StyleManager.get_default())
