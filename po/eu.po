@@ -15672,6 +15672,9 @@ msgstr "_Freskatu profila"
 #~ msgid "System"
 #~ msgstr "Sistema"
 
+msgid "Download speed, last 3 minutes"
+msgstr "Deskarga-abiadura azken 3 minutuetan"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create a "
 #~ "room."

@@ -2084,3 +2084,15 @@ button.sd-chat-arrow:hover {
 .sd-tab-progress.sd-p90 { background-image: conic-gradient(var(--sd-accent) 90%, transparent 90%); }
 .sd-tab-progress.sd-p95 { background-image: conic-gradient(var(--sd-accent) 95%, transparent 95%); }
 .sd-tab-progress.sd-p100 { background-image: conic-gradient(var(--sd-accent) 100%, transparent 100%); }
+
+/* D-458: files grises que bateguen mentre arriba una llista (Shimmer de Dev Home) */
+.sd-skeleton-row { min-height: 25px; }
+.sd-skeleton-bar { min-height: 10px; border-radius: 4px; background-color: alpha(currentColor, .09);
+                   animation: sd-skeleton-pulse 1.6s ease-in-out infinite; }
+.sd-skeleton-d1 .sd-skeleton-bar { animation-delay: .15s; }
+.sd-skeleton-d2 .sd-skeleton-bar { animation-delay: .3s; }
+.sd-skeleton-d3 .sd-skeleton-bar { animation-delay: .45s; }
+@keyframes sd-skeleton-pulse { 0% { opacity: 1; } 50% { opacity: .45; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .sd-skeleton-bar { animation: none; }
+}

@@ -1189,7 +1189,7 @@ class UserBrowse:
         if self.sd_page_stack is not None and self.folder_tree_view.is_empty():
             # The first time: the progress ring in the middle, instead of the bar (D-404)
             self.sd_state.show_waiting(_("Asking for %s's list…") % self.username,
-                                       _("A long list can take a minute."))
+                                       _("A long list can take a minute."), skeleton=True)
             self.sd_page_stack.set_visible_child_name("state")
         else:
             self.progress_bar.get_parent().set_reveal_child(True)

@@ -85,6 +85,10 @@ class SouldiggerChrome:
         window.sd_player = MiniPlayer(window, self.status_bar)
         sdspectrogramview.install(window.application)
 
+        # The download speed of the last 3 minutes, next to it at the bottom (D-455)
+        from pynicotine.gtkgui.widgets.sdspeedgraph import SpeedGraph
+        self.speed_graph = SpeedGraph(window.download_status_label.get_parent())
+
         # «Copied» after a copy from a menu (D-450)
         from pynicotine.gtkgui.widgets.sdcopy import CopiedToast
         self.copied_toast = CopiedToast(self.status_bar)
@@ -218,6 +222,9 @@ class SouldiggerChrome:
 
         if getattr(self, "copied_toast", None) is not None:
             self.copied_toast.destroy()
+
+        if getattr(self, "speed_graph", None) is not None:
+            self.speed_graph.destroy()
 
         if getattr(self, "transfers_progress_timer_id", None):
             GLib.source_remove(self.transfers_progress_timer_id)

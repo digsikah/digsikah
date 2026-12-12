@@ -15706,6 +15706,9 @@ msgstr "Profil _Aktualisieren"
 #~ msgid "System"
 #~ msgstr "System"
 
+msgid "Download speed, last 3 minutes"
+msgstr "Download-Geschwindigkeit der letzten 3 Minuten"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create a "
 #~ "room."

@@ -15795,6 +15795,9 @@ msgstr "_Actualiser le profil"
 #~ msgid "System"
 #~ msgstr "Système"
 
+msgid "Download speed, last 3 minutes"
+msgstr "Vitesse de téléchargement des 3 dernières minutes"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create a "
 #~ "room."
