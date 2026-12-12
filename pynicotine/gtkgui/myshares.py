@@ -309,11 +309,19 @@ class MyShares:
                                 (preview_button, preview_button.get_child().get_last_child())]
 
         watch_box = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END)
-        watch_dot = Gtk.Box(valign=Gtk.Align.CENTER)
+        self.watch_dot = watch_dot = Gtk.Box(valign=Gtk.Align.CENTER)
         watch_dot.add_css_class("sd-status-dot")
         watch_box.append(watch_dot)
         self.watch_label = _label(_("Automatic rescan"), css_classes=("dim-label",))
         watch_box.append(self.watch_label)
+
+        # U-9: if the rescan fails, the dot turns red, the reason goes to the tooltip and «Try again» shows
+        self.watch_retry = Gtk.Button(label=_("Try again"), visible=False, valign=Gtk.Align.CENTER)
+        self.watch_retry.add_css_class("flat")
+        self.watch_retry.add_css_class("sd-link")
+        self.watch_retry.connect("clicked", lambda *_args: core.shares.rescan_shares())
+        watch_box.append(self.watch_retry)
+        self.watch_box = watch_box
         files_tools.append(watch_box)
         self.compact_labels.append((watch_box, self.watch_label))
         sdlayout.connect_compact(self.on_compact_changed)
@@ -387,10 +395,28 @@ class MyShares:
         self.refresh_access()
         self.refresh_requests()
 
-    def _shares_ready(self, _successful):
+    def _shares_ready(self, successful):
+
+        self.update_watch_state(successful)
 
         if self.window.current_page_id == self.page.id:
             self.refresh()
+
+    def update_watch_state(self, successful):
+        """U-9: «● Automatic rescan» in green, or in red with the reason when the last rescan failed."""
+
+        error = "" if successful else (core.shares.last_scan_error or _("We couldn't read your shared folders."))
+
+        if successful:
+            self.watch_dot.remove_css_class("sd-status-error")
+            self.watch_label.set_label(_("Automatic rescan"))
+            self.watch_box.set_tooltip_text(None)
+        else:
+            self.watch_dot.add_css_class("sd-status-error")
+            self.watch_label.set_label(_("Rescan failed"))
+            self.watch_box.set_tooltip_text(error)
+
+        self.watch_retry.set_visible(not successful)
 
     def _requests_changed(self, *_args):
         self.refresh_requests()
@@ -414,6 +440,12 @@ class MyShares:
         factory.connect("bind", self._bind_folder_row)
 
         folder_list = Gtk.ListView(model=self.folder_selection, factory=factory)
+        # U-6: type to jump to a folder, as in File Explorer
+        sdlayout.add_type_ahead(
+            folder_list, lambda: len(self.folder_paths),
+            lambda position: os.path.basename(self.folder_paths[position][1].rstrip(os.sep)),
+            lambda position: folder_list.scroll_to(
+                position, Gtk.ListScrollFlags.FOCUS | Gtk.ListScrollFlags.SELECT, None))
         folder_list.add_css_class("navigation-sidebar")
         folder_list.add_css_class("sd-folder-tree")
         folder_scroll = Gtk.ScrolledWindow(child=folder_list, hscrollbar_policy=Gtk.PolicyType.NEVER,
@@ -428,6 +460,7 @@ class MyShares:
                                 can_target=False)
         search_hint.add_css_class("sd-shortcut-hint")
         folder_search.add_overlay(search_hint)
+        sdlayout.keep_room_for_hint(self.folder_search_entry, search_hint)
         self.folder_search_entry.connect("changed", lambda entry: search_hint.set_visible(not entry.get_text()))
         Accelerator("<Primary>f", self.container, self.on_folder_search_accelerator)
 
@@ -489,6 +522,10 @@ class MyShares:
             self.file_view.append_column(column)
 
         self.file_view.connect("activate", self.on_file_activated)
+        sdlayout.add_type_ahead(
+            self.file_view, lambda: len(self.file_rows), lambda position: self.file_rows[position]["name"],
+            lambda position: self.file_view.scroll_to(
+                position, None, Gtk.ListScrollFlags.FOCUS | Gtk.ListScrollFlags.SELECT, None))
         file_scroll = Gtk.ScrolledWindow(child=self.file_view, vexpand=True)
         add_unselect_on_empty_click(file_scroll, self.file_selection)
 
@@ -633,6 +670,7 @@ class MyShares:
         icon = Gtk.Image(icon_name="sd-folder-symbolic")
         label = _label()
         label.set_hexpand(True)
+        label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)  # U-3: long paths are cut in the middle
         lock_icon = Gtk.Image(icon_name="sd-lock-symbolic")
         lock_icon.add_css_class("sd-tree-lock")
         box.append(expander)
@@ -661,6 +699,7 @@ class MyShares:
 
         box.set_margin_start(depth * 16)
         label.set_text(folder_path if depth == 0 else os.path.basename(folder_path))
+        box.set_tooltip_text(folder_path if depth == 0 else None)
         lock_icon.set_visible(mode != PathMode.PUBLIC)
         lock_icon.set_from_icon_name(
             "sd-eye-off-symbolic" if mode == PathMode.INVISIBLE else "sd-lock-symbolic")
@@ -1459,6 +1498,10 @@ class MyShares:
         selected_paths = self._get_selected_paths()
         num_selected = len(selected_paths)
         self.action_bar.set_sensitive(num_selected > 0 and _get_database() is not None)
+
+        # U-14: with nothing selected, every command looks off in the same way («A group…» looked on)
+        self.permission_button.set_sensitive(num_selected > 0)
+        self.group_button.set_sensitive(num_selected > 0)
         self.note_button.set_sensitive(num_selected == 1)
         self.selection_label.set_text(_("%(num)s selected") % {"num": num_selected})
 

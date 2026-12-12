@@ -820,11 +820,11 @@ msgstr "_Sortu"
 
 #: pynicotine/gtkgui/chatrooms.py:577
 msgid "Search activity log…"
-msgstr "Bilatu jarduera-erregistroan…"
+msgstr "Bilatu jarduera-erregistroan"
 
 #: pynicotine/gtkgui/chatrooms.py:584 pynicotine/gtkgui/privatechat.py:358
 msgid "Search chat log…"
-msgstr "Bilatu txat-erregistroan…"
+msgstr "Bilatu txat-erregistroan"
 
 #: pynicotine/gtkgui/chatrooms.py:680 pynicotine/gtkgui/chatrooms.py:692
 #: pynicotine/gtkgui/privatechat.py:407
@@ -3126,7 +3126,7 @@ msgstr "%(item)s gustuko duten erabiltzaileak"
 
 #: pynicotine/gtkgui/mainwindow.py:261
 msgid "Search log…"
-msgstr "Bilatu erregistroan…"
+msgstr "Bilatu erregistroan"
 
 #: pynicotine/gtkgui/mainwindow.py:471 pynicotine/gtkgui/privatechat.py:663
 #, python-format
@@ -9670,7 +9670,7 @@ msgstr "Bilaketa berria"
 
 #: pynicotine/gtkgui/search.py:437 pynicotine/gtkgui/ui/mainwindow.ui:65
 msgid "Search term…"
-msgstr "Bilaketa-terminoa…"
+msgstr "Bilaketa-terminoa"
 
 #: pynicotine/gtkgui/search.py:758 pynicotine/gtkgui/wishes.py:176
 msgid "Wish"
@@ -10798,11 +10798,11 @@ msgstr ""
 
 #: pynicotine/gtkgui/widgets/textentry.py:28
 msgid "Send message…"
-msgstr "Bidali mezua…"
+msgstr "Bidali mezua"
 
 #: pynicotine/gtkgui/widgets/textentry.py:28
 msgid "Run command…"
-msgstr "Exekutatu komandoa…"
+msgstr "Exekutatu komandoa"
 
 #: pynicotine/gtkgui/widgets/textentry.py:82
 msgid "Command Help"
@@ -11012,11 +11012,11 @@ msgstr "Nahi berria: artista, albuma edo abestia"
 
 #: pynicotine/gtkgui/wishes.py:133
 msgid "Import Wishes…"
-msgstr "Inportatu nahiak…"
+msgstr "Inportatu nahiak"
 
 #: pynicotine/gtkgui/wishes.py:134
 msgid "Export Wishes…"
-msgstr "Esportatu nahiak…"
+msgstr "Esportatu nahiak"
 
 #: pynicotine/gtkgui/wishes.py:157
 msgid "Search your wishes"
@@ -13479,7 +13479,7 @@ msgstr "Ezin da %(path)s aurreko fitxategia leheneratu: %(error)s"
 
 #: pynicotine/gtkgui/ui/buddies.ui:36 pynicotine/gtkgui/ui/mainwindow.ui:1161
 msgid "Add buddy…"
-msgstr "Jarraitu norbaiti…"
+msgstr "Jarraitu norbaiti"
 
 #: pynicotine/gtkgui/ui/chatrooms.ui:91
 msgid "Chat Room Command Help"
@@ -13503,7 +13503,7 @@ msgstr "Lizentzia"
 
 #: pynicotine/gtkgui/ui/dialogs/chathistory.ui:28
 msgid "Search users…"
-msgstr "Bilatu erabiltzaileak…"
+msgstr "Bilatu erabiltzaileak"
 
 #: pynicotine/gtkgui/ui/dialogs/chathistory.ui:94
 msgid "No Chat History"
@@ -13648,7 +13648,7 @@ msgstr "_Aplikatu"
 
 #: pynicotine/gtkgui/ui/dialogs/roomlist.ui:27
 msgid "Search rooms…"
-msgstr "Bilatu gelak…"
+msgstr "Bilatu gelak"
 
 #: pynicotine/gtkgui/ui/dialogs/roomlist.ui:54
 msgid "Refresh Rooms"
@@ -13704,7 +13704,7 @@ msgstr "_Berrezarri…"
 
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:30
 msgid "Search wish terms…"
-msgstr "Bilatu nahien artean…"
+msgstr "Bilatu nahien artean"
 
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:161
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:177
@@ -13737,11 +13737,11 @@ msgstr "Garbitu _dena…"
 
 #: pynicotine/gtkgui/ui/interests.ui:19
 msgid "Add something you like…"
-msgstr "Gehitu gustuko duzun zerbait…"
+msgstr "Gehitu gustuko duzun zerbait"
 
 #: pynicotine/gtkgui/ui/interests.ui:28
 msgid "Add something you dislike…"
-msgstr "Gehitu gustuko ez duzun zerbait…"
+msgstr "Gehitu gustuko ez duzun zerbait"
 
 #: pynicotine/gtkgui/ui/interests.ui:45
 msgid "Personal Interests"
@@ -13757,13 +13757,13 @@ msgstr "Freskatu gomendioak"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:49
 msgid "Room…"
-msgstr "Gela…"
+msgstr "Gela"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:58 pynicotine/gtkgui/ui/mainwindow.ui:689
 #: pynicotine/gtkgui/ui/mainwindow.ui:836
 #: pynicotine/gtkgui/ui/mainwindow.ui:982
 msgid "Username…"
-msgstr "Erabiltzaile-izena…"
+msgstr "Erabiltzaile-izena"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:68
 msgid ""
@@ -13860,7 +13860,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:1282
 msgid "Join or create room…"
-msgstr "Sartu gela batean edo sortu bat…"
+msgstr "Sartu gela batean edo sortu bat"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:1340
 msgid "All _Rooms"
@@ -13917,7 +13917,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/popovers/roomwall.ui:54
 msgid "Set wall message…"
-msgstr "Idatzi hormako mezua…"
+msgstr "Idatzi hormako mezua"
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:23
 #: pynicotine/gtkgui/ui/settings/search.ui:143
@@ -14186,7 +14186,7 @@ msgstr "Txat pribatuko komandoen laguntza"
 
 #: pynicotine/gtkgui/ui/search.ui:18
 msgid "Include text…"
-msgstr "Barne hartu testua…"
+msgstr "Barne hartu testua"
 
 #: pynicotine/gtkgui/ui/search.ui:20
 #: pynicotine/gtkgui/ui/settings/search.ui:222
@@ -14201,7 +14201,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/search.ui:29
 msgid "Exclude text…"
-msgstr "Baztertu testua…"
+msgstr "Baztertu testua"
 
 #: pynicotine/gtkgui/ui/search.ui:31
 #: pynicotine/gtkgui/ui/settings/search.ui:247
@@ -14216,7 +14216,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/search.ui:41
 msgid "File type…"
-msgstr "Fitxategi mota…"
+msgstr "Fitxategi mota"
 
 #: pynicotine/gtkgui/ui/search.ui:43
 #: pynicotine/gtkgui/ui/settings/search.ui:275
@@ -14225,7 +14225,7 @@ msgstr "Fitxategi mota, adib. flac wav edo !mp3 !m4a"
 
 #: pynicotine/gtkgui/ui/search.ui:53
 msgid "File size…"
-msgstr "Fitxategiaren tamaina…"
+msgstr "Fitxategiaren tamaina"
 
 #: pynicotine/gtkgui/ui/search.ui:55
 #: pynicotine/gtkgui/ui/settings/search.ui:303
@@ -14234,7 +14234,7 @@ msgstr "Fitxategiaren tamaina, adib. >10.5m <1g"
 
 #: pynicotine/gtkgui/ui/search.ui:65
 msgid "Bitrate…"
-msgstr "Bit-emaria…"
+msgstr "Bit-emaria"
 
 #: pynicotine/gtkgui/ui/search.ui:67
 #: pynicotine/gtkgui/ui/settings/search.ui:334
@@ -14243,7 +14243,7 @@ msgstr "Bit-emaria, adib. 256 <1412"
 
 #: pynicotine/gtkgui/ui/search.ui:77
 msgid "Duration…"
-msgstr "Iraupena…"
+msgstr "Iraupena"
 
 #: pynicotine/gtkgui/ui/search.ui:79
 #: pynicotine/gtkgui/ui/settings/search.ui:365
@@ -14252,7 +14252,7 @@ msgstr "Iraupena, adib. >6:00 <12:00 !6:54"
 
 #: pynicotine/gtkgui/ui/search.ui:89
 msgid "Country code…"
-msgstr "Herrialde-kodea…"
+msgstr "Herrialde-kodea"
 
 #: pynicotine/gtkgui/ui/search.ui:91
 #: pynicotine/gtkgui/ui/settings/search.ui:396
@@ -15136,6 +15136,83 @@ msgstr "%(folder)s · %(files)s fitxategi · %(size)s"
 
 #~ msgid "I follow"
 #~ msgstr "Jarraitzen ditudanak"
+
+msgid "I'm not around right now, I'll answer you later"
+msgstr "Orain ez nago, geroago erantzungo dizut"
+
+#, python-format
+msgid "Search for an artist or a record. What you download will show up here, grouped by album, and will move to your “%s” folder when it's complete."
+msgstr "Bilatu artista edo disko bat. Deskargatzen duzuna hemen agertuko da, albumka multzokatuta, eta zure «%s» karpetara eramango da osatzen denean."
+
+msgid "Share a folder so others can find your music. When someone downloads something from you, you'll see who, what and when here."
+msgstr "Partekatu karpeta bat besteek zure musika aurki dezaten. Norbaitek zuri zerbait deskargatzen dizunean, hemen ikusiko duzu nork, zer eta noiz."
+
+msgid "We couldn't read your shared folders."
+msgstr "Ezin izan ditugu zure partekatutako karpetak irakurri."
+
+msgid "You don't share anything yet"
+msgstr "Oraindik ez duzu ezer partekatzen"
+
+msgid "You're not connected. Searches, chats and transfers will continue when you connect."
+msgstr "Ez zaude konektatuta. Bilaketek, txatek eta transferentziek jarraituko dute konektatzen zarenean."
+
+msgid "A short tour shows you where everything is, in two minutes."
+msgstr "Bisita labur batek gauza bakoitza non dagoen erakusten dizu, bi minututan."
+
+msgid "Click to see why, in Shared folders"
+msgstr "Egin klik zergatik ikusteko, Partekatutako karpetak atalean"
+
+msgid "Hour"
+msgstr "Ordua"
+
+#, python-format
+msgid "Last backup: %s"
+msgstr "Azken babeskopia: %s"
+
+msgid "Minute"
+msgstr "Minutua"
+
+msgid "New message"
+msgstr "Mezu berria"
+
+msgid "New to Souldigger?"
+msgstr "Souldiggerrekin hasi berria zara?"
+
+msgid "Next tab: searches, people in Browse, conversations"
+msgstr "Hurrengo fitxa: bilaketak, Arakatu ataleko pertsonak, elkarrizketak"
+
+msgid "No backup yet"
+msgstr "Oraindik ez dago babeskopiarik"
+
+msgid "Open the folder"
+msgstr "Ireki karpeta"
+
+msgid "Pick one from the list on the left, or create your own with “New private room”."
+msgstr "Aukeratu bat ezkerreko zerrendan, edo sortu zurea «Gela pribatu berria» erabiliz."
+
+msgid "Previous tab"
+msgstr "Aurreko fitxa"
+
+msgid "Reconnecting…"
+msgstr "Berriro konektatzen…"
+
+msgid "Rescan failed"
+msgstr "Berriro eskaneatzeak huts egin du"
+
+msgid "Separated by commas. A message containing one of them is highlighted and notifies you, just like when someone mentions you with @"
+msgstr "Komaz bereizita. Horietako bat duen mezu bat nabarmendu egiten da eta abisua ematen dizu, norbaitek @ bidez aipatzen zaituenean bezala"
+
+msgid "Shares not updated"
+msgstr "Partekatzeak eguneratu gabe"
+
+msgid "Something missing or wrong in this page?"
+msgstr "Zerbait falta da edo gaizki dago orri honetan?"
+
+msgid "Who do you want to write to? Type their Soulseek username:"
+msgstr "Nori idatzi nahi diozu? Idatzi haren Soulseek erabiltzaile-izena:"
+
+msgid "_Write"
+msgstr "_Idatzi"
 
 msgid "They didn't answer. They may have just gone offline."
 msgstr "Ez du erantzun. Agian deskonektatu berri da."

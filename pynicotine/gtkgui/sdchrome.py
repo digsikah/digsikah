@@ -15,6 +15,8 @@ Nicotine+'s notebook stays underneath, without its own tabs, so that everything 
 changes pages (notifications, shortcuts, links) keeps working.
 """
 
+import os
+
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
@@ -22,22 +24,12 @@ from gi.repository import Gtk
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.transfers import TransferStatus
+from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_dark_mode
 from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
-
-
-def _unbreakable_path(path):
-    """A folder path that doesn't break in two lines at «C:» or a «\\» (PC review of 94f50aa)."""
-
-    joiner = "\u2060"
-
-    for separator in (":", "\\", "/"):
-        path = path.replace(separator, f"{joiner}{separator}{joiner}")
-
-    return path
 
 
 class SouldiggerChrome:
@@ -109,6 +101,7 @@ class SouldiggerChrome:
         # D-375: the same 20 px above the first row and below the last box (Víctor: the same at the four sides)
         window.notebook.widget.set_margin_top(NOTEBOOK_MARGIN)
         window.notebook.widget.set_margin_bottom(NOTEBOOK_MARGIN)
+        self._create_offline_banner()
 
         # 12 px in the whole main window, as in the mockups. Without it, buttons, fields, drop-downs and
         # trees took the 14 px of the dialogs (about 15 px on the PC at 125 %; PC test M1)
@@ -125,7 +118,94 @@ class SouldiggerChrome:
 
         self._timer_id = GLib.timeout_add_seconds(1, self.update_counts)
 
+    # Not connected (U-1, D-415) #
+
+    def _create_offline_banner(self):
+        """A discreet grey strip at the top of every section while you're not connected, with «Connect»,
+        and «Reconnecting…» while it tries, as W-Estats › Not connected. Until now only the status bar
+        (and Search) said it."""
+
+        from pynicotine.events import events  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdlayout import EDGE  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdlayout import GAP  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdlayout import NOTEBOOK_MARGIN  # pylint: disable=import-outside-toplevel
+
+        self.offline_connecting = bool(config.sections["server"]["auto_connect_startup"])
+        self.offline_timer_id = None
+
+        self.offline_banner = banner = Gtk.Box(spacing=12, visible=False, margin_start=EDGE, margin_end=EDGE,
+                                               margin_top=NOTEBOOK_MARGIN, margin_bottom=GAP)
+        add_css_class(banner, "sd-offline-banner")
+        self.offline_icon = Gtk.Image(icon_name="sd-globe-symbolic", valign=Gtk.Align.CENTER)
+        self.offline_spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False)
+        self.offline_label = Gtk.Label(xalign=0, wrap=True, hexpand=True, valign=Gtk.Align.CENTER)
+        self.offline_button = Gtk.Button(label=_("Connect"), valign=Gtk.Align.CENTER)
+        self.offline_button.connect("clicked", self.on_offline_connect)
+
+        for widget in (self.offline_icon, self.offline_spinner, self.offline_label, self.offline_button):
+            banner.append(widget)
+
+        notebook = self.window.notebook.widget
+        notebook.get_parent().insert_child_after(banner, notebook.get_prev_sibling())
+
+        for event_name in ("server-login", "server-disconnect", "server-reconnect"):
+            events.connect(event_name, self.update_offline_banner)
+
+        self.update_offline_banner()
+
+    def on_offline_connect(self, *_args):
+
+        self.offline_connecting = True
+        self.update_offline_banner()
+        self.window.application.lookup_action("connect").activate()
+
+        # If it doesn't manage to connect, «Connect» comes back
+        if self.offline_timer_id is not None:
+            GLib.source_remove(self.offline_timer_id)
+
+        self.offline_timer_id = GLib.timeout_add_seconds(20, self._on_offline_timeout)
+
+    def _on_offline_timeout(self):
+
+        self.offline_timer_id = None
+        self.offline_connecting = False
+        self.update_offline_banner()
+        return False
+
+    def update_offline_banner(self, msg=None):
+
+        from pynicotine.slskmessages import ServerDisconnect  # pylint: disable=import-outside-toplevel
+        from pynicotine.slskmessages import ServerReconnect  # pylint: disable=import-outside-toplevel
+        from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdlayout import NOTEBOOK_MARGIN  # pylint: disable=import-outside-toplevel
+
+        if isinstance(msg, ServerDisconnect):
+            # Dropped by itself: it tries again on its own. You disconnected: it waits for you
+            self.offline_connecting = not msg.manual_disconnect
+
+        elif isinstance(msg, ServerReconnect):
+            self.offline_connecting = True
+
+        is_offline = core.users is None or core.users.login_status == UserStatus.OFFLINE
+        connecting = is_offline and self.offline_connecting
+
+        self.offline_banner.set_visible(is_offline)
+        self.offline_icon.set_visible(not connecting)
+        self.offline_spinner.set_visible(connecting)
+        self.offline_spinner.set_spinning(connecting)
+        self.offline_button.set_visible(not connecting)
+        self.offline_label.set_text(
+            _("Reconnecting…") if connecting else
+            _("You're not connected. Searches, chats and transfers will continue when you connect."))
+
+        # The first row of the section keeps 12 px under the strip, and 20 px under the tabs without it
+        self.window.notebook.widget.set_margin_top(0 if is_offline else NOTEBOOK_MARGIN)
+
     def destroy(self):
+
+        if getattr(self, "offline_timer_id", None) is not None:
+            GLib.source_remove(self.offline_timer_id)
+            self.offline_timer_id = None
 
         if getattr(self.window, "sd_player", None) is not None:
             self.window.sd_player.destroy()
@@ -164,7 +244,8 @@ class SouldiggerChrome:
 
     # Settings in the main window (B-Config) #
 
-    def show_settings(self, settings_widget):
+    def show_settings(self, settings_widget, name="settings"):
+        """Settings, and Help (D-417), take the place of the content, with ← in the title bar."""
 
         if self.content_stack is None:
             main_content = self._get_content()
@@ -173,10 +254,12 @@ class SouldiggerChrome:
             self.content_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE,
                                            transition_duration=83)
             self.content_stack.add_named(main_content, "main")
-            self.content_stack.add_named(settings_widget, "settings")
             self._set_content(self.content_stack)
 
-        self.content_stack.set_visible_child_name("settings")
+        if self.content_stack.get_child_by_name(name) is None:
+            self.content_stack.add_named(settings_widget, name)
+
+        self.content_stack.set_visible_child_name(name)
         self.back_button.set_visible(True)
         settings_widget.child_focus(Gtk.DirectionType.TAB_FORWARD)
 
@@ -265,6 +348,27 @@ class SouldiggerChrome:
             else:
                 button.add_css_class("sd-first-maintab")
 
+        self._update_tab_tooltips()
+
+    is_compact_tabs = False
+
+    def _update_tab_tooltips(self):
+        """U-2: each top tab teaches its shortcut, Ctrl+1…6 in the order you see them. In a narrow
+        window the name goes to the tooltip too (D-401)."""
+
+        from pynicotine.gtkgui.sdlayout import with_shortcut  # pylint: disable=import-outside-toplevel
+
+        for index, (group_id, *_rest) in enumerate(self.get_ordered_groups()):
+            button = self.group_buttons.get(group_id)
+            label = self.group_labels.get(group_id)
+
+            if button is None or label is None:
+                continue
+
+            shortcut = f"Ctrl+{index + 1}" if index < 9 else None
+            button.set_tooltip_text(with_shortcut(label.get_label(), shortcut) if self.is_compact_tabs or shortcut
+                                    else None)
+
     # Narrow window (D-401) #
 
     COMPACT_WIDTH = 1008  # Windows' breakpoint between «small» and «medium» windows, in effective px
@@ -290,9 +394,12 @@ class SouldiggerChrome:
         """Below 1008 px, as Windows 11 apps: the top tabs keep their icon (the name goes to the tooltip),
         and the card on the right of a private chat hides by itself, without changing your choice."""
 
+        self.is_compact_tabs = is_compact
+
         for group_id, label in self.group_labels.items():
             label.set_visible(not is_compact)
-            self.group_buttons[group_id].set_tooltip_text(label.get_label() if is_compact else None)
+
+        self._update_tab_tooltips()
 
         if is_compact:
             add_css_class(self.window.widget, "sd-compact")
@@ -346,7 +453,7 @@ class SouldiggerChrome:
         self.theme_button.connect("clicked", self.on_toggle_theme)
 
         self.settings_button = settings_button = Gtk.Button(icon_name="sd-settings-symbolic",
-                                                            tooltip_text=_("Settings"))
+                                                            tooltip_text=with_shortcut(_("Settings"), "Ctrl+,"))
         settings_button.set_action_name("app.preferences")
 
         menu = Gio.Menu()
@@ -698,6 +805,9 @@ class SouldiggerChrome:
                 icon.set_from_icon_name(icon_name)
 
     empty_text_labels = {}
+    empty_title_labels = {}
+    empty_buttons = {}
+    downloads_folder_link = None
 
     def _arrange_empty_states(self):
         """W-Buides (D-299): Nicotine+'s empty pages (128 px grey icon and a big title) become
@@ -759,6 +869,7 @@ class SouldiggerChrome:
                 title_label.remove_css_class("title-1")
                 add_css_class(title_label, "sd-empty-title")
                 title_label.set_text(title)
+                self.empty_title_labels[page_id] = title_label
 
             if text_label is not None:
                 text_label.set_text(text)
@@ -772,10 +883,20 @@ class SouldiggerChrome:
             if isinstance(card, Gtk.Box):
                 add_css_class(card, "sd-empty-card")
 
+            if page_id == "downloads":
+                # The folder by its name, and a link that opens it; the whole path goes to the tooltip (U-7)
+                self.downloads_folder_link = link = Gtk.Button(label=_("Open the folder"), halign=Gtk.Align.CENTER)
+                add_css_class(link, "flat")
+                add_css_class(link, "sd-link")
+                link.connect("clicked", lambda *_args: open_folder_path(
+                    core.downloads.get_default_download_folder(), create_folder=True))
+                text_box.append(link)
+
             buttons = self._get_empty_state_buttons(page_id)
 
             if buttons is not None:
                 text_box.append(buttons)
+                self.empty_buttons[page_id] = buttons
 
         self.update_empty_texts()
 
@@ -785,8 +906,10 @@ class SouldiggerChrome:
         actions = {
             "downloads": (_("Make your first search"), "sd-search-symbolic",
                           lambda *_args: window.change_main_page(window.search_page)),
-            # No button: no need to push people to lock things (Víctor, 12-12)
-            "uploads": None,
+            # Only while you share nothing (U-8): the same as the banner of the 30 days. No button to lock
+            # things: no need to push people to do it (Víctor, 12-12)
+            "uploads": (_("Share a folder"), "sd-shared-folder-symbolic",
+                        lambda *_args: window.application.on_preferences(page_id="shares")),
             "chatrooms": (_("All Rooms"), "sd-globe-symbolic",
                           lambda *_args: window.application.lookup_action("room-list").activate()),
             "userbrowse": None,
@@ -813,17 +936,42 @@ class SouldiggerChrome:
         text_label = self.empty_text_labels.get("downloads")
 
         if text_label is not None and core.downloads is not None:
+            # The folder by its name, not the whole path inside the sentence (U-7)
+            folder_path = os.path.normpath(core.downloads.get_default_download_folder())
+            folder_name = os.path.basename(folder_path.rstrip(os.sep)) or folder_path
             text_label.set_text(
                 _("Search for an artist or a record. What you download will show up here, grouped by album, "
-                  "and will move to %s when it's complete.") % _unbreakable_path(
-                      core.downloads.get_default_download_folder()))
+                  "and will move to your “%s” folder when it's complete.") % folder_name)
+
+            if self.downloads_folder_link is not None:
+                self.downloads_folder_link.set_tooltip_text(folder_path)
 
         text_label = self.empty_text_labels.get("uploads")
 
         if text_label is not None and core.shares is not None:
+            num_files = core.shares.get_num_shared_files()
+            title_label = self.empty_title_labels.get("uploads")
+            button = self.empty_buttons.get("uploads")
+
+            if button is not None:
+                button.set_visible(not num_files)
+
+            if not num_files:
+                # «Your 0 files are already visible» made no sense (U-8)
+                if title_label is not None:
+                    title_label.set_text(_("You don't share anything yet"))
+
+                text_label.set_text(
+                    _("Share a folder so others can find your music. When someone downloads something from you, "
+                      "you'll see who, what and when here."))
+                return
+
+            if title_label is not None:
+                title_label.set_text(_("Nobody has downloaded anything from you yet"))
+
             text_label.set_text(
                 _("Your %s files are already visible on the network. When someone downloads something from you, "
-                  "you'll see who, what and when here.") % humanize(core.shares.get_num_shared_files()))
+                  "you'll see who, what and when here.") % humanize(num_files))
 
     def _find_empty_state_image(self, widget):
 

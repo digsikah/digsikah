@@ -27,6 +27,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.dialogs.download import Download
 from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
+from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets import ui
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
@@ -272,7 +273,7 @@ class Searches(IconNotebook):
         self.sd_new_search_page = None
 
         add_button = Gtk.Button(icon_name="sd-add-symbolic", valign=Gtk.Align.CENTER, visible=True,
-                                tooltip_text=_("New Search"))
+                                tooltip_text=with_shortcut(_("New Search"), "Ctrl+T"))
         add_css_class(add_button, "flat")
         add_css_class(add_button, "sd-search-add")
         add_button.connect("clicked", self.on_new_search_tab)
@@ -280,11 +281,90 @@ class Searches(IconNotebook):
         self.pages_button_container.prepend(add_button)
         self.pages_button.set_visible(False)
 
+        # U-10: «+» right after the last tab, as in Windows Terminal, Edge and Notepad. The notebook always puts
+        # its action widget at the far end, so «+» floats over the notebook, after the last tab; the action
+        # widget keeps an empty place of its size, for when the tabs fill the row
+        self.pages_button_container.remove(add_button)
+        add_css_class(add_button, "sd-search-add-floating")
+        self.sd_add_placeholder = Gtk.Box(visible=True, can_target=False)
+        self.pages_button_container.prepend(self.sd_add_placeholder)
+        self.sd_add_button = add_button
+
+        notebook = self.widget
+        notebook_parent = notebook.get_parent()
+        overlay = Gtk.Overlay(hexpand=True, vexpand=True, visible=True)
+        notebook_parent.insert_child_after(overlay, notebook)
+        notebook_parent.remove(notebook)
+        overlay.set_child(notebook)
+        add_button.set_halign(Gtk.Align.START)
+        add_button.set_valign(Gtk.Align.START)
+        overlay.add_overlay(add_button)
+        self.sd_add_overlay = overlay
+        overlay.add_tick_callback(self._sd_place_add_button)
+
         self.widget.connect("page-removed", self._sd_on_page_removed)
         self.on_new_search_tab()
 
         # Ctrl+T opens a new search, as in a web browser (PC review E1)
         Accelerator("<Primary>t", self.window.search_page, self.on_new_search_tab)
+
+    def _sd_place_add_button(self, *_args):
+
+        overlay = self.sd_add_overlay
+        placeholder = self.sd_add_placeholder
+        button = self.sd_add_button
+        button_width, button_height = (button.measure(orientation, -1)[1]
+                                       for orientation in (Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL))
+
+        if placeholder.get_size_request()[0] != button_width:
+            placeholder.set_size_request(button_width, button_height)
+
+        is_shown = placeholder.get_mapped()
+
+        if button.get_visible() != is_shown:
+            button.set_visible(is_shown)
+
+        if not is_shown:
+            return GLib.SOURCE_CONTINUE
+
+        is_ok, place = placeholder.compute_bounds(overlay)
+
+        if not is_ok:
+            return GLib.SOURCE_CONTINUE
+
+        last_tab_end = 0
+        tab_rect = None
+
+        for page_num in range(self.get_n_pages()):
+            tab_label = self.get_tab_label(self.get_nth_page(page_num))
+            tab_widget = tab_label.container.get_parent() if tab_label is not None else None
+
+            if tab_widget is None or not tab_widget.get_mapped():
+                continue
+
+            is_ok, rect = tab_widget.compute_bounds(overlay)
+
+            if is_ok and rect.get_x() + rect.get_width() > last_tab_end:
+                last_tab_end = rect.get_x() + rect.get_width()
+                tab_rect = rect
+
+        if last_tab_end:
+            # In line with the tabs (they keep 12 px under them)
+            place_y, place_height = tab_rect.get_y(), tab_rect.get_height()
+        else:
+            place_y, place_height = place.get_y(), place.get_height()
+
+        # After the last tab, 4 px apart; when the tabs fill the row, in the place kept at the end
+        start = int(min(last_tab_end + 4, place.get_x()) if last_tab_end else place.get_x())
+        top = int(place_y + (place_height - button_height) / 2)
+
+        if button.get_margin_start() != start:
+            button.set_margin_start(start)
+
+        if button.get_margin_top() != max(top, 0):
+            button.set_margin_top(max(top, 0))
+
+        return GLib.SOURCE_CONTINUE
 
     def _sd_update_modes_idle(self):
         self.sd_update_mode_switchers()

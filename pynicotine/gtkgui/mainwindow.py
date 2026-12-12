@@ -930,6 +930,29 @@ class MainWindow(Window):
         num_pages = notebook.get_n_pages()
         current_page_num = notebook.get_current_page_num()
 
+        if self.sd_chrome is not None:
+            # Souldigger (U-5, D-418): only the tabs you can see (the searches, not «Wishes» or «Discover»),
+            # and from the last one back to the first, as in a web browser
+            shown_pages = []
+
+            for page_num in range(num_pages):
+                tab_label = notebook.get_tab_label(notebook.get_nth_page(page_num))
+                tab_widget = tab_label.container.get_parent() if tab_label is not None else None
+
+                if tab_widget is not None and tab_widget.get_visible():
+                    shown_pages.append(page_num)
+
+            if not shown_pages:
+                return False
+
+            if current_page_num in shown_pages:
+                index = shown_pages.index(current_page_num) + (-1 if backwards else 1)
+            else:
+                index = -1 if backwards else 0
+
+            notebook.set_current_page_num(shown_pages[index % len(shown_pages)])
+            return True
+
         if backwards:
             if current_page_num <= 0:
                 notebook.set_current_page_num(num_pages - 1)
@@ -1332,6 +1355,8 @@ class MainWindow(Window):
 
     def shares_scanning(self, folder_count=None):
 
+        self.scan_progress_stack.set_visible(True)
+
         if folder_count is not None:
             if self.scan_progress_stack.get_visible_child() != self.scan_progress_button:
                 # Hide widget to keep tooltips for other widgets visible
@@ -1391,6 +1416,20 @@ class MainWindow(Window):
         self.scan_progress_button_icon.set_from_icon_name("view-refresh-symbolic", *icon_args)
         self.scan_progress_button.set_action_name("app.rescan-shares")
         self.scan_progress_button.set_tooltip_text(_("Retry"))
+
+        if self.sd_chrome is not None:
+            # Souldigger (U-9): one state, told in one place. The status bar says it and takes you to Shared
+            # folders, where the dot turns red with the reason and «Try again»
+            self.scan_progress_label.set_label(_("Shares not updated"))
+            self.scan_progress_container.set_tooltip_text(_("Click to see why, in Shared folders"))
+            self.scan_progress_stack.set_visible(False)
+
+            if not getattr(self, "sd_scan_click", None):
+                self.sd_scan_click = click = Gtk.GestureClick()
+                click.connect("released", lambda *_args: self.change_main_page(self.myshares.page)
+                              if self.scan_progress_container.has_css_class("error") else None)
+                self.scan_progress_container.add_controller(click)
+                self.scan_progress_container.set_cursor_from_name("pointer")
 
         self.scan_progress_container.set_visible(True)
 
