@@ -15150,6 +15150,22 @@ msgstr "%s kHz"
 msgid "A real FLAC usually reaches 20–22 kHz. If the colors stop flat at about 16 kHz, it's probably an MP3 saved as FLAC."
 msgstr "Un FLAC de veritat sol arribar als 20–22 kHz. Si els colors s'acaben en sec cap als 16 kHz, segurament és un MP3 desat com a FLAC."
 
+msgid "Add the cover of an album if it's missing"
+msgstr "Posa la portada a un àlbum si no en té"
+
+msgid "Looks for it on MusicBrainz, a free music database, with the artist and album names. It never replaces a picture that's already there"
+msgstr "La busca a MusicBrainz, una base de dades de música lliure, amb els noms de l'artista i de l'àlbum. Mai no substitueix una imatge que ja hi sigui"
+
+#, python-format
+msgid "Added the cover of %(album)s from MusicBrainz"
+msgstr "S'ha posat la portada de %(album)s des de MusicBrainz"
+
+msgid "Album covers"
+msgstr "Portades dels àlbums"
+
+msgid "Only if you turn it on (Settings › Downloads): when an album without a cover finishes, we ask MusicBrainz for it with the artist and album names. MusicBrainz sees your IP address and those names."
+msgstr "Només si ho actives (Configuració › Baixades): quan acaba un àlbum sense portada, la demanem a MusicBrainz amb els noms de l'artista i de l'àlbum. MusicBrainz veu la teva adreça IP i aquests noms."
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

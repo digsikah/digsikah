@@ -15293,6 +15293,22 @@ msgstr "%s kHz"
 msgid "A real FLAC usually reaches 20–22 kHz. If the colors stop flat at about 16 kHz, it's probably an MP3 saved as FLAC."
 msgstr "Benetako FLAC batek 20–22 kHz-eraino iristen da normalean. Koloreak 16 kHz inguruan bat-batean amaitzen badira, ziurrenik FLAC gisa gordetako MP3 bat da."
 
+msgid "Add the cover of an album if it's missing"
+msgstr "Gehitu albumaren azala, ez badauka"
+
+msgid "Looks for it on MusicBrainz, a free music database, with the artist and album names. It never replaces a picture that's already there"
+msgstr "MusicBrainz-en bilatzen du, musika-datu base aske batean, artistaren eta albumaren izenekin. Ez du inoiz ordezten lehendik dagoen irudirik"
+
+#, python-format
+msgid "Added the cover of %(album)s from MusicBrainz"
+msgstr "%(album)s albumaren azala MusicBrainz-etik gehitu da"
+
+msgid "Album covers"
+msgstr "Albumen azalak"
+
+msgid "Only if you turn it on (Settings › Downloads): when an album without a cover finishes, we ask MusicBrainz for it with the artist and album names. MusicBrainz sees your IP address and those names."
+msgstr "Aktibatzen baduzu bakarrik (Ezarpenak › Deskargak): azalik gabeko album bat amaitzen denean, MusicBrainz-i eskatzen diogu artistaren eta albumaren izenekin. MusicBrainz-ek zure IP helbidea eta izen horiek ikusten ditu."
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

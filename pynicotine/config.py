@@ -315,6 +315,7 @@ class Config:
                 "rename_folder_pattern": "{artist}\\{year} - {album}",
                 "rename_file_pattern": "{track} - {title}",
                 "rename_clean_untagged": True,
+                "covers_enabled": False,
                 "player_enabled": False,  # D-092, D-420: the small player, off by default
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)
                 "player_volume": 70,

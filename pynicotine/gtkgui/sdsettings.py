@@ -587,7 +587,11 @@ class SouldiggerSettings:
                 _("Removes things like [FLAC], [320], (www…), usernames and underscores, and leaves a single space "
                   "between words"), "souldigger", "rename_clean_untagged", sensitive=_renaming,
                 apply=rename_patterns.preview.update),
-            Row("custom", "", callback=lambda: rename_patterns.preview.widget, sensitive=_renaming)
+            Row("custom", "", callback=lambda: rename_patterns.preview.widget, sensitive=_renaming),
+            # D-433: asks MusicBrainz, so it's off until you turn it on
+            Row("switch", _("Add the cover of an album if it's missing"),
+                _("Looks for it on MusicBrainz, a free music database, with the artist and album names. It never "
+                  "replaces a picture that's already there"), "souldigger", "covers_enabled")
         ]
 
         uploads = [

@@ -68,6 +68,10 @@ def get_topics():
             (_("Check the connection"),
              _("The Soulseek website (slsknet.org) checks if your port is open: in the setup assistant and when you "
                "click the button. UPnP only talks to your router.")),
+            (_("Album covers"),
+             _("Only if you turn it on (Settings › Downloads): when an album without a cover finishes, we ask "
+               "MusicBrainz for it with the artist and album names. MusicBrainz sees your IP address and those "
+               "names.")),
             (_("Links"),
              _("GitHub and slsknet.org open in the browser: nothing is sent from the program."))
         ]),

@@ -47,6 +47,7 @@ if TYPE_CHECKING:
     from pynicotine.sdleech import LeechRules
     from pynicotine.sdslowdown import UploadSlowdown
     from pynicotine.sdcheck import FileChecker
+    from pynicotine.sdcovers import Covers
     from pynicotine.sdowned import OwnedFiles
     from pynicotine.sdwishes import Wishes
     from pynicotine.sdactivity import Activity
@@ -67,8 +68,8 @@ class Core:
                  "uploads", "interests", "userbrowse", "userinfo", "buddies", "privatechat",
                  "chatrooms", "pluginhandler", "now_playing", "portmapper", "notifications",
                  "port_checker", "update_checker", "accessrequests", "souldigger", "leechrules", "slowdown",
-                 "filechecker", "ownedfiles", "wishes", "activity", "privacy", "follownews", "_network_thread",
-                 "cli_interface_address", "cli_listen_port", "cli_rescanning", "enabled_components")
+                 "filechecker", "covers", "ownedfiles", "wishes", "activity", "privacy", "follownews",
+                 "_network_thread", "cli_interface_address", "cli_listen_port", "cli_rescanning", "enabled_components")
 
     def __init__(self):
         self.shares: Shares | None = None
@@ -95,6 +96,7 @@ class Core:
         self.leechrules: LeechRules | None = None
         self.slowdown: UploadSlowdown | None = None
         self.filechecker: FileChecker | None = None
+        self.covers: Covers | None = None
         self.ownedfiles: OwnedFiles | None = None
         self.wishes: Wishes | None = None
         self.activity: Activity | None = None
@@ -171,6 +173,10 @@ class Core:
             # Souldigger: check the files when they finish (D-083, D-084, D-187)
             from pynicotine.sdcheck import FileChecker
             self.filechecker = FileChecker()
+
+            # Souldigger: the cover of an album that finishes without one, from MusicBrainz (D-433)
+            from pynicotine.sdcovers import Covers
+            self.covers = Covers()
 
         if "ownedfiles" in enabled_components:
             # Souldigger: «you already have it» in search results (D-061)
