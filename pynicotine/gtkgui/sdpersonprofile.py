@@ -154,7 +154,9 @@ class PersonProfileView:
         left.set_hexpand(False)
         left.set_valign(Gtk.Align.START)
 
-        left.append(self._build_picture(username))
+        # D-406: 3:2, the same frame as the picture editor
+        from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
+        left.append(PictureFrame(self._build_picture(username)))
 
         name_row = Gtk.Box(spacing=8)
         name_row.append(_label(username, css_classes=("sd-user-card-name",)))
@@ -216,8 +218,7 @@ class PersonProfileView:
         if picture_bytes:
             try:
                 texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(picture_bytes))
-                picture = Gtk.Picture(paintable=texture, can_shrink=True, content_fit=Gtk.ContentFit.COVER,
-                                      height_request=200)
+                picture = Gtk.Picture(paintable=texture, can_shrink=True, content_fit=Gtk.ContentFit.COVER)
                 add_css_class(picture, "sd-profile-picture")
                 return picture
 
@@ -225,7 +226,7 @@ class PersonProfileView:
                 pass
 
         # No picture: their initial, big, where the picture goes (the same place in every profile)
-        placeholder = Gtk.Label(label=username[:1].upper(), height_request=200)
+        placeholder = Gtk.Label(label=username[:1].upper())
         add_css_class(placeholder, "sd-profile-picture-empty")
         return placeholder
 

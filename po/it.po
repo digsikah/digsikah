@@ -14814,6 +14814,52 @@ msgstr "Re_gala Privilegi…"
 msgid "_Refresh Profile"
 msgstr "_Aggiorna Profilo"
 
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag to move the picture. Use the mouse wheel to zoom."
+msgstr "Trascina per spostare la foto. Usa la rotellina del mouse per ingrandirla."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Zoom"
+msgstr "Zoom"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag the picture to place it, and zoom in or out. Others will see what's inside the frame."
+msgstr "Trascina la foto per posizionarla e ingrandiscila o rimpiccioliscila. Gli altri vedranno ciò che resta dentro la cornice."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "This part is small. It may look blurry in your profile."
+msgstr "Questa parte è piccola. Nel tuo profilo potrebbe apparire sfocata."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Choose another picture…"
+msgstr "Scegli un'altra foto…"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Profile picture"
+msgstr "Foto del profilo"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Souldigger can't open this picture"
+msgstr "Souldigger non riesce ad aprire questa foto"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Try a JPG or PNG file."
+msgstr "Prova con un file JPG o PNG."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+#, python-format
+msgid "Souldigger saves a copy of %(width)s × %(height)s pixels, so it reaches others quickly. Your file isn't changed."
+msgstr "Souldigger salva una copia di %(width)s × %(height)s pixel, così arriva in fretta agli altri. Il tuo file non viene modificato."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "The picture couldn't be saved"
+msgstr "Impossibile salvare la foto"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Check that there's free space on the disk and try again."
+msgstr "Controlla che ci sia spazio libero sul disco e riprova."
+
 #~ msgid "I follow"
 #~ msgstr "Seguo"
 

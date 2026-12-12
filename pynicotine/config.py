@@ -268,6 +268,8 @@ class Config:
             "userinfo": {
                 "descr": "''",
                 "pic": "",
+                "pic_source": "",  # Souldigger (D-406): the file you chose; "pic" is the copy others get
+                "pic_crop": [],  # Souldigger (D-406): [zoom, centre x, centre y] (0-1) of the last cut
                 "picture_visible": True
             },
             "souldigger": {

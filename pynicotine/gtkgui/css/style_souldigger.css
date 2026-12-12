@@ -1737,6 +1737,11 @@ label.sd-profile-picture-empty {
     font-size: 64px;
     font-weight: 600;
 }
+/* D-406: editor de la foto del perfil (diàleg «Foto del perfil»). Marc 3:2 fix; fora del marc, enfosquit */
+.sd-crop-area { border-radius: 4px; background-color: var(--sd-row2); }
+.sd-crop-area:focus-visible { outline: 2px solid var(--sd-t0); outline-offset: -2px; }
+.sd-crop-shade { background-color: rgba(0, 0, 0, 0.55); }
+.sd-crop-frame { border: 2px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
 button.sd-profile-picture-button { min-width: 32px; min-height: 32px; padding: 0; border-radius: 4px; background-color: color-mix(in srgb, var(--sd-win) 85%, transparent); }
 button.sd-person-crumb { padding: 0 8px; min-height: 32px; font-size: 20px; font-weight: 400; color: var(--sd-t2); }
 button.sd-person-crumb:hover { color: var(--sd-t0); }
