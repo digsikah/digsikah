@@ -1612,7 +1612,7 @@ label.sd-profile-rule { padding: 2px 0 2px 12px; box-shadow: inset 3px 0 var(--s
 }
 .sd-main infobar > revealer > box { background-color: transparent; color: inherit; border-radius: 4px; }
 
-/* Navega sense cap llista oberta (D-356): recents, gent que segueixes i llistes desades */
+/* Navega sense cap llista oberta (D-357): recents, gent que segueixes i llistes desades */
 .sd-browse-home { margin: 12px 12px 16px 12px; }
 label.sd-browse-home-title { font-size: 20px; font-weight: 600; color: var(--sd-t00); }
 .sd-browse-home-card { padding: 12px 8px 8px 8px; }
@@ -1625,7 +1625,7 @@ list.sd-browse-home-list > row.sd-browse-home-empty:hover { background: none; pa
 button.sd-row-remove { opacity: 0; min-height: 24px; min-width: 24px; padding: 0; }
 list.sd-browse-home-list > row:hover button.sd-row-remove { opacity: 1; }
 
-/* Tu, a dalt a la dreta (D-357): inicial en un quadrat arrodonit, com els avatars, i un punt d'estat */
+/* Tu, a dalt a la dreta (D-358): inicial en un quadrat arrodonit, com els avatars, i un punt d'estat */
 menubutton.sd-me-button > button { padding: 0 4px; }
 label.sd-me-initial {
     min-width: 22px;
@@ -1647,3 +1647,17 @@ label.sd-me-initial {
 .sd-me-dot.sd-online  { background-color: var(--sd-ok); }
 .sd-me-dot.sd-absent  { background-color: var(--sd-away); }
 .sd-me-dot.sd-offline { background-color: var(--sd-t3); }
+
+/* Cerca abans de buscar (D-360): les últimes cerques com a xips, amb ✕ */
+.sd-browse-home-card > flowbox.sd-search-home-chips { margin: 0 8px 4px 8px; }
+flowbox.sd-search-home-chips > flowboxchild { padding: 0; }
+.sd-search-home-chip {
+    border-radius: 4px;
+    background-color: var(--sd-row2);
+    box-shadow: inset 0 0 0 1px var(--sd-l2);
+}
+.sd-search-home-chip > button { min-height: 28px; padding: 0 4px 0 10px; border-radius: 4px; }
+.sd-search-home-chip > button.sd-search-home-chip-remove { min-width: 24px; min-height: 24px; padding: 0; margin-right: 2px; opacity: .6; }
+.sd-search-home-chip > button.sd-search-home-chip-remove:hover { opacity: 1; }
+label.sd-search-home-empty { margin: 0 8px 4px 8px; }
+image.sd-search-home-found { color: var(--sd-accent); }

@@ -15909,3 +15909,64 @@ msgstr "Posa't com a connectat"
 
 msgid "Set as Away"
 msgstr "Posa't com a absent"
+
+msgid "This folder is empty"
+msgstr "Aquesta carpeta és buida"
+
+msgid "Put music in it and it will be shared by itself: the rescan is automatic."
+msgstr "Posa-hi música i es compartirà sola: el reescaneig és automàtic."
+
+msgid "They don't see anything here"
+msgstr "Aquí no hi veu res"
+
+msgid "Everything in this folder is invisible to this person."
+msgstr "Tot el que hi ha en aquesta carpeta és invisible per a aquesta persona."
+
+msgid "No suggestions yet"
+msgstr "Encara no hi ha suggeriments"
+
+msgid "When someone you don't follow downloads a lot from you, they'll show up here, so you can follow them or thank them."
+msgstr "Quan algú que no segueixes et baixi molt, sortirà aquí, perquè el puguis seguir o donar-li les gràcies."
+
+msgid "You haven't banned anyone"
+msgstr "No has vetat ningú"
+
+msgid "Someone you ban can't download from you or browse your folders. You can ban someone from their profile or from the right-click menu."
+msgstr "Qui vetes no et pot baixar res ni navegar per les teves carpetes. Pots vetar algú des del seu perfil o des del menú del clic dret."
+
+msgid "Write what you're looking for above. Your last searches and your wishes are here, one click away."
+msgstr "Escriu a dalt el que busques. Aquí tens a un clic les teves últimes cerques i els teus desitjos."
+
+msgid "Recent Searches"
+msgstr "Cerques recents"
+
+msgid "Forget your search history"
+msgstr "Oblida l'historial de cerques"
+
+msgid "Your searches will show up here, so you can repeat them with one click."
+msgstr "Aquí sortiran les teves cerques, per repetir-les amb un clic."
+
+msgid "The search history is turned off. You can turn it on in Settings › Search."
+msgstr "L'historial de cerques està desactivat. El pots activar a Configuració › Cerca."
+
+msgid "Search again"
+msgstr "Torna-ho a buscar"
+
+msgid "Remove from History"
+msgstr "Treu de l'historial"
+
+msgid "Open Wishes"
+msgstr "Obre els desitjos"
+
+msgid "Note down the records you can't find. We'll keep searching for them every few minutes, and tell you when they show up."
+msgstr "Apunta els discos que no trobes. Els continuarem buscant cada pocs minuts i t'avisarem quan apareguin."
+
+msgid "%(num)s wish found, waiting for you:"
+msgid_plural "%(num)s wishes found, waiting for you:"
+msgstr[0] "%(num)s desig trobat, t'espera:"
+msgstr[1] "%(num)s desitjos trobats, t'esperen:"
+
+msgid "%(num)s wish still searched for. Nothing found yet."
+msgid_plural "%(num)s wishes still searched for. Nothing found yet."
+msgstr[0] "%(num)s desig que encara busquem. De moment no s'ha trobat res."
+msgstr[1] "%(num)s desitjos que encara busquem. De moment no s'ha trobat res."

@@ -16740,3 +16740,64 @@ msgstr "Imposta come connesso"
 
 msgid "Set as Away"
 msgstr "Imposta come assente"
+
+msgid "This folder is empty"
+msgstr "Questa cartella è vuota"
+
+msgid "Put music in it and it will be shared by itself: the rescan is automatic."
+msgstr "Mettici della musica e verrà condivisa da sola: la nuova scansione è automatica."
+
+msgid "They don't see anything here"
+msgstr "Qui non vede niente"
+
+msgid "Everything in this folder is invisible to this person."
+msgstr "Tutto il contenuto di questa cartella è invisibile per questa persona."
+
+msgid "No suggestions yet"
+msgstr "Ancora nessun suggerimento"
+
+msgid "When someone you don't follow downloads a lot from you, they'll show up here, so you can follow them or thank them."
+msgstr "Quando qualcuno che non segui scarica molto da te, comparirà qui, così potrai seguirlo o ringraziarlo."
+
+msgid "You haven't banned anyone"
+msgstr "Non hai bannato nessuno"
+
+msgid "Someone you ban can't download from you or browse your folders. You can ban someone from their profile or from the right-click menu."
+msgstr "Chi banni non può scaricare niente da te né sfogliare le tue cartelle. Puoi bannare qualcuno dal suo profilo o dal menu del clic destro."
+
+msgid "Write what you're looking for above. Your last searches and your wishes are here, one click away."
+msgstr "Scrivi qui sopra quello che cerchi. Le tue ultime ricerche e i tuoi desideri sono qui, a portata di clic."
+
+msgid "Recent Searches"
+msgstr "Ricerche recenti"
+
+msgid "Forget your search history"
+msgstr "Dimentica la cronologia delle ricerche"
+
+msgid "Your searches will show up here, so you can repeat them with one click."
+msgstr "Qui compariranno le tue ricerche, per ripeterle con un clic."
+
+msgid "The search history is turned off. You can turn it on in Settings › Search."
+msgstr "La cronologia delle ricerche è disattivata. Puoi attivarla in Impostazioni › Ricerca."
+
+msgid "Search again"
+msgstr "Cerca di nuovo"
+
+msgid "Remove from History"
+msgstr "Togli dalla cronologia"
+
+msgid "Open Wishes"
+msgstr "Apri i desideri"
+
+msgid "Note down the records you can't find. We'll keep searching for them every few minutes, and tell you when they show up."
+msgstr "Annota i dischi che non trovi. Continueremo a cercarli ogni pochi minuti e ti avviseremo quando compariranno."
+
+msgid "%(num)s wish found, waiting for you:"
+msgid_plural "%(num)s wishes found, waiting for you:"
+msgstr[0] "%(num)s desiderio trovato, ti aspetta:"
+msgstr[1] "%(num)s desideri trovati, ti aspettano:"
+
+msgid "%(num)s wish still searched for. Nothing found yet."
+msgid_plural "%(num)s wishes still searched for. Nothing found yet."
+msgstr[0] "%(num)s desiderio ancora cercato. Per ora non è stato trovato niente."
+msgstr[1] "%(num)s desideri ancora cercati. Per ora non è stato trovato niente."

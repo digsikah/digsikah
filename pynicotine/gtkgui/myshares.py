@@ -272,7 +272,11 @@ class MyShares:
         self.root_button.set_create_popup_func(self._update_root_menu)
         files_tools.append(self.root_button)
 
-        add_folder_button = Gtk.Button(child=self._icon_and_label("sd-folder-add-symbolic", _("Add Folder")))
+        # The page's main action, in the accent colour (D-359). While something is selected, «With
+        # Permission» takes the accent instead: only one accent button at a time
+        self.add_folder_button = add_folder_button = Gtk.Button(
+            child=self._icon_and_label("sd-folder-add-symbolic", _("Add Folder")))
+        add_folder_button.add_css_class("suggested-action")
         add_folder_button.connect("clicked", self.on_add_folder)
         files_tools.append(add_folder_button)
 
@@ -468,7 +472,6 @@ class MyShares:
 
         self.permission_button = Gtk.Button(child=self._icon_and_label("sd-lock-symbolic",
                                                                        _("With Permission")))
-        self.permission_button.add_css_class("suggested-action")
         self.permission_button.connect("clicked", self.on_lock_with_permission)
 
         self.group_button = Gtk.MenuButton(child=self._icon_and_label("sd-users-symbolic", _("A Group…")))
@@ -541,7 +544,16 @@ class MyShares:
         add_css_class(right_box, "sd-card")
         right_box.append(path_box)
         right_box.append(self.preview_bar)
-        right_box.append(file_scroll)
+        # A folder with nothing inside: a short explanation instead of an empty table (D-359)
+        self.file_list_stack = Gtk.Stack(vexpand=True)
+        self.file_list_stack.add_named(file_scroll, "files")
+        self.file_list_stack.add_named(self._create_empty_state(
+            "sd-folder-symbolic", _("This folder is empty"),
+            _("Put music in it and it will be shared by itself: the rescan is automatic.")), "empty")
+        self.file_list_stack.add_named(self._create_empty_state(
+            "sd-eye-off-symbolic", _("They don't see anything here"),
+            _("Everything in this folder is invisible to this person.")), "empty-preview")
+        right_box.append(self.file_list_stack)
         right_box.append(self.action_bar)
         paned.set_end_child(right_box)
 
@@ -1032,6 +1044,10 @@ class MyShares:
             self.path_label.set_text("")
 
         self.file_store.splice(0, self.file_store.get_n_items(), [row["path"] for row in self.file_rows])
+        if self.file_rows or not self.current_folder:
+            self.file_list_stack.set_visible_child_name("files")
+        else:
+            self.file_list_stack.set_visible_child_name("empty" if self.preview_as is None else "empty-preview")
         self._update_action_bar()
 
     @staticmethod
@@ -1257,6 +1273,14 @@ class MyShares:
         self.action_bar.set_sensitive(num_selected > 0 and _get_database() is not None)
         self.note_button.set_sensitive(num_selected == 1)
         self.selection_label.set_text(_("%(num)s selected") % {"num": num_selected})
+
+        # One accent button (D-359): «Add Folder», or «With Permission» while something is selected
+        if num_selected:
+            self.permission_button.add_css_class("suggested-action")
+            self.add_folder_button.remove_css_class("suggested-action")
+        else:
+            self.permission_button.remove_css_class("suggested-action")
+            self.add_folder_button.add_css_class("suggested-action")
 
         database = _get_database()
         all_invisible = bool(selected_paths) and database is not None and all(

@@ -274,8 +274,8 @@ class WishesPage:
         add_css_class(self.empty_title, "sd-empty-title")
         self.empty_text = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=60)
         add_css_class(self.empty_text, "sd-empty-text")
+        # No accent here: «Add» above already is the page's accent button (one per page, D-359)
         self.empty_button = Gtk.Button(label=_("Add Your First Wish"), halign=Gtk.Align.CENTER, margin_top=4)
-        add_css_class(self.empty_button, "suggested-action")
         add_css_class(self.empty_button, "sd-empty-button")
         self.empty_button.connect("clicked", lambda *_args: self.add_entry.grab_focus())
 

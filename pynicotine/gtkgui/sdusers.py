@@ -346,6 +346,10 @@ class UsersView:
         }[view_id])
         self.refresh_list()
 
+        if self.selected_username is None:
+            # The empty card on the right speaks about the list on the left (not always about following)
+            self.show_person(None)
+
     def on_search_changed(self, *_args):
         self.refresh_list()
 
@@ -422,15 +426,9 @@ class UsersView:
 
         empty_text = ""
 
-        if not self.rows:
-            empty_text = {
-                "following": _("The people you follow will show up here, and whether they're online."),
-                "suggestions": _("Here you'll see the people who download the most from you."),
-                "banned": _("You haven't banned anyone.")
-            }[self.view_id]
-
-            if query:
-                empty_text = _("Nobody matches «%s».") % self.search_entry.get_text().strip()
+        if not self.rows and query:
+            # With nothing at all, the card on the right explains the list (no repeated sentence here)
+            empty_text = _("Nobody matches «%s».") % self.search_entry.get_text().strip()
 
         self.empty_label.set_text(empty_text)
         self.empty_label.set_visible(bool(empty_text))
@@ -626,7 +624,7 @@ class UsersView:
             add_css_class(icon, "sd-empty-icon")
             empty.append(icon)
 
-            if not self.get_following():
+            if self.view_id == "following" and not self.get_following():
                 # W-Buides: nobody followed yet
                 empty.append(_label(_("You don't follow anyone yet"), css_classes=("sd-empty-title",), xalign=0.5))
                 text = _label(_("You can follow someone from the chat, from search results or from their profile. "
@@ -641,6 +639,26 @@ class UsersView:
                 button.set_margin_top(8)
                 button.connect("clicked", self.on_follow_someone)
                 empty.append(button)
+
+            elif self.view_id == "suggestions" and not self.rows:
+                empty.append(_label(_("No suggestions yet"), css_classes=("sd-empty-title",), xalign=0.5))
+                text = _label(_("When someone you don't follow downloads a lot from you, they'll show up here, "
+                                "so you can follow them or thank them."),
+                              css_classes=("sd-empty-text",), xalign=0.5, wrap=True)
+                text.set_justify(Gtk.Justification.CENTER)
+                text.set_max_width_chars(66)
+                empty.append(text)
+
+            elif self.view_id == "banned" and not self.rows:
+                icon.set_from_icon_name("sd-prohibited-symbolic")
+                empty.append(_label(_("You haven't banned anyone"), css_classes=("sd-empty-title",), xalign=0.5))
+                text = _label(_("Someone you ban can't download from you or browse your folders. You can ban "
+                                "someone from their profile or from the right-click menu."),
+                              css_classes=("sd-empty-text",), xalign=0.5, wrap=True)
+                text.set_justify(Gtk.Justification.CENTER)
+                text.set_max_width_chars(66)
+                empty.append(text)
+
             else:
                 empty.append(_label(_("Choose someone from the list"), css_classes=("sd-empty-title",), xalign=0.5))
                 empty.append(_label(_("You'll see what they share, what you've downloaded from each other, and "
