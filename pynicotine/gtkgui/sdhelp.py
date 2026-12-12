@@ -17,7 +17,6 @@ from pynicotine.utils import humanize
 from pynicotine.utils import open_uri
 
 
-
 def _get_key_names():
     """The names on the keys, as Windows writes them in each language (D-449)."""
 
@@ -48,6 +47,7 @@ def _keycaps(shortcut):
         box.append(key_label)
 
     return box
+
 
 def _label(text, css_class=None, wrap=True, **kwargs):
 
