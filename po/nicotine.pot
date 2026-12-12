@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 20:53+0000\n"
+"POT-Creation-Date: 2026-12-12 20:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -67,7 +67,7 @@ msgstr ""
 #: pynicotine/gtkgui/dialogs/preferences.py:3814
 #: pynicotine/gtkgui/mainwindow.py:850 pynicotine/gtkgui/mainwindow.py:1262
 #: pynicotine/gtkgui/sdchrome.py:41 pynicotine/gtkgui/sdhome.py:141
-#: pynicotine/gtkgui/sdpalette.py:97 pynicotine/gtkgui/sdprofile.py:574
+#: pynicotine/gtkgui/sdpalette.py:98 pynicotine/gtkgui/sdprofile.py:574
 #: pynicotine/gtkgui/sdquickaccess.py:68 pynicotine/gtkgui/sdsettings.py:968
 #: pynicotine/gtkgui/sdusers.py:746 pynicotine/gtkgui/sdwizard.py:319
 #: pynicotine/gtkgui/sdwizard.py:468 pynicotine/gtkgui/widgets/trayicon.py:74
@@ -2015,7 +2015,7 @@ msgstr ""
 #: pynicotine/gtkgui/mainwindow.py:1123 pynicotine/gtkgui/privatechat.py:470
 #: pynicotine/gtkgui/sdbrowsehome.py:186 pynicotine/gtkgui/sdchatperson.py:56
 #: pynicotine/gtkgui/sdchrome.py:671 pynicotine/gtkgui/sdhome.py:171
-#: pynicotine/gtkgui/sdpalette.py:90 pynicotine/gtkgui/sdpersonprofile.py:191
+#: pynicotine/gtkgui/sdpalette.py:91 pynicotine/gtkgui/sdpersonprofile.py:191
 #: pynicotine/gtkgui/sdprofile.py:731 pynicotine/gtkgui/sdquickaccess.py:73
 #: pynicotine/gtkgui/sdquickaccess.py:173 pynicotine/gtkgui/sdsettings.py:753
 #: pynicotine/gtkgui/widgets/iconnotebook.py:627
@@ -2421,12 +2421,12 @@ msgstr ""
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:35 pynicotine/gtkgui/sdchrome.py:157
 #: pynicotine/gtkgui/sdchrome.py:689 pynicotine/gtkgui/sdhome.py:140
-#: pynicotine/gtkgui/sdpalette.py:86 pynicotine/gtkgui/sdquickaccess.py:171
+#: pynicotine/gtkgui/sdpalette.py:87 pynicotine/gtkgui/sdquickaccess.py:171
 msgid "Connect"
 msgstr ""
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:36 pynicotine/gtkgui/sdchrome.py:693
-#: pynicotine/gtkgui/sdpalette.py:92
+#: pynicotine/gtkgui/sdpalette.py:93
 msgid "Disconnect"
 msgstr ""
 
@@ -3097,7 +3097,7 @@ msgid "Interests"
 msgstr ""
 
 #: pynicotine/gtkgui/mainwindow.py:858 pynicotine/gtkgui/sdchrome.py:45
-#: pynicotine/gtkgui/sdpalette.py:100 pynicotine/gtkgui/sdtour.py:38
+#: pynicotine/gtkgui/sdpalette.py:101 pynicotine/gtkgui/sdtour.py:38
 #: pynicotine/gtkgui/ui/mainwindow.ui:1500
 msgid "My shares"
 msgstr ""
@@ -4346,12 +4346,12 @@ msgid "Downloading: %s %%"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchrome.py:541 pynicotine/gtkgui/sdhelp.py:344
-#: pynicotine/gtkgui/sdpalette.py:105 pynicotine/gtkgui/sdquickaccess.py:79
+#: pynicotine/gtkgui/sdpalette.py:106 pynicotine/gtkgui/sdquickaccess.py:79
 #: pynicotine/gtkgui/sdtour.py:42 pynicotine/gtkgui/ui/settings/plugin.ui:136
 msgid "Settings"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:545 pynicotine/gtkgui/sdpalette.py:106
+#: pynicotine/gtkgui/sdchrome.py:545 pynicotine/gtkgui/sdpalette.py:107
 msgid "Help and shortcuts"
 msgstr ""
 
@@ -4359,17 +4359,17 @@ msgstr ""
 msgid "Guided tour"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:547 pynicotine/gtkgui/sdpalette.py:109
+#: pynicotine/gtkgui/sdchrome.py:547 pynicotine/gtkgui/sdpalette.py:110
 msgid "About Souldigger"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchrome.py:554 pynicotine/gtkgui/sdhome.py:122
-#: pynicotine/gtkgui/sdpalette.py:96
+#: pynicotine/gtkgui/sdpalette.py:97
 msgid "Home"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchrome.py:561 pynicotine/gtkgui/sdhome.py:132
-#: pynicotine/gtkgui/sdpalette.py:98
+#: pynicotine/gtkgui/sdpalette.py:99
 msgid "Open the downloads folder"
 msgstr ""
 
@@ -4394,7 +4394,7 @@ msgstr ""
 msgid "Light mode"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchrome.py:787 pynicotine/gtkgui/sdpalette.py:103
+#: pynicotine/gtkgui/sdchrome.py:787 pynicotine/gtkgui/sdpalette.py:104
 msgid "Dark mode"
 msgstr ""
 
@@ -5807,7 +5807,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py:348 pynicotine/gtkgui/sdhelp.py:365
 #: pynicotine/gtkgui/sdhome.py:145 pynicotine/gtkgui/sdimportdialog.py:280
-#: pynicotine/gtkgui/sdpalette.py:99 pynicotine/gtkgui/sdsearchhome.py:93
+#: pynicotine/gtkgui/sdpalette.py:100 pynicotine/gtkgui/sdsearchhome.py:93
 #: pynicotine/gtkgui/search.py:177 pynicotine/gtkgui/search.py:406
 #: pynicotine/gtkgui/wishes.py:521
 msgid "Wishes"
@@ -6027,7 +6027,7 @@ msgstr ""
 msgid "%(running)s in progress at %(speed)s · %(waiting)s waiting"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhome.py:130 pynicotine/gtkgui/sdpalette.py:97
+#: pynicotine/gtkgui/sdhome.py:130 pynicotine/gtkgui/sdpalette.py:98
 #: pynicotine/gtkgui/sdquickaccess.py:75
 msgid "Pause downloads"
 msgstr ""
@@ -6048,7 +6048,7 @@ msgstr ""
 msgid "Access requests"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhome.py:171 pynicotine/gtkgui/sdpalette.py:90
+#: pynicotine/gtkgui/sdhome.py:171 pynicotine/gtkgui/sdpalette.py:91
 #: pynicotine/gtkgui/sdquickaccess.py:173
 msgid "Back online"
 msgstr ""
@@ -6542,21 +6542,21 @@ msgstr ""
 msgid "Command palette"
 msgstr ""
 
-#: pynicotine/gtkgui/sdpalette.py:80
+#: pynicotine/gtkgui/sdpalette.py:81
 #, python-format
 msgid "Go to %s"
 msgstr ""
 
-#: pynicotine/gtkgui/sdpalette.py:100
+#: pynicotine/gtkgui/sdpalette.py:101
 #: pynicotine/plugins/core_commands/__init__.py:223
 msgid "Rescan shares"
 msgstr ""
 
-#: pynicotine/gtkgui/sdpalette.py:108 pynicotine/gtkgui/sdsettings.py:918
+#: pynicotine/gtkgui/sdpalette.py:109 pynicotine/gtkgui/sdsettings.py:918
 msgid "See what's new"
 msgstr ""
 
-#: pynicotine/gtkgui/sdpalette.py:193
+#: pynicotine/gtkgui/sdpalette.py:194
 #, python-format
 msgid "Search Settings for “%s”"
 msgstr ""
