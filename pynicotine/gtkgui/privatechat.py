@@ -366,6 +366,7 @@ class PrivateChat:
             add_css_class(widget=inner_button, css_class="image-button")
 
         self.sd_status_label = None
+        self.sd_person_pane = self.sd_reading_width = self.sd_pane_button = None
 
         if SOULDIGGER_THEME_ENABLED:
             # As in the mockup W-Xat (D-295): a header with the person, the conversation in a card
@@ -397,6 +398,7 @@ class PrivateChat:
 
         if SOULDIGGER_THEME_ENABLED:
             self._sd_add_header_actions(header)
+            self._sd_add_person_pane(header)
 
         self.popup_menu = PopupMenu(self.window.application, self.chat_view.widget, self.on_popup_menu_chat)
         self.popup_menu.add_items(
@@ -457,6 +459,9 @@ class PrivateChat:
         if self.sd_status_label is None:
             return
 
+        if getattr(self, "sd_person_pane", None) is not None and self.sd_person_pane.widget.get_visible():
+            self.sd_person_pane.refresh()
+
         if status is None:
             status = core.users.statuses.get(self.username, UserStatus.OFFLINE)
 
@@ -499,6 +504,50 @@ class PrivateChat:
         menu.actions[_("Copy")].set_enabled(self.chat_view.get_has_selection())
         menu.actions[_("Copy Link")].set_enabled(bool(self.chat_view.get_url_for_current_pos()))
         menu.actions[_("Reply")].set_enabled(bool(self.chat_view.get_message_for_current_pos()[0]))
+
+    def _sd_add_person_pane(self, header):
+        """D-397: the person's card on the right, and the conversation no wider than 800 px without it."""
+
+        from pynicotine.gtkgui.sdchatperson import ChatPersonPane  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdchatperson import ReadingWidth  # pylint: disable=import-outside-toplevel
+
+        self.sd_person_pane = ChatPersonPane(self.window, self.username)
+        self.container.append(self.sd_person_pane.widget)
+        self.sd_reading_width = ReadingWidth(self.chat_view.widget, self.message_entry_container.get_parent())
+
+        self.sd_pane_button = Gtk.ToggleButton(icon_name="sd-panel-right-symbolic", valign=Gtk.Align.CENTER,
+                                               tooltip_text=_("Show the person's details"))
+        add_css_class(self.sd_pane_button, "flat")
+        add_css_class(self.sd_pane_button, "sd-icon-button")
+        self.sd_pane_button.connect("toggled", self.on_sd_pane_toggled)
+        header.append(self.sd_pane_button)
+
+        # The choice is the same for every conversation: each one follows it when it's shown
+        self.container.connect("map", lambda *_args: self.sd_sync_person_pane())
+        self.sd_sync_person_pane()
+
+    def sd_sync_person_pane(self):
+
+        visible = config.sections["ui"].get("sd_chat_details", True)
+
+        if self.sd_pane_button.get_active() != visible:
+            self.sd_pane_button.set_active(visible)
+
+        self.sd_person_pane.widget.set_visible(visible)
+        self.sd_reading_width.set_active(not visible)
+
+        if visible:
+            self.sd_person_pane.refresh()
+
+    def on_sd_pane_toggled(self, button):
+
+        visible = button.get_active()
+
+        if config.sections["ui"].get("sd_chat_details", True) != visible:
+            config.sections["ui"]["sd_chat_details"] = visible
+            config.write_configuration()
+
+        self.sd_sync_person_pane()
 
     def _sd_add_header_actions(self, header):
         """Profile, Browse and ··· on the right of the header, as on the rows of Users (PC review V4)."""

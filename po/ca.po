@@ -16486,3 +16486,6 @@ msgstr "_Actualitza el Perfil"
 
 #~ msgid "Icon theme folder (requires restart):"
 #~ msgstr "Carpeta de temes d'icones (cal reiniciar):"
+
+msgid "Show the person's details"
+msgstr "Mostra la fitxa de la persona"

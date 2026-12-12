@@ -17428,3 +17428,6 @@ msgstr "_Actualiser le profil"
 
 #~ msgid "Away Mode"
 #~ msgstr "Mode absent"
+
+msgid "Show the person's details"
+msgstr "Afficher la fiche de la personne"
