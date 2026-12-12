@@ -1063,7 +1063,7 @@ msgstr "Amaga els usuaris de la sala"
 
 #: pynicotine/gtkgui/chatrooms.py:1613 pynicotine/gtkgui/ui/chatrooms.ui:106
 msgid "Show Room Users"
-msgstr "Mostra la gent de la sala"
+msgstr "Mostra els usuaris de la sala"
 
 #: pynicotine/gtkgui/chatrooms.py:1631
 #, python-format
@@ -1224,7 +1224,7 @@ msgstr "Envia un missatge"
 
 #: pynicotine/gtkgui/dialogs/chathistory.py:284
 msgid "Enter the name of the user you want to message:"
-msgstr "Escriu el nom de la persona a qui vols escriure:"
+msgstr "Escriu el nom de l'usuari a qui vols escriure:"
 
 #: pynicotine/gtkgui/dialogs/chathistory.py:302
 #: pynicotine/gtkgui/privatechat.py:623
@@ -1607,7 +1607,7 @@ msgstr "Ningú"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:346
 msgid "People in your groups"
-msgstr "gent dels teus grups"
+msgstr "usuaris dels teus grups"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:351
 #: pynicotine/gtkgui/dialogs/preferences.py:1161
@@ -1751,7 +1751,7 @@ msgstr "Accessible per"
 #: pynicotine/gtkgui/transfers.py:330 pynicotine/gtkgui/userbrowse.py:609
 #: pynicotine/gtkgui/userbrowse.py:702
 msgid "Open in File _Manager"
-msgstr "Obre al Gestor de _fitxers"
+msgstr "Obre al gestor de _fitxers"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:750
 msgid ""
@@ -2507,7 +2507,7 @@ msgstr "Element anterior"
 #: pynicotine/gtkgui/dialogs/shortcuts.py:47
 #: pynicotine/gtkgui/ui/mainwindow.ui:31
 msgid "Main Menu"
-msgstr "Menú Principal"
+msgstr "Menú principal"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:48
 msgid "Context Menu"
@@ -3491,8 +3491,7 @@ msgstr "Aquí no hi veu res"
 
 #: pynicotine/gtkgui/myshares.py:614
 msgid "Everything in this folder is hidden from this person."
-msgstr ""
-"Tot el que hi ha en aquesta carpeta és invisible per a aquesta persona."
+msgstr "Tot el que hi ha en aquesta carpeta és invisible per a aquest usuari."
 
 #: pynicotine/gtkgui/myshares.py:632 pynicotine/gtkgui/userbrowse.py:841
 msgid "Show the folder tree"
@@ -3551,9 +3550,7 @@ msgstr "Vols deixar de compartir aquesta carpeta?"
 msgid ""
 "People won't see “%s” anymore. Nothing is deleted from your computer, and if "
 "you share it again, its locks and access permissions will still be there."
-msgstr ""
-"La gent ja no veurà «%s». No s'esborra res de l'ordinador, i si la tornes a "
-"compartir, els candaus i els accessos hi seguiran."
+msgstr "Els usuaris ja no veuran «%s». No s'esborra res de l'ordinador, i si la tornes a compartir, els candaus i els accessos hi seguiran."
 
 #: pynicotine/gtkgui/myshares.py:1036 pynicotine/gtkgui/sdwizard.py:366
 msgid "Stop sharing"
@@ -3651,7 +3648,7 @@ msgstr ""
 #: pynicotine/gtkgui/myshares.py:1661 pynicotine/gtkgui/sdgroups.py:131
 #: pynicotine/gtkgui/sdprofile.py:1480
 msgid "People"
-msgstr "Persones"
+msgstr "Usuaris"
 
 #: pynicotine/gtkgui/myshares.py:1661
 msgid "Groups"
@@ -3668,7 +3665,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:1721 pynicotine/gtkgui/sdusers.py:668
 msgid "Person"
-msgstr "Persona"
+msgstr "Usuari"
 
 #: pynicotine/gtkgui/myshares.py:1722
 msgid "What they can access"
@@ -3764,7 +3761,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:2035
 msgid "Automatically accept people in your groups"
-msgstr "Accepta automàticament la gent dels teus grups"
+msgstr "Accepta automàticament els usuaris dels teus grups"
 
 #: pynicotine/gtkgui/myshares.py:2036
 msgid ""
@@ -3780,7 +3777,7 @@ msgstr "Accepta qui ja t'ha baixat coses sense problemes"
 
 #: pynicotine/gtkgui/myshares.py:2039
 msgid "Useful for trusted people who aren't in any group yet."
-msgstr "Útil per a gent de confiança que encara no és de cap grup."
+msgstr "Útil per a usuaris de confiança que encara no són de cap grup."
 
 #: pynicotine/gtkgui/myshares.py:2040
 msgid "Ignore repeated requests from the same user for 24 h"
@@ -3954,7 +3951,7 @@ msgstr "El port %i (TCP) està obert"
 
 #: pynicotine/gtkgui/popovers/portchecker.py:82
 msgid "Most users can connect to you"
-msgstr "La majoria de gent es pot connectar amb tu"
+msgstr "La majoria d'usuaris es poden connectar amb tu"
 
 #: pynicotine/gtkgui/popovers/portchecker.py:87
 #, python-format
@@ -4000,7 +3997,7 @@ msgstr "no hi és"
 
 #: pynicotine/gtkgui/privatechat.py:519
 msgid "Show the person's details"
-msgstr "Mostra la fitxa de la persona"
+msgstr "Mostra la fitxa de l'usuari"
 
 #: pynicotine/gtkgui/privatechat.py:559 pynicotine/gtkgui/sdchat.py:937
 msgid "View profile"
@@ -4189,12 +4186,12 @@ msgstr "Navegats fa poc"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:121
 msgid "Forget the people you browsed lately"
-msgstr "Oblida la gent que has navegat fa poc"
+msgstr "Oblida els usuaris que has navegat fa poc"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:129
 #: pynicotine/gtkgui/sdimportdialog.py:242 pynicotine/gtkgui/sdsettings.py:651
 msgid "People you follow"
-msgstr "Gent que segueixes"
+msgstr "Usuaris que segueixes"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:137 pynicotine/gtkgui/userbrowse.py:141
 msgid "Saved lists"
@@ -4215,7 +4212,7 @@ msgstr "Treu de la llista"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:267
 msgid "The people whose folders you browse will show up here."
-msgstr "Aquí sortirà la gent les carpetes de la qual navegues."
+msgstr "Aquí sortiran els usuaris les carpetes dels quals navegues."
 
 #: pynicotine/gtkgui/sdbrowsehome.py:304
 msgid ""
@@ -4275,7 +4272,7 @@ msgstr "Sales"
 
 #: pynicotine/gtkgui/sdchat.py:267
 msgid "Search people"
-msgstr "Cerca persones"
+msgstr "Cerca usuaris"
 
 #: pynicotine/gtkgui/sdchat.py:267
 msgid "Search rooms"
@@ -4284,7 +4281,7 @@ msgstr "Cerca sales"
 #: pynicotine/gtkgui/sdchat.py:335
 #, python-format
 msgid "%s people"
-msgstr "%s persones"
+msgstr "%s usuaris"
 
 #: pynicotine/gtkgui/sdchat.py:363
 msgid "The list of rooms shows up when you're connected."
@@ -4346,7 +4343,7 @@ msgstr "Tu: %s"
 
 #: pynicotine/gtkgui/sdchat.py:890
 msgid "Only the people you add can enter a private room. Give it a name:"
-msgstr "Només hi pot entrar la gent que hi afegeixis. Posa-li un nom:"
+msgstr "Només hi poden entrar els usuaris que hi afegeixis. Posa-li un nom:"
 
 #: pynicotine/gtkgui/sdchat.py:891 pynicotine/gtkgui/sdgroups.py:179
 msgid "_Create"
@@ -4510,9 +4507,7 @@ msgstr "No hi ha cap perfil obert"
 msgid ""
 "Open someone's profile from a search result, the chat or the people you "
 "follow."
-msgstr ""
-"Obre el perfil d'algú des d'un resultat de cerca, del xat o de la gent que "
-"segueixes."
+msgstr "Obre el perfil d'algú des d'un resultat de cerca, del xat o dels usuaris que segueixes."
 
 #: pynicotine/gtkgui/sdchrome.py:829
 msgid "No private conversations"
@@ -4521,9 +4516,7 @@ msgstr "No tens cap conversa privada"
 #: pynicotine/gtkgui/sdchrome.py:830
 msgid ""
 "Start one from a search result, someone's profile or the people you follow."
-msgstr ""
-"Comença'n una des d'un resultat de cerca, del perfil d'algú o de la gent que "
-"segueixes."
+msgstr "Comença'n una des d'un resultat de cerca, del perfil d'algú o dels usuaris que segueixes."
 
 #: pynicotine/gtkgui/sdchrome.py:832 pynicotine/gtkgui/sdusers.py:698
 msgid "You don't follow anyone yet"
@@ -4717,7 +4710,7 @@ msgstr "Torna a buscar"
 
 #: pynicotine/gtkgui/sddiscover.py:198
 msgid "Ask Soulseek again for people with your tastes"
-msgstr "Torna a demanar a Soulseek gent amb els teus gustos"
+msgstr "Torna a demanar a Soulseek usuaris amb els teus gustos"
 
 #: pynicotine/gtkgui/sddiscover.py:203
 msgid "Your tastes:"
@@ -4733,16 +4726,14 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py:224
 msgid "People with similar tastes"
-msgstr "Gent amb gustos semblants"
+msgstr "Usuaris amb gustos semblants"
 
 #: pynicotine/gtkgui/sddiscover.py:238
 msgid ""
 "You don't need to follow anyone: click someone to see what they have. When "
 "you pick someone, we ask for their list and compare it with yours, just like "
 "when you browse their folders."
-msgstr ""
-"No cal seguir ningú: clica qualsevol persona per veure què té. Quan en tries "
-"una, demanem la seva llista i la comparem amb la teva, com quan la navegues."
+msgstr "No cal seguir ningú: clica qualsevol usuari per veure què té. Quan en tries un, demanem la seva llista i la comparem amb la teva, com quan la navegues."
 
 #: pynicotine/gtkgui/sddiscover.py:638 pynicotine/gtkgui/search.py:2010
 msgid "You're not connected"
@@ -4750,7 +4741,7 @@ msgstr "No estàs connectat"
 
 #: pynicotine/gtkgui/sddiscover.py:639
 msgid "When you're connected, you'll see people with tastes like yours here."
-msgstr "Quan et connectis, aquí veuràs gent amb gustos com els teus."
+msgstr "Quan et connectis, aquí veuràs usuaris amb gustos com els teus."
 
 #: pynicotine/gtkgui/sddiscover.py:642
 msgid "Tell us what you like"
@@ -4759,9 +4750,7 @@ msgstr "Digues què t'agrada"
 #: pynicotine/gtkgui/sddiscover.py:643
 msgid ""
 "Add a few artists or genres above. Soulseek finds people who like the same."
-msgstr ""
-"Afegeix uns quants artistes o gèneres a dalt. Soulseek troba gent a qui "
-"agrada el mateix."
+msgstr "Afegeix uns quants artistes o gèneres a dalt. Soulseek troba usuaris a qui agrada el mateix."
 
 #: pynicotine/gtkgui/sddiscover.py:645
 msgid "Nobody found yet"
@@ -4777,15 +4766,13 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py:649
 msgid "Looking for people…"
-msgstr "Buscant gent…"
+msgstr "Buscant usuaris…"
 
 #: pynicotine/gtkgui/sddiscover.py:650
 msgid ""
 "Searching for people who share your artists, one artist at a time. The first "
 "ones show up in a few seconds."
-msgstr ""
-"Busquem gent que comparteixi els teus artistes, un artista cada vegada. Els "
-"primers surten en pocs segons."
+msgstr "Busquem usuaris que comparteixin els teus artistes, un artista cada vegada. Els primers surten en pocs segons."
 
 #: pynicotine/gtkgui/sddiscover.py:702
 #, python-format
@@ -4949,9 +4936,7 @@ msgstr "Encara no tens cap grup"
 msgid ""
 "A group opens your locked items to several people at once. Create one here, "
 "or when you lock something for a group."
-msgstr ""
-"Un grup obre el que tens amb candau a diverses persones alhora. Fes-ne un "
-"aquí, o quan posis un candau per a un grup."
+msgstr "Un grup obre el que tens amb candau a diversos usuaris alhora. Fes-ne un aquí, o quan posis un candau per a un grup."
 
 #: pynicotine/gtkgui/sdgroups.py:98
 #: pynicotine/gtkgui/ui/dialogs/download.ui:139
@@ -4972,7 +4957,7 @@ msgstr "Res encara. Posa un candau a «Fitxers i candaus» i tria aquest grup."
 
 #: pynicotine/gtkgui/sdgroups.py:140
 msgid "Add person…"
-msgstr "Afegeix una persona…"
+msgstr "Afegeix un usuari…"
 
 #: pynicotine/gtkgui/sdgroups.py:177
 msgid "New group"
@@ -5013,7 +4998,7 @@ msgstr[1] ""
 #: pynicotine/gtkgui/sdgroups.py:245
 #, python-format
 msgid "Add person to “%s”"
-msgstr "Afegeix una persona a «%s»"
+msgstr "Afegeix un usuari a «%s»"
 
 #: pynicotine/gtkgui/sdgroups.py:246
 msgid "Enter their username:"
@@ -5205,11 +5190,7 @@ msgid ""
 "first. In Souldigger, the people in your groups go next, followed by "
 "everyone else. Within each level, it takes turns: one file from each person "
 "(you can change this in Settings)."
-msgstr ""
-"Cada persona té la seva cua de pujades. Els qui tenen privilegis de Soulseek "
-"van primer. A Souldigger, després hi va la gent dels teus grups i, al final, "
-"tota la resta. Dins de cada nivell va per torns, un fitxer de cada persona "
-"(ho pots canviar a Configuració)."
+msgstr "Cada usuari té la seva cua de pujades. Els qui tenen privilegis de Soulseek van primer. A Souldigger, després hi van els usuaris dels teus grups i, al final, tota la resta. Dins de cada nivell va per torns, un fitxer de cada persona (ho pots canviar a Configuració)."
 
 #: pynicotine/gtkgui/sdhelp.py:94
 msgid "Be kind"
@@ -5305,9 +5286,7 @@ msgstr "Llegeix les normes del perfil"
 msgid ""
 "Many people explain what they ask for there: sharing a minimum, saying hello "
 "first, not downloading from some folders…"
-msgstr ""
-"Molta gent hi explica què demana: compartir un mínim, saludar primer, no "
-"baixar de certes carpetes…"
+msgstr "Molts usuaris hi expliquen què demanen: compartir un mínim, saludar primer, no baixar de certes carpetes…"
 
 #: pynicotine/gtkgui/sdhelp.py:116
 msgid "Say hello and thank you"
@@ -5389,10 +5368,7 @@ msgid ""
 "They are three different things. Following keeps you up to date and opens "
 "nothing. Giving access opens the locks to a person or a group. Banning means "
 "someone sees nothing of yours. Nobody knows who you follow."
-msgstr ""
-"Són tres coses diferents. Seguir és per estar al dia i no obre res. Donar "
-"accés obre els candaus a una persona o a un grup. Vetar fa que algú no vegi "
-"res teu. Ningú sap a qui segueixes."
+msgstr "Són tres coses diferents. Seguir és per estar al dia i no obre res. Donar accés obre els candaus a un usuari o a un grup. Vetar fa que algú no vegi res teu. Ningú sap a qui segueixes."
 
 #: pynicotine/gtkgui/sdhelp.py:139
 msgid ""
@@ -6079,7 +6055,7 @@ msgstr "Tanca la pestanya de cerca o de xat"
 
 #: pynicotine/gtkgui/sdhelp.py:312
 msgid "Next tab: searches, people in Browse, conversations"
-msgstr "Pestanya següent: cerques, persones a Navega, converses"
+msgstr "Pestanya següent: cerques, usuaris a Navega, converses"
 
 #: pynicotine/gtkgui/sdhelp.py:313
 msgid "Previous tab"
@@ -6103,7 +6079,7 @@ msgstr "Posa't absent o torna a estar connectat"
 
 #: pynicotine/gtkgui/sdhelp.py:318
 msgid "Rescan your shares now (it usually happens automatically)"
-msgstr "Torna a escanejar les comparticions ara (normalment es fa sol)"
+msgstr "Torna a escanejar les carpetes compartides ara (normalment es fa sol)"
 
 #: pynicotine/gtkgui/sdhelp.py:321
 msgid "Glossary"
@@ -6183,7 +6159,7 @@ msgstr "Places"
 
 #: pynicotine/gtkgui/sdhelp.py:333
 msgid "How many files each person can download from you at once."
-msgstr "Quantes baixades alhora acceptes per persona."
+msgstr "Quantes baixades alhora acceptes per usuari."
 
 #: pynicotine/gtkgui/sdhelp.py:334
 msgid "Privileges"
@@ -6452,7 +6428,7 @@ msgstr "Vetats per sempre amb «No vull veure els seus missatges»"
 
 #: pynicotine/gtkgui/sdimportdialog.py:257
 msgid "People you don't share with"
-msgstr "Gent amb qui no comparteixes"
+msgstr "Usuaris amb qui no comparteixes"
 
 #: pynicotine/gtkgui/sdimportdialog.py:257
 msgid "Banned forever with “Can't download anything from me”"
@@ -7078,7 +7054,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:855 pynicotine/gtkgui/sdsettings.py:549
 msgid "People I follow"
-msgstr "Gent que segueixo"
+msgstr "Usuaris que segueixo"
 
 #: pynicotine/gtkgui/sdprofile.py:855
 msgid "Only me"
@@ -7175,7 +7151,7 @@ msgstr[1] "%(num)s denegades"
 
 #: pynicotine/gtkgui/sdprofile.py:1090
 msgid "In red, people who don't share: they count as denied requests."
-msgstr "En vermell, gent que no comparteix: compten com a peticions denegades."
+msgstr "En vermell, els usuaris que no comparteixen: compten com a peticions denegades."
 
 #: pynicotine/gtkgui/sdprofile.py:1105
 msgid "All Uploads"
@@ -7206,9 +7182,7 @@ msgstr "Resultat"
 msgid ""
 "Not many uploads in this period yet: the statistics fill up as people "
 "download from you."
-msgstr ""
-"Encara hi ha poques pujades en aquest període: les estadístiques s'omplen a "
-"mesura que la gent et baixa."
+msgstr "Encara hi ha poques pujades en aquest període: les estadístiques s'omplen a mesura que els usuaris et baixen."
 
 #: pynicotine/gtkgui/sdprofile.py:1255
 msgid ""
@@ -7305,9 +7279,7 @@ msgstr "D'on baixes"
 msgid ""
 "No countries yet: they show up as Soulseek tells us where people connect "
 "from."
-msgstr ""
-"Encara no hi ha països: surten a mesura que Soulseek ens diu des d'on es "
-"connecta la gent."
+msgstr "Encara no hi ha països: surten a mesura que Soulseek ens diu des d'on es connecten els usuaris."
 
 #: pynicotine/gtkgui/sdprofile.py:1422
 msgid "What time they download from you"
@@ -7378,7 +7350,7 @@ msgstr "Sense etiqueta de gènere"
 
 #: pynicotine/gtkgui/sdprofile.py:1642
 msgid "Find people who like it"
-msgstr "Troba gent a qui agrada"
+msgstr "Troba usuaris a qui agrada"
 
 #: pynicotine/gtkgui/sdprofile.py:1646
 msgid "From the genre tag of the files."
@@ -7881,7 +7853,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:494
 msgid "Rescan shares every day"
-msgstr "Torna a escanejar les comparticions cada dia"
+msgstr "Torna a escanejar les carpetes compartides cada dia"
 
 #: pynicotine/gtkgui/sdsettings.py:495
 msgid "Changes are also detected while the program is open"
@@ -8049,7 +8021,7 @@ msgstr "Ningú"
 
 #: pynicotine/gtkgui/sdsettings.py:550
 msgid "People in my groups"
-msgstr "La gent dels meus grups"
+msgstr "Els usuaris dels meus grups"
 
 #: pynicotine/gtkgui/sdsettings.py:551
 msgid "While downloading"
@@ -8167,9 +8139,7 @@ msgstr "Ordre de la cua"
 msgid ""
 "Who goes first when people are waiting. Soulseek's privileged users always "
 "go first"
-msgstr ""
-"Qui va primer quan hi ha gent esperant. Els usuaris privilegiats de Soulseek "
-"sempre van primer"
+msgstr "Qui va primer quan hi ha usuaris esperant. Els usuaris privilegiats de Soulseek sempre van primer"
 
 #: pynicotine/gtkgui/sdsettings.py:587
 msgid "Privileged, then your groups, then the rest"
@@ -8187,9 +8157,7 @@ msgstr "Dins de cada nivell"
 msgid ""
 "Round robin: each person gets one file, then the next person, so someone who "
 "queues 300 files doesn't make everyone wait"
-msgstr ""
-"Per torns: cada persona rep un fitxer i després la següent, perquè qui en "
-"demana 300 no faci esperar tothom"
+msgstr "Per torns: cada usuari rep un fitxer i després el següent, perquè qui en demana 300 no faci esperar tothom"
 
 #: pynicotine/gtkgui/sdsettings.py:593
 msgid "Round robin"
@@ -8274,7 +8242,7 @@ msgstr "Places de pujada per usuari"
 
 #: pynicotine/gtkgui/sdsettings.py:620
 msgid "How many files the same person can download at once"
-msgstr "Quants fitxers pot baixar alhora la mateixa persona"
+msgstr "Quants fitxers pot baixar alhora el mateix usuari"
 
 #: pynicotine/gtkgui/sdsettings.py:622
 msgid "Maximum in queue per user"
@@ -8283,9 +8251,7 @@ msgstr "Màxim a la cua per usuari"
 #: pynicotine/gtkgui/sdsettings.py:623
 msgid ""
 "How much one person can have waiting, adding up the size of all their files"
-msgstr ""
-"Quant pot tenir esperant una mateixa persona, sumant la mida de tots els "
-"seus fitxers"
+msgstr "Quant pot tenir esperant un mateix usuari, sumant la mida de tots els seus fitxers"
 
 #: pynicotine/gtkgui/sdsettings.py:628
 msgid "Small files skip the queue"
@@ -8303,9 +8269,7 @@ msgstr "Els teus grups no tenen límit a la cua"
 msgid ""
 "People in your groups can queue as much as they want, without the maximum "
 "per user"
-msgstr ""
-"La gent dels teus grups pot fer tanta cua com vulgui, sense el màxim per "
-"usuari"
+msgstr "Els usuaris dels teus grups poden fer tanta cua com vulguin, sense el màxim per usuari"
 
 #: pynicotine/gtkgui/sdsettings.py:636
 msgid "Search history"
@@ -8358,15 +8322,13 @@ msgstr "Esborra'ls tots"
 
 #: pynicotine/gtkgui/sdsettings.py:653
 msgid "Check for new folders from people you follow"
-msgstr "Busca les carpetes noves de la gent que segueixes"
+msgstr "Busca les carpetes noves dels usuaris que segueixes"
 
 #: pynicotine/gtkgui/sdsettings.py:654
 msgid ""
 "Once a day, while they're online, we check their list, one person at a time, "
 "and show what's new at the top of Users"
-msgstr ""
-"Un cop al dia, mentre estan connectats, mirem la seva llista, d'una persona "
-"en una, i et mostrem les novetats a dalt d'Usuaris"
+msgstr "Un cop al dia, mentre estan connectats, mirem la seva llista, d'un usuari en un, i et mostrem les novetats a dalt d'Usuaris"
 
 #: pynicotine/gtkgui/sdsettings.py:657
 msgid "Maximum results per search"
@@ -8425,9 +8387,7 @@ msgstr "Separa els missatges de desconeguts"
 msgid ""
 "Messages from people you don't follow and who aren't in your groups wait in "
 "“Message requests”, without notifications, until you reply"
-msgstr ""
-"Els missatges de gent que no segueixes i que no és als teus grups esperen a "
-"«Peticions de missatge», sense avisos, fins que hi responguis"
+msgstr "Els missatges d'usuaris que no segueixes i que no són als teus grups esperen a «Peticions de missatge», sense avisos, fins que hi responguis"
 
 #: pynicotine/gtkgui/sdsettings.py:680
 msgid "Show who joins and leaves rooms"
@@ -8439,7 +8399,7 @@ msgstr "La llista de la dreta sempre diu qui hi ha a la sala"
 
 #: pynicotine/gtkgui/sdsettings.py:682
 msgid "Only people I follow"
-msgstr "Només la gent que segueixo"
+msgstr "Només els usuaris que segueixo"
 
 #: pynicotine/gtkgui/sdsettings.py:684
 msgid "Hide messages with filtered words"
@@ -8594,7 +8554,7 @@ msgstr "Només missatges privats"
 
 #: pynicotine/gtkgui/sdsettings.py:735
 msgid "Everything: also people you follow and keywords"
-msgstr "Tot: també la gent que segueixes i les paraules clau"
+msgstr "Tot: també els usuaris que segueixes i les paraules clau"
 
 #: pynicotine/gtkgui/sdsettings.py:736
 msgid "Tell me when…"
@@ -8815,9 +8775,7 @@ msgstr "Porta dades d'un altre programa"
 msgid ""
 "From Nicotine+ or SoulseekQt: the people you follow, bans, folders and "
 "wishes. Only what's missing is added"
-msgstr ""
-"De Nicotine+ o SoulseekQt: la gent que segueixes, els vets, les carpetes i "
-"els desitjos. Només s'afegeix el que falta"
+msgstr "De Nicotine+ o SoulseekQt: els usuaris que segueixes, els vets, les carpetes i els desitjos. Només s'afegeix el que falta"
 
 #: pynicotine/gtkgui/sdsettings.py:813 pynicotine/gtkgui/sdwizard.py:235
 msgid "Import…"
@@ -9169,10 +9127,7 @@ msgid ""
 "Talk to people in the rooms, look at the music someone shares and follow "
 "them. If you trust them, give them access to your locked items: just that "
 "person or a whole group."
-msgstr ""
-"Parla amb la gent a les sales, mira la música que comparteix algú i segueix-"
-"lo. Si te'n fies, dona-li accés a les teves coses amb candau: només a "
-"aquella persona o a tot un grup."
+msgstr "Parla amb els usuaris a les sales, mira la música que comparteix algú i segueix-lo. Si te'n fies, dona-li accés a les teves coses amb candau: només a aquella persona o a tot un grup."
 
 #: pynicotine/gtkgui/sdtour.py:39
 msgid ""
@@ -9274,10 +9229,7 @@ msgstr "Plega"
 msgid ""
 "Nothing new yet. Once a day, while they're online, we check the list of each "
 "person you follow and show the folders they add here."
-msgstr ""
-"Encara no hi ha res de nou. Un cop al dia, mentre estan connectats, mirem la "
-"llista de cada persona que segueixes i aquí et mostrem les carpetes que "
-"afegeixen."
+msgstr "Encara no hi ha res de nou. Un cop al dia, mentre estan connectats, mirem la llista de cada usuari que segueixes i aquí et mostrem les carpetes que afegeixen."
 
 #: pynicotine/gtkgui/sdusers.py:560
 msgid "Search suggestions"
@@ -9387,7 +9339,7 @@ msgstr "absent"
 
 #: pynicotine/gtkgui/sdusers.py:937
 msgid "Enter the username of the person you want to follow."
-msgstr "Escriu el nom d'usuari de la persona que vols seguir."
+msgstr "Escriu el nom de l'usuari que vols seguir."
 
 #: pynicotine/gtkgui/sdusers.py:938
 msgid "_Follow"
@@ -9500,9 +9452,7 @@ msgstr "Vens de Nicotine+?"
 msgid ""
 "We found it on this computer. We can import the people you follow, bans, "
 "folders and wishes."
-msgstr ""
-"L'hem trobat en aquest ordinador. Podem portar-ne la gent, els vets, les "
-"carpetes i els desitjos."
+msgstr "L'hem trobat en aquest ordinador. Podem portar-ne els usuaris que segueixes, els vets, les carpetes i els desitjos."
 
 #: pynicotine/gtkgui/sdwizard.py:242
 msgid "Coming from SoulseekQt or another folder?"
@@ -9584,9 +9534,7 @@ msgstr ""
 msgid ""
 "This mark next to a name means the other person uses Souldigger too: you'll "
 "be able to ask them for access with a message and trade gems."
-msgstr ""
-"Aquesta marca al costat d'un nom vol dir que l'altra persona també fa servir "
-"Souldigger: li podràs demanar accés amb un missatge i intercanviar joies."
+msgstr "Aquesta marca al costat d'un nom vol dir que l'altre usuari també fa servir Souldigger: li podràs demanar accés amb un missatge i intercanviar joies."
 
 #: pynicotine/gtkgui/sdwizard.py:501
 msgid "I want to lock some folders now"
@@ -9751,7 +9699,7 @@ msgstr "_Tothom"
 
 #: pynicotine/gtkgui/search.py:97
 msgid "_People I follow"
-msgstr "Gent que _segueixo"
+msgstr "Usuaris que _segueixo"
 
 #: pynicotine/gtkgui/search.py:98
 msgid "In a _room"
@@ -9781,9 +9729,7 @@ msgstr "Desig"
 msgid ""
 "Locked: this person only lets in the people they choose. Ask for access and "
 "they decide; if they say yes, it downloads."
-msgstr ""
-"Amb candau: aquesta persona només hi deixa entrar qui tria. Demana-li accés "
-"i ho decideix; si et diu que sí, es baixa."
+msgstr "Amb candau: aquest usuari només hi deixa entrar qui tria. Demana-li accés i ho decideix; si et diu que sí, es baixa."
 
 #: pynicotine/gtkgui/search.py:1066 pynicotine/gtkgui/widgets/theme.py:565
 msgid "Private"
@@ -9898,10 +9844,7 @@ msgid ""
 "What the other person's program says about the file. A FLAC can be an MP3 in "
 "disguise: when the download finishes, Souldigger can check it and mark it "
 "“FLAC checked” or “Suspicious FLAC”."
-msgstr ""
-"El que diu el programa de l'altra persona sobre el fitxer. Un FLAC pot ser "
-"un MP3 disfressat: quan acaba la baixada, Souldigger el pot comprovar i "
-"marcar-lo «FLAC comprovat» o «FLAC sospitós»."
+msgstr "El que diu el programa de l'altre usuari sobre el fitxer. Un FLAC pot ser un MP3 disfressat: quan acaba la baixada, Souldigger el pot comprovar i marcar-lo «FLAC comprovat» o «FLAC sospitós»."
 
 #: pynicotine/gtkgui/search.py:1526
 msgid "Queue · Speed"
@@ -9929,7 +9872,7 @@ msgstr "%s a la cua"
 
 #: pynicotine/gtkgui/search.py:1665 pynicotine/gtkgui/search.py:2006
 msgid "Clear Filters"
-msgstr "Neteja els Filtres"
+msgstr "Neteja els filtres"
 
 #: pynicotine/gtkgui/search.py:1668
 msgid "Restore Filters"
@@ -10025,7 +9968,7 @@ msgstr "Selecciona tots els seus resultats"
 
 #: pynicotine/gtkgui/search.py:2611
 msgid "Select User's Results"
-msgstr "Selecciona Resultats de l'usuari"
+msgstr "Selecciona els resultats de l'usuari"
 
 #: pynicotine/gtkgui/search.py:2739
 #, python-format
@@ -10266,7 +10209,7 @@ msgstr "Selecciona totes les seves"
 
 #: pynicotine/gtkgui/transfers.py:1824
 msgid "Select User's Transfers"
-msgstr "Selecciona Transferències de l'usuari"
+msgstr "Selecciona les transferències de l'usuari"
 
 #: pynicotine/gtkgui/transfers.py:1950 pynicotine/gtkgui/userbrowse.py:701
 msgid "_Open File"
@@ -10408,7 +10351,7 @@ msgstr "La seva llista és buida"
 #: pynicotine/gtkgui/userbrowse.py:1109
 msgid ""
 "Either they aren't sharing anything, or they share it only with some people."
-msgstr "O no comparteix res, o només ho comparteix amb algunes persones."
+msgstr "O no comparteix res, o només ho comparteix amb alguns usuaris."
 
 #: pynicotine/gtkgui/userbrowse.py:1113
 msgid ""
@@ -10584,7 +10527,7 @@ msgstr "Desbloqueja usuari"
 #: pynicotine/gtkgui/userinfo.py:620 pynicotine/gtkgui/widgets/popupmenu.py:561
 #: pynicotine/gtkgui/widgets/popupmenu.py:658
 msgid "Ban User"
-msgstr "Bloqueja Usuari"
+msgstr "Veta l'usuari"
 
 #: pynicotine/gtkgui/userinfo.py:624
 msgid "Unignore User"
@@ -11229,7 +11172,7 @@ msgstr "El vam trobar abans. Prem «Busca ara» per veure qui el té ara."
 
 #: pynicotine/gtkgui/wishes.py:399
 msgid "It's only available locked. You can ask for access with a message."
-msgstr "Només el té gent amb candau. Els pots demanar accés amb un missatge."
+msgstr "Només el tenen usuaris amb candau. Els pots demanar accés amb un missatge."
 
 #: pynicotine/gtkgui/wishes.py:402
 #, python-format
@@ -13025,7 +12968,7 @@ msgstr "%s et demana accés"
 
 #: pynicotine/sdactivity.py:151
 msgid "Wish found"
-msgstr "Desig trobat:"
+msgstr "Desig trobat"
 
 #: pynicotine/sdactivity.py:158
 msgid "Wish downloaded"
@@ -13586,7 +13529,7 @@ msgstr "No hi ha historial de xat"
 
 #: pynicotine/gtkgui/ui/dialogs/chathistory.ui:105
 msgid "Previous private chats with others will appear here"
-msgstr "Els xats privats anteriors amb altres persones apareixeran aquí"
+msgstr "Els xats privats anteriors amb altres usuaris apareixeran aquí"
 
 #: pynicotine/gtkgui/ui/dialogs/download.ui:24
 msgid "Download (Paused)"
@@ -13851,8 +13794,7 @@ msgstr "_Llista de desitjos"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:216
 msgid "Enter a search term to search for files shared by other online users"
-msgstr ""
-"Escriu què busques per trobar fitxers que comparteix la gent connectada"
+msgstr "Escriu què busques per trobar fitxers que comparteixen els usuaris connectats"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:372
 #: pynicotine/gtkgui/ui/mainwindow.ui:597 pynicotine/gtkgui/ui/search.ui:261
@@ -13894,7 +13836,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:892
 msgid "_Personal Profile"
-msgstr "_Perfil Personal"
+msgstr "_Perfil personal"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:959
 msgid ""
@@ -13936,9 +13878,7 @@ msgstr "Totes les _sales"
 msgid ""
 "Join a room to chat with other online users, or create a private room with "
 "restricted access"
-msgstr ""
-"Entra en una sala per xatejar amb la gent connectada, o crea'n una de "
-"privada amb accés restringit"
+msgstr "Entra en una sala per xatejar amb els usuaris connectats, o crea'n una de privada amb accés restringit"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:1673
 #: pynicotine/gtkgui/ui/settings/network.ui:383
@@ -15165,6 +15105,59 @@ msgstr "Portades dels àlbums"
 
 msgid "Only if you turn it on (Settings › Downloads): when an album without a cover finishes, we ask MusicBrainz for it with the artist and album names. MusicBrainz sees your IP address and those names."
 msgstr "Només si ho actives (Configuració › Baixades): quan acaba un àlbum sense portada, la demanem a MusicBrainz amb els noms de l'artista i de l'àlbum. MusicBrainz veu la teva adreça IP i aquests noms."
+
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "How Souldigger starts and closes, its language, the small player and updates"
+msgstr "Com s'obre i es tanca Souldigger, l'idioma, el reproductor petit i les actualitzacions"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Theme, accent color, text size and the order of the tabs"
+msgstr "Tema, color d'èmfasi, mida de la lletra i ordre de les pestanyes"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "What you share, who can download it, locks and people who don't share"
+msgstr "Què comparteixes, qui t'ho pot baixar, els candaus i els usuaris que no comparteixen"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Where your downloads go, what happens while they download and when they finish"
+msgstr "On van les baixades, què passa mentre es baixen i quan acaben"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your upload limit, who goes first in the queue and when to throttle uploads"
+msgstr "El límit de pujada, qui va primer a la cua i quan frenar les pujades"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your search history, how results are shown and news from people you follow"
+msgstr "L'historial de cerques, com es mostren els resultats i les novetats dels usuaris que segueixes"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Away status, messages and rooms"
+msgstr "Estat absent, missatges i sales"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "What Souldigger sends and what others can see in your profile"
+msgstr "Què envia Souldigger i què poden veure els altres al teu perfil"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "What Souldigger tells you about, and how"
+msgstr "De què t'avisa Souldigger, i com"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your Soulseek account and how others connect to you"
+msgstr "El teu compte de Soulseek i com s'hi connecten els altres"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Backups, logs, your data and plugins"
+msgstr "Còpies de seguretat, registres, les teves dades i connectors"
+
+#: pynicotine/gtkgui/sdsettings.py
+#, python-format
+msgid "Learn more: %s"
+msgstr "Més informació: %s"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Use system setting"
+msgstr "Fes servir la configuració del sistema"
 
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "

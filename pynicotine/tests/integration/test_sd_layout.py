@@ -15,7 +15,7 @@ from pynicotine.gtkgui.sdlayout import GAP
 
 DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_layout_data")
 CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
-SCALES = (1.0, 1.25)
+SCALES = (1.0, 1.25, 1.5, 1.75)
 MIN_WINDOW_WIDTH = 640
 # Being redone (D-379, D-380): take them out of here when their bars fit in a narrow window
 NARROW_PENDING = set()
