@@ -457,6 +457,12 @@ class ColumnTreeView:
             if self._persistent_widths and column_type != "icon":
                 width = properties.get("width", width)
 
+            if isinstance(width, int) and width > 0 and title and not column_data.get("hide_header"):
+                # D-396: never narrower than its title, in any language («Geschwindigkeit», «Avanzamento»):
+                # the text, the header's padding and room for the sort arrow
+                title_width, _title_height = self.widget.create_pango_layout(title).get_pixel_size()
+                width = max(width, title_width + round(36 * get_ui_scale()))
+
             if isinstance(width, int) and width > 0:
                 column.set_fixed_width(width)
 
