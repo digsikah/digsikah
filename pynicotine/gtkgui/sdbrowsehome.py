@@ -98,7 +98,7 @@ class BrowseHome:
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         add_css_class(content, "sd-browse-home")
-        scrolled.set_child(Clamp(content, 1000, start=True))
+        scrolled.set_child(Clamp(content, 1000))
 
         # Title and one line, as the other empty pages (W-Buides), but at the top: the blocks are the content
         header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)

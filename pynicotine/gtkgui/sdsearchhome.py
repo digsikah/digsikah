@@ -64,7 +64,7 @@ class SearchHome:
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         add_css_class(content, "sd-browse-home")
-        scrolled.set_child(Clamp(content, 1000, start=True))
+        scrolled.set_child(Clamp(content, 1000))
 
         header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         header.append(_label(_("Search for an artist, a record or a song"), css_classes=("sd-browse-home-title",)))

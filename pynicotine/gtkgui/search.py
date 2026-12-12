@@ -337,7 +337,6 @@ class Searches(IconNotebook):
         else:
             current_mode = "searches"
 
-        on_fixed_page = current_mode != "searches"
 
         if num_found is not None:
             self.sd_num_found_wishes = num_found
@@ -352,8 +351,10 @@ class Searches(IconNotebook):
                     count_label.set_text(humanize(num_found))
                     count_label.set_visible(bool(num_found))
 
-        if self.widget.get_show_tabs() == on_fixed_page:
-            self.widget.set_show_tabs(not on_fixed_page)
+        # The row of searches stays on Wishes and Discover too (D-362): «Searches | Wishes | Discover»
+        # was in the 2nd row on Searches and in the 1st on the others, and jumped when switching
+        if not self.widget.get_show_tabs():
+            self.widget.set_show_tabs(True)
 
     def on_sd_mode_clicked(self, _button, mode):
 
