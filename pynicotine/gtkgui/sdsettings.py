@@ -922,6 +922,9 @@ class SouldiggerSettings:
                 _("For now, Souldigger is only for Windows. We'd like to make it for Linux and Mac too, but we don't "
                   "know when yet. If you want to help, with code, testing or ideas, you're very welcome"),
                 button=_("Help on GitHub"), callback=lambda *_args: open_uri(SOURCE_URL), link="web"),
+            # D-460: new features to try, turned off, before they're part of Souldigger
+            group(_("Experimental features")),
+            *self._get_experimental_rows(),
             group(_("Credits")),
             Row("note", _("Souldigger wouldn't exist without the work of the people who made Nicotine+, and "
                           "before it Nicotine and PySoulSeek, since 2002. The network was created by Nir Arbel in "
@@ -2108,6 +2111,23 @@ class SouldiggerSettings:
 
     def on_report_error(self):
         self.application.show_report_error()
+
+    @staticmethod
+    def _get_experimental_rows():
+
+        from pynicotine import sdexperimental  # pylint: disable=import-outside-toplevel
+        features = sdexperimental.get_features()
+
+        if not features:
+            return [Row("note", _("Nothing to try right now. New features that still need testing will appear "
+                                  "here, turned off, so you can try them before they're part of Souldigger."))]
+
+        return [
+            Row("switch", title, description,
+                get=lambda feature_id=feature_id: sdexperimental.is_enabled(feature_id),
+                set=lambda value, feature_id=feature_id: sdexperimental.set_enabled(feature_id, value))
+            for feature_id, title, description in features
+        ]
 
     def on_whats_new(self, *_args):
         from pynicotine.gtkgui.sdnews import WhatsNewDialog  # pylint: disable=import-outside-toplevel

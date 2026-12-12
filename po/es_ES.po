@@ -15603,6 +15603,12 @@ msgstr "_Regalar privilegios…"
 msgid "_Refresh Profile"
 msgstr "_Actualizar el perfil"
 
+msgid "Experimental features"
+msgstr "Funciones experimentales"
+
+msgid "Nothing to try right now. New features that still need testing will appear here, turned off, so you can try them before they're part of Souldigger."
+msgstr "Ahora no hay nada que probar. Las funciones nuevas que aún deben probarse aparecerán aquí, desactivadas, para que puedas probarlas antes de que formen parte de Souldigger."
+
 #~ msgid "System"
 #~ msgstr "Sistema"
 
