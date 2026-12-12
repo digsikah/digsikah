@@ -1653,7 +1653,7 @@ label.sd-me-initial {
 .sd-me-dot.sd-offline { background-color: var(--sd-t3); }
 
 /* Cerca abans de buscar (D-361): les últimes cerques com a xips, amb ✕ */
-.sd-browse-home-card > flowbox.sd-search-home-chips { margin: 0 8px 4px 8px; }
+.sd-browse-home-card > .sd-search-home-chips { margin: 0 8px 4px 8px; }
 flowbox.sd-search-home-chips > flowboxchild { padding: 0; }
 .sd-search-home-chip {
     border-radius: 4px;
