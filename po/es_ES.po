@@ -15042,6 +15042,14 @@ msgstr "Se detiene"
 msgid "Plays the next one in the folder"
 msgstr "Pasa a la siguiente de la carpeta"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Discreet (Windows 11)"
+msgstr "Discretos (Windows 11)"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Retro (2000s)"
+msgstr "Retro (años 2000)"
+
 #~ msgid "Browse someone's folders"
 #~ msgstr "Explorar las carpetas de alguien"
 

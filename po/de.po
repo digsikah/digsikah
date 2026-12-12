@@ -15140,6 +15140,14 @@ msgstr "Hält an"
 msgid "Plays the next one in the folder"
 msgstr "Spielt das nächste im Ordner"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Discreet (Windows 11)"
+msgstr "Dezent (Windows 11)"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Retro (2000s)"
+msgstr "Retro (2000er)"
+
 #~ msgid "Browse someone's folders"
 #~ msgstr "Ordner von jemandem durchsuchen"
 

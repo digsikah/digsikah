@@ -15101,6 +15101,14 @@ msgstr "Gelditu egiten da"
 msgid "Plays the next one in the folder"
 msgstr "Karpetako hurrengora pasatzen da"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Discreet (Windows 11)"
+msgstr "Diskretuak (Windows 11)"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Retro (2000s)"
+msgstr "Retro (2000ko hamarkada)"
+
 #~ msgid "Browse someone's folders"
 #~ msgstr "Arakatu norbaiten karpetak"
 

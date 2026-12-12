@@ -35,6 +35,7 @@ from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
 from pynicotine import sdaudio
 from pynicotine import sdautostart
+from pynicotine import sdsounds
 from pynicotine.sdprivacy import DONATION_URL
 from pynicotine.utils import open_uri
 
@@ -719,8 +720,11 @@ class SouldiggerSettings:
             Row("switch", _("Do not disturb"),
                 _("Silences all notifications until you turn it off. They'll be waiting in the bell"), "notifications",
                 "sd_dnd"),
-            Row("switch", _("Sounds"), _("For notifications and messages"), "notifications",
-                "notification_popup_sound"),
+            # D-137, D-427: Windows' own sound, our retro ones, or none
+            Row("choice", _("Sounds"), _("For notifications and messages"), get=sdsounds.get_pack,
+                set=sdsounds.set_pack, apply=sdsounds.play_sample,
+                options=[(sdsounds.DISCREET, _("Discreet (Windows 11)")), (sdsounds.RETRO, _("Retro (2000s)")),
+                         (sdsounds.NONE, _("None"))]),
             Row("choice", _("Flash the icon on the taskbar"),
                 _("When the window isn't in the foreground. In a busy room, “Everything” flashes very often"),
                 "souldigger", "taskbar_flash",

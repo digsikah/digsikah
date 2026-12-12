@@ -14989,6 +14989,14 @@ msgstr "Si ferma"
 msgid "Plays the next one in the folder"
 msgstr "Passa al successivo della cartella"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Discreet (Windows 11)"
+msgstr "Discreti (Windows 11)"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Retro (2000s)"
+msgstr "Retrò (anni 2000)"
+
 #~ msgid "Browse someone's folders"
 #~ msgstr "Sfoglia le cartelle di qualcuno"
 
