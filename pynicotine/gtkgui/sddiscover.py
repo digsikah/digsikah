@@ -20,6 +20,7 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
@@ -310,29 +311,19 @@ class DiscoverPage:
         self._show_person(None)
 
     @staticmethod
-    def _create_empty_state(icon_name, title_text, text):
-
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER,
-                      halign=Gtk.Align.CENTER, vexpand=True, margin_top=32, margin_bottom=32, margin_start=24,
-                      margin_end=24)
-        icon = Gtk.Image(icon_name=icon_name)
-        add_css_class(icon, "sd-empty-icon")
-        title = Gtk.Label(label=title_text, wrap=True, justify=Gtk.Justification.CENTER)
-        add_css_class(title, "sd-empty-title")
-        text_label = Gtk.Label(label=text, wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=50)
-        add_css_class(text_label, "sd-empty-text")
-
-        for widget in (icon, title, text_label):
-            box.append(widget)
-
-        box.sd_title = title
-        box.sd_text = text_label
-        return box
+    def _create_empty_state(icon_name, _title_text, _text):
+        # D-404: the same empty, waiting and error screens as the rest of the program
+        state = StateView(icon_name)
+        state.widget.sd_state = state
+        return state.widget
 
     @staticmethod
     def _set_empty(box, title, text):
-        box.sd_title.set_text(title)
-        box.sd_text.set_text(text)
+        box.sd_state.show_empty(title, text)
+
+    @staticmethod
+    def _set_waiting(box, title, text):
+        box.sd_state.show_waiting(title, text)
 
     # Your tastes #
 
@@ -655,9 +646,9 @@ class DiscoverPage:
                             _("Nobody shares your artists right now, and nobody has downloaded from you yet. "
                               "Add more artists, or try again later."))
         else:
-            self._set_empty(self.people_empty, _("Looking for people…"),
-                            _("Searching for people who share your artists, one artist at a time. "
-                              "The first ones show up in a few seconds."))
+            self._set_waiting(self.people_empty, _("Looking for people…"),
+                              _("Searching for people who share your artists, one artist at a time. "
+                                "The first ones show up in a few seconds."))
 
     def on_similar_users(self, msg):
 
@@ -776,6 +767,13 @@ class DiscoverPage:
 
         self._fill_folders()
 
+    def _retry_person(self, username):
+
+        self.libraries.pop(username, None)
+        self.comparisons.pop(username, None)
+        self.requested.discard(username)
+        self._show_person(username)
+
     def on_shared_file_list(self, msg):
 
         username = msg.username
@@ -870,8 +868,8 @@ class DiscoverPage:
 
         if username not in self.libraries:
             self.person_reason.set_text(_("Asking for their list…"))
-            self._set_empty(self.folders_empty, _("Asking for their list…"),
-                            _("It takes a few seconds, or longer if their list is big."))
+            self._set_waiting(self.folders_empty, _("Asking for their list…"),
+                              _("It takes a few seconds, or longer if their list is big."))
             return
 
         comparison = self.comparisons.get(username)
@@ -879,8 +877,9 @@ class DiscoverPage:
         if comparison is None:
             self.person_reason.set_text(_("We couldn't get their list. They may be offline or not accepting "
                                           "connections."))
-            self._set_empty(self.folders_empty, _("We couldn't get their list"),
-                            _("They may be offline. Try again later."))
+            self.folders_empty.sd_state.show_error(_("We couldn't get their list"),
+                                                   _("They may be offline. Try again later."),
+                                                   retry_callback=lambda: self._retry_person(username))
             return
 
         self.view_tabs.set_visible(True)
