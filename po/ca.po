@@ -14970,6 +14970,28 @@ msgstr "Discrets (Windows 11)"
 msgid "Retro (2000s)"
 msgstr "Retro (anys 2000)"
 
+#: pynicotine/gtkgui/sddropzone.py
+msgid "Drop it to share it"
+msgstr "Deixa-la anar per compartir-la"
+
+#: pynicotine/gtkgui/sddropzone.py
+msgid "It will be added as one more shared folder. Then you can put locks on it, like the others."
+msgstr "S'afegirà com una carpeta compartida més. Després hi podràs posar candaus, com a les altres."
+
+#: pynicotine/gtkgui/sddropzone.py
+msgid "Only folders can be shared"
+msgstr "Només es poden compartir carpetes"
+
+#: pynicotine/gtkgui/sddropzone.py
+#, python-format
+msgid "%s folders"
+msgstr "%s carpetes"
+
+#: pynicotine/gtkgui/sddropzone.py
+#, python-format
+msgid "%(folder)s · %(files)s files · %(size)s"
+msgstr "%(folder)s · %(files)s fitxers · %(size)s"
+
 #~ msgid "Browse someone's folders"
 #~ msgstr "Navega per les carpetes d'algú"
 
