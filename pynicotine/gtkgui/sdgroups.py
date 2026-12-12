@@ -12,6 +12,7 @@ new to a group, you lock it for the group in «Files and Locks»."""
 from gi.repository import Gtk
 
 from pynicotine.core import core
+from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 
@@ -134,8 +135,10 @@ class GroupsList:
         people_box.append(people_label)
 
         for username in members:
-            people_row.append(self._create_chip(
-                "sd-person-symbolic", username, _("Remove from group"), self.on_remove_member, group["id"], username))
+            chip = self._create_chip(
+                "sd-person-symbolic", username, _("Remove from group"), self.on_remove_member, group["id"], username)
+            add_person_menu(chip, self.window.application, lambda username=username: username)
+            people_row.append(chip)
 
         add_button = Gtk.Button(label=_("Add person…"))
         add_css_class(add_button, "sd-chip")

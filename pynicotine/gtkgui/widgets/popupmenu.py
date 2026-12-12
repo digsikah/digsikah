@@ -914,3 +914,51 @@ class UserPopupMenu(PopupMenu):
 
     def on_copy_user(self, *_args):
         clipboard.copy_text(self.username)
+
+
+_person_menus = {}
+
+
+def popup_person_menu(application, widget, username, pos_x, pos_y, tab_name=None):
+    """The person's menu, the same everywhere (D-332), at the pointer over any widget, e.g. a name in a
+    list that has no menu of its own (History, Statistics, Home…)."""
+
+    if not username:
+        return
+
+    menu = _person_menus.get(tab_name)
+
+    if menu is None:
+        menu = _person_menus[tab_name] = UserPopupMenu(application, tab_name=tab_name)
+
+    menu.update_model()
+    menu.set_user(username)
+    menu.toggle_user_items()
+
+    popover = Gtk.PopoverMenu(menu_model=menu.model, has_arrow=False, halign=Gtk.Align.START)
+    popover.set_parent(widget)
+    rectangle = Gdk.Rectangle()
+    rectangle.x, rectangle.y, rectangle.width, rectangle.height = int(pos_x), int(pos_y), 1, 1
+    popover.set_pointing_to(rectangle)
+    popover.connect("closed", lambda popover: GLib.idle_add(popover.unparent))
+    popover.popup()
+
+
+def add_person_menu(widget, application, get_username, tab_name=None):
+    """Right click (or a long press) on the widget opens the person's menu (D-332). get_username() says
+    whose: the widget can be a cell that shows another row later."""
+
+    def on_pressed(gesture, _num_press, pos_x, pos_y):
+        username = get_username()
+
+        if username:
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+            popup_person_menu(application, widget, username, pos_x, pos_y, tab_name)
+
+    click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
+    click.connect("pressed", on_pressed)
+    widget.add_controller(click)
+
+    long_press = Gtk.GestureLongPress()
+    long_press.connect("pressed", lambda gesture, pos_x, pos_y: on_pressed(gesture, 1, pos_x, pos_y))
+    widget.add_controller(long_press)

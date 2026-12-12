@@ -20,6 +20,7 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
@@ -680,6 +681,7 @@ class DiscoverPage:
         for username, _rating in people:
             row = Gtk.ListBoxRow()
             row.sd_username = username
+            add_person_menu(row, self.window.application, lambda username=username: username)
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_start=12, margin_end=12,
                           margin_top=8, margin_bottom=8)
             top = Gtk.Box(spacing=6)

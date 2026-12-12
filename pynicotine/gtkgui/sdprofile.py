@@ -12,6 +12,7 @@ import time
 from collections import Counter
 from collections import defaultdict
 
+from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
@@ -20,6 +21,7 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import shrinkable
+from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -1069,6 +1071,7 @@ class OwnProfileView:
             add_css_class(name_button, "sd-profile-name-button")
             name_button.set_size_request(120, -1)
             name_button.connect("clicked", self.on_person_clicked, username)
+            add_person_menu(name_button, self.users_view.window.application, lambda username=username: username)
             line.append(name_button)
 
             is_leech = is_up and username in data.not_sharing
@@ -1134,7 +1137,7 @@ class OwnProfileView:
             (_("Result"), "result", False)
         ):
             factory = Gtk.SignalListItemFactory()
-            factory.connect("setup", self._setup_history_cell)
+            factory.connect("setup", self._setup_history_cell, key)
             factory.connect("bind", self._bind_history_cell, key)
             column = Gtk.ColumnViewColumn(title=title, factory=factory, expand=expand, resizable=True)
 
@@ -1172,21 +1175,35 @@ class OwnProfileView:
         self.history_filter = entry.get_text()
         string_filter.changed(Gtk.FilterChange.DIFFERENT)
 
-    @staticmethod
-    def _setup_history_cell(_factory, list_item):
+    def _setup_history_cell(self, _factory, list_item, key):
 
         # No extra margin: the cell's own padding puts the text under its column title
-        list_item.set_child(_label())
+        label = _label()
+        label.sd_username = None
+        list_item.set_child(label)
+
+        # The person's menu on any cell of the row, as in every list with names (D-332, D-463)
+        add_person_menu(label, self.users_view.window.application, lambda: label.sd_username)
+
+        if key == "user":
+            # A name leads to the person, as everywhere else
+            label.set_cursor_from_name("pointer")
+            label.set_tooltip_text(_("Profile"))
+            click = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY)
+            click.connect("released", lambda *_args: label.sd_username and self.on_person_clicked(
+                None, label.sd_username))
+            label.add_controller(click)
 
     def _bind_history_cell(self, _factory, list_item, key):
 
         label = list_item.get_child()
         row = self._history_rows[int(list_item.get_item().get_string())]
+        label.sd_username = row["username"]
 
         for css_class in ("sd-ok", "sd-red", "sd-accent", "sd-t2"):
             remove_css_class(label, css_class)
 
-        label.set_tooltip_text(None)
+        label.set_tooltip_text(_("Profile") if key == "user" else None)
 
         if key == "when":
             label.set_label(format_when(row["finished_at"]))
