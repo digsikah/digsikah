@@ -76,7 +76,7 @@ class DeleteDataDialog(Dialog):
                             "can't remove it. Afterwards, Souldigger closes. If you open it again, it starts from "
                             "scratch, with the setup assistant."), "dim-label"))
 
-        delete_button = Gtk.Button(label=_("Delete and Close"))
+        delete_button = Gtk.Button(label=_("Delete and close"))
         add_css_class(delete_button, "destructive-action")
         delete_button.connect("clicked", self.on_delete)
         cancel_button = Gtk.Button(label=_("Cancel"))
@@ -87,7 +87,7 @@ class DeleteDataDialog(Dialog):
             content_box=box,
             buttons_start=(cancel_button,),
             buttons_end=(delete_button,),
-            title=_("Delete My Data"),
+            title=_("Delete my data"),
             width=600
         )
 
@@ -159,7 +159,7 @@ class ReportErrorDialog(Dialog):
                             "you can post it (you need a GitHub account). If you don't have one, copy it and send it "
                             "however you like."), "dim-label"))
 
-        open_button = Gtk.Button(label=_("Copy and Open GitHub"))
+        open_button = Gtk.Button(label=_("Copy and open GitHub"))
         add_css_class(open_button, "suggested-action")
         open_button.connect("clicked", self.on_copy_and_open)
         copy_button = Gtk.Button(label=_("Copy"))
@@ -173,7 +173,7 @@ class ReportErrorDialog(Dialog):
             buttons_start=(cancel_button,),
             buttons_end=(copy_button, open_button),
             show_callback=self.update_preview,
-            title=_("Report an Error"),
+            title=_("Report an error"),
             width=640
         )
 

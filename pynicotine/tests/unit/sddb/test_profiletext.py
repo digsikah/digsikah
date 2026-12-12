@@ -42,16 +42,16 @@ class ProfileTextTest(TestCase):
     def test_everyone_sees_everything_by_default(self):
 
         text = build_profile_text("stranger")
-        self.assertEqual(text, ("Vinyl rips from Barcelona.\n\n" + _("My Rules")
+        self.assertEqual(text, ("Vinyl rips from Barcelona.\n\n" + _("My rules")
                                 + ":\n· Ask before a whole discography.\n\nLooking for: Japanese jazz"))
 
     def test_rules_only_for_people_you_follow(self):
 
         config.sections["souldigger"]["profile_rules_visible"] = "following"
-        self.assertNotIn(_("My Rules"), build_profile_text("stranger"))
+        self.assertNotIn(_("My rules"), build_profile_text("stranger"))
 
         core.souldigger.db.follow("vinil_bcn")
-        self.assertIn(_("My Rules"), build_profile_text("vinil_bcn"))
+        self.assertIn(_("My rules"), build_profile_text("vinil_bcn"))
 
     def test_hidden_sections_still_show_to_yourself(self):
 

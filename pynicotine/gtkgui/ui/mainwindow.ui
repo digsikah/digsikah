@@ -1497,7 +1497,7 @@
                     <property name="visible">True</property>
                     <child>
                       <object class="GtkLabel">
-                        <property name="label" translatable="yes">My Shares</property>
+                        <property name="label" translatable="yes">My shares</property>
                         <property name="visible">True</property>
                         <style>
                           <class name="title"/>

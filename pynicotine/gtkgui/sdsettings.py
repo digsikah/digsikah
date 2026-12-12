@@ -47,13 +47,13 @@ def accent_labels():
     return {
         "windows": _("Same as Windows"),
         "turquesa": _("Turquoise"),
-        "taronja_vinil": _("Vinyl Orange"),
+        "taronja_vinil": _("Vinyl orange"),
         "terracota": _("Terracotta"),
         "mostassa": _("Mustard"),
         "sorra": _("Sand"),
         "oliva": _("Olive"),
         "salvia": _("Sage"),
-        "blau_acer": _("Steel Blue"),
+        "blau_acer": _("Steel blue"),
         "lavanda": _("Lavender"),
         "malva": _("Mauve"),
         "cirera": _("Cherry"),
@@ -78,7 +78,7 @@ def ask_to_restart(application):
         title=_("Restart Souldigger?"),
         message=_("Souldigger needs to restart to use the new language. Your downloads and uploads will continue "
                   "where they left off."),
-        buttons=[("cancel", _("_Later")), ("restart", _("_Restart Now"))],
+        buttons=[("cancel", _("_Later")), ("restart", _("_Restart now"))],
         callback=on_response
     ).present()
 
@@ -409,7 +409,7 @@ class SouldiggerSettings:
             group_data[:2] for group_data in self.application.window.sd_chrome.get_ordered_groups()]
 
         general = [
-            group(_("Start and Window")),
+            group(_("Start and window")),
             *([Row("switch", _("Start with Windows"),
                    _("Souldigger opens automatically when you turn on the computer. With “Open hidden in the tray”, "
                      "it starts sharing without showing the window"),
@@ -458,9 +458,9 @@ class SouldiggerSettings:
         ]
 
         shares = [
-            group(_("What You Share")),
+            group(_("What you share")),
             Row("button", _("Shared folders"),
-                _("You can add more and put locks on them in My Shares"), button=_("Go There"),
+                _("You can add more and put locks on them in My Shares"), button=_("Go there"),
                 callback=self.on_show_my_shares, link="page"),
             group(_("Rules")),
             Row("choice", _("Minimum files to download from you"),
@@ -471,7 +471,7 @@ class SouldiggerSettings:
                 _("For the first few days after installing Souldigger, you can download even if you share less than "
                   "the minimum. It only affects you"), "souldigger", "own_minimum_grace_days",
                 options=[(0, _("None"))] + [(value, _("%s days") % value) for value in (7, 14, 30, 60)]),
-            group(_("Access Requests")),
+            group(_("Access requests")),
             # One place for the rules, where the requests are (D-338); here, the way there
             Row("button", _("Automatic rules"),
                 _("Who is accepted without asking you and which repeated requests are ignored"),
@@ -480,9 +480,9 @@ class SouldiggerSettings:
             Row("switch", _("Rescan shares every day"),
                 _("Changes are also detected while the program is open"), "transfers", "rescan_shares_daily",
                 apply=core.shares.start_rescan_daily_timer),
-            Row("choice", _("Folder tree when opening"), _("In Shared Folders"), "souldigger", "myshares_tree",
+            Row("choice", _("Folder tree when opening"), _("In Shared folders"), "souldigger", "myshares_tree",
                 options=[("folded", _("Collapsed")), ("remember", _("As I left it"))]),
-            group(_("People Who Don't Share")),
+            group(_("People who don't share")),
             Row("switch", _("Slow down anyone who downloads a lot without sharing anything"),
                 _("An optional rule, on top of the minimum"), "souldigger", "heavy_downloaders"),
             Row("choice", _("If someone has downloaded more than"), _("files from me and shares nothing"),
@@ -497,7 +497,7 @@ class SouldiggerSettings:
                 _("In English, so everyone can understand it. %files% is the minimum"), "souldigger",
                 "leecher_message"),
             # D-325
-            group(_("Automatic Lock Messages")),
+            group(_("Automatic lock messages")),
             Row("text", _("Message when someone tries to download something locked"),
                 _("In English, so everyone can understand it. It's sent once a day at most"), "souldigger",
                 "lock_message"),
@@ -512,7 +512,7 @@ class SouldiggerSettings:
         ]
 
         downloads = [
-            group(_("Where and How")),
+            group(_("Where and how")),
             Row("folder", _("Download folder"), "", "transfers", "downloaddir"),
             Row("switch", _("Also share what you download"),
                 _("Recommended: this way the network works better for everyone"), "transfers",
@@ -532,7 +532,7 @@ class SouldiggerSettings:
                 get=_get_who_sends, set=_set_who_sends,
                 options=[("nobody", _("Nobody")), ("following", _("People I follow")),
                          ("groups", _("People in my groups")), ("everyone", _("Everyone"))]),
-            group(_("While Downloading")),
+            group(_("While downloading")),
             Row("choice", _("Download limit"),
                 _("To keep part of your connection free. Without a limit, downloads go as fast as they can"),
                 get=lambda: _get_limit("download"), set=lambda value: _set_limit("download", value),
@@ -549,7 +549,7 @@ class SouldiggerSettings:
                 _("Useless shortcuts and files created by Windows or macOS. Covers, .cue and .log files are still "
                   "downloaded"), "transfers", "enablefilters",
                 apply=core.downloads.update_download_filters),
-            group(_("When a Download Finishes")),
+            group(_("When a download finishes")),
             Row("switch", _("Remove finished ones automatically"),
                 _("Finished downloads disappear from the list. The files are never touched"), "transfers",
                 "autoclear_downloads"),
@@ -560,7 +560,7 @@ class SouldiggerSettings:
 
         uploads = [
             # A page whose later cards have a group title starts with one too (D-342)
-            group(_("Speed and Queue")),
+            group(_("Speed and queue")),
             Row("choice", _("Upload limit"),
                 _("The maximum speed. To lower it at certain times, in full screen or on battery, see “Throttle "
                   "Uploads” below"), get=lambda: _get_limit("upload"),
@@ -599,7 +599,7 @@ class SouldiggerSettings:
             Row("choice", _("Limit on battery"), _("Downloads aren't affected"),
                 "souldigger", "slowdown_battery_speed",
                 options=slow_speeds, sensitive=lambda: config.sections["souldigger"]["slowdown_battery"]),
-            group(_("Slots and Queue")),
+            group(_("Slots and queue")),
             Row("choice", _("Upload slots per user"), _("How many files the same person can download at once"),
                 "souldigger", "upload_slots_per_user", options=[(value, str(value)) for value in (1, 2, 3, 4, 5)]),
             Row("choice", _("Maximum in queue per user"),
@@ -614,7 +614,7 @@ class SouldiggerSettings:
         ]
 
         search = [
-            group(_("Search History")),
+            group(_("Search history")),
             Row("switch", _("Save the search history"),
                 _("Recent searches appear when you type in the search bar"), "searches", "enable_history",
                 apply=self.on_populate_search_history),
@@ -626,10 +626,10 @@ class SouldiggerSettings:
                   "when theirs is better than yours"), "searches", "sd_mark_owned"),
             # D-060
             Row("button", _("Quick filters"),
-                _("Saved from the filters of a search with “Save as Quick Filter”. They show up as chips under the "
-                  "search bar; right-click one to remove it"), button=_("Delete All"),
+                _("Saved from the filters of a search with “Save as quick filter”. They show up as chips under the "
+                  "search bar; right-click one to remove it"), button=_("Delete all"),
                 callback=self.on_clear_quick_filters),
-            group(_("People You Follow")),
+            group(_("People you follow")),
             # D-381, D-387
             Row("switch", _("Check for new folders from people you follow"),
                 _("Once a day, while they're online, we check their list, one person at a time, and show what's new "
@@ -646,7 +646,7 @@ class SouldiggerSettings:
                 _("If you don't use the computer for this long"), "server", "autoaway",
                 options=[(0, _("Never"))] + [(value, _("After %s min") % value) for value in (5, 10, 15, 30, 60)]),
             Row("text", _("Automatic reply when you're away"), _("Empty: no reply"), "server", "autoreply"),
-            group(_("Messages and Rooms")),
+            group(_("Messages and rooms")),
             # D-107: mentions with @ always; these words too
             Row("text", _("Watched words"),
                 _("Separated by commas, e.g. Stereolab, Broadcast. A message containing one of them is highlighted "
@@ -655,7 +655,7 @@ class SouldiggerSettings:
                   "you, just like when someone mentions you with @"), get=_get_watched_words, set=_set_watched_words),
             # D-319
             Row("switch", _("Separate messages from strangers"),
-                _("Messages from people you don't follow and who aren't in your groups wait in “Message Requests”, "
+                _("Messages from people you don't follow and who aren't in your groups wait in “Message requests”, "
                   "without notifications, until you reply"), "souldigger", "separate_strangers"),
             # D-320
             Row("choice", _("Show who joins and leaves rooms"),
@@ -678,20 +678,20 @@ class SouldiggerSettings:
                     config.sections["server"]["private_chatrooms"])),
             # D-219, D-315: only here, off by default
             Row("switch", _("Read all public rooms at once"),
-                _("Adds “All Public Rooms” to your rooms: the messages of every room, as they're written. You can "
+                _("Adds “All public rooms” to your rooms: the messages of every room, as they're written. You can "
                   "only read them"), get=_get_public_feed, set=_set_public_feed)
         ]
 
         privacy = [
-            group(_("What Souldigger Sends")),
+            group(_("What Souldigger sends")),
             Row("note", _("We don't collect anything about you. No usage statistics, no ads. What leaves your "
                           "computer is what Soulseek needs, or what you ask for. Soulseek is not encrypted: the "
                           "server and other users can see your username, your IP address and what you share.")),
             Row("button", _("How it works"), _("Explained in Help, along with what the server and others can see"),
-                button=_("Read It"), callback=self.on_privacy_help, link="page"),
-            group(_("Your Profile")),
+                button=_("Read it"), callback=self.on_privacy_help, link="page"),
+            group(_("Your profile")),
             # What others read about you, and who sees your rules and sections (D-341), is edited there
-            Row("button", _("About Me, My Rules and who sees them"),
+            Row("button", _("About me, my rules and who sees them"),
                 _("In My Profile, where you also see your history and statistics"),
                 callback=self.on_show_my_profile, link="page"),
             Row("switch", _("Show my picture"), _("Soulseek shows it to everyone, in any program"), "userinfo",
@@ -699,7 +699,7 @@ class SouldiggerSettings:
         ]
 
         notifications = [
-            group(_("In General")),
+            group(_("In general")),
             Row("switch", _("Do not disturb"),
                 _("Silences all notifications until you turn it off. They'll be waiting in the bell"), "notifications",
                 "sd_dnd"),
@@ -711,7 +711,7 @@ class SouldiggerSettings:
                 options=[("mentions", _("Private messages and mentions")),
                          ("private", _("Only private messages")), ("never", _("Never")),
                          ("all", _("Everything: also people you follow and keywords"))]),
-            group(_("Tell Me When…")),
+            group(_("Tell me when…")),
         ]
 
         for kind, title, subtitle, is_advanced in (
@@ -737,16 +737,16 @@ class SouldiggerSettings:
                       "there's only a discreet note in the bell, without a sound or a Windows notification.")))
 
         connection = [
-            group(_("Your Account")),
+            group(_("Your account")),
             Row("label", _("Username"), _("Your Soulseek username. It can't be changed: if you want another one, "
                                           "you have to create a new account"),
                 get=lambda: config.sections["server"]["login"] or "—"),
-            Row("button", _("Password"), "", button=_("Change Password…"), callback=self.on_change_password),
+            Row("button", _("Password"), "", button=_("Change password…"), callback=self.on_change_password),
             Row("button", _("Session"), _("Disconnects from Soulseek. You'll need your password to sign in again"),
-                button=_("Sign Out"), callback=self.on_log_out),
+                button=_("Sign out"), callback=self.on_log_out),
             group(_("Network")),
             Row("button", _("Can others connect to you?"), _("We check that your port is open"),
-                button=_("Check the Connection"), callback=self.on_check_port),
+                button=_("Check the connection"), callback=self.on_check_port),
             Row("switch", _("Open the port automatically (UPnP)"),
                 _("Souldigger asks the router to open the port. It works in most homes"), "server", "upnp",
                 apply=_apply_upnp),
@@ -769,7 +769,7 @@ class SouldiggerSettings:
                 key="backup_folder"),
             Row("choice", _("How many backups to keep"), _("When there are more, we delete the oldest one"),
                 "souldigger", "backup_keep", options=[(value, str(value)) for value in (2, 4, 8, 12)]),
-            Row("button", _("Backup"), "", button=_("Make a Backup Now"), callback=self.on_backup_now),
+            Row("button", _("Backup"), "", button=_("Make a backup now"), callback=self.on_backup_now),
             group(_("Logs")),
             Row("switch", _("Save private chats"), _("So you can read them again"), "logging", "privatechat"),
             Row("switch", _("Save chat rooms"), "", "logging", "chatrooms"),
@@ -779,8 +779,8 @@ class SouldiggerSettings:
                 link="web"),
             Row("switch", _("Save an error log"),
                 _("Only what the program does, never chats. 7 days, and only on this computer. If something fails, "
-                  "“Report an Error” can add it"), "logging", "sd_error_log"),
-            group(_("Your Data")),
+                  "“Report an error” can add it"), "logging", "sd_error_log"),
+            group(_("Your data")),
             Row("button", _("Import data from another program"),
                 " · ".join(text for text in (
                     _("From Nicotine+ or SoulseekQt: the people you follow, bans, folders and wishes. Only "
@@ -788,7 +788,7 @@ class SouldiggerSettings:
                 button=_("Import…"), callback=self.on_import),
             Row("button", _("Delete my data"),
                 _("Settings, database, backups and logs on this computer. Your music is never touched"),
-                button=_("Delete My Data…"), callback=self.on_delete_data),
+                button=_("Delete my data…"), callback=self.on_delete_data),
             ADVANCED,
             group(_("Plugins")),
             Row("switch", _("Enable plugins"),
@@ -799,7 +799,7 @@ class SouldiggerSettings:
             group(_("Version")),
             Row("label", _("Souldigger"), _("A Soulseek client to discover music"),
                 get=_get_version),
-            Row("button", _("Updates"), "", button=_("Check for New Versions"), callback=self.on_check_updates),
+            Row("button", _("Updates"), "", button=_("Check for new versions"), callback=self.on_check_updates),
             # D-347: Linux and Mac, some day, and help welcome
             Row("button", _("Linux and Mac"),
                 _("For now, Souldigger is only for Windows. We'd like to make it for Linux and Mac too, but we don't "
@@ -810,10 +810,10 @@ class SouldiggerSettings:
                           "before it Nicotine and PySoulSeek, since 2002. The network was created by Nir Arbel in "
                           "2001. Souldigger is an independent fork of Nicotine+, not related to the Nicotine+ "
                           "team or to Soulseek, and neither of them endorses it.")),
-            group(_("License and Source Code")),
+            group(_("License and source code")),
             Row("button", _("Free software · GPL 3.0 or later"),
                 _("You can use it, study it, change it and share it under this license. It comes as is, without any "
-                  "warranty"), button=_("Read the License"),
+                  "warranty"), button=_("Read the license"),
                 callback=lambda *_args: open_uri(LICENSE_URL), link="web"),
             Row("button", _("Source code"), SOURCE_URL.replace("https://", ""), button=_("Open on GitHub"),
                 callback=lambda *_args: open_uri(SOURCE_URL), link="web"),
@@ -833,12 +833,12 @@ class SouldiggerSettings:
                    _("Souldigger is free and open source. A donation doesn't put you ahead in any queue: it's just "
                      "a way of saying thank you"), button=_("Open GitHub Sponsors"),
                    callback=lambda *_args: open_uri(DONATION_URL), link="web")] if DONATION_URL else []),
-            group(_("Help and Suggestions")),
+            group(_("Help and suggestions")),
             Row("button", _("Help and keyboard shortcuts"), _("A short guide to Soulseek and all the shortcuts (F1)"),
                 button=_("Open the Help"), callback=self.on_help, link="page"),
             Row("button", _("Something doesn't work?"),
                 _("We prepare a report you can read before sending it. Nothing is sent automatically"),
-                button=_("Report an Error…"), callback=self.on_report_error)
+                button=_("Report an error…"), callback=self.on_report_error)
         ]
 
         return [
@@ -889,7 +889,7 @@ class SouldiggerSettings:
                 separator = Gtk.Separator(margin_bottom=12)
                 advanced_box.append(separator)
                 # A small heading (14), not a big title, as in mockup 23 (PC review M11)
-                advanced_title = Gtk.Label(label=_("Advanced Options"), xalign=0)
+                advanced_title = Gtk.Label(label=_("Advanced options"), xalign=0)
                 add_css_class(advanced_title, "sd-advanced-title")
                 advanced_box.append(advanced_title)
                 advanced_note = Gtk.Label(
@@ -931,7 +931,7 @@ class SouldiggerSettings:
             card = None
 
         if section_id not in {"about", "privacy"}:
-            restore = Gtk.Button(label=_("Restore This Section"), halign=Gtk.Align.START, margin_top=24)
+            restore = Gtk.Button(label=_("Restore this section"), halign=Gtk.Align.START, margin_top=24)
             restore.connect("clicked", self.on_restore_section, rows, title)
             box.append(restore)
 
@@ -1068,7 +1068,7 @@ class SouldiggerSettings:
             # «Restore Text» (D-325): back to the text that comes with the program
             box = Gtk.Box(spacing=8)
             box.append(long_text)
-            restore = Gtk.Button(icon_name="sd-retry-symbolic", tooltip_text=_("Restore Text"),
+            restore = Gtk.Button(icon_name="sd-retry-symbolic", tooltip_text=_("Restore text"),
                                  valign=Gtk.Align.CENTER)
             add_css_class(restore, "flat")
             restore.connect("clicked", lambda *_args: row.widget.set_text(row.get_default()))
@@ -1121,7 +1121,7 @@ class SouldiggerSettings:
         add_css_class(row.widget, "sd-order-list")
         same_width.append(row.widget)
 
-        restore = Gtk.Button(label=_("Restore Classic Order"), halign=Gtk.Align.START)
+        restore = Gtk.Button(label=_("Restore classic order"), halign=Gtk.Align.START)
         add_css_class(restore, "flat")
         add_css_class(restore, "sd-link-button")
         restore.connect("clicked", self.on_order_restore, row)
@@ -1231,8 +1231,8 @@ class SouldiggerSettings:
 
         for name, text, target, enabled in (("up", _("Move Up"), index - 1, index > 0),
                                             ("down", _("Move Down"), index + 1, index < last),
-                                            ("start", _("Move to the Start"), 0, index > 0),
-                                            ("end", _("Move to the End"), last, index < last)):
+                                            ("start", _("Move to the start"), 0, index > 0),
+                                            ("end", _("Move to the end"), last, index < last)):
             action = Gio.SimpleAction(name=name, enabled=enabled)
             action.connect("activate", self._on_order_action, row, index, target)
             actions.add_action(action)
@@ -1414,7 +1414,7 @@ class SouldiggerSettings:
 
         # Any colour, with the system's colour picker, after a line, as in mockup 23
         box.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4))
-        custom_button = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=_("Custom Color…"),
+        custom_button = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=_("Custom color…"),
                                    child=Gtk.Image(icon_name="sd-palette-symbolic"))
         add_css_class(custom_button, "sd-swatch")
         add_css_class(custom_button, "sd-swatch-custom")
@@ -1454,11 +1454,11 @@ class SouldiggerSettings:
         parent = button.get_root()
 
         if hasattr(Gtk, "ColorDialog"):
-            dialog = Gtk.ColorDialog(title=_("Custom Color"), with_alpha=False, modal=True)
+            dialog = Gtk.ColorDialog(title=_("Custom color"), with_alpha=False, modal=True)
             dialog.choose_rgba(parent, initial, None, self._on_custom_accent_chosen, row)
             return
 
-        dialog = Gtk.ColorChooserDialog(title=_("Custom Color"), transient_for=parent, modal=True,
+        dialog = Gtk.ColorChooserDialog(title=_("Custom color"), transient_for=parent, modal=True,
                                         use_alpha=False, rgba=initial)
         dialog.connect("response", self._on_custom_accent_response, row)
         dialog.present()
@@ -1724,7 +1724,7 @@ class SouldiggerSettings:
 
         OptionDialog(
             application=self.application,
-            title=_("Restore This Section"),
+            title=_("Restore this section"),
             message=_("We'll restore the defaults in “%s”. Your data (groups, permissions, wishes and notes) won't "
                       "be touched.") % title,
             buttons=[("cancel", _("_Cancel")), ("ok", _("Restore"))],

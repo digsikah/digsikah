@@ -165,9 +165,9 @@ class UsersView:
 
         self.more_menu = PopupMenu(window.application)
         self.more_menu.add_items(
-            ("#" + _("Send Them a Folder…"), self.on_send_folder),
-            ("#" + _("Copy Username"), self.on_copy_username),
-            ("#" + _("Gift Privileges…"), self.on_gift_privileges)
+            ("#" + _("Send them a folder…"), self.on_send_folder),
+            ("#" + _("Copy username"), self.on_copy_username),
+            ("#" + _("Gift privileges…"), self.on_gift_privileges)
         )
         self.more_menu.update_model()
 
@@ -266,9 +266,9 @@ class UsersView:
         group_button = None
 
         for view_id, title in (
-            ("following", _("I Follow")),
+            ("following", _("I follow")),
             ("suggestions", _("Suggestions")),
-            ("banned", _("Banned People"))
+            ("banned", _("Banned people"))
         ):
             button = Gtk.ToggleButton(label=title, group=group_button, active=(view_id == self.view_id))
             add_css_class(button, "sd-view-tab")
@@ -300,14 +300,14 @@ class UsersView:
         self.me_avatar = _label("", css_classes=("sd-avatar", "sd-avatar-small"), xalign=0.5, ellipsize=False)
         self.me_avatar.set_valign(Gtk.Align.CENTER)
         me_content.append(self.me_avatar)
-        me_content.append(Gtk.Label(label=_("My Profile")))
+        me_content.append(Gtk.Label(label=_("My profile")))
         me_button.set_child(me_content)
         me_button.connect("clicked", lambda *_args: self.show_own_profile())
         toolbar.append(me_button)
         self._update_me_button()
 
         # The page's main action, in the accent colour (one per page, D-360)
-        follow_button = _icon_button("sd-person-add-symbolic", _("Follow Someone"),
+        follow_button = _icon_button("sd-person-add-symbolic", _("Follow someone"),
                                      css_classes=("suggested-action", "sd-users-follow"))
         follow_button.connect("clicked", self.on_follow_someone)
         toolbar.append(follow_button)
@@ -371,9 +371,9 @@ class UsersView:
         num_news = sum(self._news_counts.values())
 
         self.news_title.set_label(
-            _("News From People You Follow") if not num_news else
-            ngettext("News From People You Follow · %(num)s new folder",
-                     "News From People You Follow · %(num)s new folders", num_news) % {"num": humanize(num_news)})
+            _("News from people you follow") if not num_news else
+            ngettext("News from people you follow · %(num)s new folder",
+                     "News from people you follow · %(num)s new folders", num_news) % {"num": humanize(num_news)})
         self.news_fold_button.set_icon_name("sd-chevron-down-symbolic" if is_folded else "sd-chevron-up-symbolic")
         self.news_fold_button.set_tooltip_text(_("Expand") if is_folded else _("Collapse"))
 
@@ -591,8 +591,8 @@ class UsersView:
         }[self.view_id]()
 
         for index, text in enumerate((
-            _("Person"), _("They Share"), _("You Downloaded"), _("They Downloaded"),
-            _("What the Ban Covers") if self.view_id == "banned" else _("Relationship"), ""
+            _("Person"), _("They share"), _("You downloaded"), _("They downloaded"),
+            _("What the ban covers") if self.view_id == "banned" else _("Relationship"), ""
         )):
             self.header_labels[index].set_label(text)
 
@@ -861,7 +861,7 @@ class UsersView:
 
         EntryDialog(
             application=self.window.application,
-            title=_("Follow Someone"),
+            title=_("Follow someone"),
             message=_("Enter the username of the person you want to follow."),
             action_button_label=_("_Follow"),
             callback=self.on_follow_someone_response
@@ -935,7 +935,7 @@ class UsersView:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(box, "sd-stat-tile")
         add_css_class(box, "sd-relationship")
-        box.append(_label(_("Your Relationship"), css_classes=("dim-label", "sd-relationship-title")))
+        box.append(_label(_("Your relationship"), css_classes=("dim-label", "sd-relationship-title")))
 
         # Access to locked files
         access_text = _("They have no access to your locked files.")
@@ -983,7 +983,7 @@ class UsersView:
 
         change_button = Gtk.Button(label=_("Change…"), valign=Gtk.Align.CENTER)
         change_button.connect("clicked", self.on_change_access)
-        box.append(self._relationship_row("sd-key-symbolic", _("Access to Locked Files"), access_text,
+        box.append(self._relationship_row("sd-key-symbolic", _("Access to locked files"), access_text,
                                           change_button))
 
         # Ban
@@ -1003,7 +1003,7 @@ class UsersView:
             if ban["expires_at"]:
                 ban_text += " " + _("Until %s.") % GLib.DateTime.new_from_unix_local(ban["expires_at"]).format("%x")
 
-            ban_button = Gtk.Button(label=_("Remove Ban"), valign=Gtk.Align.CENTER)
+            ban_button = Gtk.Button(label=_("Remove ban"), valign=Gtk.Align.CENTER)
             ban_button.connect("clicked", self.on_remove_ban, username)
             title = _("Banned")
         else:

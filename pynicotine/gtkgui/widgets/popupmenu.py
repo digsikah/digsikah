@@ -528,8 +528,8 @@ class UserPopupMenu(PopupMenu):
 
         # Souldigger (D-093, D-286)
         self.add_items(
-            ("#" + _("Send Them a _Folder…"), self.on_send_folder),
-            ("#" + _("_Gift Privilege Days…"), self.on_gift_privileges)
+            ("#" + _("Send them a _folder…"), self.on_send_folder),
+            ("#" + _("_Gift privilege days…"), self.on_gift_privileges)
         )
 
         if self.tab_name != "userlist":
@@ -559,17 +559,17 @@ class UserPopupMenu(PopupMenu):
             self.add_items(("#" + _("Message"), self.on_send_message))
 
         if self.tab_name != "userbrowse":
-            self.add_items(("#" + _("Browse Files"), self.on_browse_user))
+            self.add_items(("#" + _("Browse files"), self.on_browse_user))
 
         self.add_items(
             ("#" + _("Follow"), self.on_toggle_follow),
             ("", None),
-            ("#" + _("Send Them a _Folder…"), self.on_send_folder),
-            ("#" + _("_Gift Privilege Days…"), self.on_gift_privileges),
-            ("#" + _("Copy Name"), self.on_copy_user),
+            ("#" + _("Send them a _folder…"), self.on_send_folder),
+            ("#" + _("_Gift privilege days…"), self.on_gift_privileges),
+            ("#" + _("Copy name"), self.on_copy_user),
             ("", None),
             ("#" + _("Ban…"), self.on_sd_ban),
-            ("%" + _("Invite to Private Room"), self.popup_menu_private_rooms)
+            ("%" + _("Invite to private room"), self.popup_menu_private_rooms)
         )
 
     def _toggle_souldigger_user_items(self):
@@ -577,12 +577,12 @@ class UserPopupMenu(PopupMenu):
         from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
 
         if _("Follow") in self.items:
-            self.update_item_label(_("Follow"), _("Stop Following") if is_following(self.username) else _("Follow"))
+            self.update_item_label(_("Follow"), _("Stop following") if is_following(self.username) else _("Follow"))
 
         self.popup_menu_private_rooms.populate_private_rooms()
         self.popup_menu_private_rooms.update_model()
 
-        invite = _("Invite to Private Room")
+        invite = _("Invite to private room")
 
         if invite in self.actions:
             # Only if you have private rooms
@@ -731,7 +731,7 @@ class UserPopupMenu(PopupMenu):
                     message += " " + _("%s locked files are left out because they have no access.") % humanize(
                         num_locked)
 
-            MessageDialog(application=self.application, title=_("Send Them a Folder"), message=message).present()
+            MessageDialog(application=self.application, title=_("Send them a folder"), message=message).present()
             return
 
     def on_gift_privileges_response(self, dialog, _response_id, username):
@@ -758,7 +758,7 @@ class UserPopupMenu(PopupMenu):
 
         if seconds is not None and seconds < 86400:
             MessageDialog(
-                application=self.application, title=_("Gift Privilege Days"),
+                application=self.application, title=_("Gift privilege days"),
                 message=_("You have no privilege days to gift. You get them by making a donation to Soulseek: "
                           "Settings › About › Become privileged.")
             ).present()
@@ -773,7 +773,7 @@ class UserPopupMenu(PopupMenu):
 
         EntryDialog(
             application=self.application,
-            title=_("Gift Privilege Days"),
+            title=_("Gift privilege days"),
             message=message,
             action_button_label=_("_Gift"),
             callback=self.on_gift_privileges_response,
@@ -789,7 +789,7 @@ class UserPopupMenu(PopupMenu):
 
         FolderChooser(
             application=self.application,
-            title=_("Send a Folder to %s") % self.username,
+            title=_("Send a folder to %s") % self.username,
             callback=self.on_send_folder_selected,
             callback_data=self.username,
             initial_folder=initial_folder

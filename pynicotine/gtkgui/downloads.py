@@ -127,7 +127,7 @@ class Downloads(Transfers):
         self.own_minimum_title.add_css_class("sd-banner-title")
         self.own_minimum_text = Gtk.Label(xalign=0, wrap=True)
         # Not in the accent colour: the empty page's «Search for the First Time» already is (D-360)
-        share_button = Gtk.Button(label=_("Share a Folder"), valign=Gtk.Align.CENTER)
+        share_button = Gtk.Button(label=_("Share a folder"), valign=Gtk.Align.CENTER)
         share_button.connect("clicked", self.on_share_folder)
 
         text_box.append(self.own_minimum_title)
@@ -163,9 +163,9 @@ class Downloads(Transfers):
         text_box.append(self.stuck_title)
         text_box.append(self.stuck_text)
 
-        search_button = Gtk.Button(label=_("Find Another Source"), valign=Gtk.Align.CENTER)
+        search_button = Gtk.Button(label=_("Find another source"), valign=Gtk.Align.CENTER)
         search_button.connect("clicked", self.on_find_another_source)
-        wait_button = Gtk.Button(label=_("Keep Waiting"), valign=Gtk.Align.CENTER)
+        wait_button = Gtk.Button(label=_("Keep waiting"), valign=Gtk.Align.CENTER)
         wait_button.add_css_class("flat")
         wait_button.connect("clicked", self.on_keep_waiting)
 
@@ -349,7 +349,7 @@ class Downloads(Transfers):
                 _("You can't download anything until you share at least %s files") % minimum)
             self.own_minimum_text.set_text(
                 _("You share %(num)s now and your grace period is over. You ask others for %(minimum)s files, so you "
-                  "have to meet that minimum too. You can change it in Settings › Shared Folders (0 = as Soulseek "
+                  "have to meet that minimum too. You can change it in Settings › Shared folders (0 = as Soulseek "
                   "has always worked).") % {"num": num_files, "minimum": minimum})
 
         self.own_minimum_banner.set_visible(True)

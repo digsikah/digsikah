@@ -116,7 +116,7 @@ class BrowseHome:
         columns = Gtk.Box(spacing=GAP, homogeneous=True)
         content.append(columns)
 
-        self.recent_card, self.recent_list, recent_title_row = self._card(_("Browsed Lately"))
+        self.recent_card, self.recent_list, recent_title_row = self._card(_("Browsed lately"))
         clear_button = Gtk.Button(label=_("Clear"), valign=Gtk.Align.CENTER,
                                   tooltip_text=_("Forget the people you browsed lately"))
         add_css_class(clear_button, "flat")
@@ -126,7 +126,7 @@ class BrowseHome:
         self.clear_button = clear_button
         columns.append(self.recent_card)
 
-        self.following_card, self.following_list, following_title_row = self._card(_("People You Follow"))
+        self.following_card, self.following_list, following_title_row = self._card(_("People you follow"))
         self.all_following_button = Gtk.Button(valign=Gtk.Align.CENTER)
         add_css_class(self.all_following_button, "flat")
         add_css_class(self.all_following_button, "sd-link")
@@ -134,8 +134,8 @@ class BrowseHome:
         following_title_row.append(self.all_following_button)
         columns.append(self.following_card)
 
-        self.saved_card, self.saved_list, saved_title_row = self._card(_("Saved Lists"))
-        open_button = Gtk.Button(label=_("Open a Saved List…"), valign=Gtk.Align.CENTER)
+        self.saved_card, self.saved_list, saved_title_row = self._card(_("Saved lists"))
+        open_button = Gtk.Button(label=_("Open a saved list…"), valign=Gtk.Align.CENTER)
         add_css_class(open_button, "flat")
         add_css_class(open_button, "sd-link")
         open_button.connect("clicked", self.on_open_saved_list)
@@ -197,7 +197,7 @@ class BrowseHome:
 
         if on_remove is not None:
             remove_button = Gtk.Button(icon_name="window-close-symbolic", valign=Gtk.Align.CENTER,
-                                       tooltip_text=_("Remove from List"))
+                                       tooltip_text=_("Remove from list"))
             add_css_class(remove_button, "flat")
             add_css_class(remove_button, "sd-row-remove")
             remove_button.connect("clicked", on_remove, username)
@@ -305,7 +305,7 @@ class BrowseHome:
                   "here, one click away.")))
 
         self.all_following_button.set_visible(len(following) > MAX_ROWS)
-        self.all_following_button.set_label(_("See All (%s)") % humanize(len(following)))
+        self.all_following_button.set_label(_("See all (%s)") % humanize(len(following)))
 
         try:
             self.following_list.disconnect_by_func(self.on_row_activated)
