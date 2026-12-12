@@ -80,6 +80,8 @@ class LayoutTest(TestCase):
                     self.assertEqual(result["fractional"], [], msg="half pixels")
 
                     # D-401: a window of half a 1280 px screen still fits (Windows' «small» windows go to 640)
+                    self.assertEqual(result["unnamed"], [], msg="buttons with an icon and no name (tooltip)")
+
                     if section not in NARROW_PENDING:
                         self.assertLessEqual(result["min_width"], round(MIN_WINDOW_WIDTH * scale) - 2 * edge,
                                              msg="the page doesn't let the window be narrower")
