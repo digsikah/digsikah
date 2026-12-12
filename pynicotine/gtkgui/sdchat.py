@@ -19,6 +19,8 @@ from gi.repository import Gtk
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui.sdlayout import GAP
+from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -60,33 +62,8 @@ class ChatSidebar:
         window.widget.insert_action_group("sdchat", actions)
         _ACTIONS[:] = [actions]
 
-        # D-317: «Messages | Rooms» at the top of the column, like «Downloads | Uploads»
-        switcher = Gtk.Box(visible=True, halign=Gtk.Align.START)
-        add_css_class(switcher, "sd-subtabs")
-        add_css_class(switcher, "sd-chat-switcher")
-        add_css_class(switcher, "sd-selector-bar")
         self.side_buttons = {}
-
-        for page_id, label in (("private", _("Messages")), ("chatrooms", _("Rooms"))):
-            content = Gtk.Box(spacing=6, visible=True)
-            content.append(Gtk.Label(label=label, visible=True))
-
-            if page_id == "private":
-                marker = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
-                add_css_class(marker, "sd-badge")
-            else:
-                marker = Gtk.Box(visible=False, valign=Gtk.Align.CENTER)
-                add_css_class(marker, "sd-dot")
-                add_css_class(marker, "sd-new")
-
-            content.append(marker)
-            button = Gtk.ToggleButton(child=content, visible=True)
-            add_css_class(button, "sd-view-tab")
-            button.connect("clicked", self.on_side_clicked, page_id)
-            switcher.append(button)
-            self.side_buttons[page_id] = (button, marker)
-
-        self.widget.append(switcher)
+        self.switcher = self._create_switcher()
 
         self.search_entry = Gtk.SearchEntry(visible=True)
         self.search_entry.add_css_class("sd-panel-search")
@@ -174,6 +151,7 @@ class ChatSidebar:
 
         self.widget.set_hexpand(False)
         self._rows_boxes = {}
+        self._switcher_rows = {}
 
         for page_id in self.PAGE_IDS:
             tab = window.tabs[page_id]
@@ -183,13 +161,23 @@ class ChatSidebar:
             # The main notebook shows and hides the first child of each page, so the list goes in a
             # box that takes the place of that child
             content = next(iter(tab.page))
-            row_box = Gtk.Box(visible=content.get_visible(), hexpand=True)
+            page_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=content.get_visible(), hexpand=True)
+            row_box = Gtk.Box(hexpand=True, vexpand=True, visible=True)
             tab.page.remove(content)
             row_box.append(content)
             content.set_visible(True)
-            tab.page.prepend(row_box)
-            row_box.connect("show", tab.on_show_parent_page)
+
+            # D-407: the first row of the page, above both cards, with the same air as the first row of
+            # Transfers (the toolbar of the conversation stays hidden)
+            switcher_row = Gtk.Box(margin_start=PAGE_MARGIN, margin_end=PAGE_MARGIN, margin_bottom=GAP,
+                                   visible=True)
+            add_css_class(switcher_row, "sd-chat-first-row")
+            page_box.append(switcher_row)
+            page_box.append(row_box)
+            tab.page.prepend(page_box)
+            page_box.connect("show", tab.on_show_parent_page)
             self._rows_boxes[page_id] = row_box
+            self._switcher_rows[page_id] = switcher_row
 
             for signal_name in ("page-added", "page-removed", "switch-page"):
                 tab.widget.connect(signal_name, self.on_pages_changed)
@@ -198,6 +186,36 @@ class ChatSidebar:
         events.connect("room-list", self.on_room_list)
         events.connect("server-disconnect", self.on_server_disconnect)
         self.widget.connect("unmap", self.on_unmap)
+
+    def _create_switcher(self):
+
+        # D-317/D-407: «Messages | Rooms» in the first row of the page, above both cards, exactly where
+        # Transfers has «Downloads | Uploads» (it used to go inside the column)
+        switcher = Gtk.Box(visible=True, halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
+        add_css_class(switcher, "sd-subtabs")
+        add_css_class(switcher, "sd-chat-switcher")
+        add_css_class(switcher, "sd-selector-bar")
+
+        for page_id, label in (("private", _("Messages")), ("chatrooms", _("Rooms"))):
+            content = Gtk.Box(spacing=6, visible=True)
+            content.append(Gtk.Label(label=label, visible=True))
+
+            if page_id == "private":
+                marker = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
+                add_css_class(marker, "sd-badge")
+            else:
+                marker = Gtk.Box(visible=False, valign=Gtk.Align.CENTER)
+                add_css_class(marker, "sd-dot")
+                add_css_class(marker, "sd-new")
+
+            content.append(marker)
+            button = Gtk.ToggleButton(child=content, visible=True)
+            add_css_class(button, "sd-view-tab")
+            button.connect("clicked", self.on_side_clicked, page_id)
+            switcher.append(button)
+            self.side_buttons[page_id] = (button, marker)
+
+        return switcher
 
     # Placement #
 
@@ -217,8 +235,15 @@ class ChatSidebar:
             page.prepend(self.widget)
 
         # The whole toolbar goes: an empty one still took 12 px and pushed the right card below the
-        # left one (Víctor, 12-12)
+        # left one (Víctor, 12-12). «Messages | Rooms» goes in the first row of the page instead (D-407)
         self.window.tabs[page_id].toolbar.set_visible(False)
+        switcher_row = self._switcher_rows[page_id]
+
+        if self.switcher.get_parent() is not switcher_row:
+            if self.switcher.get_parent() is not None:
+                self.switcher.get_parent().remove(self.switcher)
+
+            switcher_row.append(self.switcher)
 
         if page_id == "chatrooms":
             self.update_directory()
