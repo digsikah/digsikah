@@ -1048,8 +1048,8 @@ class Win32Implementation(BaseImplementation):
                 self._show_menu()
 
             elif l_param == self.WM_LBUTTONUP:
-                # Icon pressed
-                self.activate_callback()
+                # Icon pressed. Souldigger (D-452): the quick access, as PowerToys; the menu stays on the right click
+                self.application.on_quick_access()
 
             elif l_param in {self.NIN_BALLOONHIDE, self.NIN_BALLOONTIMEOUT, self.NIN_BALLOONUSERCLICK}:
                 if l_param == self.NIN_BALLOONUSERCLICK and self._click_action is not None:

@@ -2111,3 +2111,6 @@ popover.sd-palette-popover > contents { padding: 8px; }
 .sd-timeline-slot { min-width: 1px; }
 .sd-timeline-slot.sd-on { background-color: var(--sd-accent); }
 .sd-timeline-slot.sd-now { box-shadow: inset 2px 0 var(--sd-t0); }
+
+/* D-452: accés ràpid de la safata (Quick Access de PowerToys), un flyout sobre la barra de tasques */
+window.sd-quick-access { border-radius: 8px; background-color: var(--sd-fly); border: 1px solid var(--sd-l2); }

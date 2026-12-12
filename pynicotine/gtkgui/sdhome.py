@@ -18,6 +18,54 @@ from pynicotine.utils import human_speed
 REFRESH_TIME = 2  # seconds, only while it's open
 
 
+def describe_connection():
+    """«Connected as víctor», also in the quick access of the tray (D-452)."""
+
+    status = core.users.login_status
+
+    if status == UserStatus.OFFLINE:
+        return _("You're not connected")
+
+    if status == UserStatus.AWAY:
+        return _("Connected as %s · away") % core.users.login_username
+
+    return _("Connected as %s") % core.users.login_username
+
+
+def _get_waiting_statuses():
+
+    from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
+    return {TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED, TransferStatus.QUEUED_PRIVILEGED,
+            TransferStatus.GETTING_STATUS}
+
+
+def describe_transfers(transfers):
+    """«2 in progress at 1.2 MB/s · 5 waiting», for the downloads or the uploads."""
+
+    from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
+
+    waiting = _get_waiting_statuses()
+    values = list(transfers.transfers.values()) if transfers is not None else []
+    running = [transfer for transfer in values if transfer.status == TransferStatus.TRANSFERRING]
+    num_waiting = sum(1 for transfer in values if transfer.status in waiting)
+    speed = sum(transfer.speed or 0 for transfer in running)
+
+    if not running and not num_waiting:
+        return _("Nothing on its way")
+
+    return _("%(running)s in progress at %(speed)s · %(waiting)s waiting") % {
+        "running": len(running), "speed": human_speed(speed), "waiting": num_waiting}
+
+
+def has_downloads_on_their_way():
+
+    from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
+
+    on_their_way = _get_waiting_statuses() | {TransferStatus.TRANSFERRING}
+    return any(transfer.status in on_their_way
+               for transfer in (core.downloads.transfers.values() if core.downloads is not None else []))
+
+
 def pause_downloads():
     """Stops the downloads on their way; they stay in the list, to resume them (also the command palette)."""
 
@@ -116,40 +164,16 @@ class Home:
 
     def update(self):
 
-        from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
-
         status = core.users.login_status
-
-        if status == UserStatus.OFFLINE:
-            self.connection.set_value(_("You're not connected"))
-        elif status == UserStatus.AWAY:
-            self.connection.set_value(_("Connected as %s · away") % core.users.login_username)
-        else:
-            self.connection.set_value(_("Connected as %s") % core.users.login_username)
+        self.connection.set_value(describe_connection())
 
         self.connection.button.set_visible(status == UserStatus.OFFLINE)
         self.away_button.set_label(_("Back online") if status == UserStatus.AWAY else _("Away"))
         self.away_button.set_sensitive(status != UserStatus.OFFLINE)
 
-        waiting = {TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED, TransferStatus.QUEUED_PRIVILEGED,
-                   TransferStatus.GETTING_STATUS}
-
-        for card, transfers in ((self.downloads, core.downloads), (self.uploads, core.uploads)):
-            values = list(transfers.transfers.values()) if transfers is not None else []
-            running = [transfer for transfer in values if transfer.status == TransferStatus.TRANSFERRING]
-            num_waiting = sum(1 for transfer in values if transfer.status in waiting)
-            speed = sum(transfer.speed or 0 for transfer in running)
-
-            if not running and not num_waiting:
-                card.set_value(_("Nothing on its way"))
-                continue
-
-            card.set_value(_("%(running)s in progress at %(speed)s · %(waiting)s waiting") % {
-                "running": len(running), "speed": human_speed(speed), "waiting": num_waiting})
-
-        self.pause_button.set_sensitive(any(
-            transfer.status in waiting or transfer.status == TransferStatus.TRANSFERRING
-            for transfer in (core.downloads.transfers.values() if core.downloads is not None else [])))
+        self.downloads.set_value(describe_transfers(core.downloads))
+        self.uploads.set_value(describe_transfers(core.uploads))
+        self.pause_button.set_sensitive(has_downloads_on_their_way())
 
         num_found = getattr(self.window.search, "sd_num_found_wishes", 0) or 0
         self.wishes.set_value(

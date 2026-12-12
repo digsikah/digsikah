@@ -15798,6 +15798,9 @@ msgstr "Fonctionnalités expérimentales"
 msgid "Nothing to try right now. New features that still need testing will appear here, turned off, so you can try them before they're part of Souldigger."
 msgstr "Rien à essayer pour l'instant. Les nouvelles fonctionnalités qui doivent encore être testées apparaîtront ici, désactivées, pour que vous puissiez les essayer avant qu'elles fassent partie de Souldigger."
 
+msgid "Quick access"
+msgstr "Accès rapide"
+
 #~ msgid "System"
 #~ msgstr "Système"
 

@@ -85,6 +85,7 @@ class Application:
         self.statistics = None
         self.wishlist = None
         self.sd_settings = None
+        self.sd_quick_access = None
         self.sd_tour = None
         self.sd_help = None
         self.tray_icon = None
@@ -1099,6 +1100,21 @@ class Application:
     def on_configure_ignored_users(self, *_args):
         self.on_preferences(page_id="ignored-users")
 
+    def on_quick_access(self, *_args):
+        """A left click on the tray icon (D-452). With the classic look, it shows or hides the window."""
+
+        from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED  # pylint: disable=import-outside-toplevel
+
+        if not SOULDIGGER_THEME_ENABLED or self.window is None:
+            self.on_window_hide_unhide()
+            return
+
+        if self.sd_quick_access is None:
+            from pynicotine.gtkgui.sdquickaccess import QuickAccess  # pylint: disable=import-outside-toplevel
+            self.sd_quick_access = QuickAccess(self)
+
+        self.sd_quick_access.toggle()
+
     def on_window_hide_unhide(self, *_args):
 
         if self.window.is_visible():
@@ -1391,6 +1407,9 @@ class Application:
 
         if self.sd_tour is not None:
             self.sd_tour.destroy()
+
+        if self.sd_quick_access is not None:
+            self.sd_quick_access.destroy()
 
         if self.sd_help is not None:
             self.sd_help.destroy()
