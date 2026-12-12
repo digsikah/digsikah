@@ -106,6 +106,11 @@ class UserBrowses(IconNotebook):
         3 albums from them». One list at a time, without tabs: the 🕘 button switches between the open
         lists and keeps «Save List» and «Open List»."""
 
+        # 12 px from the edges, lined up with the cards under it (it was 6, the .ui's)
+        toolbar_box = self.window.userbrowse_title.get_parent()
+        toolbar_box.set_margin_start(12)
+        toolbar_box.set_margin_end(12)
+
         entry = self.window.userbrowse_entry
         entry.set_width_chars(22)
         entry.set_max_width_chars(22)

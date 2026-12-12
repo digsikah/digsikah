@@ -113,7 +113,6 @@ class SearchHome:
     def _card(title):
 
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.START)
-        add_css_class(card, "sd-card")
         add_css_class(card, "sd-browse-home-card")
 
         title_row = Gtk.Box(spacing=8)
