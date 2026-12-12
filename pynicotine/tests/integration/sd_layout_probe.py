@@ -16,8 +16,9 @@ def main():
 
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
-    from gi.repository import GLib, Gtk  # pylint: disable=import-outside-toplevel
-    import pynicotine.gtkgui.mainwindow as mainwindow  # pylint: disable=import-outside-toplevel
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
     box_classes = {"sd-card", "sd-empty-card", "sd-home-page", "sd-segmented", "sd-chat-sidebar"}
     row_types = (Gtk.Button, Gtk.Entry, Gtk.MenuButton, Gtk.ColumnView, Gtk.DropDown)
@@ -28,7 +29,7 @@ def main():
         return (rect.get_x(), rect.get_y(), rect.get_x() + rect.get_width(),
                 rect.get_y() + rect.get_height()) if is_ok else None
 
-    def walk(widget, inside_header=False):
+    def walk(widget):
         child = widget.get_first_child()
 
         while child is not None:

@@ -249,12 +249,12 @@ class ChatRooms:
         else:
             messages = [message]
 
-        for message in messages:
+        for line in messages:
             # Server rejects messages containing newlines, filter them
-            message = message.replace("\r", "").replace("\n", " ")
+            line = line.replace("\r", "").replace("\n", " ")
 
-            core.send_message_to_server(SayChatroom(room_name=room_name, message=message))
-            core.pluginhandler.outgoing_public_chat_notification(room_name, message)
+            core.send_message_to_server(SayChatroom(room_name=room_name, message=line))
+            core.pluginhandler.outgoing_public_chat_notification(room_name, line)
 
     def request_remove_room_operator(self, room_name, username) -> None:
         core.send_message_to_server(RemoveRoomOperator(room_name=room_name, username=username))

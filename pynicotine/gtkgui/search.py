@@ -77,6 +77,7 @@ class Searches(IconNotebook):
             switch_page_callback=self.on_switch_search_page
         )
 
+        self.sd_search_home = None  # before the first search (D-361)
         self.page = window.search_page
         self.page.id = "search"
         self.toolbar = window.search_toolbar

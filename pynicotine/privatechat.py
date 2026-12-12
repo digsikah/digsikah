@@ -30,7 +30,6 @@ from pynicotine.slskmessages import (
 from pynicotine.utils import (
     censor_text,
     find_whole_word,
-    is_room_spam,
     replace_text,
     split_message_lines
 )
@@ -189,14 +188,14 @@ class PrivateChat:
         else:
             messages = [message]
 
-        for message in messages:
+        for line in messages:
             # Server rejects messages containing newlines, filter them
-            message = message.replace("\r", "").replace("\n", " ")
+            line = line.replace("\r", "").replace("\n", " ")
 
-            core.send_message_to_server(MessageUser(username=username, message=message))
-            core.pluginhandler.outgoing_private_chat_notification(username, message)
+            core.send_message_to_server(MessageUser(username=username, message=line))
+            core.pluginhandler.outgoing_private_chat_notification(username, line)
 
-            events.emit("message-user", MessageUser(username=username, message=message, is_new_message=True))
+            events.emit("message-user", MessageUser(username=username, message=line, is_new_message=True))
 
     def send_message_users(self, target: MessageTarget, message: str) -> None:
 

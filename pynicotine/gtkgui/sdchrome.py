@@ -65,6 +65,7 @@ class SouldiggerChrome:
         self.sub_buttons = {}   # page_id: {page_id: (button, count label)}
         self.current_page_id = None
         self._updating = False
+        self.me_menu = self.me_button = self.me_initial = self.me_dot = None  # your profile icon (D-358)
 
         for group_id, _label, _icon, page_ids, _sub_labels in self.GROUPS:
             self.last_page_of_group[group_id] = page_ids[0]
