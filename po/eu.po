@@ -15669,6 +15669,12 @@ msgstr "_Oparitu pribilegioak…"
 msgid "_Refresh Profile"
 msgstr "_Freskatu profila"
 
+msgid "Experimental features"
+msgstr "Eginbide esperimentalak"
+
+msgid "Nothing to try right now. New features that still need testing will appear here, turned off, so you can try them before they're part of Souldigger."
+msgstr "Oraingoz ez dago ezer probatzeko. Oraindik probatu behar diren eginbide berriak hemen agertuko dira, desaktibatuta, Souldiggerren parte izan aurretik probatu ahal izateko."
+
 #~ msgid "System"
 #~ msgstr "Sistema"
 

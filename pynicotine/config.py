@@ -321,6 +321,7 @@ class Config:
                 "player_volume": 70,
                 "whats_new_enabled": True,  # D-448
                 "whats_new_seen": 0,
+                "experimental": {},  # D-460: features being tried, by id → on/off (sdexperimental)
                 "check_updates": True,  # D-150, D-269: once a day, on Souldigger's GitHub releases
                 "beta_updates": False,  # D-280: only offered to who already has a test version
                 "notified_version": "",
