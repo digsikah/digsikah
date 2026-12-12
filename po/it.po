@@ -15273,6 +15273,48 @@ msgstr "Canc"
 msgid "Downloading: %s %%"
 msgstr "Download in corso: %s %%"
 
+msgid "Home"
+msgstr "Home"
+
+msgid "Pause downloads"
+msgstr "Metti in pausa i download"
+
+#, python-format
+msgid "Connected as %s · away"
+msgstr "Connesso come %s · assente"
+
+#, python-format
+msgid "Connected as %s"
+msgstr "Connesso come %s"
+
+msgid "Back online"
+msgstr "Di nuovo online"
+
+msgid "Nothing on its way"
+msgstr "Niente in corso"
+
+#, python-format
+msgid "%(running)s in progress at %(speed)s · %(waiting)s waiting"
+msgstr "%(running)s in corso a %(speed)s · %(waiting)s in attesa"
+
+msgid "None found yet"
+msgstr "Nessuno trovato finora"
+
+msgid "None waiting"
+msgstr "Nessuna in attesa"
+
+#, python-format
+msgid "%s wish found"
+msgid_plural "%s wishes found"
+msgstr[0] "%s desiderio trovato"
+msgstr[1] "%s desideri trovati"
+
+#, python-format
+msgid "%s waiting for your answer"
+msgid_plural "%s waiting for your answer"
+msgstr[0] "%s attende la tua risposta"
+msgstr[1] "%s attendono la tua risposta"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

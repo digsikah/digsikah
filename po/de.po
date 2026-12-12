@@ -15413,6 +15413,48 @@ msgstr "Entf"
 msgid "Downloading: %s %%"
 msgstr "Wird heruntergeladen: %s %%"
 
+msgid "Home"
+msgstr "Start"
+
+msgid "Pause downloads"
+msgstr "Downloads pausieren"
+
+#, python-format
+msgid "Connected as %s · away"
+msgstr "Verbunden als %s · abwesend"
+
+#, python-format
+msgid "Connected as %s"
+msgstr "Verbunden als %s"
+
+msgid "Back online"
+msgstr "Wieder online"
+
+msgid "Nothing on its way"
+msgstr "Nichts unterwegs"
+
+#, python-format
+msgid "%(running)s in progress at %(speed)s · %(waiting)s waiting"
+msgstr "%(running)s laufen mit %(speed)s · %(waiting)s wartend"
+
+msgid "None found yet"
+msgstr "Noch keiner gefunden"
+
+msgid "None waiting"
+msgstr "Keine wartend"
+
+#, python-format
+msgid "%s wish found"
+msgid_plural "%s wishes found"
+msgstr[0] "%s Wunsch gefunden"
+msgstr[1] "%s Wünsche gefunden"
+
+#, python-format
+msgid "%s waiting for your answer"
+msgid_plural "%s waiting for your answer"
+msgstr[0] "%s wartet auf deine Antwort"
+msgstr[1] "%s warten auf deine Antwort"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

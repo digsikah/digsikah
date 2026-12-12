@@ -15366,6 +15366,48 @@ msgstr "Ezab"
 msgid "Downloading: %s %%"
 msgstr "Deskargatzen: %%%s"
 
+msgid "Home"
+msgstr "Hasiera"
+
+msgid "Pause downloads"
+msgstr "Pausatu deskargak"
+
+#, python-format
+msgid "Connected as %s · away"
+msgstr "%s gisa konektatuta · kanpoan"
+
+#, python-format
+msgid "Connected as %s"
+msgstr "%s gisa konektatuta"
+
+msgid "Back online"
+msgstr "Itzuli konektatuta egotera"
+
+msgid "Nothing on its way"
+msgstr "Ez dago ezer martxan"
+
+#, python-format
+msgid "%(running)s in progress at %(speed)s · %(waiting)s waiting"
+msgstr "%(running)s martxan %(speed)s abiaduran · %(waiting)s zain"
+
+msgid "None found yet"
+msgstr "Oraindik ez da bat ere aurkitu"
+
+msgid "None waiting"
+msgstr "Bat ere ez zain"
+
+#, python-format
+msgid "%s wish found"
+msgid_plural "%s wishes found"
+msgstr[0] "Desio %s aurkitu da"
+msgstr[1] "%s desio aurkitu dira"
+
+#, python-format
+msgid "%s waiting for your answer"
+msgid_plural "%s waiting for your answer"
+msgstr[0] "%s zure erantzunaren zain"
+msgstr[1] "%s zure erantzunaren zain"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

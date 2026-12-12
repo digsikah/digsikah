@@ -15316,6 +15316,48 @@ msgstr "Supr"
 msgid "Downloading: %s %%"
 msgstr "Descargando: %s %%"
 
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Pause downloads"
+msgstr "Pausar las descargas"
+
+#, python-format
+msgid "Connected as %s · away"
+msgstr "Conectado como %s · ausente"
+
+#, python-format
+msgid "Connected as %s"
+msgstr "Conectado como %s"
+
+msgid "Back online"
+msgstr "Volver a estar conectado"
+
+msgid "Nothing on its way"
+msgstr "No hay nada en marcha"
+
+#, python-format
+msgid "%(running)s in progress at %(speed)s · %(waiting)s waiting"
+msgstr "%(running)s en marcha a %(speed)s · %(waiting)s en espera"
+
+msgid "None found yet"
+msgstr "Todavía no se ha encontrado ninguno"
+
+msgid "None waiting"
+msgstr "Ninguna en espera"
+
+#, python-format
+msgid "%s wish found"
+msgid_plural "%s wishes found"
+msgstr[0] "%s deseo encontrado"
+msgstr[1] "%s deseos encontrados"
+
+#, python-format
+msgid "%s waiting for your answer"
+msgid_plural "%s waiting for your answer"
+msgstr[0] "%s espera tu respuesta"
+msgstr[1] "%s esperan tu respuesta"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."
