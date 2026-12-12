@@ -75,6 +75,38 @@ def unfollow(username):
         core.buddies.remove_buddy(username)
 
 
+class _Column(Gtk.Widget):
+    """A column of the list that grows with the window. Its natural width is the same in every row (the
+    width asked for, or what its content can't do without), so the rows stay aligned when the room left
+    is shared between several columns (PC review V6: the columns ended halfway)."""
+
+    __gtype_name__ = "SouldiggerUsersColumn"
+
+    def __init__(self, child, width):
+
+        super().__init__(hexpand=True, width_request=width)
+        self.child = child
+        child.set_parent(self)
+
+    def do_measure(self, orientation, for_size):
+
+        minimum, natural, minimum_baseline, natural_baseline = self.child.measure(orientation, for_size)
+
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            return minimum, minimum, -1, -1
+
+        return minimum, natural, minimum_baseline, natural_baseline
+
+    def do_size_allocate(self, width, height, baseline):
+        self.child.allocate(width, height, baseline, None)
+
+    def do_dispose(self):
+
+        if self.child is not None:
+            self.child.unparent()
+            self.child = None
+
+
 def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False, hexpand=False):
 
     label = Gtk.Label(label=text, xalign=xalign, wrap=wrap, hexpand=hexpand)
@@ -124,6 +156,7 @@ class UsersView:
     # Width of the columns after «Person», the same in the header and in every row (D-380)
     COLUMN_WIDTHS = (96, 120, 120, 220, 112)
     NARROW_HIDDEN_COLUMNS = (1, 2, 3)
+    GROWING_COLUMNS = {0: 200, 4: 220}  # column: the width it starts from
 
     def __init__(self, window):
 
@@ -455,9 +488,10 @@ class UsersView:
     def _put(self, row_box, index, widget):
         """Column «index» of a row or of the header: the first one takes the room left."""
 
-        if index == 0:
+        if index in self.GROWING_COLUMNS:
+            # The person and the relationship share the room left, so the list fills the whole width
             widget.set_hexpand(True)
-            row_box.append(widget)
+            row_box.append(_Column(widget, self.GROWING_COLUMNS[index]))
             return
 
         column = Gtk.Box(width_request=self.COLUMN_WIDTHS[index - 1], hexpand=False)
