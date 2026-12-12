@@ -13025,7 +13025,7 @@ msgstr "%s et demana accés"
 
 #: pynicotine/sdactivity.py:151
 msgid "Wish found"
-msgstr "Desig trobat:"
+msgstr "Desig trobat"
 
 #: pynicotine/sdactivity.py:158
 msgid "Wish downloaded"
