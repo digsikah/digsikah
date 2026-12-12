@@ -13,6 +13,20 @@ EDGE = 20
 GAP = 12
 PAGE_MARGIN = 12
 NOTEBOOK_MARGIN = EDGE - PAGE_MARGIN
+_compact_callbacks = []
+
+
+def connect_compact(callback):
+    """D-401: callback(is_compact) runs when the window goes below or above 1008 px (sdchrome), so that a
+    section can hide what doesn't fit, as Windows 11 apps do (labels of a CommandBar, less useful columns)."""
+
+    _compact_callbacks.append(callback)
+
+
+def emit_compact(is_compact):
+
+    for callback in list(_compact_callbacks):
+        callback(is_compact)
 
 
 def follow_first_column(widget, paned):
