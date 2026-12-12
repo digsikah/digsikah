@@ -251,27 +251,63 @@ def scale_ui_xml(ui_content):
     return re.sub(rf'(<property name="(?:{names})">)(\d+)(</property>)', replace, ui_content)
 
 
-def scale_css_px(css, scale=None):
-    """Multiplica les mides en px (les de més d'1 px: les línies d'1 px es queden fines)."""
+def get_text_scale():
+    """Windows › Accessibility › Text size (D-439): from 100 % to 225 %, only for letters.
+
+    Windows keeps it in HKCU › Software › Microsoft › Accessibility › TextScaleFactor. It is read when the
+    program starts. SOULDIGGER_TEXT_SCALE rules, for the tests."""
+
+    if _ui_scale_state.get("text_scale") is not None:
+        return _ui_scale_state["text_scale"]
+
+    text_scale = 1.0
+
+    try:
+        text_scale = float(os.environ["SOULDIGGER_TEXT_SCALE"])
+
+    except (KeyError, ValueError):
+        if sys.platform == "win32":
+            try:
+                import winreg  # pylint: disable=import-error
+
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Accessibility") as key:
+                    text_scale = int(winreg.QueryValueEx(key, "TextScaleFactor")[0]) / 100
+
+            except (OSError, ValueError, TypeError):
+                pass
+
+    text_scale = min(max(text_scale, 1.0), 2.25)
+    _ui_scale_state["text_scale"] = text_scale
+    return text_scale
+
+
+def scale_css_px(css, scale=None, text_scale=None):
+    """Multiplica les mides en px (les de més d'1 px: les línies d'1 px es queden fines).
+
+    Les mides de lletra també segueixen la mida del text de Windows (D-439)."""
 
     if scale is None:
         scale = get_ui_scale()
 
-    if scale == 1.0:
+    if text_scale is None:
+        text_scale = get_text_scale()
+
+    if scale == 1.0 and text_scale == 1.0:
         return css
 
     def replace(match):
-        value = float(match.group(1))
+        value = float(match.group(2))
+        factor = scale * text_scale if match.group(1) else scale
 
         if abs(value) <= 1:
             return match.group(0)
 
         # D-395: whole pixels. With halves (10 px → 12.5 at 125 %), GTK rounded sizes in different ways
         # and a field ended half a pixel left of the box under it, with a blurred border (PC, 12-12)
-        new_value = math.floor(value * scale + 0.5) if value > 0 else -math.floor(-value * scale + 0.5)
-        return f"{new_value}px"
+        new_value = math.floor(value * factor + 0.5) if value > 0 else -math.floor(-value * factor + 0.5)
+        return f"{match.group(1) or ''}{new_value}px"
 
-    return re.sub(r"(?<![\w.#-])(-?\d+(?:\.\d+)?)px", replace, css)
+    return re.sub(r"(font-size:\s*|--sd-fs-[\w-]+:\s*)?(?<![\w.#-])(-?\d+(?:\.\d+)?)px", replace, css)
 
 
 def update_souldigger_css():
@@ -450,7 +486,8 @@ def set_default_font():
 
     if sys.platform == "win32":
         # Using larger font size than the default to match modern Windows apps
-        GTK_SETTINGS.props.gtk_font_name = "Segoe UI 10"
+        # D-439: and the text size of Windows › Accessibility
+        GTK_SETTINGS.props.gtk_font_name = f"Segoe UI {round(10 * get_text_scale(), 1):g}"
 
     elif sys.platform == "darwin":
         # Using Helvetica Neue instead of the default font due to rendering

@@ -26,6 +26,7 @@ from pynicotine.config import config
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_text_scale
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.treeview import TreeView
 from pynicotine.utils import get_decimal_separator
@@ -457,8 +458,10 @@ class ColumnTreeView:
             width = column_data.get("width")
 
             if isinstance(width, int) and width > 0:
-                # Amplades de la maqueta, a l'escala de Windows (D-295). Les desades ja hi són
-                width = round(width * get_ui_scale())
+                # Amplades de la maqueta, a l'escala de Windows (D-295). Les desades ja hi són.
+                # Les columnes amb text creixen també amb la mida del text de Windows (D-439)
+                text_scale = get_text_scale() if column_data.get("column_type") != "icon" else 1.0
+                width = round(width * get_ui_scale() * text_scale)
 
             if isinstance(width, int) and width > 0 and title and not column_data.get("hide_header"):
                 # D-396: never narrower than its title, in any language («Geschwindigkeit», «Avanzamento»):
