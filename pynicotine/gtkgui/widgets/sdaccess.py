@@ -3,9 +3,9 @@
 
 """Windows accessibility settings that GTK does not follow on its own.
 
-D-440: contrast themes (Settings › Accessibility › Contrast themes). The program takes the colours
+D-442: contrast themes (Settings › Accessibility › Contrast themes). The program takes the colours
 of the theme chosen in Windows, as Windows apps do.
-D-441: animation effects (Settings › Accessibility › Visual effects › Animation effects). When they are
+D-443: animation effects (Settings › Accessibility › Visual effects › Animation effects). When they are
 off, nothing moves.
 
 Both are checked every 5 seconds, so a change in Windows arrives without restarting.

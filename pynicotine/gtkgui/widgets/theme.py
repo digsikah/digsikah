@@ -589,7 +589,7 @@ def set_global_css():
         add_provider_func(display, SOULDIGGER_ACCENT_PROVIDER, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         update_souldigger_css()
 
-        # Contrast themes and animation effects of Windows (D-440, D-441)
+        # Contrast themes and animation effects of Windows (D-442, D-443)
         from pynicotine.gtkgui.widgets import sdaccess  # pylint: disable=import-outside-toplevel
         sdaccess.install(display)
 
