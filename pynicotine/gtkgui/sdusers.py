@@ -28,6 +28,7 @@ from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
+from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
@@ -490,19 +491,9 @@ class UsersView:
         add_css_class(self.list_box, "sd-users-list")
         self.list_box.connect("row-activated", self.on_row_activated)
 
-        self.empty_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER,
-                                 halign=Gtk.Align.CENTER, vexpand=True, margin_top=48, margin_bottom=48,
-                                 margin_start=24, margin_end=24)
-        self.empty_icon = Gtk.Image(icon_name="sd-users-symbolic")
-        add_css_class(self.empty_icon, "sd-empty-icon")
-        self.empty_title = _label(css_classes=("sd-empty-title",), xalign=0.5, ellipsize=False, wrap=True)
-        self.empty_title.set_justify(Gtk.Justification.CENTER)
-        self.empty_text = _label(css_classes=("sd-empty-text",), xalign=0.5, ellipsize=False, wrap=True)
-        self.empty_text.set_justify(Gtk.Justification.CENTER)
-        self.empty_text.set_max_width_chars(66)
-
-        for widget in (self.empty_icon, self.empty_title, self.empty_text):
-            self.empty_box.append(widget)
+        # D-404: the same empty screen as every section
+        self.state_view = StateView("sd-users-symbolic")
+        self.empty_box = self.state_view.widget
 
         list_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
         list_content.append(self.list_box)
@@ -649,10 +640,10 @@ class UsersView:
         if has_rows:
             return
 
-        self.empty_icon.set_from_icon_name("sd-users-symbolic")
+        icon_name = "sd-users-symbolic"
 
         if has_people and query:
-            self.empty_icon.set_from_icon_name("sd-search-symbolic")
+            icon_name = "sd-search-symbolic"
             title = _("Nobody matches “%s”.") % self.search_entry.get_text().strip()
             text = ""
 
@@ -668,14 +659,12 @@ class UsersView:
                      "so you can follow them or thank them.")
 
         else:
-            self.empty_icon.set_from_icon_name("sd-prohibited-symbolic")
+            icon_name = "sd-prohibited-symbolic"
             title = _("You haven't banned anyone")
             text = _("Someone you ban can't download from you or browse your folders. You can ban "
                      "someone from their profile or from the right-click menu.")
 
-        self.empty_title.set_label(title)
-        self.empty_text.set_label(text)
-        self.empty_text.set_visible(bool(text))
+        self.state_view.show_empty(title, text, icon_name=icon_name)
 
     def _get_status(self, username):
         return core.users.statuses.get(username, UserStatus.OFFLINE)

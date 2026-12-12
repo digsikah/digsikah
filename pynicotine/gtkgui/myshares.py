@@ -33,6 +33,7 @@ from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
+from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.sdrequestlib import RequestLibrary
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -1561,25 +1562,16 @@ class MyShares:
         """As the other empty pages (W-Buides): icon, title, a short explanation and maybe a button
         (PC review E9, D-332)."""
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER,
-                      halign=Gtk.Align.CENTER, vexpand=True, margin_top=48, margin_bottom=48, margin_start=24,
-                      margin_end=24)
-        icon = Gtk.Image(icon_name=icon_name)
-        icon.add_css_class("sd-empty-icon")
-        title = _label(title_text, css_classes=("sd-empty-title",), xalign=0.5)
-        text = _label(text, css_classes=("sd-empty-text",), xalign=0.5, wrap=True)
-        text.set_justify(Gtk.Justification.CENTER)
-        text.set_max_width_chars(60)
-
-        for widget in (icon, title, text):
-            box.append(widget)
+        # D-404: the common StateView. A button of our own keeps its accent colour (the page's main action)
+        state = StateView(icon_name)
+        state.show_empty(title_text, text)
 
         if button is not None:
             button.set_halign(Gtk.Align.CENTER)
-            button.set_margin_top(8)
-            box.append(button)
+            button.set_margin_top(4)
+            state.widget.append(button)
 
-        return box
+        return state.widget
 
     def _build_access_view(self):
         """«People | Groups» (D-331): who can open your locked things, one by one or by group."""
