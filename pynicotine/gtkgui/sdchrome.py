@@ -535,11 +535,22 @@ class SouldiggerChrome:
                                                             tooltip_text=with_shortcut(_("Settings"), "Ctrl+,"))
         settings_button.set_action_name("app.preferences")
 
+        # D-468: light and dark mode at the top of the ··· menu (Víctor, card 12-12), not as a button in the
+        # bar, as PowerToys and Terminal. The item says what it changes to, as the button used to
+        theme_action = Gio.SimpleAction(name="sd-toggle-theme")
+        theme_action.connect("activate", self.on_toggle_theme)
+        self.window.application.add_action(theme_action)
+        self.theme_menu_section = Gio.Menu()
+
+        other_section = Gio.Menu()
+        other_section.append(_("Help and shortcuts"), "app.keyboard-shortcuts")
+        other_section.append(_("Guided tour"), "app.guided-tour")
+        other_section.append(_("About Souldigger"), "app.about")
+        other_section.append(_("Quit Souldigger"), "app.quit")
+
         menu = Gio.Menu()
-        menu.append(_("Help and shortcuts"), "app.keyboard-shortcuts")
-        menu.append(_("Guided tour"), "app.guided-tour")
-        menu.append(_("About Souldigger"), "app.about")
-        menu.append(_("Quit Souldigger"), "app.quit")
+        menu.append_section(None, self.theme_menu_section)
+        menu.append_section(None, other_section)
         self.more_button = more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
                                                         menu_model=menu)
 
@@ -555,9 +566,9 @@ class SouldiggerChrome:
         self.bell = ActivityBell(self.window)
         end_box.append(self.bell.button)
 
-        for button in (self.theme_button, settings_button):
-            add_css_class(button, "sd-icon-button")
-            end_box.append(button)
+        # The theme button isn't in the bar any more (D-468); it stays as the state the command palette reads
+        add_css_class(settings_button, "sd-icon-button")
+        end_box.append(settings_button)
 
         # You, at the top right (D-358): your initial and a status dot. Its menu takes you to your profile,
         # history and statistics, and changes your status. «My Profile» leaves the ··· menu.
@@ -773,9 +784,14 @@ class SouldiggerChrome:
             from gi.repository import Adw  # pylint: disable=no-name-in-module
             is_dark = Adw.StyleManager.get_default().get_dark()
 
-        self.theme_button.set_visible(config.sections["ui"].get("sd_theme_button", True))
         self.theme_button.set_icon_name("sd-theme-dark-symbolic" if is_dark else "sd-theme-light-symbolic")
         self.theme_button.set_tooltip_text(_("Light mode") if is_dark else _("Dark mode"))
+
+        theme_section = getattr(self, "theme_menu_section", None)
+
+        if theme_section is not None:
+            theme_section.remove_all()
+            theme_section.append(_("Light mode") if is_dark else _("Dark mode"), "app.sd-toggle-theme")
 
     def _align_toolbars(self):
         """The fields and buttons of each page's top bar start where the card under them starts

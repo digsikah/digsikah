@@ -96,7 +96,6 @@ OPTION_ICONS = {
     "Tell me about beta versions too": "sd-info-symbolic",
     "Theme": "sd-theme-dark-symbolic", "Accent color": "sd-color-symbolic", "Font size": "sd-text-size-symbolic",
     "Tab order": "sd-drag-handle-symbolic",
-    "Theme button in the top bar": "sd-theme-light-symbolic",
     "Shared folders": "sd-shared-folder-symbolic", "Minimum files to download from you": "sd-document-symbolic",
     "Grace period to get started": "sd-history-symbolic", "Automatic rules": "sd-settings-symbolic",
     "Rescan shares every day": "sd-retry-symbolic", "Folder tree when opening": "sd-folder-open-symbolic",
@@ -531,10 +530,6 @@ class SouldiggerSettings:
                 apply=_apply_css),
             # D-324: with arrows, the usual way on Windows and with the keyboard (no dragging)
             Row("order", _("Tab order"), _("The first one is on the left"), "souldigger", "tab_order"),
-            ADVANCED,
-            Row("switch", _("Theme button in the top bar"),
-                _("Shows the sun and moon icon next to the gear to switch between light and dark with one "
-                  "click"), "ui", "sd_theme_button", apply=self._apply_theme_and_button)
         ]
 
         shares = [
