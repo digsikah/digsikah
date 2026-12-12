@@ -698,12 +698,15 @@ class OwnProfileView:
             picture = Gtk.Picture.new_for_filename(picture_path)
             picture.set_can_shrink(True)
             picture.set_content_fit(Gtk.ContentFit.COVER)
-            picture.set_size_request(-1, 200)
             add_css_class(picture, "sd-profile-picture")
         else:
             # D-372: your initial where the picture goes, as in someone else's profile
-            picture = Gtk.Label(label=username[:1].upper(), height_request=200)
+            picture = Gtk.Label(label=username[:1].upper())
             add_css_class(picture, "sd-profile-picture-empty")
+
+        # D-406: 3:2, the same frame as the picture editor
+        from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
+        picture = PictureFrame(picture)
 
         # The picture others see with your text; until now it could only be chosen in Nicotine+
         picture_overlay = Gtk.Overlay(child=picture)
@@ -980,18 +983,9 @@ class OwnProfileView:
 
     def on_choose_picture(self, *_args):
 
-        from pynicotine.gtkgui.widgets.filechooser import ImageChooser  # pylint: disable=import-outside-toplevel
-        ImageChooser(application=self.users_view.window.application,
-                     callback=self.on_picture_chosen).present()
-
-    def on_picture_chosen(self, selected, _data):
-
-        if not selected:
-            return
-
-        config.sections["userinfo"]["pic"] = selected[0]
-        config.write_configuration()
-        self.refresh()
+        # D-406: the editor cuts a small copy to the shape of the profile
+        from pynicotine.gtkgui.sdpicturedialog import edit_profile_picture  # pylint: disable=import-outside-toplevel
+        edit_profile_picture(self.users_view.window.application, self.refresh)
 
     def on_edit_about(self, *_args):
 

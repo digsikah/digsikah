@@ -1197,7 +1197,7 @@ msgstr "Veta"
 #: pynicotine/gtkgui/dialogs/ban.py:124 pynicotine/gtkgui/sddata.py:82
 #: pynicotine/gtkgui/sddata.py:167 pynicotine/gtkgui/sdimportdialog.py:89
 msgid "Cancel"
-msgstr "Cancel · lar"
+msgstr "Cancel·lar"
 
 #: pynicotine/gtkgui/dialogs/chathistory.py:41 pynicotine/gtkgui/sdchat.py:156
 msgid "Chat History"
@@ -14521,7 +14521,7 @@ msgstr "Ordre del gestor de fitxers:"
 #: pynicotine/gtkgui/ui/settings/userinfo.ui:10
 #: pynicotine/gtkgui/ui/settings/userinfo.ui:26
 msgid "Remove Picture"
-msgstr "Treu la imatge"
+msgstr "Treu la foto"
 
 #: pynicotine/gtkgui/ui/settings/userinfo.ui:45
 msgid "Self Description"
@@ -14811,6 +14811,52 @@ msgstr "_Regalar privilegis…"
 #: pynicotine/gtkgui/ui/userinfo.ui:737
 msgid "_Refresh Profile"
 msgstr "_Actualitza el Perfil"
+
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag to move the picture. Use the mouse wheel to zoom."
+msgstr "Arrossega per moure la foto. Fes servir la roda del ratolí per ampliar-la."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Zoom"
+msgstr "Zoom"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Drag the picture to place it, and zoom in or out. Others will see what's inside the frame."
+msgstr "Arrossega la foto per col·locar-la i amplia-la o redueix-la. Els altres veuran el que quedi dins del marc."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "This part is small. It may look blurry in your profile."
+msgstr "Aquesta part és petita. Pot veure's borrosa al teu perfil."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Choose another picture…"
+msgstr "Tria una altra foto…"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Profile picture"
+msgstr "Foto del perfil"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Souldigger can't open this picture"
+msgstr "Souldigger no pot obrir aquesta foto"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Try a JPG or PNG file."
+msgstr "Prova amb un fitxer JPG o PNG."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+#, python-format
+msgid "Souldigger saves a copy of %(width)s × %(height)s pixels, so it reaches others quickly. Your file isn't changed."
+msgstr "Souldigger en desa una còpia de %(width)s × %(height)s píxels, perquè arribi de pressa als altres. El teu fitxer no canvia."
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "The picture couldn't be saved"
+msgstr "No s'ha pogut desar la foto"
+
+#: pynicotine/gtkgui/sdpicturedialog.py
+msgid "Check that there's free space on the disk and try again."
+msgstr "Comprova que hi hagi espai lliure al disc i torna-ho a provar."
 
 #~ msgid "I follow"
 #~ msgstr "Segueixo"
