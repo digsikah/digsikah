@@ -6103,7 +6103,7 @@ msgstr "Posa't absent o torna a estar connectat"
 
 #: pynicotine/gtkgui/sdhelp.py:318
 msgid "Rescan your shares now (it usually happens automatically)"
-msgstr "Torna a escanejar les comparticions ara (normalment es fa sol)"
+msgstr "Torna a escanejar les carpetes compartides ara (normalment es fa sol)"
 
 #: pynicotine/gtkgui/sdhelp.py:321
 msgid "Glossary"
@@ -7881,7 +7881,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:494
 msgid "Rescan shares every day"
-msgstr "Torna a escanejar les comparticions cada dia"
+msgstr "Torna a escanejar les carpetes compartides cada dia"
 
 #: pynicotine/gtkgui/sdsettings.py:495
 msgid "Changes are also detected while the program is open"
@@ -15130,6 +15130,55 @@ msgstr "_Actualitza el Perfil"
 msgid "They can't be reached right now. This is their list from %s."
 msgstr "Ara mateix no s'hi pot connectar. Aquesta és la seva llista del %s."
 
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "How Souldigger starts and closes, its language, the small player and updates"
+msgstr "Com s'obre i es tanca Souldigger, l'idioma, el reproductor petit i les actualitzacions"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Theme, accent color, text size and the order of the tabs"
+msgstr "Tema, color d'èmfasi, mida de la lletra i ordre de les pestanyes"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "What you share, who can download it, locks and people who don't share"
+msgstr "Què comparteixes, qui t'ho pot baixar, els candaus i la gent que no comparteix"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Where your downloads go, what happens while they download and when they finish"
+msgstr "On van les baixades, què passa mentre es baixen i quan acaben"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your upload limit, who goes first in the queue and when to throttle uploads"
+msgstr "El límit de pujada, qui va primer a la cua i quan frenar les pujades"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your search history, how results are shown and news from people you follow"
+msgstr "L'historial de cerques, com es mostren els resultats i les novetats de la gent que segueixes"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Away status, messages and rooms"
+msgstr "Estat absent, missatges i sales"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "What Souldigger sends and what others can see in your profile"
+msgstr "Què envia Souldigger i què poden veure els altres al teu perfil"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "What Souldigger tells you about, and how"
+msgstr "De què t'avisa Souldigger, i com"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your Soulseek account and how others connect to you"
+msgstr "El teu compte de Soulseek i com s'hi connecten els altres"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Backups, logs, your data and plugins"
+msgstr "Còpies de seguretat, registres, les teves dades i connectors"
+
+#: pynicotine/gtkgui/sdsettings.py
+#, python-format
+msgid "Learn more: %s"
+msgstr "Més informació: %s"
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

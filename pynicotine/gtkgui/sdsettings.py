@@ -921,6 +921,7 @@ class SouldiggerSettings:
             header.append(link)
 
         box.append(header)
+        self._append_page_intro(box, section_id)
         card = None
         last_card = None
         advanced_box = None
@@ -997,6 +998,52 @@ class SouldiggerSettings:
                                       hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.section_boxes[section_id] = scrolled
         return scrolled
+
+    @staticmethod
+    def _get_page_intros():
+        """What each section is for and the Help page that explains it, as at the top of every page of
+        PowerToys' settings (SettingsPageControl: a sentence and «Learn more» links)."""
+
+        return {
+            "general": (_("How Souldigger starts and closes, its language, the small player and updates"), None),
+            "appearance": (_("Theme, accent color, text size and the order of the tabs"), None),
+            "shares": (_("What you share, who can download it, locks and people who don't share"), "locks"),
+            "downloads": (_("Where your downloads go, what happens while they download and when they finish"),
+                          "formats"),
+            "uploads": (_("Your upload limit, who goes first in the queue and when to throttle uploads"), "manners"),
+            "search": (_("Your search history, how results are shown and news from people you follow"), "search"),
+            "chat": (_("Away status, messages and rooms"), "manners"),
+            "privacy": (_("What Souldigger sends and what others can see in your profile"), "privacy"),
+            "notifications": (_("What Souldigger tells you about, and how"), None),
+            "connection": (_("Your Soulseek account and how others connect to you"), "ports"),
+            "tools": (_("Backups, logs, your data and plugins"), None)
+        }
+
+    def _append_page_intro(self, box, section_id):
+
+        description, topic_id = self._get_page_intros().get(section_id, (None, None))
+
+        if not description:
+            return
+
+        intro = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_bottom=8)
+        label = Gtk.Label(label=description, xalign=0, wrap=True)
+        add_css_class(label, "sd-t2")
+        intro.append(label)
+
+        if topic_id is not None:
+            from pynicotine.gtkgui.sdhelp import get_topics  # pylint: disable=import-outside-toplevel
+            topic_title = next((title for tid, title, *_rest in get_topics() if tid == topic_id), None)
+
+            if topic_title:
+                link = Gtk.Button(label=_("Learn more: %s") % topic_title, halign=Gtk.Align.START)
+                add_css_class(link, "sd-link")
+                add_css_class(link, "flat")
+                add_css_class(link, "sd-intro-link")
+                link.connect("clicked", lambda *_args: self.application.show_help(topic_id))
+                intro.append(link)
+
+        box.append(intro)
 
     def _create_row(self, row):
 

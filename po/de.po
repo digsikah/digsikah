@@ -6171,7 +6171,7 @@ msgstr "Abwesend setzen oder zurückkehren"
 
 #: pynicotine/gtkgui/sdhelp.py:318
 msgid "Rescan your shares now (it usually happens automatically)"
-msgstr "Freigaben jetzt neu einlesen (passiert normalerweise von selbst)"
+msgstr "Freigegebene Ordner jetzt neu einlesen (passiert normalerweise von selbst)"
 
 #: pynicotine/gtkgui/sdhelp.py:321
 msgid "Glossary"
@@ -7971,7 +7971,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:494
 msgid "Rescan shares every day"
-msgstr "Freigaben täglich neu einlesen"
+msgstr "Freigegebene Ordner täglich neu einlesen"
 
 #: pynicotine/gtkgui/sdsettings.py:495
 msgid "Changes are also detected while the program is open"
@@ -15316,6 +15316,55 @@ msgstr "Profil _Aktualisieren"
 msgid "They can't be reached right now. This is their list from %s."
 msgstr "Diese Person ist gerade nicht erreichbar. Das ist ihre Liste vom %s."
 
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "How Souldigger starts and closes, its language, the small player and updates"
+msgstr "Wie Souldigger startet und schließt, die Sprache, der Mini-Player und Updates"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Theme, accent color, text size and the order of the tabs"
+msgstr "Design, Akzentfarbe, Schriftgröße und Reihenfolge der Tabs"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "What you share, who can download it, locks and people who don't share"
+msgstr "Was du teilst, wer es herunterladen darf, Schlösser und Leute, die nichts teilen"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Where your downloads go, what happens while they download and when they finish"
+msgstr "Wohin deine Downloads gehen, was währenddessen passiert und wenn sie fertig sind"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your upload limit, who goes first in the queue and when to throttle uploads"
+msgstr "Dein Upload-Limit, wer in der Warteschlange zuerst drankommt und wann Uploads gebremst werden"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your search history, how results are shown and news from people you follow"
+msgstr "Dein Suchverlauf, wie Ergebnisse angezeigt werden und Neues von Personen, denen du folgst"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Away status, messages and rooms"
+msgstr "Abwesenheitsstatus, Nachrichten und Räume"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "What Souldigger sends and what others can see in your profile"
+msgstr "Was Souldigger sendet und was andere in deinem Profil sehen können"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "What Souldigger tells you about, and how"
+msgstr "Worüber Souldigger dich informiert, und wie"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your Soulseek account and how others connect to you"
+msgstr "Dein Soulseek-Konto und wie andere sich mit dir verbinden"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Backups, logs, your data and plugins"
+msgstr "Sicherungen, Protokolle, deine Daten und Plugins"
+
+#: pynicotine/gtkgui/sdsettings.py
+#, python-format
+msgid "Learn more: %s"
+msgstr "Mehr erfahren: %s"
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."
