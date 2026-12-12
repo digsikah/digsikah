@@ -5,6 +5,11 @@ name: REUSE Compliance
 on: [push, pull_request]
 permissions: {}
 
+# Souldigger: a new push cancels the runs of the same branch still waiting or running
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-26.04

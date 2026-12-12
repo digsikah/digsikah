@@ -257,6 +257,8 @@ class ColumnTreeView:
         self.window = window
         self.multi_select = multi_select
         self.iterators = {}
+        self._resize_column = None
+        self._resize_start_width = 0
         self.has_tree = has_tree
         self.column_index = {}
         self._columns = columns
@@ -467,6 +469,112 @@ class ColumnTreeView:
 
         if any(column_data.get("header_info") for column_data in self._columns.values()):
             self.widget.connect("map", self._on_map_add_header_infos)
+
+        self._add_resize_grips()
+
+    # Column widths, as in Windows: drag the line between two titles #
+
+    RESIZE_GRIP_WIDTH = 6   # On each side of the line. GTK's own zone is 4 px each side: too thin (PC, 12-12)
+
+    def _get_header(self):
+
+        header = self.widget.get_first_child()
+
+        while header is not None and header.get_css_name() != "header":
+            header = header.get_next_sibling()
+
+        return header
+
+    def _add_resize_grips(self):
+
+        header = self._get_header()
+
+        if header is None:
+            return
+
+        drag = Gtk.GestureDrag()
+        drag.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        drag.connect("drag-begin", self.on_resize_begin)
+        drag.connect("drag-update", self.on_resize_update)
+        drag.connect("drag-end", self.on_resize_end)
+        header.add_controller(drag)
+
+        motion = Gtk.EventControllerMotion()
+        motion.connect("motion", self.on_header_motion)
+        motion.connect("leave", self.on_header_leave)
+        header.add_controller(motion)
+
+    def _find_resize_column(self, pos_x):
+        """The resizable column whose right line is under the pointer, or None."""
+
+        header = self._get_header()
+        titles = []
+        title = header.get_first_child() if header is not None else None
+
+        while title is not None:
+            if title.get_visible() and title.get_width() > 0:
+                titles.append(title)
+
+            title = title.get_next_sibling()
+
+        visible_columns = [column for column in self.widget.get_columns() if column.get_visible()]
+
+        for column, title in list(zip(visible_columns, titles))[:-1]:
+            success, bounds = title.compute_bounds(header)
+
+            if not success or not column.get_resizable():
+                continue
+
+            right_edge = bounds.get_x() + bounds.get_width()
+
+            if abs(pos_x - right_edge) <= self.RESIZE_GRIP_WIDTH:
+                return column, int(bounds.get_width())
+
+        return None
+
+    def on_resize_begin(self, gesture, start_x, _start_y):
+
+        found = self._find_resize_column(start_x)
+
+        if found is None:
+            gesture.set_state(Gtk.EventSequenceState.DENIED)
+            return
+
+        # Claimed: the press doesn't sort the column on the right
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+        self._resize_column, self._resize_start_width = found
+        self._resize_column.set_fixed_width(self._resize_start_width)
+
+    def on_resize_update(self, _gesture, offset_x, _offset_y):
+
+        if self._resize_column is not None:
+            self._resize_column.set_fixed_width(max(32, round(self._resize_start_width + offset_x)))
+
+    def on_resize_end(self, *_args):
+        self._resize_column = None
+
+    def on_header_motion(self, controller, pos_x, _pos_y):
+
+        header = controller.get_widget()
+        on_line = self._resize_column is not None or self._find_resize_column(pos_x) is not None
+        cursor_name = "col-resize" if on_line else None
+
+        # Near the line a press only resizes: GTK would otherwise start moving the column to another place
+        if self.widget.get_reorderable() == on_line:
+            self.widget.set_reorderable(not on_line)
+
+        if getattr(header, "sd_cursor_name", None) != cursor_name:
+            header.sd_cursor_name = cursor_name
+            header.set_cursor_from_name(cursor_name)
+
+    @staticmethod
+    def on_header_leave(controller):
+
+        header = controller.get_widget()
+
+        if getattr(header, "sd_cursor_name", None) is not None:
+            header.sd_cursor_name = None
+            header.set_cursor_from_name(None)
 
     def _on_map_add_header_infos(self, *_args):
         GLib.idle_add(self._add_header_infos)

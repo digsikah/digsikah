@@ -9726,7 +9726,7 @@ msgstr "Fitxer trencat"
 
 #: pynicotine/gtkgui/transfers.py:1077
 msgid "Finished · FLAC checked"
-msgstr "Acabat · FLAC comprovat"
+msgstr "Acabada · FLAC comprovat"
 
 #: pynicotine/gtkgui/transfers.py:1271
 #, python-format

@@ -337,7 +337,6 @@ class Searches(IconNotebook):
         else:
             current_mode = "searches"
 
-
         if num_found is not None:
             self.sd_num_found_wishes = num_found
 

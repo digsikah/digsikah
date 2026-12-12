@@ -9763,7 +9763,7 @@ msgstr "Archivo roto"
 
 #: pynicotine/gtkgui/transfers.py:1077
 msgid "Finished · FLAC checked"
-msgstr "Terminado · FLAC comprobado"
+msgstr "Terminada · FLAC comprobado"
 
 #: pynicotine/gtkgui/transfers.py:1271
 #, python-format

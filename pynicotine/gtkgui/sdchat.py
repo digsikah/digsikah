@@ -38,6 +38,8 @@ class ChatSidebar:
         self._refresh_timer_id = None
         self.person_menu = None
         self.suggestions = None        # Busy rooms, on the right while you're in none (D-356)
+        self.suggestions_text = None
+        self.suggestions_chips = None
         self.server_rooms = []         # [(num_users, name, is_private)], busiest first
         self._room_list_requested = 0
         self._filter_text = ""

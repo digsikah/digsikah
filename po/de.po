@@ -9842,7 +9842,7 @@ msgstr "Defekte Datei"
 
 #: pynicotine/gtkgui/transfers.py:1077
 msgid "Finished · FLAC checked"
-msgstr "Fertig · FLAC geprüft"
+msgstr "Abgeschlossen · FLAC geprüft"
 
 #: pynicotine/gtkgui/transfers.py:1271
 #, python-format
