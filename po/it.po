@@ -15582,6 +15582,11 @@ msgstr "L'orario è vuoto: l'inizio e la fine coincidono"
 msgid "Uploads are limited every day from %(start)s to %(end)s"
 msgstr "Gli upload sono limitati ogni giorno dalle %(start)s alle %(end)s"
 
+#. TRANSLATORS: The Enter key, as printed on keyboards in your language (short)
+#: pynicotine/gtkgui/search.py:521
+msgid "Enter"
+msgstr "Invio"
+
 #~ msgid "System"
 #~ msgstr "Sistema"
 
@@ -15853,8 +15858,6 @@ msgstr "Gli upload sono limitati ogni giorno dalle %(start)s alle %(end)s"
 #~ msgid "Select files or folders"
 #~ msgstr "Seleziona file o cartelle"
 
-#~ msgid "Enter"
-#~ msgstr "Invio"
 
 #~ msgid "_About Nicotine+"
 #~ msgstr "Informazioni su Nicotine+"

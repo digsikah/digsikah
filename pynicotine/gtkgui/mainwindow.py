@@ -1175,7 +1175,7 @@ class MainWindow(Window):
         has_text = bool(entry.get_text_length())
 
         if SOULDIGGER_THEME_ENABLED and entry is self.search_entry:
-            # W-Cerca: the ⓘ stays; there's no clear icon
+            # W-Cerca: the arrow (D-466) stays; there's no clear icon
             return
 
         entry.props.secondary_icon_name = "edit-clear-symbolic" if has_text else ""
@@ -1186,6 +1186,10 @@ class MainWindow(Window):
         if icon_pos == Gtk.EntryIconPosition.SECONDARY:
             if not SOULDIGGER_THEME_ENABLED:
                 entry.set_text("")
+                return
+
+            # D-466: the arrow at the right searches, as Enter
+            self.on_search()
             return
 
         self.on_search()

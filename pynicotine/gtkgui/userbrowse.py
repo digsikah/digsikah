@@ -131,11 +131,12 @@ class UserBrowses(IconNotebook):
         combobox_button.set_visible(False)
         remove_css_class(self.userbrowse_combobox.widget, "linked")
 
-        browse_button = Gtk.Button(label=_("Browse"), valign=Gtk.Align.CENTER, margin_start=8)
-        add_css_class(browse_button, "suggested-action")
-        add_css_class(browse_button, "sd-browse-button")
-        browse_button.connect("clicked", self.on_get_shares)
-        self.sd_browse_button = browse_button
+        # D-466: no «Browse» button right under the «Browse» tab: an arrow inside the field, at the right, as the
+        # query button of Windows' AutoSuggestBox. It does the same as Enter
+        from pynicotine.gtkgui.sdlayout import with_shortcut  # pylint: disable=import-outside-toplevel
+        entry.props.secondary_icon_name = "sd-arrow-right-symbolic"
+        entry.props.secondary_icon_tooltip_text = with_shortcut(_("Browse"), _("Enter"))
+        entry.props.secondary_icon_activatable = True
 
         history_button = Gtk.MenuButton(icon_name="sd-history-symbolic", valign=Gtk.Align.CENTER, margin_start=8,
                                         tooltip_text=_("Saved lists"))
@@ -147,7 +148,7 @@ class UserBrowses(IconNotebook):
         self.sd_stats_label = Gtk.Label(valign=Gtk.Align.CENTER, margin_start=12, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(self.sd_stats_label, "sd-toolbar-summary")
 
-        for widget in (browse_button, history_button, self.sd_stats_label):
+        for widget in (history_button, self.sd_stats_label):
             self.window.userbrowse_title.append(widget)  # pylint: disable=no-member
 
         from pynicotine.gtkgui.sdlayout import FIELD_MAX_WIDTH  # pylint: disable=import-outside-toplevel
@@ -234,12 +235,6 @@ class UserBrowses(IconNotebook):
         username = username or self.get_sd_current_username()
         entry = self.window.userbrowse_entry
         self.update_sd_history_menu(username)
-
-        # One accent button (D-360): «Browse» with no list open; with a list, «Download Folder» is
-        if username is None:
-            add_css_class(self.sd_browse_button, "suggested-action")
-        else:
-            remove_css_class(self.sd_browse_button, "suggested-action")
 
         if username is None:
             self.sd_header.set_visible(False)

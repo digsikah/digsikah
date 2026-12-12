@@ -15552,6 +15552,11 @@ msgstr "L'horari és buit: l'inici i el final són iguals"
 msgid "Uploads are limited every day from %(start)s to %(end)s"
 msgstr "Les pujades es limiten cada dia de %(start)s a %(end)s"
 
+#. TRANSLATORS: The Enter key, as printed on keyboards in your language (short)
+#: pynicotine/gtkgui/search.py:521
+msgid "Enter"
+msgstr "Retorn"
+
 #~ msgid "System"
 #~ msgstr "Sistema"
 
@@ -15852,8 +15857,6 @@ msgstr "Les pujades es limiten cada dia de %(start)s a %(end)s"
 #~ msgid "Select files or folders"
 #~ msgstr "Selecciona fitxers o carpetes"
 
-#~ msgid "Enter"
-#~ msgstr "Retorn"
 
 #~ msgid "_About Nicotine+"
 #~ msgstr "_Sobre Nicotine+"

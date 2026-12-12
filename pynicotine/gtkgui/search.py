@@ -138,12 +138,6 @@ class Searches(IconNotebook):
             # Souldigger: searches as chips, as in the mockup
             add_css_class(self.widget, "sd-search-tabs")
 
-            # "Search" button next to the search field
-            search_button = Gtk.Button(label=_("Search"), valign=Gtk.Align.CENTER)
-            add_css_class(search_button, "suggested-action")
-            add_css_class(search_button, "sd-search-button")
-            search_button.connect("clicked", lambda *_args: self.on_search())
-
             # W-Cerca: «Filters 2» between the field and «Search». Each search has its own filters,
             # so this button speaks for the search that is open
             filters_content = Gtk.Box(spacing=8)
@@ -159,7 +153,6 @@ class Searches(IconNotebook):
             self.sd_filters_button.connect("toggled", self._sd_on_filters_proxy_toggled)
             self.sd_filters_tab = None
             self.window.search_title.append(self.sd_filters_button)
-            self.window.search_title.append(search_button)
 
             # Víctor, 12-12: the scope, the field, «Filters» and «Search» the same height and 8 px apart
             self.window.search_title.set_spacing(8)
@@ -522,11 +515,13 @@ class Searches(IconNotebook):
         entry = window.search_entry
         entry.set_tooltip_text(None)
         entry.set_placeholder_text(_("Search term…"))  # the one in mainwindow.ui showed up in English
-        entry.props.secondary_icon_name = "sd-info-symbolic"
-        entry.props.secondary_icon_tooltip_text = _(
-            "How to search: \"exact phrase\" for words together, -word to leave a word out, *ord for part of a "
-            "word. More in Help (F1)")
-        entry.props.secondary_icon_activatable = False
+        # D-466: no «Search» button right under the «Search» tab: an arrow inside the field, at the right, as the
+        # query button of Windows' AutoSuggestBox. It does the same as Enter. The search tips stay under the
+        # field on the start page and in Help (F1)
+        from pynicotine.gtkgui.sdlayout import with_shortcut  # pylint: disable=import-outside-toplevel
+        entry.props.secondary_icon_name = "sd-arrow-right-symbolic"
+        entry.props.secondary_icon_tooltip_text = with_shortcut(_("Search"), _("Enter"))
+        entry.props.secondary_icon_activatable = True
 
         # «Everyone» and the field 12 px from the edge, like the tabs and the list (PC test M5)
         search_bar = window.search_toolbar.get_first_child()

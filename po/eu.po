@@ -15677,6 +15677,11 @@ msgstr "Oraingoz ez dago ezer probatzeko. Oraindik probatu behar diren eginbide 
 msgid "Quick access"
 msgstr "Sarbide azkarra"
 
+#. TRANSLATORS: The Enter key, as printed on keyboards in your language (short)
+#: pynicotine/gtkgui/search.py:521
+msgid "Enter"
+msgstr "Sartu"
+
 #~ msgid "System"
 #~ msgstr "Sistema"
 

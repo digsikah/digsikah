@@ -2120,3 +2120,17 @@ window.sd-quick-access { border-radius: 8px; background-color: var(--sd-fly); bo
 window.dialog > windowhandle.titlebar { border: none; box-shadow: none; background: none; }
 /* A check box in the band below starts at the same 24 px as the text above it */
 window.dialog .sd-dialog-footer > checkbutton { padding-left: 0; margin-left: 0; }
+
+/* D-465: the chosen piece of every selector (tabs inside a section, Downloads/Uploads, 7/30 days, theme…) also
+   gets a short accent line at the bottom, as the indicator of WinUI's SelectorBar and Segmented control and as
+   the main tabs (24 × 3 px there). In light mode the white piece on light grey alone was hard to tell
+   (Víctor, 12-12). Replaces «no accent» of D-405 */
+.sd-selector-bar > button.sd-view-tab:checked,
+.sd-selector-bar > button.sd-view-tab:checked:hover,
+.sd-segmented > button:checked,
+.sd-segmented > button:checked:hover {
+    background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
+    background-size: 16px 3px;
+    background-position: center bottom 1px;
+    background-repeat: no-repeat;
+}
