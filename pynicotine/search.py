@@ -150,7 +150,7 @@ class ResultFilters:
 
 class Search:
     __slots__ = ("searches", "excluded_phrases", "wishlist", "wishlist_file_path", "wishlist_interval",
-                 "_token", "_own_tokens", "_allow_saving_wishlist", "_wishlist_timer_id")
+                 "_token", "_own_tokens", "_hidden_tokens", "_allow_saving_wishlist", "_wishlist_timer_id")
 
     SEARCH_HISTORY_LIMIT = 200
     RESULT_FILTER_HISTORY_LIMIT = 50
@@ -171,6 +171,7 @@ class Search:
 
         self._token = initial_token()
         self._own_tokens = set()
+        self._hidden_tokens = set()
         self._allow_saving_wishlist = False
         self._wishlist_timer_id = None
 
@@ -412,6 +413,26 @@ class Search:
 
         elif search.mode == SearchMode.USER:
             self._send_peer_search_request(search)
+
+    def do_hidden_search(self, search_term: str) -> int | None:
+        """Souldigger: a search with no tab and no history, for Discover (D-379). Its results come as the
+        «hidden-search-response» event, until remove_hidden_search() is called."""
+
+        if core.users.login_status == UserStatus.OFFLINE:
+            return None
+
+        self._token = increment_token(self._token)
+        token = self._token
+        self._add_search(token, search_term, SearchMode.GLOBAL)
+        self._hidden_tokens.add(token)
+        self.send_search_request(token)
+        return token
+
+    def remove_hidden_search(self, token: int) -> None:
+
+        self.remove_allowed_token(token)
+        self._hidden_tokens.discard(token)
+        self.searches.pop(token, None)
 
     def remove_search(self, token: int) -> None:
 
@@ -886,6 +907,10 @@ class Search:
             raise StopEventPropagation()
 
         if core.network_filter.is_user_ip_ignored(username, msg.addr.ip):
+            raise StopEventPropagation()
+
+        if msg.token in self._hidden_tokens:
+            events.emit("hidden-search-response", msg)
             raise StopEventPropagation()
 
     def _file_search_request_server(self, msg: FileSearch) -> None:
