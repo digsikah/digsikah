@@ -558,6 +558,8 @@ class ColumnTreeView:
         last_column, _title = titles[-1]
 
         if last_column is not resized_column:
+            # Only its own content as minimum, so it gives way before the list gets wider than the view
+            last_column.set_fixed_width(-1)
             last_column.set_expand(True)
 
     def on_resize_begin(self, gesture, start_x, _start_y):

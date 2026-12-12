@@ -328,16 +328,19 @@ class DiscoverPage:
         if any(item not in names for item in config.sections["interests"]["likes"]):
             from pynicotine.gtkgui.sdprofile import get_own_top_artists  # pylint: disable=import-outside-toplevel
 
-            for artist, _count in get_own_top_artists(SEEDED_LIKES * 5, None):
+            # When the tags are still being read, this runs again when they are
+            for artist, _count in get_own_top_artists(SEEDED_LIKES * 20, self._update_likes):
                 key = " ".join(artist.split()).lower()
 
                 if key != artist and key in config.sections["interests"]["likes"]:
-                    names.setdefault(key, " ".join(artist.split()))
+                    names[key] = " ".join(artist.split())
 
         for item in config.sections["interests"]["likes"]:
             chip = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
             add_css_class(chip, "sd-chip")
-            chip.append(Gtk.Label(label=names.get(item, item)))
+            # Not among your artists either: at least each word with a capital («chase & status»)
+            chip.append(Gtk.Label(label=names.get(item) or " ".join(word[:1].upper() + word[1:]
+                                                                    for word in item.split())))
             remove_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Remove"))
             add_css_class(remove_button, "flat")
             add_css_class(remove_button, "sd-chip-remove")
