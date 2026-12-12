@@ -266,8 +266,9 @@ class UsersView:
         card.append(Gtk.Separator(margin_top=8))
         self._update_me_button()
 
-        tabs = Gtk.Box(spacing=4, margin_start=12, margin_end=12, margin_top=8)
+        tabs = Gtk.Box(margin_start=12, margin_end=12, margin_top=8, halign=Gtk.Align.START)
         add_css_class(tabs, "sd-users-tabs")
+        add_css_class(tabs, "sd-segmented")
         self.view_buttons = {}
         group_button = None
 
@@ -684,8 +685,8 @@ class UsersView:
 
         if artists:
             self.card.append(_label(_("Artists They Share Most"), css_classes=("sd-section-title",)))
-            chips = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=8, row_spacing=8,
-                                max_children_per_line=12, homogeneous=False)
+            from pynicotine.gtkgui.sddiscover import _create_wrap_box  # pylint: disable=import-outside-toplevel
+            chips = _create_wrap_box()  # one after the other, as in Discover (a FlowBox spread them out)
 
             for artist in artists:
                 chip = Gtk.Button(label=artist)

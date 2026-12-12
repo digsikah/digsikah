@@ -148,8 +148,8 @@ class DiscoverPage:
 
         # As «Wishes»: the field to add on its own row (with «Searches | Wishes | Discover» on its left),
         # your tastes below it
-        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=12, margin_end=12,
-                       margin_top=8, margin_bottom=8)
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_start=12, margin_end=12,
+                       margin_top=8, margin_bottom=16)
         self.add_row = Gtk.Box(spacing=8)
         rows.append(self.add_row)
 
@@ -174,7 +174,7 @@ class DiscoverPage:
         self.add_row.append(self.refresh_button)
 
         tastes_row = Gtk.Box(spacing=8)
-        tastes_label = Gtk.Label(label=_("Your tastes:"), valign=Gtk.Align.START, margin_top=6, margin_end=4,
+        tastes_label = Gtk.Label(label=_("Your tastes:"), valign=Gtk.Align.START, margin_top=0, margin_end=4,
                                  tooltip_text=_("Your «Likes» on Soulseek. At first they are the artists you share "
                                                 "most; add or remove what you want."))
         add_css_class(tastes_label, "sd-t2")
@@ -251,8 +251,9 @@ class DiscoverPage:
         header.append(self.person_buttons)
         right.append(header)
 
-        tabs = self.view_tabs = Gtk.Box(spacing=4, margin_start=8, margin_end=12, margin_top=8)
+        tabs = self.view_tabs = Gtk.Box(margin_start=12, margin_end=12, margin_top=8, halign=Gtk.Align.START)
         add_css_class(tabs, "sd-subtabs")
+        add_css_class(tabs, "sd-segmented")
         self.view_buttons = {}
         group = None
 

@@ -64,6 +64,7 @@ class ChatSidebar:
         switcher = Gtk.Box(visible=True, halign=Gtk.Align.START)
         add_css_class(switcher, "sd-subtabs")
         add_css_class(switcher, "sd-chat-switcher")
+        add_css_class(switcher, "sd-segmented")
         self.side_buttons = {}
 
         for page_id, label in (("private", _("Messages")), ("chatrooms", _("Rooms"))):

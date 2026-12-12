@@ -305,6 +305,7 @@ class Searches(IconNotebook):
         switcher = Gtk.Box(valign=Gtk.Align.CENTER, visible=True)
         add_css_class(switcher, "sd-subtabs")
         add_css_class(switcher, "sd-search-modes")
+        add_css_class(switcher, "sd-segmented")
         buttons = {}
 
         for mode, label in (("searches", _("Searches")), ("wishes", _("Wishes")), ("discover", _("Discover"))):

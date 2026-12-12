@@ -1684,3 +1684,31 @@ menubutton.sd-stat-row > button:active { background-color: var(--sd-press); }
 /* Més aire als costats de tot el programa (en Víctor, 12-12: «massa apretat als costats»): 12 → 20 px */
 .sd-tabrow { padding-left: 20px; padding-right: 20px; }
 .sd-statusbar { padding-left: 20px; padding-right: 20px; }
+
+/* D-370: les pestanyes de dins de les seccions són un selector segmentat (control segmentat de Windows 11):
+   càpsula amb fons, l'activa omplerta amb un to més clar i amb la ratlleta d'èmfasi */
+.sd-segmented {
+    background-color: color-mix(in srgb, var(--sd-t00) 5%, transparent);
+    border-radius: 6px;
+    padding: 2px;
+    border-spacing: 2px;
+    margin-right: 0;
+}
+.sd-segmented > button.sd-view-tab {
+    min-height: 26px;
+    padding: 0 12px;
+    border-radius: 4px;
+    font-size: var(--sd-fs-list);
+    color: var(--sd-t2);
+}
+.sd-segmented > button.sd-view-tab:hover { color: var(--sd-t0); background-color: color-mix(in srgb, var(--sd-t00) 5%, transparent); }
+.sd-segmented > button.sd-view-tab:checked,
+.sd-segmented > button.sd-view-tab:checked:hover {
+    color: var(--sd-t00);
+    background-color: color-mix(in srgb, var(--sd-t00) 11%, transparent);
+    background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
+    background-size: 16px 3px;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+}
+.sd-segmented > button.sd-view-tab:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: 0; }

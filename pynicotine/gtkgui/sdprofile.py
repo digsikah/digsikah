@@ -530,8 +530,9 @@ class OwnProfileView:
         back_button.connect("clicked", self.on_back)
         toolbar.append(back_button)
 
-        tabs = Gtk.Box(spacing=4)
+        tabs = Gtk.Box(valign=Gtk.Align.CENTER)
         add_css_class(tabs, "sd-subtabs")
+        add_css_class(tabs, "sd-segmented")
         self.page_buttons = {}
         group_button = None
 

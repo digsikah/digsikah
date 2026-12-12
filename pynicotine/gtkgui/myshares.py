@@ -217,6 +217,11 @@ class MyShares:
         self.view_buttons = {}
         group_button = None
 
+        # D-370: the section tabs go in a segmented selector
+        tabs = Gtk.Box(valign=Gtk.Align.CENTER)
+        tabs.add_css_class("sd-segmented")
+        top_bar.append(tabs)
+
         for page_id, title in (
             ("files", _("Files and Locks")),
             ("access", _("Who Has Access")),
@@ -233,7 +238,7 @@ class MyShares:
             button = Gtk.ToggleButton(child=tab_box, group=group_button)
             button.add_css_class("sd-view-tab")
             button.connect("toggled", self.on_view_toggled, page_id)
-            top_bar.append(button)
+            tabs.append(button)
             self.view_buttons[page_id] = button
             group_button = group_button or button
 
