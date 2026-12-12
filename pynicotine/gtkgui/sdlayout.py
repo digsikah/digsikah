@@ -14,6 +14,7 @@ GAP = 12
 PAGE_MARGIN = 12
 NOTEBOOK_MARGIN = EDGE - PAGE_MARGIN
 _compact_callbacks = []
+_compact_state = {"is_compact": False}
 
 
 def connect_compact(callback):
@@ -23,10 +24,17 @@ def connect_compact(callback):
     _compact_callbacks.append(callback)
 
 
-def emit_compact(is_compact):
+def is_compact():
+    """Whether the window is below 1008 px now (for things made after the change)."""
+    return _compact_state["is_compact"]
+
+
+def emit_compact(compact):
+
+    _compact_state["is_compact"] = compact
 
     for callback in list(_compact_callbacks):
-        callback(is_compact)
+        callback(compact)
 
 
 def follow_first_column(widget, paned):
