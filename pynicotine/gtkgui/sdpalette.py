@@ -94,7 +94,6 @@ class CommandPalette:
                              lambda: application.lookup_action("disconnect").activate()))
 
         commands += [
-            (_("Go to %s") % _("Home"), "sd-home-symbolic", None, "", chrome.on_show_home),
             (_("Pause downloads"), "sd-arrow-download-symbolic", None, _("Downloads"), self._pause_downloads),
             (_("Open the downloads folder"), "sd-folder-symbolic", None, "", chrome.on_open_downloads_folder),
             (_("Go to %s") % _("Wishes"), "sd-star-symbolic", "Ctrl+Shift+W", "", self.window.search.show_wishes),
@@ -124,7 +123,7 @@ class CommandPalette:
 
     @staticmethod
     def _pause_downloads():
-        from pynicotine.gtkgui.sdhome import pause_downloads  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdstatus import pause_downloads  # pylint: disable=import-outside-toplevel
         pause_downloads()
 
     def _show_whats_new(self):

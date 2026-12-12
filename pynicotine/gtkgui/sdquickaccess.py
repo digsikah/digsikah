@@ -174,26 +174,26 @@ class QuickAccess:
 
     def update(self):
 
-        from pynicotine.gtkgui import sdhome  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui import sdstatus  # pylint: disable=import-outside-toplevel
 
         status = core.users.login_status
-        self.connection_label.set_label(sdhome.describe_connection(self.application.window))
-        self.downloads_label.set_label(sdhome.describe_transfers(core.downloads))
-        self.uploads_label.set_label(sdhome.describe_transfers(core.uploads))
+        self.connection_label.set_label(sdstatus.describe_connection(self.application.window))
+        self.downloads_label.set_label(sdstatus.describe_transfers(core.downloads))
+        self.uploads_label.set_label(sdstatus.describe_transfers(core.uploads))
 
         if status == UserStatus.OFFLINE:
             label, icon_name = _("Connect"), "sd-globe-symbolic"
         else:
             label, icon_name = (_("Back online") if status == UserStatus.AWAY else _("Away")), "sd-person-symbolic"
 
-        # While it already tries again on its own, «Connect» does nothing new (as Home and the strip)
+        # While it already tries again on its own, «Connect» does nothing new (as the strip)
         self.away_button.set_sensitive(status != UserStatus.OFFLINE or not getattr(
             getattr(self.application.window, "sd_chrome", None), "offline_connecting", False))
         self.away_label.set_label(label)
         self.away_icon.set_from_icon_name(icon_name)
         self.away_button.update_property([Gtk.AccessibleProperty.LABEL], [label])
 
-        self.pause_button.set_sensitive(sdhome.has_downloads_on_their_way())
+        self.pause_button.set_sensitive(sdstatus.has_downloads_on_their_way())
         return True
 
     def on_map(self, *_args):
@@ -227,13 +227,13 @@ class QuickAccess:
         self._close_and_open_window()
 
     def on_away(self, *_args):
-        # Offline, the same button connects (as the tray menu and Home)
+        # Offline, the same button connects (as the tray menu)
         self.application.on_away()
         self.update()
 
     def on_pause_downloads(self, *_args):
 
-        from pynicotine.gtkgui.sdhome import pause_downloads  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdstatus import pause_downloads  # pylint: disable=import-outside-toplevel
         pause_downloads()
         self.update()
 

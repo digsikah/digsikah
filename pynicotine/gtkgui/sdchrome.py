@@ -319,14 +319,6 @@ class SouldiggerChrome:
 
         window.set_show_menubar(False)
 
-    def on_show_home(self, *_args):
-
-        if self.home is None:
-            from pynicotine.gtkgui.sdhome import Home  # pylint: disable=import-outside-toplevel
-            self.home = Home(self.window)
-
-        self.home.present()
-
     def on_command_palette(self, *_args):
 
         if self.command_palette is None:
@@ -550,13 +542,6 @@ class SouldiggerChrome:
         menu.append(_("Quit Souldigger"), "app.quit")
         self.more_button = more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
                                                         menu_model=menu)
-
-        # Home, the state of everything (D-447): a house at the top right (Víctor, 12-12)
-        self.home = None
-        self.home_button = Gtk.Button(icon_name="sd-home-symbolic", tooltip_text=_("Home"))
-        self.home_button.connect("clicked", self.on_show_home)
-        add_css_class(self.home_button, "sd-icon-button")
-        end_box.append(self.home_button)
 
         # The downloads folder in one click, as in SoulseekQt (D-311)
         self.downloads_folder_button = Gtk.Button(icon_name="sd-folder-open-symbolic",
