@@ -21,6 +21,7 @@ LANGUAGES: tuple[tuple[str, str], ...] = (
     ("es_CL", "Español (Chile)"),
     ("es_ES", "Español (España)"),
     ("et", "Eesti"),
+    ("eu", "Euskara"),
     ("fr", "Français"),
     ("hr", "Hrvatski"),
     ("hu", "Magyar"),
@@ -44,6 +45,7 @@ OFFERED_LANGUAGES: tuple[tuple[str, str], ...] = (
     ("de", "Deutsch"),
     ("en", "English"),
     ("es_ES", "Español"),
+    ("eu", "Euskara"),
     ("fr", "Français"),
     ("it", "Italiano")
 )
