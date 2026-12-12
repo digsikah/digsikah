@@ -4,7 +4,7 @@
 """Souldigger: Chat in three columns, as in the mockup W-Xat (D-295).
 
 Left: one list with the rooms and the private conversations, a field to find or open
-either, «All Rooms» and «New Private Room». Middle and right: the room or conversation
+either, every room of the server below yours (D-356) and «New Private Room». Middle and right: the room or conversation
 itself (the room's people on the right), from Nicotine+'s own pages with their tabs hidden.
 The same list is moved between the «Private Messages» and «Rooms» pages, so both look like
 one screen."""
@@ -37,8 +37,9 @@ class ChatSidebar:
         self._rows = {}             # (kind, name): (row, count label)
         self._refresh_timer_id = None
         self.person_menu = None
-        self.directory = None          # «All Rooms», on the right instead of a dialog (D-335)
-        self.directory_mode = False
+        self.suggestions = None        # Busy rooms, on the right while you're in none (D-356)
+        self.server_rooms = []         # [(num_users, name, is_private)], busiest first
+        self._room_list_requested = 0
         self._filter_text = ""
         self._requests_expanded = False
         self._request_names = set()
@@ -99,20 +100,36 @@ class ChatSidebar:
         header = Gtk.Box(visible=True)
         add_css_class(header, "sd-chat-section")
         header.append(Gtk.Label(label=_("Rooms You're In"), xalign=0, hexpand=True, visible=True))
-        all_rooms = Gtk.Button(visible=True, action_name="app.room-list", tooltip_text=_("All Rooms"))
-        all_rooms_content = Gtk.Box(spacing=4, visible=True)
-        all_rooms_content.append(Gtk.Image(icon_name="sd-globe-symbolic", visible=True))
-        all_rooms_content.append(Gtk.Label(label=_("All Rooms"), visible=True))
-        all_rooms.set_child(all_rooms_content)
-        add_css_class(all_rooms, "flat")
-        add_css_class(all_rooms, "sd-link-button")
-        header.append(all_rooms)
         lists.append(header)
+        self.joined_header = header
 
         self.rooms_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, visible=True)
         add_css_class(self.rooms_list, "sd-chat-list")
         self.rooms_list.connect("row-activated", self.on_row_activated)
         lists.append(self.rooms_list)
+
+        # D-356: every room of the server below the ones you're in, filtered by the field above.
+        # One click enters the room, and it shows big on the right
+        header = Gtk.Box(visible=True)
+        add_css_class(header, "sd-chat-section")
+        add_css_class(header, "sd-chat-all-rooms")
+        header.append(Gtk.Label(label=_("All Rooms"), xalign=0, hexpand=True, visible=True))
+        self.directory_count = Gtk.Label(visible=True)
+        add_css_class(self.directory_count, "sd-t2")
+        header.append(self.directory_count)
+        lists.append(header)
+
+        self.directory_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, visible=True)
+        add_css_class(self.directory_list, "sd-chat-list")
+        self.directory_list.set_filter_func(self._directory_filter)
+        self.directory_list.connect("row-activated", self.on_directory_row_activated)
+        lists.append(self.directory_list)
+
+        self.directory_hint = Gtk.Label(xalign=0, wrap=True, visible=False, margin_start=16, margin_end=12,
+                                        margin_top=4)
+        add_css_class(self.directory_hint, "sd-t2")
+        add_css_class(self.directory_hint, "sd-small")
+        lists.append(self.directory_hint)
 
         rooms_side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         rooms_side.append(Gtk.ScrolledWindow(child=lists, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
@@ -175,7 +192,8 @@ class ChatSidebar:
                 tab.widget.connect(signal_name, self.on_pages_changed)
 
         self.widget.connect("map", self.on_map)
-        events.connect("show-room", lambda *_args: self.hide_directory() if self.directory_mode else None)
+        events.connect("room-list", self.on_room_list)
+        events.connect("server-disconnect", self.on_server_disconnect)
         self.widget.connect("unmap", self.on_unmap)
 
     # Placement #
@@ -201,6 +219,7 @@ class ChatSidebar:
 
         if page_id == "chatrooms":
             self.update_directory()
+            self.request_room_list()
 
         if self.side_stack.get_visible_child_name() != page_id:
             self.side_stack.set_visible_child_name(page_id)
@@ -227,112 +246,190 @@ class ChatSidebar:
         GLib.idle_add(self._refresh_idle)
         GLib.idle_add(self.update_directory)
 
-    # All Rooms, on the right (D-335) #
+    # All Rooms, on the left (D-356) #
 
-    def _ensure_directory(self):
-        """The room list of Nicotine+'s «All Rooms» dialog moves into the Chat: big, on the right,
-        where the room would be."""
+    def request_room_list(self, force=False):
 
-        if self.directory is not None:
-            return True
+        now = time.monotonic()
 
-        room_list = getattr(self.window.application, "room_list", None)
+        if not force and now - self._room_list_requested < 60:
+            return
 
-        if room_list is None:
-            return False
+        if core.users.login_status == UserStatus.OFFLINE:
+            return
 
-        container = room_list.container
-        parent = container.get_parent()
+        self._room_list_requested = now
+        core.chatrooms.request_room_list()
 
-        if parent is not None:
-            parent.remove(container)
+    def on_room_list(self, msg):
 
-        container.set_vexpand(True)
-        self._restyle_directory_placeholder(container)
-        room_list.sd_embedded = True
-        room_list.create_room_button.set_visible(False)       # «New Private Room» is on the left
-        room_list.room_invitations_toggle.get_parent().set_visible(False)  # In Settings › Chat
+        rooms = {}
 
-        self.directory = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=False,
-                                 margin_start=12, margin_end=12, margin_bottom=12)
-        add_css_class(self.directory, "sd-card")
-        add_css_class(self.directory, "sd-room-directory")
+        for room_list, is_private in ((msg.rooms, False), (msg.rooms_owner, True), (msg.rooms_member, True)):
+            for room_stats in room_list:
+                rooms[room_stats.name] = (room_stats.num_users, room_stats.name, is_private)
 
-        header = Gtk.Box(spacing=8, margin_start=16, margin_end=16, margin_top=12, visible=True)
-        title = Gtk.Label(label=_("All Rooms"), xalign=0, visible=True)
-        add_css_class(title, "sd-subtitle")
-        header.append(title)
-        hint = Gtk.Label(label=_("Double-click a room to enter it"), xalign=0, hexpand=True, visible=True)
-        add_css_class(hint, "sd-t2")
-        add_css_class(hint, "sd-small")
-        header.append(hint)
-        self.directory.append(header)
-        self.directory.append(container)
+        self.server_rooms = sorted(rooms.values(), key=lambda item: (-item[0], item[1].lower()))
+        self._fill_directory()
+        self._fill_suggestions()
 
-        self._rows_boxes["chatrooms"].append(self.directory)
-        return True
+    def on_server_disconnect(self, *_args):
+        self._room_list_requested = 0
 
-    @staticmethod
-    def _restyle_directory_placeholder(widget):
-        """The empty list had Nicotine+'s 128 px icon and big title; the same empty state as the
-        other sections instead (D-299, D-332)."""
+    def _fill_directory(self):
 
-        child = widget.get_first_child()
+        list_box = self.directory_list
 
-        while child is not None:
-            if isinstance(child, Gtk.Image) and child.get_pixel_size() == 128:
-                child.set_from_icon_name("sd-chat-symbolic")
-                child.set_pixel_size(-1)
-                child.remove_css_class("dim-label")
-                add_css_class(child, "sd-empty-icon")
+        while (row := list_box.get_first_child()) is not None:
+            list_box.remove(row)
 
-                parent = child.get_parent()
-                parent.set_spacing(8)
-                labels = parent.get_last_child()
-                labels.set_spacing(4)
-                title = labels.get_first_child()
-                title.remove_css_class("title-1")
-                add_css_class(title, "sd-empty-title")
-                add_css_class(labels.get_last_child(), "sd-empty-text")
-                return True
+        for num_users, room_name, is_private in self.server_rooms:
+            row = Gtk.ListBoxRow(visible=True)
+            row.sd_room = (room_name, is_private)
+            row.sd_search = room_name.lower()
+            box = Gtk.Box(spacing=8, visible=True)
+            box.append(Gtk.Image(icon_name="sd-myshares-symbolic" if is_private else "sd-chat-symbolic",
+                                 visible=True))
+            box.append(Gtk.Label(label=room_name, xalign=0, hexpand=True, ellipsize=3, visible=True))
+            count_label = Gtk.Label(label=humanize(num_users), visible=True,
+                                    tooltip_text=_("%s people") % humanize(num_users))
+            add_css_class(count_label, "sd-chat-count")
+            box.append(count_label)
+            row.set_child(box)
+            list_box.append(row)
 
-            if ChatSidebar._restyle_directory_placeholder(child):
-                return True
+        self._update_directory_state()
 
-            child = child.get_next_sibling()
+    def _directory_filter(self, row):
 
-        return False
+        room_name, _is_private = row.sd_room
+
+        if room_name in self.window.chatrooms.pages:
+            return False     # Already above, in «Rooms You're In»
+
+        return not self._filter_text or self._filter_text in row.sd_search
+
+    def _update_directory_state(self):
+
+        self.directory_list.invalidate_filter()
+        joined = self.window.chatrooms.pages
+        filter_text = self._filter_text
+        num_shown = sum(1 for _num_users, room_name, _is_private in self.server_rooms
+                        if room_name not in joined and (not filter_text or filter_text in room_name.lower()))
+
+        self.directory_count.set_text(humanize(num_shown) if num_shown else "")
+
+        if not self.server_rooms:
+            hint = _("The list of rooms shows up when you're connected.")
+        elif not num_shown and filter_text:
+            hint = _("There's no room with that name. Press Enter to create «%s».") % (
+                self.search_entry.get_text().strip())
+        else:
+            hint = ""
+
+        self.directory_hint.set_text(hint)
+        self.directory_hint.set_visible(bool(hint))
+
+    def on_directory_row_activated(self, _list_box, row):
+
+        room_name, is_private = row.sd_room
+        self.search_entry.set_text("")
+        core.chatrooms.show_room(room_name, is_private=is_private)
 
     def show_directory(self):
+        """«All Rooms» from elsewhere (a menu, the empty Chat): the Rooms side, with the field ready."""
 
-        self.directory_mode = True
         self.window.change_main_page(self.window.chatrooms_page)
-        self.update_directory()
+        self.request_room_list(force=True)
+        self.search_entry.grab_focus()
 
-        if self.directory is not None:
-            self.window.application.room_list.search_entry.grab_focus()
+    # Busy rooms, on the right while you're in none (D-356) #
 
-    def hide_directory(self):
-        self.directory_mode = False
-        self.update_directory()
+    def _ensure_suggestions(self):
+
+        if self.suggestions is not None:
+            return
+
+        self.suggestions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=False,
+                                   margin_start=12, margin_end=12, margin_bottom=12)
+        add_css_class(self.suggestions, "sd-card")
+        add_css_class(self.suggestions, "sd-room-suggestions")
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER,
+                          valign=Gtk.Align.CENTER, vexpand=True, margin_start=32, margin_end=32, visible=True)
+        add_css_class(content, "sd-empty-state")
+        icon = Gtk.Image(icon_name="sd-chat-symbolic", visible=True)
+        add_css_class(icon, "sd-empty-icon")
+        content.append(icon)
+        title = Gtk.Label(label=_("You're not in any room"), visible=True)
+        add_css_class(title, "sd-empty-title")
+        content.append(title)
+        self.suggestions_text = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=60,
+                                          visible=True)
+        add_css_class(self.suggestions_text, "sd-empty-text")
+        content.append(self.suggestions_text)
+
+        from pynicotine.gtkgui.sddiscover import _create_wrap_box  # pylint: disable=import-outside-toplevel
+        self.suggestions_chips = _create_wrap_box()
+        self.suggestions_chips.set_halign(Gtk.Align.CENTER)
+        self.suggestions_chips.set_hexpand(False)
+        self.suggestions_chips.set_margin_top(8)
+        self.suggestions_chips.set_size_request(-1, -1)
+        content.append(self.suggestions_chips)
+
+        self.suggestions.append(Gtk.ScrolledWindow(child=content, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                                   vexpand=True, visible=True))
+        self._rows_boxes["chatrooms"].append(self.suggestions)
+        self._fill_suggestions()
+
+    def _fill_suggestions(self):
+
+        if self.suggestions is None:
+            return
+
+        chips = self.suggestions_chips
+
+        while (chip := chips.get_first_child()) is not None:
+            chips.remove(chip)
+
+        public_rooms = [item for item in self.server_rooms if not item[2]][:12]
+
+        if public_rooms:
+            self.suggestions_text.set_text(
+                _("Pick one from the list on the left, or enter one of the busiest rooms right now:"))
+        else:
+            self.suggestions_text.set_text(
+                _("Pick one from the list on the left, or write a name in the field to create a room."))
+
+        for num_users, room_name, _is_private in public_rooms:
+            content = Gtk.Box(spacing=6, visible=True)
+            content.append(Gtk.Label(label=room_name, visible=True))
+            count_label = Gtk.Label(label=humanize(num_users), visible=True)
+            add_css_class(count_label, "sd-t2")
+            content.append(count_label)
+            chip = Gtk.Button(child=content, visible=True, tooltip_text=_("Enter the room"))
+            add_css_class(chip, "sd-chip")
+            chip.connect("clicked", self.on_suggestion_clicked, room_name)
+            chips.append(chip)
+
+        chips.set_visible(bool(public_rooms))
+
+    @staticmethod
+    def on_suggestion_clicked(_button, room_name):
+        core.chatrooms.show_room(room_name)
 
     def update_directory(self):
 
         no_rooms = self.window.chatrooms.get_n_pages() <= 0
-        show = self.directory_mode or no_rooms
 
-        if not show and self.directory is None:
-            return False
+        if no_rooms:
+            self._ensure_suggestions()
 
-        if not self._ensure_directory():
-            return False
+        if self.suggestions is not None:
+            self.suggestions.set_visible(no_rooms)
 
-        if show and not self.directory.get_visible():
-            core.chatrooms.request_room_list()
-
-        self.directory.set_visible(show)
-        self.window.chatrooms_paned.set_visible(not show)
-
+        self.window.chatrooms_paned.set_visible(not no_rooms)
+        self._update_directory_state()
         return False
 
     def _refresh_idle(self):
@@ -420,6 +517,7 @@ class ChatSidebar:
                 users[1:1] = requests
 
         self._fill(self.rooms_list, ("room",), rooms, current)
+        self.joined_header.set_visible(bool(rooms))
         self._fill(self.private_list, ("user", "requests"), users, current)
         self._request_names = {name for _kind, name, _value, _page in requests}
 
@@ -706,7 +804,6 @@ class ChatSidebar:
             self.refresh()
 
         elif kind == "room":
-            self.hide_directory()
             core.chatrooms.show_room(name)
         else:
             core.privatechat.show_user(name)
@@ -716,6 +813,7 @@ class ChatSidebar:
     def on_search_changed(self, entry):
         self._filter_text = entry.get_text().strip().lower()
         self.refresh()
+        self._update_directory_state()
 
     def on_search_activate(self, entry):
         """Opens a conversation, or enters a room, with the name in the field."""

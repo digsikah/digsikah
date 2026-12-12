@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 12:43+0000\n"
+"POT-Creation-Date: 2026-12-12 12:47+0000\n"
 "PO-Revision-Date: 2026-09-21 04:52+0000\n"
 "Last-Translator: Ignacio Castillo Álvarez <carecoin@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/nicotine-plus/nicotine-plus/es/>\n"
@@ -938,7 +938,7 @@ msgstr "%s se unió a la sala"
 msgid "%s left the room"
 msgstr "%s abandonó la sala"
 
-#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:523
+#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:621
 msgid "All Public Rooms"
 msgstr "Todas las salas públicas"
 
@@ -1201,7 +1201,7 @@ msgstr "Vetar"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: pynicotine/gtkgui/dialogs/chathistory.py:41 pynicotine/gtkgui/sdchat.py:136
+#: pynicotine/gtkgui/dialogs/chathistory.py:41 pynicotine/gtkgui/sdchat.py:153
 msgid "Chat History"
 msgstr "Historial del chat"
 
@@ -2391,8 +2391,7 @@ msgid "Pick a File Name for Config Backup"
 msgstr ""
 "Elija un nombre de archivo para la copia de seguridad de la configuración"
 
-#: pynicotine/gtkgui/dialogs/roomlist.py:41 pynicotine/gtkgui/sdchat.py:102
-#: pynicotine/gtkgui/sdchat.py:105 pynicotine/gtkgui/sdchat.py:262
+#: pynicotine/gtkgui/dialogs/roomlist.py:41 pynicotine/gtkgui/sdchat.py:116
 #: pynicotine/gtkgui/sdchrome.py:578
 msgid "All Rooms"
 msgstr "Todas las salas"
@@ -4104,88 +4103,122 @@ msgstr "%(user)s comparte %(num)s archivos: subidas denegadas"
 msgid "%s · open their card"
 msgstr "%s · abrir su ficha"
 
-#: pynicotine/gtkgui/sdchat.py:66 pynicotine/gtkgui/sdchrome.py:39
+#: pynicotine/gtkgui/sdchat.py:67 pynicotine/gtkgui/sdchrome.py:39
 msgid "Messages"
 msgstr "Mensajes"
 
-#: pynicotine/gtkgui/sdchat.py:66 pynicotine/gtkgui/sdchrome.py:39
+#: pynicotine/gtkgui/sdchat.py:67 pynicotine/gtkgui/sdchrome.py:39
 msgid "Rooms"
 msgstr "Salas"
 
-#: pynicotine/gtkgui/sdchat.py:101
+#: pynicotine/gtkgui/sdchat.py:102
 msgid "Rooms You're In"
 msgstr "Salas en las que estás"
 
-#: pynicotine/gtkgui/sdchat.py:124 pynicotine/gtkgui/sdchat.py:742
+#: pynicotine/gtkgui/sdchat.py:141 pynicotine/gtkgui/sdchat.py:840
 msgid "New Private Room"
 msgstr "Nueva sala privada"
 
-#: pynicotine/gtkgui/sdchat.py:135
+#: pynicotine/gtkgui/sdchat.py:152
 msgid "Conversations"
 msgstr "Conversaciones"
 
-#: pynicotine/gtkgui/sdchat.py:139 pynicotine/gtkgui/sdprofile.py:538
+#: pynicotine/gtkgui/sdchat.py:156 pynicotine/gtkgui/sdprofile.py:538
 msgid "History"
 msgstr "Historial"
 
-#: pynicotine/gtkgui/sdchat.py:209
+#: pynicotine/gtkgui/sdchat.py:228
 msgid "Search people"
 msgstr "Buscar personas"
 
-#: pynicotine/gtkgui/sdchat.py:209
+#: pynicotine/gtkgui/sdchat.py:228
 msgid "Search rooms"
 msgstr "Buscar salas"
 
-#: pynicotine/gtkgui/sdchat.py:265
-msgid "Double-click a room to enter it"
-msgstr "Haz doble clic en una sala para entrar"
+#: pynicotine/gtkgui/sdchat.py:295
+#, python-format
+msgid "%s people"
+msgstr "%s personas"
 
-#: pynicotine/gtkgui/sdchat.py:506
+#: pynicotine/gtkgui/sdchat.py:323
+msgid "The list of rooms shows up when you're connected."
+msgstr "La lista de salas aparece cuando estás conectado."
+
+#: pynicotine/gtkgui/sdchat.py:325
+#, python-format
+msgid "There's no room with that name. Press Enter to create «%s»."
+msgstr "No hay ninguna sala con ese nombre. Pulsa Intro para crear «%s»."
+
+#: pynicotine/gtkgui/sdchat.py:364 pynicotine/gtkgui/sdchrome.py:513
+msgid "You're not in any room"
+msgstr "No estás en ninguna sala"
+
+#: pynicotine/gtkgui/sdchat.py:399
+msgid ""
+"Pick one from the list on the left, or enter one of the busiest rooms right "
+"now:"
+msgstr ""
+"Elige una de la lista de la izquierda, o entra en una de las salas con más "
+"gente ahora mismo:"
+
+#: pynicotine/gtkgui/sdchat.py:402
+msgid ""
+"Pick one from the list on the left, or write a name in the field to create a "
+"room."
+msgstr ""
+"Elige una de la lista de la izquierda, o escribe un nombre en el campo para "
+"crear una sala."
+
+#: pynicotine/gtkgui/sdchat.py:410
+msgid "Enter the room"
+msgstr "Entra en la sala"
+
+#: pynicotine/gtkgui/sdchat.py:604
 msgid "Message Requests"
 msgstr "Solicitudes de mensaje"
 
-#: pynicotine/gtkgui/sdchat.py:529
+#: pynicotine/gtkgui/sdchat.py:627
 msgid "Muted Room"
 msgstr "Sala silenciada"
 
-#: pynicotine/gtkgui/sdchat.py:532
+#: pynicotine/gtkgui/sdchat.py:630
 msgid "Someone wrote your name"
 msgstr "Alguien ha escrito tu nombre"
 
-#: pynicotine/gtkgui/sdchat.py:570 pynicotine/gtkgui/sdchat.py:819
+#: pynicotine/gtkgui/sdchat.py:668 pynicotine/gtkgui/sdchat.py:917
 msgid "Leave Room"
 msgstr "Salir de la sala"
 
-#: pynicotine/gtkgui/sdchat.py:573 pynicotine/gtkgui/sdchat.py:657
+#: pynicotine/gtkgui/sdchat.py:671 pynicotine/gtkgui/sdchat.py:755
 msgid "Close Conversation"
 msgstr "Cerrar la conversación"
 
-#: pynicotine/gtkgui/sdchat.py:610
+#: pynicotine/gtkgui/sdchat.py:708
 #, python-format
 msgid "You: %s"
 msgstr "Tú: %s"
 
-#: pynicotine/gtkgui/sdchat.py:743
+#: pynicotine/gtkgui/sdchat.py:841
 msgid "Only the people you add can enter a private room. Give it a name:"
 msgstr "Solo puede entrar la gente que añadas. Ponle un nombre:"
 
-#: pynicotine/gtkgui/sdchat.py:744 pynicotine/gtkgui/sdgroups.py:179
+#: pynicotine/gtkgui/sdchat.py:842 pynicotine/gtkgui/sdgroups.py:179
 msgid "_Create"
 msgstr "_Crear"
 
-#: pynicotine/gtkgui/sdchat.py:769
+#: pynicotine/gtkgui/sdchat.py:867
 msgid "View Profile"
 msgstr "Ver perfil"
 
-#: pynicotine/gtkgui/sdchat.py:807
+#: pynicotine/gtkgui/sdchat.py:905
 msgid "Unmute Room"
 msgstr "Dejar de silenciar"
 
-#: pynicotine/gtkgui/sdchat.py:807
+#: pynicotine/gtkgui/sdchat.py:905
 msgid "Mute Room"
 msgstr "Silenciar la sala"
 
-#: pynicotine/gtkgui/sdchat.py:817
+#: pynicotine/gtkgui/sdchat.py:915
 msgid "Join Again When Opening"
 msgstr "Volver a entrar al abrir"
 
@@ -4322,10 +4355,6 @@ msgid ""
 msgstr ""
 "Puedes seguir a alguien desde el chat, los resultados de búsqueda o su "
 "perfil."
-
-#: pynicotine/gtkgui/sdchrome.py:513
-msgid "You're not in any room"
-msgstr "No estás en ninguna sala"
 
 #: pynicotine/gtkgui/sdchrome.py:514
 msgid "Join one from «All Rooms» on the left, or create a private room."
@@ -14447,6 +14476,9 @@ msgstr "_Regalar privilegios…"
 #: pynicotine/gtkgui/ui/userinfo.ui:737
 msgid "_Refresh Profile"
 msgstr "_Actualizar el perfil"
+
+#~ msgid "Double-click a room to enter it"
+#~ msgstr "Haz doble clic en una sala para entrar"
 
 #, python-format
 #~ msgid "From the genre tag of the files. %s %% without a tag."
