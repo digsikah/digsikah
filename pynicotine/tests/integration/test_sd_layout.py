@@ -18,7 +18,7 @@ CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
 SCALES = (1.0, 1.25)
 MIN_WINDOW_WIDTH = 640
 # Being redone (D-379, D-380): take them out of here when their bars fit in a narrow window
-NARROW_PENDING = {"users", "myshares"}
+NARROW_PENDING = set()
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
 

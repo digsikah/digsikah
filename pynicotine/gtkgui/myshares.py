@@ -27,6 +27,7 @@ from pynicotine.accessrequests import GrantDuration
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
@@ -173,6 +174,10 @@ class MyShares:
     def __init__(self, window):
 
         self.window = window
+        self.is_compact = False     # window under 1008 px (D-401)
+        self._compact_changing = False
+        self.compact_labels = []
+        self.access_columns = []
         self.page = window.myshares_ui.page
         self.page.id = "myshares"
         self.toolbar = window.myshares_ui.toolbar
@@ -246,7 +251,8 @@ class MyShares:
 
         # The folder tools only do something in «Files and Locks»
         self.files_tools = files_tools = Gtk.Box(spacing=12, hexpand=True)
-        top_bar.append(files_tools)
+        # D-401: the tools don't set the window's minimum width (Snap, half a screen)
+        top_bar.append(sdlayout.shrinkable(files_tools))
         files_tools.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_top=6, margin_bottom=6))
 
         # W-Comparticions (D-301): the shared folder you're in, and «Add Folder». The folder button opens
@@ -274,6 +280,9 @@ class MyShares:
 
         root_content = self._icon_and_label("sd-folder-symbolic", "")
         self.root_label = root_content.get_last_child()
+        self.root_label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+        self.root_label.set_max_width_chars(24)
+        self.root_label.set_width_chars(10)
         root_content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic"))
         self.root_button = Gtk.MenuButton(child=root_content, tooltip_text=_("Shared folder"))
         self.root_button.set_create_popup_func(self._update_root_menu)
@@ -290,6 +299,9 @@ class MyShares:
         preview_button = Gtk.Button(child=self._icon_and_label("sd-eye-symbolic", _("See it as…")))
         preview_button.connect("clicked", self.on_preview_clicked)
         files_tools.append(preview_button)
+        self.compact_labels += [(self.root_button, self.root_label),
+                                (add_folder_button, add_folder_button.get_child().get_last_child()),
+                                (preview_button, preview_button.get_child().get_last_child())]
 
         watch_box = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END)
         watch_dot = Gtk.Box(valign=Gtk.Align.CENTER)
@@ -298,6 +310,8 @@ class MyShares:
         self.watch_label = _label(_("Automatic rescan"), css_classes=("dim-label",))
         watch_box.append(self.watch_label)
         files_tools.append(watch_box)
+        self.compact_labels.append((watch_box, self.watch_label))
+        sdlayout.connect_compact(self.on_compact_changed)
 
         for container in (top_bar, files_tools):
             child = container.get_first_child()
@@ -512,6 +526,9 @@ class MyShares:
         self.action_bar = Gtk.Box(spacing=6)
         self.action_bar.add_css_class("toolbar")
         self.action_bar.add_css_class("sd-lock-bar")
+        self.compact_labels += [(None, lock_label),
+                                (self.permission_button, self.permission_button.get_child().get_last_child()),
+                                (self.group_button, self.group_button.get_child().get_last_child())]
         spacer = Gtk.Box(hexpand=True)
 
         for widget in (self.selection_label, spacer, lock_label, self.permission_button, self.group_button,
@@ -554,7 +571,7 @@ class MyShares:
             "sd-eye-off-symbolic", _("They don't see anything here"),
             _("Everything in this folder is hidden from this person.")), "empty-preview")
         right_box.append(self.file_list_stack)
-        right_box.append(self.action_bar)
+        right_box.append(sdlayout.shrinkable(self.action_bar))
         paned.set_end_child(right_box)
 
         self.folder_paths = []
@@ -1076,7 +1093,10 @@ class MyShares:
     def on_tree_toggled(self, button):
 
         is_visible = button.get_active()
-        config.sections["souldigger"]["myshares_show_tree"] = is_visible
+
+        if not self._compact_changing:
+            config.sections["souldigger"]["myshares_show_tree"] = is_visible
+
         self.tree_card.set_visible(is_visible)
 
     def _update_nav_buttons(self):
@@ -1638,8 +1658,9 @@ class MyShares:
             _label(_("How"), css_classes=("dim-label",)), _label(_("Expiry"), css_classes=("dim-label",)),
             None, header=True))
         self.access_header.append(Gtk.Separator())
-        box.append(self.access_header)
-        box.append(Gtk.ScrolledWindow(child=self.access_list, vexpand=True))
+        box.append(sdlayout.shrinkable(self.access_header))
+        box.append(Gtk.ScrolledWindow(child=self.access_list, vexpand=True,
+                                      hscrollbar_policy=Gtk.PolicyType.EXTERNAL))
         box.append(Gtk.Separator())
         box.append(note)
         return outer
@@ -1662,17 +1683,14 @@ class MyShares:
         self.refresh_access()
         self.refresh_files()
 
-    @staticmethod
-    def _access_row_box(person, items, how, expiry, button, header=False):
+    def _access_row_box(self, person, items, how, expiry, button, header=False):
 
         row_box = Gtk.Box(spacing=12, margin_start=12, margin_end=12,
                           margin_top=4 if header else 6, margin_bottom=4 if header else 6)
-        # Narrow enough for the window at 1100 px (the columns made it 1216 px wide)
-        person.set_size_request(160, -1)
         items.set_hexpand(True)
-        items.set_size_request(200, -1)
-        how.set_size_request(180, -1)
-        expiry.set_size_request(160, -1)
+        columns = (person, items, how, expiry)
+        self.access_columns.append(columns)
+        self._size_access_columns(columns)
 
         for widget in (person, items, how, expiry):
             row_box.append(widget)
@@ -1687,6 +1705,40 @@ class MyShares:
 
         row_box.append(end)
         return row_box
+
+    def _size_access_columns(self, columns):
+        """Narrow enough for the window at 1100 px (the columns made it 1216 px wide). In a narrow window
+        (D-401), «How» goes away (the card of the person says it) and the others get narrower."""
+
+        person, items, how, expiry = columns
+        person.set_size_request(120 if self.is_compact else 160, -1)
+        items.set_size_request(160 if self.is_compact else 200, -1)
+        how.set_size_request(180, -1)
+        how.set_visible(not self.is_compact)
+        expiry.set_size_request(120 if self.is_compact else 160, -1)
+
+    def on_compact_changed(self, is_compact):
+        """D-401: under 1008 px the buttons keep their icon (the name goes to the tooltip), as a CommandBar."""
+
+        self.is_compact = is_compact
+
+        for button, label in self.compact_labels:
+            label.set_visible(not is_compact)
+
+            if button is self.root_button:
+                continue  # its tooltip already says what it is
+
+            if button is not None:
+                button.set_tooltip_text(label.get_label() if is_compact else None)
+
+        for columns in self.access_columns:
+            self._size_access_columns(columns)
+
+        # As File Explorer in a narrow window: the tree hides by itself (the button shows it again), and
+        # comes back as you left it when there's room
+        self._compact_changing = True
+        self.tree_button.set_active(not is_compact and config.sections["souldigger"].get("myshares_show_tree", True))
+        self._compact_changing = False
 
     @staticmethod
     def _avatar(username, large=False, valign=Gtk.Align.CENTER):
@@ -1713,6 +1765,7 @@ class MyShares:
             return
 
         _clear(self.access_list)
+        del self.access_columns[1:]  # the first ones are the column titles
         database = _get_database()
 
         # One row per person and way of access (D-018 mockup): the things are joined
