@@ -27,6 +27,11 @@ class Clamp(Gtk.Widget):
         from pynicotine.gtkgui.widgets.theme import get_ui_scale
         return int(self.maximum * get_ui_scale())
 
+    def do_get_request_mode(self):
+        # Without it GTK takes the clamp as constant size, keeps the height measured for another width and
+        # cuts the end of long pages (D-410; Víctor, 12-12: the last card of Settings touched the bottom edge)
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
+
     def do_measure(self, orientation, for_size):
 
         if orientation == Gtk.Orientation.HORIZONTAL:
