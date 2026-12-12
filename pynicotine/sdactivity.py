@@ -15,6 +15,7 @@ import time
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.notifications import make_target
 
 # Kinds of things, and whether they pop up in Windows by default (W-Avisos)
 KIND_DEFAULTS = {
@@ -138,7 +139,7 @@ class Activity:
         names = [item["name"] or os.path.basename(item["path"]) for item in db.get_access_request_items(request_id)]
         core.notifications.show_notification(
             _("Wants «%s»") % ", ".join(names) if names else "",
-            title=_("%s asks you for access") % request["username"])
+            title=_("%s asks you for access") % request["username"], target=make_target("requests"))
 
     def _wish_found(self, query):
 
@@ -147,7 +148,7 @@ class Activity:
         self.add("wish", query=query, users=num_users)
 
         if is_kind_enabled("wish") and not is_do_not_disturb():
-            core.notifications.show_notification(query, title=_("Wish Found"))
+            core.notifications.show_notification(query, title=_("Wish Found"), target=make_target("wishes"))
 
     def _wish_downloaded(self, query):
 
@@ -199,6 +200,7 @@ class Activity:
         self.add("leech", user=username, files=num_files, minimum=minimum)
 
         if is_kind_enabled("leech") and not is_do_not_disturb():
-            core.notifications.show_upload_notification(
+            # A denied upload isn't in Uploads: their card, where you can let them through or ban them
+            core.notifications.show_notification(
                 _("%(user)s only shares %(num)s files: uploads denied") % {"user": username, "num": num_files},
-                title=_("Leecher Blocked"))
+                title=_("Leecher Blocked"), target=make_target("person", username))

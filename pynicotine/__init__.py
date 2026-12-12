@@ -212,6 +212,9 @@ def run():
         exit_code = application.run(gui_argv, hidden, ci_mode, isolated_mode, multi_instance)
 
         if exit_code is not None:
+            # Souldigger (D-389): «Restart Now», once everything is saved and the window is gone
+            from pynicotine import sdrestart
+            sdrestart.relaunch()
             return exit_code
 
     # Run without a GUI

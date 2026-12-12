@@ -36,6 +36,10 @@ class I18nTest(TestCase):
         from pynicotine.i18n import OFFERED_LANGUAGES
 
         for language, _name in OFFERED_LANGUAGES:
+            if language == "en":
+                # English is the source text itself (D-389)
+                continue
+
             po_path = os.path.join(BASE_PATH, "po", f"{language}.po")
             output = subprocess.check_output(
                 ["msgfmt", "--statistics", po_path, "-o", "/dev/null"], stderr=subprocess.STDOUT, text=True)
@@ -54,8 +58,22 @@ class I18nTest(TestCase):
         for language, _name in OFFERED_LANGUAGES:
             self.assertEqual(get_offered_language(language), language)
 
-        for language in ("", "en", "es_CL", "pt_BR", "nl", "zh_CN"):
+        for language in ("", "es_CL", "pt_BR", "nl", "zh_CN"):
             self.assertEqual(get_offered_language(language), DEFAULT_LANGUAGE)
+
+        self.assertEqual(DEFAULT_LANGUAGE, "en")
+
+    def test_first_language_follows_the_system(self):
+        """Souldigger (D-389): the first time, the language of Windows if we offer it, otherwise English."""
+
+        from pynicotine.i18n import match_offered_language
+
+        for system_language, expected in (
+            ("ca_ES", "ca"), ("ca", "ca"), ("es_MX", "es_ES"), ("es-ES", "es_ES"), ("de_AT", "de"),
+            ("fr_CA.UTF-8", "fr"), ("it_IT", "it"), ("en_US", "en"), ("en_GB", "en"), ("pt_BR", "en"),
+            ("nl_NL", "en"), ("", "en"), (None, "en")
+        ):
+            self.assertEqual(match_offered_language(system_language), expected, system_language)
 
     def test_language_lists_only_offer_complete_languages(self):
         """Souldigger (D-296): no language list shows the ~20 languages inherited from Nicotine+.
@@ -101,8 +119,14 @@ class I18nTest(TestCase):
         offending = []
 
         for language, _name in OFFERED_LANGUAGES:
-            for entry in self._read_po_entries(os.path.join(BASE_PATH, "po", f"{language}.po")):
+            # English (D-389) is the source text itself: the texts of any .po, with their msgid as the translation
+            po_language = "ca" if language == "en" else language
+
+            for entry in self._read_po_entries(os.path.join(BASE_PATH, "po", f"{po_language}.po")):
                 sources, msgid, msgstr = entry
+
+                if language == "en":
+                    msgstr = msgid
 
                 if "Nicotine" not in msgstr:
                     continue

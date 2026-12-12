@@ -28,6 +28,7 @@ import pynicotine
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.notifications import make_target
 
 SOULDIGGER_VERSION = pynicotine.__version__
 REPOSITORY = "kenjii91/nicotine-plus"
@@ -510,4 +511,5 @@ class Privacy:
 
         if is_kind_enabled("version") and not is_do_not_disturb() and core.notifications is not None:
             core.notifications.show_notification(
-                _("Souldigger %s is out. It doesn't install by itself.") % tag_name, title=_("New Version"))
+                _("Souldigger %s is out. It doesn't install by itself.") % tag_name, title=_("New Version"),
+                target=make_target("url", url))

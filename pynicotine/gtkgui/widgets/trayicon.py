@@ -936,8 +936,12 @@ class Win32Implementation(BaseImplementation):
         self._notify_id.sz_info_title = truncate_string_byte(title, byte_limit=63, ellipsize=True)
         self._notify_id.sz_info = truncate_string_byte(message, byte_limit=255, ellipsize=True)
 
-        self._click_action = click_action.replace("app.", "") if click_action else None
-        self._click_action_target = GLib.Variant.new_string(click_action_target) if click_action_target else None
+        if title or message:
+            # Souldigger (D-388): only a new notification changes what a click does. Updating the icon or the
+            # tooltip (status, transfers) used to forget it, so a click on «X is downloading» did nothing
+            self._click_action = click_action.replace("app.", "") if click_action else None
+            self._click_action_target = (
+                GLib.Variant.new_string(click_action_target) if click_action_target else None)
 
         windll.shell32.Shell_NotifyIconW(notify_action, byref(self._notify_id))
 
@@ -1049,6 +1053,10 @@ class Win32Implementation(BaseImplementation):
                     # Notification was clicked, perform action
                     self.application.lookup_action(self._click_action).activate(self._click_action_target)
                     self._click_action = self._click_action_target = None
+
+                elif l_param == self.NIN_BALLOONUSERCLICK:
+                    # Souldigger (D-388): a click never goes nowhere, at least the window comes up
+                    self.activate_callback()
 
                 if not config.sections["ui"]["trayicon"]:
                     # Notification dismissed, but user has disabled tray icon

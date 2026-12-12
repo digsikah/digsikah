@@ -61,6 +61,28 @@ def accent_labels():
     }
 
 
+def ask_to_restart(application):
+    """D-389: an option that only works after restarting asks for it, as Windows 11 does."""
+
+    from pynicotine.gtkgui.widgets.dialogs import OptionDialog  # pylint: disable=import-outside-toplevel
+
+    def on_response(_dialog, response_id, _data):
+
+        if response_id == "restart":
+            from pynicotine import sdrestart  # pylint: disable=import-outside-toplevel
+            sdrestart.request()
+            core.quit()
+
+    OptionDialog(
+        application=application,
+        title=_("Restart Souldigger?"),
+        message=_("Souldigger needs to restart to use the new language. Your downloads and uploads will "
+                  "carry on where they were."),
+        buttons=[("cancel", _("_Later")), ("restart", _("_Restart Now"))],
+        callback=on_response
+    ).present()
+
+
 class Row:
     """One option: a title, a line that explains it, and its control."""
 
@@ -401,8 +423,8 @@ class SouldiggerSettings:
                 _("Connects and shares without opening the window. If you open it yourself, it shows as usual"),
                 "ui", "startup_hidden"),
             *([group(_("Language")),
-               Row("choice", _("Language"), _("You need to restart the program"), "ui", "language",
-                   options=languages)] if len(languages) > 1 else []),
+               Row("choice", _("Language"), _("Souldigger restarts to change it"), "ui", "language",
+                   options=languages, apply=lambda: ask_to_restart(self.application))] if len(languages) > 1 else []),
             group(_("Updates")),
             Row("switch", _("Check for new versions"),
                 _("Once a day, on GitHub. It only tells you: it doesn't download or install anything unless you "

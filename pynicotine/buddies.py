@@ -11,6 +11,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
+from pynicotine.notifications import make_target
 from pynicotine.slskmessages import (
     GetUserStatus,
     Login,
@@ -302,4 +303,5 @@ class Buddies:
             status_text = _("%(user)s is offline")
 
         log.add(status_text, {"user": username})
-        core.notifications.show_notification(status_text % {"user": username}, title=_("Buddy Status"))
+        core.notifications.show_notification(status_text % {"user": username}, title=_("Buddy Status"),
+                                             target=make_target("person", username))

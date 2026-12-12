@@ -17,6 +17,8 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
+from pynicotine.notifications import make_target
+from pynicotine.notifications import parse_target
 from pynicotine.privatechat import MessageTarget
 from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import UserStatus
@@ -190,6 +192,7 @@ class Application:
             ("private-chat-notification-activated", self.on_private_chat_notification_activated, "s", True),
             ("search-notification-activated", self.on_search_notification_activated, "s", True),
             ("upload-notification-activated", self.on_uploads, None, True),
+            ("sd-notification-activated", self.on_sd_notification_activated, "s", True),
 
             # Help
             ("keyboard-shortcuts", self.on_keyboard_shortcuts, None, True),
@@ -462,7 +465,12 @@ class Application:
 
     # Notifications #
 
-    def _show_notification(self, message, title=None, action=None, action_target=None, high_priority=False):
+    def _show_notification(self, message, title=None, action=None, action_target=None, high_priority=False,
+                           target=None):
+
+        if target and not action:
+            # Souldigger (D-388): every notification takes you somewhere when clicked
+            action, action_target = "app.sd-notification-activated", target
 
         if config.sections["notifications"].get("sd_dnd"):
             # Souldigger: «Do Not Disturb», it waits in the bell (W-Avisos)
@@ -538,7 +546,12 @@ class Application:
             high_priority=True
         )
 
-    def _show_upload_notification(self, message, title=None):
+    def _show_upload_notification(self, message, title=None, username=None):
+
+        if username:
+            # Someone is downloading from you: Uploads, on that person's rows (D-388)
+            self._show_notification(message, title, target=make_target("uploads", username))
+            return
 
         self._show_notification(
             message, title, action="app.upload-notification-activated"
@@ -940,6 +953,51 @@ class Application:
 
         search_token = int(search_token_variant.get_string())
         core.search.show_search(search_token)
+
+    def on_sd_notification_activated(self, _action, target_variant):
+
+        self.activate()
+        self._open_notification_target(target_variant.get_string())
+
+    def _open_notification_target(self, target):
+        """Souldigger (D-388): the place each kind of notification leads to."""
+
+        place, argument = parse_target(target)
+        window = self.window
+
+        if place == "uploads":
+            window.change_main_page(window.uploads_page)
+
+            if argument:
+                # Their first row, selected and in sight
+                tree_view = window.uploads.tree_view
+
+                for iterator in list(tree_view.iterators.values()):
+                    if getattr(tree_view.get_row_value(iterator, "transfer_data"), "username", None) == argument:
+                        tree_view.unselect_all_rows()
+                        tree_view.select_row(iterator)
+                        break
+
+        elif place == "downloads":
+            window.change_main_page(window.downloads_page)
+
+        elif place == "person":
+            if argument and window.sd_users is not None:
+                window.sd_users.show_user(argument)
+
+        elif place == "requests":
+            window.change_main_page(window.myshares.page)
+            window.myshares.show_requests()
+
+        elif place == "wishes":
+            window.change_main_page(window.search_page)
+            window.search.show_wishes()
+
+        elif place == "url":
+            if argument.startswith("https://github.com/"):
+                open_uri(argument)
+
+        return place
 
     def on_downloads(self, *_args):
         self.activate()

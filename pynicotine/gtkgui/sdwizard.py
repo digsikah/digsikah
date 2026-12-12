@@ -204,7 +204,7 @@ class SouldiggerWizard(Dialog):
         self.language_dropdown.set_halign(Gtk.Align.START)
         self.language_dropdown.connect("notify::selected", self.on_language_changed)
         language_field = self._field(_("Language"), self.language_dropdown,
-                                     _("It changes the next time you open Souldigger"))
+                                     _("Souldigger restarts to change it"))
         language_field.set_visible(len(self.languages) > 1)
         page.append(language_field)
 
@@ -263,8 +263,13 @@ class SouldiggerWizard(Dialog):
 
         selected = self.language_dropdown.get_selected()
 
-        if 0 <= selected < len(self.languages):
+        if 0 <= selected < len(self.languages) and self.languages[selected][0] != config.sections["ui"]["language"]:
             config.sections["ui"]["language"] = self.languages[selected][0]
+            config.write_configuration()
+
+            # D-389: the assistant starts again in the new language
+            from pynicotine.gtkgui.sdsettings import ask_to_restart  # pylint: disable=import-outside-toplevel
+            ask_to_restart(self.application)
 
     def on_entry_changed(self, *_args):
         self.update_buttons()

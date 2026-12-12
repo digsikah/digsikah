@@ -42,21 +42,52 @@ LANGUAGES: tuple[tuple[str, str], ...] = (
 OFFERED_LANGUAGES: tuple[tuple[str, str], ...] = (
     ("ca", "Català"),
     ("de", "Deutsch"),
+    ("en", "English"),
     ("es_ES", "Español"),
     ("fr", "Français"),
     ("it", "Italiano")
 )
-DEFAULT_LANGUAGE = "ca"
+# D-389 (replaces D-352): English is the source language and the fallback
+DEFAULT_LANGUAGE = "en"
 
 
 def get_offered_language(language: str) -> str:
-    """The language the program uses: the one chosen if it's complete (offered), otherwise the
-    default one. «Same as the system» ("") never picks a language on its own (D-296, D-312)."""
+    """The language the program uses: the one chosen if it's complete (offered), otherwise English."""
 
     if language in {code for code, _name in OFFERED_LANGUAGES}:
         return language
 
     return DEFAULT_LANGUAGE
+
+
+def match_offered_language(system_language: str | None) -> str:
+    """The offered language closest to a system one («es_MX» → Español, «ca_ES» → Català), or English
+    (D-389)."""
+
+    codes = [code for code, _name in OFFERED_LANGUAGES]
+    system_language = (system_language or "").replace("-", "_").split(".", maxsplit=1)[0]
+
+    if system_language in codes:
+        return system_language
+
+    prefix = system_language.split("_", maxsplit=1)[0].lower()
+    return next((code for code in codes if code.split("_", maxsplit=1)[0] == prefix), DEFAULT_LANGUAGE)
+
+
+def get_system_language() -> str | None:
+    """The language of Windows (or of the desktop elsewhere), as «ca_ES»."""
+
+    if sys.platform == "win32":
+        import ctypes
+        return locale.windows_locale.get(ctypes.windll.kernel32.GetUserDefaultUILanguage())
+
+    for variable in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        value = os.environ.get(variable)
+
+        if value:
+            return value.split(":", maxsplit=1)[0]
+
+    return None
 
 
 def _set_system_language(language=None) -> None:
