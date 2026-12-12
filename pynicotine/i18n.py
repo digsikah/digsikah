@@ -49,6 +49,16 @@ OFFERED_LANGUAGES: tuple[tuple[str, str], ...] = (
 DEFAULT_LANGUAGE = "ca"
 
 
+def get_offered_language(language: str) -> str:
+    """The language the program uses: the one chosen if it's complete (offered), otherwise the
+    default one. «Same as the system» ("") never picks a language on its own (D-296, D-312)."""
+
+    if language in {code for code, _name in OFFERED_LANGUAGES}:
+        return language
+
+    return DEFAULT_LANGUAGE
+
+
 def _set_system_language(language=None) -> None:
     """Extracts the default system locale/language and applies it on systems that
     don't set the 'LC_ALL/LANGUAGE' environment variables by default (Windows,

@@ -43,6 +43,48 @@ class I18nTest(TestCase):
             self.assertNotIn("untranslated", output, f"{language}.po: {output}")
             self.assertNotIn("fuzzy", output, f"{language}.po: {output}")
 
+    def test_only_complete_languages_are_used(self):
+        """Souldigger (D-296, D-312): the program never runs in a half-translated language. «Same as
+        the system» (""), English or a language that isn't complete becomes the default one."""
+
+        from pynicotine.i18n import DEFAULT_LANGUAGE
+        from pynicotine.i18n import OFFERED_LANGUAGES
+        from pynicotine.i18n import get_offered_language
+
+        for language, _name in OFFERED_LANGUAGES:
+            self.assertEqual(get_offered_language(language), language)
+
+        for language in ("", "en", "es_CL", "pt_BR", "nl", "zh_CN"):
+            self.assertEqual(get_offered_language(language), DEFAULT_LANGUAGE)
+
+    def test_language_lists_only_offer_complete_languages(self):
+        """Souldigger (D-296): no language list shows the ~20 languages inherited from Nicotine+.
+        Only i18n.py may use LANGUAGES (all the .po files); the rest uses OFFERED_LANGUAGES."""
+
+        import ast
+
+        offending = []
+
+        for folder_path, _folders, file_names in os.walk(os.path.join(BASE_PATH, "pynicotine")):
+            for file_name in file_names:
+                file_path = os.path.join(folder_path, file_name)
+                relative_path = os.path.relpath(file_path, BASE_PATH).replace(os.sep, "/")
+
+                if (not file_name.endswith(".py") or relative_path.startswith("pynicotine/tests/")
+                        or relative_path == "pynicotine/i18n.py"):
+                    continue
+
+                with open(file_path, encoding="utf-8") as file_handle:
+                    tree = ast.parse(file_handle.read())
+
+                for node in ast.walk(tree):
+                    if ((isinstance(node, ast.Name) and node.id == "LANGUAGES")
+                            or (isinstance(node, ast.Attribute) and node.attr == "LANGUAGES")
+                            or (isinstance(node, ast.alias) and node.name == "LANGUAGES")):
+                        offending.append((relative_path, getattr(node, "lineno", 0)))
+
+        self.assertFalse(offending, offending)
+
     def test_no_nicotine_name_in_translations(self):
         """Souldigger (D-294): the program never calls itself Nicotine+, in any language we offer.
         The name may only appear in a text that talks about Nicotine+ itself (its English text names

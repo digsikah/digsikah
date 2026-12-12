@@ -50,7 +50,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_dark_mode
 from pynicotine.gtkgui.widgets.theme import update_custom_css
 from pynicotine.gtkgui.widgets.treeview import TreeView
-from pynicotine.i18n import LANGUAGES
+from pynicotine.i18n import OFFERED_LANGUAGES
 from pynicotine.logfacility import log
 from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import UserStatus
@@ -2284,10 +2284,8 @@ class UserInterfacePage:
         self.popup_menus = []
         self.editing_color = False
 
-        languages = [(_("System default"), "")]
-        languages += [
-            (language_name, language_code) for language_code, language_name in sorted(LANGUAGES)
-        ]
+        # Souldigger: only complete languages, and no «System default» (D-296, D-312)
+        languages = [(language_name, language_code) for language_code, language_name in OFFERED_LANGUAGES]
 
         self.language_combobox = ComboBox(
             container=self.language_label.get_parent(), label=self.language_label,
