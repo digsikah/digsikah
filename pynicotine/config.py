@@ -18,6 +18,8 @@ from collections import defaultdict
 
 from pynicotine.events import events
 from pynicotine.i18n import get_offered_language
+from pynicotine.i18n import get_system_language
+from pynicotine.i18n import match_offered_language
 from pynicotine.i18n import apply_translations
 from pynicotine.utils import (
     encode_path,
@@ -421,7 +423,7 @@ class Config:
                 "private_search_results": True  # Souldigger: W-Cerca shows locked results with "Request Access"
             },
             "ui": {
-                "language": "ca",
+                "language": "",  # D-389: the first time, the language of Windows if offered, else English
                 "dark_mode": False,
                 "sd_accent": "turquesa",
                 "sd_font_size": "normal",
@@ -710,8 +712,14 @@ class Config:
             hidden = self.sections["souldigger"]["stats_hidden"]
             hidden.extend(block_id for block_id in ("countries", "hours") if block_id not in hidden)
 
-        # «Same as the system» or a language that isn't complete yet: never a mix (D-296)
-        language = self.sections["ui"]["language"] = get_offered_language(self.sections["ui"]["language"])
+        # The first time, the language of Windows if it's one we offer, otherwise English (D-389). A language
+        # that isn't complete yet: never a mix (D-296)
+        language = self.sections["ui"]["language"]
+
+        if not language:
+            language = match_offered_language(get_system_language())
+
+        language = self.sections["ui"]["language"] = get_offered_language(language)
 
         apply_translations(language)
 

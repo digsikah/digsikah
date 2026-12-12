@@ -6,7 +6,7 @@ from __future__ import annotations
 from pynicotine.events import events
 
 
-# Souldigger (D-387): where a click on a notification takes you. A target is «place:argument»
+# Souldigger (D-388): where a click on a notification takes you. A target is «place:argument»
 NOTIFICATION_PLACES = ("uploads", "downloads", "person", "requests", "wishes", "url")
 
 

@@ -937,7 +937,7 @@ class Win32Implementation(BaseImplementation):
         self._notify_id.sz_info = truncate_string_byte(message, byte_limit=255, ellipsize=True)
 
         if title or message:
-            # Souldigger (D-387): only a new notification changes what a click does. Updating the icon or the
+            # Souldigger (D-388): only a new notification changes what a click does. Updating the icon or the
             # tooltip (status, transfers) used to forget it, so a click on «X is downloading» did nothing
             self._click_action = click_action.replace("app.", "") if click_action else None
             self._click_action_target = (
@@ -1055,7 +1055,7 @@ class Win32Implementation(BaseImplementation):
                     self._click_action = self._click_action_target = None
 
                 elif l_param == self.NIN_BALLOONUSERCLICK:
-                    # Souldigger (D-387): a click never goes nowhere, at least the window comes up
+                    # Souldigger (D-388): a click never goes nowhere, at least the window comes up
                     self.activate_callback()
 
                 if not config.sections["ui"]["trayicon"]:

@@ -469,7 +469,7 @@ class Application:
                            target=None):
 
         if target and not action:
-            # Souldigger (D-387): every notification takes you somewhere when clicked
+            # Souldigger (D-388): every notification takes you somewhere when clicked
             action, action_target = "app.sd-notification-activated", target
 
         if config.sections["notifications"].get("sd_dnd"):
@@ -549,7 +549,7 @@ class Application:
     def _show_upload_notification(self, message, title=None, username=None):
 
         if username:
-            # Someone is downloading from you: Uploads, on that person's rows (D-387)
+            # Someone is downloading from you: Uploads, on that person's rows (D-388)
             self._show_notification(message, title, target=make_target("uploads", username))
             return
 
@@ -960,7 +960,7 @@ class Application:
         self._open_notification_target(target_variant.get_string())
 
     def _open_notification_target(self, target):
-        """Souldigger (D-387): the place each kind of notification leads to."""
+        """Souldigger (D-388): the place each kind of notification leads to."""
 
         place, argument = parse_target(target)
         window = self.window
