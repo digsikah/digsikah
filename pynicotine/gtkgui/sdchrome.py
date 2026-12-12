@@ -535,7 +535,7 @@ class SouldiggerChrome:
                                                             tooltip_text=with_shortcut(_("Settings"), "Ctrl+,"))
         settings_button.set_action_name("app.preferences")
 
-        # D-468: light and dark mode at the top of the ··· menu (Víctor, card 12-12), not as a button in the
+        # D-470: light and dark mode at the top of the ··· menu (Víctor, card 12-12), not as a button in the
         # bar, as PowerToys and Terminal. The item says what it changes to, as the button used to
         theme_action = Gio.SimpleAction(name="sd-toggle-theme")
         theme_action.connect("activate", self.on_toggle_theme)
@@ -566,7 +566,7 @@ class SouldiggerChrome:
         self.bell = ActivityBell(self.window)
         end_box.append(self.bell.button)
 
-        # The theme button isn't in the bar any more (D-468); it stays as the state the command palette reads
+        # The theme button isn't in the bar any more (D-470); it stays as the state the command palette reads
         add_css_class(settings_button, "sd-icon-button")
         end_box.append(settings_button)
 
