@@ -408,6 +408,12 @@ class MessageDialog(Window):
                 add_css_class(button, "destructive-action")
 
             elif response_type in {"cancel", "ok"}:
+                if (SOULDIGGER_THEME_ENABLED and response_type == "cancel"
+                        and self.sd_primary_response_id not in {None, self.destructive_response_id}):
+                    # «No» goes last (D-297): it mustn't take Enter and the focus from the main answer
+                    button.set_label(button_label)
+                    continue
+
                 if GTK_API_VERSION >= 4:
                     widget.set_default_widget(button)  # pylint: disable=no-member
                 else:
