@@ -836,7 +836,7 @@ class SouldiggerChrome:
                 for sub_page_id, sub_label in zip(page_ids, sub_labels):
                     content = Gtk.Box(spacing=4)
                     content.append(Gtk.Label(label=sub_label))
-                    count_label = Gtk.Label(visible=False)
+                    count_label = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
                     add_css_class(count_label, "sd-subtab-count")
                     content.append(count_label)
 

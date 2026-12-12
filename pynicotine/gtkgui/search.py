@@ -399,7 +399,7 @@ class Searches(IconNotebook):
         for mode, label in (("searches", _("Searches")), ("wishes", _("Wishes")), ("discover", _("Discover"))):
             content = Gtk.Box(spacing=4, visible=True)
             content.append(Gtk.Label(label=label, visible=True))
-            count_label = Gtk.Label(visible=False)
+            count_label = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
             add_css_class(count_label, "sd-subtab-count")
             content.append(count_label)
 

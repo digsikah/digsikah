@@ -289,7 +289,7 @@ class DiscoverPage:
         for view in ("only", "common"):
             content = Gtk.Box(spacing=4)
             label = Gtk.Label()
-            count = Gtk.Label()
+            count = Gtk.Label(valign=Gtk.Align.CENTER)
             add_css_class(count, "sd-subtab-count")
             content.append(label)
             content.append(count)

@@ -244,7 +244,7 @@ class MyShares:
             tab_box.append(Gtk.Label(label=title))
 
             if page_id == "requests":
-                self.requests_badge = Gtk.Label(visible=False)
+                self.requests_badge = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
                 self.requests_badge.add_css_class("sd-subtab-count")
                 tab_box.append(self.requests_badge)
 
