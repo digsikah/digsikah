@@ -299,6 +299,7 @@ class Config:
                 "stats_hidden": [],
                 "likes_seeded": [],  # D-350: artists already put in «Likes» by themselves (normalized)
                 "start_page": "transfers",  # Souldigger: the screen at start (a top tab group, or "last")
+                "nicotine_room_removed": False,
                 "likes_names": {},  # «Parov Stelar» for «parov stelar»: the server keeps likes in lower case
                 "check_updates": True,  # D-150, D-269: once a day, on Souldigger's GitHub releases
                 "beta_updates": False,  # D-280: only offered to who already has a test version
@@ -690,6 +691,15 @@ class Config:
 
         # Update config values from file
         self._set_config()
+
+        # Souldigger (D-353): Nicotine+ used to join its own room «nicotine» at start. Taken out once from
+        # configs that still have it; joining it by hand afterwards is up to you
+        if not self.sections["souldigger"]["nicotine_room_removed"]:
+            self.sections["souldigger"]["nicotine_room_removed"] = True
+            autojoin = self.sections["server"]["autojoin"]
+
+            if "nicotine" in autojoin:
+                autojoin.remove("nicotine")
 
         # «Same as the system» or a language that isn't complete yet: never a mix (D-296)
         language = self.sections["ui"]["language"] = get_offered_language(self.sections["ui"]["language"])

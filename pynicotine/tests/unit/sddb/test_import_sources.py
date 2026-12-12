@@ -154,7 +154,7 @@ class NicotineSourceTest(TestCase):
         self.assertEqual(items["download_folders"].total, 1)  # The incomplete folder is Nicotine+'s default
         self.assertEqual(items["downloads"].total, 1)
         self.assertEqual(items["wishes"].total, 1)
-        self.assertEqual(items["rooms"].total, 2)
+        self.assertEqual(items["rooms"].total, 1)  # «nicotine» isn't brought over (D-353)
         self.assertEqual(items["options"].total, 2)        # portrange and uploadslots
         self.assertIn("profile", items)
 
@@ -176,7 +176,7 @@ class NicotineSourceTest(TestCase):
         self.assertEqual(target["server"]["passw"], "secret = with equals")
         self.assertEqual([path for _name, path in target["transfers"]["shared"]],
                          [self.music, self.friends])
-        self.assertEqual(target["server"]["autojoin"], ["nicotine", "electronica"])
+        self.assertEqual(target["server"]["autojoin"], ["electronica"])
         self.assertEqual(target["server"]["portrange"], (2240, 2240))
         self.assertEqual(target["transfers"]["downloaddir"], "")  # Not chosen
         self.assertEqual(target["interests"]["likes"], [])         # Not chosen

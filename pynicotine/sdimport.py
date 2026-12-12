@@ -555,7 +555,8 @@ def summarize_nicotine(db: SouldiggerDatabase, source: NicotineSource, defaults:
     add(ImportItem("wishes", total=len(wishes),
                    new=sum(1 for term in wishes if term.lower() not in existing_wishes)))
 
-    rooms = [room for room in server.get("autojoin") or [] if isinstance(room, str) and room]
+    # «nicotine» was the room Nicotine+ joined by itself: not brought over (D-353)
+    rooms = [room for room in server.get("autojoin") or [] if isinstance(room, str) and room and room != "nicotine"]
     add(ImportItem("rooms", total=len(rooms)))
 
     userinfo = source.sections.get("userinfo", {})
@@ -643,7 +644,7 @@ def apply_nicotine_config(target: dict, source: NicotineSource, keys: set[str], 
     if "rooms" in keys:
         rooms = target["server"]["autojoin"]
         new_rooms = [room for room in server.get("autojoin") or [] if isinstance(room, str) and room
-                     and room not in rooms]
+                     and room != "nicotine" and room not in rooms]
         rooms.extend(new_rooms)
         done["rooms"] = len(new_rooms)
 
