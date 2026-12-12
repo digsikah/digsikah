@@ -34,8 +34,9 @@ class LayoutTest(TestCase):
                               "[ui]\nwidth = 1280\nheight = 800\n")
 
         output_path = os.path.join(DATA_FOLDER_PATH, "layout.json")
-        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_layout_probe", output_path, f"--config={CONFIG_FILE}",
-                        f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"], timeout=90, check=False, cwd=REPO_PATH)
+        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_layout_probe", output_path,
+                        f"--config={CONFIG_FILE}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
+                       timeout=90, check=False, cwd=REPO_PATH)
 
         with open(output_path, encoding="utf-8") as file_handle:
             cls.results = json.load(file_handle)

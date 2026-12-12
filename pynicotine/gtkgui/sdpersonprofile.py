@@ -243,14 +243,14 @@ class PersonProfileView:
 
         from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
 
+        icon_and_label = users_view._icon_and_label  # pylint: disable=protected-access
+
         if is_following(username):
-            follow_button = Gtk.Button(
-                child=users_view._icon_and_label("sd-person-symbolic", _("Following")),  # pylint: disable=protected-access
-                tooltip_text=_("Click to stop following them"))
+            follow_button = Gtk.Button(child=icon_and_label("sd-person-symbolic", _("Following")),
+                                       tooltip_text=_("Click to stop following them"))
             follow_button.connect("clicked", self.on_unfollow, username)
         else:
-            follow_button = Gtk.Button(
-                child=users_view._icon_and_label("sd-person-add-symbolic", _("Follow")))  # pylint: disable=protected-access
+            follow_button = Gtk.Button(child=icon_and_label("sd-person-add-symbolic", _("Follow")))
             follow_button.connect("clicked", self.on_follow, username)
 
         grid.attach(follow_button, 1, 0, 1, 1)
@@ -298,6 +298,7 @@ class PersonProfileView:
         stars_box = Gtk.Box(spacing=2)
         stars = (person["stars"] if person is not None else None) or 0
         star_buttons = []
+        paint_stars = users_view._paint_stars  # pylint: disable=protected-access
 
         for number in range(1, 6):
             star = Gtk.Button(icon_name="sd-star-symbolic", tooltip_text=ngettext(
@@ -307,14 +308,13 @@ class PersonProfileView:
             star.set_sensitive(database is not None)
             star.connect("clicked", self.on_star_clicked, username, number)
             motion = Gtk.EventControllerMotion()
-            motion.connect("enter", lambda _controller, _x, _y, number=number: users_view._paint_stars(  # pylint: disable=protected-access
-                star_buttons, number))
+            motion.connect("enter", lambda _controller, _x, _y, number=number: paint_stars(star_buttons, number))
             star.add_controller(motion)
             stars_box.append(star)
             star_buttons.append(star)
 
         leave_motion = Gtk.EventControllerMotion()
-        leave_motion.connect("leave", lambda *_args: users_view._paint_stars(star_buttons, stars))  # pylint: disable=protected-access
+        leave_motion.connect("leave", lambda *_args: paint_stars(star_buttons, stars))
         stars_box.add_controller(leave_motion)
         users_view._paint_stars(star_buttons, stars)  # pylint: disable=protected-access
         stars_row.append(stars_box)
@@ -429,4 +429,3 @@ class PersonProfileView:
     def on_artist_clicked(self, _button, artist):
 
         core.search.do_search(artist, SearchMode.USER, users=[self.username])
-
