@@ -272,7 +272,7 @@ class MyShares:
         self.root_button.set_create_popup_func(self._update_root_menu)
         files_tools.append(self.root_button)
 
-        # The page's main action, in the accent colour (D-359). While something is selected, «With
+        # The page's main action, in the accent colour (D-360). While something is selected, «With
         # Permission» takes the accent instead: only one accent button at a time
         self.add_folder_button = add_folder_button = Gtk.Button(
             child=self._icon_and_label("sd-folder-add-symbolic", _("Add Folder")))
@@ -544,7 +544,7 @@ class MyShares:
         add_css_class(right_box, "sd-card")
         right_box.append(path_box)
         right_box.append(self.preview_bar)
-        # A folder with nothing inside: a short explanation instead of an empty table (D-359)
+        # A folder with nothing inside: a short explanation instead of an empty table (D-360)
         self.file_list_stack = Gtk.Stack(vexpand=True)
         self.file_list_stack.add_named(file_scroll, "files")
         self.file_list_stack.add_named(self._create_empty_state(
@@ -1274,7 +1274,7 @@ class MyShares:
         self.note_button.set_sensitive(num_selected == 1)
         self.selection_label.set_text(_("%(num)s selected") % {"num": num_selected})
 
-        # One accent button (D-359): «Add Folder», or «With Permission» while something is selected
+        # One accent button (D-360): «Add Folder», or «With Permission» while something is selected
         if num_selected:
             self.permission_button.add_css_class("suggested-action")
             self.add_folder_button.remove_css_class("suggested-action")

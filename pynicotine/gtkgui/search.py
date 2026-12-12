@@ -379,7 +379,7 @@ class Searches(IconNotebook):
             page = Gtk.Box(visible=True)
             content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, hexpand=True, visible=True)
             page.append(content)
-            # Before searching (D-360): your last searches, your wishes and the search tips, in blocks under
+            # Before searching (D-361): your last searches, your wishes and the search tips, in blocks under
             # the search bar, as in Wishes (no card around them all: the blocks are the cards)
             from pynicotine.gtkgui.sdsearchhome import SearchHome
             self.sd_search_home = SearchHome(self)

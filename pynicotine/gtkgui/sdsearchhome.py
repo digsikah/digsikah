@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Search before searching (D-360): instead of an empty frame with a sentence in the middle, your last
+"""Search before searching (D-361): instead of an empty frame with a sentence in the middle, your last
 searches as chips (one click searches again), your wishes at a glance and a line of search tips."""
 
 from gi.repository import Gtk

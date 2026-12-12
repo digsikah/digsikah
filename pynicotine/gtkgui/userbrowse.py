@@ -216,7 +216,7 @@ class UserBrowses(IconNotebook):
         entry = self.window.userbrowse_entry
         self.update_sd_history_menu(username)
 
-        # One accent button (D-359): «Browse» with no list open; with a list, «Download Folder» is
+        # One accent button (D-360): «Browse» with no list open; with a list, «Download Folder» is
         if username is None:
             add_css_class(self.sd_browse_button, "suggested-action")
         else:
