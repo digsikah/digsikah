@@ -5,12 +5,46 @@
 
 Empty: icon, title, text and, if the main action isn't in sight, a button (D-332).
 Waiting: Windows' progress ring (an indeterminate ProgressRing) in place of the icon, a title ending
-in «…» and what is being waited for.
+in «…» and what is being waited for. When what is coming is a list (Navega, Search results), grey rows
+that pulse in its place, as the Shimmer of Dev Home (D-458), with the title and text under them.
 Error: a warning icon, what happened, what may be the cause, and «Try again» when trying again can help."""
 
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.widgets.theme import add_css_class
+
+
+SKELETON_ROWS = 8
+# Widths of the bars of each row (the first bar takes the rest of the row), so the rows don't look all the same
+SKELETON_WIDTHS = ((0, 64, 48), (0, 80, 40), (0, 56, 48), (0, 72, 32))
+
+
+def _create_skeleton():
+
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=False, hexpand=True, margin_bottom=16)
+    box.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
+
+    for row_index in range(SKELETON_ROWS):
+        row = Gtk.Box(spacing=24, valign=Gtk.Align.CENTER, margin_start=12, margin_end=12)
+        add_css_class(row, "sd-skeleton-row")
+        add_css_class(row, f"sd-skeleton-d{row_index % 4}")
+
+        for bar_index, width in enumerate(SKELETON_WIDTHS[row_index % len(SKELETON_WIDTHS)]):
+            skel_bar = Gtk.Box(valign=Gtk.Align.CENTER, hexpand=(width == 0))
+            add_css_class(skel_bar, "sd-skeleton-bar")
+
+            if width:
+                skel_bar.set_size_request(width, -1)
+            else:
+                # The name column: long and short names
+                skel_bar.set_halign(Gtk.Align.START)
+                skel_bar.set_size_request((240, 320, 180, 280)[row_index % 4] - (bar_index * 8), -1)
+
+            row.append(skel_bar)
+
+        box.append(row)
+
+    return box
 
 
 class StateView:
@@ -30,19 +64,29 @@ class StateView:
         add_css_class(self.title, "sd-empty-title")
         self.text = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=50)
         add_css_class(self.text, "sd-empty-text")
+        self.skeleton = _create_skeleton()
         self.button = Gtk.Button(visible=False, halign=Gtk.Align.CENTER, margin_top=4)
         self.button.connect("clicked", self._on_button_clicked)
         self._callback = None
 
-        for widget in (self.icon, self.spinner, self.title, self.text, self.button):
+        for widget in (self.skeleton, self.icon, self.spinner, self.title, self.text, self.button):
             self.widget.append(widget)
 
-    def _set(self, icon_name, waiting, title, text, button_label, callback, is_error=False):
+    def _set(self, icon_name, waiting, title, text, button_label, callback, is_error=False, skeleton=False):
 
+        # The rows fill the list from the top; the rest of the states sit in the middle
+        self.skeleton.set_visible(skeleton)
+        self.widget.set_valign(Gtk.Align.START if skeleton else Gtk.Align.CENTER)
+        self.widget.set_halign(Gtk.Align.FILL if skeleton else Gtk.Align.CENTER)
+        self.widget.set_margin_top(4 if skeleton else 32)
+        self.widget.set_margin_start(0 if skeleton else 24)
+        self.widget.set_margin_end(0 if skeleton else 24)
+
+        waiting_ring = waiting and not skeleton
         self.icon.set_visible(not waiting)
         self.icon.set_from_icon_name(icon_name or self.icon_name)
-        self.spinner.set_visible(waiting)
-        self.spinner.set_spinning(waiting)
+        self.spinner.set_visible(waiting_ring)
+        self.spinner.set_spinning(waiting_ring)
         self.title.set_text(title)
         self.text.set_text(text or "")
         self.text.set_visible(bool(text))
@@ -60,8 +104,8 @@ class StateView:
     def show_empty(self, title, text="", icon_name=None, button_label=None, callback=None):
         self._set(icon_name, False, title, text, button_label, callback)
 
-    def show_waiting(self, title, text=""):
-        self._set(None, True, title, text, None, None)
+    def show_waiting(self, title, text="", skeleton=False):
+        self._set(None, True, title, text, None, None, skeleton=skeleton)
 
     def show_error(self, title, text="", retry_callback=None):
         self._set("dialog-warning-symbolic", False, title, text, _("Try again"), retry_callback, is_error=True)

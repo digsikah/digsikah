@@ -2022,7 +2022,8 @@ class Search:
                                  _("Try other words. Or add it to your wishes and we'll keep looking for you."),
                                  button_label=_("Add to Wishes"), callback=self.on_add_wish)
             else:
-                state.show_waiting(_("Searching…"), _("Results usually arrive within a few seconds."))
+                state.show_waiting(_("Searching…"), _("Results usually arrive within a few seconds."),
+                                   skeleton=True)
 
         self.tree_container.set_visible(has_rows)
         state.widget.set_visible(not has_rows)
