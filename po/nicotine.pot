@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 17:58+0000\n"
+"POT-Creation-Date: 2026-12-12 18:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -10086,17 +10086,21 @@ msgstr ""
 msgid "Gift Privileges"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/columnview.py:1541
+#: pynicotine/gtkgui/widgets/columnview.py:866
+msgid "Default column widths"
+msgstr ""
+
+#: pynicotine/gtkgui/widgets/columnview.py:1661
 #, python-format
 msgid "%(bits)s-bit · %(rate)s kHz"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/columnview.py:1547
+#: pynicotine/gtkgui/widgets/columnview.py:1667
 #, python-format
 msgid "~%(bitrate)s kbps · VBR"
 msgstr ""
 
-#: pynicotine/gtkgui/widgets/columnview.py:1549
+#: pynicotine/gtkgui/widgets/columnview.py:1669
 #, python-format
 msgid "%(bitrate)s kbps"
 msgstr ""
