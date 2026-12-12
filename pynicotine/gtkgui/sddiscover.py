@@ -165,8 +165,9 @@ class DiscoverPage:
 
         # As «Wishes»: the field to add on its own row (with «Searches | Wishes | Discover» on its left),
         # your tastes below it
-        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_start=12, margin_end=12,
-                       margin_top=8, margin_bottom=16)
+        # D-394: in the same place as the first row of «Searches» (the bar of the section)
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=12, margin_end=12,
+                       margin_top=0, margin_bottom=12)
         self.add_row = Gtk.Box(spacing=8)
         rows.append(self.add_row)
 

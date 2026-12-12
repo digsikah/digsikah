@@ -81,10 +81,17 @@ def main():
                     gaps.append(other[1] - box[3])
 
         notebook = bounds(window.notebook.widget, window.widget)
-        tab_row = status_bar = None
+        tab_row = status_bar = logo = first_tab = None
 
         for widget in walk(window.widget):
             classes = widget.get_css_classes()
+
+            if "sd-logo" in classes and logo is None:
+                logo = bounds(widget, window.widget)
+
+            elif "sd-first-maintab" in classes and first_tab is None and widget.get_mapped():
+                # Where its icon starts, not its click area
+                first_tab = bounds(widget.get_first_child(), window.widget)
 
             if "sd-tabrow" in classes and tab_row is None:
                 tab_row = bounds(widget, window.widget)
@@ -110,6 +117,8 @@ def main():
 
         return {
             "left_chain": chain(leftmost), "top_chain": chain(topmost),
+            "logo": logo, "first_tab": first_tab,
+            "fractional": sorted({value for edge in edges for value in edge if value != int(value)}),
             "tab_row": tab_row, "status_bar": status_bar, "gaps": sorted(set(gaps)),
             "window": [window.widget.get_width(), window.widget.get_height()],
             "notebook": notebook,
