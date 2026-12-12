@@ -789,7 +789,7 @@ class Uploads(Transfers):
                     "folders": num_folders
                 }
 
-            core.notifications.show_upload_notification(message, title=_("Queued Uploads"))
+            core.notifications.show_upload_notification(message, title=_("Queued Uploads"), username=username)
 
         self._queue_notification_users.clear()
 
