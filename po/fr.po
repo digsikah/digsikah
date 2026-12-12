@@ -17431,3 +17431,21 @@ msgstr "_Actualiser le profil"
 
 msgid "Show the person's details"
 msgstr "Afficher la fiche de la personne"
+
+msgid "Nothing matches the filters"
+msgstr "Aucun résultat ne correspond aux filtres"
+
+msgid "There are results, but the filters hide them all."
+msgstr "Il y a des résultats, mais les filtres les masquent tous."
+
+msgid "No results"
+msgstr "Aucun résultat"
+
+msgid "Try other words. Or add it to your wishes and we'll keep looking for you."
+msgstr "Essayez d'autres mots. Ou ajoutez-le à vos souhaits et nous continuerons à le chercher pour vous."
+
+msgid "Searching…"
+msgstr "Recherche en cours…"
+
+msgid "Results usually arrive within a few seconds."
+msgstr "Les résultats arrivent généralement en quelques secondes."

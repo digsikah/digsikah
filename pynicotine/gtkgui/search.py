@@ -40,6 +40,7 @@ from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
+from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
@@ -54,6 +55,7 @@ from pynicotine.logfacility import log
 from pynicotine.search import SearchMode
 from pynicotine.shares import FileTypes
 from pynicotine.slskmessages import FileAttributes
+from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import factorize
 from pynicotine.utils import humanize
 from pynicotine.utils import human_size
@@ -1065,6 +1067,7 @@ class Search:
             self.add_wish_button.get_parent().insert_child_after(summary_separator, self.sd_summary_label)
             self._create_filter_chips()
             self._create_new_results_pill()
+            self._create_state_view()
 
         # Popup menus
         self.popup_menu_users = UserPopupMenu(self.window.application, tab_name="search")
@@ -1520,6 +1523,10 @@ class Search:
             GLib.source_remove(self.sd_hold_timer_id)
             self.sd_hold_timer_id = None
 
+        if getattr(self, "sd_quiet_timer_id", None) is not None:
+            GLib.source_remove(self.sd_quiet_timer_id)
+            self.sd_quiet_timer_id = None
+
         for menu in self.popup_menus:
             menu.destroy()
 
@@ -1848,6 +1855,53 @@ class Search:
     # Late results: «Show N new results» (D-063) #
 
     HOLD_AFTER_SECONDS = 3
+
+    # D-404: «Searching…», «No results» and «Nothing matches the filters», as in the rest of the program #
+
+    QUIET_SECONDS = 20
+
+    def _create_state_view(self):
+
+        self.sd_state = StateView("sd-search-symbolic")
+        self.sd_state.widget.set_visible(False)
+        self.tree_container.get_parent().append(self.sd_state.widget)
+        self.sd_quiet = False
+        self.sd_quiet_timer_id = GLib.timeout_add_seconds(self.QUIET_SECONDS, self._on_search_quiet)
+        self._update_state_view()
+
+    def _on_search_quiet(self):
+        self.sd_quiet_timer_id = None
+        self.sd_quiet = True
+        self._update_state_view()
+        return False
+
+    def _update_state_view(self):
+
+        state = getattr(self, "sd_state", None)
+
+        if state is None:
+            return
+
+        has_rows = self.num_results_visible > 0
+
+        if not has_rows:
+            if self.num_results_found:
+                state.show_empty(_("Nothing matches the filters"),
+                                 _("There are results, but the filters hide them all."),
+                                 icon_name="sd-filter-symbolic", button_label=_("Clear Filters"),
+                                 callback=self.on_clear_undo_filters)
+            elif core.users.login_status == UserStatus.OFFLINE:
+                # The bar above says why; no ring turning for nothing
+                state.show_empty(_("You're not connected"))
+            elif self.sd_quiet:
+                state.show_empty(_("No results"),
+                                 _("Try other words. Or add it to your wishes and we'll keep looking for you."),
+                                 button_label=_("Add to Wishes"), callback=self.on_add_wish)
+            else:
+                state.show_waiting(_("Searching…"), _("Results usually arrive within a few seconds."))
+
+        self.tree_container.set_visible(has_rows)
+        state.widget.set_visible(not has_rows)
 
     def _create_new_results_pill(self):
 
@@ -2572,6 +2626,7 @@ class Search:
                 self.results_button.set_tooltip_text(tooltip_text)
 
         self.results_label.set_text(humanize(self.num_results_visible) + str_plus)
+        self._update_state_view()
 
         if self.sd_albums:
             self.searches.update_search_tab_count(self)

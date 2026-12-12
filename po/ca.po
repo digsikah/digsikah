@@ -16489,3 +16489,21 @@ msgstr "_Actualitza el Perfil"
 
 msgid "Show the person's details"
 msgstr "Mostra la fitxa de la persona"
+
+msgid "Nothing matches the filters"
+msgstr "Cap resultat no passa els filtres"
+
+msgid "There are results, but the filters hide them all."
+msgstr "Hi ha resultats, però els filtres els amaguen tots."
+
+msgid "No results"
+msgstr "Cap resultat"
+
+msgid "Try other words. Or add it to your wishes and we'll keep looking for you."
+msgstr "Prova-ho amb altres paraules. O afegeix-ho als desitjos i ho continuarem buscant per tu."
+
+msgid "Searching…"
+msgstr "Cercant…"
+
+msgid "Results usually arrive within a few seconds."
+msgstr "Els resultats solen arribar en pocs segons."

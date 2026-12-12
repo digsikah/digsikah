@@ -17862,3 +17862,21 @@ msgstr "Profil _Aktualisieren"
 
 msgid "Show the person's details"
 msgstr "Steckbrief der Person anzeigen"
+
+msgid "Nothing matches the filters"
+msgstr "Kein Ergebnis passt zu den Filtern"
+
+msgid "There are results, but the filters hide them all."
+msgstr "Es gibt Ergebnisse, aber die Filter blenden alle aus."
+
+msgid "No results"
+msgstr "Keine Ergebnisse"
+
+msgid "Try other words. Or add it to your wishes and we'll keep looking for you."
+msgstr "Versuch es mit anderen Wörtern. Oder füg es deinen Wünschen hinzu, dann suchen wir weiter für dich."
+
+msgid "Searching…"
+msgstr "Suche läuft…"
+
+msgid "Results usually arrive within a few seconds."
+msgstr "Die Ergebnisse kommen meist innerhalb weniger Sekunden."

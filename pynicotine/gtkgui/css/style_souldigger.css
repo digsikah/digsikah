@@ -1834,3 +1834,8 @@ columnview > listview > row:hover > cell.sd-group-row {
     background-color: color-mix(in srgb, var(--sd-t00) 10%, var(--sd-card));
 }
 columnview > listview > row > cell.sd-group-row:first-child label { font-weight: 600; }
+
+/* D-404: esperes i errors iguals a tot arreu (widgets/sdstate.py). L'anell de progrés de Windows, en accent,
+   on hi hauria la icona; l'error amb la icona d'avís en groc */
+spinner.sd-state-spinner { min-width: 32px; min-height: 32px; color: var(--sd-accent); }
+.sd-state-error image.sd-empty-icon { color: var(--sd-warn); }
