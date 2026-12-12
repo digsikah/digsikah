@@ -2121,19 +2121,6 @@ window.dialog > windowhandle.titlebar { border: none; box-shadow: none; backgrou
 /* A check box in the band below starts at the same 24 px as the text above it */
 window.dialog .sd-dialog-footer > checkbutton { padding-left: 0; margin-left: 0; }
 
-/* D-465: the chosen piece of every selector (tabs inside a section, Downloads/Uploads, 7/30 days, theme…) also
-   gets a short accent line at the bottom, as the indicator of WinUI's SelectorBar and Segmented control and as
-   the main tabs (24 × 3 px there). In light mode the white piece on light grey alone was hard to tell
-   (Víctor, 12-12). Replaces «no accent» of D-405 */
-.sd-selector-bar > button.sd-view-tab:checked,
-.sd-selector-bar > button.sd-view-tab:checked:hover,
-.sd-segmented > button:checked,
-.sd-segmented > button:checked:hover {
-    background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
-    background-size: 16px 3px;
-    background-position: center bottom 1px;
-    background-repeat: no-repeat;
-}
 
 /* D-467: the icons at the top right. 4 px between them, a thin line before your initial (the account apart
    from the tools), and the dots as WinUI's InfoBadge: the bell's on the corner of the bell, 6 px, with a ring
@@ -2154,10 +2141,46 @@ separator.sd-tabrow-separator { min-height: 16px; min-width: 1px; margin: 0 6px;
    at 12 as the rest of the main window. In Settings and dialogs, where the text is 14, they stay at 14 */
 button.sd-maintab { font-size: var(--sd-fs-body); }
 button.sd-maintab image { -gtk-icon-size: 18px; }
+/* In every state: an older :hover rule put them back at 14 and the piece grew under the mouse (Víctor) */
 .sd-selector-bar > button.sd-view-tab,
-.sd-segmented > button { font-size: var(--sd-fs-list); }
+.sd-selector-bar > button.sd-view-tab:hover,
+.sd-selector-bar > button.sd-view-tab:checked,
+.sd-selector-bar > button.sd-view-tab:checked:hover,
+.sd-segmented > button,
+.sd-segmented > button:hover,
+.sd-segmented > button:checked,
+.sd-segmented > button:checked:hover { font-size: var(--sd-fs-list); }
 .sd-settings .sd-segmented > button,
-window.dialog .sd-segmented > button { font-size: var(--sd-fs-body); }
+.sd-settings .sd-segmented > button:hover,
+.sd-settings .sd-segmented > button:checked,
+.sd-settings .sd-segmented > button:checked:hover,
+window.dialog .sd-segmented > button,
+window.dialog .sd-segmented > button:hover,
+window.dialog .sd-segmented > button:checked,
+window.dialog .sd-segmented > button:checked:hover { font-size: var(--sd-fs-body); }
+
+/* D-471 (Víctor, 12-12, replaces D-465): the chosen piece of every selector is filled with the accent colour,
+   with the text in the accent's own text colour (light and dark), not the short line of the main tabs, so
+   the two levels don't look alike. Under the mouse, only a soft change of background */
+.sd-selector-bar > button.sd-view-tab:hover,
+.sd-segmented > button:hover { background-image: none; }
+.sd-selector-bar > button.sd-view-tab:checked,
+.sd-selector-bar > button.sd-view-tab:checked:hover,
+.sd-segmented > button:checked,
+.sd-segmented > button:checked:hover {
+    color: var(--sd-onA);
+    font-weight: 600;
+    background-color: var(--sd-accent);
+    background-image: none;
+    box-shadow: none;
+}
+.sd-selector-bar > button.sd-view-tab:checked:hover,
+.sd-segmented > button:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
+.sd-selector-bar > button.sd-view-tab:checked label.sd-subtab-count,
+.sd-segmented > button:checked label.sd-subtab-count {
+    color: var(--sd-onA);
+    background-color: color-mix(in srgb, var(--sd-onA) 22%, transparent);
+}
 
 /* The number next to «Uploads» is a small neutral badge, not text glued to the word */
 label.sd-subtab-count {
