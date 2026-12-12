@@ -17,8 +17,7 @@ import sys
 from collections import defaultdict
 
 from pynicotine.events import events
-from pynicotine.i18n import DEFAULT_LANGUAGE
-from pynicotine.i18n import OFFERED_LANGUAGES
+from pynicotine.i18n import get_offered_language
 from pynicotine.i18n import apply_translations
 from pynicotine.utils import (
     encode_path,
@@ -688,11 +687,8 @@ class Config:
         # Update config values from file
         self._set_config()
 
-        language = self.sections["ui"]["language"]
-
-        if language not in {code for code, _name in OFFERED_LANGUAGES}:
-            # «Same as the system» or a language that isn't complete yet: never a mix (D-296)
-            language = self.sections["ui"]["language"] = DEFAULT_LANGUAGE
+        # «Same as the system» or a language that isn't complete yet: never a mix (D-296)
+        language = self.sections["ui"]["language"] = get_offered_language(self.sections["ui"]["language"])
 
         apply_translations(language)
 
