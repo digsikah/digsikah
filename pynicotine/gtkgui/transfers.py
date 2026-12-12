@@ -338,6 +338,8 @@ class Transfers:
         if not self.window.application.isolated_mode:
             self.popup_menu.add_items(
                 ("#" + "open_file", self.on_open_file),
+                # The small player (D-092, D-420): hidden while it's off in Settings
+                *((("=" + _("Play"), self._on_sd_play),) if type(self).__name__ == "Downloads" else ()),
                 ("#" + _("Open folder"), self.on_open_file_manager),
                 ("", None)
             )
@@ -375,6 +377,9 @@ class Transfers:
 
         if not self.window.application.isolated_mode:
             self.popup_menu.set_accel_label("open_file", "Return")
+
+            if is_downloads:
+                self.popup_menu.set_accel_label(_("Play"), "<Primary>space")
 
     def _on_sd_clear_failed(self, *_args):
         self.clear_with_undo(statuses={
@@ -1963,7 +1968,8 @@ class Transfers:
             (_("Try again") if is_downloads else _("Retry"), bool(statuses - running - finished)),
             (_("Find another source"), bool(statuses - finished)),
             # Only finished downloads can be opened; an album header opens its folder instead
-            ("open_file", not is_downloads or bool(statuses & finished))
+            ("open_file", not is_downloads or bool(statuses & finished)),
+            (_("Play"), is_downloads and self._has_sd_playable_file())
         ):
             action = menu.actions.get(label)
 
@@ -2141,6 +2147,18 @@ class Transfers:
 
         if transfer:
             clipboard.copy_text(transfer.virtual_path)
+
+    def _has_sd_playable_file(self):
+        from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
+        return sdplayer.get_playable_download(self.selected_transfers) is not None
+
+    def _on_sd_play(self, *_args):
+
+        from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
+        file_path = sdplayer.get_playable_download(self.selected_transfers)
+
+        if file_path and getattr(self.window, "sd_player", None) is not None:
+            self.window.sd_player.play_file(file_path)
 
     def on_open_file(self, *_args):
         # Implemented in subclasses

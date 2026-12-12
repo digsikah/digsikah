@@ -15162,6 +15162,66 @@ msgstr "_Donner des privilèges…"
 msgid "_Refresh Profile"
 msgstr "_Actualiser le profil"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Play"
+msgstr "Lire"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Play or pause (if you have the small player on)"
+msgstr "Lire ou mettre en pause (si vous avez activé le mini-lecteur)"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Player"
+msgstr "Lecteur"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Position"
+msgstr "Position"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Volume"
+msgstr "Volume"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Open with the Windows player"
+msgstr "Ouvrir avec le lecteur de Windows"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Open with your usual player"
+msgstr "Ouvrir avec votre lecteur habituel"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Close the player"
+msgstr "Fermer le lecteur"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Souldigger can't play this file. Try your usual player."
+msgstr "Souldigger ne peut pas lire ce fichier. Essayez avec votre lecteur habituel."
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Small player"
+msgstr "Mini-lecteur"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "A thin bar at the bottom to listen to what you already have (downloads and shares) before deciding if it's worth it. No playlists or library: for that, your usual player"
+msgstr "Une fine barre en bas pour écouter ce que vous avez déjà (téléchargements et partages) avant de décider si cela en vaut la peine. Ni listes ni bibliothèque : pour cela, votre lecteur habituel"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "When a song ends"
+msgstr "À la fin d'un morceau"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "In the small player. It doesn't make playlists: at most, it goes on with the folder"
+msgstr "Dans le mini-lecteur. Il ne crée pas de listes : tout au plus, il continue avec le dossier"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Stops"
+msgstr "S'arrête"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Plays the next one in the folder"
+msgstr "Passe au suivant du dossier"
+
 #~ msgid "Browse someone's folders"
 #~ msgstr "Parcourir les dossiers de quelqu'un"
 

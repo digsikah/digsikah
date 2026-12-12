@@ -1896,6 +1896,32 @@ button.sd-swatch:hover { box-shadow: 0 0 0 1px var(--sd-l3); }
 button.sd-swatch:checked,
 button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0 0 3px var(--sd-t0); }
 
+/* Reproductor petit (D-092, D-420; B-Win11 i W-Comparticions): barra de 46 px sobre la barra d'estat.
+   Els costats, 20 px com la barra d'estat i les pàgines (D-375) */
+.sd-player {
+    min-height: 46px;
+    padding: 0 20px;
+    background-color: var(--sd-card);
+    box-shadow: inset 0 1px var(--sd-l1);
+}
+.sd-player button.sd-player-play {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: 16px;
+    background-color: var(--sd-accent);
+    color: var(--sd-onA);
+    box-shadow: none;
+}
+.sd-player button.sd-player-play:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
+.sd-player button.sd-player-play:active { background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); }
+.sd-player button.sd-player-play image { -gtk-icon-size: 16px; }
+.sd-player-title { font-weight: 600; color: var(--sd-t00); }
+.sd-player-details, .sd-player-time { font-size: var(--sd-fs-list); color: var(--sd-t2); }
+.sd-player-time { font-feature-settings: "tnum"; }
+.sd-player-volume-icon { color: var(--sd-t0); -gtk-icon-size: 16px; }
+.sd-player-separator { min-width: 1px; background-color: var(--sd-l2); }
+.sd-player-details.sd-player-error { color: var(--sd-t0); }
 /* D-422: the keyboard ring of the main tabs goes inside the tab: outside, the row of tabs cut it at the top
    and bottom and only two loose vertical lines were left. The same for the tabs inside a section, whose
    capsule is tight around them */

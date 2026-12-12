@@ -14902,6 +14902,66 @@ msgstr "_Regalar privilegis…"
 msgid "_Refresh Profile"
 msgstr "_Actualitza el Perfil"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Play"
+msgstr "Reprodueix"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Play or pause (if you have the small player on)"
+msgstr "Reprodueix o posa en pausa (si tens el reproductor petit activat)"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Player"
+msgstr "Reproductor"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Position"
+msgstr "Posició"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Volume"
+msgstr "Volum"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Open with the Windows player"
+msgstr "Obre amb el reproductor de Windows"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Open with your usual player"
+msgstr "Obre amb el teu reproductor habitual"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Close the player"
+msgstr "Tanca el reproductor"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Souldigger can't play this file. Try your usual player."
+msgstr "Souldigger no pot reproduir aquest fitxer. Prova-ho amb el teu reproductor habitual."
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Small player"
+msgstr "Reproductor petit"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "A thin bar at the bottom to listen to what you already have (downloads and shares) before deciding if it's worth it. No playlists or library: for that, your usual player"
+msgstr "Una barra fina a baix per escoltar el que ja tens (baixades i comparticions) abans de decidir si val la pena. Sense llistes ni biblioteca: per a això, el teu reproductor de sempre"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "When a song ends"
+msgstr "Quan s'acaba una cançó"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "In the small player. It doesn't make playlists: at most, it goes on with the folder"
+msgstr "Del reproductor petit. No es fan llistes: com a molt, continua amb la carpeta"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Stops"
+msgstr "S'atura"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Plays the next one in the folder"
+msgstr "Passa a la següent de la carpeta"
+
 #~ msgid "Browse someone's folders"
 #~ msgstr "Navega per les carpetes d'algú"
 

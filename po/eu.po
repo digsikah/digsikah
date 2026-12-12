@@ -15041,6 +15041,66 @@ msgstr "_Oparitu pribilegioak…"
 msgid "_Refresh Profile"
 msgstr "_Freskatu profila"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Play"
+msgstr "Erreproduzitu"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Play or pause (if you have the small player on)"
+msgstr "Erreproduzitu edo pausatu (erreproduzitzaile txikia aktibatuta baduzu)"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Player"
+msgstr "Erreproduzitzailea"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Position"
+msgstr "Posizioa"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Volume"
+msgstr "Bolumena"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Open with the Windows player"
+msgstr "Ireki Windows-en erreproduzitzailearekin"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Open with your usual player"
+msgstr "Ireki ohiko erreproduzitzailearekin"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Close the player"
+msgstr "Itxi erreproduzitzailea"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Souldigger can't play this file. Try your usual player."
+msgstr "Souldigger-ek ezin du fitxategi hau erreproduzitu. Saiatu ohiko erreproduzitzailearekin."
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Small player"
+msgstr "Erreproduzitzaile txikia"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "A thin bar at the bottom to listen to what you already have (downloads and shares) before deciding if it's worth it. No playlists or library: for that, your usual player"
+msgstr "Behean barra mehe bat, dagoeneko duzuna (deskargak eta partekatutakoak) entzuteko, merezi duen erabaki aurretik. Zerrendarik eta liburutegirik gabe: horretarako, zure ohiko erreproduzitzailea"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "When a song ends"
+msgstr "Abesti bat amaitzean"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "In the small player. It doesn't make playlists: at most, it goes on with the folder"
+msgstr "Erreproduzitzaile txikian. Ez du zerrendarik egiten: gehienez ere, karpetarekin jarraitzen du"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Stops"
+msgstr "Gelditu egiten da"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Plays the next one in the folder"
+msgstr "Karpetako hurrengora pasatzen da"
+
 #~ msgid "Browse someone's folders"
 #~ msgstr "Arakatu norbaiten karpetak"
 

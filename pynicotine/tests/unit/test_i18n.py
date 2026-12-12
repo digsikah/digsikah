@@ -247,7 +247,7 @@ class I18nTest(TestCase):
     }
 
     # Texts that name a section on purpose: «In Shared folders», «open Access requests»
-    ALLOWED_TITLE_TEXTS = {"In Shared folders", "%s · open Access requests"}
+    ALLOWED_TITLE_TEXTS = {"In Shared folders", "%s · open Access requests", "Click to see why, in Shared folders"}
 
     @classmethod
     def _is_title_case(cls, text):

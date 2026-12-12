@@ -79,6 +79,10 @@ class SouldiggerChrome:
         self._arrange_status_bar()
         self._arrange_empty_states()
 
+        # The small player, above the status bar (D-092, D-420)
+        from pynicotine.gtkgui.sdplayer import MiniPlayer
+        window.sd_player = MiniPlayer(window, self.status_bar)
+
         from pynicotine.gtkgui.sdchat import ChatSidebar
         self.chat_sidebar = ChatSidebar(window)
 
@@ -202,6 +206,9 @@ class SouldiggerChrome:
         if getattr(self, "offline_timer_id", None) is not None:
             GLib.source_remove(self.offline_timer_id)
             self.offline_timer_id = None
+
+        if getattr(self.window, "sd_player", None) is not None:
+            self.window.sd_player.destroy()
 
         if self._timer_id is not None:
             GLib.source_remove(self._timer_id)
