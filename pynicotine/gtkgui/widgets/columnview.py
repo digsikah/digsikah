@@ -271,7 +271,7 @@ class ColumnTreeView:
         self._resize_payer = None       # (column, start width, minimum width): the column that gives or takes the space
         self._last_resize_press = (None, 0)
         self._resizable_column_ids = set()
-        self._default_widths = {}       # Width of each column before any drag, to go back to it (D-429)
+        self._default_widths = {}       # Width of each column before any drag, to go back to it (D-430)
         self._compact_hidden = set()   # Columns hidden only while the window is narrow (D-421)
         self.has_tree = has_tree
         self.column_index = {}
@@ -469,7 +469,7 @@ class ColumnTreeView:
 
             if (self._persistent_widths and column_type != "icon"
                     and not column_data.get("expand_column")):
-                # D-429: the elastic column (File) takes what's left, so its width isn't kept: a width saved
+                # D-430: the elastic column (File) takes what's left, so its width isn't kept: a width saved
                 # by an earlier version pushed the last columns out of the window for good
                 saved_width = properties.get("width")
 
@@ -482,7 +482,7 @@ class ColumnTreeView:
             if isinstance(width, int) and width > 0:
                 column.set_fixed_width(width)
 
-            # D-429: GTK's own resizing is off, because it took the drag from ours (it runs first) and pushed the
+            # D-430: GTK's own resizing is off, because it took the drag from ours (it runs first) and pushed the
             # last columns out of the window. The lines between titles are dragged with _add_resize_grips()
             column.set_resizable(False)
 
@@ -624,7 +624,7 @@ class ColumnTreeView:
         return widths
 
     def _find_resize_payer(self, resized_column):
-        """D-429: the list never gets wider than the view. The elastic column (File) gives or takes the space
+        """D-430: the list never gets wider than the view. The elastic column (File) gives or takes the space
         of the dragged one; when the File column itself is dragged, the column on its right does."""
 
         titles = self._get_visible_titles()
@@ -716,7 +716,7 @@ class ColumnTreeView:
 
     def _is_double_click(self, column):
         """A second press on the same line within the double click time of the system. A gesture of its own
-        for it stopped the drag (D-429)."""
+        for it stopped the drag (D-430)."""
 
         now = time.monotonic()
         last_column, last_time = self._last_resize_press
@@ -730,7 +730,7 @@ class ColumnTreeView:
         return False
 
     def _reset_column_from_line(self, column):
-        """Double click on the line between two titles: that column goes back to its usual width (D-429)."""
+        """Double click on the line between two titles: that column goes back to its usual width (D-430)."""
 
         if column.get_expand():
             # The File column has no width of its own: the line belongs to the column on its right
@@ -857,7 +857,7 @@ class ColumnTreeView:
             action_group.add_action(action)
             menu.append(title, f"columns.toggle-{column_id}")
 
-        # D-429: back to the widths of the mockup, after dragging the lines between the titles
+        # D-430: back to the widths of the mockup, after dragging the lines between the titles
         action = Gio.SimpleAction(name="reset-widths")
         action.connect("activate", self.on_reset_column_widths)
         action_group.add_action(action)
