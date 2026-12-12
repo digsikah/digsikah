@@ -134,6 +134,7 @@ EVENT_NAMES = {
     "file-search-request-distributed",
     "file-search-request-server",
     "file-search-response",
+    "hidden-search-response",
     "remove-search",
     "remove-wish",
     "rename-wish",

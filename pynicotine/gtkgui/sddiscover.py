@@ -28,6 +28,11 @@ from pynicotine.utils import humanize
 AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "aif", "aiff", "wma", "ape", "wv", "mpc"}
 MAX_FOLDERS = 200
 SEEDED_LIKES = 10
+# D-379: who downloads most from you, and who shares your artists (background searches, one at a time)
+TOP_DOWNLOADERS = 15
+SEARCHED_LIKES = 10
+SEARCH_INTERVAL = 45     # seconds between two background searches
+SEARCH_LIFETIME = 60     # seconds a background search keeps collecting answers
 
 
 def _normalize(name):
@@ -119,6 +124,11 @@ class DiscoverPage:
         self._wait_timer_id = None
         self._item_counts = {}          # username: how many of your likes they share (from ItemSimilarUsers)
         self._nobody_found = False
+        self.downloaders = {}           # username: files they downloaded from you (D-379)
+        self.artist_matches = {}        # username: {like: files of it they share} (D-379)
+        self._likes_to_search = []
+        self._hidden_searches = {}      # token: like
+        self._search_timer_id = None
 
         # IconNotebook shows and hides the first child of a page
         self.container = Gtk.Box()
@@ -132,6 +142,8 @@ class DiscoverPage:
         for event_name, callback in (
             ("similar-users", self.on_similar_users),
             ("item-similar-users", self.on_item_similar_users),
+            ("hidden-search-response", self.on_hidden_search_response),
+            ("server-disconnect", self.on_server_disconnect),
             ("shared-file-list-response", self.on_shared_file_list),
             ("shared-file-list-failed", self.on_shared_file_list_failed),
             ("add-interest", self.on_likes_changed),
@@ -433,22 +445,26 @@ class DiscoverPage:
         if msg.success and self.container.get_mapped():
             self.on_refresh()
 
+    def on_server_disconnect(self, *_args):
+        self._stop_searching()
+
     def on_refresh(self, *_args):
 
+        self._load_downloaders()
+
         if core.users.login_status == UserStatus.OFFLINE:
-            self._update_people_empty()
+            self._merge_people()
             return
 
         self._nobody_found = False
+        self._start_searching()
         core.interests.request_similar_users()
 
-        if not config.sections["interests"]["likes"]:
-            self._update_people_empty()
-            return
+        if config.sections["interests"]["likes"]:
+            # The server often answers SimilarUsers with nobody, or not at all: then each like is asked on its own
+            self._restart_wait(6, self._ask_each_like)
 
-        # The server often answers SimilarUsers with nobody, or not at all: then each like is asked on its own
-        self._restart_wait(6, self._ask_each_like)
-        self._update_people_empty()
+        self._merge_people()
 
     def _restart_wait(self, seconds, callback):
 
@@ -472,7 +488,7 @@ class DiscoverPage:
 
         self._wait_timer_id = None
 
-        if not self.similar_users:
+        if not self.similar_users and not self._hidden_searches and not self._likes_to_search:
             self._nobody_found = True
             self._update_people_empty()
 
@@ -487,7 +503,104 @@ class DiscoverPage:
             if user.username != core.users.login_username:
                 self._item_counts[user.username] = self._item_counts.get(user.username, 0) + 1
 
-        self.similar_users = sorted(self._item_counts.items(), key=lambda item: -item[1])[:50]
+        self._merge_people()
+
+    # Who downloads from you, and who shares your artists (D-379) #
+
+    def _load_downloaders(self):
+
+        from pynicotine.gtkgui.sdprofile import DONE_RESULTS  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdprofile import _get_database  # pylint: disable=import-outside-toplevel
+
+        database = _get_database()
+        counts = {}
+
+        for row in database.get_history("up") if database is not None else []:
+            if row["result"] in DONE_RESULTS:
+                counts[row["username"]] = counts.get(row["username"], 0) + 1
+
+        self.downloaders = dict(sorted(counts.items(), key=lambda item: -item[1])[:TOP_DOWNLOADERS])
+
+    def _start_searching(self):
+
+        self._stop_searching()
+        self.artist_matches = {}
+        self._likes_to_search = list(config.sections["interests"]["likes"][:SEARCHED_LIKES])
+        self._search_next_like()
+        self._search_timer_id = GLib.timeout_add_seconds(SEARCH_INTERVAL, self._search_next_like)
+
+    def _stop_searching(self):
+
+        if self._search_timer_id is not None:
+            GLib.source_remove(self._search_timer_id)
+            self._search_timer_id = None
+
+        for token in self._hidden_searches:
+            core.search.remove_hidden_search(token)
+
+        self._hidden_searches.clear()
+        self._likes_to_search.clear()
+
+    def _search_next_like(self):
+
+        if not self._likes_to_search:
+            self._search_timer_id = None
+            return False
+
+        like = self._likes_to_search.pop(0)
+        token = core.search.do_hidden_search(like)
+
+        if token is not None:
+            self._hidden_searches[token] = like
+            GLib.timeout_add_seconds(SEARCH_LIFETIME, self._end_search, token)
+
+        return True
+
+    def _end_search(self, token):
+
+        if self._hidden_searches.pop(token, None) is not None:
+            core.search.remove_hidden_search(token)
+
+        if not self._hidden_searches and not self._likes_to_search and not self.similar_users:
+            self._nobody_found = True
+            self._update_people_empty()
+
+        return False
+
+    def on_hidden_search_response(self, msg):
+
+        like = self._hidden_searches.get(msg.token)
+        username = msg.username
+
+        if like is None or username == core.users.login_username:
+            return
+
+        num_files = len(msg.public_files) + len(msg.private_files)
+        matches = self.artist_matches.setdefault(username, {})
+        matches[like] = matches.get(like, 0) + num_files
+        self._merge_people()
+
+    def _merge_people(self):
+        """Everyone found, best first: each of your artists they share counts most, then how much they download
+        from you, then what the server said."""
+
+        scores = {}
+
+        for username, count in self._item_counts.items():
+            scores[username] = count
+
+        for username, matches in self.artist_matches.items():
+            scores[username] = scores.get(username, 0) + len(matches) * 10
+
+        for username, count in self.downloaders.items():
+            scores[username] = scores.get(username, 0) + min(count, 9)
+
+        scores.pop(core.users.login_username, None)
+        self.similar_users = sorted(scores.items(), key=lambda item: -item[1])[:50]
+
+        if self.similar_users:
+            self._nobody_found = False
+
         self._fill_people()
 
     def _update_people_empty(self):
@@ -501,25 +614,28 @@ class DiscoverPage:
                             _("Add a few artists or genres above. Soulseek finds people who like the same."))
         elif self._nobody_found:
             self._set_empty(self.people_empty, _("Nobody found yet"),
-                            _("Soulseek didn't find anyone who likes the same. Add more artists or genres, "
-                              "or try again later."))
+                            _("Nobody shares your artists right now, and nobody has downloaded from you yet. "
+                              "Add more artists, or try again later."))
         else:
             self._set_empty(self.people_empty, _("Looking for people…"),
-                            _("Soulseek answers in a few seconds. If nobody shows up, add more things you like."))
+                            _("Searching for people who share your artists, one artist at a time. "
+                              "The first ones show up in a few seconds."))
 
     def on_similar_users(self, msg):
 
-        self.similar_users = [(user.username, user.rating or 0) for user in msg.users
-                              if user.username != core.users.login_username][:50]
+        users = [user.username for user in msg.users if user.username != core.users.login_username]
 
-        if not self.similar_users:
+        if not users:
             if self._wait_timer_id is not None and not self._item_counts:
                 self._restart_wait(0, None)
                 self._ask_each_like()
             return
 
+        for username in users:
+            self._item_counts[username] = self._item_counts.get(username, 0) + 1
+
         self._restart_wait(0, None)
-        self._fill_people()
+        self._merge_people()
 
     def _fill_people(self):
 
@@ -550,9 +666,23 @@ class DiscoverPage:
             badge = Gtk.Label()
             add_css_class(badge, "accent")
 
+            matches = self.artist_matches.get(username)
+            num_downloads = self.downloaders.get(username, 0)
+
             if comparison is not None and comparison["common_artists"]:
                 badge.set_text(_("%s in common") % humanize(len(comparison["common_artists"])))
                 reason = _("You both have %s") % ", ".join(comparison["common_artists"][:4])
+
+            elif matches:
+                names = config.sections["souldigger"]["likes_names"]
+                badge.set_text(ngettext("%s of your artists", "%s of your artists", len(matches))
+                               % humanize(len(matches)))
+                reason = _("Shares %s") % ", ".join(names.get(like, like) for like in list(matches)[:4])
+
+            elif num_downloads:
+                badge.set_text(_("Downloads from you"))
+                reason = ngettext("Has downloaded %s file from you", "Has downloaded %s files from you",
+                                  num_downloads) % humanize(num_downloads)
             else:
                 badge.set_text(_("By «Likes»"))
                 reason = _("Likes some of the same things as you")

@@ -71,6 +71,27 @@ class SearchTest(TestCase):
         self.assertIn("no", search.excluded_words)
         self.assertIn("mp3", search.excluded_words)
 
+    def test_hidden_search(self):
+        """A Discover search (D-379) adds no history and is gone once removed."""
+
+        from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
+
+        core.users.login_status = UserStatus.OFFLINE
+        self.assertIsNone(core.search.do_hidden_search("Boards of Canada"))
+
+        core.users.login_status = UserStatus.ONLINE
+        history = list(config.sections["searches"]["history"])
+        token = core.search.do_hidden_search("Boards of Canada")
+
+        self.assertIn(token, core.search.searches)
+        self.assertIn(token, core.search._hidden_tokens)
+        self.assertEqual(config.sections["searches"]["history"], history)
+
+        core.search.remove_hidden_search(token)
+        self.assertNotIn(token, core.search.searches)
+        self.assertNotIn(token, core.search._hidden_tokens)
+        core.users.login_status = UserStatus.OFFLINE
+
     def test_search_token_increment(self):
         """Test that search token increments work properly."""
 
