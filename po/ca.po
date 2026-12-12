@@ -15179,6 +15179,10 @@ msgstr "Còpies de seguretat, registres, les teves dades i connectors"
 #, python-format
 msgid "Learn more: %s"
 msgstr "Més informació: %s"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Use system setting"
+msgstr "Fes servir la configuració del sistema"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

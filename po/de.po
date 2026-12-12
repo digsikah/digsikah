@@ -15365,6 +15365,10 @@ msgstr "Sicherungen, Protokolle, deine Daten und Plugins"
 #, python-format
 msgid "Learn more: %s"
 msgstr "Mehr erfahren: %s"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Use system setting"
+msgstr "Systemeinstellung verwenden"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

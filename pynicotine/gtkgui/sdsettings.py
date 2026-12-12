@@ -455,7 +455,7 @@ class SouldiggerSettings:
         appearance = [
             Row("choice", _("Theme"), _("Light, dark or the same as Windows"), get=_get_theme, set=_set_theme,
                 apply=self._apply_theme_and_button,
-                options=[("light", _("Light")), ("dark", _("Dark")), ("system", _("System"))]),
+                options=[("light", _("Light")), ("dark", _("Dark")), ("system", _("Use system setting"))]),
             Row("choice", _("Accent color"),
                 _("Used on the active tab, progress bars and locks. We automatically make it lighter or darker so "
                   "text is always readable"), "ui", "sd_accent", options=accent_options,

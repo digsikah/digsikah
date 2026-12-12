@@ -15322,6 +15322,10 @@ msgstr "Babeskopiak, erregistroak, zure datuak eta pluginak"
 #, python-format
 msgid "Learn more: %s"
 msgstr "Informazio gehiago: %s"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Use system setting"
+msgstr "Erabili sistemaren ezarpena"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."
