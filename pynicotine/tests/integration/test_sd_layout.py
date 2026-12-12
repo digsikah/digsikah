@@ -86,9 +86,10 @@ class LayoutTest(TestCase):
                         self.assertLessEqual(result["min_width"], round(MIN_WINDOW_WIDTH * scale) - 2 * edge,
                                              msg="the page doesn't let the window be narrower")
 
-                    for bar in result["selector_bars"]:
-                        self.assertFalse(bar["in_card"], msg="in-section tabs inside a card (D-407)")
-                        self.assertAlmostEqual(bar["x"], edge, delta=0.5, msg="in-section tabs not at the edge")
+                    for selector_bar in result["selector_bars"]:
+                        self.assertFalse(selector_bar["in_card"], msg="in-section tabs inside a card (D-407)")
+                        self.assertAlmostEqual(selector_bar["x"], edge, delta=0.5,
+                                               msg="in-section tabs not at the edge")
 
                     for space in result["gaps"]:
                         self.assertAlmostEqual(space, gap, delta=0.5, msg="space between boxes")
