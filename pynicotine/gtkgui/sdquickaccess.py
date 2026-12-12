@@ -186,6 +186,9 @@ class QuickAccess:
         else:
             label, icon_name = (_("Back online") if status == UserStatus.AWAY else _("Away")), "sd-person-symbolic"
 
+        # While it already tries again on its own, «Connect» does nothing new (as Home and the strip)
+        self.away_button.set_sensitive(status != UserStatus.OFFLINE or not getattr(
+            getattr(self.application.window, "sd_chrome", None), "offline_connecting", False))
         self.away_label.set_label(label)
         self.away_icon.set_from_icon_name(icon_name)
         self.away_button.update_property([Gtk.AccessibleProperty.LABEL], [label])
