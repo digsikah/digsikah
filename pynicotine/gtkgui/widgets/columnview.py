@@ -504,8 +504,8 @@ class ColumnTreeView:
         motion.connect("leave", self.on_header_leave)
         header.add_controller(motion)
 
-    def _find_resize_column(self, pos_x):
-        """The resizable column whose right line is under the pointer, or None."""
+    def _get_visible_titles(self):
+        """[(column, title widget)] of the visible columns, in order."""
 
         header = self._get_header()
         titles = []
@@ -518,8 +518,14 @@ class ColumnTreeView:
             title = title.get_next_sibling()
 
         visible_columns = [column for column in self.widget.get_columns() if column.get_visible()]
+        return list(zip(visible_columns, titles))
 
-        for column, title in list(zip(visible_columns, titles))[:-1]:
+    def _find_resize_column(self, pos_x):
+        """The resizable column whose right line is under the pointer, or None."""
+
+        header = self._get_header()
+
+        for column, title in self._get_visible_titles()[:-1]:
             success, bounds = title.compute_bounds(header)
 
             if not success or not column.get_resizable():
@@ -532,6 +538,28 @@ class ColumnTreeView:
 
         return None
 
+    def _freeze_widths_for_resize(self, resized_column):
+        """As in Windows, the line follows the pointer and the columns on its right move: the columns up to
+        the dragged one keep their width (a column that filled the space would shrink instead), and the last
+        column fills what's left."""
+
+        titles = self._get_visible_titles()
+        index = next((position for position, (column, _title) in enumerate(titles) if column is resized_column),
+                     None)
+
+        if index is None:
+            return
+
+        for column, title in titles[:index + 1]:
+            if column.get_expand():
+                column.set_fixed_width(title.get_width())
+                column.set_expand(False)
+
+        last_column, _title = titles[-1]
+
+        if last_column is not resized_column:
+            last_column.set_expand(True)
+
     def on_resize_begin(self, gesture, start_x, _start_y):
 
         found = self._find_resize_column(start_x)
@@ -543,6 +571,7 @@ class ColumnTreeView:
         # Claimed: the press doesn't sort the column on the right
         gesture.set_state(Gtk.EventSequenceState.CLAIMED)
         self._resize_column, self._resize_start_width = found
+        self._freeze_widths_for_resize(self._resize_column)
         self._resize_column.set_fixed_width(self._resize_start_width)
 
     def on_resize_update(self, _gesture, offset_x, _offset_y):
