@@ -273,7 +273,7 @@ msgstr "%(program)s %(version)s geladen"
 #: pynicotine/core.py:332
 #, python-format
 msgid "Quitting %(program)s %(version)s, %(status)s…"
-msgstr "Beende %(program)s %(version)s, %(status)s …"
+msgstr "Beende %(program)s %(version)s, %(status)s…"
 
 #: pynicotine/core.py:335
 msgid "terminating"
@@ -835,7 +835,7 @@ msgstr "Chatprotokoll durchsuchen"
 #: pynicotine/gtkgui/chatrooms.py:680 pynicotine/gtkgui/chatrooms.py:692
 #: pynicotine/gtkgui/privatechat.py:407
 msgid "Find…"
-msgstr "Finden …"
+msgstr "Finden…"
 
 #: pynicotine/gtkgui/chatrooms.py:682 pynicotine/gtkgui/chatrooms.py:694
 #: pynicotine/gtkgui/chatrooms.py:898 pynicotine/gtkgui/chatrooms.py:908
@@ -1118,7 +1118,7 @@ msgstr "Aktuell"
 
 #: pynicotine/gtkgui/dialogs/about.py:517
 msgid "Checking latest version…"
-msgstr "Suche nach neuer Version …"
+msgstr "Suche nach neuer Version…"
 
 #: pynicotine/gtkgui/dialogs/ban.py:17
 msgid "1 day"
@@ -1228,7 +1228,7 @@ msgstr "_Chat öffnen"
 #: pynicotine/gtkgui/dialogs/chathistory.py:79
 #: pynicotine/gtkgui/privatechat.py:419
 msgid "Delete Chat Log…"
-msgstr "Chatprotokoll löschen …"
+msgstr "Chatprotokoll löschen…"
 
 #: pynicotine/gtkgui/dialogs/chathistory.py:283
 #: pynicotine/gtkgui/ui/dialogs/chathistory.ui:36
@@ -1285,7 +1285,7 @@ msgstr "_Abwählen"
 #: pynicotine/gtkgui/dialogs/download.py:534
 #: pynicotine/gtkgui/ui/dialogs/download.ui:155
 msgid "_Rename…"
-msgstr "_Umbenennen …"
+msgstr "_Umbenennen…"
 
 #: pynicotine/gtkgui/dialogs/download.py:139 pynicotine/gtkgui/search.py:1211
 #: pynicotine/gtkgui/transfers.py:400 pynicotine/gtkgui/userbrowse.py:612
@@ -1390,7 +1390,7 @@ msgstr "Ordner"
 #: pynicotine/gtkgui/ui/settings/shares.ui:255
 #: pynicotine/gtkgui/ui/settings/urlhandlers.ui:128
 msgid "_Edit…"
-msgstr "_Bearbeiten …"
+msgstr "_Bearbeiten…"
 
 #: pynicotine/gtkgui/dialogs/fastconfigure.py:134
 msgid "_Previous"
@@ -1505,7 +1505,7 @@ msgstr "_Hinzufügen…"
 #: pynicotine/gtkgui/ui/settings/shares.ui:239
 #: pynicotine/gtkgui/ui/settings/urlhandlers.ui:112
 msgid "Edit…"
-msgstr "Bearbeiten …"
+msgstr "Bearbeiten…"
 
 #: pynicotine/gtkgui/dialogs/pluginsettings.py:410
 #, python-format
@@ -2958,12 +2958,12 @@ msgstr "Gelöscht"
 
 #: pynicotine/gtkgui/downloads.py:82 pynicotine/gtkgui/uploads.py:66
 msgid "Queued…"
-msgstr "In der Warteschlange …"
+msgstr "In der Warteschlange…"
 
 #: pynicotine/gtkgui/downloads.py:84 pynicotine/gtkgui/transfers.py:363
 #: pynicotine/gtkgui/uploads.py:68
 msgid "Everything…"
-msgstr "Alles …"
+msgstr "Alles…"
 
 #: pynicotine/gtkgui/downloads.py:130 pynicotine/gtkgui/sdchrome.py:911
 msgid "Share a folder"
@@ -3230,7 +3230,7 @@ msgstr "[Debug] Sonstiges"
 
 #: pynicotine/gtkgui/mainwindow.py:1275
 msgid "_Find…"
-msgstr "_Finden …"
+msgstr "_Finden…"
 
 #: pynicotine/gtkgui/mainwindow.py:1277 pynicotine/gtkgui/mainwindow.py:1311
 #: pynicotine/gtkgui/search.py:1216
@@ -3966,7 +3966,7 @@ msgstr "Mit dem Server verbinden, um den Portstatus zu prüfen"
 
 #: pynicotine/gtkgui/popovers/portchecker.py:59
 msgid "Checking connection status…"
-msgstr "Verbindungsstatus wird geprüft …"
+msgstr "Verbindungsstatus wird geprüft…"
 
 #: pynicotine/gtkgui/popovers/portchecker.py:60
 msgid "Waiting for response from port checker"
@@ -4013,7 +4013,7 @@ msgstr "Nachricht entfernen"
 #: pynicotine/gtkgui/userbrowse.py:591 pynicotine/gtkgui/userinfo.py:348
 #: pynicotine/gtkgui/widgets/iconnotebook.py:768
 msgid "Close All Tabs…"
-msgstr "Alle Tabs schließen …"
+msgstr "Alle Tabs schließen…"
 
 #: pynicotine/gtkgui/privatechat.py:396 pynicotine/gtkgui/search.py:1227
 #: pynicotine/gtkgui/userbrowse.py:592 pynicotine/gtkgui/userinfo.py:349
@@ -5002,7 +5002,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdgroups.py:98
 #: pynicotine/gtkgui/ui/dialogs/download.ui:139
 msgid "Rename…"
-msgstr "Umbenennen …"
+msgstr "Umbenennen…"
 
 #: pynicotine/gtkgui/sdgroups.py:110
 msgid "Opens"
@@ -7177,7 +7177,7 @@ msgstr "Nur ich"
 #: pynicotine/gtkgui/ui/settings/urlhandlers.ui:81
 #: pynicotine/gtkgui/ui/userinfo.ui:411
 msgid "Add…"
-msgstr "Hinzufügen …"
+msgstr "Hinzufügen…"
 
 #: pynicotine/gtkgui/sdprofile.py:871
 msgid "Edit"
@@ -10183,11 +10183,11 @@ msgstr "Datei herunterladen _nach…"
 
 #: pynicotine/gtkgui/search.py:2828 pynicotine/gtkgui/userbrowse.py:2073
 msgid "Download Files _To…"
-msgstr "Dateien herunterladen _nach …"
+msgstr "Dateien herunterladen _nach…"
 
 #: pynicotine/gtkgui/search.py:2840
 msgid "_Download Folder…"
-msgstr "_Ordner herunterladen …"
+msgstr "_Ordner herunterladen…"
 
 #: pynicotine/gtkgui/search.py:2840
 msgid "_Download Folders…"
@@ -10431,7 +10431,7 @@ msgstr "Hochladen: %(speed)s ( %(active_users)s )"
 
 #: pynicotine/gtkgui/uploads.py:141
 msgid "Quitting…"
-msgstr "Beenden …"
+msgstr "Beenden…"
 
 #: pynicotine/gtkgui/uploads.py:150
 msgid "Clear Queued Uploads"
@@ -10594,7 +10594,7 @@ msgstr "Ordner & _Unterordner hochladen…"
 
 #: pynicotine/gtkgui/userbrowse.py:1753
 msgid "Upload Folders & _Subfolders…"
-msgstr "Ordner & _Unterordner hochladen …"
+msgstr "Ordner & _Unterordner hochladen…"
 
 #: pynicotine/gtkgui/userbrowse.py:1759
 msgid "Download _Folder"
@@ -10811,7 +10811,7 @@ msgstr "Alle Bilder"
 
 #: pynicotine/gtkgui/widgets/filechooser.py:235
 msgid "Save as…"
-msgstr "Speichern unter …"
+msgstr "Speichern unter…"
 
 #: pynicotine/gtkgui/widgets/filechooser.py:284
 #: pynicotine/gtkgui/widgets/filechooser.py:405
@@ -13454,7 +13454,7 @@ msgstr "Verbindung zu %(host)s:%(port)s herstellen"
 #: pynicotine/slskproto.py:1345
 #, python-format
 msgid "Connected to server %(host)s:%(port)s, logging in…"
-msgstr "Verbunden mit Server %(host)s:%(port)s, Anmeldung läuft …"
+msgstr "Verbunden mit Server %(host)s:%(port)s, Anmeldung läuft…"
 
 #: pynicotine/slskproto.py:1662
 #, python-format
@@ -13881,7 +13881,7 @@ msgstr "Letzte Geschwindigkeit"
 
 #: pynicotine/gtkgui/ui/dialogs/preferences.ui:15
 msgid "E_xport…"
-msgstr "E_xportieren …"
+msgstr "E_xportieren…"
 
 #: pynicotine/gtkgui/ui/dialogs/preferences.ui:21
 msgid "A_pply"
@@ -13941,7 +13941,7 @@ msgstr "Insgesamt"
 
 #: pynicotine/gtkgui/ui/dialogs/statistics.ui:307
 msgid "_Reset…"
-msgstr "_Zurücksetzen …"
+msgstr "_Zurücksetzen…"
 
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:30
 msgid "Search wish terms…"
@@ -13950,7 +13950,7 @@ msgstr "Wunschbegriffe suchen"
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:161
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:177
 msgid "Clear All…"
-msgstr "Alles löschen …"
+msgstr "Alles löschen…"
 
 #: pynicotine/gtkgui/ui/downloads.ui:61
 msgid "Re_sume"
@@ -13974,7 +13974,7 @@ msgstr "Bestimmte Downloads löschen"
 
 #: pynicotine/gtkgui/ui/downloads.ui:185 pynicotine/gtkgui/ui/uploads.ui:186
 msgid "Clear _All…"
-msgstr "_Alles löschen …"
+msgstr "_Alles löschen…"
 
 #: pynicotine/gtkgui/ui/interests.ui:19
 msgid "Add something you like…"
@@ -14840,11 +14840,11 @@ msgstr "Konfiguration _Testen"
 
 #: pynicotine/gtkgui/ui/settings/plugin.ui:99
 msgid "Install…"
-msgstr "Installieren …"
+msgstr "Installieren…"
 
 #: pynicotine/gtkgui/ui/settings/plugin.ui:115
 msgid "_Install…"
-msgstr "_Installieren …"
+msgstr "_Installieren…"
 
 #: pynicotine/gtkgui/ui/settings/search.ui:56
 msgid "Enable search history"
@@ -15306,7 +15306,7 @@ msgstr "Interessen hinzufügen"
 
 #: pynicotine/gtkgui/ui/userinfo.ui:665
 msgid "_Gift Privileges…"
-msgstr "_Privilegien verschenken …"
+msgstr "_Privilegien verschenken…"
 
 #: pynicotine/gtkgui/ui/userinfo.ui:737
 msgid "_Refresh Profile"

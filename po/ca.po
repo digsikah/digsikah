@@ -1751,7 +1751,7 @@ msgstr "Accessible per"
 #: pynicotine/gtkgui/transfers.py:330 pynicotine/gtkgui/userbrowse.py:609
 #: pynicotine/gtkgui/userbrowse.py:702
 msgid "Open in File _Manager"
-msgstr "Obre al Gestor de _fitxers"
+msgstr "Obre al gestor de _fitxers"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:750
 msgid ""
@@ -2507,7 +2507,7 @@ msgstr "Element anterior"
 #: pynicotine/gtkgui/dialogs/shortcuts.py:47
 #: pynicotine/gtkgui/ui/mainwindow.ui:31
 msgid "Main Menu"
-msgstr "Menú Principal"
+msgstr "Menú principal"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:48
 msgid "Context Menu"
@@ -9929,7 +9929,7 @@ msgstr "%s a la cua"
 
 #: pynicotine/gtkgui/search.py:1665 pynicotine/gtkgui/search.py:2006
 msgid "Clear Filters"
-msgstr "Neteja els Filtres"
+msgstr "Neteja els filtres"
 
 #: pynicotine/gtkgui/search.py:1668
 msgid "Restore Filters"
@@ -10025,7 +10025,7 @@ msgstr "Selecciona tots els seus resultats"
 
 #: pynicotine/gtkgui/search.py:2611
 msgid "Select User's Results"
-msgstr "Selecciona Resultats de l'usuari"
+msgstr "Selecciona els resultats de l'usuari"
 
 #: pynicotine/gtkgui/search.py:2739
 #, python-format
@@ -10266,7 +10266,7 @@ msgstr "Selecciona totes les seves"
 
 #: pynicotine/gtkgui/transfers.py:1824
 msgid "Select User's Transfers"
-msgstr "Selecciona Transferències de l'usuari"
+msgstr "Selecciona les transferències de l'usuari"
 
 #: pynicotine/gtkgui/transfers.py:1950 pynicotine/gtkgui/userbrowse.py:701
 msgid "_Open File"
@@ -10584,7 +10584,7 @@ msgstr "Desbloqueja usuari"
 #: pynicotine/gtkgui/userinfo.py:620 pynicotine/gtkgui/widgets/popupmenu.py:561
 #: pynicotine/gtkgui/widgets/popupmenu.py:658
 msgid "Ban User"
-msgstr "Bloqueja Usuari"
+msgstr "Veta l'usuari"
 
 #: pynicotine/gtkgui/userinfo.py:624
 msgid "Unignore User"
@@ -13894,7 +13894,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:892
 msgid "_Personal Profile"
-msgstr "_Perfil Personal"
+msgstr "_Perfil personal"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:959
 msgid ""

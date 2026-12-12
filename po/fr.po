@@ -814,7 +814,7 @@ msgstr "_Ajouter"
 
 #: pynicotine/gtkgui/chatrooms.py:230
 msgid "Create New Room?"
-msgstr "Créer un nouveau Salon  ?"
+msgstr "Créer un nouveau salon ?"
 
 #: pynicotine/gtkgui/chatrooms.py:231
 #, python-format
@@ -823,7 +823,7 @@ msgstr "Voulez-vous vraiment créer le nouveau salon \"%s\" ?"
 
 #: pynicotine/gtkgui/chatrooms.py:232 pynicotine/gtkgui/dialogs/roomlist.py:395
 msgid "Make room private"
-msgstr "Rendre le Salon privée"
+msgstr "Rendre le salon privé"
 
 #: pynicotine/gtkgui/chatrooms.py:235 pynicotine/gtkgui/dialogs/roomlist.py:394
 msgid "Cre_ate"
@@ -10009,7 +10009,7 @@ msgstr "Parcourir ses dossiers"
 #: pynicotine/gtkgui/search.py:1213 pynicotine/gtkgui/transfers.py:406
 #: pynicotine/gtkgui/widgets/popupmenu.py:542
 msgid "View User _Profile"
-msgstr "Voir Profil _Utilisateur"
+msgstr "Voir le _profil de l'utilisateur"
 
 #: pynicotine/gtkgui/search.py:1214 pynicotine/gtkgui/transfers.py:407
 msgid "_Browse Folder"
@@ -10176,7 +10176,7 @@ msgstr "Filtres de résultat [%d]"
 
 #: pynicotine/gtkgui/search.py:2481 pynicotine/gtkgui/ui/search.ui:206
 msgid "_Result Filters"
-msgstr "Filtres de _Résultat"
+msgstr "Filtres de _résultats"
 
 #: pynicotine/gtkgui/search.py:2492
 #, python-format
@@ -10187,7 +10187,7 @@ msgstr[1] "%(num)s filtres actifs"
 
 #: pynicotine/gtkgui/search.py:2554
 msgid "Add Wi_sh"
-msgstr "Ajouter _Souhait"
+msgstr "Ajouter un _souhait"
 
 #: pynicotine/gtkgui/search.py:2560
 msgid "Remove Wi_sh"
