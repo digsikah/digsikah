@@ -15299,6 +15299,54 @@ msgstr "Joan aipatzen zaituen mezura"
 msgid "Go to the newest messages"
 msgstr "Joan mezu berrienetara"
 
+msgid "Listen to what you download without leaving Souldigger. Turn it on in Settings › General."
+msgstr "Entzun deskargatzen duzuna Souldigger-etik irten gabe. Aktibatu Ezarpenak › Orokorra atalean."
+
+msgid "Choose discreet (your Windows sound), retro or none, in Settings › Notifications."
+msgstr "Aukeratu diskretuak (zure Windows-en soinua), retro edo bat ere ez, Ezarpenak › Jakinarazpenak atalean."
+
+msgid "Drag and drop"
+msgstr "Arrastatu eta jaregin"
+
+msgid "Drag a folder from File Explorer to Shared folders to share it, or search results to Transfers to download them."
+msgstr "Arrastatu karpeta bat Fitxategi-arakatzailetik Partekatutako karpetak atalera partekatzeko, edo bilaketaren emaitzak Transferentziak atalera deskargatzeko."
+
+msgid "Tidy names and covers"
+msgstr "Izen txukunak eta azalak"
+
+msgid "Souldigger can give tidy names to what you download, from its tags, and add the cover of an album if it's missing. Both are off: see Settings › Downloads."
+msgstr "Souldigger-ek izen txukunak jar diezazkioke deskargatzen duzunari, etiketetatik abiatuta, eta albumaren azala gehitu ez badauka. Biak desaktibatuta daude: ikus Ezarpenak › Deskargak."
+
+msgid "Lists of offline users"
+msgstr "Deskonektatutako erabiltzaileen zerrendak"
+
+msgid "Browse shows the last list you saw of a user who's offline, for 30 days."
+msgstr "Arakatu atalak deskonektatuta dagoen erabiltzaile baten ikusi zenuen azken zerrenda erakusten du, 30 egunez."
+
+msgid "Small details"
+msgstr "Xehetasun txikiak"
+
+msgid "Copying says “Copied”, and a chat shows an arrow to go back to the newest messages, with “@” if someone mentions you."
+msgstr "Kopiatzean «Kopiatuta» agertzen da, eta txat batek gezi bat erakusten du mezu berrienetara itzultzeko, «@»-rekin norbaitek aipatzen bazaitu."
+
+msgid "Show what's new after an update"
+msgstr "Erakutsi berritasunak eguneratu ondoren"
+
+msgid "What's new in Souldigger"
+msgstr "Souldigger-en berritasunak"
+
+msgid "Once, the first time Souldigger opens after an update. You can see it again in About"
+msgstr "Behin, eguneratu ondoren Souldigger irekitzen den lehen aldian. Berriro ikus ditzakezu Honi buruz atalean"
+
+msgid "What's new"
+msgstr "Berritasunak"
+
+msgid "What changed in the latest versions"
+msgstr "Zer aldatu den azken bertsioetan"
+
+msgid "See what's new"
+msgstr "Ikusi berritasunak"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

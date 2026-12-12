@@ -1325,6 +1325,11 @@ class Application:
 
         if start_hidden:
             self.window.minimize()
+            return
+
+        # D-448: what's new, once, after an update
+        from pynicotine.gtkgui import sdnews
+        GLib.timeout_add(800, lambda: sdnews.show_if_updated(self) and False)
 
     def on_open(self, _application, files, _num_files, _hint):
 

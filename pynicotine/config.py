@@ -319,6 +319,8 @@ class Config:
                 "player_enabled": False,  # D-092, D-420: the small player, off by default
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)
                 "player_volume": 70,
+                "whats_new_enabled": True,  # D-448
+                "whats_new_seen": 0,
                 "check_updates": True,  # D-150, D-269: once a day, on Souldigger's GitHub releases
                 "beta_updates": False,  # D-280: only offered to who already has a test version
                 "notified_version": "",

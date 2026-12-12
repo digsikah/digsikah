@@ -15249,6 +15249,54 @@ msgstr "Ir al mensaje que te menciona"
 msgid "Go to the newest messages"
 msgstr "Ir a los mensajes más nuevos"
 
+msgid "Listen to what you download without leaving Souldigger. Turn it on in Settings › General."
+msgstr "Escucha lo que descargas sin salir de Souldigger. Actívalo en Configuración › General."
+
+msgid "Choose discreet (your Windows sound), retro or none, in Settings › Notifications."
+msgstr "Elige discretos (el sonido de tu Windows), retro o ninguno, en Configuración › Notificaciones."
+
+msgid "Drag and drop"
+msgstr "Arrastrar y soltar"
+
+msgid "Drag a folder from File Explorer to Shared folders to share it, or search results to Transfers to download them."
+msgstr "Arrastra una carpeta del Explorador de archivos a Carpetas compartidas para compartirla, o resultados de búsqueda a Transferencias para descargarlos."
+
+msgid "Tidy names and covers"
+msgstr "Nombres ordenados y portadas"
+
+msgid "Souldigger can give tidy names to what you download, from its tags, and add the cover of an album if it's missing. Both are off: see Settings › Downloads."
+msgstr "Souldigger puede poner nombres ordenados a lo que descargas, a partir de sus etiquetas, y poner la portada a un álbum si no tiene. Las dos cosas están desactivadas: mira Configuración › Descargas."
+
+msgid "Lists of offline users"
+msgstr "Listas de usuarios desconectados"
+
+msgid "Browse shows the last list you saw of a user who's offline, for 30 days."
+msgstr "Explorar muestra la última lista que viste de un usuario desconectado, durante 30 días."
+
+msgid "Small details"
+msgstr "Pequeños detalles"
+
+msgid "Copying says “Copied”, and a chat shows an arrow to go back to the newest messages, with “@” if someone mentions you."
+msgstr "Al copiar sale «Copiado», y un chat muestra una flecha para volver a los mensajes más nuevos, con «@» si alguien te menciona."
+
+msgid "Show what's new after an update"
+msgstr "Mostrar las novedades después de actualizar"
+
+msgid "What's new in Souldigger"
+msgstr "Novedades de Souldigger"
+
+msgid "Once, the first time Souldigger opens after an update. You can see it again in About"
+msgstr "Una sola vez, la primera vez que se abre Souldigger después de actualizar. Puedes volver a verlas en Acerca de"
+
+msgid "What's new"
+msgstr "Novedades"
+
+msgid "What changed in the latest versions"
+msgstr "Qué ha cambiado en las últimas versiones"
+
+msgid "See what's new"
+msgstr "Ver las novedades"
+
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "
 #~ "a room."

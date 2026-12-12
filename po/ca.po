@@ -1083,7 +1083,7 @@ msgstr "Pa_ret de la sala"
 
 #: pynicotine/gtkgui/dialogs/about.py:410 pynicotine/gtkgui/sdsettings.py:881
 msgid "About"
-msgstr "Quan a"
+msgstr "Quant a"
 
 #: pynicotine/gtkgui/dialogs/about.py:460
 msgid "Download Release"
@@ -15167,6 +15167,54 @@ msgstr "Ves al missatge que t'esmenta"
 
 msgid "Go to the newest messages"
 msgstr "Ves als missatges més nous"
+
+msgid "Listen to what you download without leaving Souldigger. Turn it on in Settings › General."
+msgstr "Escolta el que baixes sense sortir de Souldigger. Activa'l a Configuració › General."
+
+msgid "Choose discreet (your Windows sound), retro or none, in Settings › Notifications."
+msgstr "Tria discrets (el so del teu Windows), retro o cap, a Configuració › Notificacions."
+
+msgid "Drag and drop"
+msgstr "Arrossegar i deixar anar"
+
+msgid "Drag a folder from File Explorer to Shared folders to share it, or search results to Transfers to download them."
+msgstr "Arrossega una carpeta de l'Explorador de fitxers a Carpetes compartides per compartir-la, o resultats de la cerca a Transferències per baixar-los."
+
+msgid "Tidy names and covers"
+msgstr "Noms endreçats i portades"
+
+msgid "Souldigger can give tidy names to what you download, from its tags, and add the cover of an album if it's missing. Both are off: see Settings › Downloads."
+msgstr "Souldigger pot posar noms endreçats al que baixes, a partir de les etiquetes, i posar la portada a un àlbum si no en té. Totes dues coses estan desactivades: mira Configuració › Baixades."
+
+msgid "Lists of offline users"
+msgstr "Llistes d'usuaris desconnectats"
+
+msgid "Browse shows the last list you saw of a user who's offline, for 30 days."
+msgstr "Navega mostra l'última llista que vas veure d'un usuari desconnectat, durant 30 dies."
+
+msgid "Small details"
+msgstr "Petits detalls"
+
+msgid "Copying says “Copied”, and a chat shows an arrow to go back to the newest messages, with “@” if someone mentions you."
+msgstr "En copiar surt «Copiat», i un xat mostra una fletxa per tornar als missatges més nous, amb «@» si algú t'esmenta."
+
+msgid "Show what's new after an update"
+msgstr "Mostra les novetats després d'actualitzar"
+
+msgid "What's new in Souldigger"
+msgstr "Novetats de Souldigger"
+
+msgid "Once, the first time Souldigger opens after an update. You can see it again in About"
+msgstr "Un sol cop, la primera vegada que s'obre Souldigger després d'actualitzar. Les pots tornar a veure a Quant a"
+
+msgid "What's new"
+msgstr "Novetats"
+
+msgid "What changed in the latest versions"
+msgstr "Què ha canviat a les últimes versions"
+
+msgid "See what's new"
+msgstr "Mira les novetats"
 
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create "

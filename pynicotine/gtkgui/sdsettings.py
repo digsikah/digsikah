@@ -503,6 +503,9 @@ class SouldiggerSettings:
             Row("switch", _("Check for new versions"),
                 _("Once a day, on GitHub. It only lets you know: it doesn't download or install anything unless you "
                   "say so"), "souldigger", "check_updates"),
+            Row("switch", _("Show what's new after an update"),
+                _("Once, the first time Souldigger opens after an update. You can see it again in About"),
+                "souldigger", "whats_new_enabled"),
             ADVANCED,
             Row("choice", _("If you close it while someone is downloading from you"),
                 _("So their download isn't cut off halfway"), "ui", "exitdialog",
@@ -905,6 +908,8 @@ class SouldiggerSettings:
             Row("label", _("Souldigger"), _("A Soulseek client to discover music"),
                 get=_get_version),
             Row("button", _("Updates"), "", button=_("Check for new versions"), callback=self.on_check_updates),
+            Row("button", _("What's new"), _("What changed in the latest versions"), button=_("See what's new"),
+                callback=self.on_whats_new),
             # D-347: Linux and Mac, some day, and help welcome
             Row("button", _("Linux and Mac"),
                 _("For now, Souldigger is only for Windows. We'd like to make it for Linux and Mac too, but we don't "
@@ -2094,6 +2099,10 @@ class SouldiggerSettings:
 
     def on_report_error(self):
         self.application.show_report_error()
+
+    def on_whats_new(self, *_args):
+        from pynicotine.gtkgui.sdnews import WhatsNewDialog  # pylint: disable=import-outside-toplevel
+        WhatsNewDialog(self.application).present()
 
     def on_change_password(self):
 
