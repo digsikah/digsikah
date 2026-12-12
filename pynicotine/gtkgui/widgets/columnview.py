@@ -268,6 +268,7 @@ class ColumnTreeView:
         self._resize_column = None
         self._resize_start_width = 0
         self._resize_min_width = 0
+        self._compact_hidden = set()   # Columns hidden only while the window is narrow (D-421)
         self.has_tree = has_tree
         self.column_index = {}
         self._columns = columns
@@ -1013,6 +1014,25 @@ class ColumnTreeView:
         self._frozen = False
         self.sort_model.set_sorter(self._row_sorter)
 
+    def set_compact_hidden(self, column_ids, hidden):
+        """D-421: in a narrow window, less useful columns step aside, as in Windows 11 apps. They come back
+        when there's room again, and the choice of visible columns that is saved doesn't change."""
+
+        for index in range(self.widget.get_columns().get_n_items()):
+            column = self.widget.get_columns().get_item(index)
+            column_id = column.get_id()
+
+            if column_id not in column_ids:
+                continue
+
+            if hidden and column.get_visible():
+                self._compact_hidden.add(column_id)
+                column.set_visible(False)
+
+            elif not hidden and column_id in self._compact_hidden:
+                self._compact_hidden.discard(column_id)
+                column.set_visible(True)
+
     def save_columns(self):
 
         if not self._widget_name:
@@ -1026,7 +1046,8 @@ class ColumnTreeView:
             column = self.widget.get_columns().get_item(index)
             column_id = column.get_id()
             width = column.get_fixed_width()
-            properties = saved_columns[column_id] = {"visible": column.get_visible()}
+            properties = saved_columns[column_id] = {
+                "visible": column.get_visible() or column_id in self._compact_hidden}
 
             if width > 0:
                 properties["width"] = width

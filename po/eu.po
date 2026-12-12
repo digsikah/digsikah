@@ -15106,3 +15106,6 @@ msgstr "Karpetako hurrengora pasatzen da"
 
 #~ msgid "I follow"
 #~ msgstr "Jarraitzen ditudanak"
+
+msgid "They didn't answer. They may have just gone offline."
+msgstr "Ez du erantzun. Agian deskonektatu berri da."

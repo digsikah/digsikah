@@ -16673,3 +16673,6 @@ msgstr "Passa a la següent de la carpeta"
 
 #~ msgid "Icon theme folder (requires restart):"
 #~ msgstr "Carpeta de temes d'icones (cal reiniciar):"
+
+msgid "They didn't answer. They may have just gone offline."
+msgstr "No ha respost. Potser s'acaba de desconnectar."

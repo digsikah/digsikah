@@ -17617,3 +17617,6 @@ msgstr "Passe au suivant du dossier"
 
 #~ msgid "Away Mode"
 #~ msgstr "Mode absent"
+
+msgid "They didn't answer. They may have just gone offline."
+msgstr "Pas de réponse. Cette personne vient peut-être de se déconnecter."
