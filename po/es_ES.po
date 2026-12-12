@@ -16912,3 +16912,6 @@ msgstr "Comprueba que haya espacio libre en el disco y vuelve a intentarlo."
 
 #~ msgid "URL Catching"
 #~ msgstr "Captura de URL"
+
+msgid "Locked: this person only lets in the people they choose. Ask for access and they decide; if they say yes, it downloads."
+msgstr "Con candado: esta persona solo deja entrar a quien elige. Pídele acceso y lo decide; si te dice que sí, se descarga."

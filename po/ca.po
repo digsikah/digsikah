@@ -16591,3 +16591,6 @@ msgstr "Comprova que hi hagi espai lliure al disc i torna-ho a provar."
 
 #~ msgid "Icon theme folder (requires restart):"
 #~ msgstr "Carpeta de temes d'icones (cal reiniciar):"
+
+msgid "Locked: this person only lets in the people they choose. Ask for access and they decide; if they say yes, it downloads."
+msgstr "Amb candau: aquesta persona només hi deixa entrar qui tria. Demana-li accés i ho decideix; si et diu que sí, es baixa."

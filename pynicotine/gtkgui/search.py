@@ -789,6 +789,16 @@ class Searches(IconNotebook):
                 page.update_wish_button()
 
 
+def get_locked_file_tooltip(tree_view, row):
+    """Why a file has a lock (D-412). Other files: GTK's usual tooltip when the name doesn't fit."""
+
+    if tree_view.get_row_value(row, "filename") and not tree_view.get_row_value(row, "public_data"):
+        return _("Locked: this person only lets in the people they choose. Ask for access and they "
+                 "decide; if they say yes, it downloads.")
+
+    return None
+
+
 class Search:
 
     FILTER_GENERIC_FILE_TYPES = (
@@ -1409,9 +1419,11 @@ class Search:
 
         hidden = {"default_visible": False}
         return {
-            # Locked files are not greyed out: they have their "Request Access" button
+            # Locked files (D-412): the lock after the name, the name a bit dimmed, why on hover, and their
+            # «Request access» button always visible
             "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0,
                          "text_callback": self.get_album_title_text, "sensitive_column": None,
+                         "end_icon_column": "private", "tooltip_callback": get_locked_file_tooltip,
                          "tag_callback": self._get_owned_tag, "tag_classes": ("sd-cell-tag-accent",)},
             "size": {"position": 1, "width": 90, "sensitive_column": None},
             "quality": {"column_type": "text", "position": 2, "width": 170, "use_markup": True,
@@ -1445,7 +1457,14 @@ class Search:
 
         if filename:
             text = escape_markup(filename, quote=False)
-            return f"<span alpha='45%'>{text}</span>" if is_banned else text
+
+            if is_banned:
+                return f"<span alpha='45%'>{text}</span>"
+
+            if not tree_view.get_row_value(row, "public_data"):
+                return f"<span alpha='65%'>{text}</span>"
+
+            return text
 
         file_data = tree_view.get_row_value(row, "file_data")
         folder_path = file_data.path if file_data is not None else ""
@@ -1699,7 +1718,7 @@ class Search:
             size = file_data.size
             h_size = human_size(size, config.sections["ui"]["file_size_unit"])
             h_quality, bitrate, h_length, length = file_attributes.parse_quality_length(size)
-            private_icon_name = "changes-prevent-symbolic" if is_private else ""
+            private_icon_name = "sd-lock-symbolic" if is_private else ""
             downloading_icon_name = ""
 
             is_result_visible = self.append(
@@ -2068,7 +2087,11 @@ class Search:
                     self.folders[user_folder_path] = (iterator, deque())
 
                 row = row[:]
-                row[4] = row[5] = ""  # Folder not visible for file row if "group by folder" is enabled
+                row[5] = ""  # Folder not visible for file row if "group by folder" is enabled
+
+                if not self.sd_albums:
+                    # Souldigger keeps the lock on each file too, after its name (D-412)
+                    row[4] = ""
 
                 user_folder_iterator, user_folder_child_iterators = self.folders[user_folder_path]
                 parent_iterator = user_folder_iterator

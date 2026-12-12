@@ -15024,3 +15024,6 @@ msgstr "Egiaztatu diskoan leku librea dagoela eta saiatu berriro."
 
 #~ msgid "I follow"
 #~ msgstr "Jarraitzen ditudanak"
+
+msgid "Locked: this person only lets in the people they choose. Ask for access and they decide; if they say yes, it downloads."
+msgstr "Giltzarrapoarekin: pertsona honek berak aukeratzen dituenak bakarrik uzten ditu sartzen. Eskatu sarbidea eta berak erabakiko du; baietz esaten badu, deskargatuko da."

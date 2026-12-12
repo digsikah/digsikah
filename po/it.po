@@ -17421,3 +17421,6 @@ msgstr "Controlla che ci sia spazio libero sul disco e riprova."
 
 #~ msgid "File P_roperties"
 #~ msgstr "P_roprietà File"
+
+msgid "Locked: this person only lets in the people they choose. Ask for access and they decide; if they say yes, it downloads."
+msgstr "Con lucchetto: questa persona fa entrare solo chi sceglie lei. Chiedile l'accesso e decide; se dice di sì, si scarica."

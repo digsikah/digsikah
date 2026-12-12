@@ -17964,3 +17964,6 @@ msgstr "Prüfe, ob auf dem Datenträger genug Platz frei ist, und versuche es er
 
 #~ msgid "Use the first available listening port from the following range:"
 #~ msgstr "Lausche am ersten freien Port in diesem Bereich:"
+
+msgid "Locked: this person only lets in the people they choose. Ask for access and they decide; if they say yes, it downloads."
+msgstr "Verschlossen: Diese Person lässt nur ausgewählte Leute zu. Frag Zugriff an, und sie entscheidet; sagt sie Ja, wird es heruntergeladen."

@@ -17533,3 +17533,6 @@ msgstr "Vérifiez qu’il reste de l’espace libre sur le disque, puis réessay
 
 #~ msgid "Away Mode"
 #~ msgstr "Mode absent"
+
+msgid "Locked: this person only lets in the people they choose. Ask for access and they decide; if they say yes, it downloads."
+msgstr "Verrouillé : cette personne ne laisse entrer que les personnes qu'elle choisit. Demandez-lui l'accès et elle décide ; si elle accepte, le téléchargement commence."
