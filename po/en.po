@@ -441,7 +441,7 @@ msgstr "Browse _trusted shares"
 
 #: pynicotine/gtkgui/application.py:381 pynicotine/gtkgui/application.py:454
 msgid "_Rescan Shares"
-msgstr "_Rescan shares"
+msgstr "_Rescan shared folders"
 
 #: pynicotine/gtkgui/application.py:382 pynicotine/gtkgui/application.py:456
 msgid "Configure _Shares"
@@ -2566,7 +2566,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:38
 msgid "Rescan Shares"
-msgstr "Rescan shares"
+msgstr "Rescan shared folders"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:41
 msgid "Confirm Quit"
@@ -12468,7 +12468,7 @@ msgstr ""
 #, fuzzy
 #| msgid "Rescan Shares"
 msgid "Rescan shares"
-msgstr "Rescan shares"
+msgstr "Rescan shared folders"
 
 #: pynicotine/plugins/core_commands/__init__.py:230
 msgid "Start global file search"
@@ -14939,6 +14939,10 @@ msgstr "_Gift privileges…"
 #: pynicotine/gtkgui/ui/userinfo.ui:737
 msgid "_Refresh Profile"
 msgstr "_Refresh profile"
+
+#: pynicotine/gtkgui/mainwindow.py:1423
+msgid "Shares not updated"
+msgstr "Shared folders not updated"
 
 #, fuzzy
 #~| msgid "Browse Folder"

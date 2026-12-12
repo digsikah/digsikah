@@ -434,7 +434,7 @@ msgstr "Navega pels _fitxers compartits de confiança"
 
 #: pynicotine/gtkgui/application.py:381 pynicotine/gtkgui/application.py:454
 msgid "_Rescan Shares"
-msgstr "_Torna a explorar els fitxers compartits"
+msgstr "_Torna a escanejar les carpetes compartides"
 
 #: pynicotine/gtkgui/application.py:382 pynicotine/gtkgui/application.py:456
 msgid "Configure _Shares"
@@ -2487,7 +2487,7 @@ msgstr "Desconnecta"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:38
 msgid "Rescan Shares"
-msgstr "Torna a escanejar els fitxers compartits"
+msgstr "Torna a escanejar les carpetes compartides"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:41
 msgid "Confirm Quit"
@@ -3256,7 +3256,7 @@ msgstr "No s'ha pogut reescanejar"
 
 #: pynicotine/gtkgui/mainwindow.py:1423
 msgid "Shares not updated"
-msgstr "Comparticions sense actualitzar"
+msgstr "Carpetes compartides sense actualitzar"
 
 #: pynicotine/gtkgui/mainwindow.py:1424
 msgid "Click to see why, in Shared folders"
@@ -5265,11 +5265,7 @@ msgid ""
 "first. In Souldigger, the people in your groups go next, followed by everyone"
 " else. Within each level, it takes turns: one file from each person (you can "
 "change this in Settings)."
-msgstr ""
-"Cada usuari té la seva cua de pujades. Els qui tenen privilegis de Soulseek "
-"van primer. A Souldigger, després hi van els usuaris dels teus grups i, al "
-"final, tota la resta. Dins de cada nivell va per torns, un fitxer de cada "
-"persona (ho pots canviar a Configuració)."
+msgstr "Cada usuari té la seva cua de pujades. Els qui tenen privilegis de Soulseek van primer. A Souldigger, després hi van els usuaris dels teus grups i, al final, tota la resta. Dins de cada nivell va per torns, un fitxer de cada usuari (ho pots canviar a Configuració)."
 
 #: pynicotine/gtkgui/sdhelp.py:130
 msgid "Be kind"
@@ -9537,10 +9533,7 @@ msgid ""
 "Talk to people in the rooms, look at the music someone shares and follow "
 "them. If you trust them, give them access to your locked items: just that "
 "person or a whole group."
-msgstr ""
-"Parla amb els usuaris a les sales, mira la música que comparteix algú i "
-"segueix-lo. Si te'n fies, dona-li accés a les teves coses amb candau: només a"
-" aquella persona o a tot un grup."
+msgstr "Parla amb els usuaris a les sales, mira la música que comparteix algú i segueix-lo. Si te'n fies, dona-li accés a les teves coses amb candau: només a aquell usuari o a tot un grup."
 
 #: pynicotine/gtkgui/sdtour.py:39
 msgid ""
@@ -13003,7 +12996,7 @@ msgstr "Llista de fitxers compartits"
 
 #: pynicotine/plugins/core_commands/__init__.py:223
 msgid "Rescan shares"
-msgstr "Torna a escanejar els fitxers compartits"
+msgstr "Torna a escanejar les carpetes compartides"
 
 #: pynicotine/plugins/core_commands/__init__.py:230
 msgid "Start global file search"

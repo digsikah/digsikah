@@ -136,7 +136,8 @@ OPTION_ICONS = {
     "Save chat rooms": "sd-chat-symbolic", "Save the transfer history": "sd-transfers-symbolic",
     "Logs folder": "sd-folder-open-symbolic", "Save an error log": "sd-document-symbolic",
     "Import data from another program": "sd-arrow-download-symbolic", "Delete my data": "sd-remove-symbolic",
-    "Souldigger": "sd-logo-symbolic", "Updates": "sd-retry-symbolic", "Source code": "sd-open-external-symbolic",
+    "Souldigger": "sd-logo-symbolic", "Updates": "sd-retry-symbolic", "What's new": "sd-sparkle-symbolic",
+    "Source code": "sd-open-external-symbolic",
     "Original project: Nicotine+": "sd-heart-symbolic", "Privilege days you have left": "sd-star-symbolic",
     "Become privileged": "sd-star-filled-symbolic", "Make a donation": "sd-heart-symbolic",
     "Help and keyboard shortcuts": "sd-info-symbolic"

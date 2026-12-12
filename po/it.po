@@ -435,7 +435,7 @@ msgstr "Sfoglia _Condivisioni Affidabili"
 
 #: pynicotine/gtkgui/application.py:381 pynicotine/gtkgui/application.py:454
 msgid "_Rescan Shares"
-msgstr "Indicizza Condivisi"
+msgstr "_Scansiona di nuovo le cartelle condivise"
 
 #: pynicotine/gtkgui/application.py:382 pynicotine/gtkgui/application.py:456
 msgid "Configure _Shares"
@@ -2490,7 +2490,7 @@ msgstr "Disconnetti"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:38
 msgid "Rescan Shares"
-msgstr "Indicizza Condivisi"
+msgstr "Scansiona di nuovo le cartelle condivise"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:41
 msgid "Confirm Quit"
@@ -3258,7 +3258,7 @@ msgstr "Nuova scansione non riuscita"
 
 #: pynicotine/gtkgui/mainwindow.py:1423
 msgid "Shares not updated"
-msgstr "Condivisioni non aggiornate"
+msgstr "Cartelle condivise non aggiornate"
 
 #: pynicotine/gtkgui/mainwindow.py:1424
 msgid "Click to see why, in Shared folders"
@@ -13028,7 +13028,7 @@ msgstr "Elenca condivisioni"
 
 #: pynicotine/plugins/core_commands/__init__.py:223
 msgid "Rescan shares"
-msgstr "Indicizza condivisi"
+msgstr "Scansiona di nuovo le cartelle condivise"
 
 #: pynicotine/plugins/core_commands/__init__.py:230
 msgid "Start global file search"
