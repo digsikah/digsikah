@@ -13,3 +13,23 @@ EDGE = 20
 GAP = 12
 PAGE_MARGIN = 12
 NOTEBOOK_MARGIN = EDGE - PAGE_MARGIN
+
+
+def follow_first_column(widget, paned):
+    """A bar above two columns uses the same grid as them (Víctor, 12-12: «quines desalineacions»).
+
+    The widget (the start of the bar: tabs, a title…) takes the width of the paned's first column, so it
+    ends where that column ends. Put it in a Gtk.Box with spacing GAP, the space the paned leaves between
+    its columns, and what comes after it starts right over the second column. Follows the handle."""
+
+    from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled  # pylint: disable=import-outside-toplevel
+
+    def update(*_args):
+        # The position is measured on screen, so it's already at the Windows scale
+        width = paned.get_position()
+
+        if width > 0 and widget.get_size_request()[0] != width:
+            set_size_request_unscaled(widget, width, -1)
+
+    paned.connect("notify::position", update)
+    update()

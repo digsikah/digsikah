@@ -15,6 +15,7 @@ from pynicotine.gtkgui.sdlayout import GAP
 
 DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_layout_data")
 CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
+SCALES = (1.0, 1.25)
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
 
@@ -33,13 +34,18 @@ class LayoutTest(TestCase):
             file_handle.write("[server]\nlogin = 'layouttest'\npassw = 'x'\nauto_connect_startup = False\n"
                               "[ui]\nwidth = 1280\nheight = 800\n")
 
-        output_path = os.path.join(DATA_FOLDER_PATH, "layout.json")
-        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_layout_probe", output_path,
-                        f"--config={CONFIG_FILE}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
-                       timeout=90, check=False, cwd=REPO_PATH)
+        # At 100 % and at 125 % of Windows (GTK draws at 100 % there, and Souldigger scales the px itself)
+        cls.results = {}
 
-        with open(output_path, encoding="utf-8") as file_handle:
-            cls.results = json.load(file_handle)
+        for scale in SCALES:
+            output_path = os.path.join(DATA_FOLDER_PATH, f"layout-{scale}.json")
+            env = dict(os.environ, SOULDIGGER_UI_SCALE=str(scale))
+            subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_layout_probe", output_path,
+                            f"--config={CONFIG_FILE}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
+                           timeout=90, check=False, cwd=REPO_PATH, env=env)
+
+            with open(output_path, encoding="utf-8") as file_handle:
+                cls.results[scale] = json.load(file_handle)
 
     @classmethod
     def tearDownClass(cls):
@@ -47,14 +53,21 @@ class LayoutTest(TestCase):
 
     def test_every_section_has_the_same_air(self):
 
-        for section, result in self.results.items():
-            width = result["window"][0]
+        for scale, results in self.results.items():
+            edge = round(EDGE * scale)
+            gap = round(GAP * scale)
 
-            with self.subTest(section=section):
-                self.assertAlmostEqual(result["left"], EDGE, delta=0.5, msg="left")
-                self.assertAlmostEqual(result["right"], width - EDGE, delta=0.5, msg="right")
-                self.assertAlmostEqual(result["top"] - result["tab_row"][3], EDGE, delta=0.5, msg="top")
-                self.assertAlmostEqual(result["status_bar"][1] - result["bottom"], EDGE, delta=0.5, msg="bottom")
+            for section, result in results.items():
+                width = result["window"][0]
+                why = f"(what sets it: {result['left_chain']})"
 
-                for gap in result["gaps"]:
-                    self.assertAlmostEqual(gap, GAP, delta=0.5, msg="space between boxes")
+                with self.subTest(scale=scale, section=section):
+                    self.assertAlmostEqual(result["left"], edge, delta=0.5, msg=f"left {why}")
+                    self.assertAlmostEqual(result["right"], width - edge, delta=0.5, msg="right")
+                    self.assertAlmostEqual(result["top"] - result["tab_row"][3], edge, delta=0.5,
+                                           msg=f"top (what sets it: {result['top_chain']})")
+                    self.assertAlmostEqual(result["status_bar"][1] - result["bottom"], edge, delta=0.5,
+                                           msg="bottom")
+
+                    for space in result["gaps"]:
+                        self.assertAlmostEqual(space, gap, delta=0.5, msg="space between boxes")
