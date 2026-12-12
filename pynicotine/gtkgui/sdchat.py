@@ -425,7 +425,7 @@ class ChatSidebar:
 
         if getattr(self.window.chatrooms, "widget", None) is None:
             # Closing: the notebook is already gone (PC log, 12-12)
-            return
+            return False
 
         no_rooms = self.window.chatrooms.get_n_pages() <= 0
 
