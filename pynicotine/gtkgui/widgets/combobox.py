@@ -44,6 +44,7 @@ class ComboBox:
         self._search_delay = 150
         self._search_delay_timer = None
         self._entry_selection_bound = None
+        self._entry_handlers = []
         self._selected_position = None
         self._position_offset = 0
 
@@ -73,6 +74,11 @@ class ComboBox:
 
         if self._focus_controller is not None:
             self.widget.remove_controller(self._focus_controller)
+
+        # The entry can still tell that its text or selection changed while it goes away (e.g. when Souldigger quits),
+        # after this object has been emptied: that ended in the crash dialog
+        for obj, handler_id in self._entry_handlers:
+            obj.disconnect(handler_id)
 
         self.__dict__.clear()
 
@@ -147,9 +153,12 @@ class ComboBox:
 
         if has_entry_completion:
             entry_buffer = self.entry.get_buffer()
-            self.entry.connect("notify::selection-bound", self._on_entry_selection_bound_changed_gtk4)
-            entry_buffer.connect("inserted-text", self._on_inserted_text_gtk4)
-            entry_buffer.connect_after("deleted-text", self._on_deleted_text_gtk4)
+            self._entry_handlers = [
+                (self.entry, self.entry.connect(
+                    "notify::selection-bound", self._on_entry_selection_bound_changed_gtk4)),
+                (entry_buffer, entry_buffer.connect("inserted-text", self._on_inserted_text_gtk4)),
+                (entry_buffer, entry_buffer.connect_after("deleted-text", self._on_deleted_text_gtk4))
+            ]
 
             self._focus_controller = Gtk.EventControllerFocus()
             self._focus_controller.connect("leave", self._on_focus_out_gtk4)
