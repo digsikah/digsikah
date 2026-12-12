@@ -92,6 +92,10 @@ class SouldiggerChrome:
         window.sd_users.install(window.userlist_page)
 
         window.notebook.widget.set_show_tabs(False)
+        # 8 px more air on both sides of every page, so that their 12 px margins become 20 (Víctor, 12-12:
+        # «everything too tight at the sides»); the tab row and the status bar follow in the CSS
+        window.notebook.widget.set_margin_start(8)
+        window.notebook.widget.set_margin_end(8)
 
         # 12 px in the whole main window, as in the mockups. Without it, buttons, fields, drop-downs and
         # trees took the 14 px of the dialogs (about 15 px on the PC at 125 %; PC test M1)

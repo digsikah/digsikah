@@ -1672,3 +1672,15 @@ menubutton.sd-stat-row > button,
 menubutton.sd-stat-row > button:checked { background: none; box-shadow: none; border: none; }
 menubutton.sd-stat-row > button:hover { background-color: var(--sd-hover); }
 menubutton.sd-stat-row > button:active { background-color: var(--sd-press); }
+
+/* Navega i Cerca abans de començar, dins d'una targeta com la resta (en Víctor, 12-12): els blocs de dins,
+   amb un fons una mica més clar i sense vora, perquè no quedin targetes dins de targetes */
+.sd-home-page { margin: 0 12px 12px 12px; }
+.sd-browse-home-card {
+    border-radius: 4px;
+    background-color: color-mix(in srgb, var(--sd-t00) 3%, transparent);
+}
+
+/* Més aire als costats de tot el programa (en Víctor, 12-12: «massa apretat als costats»): 12 → 20 px */
+.sd-tabrow { padding-left: 20px; padding-right: 20px; }
+.sd-statusbar { padding-left: 20px; padding-right: 20px; }

@@ -93,8 +93,12 @@ class BrowseHome:
         self.watched = set()
         self.person_menu = None
 
+        # Inside a card, as the content of the other sections (Víctor, 12-12: «it's bare»)
         scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True, vexpand=True)
-        self.widget = scrolled
+        self.widget = Gtk.Box(hexpand=True, vexpand=True)
+        add_css_class(self.widget, "sd-card")
+        add_css_class(self.widget, "sd-home-page")
+        self.widget.append(scrolled)
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         add_css_class(content, "sd-browse-home")
@@ -147,13 +151,12 @@ class BrowseHome:
         own_button.connect("clicked", self.on_browse_own)
         content.append(own_button)
 
-        self.widget.connect("map", self.refresh)
+        scrolled.connect("map", self.refresh)
 
     @staticmethod
     def _card(title):
 
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.START)
-        add_css_class(card, "sd-card")
         add_css_class(card, "sd-browse-home-card")
 
         title_row = Gtk.Box(spacing=8)
