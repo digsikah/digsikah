@@ -181,6 +181,8 @@ class MyShares:
         self.toolbar_default_widget = None
 
         self.current_folder = None
+        self.back_history = []        # D-379: folders you came from, for ← and Alt+←
+        self._going_back = False
         # Víctor, 12-12: the tree starts folded, or as you left it (Settings › Shared Folders)
         if config.sections["souldigger"]["myshares_tree"] == "remember":
             self.expanded_paths = set(config.sections["souldigger"]["myshares_expanded"])
@@ -427,8 +429,10 @@ class MyShares:
         help_box.append(help_question)
         help_box.append(help_button)
 
-        left_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        left_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
+                           visible=config.sections["souldigger"].get("myshares_show_tree", True))
         add_css_class(left_box, "sd-card")
+        self.tree_card = left_box
         left_box.append(folder_search)
         left_box.append(folder_scroll)
         left_box.append(Gtk.Separator(margin_start=12, margin_end=12))
@@ -437,7 +441,6 @@ class MyShares:
         paned.set_shrink_start_child(False)
 
         # Contents of the selected folder
-        self.path_label = _label(css_classes=("heading",))
         self.file_store = Gtk.StringList()
         self.file_selection = Gtk.MultiSelection(model=self.file_store)
         self.file_selection.connect("selection-changed", self.on_file_selection_changed)
@@ -535,9 +538,34 @@ class MyShares:
         back_button.connect("clicked", self.on_preview_back)
         self.preview_bar.append(back_button)
 
-        path_box = Gtk.Box(spacing=12)
-        self.path_label.set_hexpand(True)
-        path_box.append(self.path_label)
+        path_box = Gtk.Box(spacing=8)
+
+        # As File Explorer and Browse (D-379): show or hide the tree, ← back, ↑ to the folder above,
+        # and a path where each part opens that folder
+        nav_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
+        self.tree_button = Gtk.ToggleButton(icon_name="sd-panel-left-symbolic", active=left_box.get_visible(),
+                                            tooltip_text=_("Show the Folder Tree"))
+        self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back (Alt+Left)"),
+                                      sensitive=False)
+        self.up_button = Gtk.Button(icon_name="sd-arrow-up-symbolic",
+                                    tooltip_text=_("Up to the Folder Above (Alt+Up)"), sensitive=False)
+
+        for button in (self.tree_button, self.back_button, self.up_button):
+            button.add_css_class("flat")
+            button.add_css_class("sd-icon-button")
+            nav_box.append(button)
+
+        self.tree_button.connect("toggled", self.on_tree_toggled)
+        self.back_button.connect("clicked", self.on_back)
+        self.up_button.connect("clicked", self.on_up)
+        Accelerator("<Alt>Left", self.container, self.on_back)
+        Accelerator("<Alt>Up", self.container, self.on_up)
+        Accelerator("BackSpace", self.file_view, self.on_up)
+        path_box.append(nav_box)
+
+        self.crumb_box = Gtk.Box(spacing=0, hexpand=True, valign=Gtk.Align.CENTER)
+        add_css_class(self.crumb_box, "sd-path-bar")
+        path_box.append(self.crumb_box)
         self.path_hint = _label(_("Tick the boxes to choose more than one"), css_classes=("dim-label",))
         self.path_hint.set_xalign(1)
         path_box.append(self.path_hint)
@@ -777,6 +805,8 @@ class MyShares:
         if self.stack.get_visible_child_name() != "files":
             return False
 
+        # The search field is above the tree: show it again (D-379)
+        self.tree_button.set_active(True)
         self.folder_search_entry.grab_focus()
         return True
 
@@ -969,8 +999,122 @@ class MyShares:
         if position == Gtk.INVALID_LIST_POSITION or position >= len(self.folder_paths):
             return
 
-        self.current_folder = self.folder_paths[position][1]
+        folder_path = self.folder_paths[position][1]
+
+        if self.current_folder and folder_path != self.current_folder and not self._going_back:
+            self.back_history.append(self.current_folder)
+            del self.back_history[:-50]
+
+        self.current_folder = folder_path
         self.refresh_files()
+
+    def open_folder(self, folder_path):
+        """Opens a folder from the list, the path or the buttons, and keeps the tree on it (D-379)."""
+
+        root_path = self._get_root_path(folder_path)
+
+        if root_path is None:
+            return
+
+        # Unfold the tree down to it, so it can be selected there
+        parent_path = os.path.dirname(folder_path)
+
+        while parent_path and len(parent_path) >= len(root_path):
+            self.expanded_paths.add(parent_path)
+
+            if parent_path == root_path:
+                break
+
+            parent_path = os.path.dirname(parent_path)
+
+        self.refresh_folders()
+
+        for index, (_depth, path, _mode) in enumerate(self.folder_paths):
+            if path == folder_path:
+                self.folder_selection.set_selected(index)
+                return
+
+        if self.current_folder and folder_path != self.current_folder and not self._going_back:
+            self.back_history.append(self.current_folder)
+
+        self.current_folder = folder_path
+        self.refresh_files()
+
+    def on_back(self, *_args):
+
+        while self.back_history:
+            folder_path = self.back_history.pop()
+
+            if self._get_root_path(folder_path) is not None and os.path.isdir(folder_path):
+                self._going_back = True
+
+                try:
+                    self.open_folder(folder_path)
+                finally:
+                    self._going_back = False
+
+                break
+
+        self._update_nav_buttons()
+        return True
+
+    def on_up(self, *_args):
+
+        folder_path = self.current_folder
+        root_path = self._get_root_path(folder_path)
+
+        if folder_path and root_path is not None and folder_path != root_path:
+            self.open_folder(os.path.dirname(folder_path))
+
+        return True
+
+    def on_tree_toggled(self, button):
+
+        is_visible = button.get_active()
+        config.sections["souldigger"]["myshares_show_tree"] = is_visible
+        self.tree_card.set_visible(is_visible)
+
+    def _update_nav_buttons(self):
+
+        root_path = self._get_root_path(self.current_folder)
+        self.back_button.set_sensitive(bool(self.back_history))
+        self.up_button.set_sensitive(bool(self.current_folder and root_path and self.current_folder != root_path))
+
+    def _populate_crumbs(self, folder_path):
+        """«D:\\Música › Stereolab»: the shared folder, then the subfolders; the last one in bold."""
+
+        child = self.crumb_box.get_first_child()
+
+        while child is not None:
+            next_child = child.get_next_sibling()
+            self.crumb_box.remove(child)
+            child = next_child
+
+        if not folder_path:
+            return
+
+        root_path = self._get_root_path(folder_path) or folder_path
+        parts = [part for part in folder_path[len(root_path):].split(os.sep) if part]
+        paths = [root_path]
+
+        for part in parts:
+            paths.append(os.path.join(paths[-1], part))
+
+        for index, path in enumerate(paths):
+            if index:
+                separator = Gtk.Image(icon_name="go-next-symbolic")
+                separator.add_css_class("sd-crumb-sep")
+                self.crumb_box.append(separator)
+
+            button = Gtk.Button(label=root_path if index == 0 else parts[index - 1], valign=Gtk.Align.CENTER)
+            button.add_css_class("flat")
+            button.add_css_class("sd-crumb")
+
+            if index == len(paths) - 1:
+                button.add_css_class("sd-crumb-current")
+
+            button.connect("clicked", lambda _button, path=path: self.open_folder(path))
+            self.crumb_box.append(button)
 
     def _describe_who(self, path, database):
         """The «Qui ho pot baixar» column: Tothom, N persones, Grup «x», Ningú encara."""
@@ -1007,7 +1151,7 @@ class MyShares:
 
         if self.current_folder:
             folder_sizes = self._get_folder_sizes(self.current_folder)
-            self.path_label.set_text(self._breadcrumb(self.current_folder))
+            self._populate_crumbs(self.current_folder)
             root_path = self._get_root_path(self.current_folder) or self.current_folder
             self.root_label.set_text(root_path)
 
@@ -1046,7 +1190,9 @@ class MyShares:
             except OSError:
                 pass
         else:
-            self.path_label.set_text("")
+            self._populate_crumbs(None)
+
+        self._update_nav_buttons()
 
         self.file_store.splice(0, self.file_store.get_n_items(), [row["path"] for row in self.file_rows])
         if self.file_rows or not self.current_folder:
@@ -1231,32 +1377,13 @@ class MyShares:
         self.note_popover.popdown()
         self.refresh_files()
 
-    def _breadcrumb(self, folder_path):
-        """«D:\\Música › Stereolab»: the shared folder, then the subfolders."""
-
-        root_path = self._get_root_path(folder_path)
-
-        if root_path is not None:
-            parts = [part for part in folder_path[len(root_path):].split(os.sep) if part]
-            return "  ›  ".join([root_path] + parts)
-
-        return folder_path
-
     def on_file_activated(self, _column_view, position):
         """Double click on a folder opens it."""
 
         if position >= len(self.file_rows) or not self.file_rows[position]["is_folder"]:
             return
 
-        folder_path = self.file_rows[position]["path"]
-
-        for index, (_depth, path, _mode) in enumerate(self.folder_paths):
-            if path == folder_path:
-                self.folder_selection.set_selected(index)
-                return
-
-        self.current_folder = folder_path
-        self.refresh_files()
+        self.open_folder(self.file_rows[position]["path"])
 
     def _get_selected_paths(self):
 

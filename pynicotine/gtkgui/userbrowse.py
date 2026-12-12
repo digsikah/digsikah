@@ -8,6 +8,8 @@
 
 import os
 
+from collections import Counter
+
 from html import escape as escape_markup
 
 from gi.repository import GLib
@@ -42,6 +44,7 @@ from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.sdowned import OWNED
+from pynicotine.shares import FileTypes
 from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import UserStatus
@@ -526,6 +529,12 @@ class UserBrowse:
         self.active_folder_path = None
         self.selected_files = {}
 
+        # D-379, as File Explorer: the folders inside the one you're in, before its files
+        self.sd_folder_info = {}       # folder path: [files, size, length, Counter of formats, locked]
+        self.sd_folder_children = {}   # folder path: set of the folder paths right inside it
+        self.sd_back_history = []      # folders you came from, for ← and Alt+←
+        self._sd_going_back = False
+
         self.search_folder_paths = []
         self.query = None
         self.search_position = 0
@@ -655,8 +664,14 @@ class UserBrowse:
                 "size_data": {"data_type": GObject.TYPE_UINT64},
                 "bitrate_data": {"data_type": GObject.TYPE_UINT},
                 "length_data": {"data_type": GObject.TYPE_UINT},
-                "file_attributes_data": {"data_type": GObject.TYPE_PYOBJECT}
-            }
+                "file_attributes_data": {"data_type": GObject.TYPE_PYOBJECT},
+
+                # Souldigger (D-379): a folder among the files: its icon, its whole path and its lock
+                "sd_icon_data": {"data_type": GObject.TYPE_STRING},
+                "sd_folder_data": {"data_type": GObject.TYPE_STRING},
+                "sd_lock_data": {"data_type": GObject.TYPE_STRING}
+            },
+            **({"group_sort_callback": self._get_sd_sort_group} if self.sd_layout else {})
         )
 
         # Popup Menu (file_list_view)
@@ -752,6 +767,7 @@ class UserBrowse:
 
         content_box = self.info_bar_container.get_parent()
         toolbar_box = self.path_bar_container.get_parent()
+        show_tree = config.sections["userbrowse"].get("sd_show_tree", True)
         flow_box = self.search_entry_revealer.get_next_sibling()
         is_own_list = (self.username == config.sections["server"]["login"])
 
@@ -792,16 +808,40 @@ class UserBrowse:
         self.folder_tree_container.set_vexpand(True)
         self.folder_tree_container.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
 
-        left_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        left_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, visible=show_tree)
         add_css_class(left_card, "sd-card")
         left_card.append(search_box)
         left_card.append(self.folder_tree_container)
+        self.sd_left_card = left_card
 
         # Right card
         self.path_bar_container.set_valign(Gtk.Align.CENTER)
         path_header = Gtk.Box(spacing=8)
         add_css_class(path_header, "sd-breadcrumb-bar")
+
+        # As File Explorer (D-379): show or hide the folder tree, ← back and ↑ to the folder above
+        nav_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
+        self.sd_tree_button = Gtk.ToggleButton(icon_name="sd-panel-left-symbolic", active=show_tree,
+                                               tooltip_text=_("Show the Folder Tree"))
+        self.sd_back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back (Alt+Left)"),
+                                         sensitive=False)
+        self.sd_up_button = Gtk.Button(icon_name="sd-arrow-up-symbolic",
+                                       tooltip_text=_("Up to the Folder Above (Alt+Up)"), sensitive=False)
+
+        for button in (self.sd_tree_button, self.sd_back_button, self.sd_up_button):
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-icon-button")
+            nav_box.append(button)
+
+        self.sd_tree_button.connect("toggled", self.on_sd_tree_toggled)
+        self.sd_back_button.connect("clicked", self.on_sd_back)
+        self.sd_up_button.connect("clicked", self.on_sd_up)
+        path_header.append(nav_box)
         path_header.append(self.path_bar_container)
+
+        for widget in (self.container, self.folder_tree_view.widget, self.file_list_view.widget):
+            Accelerator("<Alt>Left", widget, self.on_sd_back)
+            Accelerator("<Alt>Up", widget, self.on_sd_up)
 
         if not is_own_list:
             hide_owned_button = Gtk.ToggleButton(label=_("Hide What I Have"), valign=Gtk.Align.CENTER)
@@ -831,13 +871,11 @@ class UserBrowse:
                         halign=Gtk.Align.CENTER, margin_start=24, margin_end=24)
         empty_icon = Gtk.Image(icon_name="sd-folder-symbolic")
         add_css_class(empty_icon, "sd-empty-icon")
-        empty_title = Gtk.Label(label=_("No files in this folder"))
+        # Now that the folders inside show up too (D-379), only a really empty folder gets here
+        empty_title = Gtk.Label(label=_("This folder is empty"))
         add_css_class(empty_title, "sd-empty-title")
-        empty_text = Gtk.Label(label=_("Open one of the folders inside it, on the left."), wrap=True,
-                               justify=Gtk.Justification.CENTER)
-        add_css_class(empty_text, "sd-empty-text")
 
-        for widget in (empty_icon, empty_title, empty_text):
+        for widget in (empty_icon, empty_title):
             empty.append(widget)
 
         self.sd_files_stack = Gtk.Stack(vexpand=True)
@@ -893,6 +931,9 @@ class UserBrowse:
         self.active_folder_path = None
         self.populate_path_bar()
         self.selected_files.clear()
+        self.sd_folder_info = {}
+        self.sd_folder_children = {}
+        self.sd_back_history.clear()
 
         self.folder_tree_view.clear()
         self.file_list_view.clear()
@@ -904,6 +945,9 @@ class UserBrowse:
 
         if browsed_user.num_folders is None or browsed_user.shared_size is None:
             return
+
+        if self.sd_layout:
+            self._sd_index_folders(browsed_user)
 
         # Generate the folder tree and select first folder
         self.create_folder_tree(browsed_user.public_folders)
@@ -1286,24 +1330,38 @@ class UserBrowse:
             # Redundant row selection event when closing tab, prevent crash
             return
 
+        if self.sd_layout and self.active_folder_path and folder_path and not self._sd_going_back:
+            # ← goes back to where you were, as File Explorer (D-379)
+            self.sd_back_history.append(self.active_folder_path)
+            del self.sd_back_history[:-50]
+
         self.populate_path_bar(folder_path)
         self.file_list_view.clear()
 
         self.active_folder_path = folder_path
+        self._update_sd_navigation_buttons()
 
         if not folder_path:
             return
 
         files = self._get_folder_files(browsed_user, folder_path)
+        subfolders = sorted(self.sd_folder_children.get(folder_path, ()), key=str.lower) if self.sd_layout else []
 
         if hasattr(self, "sd_files_stack"):
-            self.sd_files_stack.set_visible_child_name("files" if files else "empty")
+            self.sd_files_stack.set_visible_child_name("files" if files or subfolders else "empty")
 
-        if not files:
+        if not files and not subfolders:
             return
 
         # Temporarily disable sorting for increased performance
         self.file_list_view.freeze()
+
+        if subfolders:
+            self._add_sd_folder_rows(browsed_user, subfolders)
+
+        if not files:
+            self.file_list_view.unfreeze()
+            return
 
         hide_owned = (self.sd_hide_owned and core.ownedfiles is not None
                       and self.username != config.sections["server"]["login"])
@@ -1329,21 +1387,206 @@ class UserBrowse:
                 size,
                 bitrate,
                 length,
-                file_attributes
+                file_attributes,
+                self._get_sd_file_icon_name(basename) if self.sd_layout else "", "", ""
             ], select_row=False)
 
         self.file_list_view.unfreeze()
         self.select_search_match_files()
+
+    # Folders among the files, as File Explorer (D-379) #
+
+    def _sd_index_folders(self, browsed_user):
+        """Every folder's files, size, length and formats, counting what's inside it, and the folders right
+        inside each one. Paths as in the tree: a locked folder that also has unlocked files is one."""
+
+        info = {}
+        children = {}
+
+        for folders, is_private in ((browsed_user.public_folders, False), (browsed_user.private_folders, True)):
+            for folder_path, files in folders.items():
+                if (is_private and folder_path.endswith(LOCKED_FOLDER_SUFFIX)
+                        and folder_path[:-len(LOCKED_FOLDER_SUFFIX)] in browsed_user.public_folders):
+                    folder_path = folder_path[:-len(LOCKED_FOLDER_SUFFIX)]
+
+                num_files = len(files)
+                size = length = 0
+                formats = Counter()
+
+                for file_data in files:
+                    size += file_data.size
+                    length += file_data.attributes.length or 0 if file_data.attributes else 0
+                    _name, dot, extension = file_data.path.rpartition(".")
+
+                    if dot and len(extension) <= 5:
+                        formats[extension.upper()] += 1
+
+                parts = folder_path.split("\\")
+
+                for index in range(1, len(parts) + 1):
+                    path = "\\".join(parts[:index])
+                    entry = info.setdefault(path, [0, 0, 0, Counter(), False])
+                    entry[0] += num_files
+                    entry[1] += size
+                    entry[2] += length
+                    entry[3].update(formats)
+
+                    if is_private:
+                        entry[4] = True
+
+                    if index > 1:
+                        children.setdefault("\\".join(parts[:index - 1]), set()).add(path)
+
+        self.sd_folder_info = info
+        self.sd_folder_children = children
+        self.sd_owned_folders = {}
+
+    def _get_sd_folder_summary(self, folder_path):
+        """«FLAC · 12 files», the format most of its files have."""
+
+        entry = self.sd_folder_info.get(folder_path)
+
+        if not entry or not entry[0]:
+            return _("Empty")
+
+        num_files, _size, _length, formats, _locked = entry
+        text = ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
+
+        if formats:
+            main_format, count = formats.most_common(1)[0]
+
+            if count * 2 >= num_files:
+                text = f"{main_format} · {text}"
+
+        return text
+
+    def _add_sd_folder_rows(self, browsed_user, subfolders):
+
+        is_own_list = (self.username == config.sections["server"]["login"])
+        check_owned = core.ownedfiles is not None and not is_own_list
+
+        for folder_path in subfolders:
+            num_files, size, length, _formats, is_locked = self.sd_folder_info.get(
+                folder_path, (0, 0, 0, None, False))
+            name = folder_path.rpartition("\\")[2] or "\\"
+
+            if name.endswith(LOCKED_FOLDER_SUFFIX):
+                name = name[:-len(LOCKED_FOLDER_SUFFIX)]
+
+            if check_owned:
+                # «you have it» on an album when you have every file right inside it
+                own_files = self._get_folder_files(browsed_user, folder_path) or ()
+                self.sd_owned_folders[folder_path] = OWNED if own_files and all(
+                    core.ownedfiles.check(file_data.path, file_data.size, file_data.attributes) == OWNED
+                    for file_data in own_files) else None
+
+            h_length = ""
+
+            if length > 0:
+                hours, remainder = divmod(length, 3600)
+                h_length = f"{hours}:{remainder // 60:02d}:{remainder % 60:02d}" if hours else \
+                    f"{remainder // 60}:{remainder % 60:02d}"
+
+            self.file_list_view.add_row([
+                "folder-symbolic",
+                name,
+                human_size(size, config.sections["ui"]["file_size_unit"]) if num_files else "",
+                "",
+                h_length,
+                size,
+                0,
+                max(length, 0),
+                None,
+                "sd-folder-symbolic",
+                folder_path,
+                "sd-lock-symbolic" if is_locked else ""
+            ], select_row=False)
+
+    @staticmethod
+    def _get_sd_file_icon_name(basename):
+        """A note for music and a page for the rest, so names line up under the folders (D-379)."""
+
+        if basename.rpartition(".")[2].lower() in FileTypes.AUDIO:
+            return "sd-music-note-symbolic"
+
+        return "sd-document-symbolic"
+
+    def sd_open_folder(self, folder_path, focus_list=True):
+        """Opens a folder from the list, the path or the buttons, and keeps the tree on it (D-379)."""
+
+        iterator = self.folder_tree_view.iterators.get(folder_path)
+
+        if iterator is None:
+            return
+
+        self.folder_tree_view.select_row(iterator)
+
+        if focus_list:
+            self.file_list_view.grab_focus()
+
+    def on_sd_back(self, *_args):
+
+        while self.sd_back_history:
+            folder_path = self.sd_back_history.pop()
+
+            if folder_path in self.folder_tree_view.iterators:
+                self._sd_going_back = True
+
+                try:
+                    self.sd_open_folder(folder_path)
+                finally:
+                    self._sd_going_back = False
+
+                break
+
+        self._update_sd_navigation_buttons()
+        return True
+
+    def on_sd_up(self, *_args):
+
+        parent_path = (self.active_folder_path or "").rpartition("\\")[0]
+
+        if parent_path:
+            self.sd_open_folder(parent_path)
+
+        return True
+
+    def on_sd_tree_toggled(self, button):
+
+        is_visible = button.get_active()
+        config.sections["userbrowse"]["sd_show_tree"] = is_visible
+        self.sd_left_card.set_visible(is_visible)
+
+    def _update_sd_navigation_buttons(self):
+
+        if not hasattr(self, "sd_back_button"):
+            return
+
+        self.sd_back_button.set_sensitive(bool(self.sd_back_history))
+        self.sd_up_button.set_sensitive("\\" in (self.active_folder_path or ""))
 
     def select_files(self):
 
         self.selected_files.clear()
 
         for iterator in self.file_list_view.get_selected_rows():
+            if self.sd_layout and self._is_sd_folder_row(self.file_list_view, iterator):
+                continue
+
             basename = self.file_list_view.get_row_value(iterator, "filename")
             file_size = self.file_list_view.get_row_value(iterator, "size_data")
 
             self.selected_files[basename] = file_size
+
+    def get_selected_sd_folders(self):
+        """Folders selected among the files (D-379)."""
+
+        if not self.sd_layout:
+            return []
+
+        return [self.file_list_view.get_row_value(iterator, "sd_folder_data")
+                for iterator in self.file_list_view.get_selected_rows()
+                if self._is_sd_folder_row(self.file_list_view, iterator)]
 
     def get_selected_folder_path(self):
 
@@ -1486,14 +1729,17 @@ class UserBrowse:
             core.userbrowse.download_folder(self.username, folder_path)
 
     def on_download_folder_recursive(self, *_args):
+        self._download_folders_recursive(
+            [self.folder_tree_view.get_row_value(iterator, "folder_path_data")
+             for iterator in self.folder_tree_view.get_selected_rows()])
+
+    def _download_folders_recursive(self, selected_folder_paths):
 
         data = []
         prev_folder_path = None
         selected = True
 
-        for iterator in self.folder_tree_view.get_selected_rows():
-            selected_folder_path = self.folder_tree_view.get_row_value(iterator, "folder_path_data")
-
+        for selected_folder_path in selected_folder_paths:
             if prev_folder_path and prev_folder_path in selected_folder_path:
                 continue
 
@@ -1670,8 +1916,9 @@ class UserBrowse:
         is_own_list = (self.username == config.sections["server"]["login"])
         return {
             "file_type": {"default_visible": False},
-            "filename": {"title": _("File"), "use_markup": True, "text_callback": self._get_sd_file_name_text,
-                         "tag_callback": self._get_sd_owned_tag},
+            "filename": {"title": _("Name"), "use_markup": True, "text_callback": self._get_sd_file_name_text,
+                         "tag_callback": self._get_sd_owned_tag, "start_icon_column": "sd_icon_data",
+                         "end_icon_column": "sd_lock_data"},
             # Widths of the mockup (W-Navega); the rest goes to the file name
             "size": {"column_type": "text", "width": 80},
             "quality": {"column_type": "text", "width": 170, "use_markup": True,
@@ -1683,11 +1930,21 @@ class UserBrowse:
                            "css_classes": ("sd-row-download",)}
         }
 
+    def _get_sd_sort_group(self, row):
+        """Folders first, whatever you sort by (D-379)."""
+        return 0 if row.values[self.file_list_view.column_index["sd_folder_data"]] else 1
+
     @staticmethod
-    def _get_sd_owned_state(tree_view, row):
+    def _is_sd_folder_row(tree_view, row):
+        return bool(tree_view.get_row_value(row, "sd_folder_data"))
+
+    def _get_sd_owned_state(self, tree_view, row):
 
         if core.ownedfiles is None:
             return None
+
+        if self._is_sd_folder_row(tree_view, row):
+            return self.sd_owned_folders.get(tree_view.get_row_value(row, "sd_folder_data"))
 
         return core.ownedfiles.check(
             tree_view.get_row_value(row, "filename"), tree_view.get_row_value(row, "size_data"),
@@ -1711,8 +1968,12 @@ class UserBrowse:
 
         return "", None
 
-    @staticmethod
-    def _get_sd_quality_text(tree_view, row):
+    def _get_sd_quality_text(self, tree_view, row):
+
+        if self._is_sd_folder_row(tree_view, row):
+            return escape_markup(self._get_sd_folder_summary(tree_view.get_row_value(row, "sd_folder_data")),
+                                 quote=False)
+
         return format_quality(tree_view.get_row_value(row, "filename") or "",
                               tree_view.get_row_value(row, "file_attributes_data"), markup=True)
 
@@ -1725,9 +1986,14 @@ class UserBrowse:
 
     def _on_sd_row_action(self, tree_view, row):
 
+        if self._is_sd_folder_row(tree_view, row):
+            # A folder's «Download»: everything inside it, as «Download Folder» does (D-379)
+            self._download_folders_recursive([tree_view.get_row_value(row, "sd_folder_data")])
+            return
+
         self.selected_files.clear()
         self.selected_files[tree_view.get_row_value(row, "filename")] = tree_view.get_row_value(row, "size_data")
-        self.on_download_files()
+        self.on_download_files(include_folders=False)
 
     def _on_quality_tooltip(self, treeview, iterator):
 
@@ -1768,10 +2034,18 @@ class UserBrowse:
 
         self.user_popup_menu.toggle_user_items()
 
-    def on_download_files(self, *_args, download_folder_path=None):
+    def on_download_files(self, *_args, download_folder_path=None, include_folders=True):
 
         folder_path = self.active_folder_path
         browsed_user = core.userbrowse.users[self.username]
+        selected_folders = self.get_selected_sd_folders() if include_folders else []
+
+        if selected_folders:
+            # Folders selected among the files: everything inside them (D-379)
+            self._download_folders_recursive(selected_folders)
+
+            if not self.selected_files:
+                return
 
         files = self._get_folder_files(browsed_user, folder_path)
 
@@ -1936,6 +2210,9 @@ class UserBrowse:
             selected_folder_path = self.active_folder_path
 
             for iterator in self.file_list_view.get_selected_rows():
+                if self.sd_layout and self._is_sd_folder_row(self.file_list_view, iterator):
+                    continue
+
                 basename = self.file_list_view.get_row_value(iterator, "filename")
                 file_path = "\\".join([selected_folder_path, basename])
                 file_size = self.file_list_view.get_row_value(iterator, "size_data")
@@ -1971,7 +2248,12 @@ class UserBrowse:
 
     # Key Bindings (file_list_view) #
 
-    def on_file_row_activated(self, _tree_view, _iterator, _column_id):
+    def on_file_row_activated(self, tree_view, iterator, _column_id):
+
+        if self.sd_layout and iterator is not None and self._is_sd_folder_row(tree_view, iterator):
+            # Double click or Enter on a folder: go inside, as in File Explorer (D-379)
+            self.sd_open_folder(tree_view.get_row_value(iterator, "sd_folder_data"))
+            return
 
         self.select_files()
 
@@ -1993,6 +2275,10 @@ class UserBrowse:
 
     def on_focus_folder_accelerator(self, *_args):
         """BackSpace, \backslash - focus selection back parent folder"""
+
+        if self.sd_layout:
+            # As File Explorer (D-379): to the folder above
+            return self.on_sd_up()
 
         self.folder_tree_view.grab_focus()
         return True
@@ -2221,6 +2507,10 @@ class UserBrowse:
 
     def on_search_accelerator(self, *_args):
         """Ctrl+F - Find."""
+
+        if self.sd_layout and not self.sd_tree_button.get_active():
+            # The search field is above the tree: show it again (D-379)
+            self.sd_tree_button.set_active(True)
 
         if self.search_button.get_sensitive():
             self.search_button.set_active(True)
