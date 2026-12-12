@@ -215,6 +215,6 @@ class FileChecker:
             log.add_download(_("This FLAC may come from a lossy file: %s"), local_path)
 
         elif result == CHECK_BROKEN:
-            log.add_download(_("This file arrived broken or cut: %s"), local_path)
+            log.add_download(_("This file arrived broken or cut off: %s"), local_path)
 
         events.emit("souldigger-file-checked", username, virtual_path, result)

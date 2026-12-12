@@ -657,7 +657,7 @@ class SouldiggerChrome:
                 _("You can follow someone from the chat, from search results or from their profile.")),
             "chatrooms": (
                 "sd-chat-symbolic", _("You're not in any room"),
-                _("Join one from «All Rooms» on the left, or create a private room."))
+                _("Join one from “All Rooms” on the left, or create a private room."))
         }
 
         for page_id, (icon_name, title, text) in empty_states.items():
@@ -717,7 +717,7 @@ class SouldiggerChrome:
 
         window = self.window
         actions = {
-            "downloads": (_("Search for the First Time"), "sd-search-symbolic",
+            "downloads": (_("Make Your First Search"), "sd-search-symbolic",
                           lambda *_args: window.change_main_page(window.search_page)),
             # No button: no need to push people to lock things (Víctor, 12-12)
             "uploads": None,

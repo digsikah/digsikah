@@ -26,25 +26,25 @@ class GuidedTour:
 
         self.stops = (
             (self._main_tabs, None, _("The Main Tabs"),
-             _("Here are the sections of the program. Each tab remembers where you left it.")),
+             _("Here are the sections of the program. Each tab remembers where you left off.")),
             (self._search_tab, "search", _("Search"),
              _("Search for music on the whole network. Your Wishes are inside too.")),
             (self._transfers_tab, "downloads", _("Your Downloads"),
-             _("They download grouped by album. When an album is complete, we check that the files are fine: "
-               "fake FLACs and cut files.")),
+             _("Downloads are grouped by album. When an album is complete, we check that the files are fine: no fake "
+               "FLACs or cut-off files.")),
             (self._people_tabs, None, _("Chat, Browse and Users"),
-             _("Talk to people in the rooms, look at the music someone shares and follow them. If you trust "
-               "them, give them access to your locked things: only that person or a whole group.")),
+             _("Talk to people in the rooms, look at the music someone shares and follow them. If you trust them, "
+               "give them access to your locked items: just that person or a whole group.")),
             (self._myshares_tab, None, _("My Shares"),
              _("The most important one: here you lock your gems and see who has access to them.")),
             (self._bell, None, _("Activity"),
              _("Access requests, wishes found and finished albums. Everything stays here for 30 days.")),
             (self._settings, None, _("Settings"),
              _("Everything can be changed. The most technical options are at the end of each section, under "
-               "«Advanced Options», so they don't get in your way.")),
+               "“Advanced Options”, so they don't get in your way.")),
             (self._status_bar, None, _("The Status Bar"),
-             _("On the left, your status: click it to set yourself away. Next to it, how many files you share "
-               "and the minimum you ask for. You can take this tour again from the menu ··· › Guided Tour."))
+             _("On the left, your status: click it to set yourself as away. Next to it, how many files you share and "
+               "the minimum you ask for. You can take this tour again from the ··· menu › Guided Tour."))
         )
 
         self._create_popover()

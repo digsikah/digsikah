@@ -187,8 +187,8 @@ class DiscoverPage:
 
         tastes_row = Gtk.Box(spacing=8)
         tastes_label = Gtk.Label(label=_("Your tastes:"), valign=Gtk.Align.START, margin_top=0, margin_end=4,
-                                 tooltip_text=_("Your «Likes» on Soulseek. At first they are the artists you share "
-                                                "most; add or remove what you want."))
+                                 tooltip_text=_("Your Soulseek “Likes”. At first, they're the artists you share "
+                                                "most; add or remove whatever you want."))
         add_css_class(tastes_label, "sd-t2")
         tastes_row.append(tastes_label)
 
@@ -221,8 +221,8 @@ class DiscoverPage:
         left.append(scrolled)
 
         note = Gtk.Label(
-            label=_("You don't need to follow anyone: click anyone to see what they have. When you pick someone, "
-                    "we ask for their list and compare it with yours, as when you browse them."),
+            label=_("You don't need to follow anyone: click someone to see what they have. When you pick someone, we "
+                    "ask for their list and compare it with yours, just like when you browse their folders."),
             wrap=True, max_width_chars=40, xalign=0, margin_start=12, margin_end=12, margin_top=8,
             margin_bottom=12)
         add_css_class(note, "sd-t2")
@@ -607,7 +607,7 @@ class DiscoverPage:
 
         if core.users.login_status == UserStatus.OFFLINE:
             self._set_empty(self.people_empty, _("You're not connected"),
-                            _("When you're connected, here you'll see people with tastes like yours."))
+                            _("When you're connected, you'll see people with tastes like yours here."))
 
         elif not config.sections["interests"]["likes"]:
             self._set_empty(self.people_empty, _("Tell us what you like"),
@@ -684,7 +684,7 @@ class DiscoverPage:
                 reason = ngettext("Has downloaded %s file from you", "Has downloaded %s files from you",
                                   num_downloads) % humanize(num_downloads)
             else:
-                badge.set_text(_("By «Likes»"))
+                badge.set_text(_("By “Likes”"))
                 reason = _("Likes some of the same things as you")
 
             top.append(badge)
@@ -799,7 +799,7 @@ class DiscoverPage:
                     item["reason"] = _("You like %s") % artist
                     item["order"] = 0
                 elif artist_key and artist_key in own_artists:
-                    item["reason"] = _("By %s, whom you also share") % artist
+                    item["reason"] = _("By %s, an artist you also share") % artist
                     item["order"] = 1
                     common_artists.setdefault(artist_key, artist)
                 else:
@@ -833,7 +833,7 @@ class DiscoverPage:
         comparison = self.comparisons.get(username)
 
         if comparison is None:
-            self.person_reason.set_text(_("We couldn't get their list. They may be offline or not accept "
+            self.person_reason.set_text(_("We couldn't get their list. They may be offline or not accepting "
                                           "connections."))
             self._set_empty(self.folders_empty, _("We couldn't get their list"),
                             _("They may be offline. Try again later."))
@@ -845,7 +845,7 @@ class DiscoverPage:
         if common_artists:
             self.person_reason.set_text(_("You both have %s.") % ", ".join(common_artists[:5]))
         else:
-            self.person_reason.set_text(_("You don't share the same artists yet: a good place to discover."))
+            self.person_reason.set_text(_("You don't share any artists yet: a good place to discover something new."))
 
         for view, (_button, label, count) in self.view_buttons.items():
             label.set_text(_("Only %s Has It") % username if view == "only" else _("In Common"))

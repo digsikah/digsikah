@@ -109,7 +109,7 @@ class BrowseHome:
         header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         header.append(_label(_("Browse someone's folders"), css_classes=("sd-browse-home-title",)))
         header.append(_label(
-            _("Write a username above, or choose someone below. You can also open their folders from a search "
+            _("Enter a username above, or choose someone below. You can also open their folders from a search "
               "result, the chat or their profile."), css_classes=("sd-t2",), wrap=True))
         content.append(header)
 
@@ -197,7 +197,7 @@ class BrowseHome:
 
         if on_remove is not None:
             remove_button = Gtk.Button(icon_name="window-close-symbolic", valign=Gtk.Align.CENTER,
-                                       tooltip_text=_("Remove from the List"))
+                                       tooltip_text=_("Remove from List"))
             add_css_class(remove_button, "flat")
             add_css_class(remove_button, "sd-row-remove")
             remove_button.connect("clicked", on_remove, username)

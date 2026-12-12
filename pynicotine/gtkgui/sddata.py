@@ -41,7 +41,7 @@ class DeleteDataDialog(Dialog):
             "backups": (_("Backups"), ""),
             "logs": (_("Saved chats and logs"), ""),
             "incomplete": (_("Half-downloaded files"),
-                           _("If you delete them, pending downloads will start from zero"))
+                           _("If you delete them, pending downloads will start from scratch"))
         }
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_bottom=16,
@@ -72,9 +72,9 @@ class DeleteDataDialog(Dialog):
         note.append(_label(_("Your music is never touched. Finished downloads and the folders you share stay "
                              "where they are.")))
         box.append(note)
-        box.append(_label(_("Your Soulseek account isn't deleted: it belongs to the Soulseek server and "
-                            "Souldigger can't remove it. Afterwards, Souldigger closes. If you open it again, it "
-                            "starts from zero, with the assistant."), "dim-label"))
+        box.append(_label(_("Your Soulseek account isn't deleted: it belongs to the Soulseek server and Souldigger "
+                            "can't remove it. Afterwards, Souldigger closes. If you open it again, it starts from "
+                            "scratch, with the setup assistant."), "dim-label"))
 
         delete_button = Gtk.Button(label=_("Delete and Close"))
         add_css_class(delete_button, "destructive-action")
@@ -136,7 +136,7 @@ class ReportErrorDialog(Dialog):
         log_row = Gtk.Box(spacing=12)
         log_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         log_text.append(_label(_("Add the log"), "sd-wizard-field-title"))
-        log_text.append(_label(_("The last lines of what the program did. Never chats or messages"),
+        log_text.append(_label(_("The last lines of what the program did. Never chats or messages."),
                                "dim-label"))
         self.log_switch = Gtk.Switch(active=True, valign=Gtk.Align.CENTER)
         self.log_switch.connect("notify::active", self.update_preview)
@@ -150,14 +150,14 @@ class ReportErrorDialog(Dialog):
                                               hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.preview_expander = Gtk.Expander(label=_("See what will be sent"), child=preview_scrolled)
         log_card.append(self.preview_expander)
-        log_card.append(_label(_("We've changed usernames to [you], [user-1]… and removed IP addresses, the "
-                                 "names of folders and files and your Windows name. Read it before sending it: "
-                                 "you can still edit it on GitHub."), "dim-label"))
+        log_card.append(_label(_("We've replaced usernames with [you], [user-1]… and removed IP addresses, folder "
+                                 "and file names, and your Windows username. Read it before sending: you can still "
+                                 "edit it on GitHub."), "dim-label"))
         box.append(log_card)
 
-        box.append(_label(_("Nothing is sent automatically. We copy the report and GitHub opens in the browser so "
-                            "that you publish it (you need a GitHub account). If you don't have one, copy it "
-                            "and send it however you like."), "dim-label"))
+        box.append(_label(_("Nothing is sent automatically. We copy the report and open GitHub in your browser so "
+                            "you can post it (you need a GitHub account). If you don't have one, copy it and send it "
+                            "however you like."), "dim-label"))
 
         open_button = Gtk.Button(label=_("Copy and Open GitHub"))
         add_css_class(open_button, "suggested-action")

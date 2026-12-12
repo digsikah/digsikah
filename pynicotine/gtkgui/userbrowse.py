@@ -2123,7 +2123,7 @@ class UserBrowse:
             # trusted level invisible files. Access is given per person or group.
             ("#" + _("_Everyone"), callback, PermissionLevel.PUBLIC),
             ("#" + _("_Locked"), callback, PermissionLevel.BUDDY),
-            ("#" + _("_Invisible"), callback, PermissionLevel.TRUSTED),
+            ("#" + _("_Hidden"), callback, PermissionLevel.TRUSTED),
             ("", None),
             ("#" + _("_Same as Parent Folder"), callback, None)
         )

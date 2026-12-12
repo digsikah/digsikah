@@ -179,15 +179,15 @@ class RequestLibrary:
             self.status_label.set_label(
                 _("We're asking for their list…") if core.users.login_status != UserStatus.OFFLINE
                 else _("You'll see their list when you're connected."))
-            self.locked_button.set_label(_("With a Lock"))
+            self.locked_button.set_label(_("Locked"))
             self.wish_box.set_visible(False)
             self.locked_note.set_visible(False)
             return
 
         summary = summarize_library(browsed_user.public_folders, browsed_user.private_folders)
         num_locked = sum(1 for _num_files, locked in summary.values() if locked)
-        self.locked_button.set_label(_("With a Lock (%s)") % humanize(num_locked))
-        self.status_label.set_label(_("They don't share anything") if not summary else _("Nothing with a lock"))
+        self.locked_button.set_label(_("Locked (%s)") % humanize(num_locked))
+        self.status_label.set_label(_("They don't share anything") if not summary else _("Nothing locked"))
         shown = 0
 
         for name, (num_files, locked) in sorted(summary.items(), key=lambda item: item[0].lower()):
@@ -199,7 +199,7 @@ class RequestLibrary:
             row.append(Gtk.Label(label=name, xalign=0, hexpand=True, ellipsize=3))  # Pango.EllipsizeMode.END
 
             if locked:
-                lock = Gtk.Image(icon_name="sd-lock-symbolic", tooltip_text=_("With a lock"))
+                lock = Gtk.Image(icon_name="sd-lock-symbolic", tooltip_text=_("Locked"))
                 add_css_class(lock, "sd-accent-icon")
                 row.append(lock)
 
@@ -215,8 +215,8 @@ class RequestLibrary:
 
         self.update_wishes(browsed_user)
         self.locked_note.set_label(
-            ngettext("They have %(num)s folder with a lock: maybe you can propose a swap.",
-                     "They have %(num)s folders with a lock: maybe you can propose a swap.",
+            ngettext("They have %(num)s locked folder: maybe you can propose a trade.",
+                     "They have %(num)s locked folders: maybe you can propose a trade.",
                      num_locked) % {"num": humanize(num_locked)})
         self.locked_note.set_visible(bool(num_locked))
 
@@ -235,16 +235,16 @@ class RequestLibrary:
             return
 
         title = Gtk.Label(xalign=0, wrap=True, label=ngettext(
-            "Has %(num)s thing you have on your wishlist", "Has %(num)s things you have on your wishlist",
+            "Has %(num)s thing on your wishlist", "Has %(num)s things on your wishlist",
             len(matches)) % {"num": len(matches)})
         add_css_class(title, "sd-request-library-title")
         self.wish_text.append(title)
 
         for query, locked in matches:
-            text = query if not locked else _("%s · with a lock") % query
+            text = query if not locked else _("%s · locked") % query
             self.wish_text.append(Gtk.Label(label=text, xalign=0, wrap=True))
 
-        hint = Gtk.Label(label=_("A good chance to propose a swap in your reply"), xalign=0, wrap=True)
+        hint = Gtk.Label(label=_("A good chance to propose a trade in your reply"), xalign=0, wrap=True)
         add_css_class(hint, "sd-t2")
         self.wish_text.append(hint)
 
@@ -265,7 +265,7 @@ class RequestLibrary:
     def on_shared_file_list_failed(self, username, **_kwargs):
 
         if username == self.username:
-            self.status_label.set_label(_("We couldn't get their list. Maybe they're not connected."))
+            self.status_label.set_label(_("We couldn't get their list. Maybe they're offline."))
 
     def on_open_all(self, *_args):
 

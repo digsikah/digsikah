@@ -61,14 +61,14 @@ class BanDialog(Dialog):
 
         for key, icon_name, title, description, active in (
             ("hide_messages", "mail-unread-symbolic", _("I don't want to see their messages"),
-             _("Neither in rooms nor in private. On Soulseek, this is called «ignore»."),
+             _("Not in rooms or in private messages. On Soulseek, this is called “ignoring”."),
              bool(ban["hide_messages"]) if ban is not None else True),
             ("block_downloads", "folder-download-symbolic", _("They can't download anything from me"),
              _("They won't see your folders in search results or in Browse either."),
              bool(ban["block_downloads"]) if ban is not None else True),
             ("ban_ip", "network-workgroup-symbolic", _("Also ban their IP address"),
-             _("So they can't get around it by making a new account. Careful: it can affect someone who "
-               "shares their connection."),
+             _("So they can't get around it by creating a new account. Careful: it can also affect anyone who shares "
+               "their connection."),
              ban is not None and ban["ip_address"] is not None)
         ):
             row = Gtk.Box(spacing=12, margin_top=8, margin_bottom=8, margin_start=4, margin_end=4)
@@ -108,13 +108,13 @@ class BanDialog(Dialog):
         # Note
         note_title = Gtk.Box(spacing=6)
         note_title.append(_label(_("Note"), css_classes=("heading",)))
-        note_title.append(_label(_("only you see it"), css_classes=("dim-label",)))
+        note_title.append(_label(_("only you can see it"), css_classes=("dim-label",)))
         content.append(note_title)
         self.note_entry = Gtk.Entry(
-            placeholder_text=_("Why did you ban them? For example: «downloads everything and shares nothing»"),
+            placeholder_text=_("Why did you ban them? For example: “downloads everything and shares nothing”"),
             max_length=200, text=(ban["note"] or "") if ban is not None else "")
         content.append(self.note_entry)
-        content.append(_label(_("You'll find them in Users › Banned. If the ban has an end date, it's lifted "
+        content.append(_label(_("You'll find them in Users › Banned People. If the ban has an end date, it's lifted "
                                 "automatically on that day."), css_classes=("dim-label",), wrap=True))
 
         # Buttons

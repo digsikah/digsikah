@@ -383,7 +383,7 @@ class UsersView:
         self.search_entry.set_placeholder_text({
             "following": _("Search the people you follow"),
             "suggestions": _("Search suggestions"),
-            "banned": _("Search the people you banned")
+            "banned": _("Search the people you've banned")
         }[view_id])
         self.refresh_list()
 
@@ -489,7 +489,7 @@ class UsersView:
 
         for index, text in enumerate((
             _("Person"), _("They Share"), _("You Downloaded"), _("They Downloaded"),
-            _("What the Ban Blocks") if self.view_id == "banned" else _("Relationship"), ""
+            _("What the Ban Covers") if self.view_id == "banned" else _("Relationship"), ""
         )):
             self.header_labels[index].set_label(text)
 
@@ -513,14 +513,14 @@ class UsersView:
 
         if has_people and query:
             self.empty_icon.set_from_icon_name("sd-search-symbolic")
-            title = _("Nobody matches «%s».") % self.search_entry.get_text().strip()
+            title = _("Nobody matches “%s”.") % self.search_entry.get_text().strip()
             text = ""
 
         elif self.view_id == "following":
             # W-Buides: nobody followed yet
             title = _("You don't follow anyone yet")
-            text = _("You can follow someone from the chat, from search results or from their profile. "
-                     "When someone downloads a lot from you, we'll suggest them in Suggestions.")
+            text = _("You can follow someone from the chat, from search results or from their profile. When someone "
+                     "downloads a lot from you, they'll show up in Suggestions.")
 
         elif self.view_id == "suggestions":
             title = _("No suggestions yet")
@@ -581,7 +581,7 @@ class UsersView:
         parts = []
 
         if groups:
-            parts.append(_("Group «%s»") % groups[0] if len(groups) == 1 else
+            parts.append(_("Group “%s”") % groups[0] if len(groups) == 1 else
                          ngettext("%(num)s group", "%(num)s groups", len(groups)) % {"num": len(groups)})
 
         if has_access:
@@ -624,7 +624,7 @@ class UsersView:
 
         if person is not None and person["notify_status"] or (
                 username in core.buddies.users and core.buddies.users[username].notify_status):
-            bell = Gtk.Image(icon_name="sd-activity-symbolic", tooltip_text=_("Alerts when they connect"))
+            bell = Gtk.Image(icon_name="sd-activity-symbolic", tooltip_text=_("Alert when they come online"))
             add_css_class(bell, "sd-users-bell")
             person_box.append(bell)
 
@@ -748,7 +748,7 @@ class UsersView:
         EntryDialog(
             application=self.window.application,
             title=_("Follow Someone"),
-            message=_("Write the username of the person you want to follow."),
+            message=_("Enter the username of the person you want to follow."),
             action_button_label=_("_Follow"),
             callback=self.on_follow_someone_response
         ).present()
@@ -854,7 +854,7 @@ class UsersView:
                 groups = sorted(reason for reason in reasons if reason)
 
                 if groups:
-                    access_text = _("They have access because they're in the group «%s».") % "», «".join(groups)
+                    access_text = _("They have access because they're in the group “%s”.") % "», «".join(groups)
                 else:
                     access_text = _("You gave them access yourself.")
 
@@ -864,7 +864,7 @@ class UsersView:
                     access_text += " " + _("No expiry.")
 
             elif group_names:
-                access_text = _("They're in the group «%s», which doesn't open anything yet.") % "», «".join(
+                access_text = _("They're in the group “%s”, which doesn't open anything yet.") % "», «".join(
                     sorted(group_names.values()))
 
         change_button = Gtk.Button(label=_("Change…"), valign=Gtk.Align.CENTER)
@@ -893,8 +893,8 @@ class UsersView:
             ban_button.connect("clicked", self.on_remove_ban, username)
             title = _("Banned")
         else:
-            ban_text = _("If you ban them, you choose whether they can't download from you, whether you don't "
-                         "want to see their messages, or both. It can be temporary.")
+            ban_text = _("If you ban them, you choose whether to stop them downloading from you, to stop seeing "
+                         "their messages, or both. It can be temporary.")
             ban_button = Gtk.Button(label=_("Ban…"), valign=Gtk.Align.CENTER)
             add_css_class(ban_button, "sd-ban-button")
             ban_button.connect("clicked", self.on_ban, username)

@@ -325,7 +325,7 @@ class ChatSidebar:
         if not self.server_rooms:
             hint = _("The list of rooms shows up when you're connected.")
         elif not num_shown and filter_text:
-            hint = _("There's no room with that name. Press Enter to create «%s».") % (
+            hint = _("There's no room with that name. Press Enter to create “%s”.") % (
                 self.search_entry.get_text().strip())
         else:
             hint = ""
@@ -402,7 +402,7 @@ class ChatSidebar:
                 _("Pick one from the list on the left, or enter one of the busiest rooms right now:"))
         else:
             self.suggestions_text.set_text(
-                _("Pick one from the list on the left, or write a name in the field to create a room."))
+                _("Pick one from the list on the left, or type a name in the field to create a room."))
 
         for num_users, room_name, _is_private in public_rooms:
             content = Gtk.Box(spacing=6, visible=True)
@@ -410,7 +410,7 @@ class ChatSidebar:
             count_label = Gtk.Label(label=humanize(num_users), visible=True)
             add_css_class(count_label, "sd-t2")
             content.append(count_label)
-            chip = Gtk.Button(child=content, visible=True, tooltip_text=_("Enter the room"))
+            chip = Gtk.Button(child=content, visible=True, tooltip_text=_("Join the room"))
             add_css_class(chip, "sd-chip")
             chip.connect("clicked", self.on_suggestion_clicked, room_name)
             chips.append(chip)
@@ -915,7 +915,7 @@ def create_room_menu(room_name):
                 "rejoin", None, GLib.Variant("b", room_name in config.sections["server"]["autojoin"]))
             action.connect("change-state", _on_rejoin_changed, room_name)
             _ACTIONS[0].add_action(action)
-            menu.append(_("Join Again When Opening"), "sdchat.rejoin")
+            menu.append(_("Rejoin at Startup"), "sdchat.rejoin")
 
     item = Gio.MenuItem.new(_("Leave Room"), None)
     item.set_action_and_target_value("sdchat.leave-room", target)

@@ -728,7 +728,7 @@ class UserPopupMenu(PopupMenu):
                     "num": humanize(num_sent), "user": username}
 
                 if num_locked:
-                    message += " " + _("%s locked files stay out because they have no access.") % humanize(
+                    message += " " + _("%s locked files are left out because they have no access.") % humanize(
                         num_locked)
 
             MessageDialog(application=self.application, title=_("Send Them a Folder"), message=message).present()
@@ -743,7 +743,7 @@ class UserPopupMenu(PopupMenu):
             days = 0
 
         if days <= 0:
-            self.on_gift_privileges(username=username, error=_("Write a number of days."))
+            self.on_gift_privileges(username=username, error=_("Enter a number of days."))
             return
 
         core.users.request_give_privileges(username, days)

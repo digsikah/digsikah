@@ -273,7 +273,7 @@ class MessageEntry:
 
         if SOULDIGGER_THEME_ENABLED and self.send_message_callback is not None and entity:
             # «Write to indie… Type @ to mention someone», as in the mockup (only in rooms, D-107)
-            placeholder = _("Write to %s…") % entity
+            placeholder = _("Message %s…") % entity
 
             if entity in core.chatrooms.joined_rooms:
                 placeholder += " " + _("Type @ to mention someone")

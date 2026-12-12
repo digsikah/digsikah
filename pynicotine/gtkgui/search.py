@@ -1224,7 +1224,7 @@ class Search:
             ("mp3_320", _("MP3 320")),
             ("free_slot", _("Free Slot")),
             ("hide_owned", _("Hide What I Have")),
-            ("flac_24", _("FLAC 24 bits"))
+            ("flac_24", _("FLAC 24-bit"))
         ):
             chip = Gtk.ToggleButton(label=label)
             add_css_class(chip, "sd-chip")
@@ -1335,7 +1335,7 @@ class Search:
             parts.append(file_type.upper())
 
         if values.get("sd_hires"):
-            parts.append(_("24 bits"))
+            parts.append(_("24-bit"))
 
         if bitrate:
             parts.append(_("%s kbps") % bitrate)
@@ -1434,9 +1434,9 @@ class Search:
             "size": {"position": 1, "width": 90, "sensitive_column": None},
             "quality": {"column_type": "text", "position": 2, "width": 170, "use_markup": True,
                         "text_callback": self.get_quality_text, "sensitive_column": None,
-                        "header_info": _("What the other person's program says about the file. A FLAC can be an "
-                                         "MP3 in disguise: when the download finishes, Souldigger can check it and "
-                                         "mark it «FLAC checked» or «FLAC suspect».")},
+                        "header_info": _("What the other person's program says about the file. A FLAC can be an MP3 "
+                                         "in disguise: when the download finishes, Souldigger can check it and mark "
+                                         "it “FLAC checked” or “Suspicious FLAC”.")},
             "speed": {"column_type": "text", "title": _("Queue · Speed"), "position": 3, "width": 170,
                       "text_callback": self.get_queue_speed_text, "sensitive_column": None},
             "row_action": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,

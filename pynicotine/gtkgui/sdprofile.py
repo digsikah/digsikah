@@ -577,7 +577,7 @@ class OwnProfileView:
         toolbar.append(self.period_label)
 
         self.period_box = self._segmented(
-            (("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("Always"))),
+            (("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("All Time"))),
             self.period, self.on_period_toggled)
         toolbar.append(self.period_box)
         toolbar.append(self.customize_button)
@@ -799,7 +799,7 @@ class OwnProfileView:
                 line.append(value)
                 artists_card.append(line)
         else:
-            artists_card.append(_label(_("When you share folders, the artists with most files show up here."),
+            artists_card.append(_label(_("When you share folders, the artists with the most files show up here."),
                                        css_classes=("sd-t2",), wrap=True))
 
         right.append(artists_card)
@@ -813,7 +813,7 @@ class OwnProfileView:
         rules = get_rules()
         rules_card = self._text_block_card(
             _("My Rules"), "profile_rules_visible", self.on_edit_rules, is_empty=not rules,
-            example=_("For example: «Ask before downloading a whole discography.»"))
+            example=_("For example: “Ask before downloading a whole discography.”"))
 
         for rule in rules:
             # A line of accent colour before each rule, as in W-Perfils
@@ -824,8 +824,8 @@ class OwnProfileView:
         sections = get_sections()
         sections_card = self._text_block_card(
             _("More About Me"), "profile_sections_visible", self.on_edit_sections, is_empty=not sections,
-            example=_("Short lines such as «Looking for: Japanese jazz from the 70s» or "
-                      "«Favourite labels: Warp, Ninja Tune»."))
+            example=_("Short lines such as “Looking for: Japanese jazz from the 70s” or “Favorite labels: Warp, "
+                      "Ninja Tune”."))
 
         for title, text in sections:
             line = Gtk.Box(spacing=12)
@@ -941,7 +941,7 @@ class OwnProfileView:
         from pynicotine.sdprofiletext import get_sections
         current = "\n".join(f"{title}: {text}" if title and text else (title or text)
                             for title, text in get_sections())
-        self._edit_lines(_("More About Me"), _("One line each, as «Title: text»."), current, self.on_sections_saved)
+        self._edit_lines(_("More About Me"), _("One per line, as “Title: text”."), current, self.on_sections_saved)
 
     def on_sections_saved(self, dialog, *_args):
 
@@ -1254,9 +1254,9 @@ class OwnProfileView:
             add_css_class(note, "sd-profile-card")
             note.append(Gtk.Image(icon_name="sd-info-symbolic", valign=Gtk.Align.START))
             note.append(_label(
-                _("Still few uploads in this period: the statistics fill up as people download from you.")
+                _("Not many uploads in this period yet: the statistics fill up as people download from you.")
                 if is_up else
-                _("Still few downloads in this period: the statistics fill up as you download."),
+                _("Not many downloads in this period yet: the statistics fill up as you download."),
                 css_classes=("sd-t2",), wrap=True, hexpand=True))
             self.stats_box.append(note)
 
@@ -1291,7 +1291,7 @@ class OwnProfileView:
             columns.append(column)
 
         if columns.get_first_child() is None:
-            note = _label(_("All the cards are hidden. Choose which to show with «Customize»."),
+            note = _label(_("All the cards are hidden. Choose which ones to show with “Customize”."),
                           css_classes=("sd-t2",), wrap=True)
             note.set_margin_top(12)
             self.stats_box.append(note)
@@ -1359,7 +1359,7 @@ class OwnProfileView:
             card.append(self._clickable(line, self._item_menu(artist)))
 
         if albums:
-            title = _label(_("Star Albums"), css_classes=("sd-profile-card-title",))
+            title = _label(_("Top Albums"), css_classes=("sd-profile-card-title",))
             title.set_margin_top(12)
             card.append(title)
 
@@ -1378,7 +1378,7 @@ class OwnProfileView:
         """Search, add to Wishes, and see who it came from or went to (D-355)."""
 
         menu = Gio.Menu()
-        menu.append(_("Search for «%s»") % term,
+        menu.append(_("Search for “%s”") % term,
                     Gio.Action.print_detailed_name("sdstats.search", GLib.Variant("s", term)))
         menu.append(_("Add to Wishes"), Gio.Action.print_detailed_name("sdstats.wish", GLib.Variant("s", term)))
 
@@ -1481,7 +1481,7 @@ class OwnProfileView:
                       margin_top=12, margin_bottom=12)
         box.append(_label(_("Cards to show, and their order"), css_classes=("sd-profile-card-title",)))
         names = {
-            "genres": _("Genres"), "artists": _("Artists and Star Albums"), "people": _("People"),
+            "genres": _("Genres"), "artists": _("Artists and Top Albums"), "people": _("People"),
             "formats": _("Formats"), "countries": _("Countries"), "hours": _("Hours")
         }
         hidden = config.sections["souldigger"]["stats_hidden"]
@@ -1628,20 +1628,20 @@ class OwnProfileView:
 
         if untagged:
             # As one more row, so the percentages add up to 100 (PC review of c901ac4)
-            top.append((_("Without a Genre Tag"), untagged))
+            top.append((_("No Genre Tag"), untagged))
 
         maximum = max((count for _genre, count in top), default=1)
 
         for genre, count in top:
             line = self._stat_line(genre, count / maximum, f"{round(100 * count / total)} %")
 
-            if genre in (_("Others"), _("Without a Genre Tag")):
+            if genre in (_("Others"), _("No Genre Tag")):
                 card.append(line)
                 continue
 
             # A genre: search for it, or find people who like it in Discover (D-355)
             menu = Gio.Menu()
-            menu.append(_("Search for «%s»") % genre,
+            menu.append(_("Search for “%s”") % genre,
                         Gio.Action.print_detailed_name("sdstats.search", GLib.Variant("s", genre)))
             menu.append(_("Find People Who Like It"),
                         Gio.Action.print_detailed_name("sdstats.discover", GLib.Variant("s", genre)))

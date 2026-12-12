@@ -1159,8 +1159,8 @@ class Application:
             OptionDialog(
                 application=self,
                 title=_("Souldigger Has to Close"),
-                message=_("Something went wrong and Souldigger needs to close. If you tell us, we can fix it: "
-                          "«Report the Error» shows you exactly what would be sent."),
+                message=_("Something went wrong and Souldigger needs to close. If you tell us about it, we can fix "
+                          "it: “Report the Error” shows you exactly what would be sent."),
                 long_message=error,
                 buttons=[
                     ("quit", _("_Close Souldigger")),

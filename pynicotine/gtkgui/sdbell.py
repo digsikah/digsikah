@@ -148,8 +148,8 @@ class ActivityBell:
             empty_title = Gtk.Label(label=_("Nothing New"), justify=Gtk.Justification.CENTER)
             add_css_class(empty_title, "sd-strong")
             empty.append(empty_title)
-            empty_text = Gtk.Label(label=_("Here you'll see requests, wishes found, finished albums and "
-                                           "messages from while you were away, for 30 days."),
+            empty_text = Gtk.Label(label=_("Here you'll see requests, found wishes, finished albums and messages "
+                                           "from while you were away, for 30 days."),
                                    wrap=True, max_width_chars=34, justify=Gtk.Justification.CENTER)
             add_css_class(empty_text, "sd-t2")
             empty.append(empty_text)
@@ -245,7 +245,7 @@ class ActivityBell:
 
         if kind == "locked_download":
             return (
-                _("%(user)s took %(folder)s · with a lock") % {
+                _("%(user)s downloaded %(folder)s · locked") % {
                     "user": bold(data.get("user", "")), "folder": quoted(data.get("folder", ""))},
                 _("%s · open Uploads") % when,
                 lambda: window.change_main_page(window.uploads_page)
@@ -275,7 +275,7 @@ class ActivityBell:
             )
 
         if kind == "check":
-            text = _("Suspect FLAC: %(file)s in %(folder)s") if data.get("result") == "suspect" \
+            text = _("Suspicious FLAC: %(file)s in %(folder)s") if data.get("result") == "suspect" \
                 else _("Broken file: %(file)s in %(folder)s")
             return (
                 text % {"file": escape(data.get("file", "")), "folder": bold(data.get("folder", ""))},

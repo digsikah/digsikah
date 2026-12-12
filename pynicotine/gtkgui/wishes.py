@@ -193,8 +193,8 @@ class WishesPage:
         note_box = Gtk.Box(spacing=24, margin_start=12, margin_end=12, margin_top=8, margin_bottom=8)
         add_css_class(note_box, "sd-wish-note")
 
-        for text in (_("We search your wishes again every few minutes, even when you're away from the "
-                       "computer. The ones we haven't found in 3 months, once a day."),
+        for text in (_("We search for your wishes again every few minutes, even when you're away from the computer. "
+                       "Those we haven't found in 3 months, once a day."),
                      _("If the switch is off, we ask you before downloading.")):
             note = Gtk.Label(label=text, wrap=True, xalign=0, hexpand=True, valign=Gtk.Align.START,
                              max_width_chars=30)
@@ -359,7 +359,7 @@ class WishesPage:
                 return _("Search again to see who has it")
 
             if all(source.locked for source in sources):
-                return _("Has a lock")
+                return _("Locked")
 
             num_users = len({source.username for source in sources})
             return ngettext("%s user has it", "%s users have it", num_users) % humanize(num_users)
@@ -376,30 +376,30 @@ class WishesPage:
 
         if state == PENDING:
             if core.wishes.is_slow(row):
-                return _("We haven't found it in 3 months, and now we search for it once a day. If you want "
-                         "to search for it right now, press «Search Now».")
+                return _("We haven't found it in 3 months, and now we search for it once a day. If you want to "
+                         "search for it right now, press “Search Now”.")
 
             if row["auto_download"]:
-                return _("Nobody who is connected has it now. We'll keep trying and, when it shows up, "
-                         "we'll download it automatically.")
+                return _("Nobody online has it right now. We'll keep trying and, when it shows up, we'll download it "
+                         "automatically.")
 
-            return _("Nobody who is connected has it now. We'll keep trying and let you know when it shows up.")
+            return _("Nobody online has it right now. We'll keep trying and let you know when it shows up.")
 
         if state == FOUND:
             if row["source_user"]:
                 return _("%s has it. It's downloading, and you'll find it in Transfers.") % row["source_user"]
 
             if not sources:
-                return _("We found it earlier. Press «Search Now» to see who has it now.")
+                return _("We found it earlier. Press “Search Now” to see who has it now.")
 
             if all(source.locked for source in sources):
-                return _("Only people with a lock have it. You can ask them for access with a message.")
+                return _("It's only available locked. You can ask for access with a message.")
 
             num_users = len({source.username for source in sources})
             text = ngettext("%s user has it.", "%s users have it.", num_users) % humanize(num_users)
 
             if not row["auto_download"]:
-                text += " " + _("As «Download Automatically» is off, we wait for you to choose where to "
+                text += " " + _("Since “Download Automatically” is off, we'll wait for you to choose where to "
                                 "download it from.")
 
             return text
@@ -407,8 +407,7 @@ class WishesPage:
         if state == DOWNLOADED:
             return _("It's already downloaded. If you remove it from the list, we won't look for it again.")
 
-        return _("You discarded it: we don't look for it anymore. If you turn it on again, we'll look for it "
-                 "again.")
+        return _("You discarded it: we're no longer looking for it. If you turn it back on, we'll look for it again.")
 
     # Updating #
 
@@ -492,13 +491,12 @@ class WishesPage:
 
         if not wishes:
             self.empty_title.set_label(_("Your wishlist is empty"))
-            self.empty_text.set_label(_("Write down the records you can't find. We'll look for them every few "
-                                        "minutes, even when you're away from the computer, and let you know "
-                                        "when they show up."))
+            self.empty_text.set_label(_("Add the records you can't find. We'll look for them every few minutes, even "
+                                        "when you're away from the computer, and let you know when they show up."))
             self.empty_button.set_visible(True)
 
         elif search_text:
-            self.empty_title.set_label(_("No wish matches «%s»") % search_text)
+            self.empty_title.set_label(_("No wish matches “%s”") % search_text)
             self.empty_text.set_label("")
             self.empty_button.set_visible(False)
 
@@ -620,7 +618,7 @@ class WishesPage:
         add_css_class(file_format, "sd-t2")
 
         if source.locked:
-            queue_text = _("lock")
+            queue_text = _("locked")
         elif source.slot_available:
             queue_text = _("free")
         else:
@@ -784,7 +782,7 @@ class WishesPage:
             message=message,
             long_message=(_("We don't connect to Discogs: we only read the CSV file you exported from it.")
                           if file_path.lower().endswith(".csv") else None),
-            option_label=_("«Download Automatically» for all the imported ones"),
+            option_label=_("“Download Automatically” for all imported wishes"),
             buttons=[
                 ("cancel", _("_Cancel")),
                 ("ok", ngettext("Add %s Wish", "Add %s Wishes", len(new_wishes)) % humanize(len(new_wishes)))

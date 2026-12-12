@@ -340,17 +340,17 @@ class Downloads(Transfers):
                 _("You have %(days)s days left to share at least %(minimum)s files") % {
                     "days": days_left, "minimum": minimum})
             self.own_minimum_text.set_text(
-                _("You share %(num)s now. Until %(date)s you can download anyway; after that, Souldigger asks "
-                  "you for the same minimum you ask of others.") % {"num": num_files, "date": end_date})
+                _("You share %(num)s now. You can download anyway until %(date)s; after that, Souldigger asks you "
+                  "for the same minimum you ask of others.") % {"num": num_files, "date": end_date})
         else:
             self.own_minimum_banner.add_css_class("sd-blocked")
             self.own_minimum_icon.set_from_icon_name("action-unavailable-symbolic")
             self.own_minimum_title.set_text(
                 _("You can't download anything until you share at least %s files") % minimum)
             self.own_minimum_text.set_text(
-                _("You share %(num)s now and the month of grace is over. You ask others for %(minimum)s files, "
-                  "and you have to meet that minimum too. You can change it in Settings › Shared Folders "
-                  "(0 = like the Soulseek of always).") % {"num": num_files, "minimum": minimum})
+                _("You share %(num)s now and your grace period is over. You ask others for %(minimum)s files, so you "
+                  "have to meet that minimum too. You can change it in Settings › Shared Folders (0 = as Soulseek "
+                  "has always worked).") % {"num": num_files, "minimum": minimum})
 
         self.own_minimum_banner.set_visible(True)
 

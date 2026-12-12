@@ -90,7 +90,7 @@ class ImportDialog(Dialog):
         self.cancel_button.connect("clicked", lambda *_args: self.close())
         self.back_button = Gtk.Button(label=_("Back"))
         self.back_button.connect("clicked", self.on_back)
-        self.bring_button = Gtk.Button(label=_("Bring It"))
+        self.bring_button = Gtk.Button(label=_("Import"))
         add_css_class(self.bring_button, "suggested-action")
         self.bring_button.connect("clicked", self.on_bring)
         self.continue_button = Gtk.Button(label=_("Continue"))
@@ -102,7 +102,7 @@ class ImportDialog(Dialog):
             content_box=content,
             buttons_start=(self.cancel_button, self.back_button),
             buttons_end=(self.bring_button, self.continue_button),
-            title=_("Bring Your Data"),
+            title=_("Import Your Data"),
             width=640,
             height=600
         )
@@ -123,7 +123,7 @@ class ImportDialog(Dialog):
         nicotine_button.connect("clicked", self.on_nicotine_found, found)
 
         if found is not None:
-            details = [_("Found on this computer"), _("user «%s»") % found.sections["server"]["login"]]
+            details = [_("Found on this computer"), _("user “%s”") % found.sections["server"]["login"]]
 
             if found.last_used:
                 details.append(_("used %s") % humanize_time_ago(found.last_used))
@@ -140,8 +140,8 @@ class ImportDialog(Dialog):
         qt_button.connect("clicked", self.on_choose_soulseekqt)
         page.append(_card(
             _label("SoulseekQt", "sd-wizard-field-title"),
-            _label(_("First export your data there: in SoulseekQt, Options › Extras › Export Client "
-                     "Configuration Data. Then choose here the file it saved."), "dim-label"),
+            _label(_("First export your data there: in SoulseekQt, Options › Extras › Export Client Configuration "
+                     "Data. Then choose the file it saved here."), "dim-label"),
             qt_button))
 
         other_buttons = Gtk.Box(spacing=8)
@@ -179,8 +179,8 @@ class ImportDialog(Dialog):
         source = load_nicotine_folder(selected[0], config.defaults)
 
         if source is None:
-            self.show_source_error(_("There are no Nicotine+ settings in this folder. Choose the folder that "
-                                     "has a «config» folder inside."))
+            self.show_source_error(_("There are no Nicotine+ settings in this folder. Choose the folder that has a "
+                                     "“config” folder inside."))
             return
 
         self.load_nicotine(source)
@@ -214,9 +214,9 @@ class ImportDialog(Dialog):
             data = load_soulseekqt(selected[0])
 
         except (OSError, ValueError):
-            self.show_source_error(_("This file isn't from SoulseekQt, or it's damaged. Nothing was brought. In "
-                                     "SoulseekQt, go to Options › Extras › Export Client Configuration Data, save "
-                                     "it again and choose the file you just saved."))
+            self.show_source_error(_("This file isn't from SoulseekQt, or it's damaged. Nothing was imported. In "
+                                     "SoulseekQt, go to Options › Extras › Export Client Configuration Data, save it "
+                                     "again and choose the file you just saved."))
             return
 
         self.source = data
@@ -239,27 +239,27 @@ class ImportDialog(Dialog):
             return (_("Your account"), _("Username and password. You won't need to type them again"), item.detail)
 
         if key == "following":
-            return (_("People you follow"), _("They go to «Following», with your private notes and the alerts "
-                                              "when they connect"), str(item.total))
+            return (_("People you follow"), _("They go to “Following”, with your private notes and alerts for when "
+                                              "they come online"), str(item.total))
 
         if key == "groups":
-            return (_("Special lists"), _("«Trusted» and «Prioritized» become groups with the same name"),
+            return (_("Special lists"), _("“Trusted” and “Prioritized” become groups with the same name"),
                     humanize(item.total))
 
         if key == "bans":
-            return (_("Banned and ignored"), _("Banned forever. Banned = «Can't download anything from me»; "
-                                               "ignored = «I don't want to see their messages»"), str(item.total))
+            return (_("Banned and ignored"), _("Banned forever. Banned = “Can't download anything from me”; ignored "
+                                               "= “I don't want to see their messages”"), str(item.total))
 
         if key == "ignored":
-            return (_("Ignored"), _("Banned forever with «I don't want to see their messages»"), str(item.total))
+            return (_("Ignored"), _("Banned forever with “I don't want to see their messages”"), str(item.total))
 
         if key == "unshared":
-            return (_("People you don't share with"), _("Banned forever with «Can't download anything from me»"),
+            return (_("People you don't share with"), _("Banned forever with “Can't download anything from me”"),
                     str(item.total))
 
         if key == "shares":
-            text = _("Folders that were only for your buddies stay invisible, with access for the «Friends» "
-                     "group, as until now")
+            text = _("Folders that were only for your buddies stay hidden, with access for the “Friends” group, as "
+                     "before")
 
             if item.missing:
                 text += "\n" + _("%s doesn't exist on this computer, so it stays out. When you find it, share "
@@ -272,12 +272,12 @@ class ImportDialog(Dialog):
                     % item.detail, str(item.total))
 
         if key == "downloads":
-            return (_("Pending downloads"), _("They go back to the queue. If you also bring «Where you "
-                                              "download», half-finished ones continue where they were"),
+            return (_("Pending downloads"), _("They go back to the queue. If you also import “Where you download”, "
+                                              "unfinished ones continue where they left off"),
                     str(item.total))
 
         if key == "wishes":
-            return (_("Wishes"), _("They go to Wishes as «Pending», with «Download automatically» off"),
+            return (_("Wishes"), _("They go to Wishes as “Pending”, with “Download automatically” off"),
                     str(item.total))
 
         if key == "rooms":
@@ -286,7 +286,7 @@ class ImportDialog(Dialog):
         if key == "profile":
             return (_("Profile and interests"), _("The text, the picture and what you like or dislike"), "")
 
-        return (_("Options"), _("Speed limits, port, queue… The ones that don't exist in Souldigger stay out"),
+        return (_("Options"), _("Speed limits, port, queue… Those that don't exist in Souldigger are left out"),
                 str(item.total))
 
     def show_items(self):
@@ -311,26 +311,26 @@ class ImportDialog(Dialog):
             self.items_box.remove(child)
 
         self.checks.clear()
-        self.items_box.append(_label(_("What You Bring from %s") % self.source_name, "sd-wizard-title"))
+        self.items_box.append(_label(_("What You Import from %s") % self.source_name, "sd-wizard-title"))
 
         if self.has_data:
             self.items_box.append(_card(_label(
                 _("You already have data in Souldigger. We only add what's missing: nothing is deleted and what "
                   "you have doesn't change."))))
         else:
-            self.items_box.append(_label(_("We can bring all this. Uncheck what you don't want.")))
+            self.items_box.append(_label(_("We can import all this. Uncheck what you don't want.")))
 
         self.running_card = _card(
             _label(_("Close Nicotine+ first"), "sd-wizard-field-title"),
-            _label(_("Nicotine+ is open. Close it before you go on: this way it saves its last data and you "
-                     "don't disconnect each other (Soulseek only lets you in once with the same username).")))
+            _label(_("Nicotine+ is open. Close it before you continue: this way it saves its latest data and you "
+                     "won't disconnect each other (Soulseek only lets you in once with the same username).")))
         check_again_button = Gtk.Button(label=_("Check Again"), halign=Gtk.Align.START)
         check_again_button.connect("clicked", lambda *_args: self.update_running())
         self.running_card.append(check_again_button)
         self.items_box.append(self.running_card)
 
         if not self.items:
-            self.items_box.append(_label(_("There's nothing to bring."), "dim-label"))
+            self.items_box.append(_label(_("There's nothing to import."), "dim-label"))
 
         for key, item in self.items.items():
             title, explanation, amount = self._item_texts(key, item)
@@ -376,7 +376,7 @@ class ImportDialog(Dialog):
     def update_bring_button(self, *_args):
 
         num_chosen = len(self.get_chosen())
-        label = _("Add It (%s)") if self.has_data else _("Bring It (%s)")
+        label = _("Add (%s)") if self.has_data else _("Import (%s)")
         self.bring_button.set_label(label % num_chosen)
         self.bring_button.set_sensitive(bool(num_chosen) and not self.is_running)
 
@@ -404,7 +404,7 @@ class ImportDialog(Dialog):
                 config.sections["souldigger"]["last_import"] = f"{int(time.time())}|SoulseekQt"
 
         except Exception as error:  # pylint: disable=broad-except
-            self.show_source_error(_("Nothing was brought, because something failed: %s") % error)
+            self.show_source_error(_("Nothing was imported, because something failed: %s") % error)
             self.set_page("source")
             return
 
@@ -424,7 +424,7 @@ class ImportDialog(Dialog):
             self.done_box.remove(child)
 
         self.done_box.append(_label(_("Done!"), "sd-wizard-title"))
-        self.done_box.append(_label(_("You now have in Souldigger what you used in %s.") % self.source_name))
+        self.done_box.append(_label(_("Souldigger now has what you used in %s.") % self.source_name))
 
         lines = []
 
@@ -471,7 +471,7 @@ class ImportDialog(Dialog):
         step = {"source": 1, "items": 2, "done": 3}[page_name]
         self.steps_label.set_label(" › ".join(
             f"[{name}]" if index == step else name
-            for index, name in enumerate((_("Where from"), _("What you bring"), _("Done")), start=1)))
+            for index, name in enumerate((_("Where from"), _("What you import"), _("Done")), start=1)))
 
         self.cancel_button.set_visible(page_name != "done")
         self.back_button.set_visible(page_name == "items")

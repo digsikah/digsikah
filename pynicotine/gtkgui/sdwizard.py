@@ -195,8 +195,7 @@ class SouldiggerWizard(Dialog):
 
         page = self._page()
         page.append(_label(_("Hi!"), "sd-wizard-title"))
-        page.append(_label(_("In a few minutes you'll have everything ready to share music and discover new "
-                             "music.")))
+        page.append(_label(_("In a few minutes, you'll be ready to share music and discover new music.")))
 
         # Only complete languages (D-296): with just one, there is nothing to choose
         self.languages = list(OFFERED_LANGUAGES)
@@ -204,7 +203,7 @@ class SouldiggerWizard(Dialog):
         self.language_dropdown.set_halign(Gtk.Align.START)
         self.language_dropdown.connect("notify::selected", self.on_language_changed)
         language_field = self._field(_("Language"), self.language_dropdown,
-                                     _("Souldigger restarts to change it"))
+                                     _("Souldigger restarts to apply it"))
         language_field.set_visible(len(self.languages) > 1)
         page.append(language_field)
 
@@ -231,9 +230,9 @@ class SouldiggerWizard(Dialog):
         add_css_class(self.import_card, "sd-wizard-note")
         import_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
         import_text.append(_label(_("Coming from Nicotine+?"), "sd-wizard-field-title"))
-        import_text.append(_label(_("We found it on this computer. We can bring the people, the bans, the "
-                                    "folders and the wishes.")))
-        import_button = Gtk.Button(label=_("Bring It…"), valign=Gtk.Align.CENTER)
+        import_text.append(_label(_("We found it on this computer. We can import the people you follow, bans, "
+                                    "folders and wishes.")))
+        import_button = Gtk.Button(label=_("Import…"), valign=Gtk.Align.CENTER)
         add_css_class(import_button, "suggested-action")
         import_button.connect("clicked", self.on_import)
         self.import_card.append(import_text)
@@ -353,7 +352,7 @@ class SouldiggerWizard(Dialog):
 
         if not shares:
             empty = Gtk.Box(spacing=8)
-            empty.append(_label(_("You don't share any folder yet"), "dim-label", hexpand=True))
+            empty.append(_label(_("You don't share any folders yet"), "dim-label", hexpand=True))
             choose_button = Gtk.Button(label=_("Choose…"))
             choose_button.connect("clicked", self.on_add_share)
             empty.append(choose_button)
@@ -421,12 +420,16 @@ class SouldiggerWizard(Dialog):
         minimum = self._get_minimum()
 
         if minimum:
-            text = _("There's no server full of music: each record is on the computer of someone who wanted to "
-                     "share it. To download, we ask you to share at least %(min)s files. You have a month "
-                     "to get there.") % {"min": humanize(minimum)}
+            text = _("There's no server full of music: each record is on the computer of someone who chose to share "
+                     "it. "
+                     "To "
+                     "download, "
+                     "we "
+                     "ask "
+                     "you to share at least %(min)s files. You have a month to get there.") % {"min": humanize(minimum)}
         else:
-            text = _("There's no server full of music: each record is on the computer of someone who wanted to "
-                     "share it.")
+            text = _("There's no server full of music: each record is on the computer of someone who chose to share "
+                     "it.")
 
         self.sharing_label.set_label(text)
 
@@ -477,11 +480,10 @@ class SouldiggerWizard(Dialog):
         page = self._page()
         page.append(_label(_("Locks (optional)"), "sd-wizard-title"))
 
-        page.append(_label(_("What is a lock for?"), "sd-wizard-field-title"))
-        page.append(_label(_("You can keep your gems under lock (rarities, digitized vinyl, unreleased "
-                             "recordings) and use them for trades: you let someone download something special and "
-                             "they give you something of theirs in return. Everything else stays open to "
-                             "everyone.")))
+        page.append(_label(_("What's a lock for?"), "sd-wizard-field-title"))
+        page.append(_label(_("You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and "
+                             "use them for trades: you let someone download something special and they give you "
+                             "something of theirs in return. Everything else stays open to everyone.")))
 
         mark_row = Gtk.Box(spacing=12)
         mark = Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START)
@@ -509,8 +511,8 @@ class SouldiggerWizard(Dialog):
         minimum = self._get_minimum()
 
         if minimum:
-            text = _("By default, people who share fewer than %(min)s files can't download anything from you. "
-                     "You can change it in Settings (with 0 it works like Soulseek).") % {
+            text = _("By default, people who share fewer than %(min)s files can't download anything from you. You "
+                     "can change it in Settings (with 0, it works like Soulseek).") % {
                 "min": humanize(minimum)}
         else:
             text = _("Anyone can download from you, as in Soulseek. You can ask for a minimum of shared files "
@@ -526,7 +528,7 @@ class SouldiggerWizard(Dialog):
         from pynicotine.gtkgui.widgets import sdtheme
 
         page = self._page()
-        page.append(_label(_("How do you like it?"), "sd-wizard-title"))
+        page.append(_label(_("How would you like it to look?"), "sd-wizard-title"))
 
         theme_box = Gtk.Box(halign=Gtk.Align.START)
         add_css_class(theme_box, "linked")
@@ -652,9 +654,9 @@ class SouldiggerWizard(Dialog):
 
         tour = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8)
         tour.append(_label(_("Want a guided tour?"), "sd-wizard-field-title"))
-        tour.append(_label(_("We'll show you where everything is with small bubbles, one per area of the "
-                             "screen. It takes about 2 minutes and you can skip it whenever you want. If you "
-                             "don't want it, press «Start».")))
+        tour.append(_label(_("We'll show you where everything is with small bubbles, one per area of the screen. It "
+                             "takes about 2 minutes and you can skip it whenever you want. If you don't want it, "
+                             "press “Start”.")))
         tour_button = Gtk.Button(label=_("Take the Tour"), halign=Gtk.Align.START)
         tour_button.connect("clicked", self.on_take_tour)
         tour.append(tour_button)
@@ -703,7 +705,7 @@ class SouldiggerWizard(Dialog):
             subtitle = _("Everyone will be able to download from you without problems")
         else:
             title = _("Port closed: fewer people will be able to download from you.")
-            subtitle = _("You can download anyway. In Settings › Connection you can try again or change it")
+            subtitle = _("You can still download. In Settings › Connection, you can try again or change it")
 
         self.port_title_label.set_label(title)
         self.port_subtitle_label.set_label(subtitle)

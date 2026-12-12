@@ -138,7 +138,7 @@ class Activity:
 
         names = [item["name"] or os.path.basename(item["path"]) for item in db.get_access_request_items(request_id)]
         core.notifications.show_notification(
-            _("Wants «%s»") % ", ".join(names) if names else "",
+            _("Wants “%s”") % ", ".join(names) if names else "",
             title=_("%s asks you for access") % request["username"], target=make_target("requests"))
 
     def _wish_found(self, query):

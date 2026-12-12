@@ -353,16 +353,16 @@ class Transfers:
 
         self.sd_popup_menu_clear = PopupMenu(self.window.application)
         self.sd_popup_menu_clear.add_items(
-            ("#" + _("The Finished Ones"), self.on_clear_finished),  # pylint: disable=no-member
-            ("#" + _("The Failed Ones"), self._on_sd_clear_failed),
-            *((("#" + _("The Paused Ones"), self.on_clear_paused),) if is_downloads else ()),
+            ("#" + _("All Finished"), self.on_clear_finished),  # pylint: disable=no-member
+            ("#" + _("All Failed"), self._on_sd_clear_failed),
+            *((("#" + _("All Paused"), self.on_clear_paused),) if is_downloads else ()),
             ("", None),
             ("#" + _("Everything…"), self.on_try_clear_all)  # pylint: disable=no-member
         )
         self.sd_popup_menu_clear.update_model()
 
         self.popup_menu.add_items(
-            ("#" + _("Remove From List"), self.on_remove_transfer),
+            ("#" + _("Remove from List"), self.on_remove_transfer),
             ("", None),
             ("#" + _("Copy Link"), self.on_copy_file_url),
             (">" + _("Clear"), self.sd_popup_menu_clear),
@@ -370,7 +370,7 @@ class Transfers:
             ("@", self.popup_menu_users)
         )
         self.popup_menu.update_model()
-        self.popup_menu.set_accel_label(_("Remove From List"), "Delete")
+        self.popup_menu.set_accel_label(_("Remove from List"), "Delete")
 
         if not self.window.application.isolated_mode:
             self.popup_menu.set_accel_label("open_file", "Return")
@@ -1068,7 +1068,7 @@ class Transfers:
             is_flac = transfer.virtual_path.lower().endswith(".flac")
 
             if result == "suspect":
-                return _("FLAC suspect")
+                return _("Suspicious FLAC")
 
             if result == "broken":
                 return _("Broken file")
