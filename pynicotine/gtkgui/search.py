@@ -2274,7 +2274,7 @@ class Search:
     def _get_owned_tag(tree_view, row):
         """«you have it» / «↑ better quality» next to a file's name, as a pill (D-061)."""
 
-        if not tree_view.get_row_value(row, "filename"):
+        if not tree_view.get_row_value(row, "filename") or not config.sections["searches"]["sd_mark_owned"]:
             return "", None
 
         owned_state = Search.get_owned_state(

@@ -1011,6 +1011,14 @@ class MainWindow(Window):
             return
 
         last_tab_id = config.sections["ui"]["last_tab_id"]
+        start_page = config.sections["souldigger"].get("start_page", "last")
+
+        if start_page != "last":
+            # Souldigger: the start screen chosen in Settings › General (the Chat on the side seen last, D-317)
+            start_pages = {"search": "search", "transfers": "downloads", "downloads": "downloads",
+                           "browse": "userbrowse", "users": "userlist", "myshares": "myshares",
+                           "chat": config.sections["souldigger"].get("chat_side") or "private"}
+            last_tab_id = start_pages.get(start_page, last_tab_id)
         tab = self.tabs.get(last_tab_id)
 
         if tab is None:

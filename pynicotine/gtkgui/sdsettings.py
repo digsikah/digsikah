@@ -32,6 +32,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
+from pynicotine import sdautostart
 from pynicotine.sdprivacy import DONATION_URL
 from pynicotine.utils import open_uri
 
@@ -380,8 +381,17 @@ class SouldiggerSettings:
         speeds = [(0, _("No limit"))] + [(value, f"{value} kB/s") for value in (50, 100, 250, 500, 1000, 2000, 5000)]
         slow_speeds = [(value, f"{value} kB/s") for value in (10, 20, 50, 100, 250, 500)]
 
+        start_pages = [("last", _("The one I left open"))] + [
+            group_data[:2] for group_data in self.application.window.sd_chrome.get_ordered_groups()]
+
         general = [
             group(_("Start and Window")),
+            *([Row("switch", _("Start with Windows"),
+                   _("Souldigger opens by itself when you turn on the computer. With «Open hidden in the tray», "
+                     "it starts sharing without showing the window"),
+                   get=sdautostart.is_enabled, set=sdautostart.set_enabled)] if sdautostart.is_available() else []),
+            Row("choice", _("Start screen"), _("What you see when you open Souldigger"), "souldigger",
+                "start_page", options=start_pages),
             Row("switch", _("When you close the window, stay in the tray"),
                 _("Keeps sharing and downloading with the window closed"), "ui", "trayicon",
                 apply=self._apply_tray),
@@ -583,6 +593,15 @@ class SouldiggerSettings:
                 _("The last searches appear when you type in the search bar"), "searches", "enable_history",
                 apply=self.on_populate_search_history),
             Row("button", _("Clear the search history"), "", button=_("Delete"), callback=self.on_clear_history),
+            # D-061
+            Row("switch", _("Mark what you already have"),
+                _("In the results, «you have it» on files you already share or downloaded, and «↑ better quality» "
+                  "when theirs is better than yours"), "searches", "sd_mark_owned"),
+            # D-060
+            Row("button", _("Quick filters"),
+                _("Saved from the filters of a search with «Save as Quick Filter». They show up as chips under the "
+                  "search bar; right-click one to remove it"), button=_("Delete All"),
+                callback=self.on_clear_quick_filters),
             ADVANCED,
             Row("choice", _("Maximum results per search"),
                 _("More results take longer to arrive and use more memory"), "searches", "maxresults",
@@ -1711,6 +1730,14 @@ class SouldiggerSettings:
 
     def on_clear_history(self):
         self.application.window.search.clear_search_history()
+
+    def on_clear_quick_filters(self):
+
+        config.sections["searches"]["sd_quick_filters"].clear()
+        config.write_configuration()
+
+        for page in self.application.window.search.pages.values():
+            page.update_quick_filter_chips()
 
     def on_show_request_rules(self):
 

@@ -298,6 +298,7 @@ class Config:
                 "stats_order": [],  # D-355: Statistics blocks in the order chosen in «Customize»
                 "stats_hidden": [],
                 "likes_seeded": [],  # D-350: artists already put in «Likes» by themselves (normalized)
+                "start_page": "transfers",  # Souldigger: the screen at start (a top tab group, or "last")
                 "likes_names": {},  # «Parov Stelar» for «parov stelar»: the server keeps likes in lower case
                 "check_updates": True,  # D-150, D-269: once a day, on Souldigger's GitHub releases
                 "beta_updates": False,  # D-280: only offered to who already has a test version
@@ -402,6 +403,7 @@ class Config:
                 "filters_visible": False,
                 "defilter": [],
                 "sd_quick_filters": [],  # Souldigger (D-060): «Save as Quick Filter»
+                "sd_mark_owned": True,  # Souldigger (D-061): «You have it» and «Better quality» in the results
                 "filtercc": [],
                 "filterin": [],
                 "filterout": [],
