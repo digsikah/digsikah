@@ -79,17 +79,8 @@ class ChatPersonPane:
             row.append(_label(value, css_classes=("sd-profile-value",), ellipsize=False))
             self.widget.append(row)
 
-        buttons = Gtk.Box(spacing=8, homogeneous=True)
-
-        for label, callback in (
-            (_("Profile"), lambda *_args: core.userinfo.show_user(username)),
-            (_("Browse"), lambda *_args: core.userbrowse.browse_user(username))
-        ):
-            button = Gtk.Button(label=label)
-            button.connect("clicked", callback)
-            buttons.append(button)
-
-        self.widget.append(buttons)
+        # D-413: no Profile / Browse buttons here: the header of the conversation already has them, like
+        # every command of a page in Windows (the pane only tells about the person)
 
 
 class ReadingWidth:
