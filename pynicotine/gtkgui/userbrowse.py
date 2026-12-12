@@ -122,6 +122,8 @@ class UserBrowses(IconNotebook):
         entry.set_hexpand(True)
         self.userbrowse_combobox.widget.set_hexpand(True)
         self.window.userbrowse_title.set_hexpand(True)
+        self.window.userbrowse_title.set_halign(Gtk.Align.FILL)
+        entry.set_placeholder_text(_("Username…"))  # the one in mainwindow.ui could stay in English
         add_css_class(entry, "sd-browse-entry")
 
         # The ▾ of the entry: its recent names go in the 🕘 menu
