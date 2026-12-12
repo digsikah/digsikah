@@ -378,16 +378,6 @@ class About(Dialog):
          "\n\nThe above copyright notice and this permission notice shall be included in all "
          "copies or substantial portions of the Software."),
 
-        ("<b>Souldigger checks downloaded FLAC files with "
-         "<a href='https://github.com/Guillain-RDCDE/FLAC_Detective'>FLAC Detective</a> (MIT License), "
-         "which uses <a href='https://numpy.org'>NumPy</a> and <a href='https://scipy.org'>SciPy</a> "
-         "(BSD-3-Clause License), <a href='https://github.com/bastibe/python-soundfile'>soundfile</a> "
-         "(BSD-3-Clause License), <a href='https://libsndfile.github.io/libsndfile/'>libsndfile</a> "
-         "(LGPL-2.1-or-later), <a href='https://github.com/quodlibet/mutagen'>Mutagen</a> "
-         "(GPL-2.0-or-later) and <a href='https://github.com/Textualize/rich'>Rich</a> (MIT License).</b>"
-         "\nThey are included in the Windows program only, unchanged, without FLAC Detective's optional "
-         "AI model."),
-
         ("<b>IP2Location country data licensed under the "
          "<a href='https://creativecommons.org/licenses/by-sa/4.0/'>CC-BY-SA-4.0 License</a>.</b>"
          "\nCopyright (c) 2001–2025 Hexasoft Development Sdn. Bhd."
