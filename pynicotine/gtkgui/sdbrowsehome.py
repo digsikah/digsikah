@@ -107,7 +107,7 @@ class BrowseHome:
 
         # Title and one line, as the other empty pages (W-Buides), but at the top: the blocks are the content
         header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        header.append(_label(_("Browse someone's folders"), css_classes=("sd-browse-home-title",)))
+        header.append(_label(_("Browse other users' folders"), css_classes=("sd-browse-home-title",)))
         header.append(_label(
             _("Enter a username above, or choose someone below. You can also open their folders from a search "
               "result, the chat or their profile."), css_classes=("sd-t2",), wrap=True))
