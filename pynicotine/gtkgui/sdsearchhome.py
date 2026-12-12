@@ -64,7 +64,7 @@ class SearchHome:
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         add_css_class(content, "sd-browse-home")
-        scrolled.set_child(Clamp(content, 1000))
+        scrolled.set_child(Clamp(content, 1000, start=True))
 
         header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         header.append(_label(_("Search for an artist, a record or a song"), css_classes=("sd-browse-home-title",)))
@@ -77,8 +77,9 @@ class SearchHome:
         self.clear_button = _link(_("Clear"), self.on_clear_history)
         self.clear_button.set_tooltip_text(_("Forget your search history"))
         recent_title_row.append(self.clear_button)
-        self.chips = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=8, row_spacing=8,
-                                 max_children_per_line=30, homogeneous=False)
+        # One after the other, each as wide as its text (a FlowBox spread them out with gaps)
+        from pynicotine.gtkgui.sddiscover import _create_wrap_box
+        self.chips = _create_wrap_box()
         add_css_class(self.chips, "sd-search-home-chips")
         self.recent_card.append(self.chips)
         self.recent_empty = _label(css_classes=("sd-t2",), wrap=True)
