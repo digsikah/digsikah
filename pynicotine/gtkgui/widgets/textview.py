@@ -925,8 +925,13 @@ class ChatView(TextView):
     def get_user_tag(self, username):
 
         if username not in self.user_tags:
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
+
+            # D-464: a name is not a link; its menu opens only with a right click, as in every list
             self.user_tags[username] = self.create_tag(
-                primary_callback=self.username_event, secondary_callback=self.username_event, callback_arg=username
+                primary_callback=None if SOULDIGGER_THEME_ENABLED else self.username_event,
+                secondary_callback=self.username_event, callback_arg=username
             )
             self.update_user_tag(username)
 

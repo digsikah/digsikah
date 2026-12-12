@@ -440,8 +440,6 @@ class SouldiggerChrome:
     def _update_transfers_progress(self):
         """The pie on the Transfers tab (D-456): bytes received of the downloads that are on their way."""
 
-        from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
-
         done = total = 0
 
         if core.downloads is not None:

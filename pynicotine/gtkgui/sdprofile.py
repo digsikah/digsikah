@@ -12,7 +12,6 @@ import time
 from collections import Counter
 from collections import defaultdict
 
-from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
@@ -1066,13 +1065,11 @@ class OwnProfileView:
             position.set_width_chars(2)
             line.append(position)
 
-            name_button = Gtk.Button(child=_label(username), tooltip_text=_("Profile"))
-            add_css_class(name_button, "flat")
-            add_css_class(name_button, "sd-profile-name-button")
-            name_button.set_size_request(120, -1)
-            name_button.connect("clicked", self.on_person_clicked, username)
-            add_person_menu(name_button, self.users_view.window.application, lambda username=username: username)
-            line.append(name_button)
+            # D-464: a name is not a link; its menu opens with a right click, as everywhere
+            name_label = _label(username)
+            name_label.set_size_request(120, -1)
+            add_person_menu(name_label, self.users_view.window.application, lambda username=username: username)
+            line.append(name_label)
 
             is_leech = is_up and username in data.not_sharing
             level = _bar(num_files / maximum, "sd-profile-bar-red" if is_leech else None)
@@ -1175,7 +1172,7 @@ class OwnProfileView:
         self.history_filter = entry.get_text()
         string_filter.changed(Gtk.FilterChange.DIFFERENT)
 
-    def _setup_history_cell(self, _factory, list_item, key):
+    def _setup_history_cell(self, _factory, list_item, _key):
 
         # No extra margin: the cell's own padding puts the text under its column title
         label = _label()
@@ -1184,15 +1181,6 @@ class OwnProfileView:
 
         # The person's menu on any cell of the row, as in every list with names (D-332, D-463)
         add_person_menu(label, self.users_view.window.application, lambda: label.sd_username)
-
-        if key == "user":
-            # A name leads to the person, as everywhere else
-            label.set_cursor_from_name("pointer")
-            label.set_tooltip_text(_("Profile"))
-            click = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY)
-            click.connect("released", lambda *_args: label.sd_username and self.on_person_clicked(
-                None, label.sd_username))
-            label.add_controller(click)
 
     def _bind_history_cell(self, _factory, list_item, key):
 
@@ -1203,7 +1191,7 @@ class OwnProfileView:
         for css_class in ("sd-ok", "sd-red", "sd-accent", "sd-t2"):
             remove_css_class(label, css_class)
 
-        label.set_tooltip_text(_("Profile") if key == "user" else None)
+        label.set_tooltip_text(None)
 
         if key == "when":
             label.set_label(format_when(row["finished_at"]))
@@ -1244,10 +1232,6 @@ class OwnProfileView:
             return f"{album}/{file_name}"
 
         return file_name
-
-    def on_person_clicked(self, _button, username):
-        self.users_view.hide_own_profile()
-        self.users_view.show_user(username)
 
     # Statistics #
 
