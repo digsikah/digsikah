@@ -922,7 +922,10 @@ class Win32Implementation(BaseImplementation):
             )
             notify_action = self.NIM_ADD
 
-        if config.sections["notifications"]["notification_popup_sound"]:
+        from pynicotine import sdsounds  # pylint: disable=import-outside-toplevel
+
+        if sdsounds.get_pack() == sdsounds.DISCREET:
+            # Windows' own sound; the retro ones are played by Souldigger (D-427)
             self._notify_id.dw_info_flags &= ~self.NIIF_NOSOUND
         else:
             self._notify_id.dw_info_flags |= self.NIIF_NOSOUND

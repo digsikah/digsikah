@@ -212,7 +212,11 @@ class MyShares:
         self.container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True,
                                  margin_start=12, margin_end=12, margin_top=0, margin_bottom=12)
         self.container.add_css_class("sd-myshares")  # D-373: the first row 12 px under the tabs, as everywhere
-        window.myshares_ui.container.append(self.container)
+
+        # Drag a folder from File Explorer here to share it (D-089, D-428)
+        from pynicotine.gtkgui.sddropzone import FolderDropZone  # pylint: disable=import-outside-toplevel
+        self.drop_zone = FolderDropZone(self.container, self._add_shared_folders)
+        window.myshares_ui.container.append(self.drop_zone.widget)
 
         # Views
         self.stack = Gtk.Stack(hexpand=True, vexpand=True,
@@ -1034,23 +1038,24 @@ class MyShares:
             callback=on_response
         ).present()
 
+    @staticmethod
+    def _add_shared_folders(folder_paths):
+
+        added = False
+
+        for folder_path in folder_paths:
+            added = bool(core.shares.add_share(folder_path)) or added
+
+        if added:
+            config.write_configuration()
+            core.shares.rescan_shares()
+
     def on_add_folder(self, *_args):
-
-        def on_selected(selected, _data):
-
-            added = False
-
-            for folder_path in selected:
-                added = bool(core.shares.add_share(folder_path)) or added
-
-            if added:
-                config.write_configuration()
-                core.shares.rescan_shares()
 
         FolderChooser(
             application=self.window.application,
             title=_("Add folder"),
-            callback=on_selected,
+            callback=lambda selected, _data: self._add_shared_folders(selected),
             select_multiple=True
         ).present()
 

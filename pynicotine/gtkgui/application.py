@@ -482,6 +482,11 @@ class Application:
         title = title.strip()
         message = message.strip()
 
+        # The retro sounds are ours; the discreet ones are the notification's own (D-137, D-427)
+        from pynicotine import sdsounds  # pylint: disable=import-outside-toplevel
+        sdsounds.play(sdsounds.MESSAGE if action in {"app.private-chat-notification-activated",
+                                                     "app.chatroom-notification-activated"} else sdsounds.NOTICE)
+
         try:
             if sys.platform == "win32":
                 self.tray_icon.show_notification(
@@ -512,7 +517,7 @@ class Application:
 
             self._instance.send_notification(id=None, notification=notification)
 
-            if config.sections["notifications"]["notification_popup_sound"]:
+            if sdsounds.get_pack() == sdsounds.DISCREET:
                 Gdk.Display.get_default().beep()
 
         except Exception as error:
