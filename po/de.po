@@ -15080,6 +15080,66 @@ msgstr "_Privilegien verschenken …"
 msgid "_Refresh Profile"
 msgstr "Profil _Aktualisieren"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Play"
+msgstr "Abspielen"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Play or pause (if you have the small player on)"
+msgstr "Abspielen oder anhalten (wenn der Mini-Player eingeschaltet ist)"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Player"
+msgstr "Player"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Position"
+msgstr "Position"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Volume"
+msgstr "Lautstärke"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Open with the Windows player"
+msgstr "Mit dem Windows-Player öffnen"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Open with your usual player"
+msgstr "Mit deinem üblichen Player öffnen"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Close the player"
+msgstr "Player schließen"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Souldigger can't play this file. Try your usual player."
+msgstr "Souldigger kann diese Datei nicht abspielen. Versuche es mit deinem üblichen Player."
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Small player"
+msgstr "Mini-Player"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "A thin bar at the bottom to listen to what you already have (downloads and shares) before deciding if it's worth it. No playlists or library: for that, your usual player"
+msgstr "Eine schmale Leiste unten, um dir anzuhören, was du schon hast (Downloads und Freigaben), bevor du entscheidest, ob es sich lohnt. Keine Playlists und keine Bibliothek: dafür gibt es deinen üblichen Player"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "When a song ends"
+msgstr "Wenn ein Lied zu Ende ist"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "In the small player. It doesn't make playlists: at most, it goes on with the folder"
+msgstr "Im Mini-Player. Er erstellt keine Playlists: höchstens macht er mit dem Ordner weiter"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Stops"
+msgstr "Hält an"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Plays the next one in the folder"
+msgstr "Spielt das nächste im Ordner"
+
 #~ msgid "Browse someone's folders"
 #~ msgstr "Ordner von jemandem durchsuchen"
 

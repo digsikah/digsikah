@@ -33,6 +33,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
+from pynicotine import sdaudio
 from pynicotine import sdautostart
 from pynicotine.sdprivacy import DONATION_URL
 from pynicotine.utils import open_uri
@@ -425,6 +426,17 @@ class SouldiggerSettings:
             *([group(_("Language")),
                Row("choice", _("Language"), _("Souldigger restarts to apply it"), "ui", "language",
                    options=languages, apply=lambda: ask_to_restart(self.application))] if len(languages) > 1 else []),
+            *([group(_("Player")),
+               Row("switch", _("Small player"),
+                   _("A thin bar at the bottom to listen to what you already have (downloads and shares) before "
+                     "deciding if it's worth it. No playlists or library: for that, your usual player"),
+                   "souldigger", "player_enabled", apply=self._apply_player),
+               Row("choice", _("When a song ends"),
+                   _("In the small player. It doesn't make playlists: at most, it goes on with the folder"),
+                   "souldigger", "player_end",
+                   options=[("stop", _("Stops")), ("next", _("Plays the next one in the folder"))],
+                   sensitive=lambda: config.sections["souldigger"]["player_enabled"])]
+              if sdaudio.is_available() else []),
             group(_("Updates")),
             Row("switch", _("Check for new versions"),
                 _("Once a day, on GitHub. It only lets you know: it doesn't download or install anything unless you "
@@ -1749,6 +1761,13 @@ class SouldiggerSettings:
         ).present()
 
     # Actions #
+
+    def _apply_player(self):
+
+        player = getattr(self.application.window, "sd_player", None)
+
+        if player is not None:
+            player.update_enabled()
 
     def _apply_tray(self):
 

@@ -1,0 +1,428 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The small player (D-092, D-420), as in the B-Win11 and W-Comparticions mockups.
+
+A thin bar above the status bar to listen to what you already have (finished downloads and your shares)
+before deciding if it's worth it. No playlists, queue or library: at most, it goes on with the folder.
+Off by default (Settings › General › Player).
+"""
+
+import os
+import sys
+
+from gi.repository import Gdk
+from gi.repository import Gio
+from gi.repository import GLib
+from gi.repository import Gtk
+
+from pynicotine import sdaudio
+from pynicotine.config import config
+from pynicotine.logfacility import log
+from pynicotine.utils import open_file_path
+from pynicotine.gtkgui.widgets.theme import add_css_class
+
+BAR_HEIGHT = 46
+TICK_MS = 500
+
+
+def is_enabled():
+    return bool(config.sections["souldigger"].get("player_enabled")) and sdaudio.is_available()
+
+
+def format_time(seconds):
+
+    if seconds is None:
+        return "0:00"
+
+    seconds = int(seconds)
+    hours, seconds = divmod(seconds, 3600)
+    minutes, seconds = divmod(seconds, 60)
+
+    if hours:
+        return f"{hours}:{minutes:02d}:{seconds:02d}"
+
+    return f"{minutes}:{seconds:02d}"
+
+
+def describe_file(file_path):
+    """«Title» and «Artist · Album · FLAC» (or «MP3 320»), from the tags; the file name if there are none."""
+
+    title = artist = album = None
+    bitrate = None
+
+    try:
+        from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
+        from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
+
+        tag = TinyTag.get(encode_path(file_path), tags=True, duration=False, image=False)
+        title, artist, album, bitrate = tag.title, tag.artist, tag.album, tag.bitrate
+
+    except Exception as error:  # pylint: disable=broad-except
+        log.add_debug("Player: no tags in %s: %s", (file_path, error))
+
+    base_name, extension = os.path.splitext(os.path.basename(file_path))
+    file_format = extension.lstrip(".").upper()
+
+    if file_format in {"MP3", "OGG", "OPUS", "M4A", "AAC", "WMA"} and bitrate:
+        file_format = f"{file_format} {int(round(bitrate))}"
+
+    details = " · ".join(part for part in (artist, album, file_format) if part)
+    return (title or base_name).strip(), details
+
+
+def get_playable_download(selected_transfers):
+    """The finished song selected in Downloads, or None."""
+
+    if not is_enabled() or len(selected_transfers) != 1:
+        return None
+
+    from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+    from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
+
+    transfer = next(iter(selected_transfers))
+
+    if transfer.status != TransferStatus.FINISHED:
+        return None
+
+    file_path = core.downloads.get_current_download_file_path(transfer)
+
+    if not sdaudio.is_audio_file(file_path) or not os.path.isfile(file_path):
+        return None
+
+    return file_path
+
+
+def find_next_in_folder(file_path):
+    """The next song of the same folder, in name order (D-092: «Go on with the next one in the folder»)."""
+
+    folder_path = os.path.dirname(file_path)
+
+    try:
+        names = sorted((name for name in os.listdir(folder_path) if sdaudio.is_audio_file(name)),
+                       key=str.casefold)
+    except OSError:
+        return None
+
+    current = os.path.basename(file_path)
+
+    for name in names:
+        if name.casefold() > current.casefold():
+            return os.path.join(folder_path, name)
+
+    return None
+
+
+class MiniPlayer:
+
+    def __init__(self, window, status_bar):
+
+        self.window = window
+        self.file_path = None
+        self._timer_id = None
+        self._save_id = None
+        self._updating = False
+        self._last_state = None
+        self._accel_label = Gtk.accelerator_get_label(Gdk.KEY_space, Gdk.ModifierType.CONTROL_MASK)
+
+        self.player_bar = Gtk.Box(accessible_role=Gtk.AccessibleRole.GROUP, spacing=12, visible=False,
+                                  height_request=BAR_HEIGHT, valign=Gtk.Align.END)
+        self.player_bar.update_property([Gtk.AccessibleProperty.LABEL], [_("Player")])
+        add_css_class(self.player_bar, "sd-player")
+
+        self.play_button = Gtk.Button(icon_name="sd-play-filled-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(self.play_button, "sd-player-play")
+        self.play_button.connect("clicked", self.on_toggle)
+
+        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=230, hexpand=False,
+                           valign=Gtk.Align.CENTER)
+        self.title_label = Gtk.Label(xalign=0, ellipsize=3, max_width_chars=1)
+        add_css_class(self.title_label, "sd-player-title")
+        self.details_label = Gtk.Label(xalign=0, ellipsize=3, max_width_chars=1)
+        add_css_class(self.details_label, "sd-player-details")
+        text_box.append(self.title_label)
+        text_box.append(self.details_label)
+
+        self.position_label = Gtk.Label(xalign=1, width_chars=5)
+        self.duration_label = Gtk.Label(xalign=0, width_chars=5)
+
+        for label in (self.position_label, self.duration_label):
+            add_css_class(label, "sd-player-time")
+
+        self.position_scale = Gtk.Scale(hexpand=True, valign=Gtk.Align.CENTER, draw_value=False,
+                                        adjustment=Gtk.Adjustment(lower=0, upper=1, step_increment=5))
+        self.position_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Position")])
+        self.position_scale.connect("change-value", self.on_seek)
+
+        volume_icon = Gtk.Image(icon_name="sd-speaker-symbolic", margin_start=8, tooltip_text=_("Volume"))
+        add_css_class(volume_icon, "sd-player-volume-icon")
+        self.volume_scale = Gtk.Scale(width_request=76, valign=Gtk.Align.CENTER, draw_value=False,
+                                      adjustment=Gtk.Adjustment(lower=0, upper=100, step_increment=5,
+                                                                page_increment=10))
+        self.volume_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Volume")])
+        self.volume_scale.set_value(self._get_saved_volume())
+        self.volume_scale.connect("value-changed", self.on_volume_changed)
+
+        separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER,
+                                  height_request=18, margin_start=8)
+        add_css_class(separator, "sd-player-separator")
+
+        open_label = (_("Open with the Windows player") if sys.platform == "win32"
+                      else _("Open with your usual player"))
+        self.open_button = Gtk.Button(icon_name="sd-open-external-symbolic", tooltip_text=open_label,
+                                      valign=Gtk.Align.CENTER)
+        self.open_button.update_property([Gtk.AccessibleProperty.LABEL], [open_label])
+        self.open_button.connect("clicked", self.on_open_external)
+
+        self.close_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Close the player"),
+                                       valign=Gtk.Align.CENTER)
+        self.close_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Close the player")])
+        self.close_button.connect("clicked", self.on_close)
+
+        for button in (self.open_button, self.close_button):
+            add_css_class(button, "sd-icon-button")
+
+        for widget in (self.play_button, text_box, self.position_label, self.position_scale, self.duration_label,
+                       volume_icon, self.volume_scale, separator, self.open_button, self.close_button):
+            self.player_bar.append(widget)
+
+        parent = status_bar.get_parent()
+        parent.insert_child_after(self.player_bar, status_bar.get_prev_sibling())
+
+        # Ctrl+Space and the «Play» items of the menus (D-092)
+        self.play_file_action = Gio.SimpleAction(name="sd-play-file", parameter_type=GLib.VariantType("s"))
+        self.play_file_action.connect("activate", self.on_play_file_action)
+        self.toggle_action = Gio.SimpleAction(name="sd-player-toggle")
+        self.toggle_action.connect("activate", self.on_toggle_action)
+        window.application.add_action(self.play_file_action)
+        window.application.add_action(self.toggle_action)
+        window.application._set_accels_for_action(  # pylint: disable=protected-access
+            "app.sd-player-toggle", ["<Primary>space"])
+        self.update_enabled()
+
+    # Settings #
+
+    @staticmethod
+    def _get_saved_volume():
+        return max(0, min(100, int(config.sections["souldigger"].get("player_volume", 70))))
+
+    def update_enabled(self):
+        """Called when the option changes in Settings: without it, there's no bar, menu item or shortcut."""
+
+        enabled = is_enabled()
+        self.play_file_action.set_enabled(enabled)
+        self.toggle_action.set_enabled(enabled)
+
+        if not enabled:
+            self.close()
+
+    # Playing #
+
+    def play_file(self, file_path):
+
+        backend = sdaudio.get_backend()
+
+        if backend is None or not file_path:
+            return
+
+        self.file_path = file_path
+        title, details = describe_file(file_path)
+        self.title_label.set_text(title)
+        self.title_label.set_tooltip_text(title)
+        self.details_label.set_text(details)
+        self.details_label.set_tooltip_text(file_path)
+        self.position_label.set_text(format_time(0))
+        self.duration_label.set_text(format_time(None))
+        self._set_position(0, 1)
+        self._last_state = None
+
+        if backend.open(file_path):
+            backend.set_volume(self.volume_scale.get_value() / 100)
+            backend.play()
+
+        self.player_bar.set_visible(True)
+        self._update()
+
+        if self._timer_id is None:
+            self._timer_id = GLib.timeout_add(TICK_MS, self._update)
+
+    def toggle(self):
+
+        backend = sdaudio.get_backend()
+
+        if backend is None or self.file_path is None:
+            return
+
+        state = backend.get_state()
+
+        if state == sdaudio.ENDED:
+            # The song had ended: start it again
+            self.play_file(self.file_path)
+            return
+
+        if state == sdaudio.FAILED:
+            return
+
+        if state == sdaudio.PLAYING:
+            backend.pause()
+        else:
+            backend.play()
+
+        self._update()
+
+    def close(self):
+
+        backend = sdaudio.get_backend() if self.file_path is not None else None
+
+        if backend is not None:
+            backend.close()
+
+        self.file_path = None
+        self.player_bar.set_visible(False)
+
+        if self._timer_id is not None:
+            GLib.source_remove(self._timer_id)
+            self._timer_id = None
+
+    def destroy(self):
+
+        self.close()
+
+        if self._save_id is not None:
+            GLib.source_remove(self._save_id)
+            self._save_id = None
+
+    def _set_position(self, position, duration):
+
+        self._updating = True
+        self.position_scale.set_range(0, max(duration, 1))
+        self.position_scale.set_value(min(position, duration))
+        self._updating = False
+
+    def _update(self):
+
+        backend = sdaudio.get_backend()
+
+        if backend is None or self.file_path is None:
+            self._timer_id = None
+            return False
+
+        state = backend.get_state()
+
+        if state == sdaudio.ENDED and self._last_state != sdaudio.ENDED:
+            next_path = (find_next_in_folder(self.file_path)
+                         if config.sections["souldigger"].get("player_end") == "next" else None)
+
+            if next_path:
+                self.play_file(next_path)
+                return True
+
+        self._last_state = state
+        is_playing = (state in {sdaudio.PLAYING, sdaudio.LOADING})
+        label = _("Pause") if is_playing else _("Play")
+        self.play_button.set_icon_name("sd-pause-filled-symbolic" if is_playing else "sd-play-filled-symbolic")
+        self.play_button.set_tooltip_text(f"{label} ({self._accel_label})")
+        self.play_button.update_property([Gtk.AccessibleProperty.LABEL], [label])
+        self.play_button.set_sensitive(state != sdaudio.FAILED)
+        self.position_scale.set_sensitive(state != sdaudio.FAILED)
+
+        if state == sdaudio.FAILED:
+            self.details_label.set_text(_("Souldigger can't play this file. Try your usual player."))
+            add_css_class(self.details_label, "sd-player-error")
+            return True
+
+        self.details_label.remove_css_class("sd-player-error")
+        duration = backend.get_duration()
+        position = backend.get_position()
+
+        if state == sdaudio.ENDED and duration:
+            position = duration
+
+        if duration:
+            self.duration_label.set_text(format_time(duration))
+            self._set_position(position or 0, duration)
+
+        self.position_label.set_text(format_time(position))
+        return True
+
+    # Signals #
+
+    def on_toggle(self, *_args):
+        self.toggle()
+
+    def on_toggle_action(self, *_args):
+
+        if self.file_path is not None:
+            self.toggle()
+            return
+
+        # Nothing loaded yet: play what's selected in the list you have open
+        file_path = self._get_selected_file()
+
+        if file_path:
+            self.play_file(file_path)
+
+    def _get_selected_file(self):
+
+        page_id = getattr(self.window, "current_page_id", None)
+
+        if page_id == "downloads":
+            self.window.downloads.select_transfers()
+            return get_playable_download(self.window.downloads.selected_transfers)
+
+        if page_id == "myshares":
+            return self.window.myshares.get_sd_playable_file()
+
+        return None
+
+    def on_play_file_action(self, _action, parameter):
+        self.play_file(parameter.get_string())
+
+    def on_seek(self, _scale, _scroll, value):
+
+        backend = sdaudio.get_backend()
+
+        if self._updating or backend is None or self.file_path is None:
+            return False
+
+        state = backend.get_state()
+        backend.seek(value)
+
+        if state == sdaudio.ENDED:
+            backend.play()
+
+        self.position_label.set_text(format_time(value))
+        return False
+
+    def on_volume_changed(self, scale):
+
+        backend = sdaudio.get_backend()
+
+        if backend is not None and self.file_path is not None:
+            backend.set_volume(scale.get_value() / 100)
+
+        config.sections["souldigger"]["player_volume"] = int(scale.get_value())
+
+        if self._save_id is None:
+            self._save_id = GLib.timeout_add_seconds(2, self._save_volume)
+
+    def _save_volume(self):
+        self._save_id = None
+        config.write_configuration()
+        return False
+
+    def on_open_external(self, *_args):
+
+        if self.file_path is None:
+            return
+
+        backend = sdaudio.get_backend()
+
+        if backend is not None and backend.get_state() == sdaudio.PLAYING:
+            backend.pause()
+            self._update()
+
+        open_file_path(self.file_path)
+
+    def on_close(self, *_args):
+        self.close()

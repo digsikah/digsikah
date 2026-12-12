@@ -311,6 +311,7 @@ def get_topics():
             ("Ctrl+W", _("Close the search or chat tab")),
             ("Delete", _("Remove what you've selected from the list (Transfers)")),
             ("Ctrl+Z", _("Undo what you just removed (Transfers)")),
+            ("Ctrl+Space", _("Play or pause (if you have the small player on)")),
             ("Ctrl+Shift+A", _("Switch between away and online")),
             ("Ctrl+Shift+R", _("Rescan your shares now (it usually happens automatically)")),
             ("Ctrl+Q", _("Quit Souldigger"))

@@ -310,6 +310,9 @@ class Config:
                 "likes_names": {},  # «Parov Stelar» for «parov stelar»: the server keeps likes in lower case
                 "follow_news": True,  # D-381, D-387: once a day, the new folders of the people you follow
                 "users_news_folded": False,  # D-381: the news block at the top of Users, folded
+                "player_enabled": False,  # D-092, D-420: the small player, off by default
+                "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)
+                "player_volume": 70,
                 "check_updates": True,  # D-150, D-269: once a day, on Souldigger's GitHub releases
                 "beta_updates": False,  # D-280: only offered to who already has a test version
                 "notified_version": "",

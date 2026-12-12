@@ -922,6 +922,14 @@ class MyShares:
         item = Gio.MenuItem.new(_("Open in File Manager"), None)
         item.set_action_and_target_value("myshares.open-folder", GLib.Variant("s", open_path))
         section.append_item(item)
+
+        if self._is_playable(row):
+            # The small player (D-092, D-420): only if it's on in Settings
+            item = Gio.MenuItem.new(_("Play"), None)
+            item.set_action_and_target_value("app.sd-play-file", GLib.Variant("s", row["path"]))
+            item.set_attribute_value("accel", GLib.Variant("s", "<Primary>space"))
+            section.append_item(item)
+
         menu.append_section(None, section)
 
         section = Gio.Menu()
@@ -1410,6 +1418,23 @@ class MyShares:
             return
 
         self.open_folder(self.file_rows[position]["path"])
+
+    @staticmethod
+    def _is_playable(row):
+
+        from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
+        return not row["is_folder"] and sdplayer.is_enabled() and sdplayer.sdaudio.is_audio_file(row["path"])
+
+    def get_sd_playable_file(self):
+        """The selected song, for Ctrl+Space when the small player has nothing loaded yet."""
+
+        bitset = self.file_selection.get_selection() if hasattr(self, "file_selection") else None
+
+        if bitset is None or bitset.get_size() != 1 or bitset.get_nth(0) >= len(self.file_rows):
+            return None
+
+        row = self.file_rows[bitset.get_nth(0)]
+        return row["path"] if self._is_playable(row) else None
 
     def _get_selected_paths(self):
 
