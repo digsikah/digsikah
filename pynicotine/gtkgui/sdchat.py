@@ -448,6 +448,10 @@ class ChatSidebar:
 
     def update_directory(self):
 
+        if getattr(self.window.chatrooms, "widget", None) is None:
+            # Closing: the notebook is already gone (PC log, 12-12)
+            return False
+
         no_rooms = self.window.chatrooms.get_n_pages() <= 0
 
         if no_rooms:
@@ -489,6 +493,11 @@ class ChatSidebar:
             return None
 
         notebook = window.tabs[page_id]
+
+        if getattr(notebook, "widget", None) is None:
+            # Closing: the notebook is already gone (PC log, 12-12)
+            return None
+
         current_page = notebook.get_current_page()
 
         for name, page in notebook.pages.items():

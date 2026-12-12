@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 15:47+0000\n"
+"POT-Creation-Date: 2026-12-12 16:29+0000\n"
 "PO-Revision-Date: 2026-12-12 18:00+0100\n"
 "Last-Translator: Souldigger\n"
 "Language-Team: Basque\n"
@@ -45,8 +45,8 @@ msgstr "Nicotine+ Soulseek P2P sarerako bezero grafikoa da."
 msgid ""
 "Share files, chat, and find people with similar interests. Nicotine+ is user-"
 "friendly, fast, free, and open source. It provides features and refinements "
-"that focus on usability, while remaining fully compatible with other "
-"Soulseek clients."
+"that focus on usability, while remaining fully compatible with other Soulseek"
+" clients."
 msgstr ""
 "Partekatu fitxategiak, txateatu eta aurkitu antzeko interesak dituzten "
 "pertsonak. Nicotine+ erabilerraza, azkarra, doakoa eta kode irekikoa da. "
@@ -68,7 +68,7 @@ msgstr "Bilatu fitxategiak"
 #: data/org.nicotine_plus.Nicotine.metainfo.xml.in:50
 #: pynicotine/gtkgui/dialogs/preferences.py:3814
 #: pynicotine/gtkgui/mainwindow.py:846 pynicotine/gtkgui/mainwindow.py:1235
-#: pynicotine/gtkgui/sdchrome.py:49 pynicotine/gtkgui/sdprofile.py:572
+#: pynicotine/gtkgui/sdchrome.py:49 pynicotine/gtkgui/sdprofile.py:573
 #: pynicotine/gtkgui/sdsettings.py:852 pynicotine/gtkgui/sdusers.py:674
 #: pynicotine/gtkgui/sdwizard.py:319 pynicotine/gtkgui/sdwizard.py:468
 #: pynicotine/gtkgui/widgets/trayicon.py:74
@@ -119,7 +119,7 @@ msgstr "fitxategia"
 msgid "use non-default configuration file"
 msgstr "erabili lehenetsia ez den konfigurazio-fitxategi bat"
 
-#: pynicotine/__init__.py:50 pynicotine/gtkgui/myshares.py:2265
+#: pynicotine/__init__.py:50 pynicotine/gtkgui/myshares.py:2267
 msgid "folder"
 msgstr "karpeta"
 
@@ -248,12 +248,12 @@ msgstr "«%(user)s» erabiltzailearen txat-mezua «%(room)s» gelan: %(message)s
 msgid "Cannot create folder %(path)s: %(error)s"
 msgstr "Ezin da sortu %(path)s karpeta: %(error)s"
 
-#: pynicotine/config.py:988
+#: pynicotine/config.py:989
 #, python-format
 msgid "Error backing up config: %s"
 msgstr "Errorea konfigurazioaren babeskopia egitean: %s"
 
-#: pynicotine/config.py:991
+#: pynicotine/config.py:992
 #, python-format
 msgid "Config backed up to: %s"
 msgstr "Konfigurazioaren babeskopia hemen egin da: %s"
@@ -508,7 +508,7 @@ msgstr "_Geratu erretiluan"
 
 #: pynicotine/gtkgui/application.py:612
 #: pynicotine/gtkgui/dialogs/preferences.py:2298
-#: pynicotine/gtkgui/sdchrome.py:290 pynicotine/gtkgui/sdhelp.py:316
+#: pynicotine/gtkgui/sdchrome.py:297 pynicotine/gtkgui/sdhelp.py:316
 #: pynicotine/plugins/core_commands/__init__.py:51
 msgid "Quit Souldigger"
 msgstr "Irten Souldigger-etik"
@@ -536,13 +536,13 @@ msgstr ""
 #: pynicotine/gtkgui/dialogs/statistics.py:112
 #: pynicotine/gtkgui/dialogs/wishlist.py:376 pynicotine/gtkgui/downloads.py:416
 #: pynicotine/gtkgui/downloads.py:433 pynicotine/gtkgui/downloads.py:463
-#: pynicotine/gtkgui/myshares.py:967 pynicotine/gtkgui/privatechat.py:573
-#: pynicotine/gtkgui/sdgroups.py:234 pynicotine/gtkgui/sdsettings.py:1734
+#: pynicotine/gtkgui/myshares.py:967 pynicotine/gtkgui/privatechat.py:622
+#: pynicotine/gtkgui/sdgroups.py:234 pynicotine/gtkgui/sdsettings.py:1747
 #: pynicotine/gtkgui/uploads.py:153 pynicotine/gtkgui/uploads.py:170
 #: pynicotine/gtkgui/widgets/dialogs.py:138
 #: pynicotine/gtkgui/widgets/dialogs.py:595
 #: pynicotine/gtkgui/widgets/iconnotebook.py:457
-#: pynicotine/gtkgui/widgets/popupmenu.py:842 pynicotine/gtkgui/wishes.py:787
+#: pynicotine/gtkgui/widgets/popupmenu.py:842 pynicotine/gtkgui/wishes.py:789
 #: pynicotine/gtkgui/ui/dialogs/download.ui:9
 #: pynicotine/gtkgui/ui/dialogs/preferences.ui:9
 msgid "_Cancel"
@@ -647,13 +647,13 @@ msgstr "Konfigurazioa gordetzen…"
 #: pynicotine/gtkgui/buddies.py:56 pynicotine/gtkgui/chatrooms.py:615
 #: pynicotine/gtkgui/dialogs/chathistory.py:52
 #: pynicotine/gtkgui/interests.py:116 pynicotine/gtkgui/transfers.py:198
-#: pynicotine/gtkgui/wishes.py:173
+#: pynicotine/gtkgui/wishes.py:175
 msgid "Status"
 msgstr "Egoera"
 
 #: pynicotine/gtkgui/buddies.py:62 pynicotine/gtkgui/chatrooms.py:621
 #: pynicotine/gtkgui/chatrooms.py:640 pynicotine/gtkgui/interests.py:122
-#: pynicotine/gtkgui/search.py:963
+#: pynicotine/gtkgui/search.py:938
 #: pynicotine/gtkgui/ui/dialogs/fileproperties.ui:347
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:391
 msgid "Country"
@@ -663,14 +663,14 @@ msgstr "Herrialdea"
 #: pynicotine/gtkgui/dialogs/chathistory.py:58
 #: pynicotine/gtkgui/dialogs/preferences.py:1358
 #: pynicotine/gtkgui/dialogs/preferences.py:1566
-#: pynicotine/gtkgui/interests.py:128 pynicotine/gtkgui/sdprofile.py:1135
-#: pynicotine/gtkgui/search.py:957 pynicotine/gtkgui/transfers.py:161
-#: pynicotine/gtkgui/wishes.py:225
+#: pynicotine/gtkgui/interests.py:128 pynicotine/gtkgui/sdprofile.py:1136
+#: pynicotine/gtkgui/search.py:932 pynicotine/gtkgui/transfers.py:161
+#: pynicotine/gtkgui/wishes.py:227
 msgid "User"
 msgstr "Erabiltzailea"
 
 #: pynicotine/gtkgui/buddies.py:75 pynicotine/gtkgui/interests.py:135
-#: pynicotine/gtkgui/search.py:969 pynicotine/gtkgui/transfers.py:223
+#: pynicotine/gtkgui/search.py:944 pynicotine/gtkgui/transfers.py:223
 msgid "Speed"
 msgstr "Abiadura"
 
@@ -727,7 +727,7 @@ msgstr "Gehitu erabiltzailearen _oharra…"
 #: pynicotine/gtkgui/dialogs/preferences.py:1849
 #: pynicotine/gtkgui/dialogs/preferences.py:3119
 #: pynicotine/gtkgui/dialogs/wishlist.py:119 pynicotine/gtkgui/interests.py:190
-#: pynicotine/gtkgui/interests.py:199 pynicotine/gtkgui/sddiscover.py:365
+#: pynicotine/gtkgui/interests.py:199 pynicotine/gtkgui/sddiscover.py:368
 #: pynicotine/gtkgui/transfers.py:398
 #: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:538
 #: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:554
@@ -827,20 +827,20 @@ msgid "Search chat log…"
 msgstr "Bilatu txat-erregistroan…"
 
 #: pynicotine/gtkgui/chatrooms.py:680 pynicotine/gtkgui/chatrooms.py:692
-#: pynicotine/gtkgui/privatechat.py:405
+#: pynicotine/gtkgui/privatechat.py:407
 msgid "Find…"
 msgstr "Bilatu…"
 
 #: pynicotine/gtkgui/chatrooms.py:682 pynicotine/gtkgui/chatrooms.py:694
 #: pynicotine/gtkgui/chatrooms.py:898 pynicotine/gtkgui/chatrooms.py:908
 #: pynicotine/gtkgui/dialogs/shortcuts.py:68
-#: pynicotine/gtkgui/privatechat.py:407 pynicotine/gtkgui/privatechat.py:499
+#: pynicotine/gtkgui/privatechat.py:409 pynicotine/gtkgui/privatechat.py:504
 #: pynicotine/gtkgui/sddata.py:165
 msgid "Copy"
 msgstr "Kopiatu"
 
 #: pynicotine/gtkgui/chatrooms.py:683 pynicotine/gtkgui/chatrooms.py:696
-#: pynicotine/gtkgui/privatechat.py:409
+#: pynicotine/gtkgui/privatechat.py:411
 msgid "Copy All"
 msgstr "Kopiatu dena"
 
@@ -849,13 +849,13 @@ msgid "Clear Activity View"
 msgstr "Garbitu jardueraren ikuspegia"
 
 #: pynicotine/gtkgui/chatrooms.py:690 pynicotine/gtkgui/chatrooms.py:910
-#: pynicotine/gtkgui/privatechat.py:403 pynicotine/gtkgui/privatechat.py:501
+#: pynicotine/gtkgui/privatechat.py:405 pynicotine/gtkgui/privatechat.py:506
 msgid "Reply"
 msgstr "Erantzun"
 
 #: pynicotine/gtkgui/chatrooms.py:695 pynicotine/gtkgui/chatrooms.py:909
-#: pynicotine/gtkgui/privatechat.py:408 pynicotine/gtkgui/privatechat.py:500
-#: pynicotine/gtkgui/search.py:1115 pynicotine/gtkgui/transfers.py:367
+#: pynicotine/gtkgui/privatechat.py:410 pynicotine/gtkgui/privatechat.py:505
+#: pynicotine/gtkgui/search.py:1090 pynicotine/gtkgui/transfers.py:367
 msgid "Copy Link"
 msgstr "Kopiatu esteka"
 
@@ -867,7 +867,7 @@ msgstr "Ikusi gelaren erregistroa"
 msgid "Delete Room Log…"
 msgstr "Ezabatu gelaren erregistroa…"
 
-#: pynicotine/gtkgui/chatrooms.py:706 pynicotine/gtkgui/privatechat.py:419
+#: pynicotine/gtkgui/chatrooms.py:706 pynicotine/gtkgui/privatechat.py:421
 msgid "Clear Message View"
 msgstr "Garbitu mezuen ikuspegia"
 
@@ -938,14 +938,14 @@ msgstr "%s gelara sartu da"
 msgid "%s left the room"
 msgstr "%s gelatik irten da"
 
-#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:624
+#: pynicotine/gtkgui/chatrooms.py:1176 pynicotine/gtkgui/sdchat.py:633
 msgid "All public rooms"
 msgstr "Gela publiko guztiak"
 
-#: pynicotine/gtkgui/chatrooms.py:1180 pynicotine/gtkgui/privatechat.py:516
-#: pynicotine/gtkgui/sdchrome.py:291 pynicotine/gtkgui/sdpersonprofile.py:264
-#: pynicotine/gtkgui/sdprofile.py:564 pynicotine/gtkgui/sdusers.py:789
-#: pynicotine/gtkgui/wishes.py:128
+#: pynicotine/gtkgui/chatrooms.py:1180 pynicotine/gtkgui/privatechat.py:565
+#: pynicotine/gtkgui/sdchrome.py:298 pynicotine/gtkgui/sdpersonprofile.py:264
+#: pynicotine/gtkgui/sdprofile.py:565 pynicotine/gtkgui/sdusers.py:789
+#: pynicotine/gtkgui/wishes.py:129
 msgid "More"
 msgstr "Gehiago"
 
@@ -959,11 +959,11 @@ msgstr "Gelan"
 
 #: pynicotine/gtkgui/chatrooms.py:1234
 msgid ""
-"While you're in this room you'll get all its messages, even if you're "
-"looking at something else. When you leave it, you'll stop getting them."
+"While you're in this room you'll get all its messages, even if you're looking"
+" at something else. When you leave it, you'll stop getting them."
 msgstr ""
-"Gela honetan zauden bitartean haren mezu guztiak jasoko dituzu, beste "
-"zerbait begiratzen ari bazara ere. Irteten zarenean, jasotzeari utziko diozu."
+"Gela honetan zauden bitartean haren mezu guztiak jasoko dituzu, beste zerbait"
+" begiratzen ari bazara ere. Irteten zarenean, jasotzeari utziko diozu."
 
 #: pynicotine/gtkgui/chatrooms.py:1237
 msgid "Got it"
@@ -1005,7 +1005,7 @@ msgstr "Kideak"
 #: pynicotine/gtkgui/dialogs/preferences.py:2470
 #: pynicotine/gtkgui/mainwindow.py:1099 pynicotine/gtkgui/sdbrowsehome.py:186
 #: pynicotine/gtkgui/widgets/iconnotebook.py:630
-#: pynicotine/gtkgui/widgets/theme.py:578 pynicotine/gtkgui/ui/chatrooms.ui:170
+#: pynicotine/gtkgui/widgets/theme.py:581 pynicotine/gtkgui/ui/chatrooms.ui:170
 msgid "Online"
 msgstr "Konektatuta"
 
@@ -1040,7 +1040,7 @@ msgstr "Idatzi gela pribatura gehitu nahi duzun erabiltzailearen izena:"
 
 #: pynicotine/gtkgui/chatrooms.py:1596
 #: pynicotine/gtkgui/dialogs/chathistory.py:301
-#: pynicotine/gtkgui/privatechat.py:570
+#: pynicotine/gtkgui/privatechat.py:619
 msgid "Delete Logged Messages?"
 msgstr "Erregistratutako mezuak ezabatu?"
 
@@ -1054,7 +1054,7 @@ msgstr ""
 #: pynicotine/gtkgui/chatrooms.py:1600
 #: pynicotine/gtkgui/dialogs/chathistory.py:305
 #: pynicotine/gtkgui/dialogs/roomlist.py:340
-#: pynicotine/gtkgui/privatechat.py:574 pynicotine/gtkgui/sdgroups.py:102
+#: pynicotine/gtkgui/privatechat.py:623 pynicotine/gtkgui/sdgroups.py:102
 #: pynicotine/gtkgui/sdgroups.py:234 pynicotine/gtkgui/sdsettings.py:625
 msgid "Delete"
 msgstr "Ezabatu"
@@ -1118,12 +1118,12 @@ msgid "1 day"
 msgstr "Egun 1"
 
 #: pynicotine/gtkgui/dialogs/ban.py:18 pynicotine/gtkgui/myshares.py:50
-#: pynicotine/gtkgui/sdprofile.py:580
+#: pynicotine/gtkgui/sdprofile.py:581
 msgid "7 days"
 msgstr "7 egun"
 
 #: pynicotine/gtkgui/dialogs/ban.py:19 pynicotine/gtkgui/myshares.py:51
-#: pynicotine/gtkgui/sdprofile.py:580
+#: pynicotine/gtkgui/sdprofile.py:581
 msgid "30 days"
 msgstr "30 egun"
 
@@ -1218,7 +1218,7 @@ msgid "_Open Chat"
 msgstr "_Ireki txata"
 
 #: pynicotine/gtkgui/dialogs/chathistory.py:79
-#: pynicotine/gtkgui/privatechat.py:417
+#: pynicotine/gtkgui/privatechat.py:419
 msgid "Delete Chat Log…"
 msgstr "Ezabatu txat-erregistroa…"
 
@@ -1232,7 +1232,7 @@ msgid "Enter the name of the user you want to message:"
 msgstr "Idatzi mezua bidali nahi diozun erabiltzailearen izena:"
 
 #: pynicotine/gtkgui/dialogs/chathistory.py:302
-#: pynicotine/gtkgui/privatechat.py:571
+#: pynicotine/gtkgui/privatechat.py:620
 msgid ""
 "Do you really want to permanently delete all logged messages for this user?"
 msgstr ""
@@ -1252,7 +1252,7 @@ msgid "Incomplete"
 msgstr "Osatu gabea"
 
 #: pynicotine/gtkgui/dialogs/download.py:107 pynicotine/gtkgui/myshares.py:462
-#: pynicotine/gtkgui/sdprofile.py:1137 pynicotine/gtkgui/search.py:1021
+#: pynicotine/gtkgui/sdprofile.py:1138 pynicotine/gtkgui/search.py:996
 #: pynicotine/gtkgui/transfers.py:216 pynicotine/gtkgui/userbrowse.py:646
 #: pynicotine/gtkgui/ui/dialogs/fileproperties.ui:96
 msgid "Size"
@@ -1279,7 +1279,7 @@ msgstr "_Desautatu"
 msgid "_Rename…"
 msgstr "_Aldatu izena…"
 
-#: pynicotine/gtkgui/dialogs/download.py:139 pynicotine/gtkgui/search.py:1127
+#: pynicotine/gtkgui/dialogs/download.py:139 pynicotine/gtkgui/search.py:1102
 #: pynicotine/gtkgui/transfers.py:394 pynicotine/gtkgui/userbrowse.py:603
 #: pynicotine/gtkgui/userbrowse.py:615 pynicotine/gtkgui/userbrowse.py:696
 #: pynicotine/gtkgui/userbrowse.py:708
@@ -1328,15 +1328,15 @@ msgstr "Idatzi «%s» karpetaren izen berria:"
 msgid "_Rename"
 msgstr "_Aldatu izena"
 
-#: pynicotine/gtkgui/dialogs/download.py:720 pynicotine/gtkgui/search.py:2946
-#: pynicotine/gtkgui/transfers.py:1852 pynicotine/gtkgui/userbrowse.py:2402
+#: pynicotine/gtkgui/dialogs/download.py:720 pynicotine/gtkgui/search.py:2921
+#: pynicotine/gtkgui/transfers.py:1853 pynicotine/gtkgui/userbrowse.py:2402
 msgid "Collapse All"
 msgstr "Tolestu dena"
 
 #: pynicotine/gtkgui/dialogs/download.py:724
-#: pynicotine/gtkgui/dialogs/shortcuts.py:84 pynicotine/gtkgui/search.py:2953
-#: pynicotine/gtkgui/search.py:2961 pynicotine/gtkgui/transfers.py:1859
-#: pynicotine/gtkgui/transfers.py:1867 pynicotine/gtkgui/userbrowse.py:2406
+#: pynicotine/gtkgui/dialogs/shortcuts.py:84 pynicotine/gtkgui/search.py:2928
+#: pynicotine/gtkgui/search.py:2936 pynicotine/gtkgui/transfers.py:1860
+#: pynicotine/gtkgui/transfers.py:1868 pynicotine/gtkgui/userbrowse.py:2406
 #: pynicotine/gtkgui/ui/dialogs/download.ui:269
 #: pynicotine/gtkgui/ui/mainwindow.ui:357
 #: pynicotine/gtkgui/ui/mainwindow.ui:582 pynicotine/gtkgui/ui/search.ui:247
@@ -1354,7 +1354,7 @@ msgid "Virtual Folder"
 msgstr "Karpeta birtuala"
 
 #: pynicotine/gtkgui/dialogs/fastconfigure.py:97
-#: pynicotine/gtkgui/dialogs/preferences.py:724 pynicotine/gtkgui/search.py:991
+#: pynicotine/gtkgui/dialogs/preferences.py:724 pynicotine/gtkgui/search.py:966
 #: pynicotine/gtkgui/transfers.py:169 pynicotine/gtkgui/userbrowse.py:560
 #: pynicotine/gtkgui/ui/dialogs/fileproperties.ui:128
 msgid "Folder"
@@ -1484,7 +1484,7 @@ msgid "_Add…"
 msgstr "_Gehitu…"
 
 #: pynicotine/gtkgui/dialogs/pluginsettings.py:260
-#: pynicotine/gtkgui/search.py:1138
+#: pynicotine/gtkgui/search.py:1113
 #: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:507
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:95
 #: pynicotine/gtkgui/ui/settings/chats.ui:116
@@ -1570,8 +1570,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/dialogs/preferences.py:258
 msgid ""
-"Enter a username and password to log in as. If the user does not exist, a "
-"new account will be registered."
+"Enter a username and password to log in as. If the user does not exist, a new"
+" account will be registered."
 msgstr ""
 "Idatzi saioa hasteko erabiltzaile-izena eta pasahitza. Erabiltzailea ez "
 "badago, kontu berri bat erregistratuko da."
@@ -1595,7 +1595,7 @@ msgid "Enter a new password for your account %s:"
 msgstr "Idatzi pasahitz berri bat %s konturako:"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:300
-#: pynicotine/gtkgui/sdsettings.py:1815
+#: pynicotine/gtkgui/sdsettings.py:1828
 #: pynicotine/gtkgui/ui/settings/network.ui:148
 msgid "Change Password"
 msgstr "Aldatu pasahitza"
@@ -1635,12 +1635,12 @@ msgstr "Ireki fitxategi-kudeatzailean"
 #: pynicotine/gtkgui/dialogs/preferences.py:1169
 #: pynicotine/gtkgui/mainwindow.py:1237 pynicotine/gtkgui/sdchrome.py:47
 #: pynicotine/gtkgui/sdsettings.py:854 pynicotine/gtkgui/sdtour.py:30
-#: pynicotine/gtkgui/search.py:134
+#: pynicotine/gtkgui/search.py:135
 msgid "Search"
 msgstr "Bilatu"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:360
-#: pynicotine/gtkgui/transfers.py:347 pynicotine/gtkgui/transfers.py:1959
+#: pynicotine/gtkgui/transfers.py:347 pynicotine/gtkgui/transfers.py:1960
 #: pynicotine/gtkgui/ui/downloads.ui:76
 msgid "Pause"
 msgstr "Pausatu"
@@ -1657,8 +1657,8 @@ msgstr "Arakatu karpeta"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:386
 msgid ""
-"Syntax: Case-insensitive. If enabled, Python regular expressions can be "
-"used, otherwise only wildcard * matches are supported."
+"Syntax: Case-insensitive. If enabled, Python regular expressions can be used,"
+" otherwise only wildcard * matches are supported."
 msgstr ""
 "Sintaxia: ez ditu maiuskulak eta minuskulak bereizten. Gaituta badago, "
 "Python-en adierazpen erregularrak erabil daitezke; bestela, * komodina "
@@ -1707,13 +1707,13 @@ msgstr "Aldatu deskarga-iragazki hau:"
 #: pynicotine/gtkgui/dialogs/preferences.py:830
 #: pynicotine/gtkgui/dialogs/preferences.py:944
 #: pynicotine/gtkgui/dialogs/preferences.py:970
-#: pynicotine/gtkgui/search.py:1355
+#: pynicotine/gtkgui/search.py:1330
 msgid "Public"
 msgstr "Publikoa"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:655
 #: pynicotine/gtkgui/dialogs/preferences.py:835
-#: pynicotine/gtkgui/mainwindow.py:851 pynicotine/gtkgui/search.py:684
+#: pynicotine/gtkgui/mainwindow.py:851 pynicotine/gtkgui/search.py:663
 #: pynicotine/gtkgui/ui/buddies.ui:22 pynicotine/gtkgui/ui/mainwindow.ui:1248
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:706
 msgid "Buddies"
@@ -1775,7 +1775,7 @@ msgstr "Nori aplikatzen zaion"
 msgid "Shared Folders"
 msgstr "Partekatutako karpetak"
 
-#: pynicotine/gtkgui/dialogs/preferences.py:785 pynicotine/gtkgui/search.py:143
+#: pynicotine/gtkgui/dialogs/preferences.py:785 pynicotine/gtkgui/search.py:144
 msgid "Filters"
 msgstr "Iragazkiak"
 
@@ -1812,13 +1812,13 @@ msgstr "Lagunentzako partekatutakoen ikusgaitasuna"
 msgid ""
 "Make buddy/trusted shares visible to everyone, but require users to request "
 "access by messaging you. Such files are displayed with an indicator next to "
-"them, and users can choose whether or not they want to see the files in "
-"their search results."
+"them, and users can choose whether or not they want to see the files in their"
+" search results."
 msgstr ""
-"Egin lagunentzako eta konfiantzazkoentzako partekatutakoak denentzat "
-"ikusgai, baina eskatu erabiltzaileei sarbidea mezu baten bidez eskatzeko. "
-"Fitxategi horiek adierazle batekin agertzen dira, eta erabiltzaileek aukera "
-"dezakete bilaketa-emaitzetan ikusi nahi dituzten ala ez."
+"Egin lagunentzako eta konfiantzazkoentzako partekatutakoak denentzat ikusgai,"
+" baina eskatu erabiltzaileei sarbidea mezu baten bidez eskatzeko. Fitxategi "
+"horiek adierazle batekin agertzen dira, eta erabiltzaileek aukera dezakete "
+"bilaketa-emaitzetan ikusi nahi dituzten ala ez."
 
 #: pynicotine/gtkgui/dialogs/preferences.py:914
 msgid ""
@@ -1829,11 +1829,11 @@ msgid ""
 msgstr ""
 "Kasu gehienetan ez da aukera hau gomendatzen. Azken baliabidea da sarbide "
 "mugagabea ematea praktikoa ez denean, baina fitxategiak eskaera bidez "
-"eskuragarri daudela adierazi nahi duzunean. Gomendagarria da sarbide-"
-"eskaerei buruzko ohar bat jartzea zure profilean."
+"eskuragarri daudela adierazi nahi duzunean. Gomendagarria da sarbide-eskaerei"
+" buruzko ohar bat jartzea zure profilean."
 
 #: pynicotine/gtkgui/dialogs/preferences.py:927
-#: pynicotine/gtkgui/sdsettings.py:1818
+#: pynicotine/gtkgui/sdsettings.py:1831
 msgid "_Change"
 msgstr "_Aldatu"
 
@@ -1854,14 +1854,14 @@ msgid "Modify the following share filter:"
 msgstr "Aldatu partekatze-iragazki hau:"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:1170
-#: pynicotine/gtkgui/transfers.py:347 pynicotine/gtkgui/transfers.py:1959
+#: pynicotine/gtkgui/transfers.py:347 pynicotine/gtkgui/transfers.py:1960
 #: pynicotine/gtkgui/ui/uploads.ui:45
 msgid "Abort"
 msgstr "Eten"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:1172
 #: pynicotine/gtkgui/mainwindow.py:1389 pynicotine/gtkgui/transfers.py:348
-#: pynicotine/gtkgui/transfers.py:1960
+#: pynicotine/gtkgui/transfers.py:1961
 #: pynicotine/gtkgui/ui/dialogs/download.ui:55
 #: pynicotine/gtkgui/ui/search.ui:10 pynicotine/gtkgui/ui/userbrowse.ui:10
 #: pynicotine/gtkgui/ui/userinfo.ui:10
@@ -2062,21 +2062,22 @@ msgstr "Eskuinean"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:2471
 #: pynicotine/gtkgui/dialogs/shortcuts.py:37
-#: pynicotine/gtkgui/mainwindow.py:1096 pynicotine/gtkgui/privatechat.py:465
-#: pynicotine/gtkgui/sdbrowsehome.py:186 pynicotine/gtkgui/sdchrome.py:406
-#: pynicotine/gtkgui/sdpersonprofile.py:177 pynicotine/gtkgui/sdprofile.py:726
-#: pynicotine/gtkgui/sdsettings.py:648
+#: pynicotine/gtkgui/mainwindow.py:1096 pynicotine/gtkgui/privatechat.py:470
+#: pynicotine/gtkgui/sdbrowsehome.py:186 pynicotine/gtkgui/sdchatperson.py:56
+#: pynicotine/gtkgui/sdchrome.py:413 pynicotine/gtkgui/sdpersonprofile.py:177
+#: pynicotine/gtkgui/sdprofile.py:727 pynicotine/gtkgui/sdsettings.py:648
 #: pynicotine/gtkgui/widgets/iconnotebook.py:627
-#: pynicotine/gtkgui/widgets/theme.py:579
+#: pynicotine/gtkgui/widgets/theme.py:582
 #: pynicotine/gtkgui/widgets/trayicon.py:85
 msgid "Away"
 msgstr "Kanpoan"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:2472
 #: pynicotine/gtkgui/mainwindow.py:1103 pynicotine/gtkgui/sdbrowsehome.py:186
-#: pynicotine/gtkgui/sdpersonprofile.py:177 pynicotine/gtkgui/sdprofile.py:726
+#: pynicotine/gtkgui/sdchatperson.py:57
+#: pynicotine/gtkgui/sdpersonprofile.py:177 pynicotine/gtkgui/sdprofile.py:727
 #: pynicotine/gtkgui/widgets/iconnotebook.py:633
-#: pynicotine/gtkgui/widgets/theme.py:580
+#: pynicotine/gtkgui/widgets/theme.py:583
 #: pynicotine/gtkgui/ui/mainwindow.ui:1789
 msgid "Offline"
 msgstr "Deskonektatuta"
@@ -2171,7 +2172,7 @@ msgid "Artist"
 msgstr "Artista"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3400
-#: pynicotine/gtkgui/search.py:1036 pynicotine/gtkgui/userbrowse.py:659
+#: pynicotine/gtkgui/search.py:1011 pynicotine/gtkgui/userbrowse.py:659
 #: pynicotine/gtkgui/ui/dialogs/fileproperties.ui:186
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:327
 msgid "Duration"
@@ -2296,8 +2297,8 @@ msgid ""
 "Do you really want to uninstall plugin %s? This will delete all settings and "
 "data stored by the plugin."
 msgstr ""
-"Ziur %s plugina desinstalatu nahi duzula? Pluginak gordetako ezarpen eta "
-"datu guztiak ezabatuko dira."
+"Ziur %s plugina desinstalatu nahi duzula? Pluginak gordetako ezarpen eta datu"
+" guztiak ezabatuko dira."
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3739
 msgid "Uninstall"
@@ -2321,7 +2322,7 @@ msgid "User Interface"
 msgstr "Erabiltzaile-interfazea"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3813
-#: pynicotine/gtkgui/myshares.py:2200
+#: pynicotine/gtkgui/myshares.py:2202
 #: pynicotine/plugins/core_commands/__init__.py:18
 #: pynicotine/gtkgui/ui/settings/shares.ui:354
 msgid "Shares"
@@ -2329,7 +2330,7 @@ msgstr "Partekatutakoak"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3815
 #: pynicotine/gtkgui/mainwindow.py:847 pynicotine/gtkgui/mainwindow.py:1236
-#: pynicotine/gtkgui/sdchrome.py:49 pynicotine/gtkgui/sdprofile.py:572
+#: pynicotine/gtkgui/sdchrome.py:49 pynicotine/gtkgui/sdprofile.py:573
 #: pynicotine/gtkgui/sdsettings.py:853 pynicotine/gtkgui/widgets/trayicon.py:75
 #: pynicotine/gtkgui/ui/mainwindow.ui:655
 #: pynicotine/gtkgui/ui/settings/uploads.ui:52
@@ -2338,7 +2339,7 @@ msgid "Uploads"
 msgstr "Igoerak"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3816
-#: pynicotine/gtkgui/search.py:316 pynicotine/gtkgui/widgets/trayicon.py:81
+#: pynicotine/gtkgui/search.py:317 pynicotine/gtkgui/widgets/trayicon.py:81
 #: pynicotine/gtkgui/ui/settings/search.ui:38
 msgid "Searches"
 msgstr "Bilaketak"
@@ -2390,7 +2391,7 @@ msgid "Pick a File Name for Config Backup"
 msgstr "Aukeratu fitxategi-izen bat konfigurazioaren babeskopiarako"
 
 #: pynicotine/gtkgui/dialogs/roomlist.py:41 pynicotine/gtkgui/sdchat.py:119
-#: pynicotine/gtkgui/sdchrome.py:724
+#: pynicotine/gtkgui/sdchrome.py:731
 msgid "All Rooms"
 msgstr "Gela guztiak"
 
@@ -2475,11 +2476,11 @@ msgstr "Lasterbideak"
 msgid "General"
 msgstr "Orokorra"
 
-#: pynicotine/gtkgui/dialogs/shortcuts.py:35 pynicotine/gtkgui/sdchrome.py:424
+#: pynicotine/gtkgui/dialogs/shortcuts.py:35 pynicotine/gtkgui/sdchrome.py:431
 msgid "Connect"
 msgstr "Konektatu"
 
-#: pynicotine/gtkgui/dialogs/shortcuts.py:36 pynicotine/gtkgui/sdchrome.py:428
+#: pynicotine/gtkgui/dialogs/shortcuts.py:36 pynicotine/gtkgui/sdchrome.py:435
 msgid "Disconnect"
 msgstr "Deskonektatu"
 
@@ -2950,7 +2951,7 @@ msgid "Share a folder"
 msgstr "Partekatu karpeta bat"
 
 #: pynicotine/gtkgui/downloads.py:166 pynicotine/gtkgui/transfers.py:352
-#: pynicotine/gtkgui/transfers.py:1961
+#: pynicotine/gtkgui/transfers.py:1962
 msgid "Find another source"
 msgstr "Bilatu beste iturri bat"
 
@@ -2975,8 +2976,8 @@ msgstr "%(user)s erabiltzailearen ilarako zure tokia ez da mugitu."
 
 #: pynicotine/gtkgui/downloads.py:245
 msgid ""
-"We can look for the same album, in the same quality, from someone with a "
-"free slot."
+"We can look for the same album, in the same quality, from someone with a free"
+" slot."
 msgstr ""
 "Album bera bila dezakegu, kalitate berean, toki libre bat duen "
 "norbaitengandik."
@@ -2998,8 +2999,8 @@ msgid ""
 "You share %(num)s now. You can download anyway until %(date)s; after that, "
 "Souldigger asks you for the same minimum you ask of others."
 msgstr ""
-"Orain %(num)s partekatzen dituzu. %(date)s arte deskargatu dezakezu hala "
-"ere; ondoren, Souldigger-ek besteei eskatzen diezun gutxieneko bera eskatuko "
+"Orain %(num)s partekatzen dituzu. %(date)s arte deskargatu dezakezu hala ere;"
+" ondoren, Souldigger-ek besteei eskatzen diezun gutxieneko bera eskatuko "
 "dizu."
 
 #: pynicotine/gtkgui/downloads.py:349
@@ -3011,8 +3012,8 @@ msgstr "Ezin duzu ezer deskargatu gutxienez %s fitxategi partekatu arte"
 #, python-format
 msgid ""
 "You share %(num)s now and your grace period is over. You ask others for "
-"%(minimum)s files, so you have to meet that minimum too. You can change it "
-"in Settings › Shared folders (0 = as Soulseek has always worked)."
+"%(minimum)s files, so you have to meet that minimum too. You can change it in"
+" Settings › Shared folders (0 = as Soulseek has always worked)."
 msgstr ""
 "Orain %(num)s partekatzen dituzu eta zure grazia-epea amaitu da. Besteei "
 "%(minimum)s fitxategi eskatzen dizkiezu, beraz zuk ere bete behar duzu "
@@ -3126,22 +3127,22 @@ msgstr "%(item)s gustuko duten erabiltzaileak"
 msgid "Search log…"
 msgstr "Bilatu erregistroan…"
 
-#: pynicotine/gtkgui/mainwindow.py:467 pynicotine/gtkgui/privatechat.py:611
+#: pynicotine/gtkgui/mainwindow.py:467 pynicotine/gtkgui/privatechat.py:660
 #, python-format
 msgid "Mentioned by %(user)s in Private"
 msgstr "%(user)s erabiltzaileak aipatu zaitu pribatuan"
 
-#: pynicotine/gtkgui/mainwindow.py:470 pynicotine/gtkgui/privatechat.py:618
+#: pynicotine/gtkgui/mainwindow.py:470 pynicotine/gtkgui/privatechat.py:667
 #, python-format
 msgid "Keyword %(keyword)s Mentioned by %(user)s in Private"
 msgstr "%(user)s erabiltzaileak %(keyword)s gako-hitza aipatu du pribatuan"
 
-#: pynicotine/gtkgui/mainwindow.py:475 pynicotine/gtkgui/privatechat.py:628
+#: pynicotine/gtkgui/mainwindow.py:475 pynicotine/gtkgui/privatechat.py:677
 #, python-format
 msgid "Private Message from %(user)s"
 msgstr "%(user)s erabiltzailearen mezu pribatua"
 
-#: pynicotine/gtkgui/mainwindow.py:506 pynicotine/gtkgui/search.py:1805
+#: pynicotine/gtkgui/mainwindow.py:506 pynicotine/gtkgui/search.py:1780
 msgid "Wishlist Results Found"
 msgstr "Nahi-zerrendako emaitzak aurkitu dira"
 
@@ -3170,12 +3171,12 @@ msgstr "Interesak"
 msgid "My shares"
 msgstr "Nire partekatutakoak"
 
-#: pynicotine/gtkgui/mainwindow.py:1107 pynicotine/gtkgui/sdchrome.py:406
+#: pynicotine/gtkgui/mainwindow.py:1107 pynicotine/gtkgui/sdchrome.py:413
 msgid "Connected"
 msgstr "Konektatuta"
 
-#: pynicotine/gtkgui/mainwindow.py:1107 pynicotine/gtkgui/sdchrome.py:406
-#: pynicotine/gtkgui/sdchrome.py:620
+#: pynicotine/gtkgui/mainwindow.py:1107 pynicotine/gtkgui/sdchrome.py:413
+#: pynicotine/gtkgui/sdchrome.py:627
 msgid "Disconnected"
 msgstr "Deskonektatuta"
 
@@ -3211,7 +3212,7 @@ msgid "_Find…"
 msgstr "_Bilatu…"
 
 #: pynicotine/gtkgui/mainwindow.py:1250 pynicotine/gtkgui/mainwindow.py:1284
-#: pynicotine/gtkgui/search.py:1132
+#: pynicotine/gtkgui/search.py:1107
 msgid "_Copy"
 msgstr "_Kopiatu"
 
@@ -3388,7 +3389,7 @@ msgid "Search your shared folders"
 msgstr "Bilatu zure partekatutako karpetetan"
 
 #: pynicotine/gtkgui/myshares.py:408 pynicotine/gtkgui/sdusers.py:288
-#: pynicotine/gtkgui/transfers.py:714 pynicotine/gtkgui/userbrowse.py:803
+#: pynicotine/gtkgui/transfers.py:715 pynicotine/gtkgui/userbrowse.py:803
 msgid "Ctrl+F"
 msgstr "Ktrl+F"
 
@@ -3425,7 +3426,7 @@ msgstr "Nork deskarga dezakeen"
 msgid "Lock:"
 msgstr "Giltzarrapoa:"
 
-#: pynicotine/gtkgui/myshares.py:481 pynicotine/gtkgui/myshares.py:2116
+#: pynicotine/gtkgui/myshares.py:481 pynicotine/gtkgui/myshares.py:2118
 msgid "On request"
 msgstr "Eskaera bidez"
 
@@ -3438,7 +3439,7 @@ msgid "Remove all access"
 msgstr "Kendu sarbide guztiak"
 
 #: pynicotine/gtkgui/myshares.py:496 pynicotine/gtkgui/myshares.py:645
-#: pynicotine/gtkgui/myshares.py:2116
+#: pynicotine/gtkgui/myshares.py:2118
 msgid "Hidden"
 msgstr "Ezkutuan"
 
@@ -3499,7 +3500,7 @@ msgstr "Markatu kontrol-laukiak bat baino gehiago aukeratzeko"
 
 #: pynicotine/gtkgui/myshares.py:645 pynicotine/gtkgui/myshares.py:1280
 #: pynicotine/gtkgui/sdrequestlib.py:182 pynicotine/gtkgui/sdrequestlib.py:202
-#: pynicotine/gtkgui/wishes.py:362
+#: pynicotine/gtkgui/wishes.py:364
 msgid "Locked"
 msgstr "Giltzarrapoarekin"
 
@@ -3542,7 +3543,7 @@ msgid "Stop sharing"
 msgstr "Utzi partekatzeari"
 
 #: pynicotine/gtkgui/myshares.py:1128 pynicotine/gtkgui/myshares.py:1133
-#: pynicotine/gtkgui/sdprofile.py:850 pynicotine/gtkgui/sdsettings.py:536
+#: pynicotine/gtkgui/sdprofile.py:851 pynicotine/gtkgui/sdsettings.py:536
 #: pynicotine/gtkgui/sdsettings.py:667
 msgid "Everyone"
 msgstr "Denek"
@@ -3595,8 +3596,8 @@ msgstr "«%(item)s» elementuaren ohar publikoa"
 
 #: pynicotine/gtkgui/myshares.py:1354
 msgid ""
-"Shown next to the name to people who browse your folders. Only people who "
-"use Souldigger see it. Up to 80 characters."
+"Shown next to the name to people who browse your folders. Only people who use"
+" Souldigger see it. Up to 80 characters."
 msgstr ""
 "Izenaren ondoan agertzen zaie zure karpetak arakatzen dituztenei. Souldigger "
 "erabiltzen dutenek bakarrik ikusten dute. Gehienez 80 karaktere."
@@ -3614,7 +3615,7 @@ msgstr "Gorde"
 msgid "%(num)s selected"
 msgstr "%(num)s hautatuta"
 
-#: pynicotine/gtkgui/myshares.py:1511 pynicotine/gtkgui/myshares.py:1588
+#: pynicotine/gtkgui/myshares.py:1511 pynicotine/gtkgui/myshares.py:1589
 msgid "New group…"
 msgstr "Talde berria…"
 
@@ -3631,7 +3632,7 @@ msgstr ""
 "edo haren eskaera onartzen duzunean, hemen agertuko da."
 
 #: pynicotine/gtkgui/myshares.py:1576 pynicotine/gtkgui/sdgroups.py:131
-#: pynicotine/gtkgui/sdprofile.py:1484
+#: pynicotine/gtkgui/sdprofile.py:1485
 msgid "People"
 msgstr "Pertsonak"
 
@@ -3639,46 +3640,46 @@ msgstr "Pertsonak"
 msgid "Groups"
 msgstr "Taldeak"
 
-#: pynicotine/gtkgui/myshares.py:1620
+#: pynicotine/gtkgui/myshares.py:1621
 msgid ""
 "If you remove someone's access, they aren't told. What they already "
 "downloaded can't be removed from their computer, but they won't be able to "
 "download anything else."
 msgstr ""
-"Norbaiti sarbidea kentzen badiozu, ez zaio esaten. Dagoeneko deskargatu "
-"duena ezin da haren ordenagailutik kendu, baina ezin izango du beste ezer "
+"Norbaiti sarbidea kentzen badiozu, ez zaio esaten. Dagoeneko deskargatu duena"
+" ezin da haren ordenagailutik kendu, baina ezin izango du beste ezer "
 "deskargatu."
 
-#: pynicotine/gtkgui/myshares.py:1635 pynicotine/gtkgui/sdusers.py:594
+#: pynicotine/gtkgui/myshares.py:1636 pynicotine/gtkgui/sdusers.py:594
 msgid "Person"
 msgstr "Pertsona"
 
-#: pynicotine/gtkgui/myshares.py:1636
+#: pynicotine/gtkgui/myshares.py:1637
 msgid "What they can access"
 msgstr "Zertarako duen sarbidea"
 
-#: pynicotine/gtkgui/myshares.py:1637
+#: pynicotine/gtkgui/myshares.py:1638
 msgid "How"
 msgstr "Nola"
 
-#: pynicotine/gtkgui/myshares.py:1637
+#: pynicotine/gtkgui/myshares.py:1638
 msgid "Expiry"
 msgstr "Iraungitzea"
 
-#: pynicotine/gtkgui/myshares.py:1731
+#: pynicotine/gtkgui/myshares.py:1732
 #, python-format
 msgid "Group: %(group)s"
 msgstr "Taldea: %(group)s"
 
-#: pynicotine/gtkgui/myshares.py:1741
+#: pynicotine/gtkgui/myshares.py:1742
 msgid "Individual · request accepted"
 msgstr "Banakakoa · eskaera onartua"
 
-#: pynicotine/gtkgui/myshares.py:1741
+#: pynicotine/gtkgui/myshares.py:1742
 msgid "Individual"
 msgstr "Banakakoa"
 
-#: pynicotine/gtkgui/myshares.py:1767
+#: pynicotine/gtkgui/myshares.py:1768
 #, python-format
 msgid "%(num)s person has access to your locked files"
 msgid_plural "%(num)s people have access to your locked files"
@@ -3687,17 +3688,17 @@ msgstr[0] ""
 msgstr[1] ""
 "%(num)s pertsonak sarbidea dute giltzarrapoarekin dituzun fitxategietara"
 
-#: pynicotine/gtkgui/myshares.py:1770
+#: pynicotine/gtkgui/myshares.py:1771
 #, python-format
 msgid "%(groups)s by group, %(people)s individually"
 msgstr "%(groups)s taldeka, %(people)s banaka"
 
-#: pynicotine/gtkgui/myshares.py:1775
+#: pynicotine/gtkgui/myshares.py:1776
 #, python-format
 msgid "Nobody can download “%(item)s”"
 msgstr "Inork ezin du «%(item)s» deskargatu"
 
-#: pynicotine/gtkgui/myshares.py:1778
+#: pynicotine/gtkgui/myshares.py:1779
 #, python-format
 msgid "Nobody can download %(num)s locked file"
 msgid_plural "Nobody can download %(num)s locked files"
@@ -3705,31 +3706,31 @@ msgstr[0] "Inork ezin du giltzarrapoarekin dagoen fitxategi %(num)s deskargatu"
 msgstr[1] ""
 "Inork ezin ditu giltzarrapoarekin dauden %(num)s fitxategi deskargatu"
 
-#: pynicotine/gtkgui/myshares.py:1789 pynicotine/gtkgui/sdgroups.py:138
+#: pynicotine/gtkgui/myshares.py:1790 pynicotine/gtkgui/sdgroups.py:138
 msgid "Remove from group"
 msgstr "Kendu taldetik"
 
-#: pynicotine/gtkgui/myshares.py:1793
+#: pynicotine/gtkgui/myshares.py:1794
 msgid "Remove access"
 msgstr "Kendu sarbidea"
 
-#: pynicotine/gtkgui/myshares.py:1838
+#: pynicotine/gtkgui/myshares.py:1839
 msgid "Pending requests"
 msgstr "Zain daudenak"
 
-#: pynicotine/gtkgui/myshares.py:1839
+#: pynicotine/gtkgui/myshares.py:1840
 msgid "Answers"
 msgstr "Erantzunak"
 
-#: pynicotine/gtkgui/myshares.py:1840 pynicotine/gtkgui/sdsettings.py:476
+#: pynicotine/gtkgui/myshares.py:1841 pynicotine/gtkgui/sdsettings.py:476
 msgid "Automatic rules"
 msgstr "Arau automatikoak"
 
-#: pynicotine/gtkgui/myshares.py:1861
+#: pynicotine/gtkgui/myshares.py:1863
 msgid "No pending requests"
 msgstr "Ez dago eskaerarik zain"
 
-#: pynicotine/gtkgui/myshares.py:1862
+#: pynicotine/gtkgui/myshares.py:1864
 msgid ""
 "When someone asks for one of your locked files, the request will show up "
 "here."
@@ -3737,23 +3738,23 @@ msgstr ""
 "Norbaitek giltzarrapoarekin dituzun fitxategietako bat eskatzen duenean, "
 "eskaera hemen agertuko da."
 
-#: pynicotine/gtkgui/myshares.py:1887
+#: pynicotine/gtkgui/myshares.py:1889
 msgid "You haven't answered any request yet"
 msgstr "Oraindik ez duzu eskaerarik erantzun"
 
-#: pynicotine/gtkgui/myshares.py:1888
+#: pynicotine/gtkgui/myshares.py:1890
 msgid ""
 "Your answers stay here, so you can see who you gave access to and who you "
 "said no to."
 msgstr ""
-"Zure erantzunak hemen geratzen dira, nori eman diozun sarbidea eta nori "
-"ezetz esan diozun ikus dezazun."
+"Zure erantzunak hemen geratzen dira, nori eman diozun sarbidea eta nori ezetz"
+" esan diozun ikus dezazun."
 
-#: pynicotine/gtkgui/myshares.py:1915
+#: pynicotine/gtkgui/myshares.py:1917
 msgid "Automatically accept people in your groups"
 msgstr "Onartu automatikoki zure taldeetako pertsonak"
 
-#: pynicotine/gtkgui/myshares.py:1916
+#: pynicotine/gtkgui/myshares.py:1918
 msgid ""
 "Anyone in a group can download what you opened to that group without asking. "
 "Following someone doesn't give them access."
@@ -3761,64 +3762,64 @@ msgstr ""
 "Talde bateko edonork deskarga dezake talde horri ireki diozuna eskatu gabe. "
 "Norbaiti jarraitzeak ez dio sarbiderik ematen."
 
-#: pynicotine/gtkgui/myshares.py:1918
+#: pynicotine/gtkgui/myshares.py:1920
 msgid "Accept people who already downloaded from you without problems"
 msgstr "Onartu dagoeneko zuri arazorik gabe deskargatu dutenak"
 
-#: pynicotine/gtkgui/myshares.py:1919
+#: pynicotine/gtkgui/myshares.py:1921
 msgid "Useful for trusted people who aren't in any group yet."
 msgstr ""
 "Erabilgarria oraindik inongo taldetan ez dauden konfiantzazko pertsonentzat."
 
-#: pynicotine/gtkgui/myshares.py:1920
+#: pynicotine/gtkgui/myshares.py:1922
 msgid "Ignore repeated requests from the same user for 24 h"
 msgstr "Ez egin kasurik erabiltzaile beraren eskaera errepikatuei 24 orduz"
 
-#: pynicotine/gtkgui/myshares.py:1921
+#: pynicotine/gtkgui/myshares.py:1923
 msgid "So nobody can pester you."
 msgstr "Inork gogaitu ez zaitzan."
 
-#: pynicotine/gtkgui/myshares.py:1939
+#: pynicotine/gtkgui/myshares.py:1941
 msgid ""
 "Rules automatically answer the requests that match them. The rest wait for "
 "you in Pending, including those that arrive while you're away."
 msgstr ""
-"Arauek automatikoki erantzuten dituzte bat datozen eskaerak. Gainerakoak "
-"Zain daudenak atalean daude zure zain, kanpoan zaudela iristen direnak barne."
+"Arauek automatikoki erantzuten dituzte bat datozen eskaerak. Gainerakoak Zain"
+" daudenak atalean daude zure zain, kanpoan zaudela iristen direnak barne."
 
-#: pynicotine/gtkgui/myshares.py:1966
+#: pynicotine/gtkgui/myshares.py:1968
 #, python-format
 msgid "%(item)s and %(num)s more"
 msgstr "%(item)s eta beste %(num)s"
 
-#: pynicotine/gtkgui/myshares.py:2011
+#: pynicotine/gtkgui/myshares.py:2013
 msgid "Access given"
 msgstr "Sarbidea emanda"
 
-#: pynicotine/gtkgui/myshares.py:2011 pynicotine/gtkgui/sdprofile.py:243
+#: pynicotine/gtkgui/myshares.py:2013 pynicotine/gtkgui/sdprofile.py:243
 msgid "Denied"
 msgstr "Ukatuta"
 
-#: pynicotine/gtkgui/myshares.py:2053
+#: pynicotine/gtkgui/myshares.py:2055
 msgid "You follow them"
 msgstr "Jarraitzen diozu"
 
-#: pynicotine/gtkgui/myshares.py:2053
+#: pynicotine/gtkgui/myshares.py:2055
 msgid "You don't follow them"
 msgstr "Ez diozu jarraitzen"
 
-#: pynicotine/gtkgui/myshares.py:2056
+#: pynicotine/gtkgui/myshares.py:2058
 msgid "uses Souldigger"
 msgstr "Souldigger erabiltzen du"
 
-#: pynicotine/gtkgui/myshares.py:2075 pynicotine/gtkgui/sddiscover.py:261
-#: pynicotine/gtkgui/sdprofile.py:541 pynicotine/gtkgui/sdprofile.py:1071
-#: pynicotine/gtkgui/userbrowse.py:154
+#: pynicotine/gtkgui/myshares.py:2077 pynicotine/gtkgui/sdchatperson.py:85
+#: pynicotine/gtkgui/sddiscover.py:264 pynicotine/gtkgui/sdprofile.py:542
+#: pynicotine/gtkgui/sdprofile.py:1072 pynicotine/gtkgui/userbrowse.py:154
 #: pynicotine/gtkgui/widgets/popupmenu.py:577
 msgid "Profile"
 msgstr "Profila"
 
-#: pynicotine/gtkgui/myshares.py:2079 pynicotine/gtkgui/sddiscover.py:263
+#: pynicotine/gtkgui/myshares.py:2081 pynicotine/gtkgui/sddiscover.py:266
 #: pynicotine/gtkgui/sdpersonprofile.py:253 pynicotine/gtkgui/userbrowse.py:155
 #: pynicotine/gtkgui/widgets/popupmenu.py:586
 #: pynicotine/gtkgui/widgets/popupmenu.py:600
@@ -3826,78 +3827,78 @@ msgstr "Profila"
 msgid "Follow"
 msgstr "Jarraitu"
 
-#: pynicotine/gtkgui/myshares.py:2082 pynicotine/gtkgui/sddiscover.py:264
+#: pynicotine/gtkgui/myshares.py:2084 pynicotine/gtkgui/sddiscover.py:267
 #: pynicotine/gtkgui/sdpersonprofile.py:259 pynicotine/gtkgui/sdusers.py:781
 #: pynicotine/gtkgui/userbrowse.py:156
 #: pynicotine/gtkgui/widgets/popupmenu.py:580
 msgid "Message"
 msgstr "Mezua"
 
-#: pynicotine/gtkgui/myshares.py:2099
+#: pynicotine/gtkgui/myshares.py:2101
 msgid "Asks for access to"
 msgstr "Sarbidea eskatzen du honetarako:"
 
-#: pynicotine/gtkgui/myshares.py:2117
+#: pynicotine/gtkgui/myshares.py:2119
 msgid "No lock"
 msgstr "Giltzarraporik gabe"
 
-#: pynicotine/gtkgui/myshares.py:2118
+#: pynicotine/gtkgui/myshares.py:2120
 #, python-format
 msgid "Current lock: %(lock)s"
 msgstr "Uneko giltzarrapoa: %(lock)s"
 
-#: pynicotine/gtkgui/myshares.py:2122
+#: pynicotine/gtkgui/myshares.py:2124
 msgid "Their message"
 msgstr "Haren mezua"
 
-#: pynicotine/gtkgui/myshares.py:2127
+#: pynicotine/gtkgui/myshares.py:2129
 msgid "Your reply · optional"
 msgstr "Zure erantzuna · aukerakoa"
 
-#: pynicotine/gtkgui/myshares.py:2133
+#: pynicotine/gtkgui/myshares.py:2135
 msgid ""
-"For example: “I'll give it to you if you send me Haha Sound” · it's sent as "
-"a private message, whether you accept or not"
+"For example: “I'll give it to you if you send me Haha Sound” · it's sent as a"
+" private message, whether you accept or not"
 msgstr ""
 "Adibidez: «Emango dizut Haha Sound bidaltzen badidazu» · mezu pribatu gisa "
 "bidaltzen da, onartu ala ez"
 
-#: pynicotine/gtkgui/myshares.py:2171
+#: pynicotine/gtkgui/myshares.py:2173
 msgid "Deny"
 msgstr "Ukatu"
 
-#: pynicotine/gtkgui/myshares.py:2180
+#: pynicotine/gtkgui/myshares.py:2182
 msgid "We remember the last duration"
 msgstr "Azken iraupena gogoratzen dugu"
 
-#: pynicotine/gtkgui/myshares.py:2201
+#: pynicotine/gtkgui/myshares.py:2203
 msgid "Downloaded from you"
 msgstr "Deskargatu dizu"
 
-#: pynicotine/gtkgui/myshares.py:2202
+#: pynicotine/gtkgui/myshares.py:2204
 msgid "You downloaded from them"
 msgstr "Deskargatu diozu"
 
-#: pynicotine/gtkgui/myshares.py:2203
+#: pynicotine/gtkgui/myshares.py:2205
 msgid "Your rating"
 msgstr "Zure balorazioa"
 
-#: pynicotine/gtkgui/myshares.py:2222 pynicotine/gtkgui/sdbrowsehome.py:192
-#: pynicotine/gtkgui/sddiscover.py:697 pynicotine/gtkgui/sdpersonprofile.py:164
+#: pynicotine/gtkgui/myshares.py:2224 pynicotine/gtkgui/sdbrowsehome.py:192
+#: pynicotine/gtkgui/sddiscover.py:700 pynicotine/gtkgui/sdpersonprofile.py:164
 #: pynicotine/gtkgui/sdpersonprofile.py:183 pynicotine/gtkgui/sdusers.py:724
 #: pynicotine/gtkgui/userbrowse.py:254
 msgid "Uses Souldigger"
 msgstr "Souldigger erabiltzen du"
 
-#: pynicotine/gtkgui/myshares.py:2230
+#: pynicotine/gtkgui/myshares.py:2232
 msgid "Not rated"
 msgstr "Baloratu gabe"
 
-#: pynicotine/gtkgui/myshares.py:2243 pynicotine/gtkgui/myshares.py:2265
-#: pynicotine/gtkgui/sdbrowsehome.py:298
-#: pynicotine/gtkgui/sdpersonprofile.py:342 pynicotine/gtkgui/sdprofile.py:751
-#: pynicotine/gtkgui/sdprofile.py:755 pynicotine/gtkgui/sdprofile.py:1087
-#: pynicotine/gtkgui/sdprofile.py:1358 pynicotine/gtkgui/sdusers.py:767
+#: pynicotine/gtkgui/myshares.py:2245 pynicotine/gtkgui/myshares.py:2267
+#: pynicotine/gtkgui/sdbrowsehome.py:298 pynicotine/gtkgui/sdchatperson.py:72
+#: pynicotine/gtkgui/sdpersonprofile.py:342 pynicotine/gtkgui/sdprofile.py:752
+#: pynicotine/gtkgui/sdprofile.py:756 pynicotine/gtkgui/sdprofile.py:1088
+#: pynicotine/gtkgui/sdprofile.py:1359 pynicotine/gtkgui/sdusers.py:767
 #: pynicotine/gtkgui/userbrowse.py:262 pynicotine/gtkgui/userbrowse.py:1454
 #, python-format
 msgid "%(num)s file"
@@ -3905,7 +3906,7 @@ msgid_plural "%(num)s files"
 msgstr[0] "%(num)s fitxategi"
 msgstr[1] "%(num)s fitxategi"
 
-#: pynicotine/gtkgui/myshares.py:2270
+#: pynicotine/gtkgui/myshares.py:2272
 #, python-format
 msgid "Give access · %(duration)s"
 msgstr "Eman sarbidea · %(duration)s"
@@ -3962,56 +3963,61 @@ msgstr ""
 msgid "Remove Message"
 msgstr "Kendu mezua"
 
-#: pynicotine/gtkgui/privatechat.py:394 pynicotine/gtkgui/search.py:1142
+#: pynicotine/gtkgui/privatechat.py:395 pynicotine/gtkgui/search.py:1117
 #: pynicotine/gtkgui/userbrowse.py:582 pynicotine/gtkgui/userinfo.py:348
 #: pynicotine/gtkgui/widgets/iconnotebook.py:768
 msgid "Close All Tabs…"
 msgstr "Itxi fitxa guztiak…"
 
-#: pynicotine/gtkgui/privatechat.py:395 pynicotine/gtkgui/search.py:1143
+#: pynicotine/gtkgui/privatechat.py:396 pynicotine/gtkgui/search.py:1118
 #: pynicotine/gtkgui/userbrowse.py:583 pynicotine/gtkgui/userinfo.py:349
 msgid "_Close Tab"
 msgstr "_Itxi fitxa"
 
-#: pynicotine/gtkgui/privatechat.py:414
+#: pynicotine/gtkgui/privatechat.py:416
 msgid "View Chat Log"
 msgstr "Ikusi txat-erregistroa"
 
-#: pynicotine/gtkgui/privatechat.py:464
-#: pynicotine/gtkgui/sdpersonprofile.py:177 pynicotine/gtkgui/sdprofile.py:726
+#: pynicotine/gtkgui/privatechat.py:469 pynicotine/gtkgui/sdchatperson.py:56
+#: pynicotine/gtkgui/sdpersonprofile.py:177 pynicotine/gtkgui/sdprofile.py:727
 msgid "Online now"
 msgstr "Orain konektatuta"
 
-#: pynicotine/gtkgui/privatechat.py:466 pynicotine/gtkgui/sdusers.py:749
+#: pynicotine/gtkgui/privatechat.py:471 pynicotine/gtkgui/sdusers.py:749
 msgid "offline"
 msgstr "deskonektatuta"
 
-#: pynicotine/gtkgui/privatechat.py:507 pynicotine/gtkgui/sdchat.py:870
+#: pynicotine/gtkgui/privatechat.py:519
+msgid "Show the person's details"
+msgstr "Erakutsi pertsonaren xehetasunak"
+
+#: pynicotine/gtkgui/privatechat.py:556 pynicotine/gtkgui/sdchat.py:879
 msgid "View profile"
 msgstr "Ikusi profila"
 
-#: pynicotine/gtkgui/privatechat.py:508 pynicotine/gtkgui/sdchrome.py:51
-#: pynicotine/gtkgui/sddiscover.py:262 pynicotine/gtkgui/sdpersonprofile.py:238
+#: pynicotine/gtkgui/privatechat.py:557 pynicotine/gtkgui/sdchatperson.py:86
+#: pynicotine/gtkgui/sdchrome.py:51 pynicotine/gtkgui/sddiscover.py:265
+#: pynicotine/gtkgui/sdpersonprofile.py:238
 #: pynicotine/gtkgui/sdpersonprofile.py:363 pynicotine/gtkgui/sdusers.py:780
 #: pynicotine/gtkgui/userbrowse.py:127
 msgid "Browse"
 msgstr "Arakatu"
 
-#: pynicotine/gtkgui/privatechat.py:591
+#: pynicotine/gtkgui/privatechat.py:640
 #, python-format
 msgid "%(user)s mentioned you in a private message"
 msgstr "%(user)s erabiltzaileak aipatu zaitu mezu pribatu batean"
 
-#: pynicotine/gtkgui/privatechat.py:594
+#: pynicotine/gtkgui/privatechat.py:643
 #, python-format
 msgid "Keyword %(keyword)s mentioned by %(user)s in private"
 msgstr "%(user)s erabiltzaileak %(keyword)s gako-hitza aipatu du pribatuan"
 
-#: pynicotine/gtkgui/privatechat.py:655
+#: pynicotine/gtkgui/privatechat.py:704
 msgid "While you were away"
 msgstr "Kanpoan zinen bitartean"
 
-#: pynicotine/gtkgui/privatechat.py:658
+#: pynicotine/gtkgui/privatechat.py:707
 msgid "* Messages sent while you were offline"
 msgstr "* Deskonektatuta zinen bitartean bidalitako mezuak"
 
@@ -4048,7 +4054,7 @@ msgid_plural "Activity: %s new"
 msgstr[0] "Jarduera: %s berri"
 msgstr[1] "Jarduera: %s berri"
 
-#: pynicotine/gtkgui/sdbell.py:148 pynicotine/gtkgui/sddiscover.py:899
+#: pynicotine/gtkgui/sdbell.py:148 pynicotine/gtkgui/sddiscover.py:902
 msgid "Nothing new"
 msgstr "Ez dago ezer berririk"
 
@@ -4085,7 +4091,7 @@ msgstr "%s · ireki Igoerak"
 msgid "Wish found: %s"
 msgstr "Nahia aurkitu da: %s"
 
-#: pynicotine/gtkgui/sdbell.py:259 pynicotine/gtkgui/wishes.py:365
+#: pynicotine/gtkgui/sdbell.py:259 pynicotine/gtkgui/wishes.py:367
 #, python-format
 msgid "%s user has it"
 msgid_plural "%s users have it"
@@ -4241,7 +4247,7 @@ msgstr "Gelak"
 msgid "Rooms you're in"
 msgstr "Zauden gelak"
 
-#: pynicotine/gtkgui/sdchat.py:144 pynicotine/gtkgui/sdchat.py:843
+#: pynicotine/gtkgui/sdchat.py:144 pynicotine/gtkgui/sdchat.py:852
 msgid "New private room"
 msgstr "Gela pribatu berria"
 
@@ -4249,8 +4255,8 @@ msgstr "Gela pribatu berria"
 msgid "Conversations"
 msgstr "Elkarrizketak"
 
-#: pynicotine/gtkgui/sdchat.py:159 pynicotine/gtkgui/sdchrome.py:417
-#: pynicotine/gtkgui/sdprofile.py:541
+#: pynicotine/gtkgui/sdchat.py:159 pynicotine/gtkgui/sdchrome.py:424
+#: pynicotine/gtkgui/sdprofile.py:542
 msgid "History"
 msgstr "Historia"
 
@@ -4276,7 +4282,7 @@ msgstr "Gelen zerrenda konektatuta zaudenean agertzen da."
 msgid "There's no room with that name. Press Enter to create “%s”."
 msgstr "Ez dago izen hori duen gelarik. Sakatu Sartu «%s» sortzeko."
 
-#: pynicotine/gtkgui/sdchat.py:367 pynicotine/gtkgui/sdchrome.py:659
+#: pynicotine/gtkgui/sdchat.py:367 pynicotine/gtkgui/sdchrome.py:666
 msgid "You're not in any room"
 msgstr "Ez zaude inongo gelatan"
 
@@ -4285,8 +4291,8 @@ msgid ""
 "Pick one from the list on the left, or enter one of the busiest rooms right "
 "now:"
 msgstr ""
-"Aukeratu bat ezkerreko zerrendan, edo sartu orain jende gehien duten "
-"geletako batean:"
+"Aukeratu bat ezkerreko zerrendan, edo sartu orain jende gehien duten geletako"
+" batean:"
 
 #: pynicotine/gtkgui/sdchat.py:405
 msgid ""
@@ -4300,52 +4306,75 @@ msgstr ""
 msgid "Join the room"
 msgstr "Sartu gelan"
 
-#: pynicotine/gtkgui/sdchat.py:607
+#: pynicotine/gtkgui/sdchat.py:616
 msgid "Message requests"
 msgstr "Mezu-eskaerak"
 
-#: pynicotine/gtkgui/sdchat.py:630
+#: pynicotine/gtkgui/sdchat.py:639
 msgid "Muted room"
 msgstr "Gela isilarazita"
 
-#: pynicotine/gtkgui/sdchat.py:633
+#: pynicotine/gtkgui/sdchat.py:642
 msgid "Someone wrote your name"
 msgstr "Norbaitek zure izena idatzi du"
 
-#: pynicotine/gtkgui/sdchat.py:671 pynicotine/gtkgui/sdchat.py:920
+#: pynicotine/gtkgui/sdchat.py:680 pynicotine/gtkgui/sdchat.py:929
 msgid "Leave room"
 msgstr "Irten gelatik"
 
-#: pynicotine/gtkgui/sdchat.py:674 pynicotine/gtkgui/sdchat.py:758
+#: pynicotine/gtkgui/sdchat.py:683 pynicotine/gtkgui/sdchat.py:767
 msgid "Close conversation"
 msgstr "Itxi elkarrizketa"
 
-#: pynicotine/gtkgui/sdchat.py:711
+#: pynicotine/gtkgui/sdchat.py:720
 #, python-format
 msgid "You: %s"
 msgstr "Zu: %s"
 
-#: pynicotine/gtkgui/sdchat.py:844
+#: pynicotine/gtkgui/sdchat.py:853
 msgid "Only the people you add can enter a private room. Give it a name:"
 msgstr ""
 "Gehitzen dituzun pertsonek bakarrik sar daitezke gela pribatu batean. Jarri "
 "izena:"
 
-#: pynicotine/gtkgui/sdchat.py:845 pynicotine/gtkgui/sdgroups.py:179
+#: pynicotine/gtkgui/sdchat.py:854 pynicotine/gtkgui/sdgroups.py:179
 msgid "_Create"
 msgstr "_Sortu"
 
-#: pynicotine/gtkgui/sdchat.py:908
+#: pynicotine/gtkgui/sdchat.py:917
 msgid "Unmute room"
 msgstr "Utzi gela isilarazteari"
 
-#: pynicotine/gtkgui/sdchat.py:908
+#: pynicotine/gtkgui/sdchat.py:917
 msgid "Mute room"
 msgstr "Isilarazi gela"
 
-#: pynicotine/gtkgui/sdchat.py:918
+#: pynicotine/gtkgui/sdchat.py:927
 msgid "Rejoin at startup"
 msgstr "Sartu berriro abiaraztean"
+
+#: pynicotine/gtkgui/sdchatperson.py:62
+#: pynicotine/gtkgui/sdpersonprofile.py:193 pynicotine/gtkgui/sdusers.py:594
+msgid "They share"
+msgstr "Partekatzen du"
+
+#: pynicotine/gtkgui/sdchatperson.py:71
+#: pynicotine/gtkgui/sdpersonprofile.py:341 pynicotine/gtkgui/sdusers.py:594
+msgid "They downloaded"
+msgstr "Deskargatu dizu"
+
+#: pynicotine/gtkgui/sdchatperson.py:73
+#: pynicotine/gtkgui/sdpersonprofile.py:343 pynicotine/gtkgui/sdusers.py:594
+msgid "You downloaded"
+msgstr "Deskargatu diozu"
+
+#: pynicotine/gtkgui/sdchatperson.py:74
+#: pynicotine/gtkgui/sdpersonprofile.py:344 pynicotine/gtkgui/sdusers.py:765
+#, python-format
+msgid "%(num)s album"
+msgid_plural "%(num)s albums"
+msgstr[0] "%(num)s album"
+msgstr[1] "%(num)s album"
 
 #: pynicotine/gtkgui/sdchrome.py:48
 msgid "Transfers"
@@ -4360,7 +4389,7 @@ msgstr "Atzera"
 msgid "Minimize"
 msgstr "Minimizatu"
 
-#: pynicotine/gtkgui/sdchrome.py:205 pynicotine/gtkgui/sdsettings.py:1734
+#: pynicotine/gtkgui/sdchrome.py:205 pynicotine/gtkgui/sdsettings.py:1747
 msgid "Restore"
 msgstr "Leheneratu"
 
@@ -4372,57 +4401,57 @@ msgstr "Maximizatu"
 msgid "Close"
 msgstr "Itxi"
 
-#: pynicotine/gtkgui/sdchrome.py:283 pynicotine/gtkgui/sdhelp.py:308
+#: pynicotine/gtkgui/sdchrome.py:290 pynicotine/gtkgui/sdhelp.py:308
 #: pynicotine/gtkgui/sdtour.py:42 pynicotine/gtkgui/ui/settings/plugin.ui:136
 msgid "Settings"
 msgstr "Ezarpenak"
 
-#: pynicotine/gtkgui/sdchrome.py:287
+#: pynicotine/gtkgui/sdchrome.py:294
 msgid "Help and shortcuts"
 msgstr "Laguntza eta lasterbideak"
 
-#: pynicotine/gtkgui/sdchrome.py:288
+#: pynicotine/gtkgui/sdchrome.py:295
 msgid "Guided tour"
 msgstr "Bisita gidatua"
 
-#: pynicotine/gtkgui/sdchrome.py:289
+#: pynicotine/gtkgui/sdchrome.py:296
 msgid "About Souldigger"
 msgstr "Souldigger-i buruz"
 
-#: pynicotine/gtkgui/sdchrome.py:296
+#: pynicotine/gtkgui/sdchrome.py:303
 msgid "Open the downloads folder"
 msgstr "Ireki deskargen karpeta"
 
-#: pynicotine/gtkgui/sdchrome.py:368 pynicotine/gtkgui/sdchrome.py:407
-#: pynicotine/gtkgui/sdchrome.py:416 pynicotine/gtkgui/sdusers.py:303
+#: pynicotine/gtkgui/sdchrome.py:375 pynicotine/gtkgui/sdchrome.py:414
+#: pynicotine/gtkgui/sdchrome.py:423 pynicotine/gtkgui/sdusers.py:303
 msgid "My profile"
 msgstr "Nire profila"
 
-#: pynicotine/gtkgui/sdchrome.py:418 pynicotine/gtkgui/sdprofile.py:541
+#: pynicotine/gtkgui/sdchrome.py:425 pynicotine/gtkgui/sdprofile.py:542
 msgid "Statistics"
 msgstr "Estatistikak"
 
-#: pynicotine/gtkgui/sdchrome.py:426
+#: pynicotine/gtkgui/sdchrome.py:433
 msgid "Set as connected"
 msgstr "Jarri konektatuta"
 
-#: pynicotine/gtkgui/sdchrome.py:426
+#: pynicotine/gtkgui/sdchrome.py:433
 msgid "Set as away"
 msgstr "Jarri kanpoan"
 
-#: pynicotine/gtkgui/sdchrome.py:522
+#: pynicotine/gtkgui/sdchrome.py:529
 msgid "Light mode"
 msgstr "Modu argia"
 
-#: pynicotine/gtkgui/sdchrome.py:522
+#: pynicotine/gtkgui/sdchrome.py:529
 msgid "Dark mode"
 msgstr "Modu iluna"
 
-#: pynicotine/gtkgui/sdchrome.py:642
+#: pynicotine/gtkgui/sdchrome.py:649
 msgid "You haven't downloaded anything yet"
 msgstr "Oraindik ez duzu ezer deskargatu"
 
-#: pynicotine/gtkgui/sdchrome.py:643
+#: pynicotine/gtkgui/sdchrome.py:650
 msgid ""
 "Search for an artist or a record. What you download will show up here, "
 "grouped by album, and will move to your downloads folder when it's complete."
@@ -4430,11 +4459,11 @@ msgstr ""
 "Bilatu artista edo disko bat. Deskargatzen duzuna hemen agertuko da, albumka "
 "multzokatuta, eta deskargen karpetara eramango da osorik dagoenean."
 
-#: pynicotine/gtkgui/sdchrome.py:646
+#: pynicotine/gtkgui/sdchrome.py:653
 msgid "Nobody has downloaded anything from you yet"
 msgstr "Oraindik inork ez dizu ezer deskargatu"
 
-#: pynicotine/gtkgui/sdchrome.py:647
+#: pynicotine/gtkgui/sdchrome.py:654
 msgid ""
 "Your files are already visible on the network. When someone downloads "
 "something from you, you'll see who, what and when here."
@@ -4442,11 +4471,11 @@ msgstr ""
 "Zure fitxategiak sarean ikusgai daude jada. Norbaitek zuri zerbait "
 "deskargatzen dizunean, hemen ikusiko duzu nork, zer eta noiz."
 
-#: pynicotine/gtkgui/sdchrome.py:650
+#: pynicotine/gtkgui/sdchrome.py:657
 msgid "No profile is open"
 msgstr "Ez dago profilik irekita"
 
-#: pynicotine/gtkgui/sdchrome.py:651
+#: pynicotine/gtkgui/sdchrome.py:658
 msgid ""
 "Open someone's profile from a search result, the chat or the people you "
 "follow."
@@ -4454,22 +4483,22 @@ msgstr ""
 "Ireki norbaiten profila bilaketa-emaitza batetik, txatetik edo jarraitzen "
 "dituzun pertsonetatik."
 
-#: pynicotine/gtkgui/sdchrome.py:653
+#: pynicotine/gtkgui/sdchrome.py:660
 msgid "No private conversations"
 msgstr "Ez duzu elkarrizketa pribaturik"
 
-#: pynicotine/gtkgui/sdchrome.py:654
+#: pynicotine/gtkgui/sdchrome.py:661
 msgid ""
 "Start one from a search result, someone's profile or the people you follow."
 msgstr ""
 "Hasi bat bilaketa-emaitza batetik, norbaiten profiletik edo jarraitzen "
 "dituzun pertsonetatik."
 
-#: pynicotine/gtkgui/sdchrome.py:656 pynicotine/gtkgui/sdusers.py:624
+#: pynicotine/gtkgui/sdchrome.py:663 pynicotine/gtkgui/sdusers.py:624
 msgid "You don't follow anyone yet"
 msgstr "Oraindik ez duzu inor jarraitzen"
 
-#: pynicotine/gtkgui/sdchrome.py:657
+#: pynicotine/gtkgui/sdchrome.py:664
 msgid ""
 "You can follow someone from the chat, from search results or from their "
 "profile."
@@ -4477,16 +4506,16 @@ msgstr ""
 "Norbait jarraitu dezakezu txatetik, bilaketa-emaitzetatik edo haren "
 "profiletik."
 
-#: pynicotine/gtkgui/sdchrome.py:660
+#: pynicotine/gtkgui/sdchrome.py:667
 msgid "Join one from “All rooms” on the left, or create a private room."
 msgstr ""
 "Sartu bat ezkerreko «Gela guztiak» zerrendatik, edo sortu gela pribatu bat."
 
-#: pynicotine/gtkgui/sdchrome.py:720
+#: pynicotine/gtkgui/sdchrome.py:727
 msgid "Make your first search"
 msgstr "Egin zure lehen bilaketa"
 
-#: pynicotine/gtkgui/sdchrome.py:751
+#: pynicotine/gtkgui/sdchrome.py:758
 #, python-format
 msgid ""
 "Search for an artist or a record. What you download will show up here, "
@@ -4495,7 +4524,7 @@ msgstr ""
 "Bilatu artista edo disko bat. Deskargatzen duzuna hemen agertuko da, albumka "
 "multzokatuta, eta karpeta honetara eramango da osorik dagoenean: %s."
 
-#: pynicotine/gtkgui/sdchrome.py:759
+#: pynicotine/gtkgui/sdchrome.py:766
 #, python-format
 msgid ""
 "Your %s files are already visible on the network. When someone downloads "
@@ -4504,17 +4533,17 @@ msgstr ""
 "Zure %s fitxategiak sarean ikusgai daude jada. Norbaitek zuri zerbait "
 "deskargatzen dizunean, hemen ikusiko duzu nork, zer eta noiz."
 
-#: pynicotine/gtkgui/sdchrome.py:800
+#: pynicotine/gtkgui/sdchrome.py:807
 #, python-format
 msgid "You share %(num)s files"
 msgstr "%(num)s fitxategi partekatzen dituzu"
 
-#: pynicotine/gtkgui/sdchrome.py:803
+#: pynicotine/gtkgui/sdchrome.py:810
 #, python-format
 msgid "You share %(num)s files (%(locked)s locked)"
 msgstr "%(num)s fitxategi partekatzen dituzu (%(locked)s giltzarrapoarekin)"
 
-#: pynicotine/gtkgui/sdchrome.py:809
+#: pynicotine/gtkgui/sdchrome.py:816
 #, python-format
 msgid "minimum to download from you: %s files"
 msgstr "zuri deskargatzeko gutxienekoa: %s fitxategi"
@@ -4551,7 +4580,7 @@ msgstr "Ezabatzen badituzu, zain dauden deskargak hutsetik hasiko dira"
 msgid "Choose what you want to remove from this computer. It can't be undone."
 msgstr "Aukeratu zer kendu nahi duzun ordenagailu honetatik. Ezin da desegin."
 
-#: pynicotine/gtkgui/sddata.py:53 pynicotine/gtkgui/wishes.py:504
+#: pynicotine/gtkgui/sddata.py:53 pynicotine/gtkgui/wishes.py:506
 msgid "Nothing here"
 msgstr "Ez dago ezer hemen"
 
@@ -4560,8 +4589,8 @@ msgid ""
 "Your music is never touched. Finished downloads and the folders you share "
 "stay where they are."
 msgstr ""
-"Zure musika ez da inoiz ukitzen. Amaitutako deskargak eta partekatzen "
-"dituzun karpetak dauden lekuan geratzen dira."
+"Zure musika ez da inoiz ukitzen. Amaitutako deskargak eta partekatzen dituzun"
+" karpetak dauden lekuan geratzen dira."
 
 #: pynicotine/gtkgui/sddata.py:75
 msgid ""
@@ -4600,8 +4629,8 @@ msgstr "Ikusi zer bidaliko den"
 #: pynicotine/gtkgui/sddata.py:153
 msgid ""
 "We've replaced usernames with [you], [user-1]… and removed IP addresses, "
-"folder and file names, and your Windows username. Read it before sending: "
-"you can still edit it on GitHub."
+"folder and file names, and your Windows username. Read it before sending: you"
+" can still edit it on GitHub."
 msgstr ""
 "Erabiltzaile-izenak [zu], [erabiltzailea-1]… bidez ordeztu ditugu, eta IP "
 "helbideak, karpeta- eta fitxategi-izenak eta zure Windows erabiltzaile-izena "
@@ -4613,8 +4642,8 @@ msgid ""
 "browser so you can post it (you need a GitHub account). If you don't have "
 "one, copy it and send it however you like."
 msgstr ""
-"Ez da ezer automatikoki bidaltzen. Txostena kopiatu eta GitHub irekitzen "
-"dugu nabigatzailean, zuk argitara dezazun (GitHub kontu bat behar duzu). Ez "
+"Ez da ezer automatikoki bidaltzen. Txostena kopiatu eta GitHub irekitzen dugu"
+" nabigatzailean, zuk argitara dezazun (GitHub kontu bat behar duzu). Ez "
 "baduzu, kopiatu eta bidali nahi duzun moduan."
 
 #: pynicotine/gtkgui/sddata.py:162
@@ -4625,28 +4654,28 @@ msgstr "Kopiatu eta ireki GitHub"
 msgid "Report an error"
 msgstr "Jakinarazi errore bat"
 
-#: pynicotine/gtkgui/sddiscover.py:178
+#: pynicotine/gtkgui/sddiscover.py:179
 msgid "Add an artist or a genre you like"
 msgstr "Gehitu gustuko duzun artista edo genero bat"
 
-#: pynicotine/gtkgui/sddiscover.py:185 pynicotine/gtkgui/wishes.py:120
+#: pynicotine/gtkgui/sddiscover.py:186 pynicotine/gtkgui/wishes.py:121
 #: pynicotine/gtkgui/ui/settings/shares.ui:208
 msgid "Add"
 msgstr "Gehitu"
 
-#: pynicotine/gtkgui/sddiscover.py:192
+#: pynicotine/gtkgui/sddiscover.py:195
 msgid "Look again"
 msgstr "Bilatu berriro"
 
-#: pynicotine/gtkgui/sddiscover.py:194
+#: pynicotine/gtkgui/sddiscover.py:197
 msgid "Ask Soulseek again for people with your tastes"
 msgstr "Eskatu berriro Soulseek-i zure gustuko pertsonak"
 
-#: pynicotine/gtkgui/sddiscover.py:199
+#: pynicotine/gtkgui/sddiscover.py:202
 msgid "Your tastes:"
 msgstr "Zure gustuak:"
 
-#: pynicotine/gtkgui/sddiscover.py:200
+#: pynicotine/gtkgui/sddiscover.py:203
 msgid ""
 "Your Soulseek “Likes”. At first, they're the artists you share most; add or "
 "remove whatever you want."
@@ -4654,11 +4683,11 @@ msgstr ""
 "Zure Soulseek-eko «Gustukoak». Hasieran, gehien partekatzen dituzun artistak "
 "dira; gehitu edo kendu nahi duzuna."
 
-#: pynicotine/gtkgui/sddiscover.py:220
+#: pynicotine/gtkgui/sddiscover.py:223
 msgid "People with similar tastes"
 msgstr "Antzeko gustuak dituzten pertsonak"
 
-#: pynicotine/gtkgui/sddiscover.py:234
+#: pynicotine/gtkgui/sddiscover.py:237
 msgid ""
 "You don't need to follow anyone: click someone to see what they have. When "
 "you pick someone, we ask for their list and compare it with yours, just like "
@@ -4668,44 +4697,44 @@ msgstr ""
 "Norbait aukeratzen duzunean, haren zerrenda eskatu eta zurearekin alderatzen "
 "dugu, haren karpetak arakatzen dituzunean bezala."
 
-#: pynicotine/gtkgui/sddiscover.py:644
+#: pynicotine/gtkgui/sddiscover.py:647
 msgid "You're not connected"
 msgstr "Ez zaude konektatuta"
 
-#: pynicotine/gtkgui/sddiscover.py:645
+#: pynicotine/gtkgui/sddiscover.py:648
 msgid "When you're connected, you'll see people with tastes like yours here."
 msgstr ""
 "Konektatzen zarenean, zure antzeko gustuak dituzten pertsonak ikusiko dituzu "
 "hemen."
 
-#: pynicotine/gtkgui/sddiscover.py:648
+#: pynicotine/gtkgui/sddiscover.py:651
 msgid "Tell us what you like"
 msgstr "Esan zer duzun gustuko"
 
-#: pynicotine/gtkgui/sddiscover.py:649
+#: pynicotine/gtkgui/sddiscover.py:652
 msgid ""
 "Add a few artists or genres above. Soulseek finds people who like the same."
 msgstr ""
 "Gehitu artista edo genero batzuk goian. Soulseek-ek gauza bera gustuko duten "
 "pertsonak aurkitzen ditu."
 
-#: pynicotine/gtkgui/sddiscover.py:651
+#: pynicotine/gtkgui/sddiscover.py:654
 msgid "Nobody found yet"
 msgstr "Oraindik ez dugu inor aurkitu"
 
-#: pynicotine/gtkgui/sddiscover.py:652
+#: pynicotine/gtkgui/sddiscover.py:655
 msgid ""
-"Nobody shares your artists right now, and nobody has downloaded from you "
-"yet. Add more artists, or try again later."
+"Nobody shares your artists right now, and nobody has downloaded from you yet."
+" Add more artists, or try again later."
 msgstr ""
 "Une honetan inork ez ditu zure artistak partekatzen, eta oraindik inork ez "
 "dizu ezer deskargatu. Gehitu artista gehiago, edo saiatu berriro geroago."
 
-#: pynicotine/gtkgui/sddiscover.py:655
+#: pynicotine/gtkgui/sddiscover.py:658
 msgid "Looking for people…"
 msgstr "Pertsonak bilatzen…"
 
-#: pynicotine/gtkgui/sddiscover.py:656
+#: pynicotine/gtkgui/sddiscover.py:659
 msgid ""
 "Searching for people who share your artists, one artist at a time. The first "
 "ones show up in a few seconds."
@@ -4713,133 +4742,133 @@ msgstr ""
 "Zure artistak partekatzen dituzten pertsonak bilatzen ari gara, artista bat "
 "aldi bakoitzean. Lehenak segundo gutxitan agertzen dira."
 
-#: pynicotine/gtkgui/sddiscover.py:708
+#: pynicotine/gtkgui/sddiscover.py:711
 #, python-format
 msgid "%s in common"
 msgstr "%s komunean"
 
-#: pynicotine/gtkgui/sddiscover.py:709
+#: pynicotine/gtkgui/sddiscover.py:712
 #, python-format
 msgid "You both have %s"
 msgstr "Biek duzue %s"
 
-#: pynicotine/gtkgui/sddiscover.py:713
+#: pynicotine/gtkgui/sddiscover.py:716
 #, python-format
 msgid "%s of your artists"
 msgid_plural "%s of your artists"
 msgstr[0] "zure artistetatik %s"
 msgstr[1] "zure artistetatik %s"
 
-#: pynicotine/gtkgui/sddiscover.py:716
+#: pynicotine/gtkgui/sddiscover.py:719
 #, python-format
 msgid "Shares %s"
 msgstr "%s partekatzen ditu"
 
-#: pynicotine/gtkgui/sddiscover.py:720
+#: pynicotine/gtkgui/sddiscover.py:723
 msgid "Downloads from you"
 msgstr "Zuri deskargatzen dizu"
 
-#: pynicotine/gtkgui/sddiscover.py:721
+#: pynicotine/gtkgui/sddiscover.py:724
 #, python-format
 msgid "Has downloaded %s file from you"
 msgid_plural "Has downloaded %s files from you"
 msgstr[0] "%s fitxategi deskargatu dizu"
 msgstr[1] "%s fitxategi deskargatu dizkizu"
 
-#: pynicotine/gtkgui/sddiscover.py:724
+#: pynicotine/gtkgui/sddiscover.py:727
 msgid "By “Likes”"
 msgstr "«Gustukoak» bidez"
 
-#: pynicotine/gtkgui/sddiscover.py:725
+#: pynicotine/gtkgui/sddiscover.py:728
 msgid "Likes some of the same things as you"
 msgstr "Zuk gustuko dituzun gauza batzuk ditu gustuko"
 
-#: pynicotine/gtkgui/sddiscover.py:839
+#: pynicotine/gtkgui/sddiscover.py:842
 #, python-format
 msgid "You like %s"
 msgstr "%s duzu gustuko"
 
-#: pynicotine/gtkgui/sddiscover.py:842
+#: pynicotine/gtkgui/sddiscover.py:845
 #, python-format
 msgid "By %s, an artist you also share"
 msgstr "%s artistarena, zuk ere partekatzen duzuna"
 
-#: pynicotine/gtkgui/sddiscover.py:864
+#: pynicotine/gtkgui/sddiscover.py:867
 msgid "Pick someone on the left"
 msgstr "Aukeratu norbait ezkerrean"
 
-#: pynicotine/gtkgui/sddiscover.py:865
+#: pynicotine/gtkgui/sddiscover.py:868
 msgid "You'll see what they have that you don't, and what you have in common."
 msgstr "Zuk ez duzun eta berak duena ikusiko duzu, baita komunean duzuena ere."
 
-#: pynicotine/gtkgui/sddiscover.py:869 pynicotine/gtkgui/sddiscover.py:870
+#: pynicotine/gtkgui/sddiscover.py:872 pynicotine/gtkgui/sddiscover.py:873
 msgid "Asking for their list…"
 msgstr "Haren zerrenda eskatzen…"
 
-#: pynicotine/gtkgui/sddiscover.py:871
+#: pynicotine/gtkgui/sddiscover.py:874
 msgid "It takes a few seconds, or longer if their list is big."
 msgstr "Segundo batzuk behar ditu, edo gehiago zerrenda handia bada."
 
-#: pynicotine/gtkgui/sddiscover.py:877
+#: pynicotine/gtkgui/sddiscover.py:880
 msgid ""
 "We couldn't get their list. They may be offline or not accepting connections."
 msgstr ""
 "Ezin izan dugu haren zerrenda lortu. Agian deskonektatuta dago edo ez du "
 "konexiorik onartzen."
 
-#: pynicotine/gtkgui/sddiscover.py:879
+#: pynicotine/gtkgui/sddiscover.py:882
 msgid "We couldn't get their list"
 msgstr "Ezin izan dugu haren zerrenda lortu"
 
-#: pynicotine/gtkgui/sddiscover.py:880
+#: pynicotine/gtkgui/sddiscover.py:883
 msgid "They may be offline. Try again later."
 msgstr "Agian deskonektatuta dago. Saiatu berriro geroago."
 
-#: pynicotine/gtkgui/sddiscover.py:887
+#: pynicotine/gtkgui/sddiscover.py:890
 #, python-format
 msgid "You both have %s."
 msgstr "Biek duzue %s."
 
-#: pynicotine/gtkgui/sddiscover.py:889
+#: pynicotine/gtkgui/sddiscover.py:892
 msgid ""
 "You don't share any artists yet: a good place to discover something new."
 msgstr ""
 "Oraindik ez duzue artista berdinik partekatzen: leku ona zerbait berria "
 "aurkitzeko."
 
-#: pynicotine/gtkgui/sddiscover.py:892
+#: pynicotine/gtkgui/sddiscover.py:895
 #, python-format
 msgid "Only %s has it"
 msgstr "%s erabiltzaileak bakarrik dauka"
 
-#: pynicotine/gtkgui/sddiscover.py:892
+#: pynicotine/gtkgui/sddiscover.py:895
 msgid "In common"
 msgstr "Komunean"
 
-#: pynicotine/gtkgui/sddiscover.py:899
+#: pynicotine/gtkgui/sddiscover.py:902
 msgid "You already have all their records."
 msgstr "Haren disko guztiak dituzu jada."
 
-#: pynicotine/gtkgui/sddiscover.py:901
+#: pynicotine/gtkgui/sddiscover.py:904
 msgid "Nothing in common"
 msgstr "Ezer ez komunean"
 
-#: pynicotine/gtkgui/sddiscover.py:902
+#: pynicotine/gtkgui/sddiscover.py:905
 msgid "You don't have any of the same records."
 msgstr "Ez duzue disko berdinik."
 
-#: pynicotine/gtkgui/sddiscover.py:923
+#: pynicotine/gtkgui/sddiscover.py:926
 #, python-format
 msgid "Why: %s"
 msgstr "Zergatik: %s"
 
-#: pynicotine/gtkgui/sddiscover.py:944 pynicotine/gtkgui/search.py:1498
-#: pynicotine/gtkgui/wishes.py:630
+#: pynicotine/gtkgui/sddiscover.py:947 pynicotine/gtkgui/search.py:1473
+#: pynicotine/gtkgui/wishes.py:632
 msgid "Request access"
 msgstr "Eskatu sarbidea"
 
-#: pynicotine/gtkgui/sddiscover.py:949 pynicotine/gtkgui/search.py:1501
-#: pynicotine/gtkgui/userbrowse.py:1986 pynicotine/gtkgui/wishes.py:630
+#: pynicotine/gtkgui/sddiscover.py:952 pynicotine/gtkgui/search.py:1476
+#: pynicotine/gtkgui/userbrowse.py:1986 pynicotine/gtkgui/wishes.py:632
 msgid "Download"
 msgstr "Deskargatu"
 
@@ -4872,8 +4901,8 @@ msgstr "Utzi taldeari irekitzeari"
 #: pynicotine/gtkgui/sdgroups.py:123
 msgid "Nothing yet. Lock something in “Files and locks” and choose this group."
 msgstr ""
-"Ezer ez oraindik. Jarri giltzarrapoa zerbaiti «Fitxategiak eta "
-"giltzarrapoak» atalean eta aukeratu talde hau."
+"Ezer ez oraindik. Jarri giltzarrapoa zerbaiti «Fitxategiak eta giltzarrapoak»"
+" atalean eta aukeratu talde hau."
 
 #: pynicotine/gtkgui/sdgroups.py:140
 msgid "Add person…"
@@ -4927,9 +4956,9 @@ msgstr "Idatzi haren erabiltzaile-izena:"
 #: pynicotine/gtkgui/sdhelp.py:39
 #, python-format
 msgid ""
-"By default, Souldigger asks people to share at least %s files before they "
-"can download from you, and you can change this. It's Soulseek's original "
-"idea: everyone contributes something."
+"By default, Souldigger asks people to share at least %s files before they can"
+" download from you, and you can change this. It's Soulseek's original idea: "
+"everyone contributes something."
 msgstr ""
 "Lehenespenez, Souldigger-ek gutxienez %s fitxategi partekatzea eskatzen die "
 "besteei zuri deskargatu aurretik, eta alda dezakezu. Soulseek-en jatorrizko "
@@ -4938,8 +4967,8 @@ msgstr ""
 #: pynicotine/gtkgui/sdhelp.py:42
 msgid ""
 "Anyone can download from you, as in Soulseek. You can ask for a minimum of "
-"shared files in Settings. It's Soulseek's original idea: everyone "
-"contributes something."
+"shared files in Settings. It's Soulseek's original idea: everyone contributes"
+" something."
 msgstr ""
 "Edonork deskarga dezake zuregandik, Soulseek-en bezala. Partekatutako "
 "fitxategien gutxieneko kopuru bat eska dezakezu Ezarpenetan. Soulseek-en "
@@ -4955,8 +4984,8 @@ msgstr "Soulseek zerbitzariari"
 
 #: pynicotine/gtkgui/sdhelp.py:48
 msgid ""
-"Your username and password, your IP address, what you search for, private "
-"and room messages, whether you're connected or away, and how many files you "
+"Your username and password, your IP address, what you search for, private and"
+" room messages, whether you're connected or away, and how many files you "
 "share. It's the same as any Soulseek program sends."
 msgstr ""
 "Zure erabiltzaile-izena eta pasahitza, zure IP helbidea, zer bilatzen duzun, "
@@ -4987,8 +5016,8 @@ msgstr "Soulseek ez dago zifratuta"
 msgid ""
 "It's a system from 2001. Whoever controls the network you connect through "
 "(public Wi-Fi, for example) could see what you send, including your password "
-"and messages. Use a password you don't use anywhere else. If you want to "
-"hide your IP address, you can use a VPN (Settings › Connection)."
+"and messages. Use a password you don't use anywhere else. If you want to hide"
+" your IP address, you can use a VPN (Settings › Connection)."
 msgstr ""
 "2001eko sistema bat da. Konektatzen zaren sarea kontrolatzen duenak (wifi "
 "publiko batena, adibidez) bidaltzen duzuna ikus lezake, pasahitza eta mezuak "
@@ -5023,8 +5052,8 @@ msgstr "Bertsio berriak"
 
 #: pynicotine/gtkgui/sdhelp.py:66
 msgid ""
-"Once a day, we ask GitHub for the latest version. GitHub sees your IP "
-"address and nothing else. You can turn it off in Settings › General."
+"Once a day, we ask GitHub for the latest version. GitHub sees your IP address"
+" and nothing else. You can turn it off in Settings › General."
 msgstr ""
 "Egunean behin, azken bertsioa zein den galdetzen diogu GitHub-i. GitHub-ek "
 "zure IP helbidea ikusten du, eta ez beste ezer. Desaktiba dezakezu Ezarpenak "
@@ -5039,8 +5068,8 @@ msgid ""
 "The Soulseek website (slsknet.org) checks if your port is open: in the setup "
 "assistant and when you click the button. UPnP only talks to your router."
 msgstr ""
-"Soulseek-en webguneak (slsknet.org) zure ataka irekita dagoen egiaztatzen "
-"du: abioko laguntzailean eta botoian klik egiten duzunean. UPnP-k zure "
+"Soulseek-en webguneak (slsknet.org) zure ataka irekita dagoen egiaztatzen du:"
+" abioko laguntzailean eta botoian klik egiten duzunean. UPnP-k zure "
 "bideratzailearekin bakarrik hitz egiten du."
 
 #: pynicotine/gtkgui/sdhelp.py:71
@@ -5111,14 +5140,14 @@ msgstr "Ilarak normalak dira"
 #: pynicotine/gtkgui/sdhelp.py:91
 msgid ""
 "Each person has their own upload queue. People with Soulseek privileges go "
-"first. In Souldigger, the people in your groups go next, followed by "
-"everyone else. Within each level, it takes turns: one file from each person "
-"(you can change this in Settings)."
+"first. In Souldigger, the people in your groups go next, followed by everyone"
+" else. Within each level, it takes turns: one file from each person (you can "
+"change this in Settings)."
 msgstr ""
 "Pertsona bakoitzak bere igoera-ilara du. Soulseek pribilegioak dituztenak "
-"lehenak dira. Souldigger-en, zure taldeetako pertsonak doaz ondoren, eta "
-"gero beste guztiak. Maila bakoitzaren barruan, txandaka doa: pertsona "
-"bakoitzaren fitxategi bat (Ezarpenetan alda dezakezu)."
+"lehenak dira. Souldigger-en, zure taldeetako pertsonak doaz ondoren, eta gero"
+" beste guztiak. Maila bakoitzaren barruan, txandaka doa: pertsona bakoitzaren"
+" fitxategi bat (Ezarpenetan alda dezakezu)."
 
 #: pynicotine/gtkgui/sdhelp.py:94
 msgid "Be kind"
@@ -5150,8 +5179,8 @@ msgstr "Txat-gelak"
 
 #: pynicotine/gtkgui/sdhelp.py:101
 msgid ""
-"While you're in a room you'll get all its messages, even if you're looking "
-"at something else. When you leave it, you'll stop getting them. To leave, "
+"While you're in a room you'll get all its messages, even if you're looking at"
+" something else. When you leave it, you'll stop getting them. To leave, "
 "right-click the room in the list on the left, or use the ✕ that appears when "
 "you hover over it. If a room is too busy, you can mute it: you stay in it, "
 "but it only notifies you when someone mentions your name."
@@ -5172,8 +5201,8 @@ msgid ""
 "Soulseek has worked since 2001 thanks to some unwritten rules. These are the "
 "most common:"
 msgstr ""
-"Soulseek-ek 2001etik funtzionatzen du idatzi gabeko arau batzuei esker. "
-"Hauek dira ohikoenak:"
+"Soulseek-ek 2001etik funtzionatzen du idatzi gabeko arau batzuei esker. Hauek"
+" dira ohikoenak:"
 
 #: pynicotine/gtkgui/sdhelp.py:108 pynicotine/gtkgui/sdhelp.py:322
 msgid "Share"
@@ -5237,19 +5266,19 @@ msgstr "Utzi martxan"
 
 #: pynicotine/gtkgui/sdhelp.py:120
 msgid ""
-"If you close the program, anyone downloading from you is left with "
-"unfinished downloads. That's why Souldigger stays in the tray."
+"If you close the program, anyone downloading from you is left with unfinished"
+" downloads. That's why Souldigger stays in the tray."
 msgstr ""
-"Programa ixten baduzu, zuri deskargatzen ari zirenek deskargak erdizka "
-"utziko dituzte. Horregatik geratzen da Souldigger erretiluan."
+"Programa ixten baduzu, zuri deskargatzen ari zirenek deskargak erdizka utziko"
+" dituzte. Horregatik geratzen da Souldigger erretiluan."
 
 #: pynicotine/gtkgui/sdhelp.py:124
 msgid ""
 "With locks, you can share everything but keep your gems for whoever you "
 "choose."
 msgstr ""
-"Giltzarrapoekin, dena parteka dezakezu, baina zure bitxiak nahi "
-"duzunarentzat gorde."
+"Giltzarrapoekin, dena parteka dezakezu, baina zure bitxiak nahi duzunarentzat"
+" gorde."
 
 #: pynicotine/gtkgui/sdhelp.py:125
 msgid "What others see"
@@ -5284,8 +5313,8 @@ msgstr "Norbaitek sarbidea eskatzen dizunean"
 #: pynicotine/gtkgui/sdhelp.py:132
 msgid ""
 "They can leave you a message. With one click, you give them access for the "
-"same time as last time (7 days by default). Use the small arrow to change "
-"it: once, 7 days, 30 days or forever."
+"same time as last time (7 days by default). Use the small arrow to change it:"
+" once, 7 days, 30 days or forever."
 msgstr ""
 "Mezu bat utz diezazuke. Klik bakarrarekin, aurreko aldiko denbora berarako "
 "ematen diozu sarbidea (lehenespenez 7 egun). Erabili gezi txikia aldatzeko: "
@@ -5320,8 +5349,8 @@ msgstr "Ezetz esaten baduzu"
 
 #: pynicotine/gtkgui/sdhelp.py:142
 msgid ""
-"You can give access to only part of what they ask for. What you deny can't "
-"be asked for again for 7 days."
+"You can give access to only part of what they ask for. What you deny can't be"
+" asked for again for 7 days."
 msgstr ""
 "Eskatzen dutenaren zati bati bakarrik eman diezaiokezu sarbidea. Ukatzen "
 "duzuna ezin da berriro eskatu 7 egunez."
@@ -5352,8 +5381,8 @@ msgstr "Hitz bat kanpoan utzi: marratxo bat nahi ez duzun hitzaren aurrean."
 
 #: pynicotine/gtkgui/sdhelp.py:150
 msgid ""
-"Part of a word: put an asterisk in front and it also finds words that "
-"contain it, like “Stereolab”."
+"Part of a word: put an asterisk in front and it also finds words that contain"
+" it, like “Stereolab”."
 msgstr ""
 "Hitz baten zati bat: jarri izartxo bat aurrean, eta hura duten hitzak ere "
 "aurkitzen ditu, «Stereolab» adibidez."
@@ -5378,12 +5407,12 @@ msgstr "Audio-formatuak"
 
 #: pynicotine/gtkgui/sdhelp.py:157
 msgid ""
-"“Lossy” means the format throws away part of the sound to take less space; "
-"it can't be recovered. “Lossless” means that, when played, the sound is "
+"“Lossy” means the format throws away part of the sound to take less space; it"
+" can't be recovered. “Lossless” means that, when played, the sound is "
 "identical to the original. Sizes are per minute of stereo."
 msgstr ""
-"«Galerarekin» esan nahi du formatuak soinuaren zati bat baztertzen duela "
-"leku gutxiago hartzeko; ezin da berreskuratu. «Galerarik gabe» esan nahi du, "
+"«Galerarekin» esan nahi du formatuak soinuaren zati bat baztertzen duela leku"
+" gutxiago hartzeko; ezin da berreskuratu. «Galerarik gabe» esan nahi du, "
 "erreproduzitzean, soinua jatorrizkoaren berdina dela. Tamainak estereoko "
 "minutu bakoitzeko dira."
 
@@ -5397,8 +5426,8 @@ msgid ""
 "original. Created at the Fraunhofer Institute (Germany); a standard since "
 "1993. It made Napster and the first Soulseek possible."
 msgstr ""
-"Edozein gailutan erreproduzitzen da. 320 kbps-ean edo V0-n, jende gehienak "
-"ez du jatorrizkotik bereizten. Fraunhofer Institutuan sortua (Alemania); "
+"Edozein gailutan erreproduzitzen da. 320 kbps-ean edo V0-n, jende gehienak ez"
+" du jatorrizkotik bereizten. Fraunhofer Institutuan sortua (Alemania); "
 "estandarra 1993tik. Napster eta lehen Soulseek ahalbidetu zituen."
 
 #: pynicotine/gtkgui/sdhelp.py:165
@@ -5407,8 +5436,8 @@ msgstr "AAC · .m4a, .aac · galerarekin · 1,9 MB/min 256 kbps-ean"
 
 #: pynicotine/gtkgui/sdhelp.py:166
 msgid ""
-"Sounds a bit better than MP3 at the same size. It's the format of Apple "
-"Music and YouTube. The successor of MP3, a standard since 1997."
+"Sounds a bit better than MP3 at the same size. It's the format of Apple Music"
+" and YouTube. The successor of MP3, a standard since 1997."
 msgstr ""
 "MP3 baino apur bat hobeto entzuten da tamaina berean. Apple Music-en eta "
 "YouTube-ren formatua da. MP3aren ondorengoa, estandarra 1997tik."
@@ -5444,9 +5473,9 @@ msgstr "FLAC · .flac · galerarik gabe · 5-7 MB/min (CD kalitatea)"
 
 #: pynicotine/gtkgui/sdhelp.py:175
 msgid ""
-"To archive and collect: identical to the original and half the size of a "
-"WAV. It supports tags and covers. Created by Josh Coalson; version 1.0 in "
-"2001. Free and open."
+"To archive and collect: identical to the original and half the size of a WAV."
+" It supports tags and covers. Created by Josh Coalson; version 1.0 in 2001. "
+"Free and open."
 msgstr ""
 "Artxibatzeko eta biltzeko: jatorrizkoaren berdina da eta WAV baten erdia "
 "hartzen du. Etiketak eta azalak onartzen ditu. Josh Coalsonek sortua; 1.0 "
@@ -5458,8 +5487,8 @@ msgstr "ALAC · .m4a · galerarik gabe · FLACen antzekoa"
 
 #: pynicotine/gtkgui/sdhelp.py:178
 msgid ""
-"Like FLAC, but for Apple's world. Careful: it uses the same extension as "
-"AAC. From Apple, 2004; its code has been open since 2011."
+"Like FLAC, but for Apple's world. Careful: it uses the same extension as AAC."
+" From Apple, 2004; its code has been open since 2011."
 msgstr ""
 "FLAC bezalakoa, baina Appleren mundurako. Kontuz: AACren luzapen bera "
 "erabiltzen du. Applerena, 2004koa; haren kodea irekia da 2011tik."
@@ -5472,8 +5501,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py:181
 msgid ""
-"For editing, or for DJ equipment that doesn't read FLAC. Tag support is "
-"poor. From Microsoft and IBM, 1991."
+"For editing, or for DJ equipment that doesn't read FLAC. Tag support is poor."
+" From Microsoft and IBM, 1991."
 msgstr ""
 "Editatzeko, edo FLAC irakurtzen ez duten DJ ekipoetarako. Etiketak gaizki "
 "onartzen ditu. Microsoft eta IBMrena, 1991koa."
@@ -5524,8 +5553,8 @@ msgstr "Galerarekin → galerarekin (MP3 → AAC, MP3 → Opus…)"
 
 #: pynicotine/gtkgui/sdhelp.py:193
 msgid ""
-"Better not. Each conversion loses a bit more. Only if a device can't play "
-"the original."
+"Better not. Each conversion loses a bit more. Only if a device can't play the"
+" original."
 msgstr ""
 "Hobe ez. Bihurketa bakoitzean apur bat gehiago galtzen da. Gailu batek "
 "jatorrizkoa erreproduzitu ezin badu bakarrik."
@@ -5536,9 +5565,9 @@ msgstr "Galerarekin → galerarik gabe (MP3 → FLAC edo WAV)"
 
 #: pynicotine/gtkgui/sdhelp.py:195
 msgid ""
-"Never. The file takes more space, but it sounds the same as the MP3: what "
-"was lost doesn't come back. That's where the fake FLACs we warn you about "
-"come from."
+"Never. The file takes more space, but it sounds the same as the MP3: what was"
+" lost doesn't come back. That's where the fake FLACs we warn you about come "
+"from."
 msgstr ""
 "Inoiz ez. Fitxategiak leku gehiago hartzen du, baina MP3aren berdin entzuten "
 "da: galdutakoa ez da itzultzen. Hortik datoz abisatzen dizugun FLAC faltsuak."
@@ -5574,8 +5603,8 @@ msgid ""
 "The typical quality of the early years of MP3. With good headphones you can "
 "hear flaws, especially in cymbals and high notes."
 msgstr ""
-"MP3aren lehen urteetako kalitate tipikoa. Entzungailu onekin akatsak "
-"entzuten dira, batez ere platerretan eta nota altuetan."
+"MP3aren lehen urteetako kalitate tipikoa. Entzungailu onekin akatsak entzuten"
+" dira, batez ere platerretan eta nota altuetan."
 
 #: pynicotine/gtkgui/sdhelp.py:207
 msgid "192 kbps"
@@ -5602,8 +5631,8 @@ msgstr "V0 (VBR)"
 #: pynicotine/gtkgui/sdhelp.py:211
 msgid ""
 "Variable bitrate: the encoder uses more in complicated passages and less in "
-"simple ones. On average it's around 220–260 kbps, and it's usually "
-"considered as good as 320 while taking less space."
+"simple ones. On average it's around 220–260 kbps, and it's usually considered"
+" as good as 320 while taking less space."
 msgstr ""
 "Bit-emari aldakorra: kodetzaileak gehiago erabiltzen du pasarte "
 "korapilatsuetan eta gutxiago errazetan. Batez beste 220–260 kbps ingurukoa "
@@ -5650,9 +5679,8 @@ msgid ""
 "A fake FLAC is an MP3 (or another lossy format) converted to FLAC. It takes "
 "the space of a FLAC, but it sounds like the MP3 it comes from."
 msgstr ""
-"FLAC faltsua FLACera bihurtutako MP3 bat (edo galerarekiko beste formatu "
-"bat) da. FLAC baten lekua hartzen du, baina datorren MP3aren berdin entzuten "
-"da."
+"FLAC faltsua FLACera bihurtutako MP3 bat (edo galerarekiko beste formatu bat)"
+" da. FLAC baten lekua hartzen du, baina datorren MP3aren berdin entzuten da."
 
 #: pynicotine/gtkgui/sdhelp.py:225
 msgid "How to tell"
@@ -5661,8 +5689,8 @@ msgstr "Nola jakin"
 #: pynicotine/gtkgui/sdhelp.py:226
 msgid ""
 "With a spectrogram, which draws the frequencies of the sound over the course "
-"of the song. MP3 encoders usually cut the high frequencies: a 128 kbps MP3 "
-"is usually cut at about 16 kHz, and a 320 one at about 20 kHz. A FLAC taken "
+"of the song. MP3 encoders usually cut the high frequencies: a 128 kbps MP3 is"
+" usually cut at about 16 kHz, and a 320 one at about 20 kHz. A FLAC taken "
 "from a CD usually reaches about 22 kHz."
 msgstr ""
 "Espektrograma batekin, abestian zehar soinuaren maiztasunak marrazten "
@@ -5749,11 +5777,11 @@ msgstr "Etiketak eta azalak"
 
 #: pynicotine/gtkgui/sdhelp.py:248
 msgid ""
-"Tags are data saved inside the file: artist, album, year, track number, "
-"genre and, often, the cover."
+"Tags are data saved inside the file: artist, album, year, track number, genre"
+" and, often, the cover."
 msgstr ""
-"Etiketak fitxategiaren barruan gordetako datuak dira: artista, albuma, "
-"urtea, pista-zenbakia, generoa eta, askotan, azala."
+"Etiketak fitxategiaren barruan gordetako datuak dira: artista, albuma, urtea,"
+" pista-zenbakia, generoa eta, askotan, azala."
 
 #: pynicotine/gtkgui/sdhelp.py:251
 msgid "Why they matter"
@@ -5787,12 +5815,11 @@ msgstr "Azalak"
 
 #: pynicotine/gtkgui/sdhelp.py:258
 msgid ""
-"They can go inside each file or as an image in the folder (often cover.jpg "
-"or folder.jpg). If you share them, a good resolution is best."
+"They can go inside each file or as an image in the folder (often cover.jpg or"
+" folder.jpg). If you share them, a good resolution is best."
 msgstr ""
-"Fitxategi bakoitzaren barruan joan daitezke edo karpetako irudi gisa "
-"(askotan cover.jpg edo folder.jpg). Partekatzen badituzu, hobe bereizmen "
-"onarekin."
+"Fitxategi bakoitzaren barruan joan daitezke edo karpetako irudi gisa (askotan"
+" cover.jpg edo folder.jpg). Partekatzen badituzu, hobe bereizmen onarekin."
 
 #: pynicotine/gtkgui/sdhelp.py:261
 msgid "Programs to fix them"
@@ -5869,8 +5896,8 @@ msgstr "UPnP: automatikoa"
 
 #: pynicotine/gtkgui/sdhelp.py:278
 msgid ""
-"Souldigger asks the router to open the port automatically. It works with "
-"most home routers and it's on by default."
+"Souldigger asks the router to open the port automatically. It works with most"
+" home routers and it's on by default."
 msgstr ""
 "Souldigger-ek ataka automatikoki irekitzeko eskatzen dio bideratzaileari. "
 "Etxeko bideratzaile gehienekin dabil eta lehenespenez aktibatuta dago."
@@ -5896,8 +5923,8 @@ msgstr "Pribatutasuna eta datuak"
 #: pynicotine/gtkgui/sdhelp.py:285
 msgid ""
 "Souldigger doesn't collect anything about you: no usage statistics, no ads, "
-"no account with us. What leaves your computer is what Soulseek needs to "
-"work, or what you ask for."
+"no account with us. What leaves your computer is what Soulseek needs to work,"
+" or what you ask for."
 msgstr ""
 "Souldigger-ek ez du zuri buruzko ezer biltzen: ez erabilera-estatistikarik, "
 "ez iragarkirik, ez gurekin konturik. Zure ordenagailutik ateratzen dena "
@@ -5909,14 +5936,14 @@ msgstr "Lagundu artistei"
 
 #: pynicotine/gtkgui/sdhelp.py:288
 msgid ""
-"Sharing files is the heart of Soulseek, and we celebrate it. But artists "
-"make a living from music, and what you download took someone a lot of work. "
-"If you really like a record, here are ways to give something back:"
+"Sharing files is the heart of Soulseek, and we celebrate it. But artists make"
+" a living from music, and what you download took someone a lot of work. If "
+"you really like a record, here are ways to give something back:"
 msgstr ""
-"Fitxategiak partekatzea Soulseek-en bihotza da, eta ospatu egiten dugu. "
-"Baina artistak musikatik bizi dira, eta deskargatzen duzunak lan handia eman "
-"dio norbaiti. Disko bat benetan gustatzen bazaizu, hona hemen zerbait "
-"itzultzeko moduak:"
+"Fitxategiak partekatzea Soulseek-en bihotza da, eta ospatu egiten dugu. Baina"
+" artistak musikatik bizi dira, eta deskargatzen duzunak lan handia eman dio "
+"norbaiti. Disko bat benetan gustatzen bazaizu, hona hemen zerbait itzultzeko "
+"moduak:"
 
 #: pynicotine/gtkgui/sdhelp.py:291
 msgid "Bandcamp"
@@ -5939,8 +5966,8 @@ msgid ""
 "The big second-hand marketplace for records, vinyl and CDs from all over the "
 "world. Ideal for finding that edition you've been looking for for years."
 msgstr ""
-"Mundu osoko disko, binilo eta CDen bigarren eskuko merkatu handia. Ezin "
-"hobea urteak daramatzazun edizio hura aurkitzeko."
+"Mundu osoko disko, binilo eta CDen bigarren eskuko merkatu handia. Ezin hobea"
+" urteak daramatzazun edizio hura aurkitzeko."
 
 #: pynicotine/gtkgui/sdhelp.py:297
 msgid "Your local record shops"
@@ -5995,8 +6022,8 @@ msgstr "Bilatu irekita duzun zerrendaren barruan"
 
 #: pynicotine/gtkgui/sdhelp.py:310 pynicotine/gtkgui/sdhelp.py:324
 #: pynicotine/gtkgui/sdimportdialog.py:280 pynicotine/gtkgui/sdsearchhome.py:93
-#: pynicotine/gtkgui/search.py:169 pynicotine/gtkgui/search.py:316
-#: pynicotine/gtkgui/wishes.py:518
+#: pynicotine/gtkgui/search.py:170 pynicotine/gtkgui/search.py:317
+#: pynicotine/gtkgui/wishes.py:520
 msgid "Wishes"
 msgstr "Nahiak"
 
@@ -6035,8 +6062,8 @@ msgstr "Giltzarrapoa"
 
 #: pynicotine/gtkgui/sdhelp.py:320
 msgid ""
-"A mark you put on a folder or file: everyone can see it, but only people "
-"with access can download it."
+"A mark you put on a folder or file: everyone can see it, but only people with"
+" access can download it."
 msgstr ""
 "Karpeta edo fitxategi bati jartzen diozun marka: denek ikusten dute, baina "
 "sarbidea dutenek bakarrik deskarga dezakete."
@@ -6046,7 +6073,7 @@ msgid "The folders you let others download."
 msgstr "Besteei deskargatzen uzten dizkiezun karpetak."
 
 #: pynicotine/gtkgui/sdhelp.py:323 pynicotine/gtkgui/transfers.py:204
-#: pynicotine/gtkgui/wishes.py:225
+#: pynicotine/gtkgui/wishes.py:227
 msgid "Queue"
 msgstr "Ilara"
 
@@ -6168,9 +6195,9 @@ msgid ""
 "for a while: you go first in everyone's queues. It's done on the official "
 "website, and Souldigger gets nothing from it."
 msgstr ""
-"Soulseek doakoa da eta dohaintzei esker bizi da. Dohaintza bat egiten "
-"baduzu, «pribilegioak» dituzu denbora batez: denen ilaretan lehena zara. "
-"Webgune ofizialean egiten da, eta Souldigger-ek ez du ezer jasotzen."
+"Soulseek doakoa da eta dohaintzei esker bizi da. Dohaintza bat egiten baduzu,"
+" «pribilegioak» dituzu denbora batez: denen ilaretan lehena zara. Webgune "
+"ofizialean egiten da, eta Souldigger-ek ez du ezer jasotzen."
 
 #: pynicotine/gtkgui/sdhelp.py:455 pynicotine/gtkgui/sdsettings.py:832
 msgid "Open slsknet.org"
@@ -6252,12 +6279,11 @@ msgstr "Aukeratu fitxategia…"
 
 #: pynicotine/gtkgui/sdimportdialog.py:143
 msgid ""
-"First export your data there: in SoulseekQt, Options › Extras › Export "
-"Client Configuration Data. Then choose the file it saved here."
+"First export your data there: in SoulseekQt, Options › Extras › Export Client"
+" Configuration Data. Then choose the file it saved here."
 msgstr ""
-"Lehenik esportatu zure datuak bertan: SoulseekQt-n, Options › Extras › "
-"Export Client Configuration Data. Ondoren, aukeratu hemen gorde duen "
-"fitxategia."
+"Lehenik esportatu zure datuak bertan: SoulseekQt-n, Options › Extras › Export"
+" Client Configuration Data. Ondoren, aukeratu hemen gorde duen fitxategia."
 
 #: pynicotine/gtkgui/sdimportdialog.py:148
 msgid "Choose a folder…"
@@ -6300,8 +6326,8 @@ msgid ""
 "We couldn't read this backup. Choose a .tar.bz2 file made with Nicotine+ "
 "(File › Back Up Config)."
 msgstr ""
-"Ezin izan dugu babeskopia hau irakurri. Aukeratu Nicotine+-ekin egindako ."
-"tar.bz2 fitxategi bat (File › Back Up Config)."
+"Ezin izan dugu babeskopia hau irakurri. Aukeratu Nicotine+-ekin egindako "
+".tar.bz2 fitxategi bat (File › Back Up Config)."
 
 #: pynicotine/gtkgui/sdimportdialog.py:206
 msgid "SoulseekQt file"
@@ -6329,8 +6355,8 @@ msgstr "Erabiltzaile-izena eta pasahitza. Ez duzu berriro idatzi beharko"
 
 #: pynicotine/gtkgui/sdimportdialog.py:242
 msgid ""
-"They go to “Following”, with your private notes and alerts for when they "
-"come online"
+"They go to “Following”, with your private notes and alerts for when they come"
+" online"
 msgstr ""
 "«Jarraitzen» atalera doaz, zure ohar pribatuekin eta konektatzen direnerako "
 "abisuekin"
@@ -6463,9 +6489,9 @@ msgstr "Itxi Nicotine+ lehenik"
 
 #: pynicotine/gtkgui/sdimportdialog.py:325
 msgid ""
-"Nicotine+ is open. Close it before you continue: this way it saves its "
-"latest data and you won't disconnect each other (Soulseek only lets you in "
-"once with the same username)."
+"Nicotine+ is open. Close it before you continue: this way it saves its latest"
+" data and you won't disconnect each other (Soulseek only lets you in once "
+"with the same username)."
 msgstr ""
 "Nicotine+ irekita dago. Itxi jarraitu aurretik: horrela azken datuak gordeko "
 "ditu eta ez duzue elkar deskonektatuko (Soulseek-ek erabiltzaile-izen "
@@ -6592,9 +6618,9 @@ msgid ""
 "%s doesn't exist on this computer, so we didn't share it. If it's on a disk "
 "that isn't connected, connect it and share it in My Shares."
 msgstr ""
-"%s ez dago ordenagailu honetan, eta horregatik ez dugu partekatu. "
-"Konektatuta ez dagoen disko batean badago, konektatu eta partekatu Nire "
-"partekatutakoak atalean."
+"%s ez dago ordenagailu honetan, eta horregatik ez dugu partekatu. Konektatuta"
+" ez dagoen disko batean badago, konektatu eta partekatu Nire partekatutakoak "
+"atalean."
 
 #: pynicotine/gtkgui/sdimportdialog.py:463
 msgid ""
@@ -6627,7 +6653,7 @@ msgstr "atzo"
 msgid "%s days ago"
 msgstr "duela %s egun"
 
-#: pynicotine/gtkgui/sdpersonprofile.py:70 pynicotine/gtkgui/sdprofile.py:528
+#: pynicotine/gtkgui/sdpersonprofile.py:70 pynicotine/gtkgui/sdprofile.py:529
 msgid "Back to Users"
 msgstr "Itzuli Erabiltzaileak atalera"
 
@@ -6635,15 +6661,11 @@ msgstr "Itzuli Erabiltzaileak atalera"
 msgid "Their rules"
 msgstr "Haren arauak"
 
-#: pynicotine/gtkgui/sdpersonprofile.py:193 pynicotine/gtkgui/sdusers.py:594
-msgid "They share"
-msgstr "Partekatzen du"
-
-#: pynicotine/gtkgui/sdpersonprofile.py:194 pynicotine/gtkgui/sdprofile.py:752
+#: pynicotine/gtkgui/sdpersonprofile.py:194 pynicotine/gtkgui/sdprofile.py:753
 msgid "Upload speed"
 msgstr "Igoera-abiadura"
 
-#: pynicotine/gtkgui/sdpersonprofile.py:199 pynicotine/gtkgui/sdprofile.py:753
+#: pynicotine/gtkgui/sdpersonprofile.py:199 pynicotine/gtkgui/sdprofile.py:754
 msgid "Upload slots"
 msgstr "Igoera-tokiak"
 
@@ -6657,12 +6679,12 @@ msgstr "%s · bat libre orain"
 msgid "%s · all busy"
 msgstr "%s · denak okupatuta"
 
-#: pynicotine/gtkgui/sdpersonprofile.py:201 pynicotine/gtkgui/search.py:976
+#: pynicotine/gtkgui/sdpersonprofile.py:201 pynicotine/gtkgui/search.py:951
 #: pynicotine/gtkgui/ui/dialogs/fileproperties.ui:283
 msgid "In Queue"
 msgstr "Ilaran"
 
-#: pynicotine/gtkgui/sdpersonprofile.py:249
+#: pynicotine/gtkgui/sdpersonprofile.py:249 pynicotine/gtkgui/sdusers.py:269
 msgid "Following"
 msgstr "Jarraitzen"
 
@@ -6670,8 +6692,8 @@ msgstr "Jarraitzen"
 msgid "Click to stop following them"
 msgstr "Egin klik hari jarraitzeari uzteko"
 
-#: pynicotine/gtkgui/sdpersonprofile.py:273 pynicotine/gtkgui/sdprofile.py:768
-#: pynicotine/gtkgui/sdprofile.py:1001
+#: pynicotine/gtkgui/sdpersonprofile.py:273 pynicotine/gtkgui/sdprofile.py:769
+#: pynicotine/gtkgui/sdprofile.py:1002
 msgid "About me"
 msgstr "Niri buruz"
 
@@ -6706,29 +6728,14 @@ msgstr "Zure balorazioa (pribatua)"
 msgid "Your note (private)"
 msgstr "Zure oharra (pribatua)"
 
-#: pynicotine/gtkgui/sdpersonprofile.py:341 pynicotine/gtkgui/sdusers.py:594
-msgid "They downloaded"
-msgstr "Deskargatu dizu"
-
-#: pynicotine/gtkgui/sdpersonprofile.py:343 pynicotine/gtkgui/sdusers.py:594
-msgid "You downloaded"
-msgstr "Deskargatu diozu"
-
-#: pynicotine/gtkgui/sdpersonprofile.py:344 pynicotine/gtkgui/sdusers.py:765
-#, python-format
-msgid "%(num)s album"
-msgid_plural "%(num)s albums"
-msgstr[0] "%(num)s album"
-msgstr[1] "%(num)s album"
-
 #: pynicotine/gtkgui/sdpersonprofile.py:355
 msgid "Artists they share most"
 msgstr "Gehien partekatzen dituen artistak"
 
 #: pynicotine/gtkgui/sdpersonprofile.py:361
 msgid ""
-"Browse their folders to see the artists they share most and the ones you "
-"have in common."
+"Browse their folders to see the artists they share most and the ones you have"
+" in common."
 msgstr ""
 "Arakatu haren karpetak gehien partekatzen dituen artistak eta komunean "
 "dituzuenak ikusteko."
@@ -6812,81 +6819,81 @@ msgstr "Huts egin du"
 msgid "Other"
 msgstr "Beste batzuk"
 
-#: pynicotine/gtkgui/sdprofile.py:556
+#: pynicotine/gtkgui/sdprofile.py:557
 msgid "Choose the cards to show"
 msgstr "Aukeratu zer txartel erakutsi"
 
-#: pynicotine/gtkgui/sdprofile.py:559
+#: pynicotine/gtkgui/sdprofile.py:560
 msgid "Customize"
 msgstr "Pertsonalizatu"
 
-#: pynicotine/gtkgui/sdprofile.py:568 pynicotine/gtkgui/sdprofile.py:1551
+#: pynicotine/gtkgui/sdprofile.py:569 pynicotine/gtkgui/sdprofile.py:1552
 msgid "Export as CSV…"
 msgstr "Esportatu CSV gisa…"
 
-#: pynicotine/gtkgui/sdprofile.py:575
+#: pynicotine/gtkgui/sdprofile.py:576
 msgid "Period:"
 msgstr "Epea:"
 
-#: pynicotine/gtkgui/sdprofile.py:580
+#: pynicotine/gtkgui/sdprofile.py:581
 msgid "1 year"
 msgstr "Urte 1"
 
-#: pynicotine/gtkgui/sdprofile.py:580
+#: pynicotine/gtkgui/sdprofile.py:581
 msgid "All time"
 msgstr "Denbora guztia"
 
-#: pynicotine/gtkgui/sdprofile.py:613
+#: pynicotine/gtkgui/sdprofile.py:614
 #, python-format
 msgid "%(num)s file uploaded"
 msgid_plural "%(num)s files uploaded"
 msgstr[0] "%(num)s fitxategi igota"
 msgstr[1] "%(num)s fitxategi igota"
 
-#: pynicotine/gtkgui/sdprofile.py:615
+#: pynicotine/gtkgui/sdprofile.py:616
 #, python-format
 msgid "%(num)s file downloaded"
 msgid_plural "%(num)s files downloaded"
 msgstr[0] "%(num)s fitxategi deskargatuta"
 msgstr[1] "%(num)s fitxategi deskargatuta"
 
-#: pynicotine/gtkgui/sdprofile.py:710
+#: pynicotine/gtkgui/sdprofile.py:711
 msgid "Choose the picture others see in your profile"
 msgstr "Aukeratu besteek zure profilean ikusten duten irudia"
 
-#: pynicotine/gtkgui/sdprofile.py:736
+#: pynicotine/gtkgui/sdprofile.py:737
 #, python-format
 msgid "Souldigger user since %s"
 msgstr "Souldigger erabiltzailea data honetatik: %s"
 
-#: pynicotine/gtkgui/sdprofile.py:751
+#: pynicotine/gtkgui/sdprofile.py:752
 msgid "You share"
 msgstr "Partekatzen duzu"
 
-#: pynicotine/gtkgui/sdprofile.py:753
+#: pynicotine/gtkgui/sdprofile.py:754
 #, python-format
 msgid "%(free)s free of %(total)s"
 msgstr "%(free)s libre, %(total)s guztira"
 
-#: pynicotine/gtkgui/sdprofile.py:754
+#: pynicotine/gtkgui/sdprofile.py:755
 msgid "Uploaded (total)"
 msgstr "Igota (guztira)"
 
-#: pynicotine/gtkgui/sdprofile.py:769
+#: pynicotine/gtkgui/sdprofile.py:770
 msgid "Others see this text in your profile, in any program."
 msgstr "Besteek testu hau ikusten dute zure profilean, edozein programatan."
 
-#: pynicotine/gtkgui/sdprofile.py:781
+#: pynicotine/gtkgui/sdprofile.py:782
 msgid "The artists I share most"
 msgstr "Gehien partekatzen ditudan artistak"
 
-#: pynicotine/gtkgui/sdprofile.py:802
+#: pynicotine/gtkgui/sdprofile.py:803
 msgid "When you share folders, the artists with the most files show up here."
 msgstr ""
 "Karpetak partekatzen dituzunean, fitxategi gehien dituzten artistak hemen "
 "agertuko dira."
 
-#: pynicotine/gtkgui/sdprofile.py:815 pynicotine/gtkgui/sdprofile.py:929
+#: pynicotine/gtkgui/sdprofile.py:816 pynicotine/gtkgui/sdprofile.py:930
 #: pynicotine/sdprofiletext.py:69 pynicotine/sdprofiletext.py:84
 #: pynicotine/tests/unit/sddb/test_profiletext.py:45
 #: pynicotine/tests/unit/sddb/test_profiletext.py:51
@@ -6894,15 +6901,15 @@ msgstr ""
 msgid "My rules"
 msgstr "Nire arauak"
 
-#: pynicotine/gtkgui/sdprofile.py:816
+#: pynicotine/gtkgui/sdprofile.py:817
 msgid "For example: “Ask before downloading a whole discography.”"
 msgstr "Adibidez: «Galdetu diskografia oso bat deskargatu aurretik.»"
 
-#: pynicotine/gtkgui/sdprofile.py:826 pynicotine/gtkgui/sdprofile.py:944
+#: pynicotine/gtkgui/sdprofile.py:827 pynicotine/gtkgui/sdprofile.py:945
 msgid "More about me"
 msgstr "Niri buruz gehiago"
 
-#: pynicotine/gtkgui/sdprofile.py:827
+#: pynicotine/gtkgui/sdprofile.py:828
 msgid ""
 "Short lines such as “Looking for: Japanese jazz from the 70s” or “Favorite "
 "labels: Warp, Ninja Tune”."
@@ -6910,15 +6917,15 @@ msgstr ""
 "Lerro laburrak, adibidez «Bilatzen: 70eko hamarkadako jazz japoniarra» edo "
 "«Zigilu gogokoenak: Warp, Ninja Tune»."
 
-#: pynicotine/gtkgui/sdprofile.py:850 pynicotine/gtkgui/sdsettings.py:535
+#: pynicotine/gtkgui/sdprofile.py:851 pynicotine/gtkgui/sdsettings.py:535
 msgid "People I follow"
 msgstr "Jarraitzen ditudan pertsonak"
 
-#: pynicotine/gtkgui/sdprofile.py:850
+#: pynicotine/gtkgui/sdprofile.py:851
 msgid "Only me"
 msgstr "Ni bakarrik"
 
-#: pynicotine/gtkgui/sdprofile.py:864
+#: pynicotine/gtkgui/sdprofile.py:865
 #: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:476
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:64
 #: pynicotine/gtkgui/ui/settings/ban.ui:168
@@ -6935,113 +6942,113 @@ msgstr "Ni bakarrik"
 msgid "Add…"
 msgstr "Gehitu…"
 
-#: pynicotine/gtkgui/sdprofile.py:866
+#: pynicotine/gtkgui/sdprofile.py:867
 msgid "Edit"
 msgstr "Editatu"
 
-#: pynicotine/gtkgui/sdprofile.py:889
+#: pynicotine/gtkgui/sdprofile.py:890
 #, python-format
 msgid "Who sees it: %s"
 msgstr "Nork ikusten duen: %s"
 
-#: pynicotine/gtkgui/sdprofile.py:922 pynicotine/gtkgui/sdprofile.py:1005
+#: pynicotine/gtkgui/sdprofile.py:923 pynicotine/gtkgui/sdprofile.py:1006
 msgid "_Save"
 msgstr "_Gorde"
 
-#: pynicotine/gtkgui/sdprofile.py:929
+#: pynicotine/gtkgui/sdprofile.py:930
 msgid "One rule per line. Others read them in your profile."
 msgstr "Arau bat lerro bakoitzeko. Besteek zure profilean irakurtzen dituzte."
 
-#: pynicotine/gtkgui/sdprofile.py:944
+#: pynicotine/gtkgui/sdprofile.py:945
 msgid "One per line, as “Title: text”."
 msgstr "Bat lerro bakoitzeko, «Izenburua: testua» moduan."
 
-#: pynicotine/gtkgui/sdprofile.py:1002
+#: pynicotine/gtkgui/sdprofile.py:1003
 msgid "Others see this text in your profile, in any Soulseek program."
 msgstr ""
 "Besteek testu hau ikusten dute zure profilean, edozein Soulseek programatan."
 
-#: pynicotine/gtkgui/sdprofile.py:1025
+#: pynicotine/gtkgui/sdprofile.py:1026
 msgid "Denied requests"
 msgstr "Ukatutako eskaerak"
 
-#: pynicotine/gtkgui/sdprofile.py:1025
+#: pynicotine/gtkgui/sdprofile.py:1026
 msgid "Albums"
 msgstr "Albumak"
 
-#: pynicotine/gtkgui/sdprofile.py:1029 pynicotine/gtkgui/sdprofile.py:1328
+#: pynicotine/gtkgui/sdprofile.py:1030 pynicotine/gtkgui/sdprofile.py:1329
 msgid "Files uploaded"
 msgstr "Igotako fitxategiak"
 
-#: pynicotine/gtkgui/sdprofile.py:1029 pynicotine/gtkgui/sdprofile.py:1328
+#: pynicotine/gtkgui/sdprofile.py:1030 pynicotine/gtkgui/sdprofile.py:1329
 msgid "Files downloaded"
 msgstr "Deskargatutako fitxategiak"
 
-#: pynicotine/gtkgui/sdprofile.py:1030 pynicotine/gtkgui/sdprofile.py:1329
+#: pynicotine/gtkgui/sdprofile.py:1031 pynicotine/gtkgui/sdprofile.py:1330
 msgid "Data sent"
 msgstr "Bidalitako datuak"
 
-#: pynicotine/gtkgui/sdprofile.py:1030 pynicotine/gtkgui/sdprofile.py:1329
+#: pynicotine/gtkgui/sdprofile.py:1031 pynicotine/gtkgui/sdprofile.py:1330
 msgid "Data received"
 msgstr "Jasotako datuak"
 
-#: pynicotine/gtkgui/sdprofile.py:1031
+#: pynicotine/gtkgui/sdprofile.py:1032
 msgid "Different people"
 msgstr "Pertsona desberdinak"
 
-#: pynicotine/gtkgui/sdprofile.py:1055
+#: pynicotine/gtkgui/sdprofile.py:1056
 msgid "Who downloads most from you"
 msgstr "Nork deskargatzen dizun gehien"
 
-#: pynicotine/gtkgui/sdprofile.py:1055
+#: pynicotine/gtkgui/sdprofile.py:1056
 msgid "Who you download most from"
 msgstr "Nori deskargatzen diozun gehien"
 
-#: pynicotine/gtkgui/sdprofile.py:1060 pynicotine/gtkgui/sdprofile.py:1156
-#: pynicotine/gtkgui/sdprofile.py:1351 pynicotine/gtkgui/sdprofile.py:1600
-#: pynicotine/gtkgui/sdprofile.py:1745
+#: pynicotine/gtkgui/sdprofile.py:1061 pynicotine/gtkgui/sdprofile.py:1157
+#: pynicotine/gtkgui/sdprofile.py:1352 pynicotine/gtkgui/sdprofile.py:1601
+#: pynicotine/gtkgui/sdprofile.py:1746
 msgid "Nothing in this period."
 msgstr "Ezer ez epe honetan."
 
-#: pynicotine/gtkgui/sdprofile.py:1085
+#: pynicotine/gtkgui/sdprofile.py:1086
 #, python-format
 msgid "%(num)s denied"
 msgid_plural "%(num)s denied"
 msgstr[0] "%(num)s ukatuta"
 msgstr[1] "%(num)s ukatuta"
 
-#: pynicotine/gtkgui/sdprofile.py:1094
+#: pynicotine/gtkgui/sdprofile.py:1095
 msgid "In red, people who don't share: they count as denied requests."
 msgstr ""
 "Gorriz, partekatzen ez duten pertsonak: ukatutako eskaera gisa zenbatzen "
 "dira."
 
-#: pynicotine/gtkgui/sdprofile.py:1109
+#: pynicotine/gtkgui/sdprofile.py:1110
 msgid "All Uploads"
 msgstr "Igoera guztiak"
 
-#: pynicotine/gtkgui/sdprofile.py:1109
+#: pynicotine/gtkgui/sdprofile.py:1110
 msgid "All Downloads"
 msgstr "Deskarga guztiak"
 
-#: pynicotine/gtkgui/sdprofile.py:1111
+#: pynicotine/gtkgui/sdprofile.py:1112
 msgid "Filter by user or file"
 msgstr "Iragazi erabiltzailearen edo fitxategiaren arabera"
 
-#: pynicotine/gtkgui/sdprofile.py:1134
+#: pynicotine/gtkgui/sdprofile.py:1135
 msgid "When"
 msgstr "Noiz"
 
-#: pynicotine/gtkgui/sdprofile.py:1136 pynicotine/gtkgui/search.py:1431
+#: pynicotine/gtkgui/sdprofile.py:1137 pynicotine/gtkgui/search.py:1406
 #: pynicotine/gtkgui/transfers.py:441
 msgid "File"
 msgstr "Fitxategia"
 
-#: pynicotine/gtkgui/sdprofile.py:1138
+#: pynicotine/gtkgui/sdprofile.py:1139
 msgid "Result"
 msgstr "Emaitza"
 
-#: pynicotine/gtkgui/sdprofile.py:1257
+#: pynicotine/gtkgui/sdprofile.py:1258
 msgid ""
 "Not many uploads in this period yet: the statistics fill up as people "
 "download from you."
@@ -7049,7 +7056,7 @@ msgstr ""
 "Oraindik igoera gutxi epe honetan: estatistikak betetzen joaten dira jendeak "
 "zuri deskargatu ahala."
 
-#: pynicotine/gtkgui/sdprofile.py:1259
+#: pynicotine/gtkgui/sdprofile.py:1260
 msgid ""
 "Not many downloads in this period yet: the statistics fill up as you "
 "download."
@@ -7057,174 +7064,174 @@ msgstr ""
 "Oraindik deskarga gutxi epe honetan: estatistikak betetzen joaten dira zuk "
 "deskargatu ahala."
 
-#: pynicotine/gtkgui/sdprofile.py:1294
+#: pynicotine/gtkgui/sdprofile.py:1295
 msgid "All the cards are hidden. Choose which ones to show with “Customize”."
 msgstr ""
 "Txartel guztiak ezkutatuta daude. Aukeratu zein erakutsi «Pertsonalizatu» "
 "botoiarekin."
 
-#: pynicotine/gtkgui/sdprofile.py:1305
+#: pynicotine/gtkgui/sdprofile.py:1306
 msgid "What they download"
 msgstr "Zer deskargatzen dizuten"
 
-#: pynicotine/gtkgui/sdprofile.py:1305
+#: pynicotine/gtkgui/sdprofile.py:1306
 msgid "What you download"
 msgstr "Zer deskargatzen duzun"
 
-#: pynicotine/gtkgui/sdprofile.py:1306
+#: pynicotine/gtkgui/sdprofile.py:1307
 msgid "Who and when"
 msgstr "Nork eta noiz"
 
-#: pynicotine/gtkgui/sdprofile.py:1306
+#: pynicotine/gtkgui/sdprofile.py:1307
 msgid "From whom and when"
 msgstr "Norengandik eta noiz"
 
-#: pynicotine/gtkgui/sdprofile.py:1330
+#: pynicotine/gtkgui/sdprofile.py:1331
 msgid "Different artists"
 msgstr "Artista desberdinak"
 
-#: pynicotine/gtkgui/sdprofile.py:1331
+#: pynicotine/gtkgui/sdprofile.py:1332
 msgid "Different Users"
 msgstr "Erabiltzaile desberdinak"
 
-#: pynicotine/gtkgui/sdprofile.py:1344
+#: pynicotine/gtkgui/sdprofile.py:1345
 msgid "Most downloaded artists"
 msgstr "Gehien deskargatutako artistak"
 
-#: pynicotine/gtkgui/sdprofile.py:1344
+#: pynicotine/gtkgui/sdprofile.py:1345
 msgid "Artists you download most"
 msgstr "Gehien deskargatzen dituzun artistak"
 
-#: pynicotine/gtkgui/sdprofile.py:1347
+#: pynicotine/gtkgui/sdprofile.py:1348
 msgid "Reading the tags of the files…"
 msgstr "Fitxategien etiketak irakurtzen…"
 
-#: pynicotine/gtkgui/sdprofile.py:1362
+#: pynicotine/gtkgui/sdprofile.py:1363
 msgid "Top albums"
 msgstr "Album nagusiak"
 
-#: pynicotine/gtkgui/sdprofile.py:1369
+#: pynicotine/gtkgui/sdprofile.py:1370
 #, python-format
 msgid "%(num)s time"
 msgid_plural "%(num)s times"
 msgstr[0] "%(num)s aldiz"
 msgstr[1] "%(num)s aldiz"
 
-#: pynicotine/gtkgui/sdprofile.py:1381 pynicotine/gtkgui/sdprofile.py:1644
+#: pynicotine/gtkgui/sdprofile.py:1382 pynicotine/gtkgui/sdprofile.py:1645
 #, python-format
 msgid "Search for “%s”"
 msgstr "Bilatu «%s»"
 
-#: pynicotine/gtkgui/sdprofile.py:1383
+#: pynicotine/gtkgui/sdprofile.py:1384
 msgid "Add to Wishes"
 msgstr "Gehitu Nahi-zerrendara"
 
-#: pynicotine/gtkgui/sdprofile.py:1386
+#: pynicotine/gtkgui/sdprofile.py:1387
 #, python-format
 msgid "View %s's profile"
 msgstr "Ikusi %s erabiltzailearen profila"
 
-#: pynicotine/gtkgui/sdprofile.py:1386
+#: pynicotine/gtkgui/sdprofile.py:1387
 #, python-format
 msgid "Browse %s"
 msgstr "Arakatu %s"
 
-#: pynicotine/gtkgui/sdprofile.py:1402 pynicotine/gtkgui/sdprofile.py:1485
+#: pynicotine/gtkgui/sdprofile.py:1403 pynicotine/gtkgui/sdprofile.py:1486
 msgid "Formats"
 msgstr "Formatuak"
 
-#: pynicotine/gtkgui/sdprofile.py:1408
+#: pynicotine/gtkgui/sdprofile.py:1409
 msgid "Where they download from"
 msgstr "Nondik deskargatzen dizuten"
 
-#: pynicotine/gtkgui/sdprofile.py:1408
+#: pynicotine/gtkgui/sdprofile.py:1409
 msgid "Where you download from"
 msgstr "Nondik deskargatzen duzun"
 
-#: pynicotine/gtkgui/sdprofile.py:1412
+#: pynicotine/gtkgui/sdprofile.py:1413
 msgid ""
 "No countries yet: they show up as Soulseek tells us where people connect "
 "from."
 msgstr ""
-"Oraindik ez dago herrialderik: Soulseek-ek jendea nondik konektatzen den "
-"esan ahala agertzen dira."
+"Oraindik ez dago herrialderik: Soulseek-ek jendea nondik konektatzen den esan"
+" ahala agertzen dira."
 
-#: pynicotine/gtkgui/sdprofile.py:1426
+#: pynicotine/gtkgui/sdprofile.py:1427
 msgid "What time they download from you"
 msgstr "Zer ordutan deskargatzen dizuten"
 
-#: pynicotine/gtkgui/sdprofile.py:1426
+#: pynicotine/gtkgui/sdprofile.py:1427
 msgid "What time you download"
 msgstr "Zer ordutan deskargatzen duzun"
 
-#: pynicotine/gtkgui/sdprofile.py:1430
+#: pynicotine/gtkgui/sdprofile.py:1431
 #, python-format
 msgid "Busiest hour: %s"
 msgstr "Mugimendu handieneko ordua: %s"
 
-#: pynicotine/gtkgui/sdprofile.py:1482
+#: pynicotine/gtkgui/sdprofile.py:1483
 msgid "Cards to show, and their order"
 msgstr "Erakusteko txartelak, eta haien ordena"
 
-#: pynicotine/gtkgui/sdprofile.py:1484
+#: pynicotine/gtkgui/sdprofile.py:1485
 msgid "Genres"
 msgstr "Generoak"
 
-#: pynicotine/gtkgui/sdprofile.py:1484
+#: pynicotine/gtkgui/sdprofile.py:1485
 msgid "Artists and top albums"
 msgstr "Artistak eta album nagusiak"
 
-#: pynicotine/gtkgui/sdprofile.py:1485
+#: pynicotine/gtkgui/sdprofile.py:1486
 msgid "Countries"
 msgstr "Herrialdeak"
 
-#: pynicotine/gtkgui/sdprofile.py:1485
+#: pynicotine/gtkgui/sdprofile.py:1486
 msgid "Hours"
 msgstr "Orduak"
 
-#: pynicotine/gtkgui/sdprofile.py:1501 pynicotine/gtkgui/sdsettings.py:1236
+#: pynicotine/gtkgui/sdprofile.py:1502 pynicotine/gtkgui/sdsettings.py:1236
 msgid "Move Up"
 msgstr "Eraman gora"
 
-#: pynicotine/gtkgui/sdprofile.py:1501 pynicotine/gtkgui/sdsettings.py:1237
+#: pynicotine/gtkgui/sdprofile.py:1502 pynicotine/gtkgui/sdsettings.py:1237
 msgid "Move Down"
 msgstr "Eraman behera"
 
-#: pynicotine/gtkgui/sdprofile.py:1578 pynicotine/gtkgui/wishes.py:823
+#: pynicotine/gtkgui/sdprofile.py:1579 pynicotine/gtkgui/wishes.py:825
 #, python-format
 msgid "Cannot write %(path)s: %(error)s"
 msgstr "Ezin da idatzi %(path)s: %(error)s"
 
-#: pynicotine/gtkgui/sdprofile.py:1596
+#: pynicotine/gtkgui/sdprofile.py:1597
 msgid "Genres they download most"
 msgstr "Gehien deskargatzen dizkizuten generoak"
 
-#: pynicotine/gtkgui/sdprofile.py:1596
+#: pynicotine/gtkgui/sdprofile.py:1597
 msgid "Genres you download most"
 msgstr "Gehien deskargatzen dituzun generoak"
 
-#: pynicotine/gtkgui/sdprofile.py:1607
+#: pynicotine/gtkgui/sdprofile.py:1608
 msgid "Reading the genre tags of the files…"
 msgstr "Fitxategien genero-etiketak irakurtzen…"
 
-#: pynicotine/gtkgui/sdprofile.py:1627 pynicotine/gtkgui/sdprofile.py:1638
-#: pynicotine/gtkgui/sdprofile.py:1752
+#: pynicotine/gtkgui/sdprofile.py:1628 pynicotine/gtkgui/sdprofile.py:1639
+#: pynicotine/gtkgui/sdprofile.py:1753
 msgid "Others"
 msgstr "Beste batzuk"
 
-#: pynicotine/gtkgui/sdprofile.py:1631 pynicotine/gtkgui/sdprofile.py:1638
+#: pynicotine/gtkgui/sdprofile.py:1632 pynicotine/gtkgui/sdprofile.py:1639
 msgid "No genre tag"
 msgstr "Genero-etiketarik gabe"
 
-#: pynicotine/gtkgui/sdprofile.py:1646
+#: pynicotine/gtkgui/sdprofile.py:1647
 msgid "Find people who like it"
 msgstr "Aurkitu gustuko duten pertsonak"
 
-#: pynicotine/gtkgui/sdprofile.py:1650
+#: pynicotine/gtkgui/sdprofile.py:1651
 msgid "From the genre tag of the files."
 msgstr "Fitxategien genero-etiketatik."
 
-#: pynicotine/gtkgui/sdrequestlib.py:107 pynicotine/gtkgui/transfers.py:830
+#: pynicotine/gtkgui/sdrequestlib.py:107 pynicotine/gtkgui/transfers.py:831
 msgid "All"
 msgstr "Dena"
 
@@ -7422,8 +7429,8 @@ msgid ""
 "Souldigger needs to restart to use the new language. Your downloads and "
 "uploads will continue where they left off."
 msgstr ""
-"Souldigger berrabiarazi behar da hizkuntza berria erabiltzeko. Zure "
-"deskargek eta igoerek utzi zuten lekutik jarraituko dute."
+"Souldigger berrabiarazi behar da hizkuntza berria erabiltzeko. Zure deskargek"
+" eta igoerek utzi zuten lekutik jarraituko dute."
 
 #: pynicotine/gtkgui/sdsettings.py:81
 msgid "_Later"
@@ -7504,7 +7511,7 @@ msgid "Souldigger restarts to apply it"
 msgstr "Souldigger berrabiarazi egiten da aplikatzeko"
 
 #: pynicotine/gtkgui/sdsettings.py:428 pynicotine/gtkgui/sdsettings.py:806
-#: pynicotine/gtkgui/sdsettings.py:1861
+#: pynicotine/gtkgui/sdsettings.py:1874
 msgid "Updates"
 msgstr "Eguneraketak"
 
@@ -7619,8 +7626,8 @@ msgstr "Gaiaren botoia goiko barran"
 
 #: pynicotine/gtkgui/sdsettings.py:456
 msgid ""
-"Shows the sun and moon icon next to the gear to switch between light and "
-"dark with one click"
+"Shows the sun and moon icon next to the gear to switch between light and dark"
+" with one click"
 msgstr ""
 "Eguzkiaren eta ilargiaren ikonoa erakusten du engranajearen ondoan, argiaren "
 "eta ilunaren artean klik batekin aldatzeko"
@@ -7654,11 +7661,11 @@ msgstr "Zuri deskargatzeko gutxieneko fitxategiak"
 #: pynicotine/gtkgui/sdsettings.py:467
 msgid ""
 "Anyone who shares fewer can't download anything from you, and you have to "
-"meet it too to download (after the grace period). With 0, there's no "
-"minimum, as in Soulseek"
+"meet it too to download (after the grace period). With 0, there's no minimum,"
+" as in Soulseek"
 msgstr ""
-"Gutxiago partekatzen duenak ezin dizu ezer deskargatu, eta zuk ere bete "
-"behar duzu deskargatzeko (grazia-epearen ondoren). 0 jarrita ez dago "
+"Gutxiago partekatzen duenak ezin dizu ezer deskargatu, eta zuk ere bete behar"
+" duzu deskargatzeko (grazia-epearen ondoren). 0 jarrita ez dago "
 "gutxienekorik, Soulseek-en bezala"
 
 #: pynicotine/gtkgui/sdsettings.py:470
@@ -7802,8 +7809,8 @@ msgstr "Utzi Souldigger-en beste erabiltzaileei ni aurkitzen"
 
 #: pynicotine/gtkgui/sdsettings.py:512
 msgid ""
-"Adds the public interest “souldigger”. Without it, only the invisible mark "
-"is used"
+"Adds the public interest “souldigger”. Without it, only the invisible mark is"
+" used"
 msgstr ""
 "«souldigger» interes publikoa gehitzen du. Hori gabe, marka ikusezina "
 "bakarrik erabiltzen da"
@@ -7890,8 +7897,8 @@ msgstr "Galdetu karpeta handi bat deskargatu aurretik"
 
 #: pynicotine/gtkgui/sdsettings.py:543
 msgid ""
-"If a folder has more files than this, we ask you before starting and tell "
-"you its size"
+"If a folder has more files than this, we ask you before starting and tell you"
+" its size"
 msgstr ""
 "Karpeta batek hau baino fitxategi gehiago baditu, hasi aurretik galdetuko "
 "dizugu eta zenbat hartzen duen esango dizugu"
@@ -7912,8 +7919,8 @@ msgstr "Jakinarazi ilara batean gehiegi itxaroten badut"
 
 #: pynicotine/gtkgui/sdsettings.py:547
 msgid ""
-"We suggest looking for another source. We never change the source on our "
-"own: you decide"
+"We suggest looking for another source. We never change the source on our own:"
+" you decide"
 msgstr ""
 "Beste iturri bat bilatzea proposatzen dizugu. Ez dugu inoiz iturria gure "
 "kabuz aldatzen: zuk erabakitzen duzu"
@@ -7929,8 +7936,8 @@ msgstr "Saltatu zabor-fitxategiak karpeta bat deskargatzean"
 
 #: pynicotine/gtkgui/sdsettings.py:551
 msgid ""
-"Useless shortcuts and files created by Windows or macOS. Covers, .cue and ."
-"log files are still downloaded"
+"Useless shortcuts and files created by Windows or macOS. Covers, .cue and "
+".log files are still downloaded"
 msgstr ""
 "Windowsek edo macOSek sortutako lasterbide eta fitxategi alferrikakoak. "
 "Azalak eta .cue eta .log fitxategiak deskargatzen dira"
@@ -7958,8 +7965,8 @@ msgid ""
 "Tells you if a FLAC looks like a converted MP3 or if a file is cut short or "
 "can't be opened. It never deletes anything on its own"
 msgstr ""
-"Abisatzen dizu FLAC batek bihurtutako MP3 baten itxura badu edo fitxategi "
-"bat moztuta badago edo ezin bada ireki. Ez du inoiz ezer bere kabuz ezabatzen"
+"Abisatzen dizu FLAC batek bihurtutako MP3 baten itxura badu edo fitxategi bat"
+" moztuta badago edo ezin bada ireki. Ez du inoiz ezer bere kabuz ezabatzen"
 
 #: pynicotine/gtkgui/sdsettings.py:565
 msgid "Speed and queue"
@@ -7983,8 +7990,8 @@ msgstr "Ilararen ordena"
 
 #: pynicotine/gtkgui/sdsettings.py:571
 msgid ""
-"Who goes first when people are waiting. Soulseek's privileged users always "
-"go first"
+"Who goes first when people are waiting. Soulseek's privileged users always go"
+" first"
 msgstr ""
 "Nor doan lehenik jendea zain dagoenean. Soulseek-en erabiltzaile "
 "pribilegiatuak beti doaz lehenik"
@@ -8127,8 +8134,8 @@ msgstr "Zure taldeek ez dute ilara-mugarik"
 
 #: pynicotine/gtkgui/sdsettings.py:616
 msgid ""
-"People in your groups can queue as much as they want, without the maximum "
-"per user"
+"People in your groups can queue as much as they want, without the maximum per"
+" user"
 msgstr ""
 "Zure taldeetako pertsonek nahi beste jar dezakete ilaran, erabiltzaile "
 "bakoitzeko gehienezkorik gabe"
@@ -8149,7 +8156,7 @@ msgstr "Azken bilaketak bilaketa-barran idaztean agertzen dira"
 msgid "Clear the search history"
 msgstr "Garbitu bilaketa-historia"
 
-#: pynicotine/gtkgui/sdsettings.py:626 pynicotine/gtkgui/search.py:2594
+#: pynicotine/gtkgui/sdsettings.py:626 pynicotine/gtkgui/search.py:2569
 #: pynicotine/gtkgui/ui/search.ui:126
 msgid "Results"
 msgstr "Emaitzak"
@@ -8176,8 +8183,8 @@ msgid ""
 "as chips under the search bar; right-click one to remove it"
 msgstr ""
 "Bilaketa baten iragazkietatik gordeak, «Gorde iragazki azkar gisa» "
-"aukerarekin. Bilaketa-barraren azpian txip gisa agertzen dira; egin "
-"eskuineko klik batean kentzeko"
+"aukerarekin. Bilaketa-barraren azpian txip gisa agertzen dira; egin eskuineko"
+" klik batean kentzeko"
 
 #: pynicotine/gtkgui/sdsettings.py:634
 msgid "Delete all"
@@ -8299,8 +8306,8 @@ msgstr "Bidali itsatsitako testua lerroz lerro"
 
 #: pynicotine/gtkgui/sdsettings.py:678
 msgid ""
-"A text with several lines goes out as several messages (up to 4 in a room "
-"and 8 in private), instead of one long line"
+"A text with several lines goes out as several messages (up to 4 in a room and"
+" 8 in private), instead of one long line"
 msgstr ""
 "Hainbat lerroko testu bat hainbat mezutan bidaltzen da (4 arte gela batean "
 "eta 8 arte pribatuan), lerro luze bakar baten ordez"
@@ -8315,8 +8322,8 @@ msgstr "Irakurri gela publiko guztiak batera"
 
 #: pynicotine/gtkgui/sdsettings.py:685
 msgid ""
-"Adds “All public rooms” to your rooms: the messages of every room, as "
-"they're written. You can only read them"
+"Adds “All public rooms” to your rooms: the messages of every room, as they're"
+" written. You can only read them"
 msgstr ""
 "«Gela publiko guztiak» gehitzen die zure gelei: gela guztietako mezuak, "
 "idazten diren heinean. Irakurri bakarrik egin daitezke"
@@ -8327,10 +8334,10 @@ msgstr "Zer bidaltzen duen Souldigger-ek"
 
 #: pynicotine/gtkgui/sdsettings.py:691
 msgid ""
-"We don't collect anything about you. No usage statistics, no ads. What "
-"leaves your computer is what Soulseek needs, or what you ask for. Soulseek "
-"is not encrypted: the server and other users can see your username, your IP "
-"address and what you share."
+"We don't collect anything about you. No usage statistics, no ads. What leaves"
+" your computer is what Soulseek needs, or what you ask for. Soulseek is not "
+"encrypted: the server and other users can see your username, your IP address "
+"and what you share."
 msgstr ""
 "Ez dugu zuri buruzko ezer biltzen. Ez erabilera-estatistikarik, ez "
 "iragarkirik. Zure ordenagailutik ateratzen dena Soulseek-ek behar duena da, "
@@ -8402,8 +8409,8 @@ msgstr "Keinuka jarri ataza-barrako ikonoa"
 
 #: pynicotine/gtkgui/sdsettings.py:713
 msgid ""
-"When the window isn't in the foreground. In a busy room, “Everything” "
-"flashes very often"
+"When the window isn't in the foreground. In a busy room, “Everything” flashes"
+" very often"
 msgstr ""
 "Leihoa aurrealdean ez dagoenean. Mugimendu handiko gela batean, «Dena» "
 "aukerak oso maiz egiten du keinu"
@@ -8558,8 +8565,8 @@ msgstr "Egin babeskopia bat astero"
 
 #: pynicotine/gtkgui/sdsettings.py:768
 msgid ""
-"Saves your groups, the permissions you've given, wishes, bans and notes "
-"about users. Files and shares are not included"
+"Saves your groups, the permissions you've given, wishes, bans and notes about"
+" users. Files and shares are not included"
 msgstr ""
 "Zure taldeak, eman dituzun baimenak, nahiak, debekuak eta erabiltzaileei "
 "buruzko oharrak gordetzen ditu. Fitxategiak eta partekatutakoak ez daude "
@@ -8631,8 +8638,8 @@ msgid ""
 "If something fails, “Report an error” can add it"
 msgstr ""
 "Programak egiten duena bakarrik, inoiz ez txatak. 7 egun, eta ordenagailu "
-"honetan bakarrik. Zerbaitek huts egiten badu, «Jakinarazi errore bat» "
-"aukerak gehi dezake"
+"honetan bakarrik. Zerbaitek huts egiten badu, «Jakinarazi errore bat» aukerak"
+" gehi dezake"
 
 #: pynicotine/gtkgui/sdsettings.py:787
 msgid "Your data"
@@ -8710,14 +8717,14 @@ msgstr "Kredituak"
 #: pynicotine/gtkgui/sdsettings.py:813
 msgid ""
 "Souldigger wouldn't exist without the work of the people who made Nicotine+, "
-"and before it Nicotine and PySoulSeek, since 2002. The network was created "
-"by Nir Arbel in 2001. Souldigger is an independent fork of Nicotine+, not "
+"and before it Nicotine and PySoulSeek, since 2002. The network was created by"
+" Nir Arbel in 2001. Souldigger is an independent fork of Nicotine+, not "
 "related to the Nicotine+ team or to Soulseek, and neither of them endorses "
 "it."
 msgstr ""
-"Souldigger ez litzateke existituko Nicotine+ egin duten pertsonen lanik "
-"gabe, eta haren aurretik Nicotine eta PySoulSeek, 2002tik. Sarea Nir Arbelek "
-"sortu zuen 2001ean. Souldigger Nicotine+-en adarkatze independente bat da, "
+"Souldigger ez litzateke existituko Nicotine+ egin duten pertsonen lanik gabe,"
+" eta haren aurretik Nicotine eta PySoulSeek, 2002tik. Sarea Nir Arbelek sortu"
+" zuen 2001ean. Souldigger Nicotine+-en adarkatze independente bat da, "
 "Nicotine+ taldearekin edo Soulseek-ekin zerikusirik ez duena, eta horietako "
 "inork ez du babesten."
 
@@ -8731,8 +8738,8 @@ msgstr "Software librea · GPL 3.0 edo berriagoa"
 
 #: pynicotine/gtkgui/sdsettings.py:819
 msgid ""
-"You can use it, study it, change it and share it under this license. It "
-"comes as is, without any warranty"
+"You can use it, study it, change it and share it under this license. It comes"
+" as is, without any warranty"
 msgstr ""
 "Lizentzia honekin erabili, aztertu, aldatu eta parteka dezakezu. Dagoen "
 "bezala ematen da, inolako bermerik gabe"
@@ -8859,7 +8866,7 @@ msgid ""
 msgstr ""
 "Dena kontrolatu nahi dutenentzat. Ezer ukitzen ez baduzu, ondo dabil jada."
 
-#: pynicotine/gtkgui/sdsettings.py:938 pynicotine/gtkgui/sdsettings.py:1731
+#: pynicotine/gtkgui/sdsettings.py:938 pynicotine/gtkgui/sdsettings.py:1744
 msgid "Restore this section"
 msgstr "Leheneratu atal hau"
 
@@ -8921,12 +8928,12 @@ msgstr "Pertsonalizatua (%s)"
 msgid "Now: %(name)s. %(text)s"
 msgstr "Orain: %(name)s. %(text)s"
 
-#: pynicotine/gtkgui/sdsettings.py:1644
+#: pynicotine/gtkgui/sdsettings.py:1657
 #, python-format
 msgid "No option matches “%s”"
 msgstr "Ez dago «%s» bilaketarekin bat datorren aukerarik"
 
-#: pynicotine/gtkgui/sdsettings.py:1732
+#: pynicotine/gtkgui/sdsettings.py:1745
 #, python-format
 msgid ""
 "We'll restore the defaults in “%s”. Your data (groups, permissions, wishes "
@@ -8935,26 +8942,26 @@ msgstr ""
 "«%s» ataleko balio lehenetsiak leheneratuko ditugu. Zure datuak (taldeak, "
 "baimenak, nahiak eta oharrak) ez dira ukituko."
 
-#: pynicotine/gtkgui/sdsettings.py:1816
+#: pynicotine/gtkgui/sdsettings.py:1829
 msgid "Enter a new password for your Soulseek account:"
 msgstr "Idatzi pasahitz berri bat zure Soulseek konturako:"
 
-#: pynicotine/gtkgui/sdsettings.py:1854
+#: pynicotine/gtkgui/sdsettings.py:1867
 msgid "We couldn't ask GitHub. Check your connection and try again later."
 msgstr ""
 "Ezin izan diogu GitHub-i galdetu. Egiaztatu konexioa eta saiatu berriro "
 "geroago."
 
-#: pynicotine/gtkgui/sdsettings.py:1856
+#: pynicotine/gtkgui/sdsettings.py:1869
 #, python-format
 msgid ""
-"Souldigger %s is out. It doesn't install on its own: you'll find the "
-"download page in the bell."
+"Souldigger %s is out. It doesn't install on its own: you'll find the download"
+" page in the bell."
 msgstr ""
 "Souldigger %s argitaratu da. Ez da bere kabuz instalatzen: deskarga-orria "
 "kanpaian aurkituko duzu."
 
-#: pynicotine/gtkgui/sdsettings.py:1859
+#: pynicotine/gtkgui/sdsettings.py:1872
 msgid "You have the latest version."
 msgstr "Azken bertsioa duzu."
 
@@ -8995,9 +9002,9 @@ msgid ""
 "them. If you trust them, give them access to your locked items: just that "
 "person or a whole group."
 msgstr ""
-"Hitz egin jendearekin geletan, begiratu norbaitek partekatzen duen musika "
-"eta jarraitu. Haietaz fidatzen bazara, eman sarbidea giltzarrapoarekin "
-"dituzun gauzetara: pertsona horri bakarrik edo talde oso bati."
+"Hitz egin jendearekin geletan, begiratu norbaitek partekatzen duen musika eta"
+" jarraitu. Haietaz fidatzen bazara, eman sarbidea giltzarrapoarekin dituzun "
+"gauzetara: pertsona horri bakarrik edo talde oso bati."
 
 #: pynicotine/gtkgui/sdtour.py:39
 msgid ""
@@ -9057,10 +9064,6 @@ msgstr "Kopiatu erabiltzaile-izena"
 #: pynicotine/gtkgui/sdusers.py:170
 msgid "Gift privileges…"
 msgstr "Oparitu pribilegioak…"
-
-#: pynicotine/gtkgui/sdusers.py:269
-msgid "I follow"
-msgstr "Jarraitzen ditudanak"
 
 #: pynicotine/gtkgui/sdusers.py:270
 msgid "Suggestions"
@@ -9147,8 +9150,8 @@ msgstr "Oraindik ez dago iradokizunik"
 
 #: pynicotine/gtkgui/sdusers.py:630
 msgid ""
-"When someone you don't follow downloads a lot from you, they'll show up "
-"here, so you can follow them or thank them."
+"When someone you don't follow downloads a lot from you, they'll show up here,"
+" so you can follow them or thank them."
 msgstr ""
 "Jarraitzen ez duzun norbaitek asko deskargatzen dizunean, hemen agertuko da, "
 "jarraitu edo eskerrak eman diezazkiozun."
@@ -9385,8 +9388,8 @@ msgid ""
 "files. You have a month to get there."
 msgstr ""
 "Ez dago musikaz betetako zerbitzaririk: disko bakoitza partekatzea erabaki "
-"duen norbaiten ordenagailuan dago. Deskargatzeko, gutxienez %(min)s "
-"fitxategi partekatzeko eskatzen dizugu. Hilabete bat duzu hara iristeko."
+"duen norbaiten ordenagailuan dago. Deskargatzeko, gutxienez %(min)s fitxategi"
+" partekatzeko eskatzen dizugu. Hilabete bat duzu hara iristeko."
 
 #: pynicotine/gtkgui/sdwizard.py:431
 msgid ""
@@ -9432,13 +9435,12 @@ msgstr "Amaitzean Nire partekatutakoak irekiko dizugu."
 #: pynicotine/gtkgui/sdwizard.py:514
 #, python-format
 msgid ""
-"By default, people who share fewer than %(min)s files can't download "
-"anything from you. You can change it in Settings (with 0, it works like "
-"Soulseek)."
+"By default, people who share fewer than %(min)s files can't download anything"
+" from you. You can change it in Settings (with 0, it works like Soulseek)."
 msgstr ""
 "Lehenespenez, %(min)s fitxategi baino gutxiago partekatzen dituztenek ezin "
-"dizute ezer deskargatu. Ezarpenetan alda dezakezu (0 jarrita, Soulseek "
-"bezala dabil)."
+"dizute ezer deskargatu. Ezarpenetan alda dezakezu (0 jarrita, Soulseek bezala"
+" dabil)."
 
 #: pynicotine/gtkgui/sdwizard.py:518
 msgid ""
@@ -9476,8 +9478,8 @@ msgid ""
 "you don't want it, press “Start”."
 msgstr ""
 "Dena non dagoen erakutsiko dizugu burbuila txikiekin, bat pantailaren eremu "
-"bakoitzeko. 2 minutu inguru irauten du eta nahi duzunean salta dezakezu. "
-"Nahi ez baduzu, sakatu «Hasi»."
+"bakoitzeko. 2 minutu inguru irauten du eta nahi duzunean salta dezakezu. Nahi"
+" ez baduzu, sakatu «Hasi»."
 
 #: pynicotine/gtkgui/sdwizard.py:660
 msgid "Take the tour"
@@ -9540,11 +9542,11 @@ msgstr "Ataka itxita: jende gutxiagok deskargatu ahal izango du zuregandik."
 
 #: pynicotine/gtkgui/sdwizard.py:708
 msgid ""
-"You can still download. In Settings › Connection, you can try again or "
-"change it"
+"You can still download. In Settings › Connection, you can try again or change"
+" it"
 msgstr ""
-"Deskargatu dezakezu hala ere. Ezarpenak › Konexioa atalean berriro saiatu "
-"edo alda dezakezu"
+"Deskargatu dezakezu hala ere. Ezarpenak › Konexioa atalean berriro saiatu edo"
+" alda dezakezu"
 
 #: pynicotine/gtkgui/sdwizard.py:742 pynicotine/gtkgui/sdwizard.py:763
 msgid "We couldn't check the connection"
@@ -9581,27 +9583,27 @@ msgstr ""
 "%s erabiltzaile-izena ez da baliozkoa. Aukeratu beste bat: letrak (A-Z), "
 "zenbakiak eta zuriuneak bakarrik."
 
-#: pynicotine/gtkgui/search.py:90 pynicotine/gtkgui/userbrowse.py:2125
+#: pynicotine/gtkgui/search.py:91 pynicotine/gtkgui/userbrowse.py:2125
 msgid "_Everyone"
 msgstr "_Denak"
 
-#: pynicotine/gtkgui/search.py:91
+#: pynicotine/gtkgui/search.py:92
 msgid "_People I follow"
 msgstr "_Jarraitzen ditudan pertsonak"
 
-#: pynicotine/gtkgui/search.py:92
+#: pynicotine/gtkgui/search.py:93
 msgid "In a _room"
 msgstr "_Gela batean"
 
-#: pynicotine/gtkgui/search.py:93
+#: pynicotine/gtkgui/search.py:94
 msgid "A _user"
 msgstr "_Erabiltzaile bat"
 
-#: pynicotine/gtkgui/search.py:178 pynicotine/gtkgui/search.py:316
+#: pynicotine/gtkgui/search.py:179 pynicotine/gtkgui/search.py:317
 msgid "Discover"
 msgstr "Aurkitu"
 
-#: pynicotine/gtkgui/search.py:270 pynicotine/gtkgui/search.py:394
+#: pynicotine/gtkgui/search.py:271 pynicotine/gtkgui/search.py:397
 msgid "New Search"
 msgstr "Bilaketa berria"
 
@@ -9609,271 +9611,271 @@ msgstr "Bilaketa berria"
 msgid "Search term…"
 msgstr "Bilaketa-terminoa…"
 
-#: pynicotine/gtkgui/search.py:777 pynicotine/gtkgui/wishes.py:173
+#: pynicotine/gtkgui/search.py:752 pynicotine/gtkgui/wishes.py:175
 msgid "Wish"
 msgstr "Nahia"
 
-#: pynicotine/gtkgui/search.py:983 pynicotine/gtkgui/widgets/theme.py:561
+#: pynicotine/gtkgui/search.py:958 pynicotine/gtkgui/widgets/theme.py:564
 msgid "Private"
 msgstr "Pribatua"
 
-#: pynicotine/gtkgui/search.py:999 pynicotine/gtkgui/transfers.py:177
+#: pynicotine/gtkgui/search.py:974 pynicotine/gtkgui/transfers.py:177
 #: pynicotine/gtkgui/userbrowse.py:632
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:143
 msgid "File Type"
 msgstr "Fitxategi mota"
 
-#: pynicotine/gtkgui/search.py:1006 pynicotine/gtkgui/transfers.py:184
+#: pynicotine/gtkgui/search.py:981 pynicotine/gtkgui/transfers.py:184
 msgid "Filename"
 msgstr "Fitxategi-izena"
 
-#: pynicotine/gtkgui/search.py:1014 pynicotine/gtkgui/widgets/theme.py:562
-#: pynicotine/gtkgui/wishes.py:353
+#: pynicotine/gtkgui/search.py:989 pynicotine/gtkgui/widgets/theme.py:565
+#: pynicotine/gtkgui/wishes.py:355
 msgid "Downloading"
 msgstr "Deskargatzen"
 
-#: pynicotine/gtkgui/search.py:1028 pynicotine/gtkgui/transfers.py:192
+#: pynicotine/gtkgui/search.py:1003 pynicotine/gtkgui/transfers.py:192
 #: pynicotine/gtkgui/userbrowse.py:652
 #: pynicotine/gtkgui/ui/dialogs/fileproperties.ui:220
 msgid "Quality"
 msgstr "Kalitatea"
 
-#: pynicotine/gtkgui/search.py:1099 pynicotine/gtkgui/transfers.py:312
+#: pynicotine/gtkgui/search.py:1074 pynicotine/gtkgui/transfers.py:312
 msgid "Copy File Path"
 msgstr "Kopiatu fitxategiaren bidea"
 
-#: pynicotine/gtkgui/search.py:1100 pynicotine/gtkgui/transfers.py:313
+#: pynicotine/gtkgui/search.py:1075 pynicotine/gtkgui/transfers.py:313
 msgid "Copy File URL"
 msgstr "Kopiatu fitxategiaren URLa"
 
-#: pynicotine/gtkgui/search.py:1101 pynicotine/gtkgui/transfers.py:314
+#: pynicotine/gtkgui/search.py:1076 pynicotine/gtkgui/transfers.py:314
 msgid "Copy Folder URL"
 msgstr "Kopiatu karpetaren URLa"
 
-#: pynicotine/gtkgui/search.py:1114
+#: pynicotine/gtkgui/search.py:1089
 msgid "Browse their folders"
 msgstr "Arakatu haren karpetak"
 
-#: pynicotine/gtkgui/search.py:1129 pynicotine/gtkgui/transfers.py:400
+#: pynicotine/gtkgui/search.py:1104 pynicotine/gtkgui/transfers.py:400
 #: pynicotine/gtkgui/widgets/popupmenu.py:542
 msgid "View User _Profile"
 msgstr "Ikusi erabiltzailearen _profila"
 
-#: pynicotine/gtkgui/search.py:1130 pynicotine/gtkgui/transfers.py:401
+#: pynicotine/gtkgui/search.py:1105 pynicotine/gtkgui/transfers.py:401
 msgid "_Browse Folder"
 msgstr "_Arakatu karpeta"
 
-#: pynicotine/gtkgui/search.py:1133 pynicotine/gtkgui/transfers.py:405
+#: pynicotine/gtkgui/search.py:1108 pynicotine/gtkgui/transfers.py:405
 #: pynicotine/gtkgui/widgets/popupmenu.py:509
 msgid "User Actions"
 msgstr "Erabiltzailearen ekintzak"
 
-#: pynicotine/gtkgui/search.py:1139
+#: pynicotine/gtkgui/search.py:1114
 msgid "Search _Again"
 msgstr "Bilatu _berriro"
 
-#: pynicotine/gtkgui/search.py:1140
+#: pynicotine/gtkgui/search.py:1115
 msgid "Copy Search Term"
 msgstr "Kopiatu bilaketa-terminoa"
 
-#: pynicotine/gtkgui/search.py:1223 pynicotine/gtkgui/wishes.py:38
+#: pynicotine/gtkgui/search.py:1198 pynicotine/gtkgui/wishes.py:38
 msgid "FLAC"
 msgstr "FLAC"
 
-#: pynicotine/gtkgui/search.py:1224 pynicotine/gtkgui/search.py:1331
+#: pynicotine/gtkgui/search.py:1199 pynicotine/gtkgui/search.py:1306
 msgid "MP3 320"
 msgstr "MP3 320"
 
-#: pynicotine/gtkgui/search.py:1225 pynicotine/gtkgui/search.py:1354
+#: pynicotine/gtkgui/search.py:1200 pynicotine/gtkgui/search.py:1329
 msgid "Free slot"
 msgstr "Toki librea"
 
-#: pynicotine/gtkgui/search.py:1226 pynicotine/gtkgui/userbrowse.py:848
+#: pynicotine/gtkgui/search.py:1201 pynicotine/gtkgui/userbrowse.py:848
 msgid "Hide what I have"
 msgstr "Ezkutatu dagoeneko dudana"
 
-#: pynicotine/gtkgui/search.py:1227
+#: pynicotine/gtkgui/search.py:1202
 msgid "FLAC 24-bit"
 msgstr "FLAC 24 bit"
 
-#: pynicotine/gtkgui/search.py:1245
+#: pynicotine/gtkgui/search.py:1220
 msgid "Save as quick filter"
 msgstr "Gorde iragazki azkar gisa"
 
-#: pynicotine/gtkgui/search.py:1245
+#: pynicotine/gtkgui/search.py:1220
 msgid "Add a chip with these filters"
 msgstr "Gehitu iragazki hauekin txip bat"
 
-#: pynicotine/gtkgui/search.py:1338
+#: pynicotine/gtkgui/search.py:1313
 msgid "24-bit"
 msgstr "24 bit"
 
-#: pynicotine/gtkgui/search.py:1341
+#: pynicotine/gtkgui/search.py:1316
 #, python-format
 msgid "%s kbps"
 msgstr "%s kbps"
 
-#: pynicotine/gtkgui/search.py:1356
+#: pynicotine/gtkgui/search.py:1331
 msgid "Not mine"
 msgstr "Ez daukat"
 
-#: pynicotine/gtkgui/search.py:1374
+#: pynicotine/gtkgui/search.py:1349
 msgid "Right-click to remove"
 msgstr "Eskuineko klik kentzeko"
 
-#: pynicotine/gtkgui/search.py:1437
+#: pynicotine/gtkgui/search.py:1412
 msgid ""
 "What the other person's program says about the file. A FLAC can be an MP3 in "
 "disguise: when the download finishes, Souldigger can check it and mark it "
 "“FLAC checked” or “Suspicious FLAC”."
 msgstr ""
-"Beste pertsonaren programak fitxategiari buruz dioena. FLAC bat "
-"mozorrotutako MP3 bat izan daiteke: deskarga amaitzean, Souldigger-ek "
-"egiaztatu eta «FLAC egiaztatua» edo «FLAC susmagarria» marka dezake."
+"Beste pertsonaren programak fitxategiari buruz dioena. FLAC bat mozorrotutako"
+" MP3 bat izan daiteke: deskarga amaitzean, Souldigger-ek egiaztatu eta «FLAC "
+"egiaztatua» edo «FLAC susmagarria» marka dezake."
 
-#: pynicotine/gtkgui/search.py:1440
+#: pynicotine/gtkgui/search.py:1415
 msgid "Queue · Speed"
 msgstr "Ilara · abiadura"
 
-#: pynicotine/gtkgui/search.py:1482
+#: pynicotine/gtkgui/search.py:1457
 msgid "you banned them"
 msgstr "debekatu duzu"
 
-#: pynicotine/gtkgui/search.py:1533
+#: pynicotine/gtkgui/search.py:1508
 #, python-format
 msgid "shares %(num)s file"
 msgid_plural "shares %(num)s files"
 msgstr[0] "fitxategi %(num)s partekatzen du"
 msgstr[1] "%(num)s fitxategi partekatzen ditu"
 
-#: pynicotine/gtkgui/search.py:1538
+#: pynicotine/gtkgui/search.py:1513
 msgid "Free"
 msgstr "Librea"
 
-#: pynicotine/gtkgui/search.py:1538
+#: pynicotine/gtkgui/search.py:1513
 #, python-format
 msgid "%s queued"
 msgstr "%s ilaran"
 
-#: pynicotine/gtkgui/search.py:1568
+#: pynicotine/gtkgui/search.py:1543
 msgid "Clear Filters"
 msgstr "Garbitu iragazkiak"
 
-#: pynicotine/gtkgui/search.py:1571
+#: pynicotine/gtkgui/search.py:1546
 msgid "Restore Filters"
 msgstr "Leheneratu iragazkiak"
 
-#: pynicotine/gtkgui/search.py:1660
+#: pynicotine/gtkgui/search.py:1635
 msgid "Cannot search for files shared by other users, since you are offline"
 msgstr ""
 "Ezin duzu beste erabiltzaileek partekatutako fitxategirik bilatu, "
 "deskonektatuta zaudelako"
 
-#: pynicotine/gtkgui/search.py:1920
+#: pynicotine/gtkgui/search.py:1895
 msgid "Show 1 new result"
 msgstr "Erakutsi emaitza berri 1"
 
-#: pynicotine/gtkgui/search.py:1921
+#: pynicotine/gtkgui/search.py:1896
 #, python-format
 msgid "Show %(num)s new results"
 msgstr "Erakutsi %(num)s emaitza berri"
 
-#: pynicotine/gtkgui/search.py:2305 pynicotine/gtkgui/userbrowse.py:1968
+#: pynicotine/gtkgui/search.py:2280 pynicotine/gtkgui/userbrowse.py:1968
 msgid "you have it"
 msgstr "baduzu"
 
-#: pynicotine/gtkgui/search.py:2308
+#: pynicotine/gtkgui/search.py:2283
 msgid "↑ better quality"
 msgstr "↑ kalitate hobea"
 
-#: pynicotine/gtkgui/search.py:2325
+#: pynicotine/gtkgui/search.py:2300
 msgid "_Filters"
 msgstr "_Iragazkiak"
 
-#: pynicotine/gtkgui/search.py:2331
+#: pynicotine/gtkgui/search.py:2306
 #, python-format
 msgid "_Result Filters [%d]"
 msgstr "_Emaitzen iragazkiak [%d]"
 
-#: pynicotine/gtkgui/search.py:2333 pynicotine/gtkgui/ui/search.ui:206
+#: pynicotine/gtkgui/search.py:2308 pynicotine/gtkgui/ui/search.ui:206
 msgid "_Result Filters"
 msgstr "_Emaitzen iragazkiak"
 
-#: pynicotine/gtkgui/search.py:2344
+#: pynicotine/gtkgui/search.py:2319
 #, python-format
 msgid "%(num)s Filter Enabled"
 msgid_plural "%(num)s Filters Enabled"
 msgstr[0] "Iragazki %(num)s gaituta"
 msgstr[1] "%(num)s iragazki gaituta"
 
-#: pynicotine/gtkgui/search.py:2406
+#: pynicotine/gtkgui/search.py:2381
 msgid "Add Wi_sh"
 msgstr "Gehitu _nahia"
 
-#: pynicotine/gtkgui/search.py:2412
+#: pynicotine/gtkgui/search.py:2387
 msgid "Remove Wi_sh"
 msgstr "Kendu _nahia"
 
-#: pynicotine/gtkgui/search.py:2420
+#: pynicotine/gtkgui/search.py:2395
 msgid "In Wishes"
 msgstr "Nahi-zerrendan"
 
-#: pynicotine/gtkgui/search.py:2420
+#: pynicotine/gtkgui/search.py:2395
 msgid "Save as wish"
 msgstr "Gorde nahi gisa"
 
-#: pynicotine/gtkgui/search.py:2462
+#: pynicotine/gtkgui/search.py:2437
 msgid "Select all their results"
 msgstr "Hautatu haren emaitza guztiak"
 
-#: pynicotine/gtkgui/search.py:2463
+#: pynicotine/gtkgui/search.py:2438
 msgid "Select User's Results"
 msgstr "Hautatu erabiltzailearen emaitzak"
 
-#: pynicotine/gtkgui/search.py:2591
+#: pynicotine/gtkgui/search.py:2566
 #, python-format
 msgid "Total: %s"
 msgstr "Guztira: %s"
 
-#: pynicotine/gtkgui/search.py:2607
+#: pynicotine/gtkgui/search.py:2582
 #, python-format
 msgid "%(num)s result"
 msgid_plural "%(num)s results"
 msgstr[0] "Emaitza %(num)s"
 msgstr[1] "%(num)s emaitza"
 
-#: pynicotine/gtkgui/search.py:2610
+#: pynicotine/gtkgui/search.py:2585
 #, python-format
 msgid "%(num)s user"
 msgid_plural "%(num)s users"
 msgstr[0] "Erabiltzaile %(num)s"
 msgstr[1] "%(num)s erabiltzaile"
 
-#: pynicotine/gtkgui/search.py:2675
+#: pynicotine/gtkgui/search.py:2650
 msgid "Download _File"
 msgstr "Deskargatu _fitxategia"
 
-#: pynicotine/gtkgui/search.py:2675
+#: pynicotine/gtkgui/search.py:2650
 msgid "Download _Files"
 msgstr "Deskargatu _fitxategiak"
 
-#: pynicotine/gtkgui/search.py:2679 pynicotine/gtkgui/userbrowse.py:2033
+#: pynicotine/gtkgui/search.py:2654 pynicotine/gtkgui/userbrowse.py:2033
 msgid "Download File _To…"
 msgstr "Deskargatu fitxategia _hona…"
 
-#: pynicotine/gtkgui/search.py:2679 pynicotine/gtkgui/userbrowse.py:2033
+#: pynicotine/gtkgui/search.py:2654 pynicotine/gtkgui/userbrowse.py:2033
 msgid "Download Files _To…"
 msgstr "Deskargatu fitxategiak _hona…"
 
-#: pynicotine/gtkgui/search.py:2691
+#: pynicotine/gtkgui/search.py:2666
 msgid "_Download Folder…"
 msgstr "_Deskargatu karpeta…"
 
-#: pynicotine/gtkgui/search.py:2691
+#: pynicotine/gtkgui/search.py:2666
 msgid "_Download Folders…"
 msgstr "_Deskargatu karpetak…"
 
-#: pynicotine/gtkgui/search.py:2783 pynicotine/gtkgui/userbrowse.py:2083
+#: pynicotine/gtkgui/search.py:2758 pynicotine/gtkgui/userbrowse.py:2083
 msgid "Select Destination Folder for Files"
 msgstr "Hautatu fitxategien helburuko karpeta"
 
@@ -9905,7 +9907,7 @@ msgstr "Konexioa itxi da"
 msgid "Connection timeout"
 msgstr "Konexioaren denbora-muga"
 
-#: pynicotine/gtkgui/transfers.py:74 pynicotine/gtkgui/transfers.py:1480
+#: pynicotine/gtkgui/transfers.py:74 pynicotine/gtkgui/transfers.py:1481
 msgid "User logged off"
 msgstr "Erabiltzailea deskonektatu da"
 
@@ -9961,7 +9963,7 @@ msgstr "Bilatu fitxategiaren izena"
 msgid "Open folder"
 msgstr "Ireki karpeta"
 
-#: pynicotine/gtkgui/transfers.py:348 pynicotine/gtkgui/transfers.py:1960
+#: pynicotine/gtkgui/transfers.py:348 pynicotine/gtkgui/transfers.py:1961
 msgid "Try again"
 msgstr "Saiatu berriro"
 
@@ -10014,81 +10016,81 @@ msgstr "Fitxategi 1 kendu da"
 msgid "%(num)s files removed"
 msgstr "%(num)s fitxategi kendu dira"
 
-#: pynicotine/gtkgui/transfers.py:708
+#: pynicotine/gtkgui/transfers.py:709
 msgid "Search downloads"
 msgstr "Bilatu deskargetan"
 
-#: pynicotine/gtkgui/transfers.py:830
+#: pynicotine/gtkgui/transfers.py:831
 msgid "Incomplete albums"
 msgstr "Album osatugabeak"
 
-#: pynicotine/gtkgui/transfers.py:865
+#: pynicotine/gtkgui/transfers.py:866
 msgid "Find missing"
 msgstr "Bilatu falta direnak"
 
-#: pynicotine/gtkgui/transfers.py:924
+#: pynicotine/gtkgui/transfers.py:925
 #, python-format
 msgid "%(num)s albums"
 msgstr "%(num)s album"
 
-#: pynicotine/gtkgui/transfers.py:924
+#: pynicotine/gtkgui/transfers.py:925
 msgid "1 album"
 msgstr "Album 1"
 
-#: pynicotine/gtkgui/transfers.py:1063
+#: pynicotine/gtkgui/transfers.py:1064
 #, python-format
 msgid "Queue full · back at %s"
 msgstr "Ilara beteta · berriro ordu honetan: %s"
 
-#: pynicotine/gtkgui/transfers.py:1071
+#: pynicotine/gtkgui/transfers.py:1072
 msgid "Suspicious FLAC"
 msgstr "FLAC susmagarria"
 
-#: pynicotine/gtkgui/transfers.py:1074
+#: pynicotine/gtkgui/transfers.py:1075
 msgid "Broken file"
 msgstr "Fitxategi hondatua"
 
-#: pynicotine/gtkgui/transfers.py:1077
+#: pynicotine/gtkgui/transfers.py:1078
 msgid "Finished · FLAC checked"
 msgstr "Amaituta · FLAC egiaztatua"
 
-#: pynicotine/gtkgui/transfers.py:1271
+#: pynicotine/gtkgui/transfers.py:1272
 #, python-format
 msgid "%(finished)s of %(total)s · %(missing)s missing"
 msgstr "%(finished)s/%(total)s · %(missing)s falta"
 
-#: pynicotine/gtkgui/transfers.py:1274
+#: pynicotine/gtkgui/transfers.py:1275
 #, python-format
 msgid "%(finished)s of %(total)s · %(percent)s %%"
 msgstr "%(finished)s/%(total)s · %% %(percent)s"
 
-#: pynicotine/gtkgui/transfers.py:1282
+#: pynicotine/gtkgui/transfers.py:1283
 #, python-format
 msgid "about %s left"
 msgstr "%s inguru falta da"
 
-#: pynicotine/gtkgui/transfers.py:1815
+#: pynicotine/gtkgui/transfers.py:1816
 msgid "Select all their transfers"
 msgstr "Hautatu haren transferentzia guztiak"
 
-#: pynicotine/gtkgui/transfers.py:1816
+#: pynicotine/gtkgui/transfers.py:1817
 msgid "Select User's Transfers"
 msgstr "Hautatu erabiltzailearen transferentziak"
 
-#: pynicotine/gtkgui/transfers.py:1942 pynicotine/gtkgui/userbrowse.py:692
+#: pynicotine/gtkgui/transfers.py:1943 pynicotine/gtkgui/userbrowse.py:692
 msgid "_Open File"
 msgstr "_Ireki fitxategia"
 
-#: pynicotine/gtkgui/transfers.py:1942
+#: pynicotine/gtkgui/transfers.py:1943
 msgid "_Open Files"
 msgstr "_Ireki fitxategiak"
 
-#: pynicotine/gtkgui/transfers.py:1976
+#: pynicotine/gtkgui/transfers.py:1977
 #, python-format
 msgid "%(username)s (%(status)s)"
 msgstr "%(username)s (%(status)s)"
 
-#: pynicotine/gtkgui/transfers.py:1976
+#: pynicotine/gtkgui/transfers.py:1977
 msgid "Buddy"
 msgstr "Laguna"
 
@@ -10375,8 +10377,8 @@ msgstr "Utzi erabiltzailea ezikusteari"
 msgid "Ignore User"
 msgstr "Ezikusi erabiltzailea"
 
-#: pynicotine/gtkgui/userinfo.py:649 pynicotine/gtkgui/wishes.py:554
-#: pynicotine/gtkgui/wishes.py:688
+#: pynicotine/gtkgui/userinfo.py:649 pynicotine/gtkgui/wishes.py:556
+#: pynicotine/gtkgui/wishes.py:690
 msgid "Yes"
 msgstr "Bai"
 
@@ -10417,17 +10419,17 @@ msgstr "%(days)s egun geratzen dira"
 msgid "Gift Privileges"
 msgstr "Oparitu pribilegioak"
 
-#: pynicotine/gtkgui/widgets/columnview.py:1482
+#: pynicotine/gtkgui/widgets/columnview.py:1488
 #, python-format
 msgid "%(bits)s-bit · %(rate)s kHz"
 msgstr "%(bits)s bit · %(rate)s kHz"
 
-#: pynicotine/gtkgui/widgets/columnview.py:1488
+#: pynicotine/gtkgui/widgets/columnview.py:1494
 #, python-format
 msgid "~%(bitrate)s kbps · VBR"
 msgstr "~%(bitrate)s kbps · VBR"
 
-#: pynicotine/gtkgui/widgets/columnview.py:1490
+#: pynicotine/gtkgui/widgets/columnview.py:1496
 #, python-format
 msgid "%(bitrate)s kbps"
 msgstr "%(bitrate)s kbps"
@@ -10440,7 +10442,7 @@ msgstr "_Baztertu"
 msgid "_Yes"
 msgstr "_Bai"
 
-#: pynicotine/gtkgui/widgets/dialogs.py:590 pynicotine/gtkgui/wishes.py:767
+#: pynicotine/gtkgui/widgets/dialogs.py:590 pynicotine/gtkgui/wishes.py:769
 #: pynicotine/gtkgui/ui/dialogs/preferences.ui:27
 msgid "_OK"
 msgstr "_Ados"
@@ -10609,12 +10611,12 @@ msgstr ""
 #: pynicotine/gtkgui/widgets/popupmenu.py:747
 #, python-format
 msgid ""
-"%(num)s files are in %(user)s's queue. They'll get them if their program "
-"lets you send them files: in Souldigger, if you're in one of their groups."
+"%(num)s files are in %(user)s's queue. They'll get them if their program lets"
+" you send them files: in Souldigger, if you're in one of their groups."
 msgstr ""
 "%(num)s fitxategi daude %(user)s erabiltzailearen ilaran. Jasoko ditu haren "
-"programak fitxategiak bidaltzen uzten badizu: Souldigger-en, haren "
-"taldeetako batean bazaude."
+"programak fitxategiak bidaltzen uzten badizu: Souldigger-en, haren taldeetako"
+" batean bazaude."
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:752
 #, python-format
@@ -10641,8 +10643,8 @@ msgid ""
 "You have no privilege days to gift. You get them by making a donation to "
 "Soulseek: Settings › About › Become privileged."
 msgstr ""
-"Ez duzu oparitzeko pribilegio-egunik. Soulseek-i dohaintza bat eginez "
-"lortzen dira: Ezarpenak › Honi buruz › Egin zaitez pribilegiatu."
+"Ez duzu oparitzeko pribilegio-egunik. Soulseek-i dohaintza bat eginez lortzen"
+" dira: Ezarpenak › Honi buruz › Egin zaitez pribilegiatu."
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:789
 #, python-format
@@ -10755,43 +10757,43 @@ msgstr "Mezu automatikoa"
 msgid "--- old messages above ---"
 msgstr "--- mezu zaharrak goian ---"
 
-#: pynicotine/gtkgui/widgets/theme.py:565
+#: pynicotine/gtkgui/widgets/theme.py:568
 msgid "Executable"
 msgstr "Exekutagarria"
 
-#: pynicotine/gtkgui/widgets/theme.py:566
+#: pynicotine/gtkgui/widgets/theme.py:569
 msgid "Audio"
 msgstr "Audioa"
 
-#: pynicotine/gtkgui/widgets/theme.py:567
+#: pynicotine/gtkgui/widgets/theme.py:570
 msgid "Image"
 msgstr "Irudia"
 
-#: pynicotine/gtkgui/widgets/theme.py:568
+#: pynicotine/gtkgui/widgets/theme.py:571
 msgid "Archive"
 msgstr "Artxiboa"
 
-#: pynicotine/gtkgui/widgets/theme.py:569 pynicotine/pluginsystem.py:971
+#: pynicotine/gtkgui/widgets/theme.py:572 pynicotine/pluginsystem.py:971
 msgid "Miscellaneous"
 msgstr "Denetarik"
 
-#: pynicotine/gtkgui/widgets/theme.py:570
+#: pynicotine/gtkgui/widgets/theme.py:573
 msgid "Video"
 msgstr "Bideoa"
 
-#: pynicotine/gtkgui/widgets/theme.py:571
+#: pynicotine/gtkgui/widgets/theme.py:574
 msgid "Document"
 msgstr "Dokumentua"
 
-#: pynicotine/gtkgui/widgets/theme.py:572
+#: pynicotine/gtkgui/widgets/theme.py:575
 msgid "Text"
 msgstr "Testua"
 
-#: pynicotine/gtkgui/widgets/theme.py:575
+#: pynicotine/gtkgui/widgets/theme.py:578
 msgid "Unreadable Folder"
 msgstr "Karpeta irakurtezina"
 
-#: pynicotine/gtkgui/widgets/theme.py:682
+#: pynicotine/gtkgui/widgets/theme.py:685
 #, python-format
 msgid "Error loading custom icon %(path)s: %(error)s"
 msgstr "Errorea %(path)s ikono pertsonalizatua kargatzean: %(error)s"
@@ -10875,7 +10877,7 @@ msgstr "Aurkitua"
 msgid "Downloaded"
 msgstr "Deskargatua"
 
-#: pynicotine/gtkgui/wishes.py:47 pynicotine/gtkgui/wishes.py:440
+#: pynicotine/gtkgui/wishes.py:47 pynicotine/gtkgui/wishes.py:442
 msgid "Discarded"
 msgstr "Baztertuak"
 
@@ -10883,103 +10885,103 @@ msgstr "Baztertuak"
 msgid "just now"
 msgstr "oraintxe"
 
-#: pynicotine/gtkgui/wishes.py:113
+#: pynicotine/gtkgui/wishes.py:114
 msgid "New wish: artist, album or song"
 msgstr "Nahi berria: artista, albuma edo abestia"
 
-#: pynicotine/gtkgui/wishes.py:131
+#: pynicotine/gtkgui/wishes.py:132
 msgid "Import Wishes…"
 msgstr "Inportatu nahiak…"
 
-#: pynicotine/gtkgui/wishes.py:132
+#: pynicotine/gtkgui/wishes.py:133
 msgid "Export Wishes…"
 msgstr "Esportatu nahiak…"
 
-#: pynicotine/gtkgui/wishes.py:154
+#: pynicotine/gtkgui/wishes.py:156
 msgid "Search your wishes"
 msgstr "Bilatu zure nahietan"
 
-#: pynicotine/gtkgui/wishes.py:173 pynicotine/gtkgui/wishes.py:541
+#: pynicotine/gtkgui/wishes.py:175 pynicotine/gtkgui/wishes.py:543
 msgid "Minimum quality"
 msgstr "Gutxieneko kalitatea"
 
-#: pynicotine/gtkgui/wishes.py:173
+#: pynicotine/gtkgui/wishes.py:175
 msgid "Download automatically"
 msgstr "Deskargatu automatikoki"
 
-#: pynicotine/gtkgui/wishes.py:196
+#: pynicotine/gtkgui/wishes.py:198
 msgid ""
-"We search for your wishes again every few minutes, even when you're away "
-"from the computer. Those we haven't found in 3 months, once a day."
+"We search for your wishes again every few minutes, even when you're away from"
+" the computer. Those we haven't found in 3 months, once a day."
 msgstr ""
 "Zure nahiak minutu gutxiro bilatzen ditugu berriro, ordenagailuaren aurrean "
 "ez zaudenean ere. 3 hilabetean aurkitu ez ditugunak, egunean behin."
 
-#: pynicotine/gtkgui/wishes.py:198
+#: pynicotine/gtkgui/wishes.py:200
 msgid "If the switch is off, we ask you before downloading."
 msgstr "Etengailua desaktibatuta badago, deskargatu aurretik galdetuko dizugu."
 
-#: pynicotine/gtkgui/wishes.py:225
+#: pynicotine/gtkgui/wishes.py:227
 msgid "Format"
 msgstr "Formatua"
 
-#: pynicotine/gtkgui/wishes.py:244
+#: pynicotine/gtkgui/wishes.py:246
 msgid "Search now"
 msgstr "Bilatu orain"
 
-#: pynicotine/gtkgui/wishes.py:246 pynicotine/gtkgui/wishes.py:611
+#: pynicotine/gtkgui/wishes.py:248 pynicotine/gtkgui/wishes.py:613
 msgid "Discard"
 msgstr "Baztertu"
 
-#: pynicotine/gtkgui/wishes.py:248
+#: pynicotine/gtkgui/wishes.py:250
 msgid "Remove wish"
 msgstr "Kendu nahia"
 
-#: pynicotine/gtkgui/wishes.py:278
+#: pynicotine/gtkgui/wishes.py:280
 msgid "Add your first wish"
 msgstr "Gehitu zure lehen nahia"
 
-#: pynicotine/gtkgui/wishes.py:339
+#: pynicotine/gtkgui/wishes.py:341
 msgid "Slow · once a day"
 msgstr "Motela · egunean behin"
 
-#: pynicotine/gtkgui/wishes.py:342
+#: pynicotine/gtkgui/wishes.py:344
 #, python-format
 msgid "Searching · %s"
 msgstr "Bilatzen · %s"
 
-#: pynicotine/gtkgui/wishes.py:344
+#: pynicotine/gtkgui/wishes.py:346
 msgid "Waiting to search"
 msgstr "Bilatzeko zain"
 
-#: pynicotine/gtkgui/wishes.py:351
+#: pynicotine/gtkgui/wishes.py:353
 #, python-format
 msgid "Downloading · %s %%"
 msgstr "Deskargatzen · %% %s"
 
-#: pynicotine/gtkgui/wishes.py:359
+#: pynicotine/gtkgui/wishes.py:361
 msgid "Search again to see who has it"
 msgstr "Bilatu berriro nork duen ikusteko"
 
-#: pynicotine/gtkgui/wishes.py:368
+#: pynicotine/gtkgui/wishes.py:370
 #, python-format
 msgid "Downloaded %s"
 msgstr "Deskargatua %s"
 
-#: pynicotine/gtkgui/wishes.py:370
+#: pynicotine/gtkgui/wishes.py:372
 #, python-format
 msgid "Discarded by you %s"
 msgstr "Zuk baztertua %s"
 
-#: pynicotine/gtkgui/wishes.py:379
+#: pynicotine/gtkgui/wishes.py:381
 msgid ""
 "We haven't found it in 3 months, and now we search for it once a day. If you "
 "want to search for it right now, press “Search now”."
 msgstr ""
-"Ez dugu 3 hilabetean aurkitu, eta orain egunean behin bilatzen dugu. "
-"Oraintxe bilatu nahi baduzu, sakatu «Bilatu orain»."
+"Ez dugu 3 hilabetean aurkitu, eta orain egunean behin bilatzen dugu. Oraintxe"
+" bilatu nahi baduzu, sakatu «Bilatu orain»."
 
-#: pynicotine/gtkgui/wishes.py:383
+#: pynicotine/gtkgui/wishes.py:385
 msgid ""
 "Nobody online has it right now. We'll keep trying and, when it shows up, "
 "we'll download it automatically."
@@ -10987,7 +10989,7 @@ msgstr ""
 "Une honetan konektatuta dagoen inork ez du. Saiatzen jarraituko dugu eta, "
 "agertzen denean, automatikoki deskargatuko dugu."
 
-#: pynicotine/gtkgui/wishes.py:386
+#: pynicotine/gtkgui/wishes.py:388
 msgid ""
 "Nobody online has it right now. We'll keep trying and let you know when it "
 "shows up."
@@ -10995,32 +10997,32 @@ msgstr ""
 "Une honetan konektatuta dagoen inork ez du. Saiatzen jarraituko dugu eta "
 "agertzen denean abisatuko dizugu."
 
-#: pynicotine/gtkgui/wishes.py:390
+#: pynicotine/gtkgui/wishes.py:392
 #, python-format
 msgid "%s has it. It's downloading, and you'll find it in Transfers."
 msgstr ""
 "%s erabiltzaileak dauka. Deskargatzen ari da, eta Transferentziak atalean "
 "aurkituko duzu."
 
-#: pynicotine/gtkgui/wishes.py:393
+#: pynicotine/gtkgui/wishes.py:395
 msgid "We found it earlier. Press “Search now” to see who has it now."
 msgstr ""
 "Lehenago aurkitu genuen. Sakatu «Bilatu orain» orain nork duen ikusteko."
 
-#: pynicotine/gtkgui/wishes.py:396
+#: pynicotine/gtkgui/wishes.py:398
 msgid "It's only available locked. You can ask for access with a message."
 msgstr ""
 "Giltzarrapoarekin bakarrik dago eskuragarri. Sarbidea eska dezakezu mezu "
 "batekin."
 
-#: pynicotine/gtkgui/wishes.py:399
+#: pynicotine/gtkgui/wishes.py:401
 #, python-format
 msgid "%s user has it."
 msgid_plural "%s users have it."
 msgstr[0] "%s erabiltzailek dauka."
 msgstr[1] "%s erabiltzailek daukate."
 
-#: pynicotine/gtkgui/wishes.py:402
+#: pynicotine/gtkgui/wishes.py:404
 msgid ""
 "Since “Download automatically” is off, we'll wait for you to choose where to "
 "download it from."
@@ -11028,42 +11030,42 @@ msgstr ""
 "«Deskargatu automatikoki» desaktibatuta dagoenez, nondik deskargatu aukeratu "
 "arte itxarongo dugu."
 
-#: pynicotine/gtkgui/wishes.py:408
+#: pynicotine/gtkgui/wishes.py:410
 msgid ""
-"It's already downloaded. If you remove it from the list, we won't look for "
-"it again."
+"It's already downloaded. If you remove it from the list, we won't look for it"
+" again."
 msgstr ""
 "Deskargatuta dago jada. Zerrendatik kentzen baduzu, ez dugu berriro bilatuko."
 
-#: pynicotine/gtkgui/wishes.py:410
+#: pynicotine/gtkgui/wishes.py:412
 msgid ""
 "You discarded it: we're no longer looking for it. If you turn it back on, "
 "we'll look for it again."
 msgstr ""
-"Baztertu egin duzu: ez dugu bilatzen jada. Berriro aktibatzen baduzu, "
-"berriro bilatuko dugu."
+"Baztertu egin duzu: ez dugu bilatzen jada. Berriro aktibatzen baduzu, berriro"
+" bilatuko dugu."
 
-#: pynicotine/gtkgui/wishes.py:439
+#: pynicotine/gtkgui/wishes.py:441
 msgid "Active"
 msgstr "Aktiboak"
 
-#: pynicotine/gtkgui/wishes.py:439
+#: pynicotine/gtkgui/wishes.py:441
 msgid "Pending Wishes"
 msgstr "Zain dauden nahiak"
 
-#: pynicotine/gtkgui/wishes.py:439
+#: pynicotine/gtkgui/wishes.py:441
 msgid "Found Wishes"
 msgstr "Aurkitutako nahiak"
 
-#: pynicotine/gtkgui/wishes.py:440
+#: pynicotine/gtkgui/wishes.py:442
 msgid "Archive: Downloaded"
 msgstr "Artxiboa: deskargatuak"
 
-#: pynicotine/gtkgui/wishes.py:493
+#: pynicotine/gtkgui/wishes.py:495
 msgid "Your wishlist is empty"
 msgstr "Zure Nahi-zerrenda hutsik dago"
 
-#: pynicotine/gtkgui/wishes.py:494
+#: pynicotine/gtkgui/wishes.py:496
 msgid ""
 "Add the records you can't find. We'll look for them every few minutes, even "
 "when you're away from the computer, and let you know when they show up."
@@ -11072,89 +11074,89 @@ msgstr ""
 "ordenagailuaren aurrean ez zaudenean ere, eta agertzen direnean abisatuko "
 "dizugu."
 
-#: pynicotine/gtkgui/wishes.py:499
+#: pynicotine/gtkgui/wishes.py:501
 #, python-format
 msgid "No wish matches “%s”"
 msgstr "Ez dago «%s» bilaketarekin bat datorren nahirik"
 
-#: pynicotine/gtkgui/wishes.py:505
+#: pynicotine/gtkgui/wishes.py:507
 msgid "When a wish is downloaded, it moves to the archive automatically."
 msgstr "Nahi bat deskargatzen denean, artxibora eramaten da automatikoki."
 
-#: pynicotine/gtkgui/wishes.py:554 pynicotine/gtkgui/wishes.py:688
+#: pynicotine/gtkgui/wishes.py:556 pynicotine/gtkgui/wishes.py:690
 msgid "No, ask me"
 msgstr "Ez, galdetu niri"
 
-#: pynicotine/gtkgui/wishes.py:599
+#: pynicotine/gtkgui/wishes.py:601
 #, python-format
 msgid "Minimum quality: %s"
 msgstr "Gutxieneko kalitatea: %s"
 
-#: pynicotine/gtkgui/wishes.py:611
+#: pynicotine/gtkgui/wishes.py:613
 msgid "Look for it again"
 msgstr "Bilatu berriro"
 
-#: pynicotine/gtkgui/wishes.py:621
+#: pynicotine/gtkgui/wishes.py:623
 msgid "locked"
 msgstr "giltzarrapoarekin"
 
-#: pynicotine/gtkgui/wishes.py:623
+#: pynicotine/gtkgui/wishes.py:625
 msgid "free"
 msgstr "librea"
 
-#: pynicotine/gtkgui/wishes.py:625
+#: pynicotine/gtkgui/wishes.py:627
 #, python-format
 msgid "%s in queue"
 msgstr "%s ilaran"
 
-#: pynicotine/gtkgui/wishes.py:740 pynicotine/gtkgui/wishes.py:765
-#: pynicotine/gtkgui/wishes.py:781
+#: pynicotine/gtkgui/wishes.py:742 pynicotine/gtkgui/wishes.py:767
+#: pynicotine/gtkgui/wishes.py:783
 msgid "Import Wishes"
 msgstr "Inportatu nahiak"
 
-#: pynicotine/gtkgui/wishes.py:756
+#: pynicotine/gtkgui/wishes.py:758
 #, python-format
 msgid "Cannot read %(path)s: %(error)s"
 msgstr "Ezin da irakurri %(path)s: %(error)s"
 
-#: pynicotine/gtkgui/wishes.py:766
+#: pynicotine/gtkgui/wishes.py:768
 #, python-format
 msgid "%s has no new wishes."
 msgstr "%s fitxategian ez dago nahi berririk."
 
-#: pynicotine/gtkgui/wishes.py:772
+#: pynicotine/gtkgui/wishes.py:774
 #, python-format
 msgid "%(file)s · %(num)s wish"
 msgid_plural "%(file)s · %(num)s wishes"
 msgstr[0] "%(file)s · nahi %(num)s"
 msgstr[1] "%(file)s · %(num)s nahi"
 
-#: pynicotine/gtkgui/wishes.py:776
+#: pynicotine/gtkgui/wishes.py:778
 #, python-format
 msgid "%s is already on your list."
 msgid_plural "%s are already on your list."
 msgstr[0] "%s zure zerrendan dago jada."
 msgstr[1] "%s zure zerrendan daude jada."
 
-#: pynicotine/gtkgui/wishes.py:783
+#: pynicotine/gtkgui/wishes.py:785
 msgid ""
 "We don't connect to Discogs: we only read the CSV file you exported from it."
 msgstr ""
 "Ez gara Discogs-era konektatzen: handik esportatu duzun CSV fitxategia "
 "bakarrik irakurtzen dugu."
 
-#: pynicotine/gtkgui/wishes.py:785
+#: pynicotine/gtkgui/wishes.py:787
 msgid "“Download automatically” for all imported wishes"
 msgstr "«Deskargatu automatikoki» inportatutako nahi guztietarako"
 
-#: pynicotine/gtkgui/wishes.py:788
+#: pynicotine/gtkgui/wishes.py:790
 #, python-format
 msgid "Add %s wish"
 msgid_plural "Add %s Wishes"
 msgstr[0] "Gehitu nahi %s"
 msgstr[1] "Gehitu %s nahi"
 
-#: pynicotine/gtkgui/wishes.py:805
+#: pynicotine/gtkgui/wishes.py:807
 msgid "Export Wishes"
 msgstr "Esportatu nahiak"
 
@@ -11197,9 +11199,8 @@ msgstr "Pasahitza: "
 #: pynicotine/headless/application.py:103
 #: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:189
 msgid ""
-"To create a new Soulseek account, fill in your desired username and "
-"password. If you already have an account, fill in your existing login "
-"details."
+"To create a new Soulseek account, fill in your desired username and password."
+" If you already have an account, fill in your existing login details."
 msgstr ""
 "Soulseek kontu berri bat sortzeko, bete nahi duzun erabiltzaile-izena eta "
 "pasahitza. Kontu bat baduzu jada, bete zure saio-hasierako datuak."
@@ -12696,8 +12697,8 @@ msgid ""
 "Unknown command: %(command)s. Type %(help_command)s to list available "
 "commands."
 msgstr ""
-"Komando ezezaguna: %(command)s. Idatzi %(help_command)s komando "
-"erabilgarriak zerrendatzeko."
+"Komando ezezaguna: %(command)s. Idatzi %(help_command)s komando erabilgarriak"
+" zerrendatzeko."
 
 #: pynicotine/portmapper.py:535 pynicotine/portmapper.py:658
 msgid "No UPnP devices found"
@@ -12714,8 +12715,8 @@ msgstr ""
 #: pynicotine/portmapper.py:666
 #, python-format
 msgid ""
-"%(protocol)s: External port %(external_port)s successfully forwarded to "
-"local IP address %(ip_address)s port %(local_port)s"
+"%(protocol)s: External port %(external_port)s successfully forwarded to local"
+" IP address %(ip_address)s port %(local_port)s"
 msgstr ""
 "%(protocol)s: %(external_port)s kanpoko ataka behar bezala birbideratu da "
 "%(ip_address)s IP helbide lokaleko %(local_port)s atakara"
@@ -12759,8 +12760,8 @@ msgstr ""
 #, python-format
 msgid ""
 "The room you are trying to enter (%(room)s) is moderated. Please contact one "
-"of these moderators if you are interested in being added to the room's "
-"member list:"
+"of these moderators if you are interested in being added to the room's member"
+" list:"
 msgstr ""
 "Sartzen saiatzen ari zaren gela (%(room)s) moderatua da. Gelako kideen "
 "zerrendan sartu nahi baduzu, jarri harremanetan moderatzaile hauetako "
@@ -12975,8 +12976,7 @@ msgstr[1] ""
 #: pynicotine/search.py:1198
 #, python-format
 msgid "User %(user)s is searching for \"%(query)s\", found %(num)s result"
-msgid_plural ""
-"User %(user)s is searching for \"%(query)s\", found %(num)s results"
+msgid_plural "User %(user)s is searching for \"%(query)s\", found %(num)s results"
 msgstr[0] ""
 "%(user)s erabiltzailea «%(query)s» bilatzen ari da, emaitza %(num)s aurkitu "
 "da"
@@ -13041,8 +13041,8 @@ msgstr ""
 #, python-format
 msgid "Rescan aborted due to unavailable shares: %s"
 msgstr ""
-"Berriro eskaneatzea bertan behera utzi da partekatutako batzuk erabilgarri "
-"ez daudelako: %s"
+"Berriro eskaneatzea bertan behera utzi da partekatutako batzuk erabilgarri ez"
+" daudelako: %s"
 
 #: pynicotine/shares.py:1803
 #, python-format
@@ -13829,9 +13829,9 @@ msgid ""
 "search, it can only narrow it down. To broaden or change your search terms, "
 "perform a new search."
 msgstr ""
-"Izenak dioen bezala, bilaketa-emaitzen iragazki batek ezin du zure "
-"jatorrizko bilaketa zabaldu, murriztu baino ez. Bilaketa-terminoak "
-"zabaltzeko edo aldatzeko, egin bilaketa berri bat."
+"Izenak dioen bezala, bilaketa-emaitzen iragazki batek ezin du zure jatorrizko"
+" bilaketa zabaldu, murriztu baino ez. Bilaketa-terminoak zabaltzeko edo "
+"aldatzeko, egin bilaketa berri bat."
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:61
 msgid "Result Filter Usage"
@@ -13882,22 +13882,18 @@ msgstr "Fitxategiak haien luzapenaren arabera iragazten ditu."
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:164
 msgid ""
-"Multiple file extensions can be specified, which in turn will reveal more "
-"from the list of results. Example:\n"
+"Multiple file extensions can be specified, which in turn will reveal more from the list of results. Example:\n"
 "    flac wav ape"
 msgstr ""
-"Hainbat fitxategi-luzapen zehaztu daitezke, eta horrela emaitza gehiago "
-"agertuko dira. Adibidea:\n"
+"Hainbat fitxategi-luzapen zehaztu daitezke, eta horrela emaitza gehiago agertuko dira. Adibidea:\n"
 "    flac wav ape"
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:175
 msgid ""
-"It is also possible to invert the filter, specifying file extensions you "
-"don't want in your results with an exclamation mark! Example:\n"
+"It is also possible to invert the filter, specifying file extensions you don't want in your results with an exclamation mark! Example:\n"
 "    !mp3 !jpg"
 msgstr ""
-"Iragazkia alderantzikatu ere egin daiteke, emaitzetan nahi ez dituzun "
-"luzapenak harridura-ikur batekin zehaztuta! Adibidea:\n"
+"Iragazkia alderantzikatu ere egin daiteke, emaitzetan nahi ez dituzun luzapenak harridura-ikur batekin zehaztuta! Adibidea:\n"
 "    !mp3 !jpg"
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:186
@@ -13913,17 +13909,15 @@ msgid ""
 "By default, the unit used is bytes (B) and files greater than or equal to "
 "(>=) the value will be matched."
 msgstr ""
-"Lehenespenez, unitatea bytea (B) da, eta balioa bezain handiak edo "
-"handiagoak (>=) diren fitxategiak hartzen dira."
+"Lehenespenez, unitatea bytea (B) da, eta balioa bezain handiak edo handiagoak"
+" (>=) diren fitxategiak hartzen dira."
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:222
 msgid ""
-"Append b, k, m, or g (alternatively kib, mib, or gib) to specify byte, "
-"kibibyte, mebibyte, or gibibyte units:\n"
+"Append b, k, m, or g (alternatively kib, mib, or gib) to specify byte, kibibyte, mebibyte, or gibibyte units:\n"
 "    20m to show files larger than 20 MiB (mebibytes)."
 msgstr ""
-"Gehitu b, k, m edo g (edo kib, mib edo gib) byte, kibibyte, mebibyte edo "
-"gibibyte unitateak zehazteko:\n"
+"Gehitu b, k, m edo g (edo kib, mib edo gib) byte, kibibyte, mebibyte edo gibibyte unitateak zehazteko:\n"
 "    20m 20 MiB (mebibyte) baino handiagoak diren fitxategiak erakusteko."
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:233
@@ -13944,15 +13938,11 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:255
 msgid ""
-"Prepend < or > to find files smaller/larger than the given value. Use a "
-"space between each condition to include a range:\n"
+"Prepend < or > to find files smaller/larger than the given value. Use a space between each condition to include a range:\n"
 "    >10.5m <1g to show files larger than 10.5 MiB, but smaller than 1 GiB."
 msgstr ""
-"Jarri < edo > emandako balioa baino txikiagoak/handiagoak diren fitxategiak "
-"aurkitzeko. Utzi zuriune bat baldintza bakoitzaren artean tarte bat "
-"zehazteko:\n"
-"    >10.5m <1g 10,5 MiB baino handiagoak baina 1 GiB baino txikiagoak diren "
-"fitxategiak erakusteko."
+"Jarri < edo > emandako balioa baino txikiagoak/handiagoak diren fitxategiak aurkitzeko. Utzi zuriune bat baldintza bakoitzaren artean tarte bat zehazteko:\n"
+"    >10.5m <1g 10,5 MiB baino handiagoak baina 1 GiB baino txikiagoak diren fitxategiak erakusteko."
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:266
 msgid ""
@@ -13976,15 +13966,10 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:314
 msgid ""
-"Like File Size (above), operators =, !, <, >, <= or >= can be used, and "
-"multiple conditions can be specified, for example to show files with a "
-"bitrate of at least 256 Kb/s with a maximum bitrate of 1411 Kb/s:\n"
+"Like File Size (above), operators =, !, <, >, <= or >= can be used, and multiple conditions can be specified, for example to show files with a bitrate of at least 256 Kb/s with a maximum bitrate of 1411 Kb/s:\n"
 "    256 <=1411"
 msgstr ""
-"Fitxategiaren tamainan bezala (goian), =, !, <, >, <= edo >= eragileak "
-"erabil daitezke, eta hainbat baldintza zehaztu daitezke; adibidez, gutxienez "
-"256 Kb/s-ko eta gehienez 1411 Kb/s-ko bit-emaria duten fitxategiak "
-"erakusteko:\n"
+"Fitxategiaren tamainan bezala (goian), =, !, <, >, <= edo >= eragileak erabil daitezke, eta hainbat baldintza zehaztu daitezke; adibidez, gutxienez 256 Kb/s-ko eta gehienez 1411 Kb/s-ko bit-emaria duten fitxategiak erakusteko:\n"
 "    256 <=1411"
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:343
@@ -14025,16 +14010,12 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:402
 msgid ""
-"Filters files based upon users' geographical location according to country "
-"codes defined by ISO 3166-2:\n"
-"    US will only show results from users with IP addresses in the United "
-"States.\n"
+"Filters files based upon users' geographical location according to country codes defined by ISO 3166-2:\n"
+"    US will only show results from users with IP addresses in the United States.\n"
 "    !GB will hide results that come from users in Great Britain."
 msgstr ""
-"Fitxategiak erabiltzaileen kokapen geografikoaren arabera iragazten ditu, "
-"ISO 3166-2 arauko herrialde-kodeen arabera:\n"
-"    US Estatu Batuetako IP helbideak dituzten erabiltzaileen emaitzak "
-"bakarrik erakutsiko ditu.\n"
+"Fitxategiak erabiltzaileen kokapen geografikoaren arabera iragazten ditu, ISO 3166-2 arauko herrialde-kodeen arabera:\n"
+"    US Estatu Batuetako IP helbideak dituzten erabiltzaileen emaitzak bakarrik erakutsiko ditu.\n"
 "    !GB Britainia Handiko erabiltzaileen emaitzak ezkutatuko ditu."
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:414
@@ -14043,8 +14024,8 @@ msgstr "Hainbat herrialde zehaztu daitezke komaz edo zuriunez bereizita."
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:435
 msgid ""
-"Only show results from users who have at least one upload slot available, i."
-"e. files that are available immediately."
+"Only show results from users who have at least one upload slot available, "
+"i.e. files that are available immediately."
 msgstr ""
 "Erakutsi gutxienez igoera-toki libre bat duten erabiltzaileen emaitzak "
 "bakarrik, hau da, berehala eskuragarri dauden fitxategiak."
@@ -14089,8 +14070,8 @@ msgstr "Barne hartu testua…"
 #: pynicotine/gtkgui/ui/search.ui:20
 #: pynicotine/gtkgui/ui/settings/search.ui:222
 msgid ""
-"Add a filter to only show results whose file paths have the given text. Use "
-"a '|' to specify multiple words or phrases, for example: long trail|till we "
+"Add a filter to only show results whose file paths have the given text. Use a"
+" '|' to specify multiple words or phrases, for example: long trail|till we "
 "meet again"
 msgstr ""
 "Gehitu iragazki bat fitxategi-bideetan testu hau duten emaitzak bakarrik "
@@ -14486,9 +14467,9 @@ msgstr "Gaitu bilaketa-historia"
 
 #: pynicotine/gtkgui/ui/settings/search.ui:75
 msgid ""
-"Privately shared files that have been made visible to everyone will display "
-"a lock icon next to them. These files cannot be downloaded until the "
-"uploader gives explicit permission. Ask them kindly."
+"Privately shared files that have been made visible to everyone will display a"
+" lock icon next to them. These files cannot be downloaded until the uploader "
+"gives explicit permission. Ask them kindly."
 msgstr ""
 "Denentzat ikusgai jarri diren giltzarrapoarekin partekatutako fitxategiek "
 "giltzarrapo-ikono bat dute ondoan. Fitxategi horiek ezin dira deskargatu "
@@ -14600,14 +14581,11 @@ msgstr "Igoera-tokiak"
 
 #: pynicotine/gtkgui/ui/settings/uploads.ui:236
 msgid ""
-"Round Robin: Files will be uploaded in cyclical fashion to the users waiting "
-"in queue.\n"
+"Round Robin: Files will be uploaded in cyclical fashion to the users waiting in queue.\n"
 "First In, First Out: Files will be uploaded in the order they were queued."
 msgstr ""
-"Txandaka: fitxategiak modu ziklikoan igoko zaizkie ilaran zain dauden "
-"erabiltzaileei.\n"
-"Lehena sartu, lehena irten: fitxategiak ilaran jarri ziren ordenan igoko "
-"dira."
+"Txandaka: fitxategiak modu ziklikoan igoko zaizkie ilaran zain dauden erabiltzaileei.\n"
+"Lehena sartu, lehena irten: fitxategiak ilaran jarri ziren ordenan igoko dira."
 
 #: pynicotine/gtkgui/ui/settings/uploads.ui:241
 msgid "Upload queue type:"
@@ -14946,3 +14924,24 @@ msgstr "_Oparitu pribilegioak…"
 #: pynicotine/gtkgui/ui/userinfo.ui:737
 msgid "_Refresh Profile"
 msgstr "_Freskatu profila"
+
+#~ msgid "I follow"
+#~ msgstr "Jarraitzen ditudanak"
+
+msgid "Nothing matches the filters"
+msgstr "Ezerk ez ditu iragazkiak betetzen"
+
+msgid "There are results, but the filters hide them all."
+msgstr "Emaitzak badaude, baina iragazkiek denak ezkutatzen dituzte."
+
+msgid "No results"
+msgstr "Emaitzarik ez"
+
+msgid "Try other words. Or add it to your wishes and we'll keep looking for you."
+msgstr "Saiatu beste hitz batzuekin. Edo gehitu nahietara, eta zuregatik bilatzen jarraituko dugu."
+
+msgid "Searching…"
+msgstr "Bilatzen…"
+
+msgid "Results usually arrive within a few seconds."
+msgstr "Emaitzak segundo gutxitan iristen dira normalean."

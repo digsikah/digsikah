@@ -266,7 +266,7 @@ class UsersView:
         group_button = None
 
         for view_id, title in (
-            ("following", _("I follow")),
+            ("following", _("Following")),
             ("suggestions", _("Suggestions")),
             ("banned", _("Banned people"))
         ):
