@@ -1882,3 +1882,9 @@ popover.menu modelbutton accelerator { margin-left: 24px; }
 button.sd-swatch:hover { box-shadow: 0 0 0 1px var(--sd-l3); }
 button.sd-swatch:checked,
 button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0 0 3px var(--sd-t0); }
+
+/* D-422: the keyboard ring of the main tabs goes inside the tab: outside, the row of tabs cut it at the top
+   and bottom and only two loose vertical lines were left. The same for the tabs inside a section, whose
+   capsule is tight around them */
+button.sd-maintab:focus-visible,
+.sd-selector-bar > button.sd-view-tab:focus-visible { outline-offset: -2px; border-radius: 4px; }
