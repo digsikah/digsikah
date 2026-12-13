@@ -2261,3 +2261,6 @@ label.sd-me-header-initial {
     box-shadow: inset 0 0 0 1px var(--sd-l2);
 }
 label.sd-me-header-name { font-weight: 600; }
+popover.sd-me-popover > contents { padding: 4px; min-width: 220px; }
+box.sd-me-menu > separator { margin: 4px 0; }
+button.sd-me-item { padding: 6px 12px; border-radius: 4px; font-weight: normal; }

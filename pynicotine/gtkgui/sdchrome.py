@@ -760,9 +760,14 @@ class SouldiggerChrome:
             action.connect("activate", self.on_show_own_page, page_id)
             application.add_action(action)
 
-        self.me_menu = Gio.Menu()
-        self.me_button = Gtk.MenuButton(menu_model=self.me_menu, valign=Gtk.Align.CENTER,
-                                        tooltip_text=_("My profile"))
+        # D-494: a popover of our own, not a menu model: a custom child in Gtk.PopoverMenu showed up empty on
+        # Windows, and attaching it again froze the program (PC tests of 195fb9c and 01c2aae)
+        self.me_menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(self.me_menu, "sd-me-menu")
+        me_popover = Gtk.Popover(child=self.me_menu, has_arrow=False)
+        add_css_class(me_popover, "menu")
+        add_css_class(me_popover, "sd-me-popover")
+        self.me_button = Gtk.MenuButton(popover=me_popover, valign=Gtk.Align.CENTER, tooltip_text=_("My profile"))
 
         # D-494: the account card on top of the menu, as in Windows 11's Start menu and PowerToys: your initial,
         # your name and your status with its dot. It isn't greyed out: a click opens your profile
@@ -841,49 +846,47 @@ class SouldiggerChrome:
         add_css_class(self.me_header_dot, {UserStatus.ONLINE: "sd-online", UserStatus.AWAY: "sd-absent"}.get(
             status, "sd-offline"))
 
-        self.me_menu.remove_all()
-        header = Gio.Menu()
-        header_item = Gio.MenuItem()
-        header_item.set_attribute_value("custom", GLib.Variant.new_string("sd-me-header"))
-        header.append_item(header_item)
-        self.me_menu.append_section(None, header)
+        # The card, your other pages, then the status you can change to
+        while (child := self.me_menu.get_first_child()) is not None:
+            self.me_menu.remove(child)
 
-        pages = Gio.Menu()
-        pages.append(_("History"), "app.sd-my-history")
-        pages.append(_("Statistics"), "app.sd-my-stats")
-        self.me_menu.append_section(None, pages)
+        self.me_menu.append(self.me_header)
+        self.me_menu.append(Gtk.Separator())
 
-        status_section = Gio.Menu()
+        for label, action_name in ((_("History"), "app.sd-my-history"), (_("Statistics"), "app.sd-my-stats")):
+            self.me_menu.append(self._me_menu_item(label, action_name))
+
+        self.me_menu.append(Gtk.Separator())
 
         if status == UserStatus.OFFLINE:
-            status_section.append(_("Connect"), "app.connect")
+            status_items = ((_("Connect"), "app.connect"),)
         else:
-            status_section.append(_("Set as connected") if status == UserStatus.AWAY else _("Set as away"),
-                                  "app.away")
-            status_section.append(_("Disconnect"), "app.disconnect")
+            status_items = ((_("Set as connected") if status == UserStatus.AWAY else _("Set as away"), "app.away"),
+                            (_("Disconnect"), "app.disconnect"))
 
-        self.me_menu.append_section(None, status_section)
+        for label, action_name in status_items:
+            self.me_menu.append(self._me_menu_item(label, action_name))
 
-        # A new model forgets the custom widgets, and GTK can rebuild the menu after this (PC test of 195fb9c:
-        # an empty row on Windows): give it the account card again once it's rebuilt, and each time it opens
-        GLib.idle_add(self._attach_me_header)
+    def _me_menu_item(self, label, action_name):
+        """A row of the avatar's menu, as a menu item: its name, and its shortcut on the right."""
 
-    def _attach_me_header(self, *_args):
+        content = Gtk.Box(spacing=24)
+        content.append(Gtk.Label(label=label, xalign=0, hexpand=True))
+        accels = self.window.application.get_accels_for_action(action_name)
 
-        popover = self.me_button.get_popover()
+        if accels:
+            parsed, key, mods = Gtk.accelerator_parse(accels[0])
 
-        if not isinstance(popover, Gtk.PopoverMenu):
-            return False
+            if parsed:
+                accel_label = Gtk.Label(label=Gtk.accelerator_get_label(key, mods))
+                add_css_class(accel_label, "dim-label")
+                content.append(accel_label)
 
-        if not getattr(popover, "sd_me_header_hooked", False):
-            popover.sd_me_header_hooked = True
-            popover.connect("show", self._attach_me_header)
-
-        if self.me_header.get_parent() is not None:
-            self.me_header.unparent()
-
-        popover.add_child(self.me_header, "sd-me-header")
-        return False
+        button = Gtk.Button(child=content, action_name=action_name)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-me-item")
+        button.connect("clicked", lambda *_args: self.me_button.popdown())
+        return button
 
     def on_me_header_clicked(self, *_args):
 
