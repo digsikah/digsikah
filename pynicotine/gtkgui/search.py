@@ -886,6 +886,10 @@ class Searches(IconNotebook):
                 page.update_wish_button()
 
 
+# Locked results (D-412, D-484): everything in the row a bit dimmed
+LOCKED_ALPHA = "55%"
+
+
 def get_locked_file_tooltip(tree_view, row):
     """Why a file has a lock (D-412). Other files: GTK's usual tooltip when the name doesn't fit."""
 
@@ -1526,14 +1530,15 @@ class Search:
                          "text_callback": self.get_album_title_text, "sensitive_column": None,
                          "end_icon_column": "private", "tooltip_callback": get_locked_file_tooltip,
                          "tag_callback": self._get_owned_tag, "tag_classes": ("sd-cell-tag-accent",)},
-            "size": {"position": 1, "width": 90, "sensitive_column": None},
+            "size": {"position": 1, "width": 90, "sensitive_column": None, "use_markup": True,
+                     "text_callback": self.get_size_text},
             "quality": {"column_type": "text", "position": 2, "width": 170, "use_markup": True,
                         "text_callback": self.get_quality_text, "sensitive_column": None,
                         "header_info": _("What the other person's program says about the file. A FLAC can be an MP3 "
                                          "in disguise: when the download finishes, Souldigger can check it and mark "
                                          "it “FLAC checked” or “Suspicious FLAC”.")},
             "speed": {"column_type": "text", "title": _("Queue · Speed"), "position": 3, "width": 170,
-                      "text_callback": self.get_queue_speed_text, "sensitive_column": None},
+                      "use_markup": True, "text_callback": self.get_queue_speed_text, "sensitive_column": None},
             "row_action": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
                            "position": 4, "width": 130, "label_callback": self.get_row_action,
                            "click_callback": self.on_row_action,
@@ -1563,7 +1568,7 @@ class Search:
                 return f"<span alpha='45%'>{text}</span>"
 
             if not tree_view.get_row_value(row, "public_data"):
-                return f"<span alpha='65%'>{text}</span>"
+                return f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
 
             return text
 
@@ -1578,6 +1583,10 @@ class Search:
         details = "   ".join(part for part in (country_code if country_code != "XX" else "", folder_path) if part)
         text = (f"<span weight='600'>{escape_markup(username, quote=False)}</span>"
                 f"    <span alpha='60%'>{escape_markup(details, quote=False)}</span>")
+
+        if not is_banned and not tree_view.get_row_value(row, "public_data"):
+            # Only locked files in this folder: dimmed like its files, and at the end of the list
+            text = f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
 
         if is_banned:
             # Outside the f-string: inside one, the text didn't reach the translations and stayed in English
@@ -1618,7 +1627,23 @@ class Search:
         if not filename or file_data is None:
             return ""
 
-        return format_quality(filename, file_data.attributes, markup=True)
+        text = format_quality(filename, file_data.attributes, markup=True)
+
+        if text and not tree_view.get_row_value(row, "public_data"):
+            text = f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+
+        return text
+
+    @staticmethod
+    def get_size_text(tree_view, row):
+        """Locked files: the whole row dimmed, so they stand apart at a glance, as in SoulseekQt."""
+
+        text = escape_markup(tree_view.get_row_value(row, "size") or "", quote=False)
+
+        if text and tree_view.get_row_value(row, "filename") and not tree_view.get_row_value(row, "public_data"):
+            text = f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+
+        return text
 
     @staticmethod
     def get_queue_speed_text(tree_view, row):
@@ -1632,14 +1657,19 @@ class Search:
             if not num_files:
                 return ""
 
-            return ngettext("shares %(num)s file", "shares %(num)s files", num_files) % {
-                "num": humanize(num_files)}
+            return escape_markup(ngettext("shares %(num)s file", "shares %(num)s files", num_files) % {
+                "num": humanize(num_files)}, quote=False)
 
         num_queued = tree_view.get_row_value(row, "in_queue_data")
         speed = tree_view.get_row_value(row, "speed")
         queue_text = _("Free") if not num_queued else _("%s queued") % humanize(num_queued)
 
-        return " · ".join(part for part in (queue_text, speed) if part)
+        text = escape_markup(" · ".join(part for part in (queue_text, speed) if part), quote=False)
+
+        if not tree_view.get_row_value(row, "public_data"):
+            text = f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+
+        return text
 
     def destroy(self):
 
@@ -1959,20 +1989,27 @@ class Search:
 
     def compare_result_groups(self, row_a, row_b):
         """Folders of results: who will download sooner first (free slot, shorter
-        queue, faster), private stars break ties, banned people last (D-065, D-067).
-        Files inside a folder keep their order."""
-
-        if row_a.parent is not None or row_b.parent is not None:
-            return 0
+        queue, faster), private stars break ties, folders with only locked files after
+        the rest, as in SoulseekQt, and banned people last (D-065, D-067, D-484).
+        Inside a folder, locked files go after the others; otherwise files keep their order."""
 
         view = self.tree_view
+
+        if row_a.parent is not None or row_b.parent is not None:
+            if row_a.parent is None or row_b.parent is None:
+                return 0
+
+            locked_a = not view.get_row_value(row_a, "public_data")
+            locked_b = not view.get_row_value(row_b, "public_data")
+            return int(locked_a) - int(locked_b)
+
         keys = []
 
         for row in (row_a, row_b):
             username = view.get_row_value(row, "user")
             banned, stars = self.get_person_order(username)
-            keys.append((banned, view.get_row_value(row, "in_queue_data"), -view.get_row_value(row, "speed_data"),
-                         stars))
+            keys.append((banned, not view.get_row_value(row, "public_data"), view.get_row_value(row, "in_queue_data"),
+                         -view.get_row_value(row, "speed_data"), stars))
 
         return (keys[0] > keys[1]) - (keys[0] < keys[1])
 
@@ -2197,6 +2234,11 @@ class Search:
 
                 user_folder_iterator, user_folder_child_iterators = self.folders[user_folder_path]
                 parent_iterator = user_folder_iterator
+
+                if is_public and not self.tree_view.get_row_value(user_folder_iterator, "public_data"):
+                    # A folder with locked and free files (SoulseekQt sends both under the same folder):
+                    # the folder isn't locked, only its locked files are (D-484)
+                    self.tree_view.set_row_values(user_folder_iterator, ["private", "public_data"], ["", True])
 
             else:
                 parent_iterator = user_iterator
