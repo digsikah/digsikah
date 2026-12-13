@@ -599,7 +599,7 @@ class PrivateChat:
 
         for icon_name, tooltip_text, callback in (
             ("sd-person-symbolic", _("View profile"), lambda *_args: core.userinfo.show_user(self.username)),
-            ("sd-browse-symbolic", _("Browse"), lambda *_args: core.userbrowse.browse_user(self.username))
+            ("sd-browse-symbolic", _("Folders"), lambda *_args: core.userbrowse.browse_user(self.username))
         ):
             button = Gtk.Button(icon_name=icon_name, tooltip_text=tooltip_text, valign=Gtk.Align.CENTER)
             add_css_class(button, "flat")
