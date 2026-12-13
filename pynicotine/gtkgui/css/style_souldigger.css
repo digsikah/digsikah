@@ -2447,13 +2447,9 @@ button.sd-room-tab-close image { -gtk-icon-size: 12px; }
 button.sd-room-tab-close:hover { background-color: var(--sd-hover); }
 button.sd-room-tab-add { margin: 0 0 4px 4px; }
 
-.sd-room-wall-preview { min-width: 420px; }
-label.sd-room-wall-title { font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t2); }
-.sd-room-wall-line { padding: 10px 12px; border-radius: 4px; background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent); }
-label.sd-room-wall-name { font-weight: 600; color: var(--sd-t00); }
 .sd-room-people-filter { margin: 0 12px 8px 12px; }
 
-/* La fitxa de la persona, a la dreta d'una conversa */
+/* Títols de columna de les fitxes de dalt de la conversa (D-525, D-526) */
 label.sd-chat-person-title { font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t2); }
 .sd-chat-sidebar .sd-chat-search-row > searchentry.sd-chat-search { margin-right: 12px; }
 
@@ -2486,3 +2482,27 @@ button.sd-chat-intro-link { padding: 4px 6px; min-height: 0; border-radius: 4px;
 label.sd-bubble-transfer-title { font-weight: 600; color: var(--sd-t00); }
 label.sd-bubble-transfer-subtitle { font-size: var(--sd-fs-list); color: var(--sd-t2); }
 image.sd-bubble-transfer-done { color: var(--sd-ok); }
+
+/* D-526: the rooms in bubbles, with each person's name in the colour of their picture */
+label.sd-bubble-name { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+.sd-person-name-colour-0 { color: color-mix(in srgb, #35a295 80%, var(--sd-t00)); }
+.sd-person-name-colour-1 { color: color-mix(in srgb, #ca8050 80%, var(--sd-t00)); }
+.sd-person-name-colour-2 { color: color-mix(in srgb, #8870d6 80%, var(--sd-t00)); }
+.sd-person-name-colour-3 { color: color-mix(in srgb, #5492d6 80%, var(--sd-t00)); }
+.sd-person-name-colour-4 { color: color-mix(in srgb, #c6608c 80%, var(--sd-t00)); }
+.sd-person-name-colour-5 { color: color-mix(in srgb, #a0a05a 80%, var(--sd-t00)); }
+label.sd-bubble-event {
+    margin: 6px 0;
+    padding: 3px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    background-color: color-mix(in srgb, var(--sd-accent) 14%, transparent);
+}
+.sd-chat-intro-room-icon {
+    min-width: 72px;
+    min-height: 72px;
+    -gtk-icon-size: 32px;
+    border-radius: 8px;
+    background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
+    color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
+}

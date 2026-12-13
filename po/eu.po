@@ -16154,3 +16154,27 @@ msgstr "Joan zure profilera"
 #, python-format
 msgid "First message: %s"
 msgstr "Lehen mezua: %s"
+
+msgid "Wall"
+msgstr "Gelako horma"
+
+#, python-format
+msgid "%s online"
+msgstr "%s konektatuta"
+
+#, python-format
+msgid "%s's folder"
+msgstr "%s(r)en karpeta"
+
+#, python-format
+msgid "%s's file"
+msgstr "%s(r)en fitxategia"
+
+msgid "Users you know"
+msgstr "Ezagutzen dituzun erabiltzaileak"
+
+#, python-format
+msgid "Sharing %s file"
+msgid_plural "Sharing %s files"
+msgstr[0] "%s fitxategi partekatzen"
+msgstr[1] "%s fitxategi partekatzen"

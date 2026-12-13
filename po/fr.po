@@ -18654,3 +18654,27 @@ msgstr "Aller à votre profil"
 #, python-format
 msgid "First message: %s"
 msgstr "Premier message : %s"
+
+msgid "Wall"
+msgstr "Mur du salon"
+
+#, python-format
+msgid "%s online"
+msgstr "%s connectés"
+
+#, python-format
+msgid "%s's folder"
+msgstr "Dossier de %s"
+
+#, python-format
+msgid "%s's file"
+msgstr "Fichier de %s"
+
+msgid "Users you know"
+msgstr "Utilisateurs que vous connaissez"
+
+#, python-format
+msgid "Sharing %s file"
+msgid_plural "Sharing %s files"
+msgstr[0] "partagent %s fichier"
+msgstr[1] "partagent %s fichiers"

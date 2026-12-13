@@ -18533,3 +18533,27 @@ msgstr "Vai al tuo profilo"
 #, python-format
 msgid "First message: %s"
 msgstr "Primo messaggio: %s"
+
+msgid "Wall"
+msgstr "Bacheca della stanza"
+
+#, python-format
+msgid "%s online"
+msgstr "%s online"
+
+#, python-format
+msgid "%s's folder"
+msgstr "Cartella di %s"
+
+#, python-format
+msgid "%s's file"
+msgstr "File di %s"
+
+msgid "Users you know"
+msgstr "Utenti che conosci"
+
+#, python-format
+msgid "Sharing %s file"
+msgid_plural "Sharing %s files"
+msgstr[0] "condividono %s file"
+msgstr[1] "condividono %s file"

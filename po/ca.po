@@ -17707,3 +17707,27 @@ msgstr "Ves al teu perfil"
 #, python-format
 msgid "First message: %s"
 msgstr "Primer missatge: %s"
+
+msgid "Wall"
+msgstr "Mur de la sala"
+
+#, python-format
+msgid "%s online"
+msgstr "%s connectats"
+
+#, python-format
+msgid "%s's folder"
+msgstr "Carpeta de %s"
+
+#, python-format
+msgid "%s's file"
+msgstr "Fitxer de %s"
+
+msgid "Users you know"
+msgstr "Usuaris que coneixes"
+
+#, python-format
+msgid "Sharing %s file"
+msgid_plural "Sharing %s files"
+msgstr[0] "comparteixen %s fitxer"
+msgstr[1] "comparteixen %s fitxers"

@@ -4,7 +4,8 @@
 """Private conversations in bubbles (D-480), as WhatsApp and the other chats of the phone: yours on the right
 with a soft tint of the accent colour (the same as the chosen piece of a segmented control), the other
 person's on the left in grey. Messages that follow from the same person within a few minutes go together, and
-the hour goes small inside each bubble. Rooms keep their rows (ChatView): many people write there at once.
+the hour goes small inside each bubble. Rooms too (D-526), with each person's picture and name in colour on
+the first bubble of a group; only the feed of all public rooms keeps its rows (ChatView).
 
 It answers to what PrivateChat asks of a ChatView, so the rest of the private chat doesn't change."""
 
@@ -40,6 +41,9 @@ BOTTOM_MARGIN = 48
 # Short messages put the hour on the same line, as WhatsApp does
 SHORT_MESSAGE = 42
 
+# The room for the picture beside a group of bubbles in a room (D-526): a small PersonAvatar
+AVATAR_WIDTH = 32
+
 # The oldest bubbles go away beyond this, so a long conversation doesn't slow the window down
 MAX_MESSAGES = 1500
 
@@ -74,9 +78,10 @@ class _BubbleList(Gtk.Box):
 
 class BubbleChatView:
 
-    def __init__(self, parent, message_entry=None, username_event=None):
+    def __init__(self, parent, message_entry=None, username_event=None, show_names=False):
 
         self.message_entry = message_entry
+        self.show_names = show_names   # D-526: in a room, who says what
         self.username_event = username_event
         self.scrollable = parent
         self.sd_columns = True
@@ -234,6 +239,13 @@ class BubbleChatView:
             _kind, moment, username, message, message_type = old_entries[-1]
             self.sd_last_message = (moment, username, message, message_type)
 
+    def add_event(self, text):
+        """D-526: «kondenado joined the room · You follow them», small in a pill in the middle."""
+
+        entry = ("event", time.time(), None, text, None)
+        self.entries.append(entry)
+        self._add_entry(entry)
+
     def set_intro(self, widget):
         """D-525: a card at the top of the conversation (who they are and what they share)."""
 
@@ -305,6 +317,15 @@ class BubbleChatView:
             self.group = (None, 0, self.group[2] if self.group else None)
             return None
 
+        if kind == "event":
+            label = self._create_label(message, wrap=True)
+            label.set_halign(Gtk.Align.CENTER)
+            label.set_justify(Gtk.Justification.CENTER)
+            add_css_class(label, "sd-bubble-event")
+            self.widget.append(label)
+            self.group = (None, 0, day)
+            return None
+
         if kind == "transfer":
             self.widget.append(self._create_transfer_card(moment, username, *message))
             self.group = (None, 0, day)
@@ -333,10 +354,95 @@ class BubbleChatView:
             add_css_class(spacer, "sd-bubble-gap")
             self.widget.append(spacer)
 
-        bubble = self._create_bubble(moment, username, message, message_type, is_first)
-        self.widget.append(bubble)
+        is_own = self._is_own(username, message_type)
+        links = [match.group() for match in ChatView.URL_REGEX.finditer(message)
+                 if match.group().startswith("slsk://")]
+        only_link = len(links) == 1 and message.strip() == links[0]
+
+        if only_link:
+            # D-526: a folder or a file someone shares by its link is a card with «Open», not a long address
+            bubble = self._create_link_card(moment, username, message, links[0], is_own)
+        else:
+            bubble = self._create_bubble(moment, username, message, message_type, is_first)
+
+        if self.show_names and not is_own:
+            # Their picture beside the first bubble of a group, and the same room for the rest
+            row = Gtk.Box(spacing=8, halign=Gtk.Align.START)
+
+            if is_first:
+                from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar  # pylint: disable=import-outside-toplevel
+                avatar = PersonAvatar(username, size="small")
+                avatar.widget.set_valign(Gtk.Align.START)
+                row.append(avatar.widget)
+            else:
+                row.append(Gtk.Box(width_request=AVATAR_WIDTH))
+
+            row.append(bubble)
+            row.sd_bubble = bubble
+            self.widget.append(row)
+        else:
+            self.widget.append(bubble)
+
+        if not only_link:
+            for url in links:
+                self.widget.append(self._create_link_card(moment, username, message, url, is_own, indent=True))
+
         self.group = (username, moment or 0, day)
         return bubble
+
+    @staticmethod
+    def _is_own(username, message_type):
+
+        # Before logging in there's no login name yet, and the log is read then: your messages are the LOCAL
+        # ones, or the ones with the name of the account in the configuration (PC test of 039f7dd)
+        login_username = core.users.login_username if core.users is not None else None
+        return (message_type == MessageType.LOCAL
+                or username in {login_username, config.sections["server"]["login"]} - {None, ""})
+
+    def _create_link_card(self, moment, username, message, url, is_own, indent=False):
+        """«Tales of the Inexpressible · eexeen's folder · 04:01  [Open]» for a slsk:// link (D-526)."""
+
+        parts = urllib.parse.unquote(url[len("slsk://"):]).split("/")
+        owner = parts[0]
+        is_folder = url.endswith("/")
+        title = next((part for part in reversed(parts[1:]) if part), owner)
+        subtitle = (_("%s's folder") if is_folder else _("%s's file")) % owner
+
+        row = Gtk.Box(halign=Gtk.Align.END if is_own else Gtk.Align.START)
+
+        if indent and self.show_names and not is_own:
+            row.set_margin_start(AVATAR_WIDTH + 8)
+
+        card = Gtk.Box(spacing=12)
+        add_css_class(card, "sd-bubble-transfer")
+        add_css_class(card, "sd-bubble-link")
+        card.sd_message = (username, message, moment)
+
+        icon = Gtk.Image(icon_name="sd-folder-symbolic" if is_folder else "sd-fl-album-symbolic",
+                         valign=Gtk.Align.CENTER)
+        add_css_class(icon, "sd-bubble-transfer-icon")
+        card.append(icon)
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+        title_label = Gtk.Label(label=title, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=48)
+        add_css_class(title_label, "sd-bubble-transfer-title")
+        texts.append(title_label)
+        hour = f" · {time.strftime('%H:%M', time.localtime(moment))}" if moment is not None else ""
+        subtitle_label = Gtk.Label(label=subtitle + hour, xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        add_css_class(subtitle_label, "sd-bubble-transfer-subtitle")
+        texts.append(subtitle_label)
+        card.append(texts)
+
+        button = Gtk.Button(label=_("Open"), valign=Gtk.Align.CENTER, tooltip_text=url)
+        button.connect("clicked", lambda *_args: open_uri(url))
+        card.append(button)
+        row.append(card)
+
+        if indent:
+            return row
+
+        row.sd_message = card.sd_message
+        return row
 
     @staticmethod
     def _create_transfer_card(moment, direction, title, subtitle):
@@ -397,11 +503,7 @@ class BubbleChatView:
 
     def _create_bubble(self, moment, username, message, message_type, is_first):
 
-        # Before logging in there's no login name yet, and the log is read then: your messages are the LOCAL
-        # ones, or the ones with the name of the account in the configuration (PC test of 039f7dd)
-        login_username = core.users.login_username if core.users is not None else None
-        is_own = (message_type == MessageType.LOCAL
-                  or username in {login_username, config.sections["server"]["login"]} - {None, ""})
+        is_own = self._is_own(username, message_type)
         bubble = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.END if is_own else Gtk.Align.START)
         add_css_class(bubble, "sd-bubble")
         add_css_class(bubble, "sd-bubble-own" if is_own else "sd-bubble-other")
@@ -416,6 +518,17 @@ class BubbleChatView:
 
         bubble.sd_message = (username, message, moment)
         text = message
+        name_label = None
+
+        if self.show_names and is_first and not is_own and username:
+            # D-526: the name in the colour of their picture, as in a group of WhatsApp
+            from pynicotine.gtkgui.widgets.sdavatar import get_colour_index  # pylint: disable=import-outside-toplevel
+
+            name_label = self._create_label(username, wrap=False)
+            name_label.set_ellipsize(Pango.EllipsizeMode.END)
+            add_css_class(name_label, "sd-bubble-name")
+            add_css_class(name_label, f"sd-person-name-colour-{get_colour_index(username)}")
+            bubble.append(name_label)
 
         if text.startswith("> ") and "\n" in text:
             # D-108: the quote of a reply, in a box above the answer
@@ -461,7 +574,7 @@ class BubbleChatView:
             time_label.set_text(time.strftime("%H:%M", time.localtime(moment)))
             bubble.set_tooltip_text(time.strftime("%x %H:%M", time.localtime(moment)))
 
-        if len(text) < SHORT_MESSAGE and "\n" not in text and bubble.get_first_child() is None:
+        if len(text) < SHORT_MESSAGE and "\n" not in text and bubble.get_last_child() in (None, name_label):
             row = Gtk.Box()
             row.append(text_label)
             row.append(time_label)
@@ -612,8 +725,10 @@ class BubbleChatView:
         child = self.widget.get_first_child()
 
         while child is not None:
-            if hasattr(child, "sd_message"):
-                bubbles.append(child)
+            bubble = getattr(child, "sd_bubble", child)
+
+            if hasattr(bubble, "sd_message"):
+                bubbles.append(bubble)
 
             child = child.get_next_sibling()
 

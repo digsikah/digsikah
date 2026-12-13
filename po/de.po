@@ -19091,3 +19091,27 @@ msgstr "Zu deinem Profil"
 #, python-format
 msgid "First message: %s"
 msgstr "Erste Nachricht: %s"
+
+msgid "Wall"
+msgstr "Raumwand"
+
+#, python-format
+msgid "%s online"
+msgstr "%s online"
+
+#, python-format
+msgid "%s's folder"
+msgstr "Ordner von %s"
+
+#, python-format
+msgid "%s's file"
+msgstr "Datei von %s"
+
+msgid "Users you know"
+msgstr "Benutzer, die du kennst"
+
+#, python-format
+msgid "Sharing %s file"
+msgid_plural "Sharing %s files"
+msgstr[0] "teilen %s Datei"
+msgstr[1] "teilen %s Dateien"

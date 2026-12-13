@@ -563,26 +563,42 @@ class ChatRoom:
             self.activity_view_container, parse_urls=False, editable=False,
             horizontal_margin=10, vertical_margin=5, pixels_below_lines=2
         )
-        self.chat_view = ChatView(
-            self.chat_view_container, message_entry=self.chatrooms.message_entry, editable=False,
-            horizontal_margin=10, vertical_margin=5, pixels_below_lines=2,
-            status_users=core.chatrooms.joined_rooms[room_name].users,
-            room_name_event=(self.room_name_event if is_global else None),
-            username_event=self.username_event
-        )
-
         # Event Text Search
         self.activity_search_bar = TextSearchBar(
             self.activity_view.widget, self.activity_search_bar,
             placeholder_text=_("Search activity log…")
         )
 
-        # Chat Text Search
-        self.chat_search_bar = TextSearchBar(
-            self.chat_view.widget, self.chat_search_bar,
-            controller_widget=self.chat_container, focus_widget=self.chatrooms.message_entry,
-            placeholder_text=_("Search chat log…")
-        )
+        if SOULDIGGER_THEME_ENABLED and not is_global:
+            # D-526: a room in bubbles too, with each person's picture and name (the feed of all public rooms
+            # keeps its rows: there each line says its room)
+            from pynicotine.gtkgui.widgets.sdbubbles import BubbleChatView  # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.widgets.sdbubbles import BubbleSearchBar  # pylint: disable=import-outside-toplevel
+
+            self.chat_view = BubbleChatView(
+                self.chat_view_container, message_entry=self.chatrooms.message_entry,
+                username_event=self.username_event, show_names=True
+            )
+            self.chat_search_bar = BubbleSearchBar(
+                self.chat_view, self.chat_search_bar,
+                controller_widget=self.chat_container, focus_widget=self.chatrooms.message_entry,
+                placeholder_text=_("Search chat log…")
+            )
+        else:
+            self.chat_view = ChatView(
+                self.chat_view_container, message_entry=self.chatrooms.message_entry, editable=False,
+                horizontal_margin=10, vertical_margin=5, pixels_below_lines=2,
+                status_users=core.chatrooms.joined_rooms[room_name].users,
+                room_name_event=(self.room_name_event if is_global else None),
+                username_event=self.username_event
+            )
+
+            # Chat Text Search
+            self.chat_search_bar = TextSearchBar(
+                self.chat_view.widget, self.chat_search_bar,
+                controller_widget=self.chat_container, focus_widget=self.chatrooms.message_entry,
+                placeholder_text=_("Search chat log…")
+            )
 
         self.user_list_button.connect("toggled", self.on_toggle_user_list_visibility)
         self.user_list_button.set_active(config.sections["chatrooms"]["user_list_visible"])
@@ -1230,21 +1246,20 @@ class ChatRoom:
         self.users_description_label.set_label(_("In the room"))
 
         # D-520 (replaces D-515): the conversation takes the whole width between the list of rooms and the
-        # people in it, and the rooms you're in are tabs on top of it. A room you've just joined says so
-        # instead of showing an empty card: Soulseek doesn't keep what was said before you came
+        # people in it, and the rooms you're in are tabs on top of it. D-526 (replaces the welcome of D-520):
+        # the room's card on top of the conversation, scrolling with it: Soulseek doesn't keep what was said
+        # before you came, so a room you've just joined isn't empty
         if not is_global:
-            from pynicotine.gtkgui.sdchat import RoomWelcome  # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.sdchat import RoomIntro  # pylint: disable=import-outside-toplevel
 
-            self.sd_welcome = RoomWelcome(self)
-            # Over the empty conversation (its parent is the overlay of the «new messages» arrows)
-            overlay = self.chat_view_container.get_parent()
+            self.sd_welcome = RoomIntro(self)
+            self.chat_view.set_intro(self.sd_welcome.widget)
 
-            if isinstance(overlay, Gtk.Overlay):
-                overlay.add_overlay(self.sd_welcome.widget)
-            else:
-                overlay.insert_child_after(self.sd_welcome.widget, self.chat_view_container)
-            self.chat_view.textbuffer.connect("changed", self._sd_update_welcome)
-            self._sd_update_welcome()
+            # As in a private chat (PC test of bdffa33): while the card is on screen the header doesn't repeat the
+            # room's name and people; they come back once it has scrolled away. Opacity, so nothing jumps
+            self.sd_header_texts = (self.sd_header_count.get_prev_sibling(), self.sd_header_count)
+            self.chat_view.adjustment.connect("value-changed", self._sd_update_header_texts)
+            self.chat_view.adjustment.connect("changed", self._sd_update_header_texts)
 
         if is_global:
             # Nobody is «in» the feed of all public rooms: the conversation takes the whole width
@@ -1260,8 +1275,11 @@ class ChatRoom:
         show = config.sections["souldigger"]["room_joins"]
 
         if show == "all" or (show == "followed" and username in core.buddies.users):
-            self.chat_view.add_line(text, message_type=MessageType.LOCAL,
-                                    timestamp_format=config.sections["logging"]["rooms_timestamp"])
+            if username in core.buddies.users:
+                text = f"{text} · {_('You follow them')}"
+
+            # D-526: a small pill in the middle of the conversation
+            self.chat_view.add_event(text)
 
     def _sd_add_room_hint(self, header):
 
@@ -1518,14 +1536,12 @@ class ChatRoom:
         users_list_view.unfreeze()
         self._sd_update_filter_choices()
 
-    def _sd_update_welcome(self, *_args):
-        """D-520: the welcome of a room until someone writes in it."""
+    def _sd_update_header_texts(self, *_args):
 
-        has_messages = self.chat_view.textbuffer.get_char_count() > 0
-        self.sd_welcome.widget.set_visible(not has_messages)
+        intro_on_screen = self.chat_view.adjustment.get_value() < self.chat_view.intro_box.get_height()
 
-        if not has_messages:
-            self.sd_welcome.queue_refresh()
+        for widget in self.sd_header_texts:
+            widget.set_opacity(0 if intro_on_screen else 1)
 
     def _sd_files_cell_data(self, _column, renderer, model, iterator, _data=None):
 

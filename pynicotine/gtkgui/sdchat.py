@@ -1335,11 +1335,14 @@ class RoomTabs:
             core.chatrooms.show_room(name)
 
 
-class RoomWelcome:
-    """D-520: a room you've just joined, until someone writes. Soulseek doesn't keep what was said in a room,
-    so instead of an empty card: what the room is about (its wall), who you know there, and «Say hello»."""
+class RoomIntro:
+    """D-526 (replaces the welcome of D-520): the room's card on top of its conversation, as the user card of
+    a private chat (D-525). Soulseek doesn't keep what was said in a room, so a room you've just joined starts
+    with who's there, whom you know among them, its wall, «Wall» and «Say hello»; it scrolls away as people
+    write."""
 
     MAX_WALL_LINES = 3
+    MAX_KNOWN = 5
 
     def __init__(self, room_page):
 
@@ -1347,56 +1350,99 @@ class RoomWelcome:
         self.room_name = room_page.room_name
         self._queued = False
 
-        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, visible=False)
-        add_css_class(self.widget, "sd-room-welcome")
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        add_css_class(self.widget, "sd-chat-intro")
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER,
-                          valign=Gtk.Align.CENTER, vexpand=True, margin_start=32, margin_end=32, visible=True)
-        add_css_class(content, "sd-empty-state")
-        icon = Gtk.Image(icon_name="sd-chat-symbolic", visible=True)
-        add_css_class(icon, "sd-empty-icon")
-        content.append(icon)
+        top = Gtk.Box(spacing=16)
+        icon = Gtk.Image(icon_name="sd-chat-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(icon, "sd-chat-intro-room-icon")
+        top.append(icon)
 
-        title = Gtk.Label(label=_("You've joined %s") % self.room_name, wrap=True,
-                          justify=Gtk.Justification.CENTER, visible=True)
-        add_css_class(title, "sd-empty-title")
-        content.append(title)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+        name_label = Gtk.Label(label=self.room_name, xalign=0, ellipsize=3)
+        add_css_class(name_label, "sd-chat-intro-name")
+        texts.append(name_label)
+        self.summary_label = Gtk.Label(xalign=0, wrap=True)
+        add_css_class(self.summary_label, "sd-t2")
+        texts.append(self.summary_label)
+        note = Gtk.Label(label=_("Soulseek doesn't keep what was said in a room: you'll see the messages from now "
+                                 "on."), xalign=0, wrap=True)
+        add_css_class(note, "sd-t2")
+        texts.append(note)
+        top.append(texts)
 
-        text = Gtk.Label(label=_("Soulseek doesn't keep what was said in a room: you'll see the messages from now "
-                                 "on."), wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=60,
-                         visible=True)
-        add_css_class(text, "sd-empty-text")
-        content.append(text)
+        for icon_name, label, callback in (
+            ("sd-chat-symbolic", _("Wall"), self.on_wall),
+            ("sd-chat-symbolic", _("Say hello"), self.on_say_hello)
+        ):
+            button = Gtk.Button(valign=Gtk.Align.CENTER)
+            content = Gtk.Box(spacing=8)
+            content.append(Gtk.Image(icon_name=icon_name))
+            content.append(Gtk.Label(label=label))
+            button.set_child(content)
+            button.connect("clicked", callback)
+            top.append(button)
 
-        self.wall_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=16, visible=False)
-        add_css_class(self.wall_box, "sd-room-wall-preview")
-        content.append(self.wall_box)
+        self.widget.append(top)
 
-        self.known_label = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=60,
-                                     margin_top=8, visible=False)
-        add_css_class(self.known_label, "sd-t2")
-        content.append(self.known_label)
-
-        hello_button = Gtk.Button(halign=Gtk.Align.CENTER, margin_top=8, visible=True)
-        hello_content = Gtk.Box(spacing=8, visible=True)
-        hello_content.append(Gtk.Image(icon_name="sd-chat-symbolic", visible=True))
-        hello_content.append(Gtk.Label(label=_("Say hello"), visible=True))
-        hello_button.set_child(hello_content)
-        add_css_class(hello_button, "suggested-action")
-        hello_button.connect("clicked", self.on_say_hello)
-        content.append(hello_button)
-
-        self.widget.append(Gtk.ScrolledWindow(child=content, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
-                                              visible=True))
+        self.columns = Gtk.Box(spacing=24, homogeneous=True)
+        self.widget.append(self.columns)
         self.widget.connect("map", lambda *_args: self.refresh())
 
     def queue_refresh(self):
 
-        if self._queued or not self.widget.get_visible():
+        if self._queued or not self.widget.get_mapped():
             return
 
         self._queued = True
         GLib.timeout_add(300, self.refresh)
+
+    @staticmethod
+    def _column(title, children):
+
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        title_label = Gtk.Label(label=title, xalign=0)
+        add_css_class(title_label, "sd-chat-person-title")
+        column.append(title_label)
+
+        for child in children:
+            column.append(child)
+
+        return column
+
+    def _get_known(self, joined_room):
+        """[(username, why)] of the people here you follow or have exchanged music with."""
+
+        from pynicotine.gtkgui.sdprofile import _get_database  # pylint: disable=import-outside-toplevel
+
+        database = _get_database()
+        exchanged = database.summarize_people() if database is not None else {}
+        login_username = core.users.login_username
+        known = []
+
+        for username in joined_room.users:
+            if username == login_username:
+                continue
+
+            num_albums, num_files_up = exchanged.get(username, (0, 0))
+            follows = username in core.buddies.users
+
+            if not (follows or num_albums or num_files_up):
+                continue
+
+            if follows:
+                why = _("You follow them")
+            elif num_albums:
+                why = ngettext("You downloaded %(num)s album from them", "You downloaded %(num)s albums from them",
+                               num_albums) % {"num": humanize(num_albums)}
+            else:
+                why = ngettext("Has downloaded %s file from you", "Has downloaded %s files from you",
+                               num_files_up) % humanize(num_files_up)
+
+            known.append((not follows, -(num_albums + num_files_up), username.lower(), username, why))
+
+        known.sort()
+        return [(username, why) for *_order, username, why in known[:self.MAX_KNOWN]]
 
     def refresh(self):
 
@@ -1406,43 +1452,76 @@ class RoomWelcome:
         if joined_room is None or self.widget is None:
             return False
 
-        box = self.wall_box
+        # «39 users · 32 online · Sharing 11,212,000 files»
+        num_users = len(joined_room.users)
+        num_online = num_files = 0
 
-        while (child := box.get_first_child()) is not None:
-            box.remove(child)
+        for username in joined_room.users:
+            if core.users.statuses.get(username, UserStatus.OFFLINE) != UserStatus.OFFLINE:
+                num_online += 1
+
+            watched_user = core.users.watched.get(username)
+
+            if watched_user is not None and watched_user.stats is not None:
+                num_files += watched_user.stats.num_files or 0
+
+        parts = [ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)},
+                 _("%s online") % humanize(num_online)]
+
+        if num_files:
+            parts.append(ngettext("Sharing %s file", "Sharing %s files", num_files) % humanize(num_files))
+
+        self.summary_label.set_text(" · ".join(parts))
+
+        columns = self.columns
+
+        while (child := columns.get_first_child()) is not None:
+            columns.remove(child)
+
+        known = self._get_known(joined_room)
+
+        if known:
+            rows = []
+
+            for username, why in known:
+                row = Gtk.Box(spacing=10)
+                row.append(PersonAvatar(username, size="small",
+                                        status=core.users.statuses.get(username, UserStatus.OFFLINE)).widget)
+                texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+                texts.append(Gtk.Label(label=username, xalign=0, ellipsize=3))
+                why_label = Gtk.Label(label=why, xalign=0, ellipsize=3)
+                add_css_class(why_label, "sd-t2")
+                texts.append(why_label)
+                row.append(texts)
+                rows.append(row)
+
+            columns.append(self._column(_("Users you know"), rows))
 
         tickers = [(username, message) for username, message in joined_room.tickers.items() if message.strip()]
 
         if tickers:
-            title = Gtk.Label(label=_("From the room wall"), xalign=0, visible=True)
-            add_css_class(title, "sd-room-wall-title")
-            box.append(title)
+            from pynicotine.gtkgui.widgets.sdavatar import get_colour_index  # pylint: disable=import-outside-toplevel
+
+            lines = []
 
             for username, message in tickers[-self.MAX_WALL_LINES:]:
-                line = Gtk.Box(spacing=12, visible=True)
-                add_css_class(line, "sd-room-wall-line")
-                line.append(PersonAvatar(username, size="small").widget)
-                texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, visible=True)
-                name_label = Gtk.Label(label=username, xalign=0, ellipsize=3, visible=True)
-                add_css_class(name_label, "sd-room-wall-name")
-                texts.append(name_label)
-                texts.append(Gtk.Label(label=" ".join(message.split()), xalign=0, wrap=True, max_width_chars=60,
-                                       visible=True))
-                line.append(texts)
-                box.append(line)
+                line = Gtk.Box(spacing=8)
+                name_label = Gtk.Label(label=username, xalign=0)
+                add_css_class(name_label, "sd-bubble-name")
+                add_css_class(name_label, f"sd-person-name-colour-{get_colour_index(username)}")
+                line.append(name_label)
+                text_label = Gtk.Label(label=" ".join(message.split()), xalign=0, hexpand=True, ellipsize=3)
+                add_css_class(text_label, "sd-t2")
+                line.append(text_label)
+                lines.append(line)
 
-        box.set_visible(bool(tickers))
+            columns.append(self._column(_("From the room wall"), lines))
 
-        known = sorted((username for username in joined_room.users
-                        if username in core.buddies.users and username != core.users.login_username),
-                       key=str.lower)
-
-        if known:
-            shown = ", ".join(known[:5]) + (" …" if len(known) > 5 else "")
-            self.known_label.set_text(_("People you follow who are here: %s") % shown)
-
-        self.known_label.set_visible(bool(known))
+        columns.set_visible(bool(known or tickers))
         return False
+
+    def on_wall(self, *_args):
+        self.room_page.room_wall_button.popup()
 
     def on_say_hello(self, *_args):
 
