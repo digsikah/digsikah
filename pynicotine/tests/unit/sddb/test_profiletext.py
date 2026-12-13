@@ -39,6 +39,7 @@ class ProfileTextTest(TestCase):
         options["profile_wishes_visible"] = "nobody"
         options["profile_recommended_visible"] = options["profile_city_visible"] = "everyone"
         config.sections["transfers"]["shared"] = []
+        options["profile_default_line"] = True
 
     def tearDown(self):
         core.quit()
@@ -69,6 +70,7 @@ class ProfileTextTest(TestCase):
         config.sections["userinfo"]["descr"] = ""
         config.sections["souldigger"]["profile_rules"] = []
         config.sections["souldigger"]["profile_sections"] = []
+        config.sections["souldigger"]["profile_default_line"] = False
         self.assertEqual(build_profile_text("stranger"), "")
 
     def test_rules_read_back_from_someone_elses_text(self):
@@ -144,3 +146,15 @@ class ProfileTextTest(TestCase):
         souldigger._user_status(SimpleNamespace(username="stranger", status=UserStatus.OFFLINE))
         self.assertIsNotNone(souldigger.get_last_seen("vinil_bcn"))
         self.assertIsNone(souldigger.get_last_seen("stranger"))
+
+    def test_empty_profile_says_souldigger(self):
+        """D-508: only when nothing at all would be sent, and it can be turned off."""
+
+        config.sections["userinfo"]["descr"] = ""
+        config.sections["souldigger"]["profile_rules"] = []
+        config.sections["souldigger"]["profile_sections"] = []
+        config.sections["souldigger"]["profile_default_line"] = True
+        self.assertEqual(build_profile_text("stranger"), _("I use Souldigger, a Soulseek client."))
+
+        config.sections["souldigger"]["profile_city"] = "Barcelona"
+        self.assertNotIn("Souldigger", build_profile_text("stranger"))

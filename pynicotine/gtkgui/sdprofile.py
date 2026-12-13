@@ -799,6 +799,16 @@ class OwnProfileView:
             self.about_label = _label(description, wrap=True)
             about.append(self.about_label)
 
+        else:
+            # D-508: say what others read while there's nothing written (what someone you don't follow gets)
+            from pynicotine.sdprofiletext import build_profile_text  # pylint: disable=import-outside-toplevel
+            from pynicotine.sdprofiletext import get_default_line  # pylint: disable=import-outside-toplevel
+
+            if build_profile_text("", followed=False) == get_default_line():
+                about.append(_label(_("While your profile is empty, others read: “%s” You can turn it off in "
+                                      "Settings › Privacy.") % get_default_line(), css_classes=("sd-t2",),
+                                    wrap=True))
+
         right.append(about)
 
         self._build_text_blocks(right)

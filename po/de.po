@@ -18865,3 +18865,19 @@ msgstr "Dieser Ordner ist nicht freigegeben"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Choose a folder inside your shared folders: others can only open what you share."
 msgstr "Wähle einen Ordner innerhalb deiner freigegebenen Ordner: Andere können nur öffnen, was du freigibst."
+
+#: pynicotine/sdprofiletext.py
+msgid "I use Souldigger, a Soulseek client."
+msgstr "Ich nutze Souldigger, einen Soulseek-Client."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "While your profile is empty, others read: “%s” You can turn it off in Settings › Privacy."
+msgstr "Solange dein Profil leer ist, lesen andere: „%s“ Du kannst es unter Einstellungen › Datenschutz ausschalten."
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Say that I use Souldigger when my profile is empty"
+msgstr "Sagen, dass ich Souldigger nutze, wenn mein Profil leer ist"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Others read “I use Souldigger, a Soulseek client.” Only if you haven't written anything"
+msgstr "Andere lesen „Ich nutze Souldigger, einen Soulseek-Client.“ Nur wenn du nichts geschrieben hast"
