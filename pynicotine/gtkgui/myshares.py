@@ -38,7 +38,6 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.sdrequestlib import RequestLibrary
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
-from pynicotine.gtkgui.widgets.sdexpandsearch import ExpandableSearch
 from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
 from pynicotine.sddb import path_is_inside
@@ -460,7 +459,7 @@ class MyShares:
         self.folder_search_entry = Gtk.SearchEntry(placeholder_text=_("Search your shared folders"), hexpand=True)
         self.folder_search_entry.add_css_class("sd-panel-search")
         self.folder_search_entry.connect("search-changed", self.on_folder_search_changed)
-        folder_search = Gtk.Overlay(child=self.folder_search_entry, hexpand=True)
+        folder_search = Gtk.Overlay(child=self.folder_search_entry, margin_start=12, margin_end=12, margin_top=12)
         search_hint = Gtk.Label(label=_("Ctrl+F"), halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=12,
                                 can_target=False)
         search_hint.add_css_class("sd-shortcut-hint")
@@ -485,19 +484,8 @@ class MyShares:
                            visible=config.sections["souldigger"].get("myshares_show_tree", True))
         add_css_class(left_box, "sd-card")
         self.tree_card = left_box
-        # D-503: only the 🔍 until you need it; open, the field takes the width of the column
-        self.folder_expand_search = ExpandableSearch(
-            self.folder_search_entry, folder_search,
-            tooltip_text=sdlayout.with_shortcut(_("Search your shared folders"), _("Ctrl+F")))
-        for margin_function in (self.folder_expand_search.widget.set_margin_start,
-                                self.folder_expand_search.widget.set_margin_end,
-                                self.folder_expand_search.widget.set_margin_top):
-            margin_function(12)
-        self.folder_expand_search.revealer.set_hexpand(True)
-        self.folder_expand_search.revealer.connect(
-            "notify::reveal-child", lambda revealer, *_args: self.folder_expand_search.widget.set_halign(
-                Gtk.Align.FILL if revealer.get_reveal_child() else Gtk.Align.END))
-        left_box.append(self.folder_expand_search.widget)
+        # D-514: in a side panel the field stays open (alone in its row, the 🔍 of D-503 looked lost)
+        left_box.append(folder_search)
         left_box.append(folder_scroll)
         left_box.append(Gtk.Separator(margin_start=12, margin_end=12))
         left_box.append(help_box)
@@ -886,7 +874,7 @@ class MyShares:
 
         # The search field is above the tree: show it again (D-379)
         self.tree_button.set_active(True)
-        self.folder_expand_search.expand()
+        self.folder_search_entry.grab_focus()
         return True
 
     def on_expander_clicked(self, gesture, _num_p, _pos_x, _pos_y):

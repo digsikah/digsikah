@@ -35,7 +35,6 @@ from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.infobar import InfoBar
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
-from pynicotine.gtkgui.widgets.sdexpandsearch import ExpandableSearch
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import user_actions_item
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
@@ -1109,7 +1108,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                                 self.search_entry.set_margin_bottom):
             margin_function(0)
 
-        search_box = Gtk.Overlay(child=self.search_entry, hexpand=True)
+        search_box = Gtk.Overlay(child=self.search_entry, margin_start=8, margin_end=8, margin_top=8)
         search_hint = Gtk.Label(label=_("Ctrl+F"), halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=12,
                                 can_target=False)
         add_css_class(search_hint, "sd-shortcut-hint")
@@ -1127,21 +1126,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         left_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, visible=show_tree)
         add_css_class(left_card, "sd-card")
-        # D-503: only the 🔍 until you need it; open, the field takes the width of the card
-        self.sd_expand_search = ExpandableSearch(
-            self.search_entry, search_box,
-            tooltip_text=sdlayout.with_shortcut(self.search_entry.get_placeholder_text(), _("Ctrl+F")))
-        expand_widget = self.sd_expand_search.widget
-
-        for margin_function in (expand_widget.set_margin_start, expand_widget.set_margin_end,
-                                expand_widget.set_margin_top):
-            margin_function(8)
-
-        self.sd_expand_search.revealer.set_hexpand(True)
-        self.sd_expand_search.revealer.connect(
-            "notify::reveal-child", lambda revealer, *_args: expand_widget.set_halign(
-                Gtk.Align.FILL if revealer.get_reveal_child() else Gtk.Align.END))
-        left_card.append(expand_widget)
+        # D-514: in a side panel the field stays open (alone in its row, the 🔍 of D-503 looked lost)
+        left_card.append(search_box)
         left_card.append(self.folder_tree_container)
         self.sd_left_card = left_card
 
@@ -2787,7 +2773,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         active = self.search_button.get_active()
 
         if active:
-            self._sd_focus_search()
+            self.search_entry.grab_focus()
 
         elif not self.file_list_view.is_selection_empty():
             self.file_list_view.grab_focus()
@@ -2799,14 +2785,6 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def on_search(self, *_args):
         self.find_search_matches()
-
-    def _sd_focus_search(self):
-
-        if getattr(self, "sd_expand_search", None) is not None:
-            self.sd_expand_search.expand()
-            return
-
-        self.search_entry.grab_focus()
 
     def on_search_entry_changed(self, *_args):
         if len(self.search_entry.get_text()) <= 0:
@@ -2893,7 +2871,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         if self.search_button.get_sensitive():
             self.search_button.set_active(True)
-            self._sd_focus_search()
+            self.search_entry.grab_focus()
 
         return True
 
@@ -2901,7 +2879,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         """Ctrl+G or F3 - Find Next."""
 
         if not self.find_search_matches():
-            self._sd_focus_search()
+            self.search_entry.grab_focus()
 
         return True
 
@@ -2909,7 +2887,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         """Shift+Ctrl+G or Shift+F3 - Find Previous."""
 
         if not self.find_search_matches(reverse=True):
-            self._sd_focus_search()
+            self.search_entry.grab_focus()
 
         return True
 
