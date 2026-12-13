@@ -3,17 +3,15 @@
 
 """Souldigger: Users (W-Usuaris, D-303; the whole width since D-380).
 
-On top: «I Follow / Suggestions / Banned People» (groups are in Shared Folders › Who Has Access,
-D-331), a search field, «My Profile» and «Follow Someone». Below, the list the whole width: status,
-name, Souldigger mark, bell, your private note, what they share, what you downloaded from each other
-and your relationship (groups and access, or the ban), with Browse, Message and ··· on the row.
-A click opens their whole profile (D-372), with ← to come back.
+The first tab of Users (D-472, D-486): «Following / Discover / Banned / Browsed lately» and ···, filtered
+by the section's «Username» field. Below, the list the whole width: status, name, Souldigger mark, bell,
+your private note, what they share and your relationship (groups and access, or the ban), with Browse,
+Message and ··· on the row. A click opens their tab, on Profile.
 
 It takes the place of Nicotine+'s buddy list and profile pages. Following is the Souldigger
 database's list (D-258), kept in step with Nicotine+'s buddy list, which still sends the connection
 alerts."""
 
-from collections import Counter
 
 from gi.repository import Gdk
 from gi.repository import GLib
@@ -151,17 +149,19 @@ def _clear(box):
 
 class UsersView:
 
-    VIEWS = ("following", "suggestions", "banned")
+    VIEWS = ("following", "banned")
 
     # Width of the columns after «Person», the same in the header and in every row (D-380)
-    COLUMN_WIDTHS = (96, 120, 120, 220, 112)
-    NARROW_HIDDEN_COLUMNS = (1, 2, 3)
-    GROWING_COLUMNS = {0: 200, 4: 220}  # column: the width it starts from
+    # D-486: Person · They share · Relationship; what you downloaded from each other is in their profile
+    COLUMN_WIDTHS = (96, 220, 112)
+    NARROW_HIDDEN_COLUMNS = (1,)
+    GROWING_COLUMNS = {0: 200, 2: 220}  # column: the width it starts from
 
     def __init__(self, window):
 
         self.window = window
         self.view_id = "following"
+        self.discover_page = None
         self.selected_username = None
         self.descriptions = {}      # username: description from their profile
         self.pictures = {}          # username: picture bytes
@@ -169,13 +169,11 @@ class UsersView:
         self.person_menu = None
         self._refresh_timer_id = None
         self._menu_user_popup = None
-        self._summary = {}          # username: (albums you downloaded, files they downloaded)
         self._group_names = {}      # username: [names of your groups they're in]
         self._access = {}           # username: (has access, expiry or None)
         self._news_counts = {}      # username: new folders in the last 30 days (D-381)
         self.is_compact = False     # window under 1008 px (D-401)
         self.number_columns = []
-        self.compact_labels = []
 
         # D-380: no list on the left and short card on the right any more. One bar on top and the
         # list the whole width; a click opens their whole profile (D-372). No top margin: the page
@@ -187,7 +185,7 @@ class UsersView:
 
         self.people_widget.append(self._build_toolbar())
 
-        # D-472: «Browsed lately» and «Saved lists», from Browse, are two more views of the same selector
+        # D-472, D-486: «Browsed lately», from Browse, is one more view of the same selector
         people_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         people_box.append(self._build_news_card())
         people_box.append(self._build_list_card())
@@ -196,21 +194,22 @@ class UsersView:
         self._add_browse_views(window)
         self.people_widget.append(self.view_stack)
 
-        # D-472: Users and Browse are one section. This is its first tab («People»); each person you open is a
-        # tab of their own, with «Profile» and «Folders» (yours also «History» and «Statistics»). The profile
-        # views are one each, and go into the tab you're looking at
-        from pynicotine.gtkgui.sdprofile import OwnProfileView
-        self.own_profile = OwnProfileView(self)
-        Accelerator("Escape", self.own_profile.widget, self.on_own_profile_escape)
-
+        # D-472: Users and Browse are one section. This is its first tab («Your people»); each person you open
+        # is a tab of their own, with «Profile» and «Folders». The person's profile view is one, and goes into
+        # the tab you're looking at
         from pynicotine.gtkgui.sdpersonprofile import PersonProfileView
         self.person_profile = PersonProfileView(self)
         Accelerator("Escape", self.person_profile.widget, self.on_person_profile_escape)
 
-        # Inside a tab, the tab says whose it is: no «← Users › name» row, no «Profile · History · Statistics»
+        # Inside a tab, the tab says whose it is: no «← Users › name» row
         self.person_profile.widget.get_first_child().set_visible(False)
+
+        # D-485: what's yours (profile, history, statistics) isn't in Users. The avatar at the top right opens
+        # it in the place of the content, with ← in the title bar, as Settings
+        from pynicotine.gtkgui.sdprofile import OwnProfileView
+        self.own_profile = OwnProfileView(self)
+        Accelerator("Escape", self.own_profile.widget, self.on_own_profile_escape)
         self.own_profile.back_button.set_visible(False)
-        self.own_profile.tabs_box.set_visible(False)
 
         self.widget = self.people_widget
 
@@ -290,29 +289,38 @@ class UsersView:
         return True
 
     def show_own_profile(self, page_id=None, switch_page=True):
+        """D-485: Profile · History · Statistics, from the avatar, in the place of the content as Settings."""
 
-        own_username = core.users.login_username or config.sections["server"]["login"]
+        if not switch_page:
+            return
 
-        if own_username:
-            self.window.userbrowse.sd_open_person(own_username, page_id or "profile", switch_page=switch_page)
+        chrome = getattr(self.window, "sd_chrome", None)
+
+        if chrome is None:
+            return
+
+        self.own_profile.sd_in_tab = False
+        chrome.show_settings(self.own_profile.widget, name="own-profile")
+        self.own_profile.show(page_id or "profile")
 
     def hide_own_profile(self):
-        self.window.userbrowse.sd_show_home()
+
+        chrome = getattr(self.window, "sd_chrome", None)
+
+        if chrome is not None:
+            chrome.hide_settings()
 
     def on_own_profile_escape(self, *_args):
-
-        if not self._go_back_first():
-            self.hide_own_profile()
-
+        self.hide_own_profile()
         return True
 
     # The bar on top #
 
     def _build_toolbar(self):
 
-        toolbar = Gtk.Box(spacing=8)
+        toolbar = self.toolbar = Gtk.Box(spacing=8)
 
-        tabs = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
+        tabs = self.view_tabs = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
         add_css_class(tabs, "sd-users-tabs")
         add_css_class(tabs, "sd-selector-bar")
         self.view_buttons = {}
@@ -320,10 +328,9 @@ class UsersView:
 
         for view_id, title in (
             ("following", _("Following")),
-            ("suggestions", _("Suggestions")),
+            ("discover", _("Discover")),
             ("banned", _("Banned people")),
-            ("recent", _("Browsed lately")),
-            ("saved", _("Saved lists"))
+            ("recent", _("Browsed lately"))
         ):
             button = Gtk.ToggleButton(label=title, group=group_button, active=(view_id == self.view_id))
             add_css_class(button, "sd-view-tab")
@@ -334,77 +341,39 @@ class UsersView:
 
         toolbar.append(tabs)
 
-        # D-401: the field and the buttons don't set the window's minimum width; in a narrow window
-        # the buttons keep only their icon (as a CommandBar)
-        actions = Gtk.Box(spacing=8, hexpand=True)
-        toolbar.append(sdlayout.shrinkable(actions))
-
-        self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search the people you follow"), width_chars=12,
-                                            valign=Gtk.Align.CENTER)
-        add_css_class(self.search_entry, "sd-panel-search")
-        self.search_entry.connect("search-changed", self.on_search_changed)
-        # D-399: first row as the CommandBar: tabs, the main field (stretched), the accent action, the rest
-        search_box = Gtk.Overlay(child=self.search_entry, valign=Gtk.Align.CENTER, hexpand=True)
-        self.search_box = search_box
-        search_hint = Gtk.Label(label=_("Ctrl+F"), halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=12,
-                                can_target=False)
-        add_css_class(search_hint, "sd-shortcut-hint")
-        search_box.add_overlay(search_hint)
-        sdlayout.keep_room_for_hint(self.search_entry, search_hint)
-        self.search_hint = search_hint
-        self.search_entry.connect("changed", lambda entry: search_hint.set_visible(
-            not entry.get_text() and not self.is_compact))
-        actions.append(search_box)
-        # D-462: it grows up to a readable width, and «Follow someone» stays right after it
-        sdlayout.cap_field(search_box)
-        Accelerator("<Primary>f", self.people_widget, self.on_search_accelerator)
-
-        # The page's main action, in the accent colour (one per page, D-360)
-        follow_button = _icon_button("sd-person-add-symbolic", _("Follow someone"),
-                                     css_classes=("suggested-action", "sd-users-follow"))
-        follow_button.connect("clicked", self.on_follow_someone)
-        actions.append(follow_button)
-        self.compact_labels = [(follow_button, follow_button.get_child().get_last_child(), None)]
-
-        # You: your profile, history and statistics (D-336)
-        me_button = Gtk.Button(tooltip_text=_("Profile, history and statistics"), valign=Gtk.Align.CENTER)
-        add_css_class(me_button, "sd-users-me")
-        me_content = Gtk.Box(spacing=8)
-        self.me_avatar = _label("", css_classes=("sd-avatar", "sd-avatar-small"), xalign=0.5, ellipsize=False)
-        self.me_avatar.set_valign(Gtk.Align.CENTER)
-        me_content.append(self.me_avatar)
-        me_label = Gtk.Label(label=_("My profile"))
-        me_content.append(me_label)
-        me_button.set_child(me_content)
-        me_button.connect("clicked", lambda *_args: self.show_own_profile())
-        actions.append(me_button)
-        self.compact_labels.append((me_button, me_label, me_button.get_tooltip_text()))
-        self._update_me_button()
+        # D-486: one field for the whole section, «Username» above the tabs: it filters this list while you
+        # write, and Enter opens the person. Here only what's rarely used, in ···
+        toolbar.append(Gtk.Box(hexpand=True))
+        more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER)
+        add_css_class(more_button, "sd-icon-button")
+        self.home_menu = PopupMenu(self.window.application)
+        self.home_menu.add_items(
+            ("#" + _("Open a saved list…"), self.on_open_saved_list),
+        )
+        self.home_menu.update_model()
+        self.home_menu.set_menu_button(more_button)
+        toolbar.append(more_button)
 
         return toolbar
 
     def _add_browse_views(self, window):
-        """«Browsed lately» (with «See your own folders as others see them») and «Saved lists», each in the
-        same card as the list of people."""
+        """«Browsed lately», in the same card as the list of people."""
 
         browse_home = window.userbrowse.sd_home
 
         if browse_home is None:
             return
 
-        for view_id, cards in (("recent", (browse_home.recent_card, browse_home.own_button)),
-                               ("saved", (browse_home.saved_card,))):
-            content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        scroll = Gtk.ScrolledWindow(child=browse_home.recent_card, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                    vexpand=True)
+        card_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+        add_css_class(card_box, "sd-card")
+        add_css_class(card_box, "sd-users-browse-card")
+        card_box.append(scroll)
+        self.view_stack.add_named(card_box, "recent")
 
-            for card in cards:
-                content.append(card)
-
-            scroll = Gtk.ScrolledWindow(child=content, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
-            card_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-            add_css_class(card_box, "sd-card")
-            add_css_class(card_box, "sd-users-browse-card")
-            card_box.append(scroll)
-            self.view_stack.add_named(card_box, view_id)
+    def on_open_saved_list(self, *_args):
+        self.window.application.lookup_action("load-shares-from-disk").activate()
 
     def on_compact_changed(self, is_compact):
         """D-401: in a narrow window, the bar's buttons keep their icon (the name goes to the tooltip) and
@@ -412,19 +381,8 @@ class UsersView:
 
         self.is_compact = is_compact
 
-        for button, label, tooltip in self.compact_labels:
-            label.set_visible(not is_compact)
-            button.set_tooltip_text(label.get_label() if is_compact else tooltip)
-
         for column in self.number_columns:
             column.set_visible(not is_compact)
-
-        self.search_hint.set_visible(not is_compact and not self.search_entry.get_text())
-
-    def _update_me_button(self):
-
-        username = core.users.login_username or config.sections["server"]["login"] or "—"
-        self.me_avatar.set_label(username[:1].upper())
 
     # News of the people you follow (D-381, D-387) #
 
@@ -466,14 +424,17 @@ class UsersView:
         follow_news = core.follownews
         is_shown = (self.view_id == "following" and follow_news is not None and follow_news.is_enabled()
                     and bool(self.get_following()))
-        self.news_card.set_visible(is_shown)
 
         if not is_shown:
+            self.news_card.set_visible(False)
             self._news_counts = {}
             return
 
         self._news_counts = follow_news.count_news()
         rows = follow_news.get_news(limit=8)
+
+        # D-486: the card is only there when there's something new
+        self.news_card.set_visible(bool(rows))
         is_folded = config.sections["souldigger"].get("users_news_folded", False)
         num_news = sum(self._news_counts.values())
 
@@ -597,28 +558,73 @@ class UsersView:
 
         self.view_id = view_id
 
-        if view_id in {"recent", "saved"}:
-            # Browse's two lists (D-472): no search field, they're short
+        if view_id == "discover":
+            self._show_discover_view()
+            return
+
+        self._put_view_tabs_back()
+
+        if view_id == "recent":
+            # Browse's list (D-472)
             self.view_stack.set_visible_child_name(view_id)
-            self.search_box.set_visible(False)
             self.window.userbrowse.sd_home.refresh()
             return
 
         self.view_stack.set_visible_child_name("people")
-        self.search_box.set_visible(True)
-        self.search_entry.set_placeholder_text({
-            "following": _("Search the people you follow"),
-            "suggestions": _("Search suggestions"),
-            "banned": _("Search the people you've banned")
-        }[view_id])
         self.refresh_list()
 
-    def on_search_changed(self, *_args):
-        self.refresh_list()
+    # Discover (D-491): users with tastes like yours and what they have, instead of «Suggestions» #
 
-    def on_search_accelerator(self, *_args):
-        self.search_entry.grab_focus()
-        return True
+    def _show_discover_view(self):
+
+        if self.discover_page is None:
+            from pynicotine.gtkgui.sddiscover import DiscoverPage  # pylint: disable=import-outside-toplevel
+
+            self.discover_page = DiscoverPage(self.window.search)
+            self.discover_page.content.set_visible(True)
+
+            # The section already has its margins
+            for child in self.discover_page.content:
+                child.set_margin_start(0)
+                child.set_margin_end(0)
+
+            self.view_stack.add_named(self.discover_page.container, "discover")
+
+        # The selector goes first in Discover's own first row, as «Searches | Wishes» in Search: one row less
+        if self.view_tabs.get_parent() is not self.discover_page.add_row:
+            self.view_tabs.get_parent().remove(self.view_tabs)
+            self.discover_page.add_row.prepend(self.view_tabs)
+
+        self.toolbar.set_visible(False)
+        self.view_stack.set_visible_child_name("discover")
+
+    def _put_view_tabs_back(self):
+
+        if self.view_tabs.get_parent() is not self.toolbar:
+            self.view_tabs.get_parent().remove(self.view_tabs)
+            self.toolbar.prepend(self.view_tabs)
+
+        self.toolbar.set_visible(True)
+
+    def show_discover(self):
+
+        self.window.userbrowse.sd_show_home()
+        self.view_buttons["discover"].set_active(True)
+
+    def get_query(self):
+        """D-486: what you're writing in «Username», on this tab, filters the list."""
+
+        userbrowses = self.window.userbrowse
+
+        if userbrowses.get_current_page() != userbrowses.sd_home_page:
+            return ""
+
+        return self.window.userbrowse_entry.get_text().strip()
+
+    def on_query_changed(self, *_args):
+
+        if self.view_id in self.VIEWS and self.widget.get_mapped():
+            self.refresh_list()
 
     def queue_refresh(self, *_args):
 
@@ -645,22 +651,6 @@ class UsersView:
 
         return sorted(usernames, key=str.lower)
 
-    def _get_suggestions(self):
-        """People who download a lot from you and you don't follow yet (W-Usuaris)."""
-
-        database = _get_database()
-
-        if database is None:
-            return []
-
-        own_username = core.users.login_username or config.sections["server"]["login"]
-        following = set(self.get_following())
-        counts = Counter(
-            row["username"] for row in database.get_transfers(direction="up", limit=5000)
-            if row["result"] == "done" and row["username"] not in following and row["username"] != own_username)
-
-        return [username for username, _count in counts.most_common(20)]
-
     def _get_banned(self):
 
         database = _get_database()
@@ -673,7 +663,6 @@ class UsersView:
     def _load_relationships(self, database):
         """Groups and access of everyone at once, for the «Relationship» column."""
 
-        self._summary = database.summarize_people() if database is not None else {}
         self._group_names = {}
         self._access = {}
 
@@ -701,7 +690,7 @@ class UsersView:
     def refresh_list(self):
 
         if self.view_id not in self.VIEWS:
-            # «Browsed lately» or «Saved lists» (D-472)
+            # «Browsed lately» (D-472)
             if self.window.userbrowse.sd_home is not None:
                 self.window.userbrowse.sd_home.refresh()
             return
@@ -709,7 +698,7 @@ class UsersView:
         _clear(self.list_box)
         self.rows.clear()
         self.number_columns = self.number_columns[:len(self.NARROW_HIDDEN_COLUMNS)]  # the header's
-        query = self.search_entry.get_text().strip().lower()
+        query = self.get_query().lower()
         matches = (lambda username: query in username.lower()) if query else (lambda _username: True)
         database = _get_database()
         self._load_relationships(database)
@@ -717,12 +706,11 @@ class UsersView:
 
         usernames = {
             "following": self.get_following,
-            "suggestions": self._get_suggestions,
             "banned": self._get_banned
         }[self.view_id]()
 
         for index, text in enumerate((
-            _("Person"), _("They share"), _("You downloaded"), _("They downloaded"),
+            _("Person"), _("They share"),
             _("What the ban covers") if self.view_id == "banned" else _("Relationship"), ""
         )):
             self.header_labels[index].set_label(text)
@@ -747,19 +735,14 @@ class UsersView:
 
         if has_people and query:
             icon_name = "sd-search-symbolic"
-            title = _("Nobody matches “%s”.") % self.search_entry.get_text().strip()
+            title = _("Nobody matches “%s”.") % self.get_query()
             text = ""
 
         elif self.view_id == "following":
             # W-Buides: nobody followed yet
             title = _("You don't follow anyone yet")
-            text = _("You can follow someone from the chat, from search results or from their profile. When someone "
-                     "downloads a lot from you, they'll show up in Suggestions.")
-
-        elif self.view_id == "suggestions":
-            title = _("No suggestions yet")
-            text = _("When someone you don't follow downloads a lot from you, they'll show up here, "
-                     "so you can follow them or thank them.")
+            text = _("You can follow someone from the chat, from search results or from their profile. Discover "
+                     "shows users with tastes like yours, and who downloads a lot from you.")
 
         else:
             icon_name = "sd-prohibited-symbolic"
@@ -886,20 +869,14 @@ class UsersView:
         self._put(content, 0, person_box)
 
         num_files = self._get_num_files(username)
-        num_albums, num_up = self._summary.get(username, (0, 0))
         relationship, tooltip = self._relationship_text(username, database)
 
-        for index, text in enumerate((
-            humanize(num_files) if num_files else "—",
-            ngettext("%(num)s album", "%(num)s albums", num_albums) % {"num": humanize(num_albums)}
-            if num_albums else "—",
-            ngettext("%(num)s file", "%(num)s files", num_up) % {"num": humanize(num_up)} if num_up else "—"
-        ), start=1):
-            self._put(content, index, _label(text, css_classes=("numeric",) if text != "—" else ("dim-label",)))
+        text = humanize(num_files) if num_files else "—"
+        self._put(content, 1, _label(text, css_classes=("numeric",) if text != "—" else ("dim-label",)))
 
         relationship_label = _label(relationship, css_classes=("dim-label",) if relationship == "—" else ())
         relationship_label.set_tooltip_text(tooltip or None)
-        self._put(content, 4, relationship_label)
+        self._put(content, 2, relationship_label)
 
         # Quick actions, seen when the pointer is on the row (or the keyboard on it), as in Search
         actions = Gtk.Box(spacing=4, halign=Gtk.Align.END)
@@ -920,7 +897,7 @@ class UsersView:
         add_css_class(more_button, "sd-icon-button")
         more_button.connect("clicked", self.on_row_more_clicked, row)
         actions.append(more_button)
-        self._put(content, 5, actions)
+        self._put(content, 3, actions)
 
         row.set_child(content)
 
@@ -984,35 +961,9 @@ class UsersView:
             self.show_person(username)
             self.show_person_profile(username)
 
-    def on_follow_someone(self, *_args):
-
-        from pynicotine.gtkgui.widgets.dialogs import EntryDialog
-
-        EntryDialog(
-            application=self.window.application,
-            title=_("Follow someone"),
-            message=_("Enter the username of the person you want to follow."),
-            action_button_label=_("_Follow"),
-            callback=self.on_follow_someone_response
-        ).present()
-
-    def on_follow_someone_response(self, dialog, *_args):
-
-        username = dialog.get_entry_value().strip()
-
-        if not username:
-            return
-
-        follow(username)
-        self.view_buttons["following"].set_active(True)
-        self.show_person(username)
-        self.refresh_list()
-
     # Server events #
 
     def on_server_login(self, *_args):
-
-        self._update_me_button()
 
         for username in self.get_following():
             core.users.watch_user(username, context="sdusers")

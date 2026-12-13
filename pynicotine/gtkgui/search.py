@@ -80,7 +80,7 @@ def _shows_locked_results():
     return SOULDIGGER_THEME_ENABLED or config.sections["searches"]["private_search_results"]
 
 
-class Searches(IconNotebook):
+class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
     def __init__(self, window):
 
@@ -179,14 +179,7 @@ class Searches(IconNotebook):
             self.tab_labels[self.wishes_page.container].set_close_button_visibility(False)
             self.wishes_page.content.set_visible(True)
 
-            # Souldigger: «Discover», a third fixed page (W-Descobreix, D-344, D-349)
-            from pynicotine.gtkgui.sddiscover import DiscoverPage
-
-            self.discover_page = DiscoverPage(self)
-            self.insert_page(self.discover_page.container, _("Discover"), position=1)
-            self.set_tab_reorderable(self.discover_page.container, False)
-            self.tab_labels[self.discover_page.container].set_close_button_visibility(False)
-            self.discover_page.content.set_visible(True)
+            # Souldigger: «Discover» is in Users now, next to the users you follow (D-491)
 
             # The old «Wishlist» button: «Searches | Wishes» replaces it
             self.window.search_end.get_first_child().set_visible(False)
@@ -255,12 +248,14 @@ class Searches(IconNotebook):
         return True
 
     def show_discover(self):
+        """Discover is in Users › Your users (D-491)."""
 
-        if self.discover_page is None:
+        users_view = getattr(self.window, "sd_users", None)
+
+        if users_view is None:
             return False
 
-        self.set_current_page(self.discover_page.container)
-        self.window.change_main_page(self.window.search_page)
+        users_view.show_discover()
         return True
 
     def _sd_fixed_pages(self):
@@ -392,7 +387,6 @@ class Searches(IconNotebook):
         search_bar = self.window.search_toolbar.get_first_child()
         search_bar.prepend(self._sd_create_mode_switcher())
         self.wishes_page.add_row.prepend(self._sd_create_mode_switcher())
-        self.discover_page.add_row.prepend(self._sd_create_mode_switcher())
         self.sd_update_mode_switchers()
 
     def _sd_create_mode_switcher(self):
@@ -403,7 +397,7 @@ class Searches(IconNotebook):
         add_css_class(switcher, "sd-selector-bar")
         buttons = {}
 
-        for mode, label in (("searches", _("Searches")), ("wishes", _("Wishes")), ("discover", _("Discover"))):
+        for mode, label in (("searches", _("Searches")), ("wishes", _("Wishes"))):
             content = Gtk.Box(spacing=4, visible=True)
             content.append(Gtk.Label(label=label, visible=True))
             count_label = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
@@ -525,7 +519,6 @@ class Searches(IconNotebook):
         # D-466: no «Search» button right under the «Search» tab: an arrow inside the field, at the right, as the
         # query button of Windows' AutoSuggestBox. It does the same as Enter. The search tips stay under the
         # field on the start page and in Help (F1)
-        from pynicotine.gtkgui.sdlayout import with_shortcut  # pylint: disable=import-outside-toplevel
         entry.props.secondary_icon_name = "sd-arrow-right-symbolic"
         entry.props.secondary_icon_tooltip_text = with_shortcut(_("Search"), _("Enter"))
         entry.props.secondary_icon_activatable = True
@@ -907,7 +900,7 @@ def get_locked_file_tooltip(tree_view, row):
     return None
 
 
-class Search:
+class Search:  # pylint: disable=too-many-public-methods
 
     FILTER_GENERIC_FILE_TYPES = (
         ("audio", FileTypes.AUDIO),

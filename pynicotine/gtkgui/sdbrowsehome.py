@@ -4,7 +4,6 @@
 """Browse's lists (D-357): the people you browsed lately and your saved lists. One click opens their
 folders. Since D-472 they're two views of Users › People, next to the people you follow."""
 
-import os
 import time
 
 from gi.repository import Gdk
@@ -90,8 +89,8 @@ class BrowseHome:
         self.watched = set()
         self.person_menu = None
 
-        # D-472: Browse is part of Users now. Its two lists are two views of the «People» tab, next to the people
-        # you follow (no second «People you follow» block, as there was here)
+        # D-472, D-486: Browse is part of Users now. Its list of people browsed lately is a view of «Your people»,
+        # next to the people you follow; saved lists open from its ··· menu
         self.recent_card, self.recent_list, recent_title_row = self._card(_("Browsed lately"))
         clear_button = Gtk.Button(label=_("Clear"), valign=Gtk.Align.CENTER,
                                   tooltip_text=_("Forget the people you browsed lately"))
@@ -100,23 +99,6 @@ class BrowseHome:
         clear_button.connect("clicked", self.on_clear_recent)
         recent_title_row.append(clear_button)
         self.clear_button = clear_button
-
-        self.saved_card, self.saved_list, saved_title_row = self._card(_("Saved lists"))
-        open_button = Gtk.Button(label=_("Open a saved list…"), valign=Gtk.Align.CENTER)
-        add_css_class(open_button, "flat")
-        add_css_class(open_button, "sd-link")
-        open_button.connect("clicked", self.on_open_saved_list)
-        saved_title_row.append(open_button)
-
-        own_button = Gtk.Button(halign=Gtk.Align.START, margin_start=8)
-        own_content = Gtk.Box(spacing=8)
-        own_content.append(Gtk.Image(icon_name="sd-eye-symbolic"))
-        own_content.append(Gtk.Label(label=_("See your own folders as others see them")))
-        own_button.set_child(own_content)
-        add_css_class(own_button, "flat")
-        add_css_class(own_button, "sd-link")
-        own_button.connect("clicked", self.on_browse_own)
-        self.own_button = own_button
 
     @staticmethod
     def _card(title):
@@ -213,7 +195,6 @@ class BrowseHome:
             return
 
         self._refresh_recent()
-        self._refresh_saved()
 
     def _refresh_recent(self):
 
@@ -238,53 +219,6 @@ class BrowseHome:
 
         self.recent_list.connect("row-activated", self.on_row_activated)
 
-    def _get_saved_lists(self):
-
-        folder_path = core.userbrowse.user_shares_folder
-        saved = []
-
-        try:
-            with os.scandir(folder_path) as entries:
-                for entry in entries:
-                    if entry.is_file() and not entry.name.startswith("."):
-                        saved.append((entry.stat().st_mtime, entry.name, entry.path))
-
-        except OSError:
-            return []
-
-        saved.sort(reverse=True)
-        return saved
-
-    def _refresh_saved(self):
-
-        from pynicotine.gtkgui.wishes import time_ago
-
-        _clear(self.saved_list)
-        saved = self._get_saved_lists()
-
-        for mtime, name, path in saved[:MAX_ROWS]:
-            row = Gtk.ListBoxRow()
-            row.sd_path = path
-            content = Gtk.Box(spacing=8)
-            content.append(Gtk.Image(icon_name="sd-folder-symbolic"))
-            content.append(_label(name))
-            content.append(_label(_("saved %s") % time_ago(mtime), css_classes=("sd-t2",), xalign=1,
-                                  hexpand=True))
-            row.set_child(content)
-            self.saved_list.append(row)
-
-        if not saved:
-            self.saved_list.append(self._empty_row(
-                _("Save someone's list with the clock button above, and you can look at it here later, even "
-                  "when they're not online.")))
-
-        try:
-            self.saved_list.disconnect_by_func(self.on_saved_activated)
-        except TypeError:
-            pass
-
-        self.saved_list.connect("row-activated", self.on_saved_activated)
-
     # Actions #
 
     @staticmethod
@@ -295,14 +229,6 @@ class BrowseHome:
         if username:
             core.userbrowse.browse_user(username)
 
-    @staticmethod
-    def on_saved_activated(_list_box, row):
-
-        path = getattr(row, "sd_path", None)
-
-        if path:
-            core.userbrowse.load_shares_list_from_disk(path)
-
     def on_forget(self, _button, username):
         forget_browsed(username)
         self._refresh_recent()
@@ -310,12 +236,6 @@ class BrowseHome:
     def on_clear_recent(self, *_args):
         forget_browsed()
         self._refresh_recent()
-
-    def on_open_saved_list(self, *_args):
-        self.window.application.lookup_action("load-shares-from-disk").activate()
-
-    def on_browse_own(self, *_args):
-        core.userbrowse.browse_local_shares(new_request=True)
 
     def on_person_right_click(self, gesture, _num_press, pos_x, pos_y, username):
         """The person's menu, the same everywhere (D-332)."""

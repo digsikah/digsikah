@@ -140,18 +140,15 @@ class UserBrowses(IconNotebook):
         entry.props.secondary_icon_tooltip_text = with_shortcut(_("Browse"), _("Enter"))
         entry.props.secondary_icon_activatable = True
 
-        history_button = Gtk.MenuButton(icon_name="sd-history-symbolic", valign=Gtk.Align.CENTER, margin_start=8,
-                                        tooltip_text=_("Saved lists"))
-        add_css_class(history_button, "sd-wish-button")
-        self.sd_history_menu = PopupMenu(self.window.application)
-        self.sd_history_menu.set_menu_button(history_button)
-        self.update_sd_history_menu()
-
+        # D-486: no 🕘 button. «Open a saved list…» is in the ··· of «Your people»; «Save list» in the tab's menu
+        # and Ctrl+S. The names you browsed lately show under the field with the Down key, as in Search
         self.sd_stats_label = Gtk.Label(valign=Gtk.Align.CENTER, margin_start=12, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(self.sd_stats_label, "sd-toolbar-summary")
+        self.window.userbrowse_title.append(self.sd_stats_label)  # pylint: disable=no-member
 
-        for widget in (history_button, self.sd_stats_label):
-            self.window.userbrowse_title.append(widget)  # pylint: disable=no-member
+        # D-486: on «Your people», what you write filters the list
+        entry.connect("changed", self.on_sd_entry_changed)
+        self.update_sd_recent_names()
 
         from pynicotine.gtkgui.sdlayout import FIELD_MAX_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.sdclamp import cap_field_width  # pylint: disable=import-outside-toplevel
@@ -217,14 +214,14 @@ class UserBrowses(IconNotebook):
         self.sd_home = BrowseHome(self.window)
 
     def sd_install_home(self, widget):
-        """«Your people», the first tab of Users (D-472): the people you follow, suggestions, bans, browsed lately and
-        saved lists. It can't be closed or moved, as «Wishes» in Search."""
+        """«Your users», the first tab of Users (D-472, D-486): the people you follow, suggestions, bans and browsed
+        lately. It can't be closed or moved, as «Wishes» in Search."""
 
         page = Gtk.Box(visible=True, hexpand=True, vexpand=True)
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=True)
         content.append(widget)
         page.append(content)
-        self.insert_page(page, _("Your people"), position=0)
+        self.insert_page(page, _("Your users"), position=0)
         self.set_tab_reorderable(page, False)
         self.tab_labels[page].set_close_button_visibility(False)
         self.sd_home_page = page
@@ -240,15 +237,21 @@ class UserBrowses(IconNotebook):
     def _sd_create_page(self, username):
 
         self.pages[username] = page = UserBrowse(self, username)
-        own_username = core.users.login_username or config.sections["server"]["login"]
-        # Your own tab says «You», as a person among the others (D-472)
-        self.append_page(page.container, _("You") if username == own_username else username,
-                         focus_callback=page.on_focus, close_callback=page.on_close, username=username)
+        self.append_page(page.container, username, focus_callback=page.on_focus, close_callback=page.on_close,
+                         username=username)
         page.set_label(self.get_tab_label_inner(page.container))
         return page
 
     def sd_open_person(self, username, subpage="profile", switch_page=True):
-        """Their tab in Users, on «Profile» (or yours, on History, Statistics…), without asking for their list."""
+        """Their tab in Users, on «Profile», without asking for their list."""
+
+        own_username = core.users.login_username or config.sections["server"]["login"]
+        users_view = getattr(self.window, "sd_users", None)
+
+        if username == own_username and subpage != "folders" and users_view is not None:
+            # D-485: what's yours opens from the avatar, not as a tab of Users
+            users_view.show_own_profile(subpage, switch_page=switch_page)
+            return
 
         page = self.pages.get(username)
 
@@ -279,7 +282,6 @@ class UserBrowses(IconNotebook):
 
         username = username or self.get_sd_current_username()
         entry = self.window.userbrowse_entry
-        self.update_sd_history_menu(username)
 
         if username is None:
             self.sd_header.set_visible(False)
@@ -353,31 +355,30 @@ class UserBrowses(IconNotebook):
                 GLib.idle_add(page.sd_show_subpage)
                 return
 
+        # Also once the switch is over: the header of the tab you left could be filled in after this
         self.update_sd_header(None)
+        GLib.idle_add(self.update_sd_header)
 
-    def update_sd_history_menu(self, current_username=None):
-        """🕘: only «Save List» and «Open a Saved List»; the open lists are tabs (D-333).
-        Rebuilt when the lists change: rebuilding it while it opens leaves an empty frame around it."""
+    def update_sd_recent_names(self):
+        """The names you browsed lately, under «Username» with the Down key (D-486)."""
 
-        menu = self.sd_history_menu
-        menu.clear()
-        current_username = current_username or self.get_sd_current_username()
+        from pynicotine.gtkgui.sdbrowsehome import get_recent  # pylint: disable=import-outside-toplevel
 
-        if current_username is not None:
-            menu.add_items(("#" + _("Save list"), self.on_sd_save_list))
+        combobox = self.userbrowse_combobox
+        combobox.freeze()
+        combobox.clear()
 
-        menu.add_items(("#" + _("Open a saved list…"), self.on_sd_open_saved_list))
-        menu.update_model()
+        for username, _timestamp in get_recent()[:15]:
+            combobox.append(username)
 
-    def on_sd_save_list(self, *_args):
+        combobox.unfreeze()
 
-        username = self.get_sd_current_username()
+    def on_sd_entry_changed(self, *_args):
 
-        if username is not None:
-            self.pages[username].on_save()
+        users_view = getattr(self.window, "sd_users", None)
 
-    def on_sd_open_saved_list(self, *_args):
-        self.window.application.lookup_action("load-shares-from-disk").activate()
+        if users_view is not None:
+            users_view.on_query_changed()
 
     def on_sd_follow(self, *_args):
 
@@ -457,6 +458,7 @@ class UserBrowses(IconNotebook):
         if self.sd_home is not None:
             from pynicotine.gtkgui.sdbrowsehome import remember_browsed
             remember_browsed(username)
+            self.update_sd_recent_names()
 
         if switch_page:
             self.set_current_page(page.container)
@@ -820,12 +822,11 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
     # D-472: each person in Users is a tab with «Profile» and «Folders» #
 
     def _sd_add_subpages(self):
-        """«Profile | Folders» at the top of the tab (yours: «Profile | History | Statistics | Folders»), as the
-        sub-tabs of your own profile. The profile goes into the tab you're looking at: there's only one of each."""
+        """«Profile | Folders» at the top of the tab. The profile goes into the tab you're looking at: there's only
+        one. Your own list (see it as others do, from Shared folders) has only its folders (D-485)."""
 
         is_own = (self.username == (core.users.login_username or config.sections["server"]["login"]))
-        subpages = ((("profile", _("Profile")), ("history", _("History")), ("stats", _("Statistics")))
-                    if is_own else (("profile", _("Profile")),)) + (("folders", _("Folders")),)
+        subpages = ((("profile", _("Profile")),) if not is_own else ()) + (("folders", _("Folders")),)
 
         overlay = self.container.get_first_child()
         self.container.remove(overlay)
@@ -846,6 +847,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             group_button = group_button or button
 
         header.append(tabs)
+        header.set_visible(not is_own)
         self.sd_header_extras = Gtk.Box(spacing=8, hexpand=True)
         header.append(self.sd_header_extras)
 
@@ -913,14 +915,6 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             return
 
         if is_folders:
-            return
-
-        if subpage in {"history", "stats"} or self.sd_subpage_buttons.get("history") is not None:
-            # Yours: its own controls (Uploads/Downloads, Period…) go in the row of the sub-tabs
-            own_profile = users_view.own_profile
-            own_profile.sd_in_tab = True
-            self._sd_move(own_profile.widget, self.sd_profile_holder)
-            own_profile.show(subpage)
             return
 
         person_profile = users_view.person_profile

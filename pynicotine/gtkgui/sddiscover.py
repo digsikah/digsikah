@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: «Discover» inside Search (W-Descobreix, D-069, D-344, D-349).
+"""Souldigger: «Discover», a view of Users › Your users (W-Descobreix, D-069, D-344, D-349, D-491).
 
 People with similar tastes come from two places:
 - Soulseek's «Likes» list: the server's similar users, for everyone.

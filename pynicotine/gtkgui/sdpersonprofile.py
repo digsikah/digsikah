@@ -394,14 +394,10 @@ class PersonProfileView:
         counts = get_artist_counts(username)
 
         if not counts:
-            # Only from their list: we don't ask for it without you knowing
-            row = Gtk.Box(spacing=12)
-            row.append(_label(_("Browse their folders to see the artists they share most and the ones you have "
-                                "in common."), css_classes=("sd-t2",), wrap=True, hexpand=True))
-            button = Gtk.Button(label=_("Browse"), valign=Gtk.Align.CENTER)
-            button.connect("clicked", self.users_view.on_browse, username)
-            row.append(button)
-            card.append(row)
+            # Only from their list: we don't ask for it without you knowing. No «Browse» button: «Folders» is the
+            # sub-tab right above (D-486)
+            card.append(_label(_("Open their Folders to see the artists they share most and the ones you have "
+                                 "in common."), css_classes=("sd-t2",), wrap=True, hexpand=True))
             return card
 
         top = counts.most_common(6)

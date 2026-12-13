@@ -20,8 +20,9 @@ def get_news():
     return [
         (2, [
             (_("Users and Browse, together"),
-             _("Users is now about the people on Soulseek and you. Each person you open is a tab, as the searches, "
-               "with Profile and Folders. Browsed lately and Saved lists are next to the people you follow.")),
+             _("Users is now about the people on Soulseek. Each person you open is a tab, as the searches, with "
+               "Profile and Folders. Your profile, history and statistics open from your initial at the top "
+               "right.")),
         ]),
         (1, [
             (_("Small player"),
