@@ -15933,3 +15933,19 @@ msgstr "Karpeta hau ez dago partekatuta"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Choose a folder inside your shared folders: others can only open what you share."
 msgstr "Aukeratu zure partekatutako karpeten barruko karpeta bat: besteek partekatzen duzuna bakarrik ireki dezakete."
+
+#: pynicotine/sdprofiletext.py
+msgid "I use Souldigger, a Soulseek client."
+msgstr "Souldigger erabiltzen dut, Soulseek bezero bat."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "While your profile is empty, others read: “%s” You can turn it off in Settings › Privacy."
+msgstr "Zure profila hutsik dagoen bitartean, besteek hau irakurtzen dute: «%s» Ezarpenak › Pribatutasuna atalean desaktiba dezakezu."
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Say that I use Souldigger when my profile is empty"
+msgstr "Esan Souldigger erabiltzen dudala nire profila hutsik dagoenean"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Others read “I use Souldigger, a Soulseek client.” Only if you haven't written anything"
+msgstr "Besteek «Souldigger erabiltzen dut, Soulseek bezero bat.» irakurtzen dute. Ezer idatzi ez baduzu bakarrik"
