@@ -583,7 +583,7 @@ class OwnProfileView:
         # D-355: «Export CSV», on Statistics and History
         self.stats_menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
                                                 valign=Gtk.Align.CENTER)
-        add_css_class(self.stats_menu_button, "flat")
+        add_css_class(self.stats_menu_button, "sd-icon-button")
         menu = Gio.Menu()
         menu.append(_("Export as CSV…"), "sdstats.export")
         self.stats_menu_button.set_menu_model(menu)

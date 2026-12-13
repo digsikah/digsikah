@@ -38,8 +38,8 @@ EXPECTED = {
         ["main", "userbrowse", "someone", "profile", 0], ["main", "userbrowse", "someone", "profile", 0],
         ["own-profile", "history", "someone", 1], ["main", "userbrowse", "someone", "profile", 0]],
     "your-profile-wishes": [
-        ["main", "downloads", 0], ["own-profile", "statistics", "", 1], ["main", "search", "wishes", 2],
-        ["own-profile", "statistics", "", 1], ["own-profile", "profile", "", 1]],
+        ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["main", "search", "wishes", 2],
+        ["own-profile", "stats", "", 1], ["own-profile", "profile", "", 1]],
     "someones-folders-chat": [
         ["main", "userbrowse", "someone", "profile", 0], ["main", "userbrowse", "someone", "folders", 0],
         ["main", "private", 1], ["main", "userbrowse", "someone", "folders", 0]],

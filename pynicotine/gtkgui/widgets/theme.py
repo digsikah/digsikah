@@ -918,6 +918,13 @@ def _get_custom_color_css():
     away_color = config.sections["ui"]["useraway"]
     offline_color = config.sections["ui"]["useroffline"]
 
+    # Souldigger: the colours Nicotine+ saved by default (#16BB5C, #C9AE13, #E04F5E) count as none, so the
+    # dots follow D-203/D-358 (green, amber, grey offline) from style_souldigger.css, as everywhere else
+    old_status_colors = ("#16BB5C", "#C9AE13", "#E04F5E")
+
+    if (str(online_color).upper(), str(away_color).upper(), str(offline_color).upper()) == old_status_colors:
+        online_color = away_color = offline_color = ""
+
     if _is_color_valid(online_color) and _is_color_valid(away_color) and _is_color_valid(offline_color):
         css += (
             f"""

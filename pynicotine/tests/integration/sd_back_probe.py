@@ -124,7 +124,7 @@ def main():
                 (back, None)]),
             ("your-profile-wishes", [
                 (lambda: by_tab(window.downloads_page), None),
-                (lambda: users.show_own_profile("statistics"), None),
+                (lambda: users.show_own_profile("stats"), None),
                 (lambda: (users.hide_own_profile(), window.search.show_wishes()), None),
                 (back, None), (back, None)]),
             ("someones-folders-chat", [
