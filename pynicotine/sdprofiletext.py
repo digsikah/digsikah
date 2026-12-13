@@ -6,6 +6,8 @@
 block says who sees it: everyone, the people you follow, or nobody. The text is put together
 for each person who asks for it."""
 
+import os
+
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.utils import unescape
@@ -53,8 +55,101 @@ def get_sections():
             if title.strip() or text.strip()]
 
 
+def get_city():
+    """Where you live, as you wrote it (D-507). Empty by default."""
+    return " ".join(str(config.sections["souldigger"]["profile_city"] or "").split())
+
+
+MAX_WISHES = 10
+MAX_RECOMMENDED = 5
+
+
+def get_profile_wishes():
+    """«Looking for»: your Wishes that are still open, the newest first (D-100, W-Perfils)."""
+
+    database = core.souldigger.db if core.souldigger is not None else None
+
+    if database is not None and database.is_open:
+        queries = [row["query"] for row in database.get_wishes() if row["state"] in {"pending", "found"}]
+    else:
+        queries = list(config.sections["server"]["autosearch"])
+
+    return [query.strip() for query in queries if query.strip()][:MAX_WISHES]
+
+
+def get_shared_folder_roots():
+    """The real paths of your shared folders."""
+
+    roots = []
+
+    for key in ("shared", "buddyshared"):
+        for share in config.sections["transfers"].get(key, []):
+            if isinstance(share, (list, tuple)) and len(share) >= 2 and share[1]:
+                roots.append(share[1])
+
+    return roots
+
+
+def _normalize(path):
+    return os.path.normcase(os.path.normpath(path))
+
+
+def is_inside_shares(folder_path):
+
+    folder_path = _normalize(folder_path)
+
+    for root in get_shared_folder_roots():
+        root = _normalize(root)
+
+        if folder_path == root or folder_path.startswith(root.rstrip(os.sep) + os.sep):
+            return True
+
+    return False
+
+
+def get_folder_title(folder_path):
+    """What others read for a recommended folder: its name, or «Artist - CD1» for a disc folder."""
+
+    folder_path = os.path.normpath(folder_path)
+    name = os.path.basename(folder_path)
+    parent = os.path.basename(os.path.dirname(folder_path))
+    first_word = name.lower().replace(" ", "")
+
+    if parent and (first_word.startswith(("cd", "disc", "disk")) and first_word[-1:].isdigit()):
+        return f"{parent} - {name}"
+
+    return name
+
+
+def get_recommended(requesting_username=None):
+    """«Albums I recommend»: [(real path, title)] of the folders you chose (D-490). Folders no longer shared
+    don't show, and nobody reads the name of a folder they can't see (D-019)."""
+
+    database = core.souldigger.db if core.souldigger is not None else None
+    folders = []
+
+    for folder_path in config.sections["souldigger"]["profile_recommended"]:
+        if not folder_path or not is_inside_shares(folder_path):
+            continue
+
+        if requesting_username is not None and database is not None and database.is_open:
+            from pynicotine.sddb import Access  # pylint: disable=import-outside-toplevel
+
+            if database.check_access(requesting_username, folder_path) in {Access.INVISIBLE, Access.BANNED}:
+                continue
+
+        folders.append((folder_path, get_folder_title(folder_path)))
+
+    return folders[:MAX_RECOMMENDED]
+
+
+def _list_block(title, items):
+    return "\n".join([title + ":"] + [f"· {item}" for item in items])
+
+
 def build_profile_text(requesting_username=None, followed=None):
-    """«About Me», then the rules and the sections this person may see."""
+    """«About Me», then the blocks this person may see: where you live, the rules, the albums you
+    recommend, what you're looking for and the sections."""
 
     options = config.sections["souldigger"]
     blocks = []
@@ -63,10 +158,27 @@ def build_profile_text(requesting_username=None, followed=None):
     if about:
         blocks.append(about)
 
+    city = get_city()
+
+    if city and can_see(options["profile_city_visible"], requesting_username, followed):
+        blocks.append(f"{_('Where I live')}: {city}")
+
     rules = get_rules()
 
     if rules and can_see(options["profile_rules_visible"], requesting_username, followed):
-        blocks.append("\n".join([_("My rules") + ":"] + [f"· {rule}" for rule in rules]))
+        blocks.append(_list_block(_("My rules"), rules))
+
+    if can_see(options["profile_recommended_visible"], requesting_username, followed):
+        recommended = [title for _path, title in get_recommended(requesting_username)]
+
+        if recommended:
+            blocks.append(_list_block(_("Albums I recommend"), recommended))
+
+    if can_see(options["profile_wishes_visible"], requesting_username, followed):
+        wishes = get_profile_wishes()
+
+        if wishes:
+            blocks.append(_list_block(_("Looking for"), wishes))
 
     sections = get_sections()
 
@@ -74,26 +186,146 @@ def build_profile_text(requesting_username=None, followed=None):
         blocks.append("\n".join(f"{title}: {text}" if title and text else (title or text)
                                 for title, text in sections))
 
+    if not blocks and options["profile_default_line"]:
+        # D-508: an empty profile says which program you use, as slskd does. Only when there's nothing else
+        return get_default_line()
+
     return "\n\n".join(blocks)
 
 
-def split_rules(text):
-    """Someone else's profile text, read back: («the rest of the text», [rules]). Finds the block that
-    Souldigger writes, «My Rules:» and a «· rule» per line, in English or in our language."""
+def get_default_line():
+    """What others read when your profile is empty (D-508). No link until there's a public page."""
+    return _("I use Souldigger, a Soulseek client.")
 
-    headers = {"my rules:", (_("My rules") + ":").lower()}
-    blocks = (text or "").replace("\r\n", "\n").split("\n\n")
+
+# Reading someone else's text back #
+
+# The blocks Souldigger writes, by kind, with the msgid of their title
+BLOCK_TITLES = {
+    "rules": "My rules",
+    "recommended": "Albums I recommend",
+    "wishes": "Looking for",
+    "city": "Where I live"
+}
+_titles_cache = {}
+
+
+def _get_block_titles(kind):
+    """The title in English, in our language and in every offered language: the person who wrote it may
+    use Souldigger in another language."""
+
+    titles = _titles_cache.get(kind)
+
+    if titles is not None:
+        return titles
+
+    import gettext  # pylint: disable=import-outside-toplevel
+    from pynicotine.i18n import LOCALE_PATH  # pylint: disable=import-outside-toplevel
+    from pynicotine.i18n import OFFERED_LANGUAGES  # pylint: disable=import-outside-toplevel
+    from pynicotine.i18n import TRANSLATION_DOMAIN  # pylint: disable=import-outside-toplevel
+
+    msgid = BLOCK_TITLES[kind]
+    titles = {msgid.lower(), _(msgid).lower()}
+
+    for code, _name in OFFERED_LANGUAGES:
+        translation = gettext.translation(TRANSLATION_DOMAIN, localedir=LOCALE_PATH, languages=[code], fallback=True)
+        titles.add(translation.gettext(msgid).lower())
+
+    _titles_cache[kind] = titles
+    return titles
+
+
+def split_profile_text(text):
+    """Someone else's profile text, read back: («the rest of the text», {kind: [items]}). Finds the blocks
+    that Souldigger writes: a title and a «· item» per line («rules», «recommended», «wishes»), and
+    «Where I live: …» («city», one item)."""
+
+    found = {}
+    rest = []
+
+    for block in (text or "").replace("\r\n", "\n").split("\n\n"):
+        lines = block.strip().split("\n")
+        first = lines[0].strip()
+        kind = None
+
+        if len(lines) > 1 and first.endswith(":") and all(line.lstrip().startswith("·") for line in lines[1:]):
+            title = first[:-1].strip().lower()
+            kind = next((kind for kind in ("rules", "recommended", "wishes")
+                         if kind not in found and title in _get_block_titles(kind)), None)
+
+            if kind is not None:
+                found[kind] = [line.lstrip()[1:].strip() for line in lines[1:] if line.lstrip()[1:].strip()]
+                continue
+
+        elif len(lines) == 1 and "city" not in found:
+            title, separator, value = first.partition(":")
+
+            if separator and value.strip() and title.strip().lower() in _get_block_titles("city"):
+                found["city"] = [value.strip()]
+                continue
+
+        rest.append(block)
+
+    return "\n\n".join(rest).strip(), found
+
+
+def split_rules(text):
+    """(«the rest of the text», [rules]): the other blocks stay in the text."""
+
     rest = []
     rules = []
 
-    for block in blocks:
-        lines = block.strip().split("\n")
+    for block in (text or "").replace("\r\n", "\n").split("\n\n"):
+        _block_rest, found = split_profile_text(block)
 
-        if not rules and len(lines) > 1 and lines[0].strip().lower() in headers \
-                and all(line.lstrip().startswith("·") for line in lines[1:]):
-            rules = [line.lstrip()[1:].strip() for line in lines[1:] if line.lstrip()[1:].strip()]
+        if not rules and "rules" in found:
+            rules = found["rules"]
             continue
 
         rest.append(block)
 
     return "\n\n".join(rest).strip(), rules
+
+
+# «Has things you're looking for» (D-487) #
+
+def _wish_words(query):
+
+    include = []
+    exclude = []
+
+    for word in query.lower().split():
+        if word.startswith("-") and len(word) > 1:
+            exclude.append(word[1:])
+        elif word not in {"-"}:
+            include.append(word.strip("*"))
+
+    return [word for word in include if word], exclude
+
+
+def find_wish_matches(wishes, folders):
+    """For each wish, the folders of someone's list where all its words are (as a Soulseek search, with
+    «-word» to leave out). folders: {folder path: [file names]}. Returns [(wish, [folder paths])] in the
+    order of the wishes, only those with something."""
+
+    matches = []
+    lowered = [(folder_path, folder_path.lower(), " ".join(files).lower()) for folder_path, files in folders.items()]
+
+    for wish in wishes:
+        include, exclude = _wish_words(wish)
+
+        if not include:
+            continue
+
+        found = []
+
+        for folder_path, folder_lower, files_lower in lowered:
+            haystack = folder_lower + " " + files_lower
+
+            if all(word in haystack for word in include) and not any(word in haystack for word in exclude):
+                found.append(folder_path)
+
+        if found:
+            matches.append((wish, sorted(found, key=str.lower)))
+
+    return matches

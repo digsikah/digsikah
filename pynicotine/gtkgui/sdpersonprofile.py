@@ -19,42 +19,96 @@ from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
+from pynicotine.gtkgui.sdprofile import _artist_and_album_from_path
 from pynicotine.gtkgui.sdprofile import _bar
 from pynicotine.gtkgui.sdprofile import _card
 from pynicotine.gtkgui.sdprofile import _clear
 from pynicotine.gtkgui.sdprofile import _get_database
 from pynicotine.gtkgui.sdprofile import _label
 from pynicotine.gtkgui.sdprofile import get_own_top_artists
+from pynicotine.gtkgui.sdprofile import history_grid
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.search import SearchMode
 from pynicotine.slskmessages import UserStatus
+from pynicotine.utils import human_size
 from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
 
 
-def get_artist_counts(username):
-    """Files per artist in their list, if you've browsed it: the folder above each album."""
+def get_browsed_folders(username, users_view=None):
+    """{folder path: [file names]} of their list, if you've browsed it, or if Discover already asked for it
+    to compare it with yours (PC test of 8b7d813); None if not."""
 
     browsed_user = core.userbrowse.users.get(username) if core.userbrowse is not None else None
+    folders = {}
 
-    if browsed_user is None or not browsed_user.num_files:
+    if browsed_user is not None and browsed_user.num_files:
+        for shared_folders in (browsed_user.public_folders, browsed_user.private_folders):
+            for folder_path, files in shared_folders.items():
+                folders.setdefault(folder_path, []).extend(file_data.path for file_data in files)
+
+        return folders
+
+    discover_page = getattr(users_view, "discover_page", None)
+    library = discover_page.libraries.get(username) if discover_page is not None else None
+
+    if not library:
+        return None
+
+    for key in ("public", "private"):
+        for folder_path, files in library.get(key, ()):
+            folders.setdefault(folder_path, []).extend(file_data.path for file_data in files)
+
+    return folders or None
+
+
+def get_artist_counts(username, users_view=None):
+    """Files per artist in their list, if you've browsed it: the folder above each album."""
+
+    folders = get_browsed_folders(username, users_view)
+
+    if not folders:
         return None
 
     counts = Counter()
 
-    for folders in (browsed_user.public_folders, browsed_user.private_folders):
-        for folder_path, files in folders.items():
-            parts = [part for part in folder_path.split("\\") if part and not part.endswith(":")]
+    for folder_path, files in folders.items():
+        # The same rules as your own artists: «Artist - Album», or the folder above if it can be an artist (never
+        # «[VA]», «OST», a genre such as «jazz»…)
+        artist, _album = _artist_and_album_from_path(folder_path + "\\_")
 
-            if len(parts) >= 2:
-                counts[parts[-2]] += len(files)
+        if artist and files:
+            counts[artist] += len(files)
 
     return counts
+
+
+def find_folder_by_title(folders, title):
+    """A folder they recommend (D-490), from its name as their profile says it («Album» or «Artist - CD1»)."""
+
+    wanted = title.strip().lower()
+
+    for folder_path in folders:
+        parts = [part for part in folder_path.split("\\") if part]
+
+        if not parts:
+            continue
+
+        names = {parts[-1].lower()}
+
+        if len(parts) >= 2:
+            names.add(f"{parts[-2]} - {parts[-1]}".lower())
+
+        if wanted in names:
+            return folder_path
+
+    return None
 
 
 class PersonProfileView:
 
     CONTENT_WIDTH = 1000  # as your own profile (D-345)
+    BETWEEN_YOU_ROWS = 4  # D-510
     ANSWER_TIMEOUT = 20  # seconds without their profile before we say they didn't answer (D-423)
 
     def __init__(self, users_view):
@@ -104,6 +158,11 @@ class PersonProfileView:
         if core.users.login_status != UserStatus.OFFLINE:
             # Their picture, text and upload slots
             core.userinfo.show_user(username, refresh=True, switch_page=False)
+
+            if username not in core.users.countries:
+                # D-507: the country comes from their address, as in the rooms
+                core.users.request_ip_address(username)
+
             self._asked_at[username] = time.monotonic()
 
             # D-423: if no answer comes, say so instead of waiting for ever
@@ -133,22 +192,42 @@ class PersonProfileView:
         database = _get_database()
         person = database.get_person(username) if database is not None else None
 
-        self.page_box.append(self._build_left(username))
-
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
         description = self.users_view.descriptions.get(username)
 
-        from pynicotine.sdprofiletext import split_rules  # pylint: disable=import-outside-toplevel
-        description, rules = split_rules(description or "")
+        from pynicotine.sdprofiletext import split_profile_text  # pylint: disable=import-outside-toplevel
+        description, blocks = split_profile_text(description or "")
+        city = (blocks.get("city") or [""])[0]
+
+        self.page_box.append(self._build_left(username, city))
+
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
+        folders = get_browsed_folders(username, self.users_view)
 
         right.append(self._build_about(username, description))
         right.append(self._build_only_for_you(username, person, database))
+        right.append(self._build_between_you(username, database))
+
+        wish_matches = self._build_wish_matches(folders)
+
+        if wish_matches is not None:
+            right.append(wish_matches)
+
         right.append(self._build_artists(username))
 
-        if rules:
+        if blocks.get("recommended"):
+            right.append(self._build_recommended(blocks["recommended"], folders))
+
+        if blocks.get("wishes"):
+            # Their «Looking for» (W-Perfils): maybe you have it
+            wishes_card = _card(_("They're looking for"))
+            wishes_card.append(_label(" · ".join(blocks["wishes"]), wrap=True))
+            wishes_card.append(_label(_("From their Wishes"), css_classes=("sd-t2", "sd-small")))
+            right.append(wishes_card)
+
+        if blocks.get("rules"):
             rules_card = _card(_("Their rules"))
 
-            for rule in rules:
+            for rule in blocks["rules"]:
                 rules_card.append(_label(rule, css_classes=("sd-profile-rule",), wrap=True))
 
             right.append(rules_card)
@@ -158,7 +237,7 @@ class PersonProfileView:
 
     # Left: who they are #
 
-    def _build_left(self, username):
+    def _build_left(self, username, city=""):
 
         users_view = self.users_view
         left = _card(spacing=12)
@@ -189,7 +268,29 @@ class PersonProfileView:
         left.append(name_row)
 
         status_text = {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
-        left.append(_label(status_text, css_classes=("sd-t2",)))
+
+        if status == UserStatus.OFFLINE and core.souldigger is not None:
+            # D-491: only what this program saw, for the people you follow
+            last_seen = core.souldigger.get_last_seen(username)
+
+            if last_seen:
+                from pynicotine.gtkgui.sdprofile import format_when  # pylint: disable=import-outside-toplevel
+                status_text = _("Last seen %s") % format_when(last_seen)
+
+        # D-507: «Barcelona, Spain · Online now»; the country from their address, the city if they wrote it
+        country_code = core.users.countries.get(username)
+        country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
+        place = ", ".join(part for part in (city, country) if part)
+
+        if place:
+            status_text = f"{place} · {status_text}"
+
+        status_label = _label(status_text, css_classes=("sd-t2",), wrap=True)
+
+        if country_code:
+            status_label.set_tooltip_text(_("The country comes from their address. With a VPN it may be another one."))
+
+        left.append(status_label)
 
         if uses_souldigger:
             row = Gtk.Box(spacing=8)
@@ -368,30 +469,124 @@ class PersonProfileView:
         note_entry.add_controller(focus_controller)
         card.append(note_entry)
 
-        if database is not None:
-            num_albums = len({
-                row["virtual_path"].rpartition("\\")[0]
-                for row in database.get_transfers(direction="down", username=username, limit=5000)
-                if row["result"] == "done" and row["virtual_path"]})
-            num_up = database.count_finished_transfers(username, "up")
+        return card
 
-            for title, value in (
-                (_("They downloaded"),
-                 ngettext("%(num)s file", "%(num)s files", num_up) % {"num": humanize(num_up)}),
-                (_("You downloaded"),
-                 ngettext("%(num)s album", "%(num)s albums", num_albums) % {"num": humanize(num_albums)})
-            ):
-                row = Gtk.Box(spacing=8)
-                row.append(_label(title, css_classes=("sd-t2",), hexpand=True))
-                row.append(_label(value, css_classes=("sd-profile-value",), ellipsize=False))
-                card.append(row)
+    def _build_between_you(self, username, database):
+        """D-510: what you've exchanged, the last few files and «Show all in your history»."""
+
+        card = _card(spacing=8)
+        header = Gtk.Box(spacing=8)
+        header.append(_label(_("Between you two"), css_classes=("sd-profile-card-title",), hexpand=True))
+        card.append(header)
+
+        rows = database.get_transfers(username=username, limit=5000) if database is not None else []
+        done_up = [row for row in rows if row["direction"] == "up" and row["result"] == "done"]
+        done_down = [row for row in rows if row["direction"] == "down" and row["result"] == "done"]
+        num_albums = len({row["virtual_path"].rpartition("\\")[0] for row in done_down if row["virtual_path"]})
+
+        figures = Gtk.FlowBox(homogeneous=True, min_children_per_line=1, max_children_per_line=2,
+                              column_spacing=24, row_spacing=8, selection_mode=Gtk.SelectionMode.NONE)
+        add_css_class(figures, "sd-dashboard-halves")
+
+        for title, value in (
+            (_("They downloaded"),
+             ngettext("%(num)s file", "%(num)s files", len(done_up)) % {"num": humanize(len(done_up))}
+             + " · " + human_size(sum(row["size"] or 0 for row in done_up))),
+            (_("You downloaded"),
+             ngettext("%(num)s album", "%(num)s albums", num_albums) % {"num": humanize(num_albums)}
+             + " · " + human_size(sum(row["size"] or 0 for row in done_down)))
+        ):
+            figure = Gtk.Box(spacing=8)
+            figure.append(_label(title, css_classes=("sd-t2",), hexpand=True))
+            figure.append(_label(value, css_classes=("sd-profile-value",), ellipsize=False))
+            figures.append(figure)
+
+        card.append(figures)
+
+        if not rows:
+            card.append(_label(_("You haven't exchanged any files yet."), css_classes=("sd-t2",)))
+            return card
+
+        show_all = Gtk.Button(label=_("Show all in your history"), valign=Gtk.Align.CENTER)
+        add_css_class(show_all, "flat")
+        add_css_class(show_all, "sd-link")
+        show_all.connect("clicked", self.on_show_history, username, rows[0]["direction"])
+        header.append(show_all)
+
+        separator = Gtk.Separator(margin_top=4, margin_bottom=4)
+        card.append(separator)
+
+        card.append(history_grid(rows[:self.BETWEEN_YOU_ROWS], show_username=False))
+
+        return card
+
+    def on_show_history(self, _button, username, direction):
+        self.users_view.own_profile.show_person_history(username, direction)
+
+    def _build_wish_matches(self, folders):
+        """D-487: «They have N things from your Wishes», once you've browsed their list. Nothing if not."""
+
+        if not folders:
+            return None
+
+        from pynicotine.sdprofiletext import find_wish_matches  # pylint: disable=import-outside-toplevel
+
+        database = _get_database()
+        wishes = [row["query"] for row in database.get_wishes() if row["state"] in {"pending", "found"}] \
+            if database is not None else list(core.search.wishlist)
+        matches = find_wish_matches(wishes, folders)
+
+        if not matches:
+            return None
+
+        card = _card(_("Things you're looking for"))
+        card.append(_label(ngettext("They have %(num)s thing from your Wishes.",
+                                    "They have %(num)s things from your Wishes.",
+                                    len(matches)) % {"num": humanize(len(matches))},
+                           css_classes=("sd-t2",), wrap=True))
+
+        for wish, folder_paths in matches[:8]:
+            line = Gtk.Box(spacing=8)
+            line.append(Gtk.Image(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER))
+            button = Gtk.Button(label=wish, tooltip_text=folder_paths[0])
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-profile-name-button")
+            button.get_child().set_xalign(0)
+            button.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+            button.set_hexpand(True)
+            button.connect("clicked", self.on_folder_clicked, folder_paths[0])
+            line.append(button)
+            line.append(_label(ngettext("%(num)s folder", "%(num)s folders", len(folder_paths))
+                               % {"num": humanize(len(folder_paths))}, css_classes=("sd-t2",), ellipsize=False))
+            card.append(line)
+
+        return card
+
+    def _build_recommended(self, titles, folders):
+        """D-490: the folders they recommend. With their list browsed, each one opens in Folders."""
+
+        card = _card(_("Albums they recommend"))
+
+        for title in titles:
+            line = Gtk.Box(spacing=8)
+            line.append(Gtk.Image(icon_name="sd-folder-symbolic", valign=Gtk.Align.CENTER))
+            folder_path = find_folder_by_title(folders, title) if folders else None
+            button = Gtk.Button(label=title, hexpand=True,
+                                tooltip_text=folder_path or _("Open their Folders to find it"))
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-profile-name-button")
+            button.get_child().set_xalign(0)
+            button.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+            button.connect("clicked", self.on_folder_clicked, folder_path)
+            line.append(button)
+            card.append(line)
 
         return card
 
     def _build_artists(self, username):
 
         card = _card(_("Artists they share most"))
-        counts = get_artist_counts(username)
+        counts = get_artist_counts(username, self.users_view)
 
         if not counts:
             # Only from their list: we don't ask for it without you knowing. No «Browse» button: «Folders» is the
@@ -468,6 +663,10 @@ class PersonProfileView:
 
     def on_star_clicked(self, button, username, number):
         self.users_view.on_star_clicked(button, username, number)
+
+    def on_folder_clicked(self, _button, folder_path):
+        # The path ends with «\\»: Folders opens that folder with no file chosen
+        core.userbrowse.browse_user(self.username, path=(folder_path + "\\") if folder_path else None)
 
     def on_artist_clicked(self, _button, artist):
 

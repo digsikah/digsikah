@@ -38,7 +38,6 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.sdrequestlib import RequestLibrary
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
-from pynicotine.gtkgui.widgets.sdexpandsearch import ExpandableSearch
 from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
 from pynicotine.sddb import path_is_inside
@@ -238,13 +237,14 @@ class MyShares:
 
         for page_id, title in (
             ("files", _("Files and locks")),
-            ("access", _("Who has access")),
-            ("requests", _("Requests"))
+            # D-513 (Víctor, 13-12): «Who has access» and «Requests» are one segment: the pending requests on
+            # top, who has access below, and the number of pending requests on the segment
+            ("access", _("Access"))
         ):
             tab_box = Gtk.Box(spacing=4)
             tab_box.append(Gtk.Label(label=title))
 
-            if page_id == "requests":
+            if page_id == "access":
                 self.requests_badge = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
                 self.requests_badge.add_css_class("sd-subtab-count")
                 tab_box.append(self.requests_badge)
@@ -355,8 +355,7 @@ class MyShares:
             _("Share your music folders. You choose what's open to everyone and what's locked."), button=add_button))
         self.files_stack.add_named(no_folders, "empty")
         self.stack.add_named(self.files_stack, "files")
-        self.stack.add_named(self._build_access_view(), "access")
-        self.stack.add_named(self._build_requests_view(), "requests")
+        self.stack.add_named(self._build_access_page(), "access")
         self.view_buttons["files"].set_active(True)
 
         for event_name, callback in (
@@ -379,10 +378,11 @@ class MyShares:
 
     def show_requests(self, request_page=None):
 
-        self.view_buttons["requests"].set_active(True)
+        self.view_buttons["access"].set_active(True)
 
-        if request_page is not None and hasattr(self, "request_tab_buttons"):
-            self.request_tab_buttons[request_page].set_active(True)
+        # The pending requests are always on top of «Access»; answers and rules are views of its list
+        if request_page in ("answered", "rules"):
+            self.access_filter_buttons[request_page][0].set_active(True)
 
     def on_focus(self, *_args):
 
@@ -459,7 +459,7 @@ class MyShares:
         self.folder_search_entry = Gtk.SearchEntry(placeholder_text=_("Search your shared folders"), hexpand=True)
         self.folder_search_entry.add_css_class("sd-panel-search")
         self.folder_search_entry.connect("search-changed", self.on_folder_search_changed)
-        folder_search = Gtk.Overlay(child=self.folder_search_entry, hexpand=True)
+        folder_search = Gtk.Overlay(child=self.folder_search_entry, margin_start=12, margin_end=12, margin_top=12)
         search_hint = Gtk.Label(label=_("Ctrl+F"), halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=12,
                                 can_target=False)
         search_hint.add_css_class("sd-shortcut-hint")
@@ -484,19 +484,8 @@ class MyShares:
                            visible=config.sections["souldigger"].get("myshares_show_tree", True))
         add_css_class(left_box, "sd-card")
         self.tree_card = left_box
-        # D-503: only the 🔍 until you need it; open, the field takes the width of the column
-        self.folder_expand_search = ExpandableSearch(
-            self.folder_search_entry, folder_search,
-            tooltip_text=sdlayout.with_shortcut(_("Search your shared folders"), _("Ctrl+F")))
-        for margin_function in (self.folder_expand_search.widget.set_margin_start,
-                                self.folder_expand_search.widget.set_margin_end,
-                                self.folder_expand_search.widget.set_margin_top):
-            margin_function(12)
-        self.folder_expand_search.revealer.set_hexpand(True)
-        self.folder_expand_search.revealer.connect(
-            "notify::reveal-child", lambda revealer, *_args: self.folder_expand_search.widget.set_halign(
-                Gtk.Align.FILL if revealer.get_reveal_child() else Gtk.Align.END))
-        left_box.append(self.folder_expand_search.widget)
+        # D-514: in a side panel the field stays open (alone in its row, the 🔍 of D-503 looked lost)
+        left_box.append(folder_search)
         left_box.append(folder_scroll)
         left_box.append(Gtk.Separator(margin_start=12, margin_end=12))
         left_box.append(help_box)
@@ -885,7 +874,7 @@ class MyShares:
 
         # The search field is above the tree: show it again (D-379)
         self.tree_button.set_active(True)
-        self.folder_expand_search.expand()
+        self.folder_search_entry.grab_focus()
         return True
 
     def on_expander_clicked(self, gesture, _num_p, _pos_x, _pos_y):
@@ -1676,10 +1665,11 @@ class MyShares:
         self.access_filter_buttons = {}
         group_button = None
 
-        for filter_id, title in (("people", _("People")), ("groups", _("Groups"))):
+        for filter_id, title in (("people", _("People")), ("groups", _("Groups")), ("answered", _("Answers")),
+                                 ("rules", _("Automatic rules"))):
             chip_box = Gtk.Box(spacing=6)
             chip_box.append(Gtk.Label(label=title))
-            count_label = Gtk.Label()
+            count_label = Gtk.Label(visible=filter_id in ("people", "groups"))
             chip_box.append(count_label)
             button = Gtk.ToggleButton(child=chip_box, group=group_button, valign=Gtk.Align.CENTER)
             button.add_css_class("sd-chip")
@@ -1706,6 +1696,8 @@ class MyShares:
         groups_card.add_css_class("card")
         groups_card.append(self.groups_list.widget)
         self.access_stack.add_named(groups_card, "groups")
+        self.access_stack.add_named(self.answered_card, "answered")
+        self.access_stack.add_named(self.rules_box, "rules")
         self.access_filter_buttons["people"][0].set_active(True)
 
         summary_box = Gtk.Box(spacing=6, margin_start=12, margin_end=12, margin_top=8, margin_bottom=8)
@@ -1751,6 +1743,10 @@ class MyShares:
     def on_access_filter_toggled(self, button, filter_id):
 
         if not button.get_active():
+            return
+
+        if self.access_stack.get_child_by_name(filter_id) is None:
+            # Building: the answers and the rules come right after
             return
 
         self.access_stack.set_visible_child_name(filter_id)
@@ -1963,34 +1959,6 @@ class MyShares:
 
     def _build_requests_view(self):
 
-        self.requests_stack = Gtk.Stack(vexpand=True)
-
-        # «Pending | Answers | Automatic Rules» filter the list (D-330)
-        header = Gtk.Box(spacing=8)
-
-        group_button = None
-        self.request_tab_buttons = {}
-
-        for page_id, tab_title in (
-            ("pending", _("Pending requests")),
-            ("answered", _("Answers")),
-            ("rules", _("Automatic rules"))
-        ):
-            tab_box = Gtk.Box(spacing=6)
-            tab_box.append(Gtk.Label(label=tab_title))
-
-            if page_id == "pending":
-                self.pending_badge = Gtk.Label(visible=False)
-                tab_box.append(self.pending_badge)
-
-            button = Gtk.ToggleButton(child=tab_box, group=group_button)
-            button.add_css_class("sd-chip")
-            button.add_css_class("sd-view-chip")  # D-394: chips that choose a view are neutral
-            button.connect("toggled", self.on_request_tab_toggled, page_id)
-            header.append(button)
-            self.request_tab_buttons[page_id] = button
-            group_button = group_button or button
-
         # Pending: three cards as in the mockup: the list, the request, and their library
         pending_box = Gtk.Box(spacing=12)
         self.request_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
@@ -2016,7 +1984,7 @@ class MyShares:
 
         self.request_library = RequestLibrary(self.window)
         pending_box.append(self.request_library.widget)
-        self.requests_stack.add_named(pending_box, "pending")
+        self.pending_box = pending_box
 
         # Answered
         self.answered_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
@@ -2027,21 +1995,36 @@ class MyShares:
         answered_card = Gtk.ScrolledWindow(child=self.answered_list, vexpand=True,
                                            hscrollbar_policy=Gtk.PolicyType.NEVER)
         add_css_class(answered_card, "sd-card")
-        self.requests_stack.add_named(answered_card, "answered")
+        self.answered_card = answered_card
 
         # Automatic rules
-        self.requests_stack.add_named(self._build_rules(), "rules")
-        self.request_tab_buttons["pending"].set_active(True)
+        self.rules_box = self._build_rules()
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        box.append(header)
-        box.append(self.requests_stack)
-        return box
+    def _build_access_page(self):
+        """D-513: «Access»: the pending requests on top (they wait for an answer, so they aren't hidden behind
+        a tab), and below them who has access, your answers and the automatic rules."""
 
-    def on_request_tab_toggled(self, button, page_id):
+        self._build_requests_view()
 
-        if button.get_active():
-            self.requests_stack.set_visible_child_name(page_id)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+
+        self.pending_section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=False)
+        pending_title = Gtk.Box(spacing=8)
+        pending_title.append(_label(_("Pending requests"), css_classes=("heading",), ellipsize=False))
+        self.pending_badge = Gtk.Label(valign=Gtk.Align.CENTER)
+        self.pending_badge.add_css_class("sd-subtab-count")
+        pending_title.append(self.pending_badge)
+        self.pending_section.append(pending_title)
+        self.pending_box.set_vexpand(False)
+        self.pending_box.set_size_request(-1, 300)
+
+        for card in (self.request_list_card, self.request_detail_card):
+            card.set_vexpand(False)
+
+        self.pending_section.append(self.pending_box)
+        page.append(self.pending_section)
+        page.append(self._build_access_view())
+        return page
 
     def _build_rules(self):
 
@@ -2157,6 +2140,8 @@ class MyShares:
         self.request_list_card.set_hexpand(not pending)
         self.request_detail_card.set_visible(bool(pending))
         self.request_library.widget.set_visible(bool(pending))
+        # D-513: the block of pending requests only while there are some
+        self.pending_section.set_visible(bool(pending))
 
         # Number of pending requests on the buttons
         for badge in (self.requests_badge, self.pending_badge):

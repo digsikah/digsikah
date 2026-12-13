@@ -185,13 +185,12 @@ class UsersView:
 
         self.people_widget.append(self._build_toolbar())
 
-        # D-472, D-486: «Browsed lately», from Browse, is one more view of the same selector
+        # D-512: one list (following or banned) and Discover
         people_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         people_box.append(self._build_news_card())
         people_box.append(self._build_list_card())
         self.view_stack = Gtk.Stack(hexpand=True, vexpand=True)
         self.view_stack.add_named(people_box, "people")
-        self._add_browse_views(window)
         self.people_widget.append(self.view_stack)
 
         # D-472: Users and Browse are one section. This is its first tab («Your people»); each person you open
@@ -209,7 +208,6 @@ class UsersView:
         from pynicotine.gtkgui.sdprofile import OwnProfileView
         self.own_profile = OwnProfileView(self)
         Accelerator("Escape", self.own_profile.widget, self.on_own_profile_escape)
-        self.own_profile.back_button.set_visible(False)
 
         self.widget = self.people_widget
 
@@ -231,6 +229,7 @@ class UsersView:
             ("ignore-user", self.queue_refresh),
             ("unignore-user", self.queue_refresh),
             ("souldigger-follow-news", self.queue_refresh),
+            ("user-country", self.on_user_country),
             ("user-info-response", self.on_user_info_response),
             ("user-stats", self.on_user_stats),
             ("user-status", self.on_user_status)
@@ -300,6 +299,7 @@ class UsersView:
             return
 
         self.own_profile.sd_in_tab = False
+        chrome.settings_back_handlers["own-profile"] = self.own_profile.go_back
         chrome.show_settings(self.own_profile.widget, name="own-profile")
         self.own_profile.show(page_id or "profile")
 
@@ -311,7 +311,10 @@ class UsersView:
             chrome.hide_settings()
 
     def on_own_profile_escape(self, *_args):
-        self.hide_own_profile()
+
+        if not self.own_profile.go_back():
+            self.hide_own_profile()
+
         return True
 
     # The bar on top #
@@ -326,13 +329,15 @@ class UsersView:
         self.view_buttons = {}
         group_button = None
 
+        # D-512: only Following · Discover. Banned users open from ···; the names you browsed lately are under
+        # the «Username» field (Down key). «banned» is still a view of the selector, without a button
         for view_id, title in (
             ("following", _("Following")),
             ("discover", _("Discover")),
-            ("banned", _("Banned people")),
-            ("recent", _("Browsed lately"))
+            ("banned", _("Banned people"))
         ):
-            button = Gtk.ToggleButton(label=title, group=group_button, active=(view_id == self.view_id))
+            button = Gtk.ToggleButton(label=title, group=group_button, active=(view_id == self.view_id),
+                                      visible=(view_id != "banned"))
             add_css_class(button, "sd-view-tab")
             button.connect("toggled", self.on_view_toggled, view_id)
             tabs.append(button)
@@ -341,6 +346,16 @@ class UsersView:
 
         toolbar.append(tabs)
 
+        # In «Banned users», a way back to the people you follow
+        back_content = Gtk.Box(spacing=8)
+        back_content.append(Gtk.Image(icon_name="sd-arrow-left-symbolic"))
+        back_content.append(Gtk.Label(label=_("Banned users")))
+        self.banned_back_button = Gtk.Button(child=back_content, valign=Gtk.Align.CENTER, visible=False,
+                                             tooltip_text=_("Back to the users you follow"))
+        add_css_class(self.banned_back_button, "flat")
+        self.banned_back_button.connect("clicked", lambda *_args: self.view_buttons["following"].set_active(True))
+        toolbar.append(self.banned_back_button)
+
         # D-486: one field for the whole section, «Username» above the tabs: it filters this list while you
         # write, and Enter opens the person. Here only what's rarely used, in ···
         toolbar.append(Gtk.Box(hexpand=True))
@@ -348,7 +363,10 @@ class UsersView:
         add_css_class(more_button, "sd-icon-button")
         self.home_menu = PopupMenu(self.window.application)
         self.home_menu.add_items(
+            ("#" + _("Banned users…"), self.on_show_banned),
+            ("", None),
             ("#" + _("Open a saved list…"), self.on_open_saved_list),
+            ("#" + _("Forget recent names"), self.on_forget_recent)
         )
         self.home_menu.update_model()
         self.home_menu.set_menu_button(more_button)
@@ -356,24 +374,19 @@ class UsersView:
 
         return toolbar
 
-    def _add_browse_views(self, window):
-        """«Browsed lately», in the same card as the list of people."""
-
-        browse_home = window.userbrowse.sd_home
-
-        if browse_home is None:
-            return
-
-        scroll = Gtk.ScrolledWindow(child=browse_home.recent_card, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                    vexpand=True)
-        card_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-        add_css_class(card_box, "sd-card")
-        add_css_class(card_box, "sd-users-browse-card")
-        card_box.append(scroll)
-        self.view_stack.add_named(card_box, "recent")
-
     def on_open_saved_list(self, *_args):
         self.window.application.lookup_action("load-shares-from-disk").activate()
+
+    def on_show_banned(self, *_args):
+        self.view_buttons["banned"].set_active(True)
+
+    def on_forget_recent(self, *_args):
+        """The names under «Username» (Down key), browsed lately."""
+
+        from pynicotine.gtkgui.sdbrowsehome import forget_browsed  # pylint: disable=import-outside-toplevel
+
+        forget_browsed()
+        self.window.userbrowse.update_sd_recent_names()
 
     def on_compact_changed(self, is_compact):
         """D-401: in a narrow window, the bar's buttons keep their icon (the name goes to the tooltip) and
@@ -563,13 +576,7 @@ class UsersView:
             return
 
         self._put_view_tabs_back()
-
-        if view_id == "recent":
-            # Browse's list (D-472)
-            self.view_stack.set_visible_child_name(view_id)
-            self.window.userbrowse.sd_home.refresh()
-            return
-
+        self.banned_back_button.set_visible(view_id == "banned")
         self.view_stack.set_visible_child_name("people")
         self.refresh_list()
 
@@ -965,6 +972,12 @@ class UsersView:
     def on_user_status(self, msg):
 
         if msg.username in self.rows or msg.username == self.selected_username:
+            self.queue_refresh()
+
+    def on_user_country(self, username, _country_code):
+
+        # D-507: the country under the name of their profile
+        if username == self.selected_username:
             self.queue_refresh()
 
     def on_user_stats(self, msg):

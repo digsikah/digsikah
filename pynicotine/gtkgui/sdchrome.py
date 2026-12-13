@@ -288,6 +288,7 @@ class SouldiggerChrome:
         self._install_back_shortcuts()
         self.header_bar.pack_start(brand)
         self.content_stack = None
+        self.settings_back_handlers = {}  # name of a page shown with show_settings(): its own «back»
 
     # Settings in the main window (B-Config) #
 
@@ -368,7 +369,12 @@ class SouldiggerChrome:
     def go_back(self):
 
         if self._is_settings_visible():
-            self.hide_settings()
+            # A page with pages of its own goes back inside first: History › your profile (D-509)
+            handler = self.settings_back_handlers.get(self.content_stack.get_visible_child_name())
+
+            if handler is None or not handler():
+                self.hide_settings()
+
             return True
 
         while self.back_stack:
@@ -764,7 +770,21 @@ class SouldiggerChrome:
         # Windows, and attaching it again froze the program (PC tests of 195fb9c and 01c2aae)
         self.me_menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(self.me_menu, "sd-me-menu")
-        me_popover = Gtk.Popover(child=self.me_menu, has_arrow=False)
+        # «Status ›» slides to its own page inside the same menu, as the submenus of Windows 11 (D-511)
+        self.me_status_menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(self.me_status_menu, "sd-me-menu")
+        self.me_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, transition_duration=167,
+                                  hhomogeneous=True, vhomogeneous=False, interpolate_size=True)
+        self.me_stack.add_named(self.me_menu, "main")
+        self.me_stack.add_named(self.me_status_menu, "status")
+        me_popover = Gtk.Popover(child=self.me_stack, has_arrow=False)
+        me_popover.connect("closed", lambda *_args: self.me_stack.set_visible_child_name("main"))
+
+        # The status, chosen from the avatar's menu and from «● Connected» in the status bar (D-161, D-498)
+        self.status_action = Gio.SimpleAction.new_stateful(
+            "sd-status", GLib.VariantType.new("s"), GLib.Variant("s", "online"))
+        self.status_action.connect("change-state", self.on_status_chosen)
+        self.window.application.add_action(self.status_action)
         add_css_class(me_popover, "menu")
         add_css_class(me_popover, "sd-me-popover")
         self.me_button = Gtk.MenuButton(popover=me_popover, valign=Gtk.Align.CENTER, tooltip_text=_("My profile"))
@@ -772,30 +792,36 @@ class SouldiggerChrome:
         me_popover.connect("show", lambda *_args: self.me_button.set_has_tooltip(False))
         me_popover.connect("closed", lambda *_args: self.me_button.set_has_tooltip(True))
 
-        # D-494: the account card on top of the menu, as in Windows 11's Start menu and PowerToys: your initial,
-        # your name and your status with its dot. It isn't greyed out: a click opens your profile
+        # D-494: the account card on top of the menu, as in Windows 11's Start menu and PowerToys. D-511: your
+        # initial with the status dot, as the avatar, your name and «Show your profile», which says what a click
+        # does, as the account menus of Microsoft's apps
         self.me_header = Gtk.Button(hexpand=True)
         add_css_class(self.me_header, "flat")
         add_css_class(self.me_header, "sd-me-header")
         header_box = Gtk.Box(spacing=12)
+        initial_overlay = Gtk.Overlay(valign=Gtk.Align.CENTER)
         self.me_header_initial = Gtk.Label(xalign=0.5, valign=Gtk.Align.CENTER)
         add_css_class(self.me_header_initial, "sd-me-header-initial")
-        header_box.append(self.me_header_initial)
+        initial_overlay.set_child(self.me_header_initial)
+        self.me_header_dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.END)
+        add_css_class(self.me_header_dot, "sd-me-dot")
+        initial_overlay.add_overlay(self.me_header_dot)
+        header_box.append(initial_overlay)
         header_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         self.me_header_name = Gtk.Label(xalign=0, ellipsize=3)  # Pango.EllipsizeMode.END
         add_css_class(self.me_header_name, "sd-me-header-name")
         header_texts.append(self.me_header_name)
-        status_box = Gtk.Box(spacing=6)
-        self.me_header_dot = Gtk.Box(valign=Gtk.Align.CENTER)
-        add_css_class(self.me_header_dot, "sd-dot")
-        status_box.append(self.me_header_dot)
-        self.me_header_status = Gtk.Label(xalign=0)
-        add_css_class(self.me_header_status, "sd-t2")
-        status_box.append(self.me_header_status)
-        header_texts.append(status_box)
+        show_profile = Gtk.Box(spacing=4)
+        show_profile.append(Gtk.Label(label=_("Show your profile"), xalign=0))
+        show_profile.append(Gtk.Image(icon_name="sd-chevron-right-symbolic"))
+        add_css_class(show_profile, "sd-me-header-link")
+        header_texts.append(show_profile)
         header_box.append(header_texts)
         self.me_header.set_child(header_box)
-        self.me_header.connect("clicked", self.on_me_header_clicked)
+        # The same way as History and Statistics, which open fine on Windows: the action, then the menu closes
+        # (PC test of 8b7d813: a click on the name only closed the menu)
+        self.me_header.set_action_name("app.sd-my-profile")
+        self.me_header.connect("clicked", lambda *_args: self.me_button.popdown())
 
         add_css_class(self.me_button, "sd-icon-button")
         add_css_class(self.me_button, "sd-me-button")
@@ -837,11 +863,10 @@ class SouldiggerChrome:
         status_text = {UserStatus.ONLINE: _("Connected"), UserStatus.AWAY: _("Away")}.get(status, _("Disconnected"))
         self.me_button.set_tooltip_text(f"{username} · {status_text}" if username else _("My profile"))
 
-        # Your account on top (it opens your profile), then your other pages, then the status you can change to
+        # Your account on top (it opens your profile), then your status and Disconnect (D-511). History and
+        # Statistics are inside your profile now (D-509)
         self.me_header_initial.set_text(username[:1].upper() or "?")
         self.me_header_name.set_text(username or _("My profile"))
-        self.me_header_status.set_text(status_text)
-        self.me_header.set_tooltip_text(_("My profile"))
 
         for css_class in ("sd-online", "sd-absent", "sd-offline"):
             remove_css_class(self.me_header_dot, css_class)
@@ -849,33 +874,94 @@ class SouldiggerChrome:
         add_css_class(self.me_header_dot, {UserStatus.ONLINE: "sd-online", UserStatus.AWAY: "sd-absent"}.get(
             status, "sd-offline"))
 
-        # The card, your other pages, then the status you can change to
-        while (child := self.me_menu.get_first_child()) is not None:
-            self.me_menu.remove(child)
+        if status != UserStatus.OFFLINE:
+            self.status_action.set_state(GLib.Variant("s", "away" if status == UserStatus.AWAY else "online"))
+
+        self.status_action.set_enabled(status != UserStatus.OFFLINE)
+
+        for box in (self.me_menu, self.me_status_menu):
+            while (child := box.get_first_child()) is not None:
+                box.remove(child)
 
         self.me_menu.append(self.me_header)
         self.me_menu.append(Gtk.Separator())
 
-        for label, action_name in ((_("History"), "app.sd-my-history"), (_("Statistics"), "app.sd-my-stats")):
-            self.me_menu.append(self._me_menu_item(label, action_name))
-
-        self.me_menu.append(Gtk.Separator())
-
         if status == UserStatus.OFFLINE:
-            status_items = ((_("Connect"), "app.connect"),)
-        else:
-            status_items = ((_("Set as connected") if status == UserStatus.AWAY else _("Set as away"), "app.away"),
-                            (_("Disconnect"), "app.disconnect"))
+            self.me_menu.append(self._me_menu_item(_("Connect"), "sd-fl-plug-connected-symbolic", "app.connect"))
+            self.me_stack.set_visible_child_name("main")
+            return
 
-        for label, action_name in status_items:
-            self.me_menu.append(self._me_menu_item(label, action_name))
+        # «Status   Connected ›»: the value on the right, as a Windows 11 settings row that opens a page
+        status_item = self._me_menu_item(
+            _("Status"), "sd-fl-person-clock-symbolic" if status == UserStatus.AWAY
+            else "sd-fl-person-available-symbolic", trailing=status_text, has_page=True)
+        status_item.connect("clicked", lambda *_args: self.me_stack.set_visible_child_name("status"))
+        self.me_menu.append(status_item)
+        self.me_menu.append(Gtk.Separator())
+        self.me_menu.append(self._me_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic", "app.disconnect"))
 
-    def _me_menu_item(self, label, action_name):
-        """A row of the avatar's menu, as a menu item: its name, and its shortcut on the right."""
+        # The status page: ← Status, then each status with its dot, ✓ on yours
+        back = Gtk.Button(tooltip_text=_("Back"))
+        back_content = Gtk.Box(spacing=12)
+        back_content.append(Gtk.Image(icon_name="sd-arrow-left-symbolic"))
+        back_content.append(Gtk.Label(label=_("Status"), xalign=0, hexpand=True))
+        back.set_child(back_content)
+        add_css_class(back, "flat")
+        add_css_class(back, "sd-me-item")
+        add_css_class(back, "sd-me-back")
+        back.connect("clicked", lambda *_args: self.me_stack.set_visible_child_name("main"))
+        self.me_status_menu.append(back)
+        self.me_status_menu.append(Gtk.Separator())
 
-        content = Gtk.Box(spacing=24)
+        for value, label, dot_class in (("online", _("Connected"), "sd-online"), ("away", _("Away"), "sd-absent")):
+            content = Gtk.Box(spacing=12)
+            dot = Gtk.Box(valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
+            add_css_class(dot, "sd-dot")
+            add_css_class(dot, "sd-me-status-dot")
+            add_css_class(dot, dot_class)
+            content.append(dot)
+            content.append(Gtk.Label(label=label, xalign=0, hexpand=True))
+            check = Gtk.Image(icon_name="sd-checkmark-symbolic")
+            check.set_opacity(1 if (value == "away") == (status == UserStatus.AWAY) else 0)
+            content.append(check)
+            button = Gtk.Button(child=content, action_name="app.sd-status",
+                                action_target=GLib.Variant("s", value))
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-me-item")
+            button.connect("clicked", lambda *_args: self.me_button.popdown())
+            self.me_status_menu.append(button)
+
+    def on_status_chosen(self, action, value):
+
+        from pynicotine.slskmessages import UserStatus
+
+        if core.users is None or core.users.login_status == UserStatus.OFFLINE:
+            return
+
+        is_away = (value.get_string() == "away")
+
+        if is_away != (core.users.login_status == UserStatus.AWAY):
+            core.users.set_away_mode(is_away, save_state=True)
+
+        action.set_state(value)
+
+    def _me_menu_item(self, label, icon_name, action_name=None, trailing=None, has_page=False):
+        """A row of the avatar's menu, as a menu item: its icon and name, and on the right its shortcut, or
+        its value and › when it opens a page (D-511)."""
+
+        content = Gtk.Box(spacing=12)
+        content.append(Gtk.Image(icon_name=icon_name))
         content.append(Gtk.Label(label=label, xalign=0, hexpand=True))
-        accels = self.window.application.get_accels_for_action(action_name)
+
+        if trailing:
+            trailing_label = Gtk.Label(label=trailing)
+            add_css_class(trailing_label, "dim-label")
+            content.append(trailing_label)
+
+        if has_page:
+            content.append(Gtk.Image(icon_name="sd-chevron-right-symbolic"))
+
+        accels = self.window.application.get_accels_for_action(action_name) if action_name else []
 
         if accels:
             parsed, key, mods = Gtk.accelerator_parse(accels[0])
@@ -883,18 +969,18 @@ class SouldiggerChrome:
             if parsed:
                 accel_label = Gtk.Label(label=Gtk.accelerator_get_label(key, mods))
                 add_css_class(accel_label, "dim-label")
+                accel_label.set_margin_start(12)
                 content.append(accel_label)
 
-        button = Gtk.Button(child=content, action_name=action_name)
+        button = Gtk.Button(child=content)
         add_css_class(button, "flat")
         add_css_class(button, "sd-me-item")
-        button.connect("clicked", lambda *_args: self.me_button.popdown())
+
+        if action_name:
+            button.set_action_name(action_name)
+            button.connect("clicked", lambda *_args: self.me_button.popdown())
+
         return button
-
-    def on_me_header_clicked(self, *_args):
-
-        self.me_button.popdown()
-        self.on_show_own_page(None, None, "profile")
 
     def on_show_own_page(self, _action, _parameter, page_id):
 
@@ -1004,8 +1090,8 @@ class SouldiggerChrome:
         for tab in self.window.tabs.values():
             toolbar_content = next(iter(tab.toolbar), None)
 
-            if toolbar_content is not None and tab.toolbar in (self.window.search_toolbar,
-                                                              self.window.userbrowse_toolbar):
+            if toolbar_content is not None and tab.toolbar in (
+                    self.window.search_toolbar, self.window.userbrowse_toolbar):
                 # D-500: the bars of Search and Users are in the row of their tabs, which gives the air
                 # (search.py, userbrowse.py)
                 continue

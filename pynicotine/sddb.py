@@ -267,6 +267,12 @@ SCHEMA_MIGRATIONS = (
         scanned_at INTEGER NOT NULL
     );
     """,
+
+    # Version 7: when we last saw each person you follow connected (D-491). Soulseek doesn't say it:
+    # it's only what this program saw, so it's empty if the program was closed.
+    """
+    ALTER TABLE people ADD COLUMN last_seen_at INTEGER;
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -522,6 +528,14 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         with self.transaction() as connection:
             self._ensure_person(connection, username)
             connection.execute("UPDATE people SET stars = ? WHERE username = ?", (stars, username))
+
+    def set_last_seen(self, username: str, seen_at: int | None = None) -> None:
+        """The last time this program saw the person connected (D-491)."""
+
+        with self.transaction() as connection:
+            self._ensure_person(connection, username)
+            connection.execute("UPDATE people SET last_seen_at = ? WHERE username = ?",
+                               (seen_at if seen_at is not None else _now(), username))
 
     def mark_souldigger(self, username: str, uses_souldigger: bool = True) -> None:
         with self.transaction() as connection:
@@ -1353,7 +1367,8 @@ class Souldigger:
     """Core component: opens the database at start, closes it at quit, and
     does the hourly maintenance and the weekly backup."""
 
-    __slots__ = ("db", "watcher", "_maintenance_timer_id", "_notified_locked_downloads", "_refused_uploads")
+    __slots__ = ("db", "watcher", "_maintenance_timer_id", "_notified_locked_downloads", "_refused_uploads",
+                 "_seen_online")
 
     def __init__(self):
 
@@ -1363,6 +1378,7 @@ class Souldigger:
         self._notified_locked_downloads = set()
         self._refused_uploads = set()
         self.watcher = None
+        self._seen_online = set()  # people you follow that are connected now (D-491)
 
         if "shares" in core.enabled_components:
             # Watcher of the shared folders (D-151)
@@ -1371,11 +1387,13 @@ class Souldigger:
 
         for event_name, callback in (
             ("quit", self._quit),
+            ("server-disconnect", self._server_disconnect),
             ("server-login", self._server_login),
             ("souldigger-download-finished", self._download_finished),
             ("souldigger-upload-finished", self._upload_finished),
             ("souldigger-upload-refused", self._upload_refused),
-            ("start", self._start)
+            ("start", self._start),
+            ("user-status", self._user_status)
         ):
             events.connect(event_name, callback)
 
@@ -1387,6 +1405,54 @@ class Souldigger:
 
         if msg.success and config.sections["souldigger"]["public_interest"]:
             core.send_message_to_server(AddThingILike(self.PUBLIC_INTEREST))
+
+    # «Last seen» of the people you follow (D-491) #
+
+    def _is_followed(self, username: str) -> bool:
+
+        if core.buddies is not None and username in core.buddies.users:
+            return True
+
+        person = self.db.get_person(username) if self.db is not None and self.db.is_open else None
+        return person is not None and bool(person["following"])
+
+    def _user_status(self, msg) -> None:
+        """While they're connected, nothing is written; the time is kept when they leave, or when we do."""
+
+        username = msg.username
+
+        if self.db is None or not self.db.is_open or not username:
+            return
+
+        if msg.status != UserStatus.OFFLINE:
+            if username not in self._seen_online and self._is_followed(username):
+                self._seen_online.add(username)
+                self.db.set_last_seen(username)
+            return
+
+        if username in self._seen_online:
+            self._seen_online.discard(username)
+            self.db.set_last_seen(username)
+
+    def _remember_seen_online(self) -> None:
+
+        if self.db is not None and self.db.is_open:
+            for username in self._seen_online:
+                self.db.set_last_seen(username)
+
+        self._seen_online.clear()
+
+    def _server_disconnect(self, *_args) -> None:
+        self._remember_seen_online()
+
+    def get_last_seen(self, username: str) -> int | None:
+        """None if we've never seen them connected, or if they're connected now."""
+
+        if username in self._seen_online or self.db is None or not self.db.is_open:
+            return None
+
+        person = self.db.get_person(username)
+        return person["last_seen_at"] if person is not None else None
 
     def set_public_interest(self, enabled: bool) -> None:
         """The public interest «souldigger», to find other users of Souldigger. Off by
@@ -1477,6 +1543,7 @@ class Souldigger:
 
     def _quit(self) -> None:
 
+        self._remember_seen_online()
         events.cancel_scheduled(self._maintenance_timer_id)
         self._maintenance_timer_id = None
 
