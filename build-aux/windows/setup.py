@@ -282,7 +282,9 @@ def add_translations() -> None:
 
     add_files(
         folder_path=os.path.join(SYS_BASE_PATH, "share/locale"), output_path="share/locale",
-        starts_with=tuple(i[0] for i in pynicotine.i18n.LANGUAGES), ends_with="gtk40.mo", recursive=True
+        # GTK's folders are named by language only: «es», not «es_ES» (D-506: emoji chooser in Spanish)
+        starts_with=tuple({i[0].split("_", maxsplit=1)[0] for i in pynicotine.i18n.LANGUAGES}), ends_with="gtk40.mo",
+        recursive=True
     )
 
 
