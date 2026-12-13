@@ -548,6 +548,11 @@ class PrivateChat:
 
         self.sd_person_pane = ConversationIntro(self.window, self.username)
         self.chat_view.set_intro(self.sd_person_pane.widget)
+        # PC test of bdffa33: the name and status were twice in a row. While the card is on screen, the header
+        # keeps only the buttons; their picture, name and status come back once the card has scrolled away (as the
+        # header of a profile in Teams or WhatsApp). Opacity, not visibility, so the header never jumps.
+        self.chat_view.adjustment.connect("value-changed", self.sd_update_header_details)
+        self.chat_view.adjustment.connect("changed", self.sd_update_header_details)
 
         self.sd_pane_button = Gtk.ToggleButton(icon_name="sd-fl-contact-card-symbolic", valign=Gtk.Align.CENTER,
                                                tooltip_text=_("Show the person's details"))
@@ -579,6 +584,19 @@ class PrivateChat:
 
         self.chat_view.set_transfers(get_transfer_entries(self.username))
         self.sd_refresh_intro()
+        self.sd_update_header_details()
+
+    def sd_update_header_details(self, *_args):
+
+        intro = self.sd_person_pane.widget
+        intro_on_screen = (intro.get_visible()
+                           and self.chat_view.adjustment.get_value() < self.chat_view.intro_box.get_height())
+        opacity = 0 if intro_on_screen else 1
+
+        # The picture and the box with the name and status
+        for widget in (self.sd_header_avatar.widget, self.sd_status_label.get_parent()):
+            widget.set_opacity(opacity)
+            widget.set_can_target(bool(opacity))
 
     def sd_refresh_intro(self):
 
