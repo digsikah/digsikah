@@ -283,6 +283,7 @@ class Config:
                 "profile_recommended_visible": "everyone",
                 "profile_city": "",
                 "profile_city_visible": "everyone",
+                "profile_default_line": True,
                 "transfers_tab_count": True,
                 "taskbar_flash": "mentions",
                 "muted_rooms": [],

@@ -162,6 +162,7 @@ OPTION_ICONS = {
     'How it works': "sd-fl-shield-question-symbolic",
     'About me, my rules and who sees them': "sd-fl-contact-card-symbolic",
     'Show my picture': "sd-fl-image-circle-symbolic",
+    'Say that I use Souldigger when my profile is empty': "sd-fl-person-tag-symbolic",
     'Do not disturb': "sd-alert-off-symbolic",
     'Sounds': "sd-speaker-symbolic",
     'Flash the icon on the taskbar': "sd-fl-flash-symbolic",
@@ -864,7 +865,11 @@ class SouldiggerSettings:
                 _("In My Profile, where you also see your history and statistics"),
                 callback=self.on_show_my_profile, link="page"),
             Row("switch", _("Show my picture"), _("Soulseek shows it to everyone, in any program"), "userinfo",
-                "picture_visible")
+                "picture_visible"),
+            # D-508
+            Row("switch", _("Say that I use Souldigger when my profile is empty"),
+                _("Others read “I use Souldigger, a Soulseek client.” Only if you haven't written anything"),
+                "souldigger", "profile_default_line")
         ]
 
         notifications = [

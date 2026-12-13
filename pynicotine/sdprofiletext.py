@@ -186,7 +186,16 @@ def build_profile_text(requesting_username=None, followed=None):
         blocks.append("\n".join(f"{title}: {text}" if title and text else (title or text)
                                 for title, text in sections))
 
+    if not blocks and options["profile_default_line"]:
+        # D-508: an empty profile says which program you use, as slskd does. Only when there's nothing else
+        return get_default_line()
+
     return "\n\n".join(blocks)
+
+
+def get_default_line():
+    """What others read when your profile is empty (D-508). No link until there's a public page."""
+    return _("I use Souldigger, a Soulseek client.")
 
 
 # Reading someone else's text back #
