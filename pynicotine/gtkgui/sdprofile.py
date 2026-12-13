@@ -85,6 +85,15 @@ def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False, hexpan
     return label
 
 
+def _children(box):
+
+    child = box.get_first_child()
+
+    while child is not None:
+        yield child
+        child = child.get_next_sibling()
+
+
 def _clear(box):
 
     child = box.get_first_child()
@@ -499,7 +508,8 @@ class HistoryData:
 
 
 class OwnProfileView:
-    """Perfil · Historial · Estadístiques, with ← back to the list of people."""
+    """Your profile as a dashboard (D-509): who you are, your activity of the last 30 days and what others
+    read, with «Show all» to History and Statistics («Your profile › History»; ← goes back to it)."""
 
     CONTENT_WIDTH = 1000  # as Windows 11 Settings (D-345)
     # D-398: History and Statistics as wide as Profile (it was 1400, D-355): the page jumped when switching tabs
@@ -518,10 +528,13 @@ class OwnProfileView:
         self.tags = {}              # local path: (genre, artist, album), read from the files' tags in a thread
         self._tag_thread = None
         self.history_filter = ""
-        self.back_button = self.tabs_box = None
+        self.crumb_box = None
         self.sd_in_tab = False
         self.about_label = None
         self._history_rows = []
+        self._setting_toggle = False
+        self.opened_from_person = False
+        self._before_person = (self.direction, self.period)
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=12, margin_end=12,
                               margin_bottom=12, hexpand=True, vexpand=True)
@@ -550,30 +563,11 @@ class OwnProfileView:
         toolbar = Gtk.Box(spacing=8, margin_top=8)
         add_css_class(toolbar, "sd-own-profile-bar")
 
-        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back to Users"),
-                                 valign=Gtk.Align.CENTER)
-        add_css_class(back_button, "flat")
-        add_css_class(back_button, "sd-icon-button")
-        back_button.connect("clicked", self.on_back)
-        toolbar.append(back_button)
-        self.back_button = back_button
-
-        tabs = Gtk.Box(valign=Gtk.Align.CENTER)
-        self.tabs_box = tabs
-        add_css_class(tabs, "sd-subtabs")
-        add_css_class(tabs, "sd-selector-bar")
-        self.page_buttons = {}
-        group_button = None
-
-        for page_id, title in (("profile", _("Profile")), ("history", _("History")), ("stats", _("Statistics"))):
-            button = Gtk.ToggleButton(label=title, group=group_button, active=(page_id == self.page_id))
-            add_css_class(button, "sd-view-tab")
-            button.connect("toggled", self.on_page_toggled, page_id)
-            tabs.append(button)
-            self.page_buttons[page_id] = button
-            group_button = group_button or button
-
-        toolbar.append(tabs)
+        # D-509: no tabs. On the dashboard, its title; on History and Statistics, the path back to it
+        # («Your profile › History»), as a BreadcrumbBar and as «Users › name» in someone else's profile
+        self.crumb_box = Gtk.Box(valign=Gtk.Align.CENTER)
+        add_css_class(self.crumb_box, "sd-own-profile-crumb")
+        toolbar.append(self.crumb_box)
         toolbar.append(Gtk.Box(hexpand=True))
 
         self.summary_label = _label(css_classes=("sd-t2",), ellipsize=False)
@@ -620,6 +614,7 @@ class OwnProfileView:
 
         for value, label in choices:
             button = Gtk.ToggleButton(label=label, group=group_button, active=(value == current))
+            button.sd_value = value
             button.connect("toggled", callback, value)
             box.append(button)
             group_button = group_button or button
@@ -645,31 +640,78 @@ class OwnProfileView:
 
     # Showing #
 
-    def show(self, page_id=None):
+    def show(self, page_id=None, history_filter=None, direction=None):
 
         if page_id is not None:
-            self.page_buttons[page_id].set_active(True)
+            self.page_id = page_id
+
+        if history_filter is not None:
+            # D-510: «Show all in your history» from someone's profile: their rows, from the beginning
+            self.history_filter = history_filter
+            self.period = "all"
+
+        if direction is not None:
+            self.direction = direction
+
+        for box, value in ((self.direction_box, self.direction), (self.period_box, self.period)):
+            for button in _children(box):
+                if button.sd_value == value and not button.get_active():
+                    self._setting_toggle = True
+                    button.set_active(True)
+                    self._setting_toggle = False
 
         self.refresh()
 
+    def go_back(self):
+        """← and Esc on History and Statistics go back to the dashboard first (D-509); opened from someone's
+        «Between you two» (D-510), back to their profile, without their filter."""
+
+        if self.opened_from_person:
+            self.opened_from_person = False
+            self.page_id = "profile"
+            self.history_filter = ""
+            self.direction, self.period = self._before_person
+            return False
+
+        if self.page_id == "profile":
+            return False
+
+        self.show("profile")
+        return True
+
+    def show_person_history(self, username, direction):
+        """D-510: your History with only what you and this person exchanged."""
+
+        self._before_person = (self.direction, self.period)
+        self.users_view.show_own_profile("history")
+        self.opened_from_person = True
+        self.show("history", history_filter=username, direction=direction)
+
+    def _fill_crumb(self):
+
+        _clear(self.crumb_box)
+
+        if self.page_id == "profile":
+            title = _label(_("Your profile"), css_classes=("sd-person-title", "sd-own-profile-title"))
+            self.crumb_box.append(title)
+            return
+
+        crumb = Gtk.Button(label=_("Your profile"), valign=Gtk.Align.CENTER, tooltip_text=_("Back to your profile"))
+        add_css_class(crumb, "flat")
+        add_css_class(crumb, "sd-person-crumb")
+        add_css_class(crumb, "sd-own-profile-crumb-first")
+        crumb.connect("clicked", lambda *_args: self.show("profile"))
+        self.crumb_box.append(crumb)
+        separator = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(separator, "sd-crumb-sep")
+        self.crumb_box.append(separator)
+        self.crumb_box.append(_label(_("History") if self.page_id == "history" else _("Statistics"),
+                                     css_classes=("sd-person-title",)))
+
     def refresh(self):
 
-        self.page_id = next(page_id for page_id, button in self.page_buttons.items() if button.get_active())
         self.stack.set_visible_child_name(self.page_id)
-
-        # The tabs above line up with the page below
-        maximum = self.CONTENT_WIDTH if self.page_id == "profile" else self.WIDE_CONTENT_WIDTH
-
-        if self.sd_in_tab:
-            # In a person's tab (D-472) the sub-tabs are the tab's own: the controls of History and Statistics
-            # (Uploads/Downloads, Period, Customize…) stay at the top of the page, in the same centred column
-            # as the cards they act on, not at the far right of the window (Víctor, 13-12). On Profile they
-            # have nothing to show
-            self.toolbar_clamp.set_visible(self.page_id != "profile")
-
-        if self.toolbar_clamp.maximum != maximum:
-            self.toolbar_clamp.maximum = maximum
-            self.toolbar_clamp.queue_resize()
+        self._fill_crumb()
 
         if self.page_id == "profile":
             self._fill_profile()
@@ -694,20 +736,15 @@ class OwnProfileView:
     def on_back(self, *_args):
         self.users_view.hide_own_profile()
 
-    def on_page_toggled(self, button, _page_id):
-
-        if button.get_active():
-            self.refresh()
-
     def on_direction_toggled(self, button, direction):
 
-        if button.get_active():
+        if button.get_active() and not self._setting_toggle:
             self.direction = direction
             self.refresh()
 
     def on_period_toggled(self, button, period):
 
-        if button.get_active():
+        if button.get_active() and not self._setting_toggle:
             self.period = period
             self.refresh()
 
@@ -806,8 +843,14 @@ class OwnProfileView:
 
         self.profile_box.append(left)
 
-        # Right: what others read
+        # Right: first your activity, which changes every day, then what others read, which you rarely edit
+        # (D-509)
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
+        right.append(self._build_activity())
+
+        others_title = _label(_("What others see"), css_classes=("sd-group-title",))
+        others_title.set_margin_top(8)
+        right.append(others_title)
 
         description = unescape(config.sections["userinfo"]["descr"] or "").strip()
         about = self._text_block_card(_("About me"), None, self.on_edit_about, is_empty=not description,
@@ -859,6 +902,142 @@ class OwnProfileView:
 
         right.append(artists_card)
         self.profile_box.append(right)
+
+    # Dashboard (D-509) #
+
+    DASHBOARD_DAYS = 30
+    DASHBOARD_RECENT = 5
+    DASHBOARD_TOP = 3
+
+    def _show_all_button(self, text, page_id):
+
+        button = Gtk.Button(label=text, valign=Gtk.Align.CENTER)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-link")
+        button.connect("clicked", lambda *_args: self.show(page_id))
+        return button
+
+    def _dashboard_card(self, title, link_text, page_id):
+
+        card = _card(spacing=8)
+        header = Gtk.Box(spacing=8)
+        header.append(_label(title, css_classes=("sd-profile-card-title",), hexpand=True))
+        header.append(self._show_all_button(link_text, page_id))
+        card.append(header)
+        return card
+
+    def _build_activity(self):
+        """Your last 30 days at a glance; the whole of it is in History and Statistics."""
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        title_row = Gtk.Box(spacing=8)
+        title_row.append(_label(_("Your activity"), css_classes=("sd-group-title",)))
+        title_row.append(_label(_("Last 30 days"), css_classes=("sd-t2",)))
+        box.append(title_row)
+
+        database = _get_database()
+        since = int(time.time() - self.DASHBOARD_DAYS * DAY)
+        up_data = HistoryData(database.get_history("up", since) if database is not None else [], "up")
+        down_data = HistoryData(database.get_history("down", since) if database is not None else [], "down")
+
+        box.append(self._build_activity_tiles(up_data, down_data))
+        box.append(self._build_recent(up_data, down_data))
+        box.append(self._build_uploads_summary(up_data))
+        return box
+
+    def _build_activity_tiles(self, up_data, down_data):
+
+        tiles = Gtk.Box(spacing=12, homogeneous=True)
+        num_people = len({row["username"] for row in up_data.rows} | {row["username"] for row in down_data.rows})
+
+        # The same tiles as History, in both directions; the size under the number of files
+        for title, value, detail, is_red in (
+            (_("Files uploaded"), humanize(up_data.num_files), human_size(up_data.num_bytes), False),
+            (_("Files downloaded"), humanize(down_data.num_files), human_size(down_data.num_bytes), False),
+            (_("Different Users"), humanize(num_people), "", False),
+            (_("Denied requests"), humanize(up_data.num_refused), "", bool(up_data.num_refused))
+        ):
+            tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            add_css_class(tile, "sd-card")
+            add_css_class(tile, "sd-profile-tile")
+            tile.append(_label(title, css_classes=("sd-t2",)))
+            value_label = _label(value, css_classes=("sd-profile-tile-value",))
+
+            if is_red:
+                add_css_class(value_label, "sd-profile-red")
+
+            tile.append(value_label)
+            tile.append(_label(detail, css_classes=("sd-t2", "sd-small")))
+            tiles.append(tile)
+
+        return tiles
+
+    def _build_recent(self, up_data, down_data):
+
+        card = self._dashboard_card(_("Latest activity"), _("Show all your history"), "history")
+        rows = sorted(list(up_data.rows[:self.DASHBOARD_RECENT]) + list(down_data.rows[:self.DASHBOARD_RECENT]),
+                      key=lambda row: (-(row["finished_at"] or 0), -row["id"]))[:self.DASHBOARD_RECENT]
+
+        if not rows:
+            card.append(_label(_("Nothing in the last 30 days."), css_classes=("sd-t2",)))
+            return card
+
+        card.append(history_grid(rows, self.users_view.window.application, show_username=True))
+        return card
+
+    def _build_uploads_summary(self, data):
+
+        card = self._dashboard_card(_("Your uploads"), _("Show all statistics"), "stats")
+        # Side by side, or one under the other in a narrow window (D-401)
+        halves = Gtk.FlowBox(homogeneous=True, min_children_per_line=1, max_children_per_line=2,
+                             column_spacing=24, row_spacing=16, selection_mode=Gtk.SelectionMode.NONE)
+        add_css_class(halves, "sd-dashboard-halves")
+        application = self.users_view.window.application
+
+        top_people = [(username, numbers) for username, numbers in data.top_people if numbers[0]]
+        top_people = top_people[:self.DASHBOARD_TOP]
+        maximum = (top_people[0][1][0] if top_people else 0) or 1
+        halves.append(_bar_table(_("Who downloads most from you"), [
+            (str(index), username, num_files / maximum,
+             ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)})
+            for index, (username, (num_files, _num_bytes)) in enumerate(top_people, start=1)
+        ], application=application))
+
+        genres = self._count_genres(data)
+
+        if genres is None:
+            halves.append(_bar_table(_("What they download"), [], _("Reading the genre tags of the files…")))
+        else:
+            counts, total = genres
+            top = counts.most_common(self.DASHBOARD_TOP)
+            maximum = (top[0][1] if top else 0) or 1
+            halves.append(_bar_table(_("What they download"), [
+                (None, genre, count / maximum, f"{round(100 * count / total)} %") for genre, count in top]))
+
+        card.append(halves)
+        return card
+
+    def _count_genres(self, data):
+        """(genres, total files) from the tags, «Rock» and «rock» together; None while the tags are read."""
+
+        done = [row for row in data.rows if row["result"] in DONE_RESULTS and row["local_path"]]
+        missing = [row["local_path"] for row in done if row["local_path"] not in self.tags]
+
+        if missing:
+            self._read_tags(missing)
+            return None
+
+        spellings = Counter(self.tags[row["local_path"]][0] for row in done)
+        untagged = spellings.pop(None, 0)
+        genres = Counter()
+        names = {}
+
+        for genre, count in spellings.most_common():
+            key = genre.lower()
+            names.setdefault(key, genre)
+            genres[names[key]] += count
+
+        return genres, sum(genres.values()) + untagged
 
     def _build_text_blocks(self, right):
 
@@ -1788,26 +1967,15 @@ class OwnProfileView:
             card.append(_label(_("Nothing in this period."), css_classes=("sd-t2",)))
             return card
 
-        missing = [row["local_path"] for row in done if row["local_path"] not in self.tags]
+        genres = self._count_genres(data)
 
-        if missing:
+        if genres is None:
             # Reading the tags takes a while: in a thread, and the page is drawn again when it's done
             card.append(_label(_("Reading the genre tags of the files…"), css_classes=("sd-t2",)))
-            self._read_tags(missing)
             return card
 
-        # «Rock» and «rock» together, with the spelling seen most
-        spellings = Counter(self.tags[row["local_path"]][0] for row in done)
-        untagged = spellings.pop(None, 0)
-        genres = Counter()
-        names = {}
-
-        for genre, count in spellings.most_common():
-            key = genre.lower()
-            names.setdefault(key, genre)
-            genres[names[key]] += count
-
-        total = sum(genres.values()) + untagged
+        genres, total = genres
+        untagged = total - sum(genres.values())
         top = genres.most_common(7)
         others = sum(genres.values()) - sum(count for _genre, count in top)
 
@@ -1918,7 +2086,8 @@ class OwnProfileView:
 
         self.tags.update(found)
 
-        if self.page_id == "stats" and self.widget.get_mapped():
+        if self.page_id in {"stats", "profile"} and self.widget.get_mapped():
+            # On the dashboard, the genres of «Your uploads» (D-509)
             self.refresh()
 
         return False
@@ -1991,3 +2160,90 @@ class OwnProfileView:
 
         box.append(axis)
         return box
+
+
+def history_grid(rows, application=None, show_username=True):
+    """Rows of the history in a summary (D-509, D-510): ↑ or ↓, the file, who, its size (or why it
+    failed) and when, as the columns of History. A grid: the columns line up, and in a narrow window the file
+    and the name give way first."""
+
+    grid = Gtk.Grid(column_spacing=12, row_spacing=8)
+    add_css_class(grid, "sd-dashboard-history")
+
+    for row_num, row in enumerate(rows):
+        column = 0
+        is_up = (row["direction"] == "up")
+        icon = Gtk.Image(icon_name="sd-arrow-upload-symbolic" if is_up else "sd-arrow-download-symbolic",
+                         tooltip_text=_("Uploaded") if is_up else _("Downloaded"))
+        add_css_class(icon, "sd-t2")
+        grid.attach(icon, column, row_num, 1, 1)
+        column += 1
+
+        file_label = _label(OwnProfileView._history_file_text(row["virtual_path"]),  # pylint: disable=protected-access
+                            hexpand=True)
+        file_label.set_tooltip_text(row["virtual_path"])
+        grid.attach(file_label, column, row_num, 1, 1)
+        column += 1
+
+        if show_username:
+            username = row["username"]
+            name_label = _label(username, css_classes=("sd-t2",))
+            name_label.set_max_width_chars(16)
+
+            if application is not None:
+                add_person_menu(name_label, application, lambda username=username: username)
+
+            grid.attach(name_label, column, row_num, 1, 1)
+            column += 1
+
+        if row["result"] in DONE_RESULTS:
+            result_label = _label(human_size(row["size"]) if row["size"] else "—", xalign=1,
+                                  css_classes=("sd-t2",), ellipsize=False)
+        else:
+            text, colour = describe_result(row)
+            result_label = _label(text, xalign=1, css_classes=(
+                {"ok": "sd-ok", "red": "sd-red", "accent": "sd-accent"}.get(colour, "sd-t2"),))
+            result_label.set_tooltip_text(text)
+
+        grid.attach(result_label, column, row_num, 1, 1)
+        column += 1
+
+        when_label = _label(format_when(row["finished_at"]), xalign=1, css_classes=("sd-t2",), ellipsize=False)
+        grid.attach(when_label, column, row_num, 1, 1)
+
+    return grid
+
+
+def _bar_table(title, lines, empty_text=None, application=None):
+    """A small ranking for the dashboard (D-509): its title, then position, name, bar and value, lined up."""
+
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.START)
+    box.append(_label(title, css_classes=("sd-t2",)))
+
+    if not lines:
+        box.append(_label(empty_text or _("Nothing in the last 30 days."), css_classes=("sd-t2",), wrap=True))
+        return box
+
+    grid = Gtk.Grid(column_spacing=12, row_spacing=8)
+
+    for row_num, (position, name, fraction, value) in enumerate(lines):
+        column = 0
+
+        if position is not None:
+            grid.attach(_label(position, css_classes=("sd-t2",)), column, row_num, 1, 1)
+
+        column += 1
+        name_label = _label(name)
+        name_label.set_max_width_chars(14)
+
+        if application is not None:
+            add_person_menu(name_label, application, lambda name=name: name)
+
+        grid.attach(name_label, column, row_num, 1, 1)
+        level = _bar(fraction)
+        level.set_size_request(48, -1)
+        grid.attach(level, column + 1, row_num, 1, 1)
+        grid.attach(_label(value, xalign=1, css_classes=("sd-t2",), ellipsize=False), column + 2, row_num, 1, 1)
+
+    box.append(grid)
+    return box

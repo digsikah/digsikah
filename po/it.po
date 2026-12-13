@@ -18325,3 +18325,55 @@ msgstr "Dire che uso Souldigger quando il mio profilo è vuoto"
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Others read “I use Souldigger, a Soulseek client.” Only if you haven't written anything"
 msgstr "Gli altri leggono «Uso Souldigger, un client di Soulseek.» Solo se non hai scritto nulla"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Back to your profile"
+msgstr "Torna al tuo profilo"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your activity"
+msgstr "La tua attività"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Ultimi 30 giorni"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest activity"
+msgstr "Ultimi movimenti"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show all your history"
+msgstr "Mostra tutta la cronologia"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nothing in the last 30 days."
+msgstr "Niente negli ultimi 30 giorni."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your uploads"
+msgstr "I tuoi upload"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show all statistics"
+msgstr "Mostra tutte le statistiche"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Uploaded"
+msgstr "Inviato"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Between you two"
+msgstr "Tra voi due"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't exchanged any files yet."
+msgstr "Non vi siete ancora scambiati nessun file."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show all in your history"
+msgstr "Mostra tutto nella cronologia"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show your profile"
+msgstr "Mostra il tuo profilo"

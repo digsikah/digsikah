@@ -1467,8 +1467,14 @@ class MainWindow(Window):
         if status == UserStatus.OFFLINE:
             menu.append(_("Connect"), "app.connect")
         else:
-            menu.append(_("Set as connected") if status == UserStatus.AWAY else _("Set as away"), "app.away")
-            menu.append(_("Disconnect"), "app.disconnect")
+            # D-511: the same choices as «Status ›» in the avatar's menu, with a mark on yours
+            choices = Gio.Menu()
+            choices.append(_("Connected"), "app.sd-status::online")
+            choices.append(_("Away"), "app.sd-status::away")
+            menu.append_section(None, choices)
+            disconnect = Gio.Menu()
+            disconnect.append(_("Disconnect"), "app.disconnect")
+            menu.append_section(None, disconnect)
 
         popover = getattr(self, "sd_status_popover", None)
 

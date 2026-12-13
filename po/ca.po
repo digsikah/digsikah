@@ -17500,3 +17500,55 @@ msgstr "Digues que faig servir Souldigger quan el meu perfil és buit"
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Others read “I use Souldigger, a Soulseek client.” Only if you haven't written anything"
 msgstr "Els altres llegeixen «Faig servir Souldigger, un client de Soulseek.» Només si no hi has escrit res"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Back to your profile"
+msgstr "Torna al teu perfil"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your activity"
+msgstr "La teva activitat"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Últims 30 dies"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest activity"
+msgstr "Últims moviments"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show all your history"
+msgstr "Mostra tot l'historial"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nothing in the last 30 days."
+msgstr "Res en els últims 30 dies."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your uploads"
+msgstr "Les teves pujades"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show all statistics"
+msgstr "Mostra totes les estadístiques"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Uploaded"
+msgstr "Pujat"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Between you two"
+msgstr "Entre vosaltres"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't exchanged any files yet."
+msgstr "Encara no us heu intercanviat cap fitxer."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show all in your history"
+msgstr "Mostra-ho tot a l'historial"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show your profile"
+msgstr "Mostra el perfil"

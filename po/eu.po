@@ -15949,3 +15949,55 @@ msgstr "Esan Souldigger erabiltzen dudala nire profila hutsik dagoenean"
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Others read “I use Souldigger, a Soulseek client.” Only if you haven't written anything"
 msgstr "Besteek «Souldigger erabiltzen dut, Soulseek bezero bat.» irakurtzen dute. Ezer idatzi ez baduzu bakarrik"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Back to your profile"
+msgstr "Itzuli zure profilera"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your activity"
+msgstr "Zure jarduera"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Azken 30 egunak"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest activity"
+msgstr "Azken mugimenduak"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show all your history"
+msgstr "Erakutsi historia osoa"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nothing in the last 30 days."
+msgstr "Ezer ez azken 30 egunetan."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your uploads"
+msgstr "Zure igoerak"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show all statistics"
+msgstr "Erakutsi estatistika guztiak"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Uploaded"
+msgstr "Igota"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Between you two"
+msgstr "Zuen artean"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't exchanged any files yet."
+msgstr "Oraindik ez duzue fitxategirik trukatu."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show all in your history"
+msgstr "Erakutsi dena historian"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show your profile"
+msgstr "Erakutsi zure profila"
