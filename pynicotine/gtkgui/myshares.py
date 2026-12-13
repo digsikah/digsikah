@@ -1240,7 +1240,7 @@ class MyShares:
         if groups and not people:
             text = _("Group “%(group)s”") % {"group": ", ".join(groups)}
         elif people and not groups:
-            text = ngettext("%(num)s person", "%(num)s people", len(people)) % {"num": len(people)}
+            text = ngettext("%(num)s user", "%(num)s users", len(people)) % {"num": len(people)}
         elif groups and people:
             text = ngettext("Group “%(group)s” and %(num)s person", "Group “%(group)s” and %(num)s people",
                             len(people)) % {"group": ", ".join(groups), "num": len(people)}

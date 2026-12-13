@@ -94,7 +94,7 @@ class GroupsList:
         title_row.append(Gtk.Image(icon_name="system-users-symbolic"))
         title_row.append(_label(group["name"], css_classes=("heading",)))
         title_row.append(_label(
-            ngettext("%(num)s person", "%(num)s people", len(members)) % {"num": humanize(len(members))},
+            ngettext("%(num)s user", "%(num)s users", len(members)) % {"num": humanize(len(members))},
             css_classes=("dim-label",), hexpand=True))
 
         rename_button = Gtk.Button(label=_("Rename…"), valign=Gtk.Align.CENTER)

@@ -1552,7 +1552,7 @@ class ChatRoom:
 
         if self.sd_header_count is not None and not self.is_global:
             self.sd_header_count.set_text(
-                ngettext("%(num)s person", "%(num)s people", user_count) % {"num": humanize(user_count)})
+                ngettext("%(num)s user", "%(num)s users", user_count) % {"num": humanize(user_count)})
 
         self._sd_queue_filter_choices()
 
