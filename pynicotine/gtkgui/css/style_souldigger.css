@@ -1706,6 +1706,10 @@ label.sd-search-home-empty { margin: 0 8px 4px 8px; }
 image.sd-search-home-found { color: var(--sd-accent); }
 /* Discover: the ✕ of a like right after the name, without a big gap */
 .sd-chip button.sd-chip-remove { min-width: 16px; min-height: 16px; padding: 0; margin: 0 -4px 0 0; }
+/* Your tastes in Discover (Víctor, 13-12: «these tags don't breathe»): 24 px high like the filter chips,
+   10 px before the name, the ✕ in a 20 px square with 2 px to the edge, the text in the normal colour */
+box.sd-chip.sd-chip-removable { min-height: 24px; padding: 0 2px 0 10px; font-size: var(--sd-fs-list); color: var(--sd-t0); }
+box.sd-chip.sd-chip-removable button.sd-chip-remove { min-width: 20px; min-height: 20px; margin: 0; border-radius: 4px; }
 /* Statistics: the rows are plain lines, as in the mockup; only the pointer over them shows they open a menu */
 menubutton.sd-stat-row > button,
 menubutton.sd-stat-row > button:checked { background: none; box-shadow: none; border: none; }
