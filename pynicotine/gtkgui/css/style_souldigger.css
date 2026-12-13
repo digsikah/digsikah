@@ -78,6 +78,7 @@
     --sd-fs-body: 14px;
     --sd-fs-subtitle: 20px;
     --sd-fs-title: 28px;
+    --sd-fs-tab: 13px;                     /* pestanyes de dalt (D-469) */
 
     /* Moviment (D-208) */
     --sd-fast: 83ms;
@@ -165,9 +166,22 @@ window {
     color: var(--sd-t0);
 }
 
-.sd-small    { font-size: var(--sd-fs-small); }
+/* Rampa de tipus (D-533). Els noms són els de la rampa de Windows 11 (Fluent «Type ramp»), més la mida
+   densa «Llista» de Souldigger. Per a text nou, fes servir aquestes classes o una de les variables
+   --sd-fs-*: mai px solts (test_sd_type_ramp ho comprova), perquè la mida que triïs a Configuració ›
+   Aspecte ho ha de moure tot alhora. Pesos: 400 i 600 (semibold), mai 700.
+     Caption       12  400   .sd-caption (= .sd-small)    comptadors, dates, camins, text secundari
+     Llista        12  400   .sd-list                     files de les llistes i text de la finestra principal
+     Llista Strong 12  600   .sd-list-strong              títols de dins les targetes (D-531)
+     Body          14  400   .sd-body                     Configuració, diàlegs
+     Body Strong   14  600   .sd-body-strong              títols de grup sobre targetes, pantalles buides
+     Subtitle      20  600   .sd-subtitle                 títols de diàleg i de secció, nom de la persona
+     Title         28  600   .sd-title                    títol de pàgina (Configuració, Ajuda, assistent) */
+.sd-caption, .sd-small { font-size: var(--sd-fs-small); }
 .sd-list     { font-size: var(--sd-fs-list); }
+.sd-list-strong { font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t00); }
 .sd-body     { font-size: var(--sd-fs-body); }
+.sd-body-strong { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 .sd-subtitle { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 .sd-title    { font-size: var(--sd-fs-title); font-weight: 600; color: var(--sd-t00); }
 .sd-strong   { font-weight: 600; }
@@ -557,7 +571,7 @@ button.sd-chip:checked:active  { background-color: color-mix(in srgb, var(--sd-a
 .sd-kbd {
     padding: 0 4px;
     border-radius: 4px;
-    font-size: 12px;
+    font-size: var(--sd-fs-small);
     color: var(--sd-t2);
     box-shadow: inset 0 0 0 1px var(--sd-l3);
 }
@@ -1191,7 +1205,7 @@ list.sd-settings-sidebar > row:selected { background-color: var(--sd-sel); color
 button.sd-wizard-inline-link { padding-left: 0; padding-right: 0; }
 .sd-wizard-step.sd-wizard-step-current { background-color: var(--sd-sel); color: var(--sd-t00); font-weight: 600; background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; }
 /* PC review A2: «Step 1 of 4» above the content, grey */
-label.sd-wizard-step-count { padding: 24px 32px 0 32px; font-size: 12px; }
+label.sd-wizard-step-count { padding: 24px 32px 0 32px; font-size: var(--sd-fs-small); }
 .sd-wizard-page { padding: 8px 32px 16px 32px; }
 .sd-wizard-title { font-size: var(--sd-fs-title, 20px); font-weight: 600; color: var(--sd-t00); }
 .sd-wizard-field-title { font-weight: 600; }
@@ -1247,7 +1261,7 @@ button.sd-search-add.sd-search-add-floating { min-height: 28px; min-width: 28px;
 }
 image.sd-empty-icon { color: var(--sd-t2); -gtk-icon-size: 36px; }
 label.sd-empty-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
-label.sd-empty-text { font-size: 12px; color: var(--sd-t2); }
+label.sd-empty-text { font-size: var(--sd-fs-list); color: var(--sd-t2); }
 button.sd-empty-button { min-height: 32px; padding: 0 16px; }
 label.sd-empty-hint { color: var(--sd-t2); font-size: var(--sd-fs-body); margin: 24px; }
 
@@ -1398,7 +1412,7 @@ button.sd-users-follow { min-height: 32px; }
     color: var(--sd-accent);
     background-color: var(--sd-row2);
 }
-label.sd-user-card-name { font-size: 20px; font-weight: 600; color: var(--sd-t00); }
+label.sd-user-card-name { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 .sd-user-card-buttons button, .sd-user-card-buttons menubutton > button { min-height: 32px; padding: 0 8px; }
 .sd-user-card-buttons button.sd-user-bell:checked { color: var(--sd-accent); }
 .sd-stat-tile {
@@ -1407,7 +1421,7 @@ label.sd-user-card-name { font-size: 20px; font-weight: 600; color: var(--sd-t00
     background-color: var(--sd-row2);
     box-shadow: inset 0 0 0 1px var(--sd-l1);
 }
-label.sd-stat-value { font-size: 14px; font-weight: 600; color: var(--sd-t00); }
+label.sd-stat-value { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 label.sd-section-title { color: var(--sd-t2); }
 button.sd-artist-chip { min-height: 24px; padding: 0 8px; font-weight: normal; }
 button.sd-rating-star { min-height: 24px; min-width: 24px; padding: 0; color: var(--sd-t3); }
@@ -1503,7 +1517,7 @@ button.sd-filters-proxy:checked { color: var(--sd-accent); box-shadow: inset 0 0
    Only the main tabs keep theirs (.sd-tab-sep), lined up with their underline */
 separator.sd-bar-sep { min-width: 1px; min-height: 16px; margin: 0 4px; background-color: var(--sd-l4); }
 /* PC check of 64c4f7a (K1-K3): B-Config measures, the same with Segoe UI and Inter */
-label.sd-settings-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
+label.sd-settings-title { font-size: var(--sd-fs-title); font-weight: 600; color: var(--sd-t00); }
 .sd-settings-nav > entry, .sd-settings-nav > searchentry { min-height: 34px; }
 list.sd-settings-sidebar > row { min-height: 34px; padding: 0; }
 .sd-settings-card > box { min-height: 43px; }
@@ -1579,7 +1593,6 @@ treeview.view:selected:hover { background-color: color-mix(in srgb, var(--sd-acc
 /* D-338: Settings closer to Windows 11 Settings. A big page title, cards of the same height
    (WinUI SettingsCard: 68 px with 16 px inside), «On / Off» before the switches, whole cards that take
    you somewhere with ›, and a roomier sidebar with 20 px icons */
-label.sd-settings-title { font-size: 28px; font-weight: 600; }
 .sd-settings-card > box, .sd-settings-card > button.sd-settings-link > box { min-height: 52px; }
 label.sd-switch-state { color: var(--sd-t0); font-size: var(--sd-fs-body); }
 button.sd-settings-link { padding: 0; margin: 0; border: none; box-shadow: none; background: none; border-radius: 4px; font-weight: normal; }
@@ -1662,7 +1675,7 @@ label.sd-profile-rule { padding: 2px 0 2px 12px; box-shadow: inset 3px 0 var(--s
 .sd-flip-vertical image { -gtk-icon-transform: rotate(180deg); }
 /* Navega sense cap llista oberta (D-357): recents, gent que segueixes i llistes desades */
 .sd-browse-home { margin: 12px 12px 16px 12px; }
-label.sd-browse-home-title { font-size: 20px; font-weight: 600; color: var(--sd-t00); }
+label.sd-browse-home-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 .sd-browse-home-card { padding: 12px 8px 8px 8px; }
 .sd-browse-home-card > box:first-child { margin: 0 8px 4px 8px; min-height: 32px; }
 list.sd-browse-home-list { background: none; }
@@ -1775,9 +1788,9 @@ label.sd-profile-picture-empty {
 .sd-crop-shade { background-color: rgba(0, 0, 0, 0.55); }
 .sd-crop-frame { border: 2px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
 button.sd-profile-picture-button { min-width: 32px; min-height: 32px; padding: 0; border-radius: 4px; background-color: color-mix(in srgb, var(--sd-win) 85%, transparent); }
-button.sd-person-crumb { padding: 0 8px; min-height: 32px; font-size: 20px; font-weight: 400; color: var(--sd-t2); }
+button.sd-person-crumb { padding: 0 8px; min-height: 32px; font-size: var(--sd-fs-subtitle); font-weight: 400; color: var(--sd-t2); }
 button.sd-person-crumb:hover { color: var(--sd-t0); }
-label.sd-person-title { font-size: 20px; font-weight: 600; color: var(--sd-t00); margin-left: 8px; }
+label.sd-person-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); margin-left: 8px; }
 /* D-509: el títol del tauler i el primer pas de la ruta, a ras de les targetes de sota (sense ← al davant) */
 label.sd-person-title.sd-own-profile-title { margin-left: 0; }
 button.sd-person-crumb.sd-own-profile-crumb-first { margin-left: -8px; }
@@ -2003,7 +2016,7 @@ spinner.sd-inline-spinner { min-width: 16px; min-height: 16px; color: var(--sd-a
 
 .sd-spectrogram-label {
   color: rgba(255, 255, 255, 0.8);
-  font-size: 12px;
+  font-size: var(--sd-fs-small);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
@@ -2169,7 +2182,7 @@ separator.sd-tabrow-separator { margin: 0 6px; }
    at 12 as the rest of the main window. In Settings and dialogs, where the text is 14, they stay at 14 */
 /* 13 px, between Caption and Body (Víctor: 12 was too small and 14 too big, «punt intermig»); the icons stay
    at 16, the size Fluent icons are drawn for */
-button.sd-maintab { font-size: 13px; }
+button.sd-maintab { font-size: var(--sd-fs-tab); }
 button.sd-maintab image { -gtk-icon-size: 16px; }
 /* In every state: an older :hover rule put them back at 14 and the piece grew under the mouse (Víctor) */
 .sd-selector-bar > button.sd-view-tab,
@@ -2375,7 +2388,7 @@ box.sd-search-home image.sd-search-home-star {
     background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
 }
 .sd-search-home-tip { margin: 4px 2px 0 2px; }
-.sd-search-home-tip label, .sd-search-home-tip image { font-size: 12px; -gtk-icon-size: 12px; color: var(--sd-t3); }
+.sd-search-home-tip label, .sd-search-home-tip image { font-size: var(--sd-fs-small); -gtk-icon-size: 12px; color: var(--sd-t3); }
 
 /* D-520: el Xat omple tota l'amplada (llista-detall). Persones amb la seva inicial en un cercle de color, com el
    PersonPicture de Windows 11; la safata de Missatges; les sales en pestanyes; la benvinguda d'una sala */

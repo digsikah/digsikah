@@ -30,9 +30,10 @@ WINDOWS_ACCENT = "windows"  # «El de Windows» (D-133): segueix el color d'èmf
 # Mides en px: (petit, llista, cos, subtítol, títol). Normal = escala de D-201.
 # Petita i Gran: la llista fa 11 i 14 px (D-199); la resta es mou en proporció. ⚠️ Proposta.
 FONT_SIZES = {  # pylint: disable=consider-using-namedtuple-or-dataclass
-    "petita": (11, 11, 13, 18, 26),
-    "normal": (12, 12, 14, 20, 28),
-    "gran": (14, 14, 16, 22, 30),
+    # small (Caption) · list · body · subtitle · title · tab (the tabs at the top, D-469)
+    "petita": (11, 11, 13, 18, 26, 12),
+    "normal": (12, 12, 14, 20, 28, 13),
+    "gran": (14, 14, 16, 22, 30, 15),
 }
 DEFAULT_FONT_SIZE = "normal"
 
@@ -154,7 +155,7 @@ def get_css(accent=DEFAULT_ACCENT, font_size=DEFAULT_FONT_SIZE):
     dark_accent = adjust_accent(color_hex, dark=True)
     sizes = FONT_SIZES.get(font_size, FONT_SIZES[DEFAULT_FONT_SIZE])
     font_vars = "".join(
-        f"--sd-fs-{name}: {size}px; " for name, size in zip(("small", "list", "body", "subtitle", "title"), sizes))
+        f"--sd-fs-{name}: {size}px; " for name, size in zip(("small", "list", "body", "subtitle", "title", "tab"), sizes))
 
     def tint(color, alpha):
         red, green, blue = _to_rgb(color)
