@@ -78,6 +78,7 @@ class PrivateChats(IconNotebook):
             ("quit", self.quit),
             ("server-disconnect", self.server_disconnect),
             ("server-login", self.server_login),
+            ("user-country", self.user_country),
             ("start", self.start),
             ("user-status", self.user_status)
         ):
@@ -303,6 +304,13 @@ class PrivateChats(IconNotebook):
             tab.toggle_chat_buttons()
             tab.update_tags()
 
+    def user_country(self, username, _country_code):
+
+        page = self.pages.get(username)
+
+        if page is not None:
+            page.update_sd_status()
+
     def server_login(self, msg):
 
         if not msg.success:
@@ -388,21 +396,13 @@ class PrivateChat:
             from pynicotine.gtkgui.sdchat import create_chat_header
 
             header, self.sd_status_label = create_chat_header(username, username=username)
+            self.sd_header_avatar = header.sd_avatar
             self.update_sd_status()
             content = self.container.get_first_child()
             content.prepend(header)
             add_css_class(content, "sd-chat-card")
             add_css_class(content, "sd-chat-private")
-
-            # D-515: on a big screen the conversation is no wider than the cards of Settings, centred between
-            # the list and the person's card (Víctor, 13-12: «recollidet», as Settings)
-            from pynicotine.gtkgui.sdsettings import SouldiggerSettings  # pylint: disable=import-outside-toplevel
-            from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
-
-            self.container.remove(content)
-            clamp = Clamp(content, SouldiggerSettings.CONTENT_WIDTH)
-            clamp.set_vexpand(True)
-            self.container.prepend(clamp)
+            # D-520 (replaces D-515): the conversation takes the width between the inbox and the person's card
             self.help_button.set_visible(False)
 
         self.popup_menu_user_chat = UserPopupMenu(
@@ -490,10 +490,20 @@ class PrivateChat:
         if status is None:
             status = core.users.statuses.get(self.username, UserStatus.OFFLINE)
 
-        self.sd_status_label.set_text({
+        text = {
             UserStatus.ONLINE: _("Online now"),
             UserStatus.AWAY: _("Away")
-        }.get(status, _("offline")))
+        }.get(status, _("Offline"))
+
+        # D-520: «Online now · Spain», the country from their address (D-507)
+        country_code = core.users.countries.get(self.username)
+        country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
+
+        if country:
+            text = f"{text} · {country}"
+
+        self.sd_status_label.set_text(text)
+        self.sd_header_avatar.set_status(status)
 
     def server_disconnect(self):
         self.offline_message = False
@@ -562,8 +572,14 @@ class PrivateChat:
         chrome = self.window.sd_chrome
         visible = chosen and not (chrome is not None and chrome.is_compact)
         self.sd_person_pane.widget.set_visible(visible)
-        # The conversation already has its width (D-515): no narrower column inside it
-        self.sd_reading_width.set_active(False)
+        # D-520: without the card, the conversation keeps a comfortable width for reading (D-397)
+        self.sd_reading_width.set_active(not visible)
+
+        if (self.username not in core.users.countries and core.users.login_status != UserStatus.OFFLINE
+                and not getattr(self, "sd_country_asked", False)):
+            # D-507: the country comes from their address, as in the rooms and their profile
+            self.sd_country_asked = True
+            core.users.request_ip_address(self.username)
 
         if visible:
             self.sd_person_pane.refresh()

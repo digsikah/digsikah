@@ -16064,3 +16064,95 @@ msgstr "_Freskatu profila"
 
 #~ msgid "I follow"
 #~ msgstr "Jarraitzen ditudanak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Join another room"
+msgstr "Sartu beste gela batean"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You're in"
+msgstr "Barruan zaude"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Explore rooms"
+msgstr "Arakatu gelak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "%s unread"
+msgstr "%s irakurri gabe"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "All conversations"
+msgstr "Guztiak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Unread"
+msgstr "Irakurri gabe"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Earlier"
+msgstr "Lehenagokoak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No conversation with that name. Press Enter to write to “%s”."
+msgstr "Ez dago izen hori duen elkarrizketarik. Sakatu Sartu «%s»(r)i idazteko."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You've read everything."
+msgstr "Dena irakurri duzu."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You have no conversations with the people you follow."
+msgstr "Ez duzu elkarrizketarik jarraitzen dituzun erabiltzaileekin."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No conversations yet. Write to someone with “New message”."
+msgstr "Oraindik ez duzu elkarrizketarik. Idatzi norbaiti «Mezu berria» erabiliz."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Show only some of the people in the room"
+msgstr "Erakutsi gelako erabiltzaile batzuk bakarrik"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Everyone (%s)"
+msgstr "Denak (%s)"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "People you follow (%s)"
+msgstr "Jarraitzen dituzunak (%s)"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You've joined %s"
+msgstr "%s gelan sartu zara"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Soulseek doesn't keep what was said in a room: you'll see the messages from now on."
+msgstr "Soulseek-ek ez du gordetzen gela batean esandakoa: hemendik aurrera ikusiko dituzu mezuak."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "From the room wall"
+msgstr "Gelako hormatik"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "People you follow who are here: %s"
+msgstr "Hemen dauden jarraitzen dituzunak: %s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Say hello"
+msgstr "Agurtu gela"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Hi everyone! 👋"
+msgstr "Kaixo guztioi! 👋"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "%(num)s room open now"
+msgid_plural "%(num)s rooms open now"
+msgstr[0] "%(num)s gela irekita orain"
+msgstr[1] "%(num)s gela irekita orain"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "%(num)s conversation"
+msgid_plural "%(num)s conversations"
+msgstr[0] "Elkarrizketa %(num)s"
+msgstr[1] "%(num)s elkarrizketa"

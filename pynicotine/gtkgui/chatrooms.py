@@ -601,6 +601,10 @@ class ChatRoom:
         room_wall_button.connect("toggled", self.on_show_room_wall)
 
         self.sd_header_count = None
+        self.sd_welcome = None
+        self.sd_filter = None          # D-520: None (everyone), "followed" or a country code
+        self.sd_hidden_rows = {}       # username: row values, for the people the filter leaves out
+        self.sd_filter_dropdown = None
 
         if SOULDIGGER_THEME_ENABLED:
             self._sd_arrange()
@@ -728,6 +732,7 @@ class ChatRoom:
         self.activity_view.clear()
         self.chat_view.clear()
         self.users_list_view.clear()
+        self.sd_hidden_rows.clear()
 
     def destroy(self):
 
@@ -780,7 +785,7 @@ class ChatRoom:
                 weight = Pango.Weight.BOLD
                 underline = Pango.Underline.NONE
 
-        self.users_list_view.add_row([
+        values = [
             status_icon_name,
             flag_icon_name,
             username,
@@ -792,7 +797,15 @@ class ChatRoom:
             weight,
             underline,
             is_unignored
-        ], select_row=False)
+        ]
+        self.sd_hidden_rows.pop(username, None)
+
+        if self.sd_filter is not None and not self._sd_matches_filter(username, values[3]):
+            # D-520: left out by the country or «People you follow» filter, until it changes
+            self.sd_hidden_rows[username] = values
+            return
+
+        self.users_list_view.add_row(values, select_row=False)
 
     def read_room_logs_finished(self):
 
@@ -1064,6 +1077,8 @@ class ChatRoom:
         iterator = self.users_list_view.iterators.get(username)
 
         if iterator is None:
+            if self.sd_hidden_rows.pop(username, None) is not None:
+                self.update_user_count()
             return
 
         # Remove from completion list, and completion drop-down
@@ -1160,9 +1175,15 @@ class ChatRoom:
         self.unread_room_wall_users.add(username)
         self.update_room_wall_label()
 
+        if self.sd_welcome is not None:
+            self.sd_welcome.queue_refresh()
+
     def room_ticker_removed(self, msg):
         self.unread_room_wall_users.discard(msg.username)
         self.update_room_wall_label()
+
+        if self.sd_welcome is not None:
+            self.sd_welcome.queue_refresh()
 
     def _sd_arrange(self):
         """As in the mockup W-Xat (D-295): a header with the room and its people, the conversation in a
@@ -1208,16 +1229,22 @@ class ChatRoom:
 
         self.users_description_label.set_label(_("In the room"))
 
-        # D-515: the conversation no wider than the cards of Settings, centred between the list of rooms and
-        # the people in it, as a private conversation (Víctor, 13-12: more air next to the list)
-        from pynicotine.gtkgui.sdsettings import SouldiggerSettings  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
+        # D-520 (replaces D-515): the conversation takes the whole width between the list of rooms and the
+        # people in it, and the rooms you're in are tabs on top of it. A room you've just joined says so
+        # instead of showing an empty card: Soulseek doesn't keep what was said before you came
+        if not is_global:
+            from pynicotine.gtkgui.sdchat import RoomWelcome  # pylint: disable=import-outside-toplevel
 
-        self.chat_paned.set_end_child(None)
-        clamp = Clamp(self.chat_container, SouldiggerSettings.CONTENT_WIDTH)
-        clamp.set_vexpand(True)
-        self.chat_paned.set_end_child(clamp)
-        self.chat_paned.set_shrink_end_child(False)
+            self.sd_welcome = RoomWelcome(self)
+            # Over the empty conversation (its parent is the overlay of the «new messages» arrows)
+            overlay = self.chat_view_container.get_parent()
+
+            if isinstance(overlay, Gtk.Overlay):
+                overlay.add_overlay(self.sd_welcome.widget)
+            else:
+                overlay.insert_child_after(self.sd_welcome.widget, self.chat_view_container)
+            self.chat_view.textbuffer.connect("changed", self._sd_update_welcome)
+            self._sd_update_welcome()
 
         if is_global:
             # Nobody is «in» the feed of all public rooms: the conversation takes the whole width
@@ -1309,6 +1336,197 @@ class ChatRoom:
         self.users_description_label.get_parent().insert_child_after(files_label, self.users_description_label)
         add_css_class(self.users_description_label, "sd-t2")
 
+        if not self.is_global:
+            self._sd_add_people_filter()
+
+    # D-520: who you see on the right: everyone, the people you follow or one country #
+
+    def _sd_add_people_filter(self):
+
+        header = self.users_description_label.get_parent()
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=True)
+        add_css_class(box, "sd-room-people-filter")
+
+        self.sd_filter_keys = [None]
+        self.sd_filter_labels = []
+        self.sd_filter_dropdown = Gtk.DropDown(model=Gtk.StringList(), hexpand=True, visible=True,
+                                               tooltip_text=_("Show only some of the people in the room"))
+        self.sd_filter_handler = self.sd_filter_dropdown.connect("notify::selected", self.on_sd_filter_selected)
+        box.append(self.sd_filter_dropdown)
+
+        # The countries with the most people, one click away (the same filter as the list above)
+        self.sd_filter_chips = Gtk.Box(spacing=6, visible=False)
+        box.append(self.sd_filter_chips)
+        self.sd_filter_chip_codes = []
+        self.sd_filter_queued = False
+
+        # Below the «In the room · 39» row, above the list
+        while header.get_parent() is not None and header.get_parent() is not self.users_container:
+            header = header.get_parent()
+
+        self.users_container.insert_child_after(box, header)
+        self._sd_update_filter_choices()
+
+    def _sd_matches_filter(self, username, country_code):
+
+        if self.sd_filter is None:
+            return True
+
+        if self.sd_filter == "followed":
+            return username in core.buddies.users
+
+        return country_code == self.sd_filter
+
+    def _sd_queue_filter_choices(self):
+
+        if self.sd_filter_dropdown is None or self.sd_filter_queued:
+            return
+
+        self.sd_filter_queued = True
+        GLib.timeout_add(500, self._sd_update_filter_choices)
+
+    def _sd_country_counts(self):
+
+        users_list_view = self.users_list_view
+        counts = {}
+        usernames = list(self.sd_hidden_rows)
+
+        for username, iterator in users_list_view.iterators.items():
+            usernames.append(username)
+            country_code = users_list_view.get_row_value(iterator, "country_code")
+
+            if country_code:
+                counts[country_code] = counts.get(country_code, 0) + 1
+
+        for values in self.sd_hidden_rows.values():
+            if values[3]:
+                counts[values[3]] = counts.get(values[3], 0) + 1
+
+        num_followed = sum(1 for username in usernames
+                           if username in core.buddies.users and username != core.users.login_username)
+        return len(usernames), num_followed, counts
+
+    def _sd_update_filter_choices(self):
+
+        self.sd_filter_queued = False
+
+        if self.sd_filter_dropdown is None or not hasattr(self, "users_list_view"):
+            return False
+
+        num_people, num_followed, counts = self._sd_country_counts()
+        countries = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+        keys = [None]
+        labels = [_("Everyone (%s)") % humanize(num_people)]
+
+        if num_followed or self.sd_filter == "followed":
+            keys.append("followed")
+            labels.append(_("People you follow (%s)") % humanize(num_followed))
+
+        for country_code, num in countries:
+            keys.append(country_code)
+            country_name = core.network_filter.COUNTRIES.get(country_code, country_code)
+            labels.append(f"{country_name} ({humanize(num)})")
+
+        if self.sd_filter not in keys:
+            # Nobody from there any more: the choice stays until you change it
+            keys.append(self.sd_filter)
+            labels.append(f"{core.network_filter.COUNTRIES.get(self.sd_filter, self.sd_filter)} (0)")
+
+        if labels != self.sd_filter_labels:
+            self.sd_filter_keys = keys
+            self.sd_filter_labels = labels
+
+            with self.sd_filter_dropdown.handler_block(self.sd_filter_handler):
+                self.sd_filter_dropdown.set_model(Gtk.StringList.new(labels))
+
+        selected = keys.index(self.sd_filter)
+
+        if self.sd_filter_dropdown.get_selected() != selected:
+            with self.sd_filter_dropdown.handler_block(self.sd_filter_handler):
+                self.sd_filter_dropdown.set_selected(selected)
+
+        chip_codes = [country_code for country_code, num in countries[:4] if num > 1]
+
+        if chip_codes != self.sd_filter_chip_codes:
+            self.sd_filter_chip_codes = chip_codes
+            chips = self.sd_filter_chips
+
+            while (chip := chips.get_first_child()) is not None:
+                chips.remove(chip)
+
+            for country_code in chip_codes:
+                content = Gtk.Box(spacing=6, visible=True)
+                content.append(Gtk.Label(label=country_code, visible=True))
+                count_label = Gtk.Label(visible=True)
+                add_css_class(count_label, "sd-t2")
+                content.append(count_label)
+                chip = Gtk.ToggleButton(child=content, visible=True,
+                                        tooltip_text=core.network_filter.COUNTRIES.get(country_code, country_code))
+                chip.sd_country_code = country_code
+                chip.sd_count_label = count_label
+                add_css_class(chip, "sd-chip")
+                add_css_class(chip, "sd-view-chip")
+                chip.sd_handler = chip.connect("toggled", self.on_sd_filter_chip_toggled, country_code)
+                chips.append(chip)
+
+            chips.set_visible(bool(chip_codes))
+
+        chip = self.sd_filter_chips.get_first_child()
+
+        while chip is not None:
+            chip.sd_count_label.set_text(humanize(counts.get(chip.sd_country_code, 0)))
+
+            with chip.handler_block(chip.sd_handler):
+                chip.set_active(self.sd_filter == chip.sd_country_code)
+
+            chip = chip.get_next_sibling()
+
+        return False
+
+    def on_sd_filter_selected(self, dropdown, *_args):
+
+        selected = dropdown.get_selected()
+
+        if 0 <= selected < len(self.sd_filter_keys):
+            self.sd_set_filter(self.sd_filter_keys[selected])
+
+    def on_sd_filter_chip_toggled(self, chip, country_code):
+        self.sd_set_filter(country_code if chip.get_active() else None)
+
+    def sd_set_filter(self, key):
+
+        if key == self.sd_filter:
+            return
+
+        self.sd_filter = key
+        users_list_view = self.users_list_view
+        num_columns = users_list_view.model.get_n_columns()
+        country_column = users_list_view._column_ids["country_code"]  # pylint: disable=protected-access
+        users_list_view.freeze()
+
+        for username, iterator in list(users_list_view.iterators.items()):
+            if not self._sd_matches_filter(username, users_list_view.model.get_value(iterator, country_column)):
+                self.sd_hidden_rows[username] = [users_list_view.model.get_value(iterator, column)
+                                                 for column in range(num_columns)]
+                users_list_view.remove_row(iterator)
+
+        for username, values in list(self.sd_hidden_rows.items()):
+            if self._sd_matches_filter(username, values[3]):
+                del self.sd_hidden_rows[username]
+                users_list_view.add_row(values, select_row=False)
+
+        users_list_view.unfreeze()
+        self._sd_update_filter_choices()
+
+    def _sd_update_welcome(self, *_args):
+        """D-520: the welcome of a room until someone writes in it."""
+
+        has_messages = self.chat_view.textbuffer.get_char_count() > 0
+        self.sd_welcome.widget.set_visible(not has_messages)
+
+        if not has_messages:
+            self.sd_welcome.queue_refresh()
+
     def _sd_files_cell_data(self, _column, renderer, model, iterator, _data=None):
 
         column_ids = self.users_list_view._column_ids  # pylint: disable=protected-access
@@ -1326,7 +1544,7 @@ class ChatRoom:
         renderer.set_property("foreground-rgba", red)
 
     def update_user_count(self):
-        user_count = len(self.users_list_view.iterators)
+        user_count = len(self.users_list_view.iterators) + len(self.sd_hidden_rows)
         self.users_label.set_text(humanize(user_count))
 
         if self.sd_header_count is not None:
@@ -1335,6 +1553,11 @@ class ChatRoom:
         if self.sd_header_count is not None and not self.is_global:
             self.sd_header_count.set_text(
                 ngettext("%(num)s person", "%(num)s people", user_count) % {"num": humanize(user_count)})
+
+        self._sd_queue_filter_choices()
+
+        if self.sd_welcome is not None:
+            self.sd_welcome.queue_refresh()
 
     def ignore_user(self, username):
 
@@ -1411,6 +1634,10 @@ class ChatRoom:
         iterator = self.users_list_view.iterators.get(username)
 
         if iterator is None:
+            hidden_values = self.sd_hidden_rows.get(username)
+
+            if hidden_values is not None and msg.status in USER_STATUS_ICON_NAMES:
+                hidden_values[0] = USER_STATUS_ICON_NAMES[msg.status]
             return
 
         if username not in core.chatrooms.joined_rooms[self.room_name].users:
@@ -1447,6 +1674,17 @@ class ChatRoom:
         iterator = self.users_list_view.iterators.get(username)
 
         if iterator is None:
+            hidden_values = self.sd_hidden_rows.get(username)
+
+            if hidden_values is not None and country_code:
+                hidden_values[1] = get_flag_icon_name(country_code)
+                hidden_values[3] = country_code
+
+                if self._sd_matches_filter(username, country_code):
+                    del self.sd_hidden_rows[username]
+                    self.users_list_view.add_row(hidden_values, select_row=False)
+
+                self._sd_queue_filter_choices()
             return
 
         if username not in core.chatrooms.joined_rooms[self.room_name].users:
