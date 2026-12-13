@@ -194,7 +194,10 @@ def main():
         pages = [("transfers", self.downloads_page), ("uploads", self.uploads_page),
                  ("chat", self.private_page), ("rooms", self.chatrooms_page), ("search", self.search_page),
                  ("users", self.userlist_page), ("browse", self.userbrowse_page),
-                 ("myshares", self.myshares_ui.page)]
+                 ("myshares", self.myshares_ui.page),
+                 # D-519: the views with a list on the left and a box on the right, as the others
+                 ("discover", self.userbrowse_page,
+                  lambda: self.sd_users.view_buttons["discover"].set_active(True))]
         state = {"index": 0}
 
         def step():
@@ -212,6 +215,10 @@ def main():
             self.sd_chrome._navigating_by_tab = True  # pylint: disable=protected-access
             self.change_main_page(pages[index][1])
             self.sd_chrome._navigating_by_tab = False  # pylint: disable=protected-access
+
+            if len(pages[index]) > 2:
+                pages[index][2]()
+
             state["index"] += 1
             return True
 

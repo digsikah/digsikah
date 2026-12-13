@@ -39,7 +39,6 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
-from pynicotine.gtkgui.widgets.sdexpandsearch import ExpandableSearch
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
 from pynicotine.slskmessages import TransferRejectReason
 from pynicotine.transfers import Transfer
@@ -732,15 +731,10 @@ class Transfers:
         Accelerator("<Primary>f", self.container, self.on_show_search_accelerator)
 
         self.sd_show_bar = show_bar
-        # D-503: only the 🔍 until you need it
-        search_overlay.set_margin_end(0)
-        self.sd_expand_search = ExpandableSearch(
-            self.sd_search_entry, search_overlay,
-            tooltip_text=sdlayout.with_shortcut(_("Search downloads"), _("Ctrl+F")))
-        self.sd_expand_search.widget.set_margin_end(8)
-        self.sd_search_overlay = self.sd_expand_search.widget
+        # D-518: the field is always open (D-503 undone)
+        self.sd_search_overlay = search_overlay
         self.toolbar_start_content.append(show_bar)  # pylint: disable=no-member
-        self.toolbar_end_content.prepend(self.sd_expand_search.widget)  # pylint: disable=no-member
+        self.toolbar_end_content.prepend(search_overlay)  # pylint: disable=no-member
         self.tree_view.set_root_filter(self.is_album_shown)
         self.update_show_chips()
 
@@ -867,7 +861,7 @@ class Transfers:
     def on_show_search_accelerator(self, *_args):
         """Ctrl+F: search the downloads."""
 
-        self.sd_expand_search.expand()
+        self.sd_search_entry.grab_focus()
         return True
 
     def get_find_missing_button(self, _view, row):

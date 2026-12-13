@@ -996,6 +996,10 @@ class MainWindow(Window):
 
     def change_main_page(self, page):
 
+        if getattr(self, "sd_chrome", None) is not None:
+            # D-517: going to a section from Settings, Help or your profile closes them, and back returns there
+            self.sd_chrome.before_main_page_change()
+
         if page is self.userlist_page and self.sd_users is not None:
             # D-472: the old Users page is the «People» tab of Users now
             self.userbrowse.sd_show_home()

@@ -1446,7 +1446,7 @@ dropdown.sd-flat-dropdown > button { background-color: transparent; box-shadow: 
 dropdown.sd-flat-dropdown > button arrow { opacity: 0; }
 dropdown.sd-flat-dropdown > button:hover { background-color: var(--sd-hover); }
 dropdown.sd-flat-dropdown > button:hover arrow, dropdown.sd-flat-dropdown > button:checked arrow { opacity: 1; }
-.sd-wishes paned > separator { background: none; min-width: 1px; }
+.sd-wishes paned > separator { background: none; min-width: 12px; }  /* D-519: GAP, as Shared folders */
 /* W-Peticions: three cards, the request in the middle and their library on the right */
 list.sd-request-list { background-color: transparent; }
 list.sd-request-list > row { padding: 4px; border-bottom: 1px solid var(--sd-l1); }

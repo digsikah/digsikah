@@ -380,6 +380,31 @@ class UserBrowses(IconNotebook):
         page.set_label(self.get_tab_label_inner(page.container))
         return page
 
+    def sd_get_place_state(self):
+        """D-517: back comes to the same view: Following or Discover, and Profile or Folders of a person."""
+
+        users_view = getattr(self.window, "sd_users", None)
+        current = self.get_current_page()
+        subpage = next((page.sd_subpage for page in self.pages.values() if page.container == current), None)
+        return (users_view.view_id if users_view is not None else None, subpage)
+
+    def sd_show_place_state(self, state):
+
+        view_id, subpage = state
+        users_view = getattr(self.window, "sd_users", None)
+        current = self.get_current_page()
+
+        if current is self.sd_home_page:
+            if users_view is not None and view_id in users_view.view_buttons:
+                users_view.view_buttons[view_id].set_active(True)
+            return
+
+        if subpage is not None:
+            for page in self.pages.values():
+                if page.container == current:
+                    page.sd_select(subpage)
+                    break
+
     def sd_open_person(self, username, subpage="profile", switch_page=True):
         """Their tab in Users, on «Profile», without asking for their list."""
 

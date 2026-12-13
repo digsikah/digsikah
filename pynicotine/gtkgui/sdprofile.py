@@ -24,7 +24,6 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
-from pynicotine.gtkgui.widgets.sdexpandsearch import ExpandableSearch
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
@@ -678,6 +677,23 @@ class OwnProfileView:
 
         self.show("profile")
         return True
+
+    def get_place_state(self):
+        """D-517: the page you were on, and the filters, to come back to it."""
+        return (self.page_id, self.history_filter, self.direction, self.period, self.opened_from_person,
+                getattr(self, "_before_person", None))
+
+    def show_place_state(self, state):
+
+        page_id, history_filter, direction, period, opened_from_person, before_person = state
+        self.opened_from_person = opened_from_person
+
+        if before_person is not None:
+            self._before_person = before_person
+
+        self.period = period
+        self.history_filter = history_filter
+        self.show(page_id, direction=direction)
 
     def show_person_history(self, username, direction):
         """D-510: your History with only what you and this person exchanged."""
@@ -1475,8 +1491,7 @@ class OwnProfileView:
         search_entry = Gtk.SearchEntry(placeholder_text=_("Filter by user or file"), text=self.history_filter)
         add_css_class(search_entry, "sd-panel-search")
         search_entry.set_size_request(240, -1)
-        # D-503: only the 🔍 until you need it
-        header.append(ExpandableSearch(search_entry).widget)
+        header.append(search_entry)
         card.append(header)
 
         rows = data.rows

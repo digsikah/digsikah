@@ -18,8 +18,6 @@ from pynicotine.gtkgui.widgets.filechooser import FileChooserSave
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.sdlayout import cap_field
 from pynicotine.gtkgui.sdlayout import shrinkable
-from pynicotine.gtkgui.sdlayout import with_shortcut
-from pynicotine.gtkgui.widgets.sdexpandsearch import ExpandableSearch
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.logfacility import log
@@ -161,14 +159,11 @@ class WishesPage:
             self.filter_chips[filter_id] = chip
 
         self.search_entry = Gtk.SearchEntry(
-            placeholder_text=_("Search your wishes"), halign=Gtk.Align.END, width_chars=22,
+            placeholder_text=_("Search your wishes"), hexpand=True, halign=Gtk.Align.END, width_chars=22,
             valign=Gtk.Align.CENTER)
         self.search_entry.connect("search-changed", lambda *_args: self.update_list())
-        # D-503: only the 🔍 until you need it
-        self.expand_search = ExpandableSearch(self.search_entry,
-                                              tooltip_text=with_shortcut(_("Search your wishes"), _("Ctrl+F")))
-        self.expand_search.widget.set_hexpand(True)
-        toolbar.append(self.expand_search.widget)
+        # D-518: the field is always open (D-503 undone)
+        toolbar.append(self.search_entry)
 
         self.content.append(rows)
 
@@ -179,7 +174,7 @@ class WishesPage:
         self.content.append(paned)
 
         # The list
-        list_side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, margin_start=12, margin_end=6,
+        list_side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, margin_start=12, margin_end=0,
                             margin_bottom=12)
         self.list_side = list_side
         add_css_class(list_side, "sd-wish-card")
@@ -273,7 +268,7 @@ class WishesPage:
 
         self.detail.append(buttons)
 
-        detail_scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, margin_start=6,
+        detail_scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, margin_start=0,
                                              margin_end=12, margin_bottom=12)
         add_css_class(detail_scrolled, "sd-wish-card")
         detail_scrolled.set_child(self.detail)
@@ -525,7 +520,9 @@ class WishesPage:
 
         self.detail_scrolled.set_visible(bool(wishes))
         # Alone, the list keeps the same 12 px from the right edge as every section's box (it was 6 + nothing)
-        self.list_side.set_margin_end(6 if wishes else 12)
+        # D-519: 12 px between the list and the wish, as between the boxes of every section (the line of the
+        # paned is that space); with no wishes, the list goes to the edge
+        self.list_side.set_margin_end(0 if wishes else 12)
 
     def update_tab_label(self, num_found):
 
@@ -687,7 +684,7 @@ class WishesPage:
         self.update_list()
 
     def on_search_accelerator(self, *_args):
-        self.expand_search.expand()
+        self.search_entry.grab_focus()
         return True
 
     def on_row_selected(self, _list_box, list_row):
