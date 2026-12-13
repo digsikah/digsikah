@@ -590,19 +590,11 @@ class UsersView:
 
             self.view_stack.add_named(self.discover_page.container, "discover")
 
-        # The selector goes first in Discover's own first row, as «Searches | Wishes» in Search: one row less
-        if self.view_tabs.get_parent() is not self.discover_page.add_row:
-            self.view_tabs.get_parent().remove(self.view_tabs)
-            self.discover_page.add_row.prepend(self.view_tabs)
-
+        # The selector stays at the start of the section's first row (Users' own, userbrowse.py), as in every view
         self.toolbar.set_visible(False)
         self.view_stack.set_visible_child_name("discover")
 
     def _put_view_tabs_back(self):
-
-        if self.view_tabs.get_parent() is not self.toolbar:
-            self.view_tabs.get_parent().remove(self.view_tabs)
-            self.toolbar.prepend(self.view_tabs)
 
         self.toolbar.set_visible(True)
 

@@ -89,6 +89,7 @@ class UserBrowses(IconNotebook):
         self.sd_home = None
         self.sd_home_page = None
         self.sd_tab_bar_holder = None
+        self.sd_selector_holder = None
 
         if SOULDIGGER_THEME_ENABLED and GTK_API_VERSION >= 4:
             self._sd_arrange_toolbar()
@@ -283,11 +284,22 @@ class UserBrowses(IconNotebook):
         toolbar_box.set_margin_top(0)
         toolbar_box.set_margin_bottom(0)
         toolbar_box.set_margin_end(8)
+
+        # The selector of the open tab (Following · Discover… or Profile · Folders) starts the row, as «Searches |
+        # Wishes» in Search and the selector of every section (Víctor, 13-12: «hauria de tenir consonància»)
+        self.sd_selector_holder = Gtk.Box(valign=Gtk.Align.CENTER)
+        toolbar_box.prepend(self.sd_selector_holder)
+
+        # D-401: in a narrow window, what doesn't fit is cut at the end instead of widening the window
+        toolbar_parent = toolbar_box.get_parent()
+        toolbar_parent.remove(toolbar_box)
+        toolbar_parent.append(sdlayout.shrinkable(toolbar_box))
         # The header of the tabs already leaves 4 px: the field starts where the box under it starts
         toolbar_box.set_margin_start(sdlayout.PAGE_MARGIN - 4)
 
     def _sd_show_tab_bar(self, page_container=None):
-        """The bar of the open tab goes at the end of the first row (D-500)."""
+        """The selector of the open tab starts the first row, and the rest of its bar (···, Follow, Message)
+        goes at the end of it (D-500)."""
 
         holder = self.sd_tab_bar_holder
 
@@ -297,35 +309,47 @@ class UserBrowses(IconNotebook):
         if page_container is None:
             page_container = self.get_current_page()
 
-        bar = None
+        bar = selector = None
 
         if page_container is not None and page_container is self.sd_home_page:
             users_view = getattr(self.window, "sd_users", None)
-            bar = users_view.toolbar if users_view is not None else None
+
+            if users_view is not None:
+                bar = users_view.toolbar
+                selector = users_view.view_tabs
         else:
             for page in self.pages.values():
                 if page.container == page_container:
                     bar = getattr(page, "sd_tab_bar", None)
+                    selector = getattr(page, "sd_tab_selector", None)
                     break
+
+        self._sd_put_in_holder(self.sd_selector_holder, selector)
+        self._sd_put_in_holder(holder, bar)
+
+    @staticmethod
+    def _sd_put_in_holder(holder, widget):
 
         child = holder.get_first_child()
 
-        if child is bar:
+        if child is widget:
             return
 
         if child is not None:
             holder.remove(child)
 
-        if bar is not None:
-            if bar.get_parent() is not None:
-                bar.get_parent().remove(bar)
+        if widget is None:
+            return
 
-            for margin_setter in (bar.set_margin_start, bar.set_margin_end, bar.set_margin_top,
-                                  bar.set_margin_bottom):
-                margin_setter(0)
+        if widget.get_parent() is not None:
+            widget.get_parent().remove(widget)
 
-            bar.set_hexpand(False)
-            holder.append(bar)
+        for margin_setter in (widget.set_margin_start, widget.set_margin_end, widget.set_margin_top,
+                              widget.set_margin_bottom):
+            margin_setter(0)
+
+        widget.set_hexpand(False)
+        holder.append(widget)
 
     def sd_install_home(self, widget):
         """«Your users», the first tab of Users (D-472, D-486): the people you follow, suggestions, bans and browsed
@@ -964,6 +988,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             group_button = group_button or button
 
         header.append(tabs)
+        self.sd_tab_selector = tabs
         header.set_visible(not is_own)
         self.sd_header_extras = Gtk.Box(spacing=8, hexpand=True)
         header.append(self.sd_header_extras)
