@@ -1794,6 +1794,9 @@ label.sd-person-title { font-size: var(--sd-fs-subtitle); font-weight: 600; colo
 /* D-509: el títol del tauler i el primer pas de la ruta, a ras de les targetes de sota (sense ← al davant) */
 label.sd-person-title.sd-own-profile-title { margin-left: 0; }
 button.sd-person-crumb.sd-own-profile-crumb-first { margin-left: -8px; }
+/* D-534: el teu perfil, l'historial i les estadístiques són pàgines com Configuració i Ajuda: títol de pàgina
+   a Title (28), com totes les pàgines de Windows i PowerToys; el teu nom, a dins, es queda a Subtitle (20) */
+.sd-own-profile-crumb label.sd-person-title, .sd-own-profile-crumb button.sd-person-crumb { font-size: var(--sd-fs-title); }
 flowbox.sd-dashboard-halves > flowboxchild { padding: 0; }
 
 /* D-373: a la Cerca, les pestanyes de les cerques obertes són la primera fila: 12 px sota la barra de dalt
