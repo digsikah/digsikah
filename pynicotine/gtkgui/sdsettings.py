@@ -27,6 +27,7 @@ from pynicotine.gtkgui.widgets.dialogs import EntryDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets import sdtheme
 from pynicotine.gtkgui.sdlayout import EDGE
+from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -1138,6 +1139,7 @@ class SouldiggerSettings:
 
         if section_id not in {"about", "privacy"}:
             restore = Gtk.Button(label=_("Restore this section"), halign=Gtk.Align.START, margin_top=24)
+            with_icon(restore, "sd-fl-arrow-sync-circle-symbolic")  # D-521
             restore.connect("clicked", self.on_restore_section, rows, title)
             box.append(restore)
 
@@ -1475,6 +1477,7 @@ class SouldiggerSettings:
         same_width.append(row.widget)
 
         restore = Gtk.Button(label=_("Restore classic order"), halign=Gtk.Align.START)
+        with_icon(restore, "sd-fl-arrow-sync-circle-symbolic")  # D-521
         add_css_class(restore, "flat")
         add_css_class(restore, "sd-link-button")
         restore.connect("clicked", self.on_order_restore, row)

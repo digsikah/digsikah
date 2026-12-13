@@ -23,6 +23,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets import clipboard
+from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
@@ -1104,12 +1105,14 @@ class UsersView:
                 ban_text += " " + _("Until %s.") % GLib.DateTime.new_from_unix_local(ban["expires_at"]).format("%x")
 
             ban_button = Gtk.Button(label=_("Remove ban"), valign=Gtk.Align.CENTER)
+            with_icon(ban_button, "sd-fl-person-available-symbolic")  # D-521
             ban_button.connect("clicked", self.on_remove_ban, username)
             title = _("Banned")
         else:
             ban_text = _("If you ban them, you choose whether to stop them downloading from you, to stop seeing "
                          "their messages, or both. It can be temporary.")
             ban_button = Gtk.Button(label=_("Ban…"), valign=Gtk.Align.CENTER)
+            with_icon(ban_button, "sd-prohibited-symbolic")  # D-521
             add_css_class(ban_button, "sd-ban-button")
             ban_button.connect("clicked", self.on_ban, username)
             title = _("Ban")

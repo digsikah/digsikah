@@ -13,6 +13,7 @@ from gi.repository import Gtk
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 
@@ -97,10 +98,12 @@ class GroupsList:
             css_classes=("dim-label",), hexpand=True))
 
         rename_button = Gtk.Button(label=_("Rename…"), valign=Gtk.Align.CENTER)
+        with_icon(rename_button, "sd-fl-rename-symbolic")  # D-521
         rename_button.connect("clicked", self.on_rename, group["id"], group["name"])
         title_row.append(rename_button)
 
         delete_button = Gtk.Button(label=_("Delete"), valign=Gtk.Align.CENTER)
+        with_icon(delete_button, "sd-fl-delete-symbolic")  # D-521
         delete_button.connect("clicked", self.on_delete, group["id"], group["name"], len(members))
         title_row.append(delete_button)
         box.append(title_row)
@@ -141,6 +144,7 @@ class GroupsList:
             people_row.append(chip)
 
         add_button = Gtk.Button(label=_("Add person…"))
+        with_icon(add_button, "sd-person-add-symbolic")  # D-521
         add_css_class(add_button, "sd-chip")
         add_button.connect("clicked", self.on_add_member, group["id"], group["name"])
         people_row.append(add_button)

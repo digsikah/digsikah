@@ -18,6 +18,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui.application import GTK_API_VERSION
+from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.popovers.downloadspeeds import DownloadSpeeds
 from pynicotine.gtkgui.transfers import Transfers
 from pynicotine.gtkgui.widgets import clipboard
@@ -128,6 +129,7 @@ class Downloads(Transfers):
         self.own_minimum_text = Gtk.Label(xalign=0, wrap=True)
         # Not in the accent colour: the empty page's «Search for the First Time» already is (D-360)
         share_button = Gtk.Button(label=_("Share a folder"), valign=Gtk.Align.CENTER)
+        with_icon(share_button, "sd-folder-add-symbolic")  # D-521
         share_button.connect("clicked", self.on_share_folder)
 
         text_box.append(self.own_minimum_title)
@@ -164,6 +166,7 @@ class Downloads(Transfers):
         text_box.append(self.stuck_text)
 
         search_button = Gtk.Button(label=_("Find another source"), valign=Gtk.Align.CENTER)
+        with_icon(search_button, "sd-search-symbolic")  # D-521
         search_button.connect("clicked", self.on_find_another_source)
         wait_button = Gtk.Button(label=_("Keep waiting"), valign=Gtk.Align.CENTER)
         wait_button.add_css_class("flat")

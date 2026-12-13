@@ -19,6 +19,7 @@ from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
+from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdprofile import _artist_and_album_from_path
 from pynicotine.gtkgui.sdprofile import _bar
 from pynicotine.gtkgui.sdprofile import _card
@@ -418,6 +419,7 @@ class PersonProfileView:
 
             if no_answer:
                 retry = Gtk.Button(label=_("Try again"), valign=Gtk.Align.CENTER)
+                with_icon(retry, "sd-retry-symbolic")  # D-521
                 add_css_class(retry, "flat")
                 add_css_class(retry, "sd-link-button")
                 retry.connect("clicked", lambda *_args: self.show(username))

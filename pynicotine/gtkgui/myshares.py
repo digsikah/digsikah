@@ -30,6 +30,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.application import GTK_API_VERSION
+from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
@@ -321,6 +322,7 @@ class MyShares:
 
         # U-9: if the rescan fails, the dot turns red, the reason goes to the tooltip and «Try again» shows
         self.watch_retry = Gtk.Button(label=_("Try again"), visible=False, valign=Gtk.Align.CENTER)
+        with_icon(self.watch_retry, "sd-retry-symbolic")  # D-521
         self.watch_retry.add_css_class("flat")
         self.watch_retry.add_css_class("sd-link")
         self.watch_retry.connect("clicked", lambda *_args: core.shares.rescan_shares())
@@ -612,6 +614,7 @@ class MyShares:
         self.preview_hint.set_hexpand(True)
         self.preview_bar.append(self.preview_hint)
         back_button = Gtk.Button(label=_("Back to your view"))
+        with_icon(back_button, "sd-arrow-left-symbolic")  # D-521
         back_button.connect("clicked", self.on_preview_back)
         self.preview_bar.append(back_button)
 
@@ -1938,10 +1941,12 @@ class MyShares:
 
             if row["group_id"] is not None:
                 button = Gtk.Button(label=_("Remove from group"))
+                with_icon(button, "sd-remove-symbolic")  # D-521
                 button.connect("clicked", self.on_remove_from_group, row["group_id"], row["username"])
                 how_icon = "system-users-symbolic"
             else:
                 button = Gtk.Button(label=_("Remove access"))
+                with_icon(button, "sd-lock-symbolic")  # D-521
                 button.connect("clicked", self.on_remove_access, row["grant_ids"])
                 how_icon = "avatar-default-symbolic"
 
