@@ -15825,3 +15825,27 @@ msgstr "_Freskatu profila"
 
 #~ msgid "I follow"
 #~ msgstr "Jarraitzen ditudanak"
+
+msgid "Closed conversations"
+msgstr "Itxitako elkarrizketak"
+
+msgid "No closed conversations"
+msgstr "Ez dago itxitako elkarrizketarik"
+
+msgid "Open a conversation you closed"
+msgstr "Ireki itxi duzun elkarrizketa bat"
+
+msgid "Check now"
+msgstr "Egiaztatu orain"
+
+msgid "Once, the first time Souldigger opens after an update"
+msgstr "Behin bakarrik, eguneratze baten ondoren Souldigger irekitzen den lehen aldian"
+
+msgid "Your search history and how results are shown"
+msgstr "Bilaketen historia eta emaitzak nola erakusten diren"
+
+msgid "On the left, your status: click it to change it. Next to it, how many files you share and the minimum you ask for. You can take this tour again from Help (F1)."
+msgstr "Ezkerrean, zure egoera: egin klik aldatzeko. Ondoan, zenbat fitxategi partekatzen dituzun eta eskatzen duzun gutxienekoa. Bisita hau berriro egin dezakezu Laguntzatik (F1)."
+
+msgid "You can take it again whenever you want from Help (F1)."
+msgstr "Nahi duzunean egin dezakezu berriro Laguntzatik (F1)."

@@ -91,7 +91,7 @@
                             <child>
                               <object class="GtkLabel">
                                 <property name="justify">center</property>
-                                <property name="label" translatable="yes">No Chat History</property>
+                                <property name="label" translatable="yes">No closed conversations</property>
                                 <property name="visible">True</property>
                                 <property name="wrap">True</property>
                                 <style>

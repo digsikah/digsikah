@@ -18757,3 +18757,27 @@ msgstr "Profil _Aktualisieren"
 
 #~ msgid "Use the first available listening port from the following range:"
 #~ msgstr "Lausche am ersten freien Port in diesem Bereich:"
+
+msgid "Closed conversations"
+msgstr "Geschlossene Unterhaltungen"
+
+msgid "No closed conversations"
+msgstr "Keine geschlossenen Unterhaltungen"
+
+msgid "Open a conversation you closed"
+msgstr "Eine geschlossene Unterhaltung wieder öffnen"
+
+msgid "Check now"
+msgstr "Jetzt prüfen"
+
+msgid "Once, the first time Souldigger opens after an update"
+msgstr "Einmal, beim ersten Öffnen von Souldigger nach einem Update"
+
+msgid "Your search history and how results are shown"
+msgstr "Suchverlauf und Darstellung der Ergebnisse"
+
+msgid "On the left, your status: click it to change it. Next to it, how many files you share and the minimum you ask for. You can take this tour again from Help (F1)."
+msgstr "Links dein Status: Klicke darauf, um ihn zu ändern. Daneben, wie viele Dateien du teilst und welches Minimum du verlangst. Du kannst diese Tour jederzeit über die Hilfe (F1) wiederholen."
+
+msgid "You can take it again whenever you want from Help (F1)."
+msgstr "Du kannst sie jederzeit über die Hilfe (F1) wiederholen."

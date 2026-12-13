@@ -501,13 +501,20 @@ class SouldiggerSettings:
                    options=[("stop", _("Stops")), ("next", _("Plays the next one in the folder"))],
                    sensitive=lambda: config.sections["souldigger"]["player_enabled"])]
               if sdaudio.is_available() else []),
+            # D-498: everything about updates in one place, as PowerToys › General (it was split with About)
             group(_("Updates")),
+            Row("button", _("Souldigger"), _get_version(), button=_("Check now"), callback=self.on_check_updates),
             Row("switch", _("Check for new versions"),
                 _("Once a day, on GitHub. It only lets you know: it doesn't download or install anything unless you "
                   "say so"), "souldigger", "check_updates"),
             Row("switch", _("Show what's new after an update"),
-                _("Once, the first time Souldigger opens after an update. You can see it again in About"),
-                "souldigger", "whats_new_enabled"),
+                _("Once, the first time Souldigger opens after an update"), "souldigger", "whats_new_enabled"),
+            Row("button", _("What's new"), _("What changed in the latest versions"), button=_("See what's new"),
+                callback=self.on_whats_new),
+            # D-460: new features to try, turned off, before they're part of Souldigger (in General since D-498,
+            # as PowerToys)
+            group(_("Experimental features")),
+            *self._get_experimental_rows(),
             ADVANCED,
             Row("choice", _("If you close it while someone is downloading from you"),
                 _("So their download isn't cut off halfway"), "ui", "exitdialog",
@@ -736,11 +743,6 @@ class SouldiggerSettings:
                 _("Saved from the filters of a search with “Save as quick filter”. They show up as chips under the "
                   "search bar; right-click one to remove it"), button=_("Delete all"),
                 callback=self.on_clear_quick_filters),
-            group(_("People you follow")),
-            # D-381, D-387
-            Row("switch", _("Check for new folders from people you follow"),
-                _("Once a day, while they're online, we check their list, one person at a time, and show what's new "
-                  "at the top of Users"), "souldigger", "follow_news"),
             ADVANCED,
             Row("choice", _("Maximum results per search"),
                 _("More results take longer to arrive and use more memory"), "searches", "maxresults",
@@ -835,6 +837,11 @@ class SouldiggerSettings:
              _("When Souldigger blocks someone who shares less than the minimum you chose"), True)
         ):
             if is_advanced and ADVANCED not in notifications:
+                # D-381, D-387; here since D-497 (it was in Search, but what it finds shows up in Users)
+                notifications.append(Row(
+                    "switch", _("Check for new folders from people you follow"),
+                    _("Once a day, while they're online, we check their list, one person at a time, and show what's "
+                      "new at the top of Users"), "souldigger", "follow_news"))
                 notifications.append(ADVANCED)
 
             notifications.append(Row(
@@ -912,17 +919,11 @@ class SouldiggerSettings:
             group(_("Version")),
             Row("label", _("Souldigger"), _("A Soulseek client to discover music"),
                 get=_get_version),
-            Row("button", _("Updates"), "", button=_("Check for new versions"), callback=self.on_check_updates),
-            Row("button", _("What's new"), _("What changed in the latest versions"), button=_("See what's new"),
-                callback=self.on_whats_new),
             # D-347: Linux and Mac, some day, and help welcome
             Row("button", _("Linux and Mac"),
                 _("For now, Souldigger is only for Windows. We'd like to make it for Linux and Mac too, but we don't "
                   "know when yet. If you want to help, with code, testing or ideas, you're very welcome"),
                 button=_("Help on GitHub"), callback=lambda *_args: open_uri(SOURCE_URL), link="web"),
-            # D-460: new features to try, turned off, before they're part of Souldigger
-            group(_("Experimental features")),
-            *self._get_experimental_rows(),
             group(_("Credits")),
             Row("note", _("Souldigger wouldn't exist without the work of the people who made Nicotine+, and "
                           "before it Nicotine and PySoulSeek, since 2002. The network was created by Nir Arbel in "
@@ -1103,7 +1104,7 @@ class SouldiggerSettings:
             "downloads": (_("Where your downloads go, what happens while they download and when they finish"),
                           "formats"),
             "uploads": (_("Your upload limit, who goes first in the queue and when to throttle uploads"), "manners"),
-            "search": (_("Your search history, how results are shown and news from people you follow"), "search"),
+            "search": (_("Your search history and how results are shown"), "search"),
             "chat": (_("Away status, messages and rooms"), "manners"),
             "privacy": (_("What Souldigger sends and what others can see in your profile"), "privacy"),
             "notifications": (_("What Souldigger tells you about, and how"), None),

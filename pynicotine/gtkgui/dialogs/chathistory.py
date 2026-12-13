@@ -38,7 +38,7 @@ class ChatHistory(Dialog):
             application=application,
             content_box=self.container,
             show_callback=self.on_show,
-            title=_("Chat History"),
+            title=_("Closed conversations"),  # D-496: one «History» in Souldigger, the avatar's
             width=960,
             height=700
         )

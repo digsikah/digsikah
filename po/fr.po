@@ -18336,3 +18336,27 @@ msgstr "_Actualiser le profil"
 
 #~ msgid "Away Mode"
 #~ msgstr "Mode absent"
+
+msgid "Closed conversations"
+msgstr "Conversations fermées"
+
+msgid "No closed conversations"
+msgstr "Aucune conversation fermée"
+
+msgid "Open a conversation you closed"
+msgstr "Rouvrir une conversation que vous avez fermée"
+
+msgid "Check now"
+msgstr "Vérifier maintenant"
+
+msgid "Once, the first time Souldigger opens after an update"
+msgstr "Une seule fois, la première fois que Souldigger s'ouvre après une mise à jour"
+
+msgid "Your search history and how results are shown"
+msgstr "L'historique des recherches et l'affichage des résultats"
+
+msgid "On the left, your status: click it to change it. Next to it, how many files you share and the minimum you ask for. You can take this tour again from Help (F1)."
+msgstr "À gauche, votre statut : cliquez dessus pour le changer. À côté, le nombre de fichiers que vous partagez et le minimum que vous demandez. Vous pouvez refaire cette visite depuis l'Aide (F1)."
+
+msgid "You can take it again whenever you want from Help (F1)."
+msgstr "Vous pouvez la refaire quand vous voulez depuis l'Aide (F1)."

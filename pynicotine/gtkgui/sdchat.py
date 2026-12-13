@@ -141,10 +141,12 @@ class ChatSidebar:
         header = Gtk.Box(visible=True)
         add_css_class(header, "sd-chat-section")
         header.append(Gtk.Label(label=_("Conversations"), xalign=0, hexpand=True, visible=True))
-        history = Gtk.Button(visible=True, action_name="app.chat-history", tooltip_text=_("Chat History"))
+        # D-496: «Closed conversations», not «History»: Souldigger has one History, the avatar's
+        history = Gtk.Button(visible=True, action_name="app.chat-history",
+                             tooltip_text=_("Open a conversation you closed"))
         history_content = Gtk.Box(spacing=4, visible=True)
         history_content.append(Gtk.Image(icon_name="sd-history-symbolic", visible=True))
-        history_content.append(Gtk.Label(label=_("History"), visible=True))
+        history_content.append(Gtk.Label(label=_("Closed conversations"), visible=True))
         history.set_child(history_content)
         add_css_class(history, "flat")
         add_css_class(history, "sd-link-button")

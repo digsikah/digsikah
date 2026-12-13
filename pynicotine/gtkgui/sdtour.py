@@ -43,8 +43,8 @@ class GuidedTour:
              _("Everything can be changed. The most technical options are at the end of each section, under "
                "“Advanced options”, so they don't get in your way.")),
             (self._status_bar, None, _("The status bar"),
-             _("On the left, your status: click it to set yourself as away. Next to it, how many files you share and "
-               "the minimum you ask for. You can take this tour again from the ··· menu › Guided Tour."))
+             _("On the left, your status: click it to change it. Next to it, how many files you share and the "
+               "minimum you ask for. You can take this tour again from Help (F1)."))
         )
 
         self._create_popover()

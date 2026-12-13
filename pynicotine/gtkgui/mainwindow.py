@@ -1453,12 +1453,32 @@ class MainWindow(Window):
 
     def on_toggle_status(self, *_args):
 
+        self.user_status_button.set_active(False)
+
         if core.uploads.pending_shutdown:
             core.uploads.cancel_shutdown()
-        else:
-            self.application.lookup_action("away").activate()
+            return
 
-        self.user_status_button.set_active(False)
+        # D-498 (D-161): «● Connected» opens the status menu, with the same choices as the avatar's, instead of
+        # setting you as away with one click
+        status = core.users.login_status
+        menu = Gio.Menu()
+
+        if status == UserStatus.OFFLINE:
+            menu.append(_("Connect"), "app.connect")
+        else:
+            menu.append(_("Set as connected") if status == UserStatus.AWAY else _("Set as away"), "app.away")
+            menu.append(_("Disconnect"), "app.disconnect")
+
+        popover = getattr(self, "sd_status_popover", None)
+
+        if popover is None:
+            self.sd_status_popover = popover = Gtk.PopoverMenu(position=Gtk.PositionType.TOP)
+            popover.set_has_arrow(False)  # Windows 11 flyouts have no arrow
+            popover.set_parent(self.user_status_button)
+
+        popover.set_menu_model(menu)
+        popover.popup()
 
     # Exit #
 
@@ -1504,6 +1524,9 @@ class MainWindow(Window):
         super().hide()
 
     def destroy(self):
+
+        if getattr(self, "sd_status_popover", None) is not None:
+            self.sd_status_popover.unparent()
 
         for tab in self.tabs.values():
             tab.destroy()

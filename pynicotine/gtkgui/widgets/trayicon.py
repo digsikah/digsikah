@@ -69,27 +69,18 @@ class BaseImplementation:
 
         self.show_hide_item = self._create_item("placeholder", self.application.on_window_hide_unhide)
 
-        self._create_item()
-
-        self.downloads_item = self._create_item(_("Downloads"), self.application.on_downloads)
-        self.uploads_item = self._create_item(_("Uploads"), self.application.on_uploads)
-
-        self._create_item()
-
-        self._create_item(_("Private Chat"), self.application.on_private_chat)
-        self._create_item(_("Chat Rooms"), self.application.on_chat_rooms)
-        self._create_item(_("Searches"), self.application.on_searches)
-
+        # D-495: short, as PowerToys. The sections open from Quick access (left click, D-452) and the window;
+        # the old Nicotine+ entries («Private Chat», «Chat Rooms», «Preferences»…) had names Souldigger doesn't use
         self._create_item()
 
         self.away_item = self._create_item(_("Away"), self.application.on_away, check=True)
-        self.connect_item = self._create_item(_("_Connect"), self.application.on_connect)
-        self.disconnect_item = self._create_item(_("_Disconnect"), self.application.on_disconnect)
+        self.connect_item = self._create_item(_("Connect"), self.application.on_connect)
+        self.disconnect_item = self._create_item(_("Disconnect"), self.application.on_disconnect)
 
         self._create_item()
 
-        self._create_item(_("Preferences"), self.application.on_preferences)
-        self._create_item(_("_Quit"), self.application.on_quit_request)
+        self._create_item(_("Settings"), self.application.on_preferences)
+        self._create_item(_("Quit Souldigger"), self.application.on_quit_request)
 
     def _update_window_visibility(self):
 
@@ -165,10 +156,11 @@ class BaseImplementation:
         self._update_user_status()
 
     def set_download_status(self, status):
-        self._set_item_text(self.downloads_item, status)
+        # D-495: the menu has no transfer lines any more; Quick access shows them
+        pass
 
     def set_upload_status(self, status):
-        self._set_item_text(self.uploads_item, status)
+        pass
 
     def show_notification(self, title, message, action=None, action_target=None, high_priority=False):
         # Implemented in subclasses

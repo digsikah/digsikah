@@ -677,7 +677,7 @@ class SouldiggerChrome:
 
         other_section = Gio.Menu()
         other_section.append(_("Help and shortcuts"), "app.keyboard-shortcuts")
-        other_section.append(_("Guided tour"), "app.guided-tour")
+        # D-498: the guided tour isn't here any more: it's on the first page of Help (D-417)
         other_section.append(_("About Souldigger"), "app.about")
         other_section.append(_("Quit Souldigger"), "app.quit")
 

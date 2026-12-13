@@ -97,6 +97,13 @@ class CommandPalette:
             (_("Pause downloads"), "sd-arrow-download-symbolic", None, _("Downloads"), self._pause_downloads),
             (_("Open the downloads folder"), "sd-folder-symbolic", None, "", chrome.on_open_downloads_folder),
             (_("Go to %s") % _("Wishes"), "sd-star-symbolic", "Ctrl+Shift+W", "", self.window.search.show_wishes),
+            # D-498: your own pages, the same as the avatar's menu
+            (_("Go to %s") % _("My profile"), "sd-person-symbolic", None, "",
+             lambda: chrome.on_show_own_page(None, None, "profile")),
+            (_("Go to %s") % _("History"), "sd-history-symbolic", None, _("Downloads") + " " + _("Uploads"),
+             lambda: chrome.on_show_own_page(None, None, "history")),
+            (_("Go to %s") % _("Statistics"), "sd-transfers-symbolic", None, _("Downloads") + " " + _("Uploads"),
+             lambda: chrome.on_show_own_page(None, None, "stats")),
             (_("Rescan shares"), "sd-shared-folder-symbolic", "Ctrl+Shift+R", _("My shares"),
              lambda: application.lookup_action("rescan-shares").activate()),
             # «Light mode» or «Dark mode», as the button at the top says

@@ -660,7 +660,7 @@ class SouldiggerWizard(Dialog):
         tour_button = Gtk.Button(label=_("Take the tour"), halign=Gtk.Align.START)
         tour_button.connect("clicked", self.on_take_tour)
         tour.append(tour_button)
-        tour.append(_label(_("You can take it again whenever you want from the menu ··· › Guided Tour."),
+        tour.append(_label(_("You can take it again whenever you want from Help (F1)."),
                            "dim-label"))
         page.append(tour)
         return page

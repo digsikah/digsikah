@@ -17699,3 +17699,27 @@ msgstr "_Actualizar el perfil"
 
 #~ msgid "URL Catching"
 #~ msgstr "Captura de URL"
+
+msgid "Closed conversations"
+msgstr "Conversaciones cerradas"
+
+msgid "No closed conversations"
+msgstr "No hay conversaciones cerradas"
+
+msgid "Open a conversation you closed"
+msgstr "Abre una conversación que has cerrado"
+
+msgid "Check now"
+msgstr "Comprobar ahora"
+
+msgid "Once, the first time Souldigger opens after an update"
+msgstr "Una sola vez, la primera vez que se abre Souldigger después de una actualización"
+
+msgid "Your search history and how results are shown"
+msgstr "El historial de búsquedas y cómo se muestran los resultados"
+
+msgid "On the left, your status: click it to change it. Next to it, how many files you share and the minimum you ask for. You can take this tour again from Help (F1)."
+msgstr "A la izquierda, tu estado: haz clic para cambiarlo. Al lado, cuántos archivos compartes y el mínimo que pides. Puedes repetir esta visita desde la Ayuda (F1)."
+
+msgid "You can take it again whenever you want from Help (F1)."
+msgstr "Puedes repetirla cuando quieras desde la Ayuda (F1)."
