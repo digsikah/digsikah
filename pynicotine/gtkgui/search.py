@@ -1600,9 +1600,17 @@ class Search:  # pylint: disable=too-many-public-methods
     @staticmethod
     def get_row_action(tree_view, row):
         """Button inside a file row, as in the mockup: Download (on hover), or Request
-        Access for locked files (downloading one is what sends the request)."""
+        Access for locked files (downloading one is what sends the request).
+        D-493: a folder with locked files has one «Request access» for all of them, always
+        visible; on the locked files themselves it only shows on hover (CSS), so a folder
+        of 12 locked files doesn't show 12 buttons."""
 
         if not tree_view.get_row_value(row, "filename"):
+            if getattr(row, "sd_has_locked", False) or (
+                    tree_view.get_row_value(row, "file_data") is not None
+                    and not tree_view.get_row_value(row, "public_data")):
+                return _("Request access"), "sd-row-request"
+
             return "", None
 
         if not tree_view.get_row_value(row, "public_data"):
@@ -1611,11 +1619,18 @@ class Search:  # pylint: disable=too-many-public-methods
         # A button with ↓ and a border, as in the mockup (PC review of 2f251d1, R9: it read as plain text)
         return _("Download"), "sd-row-download", "sd-arrow-download-symbolic"
 
-    def on_row_action(self, _tree_view, row):
+    def on_row_action(self, tree_view, row):
 
         self.selected_results.clear()
         self.selected_users.clear()
         self.select_result(row)
+
+        if not tree_view.get_row_value(row, "filename"):
+            # A folder's «Request access» (D-493): only its locked files, not the free ones next to them
+            for row_id, iterator in list(self.selected_results.items()):
+                if tree_view.get_row_value(iterator, "public_data"):
+                    del self.selected_results[row_id]
+
         self.on_download_files()
 
     @staticmethod
@@ -2255,6 +2270,13 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if user_folder_child_iterators is not None:
             user_folder_child_iterators.appendleft(iterator)
+
+            if not is_public and self.sd_albums and not getattr(parent_iterator, "sd_has_locked", False):
+                # The folder gets its «Request access» (D-493), also when it has free files too
+                parent_iterator.sd_has_locked = True
+
+                for cell in parent_iterator.cells:
+                    cell.update()
         else:
             user_child_iterators.appendleft(iterator)
 
