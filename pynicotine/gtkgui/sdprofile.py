@@ -43,6 +43,17 @@ AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "a
 NOT_ARTIST_PATTERN = re.compile(
     r"^(v\W*a\W*|vv\W*aa\W*|various(\s+artists?)?|varios(\s+artistas)?|diversos(\s+artistes)?|"
     r"compilations?|soundtracks?|ost|unknown(\s+artist)?|desconegut)$", re.IGNORECASE)
+# Folder names that are a genre or a kind of folder, not an artist (PC test of 0126d31: «jazz», «electronic»)
+NOT_ARTIST_WORDS = frozenset((
+    "acid jazz", "albums", "alternative", "ambient", "audio", "blues", "breakbeat", "breaks", "chill", "chillout",
+    "classical", "classic rock", "country", "dance", "disco", "dnb", "downloads", "downtempo", "drum and bass",
+    "drum & bass", "dub", "dubstep", "easy listening", "electro", "electronic", "electronica", "experimental",
+    "flac", "folk", "funk", "garage", "gospel", "grunge", "hard rock", "hardcore", "hip hop", "hip-hop", "house",
+    "idm", "indie", "industrial", "jazz", "jungle", "latin", "lounge", "lossless", "metal", "misc", "mp3", "music",
+    "musica", "música", "new wave", "noise", "nu jazz", "pop", "post-punk", "post-rock", "progressive", "psych",
+    "psychedelic", "punk", "r&b", "rap", "reggae", "rock", "salsa", "singles", "ska", "soul", "soundtrack",
+    "techno", "trance", "trip hop", "trip-hop", "world", "world music"
+))
 NUMBERED_FOLDER_PATTERN = re.compile(r"^\s*\d+\s*[.)\-_]\s*")
 # «[2020] VA», «(2018) V.A.», «2016 - Various»: a year or a number in front doesn't make it an artist
 LEADING_YEAR_PATTERN = re.compile(r"^\s*(?:[\[(]\s*\d+\s*[\])]|\d{4}\s*[-–.]?)\s*")
@@ -130,7 +141,15 @@ def is_artist_name(name):
     if not name or NUMBERED_FOLDER_PATTERN.match(name):
         return False
 
+    if name.startswith("[") and name.endswith("]"):
+        # «[VA]», «[breaks-lounge-trip-hop-nu jazz]»: a label for the folder, not an artist
+        return False
+
     name = LEADING_YEAR_PATTERN.sub("", name).strip()
+
+    if name.lower() in NOT_ARTIST_WORDS:
+        return False
+
     return bool(name) and not NOT_ARTIST_PATTERN.match(name) and not COMPILATION_WORD_PATTERN.search(name)
 
 

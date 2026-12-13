@@ -19,6 +19,7 @@ from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
+from pynicotine.gtkgui.sdprofile import _artist_and_album_from_path
 from pynicotine.gtkgui.sdprofile import _bar
 from pynicotine.gtkgui.sdprofile import _card
 from pynicotine.gtkgui.sdprofile import _clear
@@ -70,10 +71,12 @@ def get_artist_counts(username, users_view=None):
     counts = Counter()
 
     for folder_path, files in folders.items():
-        parts = [part for part in folder_path.split("\\") if part and not part.endswith(":")]
+        # The same rules as your own artists: «Artist - Album», or the folder above if it can be an artist (never
+        # «[VA]», «OST», a genre such as «jazz»…)
+        artist, _album = _artist_and_album_from_path(folder_path + "\\_")
 
-        if len(parts) >= 2:
-            counts[parts[-2]] += len(files)
+        if artist and files:
+            counts[artist] += len(files)
 
     return counts
 
