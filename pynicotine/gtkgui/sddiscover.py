@@ -26,10 +26,12 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
+
 from pynicotine.utils import humanize
 
 AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "aif", "aiff", "wma", "ape", "wv", "mpc"}
 MAX_FOLDERS = 200
+FOLDER_NAME_WIDTH = 420  # px at 100 %: the name column of their folders (D-519)
 SEEDED_LIKES = 10
 # D-379: who downloads most from you, and who shares your artists (background searches, one at a time)
 TOP_DOWNLOADERS = 15
@@ -919,7 +921,9 @@ class DiscoverPage:
                          valign=Gtk.Align.START, margin_top=2)
         row.append(icon)
 
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+        # D-519: the format, the size and the button right after the name, as the columns of File Explorer;
+        # what's left of a wide window stays empty at the end, not a big hole in the middle
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, width_request=FOLDER_NAME_WIDTH)
         title = Gtk.Label(label=item["album"], xalign=0, ellipsize=Pango.EllipsizeMode.END,
                           tooltip_text=item["folder"])
         add_css_class(title, "sd-folder-name")

@@ -1920,9 +1920,23 @@ class SouldiggerSettings:
         chrome = getattr(self.application.window, "sd_chrome", None)
 
         if chrome is not None:
+            # D-517: back from your profile, Help… comes to the same section of Settings
+            chrome.register_overlay_place("settings", _("Settings"), self._get_place_state, self._show_place_state)
             chrome.show_settings(self.widget)
 
         self.on_show()
+
+    def _get_place_state(self):
+
+        selected = self.sidebar.get_selected_row()
+        return selected.section_id if selected is not None else None
+
+    def _show_place_state(self, section_id):
+
+        self.present()
+
+        if section_id is not None:
+            self.show_section(section_id)
 
     def close(self):
 
@@ -1935,7 +1949,15 @@ class SouldiggerSettings:
         """Nothing to do: the main window takes it away."""
 
     def on_escape(self, *_args):
-        self.close()
+
+        chrome = getattr(self.application.window, "sd_chrome", None)
+
+        if chrome is not None:
+            # D-517: Esc is back, to where you were before Settings
+            chrome.go_back()
+        else:
+            self.close()
+
         return True
 
     def on_show(self, *_args):

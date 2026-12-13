@@ -430,9 +430,19 @@ class HelpDialog:
         chrome = getattr(self.application.window, "sd_chrome", None)
 
         if chrome is not None:
+            # D-517: back from Settings, the tour… comes to the same topic of Help
+            chrome.register_overlay_place("help", _("Help"), self._get_place_state, self._show_place_state)
             chrome.show_settings(self.widget, name="help")
 
         self.on_show()
+
+    def _get_place_state(self):
+
+        selected = self.sidebar.get_selected_row()
+        return selected.topic_id if selected is not None else None
+
+    def _show_place_state(self, topic_id):
+        self.application.show_help(topic_id)
 
     def close(self):
 
@@ -448,7 +458,15 @@ class HelpDialog:
         """Nothing to do: the main window takes it away."""
 
     def on_escape(self, *_args):
-        self.close()
+
+        chrome = getattr(self.application.window, "sd_chrome", None)
+
+        if chrome is not None:
+            # D-517: Esc is back, to where you were before Help
+            chrome.go_back()
+        else:
+            self.close()
+
         return True
 
     def _build(self):

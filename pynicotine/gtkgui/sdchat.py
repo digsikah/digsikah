@@ -25,7 +25,6 @@ from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
-from pynicotine.gtkgui.widgets.sdexpandsearch import ExpandableSearch
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 
@@ -75,15 +74,9 @@ class ChatSidebar:
         # D-416 (U-12): ✎ «New message» next to the field that finds people, on the Messages side
         search_row = Gtk.Box(spacing=8, visible=True)
         add_css_class(search_row, "sd-chat-search-row")
-        # D-503: only the 🔍 until you need it; open, the field takes the width of the column
+        # D-518: the field is always open, the width of the column (D-503 undone)
         self.search_entry.set_hexpand(True)
-        self.expand_search = ExpandableSearch(self.search_entry, tooltip_text=_("Search people"))
-        self.expand_search.widget.set_hexpand(True)
-        self.expand_search.revealer.set_hexpand(True)
-        self.expand_search.revealer.connect(
-            "notify::reveal-child", lambda revealer, *_args: self.expand_search.widget.set_halign(
-                Gtk.Align.FILL if revealer.get_reveal_child() else Gtk.Align.END))
-        search_row.append(self.expand_search.widget)
+        search_row.append(self.search_entry)
         self.new_message_button = Gtk.Button(icon_name="sd-edit-symbolic", valign=Gtk.Align.CENTER,
                                              tooltip_text=_("New message"), visible=True)
         add_css_class(self.new_message_button, "sd-chat-new-message")
@@ -275,7 +268,6 @@ class ChatSidebar:
             self.search_entry.set_text("")
 
         self.search_entry.set_placeholder_text(_("Search people") if page_id == "private" else _("Search rooms"))
-        self.expand_search.button.set_tooltip_text(self.search_entry.get_placeholder_text())
         self.new_message_button.set_visible(page_id == "private")
 
         for side_page_id, (button, _marker) in self.side_buttons.items():
@@ -392,7 +384,7 @@ class ChatSidebar:
 
         self.window.change_main_page(self.window.chatrooms_page)
         self.request_room_list(force=True)
-        self.expand_search.expand()
+        self.search_entry.grab_focus()
 
     # Busy rooms, on the right while you're in none (D-356) #
 

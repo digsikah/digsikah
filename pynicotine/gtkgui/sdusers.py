@@ -300,6 +300,9 @@ class UsersView:
 
         self.own_profile.sd_in_tab = False
         chrome.settings_back_handlers["own-profile"] = self.own_profile.go_back
+        # D-517: back from Settings, someone's profile… comes to the same page of yours
+        chrome.register_overlay_place("own-profile", _("Your profile"), self.own_profile.get_place_state,
+                                      self._show_own_place_state)
         chrome.show_settings(self.own_profile.widget, name="own-profile")
         self.own_profile.show(page_id or "profile")
 
@@ -310,9 +313,19 @@ class UsersView:
         if chrome is not None:
             chrome.hide_settings()
 
+    def _show_own_place_state(self, state):
+        self.show_own_profile(state[0])
+        self.own_profile.show_place_state(state)
+
     def on_own_profile_escape(self, *_args):
 
-        if not self.own_profile.go_back():
+        chrome = getattr(self.window, "sd_chrome", None)
+
+        if chrome is not None:
+            # D-517: Esc is back: History › your profile first (D-509), then where you were before
+            chrome.go_back()
+
+        elif not self.own_profile.go_back():
             self.hide_own_profile()
 
         return True
@@ -594,6 +607,8 @@ class UsersView:
             for child in self.discover_page.content:
                 child.set_margin_start(0)
                 child.set_margin_end(0)
+                # D-519: the same air under the boxes as in every section (it had 12 px more)
+                child.set_margin_bottom(0)
 
             self.view_stack.add_named(self.discover_page.container, "discover")
 

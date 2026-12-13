@@ -277,14 +277,20 @@ class SouldiggerChrome:
         self.back_button.connect("clicked", lambda *_args: self.go_back())
         self.header_bar.pack_start(self.back_button)
 
-        # D-480: one way back for the whole program. Each jump from one section to another (a profile from
+        # D-480: one way back for the whole program. Each jump from one place to another (a profile from
         # the chat, someone's folders from Search, a transfer from the bell…) is remembered; ← in the title
         # bar, Alt+Left, Esc and the mouse's back button go back to where you were. Choosing a section in
-        # the tab bar yourself starts again, as nothing is «behind» it
+        # the tab bar yourself starts again, as nothing is «behind» it.
+        # D-517: a real stack of places. A place is a section of the tab bar with its tab and its view
+        # (("main", page, tab, state)), or what takes the place of the content, Settings, Help and your
+        # profile, with its section, topic or page (("overlay", name, state)). Settings › Privacy › «Your
+        # profile» and back is Settings › Privacy again, not the section that was under Settings
         self.back_stack = []
         self._current_main_page = None
         self._navigating_by_tab = False
         self._going_back = False
+        self._left_overlay = False  # in the middle of a jump out of Settings, Help or your profile
+        self.overlay_places = {}  # name of show_settings(): (label, get its state, show it again with a state)
         self._install_back_shortcuts()
         self.header_bar.pack_start(brand)
         self.content_stack = None
@@ -307,6 +313,16 @@ class SouldiggerChrome:
         if self.content_stack.get_child_by_name(name) is None:
             self.content_stack.add_named(settings_widget, name)
 
+        previous_name = self.content_stack.get_visible_child_name()
+
+        if previous_name != name:
+            if previous_name != "main":
+                # Settings › Help, Settings › your profile…: back comes here again (D-517)
+                self._push_place(self._overlay_place(previous_name))
+
+            elif not self._left_overlay and self.window.notebook.get_current_page() is not None:
+                self._push_place(self._main_place(self.window.notebook.get_current_page()))
+
         self.content_stack.set_visible_child_name(name)
         self.update_back_button()
         settings_widget.child_focus(Gtk.DirectionType.TAB_FORWARD)
@@ -316,8 +332,28 @@ class SouldiggerChrome:
         if self.content_stack is None:
             return
 
+        previous_name = self.content_stack.get_visible_child_name()
+
+        if previous_name != "main":
+            # Leaving Settings, Help or your profile for somewhere else: back comes here again (D-517). When
+            # it's the jump itself that changes the section, the section under Settings isn't a place you
+            # were, so that one isn't remembered
+            self._push_place(self._overlay_place(previous_name))
+
+            if not self._going_back and not self._left_overlay:
+                self._left_overlay = True
+                GLib.idle_add(self._end_overlay_jump)
+
         self.content_stack.set_visible_child_name("main")
         self.update_back_button()
+
+    def _end_overlay_jump(self):
+        self._left_overlay = False
+        return False
+
+    def register_overlay_place(self, name, label, get_state, show_state):
+        """Settings, Help and your profile say how to find their section, topic or page again (D-517)."""
+        self.overlay_places[name] = (label, get_state, show_state)
 
     # Back (D-480) #
 
@@ -344,6 +380,50 @@ class SouldiggerChrome:
     def _is_settings_visible(self):
         return self.content_stack is not None and self.content_stack.get_visible_child_name() != "main"
 
+    def _main_place(self, page):
+
+        tab = self.window.tabs.get(page.id)
+        secondary_page = tab.get_current_page() if isinstance(tab, IconNotebook) else None
+        state = None
+
+        # A section with views of its own (Users, Shared folders) says which one was showing
+        if hasattr(tab, "sd_get_place_state"):
+            try:
+                state = tab.sd_get_place_state()
+            except Exception:  # pylint: disable=broad-except
+                state = None
+
+        return ("main", page, secondary_page, state)
+
+    def _overlay_place(self, name):
+
+        _label, get_state, _show_state = self.overlay_places.get(name, (None, None, None))
+        state = None
+
+        if get_state is not None:
+            try:
+                state = get_state()
+            except Exception:  # pylint: disable=broad-except
+                state = None
+
+        return ("overlay", name, state)
+
+    def _push_place(self, place):
+
+        if self._going_back or self._navigating_by_tab:
+            return
+
+        if self.back_stack and self.back_stack[-1] == place:
+            return
+
+        self.back_stack.append(place)
+        del self.back_stack[:-20]
+
+    def before_main_page_change(self):
+
+        if self._is_settings_visible() and not self._going_back:
+            self.hide_settings()
+
     def on_main_page_switched(self, page):
 
         previous_page = self._current_main_page
@@ -352,19 +432,59 @@ class SouldiggerChrome:
         if previous_page is None or previous_page is page:
             return
 
+        if self._is_settings_visible() and not self._going_back:
+            # A jump to a section from Settings, Help or your profile (the bell, the palette…): the section
+            # takes the place of them, and back comes to them again (D-517)
+            self.hide_settings()
+
         if self._navigating_by_tab:
             self.back_stack.clear()
 
-        elif not self._going_back:
-            tab = self.window.tabs.get(previous_page.id)
-            secondary_page = tab.get_current_page() if isinstance(tab, IconNotebook) else None
-            self.back_stack.append((previous_page, secondary_page))
-            del self.back_stack[:-20]
+        elif not self._left_overlay:
+            # Under Settings or in the middle of a jump out of it, the section that was under it isn't a place
+            # you were: the place to go back to is Settings itself, remembered when it closed
+            self._push_place(self._main_place(previous_page))
 
         self.update_back_button()
 
     def can_go_back(self):
         return self._is_settings_visible() or bool(self.back_stack)
+
+    def _show_place(self, place):
+        """Shows a remembered place again. False if it's not there anymore (a closed tab, a hidden section)."""
+
+        if place[0] == "overlay":
+            _kind, name, state = place
+            _label, _get_state, show_state = self.overlay_places.get(name, (None, None, None))
+
+            if show_state is None:
+                return False
+
+            show_state(state)
+            return True
+
+        _kind, page, secondary_page, state = place
+
+        if not page.get_visible():
+            return False
+
+        if self._is_settings_visible():
+            self.content_stack.set_visible_child_name("main")
+
+        self.window.change_main_page(page)
+        tab = self.window.tabs.get(page.id)
+
+        if (secondary_page is not None and isinstance(tab, IconNotebook)
+                and tab.page_num(secondary_page) >= 0):
+            tab.set_current_page(secondary_page)
+
+        if state is not None and hasattr(tab, "sd_show_place_state"):
+            try:
+                tab.sd_show_place_state(state)
+            except Exception:  # pylint: disable=broad-except
+                pass
+
+        return True
 
     def go_back(self):
 
@@ -372,51 +492,54 @@ class SouldiggerChrome:
             # A page with pages of its own goes back inside first: History › your profile (D-509)
             handler = self.settings_back_handlers.get(self.content_stack.get_visible_child_name())
 
-            if handler is None or not handler():
+            if handler is not None and handler():
+                self.update_back_button()
+                return True
+
+        self._going_back = True
+
+        try:
+            while self.back_stack:
+                place = self.back_stack.pop()
+
+                if self._show_place(place):
+                    return True
+
+            if self._is_settings_visible():
+                # Nothing remembered: back from Settings is the content that was under it
                 self.hide_settings()
+                return True
 
-            return True
+            return False
 
-        while self.back_stack:
-            page, secondary_page = self.back_stack.pop()
-
-            if not page.get_visible():
-                continue
-
-            self._going_back = True
-
-            try:
-                self.window.change_main_page(page)
-                tab = self.window.tabs.get(page.id)
-
-                if (secondary_page is not None and isinstance(tab, IconNotebook)
-                        and tab.page_num(secondary_page) >= 0):
-                    tab.set_current_page(secondary_page)
-            finally:
-                self._going_back = False
-
+        finally:
+            self._going_back = False
             self.update_back_button()
-            return True
 
-        self.update_back_button()
-        return False
+    def _place_label(self, place):
+
+        if place[0] == "overlay":
+            return self.overlay_places.get(place[1], (None, None, None))[0]
+
+        group_id = self.group_of_page.get(place[1].id)
+        return next((group[1] for group in self.GROUPS if group[0] == group_id), None)
 
     def update_back_button(self):
 
-        if self._is_settings_visible():
-            tooltip = with_shortcut(_("Back"), _("Esc"))
+        shortcut = _("Esc") if self._is_settings_visible() else _("Alt+Left")
 
-        elif self.back_stack:
-            page = self.back_stack[-1][0]
-            group_id = self.group_of_page.get(page.id)
-            label = next((group[1] for group in self.GROUPS if group[0] == group_id), None)
+        if self.back_stack:
+            label = self._place_label(self.back_stack[-1])
             text = (_("Back to %s") % label) if label else _("Back")
-            tooltip = with_shortcut(text, _("Alt+Left"))
+
+        elif self._is_settings_visible():
+            text = _("Back")
+
         else:
             self.back_button.set_visible(False)
             return
 
-        self.back_button.set_tooltip_text(tooltip)
+        self.back_button.set_tooltip_text(with_shortcut(text, shortcut))
         self.back_button.set_visible(True)
 
     def on_back_shortcut(self, *_args):
@@ -997,6 +1120,14 @@ class SouldiggerChrome:
         if not button.get_active():
             # A tab can't be unselected by clicking it again
             self._set_active_group(self.group_of_page.get(self.current_page_id))
+
+            if self._is_settings_visible():
+                # D-517: the tab of the section under Settings shows that section, as starting again
+                self._navigating_by_tab = True
+                self.hide_settings()
+                self._navigating_by_tab = False
+                self.back_stack.clear()
+                self.update_back_button()
             return
 
         page_id = self.last_page_of_group[group_id]

@@ -1,0 +1,191 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Starts Souldigger, walks through the jumps from one place to another (a profile from the chat, your profile
+from Settings › Privacy, Shared folders from Settings…) and goes back, writing, as JSON, where each step ends
+(D-517). Run by test_sd_back.py; also useful by hand: python3 sd_back_probe.py out.json [args]."""
+
+import json
+import os
+import sys
+
+
+def main():
+
+    output_path = sys.argv[1]
+    sys.argv = ["souldigger"] + sys.argv[2:]
+
+    import gi  # pylint: disable=import-outside-toplevel
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+
+    results = {}
+    original_init = mainwindow.MainWindow.__init__
+
+    def init(self, *args, **kwargs):  # pylint: disable=too-many-locals,too-many-statements
+        original_init(self, *args, **kwargs)
+
+        window = self
+        chrome = window.sd_chrome
+        application = window.application
+        users = window.sd_users
+
+        def place():
+            """Where you are: the page that takes the content (Settings, Help, your profile) or the section,
+            with its section, topic, page, tab or view"""
+
+            name = chrome.content_stack.get_visible_child_name() if chrome.content_stack is not None else "main"
+
+            if name == "settings":
+                return ["settings", application.sd_settings._get_place_state()]  # pylint: disable=protected-access
+
+            if name == "help":
+                return ["help", application.sd_help._get_place_state()]  # pylint: disable=protected-access
+
+            if name == "own-profile":
+                own = users.own_profile
+                return ["own-profile", own.page_id, own.history_filter]
+
+            page = window.notebook.get_current_page()
+            result = ["main", page.id]
+            tab = window.tabs.get(page.id)
+
+            if page.id == "userbrowse":
+                view_id, subpage = tab.sd_get_place_state()
+                current = tab.get_current_page()
+                person = next((username for username, user_page in tab.pages.items()
+                               if user_page.container == current), None)
+                result += [person, subpage] if person else ["home", view_id]
+
+            elif page.id == "myshares":
+                result += list(tab.sd_get_place_state())
+
+            elif page.id == "search":
+                current = tab.get_current_page()
+                result.append("wishes" if tab.wishes_page is not None
+                              and current == tab.wishes_page.container else "searches")
+
+            return result
+
+        def by_tab(page):
+            # As choosing the section in the tab bar: nothing behind it
+            if chrome.content_stack is not None:
+                chrome.content_stack.set_visible_child_name("main")
+            chrome._navigating_by_tab = True  # pylint: disable=protected-access
+            window.change_main_page(page)
+            chrome._navigating_by_tab = False  # pylint: disable=protected-access
+            chrome.back_stack.clear()
+
+        def back():
+            chrome.go_back()
+
+        def esc_settings():
+            application.sd_settings.on_escape()
+
+        def settings_section(section_id):
+            application.on_preferences()
+            application.sd_settings.show_section(section_id)
+
+        # Each scenario: (name, steps); a step is (action, where it must be after it). Where is checked in
+        # the test, against what the probe writes here
+        scenarios = [
+            ("settings-privacy-your-profile", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: settings_section("privacy"), None),
+                (lambda: application.sd_settings.on_show_my_profile(), None),
+                (back, None), (back, None)]),
+            ("settings-privacy-help", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: settings_section("privacy"), None),
+                (lambda: application.sd_settings.on_privacy_help(), None),
+                (back, None), (back, None)]),
+            ("settings-shares-my-shares", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: settings_section("shares"), None),
+                (lambda: application.sd_settings.on_show_my_shares(), None),
+                (back, None), (back, None)]),
+            ("settings-esc", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: settings_section("privacy"), None),
+                (esc_settings, None)]),
+            ("search-someones-profile", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: users.show_user("someone"), None),
+                (back, None)]),
+            ("chat-your-history", [
+                (lambda: by_tab(window.private_page), None),
+                (lambda: chrome.on_show_own_page(None, None, "history"), None),
+                (back, None), (back, None)]),
+            ("someones-profile-history-between-you", [
+                (lambda: by_tab(window.userbrowse_page), None),
+                (lambda: users.show_user("someone"), None),
+                (lambda: users.own_profile.show_person_history("someone", "downloads"), None),
+                (back, None)]),
+            ("your-profile-wishes", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: users.show_own_profile("statistics"), None),
+                (lambda: (users.hide_own_profile(), window.search.show_wishes()), None),
+                (back, None), (back, None)]),
+            ("someones-folders-chat", [
+                (lambda: by_tab(window.userbrowse_page), None),
+                (lambda: window.userbrowse.sd_open_person("someone", "folders"), None),
+                (lambda: window.change_main_page(window.private_page), None),
+                (back, None)]),
+            ("shares-access-search", [
+                (lambda: by_tab(window.myshares_ui.page), None),
+                (lambda: window.myshares.show_requests("rules"), None),
+                (lambda: window.change_main_page(window.search_page), None),
+                (back, None)]),
+            ("bell-from-settings", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: settings_section("notifications"), None),
+                (lambda: window.change_main_page(window.downloads_page), None),
+                (back, None), (back, None)]),
+            ("help-from-your-profile", [
+                (lambda: by_tab(window.chatrooms_page), None),
+                (lambda: users.show_own_profile("profile"), None),
+                (lambda: application.show_help("privacy"), None),
+                (back, None), (back, None)]),
+        ]
+
+        queue = []
+
+        for name, steps in scenarios:
+            results[name] = []
+
+            for action, _expected in steps:
+                queue.append((name, action))
+
+        def step():
+            if not queue:
+                with open(output_path, "w", encoding="utf-8") as file_handle:
+                    json.dump(results, file_handle)
+                os._exit(0)  # pylint: disable=protected-access
+
+            name, action = queue.pop(0)
+
+            try:
+                action()
+            except Exception as error:  # pylint: disable=broad-except
+                results[name].append(["error", repr(error)])
+                return True
+
+            GLib.timeout_add(150, record, name)
+            return False
+
+        def record(name):
+            results[name].append(place() + [len(chrome.back_stack)])
+            GLib.timeout_add(150, step)
+            return False
+
+        GLib.timeout_add(2500, step)
+
+    mainwindow.MainWindow.__init__ = init
+
+    from pynicotine import run  # pylint: disable=import-outside-toplevel
+    run()
+
+
+if __name__ == "__main__":
+    main()

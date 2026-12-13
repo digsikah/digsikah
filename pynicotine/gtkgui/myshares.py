@@ -376,6 +376,24 @@ class MyShares:
         self.stack.set_visible_child_name(page_id)
         self.files_tools.set_visible(page_id == "files")
 
+    def sd_get_place_state(self):
+        """D-517: back comes to the same view (Files and locks, or Access and its list)."""
+
+        view_id = next((page_id for page_id, button in self.view_buttons.items() if button.get_active()), None)
+        filter_id = next((filter_id for filter_id, (button, _count) in self.access_filter_buttons.items()
+                          if button.get_active()), None)
+        return (view_id, filter_id)
+
+    def sd_show_place_state(self, state):
+
+        view_id, filter_id = state
+
+        if view_id in self.view_buttons:
+            self.view_buttons[view_id].set_active(True)
+
+        if filter_id in self.access_filter_buttons:
+            self.access_filter_buttons[filter_id][0].set_active(True)
+
     def show_requests(self, request_page=None):
 
         self.view_buttons["access"].set_active(True)
