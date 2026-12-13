@@ -1336,10 +1336,9 @@ class RoomTabs:
 
 
 class RoomIntro:
-    """D-526 (replaces the welcome of D-520): the room's card on top of its conversation, as the user card of
-    a private chat (D-525). Soulseek doesn't keep what was said in a room, so a room you've just joined starts
-    with who's there, whom you know among them, its wall, «Wall» and «Say hello»; it scrolls away as people
-    write."""
+    """D-528 (replaces the card on top of the conversation of D-526): the room's card on top of the people in it,
+    in the column on the right: who's there, «Wall» and «Say hello», whom you know among them and its wall.
+    Soulseek doesn't keep what was said in a room, so this is what a room you've just joined shows."""
 
     MAX_WALL_LINES = 3
     MAX_KNOWN = 5
@@ -1350,42 +1349,39 @@ class RoomIntro:
         self.room_name = room_page.room_name
         self._queued = False
 
-        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        add_css_class(self.widget, "sd-chat-intro")
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        add_css_class(self.widget, "sd-room-card")
 
-        top = Gtk.Box(spacing=16)
+        top = Gtk.Box(spacing=12)
         icon = Gtk.Image(icon_name="sd-chat-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(icon, "sd-chat-intro-room-icon")
+        add_css_class(icon, "sd-room-card-icon")
         top.append(icon)
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         name_label = Gtk.Label(label=self.room_name, xalign=0, ellipsize=3)
-        add_css_class(name_label, "sd-chat-intro-name")
+        add_css_class(name_label, "sd-room-card-name")
         texts.append(name_label)
         self.summary_label = Gtk.Label(xalign=0, wrap=True)
         add_css_class(self.summary_label, "sd-t2")
         texts.append(self.summary_label)
+        top.append(texts)
+        self.widget.append(top)
+
         note = Gtk.Label(label=_("Soulseek doesn't keep what was said in a room: you'll see the messages from now "
                                  "on."), xalign=0, wrap=True)
         add_css_class(note, "sd-t2")
-        texts.append(note)
-        top.append(texts)
+        self.widget.append(note)
 
-        for icon_name, label, callback in (
-            ("sd-chat-symbolic", _("Wall"), self.on_wall),
-            ("sd-chat-symbolic", _("Say hello"), self.on_say_hello)
-        ):
-            button = Gtk.Button(valign=Gtk.Align.CENTER)
-            content = Gtk.Box(spacing=8)
-            content.append(Gtk.Image(icon_name=icon_name))
-            content.append(Gtk.Label(label=label))
-            button.set_child(content)
+        buttons = Gtk.Box(spacing=8, homogeneous=True)
+
+        for label, callback in ((_("Wall"), self.on_wall), (_("Say hello"), self.on_say_hello)):
+            button = Gtk.Button(label=label)
             button.connect("clicked", callback)
-            top.append(button)
+            buttons.append(button)
 
-        self.widget.append(top)
+        self.widget.append(buttons)
 
-        self.columns = Gtk.Box(spacing=24, homogeneous=True)
+        self.columns = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.widget.append(self.columns)
         self.widget.connect("map", lambda *_args: self.refresh())
 
@@ -1505,12 +1501,12 @@ class RoomIntro:
             lines = []
 
             for username, message in tickers[-self.MAX_WALL_LINES:]:
-                line = Gtk.Box(spacing=8)
-                name_label = Gtk.Label(label=username, xalign=0)
+                line = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+                name_label = Gtk.Label(label=username, xalign=0, ellipsize=3)
                 add_css_class(name_label, "sd-bubble-name")
                 add_css_class(name_label, f"sd-person-name-colour-{get_colour_index(username)}")
                 line.append(name_label)
-                text_label = Gtk.Label(label=" ".join(message.split()), xalign=0, hexpand=True, ellipsize=3)
+                text_label = Gtk.Label(label=" ".join(message.split()), xalign=0, wrap=True, lines=2, ellipsize=3)
                 add_css_class(text_label, "sd-t2")
                 line.append(text_label)
                 lines.append(line)

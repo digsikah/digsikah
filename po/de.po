@@ -19115,3 +19115,9 @@ msgid "Sharing %s file"
 msgid_plural "Sharing %s files"
 msgstr[0] "teilen %s Datei"
 msgstr[1] "teilen %s Dateien"
+
+msgid "Your downloads"
+msgstr "Eure Downloads"
+
+msgid "Their new folders"
+msgstr "Neue Ordner"

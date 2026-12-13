@@ -18678,3 +18678,9 @@ msgid "Sharing %s file"
 msgid_plural "Sharing %s files"
 msgstr[0] "partagent %s fichier"
 msgstr[1] "partagent %s fichiers"
+
+msgid "Your downloads"
+msgstr "Vos téléchargements mutuels"
+
+msgid "Their new folders"
+msgstr "Ses nouveaux dossiers"

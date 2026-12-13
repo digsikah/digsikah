@@ -1,13 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-525 (replaces the card on the right of D-397/D-520): in a private chat, the user card on top of the
-conversation (who they are, what they share, Folders and Profile), and what you have downloaded from each
-other as cards between the messages. The conversation takes the whole width."""
+"""D-528 (replaces the card on top of D-525): in a private chat, the conversation keeps a comfortable width for
+reading and the user's card fills the rest on the right: who they are, Folders and Profile, the artists they share
+most, what they have from your Wishes, the albums they recommend, the folders you've downloaded from each other
+and their new folders. Like the details pane of Teams, wider."""
 
 from gi.repository import Gtk
 
 from pynicotine.core import core
+from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdprofile import _clear
 from pynicotine.gtkgui.sdprofile import _get_database
 from pynicotine.gtkgui.sdprofile import _label
@@ -17,23 +19,36 @@ from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 
+# The conversation's natural width beside the card: about 70 characters a line, as Telegram's wide layout
+READING_WIDTH = 860
+PANE_MIN_WIDTH = 300
 MAX_WISHES = 3
+MAX_TRANSFERS = 5
+MAX_NEW_FOLDERS = 5
 MAX_ARTISTS = 8
 MAX_RECOMMENDED = 3
-MAX_TRANSFER_CARDS = 60
 
 
-class ConversationIntro:
-    """D-525 (replaces the pane of D-520): the person on top of the conversation, as the start of a chat in
-    Telegram or WhatsApp: who they are and where, what they share, the artists they share most, what they have
-    from your Wishes and the albums they recommend. Each part only when there's something to say."""
+class ChatPersonPane:
+    """D-528: the user's card on the right of a private chat. Each part only when there's something to say;
+    the parts go in two columns when the card is wide."""
 
     def __init__(self, window, username):
 
         self.window = window
         self.username = username
-        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        add_css_class(self.widget, "sd-chat-intro")
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        add_css_class(self.widget, "sd-card")
+        add_css_class(self.widget, "sd-chat-person")
+        self.widget.set_size_request(PANE_MIN_WIDTH, -1)
+        # The conversation's card leaves GAP on its right; the same below and at the end
+        self.widget.set_margin_end(GAP)
+        self.widget.set_margin_bottom(GAP)
+
+        self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+        add_css_class(self.content, "sd-chat-person-content")
+        self.widget.append(Gtk.ScrolledWindow(child=self.content, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                              vexpand=True))
 
     def refresh(self, first_moment=None):
 
@@ -45,7 +60,7 @@ class ConversationIntro:
 
         username = self.username
         users_view = getattr(self.window, "sd_users", None)
-        widget = self.widget
+        widget = self.content
         _clear(widget)
 
         # Who: their picture, name, where they are, what they share, and since when you talk
@@ -81,6 +96,9 @@ class ConversationIntro:
                                 css_classes=("sd-t2",)))
 
         top.append(texts)
+        widget.append(top)
+
+        buttons = Gtk.Box(spacing=8, homogeneous=True, halign=Gtk.Align.START)
 
         for icon_name, label, callback in (
             ("sd-browse-symbolic", _("Folders"), lambda *_args: core.userbrowse.browse_user(username)),
@@ -92,12 +110,13 @@ class ConversationIntro:
             content.append(Gtk.Label(label=label))
             button.set_child(content)
             button.connect("clicked", callback)
-            top.append(button)
+            buttons.append(button)
 
-        widget.append(top)
+        widget.append(buttons)
 
-        # What they share, as far as we know it
-        columns = Gtk.Box(spacing=24, homogeneous=True)
+        # What they share, as far as we know it, and what you've sent each other: two columns when there's room
+        columns = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=1,
+                              max_children_per_line=2, column_spacing=32, row_spacing=24)
         folders = get_browsed_folders(username, users_view)
         counts = get_artist_counts(username, users_view)
 
@@ -112,7 +131,7 @@ class ConversationIntro:
                 add_css_class(chip, "sd-chat-tag")
                 chips.append(chip)
 
-            columns.append(self._column(_("Artists they share most"), [chips]))
+            widget.append(self._column(_("Artists they share most"), [chips]))
 
         if folders:
             from pynicotine.sdprofiletext import find_wish_matches  # pylint: disable=import-outside-toplevel
@@ -139,11 +158,47 @@ class ConversationIntro:
                            find_folder_by_title(folders, title) if folders else None)
                 for title in recommended[:MAX_RECOMMENDED]]))
 
-        if columns.get_first_child() is not None:
-            widget.append(columns)
-        else:
-            widget.append(_label(_("Open their Folders to see the artists they share most and the ones you have "
-                                   "in common."), css_classes=("sd-t2",), wrap=True))
+        transfers = get_transfer_entries(username)[-MAX_TRANSFERS:]
+
+        if transfers:
+            columns.append(self._column(_("Your downloads"), [
+                self._line("sd-arrow-upload-symbolic" if direction == "up" else "sd-arrow-download-symbolic", title,
+                           f"{subtitle} · {ChatView.sd_day_text(moment)}")
+                for moment, direction, title, subtitle in reversed(transfers)]))
+
+        new_folders = self._get_new_folders()
+
+        if new_folders:
+            columns.append(self._column(_("Their new folders"), new_folders))
+
+        if not folders:
+            widget.append(self._column(_("Artists they share most"), [
+                _label(_("Open their Folders to see the artists they share most and the ones you have in common."),
+                       css_classes=("sd-t2",), wrap=True)]))
+
+        widget.append(columns)
+
+    def _get_new_folders(self):
+
+        from pynicotine.gtkgui.sdprofile import _artist_and_album_from_path  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.textview import ChatView  # pylint: disable=import-outside-toplevel
+
+        database = _get_database()
+
+        if database is None or self.username not in core.buddies.users:
+            return []
+
+        lines = []
+
+        for row in database.get_new_folders_of(self.username, limit=MAX_NEW_FOLDERS):
+            folder_path = row["folder_path"]
+            artist, album = _artist_and_album_from_path(folder_path + "\\_")
+            title = f"{artist} – {album}" if artist and album else (album or folder_path.rpartition("\\")[2])
+            files = ngettext("%(num)s file", "%(num)s files", row["num_files"]) % {"num": humanize(row["num_files"])}
+            lines.append(self._line("sd-folder-symbolic", title, f"{ChatView.sd_day_text(row['first_seen'])} · {files}",
+                                    folder_path))
+
+        return lines
 
     @staticmethod
     def _column(title, children):
@@ -185,7 +240,7 @@ class ConversationIntro:
 
 
 def get_transfer_entries(username):
-    """D-525: what you and this person sent each other, one entry per folder and direction, oldest first:
+    """D-525, D-528: what you and this person sent each other, one entry per folder and direction, oldest first:
     [(moment, «up» or «down», «Artist – Album», «They downloaded · 7 files · 412 MB»)]."""
 
     from pynicotine.gtkgui.sdprofile import _artist_and_album_from_path  # pylint: disable=import-outside-toplevel
@@ -224,4 +279,4 @@ def get_transfer_entries(username):
         entries.append((group["moment"], direction, title, subtitle))
 
     entries.sort()
-    return entries[-MAX_TRANSFER_CARDS:]
+    return entries

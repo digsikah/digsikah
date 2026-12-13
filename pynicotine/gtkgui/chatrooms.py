@@ -1246,20 +1246,15 @@ class ChatRoom:
         self.users_description_label.set_label(_("In the room"))
 
         # D-520 (replaces D-515): the conversation takes the whole width between the list of rooms and the
-        # people in it, and the rooms you're in are tabs on top of it. D-526 (replaces the welcome of D-520):
-        # the room's card on top of the conversation, scrolling with it: Soulseek doesn't keep what was said
-        # before you came, so a room you've just joined isn't empty
+        # people in it, and the rooms you're in are tabs on top of it. D-528 (replaces the welcome of D-520 and
+        # the card on top of the conversation of D-526): the room's card on top of the people in it. Soulseek
+        # doesn't keep what was said before you came, so a room you've just joined isn't empty
         if not is_global:
             from pynicotine.gtkgui.sdchat import RoomIntro  # pylint: disable=import-outside-toplevel
 
             self.sd_welcome = RoomIntro(self)
-            self.chat_view.set_intro(self.sd_welcome.widget)
-
-            # As in a private chat (PC test of bdffa33): while the card is on screen the header doesn't repeat the
-            # room's name and people; they come back once it has scrolled away. Opacity, so nothing jumps
-            self.sd_header_texts = (self.sd_header_count.get_prev_sibling(), self.sd_header_count)
-            self.chat_view.adjustment.connect("value-changed", self._sd_update_header_texts)
-            self.chat_view.adjustment.connect("changed", self._sd_update_header_texts)
+            # On top of the people in the room, under «In the room · 39» (D-528)
+            self.users_container.insert_child_after(self.sd_welcome.widget, self.users_container.get_first_child())
 
         if is_global:
             # Nobody is «in» the feed of all public rooms: the conversation takes the whole width
@@ -1381,6 +1376,10 @@ class ChatRoom:
         # Below the «In the room · 39» row, above the list
         while header.get_parent() is not None and header.get_parent() is not self.users_container:
             header = header.get_parent()
+
+        if self.sd_welcome is not None and self.sd_welcome.widget.get_parent() is self.users_container:
+            # Below the room's card (D-528)
+            header = self.sd_welcome.widget
 
         self.users_container.insert_child_after(box, header)
         self._sd_update_filter_choices()
@@ -1535,13 +1534,6 @@ class ChatRoom:
 
         users_list_view.unfreeze()
         self._sd_update_filter_choices()
-
-    def _sd_update_header_texts(self, *_args):
-
-        intro_on_screen = self.chat_view.adjustment.get_value() < self.chat_view.intro_box.get_height()
-
-        for widget in self.sd_header_texts:
-            widget.set_opacity(0 if intro_on_screen else 1)
 
     def _sd_files_cell_data(self, _column, renderer, model, iterator, _data=None):
 

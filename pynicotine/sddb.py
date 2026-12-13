@@ -1139,6 +1139,13 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                WHERE f.is_new = 1 AND f.first_seen >= ? AND p.following = 1
                ORDER BY f.first_seen DESC, f.folder_path LIMIT ?""", (since, limit))
 
+    def get_new_folders_of(self, username: str, limit: int = 5) -> list[sqlite3.Row]:
+        """D-528: the newest folders of one person you follow, newest first, for their card in a chat."""
+
+        return self._query(
+            """SELECT folder_path, num_files, first_seen FROM followed_folders
+               WHERE username = ? AND is_new = 1 ORDER BY first_seen DESC, folder_path LIMIT ?""", (username, limit))
+
     def count_followed_news(self, since: int) -> dict[str, int]:
         """username: number of new folders since then."""
 

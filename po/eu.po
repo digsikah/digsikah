@@ -16178,3 +16178,9 @@ msgid "Sharing %s file"
 msgid_plural "Sharing %s files"
 msgstr[0] "%s fitxategi partekatzen"
 msgstr[1] "%s fitxategi partekatzen"
+
+msgid "Your downloads"
+msgstr "Zuen deskargak"
+
+msgid "Their new folders"
+msgstr "Bere karpeta berriak"

@@ -541,18 +541,21 @@ class PrivateChat:
         menu.actions[_("Reply")].set_enabled(bool(self.chat_view.get_message_for_current_pos()[0]))
 
     def _sd_add_person_pane(self, header):
-        """D-525 (replaces the card on the right of D-520): who they are on top of the conversation, and what
-        you've downloaded from each other between the messages. The conversation takes the whole width."""
+        """D-528 (replaces the card on top of D-525): the conversation keeps a comfortable width for reading,
+        READING_WIDTH, and the user's card on its right takes the rest of the width."""
 
-        from pynicotine.gtkgui.sdchatperson import ConversationIntro  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdchatperson import ChatPersonPane  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdchatperson import READING_WIDTH  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
 
-        self.sd_person_pane = ConversationIntro(self.window, self.username)
-        self.chat_view.set_intro(self.sd_person_pane.widget)
-        # PC test of bdffa33: the name and status were twice in a row. While the card is on screen, the header
-        # keeps only the buttons; their picture, name and status come back once the card has scrolled away (as the
-        # header of a profile in Teams or WhatsApp). Opacity, not visibility, so the header never jumps.
-        self.chat_view.adjustment.connect("value-changed", self.sd_update_header_details)
-        self.chat_view.adjustment.connect("changed", self.sd_update_header_details)
+        self.sd_person_pane = ChatPersonPane(self.window, self.username)
+        self.container.append(self.sd_person_pane.widget)
+
+        # The conversation's natural width, which doesn't set a minimum: in a narrower window it shrinks first
+        self.sd_conversation = self.container.get_first_child()
+        strut = Gtk.Box(height_request=0)
+        strut.set_size_request(READING_WIDTH, 0)
+        self.sd_conversation.append(shrinkable(strut))
 
         self.sd_pane_button = Gtk.ToggleButton(icon_name="sd-fl-contact-card-symbolic", valign=Gtk.Align.CENTER,
                                                tooltip_text=_("Show the person's details"))
@@ -567,14 +570,17 @@ class PrivateChat:
 
     def sd_sync_person_pane(self):
 
-        from pynicotine.gtkgui.sdchatperson import get_transfer_entries  # pylint: disable=import-outside-toplevel
-
         chosen = config.sections["ui"].get("sd_chat_details", True)
 
         if self.sd_pane_button.get_active() != chosen:
             self.sd_pane_button.set_active(chosen)
 
-        self.sd_person_pane.widget.set_visible(chosen)
+        # D-401: in a narrow window it hides by itself, and comes back when it's wide again
+        chrome = self.window.sd_chrome
+        visible = chosen and not (chrome is not None and chrome.is_compact)
+        self.sd_person_pane.widget.set_visible(visible)
+        # Without the card, the conversation takes the whole width
+        self.sd_conversation.set_hexpand(not visible)
 
         if (self.username not in core.users.countries and core.users.login_status != UserStatus.OFFLINE
                 and not getattr(self, "sd_country_asked", False)):
@@ -582,21 +588,7 @@ class PrivateChat:
             self.sd_country_asked = True
             core.users.request_ip_address(self.username)
 
-        self.chat_view.set_transfers(get_transfer_entries(self.username))
         self.sd_refresh_intro()
-        self.sd_update_header_details()
-
-    def sd_update_header_details(self, *_args):
-
-        intro = self.sd_person_pane.widget
-        intro_on_screen = (intro.get_visible()
-                           and self.chat_view.adjustment.get_value() < self.chat_view.intro_box.get_height())
-        opacity = 0 if intro_on_screen else 1
-
-        # The picture and the box with the name and status
-        for widget in (self.sd_header_avatar.widget, self.sd_status_label.get_parent()):
-            widget.set_opacity(opacity)
-            widget.set_can_target(bool(opacity))
 
     def sd_refresh_intro(self):
 

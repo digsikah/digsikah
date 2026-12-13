@@ -17731,3 +17731,9 @@ msgid "Sharing %s file"
 msgid_plural "Sharing %s files"
 msgstr[0] "comparteixen %s fitxer"
 msgstr[1] "comparteixen %s fitxers"
+
+msgid "Your downloads"
+msgstr "Les vostres baixades"
+
+msgid "Their new folders"
+msgstr "Carpetes noves seves"
