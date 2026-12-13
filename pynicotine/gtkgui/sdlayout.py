@@ -174,3 +174,18 @@ def add_column_view_type_ahead(tree_view, column_id):
         tree_view.widget.scroll_to(position, None, Gtk.ListScrollFlags.FOCUS | Gtk.ListScrollFlags.SELECT, None)
 
     return add_type_ahead(tree_view.widget, tree_view.view_model.get_n_items, get_text, select)
+
+
+def with_icon(button, icon_name):
+    """D-521: a command button with its Fluent icon before the text, as «Download» or «Add», 8 px apart (the
+    spacing of WinUI). The text stays the button's own (mnemonic included); dialog buttons (OK, Cancel, Next)
+    and links don't take one, as in Windows."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    label = Gtk.Label(label=button.get_label() or "", use_underline=button.get_use_underline())
+    content = Gtk.Box(spacing=8)
+    content.append(Gtk.Image(icon_name=icon_name))
+    content.append(label)
+    button.set_child(content)
+    return button

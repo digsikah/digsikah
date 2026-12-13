@@ -17,6 +17,7 @@ from pynicotine.gtkgui.widgets.filechooser import FileChooser
 from pynicotine.gtkgui.widgets.filechooser import FileChooserSave
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.sdlayout import cap_field
+from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -257,6 +258,7 @@ class WishesPage:
         self.search_now_button = self._create_icon_button("sd-search-symbolic", _("Search now"))
         self.search_now_button.connect("clicked", self.on_search_now)
         self.discard_button = Gtk.Button(label=_("Discard"))
+        with_icon(self.discard_button, "sd-dismiss-symbolic")  # D-521
         self.discard_button.connect("clicked", self.on_discard)
         self.remove_button = self._create_icon_button("sd-remove-symbolic", _("Remove wish"))
         self.remove_button.connect("clicked", self.on_remove)
@@ -289,6 +291,7 @@ class WishesPage:
         add_css_class(self.empty_text, "sd-empty-text")
         # No accent here: «Add» above already is the page's accent button (one per page, D-360)
         self.empty_button = Gtk.Button(label=_("Add your first wish"), halign=Gtk.Align.CENTER, margin_top=4)
+        with_icon(self.empty_button, "sd-add-symbolic")  # D-521
         add_css_class(self.empty_button, "sd-empty-button")
         self.empty_button.connect("clicked", lambda *_args: self.add_entry.grab_focus())
 
@@ -626,6 +629,7 @@ class WishesPage:
         self.sources_header.set_visible(bool(sources))
         self.search_now_button.set_visible(is_active)
         self.discard_button.set_label(_("Discard") if is_active else _("Look for it again"))
+        with_icon(self.discard_button, "sd-dismiss-symbolic" if is_active else "sd-retry-symbolic")
 
     def _create_source_row(self, query, source):
 
@@ -645,6 +649,8 @@ class WishesPage:
         add_css_class(queue, "sd-t2")
 
         button = Gtk.Button(label=_("Request access") if source.locked else _("Download"), valign=Gtk.Align.CENTER)
+        # D-521: as the same buttons of Discover
+        with_icon(button, "sd-lock-symbolic" if source.locked else "sd-arrow-download-symbolic")
         add_css_class(button, "sd-row-request" if source.locked else "sd-row-button")
         button.connect("clicked", self.on_download_source, query, source)
 

@@ -13,6 +13,7 @@ from gi.repository import Gtk
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.utils import human_duration_approx
 from pynicotine.utils import humanize
 
@@ -84,6 +85,7 @@ class ActivityBell:
         title = Gtk.Label(label=_("Activity"), xalign=0, hexpand=True)
         add_css_class(title, "sd-subtitle")
         self.read_button = Gtk.Button(label=_("Mark all as read"), valign=Gtk.Align.CENTER)
+        with_icon(self.read_button, "sd-checkmark-symbolic")  # D-521
         add_css_class(self.read_button, "flat")
         add_css_class(self.read_button, "sd-link")
         self.read_button.connect("clicked", self.on_mark_all_read)

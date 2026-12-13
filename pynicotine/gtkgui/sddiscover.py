@@ -22,6 +22,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
@@ -952,6 +953,7 @@ class DiscoverPage:
 
         if item["locked"]:
             button = Gtk.Button(label=_("Request access"), valign=Gtk.Align.CENTER)
+            with_icon(button, "sd-lock-symbolic")  # D-521
             add_css_class(button, "sd-row-request")
         else:
             content = Gtk.Box(spacing=6)
