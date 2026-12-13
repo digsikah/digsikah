@@ -19,6 +19,7 @@ from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
+from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdprofile import _artist_and_album_from_path
 from pynicotine.gtkgui.sdprofile import _bar
@@ -26,6 +27,8 @@ from pynicotine.gtkgui.sdprofile import _card
 from pynicotine.gtkgui.sdprofile import _clear
 from pynicotine.gtkgui.sdprofile import _get_database
 from pynicotine.gtkgui.sdprofile import _label
+from pynicotine.gtkgui.sdprofile import _section
+from pynicotine.gtkgui.sdprofile import long_text
 from pynicotine.gtkgui.sdprofile import get_own_top_artists
 from pynicotine.gtkgui.sdprofile import history_grid
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -199,12 +202,34 @@ class PersonProfileView:
         description, blocks = split_profile_text(description or "")
         city = (blocks.get("city") or [""])[0]
 
-        self.page_box.append(self._build_left(username, city))
-
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
+        left = self._build_left(username, city)
+        self.page_box.append(FixedColumn(left))
         folders = get_browsed_folders(username, self.users_view)
 
-        right.append(self._build_about(username, description))
+        # D-529: what they wrote goes in their card, under their picture, as in your own profile; the right column
+        # is what's between you two
+        left.append(Gtk.Separator(margin_top=4))
+        left.append(self._build_about(username, description))
+
+        if blocks.get("recommended"):
+            left.append(self._build_recommended(blocks["recommended"], folders))
+
+        if blocks.get("wishes"):
+            # Their «Looking for» (W-Perfils): maybe you have it
+            wishes_section = _section(_("They're looking for"))
+            wishes_section.append(_label(" · ".join(blocks["wishes"]), wrap=True))
+            wishes_section.append(_label(_("From their Wishes"), css_classes=("sd-t2", "sd-small")))
+            left.append(wishes_section)
+
+        if blocks.get("rules"):
+            rules_section = _section(_("Their rules"))
+
+            for rule in blocks["rules"]:
+                rules_section.append(_label(rule, css_classes=("sd-profile-rule",), wrap=True))
+
+            left.append(rules_section)
+
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
         right.append(self._build_only_for_you(username, person, database))
         right.append(self._build_between_you(username, database))
 
@@ -214,25 +239,6 @@ class PersonProfileView:
             right.append(wish_matches)
 
         right.append(self._build_artists(username))
-
-        if blocks.get("recommended"):
-            right.append(self._build_recommended(blocks["recommended"], folders))
-
-        if blocks.get("wishes"):
-            # Their «Looking for» (W-Perfils): maybe you have it
-            wishes_card = _card(_("They're looking for"))
-            wishes_card.append(_label(" · ".join(blocks["wishes"]), wrap=True))
-            wishes_card.append(_label(_("From their Wishes"), css_classes=("sd-t2", "sd-small")))
-            right.append(wishes_card)
-
-        if blocks.get("rules"):
-            rules_card = _card(_("Their rules"))
-
-            for rule in blocks["rules"]:
-                rules_card.append(_label(rule, css_classes=("sd-profile-rule",), wrap=True))
-
-            right.append(rules_card)
-
         right.append(self.users_view._build_relationship(username, database))  # pylint: disable=protected-access
         self.page_box.append(right)
 
@@ -385,12 +391,10 @@ class PersonProfileView:
 
     def _build_about(self, username, description):
 
-        card = _card(_("About me"))
+        card = _section(_("About me"))
 
         if description:
-            text = _label(description, wrap=True)
-            text.set_selectable(True)
-            card.append(text)
+            card.append(long_text(description, selectable=True))
         else:
             asked_at = self._asked_at.get(username)
             waiting = no_answer = False
@@ -567,7 +571,7 @@ class PersonProfileView:
     def _build_recommended(self, titles, folders):
         """D-490: the folders they recommend. With their list browsed, each one opens in Folders."""
 
-        card = _card(_("Albums they recommend"))
+        card = _section(_("Albums they recommend"))
 
         for title in titles:
             line = Gtk.Box(spacing=8)

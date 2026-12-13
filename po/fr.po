@@ -18684,3 +18684,11 @@ msgstr "Vos téléchargements mutuels"
 
 msgid "Their new folders"
 msgstr "Ses nouveaux dossiers"
+
+#: souldigger
+msgid "Show more"
+msgstr "Afficher plus"
+
+#: souldigger
+msgid "Show less"
+msgstr "Afficher moins"

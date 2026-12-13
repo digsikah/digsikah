@@ -16184,3 +16184,11 @@ msgstr "Zuen deskargak"
 
 msgid "Their new folders"
 msgstr "Bere karpeta berriak"
+
+#: souldigger
+msgid "Show more"
+msgstr "Erakutsi gehiago"
+
+#: souldigger
+msgid "Show less"
+msgstr "Erakutsi gutxiago"

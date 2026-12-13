@@ -113,3 +113,38 @@ def cap_field_width(widget, maximum=480):
     wrapper = FieldWidth(widget, maximum)
     parent.insert_child_after(wrapper, previous)
     return wrapper
+
+
+class FixedColumn(Gtk.Widget):
+    """A column as wide as its child's minimum (its size request), whatever the height of the page: a box of
+    columns measures each one's width for the page's height, and a column with long wrapped text then grew
+    wider to be shorter (D-529, the card on the left of the profiles)."""
+
+    __gtype_name__ = "SouldiggerFixedColumn"
+
+    def __init__(self, child):
+
+        super().__init__(hexpand=False, valign=Gtk.Align.START)
+        self.child = child
+        child.set_parent(self)
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
+
+    def do_measure(self, orientation, for_size):
+
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            minimum, _natural, _min_baseline, _nat_baseline = self.child.measure(orientation, -1)
+            return minimum, minimum, -1, -1
+
+        minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, for_size)
+        return minimum, natural, -1, -1
+
+    def do_size_allocate(self, width, height, baseline):
+        self.child.allocate(width, height, baseline, None)
+
+    def do_dispose(self):
+
+        if self.child is not None:
+            self.child.unparent()
+            self.child = None

@@ -15023,3 +15023,11 @@ msgstr "Users is now about the users on Soulseek. Each user you open is a tab, a
 #: souldigger
 msgid "A person's Folders show the last list you saw while they're offline, for 30 days."
 msgstr "A user's Folders show the last list you saw while they're offline, for 30 days."
+
+#: souldigger
+msgid "Show more"
+msgstr "Show more"
+
+#: souldigger
+msgid "Show less"
+msgstr "Show less"

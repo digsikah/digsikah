@@ -18563,3 +18563,11 @@ msgstr "I vostri download"
 
 msgid "Their new folders"
 msgstr "Le sue nuove cartelle"
+
+#: souldigger
+msgid "Show more"
+msgstr "Mostra di più"
+
+#: souldigger
+msgid "Show less"
+msgstr "Mostra di meno"

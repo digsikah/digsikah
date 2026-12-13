@@ -17737,3 +17737,11 @@ msgstr "Les vostres baixades"
 
 msgid "Their new folders"
 msgstr "Carpetes noves seves"
+
+#: souldigger
+msgid "Show more"
+msgstr "Mostra'n més"
+
+#: souldigger
+msgid "Show less"
+msgstr "Mostra'n menys"

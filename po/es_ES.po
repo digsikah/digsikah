@@ -18059,3 +18059,11 @@ msgstr "Vuestras descargas"
 
 msgid "Their new folders"
 msgstr "Sus carpetas nuevas"
+
+#: souldigger
+msgid "Show more"
+msgstr "Mostrar más"
+
+#: souldigger
+msgid "Show less"
+msgstr "Mostrar menos"
