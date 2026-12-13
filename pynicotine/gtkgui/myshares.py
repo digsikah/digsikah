@@ -302,7 +302,9 @@ class MyShares:
         add_folder_button.connect("clicked", self.on_add_folder)
         files_tools.append(add_folder_button)
 
-        preview_button = Gtk.Button(child=self._icon_and_label("sd-eye-symbolic", _("See it as…")))
+        # D-499: «See it as…» is hidden for now (Víctor: «it doesn't add much»). The code stays, parked, to
+        # check locks later: set it visible again to bring it back
+        preview_button = Gtk.Button(child=self._icon_and_label("sd-eye-symbolic", _("See it as…")), visible=False)
         preview_button.connect("clicked", self.on_preview_clicked)
         files_tools.append(preview_button)
         self.compact_labels += [(self.root_button, self.root_label),
