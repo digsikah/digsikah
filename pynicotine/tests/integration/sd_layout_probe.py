@@ -181,7 +181,10 @@ def main():
                     json.dump(results, file_handle)
                 os._exit(0)  # pylint: disable=protected-access
 
+            # As choosing the section in the tab bar: nothing to go back to, so no ← before the logo (D-480)
+            self.sd_chrome._navigating_by_tab = True  # pylint: disable=protected-access
             self.change_main_page(pages[index][1])
+            self.sd_chrome._navigating_by_tab = False  # pylint: disable=protected-access
             state["index"] += 1
             return True
 

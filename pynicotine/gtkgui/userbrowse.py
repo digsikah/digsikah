@@ -912,11 +912,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if users_view is None:
             return
 
-        own_toolbar = users_view.own_profile.toolbar_clamp
-
         if is_folders:
-            if own_toolbar.get_parent() is self.sd_header_extras:
-                own_toolbar.set_visible(False)
             return
 
         if subpage in {"history", "stats"} or self.sd_subpage_buttons.get("history") is not None:
@@ -924,9 +920,6 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             own_profile = users_view.own_profile
             own_profile.sd_in_tab = True
             self._sd_move(own_profile.widget, self.sd_profile_holder)
-            self._sd_move(own_toolbar, self.sd_header_extras)
-            own_toolbar.set_visible(True)
-            own_toolbar.set_hexpand(True)
             own_profile.show(subpage)
             return
 

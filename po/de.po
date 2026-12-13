@@ -15727,6 +15727,19 @@ msgstr "_Privilegien verschenken…"
 msgid "_Refresh Profile"
 msgstr "Profil _Aktualisieren"
 
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Esc"
+msgstr "Esc"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Alt+Left"
+msgstr "Alt+Links"
+
+#: pynicotine/gtkgui/sdchrome.py
+#, python-format
+msgid "Back to %s"
+msgstr "Zurück zu %s"
+
 #~ msgid "Browse other users' folders"
 #~ msgstr "Ordner anderer Benutzer durchsuchen"
 

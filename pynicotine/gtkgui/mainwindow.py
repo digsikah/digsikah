@@ -878,6 +878,10 @@ class MainWindow(Window):
     def on_switch_page(self, _notebook, page, _page_num):
         self.set_active_header_bar(page.id)
 
+        if getattr(self, "sd_chrome", None) is not None:
+            # D-480: remember where you were, to go back
+            self.sd_chrome.on_main_page_switched(page)
+
     def on_page_reordered(self, *_args):
 
         page_ids = []

@@ -276,8 +276,17 @@ class UsersView:
         self.window.userbrowse.sd_show_home()
         self._select_row(self.selected_username)
 
+    def _go_back_first(self):
+        """D-480: if you came from another section (a profile from the chat…), Esc takes you back there"""
+
+        chrome = getattr(self.window, "sd_chrome", None)
+        return chrome is not None and bool(chrome.back_stack) and chrome.go_back()
+
     def on_person_profile_escape(self, *_args):
-        self.hide_person_profile()
+
+        if not self._go_back_first():
+            self.hide_person_profile()
+
         return True
 
     def show_own_profile(self, page_id=None, switch_page=True):
@@ -291,7 +300,10 @@ class UsersView:
         self.window.userbrowse.sd_show_home()
 
     def on_own_profile_escape(self, *_args):
-        self.hide_own_profile()
+
+        if not self._go_back_first():
+            self.hide_own_profile()
+
         return True
 
     # The bar on top #

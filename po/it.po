@@ -15567,6 +15567,19 @@ msgstr "Re_gala privilegi…"
 msgid "_Refresh Profile"
 msgstr "_Aggiorna profilo"
 
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Esc"
+msgstr "Esc"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Alt+Left"
+msgstr "Alt+Sinistra"
+
+#: pynicotine/gtkgui/sdchrome.py
+#, python-format
+msgid "Back to %s"
+msgstr "Torna a %s"
+
 #~ msgid "Browse other users' folders"
 #~ msgstr "Sfoglia le cartelle di altri utenti"
 

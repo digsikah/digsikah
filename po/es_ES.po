@@ -15626,6 +15626,19 @@ msgstr "_Regalar privilegios…"
 msgid "_Refresh Profile"
 msgstr "_Actualizar el perfil"
 
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Esc"
+msgstr "Esc"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Alt+Left"
+msgstr "Alt+Izquierda"
+
+#: pynicotine/gtkgui/sdchrome.py
+#, python-format
+msgid "Back to %s"
+msgstr "Volver a %s"
+
 #~ msgid "Browse other users' folders"
 #~ msgstr "Explorar las carpetas de otros usuarios"
 

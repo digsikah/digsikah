@@ -16,6 +16,7 @@ changes pages (notifications, shortcuts, links) keeps working.
 """
 
 import os
+import sys
 
 from gi.repository import Gio
 from gi.repository import GLib
@@ -25,6 +26,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.transfers import TransferStatus
 from pynicotine.gtkgui.sdlayout import with_shortcut
+from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_dark_mode
@@ -270,8 +272,18 @@ class SouldiggerChrome:
         self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER,
                                       tooltip_text=_("Back"), visible=False)
         add_css_class(self.back_button, "sd-titlebar-back")
-        self.back_button.connect("clicked", lambda *_args: self.hide_settings())
+        self.back_button.connect("clicked", lambda *_args: self.go_back())
         self.header_bar.pack_start(self.back_button)
+
+        # D-480: one way back for the whole program. Each jump from one section to another (a profile from
+        # the chat, someone's folders from Search, a transfer from the bell…) is remembered; ← in the title
+        # bar, Alt+Left, Esc and the mouse's back button go back to where you were. Choosing a section in
+        # the tab bar yourself starts again, as nothing is «behind» it
+        self.back_stack = []
+        self._current_main_page = None
+        self._navigating_by_tab = False
+        self._going_back = False
+        self._install_back_shortcuts()
         self.header_bar.pack_start(brand)
         self.content_stack = None
 
@@ -293,7 +305,7 @@ class SouldiggerChrome:
             self.content_stack.add_named(settings_widget, name)
 
         self.content_stack.set_visible_child_name(name)
-        self.back_button.set_visible(True)
+        self.update_back_button()
         settings_widget.child_focus(Gtk.DirectionType.TAB_FORWARD)
 
     def hide_settings(self):
@@ -302,7 +314,125 @@ class SouldiggerChrome:
             return
 
         self.content_stack.set_visible_child_name("main")
-        self.back_button.set_visible(False)
+        self.update_back_button()
+
+    # Back (D-480) #
+
+    def _install_back_shortcuts(self):
+
+        window = self.window.widget
+
+        # In the bubble phase: whatever is under the focus answers first (a field's Esc, a menu, the folder
+        # history of Alt+Left in Folders), and only what nobody used goes back
+        controller = Gtk.ShortcutController(propagation_phase=Gtk.PropagationPhase.BUBBLE)
+
+        for accelerator, callback in (("<Alt>Left", self.on_back_shortcut), ("Escape", self.on_escape_back)):
+            controller.add_shortcut(Gtk.Shortcut(trigger=Gtk.ShortcutTrigger.parse_string(accelerator),
+                                                 action=Gtk.CallbackAction.new(callback)))
+
+        window.add_controller(controller)
+
+        # The back button of the mouse: 8 on Linux, 4 on Windows (GTK gives XBUTTON1 the number 4 there)
+        back_buttons = {8, 4} if sys.platform == "win32" else {8}
+        click = Gtk.GestureClick(button=0, propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        click.connect("pressed", self.on_mouse_back, back_buttons)
+        window.add_controller(click)
+
+    def _is_settings_visible(self):
+        return self.content_stack is not None and self.content_stack.get_visible_child_name() != "main"
+
+    def on_main_page_switched(self, page):
+
+        previous_page = self._current_main_page
+        self._current_main_page = page
+
+        if previous_page is None or previous_page is page:
+            return
+
+        if self._navigating_by_tab:
+            self.back_stack.clear()
+
+        elif not self._going_back:
+            tab = self.window.tabs.get(previous_page.id)
+            secondary_page = tab.get_current_page() if isinstance(tab, IconNotebook) else None
+            self.back_stack.append((previous_page, secondary_page))
+            del self.back_stack[:-20]
+
+        self.update_back_button()
+
+    def can_go_back(self):
+        return self._is_settings_visible() or bool(self.back_stack)
+
+    def go_back(self):
+
+        if self._is_settings_visible():
+            self.hide_settings()
+            return True
+
+        while self.back_stack:
+            page, secondary_page = self.back_stack.pop()
+
+            if not page.get_visible():
+                continue
+
+            self._going_back = True
+
+            try:
+                self.window.change_main_page(page)
+                tab = self.window.tabs.get(page.id)
+
+                if (secondary_page is not None and isinstance(tab, IconNotebook)
+                        and tab.page_num(secondary_page) >= 0):
+                    tab.set_current_page(secondary_page)
+            finally:
+                self._going_back = False
+
+            self.update_back_button()
+            return True
+
+        self.update_back_button()
+        return False
+
+    def update_back_button(self):
+
+        if self._is_settings_visible():
+            tooltip = with_shortcut(_("Back"), _("Esc"))
+
+        elif self.back_stack:
+            page = self.back_stack[-1][0]
+            group_id = self.group_of_page.get(page.id)
+            label = next((group[1] for group in self.GROUPS if group[0] == group_id), None)
+            text = (_("Back to %s") % label) if label else _("Back")
+            tooltip = with_shortcut(text, _("Alt+Left"))
+        else:
+            self.back_button.set_visible(False)
+            return
+
+        self.back_button.set_tooltip_text(tooltip)
+        self.back_button.set_visible(True)
+
+    def on_back_shortcut(self, *_args):
+        return self.go_back()
+
+    def on_escape_back(self, *_args):
+
+        if self._is_settings_visible():
+            # Settings and Help answer Esc themselves
+            return False
+
+        focus = self.window.widget.get_focus()
+
+        if isinstance(focus, (Gtk.Text, Gtk.TextView)) and focus.get_editable():
+            # Esc while you write doesn't take you away from what you're writing
+            return False
+
+        return self.go_back() if self.back_stack else False
+
+    def on_mouse_back(self, gesture, _num_press, _x, _y, back_buttons):
+
+        if gesture.get_current_button() in back_buttons and self.can_go_back():
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+            self.go_back()
 
     def show_header_bar(self):
 
@@ -718,7 +848,12 @@ class SouldiggerChrome:
         tab = self.window.tabs.get(page_id)
 
         if tab is not None:
-            self.window.change_main_page(tab.page)
+            self._navigating_by_tab = True
+
+            try:
+                self.window.change_main_page(tab.page)
+            finally:
+                self._navigating_by_tab = False
 
     def select_group_num(self, num):
         """Ctrl+1…6: the main tabs, in order."""

@@ -641,9 +641,11 @@ class OwnProfileView:
         maximum = self.CONTENT_WIDTH if self.page_id == "profile" else self.WIDE_CONTENT_WIDTH
 
         if self.sd_in_tab:
-            # In the row of the tab's sub-tabs (D-472): the controls stay at the right end
-            maximum = 100000
-            self.toolbar_clamp.start = True
+            # In a person's tab (D-472) the sub-tabs are the tab's own: the controls of History and Statistics
+            # (Uploads/Downloads, Period, Customize…) stay at the top of the page, in the same centred column
+            # as the cards they act on, not at the far right of the window (Víctor, 13-12). On Profile they
+            # have nothing to show
+            self.toolbar_clamp.set_visible(self.page_id != "profile")
 
         if self.toolbar_clamp.maximum != maximum:
             self.toolbar_clamp.maximum = maximum
