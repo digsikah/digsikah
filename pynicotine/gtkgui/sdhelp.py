@@ -493,6 +493,7 @@ class HelpDialog:
             # As the pages of Settings: 24 px after the sidebar, EDGE at the other sides (D-373)
             page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=EDGE, margin_bottom=EDGE,
                            margin_start=24, margin_end=EDGE)
+            add_css_class(page, "sd-help-page")  # text to read: Body, 14 px (D-535)
             page.append(_label(title, "sd-wizard-title"))
 
             if intro:

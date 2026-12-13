@@ -1237,6 +1237,9 @@ popover.sd-tour-popover > contents { padding: 16px 16px 12px 16px; }
 .sd-help-sidebar { border-right: 1px solid var(--sd-l1); }
 .sd-help-heading { font-weight: 600; font-size: var(--sd-fs-subtitle); color: var(--sd-t00); }
 .sd-help-item { padding: 8px 0; border-top: 1px solid var(--sd-l1); }
+/* D-535: l'Ajuda és text per llegir de seguit: Body (14), com Configuració, no la mida densa de les llistes.
+   Els títols de cada punt hi queden a Body Strong (14 semibold); el títol de pàgina i els de secció, com eren */
+.sd-help-page { font-size: var(--sd-fs-body); }
 .sd-help-key { font-family: monospace; color: var(--sd-t00); }
 textview.sd-report-text { border: 1px solid var(--sd-l1); border-radius: 4px; }
 
