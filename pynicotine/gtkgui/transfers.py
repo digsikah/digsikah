@@ -509,8 +509,8 @@ class Transfers:
 
         for button_data in buttons:
             if button_data is None:
-                separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
-                add_css_class(separator, "sd-tab-sep")
+                separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+                add_css_class(separator, "sd-bar-sep")
                 actions.append(separator)
                 continue
 
@@ -694,8 +694,8 @@ class Transfers:
         # the buttons: one line less (D-334)
         show_bar = Gtk.Box(spacing=8, margin_start=12, valign=Gtk.Align.CENTER)
         add_css_class(show_bar, "sd-show-bar")
-        separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
-        add_css_class(separator, "sd-tab-sep")
+        separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        add_css_class(separator, "sd-bar-sep")
         show_bar.append(separator)
 
         group = None

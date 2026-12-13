@@ -487,7 +487,7 @@ class PersonProfileView:
         num_albums = len({row["virtual_path"].rpartition("\\")[0] for row in done_down if row["virtual_path"]})
 
         figures = Gtk.FlowBox(homogeneous=True, min_children_per_line=1, max_children_per_line=2,
-                              column_spacing=24, row_spacing=8, selection_mode=Gtk.SelectionMode.NONE)
+                              column_spacing=48, row_spacing=8, selection_mode=Gtk.SelectionMode.NONE)
         add_css_class(figures, "sd-dashboard-halves")
 
         for title, value in (

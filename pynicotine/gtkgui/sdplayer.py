@@ -164,7 +164,8 @@ class MiniPlayer:
         self.volume_scale.connect("value-changed", self.on_volume_changed)
 
         separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER,
-                                  height_request=18, margin_start=8)
+                                  margin_start=8)
+        add_css_class(separator, "sd-bar-sep")
         add_css_class(separator, "sd-player-separator")
 
         open_label = (_("Open with the Windows player") if sys.platform == "win32"

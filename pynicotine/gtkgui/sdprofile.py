@@ -569,8 +569,8 @@ class OwnProfileView:
         toolbar.append(self.crumb_box)
         toolbar.append(Gtk.Box(hexpand=True))
 
-        self.summary_label = _label(css_classes=("sd-t2",), ellipsize=False)
-        toolbar.append(self.summary_label)
+        # No «N files uploaded · size» summary here: the tiles right below say the same, and with it the
+        # title was cut to «Esta…» and glued to the buttons (Víctor, 13-12: things that don't breathe)
 
         # D-385: «Customize» in sight (which cards, in what order), only on Statistics
         self.customize_button = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=_("Choose the cards to show"))
@@ -627,15 +627,7 @@ class OwnProfileView:
         for widget in (self.direction_box, self.period_label, self.period_box, self.stats_menu_button):
             widget.set_visible(not is_profile)
 
-        self.summary_label.set_visible(self.page_id == "stats" and self.data is not None)
         self.customize_button.set_visible(self.page_id == "stats")
-
-        if self.data is not None:
-            text = (ngettext("%(num)s file uploaded", "%(num)s files uploaded", self.data.num_files)
-                    if self.direction == "up" else
-                    ngettext("%(num)s file downloaded", "%(num)s files downloaded", self.data.num_files))
-            self.summary_label.set_label(
-                text % {"num": humanize(self.data.num_files)} + " · " + human_size(self.data.num_bytes))
 
     # Showing #
 

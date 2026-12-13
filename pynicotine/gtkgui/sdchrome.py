@@ -836,6 +836,7 @@ class SouldiggerChrome:
         # history and statistics, and changes your status. «My Profile» leaves the ··· menu.
         # D-467: apart from the tools, after a thin line, as the account in Windows apps
         account_separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        add_css_class(account_separator, "sd-bar-sep")
         add_css_class(account_separator, "sd-tabrow-separator")
         end_box.append(account_separator)
         end_box.append(self._create_me_button())
