@@ -1663,6 +1663,7 @@ class _OwnFolderWords:
 ROOM_STOP_WORDS = {"room", "rooms", "chat", "lovers", "lover", "mixes", "mix", "tunes", "friends", "club", "official",
                    "zone", "place", "world", "fans", "sala", "salon"}
 MIN_FOLDERS_FOR_ROOM = 3
+MIN_USERS_FOR_ROOM = 5  # D-541: a room of one or two users is practically empty
 
 
 class _OwnShareWords:
@@ -1696,9 +1697,10 @@ class _OwnShareWords:
 
 
 def rooms_like_your_shares(rooms, skip=()):
-    """D-538: rooms whose name is in what you share: at least half of the words of their name (leaving out «room»,
-    «lovers»…) are in the paths of at least MIN_FOLDERS_FOR_ROOM of your folders. rooms: [(users, name,
-    is_private)]. Returns [(name, word, number of folders)], the rooms with more of your folders first."""
+    """D-538, D-541: rooms with at least MIN_USERS_FOR_ROOM users whose name is in what you share: at least
+    half of the words of their name (leaving out «room», «lovers»…) are in the paths of at least
+    MIN_FOLDERS_FOR_ROOM of your folders; of names that differ only in capitals, the busiest one.
+    rooms: [(users, name, is_private)]. Returns [(name, word, number of folders)], more of your folders first."""
 
     counts = _OwnShareWords.get()
 
@@ -1706,10 +1708,14 @@ def rooms_like_your_shares(rooms, skip=()):
         return []
 
     found = []
+    seen = {name.lower() for name in skip}
 
-    for _users, room_name, _is_private in rooms:
-        if room_name in skip:
+    # The busiest first: of «Dance» and «dance», only the one with more users stays (D-541)
+    for users, room_name, _is_private in sorted(rooms, key=lambda item: -item[0]):
+        if users < MIN_USERS_FOR_ROOM or room_name.lower() in seen:
             continue
+
+        seen.add(room_name.lower())
 
         words = {word for word in _words(room_name) if word not in ROOM_STOP_WORDS and not word.isdigit()}
         matched = [(counts[word], word) for word in words if counts.get(word, 0) >= MIN_FOLDERS_FOR_ROOM]

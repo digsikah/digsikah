@@ -22,13 +22,8 @@ GLYPHS = {
     ".sd-person-avatar", ".sd-person-avatar.sd-person-avatar-small", ".sd-person-avatar.sd-person-avatar-large"
 }
 
-# The chat bubbles were being redone in their own thread when the ramp was set (13-12): to be moved to the
-# variables there (11 px is under the 12 px minimum of Windows 11). Remove each one once it's done.
-PENDING = {
-    ".sd-bubble-time", ".sd-bubble-automatic", ".sd-bubble-quote-name", ".sd-bubble-day", ".sd-bubble-note",
-    ".sd-bubble-away label", "label.sd-chat-tag", "label.sd-chat-intro-name", "label.sd-bubble-name",
-    "label.sd-bubble-event", "label.sd-room-card-name", ".sd-chat-arrow-count"
-}
+# D-540: the chat bubbles use the ramp too (they were pending when it was set)
+PENDING = set()
 
 
 def _rules():

@@ -2085,7 +2085,7 @@ button.sd-chat-arrow:hover {
   border-radius: 8px;
   background-color: var(--sd-accent);
   color: var(--sd-onA);
-  font-size: 12px;
+  font-size: var(--sd-fs-small);
   font-weight: 600;
 }
 
@@ -2335,9 +2335,9 @@ button.sd-me-item { padding: 6px 12px; border-radius: 4px; font-weight: normal; 
 .sd-bubble-text { color: var(--sd-t0); font-size: var(--sd-fs-list); }
 .sd-bubble-text link { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); }
 .sd-bubble-text link:hover { text-decoration: underline; }
-.sd-bubble-time { color: var(--sd-t2); font-size: 11px; margin-left: 10px; }
+.sd-bubble-time { color: var(--sd-t2); font-size: var(--sd-fs-small); margin-left: 10px; }
 .sd-bubble-own .sd-bubble-time { color: color-mix(in srgb, var(--sd-accent) 55%, var(--sd-t2)); }
-.sd-bubble-automatic { color: var(--sd-t2); font-size: 11px; font-style: italic; }
+.sd-bubble-automatic { color: var(--sd-t2); font-size: var(--sd-fs-small); font-style: italic; }
 .sd-bubble-quote {
     margin-bottom: 4px;
     padding: 4px 8px 5px 8px;
@@ -2345,20 +2345,20 @@ button.sd-me-item { padding: 6px 12px; border-radius: 4px; font-weight: normal; 
     background-color: color-mix(in srgb, var(--sd-t00) 6%, transparent);
     box-shadow: inset 3px 0 var(--sd-accent);
 }
-.sd-bubble-quote-name { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); font-size: 11px; font-weight: 600; }
+.sd-bubble-quote-name { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); font-size: var(--sd-fs-small); font-weight: 600; }
 .sd-bubble-quote-text { color: var(--sd-t2); font-size: var(--sd-fs-list); }
 .sd-bubble-day {
     margin: 14px 0 8px 0;
     padding: 2px 10px;
     border-radius: 10px;
-    font-size: 11px;
+    font-size: var(--sd-fs-small);
     font-weight: 600;
     color: var(--sd-t2);
     background-color: color-mix(in srgb, var(--sd-t00) 6%, transparent);
 }
-.sd-bubble-note { margin: 8px 0; color: var(--sd-t2); font-size: 11px; font-style: italic; }
+.sd-bubble-note { margin: 8px 0; color: var(--sd-t2); font-size: var(--sd-fs-small); font-style: italic; }
 .sd-bubble-away { margin: 10px 0 2px 0; }
-.sd-bubble-away label { color: var(--sd-accent); font-size: 11px; font-weight: 600; }
+.sd-bubble-away label { color: var(--sd-accent); font-size: var(--sd-fs-small); font-weight: 600; }
 .sd-bubble-away separator { min-height: 1px; background-color: color-mix(in srgb, var(--sd-accent) 45%, transparent); }
 
 /* D-516 (Víctor, 13-12, opció A): l'inici de Cerca, més amable. Columna centrada com Configuració, targetes
@@ -2433,7 +2433,7 @@ list.sd-inbox-list > row.sd-unread label.sd-inbox-time { color: color-mix(in srg
 label.sd-chat-tag {
     padding: 1px 8px;
     border-radius: 10px;
-    font-size: 11px;
+    font-size: var(--sd-fs-small);
     color: var(--sd-t2);
     background-color: color-mix(in srgb, var(--sd-t00) 7%, transparent);
 }
@@ -2479,7 +2479,7 @@ label.sd-chat-person-title { font-size: var(--sd-fs-list); font-weight: 600; col
 /* D-525, D-528: the user's card in a private chat, and the cards of folders between the messages */
 .sd-chat-person { padding: 0; }
 .sd-chat-person-content { padding: 4px 16px 20px 16px; }
-label.sd-chat-intro-name { font-size: 16px; font-weight: 600; color: var(--sd-t00); }
+label.sd-chat-intro-name { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 image.sd-chat-intro-icon { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); }
 button.sd-chat-intro-link { padding: 4px 6px; min-height: 0; border-radius: 4px; }
 .sd-bubble-transfer {
@@ -2502,7 +2502,7 @@ label.sd-bubble-transfer-subtitle { font-size: var(--sd-fs-list); color: var(--s
 image.sd-bubble-transfer-done { color: var(--sd-ok); }
 
 /* D-526: the rooms in bubbles, with each person's name in the colour of their picture */
-label.sd-bubble-name { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+label.sd-bubble-name { font-size: var(--sd-fs-small); font-weight: 600; margin-bottom: 2px; }
 .sd-person-name-colour-0 { color: color-mix(in srgb, #35a295 80%, var(--sd-t00)); }
 .sd-person-name-colour-1 { color: color-mix(in srgb, #ca8050 80%, var(--sd-t00)); }
 .sd-person-name-colour-2 { color: color-mix(in srgb, #8870d6 80%, var(--sd-t00)); }
@@ -2513,7 +2513,7 @@ label.sd-bubble-event {
     margin: 6px 0;
     padding: 3px 12px;
     border-radius: 12px;
-    font-size: 12px;
+    font-size: var(--sd-fs-small);
     background-color: color-mix(in srgb, var(--sd-accent) 14%, transparent);
 }
 
@@ -2531,7 +2531,7 @@ label.sd-bubble-event {
     background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }
-label.sd-room-card-name { font-size: 15px; font-weight: 600; color: var(--sd-t00); }
+label.sd-room-card-name { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 
 /* D-530: Overview · Profile · Folders beside a private chat; Users · Resources and someone's views in a room */
 .sd-room-views { margin: 0 12px 8px 12px; }
