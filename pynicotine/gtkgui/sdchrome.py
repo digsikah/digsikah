@@ -795,7 +795,10 @@ class SouldiggerChrome:
         header_texts.append(status_box)
         header_box.append(header_texts)
         self.me_header.set_child(header_box)
-        self.me_header.connect("clicked", self.on_me_header_clicked)
+        # The same way as History and Statistics, which open fine on Windows: the action, then the menu closes
+        # (PC test of 8b7d813: a click on the name only closed the menu)
+        self.me_header.set_action_name("app.sd-my-profile")
+        self.me_header.connect("clicked", lambda *_args: self.me_button.popdown())
 
         add_css_class(self.me_button, "sd-icon-button")
         add_css_class(self.me_button, "sd-me-button")
@@ -890,11 +893,6 @@ class SouldiggerChrome:
         add_css_class(button, "sd-me-item")
         button.connect("clicked", lambda *_args: self.me_button.popdown())
         return button
-
-    def on_me_header_clicked(self, *_args):
-
-        self.me_button.popdown()
-        self.on_show_own_page(None, None, "profile")
 
     def on_show_own_page(self, _action, _parameter, page_id):
 
@@ -1004,8 +1002,8 @@ class SouldiggerChrome:
         for tab in self.window.tabs.values():
             toolbar_content = next(iter(tab.toolbar), None)
 
-            if toolbar_content is not None and tab.toolbar in (self.window.search_toolbar,
-                                                              self.window.userbrowse_toolbar):
+            if toolbar_content is not None and tab.toolbar in (
+                    self.window.search_toolbar, self.window.userbrowse_toolbar):
                 # D-500: the bars of Search and Users are in the row of their tabs, which gives the air
                 # (search.py, userbrowse.py)
                 continue
