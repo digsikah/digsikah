@@ -843,6 +843,8 @@ button.sd-view-tab:checked {
 }
 .sd-chip image { -gtk-icon-size: 12px; }
 .sd-help-line { color: var(--sd-t2); }
+/* D-502: «ⓘ Com funcionen els candaus?» explains itself on hover or with the keyboard focus */
+.sd-help-line:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: 2px; border-radius: 4px; }
 /* As in the mockups: a dark square with the initial in the accent colour */
 .sd-avatar {
     min-width: 28px;
