@@ -13,7 +13,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 
 MAX_RECENT = 16
-CONTENT_WIDTH = 1000  # as Settings' cards (D-515)
+CONTENT_WIDTH = 1000  # as Settings' cards (D-516)
 MAX_FOUND = 5
 
 
@@ -62,7 +62,7 @@ class SearchHome:
                                       visible=True)
         self.widget = scrolled
 
-        # D-515 (Víctor, 13-12, option A): a column in the middle, as wide as Settings' cards, one card under the
+        # D-516 (Víctor, 13-12, option A): a column in the middle, as wide as Settings' cards, one card under the
         # other (it used to go from edge to edge and looked crude on a big screen)
         from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
 
@@ -126,7 +126,7 @@ class SearchHome:
         content.append(self.wishes_card)
 
         # How to search, in one line, as the ⓘ of the field
-        # D-515: small and grey, a hint and not a block
+        # D-516: small and grey, a hint and not a block
         tips = Gtk.Box(spacing=6)
         add_css_class(tips, "sd-search-home-tip")
         tips.append(Gtk.Image(icon_name="sd-info-symbolic", valign=Gtk.Align.START))
@@ -167,7 +167,7 @@ class SearchHome:
             add_css_class(chip, "sd-search-home-chip")
 
             search_button = Gtk.Button(tooltip_text=_("Search again"))
-            # D-515: a clock, as the recent searches of Windows' search; a soft ✕ that darkens on hover or focus
+            # D-516: a clock, as the recent searches of Windows' search; a soft ✕ that darkens on hover or focus
             search_content = Gtk.Box(spacing=6)
             search_content.append(Gtk.Image(icon_name="sd-history-symbolic"))
             search_content.append(_label(term))

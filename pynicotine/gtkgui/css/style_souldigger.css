@@ -2327,7 +2327,7 @@ button.sd-me-item { padding: 6px 12px; border-radius: 4px; font-weight: normal; 
 .sd-bubble-away label { color: var(--sd-accent); font-size: 11px; font-weight: 600; }
 .sd-bubble-away separator { min-height: 1px; background-color: color-mix(in srgb, var(--sd-accent) 45%, transparent); }
 
-/* D-515 (Víctor, 13-12, opció A): l'inici de Cerca, més amable. Columna centrada com Configuració, targetes
+/* D-516 (Víctor, 13-12, opció A): l'inici de Cerca, més amable. Columna centrada com Configuració, targetes
    suaus, xips arrodonits amb rellotge i ✕ suau que es marca en passar-hi, Desitjos amb estrella, el truc petit i gris */
 .sd-search-home { margin-top: 32px; }
 .sd-search-home > .sd-search-home-card {
