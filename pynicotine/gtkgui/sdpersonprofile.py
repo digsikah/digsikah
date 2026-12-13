@@ -32,41 +32,50 @@ from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
 
 
-def get_artist_counts(username):
-    """Files per artist in their list, if you've browsed it: the folder above each album."""
+def get_browsed_folders(username, users_view=None):
+    """{folder path: [file names]} of their list, if you've browsed it, or if Discover already asked for it
+    to compare it with yours (PC test of 8b7d813); None if not."""
 
     browsed_user = core.userbrowse.users.get(username) if core.userbrowse is not None else None
+    folders = {}
 
-    if browsed_user is None or not browsed_user.num_files:
+    if browsed_user is not None and browsed_user.num_files:
+        for shared_folders in (browsed_user.public_folders, browsed_user.private_folders):
+            for folder_path, files in shared_folders.items():
+                folders.setdefault(folder_path, []).extend(file_data.path for file_data in files)
+
+        return folders
+
+    discover_page = getattr(users_view, "discover_page", None)
+    library = discover_page.libraries.get(username) if discover_page is not None else None
+
+    if not library:
+        return None
+
+    for key in ("public", "private"):
+        for folder_path, files in library.get(key, ()):
+            folders.setdefault(folder_path, []).extend(file_data.path for file_data in files)
+
+    return folders or None
+
+
+def get_artist_counts(username, users_view=None):
+    """Files per artist in their list, if you've browsed it: the folder above each album."""
+
+    folders = get_browsed_folders(username, users_view)
+
+    if not folders:
         return None
 
     counts = Counter()
 
-    for folders in (browsed_user.public_folders, browsed_user.private_folders):
-        for folder_path, files in folders.items():
-            parts = [part for part in folder_path.split("\\") if part and not part.endswith(":")]
+    for folder_path, files in folders.items():
+        parts = [part for part in folder_path.split("\\") if part and not part.endswith(":")]
 
-            if len(parts) >= 2:
-                counts[parts[-2]] += len(files)
+        if len(parts) >= 2:
+            counts[parts[-2]] += len(files)
 
     return counts
-
-
-def get_browsed_folders(username):
-    """{folder path: [file names]} of their list, if you've browsed it; None if not."""
-
-    browsed_user = core.userbrowse.users.get(username) if core.userbrowse is not None else None
-
-    if browsed_user is None or not browsed_user.num_files:
-        return None
-
-    folders = {}
-
-    for shared_folders in (browsed_user.public_folders, browsed_user.private_folders):
-        for folder_path, files in shared_folders.items():
-            folders.setdefault(folder_path, []).extend(file_data.path for file_data in files)
-
-    return folders
 
 
 def find_folder_by_title(folders, title):
@@ -186,7 +195,7 @@ class PersonProfileView:
         self.page_box.append(self._build_left(username, city))
 
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
-        folders = get_browsed_folders(username)
+        folders = get_browsed_folders(username, self.users_view)
 
         right.append(self._build_about(username, description))
         right.append(self._build_only_for_you(username, person, database))
@@ -536,7 +545,7 @@ class PersonProfileView:
     def _build_artists(self, username):
 
         card = _card(_("Artists they share most"))
-        counts = get_artist_counts(username)
+        counts = get_artist_counts(username, self.users_view)
 
         if not counts:
             # Only from their list: we don't ask for it without you knowing. No «Browse» button: «Folders» is the
