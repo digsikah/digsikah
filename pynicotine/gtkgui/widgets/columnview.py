@@ -577,7 +577,12 @@ class ColumnTreeView:
             success, bounds = title.compute_bounds(header)
             next_success, next_bounds = next_title.compute_bounds(header)
 
-            if not success or not next_success or column.get_id() not in self._resizable_column_ids:
+            if (not success or not next_success or column.get_id() not in self._resizable_column_ids
+                    or not column.get_title()):
+                continue
+
+            if self._find_resize_payer(column) is None:
+                # Nothing on its right can give room: the line would push the last columns out of the view
                 continue
 
             # The line is drawn between two titles, which have margins: measure from the line itself, not
@@ -628,30 +633,20 @@ class ColumnTreeView:
         return widths
 
     def _find_resize_payer(self, resized_column):
-        """D-430: the list never gets wider than the view. The elastic column (File) gives or takes the space
-        of the dragged one; when the File column itself is dragged, the column on its right does."""
+        """The line follows the pointer, as in Windows: the column on its left grows, and the first column on its
+        right that can change size gives the same space (or takes it, when you drag to the left). So the list
+        never gets wider than the view (D-430) and the columns further right don't move (13-12: the elastic
+        File column used to pay, so the line stayed still and the column grew on the wrong side)."""
 
-        titles = self._get_visible_titles()
-        columns = [column for column, _title in titles]
-
-        if resized_column.get_expand():
-            index = columns.index(resized_column)
-
-            for column in columns[index + 1:]:
-                if column.get_id() in self._resizable_column_ids:
-                    return column
-
-            return None
-
-        expand_columns = [column for column in columns if column.get_expand() and column is not resized_column]
-
-        if not expand_columns:
-            return None
-
-        # The nearest elastic column on the left (File, before Size), otherwise the first one
+        columns = [column for column, _title in self._get_visible_titles()]
         index = columns.index(resized_column)
-        on_left = [column for column in expand_columns if columns.index(column) < index]
-        return on_left[-1] if on_left else expand_columns[0]
+
+        for column in columns[index + 1:]:
+            # Not the columns of a button or an icon (···, no title): they keep their size
+            if column.get_id() in self._resizable_column_ids and column.get_title():
+                return column
+
+        return None
 
     def on_resize_begin(self, gesture, start_x, _start_y):
 
