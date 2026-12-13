@@ -687,7 +687,7 @@
     <property name="input-hints">no-emoji</property>
     <property name="max-width-chars">45</property>
     <property name="placeholder-text" translatable="yes">Username…</property>
-    <property name="primary-icon-name">avatar-default-symbolic</property>
+    <property name="primary-icon-name">sd-person-symbolic</property>
     <property name="visible">True</property>
     <property name="width-chars">5</property>
     <signal name="activate" handler="on_get_shares"/>
@@ -834,7 +834,7 @@
     <property name="input-hints">no-emoji</property>
     <property name="max-width-chars">45</property>
     <property name="placeholder-text" translatable="yes">Username…</property>
-    <property name="primary-icon-name">avatar-default-symbolic</property>
+    <property name="primary-icon-name">sd-person-symbolic</property>
     <property name="visible">True</property>
     <property name="width-chars">5</property>
     <signal name="activate" handler="on_show_user_profile"/>
@@ -980,7 +980,7 @@
     <property name="input-hints">no-emoji</property>
     <property name="max-width-chars">40</property>
     <property name="placeholder-text" translatable="yes">Username…</property>
-    <property name="primary-icon-name">avatar-default-symbolic</property>
+    <property name="primary-icon-name">sd-person-symbolic</property>
     <property name="visible">True</property>
     <property name="width-chars">5</property>
     <signal name="activate" handler="on_get_private_chat"/>

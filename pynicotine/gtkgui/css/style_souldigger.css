@@ -1605,6 +1605,8 @@ label.sd-profile-tile-value.sd-profile-red { color: var(--sd-red); }
 .sd-status-dot.sd-status-away { background-color: var(--sd-away); }
 .sd-status-dot.sd-status-offline { background-color: var(--sd-t3); }
 .sd-status-dot.sd-status-error { background-color: var(--sd-red); }
+/* User status icons (tab chips, user lists): the same colours as the dots (D-203, D-358) */
+.user-status { -gtk-icon-palette: success var(--sd-ok), warning var(--sd-away), error var(--sd-t3); }
 levelbar.sd-profile-bar > trough { min-height: 4px; padding: 0; border: none; border-radius: 2px; background-color: var(--sd-l2); box-shadow: none; }
 levelbar.sd-profile-bar > trough > block { min-height: 4px; border: none; border-radius: 2px; box-shadow: none; }
 levelbar.sd-profile-bar > trough > block.filled { background-color: var(--sd-accent); }

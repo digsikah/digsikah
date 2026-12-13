@@ -484,8 +484,11 @@ class UserBrowses(IconNotebook):
 
         self.sd_stats_label.set_text(stats_text)
 
-        # Profile / Follow / Message, and «You downloaded 3 albums from them»
-        self.sd_header.set_visible(not is_own_list)
+        # Follow / Message, and «You downloaded 3 albums from them». On «Profile» the card already has
+        # Follow and Message, and «Between you two» what you downloaded: only on «Folders» (as D-413)
+        page = self.pages.get(username)
+        is_profile = page is not None and getattr(page, "sd_subpage", None) != "folders"
+        self.sd_header.set_visible(not is_own_list and not is_profile)
         database = None
 
         if core.souldigger is not None and core.souldigger.db is not None and core.souldigger.db.is_open:
@@ -1061,6 +1064,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             return
 
         self.sd_subpage = subpage
+        self.userbrowses.update_sd_header()
 
         if subpage == "folders" and self.username not in core.userbrowse.users:
             # Their folders are asked for only when you look at them: a profile alone doesn't need the whole list
