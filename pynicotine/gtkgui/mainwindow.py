@@ -323,7 +323,7 @@ class MainWindow(Window):
         self.set_last_session_tab()
         self.connect_tab_signals()
 
-        if GTK_API_VERSION >= 4 and SOULDIGGER_THEME_ENABLED and os.environ.get("SOULDIGGER_CHROME", "1") == "1":
+        if GTK_API_VERSION >= 4 and SOULDIGGER_THEME_ENABLED:
             # Souldigger: title bar, top tabs and toolbars as in the mockup (fase 4)
             from pynicotine.gtkgui.sdchrome import SouldiggerChrome
 
@@ -622,20 +622,8 @@ class MainWindow(Window):
     # Primary Menus #
 
     def set_up_menu(self):
-
-        menu = self.application.create_hamburger_menu()
-        menu.set_menu_button(self.header_menu)
-
-        if GTK_API_VERSION == 3:
-            return
-
-        # F10 shortcut to open menu
-        self.header_menu.set_primary(True)
-
-        # Ensure menu button always gets focus after closing menu (fixed in GTK 4.16)
-        if (GTK_API_VERSION, GTK_MINOR_VERSION) < (4, 16):
-            popover = self.header_menu.get_popover()
-            popover.connect("closed", lambda *_args: self.header_menu.grab_focus())
+        # Souldigger: no hamburger menu of Nicotine+; the title bar is SouldiggerChrome's (D-532)
+        return
 
     def on_menu(self, *_args):
         self.header_menu.set_active(not self.header_menu.get_active())
@@ -706,7 +694,8 @@ class MainWindow(Window):
 
         if not self.widget.get_show_menubar():
             self.widget.set_show_menubar(True)
-            self.header_menu.get_popover().set_visible(False)
+            if self.header_menu.get_popover() is not None:
+                self.header_menu.get_popover().set_visible(False)
 
             if GTK_API_VERSION == 3:
                 # Don't override builtin accelerator for menu bar

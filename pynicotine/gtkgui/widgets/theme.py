@@ -101,8 +101,8 @@ else:
         return None
 
 SOULDIGGER_CSS_PROVIDERS = []
-SOULDIGGER_THEME_ENABLED = (
-    (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20) and os.environ.get("SOULDIGGER_THEME", "1") == "1")
+# Always on: GTK 4.20 is required at startup (gtkgui/__init__.py, D-532)
+SOULDIGGER_THEME_ENABLED = (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20)
 SOULDIGGER_ACCENT_PROVIDER = Gtk.CssProvider()
 SOULDIGGER_CSS_PROVIDERS.append(SOULDIGGER_ACCENT_PROVIDER)
 _windows_accent_state = {"color": None, "timer_id": None}

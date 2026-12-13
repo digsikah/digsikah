@@ -8,8 +8,6 @@ import sys
 import threading
 
 from signal import SIGINT, SIGTERM, signal
-from threading import Thread
-from typing import BinaryIO
 from typing import TYPE_CHECKING
 
 import pynicotine
@@ -67,7 +65,7 @@ class Core:
     __slots__ = ("shares", "users", "network_filter", "statistics", "search", "downloads",
                  "uploads", "interests", "userbrowse", "userinfo", "buddies", "privatechat",
                  "chatrooms", "pluginhandler", "now_playing", "portmapper", "notifications",
-                 "port_checker", "update_checker", "accessrequests", "souldigger", "leechrules", "slowdown",
+                 "port_checker", "accessrequests", "souldigger", "leechrules", "slowdown",
                  "filechecker", "covers", "ownedfiles", "wishes", "activity", "privacy", "follownews",
                  "_network_thread", "cli_interface_address", "cli_listen_port", "cli_rescanning", "enabled_components")
 
@@ -90,7 +88,6 @@ class Core:
         self.portmapper: PortMapper | None = None
         self.notifications: Notifications | None = None
         self.port_checker: PortChecker | None = None
-        self.update_checker: UpdateChecker | None = None
         self.accessrequests: AccessRequests | None = None
         self.souldigger: Souldigger | None = None
         self.leechrules: LeechRules | None = None
@@ -116,7 +113,7 @@ class Core:
         if enabled_components is None:
             enabled_components = {
                 "error_handler", "signal_handler", "cli", "portmapper", "network_thread", "shares", "users",
-                "notifications", "network_filter", "now_playing", "statistics", "port_checker", "update_checker",
+                "notifications", "network_filter", "now_playing", "statistics", "port_checker",
                 "search", "downloads", "uploads", "interests", "userbrowse", "userinfo", "buddies",
                 "chatrooms", "privatechat", "pluginhandler", "accessrequests", "souldigger", "leechrules",
                 "slowdown", "filechecker", "ownedfiles", "wishes", "activity", "privacy", "follownews"
@@ -212,9 +209,6 @@ class Core:
         if "port_checker" in enabled_components:
             from pynicotine.portchecker import PortChecker
             self.port_checker = PortChecker()
-
-        if "update_checker" in enabled_components:
-            self.update_checker = UpdateChecker()
 
         if "search" in enabled_components:
             from pynicotine.search import Search
@@ -396,64 +390,6 @@ class Core:
 
         message.username = username
         events.emit("queue-network-message", message)
-
-
-class UpdateChecker:
-    __slots__ = ("_thread",)
-
-    def __init__(self):
-        self._thread: Thread | None = None
-
-    def check(self) -> None:
-
-        if self._thread is not None and self._thread.is_alive():
-            return
-
-        self._thread = Thread(target=self._check, name="UpdateChecker")
-        self._thread.start()
-
-    def _check(self) -> None:
-
-        try:
-            error_message = None
-            h_latest_version, latest_version = self.retrieve_latest_version()
-            current_version = self.create_integer_version(pynicotine.__version__)
-            is_outdated = (current_version < latest_version)
-
-        except Exception as error:
-            error_message = str(error)
-            h_latest_version = None
-            is_outdated = False
-
-        events.emit_main_thread("check-latest-version", h_latest_version, is_outdated, error_message)
-
-    @staticmethod
-    def create_integer_version(version: str) -> int:
-        major, minor, patch = version.split(".")[:3]
-        stable = 1
-
-        if "dev" in version or "rc" in version:
-            # Example: 2.0.1.dev1
-            # A dev version will be one less than a stable version
-            stable = 0
-
-        return (int(major) << 24) + (int(minor) << 16) + (int(patch.split("rc", 1)[0]) << 8) + stable
-
-    @classmethod
-    def retrieve_latest_version(cls) -> tuple[str, int]:
-
-        import json
-        from urllib.request import urlopen
-
-        response: BinaryIO
-        with urlopen("https://pypi.org/pypi/nicotine-plus/json", timeout=5) as response:
-            response_body = response.read().decode("utf-8", "replace")
-
-        data = json.loads(response_body)
-        h_latest_version: str = data["info"]["version"]
-        latest_version = cls.create_integer_version(h_latest_version)
-
-        return h_latest_version, latest_version
 
 
 core = Core()

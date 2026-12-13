@@ -18,7 +18,6 @@ __website_url__ = "https://github.com/kenjii91/nicotine-plus"
 __privileges_url__ = "https://www.slsknet.org/qtlogin.php?username=%s"
 __port_checker_url__ = "https://www.slsknet.org/porttest.php?port=%s"
 __issue_tracker_url__ = "https://github.com/kenjii91/nicotine-plus/issues"
-__translations_url__ = "https://nicotine-plus.org/doc/TRANSLATIONS"
 
 import sys
 
