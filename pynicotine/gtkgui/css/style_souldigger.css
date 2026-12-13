@@ -2233,11 +2233,17 @@ menubutton.sd-stat-row > button,
 
 /* D-476 (Víctor, 13-12, replaces the accent line of D-474): no line under the chosen piece. The piece keeps
    its raised look, but its grey is tinted with a soft, washed-out accent (the accent mixed into the grey of
-   the control, not the vivid accent), and its thin border takes a touch of it too */
+   the control, not the vivid accent), and its thin border takes a touch of it too. (13-12, Víctor: the option
+   selectors of Statistics kept the grey, as older rules with :not() or .sd-view-tab weighed more: they're
+   listed here too, so every segmented control has the same tint) */
 .sd-selector-bar > button.sd-view-tab:checked,
 .sd-selector-bar > button.sd-view-tab:checked:hover,
 .sd-segmented > button:checked,
-.sd-segmented > button:checked:hover {
+.sd-segmented > button:checked:hover,
+.sd-segmented > button.sd-view-tab:checked,
+.sd-segmented > button.sd-view-tab:checked:hover,
+.sd-segmented:not(.sd-selector-bar) > button:checked,
+.sd-segmented:not(.sd-selector-bar) > button:checked:hover {
     background-image: none;
     background-color: color-mix(in srgb, var(--sd-accent) 22%, var(--sd-ctl));
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--sd-accent) 30%, var(--sd-ctl-stroke)), 0 1px 2px rgba(0, 0, 0, 0.12);
