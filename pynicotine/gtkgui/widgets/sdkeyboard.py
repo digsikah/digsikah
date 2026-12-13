@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Keyboard and screen readers, the way Windows 11 does them (D-543).
+"""Keyboard and screen readers, the way Windows 11 does them (D-545).
 
 GTK has its own habits that Windows apps don't share. This puts the Windows ones everywhere, once, for
 every widget made after install():

@@ -1297,7 +1297,7 @@ class SouldiggerSettings:
         if control is not None:
             control.set_valign(Gtk.Align.CENTER)
             box.append(control)
-            # D-543: Narrator reads «Start with Windows, toggle switch, on», not a bare «toggle switch»
+            # D-545: Narrator reads «Start with Windows, toggle switch, on», not a bare «toggle switch»
             sdkeyboard.label_control(control, title, getattr(row, "subtitle_label", None))
 
         if row.sensitive is not None:
@@ -1436,7 +1436,7 @@ class SouldiggerSettings:
         minute_dropdown = Gtk.DropDown.new_from_strings([f"{value:02d}" for value in minute_values])
         minute_dropdown.set_selected(minute_values.index(minutes))
         minute_dropdown.update_property([Gtk.AccessibleProperty.LABEL], [_("Minute")])
-        # They keep «Hour» and «Minute» as their names; the row's title only describes them (D-543)
+        # They keep «Hour» and «Minute» as their names; the row's title only describes them (D-545)
         hour_dropdown.sd_named = minute_dropdown.sd_named = True
 
         def on_changed(*_args):
