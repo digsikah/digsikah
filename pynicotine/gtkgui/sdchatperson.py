@@ -139,6 +139,8 @@ class ChatPersonPane:
             group_button = group_button or button
 
         self.widget.append(bar)
+        self.mode_bar = bar
+        self.header = None
 
         self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         add_css_class(self.content, "sd-chat-person-content")
@@ -157,6 +159,36 @@ class ChatPersonPane:
         # when it's shown. Their folders go back to Users while you're not looking at this chat
         self.widget.connect("map", self.on_map)
         self.widget.connect("unmap", self.on_unmap)
+
+    def align_with_header(self, header):
+        """D-544: the bar stays in this card (it changes only this card), at the height of the conversation's
+        header beside it (the user's name), so both cards start on the same line."""
+
+        self.header = header
+        self.widget.add_tick_callback(self._align_bar)
+
+    def _align_bar(self, *_args):
+
+        from pynicotine.gtkgui.widgets.theme import set_margin_unscaled  # pylint: disable=import-outside-toplevel
+
+        header = self.header
+        bar = self.mode_bar
+
+        if header is None or not header.get_mapped() or not bar.get_mapped():
+            return True
+
+        found, bounds = header.compute_bounds(self.widget)
+        bar_height = bar.get_height()
+
+        if not found or bar_height <= 0:
+            return True
+
+        margin_top = max(0, round(bounds.get_y() + (bounds.get_height() - bar_height) / 2))
+
+        if margin_top != bar.get_margin_top():
+            set_margin_unscaled(bar, "top", margin_top)
+
+        return True
 
     # Overview · Profile · Folders #
 

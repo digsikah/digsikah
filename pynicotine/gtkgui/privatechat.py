@@ -549,6 +549,7 @@ class PrivateChat:
         from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
 
         self.sd_person_pane = ChatPersonPane(self.window, self.username)
+        self.sd_person_pane.align_with_header(header)
         self.container.append(self.sd_person_pane.widget)
 
         # The conversation's natural width, which doesn't set a minimum: in a narrower window it shrinks first
