@@ -580,7 +580,7 @@ class UserPopupMenu(PopupMenu):
             self.add_items(("#" + _("Message"), self.on_send_message))
 
         if self.tab_name != "userbrowse":
-            self.add_items(("#" + _("Browse files"), self.on_browse_user))
+            self.add_items(("#" + _("Folders"), self.on_browse_user))  # D-523: as the tab it opens
 
         self.add_items(
             ("#" + _("Follow"), self.on_toggle_follow),

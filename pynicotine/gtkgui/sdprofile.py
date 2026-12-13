@@ -1764,7 +1764,7 @@ class OwnProfileView:
         menu.append(_("Add to Wishes"), Gio.Action.print_detailed_name("sdstats.wish", GLib.Variant("s", term)))
 
         for username in list(users)[:3]:
-            label = (_("View %s's profile") if is_up else _("Browse %s")) % username
+            label = (_("View %s's profile") if is_up else _("View %s's folders")) % username
             action = "sdstats.profile" if is_up else "sdstats.browse"
             menu.append(label, Gio.Action.print_detailed_name(action, GLib.Variant("s", username)))
 

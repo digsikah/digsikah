@@ -98,7 +98,7 @@ class CommandPalette:
             (_("Open the downloads folder"), "sd-folder-symbolic", None, "", chrome.on_open_downloads_folder),
             (_("Go to %s") % _("Wishes"), "sd-star-symbolic", "Ctrl+Shift+W", "", self.window.search.show_wishes),
             # D-498: your own pages, the same as the avatar's menu
-            (_("Go to %s") % _("My profile"), "sd-person-symbolic", None, "",
+            (_("Go to your profile"), "sd-person-symbolic", None, "",
              lambda: chrome.on_show_own_page(None, None, "profile")),
             (_("Go to %s") % _("History"), "sd-history-symbolic", None, _("Downloads") + " " + _("Uploads"),
              lambda: chrome.on_show_own_page(None, None, "history")),

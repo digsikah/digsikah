@@ -350,7 +350,7 @@ class PersonProfileView:
         grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True, margin_top=8)
 
         # Browse is the main action here (one accent button per page, D-360)
-        browse = users_view._icon_and_label("sd-browse-symbolic", _("Browse"))  # pylint: disable=protected-access
+        browse = users_view._icon_and_label("sd-browse-symbolic", _("Folders"))  # pylint: disable=protected-access
         browse_button = Gtk.Button(child=browse)
         add_css_class(browse_button, "suggested-action")
         browse_button.connect("clicked", users_view.on_browse, username)

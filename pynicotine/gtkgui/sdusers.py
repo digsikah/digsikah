@@ -898,7 +898,7 @@ class UsersView:
         add_css_class(actions, "sd-row-actions")
 
         for icon_name, tooltip_text, callback in (
-            ("sd-browse-symbolic", _("Browse"), self.on_browse),
+            ("sd-browse-symbolic", _("Folders"), self.on_browse),  # D-523: as the tab it opens
             ("sd-chat-symbolic", _("Message"), self.on_message)
         ):
             button = Gtk.Button(icon_name=icon_name, tooltip_text=tooltip_text, valign=Gtk.Align.CENTER)
