@@ -208,7 +208,6 @@ class UsersView:
         from pynicotine.gtkgui.sdprofile import OwnProfileView
         self.own_profile = OwnProfileView(self)
         Accelerator("Escape", self.own_profile.widget, self.on_own_profile_escape)
-        self.own_profile.back_button.set_visible(False)
 
         self.widget = self.people_widget
 
@@ -300,6 +299,7 @@ class UsersView:
             return
 
         self.own_profile.sd_in_tab = False
+        chrome.settings_back_handlers["own-profile"] = self.own_profile.go_back
         chrome.show_settings(self.own_profile.widget, name="own-profile")
         self.own_profile.show(page_id or "profile")
 
@@ -311,7 +311,10 @@ class UsersView:
             chrome.hide_settings()
 
     def on_own_profile_escape(self, *_args):
-        self.hide_own_profile()
+
+        if not self.own_profile.go_back():
+            self.hide_own_profile()
+
         return True
 
     # The bar on top #
