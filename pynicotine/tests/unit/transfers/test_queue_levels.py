@@ -31,6 +31,8 @@ class QueueLevelsTest(TestCase):
             "users", "pluginhandler", "shares", "statistics", "uploads", "buddies", "souldigger"}
         )
         core.start()
+        # The file database core.start() opened must be closed first, or Windows can't delete the folder
+        core.souldigger.db.close()
         core.souldigger.db = SouldiggerDatabase(":memory:")
         core.souldigger.db.open()
         database = core.souldigger.db
