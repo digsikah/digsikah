@@ -2527,3 +2527,8 @@ button.sd-room-resource-button { padding: 0; border-radius: 6px; }
 button.sd-room-resource-button:hover .sd-room-resource { background-color: var(--sd-hover); }
 .sd-room-member-bar { margin: 0 16px 4px 8px; }
 .sd-room-member > stack { margin: 0 0 4px 0; }
+
+/* D-538: the rooms while you're in none */
+.sd-room-directory { padding: 20px 24px 24px 24px; }
+flowboxchild.sd-room-tile-child { padding: 0; }
+flowboxchild.sd-room-tile-child:hover, flowboxchild.sd-room-tile-child:focus { background: none; }

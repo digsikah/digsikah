@@ -314,6 +314,7 @@ class Config:
                 "nicotine_room_removed": False,
                 "stats_curious_hidden": False,
                 "likes_names": {},  # «Parov Stelar» for «parov stelar»: the server keeps likes in lower case
+                "room_history": {},  # D-538: room name: [last time you were there, last user, last message]
                 "follow_news": True,  # D-381, D-387: once a day, the new folders of the people you follow
                 "users_news_folded": False,  # D-381: the news block at the top of Users, folded
                 "sound_pack": "",  # D-427: "windows", "retro" or "none"; empty: from the old «Sounds» switch

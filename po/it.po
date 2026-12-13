@@ -18601,3 +18601,34 @@ msgstr "Mostra di più"
 #: souldigger
 msgid "Show less"
 msgstr "Mostra di meno"
+
+msgid "Join"
+msgstr "Entra"
+
+msgid "Find a room"
+msgstr "Trova un canale"
+
+msgid "Your rooms"
+msgstr "I tuoi canali"
+
+msgid "Like what you share"
+msgstr "Simili a ciò che condividi"
+
+msgid "Busiest right now"
+msgstr "I più animati ora"
+
+#, python-format
+msgid "You were there %s"
+msgstr "Ci sei stato %s"
+
+#, python-format
+msgid "%s room open now"
+msgid_plural "%s rooms open now"
+msgstr[0] "%s canale aperto ora"
+msgstr[1] "%s canali aperti ora"
+
+#, python-format
+msgid "You have %(num)s folder with “%(word)s”"
+msgid_plural "You have %(num)s folders with “%(word)s”"
+msgstr[0] "Hai %(num)s cartella con «%(word)s»"
+msgstr[1] "Hai %(num)s cartelle con «%(word)s»"
