@@ -15849,3 +15849,87 @@ msgstr "Ezkerrean, zure egoera: egin klik aldatzeko. Ondoan, zenbat fitxategi pa
 
 msgid "You can take it again whenever you want from Help (F1)."
 msgstr "Nahi duzunean egin dezakezu berriro Laguntzatik (F1)."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They're looking for"
+msgstr "Bilatzen du"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "From their Wishes"
+msgstr "Haren Nahi-zerrendatik"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Last seen %s"
+msgstr "Azkenekoz ikusia: %s"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "The country comes from their address. With a VPN it may be another one."
+msgstr "Herrialdea bere helbidetik dator. VPN batekin beste bat izan daiteke."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Things you're looking for"
+msgstr "Bilatzen dituzun gauzak ditu"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They have %(num)s thing from your Wishes."
+msgid_plural "They have %(num)s things from your Wishes."
+msgstr[0] "Zure Nahi-zerrendako gauza %(num)s du."
+msgstr[1] "Zure Nahi-zerrendako %(num)s gauza ditu."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "%(num)s folder"
+msgid_plural "%(num)s folders"
+msgstr[0] "Karpeta %(num)s"
+msgstr[1] "%(num)s karpeta"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Albums they recommend"
+msgstr "Gomendatzen dituen diskoak"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Open their Folders to find it"
+msgstr "Ireki haren Karpetak aurkitzeko"
+
+#: pynicotine/sdprofiletext.py
+msgid "Where I live"
+msgstr "Non bizi naizen"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your city, if you want others to know it. Your country is shown anyway, from your address."
+msgstr "Zure hiria, besteek jakitea nahi baduzu. Herrialdea hala ere agertzen da, zure helbidetik."
+
+#: pynicotine/sdprofiletext.py
+msgid "Albums I recommend"
+msgstr "Gomendatzen ditudan diskoak"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Up to five of your shared folders, to show others where to start."
+msgstr "Zure partekatutako karpetetatik bost gehienez, besteek nondik hasi jakin dezaten."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Remove from the profile"
+msgstr "Kendu profiletik"
+
+#: pynicotine/sdprofiletext.py
+msgid "Looking for"
+msgstr "Bilatzen dut"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your Wishes show up here, so others know what you're after."
+msgstr "Hemen agertzen dira zure Nahiak, besteek zer bilatzen duzun jakin dezaten."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "From your Wishes"
+msgstr "Zure Nahi-zerrendatik"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Others see it under your name. Leave it empty to show only your country."
+msgstr "Besteek zure izenaren azpian ikusten dute. Utzi hutsik herrialdea bakarrik ager dadin."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "This folder isn't shared"
+msgstr "Karpeta hau ez dago partekatuta"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Choose a folder inside your shared folders: others can only open what you share."
+msgstr "Aukeratu zure partekatutako karpeten barruko karpeta bat: besteek partekatzen duzuna bakarrik ireki dezakete."

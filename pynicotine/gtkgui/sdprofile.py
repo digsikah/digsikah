@@ -742,7 +742,15 @@ class OwnProfileView:
         left.append(name_row)
 
         status_text = {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
-        left.append(_label(status_text, css_classes=("sd-t2",)))
+
+        from pynicotine.sdprofiletext import get_city  # pylint: disable=import-outside-toplevel
+        city = get_city()
+
+        if city:
+            # «Barcelona · Online now», as in W-Perfils (D-507)
+            status_text = f"{city} · {status_text}"
+
+        left.append(_label(status_text, css_classes=("sd-t2",), wrap=True))
 
         database = _get_database()
         first_start = database.get_meta("first_start_at") if database is not None else None
@@ -826,7 +834,19 @@ class OwnProfileView:
     def _build_text_blocks(self, right):
 
         # «My Rules» and other sections travel inside the same text, each with who sees it (D-341)
-        from pynicotine.sdprofiletext import get_rules, get_sections
+        from pynicotine.sdprofiletext import get_city, get_rules, get_sections
+
+        # D-507: where you live, empty by default; the country isn't written, others see it from your address
+        city = get_city()
+        city_card = self._text_block_card(
+            _("Where I live"), "profile_city_visible", self.on_edit_city, is_empty=not city,
+            example=_("Your city, if you want others to know it. Your country is shown anyway, from your "
+                      "address."))
+
+        if city:
+            city_card.append(_label(city, wrap=True))
+
+        right.append(city_card)
 
         rules = get_rules()
         rules_card = self._text_block_card(
@@ -838,6 +858,8 @@ class OwnProfileView:
             rules_card.append(_label(rule, css_classes=("sd-profile-rule",), wrap=True))
 
         right.append(rules_card)
+        right.append(self._build_recommended())
+        right.append(self._build_wishes())
 
         sections = get_sections()
         sections_card = self._text_block_card(
@@ -857,6 +879,49 @@ class OwnProfileView:
 
         right.append(sections_card)
 
+    def _build_recommended(self):
+        """D-490: up to five of your folders, the way Bandcamp fans pick records."""
+
+        from pynicotine.sdprofiletext import MAX_RECOMMENDED, get_recommended  # pylint: disable=import-outside-toplevel
+
+        recommended = get_recommended()
+        card = self._text_block_card(
+            _("Albums I recommend"), "profile_recommended_visible", self.on_add_recommended, is_empty=True,
+            example=_("Up to five of your shared folders, to show others where to start."),
+            show_button=len(recommended) < MAX_RECOMMENDED)
+
+        for folder_path, title in recommended:
+            row = Gtk.Box(spacing=8)
+            row.append(Gtk.Image(icon_name="sd-folder-symbolic"))
+            row.append(_label(title, hexpand=True))
+            row.set_tooltip_text(folder_path)
+            remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Remove from the profile"),
+                                       valign=Gtk.Align.CENTER)
+            add_css_class(remove_button, "flat")
+            add_css_class(remove_button, "sd-icon-button")
+            remove_button.connect("clicked", self.on_remove_recommended, folder_path)
+            row.append(remove_button)
+            card.append(row)
+
+        return card
+
+    def _build_wishes(self):
+        """«Looking for» (D-100, W-Perfils): your open Wishes. Only you see it, unless you say otherwise."""
+
+        from pynicotine.sdprofiletext import get_profile_wishes  # pylint: disable=import-outside-toplevel
+
+        wishes = get_profile_wishes()
+        card = self._text_block_card(
+            _("Looking for"), "profile_wishes_visible", self.on_open_wishes, is_empty=not wishes,
+            example=_("Your Wishes show up here, so others know what you're after."),
+            button=(_("Open Wishes"), "sd-star-symbolic"))
+
+        if wishes:
+            card.append(_label(" · ".join(wishes), wrap=True))
+            card.append(_label(_("From your Wishes"), css_classes=("sd-t2", "sd-small")))
+
+        return card
+
     VISIBILITY_CHOICES = (
         ("everyone", "sd-globe-symbolic"),
         ("following", "sd-person-symbolic"),
@@ -867,7 +932,8 @@ class OwnProfileView:
     def _visibility_text(value):
         return {"everyone": _("Everyone"), "following": _("People I follow"), "nobody": _("Only me")}[value]
 
-    def _text_block_card(self, title, visibility_key, edit_callback, is_empty=False, example=None):
+    def _text_block_card(self, title, visibility_key, edit_callback, is_empty=False, example=None,
+                         show_button=True, button=None):
         """A block of the profile text. Empty, it's a single line with «Add…» (D-346); who sees it is a small
         icon that only says it in words when it isn't «Everyone»."""
 
@@ -878,7 +944,14 @@ class OwnProfileView:
         if visibility_key is not None:
             header.append(self._visibility_button(visibility_key))
 
-        if is_empty:
+        if not show_button:
+            card.append(header)
+            return card
+
+        if button is not None:
+            label, icon_name = button
+            button = Gtk.Button(child=self._icon_and_label(icon_name, label), tooltip_text=example)
+        elif is_empty:
             button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("Add…")), tooltip_text=example)
         else:
             button = Gtk.Button(child=self._icon_and_label("sd-edit-symbolic", _("Edit")))
@@ -977,6 +1050,80 @@ class OwnProfileView:
         config.sections["souldigger"]["profile_sections"] = sections
         config.write_configuration()
         self.refresh()
+
+    def on_edit_city(self, *_args):
+
+        from pynicotine.gtkgui.widgets.dialogs import EntryDialog  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdprofiletext import get_city  # pylint: disable=import-outside-toplevel
+
+        EntryDialog(
+            application=self.users_view.window.application,
+            title=_("Where I live"),
+            message=_("Others see it under your name. Leave it empty to show only your country."),
+            default=get_city(),
+            action_button_label=_("_Save"),
+            callback=self.on_city_saved
+        ).present()
+
+    def on_city_saved(self, dialog, *_args):
+
+        config.sections["souldigger"]["profile_city"] = " ".join(dialog.get_entry_value().split())[:60]
+        config.write_configuration()
+        self.refresh()
+
+    def on_add_recommended(self, *_args):
+
+        from pynicotine.gtkgui.widgets.filechooser import FolderChooser  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdprofiletext import get_shared_folder_roots  # pylint: disable=import-outside-toplevel
+
+        roots = get_shared_folder_roots()
+        FolderChooser(
+            application=self.users_view.window.application,
+            title=_("Albums I recommend"),
+            initial_folder=roots[0] if roots else None,
+            callback=self.on_recommended_folder_selected
+        ).present()
+
+    def on_recommended_folder_selected(self, folder_path, _data):
+
+        from pynicotine.sdprofiletext import MAX_RECOMMENDED  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdprofiletext import is_inside_shares  # pylint: disable=import-outside-toplevel
+
+        if not folder_path:
+            return
+
+        if not is_inside_shares(folder_path):
+            from pynicotine.gtkgui.widgets.dialogs import MessageDialog  # pylint: disable=import-outside-toplevel
+
+            MessageDialog(
+                application=self.users_view.window.application,
+                title=_("This folder isn't shared"),
+                message=_("Choose a folder inside your shared folders: others can only open what you share.")
+            ).present()
+            return
+
+        folders = config.sections["souldigger"]["profile_recommended"]
+        folder_path = os.path.normpath(folder_path)
+
+        if folder_path not in folders and len(folders) < MAX_RECOMMENDED:
+            folders.append(folder_path)
+            config.write_configuration()
+
+        self.refresh()
+
+    def on_remove_recommended(self, _button, folder_path):
+
+        folders = config.sections["souldigger"]["profile_recommended"]
+
+        if folder_path in folders:
+            folders.remove(folder_path)
+            config.write_configuration()
+
+        self.refresh()
+
+    def on_open_wishes(self, *_args):
+        self.users_view.hide_own_profile()
+        self.users_view.window.search.show_wishes()
 
     @staticmethod
     def _icon_and_label(icon_name, text):
