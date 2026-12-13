@@ -63,6 +63,8 @@ class SouldiggerChrome:
         self.current_page_id = None
         self._updating = False
         self.me_menu = self.me_button = self.me_initial = self.me_dot = None  # your profile icon (D-358)
+        self.me_header = self.me_header_initial = self.me_header_name = None  # the account card (D-494)
+        self.me_header_dot = self.me_header_status = None
 
         for group_id, _label, _icon, page_ids, _sub_labels in self.GROUPS:
             self.last_page_of_group[group_id] = page_ids[0]
@@ -758,12 +760,35 @@ class SouldiggerChrome:
             action.connect("activate", self.on_show_own_page, page_id)
             application.add_action(action)
 
-        # The name line of the menu, greyed out (app.disabled has a shortcut of its own)
-        application.add_action(Gio.SimpleAction(name="sd-me-header", enabled=False))
-
         self.me_menu = Gio.Menu()
         self.me_button = Gtk.MenuButton(menu_model=self.me_menu, valign=Gtk.Align.CENTER,
                                         tooltip_text=_("My profile"))
+
+        # D-494: the account card on top of the menu, as in Windows 11's Start menu and PowerToys: your initial,
+        # your name and your status with its dot. It isn't greyed out: a click opens your profile
+        self.me_header = Gtk.Button(hexpand=True)
+        add_css_class(self.me_header, "flat")
+        add_css_class(self.me_header, "sd-me-header")
+        header_box = Gtk.Box(spacing=12)
+        self.me_header_initial = Gtk.Label(xalign=0.5, valign=Gtk.Align.CENTER)
+        add_css_class(self.me_header_initial, "sd-me-header-initial")
+        header_box.append(self.me_header_initial)
+        header_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        self.me_header_name = Gtk.Label(xalign=0, ellipsize=3)  # Pango.EllipsizeMode.END
+        add_css_class(self.me_header_name, "sd-me-header-name")
+        header_texts.append(self.me_header_name)
+        status_box = Gtk.Box(spacing=6)
+        self.me_header_dot = Gtk.Box(valign=Gtk.Align.CENTER)
+        add_css_class(self.me_header_dot, "sd-dot")
+        status_box.append(self.me_header_dot)
+        self.me_header_status = Gtk.Label(xalign=0)
+        add_css_class(self.me_header_status, "sd-t2")
+        status_box.append(self.me_header_status)
+        header_texts.append(status_box)
+        header_box.append(header_texts)
+        self.me_header.set_child(header_box)
+        self.me_header.connect("clicked", self.on_me_header_clicked)
+
         add_css_class(self.me_button, "sd-icon-button")
         add_css_class(self.me_button, "sd-me-button")
 
@@ -804,14 +829,26 @@ class SouldiggerChrome:
         status_text = {UserStatus.ONLINE: _("Connected"), UserStatus.AWAY: _("Away")}.get(status, _("Disconnected"))
         self.me_button.set_tooltip_text(f"{username} · {status_text}" if username else _("My profile"))
 
-        # Your name and status on top, then your pages, then the status you can change to
+        # Your account on top (it opens your profile), then your other pages, then the status you can change to
+        self.me_header_initial.set_text(username[:1].upper() or "?")
+        self.me_header_name.set_text(username or _("My profile"))
+        self.me_header_status.set_text(status_text)
+        self.me_header.set_tooltip_text(_("My profile"))
+
+        for css_class in ("sd-online", "sd-absent", "sd-offline"):
+            remove_css_class(self.me_header_dot, css_class)
+
+        add_css_class(self.me_header_dot, {UserStatus.ONLINE: "sd-online", UserStatus.AWAY: "sd-absent"}.get(
+            status, "sd-offline"))
+
         self.me_menu.remove_all()
         header = Gio.Menu()
-        header.append(f"{username} · {status_text}" if username else status_text, "app.sd-me-header")
+        header_item = Gio.MenuItem()
+        header_item.set_attribute_value("custom", GLib.Variant.new_string("sd-me-header"))
+        header.append_item(header_item)
         self.me_menu.append_section(None, header)
 
         pages = Gio.Menu()
-        pages.append(_("My profile"), "app.sd-my-profile")
         pages.append(_("History"), "app.sd-my-history")
         pages.append(_("Statistics"), "app.sd-my-stats")
         self.me_menu.append_section(None, pages)
@@ -826,6 +863,20 @@ class SouldiggerChrome:
             status_section.append(_("Disconnect"), "app.disconnect")
 
         self.me_menu.append_section(None, status_section)
+
+        popover = self.me_button.get_popover()
+
+        if isinstance(popover, Gtk.PopoverMenu):
+            # A new model forgets the custom widgets: give it the account card again
+            if self.me_header.get_parent() is not None:
+                self.me_header.unparent()
+
+            popover.add_child(self.me_header, "sd-me-header")
+
+    def on_me_header_clicked(self, *_args):
+
+        self.me_button.popdown()
+        self.on_show_own_page(None, None, "profile")
 
     def on_show_own_page(self, _action, _parameter, page_id):
 
