@@ -73,6 +73,13 @@ class SearchResultFile:
     is_downloading: bool = False
 
 
+def _shows_locked_results():
+    """Souldigger always shows locked results, with «Request access» (W-Cerca, D-484). There's no option for it in
+    Souldigger's settings, so a value left in the config (False is Nicotine+'s default) mustn't hide them (PC test
+    of 6f7a125: Víctor never saw a locked result)."""
+    return SOULDIGGER_THEME_ENABLED or config.sections["searches"]["private_search_results"]
+
+
 class Searches(IconNotebook):
 
     def __init__(self, window):
@@ -1297,7 +1304,7 @@ class Search:
             if GTK_API_VERSION == 3:
                 add_css_class(combobox.dropdown, "dropdown-scrollbar")
 
-        self.filter_public_files_button.set_visible(config.sections["searches"]["private_search_results"])
+        self.filter_public_files_button.set_visible(_shows_locked_results())
         self.filters_button.set_active(config.sections["searches"]["filters_visible"])
         self.store_filters_button.set_visible(core.search.is_wish(self.text))
         self.populate_filter_history()
@@ -1912,7 +1919,7 @@ class Search:
 
         update_ui_private = False
 
-        if msg.private_files and config.sections["searches"]["private_search_results"]:
+        if msg.private_files and _shows_locked_results():
             update_ui_private = self.add_result_list(
                 msg.private_files, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
                 h_num_queued_uploads, is_private=True
@@ -3334,7 +3341,7 @@ class Search:
             if not h_value:
                 continue
 
-            if filter_id == "filterpublic" and not config.sections["searches"]["private_search_results"]:
+            if filter_id == "filterpublic" and not _shows_locked_results():
                 continue
 
             if filter_id not in self.SOULDIGGER_FILTERS:
