@@ -774,7 +774,9 @@ class SouldiggerChrome:
 
         # D-494: the account card on top of the menu, as in Windows 11's Start menu and PowerToys: your initial,
         # your name and your status with its dot. It isn't greyed out: a click opens your profile
-        self.me_header = Gtk.Button(hexpand=True)
+        # Opened through its action and closed on «clicked», exactly as History and Statistics below: calling the
+        # page from the handler after popdown() did nothing on Windows (PC test of 8b7d813)
+        self.me_header = Gtk.Button(hexpand=True, action_name="app.sd-my-profile")
         add_css_class(self.me_header, "flat")
         add_css_class(self.me_header, "sd-me-header")
         header_box = Gtk.Box(spacing=12)
@@ -795,7 +797,7 @@ class SouldiggerChrome:
         header_texts.append(status_box)
         header_box.append(header_texts)
         self.me_header.set_child(header_box)
-        self.me_header.connect("clicked", self.on_me_header_clicked)
+        self.me_header.connect("clicked", lambda *_args: self.me_button.popdown())
 
         add_css_class(self.me_button, "sd-icon-button")
         add_css_class(self.me_button, "sd-me-button")
@@ -890,11 +892,6 @@ class SouldiggerChrome:
         add_css_class(button, "sd-me-item")
         button.connect("clicked", lambda *_args: self.me_button.popdown())
         return button
-
-    def on_me_header_clicked(self, *_args):
-
-        self.me_button.popdown()
-        self.on_show_own_page(None, None, "profile")
 
     def on_show_own_page(self, _action, _parameter, page_id):
 
