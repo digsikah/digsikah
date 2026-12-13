@@ -1156,6 +1156,12 @@ class OwnProfileView:
             row.append(remove_button)
             card.append(row)
 
+        add_button = getattr(card, "add_button", None)
+
+        if add_button is not None:
+            # «Add…» after the albums already chosen
+            card.reorder_child_after(add_button, card.get_last_child())
+
         return card
 
     def _build_wishes(self):
@@ -1209,8 +1215,17 @@ class OwnProfileView:
             button = Gtk.Button(icon_name=icon_name, tooltip_text=label, valign=Gtk.Align.CENTER)
             add_css_class(button, "sd-icon-button")
         elif is_empty:
+            # Under the title, where the text will go: next to the title and the globe it didn't fit in the narrow
+            # card at 125 % and was cut to «Afeg…» (PC test of D-529)
             button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("Add…")), tooltip_text=example,
-                                valign=Gtk.Align.CENTER)
+                                halign=Gtk.Align.START)
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-profile-add")
+            button.connect("clicked", edit_callback)
+            card.append(header)
+            card.append(button)
+            card.add_button = button
+            return card
         else:
             button = Gtk.Button(icon_name="sd-edit-symbolic", tooltip_text=_("Edit"), valign=Gtk.Align.CENTER)
             add_css_class(button, "sd-icon-button")
