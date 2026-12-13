@@ -522,7 +522,7 @@ class PersonProfileView:
         separator = Gtk.Separator(margin_top=4, margin_bottom=4)
         card.append(separator)
 
-        card.append(history_grid(rows[:self.BETWEEN_YOU_ROWS], show_username=False))
+        card.append(history_grid(rows[:self.BETWEEN_YOU_ROWS], show_username=False, two_lines=True))
 
         return card
 

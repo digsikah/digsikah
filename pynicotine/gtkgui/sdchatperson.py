@@ -48,8 +48,9 @@ class PersonViews:
         self.window = window
         self.owner = owner
         self.username = None
-        self.profile_holder = Gtk.Box(hexpand=True, vexpand=True)
-        self.folders_holder = Gtk.Box(hexpand=True, vexpand=True)
+        # The views of Users leave 12 px around their cards: 4 more, so they line up 16 px from the edge (D-537)
+        self.profile_holder = Gtk.Box(hexpand=True, vexpand=True, margin_start=4, margin_end=4, margin_bottom=4)
+        self.folders_holder = Gtk.Box(hexpand=True, vexpand=True, margin_start=4, margin_end=4, margin_bottom=4)
         add_css_class(self.folders_holder, "sd-chat-person-folders")
 
     def take_profile(self, username):
@@ -122,7 +123,10 @@ class ChatPersonPane:
         self.mode = "card"
         self.mode_buttons = {}
         self.first_moment = None
-        bar = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.CENTER, margin_top=16, margin_start=24, margin_end=24)
+        # D-537: the bar, the overview's text and the cards of Profile and Folders start on the same line, 16 px
+        # from the card's edge, with air above and below the bar
+        bar = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.CENTER, margin_top=16, margin_start=16,
+                      margin_end=16, margin_bottom=12)
         add_css_class(bar, "sd-segmented")
         add_css_class(bar, "sd-chat-person-modes")
         group_button = None
