@@ -18684,3 +18684,33 @@ msgstr "Vos téléchargements mutuels"
 
 msgid "Their new folders"
 msgstr "Ses nouveaux dossiers"
+
+msgid "Overview"
+msgstr "Fiche"
+
+msgid "Resources"
+msgstr "Ressources"
+
+msgid "Back to the room's users"
+msgstr "Revenir aux utilisateurs du salon"
+
+msgid "On the wall they're looking for things you have"
+msgstr "Sur le mur, on cherche des choses que vous avez"
+
+msgid "Folders shared here"
+msgstr "Dossiers partagés ici"
+
+msgid "On the wall"
+msgstr "Sur le mur"
+
+msgid "Who shares most"
+msgstr "Ceux qui partagent le plus"
+
+msgid "Nothing yet. When someone shares a folder here, or asks on the wall for something you have, you'll see it here."
+msgstr "Rien pour l'instant. Quand quelqu'un partagera un dossier ici, ou demandera sur le mur quelque chose que vous avez, vous le verrez ici."
+
+#, python-format
+msgid "You have %s folder that matches"
+msgid_plural "You have %s folders that match"
+msgstr[0] "Vous avez %s dossier qui correspond"
+msgstr[1] "Vous avez %s dossiers qui correspondent"

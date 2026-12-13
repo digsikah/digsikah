@@ -982,6 +982,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_subpage_buttons = {}
         self.sd_subpage_stack = None
         self.sd_profile_holder = None
+        self.sd_folders_widget = None
+        self.sd_folders_lent_to = None
         self.sd_header_extras = None
 
         if self.sd_layout:
@@ -1025,6 +1027,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_subpage_stack = Gtk.Stack(hexpand=True, vexpand=True)
         self.sd_subpage_stack.add_named(self.sd_profile_holder, "profile")
         self.sd_subpage_stack.add_named(overlay, "folders")
+        self.sd_folders_widget = overlay
+
+        # D-530: when the tab is shown again, it takes back what a private chat borrowed
+        self.container.connect("map", lambda *_args: self.sd_show_subpage())
 
         # D-500: the bar goes at the end of the section's first row while the tab is open
         self.sd_tab_bar = header
@@ -1045,6 +1051,30 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             old_parent.remove(widget)
 
         parent.append(widget)
+
+    def sd_lend_folders(self, holder):
+        """D-530: the folders go into the card beside a private chat, and come back when this tab is shown."""
+
+        folders = self.sd_folders_widget
+
+        if folders is None or folders.get_parent() is holder:
+            return
+
+        self.sd_return_folders()
+        self.sd_subpage_stack.remove(folders)
+        holder.append(folders)
+        self.sd_folders_lent_to = holder
+
+    def sd_return_folders(self):
+
+        holder = self.sd_folders_lent_to
+
+        if holder is None:
+            return
+
+        self.sd_folders_lent_to = None
+        holder.remove(self.sd_folders_widget)
+        self.sd_subpage_stack.add_named(self.sd_folders_widget, "folders")
 
     def sd_select(self, subpage):
 
@@ -1080,6 +1110,11 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if subpage is None or self.sd_subpage_stack is None:
             return
 
+        if not self.container.get_mapped():
+            # D-530: a chat may be showing them; they're taken back when this tab is shown
+            return
+
+        self.sd_return_folders()
         users_view = getattr(self.window, "sd_users", None)
         is_folders = (subpage == "folders")
         self.sd_subpage_stack.set_visible_child_name("folders" if is_folders else "profile")
@@ -1091,6 +1126,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             return
 
         person_profile = users_view.person_profile
+        person_profile.sd_borrowed_by = None
         self._sd_move(person_profile.widget, self.sd_profile_holder)
 
         if person_profile.username != self.username:

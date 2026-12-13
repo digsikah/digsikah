@@ -29,6 +29,78 @@ MAX_ARTISTS = 8
 MAX_RECOMMENDED = 3
 
 
+def split_soulseek_url(url):
+    """«slsk://user/Music/Album/» → («user», «Music\\Album\\»), as Users opens it."""
+
+    import urllib.parse  # pylint: disable=import-outside-toplevel
+
+    owner, _separator, file_path = urllib.parse.unquote(url[len("slsk://"):]).partition("/")
+    return owner, file_path.replace("/", "\\") or None
+
+
+class PersonViews:
+    """D-530: someone's Profile and Folders inside a chat. They're the views of Users, borrowed: Users takes
+    them back when it shows them. owner has «widget» and «show_mode(mode, path=None)», with mode «card»
+    (leave them), «profile» or «folders»."""
+
+    def __init__(self, window, owner):
+
+        self.window = window
+        self.owner = owner
+        self.username = None
+        self.profile_holder = Gtk.Box(hexpand=True, vexpand=True)
+        self.folders_holder = Gtk.Box(hexpand=True, vexpand=True)
+        add_css_class(self.folders_holder, "sd-chat-person-folders")
+
+    def take_profile(self, username):
+
+        users_view = getattr(self.window, "sd_users", None)
+
+        if users_view is None:
+            return
+
+        self.username = username
+        profile = users_view.person_profile
+        profile.sd_borrowed_by = self.owner
+
+        if profile.widget.get_parent() is not self.profile_holder:
+            old_parent = profile.widget.get_parent()
+
+            if old_parent is not None:
+                old_parent.remove(profile.widget)
+
+            self.profile_holder.append(profile.widget)
+
+        if profile.username != username:
+            users_view.show_person(username)
+            profile.show(username)
+        else:
+            profile.refresh()
+
+    def take_folders(self, username, path=None):
+
+        if self.username != username:
+            self.return_folders()
+
+        self.username = username
+        page = self.window.userbrowse.pages.get(username)
+
+        if page is None or path is not None or username not in core.userbrowse.users:
+            # Their list is asked for only now, as in Users; their tab in Users is made, without going there
+            core.userbrowse.browse_user(username, path=path, switch_page=False)
+            page = self.window.userbrowse.pages.get(username)
+
+        if page is not None:
+            page.sd_lend_folders(self.folders_holder)
+
+    def return_folders(self):
+
+        page = self.window.userbrowse.pages.get(self.username) if self.username else None
+
+        if page is not None and page.sd_folders_lent_to is self.folders_holder:
+            page.sd_return_folders()
+
+
 class ChatPersonPane:
     """D-528: the user's card on the right of a private chat. Each part only when there's something to say;
     the parts go in two columns when the card is wide."""
@@ -45,10 +117,92 @@ class ChatPersonPane:
         self.widget.set_margin_end(GAP)
         self.widget.set_margin_bottom(GAP)
 
+        # D-530: «Overview · Profile · Folders» at the top. Profile and Folders are the same views as in Users,
+        # brought here, so you can look at what they share and download while you talk
+        self.mode = "card"
+        self.mode_buttons = {}
+        self.first_moment = None
+        bar = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.CENTER, margin_top=16, margin_start=24, margin_end=24)
+        add_css_class(bar, "sd-segmented")
+        add_css_class(bar, "sd-chat-person-modes")
+        group_button = None
+
+        for mode, title in (("card", _("Overview")), ("profile", _("Profile")), ("folders", _("Folders"))):
+            button = Gtk.ToggleButton(label=title, group=group_button, active=(mode == "card"))
+            button.connect("toggled", self.on_mode_toggled, mode)
+            bar.append(button)
+            self.mode_buttons[mode] = button
+            group_button = group_button or button
+
+        self.widget.append(bar)
+
         self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         add_css_class(self.content, "sd-chat-person-content")
-        self.widget.append(Gtk.ScrolledWindow(child=self.content, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                              vexpand=True))
+        self.person_views = PersonViews(window, self)
+        self.profile_holder = self.person_views.profile_holder
+        self.folders_holder = self.person_views.folders_holder
+
+        self.stack = Gtk.Stack(hexpand=True, vexpand=True)
+        self.stack.add_named(Gtk.ScrolledWindow(child=self.content, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                                vexpand=True), "card")
+        self.stack.add_named(self.profile_holder, "profile")
+        self.stack.add_named(self.folders_holder, "folders")
+        self.widget.append(self.stack)
+
+        # The views are one each: Users takes them back when it shows them, and this card takes them again
+        # when it's shown. Their folders go back to Users while you're not looking at this chat
+        self.widget.connect("map", self.on_map)
+        self.widget.connect("unmap", self.on_unmap)
+
+    # Overview · Profile · Folders #
+
+    def show_mode(self, mode, path=None):
+
+        button = self.mode_buttons[mode]
+
+        if not button.get_active():
+            self.mode_path = path
+            button.set_active(True)
+            return
+
+        self.mode = mode
+
+        if mode != "folders":
+            self._return_folders()
+
+        if mode == "profile":
+            self._take_profile()
+
+        elif mode == "folders":
+            self._take_folders(path)
+
+        elif self.stack.get_visible_child_name() != "card":
+            self.refresh(self.first_moment)
+
+        self.stack.set_visible_child_name(mode)
+
+    def on_mode_toggled(self, button, mode):
+
+        if button.get_active():
+            path, self.mode_path = getattr(self, "mode_path", None), None
+            self.show_mode(mode, path)
+
+    def _take_profile(self):
+        self.person_views.take_profile(self.username)
+
+    def _take_folders(self, path=None):
+        self.person_views.take_folders(self.username, path)
+
+    def _return_folders(self):
+        self.person_views.return_folders()
+
+    def on_map(self, *_args):
+
+        if self.mode != "card":
+            self.show_mode(self.mode)
+
+    def on_unmap(self, *_args):
+        self._return_folders()
 
     def refresh(self, first_moment=None):
 
@@ -61,6 +215,7 @@ class ChatPersonPane:
         username = self.username
         users_view = getattr(self.window, "sd_users", None)
         widget = self.content
+        self.first_moment = first_moment
         _clear(widget)
 
         # Who: their picture, name, where they are, what they share, and since when you talk
@@ -97,22 +252,6 @@ class ChatPersonPane:
 
         top.append(texts)
         widget.append(top)
-
-        buttons = Gtk.Box(spacing=8, homogeneous=True, halign=Gtk.Align.START)
-
-        for icon_name, label, callback in (
-            ("sd-browse-symbolic", _("Folders"), lambda *_args: core.userbrowse.browse_user(username)),
-            ("sd-person-symbolic", _("Profile"), lambda *_args: core.userinfo.show_user(username))
-        ):
-            button = Gtk.Button(valign=Gtk.Align.CENTER)
-            content = Gtk.Box(spacing=8)
-            content.append(Gtk.Image(icon_name=icon_name))
-            content.append(Gtk.Label(label=label))
-            button.set_child(content)
-            button.connect("clicked", callback)
-            buttons.append(button)
-
-        widget.append(buttons)
 
         # What they share, as far as we know it, and what you've sent each other: two columns when there's room
         columns = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=1,
@@ -236,7 +375,7 @@ class ChatPersonPane:
         return button
 
     def on_folder_clicked(self, _button, folder_path):
-        core.userbrowse.browse_user(self.username, path=folder_path)
+        self.show_mode("folders", path=folder_path)
 
 
 def get_transfer_entries(username):

@@ -122,9 +122,37 @@ class BubbleChatView:
         gesture.connect("pressed", self.on_pressed)
         self.widget.add_controller(gesture)
 
+        # PC test of e8d6889: the right edge of the bubbles lines up with the end of the box you write in, not
+        # with the send arrow beside it (the two columns share an edge, as on a grid)
+        self._base_right_margin = margin
+        self.link_callback = None
+        self.widget.add_tick_callback(self._align_with_entry)
+
         # D-459: «go to the end» and «@» arrows when you've scrolled up to read
         from pynicotine.gtkgui.widgets.sdchatarrows import ChatArrows  # pylint: disable=import-outside-toplevel
         self.sd_arrows = ChatArrows(self)
+
+    def _align_with_entry(self, *_args):
+
+        entry = getattr(self.message_entry, "widget", self.message_entry)
+        scrollable = self.scrollable
+        right_margin = self._base_right_margin
+
+        if entry is not None and entry.get_mapped() and scrollable.get_mapped():
+            found, bounds = entry.compute_bounds(scrollable)
+
+            if found:
+                entry_end = bounds.get_x() + bounds.get_width()
+                gap = scrollable.get_width() - entry_end
+
+                # Only when the box is below this conversation (it moves from one conversation to the other)
+                if 0 <= gap < scrollable.get_width() // 3:
+                    right_margin = max(right_margin, round(gap))
+
+        if right_margin != self.widget.get_margin_end():
+            self.widget.set_right_margin(right_margin)
+
+        return True
 
     def destroy(self):
 
@@ -390,6 +418,12 @@ class BubbleChatView:
         self.group = (username, moment or 0, day)
         return bubble
 
+    def on_link_card_clicked(self, _button, url):
+
+        # D-530: the chat can show the folder beside it; if not, Users opens it
+        if self.link_callback is None or not self.link_callback(url):
+            open_uri(url)
+
     @staticmethod
     def _is_own(username, message_type):
 
@@ -434,7 +468,7 @@ class BubbleChatView:
         card.append(texts)
 
         button = Gtk.Button(label=_("Open"), valign=Gtk.Align.CENTER, tooltip_text=url)
-        button.connect("clicked", lambda *_args: open_uri(url))
+        button.connect("clicked", self.on_link_card_clicked, url)
         card.append(button)
         row.append(card)
 

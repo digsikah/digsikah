@@ -1525,3 +1525,358 @@ class RoomIntro:
         message_entry.set_text(_("Hi everyone! 👋"))
         message_entry.grab_focus()
         message_entry.set_position(-1)
+
+
+# D-530: in a room, someone's Profile and Folders in the column on the right, and «Users · Resources» #
+
+WALL_STOP_WORDS = {
+    # Words that say nothing about what someone is looking for, in the languages of the rooms
+    "the", "and", "for", "with", "any", "anyone", "someone", "looking", "need", "needs", "have", "has", "please",
+    "thanks", "thank", "help", "want", "wanted", "share", "shares", "sharing", "trade", "swap", "only", "all",
+    "full", "from", "this", "that", "who", "got", "get", "here", "more", "some", "lots", "many", "also",
+    "album", "albums", "music", "discography", "rip", "rips", "set", "sets", "live", "vinyl", "flac", "mp3",
+    "lossless", "320", "busco", "buscant", "tinc", "tengo", "molts", "muchos", "per", "para", "por", "que", "del",
+    "les", "los", "las", "una", "uns", "unes", "amb", "con", "canviar", "cambiar", "discografia", "discografía",
+    "vinil", "vinilo", "cerco", "suche", "cherche", "recherche", "bon", "rotllo", "goa", "psy"
+}
+MIN_WORD_LENGTH = 3
+
+
+def _words(text):
+
+    import re  # pylint: disable=import-outside-toplevel
+
+    return {word for word in re.findall(r"[^\W_]+", text.lower())
+            if len(word) >= MIN_WORD_LENGTH and word not in WALL_STOP_WORDS}
+
+
+class _OwnFolderWords:
+    """The words of the names of your shared folders (the last two parts of each path), kept until your
+    shares change."""
+
+    num_folders = None
+    folders = []
+
+    @classmethod
+    def get(cls):
+
+        shares = core.shares
+        share_dbs = shares.share_dbs if shares is not None else {}
+        paths = []
+
+        for destination in ("public_streams", "buddy_streams", "trusted_streams"):
+            paths.extend(share_dbs.get(destination) or ())
+
+        if len(paths) != cls.num_folders:
+            cls.num_folders = len(paths)
+            cls.folders = []
+
+            for path in paths:
+                parts = [part for part in path.split("\\") if part][-2:]
+                cls.folders.append((path, _words(" ".join(parts))))
+
+        return cls.folders
+
+
+def find_own_folders_for(text):
+    """Your shared folders that have what a message on the wall asks for: at least two of its words, or its only
+    word. Returns their paths."""
+
+    words = _words(text)
+
+    if not words:
+        return []
+
+    needed = min(2, len(words))
+    return [path for path, folder_words in _OwnFolderWords.get() if len(words & folder_words) >= needed]
+
+
+def _resource_row(child_before, title, subtitle, button_label=None, callback=None):
+
+    row = Gtk.Box(spacing=10)
+    add_css_class(row, "sd-room-resource")
+    row.append(child_before)
+
+    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+    title_label = Gtk.Label(label=title, xalign=0, ellipsize=3)
+    texts.append(title_label)
+    subtitle_label = Gtk.Label(label=subtitle, xalign=0, ellipsize=3)
+    add_css_class(subtitle_label, "sd-t2")
+    texts.append(subtitle_label)
+    row.append(texts)
+
+    if button_label:
+        button = Gtk.Button(label=button_label, valign=Gtk.Align.CENTER)
+        button.connect("clicked", callback)
+        row.append(button)
+
+    return row
+
+
+def _resource_icon(icon_name):
+
+    icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER)
+    add_css_class(icon, "sd-chat-intro-icon")
+    return icon
+
+
+class RoomResources:
+    """«Resources» of a room: what the wall asks for that you have, the folders shared in the room, and who
+    shares most. What makes a room useful on Soulseek is finding music and people, not only talking."""
+
+    MAX_WALL = 3
+    MAX_FOLDERS = 5
+    MAX_SHARERS = 5
+
+    def __init__(self, room_page):
+
+        self.room_page = room_page
+        self.room_name = room_page.room_name
+        self._queued = False
+
+        self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+        add_css_class(self.content, "sd-room-resources")
+        self.widget = Gtk.ScrolledWindow(child=self.content, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
+                                         visible=False)
+        self.widget.connect("map", lambda *_args: self.refresh())
+
+    def queue_refresh(self):
+
+        if self._queued or not self.widget.get_mapped():
+            return
+
+        self._queued = True
+        GLib.timeout_add(300, self.refresh)
+
+    def _get_shared_links(self, joined_room):
+        """[(moment or None, owner, url)] of the slsk:// links said in the room and on its wall, newest first."""
+
+        links = []
+        seen = set()
+
+        for entry in reversed(getattr(self.room_page.chat_view, "entries", ())):
+            if entry[0] != "message":
+                continue
+
+            for match in ChatView.URL_REGEX.finditer(entry[3] or ""):
+                url = match.group()
+
+                if url.startswith("slsk://") and url not in seen:
+                    seen.add(url)
+                    links.append((entry[1], url))
+
+        for _username, message in joined_room.tickers.items():
+            for match in ChatView.URL_REGEX.finditer(message):
+                url = match.group()
+
+                if url.startswith("slsk://") and url not in seen:
+                    seen.add(url)
+                    links.append((None, url))
+
+        return links[:self.MAX_FOLDERS]
+
+    def _get_top_sharers(self):
+
+        room_page = self.room_page
+        users_list_view = room_page.users_list_view
+        login_username = core.users.login_username
+        sharers = []
+
+        for username, iterator in users_list_view.iterators.items():
+            sharers.append((users_list_view.get_row_value(iterator, "files_data"), username,
+                            users_list_view.get_row_value(iterator, "country_code")))
+
+        for username, values in room_page.sd_hidden_rows.items():
+            sharers.append((values[6], username, values[3]))
+
+        sharers = [sharer for sharer in sharers if sharer[0] and sharer[1] != login_username]
+        sharers.sort(key=lambda sharer: (-sharer[0], sharer[1].lower()))
+        return sharers[:self.MAX_SHARERS]
+
+    def refresh(self):
+
+        from pynicotine.gtkgui.sdchatperson import split_soulseek_url  # pylint: disable=import-outside-toplevel
+
+        self._queued = False
+        joined_room = core.chatrooms.joined_rooms.get(self.room_name)
+        content = self.content
+
+        while (child := content.get_first_child()) is not None:
+            content.remove(child)
+
+        if joined_room is None:
+            return False
+
+        login_username = core.users.login_username
+        wall_rows = []
+
+        for username, message in joined_room.tickers.items():
+            if username == login_username or len(wall_rows) >= self.MAX_WALL:
+                continue
+
+            folders = find_own_folders_for(message)
+
+            if not folders:
+                continue
+
+            num_folders = len(folders)
+            wall_rows.append(_resource_row(
+                _resource_icon("sd-star-symbolic"), f"{username}: «{' '.join(message.split())}»",
+                ngettext("You have %s folder that matches", "You have %s folders that match", num_folders)
+                % humanize(num_folders),
+                _("Reply"), lambda _button, username=username: core.privatechat.show_user(username)))
+
+        if wall_rows:
+            content.append(RoomIntro._column(  # pylint: disable=protected-access
+                _("On the wall they're looking for things you have"), wall_rows))
+
+        link_rows = []
+
+        for moment, url in self._get_shared_links(joined_room):
+            owner, path = split_soulseek_url(url)
+            title = next((part for part in reversed((path or "").split("\\")) if part), owner)
+            when = time.strftime("%H:%M", time.localtime(moment)) if moment is not None else _("On the wall")
+            link_rows.append(_resource_row(
+                _resource_icon("sd-folder-symbolic"), title, f"{owner} · {when}", _("Open"),
+                lambda _button, owner=owner, path=path: self.room_page.sd_show_member(owner, "folders", path)))
+
+        if link_rows:
+            content.append(RoomIntro._column(_("Folders shared here"), link_rows))  # pylint: disable=protected-access
+
+        sharer_rows = []
+
+        for num_files, username, country_code in self._get_top_sharers():
+            country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
+            subtitle = ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
+
+            if country:
+                subtitle = f"{subtitle} · {country}"
+
+            avatar = PersonAvatar(username, size="small", status=core.users.statuses.get(username, UserStatus.OFFLINE))
+            avatar.widget.set_valign(Gtk.Align.CENTER)
+            row = _resource_row(avatar.widget, username, subtitle)
+            button = Gtk.Button(child=row)
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-room-resource-button")
+            button.connect("clicked", lambda _button, username=username: self.room_page.sd_show_member(username))
+            sharer_rows.append(button)
+
+        if sharer_rows:
+            content.append(RoomIntro._column(_("Who shares most"), sharer_rows))  # pylint: disable=protected-access
+
+        if not (wall_rows or link_rows or sharer_rows):
+            hint = Gtk.Label(label=_("Nothing yet. When someone shares a folder here, or asks on the wall for "
+                                     "something you have, you'll see it here."), xalign=0, wrap=True)
+            add_css_class(hint, "sd-t2")
+            content.append(hint)
+
+        return False
+
+
+class RoomMemberView:
+    """Someone in the room, with «← · their name · Profile | Folders», in the column on the right: you can look
+    at what they share and download it while you follow the room."""
+
+    def __init__(self, room_page):
+
+        from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
+
+        self.room_page = room_page
+        self.window = room_page.window
+        self.username = None
+        self.mode = "card"
+        self._path = None
+
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, vexpand=True, visible=False)
+        add_css_class(self.widget, "sd-room-member")
+
+        top = Gtk.Box(spacing=8)
+        add_css_class(top, "sd-room-member-bar")
+        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER,
+                                 tooltip_text=_("Back to the room's users"))
+        add_css_class(back_button, "flat")
+        back_button.connect("clicked", lambda *_args: self.show_mode("card"))
+        top.append(back_button)
+
+        self.avatar_holder = Gtk.Box(valign=Gtk.Align.CENTER)
+        top.append(self.avatar_holder)
+        self.name_label = Gtk.Label(xalign=0, ellipsize=3, hexpand=True)
+        add_css_class(self.name_label, "sd-room-card-name")
+        top.append(self.name_label)
+
+        bar = Gtk.Box(valign=Gtk.Align.CENTER)
+        add_css_class(bar, "sd-segmented")
+        self.mode_buttons = {}
+        group_button = None
+
+        for mode, title in (("profile", _("Profile")), ("folders", _("Folders"))):
+            button = Gtk.ToggleButton(label=title, group=group_button)
+            button.connect("toggled", self.on_mode_toggled, mode)
+            bar.append(button)
+            self.mode_buttons[mode] = button
+            group_button = group_button or button
+
+        top.append(bar)
+        self.widget.append(top)
+
+        self.person_views = PersonViews(self.window, self)
+        self.stack = Gtk.Stack(hexpand=True, vexpand=True)
+        self.stack.add_named(self.person_views.profile_holder, "profile")
+        self.stack.add_named(self.person_views.folders_holder, "folders")
+        self.widget.append(self.stack)
+
+        self.widget.connect("map", self.on_map)
+        self.widget.connect("unmap", lambda *_args: self.person_views.return_folders())
+
+    def show(self, username, mode="profile", path=None):
+
+        if username != self.username:
+            self.person_views.return_folders()
+            self.username = username
+
+            while (child := self.avatar_holder.get_first_child()) is not None:
+                self.avatar_holder.remove(child)
+
+            self.avatar_holder.append(PersonAvatar(
+                username, size="small", status=core.users.statuses.get(username, UserStatus.OFFLINE)).widget)
+            self.name_label.set_text(username)
+
+        self.show_mode(mode, path)
+
+    def show_mode(self, mode, path=None):
+
+        if mode == "card":
+            # ← and Esc: back to the users of the room
+            self.mode = "card"
+            self.person_views.return_folders()
+            self.room_page.sd_show_room_view(None)
+            return
+
+        self.room_page.sd_show_room_view("member")
+        button = self.mode_buttons[mode]
+
+        if not button.get_active():
+            self._path = path
+            button.set_active(True)
+            return
+
+        self.mode = mode
+
+        if mode == "profile":
+            self.person_views.return_folders()
+            self.person_views.take_profile(self.username)
+        else:
+            self.person_views.take_folders(self.username, path)
+
+        self.stack.set_visible_child_name(mode)
+
+    def on_mode_toggled(self, button, mode):
+
+        if button.get_active() and self.username:
+            path, self._path = self._path, None
+            self.show_mode(mode, path)
+
+    def on_map(self, *_args):
+
+        if self.mode != "card" and self.username:
+            self.show_mode(self.mode)

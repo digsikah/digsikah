@@ -16184,3 +16184,33 @@ msgstr "Zuen deskargak"
 
 msgid "Their new folders"
 msgstr "Bere karpeta berriak"
+
+msgid "Overview"
+msgstr "Fitxa"
+
+msgid "Resources"
+msgstr "Baliabideak"
+
+msgid "Back to the room's users"
+msgstr "Itzuli gelako erabiltzaileetara"
+
+msgid "On the wall they're looking for things you have"
+msgstr "Horman zuk dituzun gauzak bilatzen dituzte"
+
+msgid "Folders shared here"
+msgstr "Hemen partekatutako karpetak"
+
+msgid "On the wall"
+msgstr "Horman"
+
+msgid "Who shares most"
+msgstr "Gehien partekatzen dutenak"
+
+msgid "Nothing yet. When someone shares a folder here, or asks on the wall for something you have, you'll see it here."
+msgstr "Oraindik ez dago ezer. Norbaitek hemen karpeta bat partekatzen duenean, edo horman zuk duzun zerbait eskatzen duenean, hemen ikusiko duzu."
+
+#, python-format
+msgid "You have %s folder that matches"
+msgid_plural "You have %s folders that match"
+msgstr[0] "%s karpeta duzu bat datorrena"
+msgstr[1] "%s karpeta dituzu bat datozenak"

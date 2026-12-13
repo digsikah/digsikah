@@ -2511,3 +2511,16 @@ label.sd-bubble-event {
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }
 label.sd-room-card-name { font-size: 15px; font-weight: 600; color: var(--sd-t00); }
+
+/* D-530: Overview · Profile · Folders beside a private chat; Users · Resources and someone's views in a room */
+.sd-room-views { margin: 0 12px 8px 12px; }
+.sd-room-resources { padding: 4px 12px 12px 12px; }
+.sd-room-resource {
+    padding: 10px 12px;
+    border-radius: 6px;
+    background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent);
+}
+button.sd-room-resource-button { padding: 0; border-radius: 6px; }
+button.sd-room-resource-button:hover .sd-room-resource { background-color: var(--sd-hover); }
+.sd-room-member-bar { margin: 0 12px 0 8px; }
+.sd-room-member > stack { margin: 0 12px 4px 12px; }

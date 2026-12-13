@@ -44,6 +44,9 @@ from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 from pynicotine.utils import human_speed
 
+# D-530: the column on the right while it shows someone's Profile or Folders
+MEMBER_VIEW_WIDTH = 820
+
 
 class ChatRooms(IconNotebook):
 
@@ -621,6 +624,9 @@ class ChatRoom:
         self.sd_filter = None          # D-520: None (everyone), "followed" or a country code
         self.sd_hidden_rows = {}       # username: row values, for the people the filter leaves out
         self.sd_filter_dropdown = None
+        self.sd_room_view = "people"
+        self.sd_room_views_bar = self.sd_resources = self.sd_member_view = None
+        self.sd_people_widgets = []
 
         if SOULDIGGER_THEME_ENABLED:
             self._sd_arrange()
@@ -917,7 +923,8 @@ class ChatRoom:
         username = self.get_selected_username()
 
         if username is not None:
-            core.userinfo.show_user(username)
+            # D-530: their profile in the column on the right, beside the room
+            self.sd_show_member(username)
 
     def on_popup_menu_user(self, menu, _widget):
         username = self.get_selected_username()
@@ -1194,12 +1201,18 @@ class ChatRoom:
         if self.sd_welcome is not None:
             self.sd_welcome.queue_refresh()
 
+        if self.sd_resources is not None:
+            self.sd_resources.queue_refresh()
+
     def room_ticker_removed(self, msg):
         self.unread_room_wall_users.discard(msg.username)
         self.update_room_wall_label()
 
         if self.sd_welcome is not None:
             self.sd_welcome.queue_refresh()
+
+        if self.sd_resources is not None:
+            self.sd_resources.queue_refresh()
 
     def _sd_arrange(self):
         """As in the mockup W-Xat (D-295): a header with the room and its people, the conversation in a
@@ -1351,6 +1364,96 @@ class ChatRoom:
 
         if not self.is_global:
             self._sd_add_people_filter()
+            self._sd_add_room_views()
+
+    # D-530: «Users · Resources» under the room's card, and someone's Profile and Folders in the column #
+
+    def _sd_add_room_views(self):
+
+        from pynicotine.gtkgui.sdchat import RoomMemberView  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdchat import RoomResources  # pylint: disable=import-outside-toplevel
+
+        if self.sd_welcome is None:
+            return
+
+        bar = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.CENTER, visible=True)
+        add_css_class(bar, "sd-segmented")
+        add_css_class(bar, "sd-room-views")
+        group_button = None
+
+        for view, title in (("people", _("Users")), ("resources", _("Resources"))):
+            button = Gtk.ToggleButton(label=title, group=group_button, active=(view == "people"), visible=True)
+            button.connect("toggled", self.on_sd_room_view_toggled, view)
+            bar.append(button)
+            group_button = group_button or button
+
+        self.users_container.insert_child_after(bar, self.sd_welcome.widget)
+        self.sd_room_views_bar = bar
+
+        # What «Users» shows: the filter and the list, all that comes after the bar
+        self.sd_people_widgets = []
+        child = bar.get_next_sibling()
+
+        while child is not None:
+            self.sd_people_widgets.append(child)
+            child = child.get_next_sibling()
+
+        self.sd_resources = RoomResources(self)
+        self.users_container.append(self.sd_resources.widget)
+        self.sd_member_view = RoomMemberView(self)
+        self.users_container.append(self.sd_member_view.widget)
+
+        if hasattr(self.chat_view, "link_callback"):
+            self.chat_view.link_callback = self.on_sd_link
+
+    def on_sd_room_view_toggled(self, button, view):
+
+        if button.get_active():
+            self.sd_room_view = view
+            self.sd_show_room_view(None)
+
+    def sd_show_room_view(self, view):
+        """view: «member», or None for the one chosen under the room's card («people» or «resources»)."""
+
+        if self.sd_member_view is None:
+            return
+
+        is_member = (view == "member")
+        chosen = self.sd_room_view
+
+        for widget in (self.sd_welcome.widget, self.sd_room_views_bar):
+            widget.set_visible(not is_member)
+
+        for widget in self.sd_people_widgets:
+            widget.set_visible(not is_member and chosen == "people")
+
+        self.sd_resources.widget.set_visible(not is_member and chosen == "resources")
+        self.sd_member_view.widget.set_visible(is_member)
+        # Their folders need room: the column widens while they're shown, and the conversation narrows
+        self.users_container.set_size_request(MEMBER_VIEW_WIDTH if is_member else -1, -1)
+
+    def sd_show_member(self, username, mode="profile", path=None):
+
+        if self.sd_member_view is None:
+            if mode == "folders":
+                core.userbrowse.browse_user(username, path=path)
+            else:
+                core.userinfo.show_user(username)
+            return
+
+        self.sd_member_view.show(username, mode, path)
+
+    def on_sd_link(self, url):
+
+        from pynicotine.gtkgui.sdchatperson import split_soulseek_url  # pylint: disable=import-outside-toplevel
+
+        owner, path = split_soulseek_url(url)
+
+        if self.sd_member_view is None or not owner:
+            return False
+
+        self.sd_show_member(owner, "folders", path)
+        return True
 
     # D-520: who you see on the right: everyone, the people you follow or one country #
 
@@ -1566,6 +1669,9 @@ class ChatRoom:
 
         if self.sd_welcome is not None:
             self.sd_welcome.queue_refresh()
+
+        if self.sd_resources is not None:
+            self.sd_resources.queue_refresh()
 
     def ignore_user(self, username):
 

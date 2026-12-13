@@ -17737,3 +17737,33 @@ msgstr "Les vostres baixades"
 
 msgid "Their new folders"
 msgstr "Carpetes noves seves"
+
+msgid "Overview"
+msgstr "Fitxa"
+
+msgid "Resources"
+msgstr "Recursos"
+
+msgid "Back to the room's users"
+msgstr "Torna als usuaris de la sala"
+
+msgid "On the wall they're looking for things you have"
+msgstr "Al mur busquen coses que tens"
+
+msgid "Folders shared here"
+msgstr "Carpetes compartides aquí"
+
+msgid "On the wall"
+msgstr "Al mur"
+
+msgid "Who shares most"
+msgstr "Els que més comparteixen"
+
+msgid "Nothing yet. When someone shares a folder here, or asks on the wall for something you have, you'll see it here."
+msgstr "Encara no hi ha res. Quan algú comparteixi una carpeta aquí, o demani al mur una cosa que tens, ho veuràs aquí."
+
+#, python-format
+msgid "You have %s folder that matches"
+msgid_plural "You have %s folders that match"
+msgstr[0] "Tens %s carpeta que hi coincideix"
+msgstr[1] "Tens %s carpetes que hi coincideixen"
