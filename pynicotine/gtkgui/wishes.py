@@ -18,6 +18,8 @@ from pynicotine.gtkgui.widgets.filechooser import FileChooserSave
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.sdlayout import cap_field
 from pynicotine.gtkgui.sdlayout import shrinkable
+from pynicotine.gtkgui.sdlayout import with_shortcut
+from pynicotine.gtkgui.widgets.sdexpandsearch import ExpandableSearch
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.logfacility import log
@@ -159,10 +161,14 @@ class WishesPage:
             self.filter_chips[filter_id] = chip
 
         self.search_entry = Gtk.SearchEntry(
-            placeholder_text=_("Search your wishes"), hexpand=True, halign=Gtk.Align.END, width_chars=22,
+            placeholder_text=_("Search your wishes"), halign=Gtk.Align.END, width_chars=22,
             valign=Gtk.Align.CENTER)
         self.search_entry.connect("search-changed", lambda *_args: self.update_list())
-        toolbar.append(self.search_entry)
+        # D-503: only the 🔍 until you need it
+        self.expand_search = ExpandableSearch(self.search_entry,
+                                              tooltip_text=with_shortcut(_("Search your wishes"), _("Ctrl+F")))
+        self.expand_search.widget.set_hexpand(True)
+        toolbar.append(self.expand_search.widget)
 
         self.content.append(rows)
 
@@ -681,7 +687,7 @@ class WishesPage:
         self.update_list()
 
     def on_search_accelerator(self, *_args):
-        self.search_entry.grab_focus()
+        self.expand_search.expand()
         return True
 
     def on_row_selected(self, _list_box, list_row):

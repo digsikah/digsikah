@@ -24,6 +24,7 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.gtkgui.widgets.sdexpandsearch import ExpandableSearch
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
@@ -1119,7 +1120,8 @@ class OwnProfileView:
         search_entry = Gtk.SearchEntry(placeholder_text=_("Filter by user or file"), text=self.history_filter)
         add_css_class(search_entry, "sd-panel-search")
         search_entry.set_size_request(240, -1)
-        header.append(search_entry)
+        # D-503: only the 🔍 until you need it
+        header.append(ExpandableSearch(search_entry).widget)
         card.append(header)
 
         rows = data.rows
