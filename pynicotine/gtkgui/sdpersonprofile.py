@@ -359,7 +359,7 @@ class PersonProfileView:
         browse = users_view._icon_and_label("sd-browse-symbolic", _("Folders"))  # pylint: disable=protected-access
         browse_button = Gtk.Button(child=browse)
         add_css_class(browse_button, "suggested-action")
-        browse_button.connect("clicked", users_view.on_browse, username)
+        browse_button.connect("clicked", self.on_browse, username)
         grid.attach(browse_button, 0, 0, 1, 1)
 
         from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
@@ -670,9 +670,34 @@ class PersonProfileView:
     def on_star_clicked(self, button, username, number):
         self.users_view.on_star_clicked(button, username, number)
 
+    def get_chat_pane(self):
+        """D-530: the card beside a private chat this view is shown in, if it is."""
+
+        pane = getattr(self, "sd_borrowed_by", None)
+        return pane if pane is not None and self.widget.is_ancestor(pane.widget) else None
+
+    def on_browse(self, button, username):
+
+        pane = self.get_chat_pane()
+
+        if pane is not None:
+            # Beside the chat, their folders open in the same card
+            pane.show_mode("folders")
+            return
+
+        self.users_view.on_browse(button, username)
+
     def on_folder_clicked(self, _button, folder_path):
+
         # The path ends with «\\»: Folders opens that folder with no file chosen
-        core.userbrowse.browse_user(self.username, path=(folder_path + "\\") if folder_path else None)
+        path = (folder_path + "\\") if folder_path else None
+        pane = self.get_chat_pane()
+
+        if pane is not None:
+            pane.show_mode("folders", path=path)
+            return
+
+        core.userbrowse.browse_user(self.username, path=path)
 
     def on_artist_clicked(self, _button, artist):
 

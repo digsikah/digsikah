@@ -564,6 +564,9 @@ class PrivateChat:
         self.sd_pane_button.connect("toggled", self.on_sd_pane_toggled)
         header.append(self.sd_pane_button)
 
+        if hasattr(self.chat_view, "link_callback"):
+            self.chat_view.link_callback = self.on_sd_link
+
         # The choice is the same for every conversation: each one follows it when it's shown
         self.container.connect("map", lambda *_args: self.sd_sync_person_pane())
         self.sd_sync_person_pane()
@@ -599,6 +602,34 @@ class PrivateChat:
                              if entry[0] == "message" and entry[1] is not None), None)
         self.sd_person_pane.refresh(first_moment=first_moment)
 
+    def on_sd_link(self, url):
+        """D-530: a folder of theirs, from a link in the chat, opens in the card beside it."""
+
+        from pynicotine.gtkgui.sdchatperson import split_soulseek_url  # pylint: disable=import-outside-toplevel
+
+        owner, path = split_soulseek_url(url)
+        pane = getattr(self, "sd_person_pane", None)
+
+        if owner != self.username or pane is None or not pane.widget.get_visible():
+            return False
+
+        pane.show_mode("folders", path=path)
+        return True
+
+    def sd_show_person(self, mode):
+        """D-530: with the card beside the chat, their profile and folders open in it; without it, in Users."""
+
+        pane = getattr(self, "sd_person_pane", None)
+
+        if pane is not None and pane.widget.get_visible():
+            pane.show_mode(mode)
+            return
+
+        if mode == "profile":
+            core.userinfo.show_user(self.username)
+        else:
+            core.userbrowse.browse_user(self.username)
+
     def on_sd_pane_toggled(self, button):
 
         visible = button.get_active()
@@ -613,8 +644,8 @@ class PrivateChat:
         """Profile, Browse and ··· on the right of the header, as on the rows of Users (PC review V4)."""
 
         for icon_name, tooltip_text, callback in (
-            ("sd-person-symbolic", _("View profile"), lambda *_args: core.userinfo.show_user(self.username)),
-            ("sd-browse-symbolic", _("Folders"), lambda *_args: core.userbrowse.browse_user(self.username))
+            ("sd-person-symbolic", _("View profile"), lambda *_args: self.sd_show_person("profile")),
+            ("sd-browse-symbolic", _("Folders"), lambda *_args: self.sd_show_person("folders"))
         ):
             button = Gtk.Button(icon_name=icon_name, tooltip_text=tooltip_text, valign=Gtk.Align.CENTER)
             add_css_class(button, "flat")

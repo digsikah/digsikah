@@ -19122,6 +19122,36 @@ msgstr "Eure Downloads"
 msgid "Their new folders"
 msgstr "Neue Ordner"
 
+msgid "Overview"
+msgstr "Übersicht"
+
+msgid "Resources"
+msgstr "Ressourcen"
+
+msgid "Back to the room's users"
+msgstr "Zurück zu den Benutzern des Raums"
+
+msgid "On the wall they're looking for things you have"
+msgstr "An der Pinnwand wird gesucht, was du hast"
+
+msgid "Folders shared here"
+msgstr "Hier geteilte Ordner"
+
+msgid "On the wall"
+msgstr "An der Pinnwand"
+
+msgid "Who shares most"
+msgstr "Wer am meisten teilt"
+
+msgid "Nothing yet. When someone shares a folder here, or asks on the wall for something you have, you'll see it here."
+msgstr "Noch nichts. Wenn jemand hier einen Ordner teilt oder an der Pinnwand nach etwas fragt, das du hast, siehst du es hier."
+
+#, python-format
+msgid "You have %s folder that matches"
+msgid_plural "You have %s folders that match"
+msgstr[0] "Du hast %s passenden Ordner"
+msgstr[1] "Du hast %s passende Ordner"
+
 #: souldigger
 msgid "Show more"
 msgstr "Mehr anzeigen"
