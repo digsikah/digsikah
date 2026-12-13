@@ -53,6 +53,13 @@ class _BubbleList(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.END, focusable=True)
         self._margins = [0, 0]
 
+    def get_width(self):  # pylint: disable=arguments-differ
+        """The width of the conversation, margins included: ReadingWidth changes the margins from it, and the
+        list's own width shrinks with them (a text view keeps its margins inside)."""
+
+        parent = self.get_parent()
+        return parent.get_width() if parent is not None else super().get_width()
+
     def get_left_margin(self):
         return self._margins[0]
 
