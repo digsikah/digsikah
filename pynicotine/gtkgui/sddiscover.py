@@ -206,7 +206,7 @@ class DiscoverPage:
         self.add_row.append(self.refresh_button)
 
         tastes_row = Gtk.Box(spacing=8)
-        tastes_label = Gtk.Label(label=_("Your tastes:"), valign=Gtk.Align.START, margin_top=0, margin_end=4,
+        tastes_label = Gtk.Label(label=_("Your tastes:"), valign=Gtk.Align.START, margin_top=4, margin_end=4,
                                  tooltip_text=_("Your Soulseek “Likes”. At first, they're the artists you share "
                                                 "most; add or remove whatever you want."))
         add_css_class(tastes_label, "sd-t2")
@@ -358,8 +358,9 @@ class DiscoverPage:
                     names[key] = " ".join(artist.split())
 
         for item in config.sections["interests"]["likes"]:
-            chip = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
+            chip = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
             add_css_class(chip, "sd-chip")
+            add_css_class(chip, "sd-chip-removable")  # 24 px high with air inside, as a Fluent token (13-12)
             # Not among your artists either: at least each word with a capital («chase & status»)
             chip.append(Gtk.Label(label=names.get(item) or _capitalize(item)))
             remove_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Remove"))
