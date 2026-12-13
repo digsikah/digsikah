@@ -768,6 +768,9 @@ class SouldiggerChrome:
         add_css_class(me_popover, "menu")
         add_css_class(me_popover, "sd-me-popover")
         self.me_button = Gtk.MenuButton(popover=me_popover, valign=Gtk.Align.CENTER, tooltip_text=_("My profile"))
+        # The avatar's tooltip goes away while its menu is open (PC test of c633575: it stayed, cut by the menu)
+        me_popover.connect("show", lambda *_args: self.me_button.set_has_tooltip(False))
+        me_popover.connect("closed", lambda *_args: self.me_button.set_has_tooltip(True))
 
         # D-494: the account card on top of the menu, as in Windows 11's Start menu and PowerToys: your initial,
         # your name and your status with its dot. It isn't greyed out: a click opens your profile
