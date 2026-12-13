@@ -864,14 +864,26 @@ class SouldiggerChrome:
 
         self.me_menu.append_section(None, status_section)
 
+        # A new model forgets the custom widgets, and GTK can rebuild the menu after this (PC test of 195fb9c:
+        # an empty row on Windows): give it the account card again once it's rebuilt, and each time it opens
+        GLib.idle_add(self._attach_me_header)
+
+    def _attach_me_header(self, *_args):
+
         popover = self.me_button.get_popover()
 
-        if isinstance(popover, Gtk.PopoverMenu):
-            # A new model forgets the custom widgets: give it the account card again
-            if self.me_header.get_parent() is not None:
-                self.me_header.unparent()
+        if not isinstance(popover, Gtk.PopoverMenu):
+            return False
 
-            popover.add_child(self.me_header, "sd-me-header")
+        if not getattr(popover, "sd_me_header_hooked", False):
+            popover.sd_me_header_hooked = True
+            popover.connect("show", self._attach_me_header)
+
+        if self.me_header.get_parent() is not None:
+            self.me_header.unparent()
+
+        popover.add_child(self.me_header, "sd-me-header")
+        return False
 
     def on_me_header_clicked(self, *_args):
 
