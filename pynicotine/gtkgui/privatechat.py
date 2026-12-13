@@ -393,6 +393,16 @@ class PrivateChat:
             content.prepend(header)
             add_css_class(content, "sd-chat-card")
             add_css_class(content, "sd-chat-private")
+
+            # D-515: on a big screen the conversation is no wider than the cards of Settings, centred between
+            # the list and the person's card (Víctor, 13-12: «recollidet», as Settings)
+            from pynicotine.gtkgui.sdsettings import SouldiggerSettings  # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
+
+            self.container.remove(content)
+            clamp = Clamp(content, SouldiggerSettings.CONTENT_WIDTH)
+            clamp.set_vexpand(True)
+            self.container.prepend(clamp)
             self.help_button.set_visible(False)
 
         self.popup_menu_user_chat = UserPopupMenu(
@@ -552,7 +562,8 @@ class PrivateChat:
         chrome = self.window.sd_chrome
         visible = chosen and not (chrome is not None and chrome.is_compact)
         self.sd_person_pane.widget.set_visible(visible)
-        self.sd_reading_width.set_active(not visible)
+        # The conversation already has its width (D-515): no narrower column inside it
+        self.sd_reading_width.set_active(False)
 
         if visible:
             self.sd_person_pane.refresh()
