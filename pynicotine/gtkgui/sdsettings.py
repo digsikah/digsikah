@@ -26,6 +26,7 @@ from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.dialogs import EntryDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets import sdtheme
+from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
@@ -1270,7 +1271,9 @@ class SouldiggerSettings:
             # The title above and the control below, full width (D-337): the list on the right was lost
             box.set_orientation(Gtk.Orientation.VERTICAL)
             box.set_spacing(12)
-            box.append(self._create_order(row))
+            order = self._create_order(row)
+            box.append(order)
+            sdkeyboard.label_control(order, title, getattr(row, "subtitle_label", None))
 
             if row.sensitive is not None:
                 row.row_box = box
@@ -1294,6 +1297,8 @@ class SouldiggerSettings:
         if control is not None:
             control.set_valign(Gtk.Align.CENTER)
             box.append(control)
+            # D-543: Narrator reads «Start with Windows, toggle switch, on», not a bare «toggle switch»
+            sdkeyboard.label_control(control, title, getattr(row, "subtitle_label", None))
 
         if row.sensitive is not None:
             # Rows that depend on a switch above are greyed out while it's off (PC review C4)
@@ -1431,6 +1436,8 @@ class SouldiggerSettings:
         minute_dropdown = Gtk.DropDown.new_from_strings([f"{value:02d}" for value in minute_values])
         minute_dropdown.set_selected(minute_values.index(minutes))
         minute_dropdown.update_property([Gtk.AccessibleProperty.LABEL], [_("Minute")])
+        # They keep «Hour» and «Minute» as their names; the row's title only describes them (D-543)
+        hour_dropdown.sd_named = minute_dropdown.sd_named = True
 
         def on_changed(*_args):
             row.set_value(f"{hour_dropdown.get_selected():02d}:"
