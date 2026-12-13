@@ -34,6 +34,11 @@ class ProfileTextTest(TestCase):
         options["profile_rules"] = ["Ask before a whole discography.", "  "]
         options["profile_sections"] = [["Looking for", "Japanese jazz"], ["", ""]]
         options["profile_rules_visible"] = options["profile_sections_visible"] = "everyone"
+        options["profile_city"] = ""
+        options["profile_recommended"] = []
+        options["profile_wishes_visible"] = "nobody"
+        options["profile_recommended_visible"] = options["profile_city_visible"] = "everyone"
+        config.sections["transfers"]["shared"] = []
 
     def tearDown(self):
         core.quit()
@@ -74,3 +79,68 @@ class ProfileTextTest(TestCase):
 
         # Any other text stays as it is
         self.assertEqual(split_rules("Hi!\n\nNo rules here:\nreally"), ("Hi!\n\nNo rules here:\nreally", []))
+
+    def test_city_wishes_and_recommended_go_in_the_text(self):
+        """D-507, D-100 and D-490: each block with who sees it, and read back by another Souldigger."""
+
+        from pynicotine.sdprofiletext import split_profile_text
+
+        options = config.sections["souldigger"]
+        shared_path = os.path.join(self.temp_path, "Música")
+        album_path = os.path.join(shared_path, "Cluster", "Zuckerzeit")
+        os.makedirs(album_path)
+        config.sections["transfers"]["shared"] = [("Música", shared_path)]
+        options["profile_city"] = "Barcelona"
+        options["profile_recommended"] = [album_path, os.path.join(self.temp_path, "Not shared")]
+        core.souldigger.db.add_wish("Broadcast BBC sessions")
+
+        # «Looking for» is only for you by default (W-Perfils)
+        text = build_profile_text("stranger")
+        self.assertNotIn("Broadcast", text)
+
+        options["profile_wishes_visible"] = "everyone"
+        rest, blocks = split_profile_text(build_profile_text("stranger"))
+        self.assertEqual(blocks["city"], ["Barcelona"])
+        self.assertEqual(blocks["recommended"], ["Zuckerzeit"])
+        self.assertEqual(blocks["wishes"], ["Broadcast BBC sessions"])
+        self.assertEqual(blocks["rules"], ["Ask before a whole discography."])
+        self.assertEqual(rest, "Vinyl rips from Barcelona.\n\nLooking for: Japanese jazz")
+
+        options["profile_city_visible"] = "nobody"
+        self.assertNotIn("city", split_profile_text(build_profile_text("stranger"))[1])
+
+    def test_wishes_found_in_someone_elses_list(self):
+        """D-487: all the words of the wish in the folder or its files, «-word» left out."""
+
+        from pynicotine.sdprofiletext import find_wish_matches
+
+        folders = {
+            "Music\\Broadcast\\BBC Sessions": ["01 - Lights Out.flac"],
+            "Music\\Broadcast\\Tender Buttons": ["01 - I Found the F.mp3"],
+            "Music\\Can\\Lost Tapes": ["CD1 - Millionenspiel.flac"]
+        }
+        matches = find_wish_matches(["broadcast bbc", "can lost tapes -mp3", "stereolab", "broadcast -flac"], folders)
+        self.assertEqual(matches, [
+            ("broadcast bbc", ["Music\\Broadcast\\BBC Sessions"]),
+            ("can lost tapes -mp3", ["Music\\Can\\Lost Tapes"]),
+            ("broadcast -flac", ["Music\\Broadcast\\Tender Buttons"])
+        ])
+
+    def test_last_seen_of_people_you_follow(self):
+        """D-491: kept when they leave, or when we do; nothing for people you don't follow."""
+
+        from types import SimpleNamespace
+        from pynicotine.slskmessages import UserStatus
+
+        souldigger = core.souldigger
+        souldigger.db.follow("vinil_bcn")
+
+        souldigger._user_status(SimpleNamespace(username="vinil_bcn", status=UserStatus.ONLINE))
+        souldigger._user_status(SimpleNamespace(username="stranger", status=UserStatus.ONLINE))
+        self.assertIsNone(souldigger.get_last_seen("vinil_bcn"))  # connected now
+        self.assertIsNone(souldigger.get_last_seen("stranger"))
+
+        souldigger._user_status(SimpleNamespace(username="vinil_bcn", status=UserStatus.OFFLINE))
+        souldigger._user_status(SimpleNamespace(username="stranger", status=UserStatus.OFFLINE))
+        self.assertIsNotNone(souldigger.get_last_seen("vinil_bcn"))
+        self.assertIsNone(souldigger.get_last_seen("stranger"))

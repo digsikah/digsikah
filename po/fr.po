@@ -18360,3 +18360,87 @@ msgstr "À gauche, votre statut : cliquez dessus pour le changer. À côté, le 
 
 msgid "You can take it again whenever you want from Help (F1)."
 msgstr "Vous pouvez la refaire quand vous voulez depuis l'Aide (F1)."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They're looking for"
+msgstr "Recherche"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "From their Wishes"
+msgstr "Tiré de ses Souhaits"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Last seen %s"
+msgstr "Vu pour la dernière fois : %s"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "The country comes from their address. With a VPN it may be another one."
+msgstr "Le pays vient de son adresse. Avec un VPN, ce peut en être un autre."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Things you're looking for"
+msgstr "A des choses que vous cherchez"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They have %(num)s thing from your Wishes."
+msgid_plural "They have %(num)s things from your Wishes."
+msgstr[0] "A %(num)s chose de vos Souhaits."
+msgstr[1] "A %(num)s choses de vos Souhaits."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "%(num)s folder"
+msgid_plural "%(num)s folders"
+msgstr[0] "%(num)s dossier"
+msgstr[1] "%(num)s dossiers"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Albums they recommend"
+msgstr "Albums qu'il recommande"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Open their Folders to find it"
+msgstr "Ouvrez ses Répertoires pour le trouver"
+
+#: pynicotine/sdprofiletext.py
+msgid "Where I live"
+msgstr "Où j'habite"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your city, if you want others to know it. Your country is shown anyway, from your address."
+msgstr "Votre ville, si vous voulez que les autres la connaissent. Le pays s'affiche de toute façon, d'après votre adresse."
+
+#: pynicotine/sdprofiletext.py
+msgid "Albums I recommend"
+msgstr "Albums que je recommande"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Up to five of your shared folders, to show others where to start."
+msgstr "Jusqu'à cinq de vos dossiers partagés, pour que les autres sachent par où commencer."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Remove from the profile"
+msgstr "Retirer du profil"
+
+#: pynicotine/sdprofiletext.py
+msgid "Looking for"
+msgstr "Je cherche"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your Wishes show up here, so others know what you're after."
+msgstr "Vos Souhaits s'affichent ici, pour que les autres sachent ce que vous cherchez."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "From your Wishes"
+msgstr "Tiré de vos Souhaits"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Others see it under your name. Leave it empty to show only your country."
+msgstr "Les autres le voient sous votre nom. Laissez vide pour n'afficher que le pays."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "This folder isn't shared"
+msgstr "Ce dossier n'est pas partagé"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Choose a folder inside your shared folders: others can only open what you share."
+msgstr "Choisissez un dossier dans vos dossiers partagés : les autres ne peuvent ouvrir que ce que vous partagez."

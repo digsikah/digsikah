@@ -17400,3 +17400,87 @@ msgstr "A l'esquerra, el teu estat: clica-hi per canviar-lo. Al costat, quants f
 
 msgid "You can take it again whenever you want from Help (F1)."
 msgstr "La pots tornar a fer quan vulguis des de l'Ajuda (F1)."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They're looking for"
+msgstr "Busca"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "From their Wishes"
+msgstr "De la seva llista de Desitjos"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Last seen %s"
+msgstr "Vist per última vegada: %s"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "The country comes from their address. With a VPN it may be another one."
+msgstr "El país surt de la seva adreça. Amb una VPN pot ser un altre."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Things you're looking for"
+msgstr "Té coses que busques"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They have %(num)s thing from your Wishes."
+msgid_plural "They have %(num)s things from your Wishes."
+msgstr[0] "Té %(num)s cosa de la teva llista de Desitjos."
+msgstr[1] "Té %(num)s coses de la teva llista de Desitjos."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "%(num)s folder"
+msgid_plural "%(num)s folders"
+msgstr[0] "%(num)s carpeta"
+msgstr[1] "%(num)s carpetes"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Albums they recommend"
+msgstr "Discos que recomana"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Open their Folders to find it"
+msgstr "Obre les seves Carpetes per trobar-lo"
+
+#: pynicotine/sdprofiletext.py
+msgid "Where I live"
+msgstr "On visc"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your city, if you want others to know it. Your country is shown anyway, from your address."
+msgstr "La teva ciutat, si vols que els altres la sàpiguen. El país surt igualment, de la teva adreça."
+
+#: pynicotine/sdprofiletext.py
+msgid "Albums I recommend"
+msgstr "Discos que recomano"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Up to five of your shared folders, to show others where to start."
+msgstr "Fins a cinc de les teves carpetes compartides, perquè els altres sàpiguen per on començar."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Remove from the profile"
+msgstr "Treu-lo del perfil"
+
+#: pynicotine/sdprofiletext.py
+msgid "Looking for"
+msgstr "Busco"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your Wishes show up here, so others know what you're after."
+msgstr "Aquí surten els teus Desitjos, perquè els altres sàpiguen què busques."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "From your Wishes"
+msgstr "De la teva llista de Desitjos"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Others see it under your name. Leave it empty to show only your country."
+msgstr "Els altres ho veuen sota el teu nom. Deixa-ho buit perquè només surti el país."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "This folder isn't shared"
+msgstr "Aquesta carpeta no està compartida"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Choose a folder inside your shared folders: others can only open what you share."
+msgstr "Tria una carpeta de dins de les teves carpetes compartides: els altres només poden obrir el que comparteixes."
