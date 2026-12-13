@@ -14948,3 +14948,55 @@ msgstr "Shared folders not updated"
 #~| msgid "Browse Folder"
 #~ msgid "Browse someone's folders"
 #~ msgstr "Browse folder"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Back to your profile"
+msgstr "Back to your profile"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your activity"
+msgstr "Your activity"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 30 days"
+msgstr "Last 30 days"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Latest activity"
+msgstr "Latest activity"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show all your history"
+msgstr "Show all your history"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nothing in the last 30 days."
+msgstr "Nothing in the last 30 days."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your uploads"
+msgstr "Your uploads"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show all statistics"
+msgstr "Show all statistics"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Uploaded"
+msgstr "Uploaded"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Between you two"
+msgstr "Between you two"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't exchanged any files yet."
+msgstr "You haven't exchanged any files yet."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show all in your history"
+msgstr "Show all in your history"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show your profile"
+msgstr "Show your profile"

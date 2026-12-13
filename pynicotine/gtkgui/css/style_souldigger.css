@@ -1762,6 +1762,10 @@ button.sd-profile-picture-button { min-width: 32px; min-height: 32px; padding: 0
 button.sd-person-crumb { padding: 0 8px; min-height: 32px; font-size: 20px; font-weight: 400; color: var(--sd-t2); }
 button.sd-person-crumb:hover { color: var(--sd-t0); }
 label.sd-person-title { font-size: 20px; font-weight: 600; color: var(--sd-t00); margin-left: 8px; }
+/* D-509: el títol del tauler i el primer pas de la ruta, a ras de les targetes de sota (sense ← al davant) */
+label.sd-person-title.sd-own-profile-title { margin-left: 0; }
+button.sd-person-crumb.sd-own-profile-crumb-first { margin-left: -8px; }
+flowbox.sd-dashboard-halves > flowboxchild { padding: 0; }
 
 /* D-373: a la Cerca, les pestanyes de les cerques obertes són la primera fila: 12 px sota la barra de dalt
    (com la primera fila de totes les seccions) i 12 px sobre la targeta */
@@ -2267,6 +2271,13 @@ label.sd-me-header-initial {
     box-shadow: inset 0 0 0 1px var(--sd-l2);
 }
 label.sd-me-header-name { font-weight: 600; }
+/* D-511: «Mostra el perfil ›» sota el nom, en color d'accent com un enllaç; el punt d'estat sobre la inicial */
+.sd-me-header-link { color: var(--sd-accent); font-size: var(--sd-fs-small); }
+.sd-me-header-link > image { -gtk-icon-size: 10px; }
+button.sd-me-header .sd-me-dot { margin: 0 -1px -1px 0; }
+button.sd-me-item image { -gtk-icon-size: 16px; }
+button.sd-me-item .sd-me-status-dot { min-width: 10px; min-height: 10px; border-radius: 5px; margin: 0 3px; }
+button.sd-me-back { font-weight: 600; }
 popover.sd-me-popover > contents { padding: 4px; min-width: 220px; }
 box.sd-me-menu > separator { margin: 4px 0; }
 button.sd-me-item { padding: 6px 12px; border-radius: 4px; font-weight: normal; }
