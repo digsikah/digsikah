@@ -21,9 +21,9 @@
 
 :root {
     /* Accent (el codi el reescriu) */
-    --sd-accent: #228175;
+    --sd-accent: #217c71;
     --sd-onA: #ffffff;
-    --sd-tint: rgba(34, 129, 117, 0.12);
+    --sd-tint: rgba(33, 124, 113, 0.12);
 
     /* Superfícies */
     --sd-win: #f3f3f3;
@@ -659,7 +659,11 @@ entry:focus-within {
     outline: none;
 }
 entry:disabled { color: var(--sd-td); }
-entry > text > placeholder { color: var(--sd-t2); }
+/* Light-mode review (13-12): libadwaita also dims these with opacity 55%, so the hint in a field («Search users»,
+   «Write to…») came out at 1.5-2.5:1 in light and ~3:1 in dark. Fluent draws them in TextFillColorSecondary, solid:
+   our --sd-t2 (7:1). Early in the file, so a later rule with its own colour still wins */
+entry > text > placeholder, spinbutton > text > placeholder,
+.dim-label, .dimmed { color: var(--sd-t2); opacity: 1; }
 entry > image { color: var(--sd-t2); }
 
 /* Cercador dins d'una llista: 26 px (D-206) */
@@ -2406,12 +2410,22 @@ box.sd-search-home image.sd-search-home-star {
 }
 .sd-person-avatar.sd-person-avatar-small { min-width: 32px; min-height: 32px; border-radius: 16px; font-size: 13px; }
 .sd-person-avatar.sd-person-avatar-large { min-width: 72px; min-height: 72px; border-radius: 36px; font-size: 28px; }
-.sd-person-colour-0 { background-color: color-mix(in srgb, #35a295 24%, transparent); color: color-mix(in srgb, #35a295 70%, var(--sd-t00)); }
-.sd-person-colour-1 { background-color: color-mix(in srgb, #ca8050 24%, transparent); color: color-mix(in srgb, #ca8050 70%, var(--sd-t00)); }
-.sd-person-colour-2 { background-color: color-mix(in srgb, #8870d6 24%, transparent); color: color-mix(in srgb, #8870d6 70%, var(--sd-t00)); }
-.sd-person-colour-3 { background-color: color-mix(in srgb, #5492d6 24%, transparent); color: color-mix(in srgb, #5492d6 70%, var(--sd-t00)); }
-.sd-person-colour-4 { background-color: color-mix(in srgb, #c6608c 24%, transparent); color: color-mix(in srgb, #c6608c 70%, var(--sd-t00)); }
-.sd-person-colour-5 { background-color: color-mix(in srgb, #a0a05a 24%, transparent); color: color-mix(in srgb, #a0a05a 70%, var(--sd-t00)); }
+/* Light-mode review (13-12): the initial reaches 4.5:1 on its soft circle in both modes (it was 3.6 in light):
+   in light the colour takes more of the dark text, in dark a bit more of the white */
+.sd-person-colour-0 { background-color: color-mix(in srgb, #35a295 24%, transparent); color: color-mix(in srgb, #35a295 55%, var(--sd-t00)); }
+.sd-person-colour-1 { background-color: color-mix(in srgb, #ca8050 24%, transparent); color: color-mix(in srgb, #ca8050 55%, var(--sd-t00)); }
+.sd-person-colour-2 { background-color: color-mix(in srgb, #8870d6 24%, transparent); color: color-mix(in srgb, #8870d6 55%, var(--sd-t00)); }
+.sd-person-colour-3 { background-color: color-mix(in srgb, #5492d6 24%, transparent); color: color-mix(in srgb, #5492d6 55%, var(--sd-t00)); }
+.sd-person-colour-4 { background-color: color-mix(in srgb, #c6608c 24%, transparent); color: color-mix(in srgb, #c6608c 55%, var(--sd-t00)); }
+.sd-person-colour-5 { background-color: color-mix(in srgb, #a0a05a 24%, transparent); color: color-mix(in srgb, #a0a05a 55%, var(--sd-t00)); }
+@media (prefers-color-scheme: dark) {
+    .sd-person-colour-0 { color: color-mix(in srgb, #35a295 65%, var(--sd-t00)); }
+    .sd-person-colour-1 { color: color-mix(in srgb, #ca8050 65%, var(--sd-t00)); }
+    .sd-person-colour-2 { color: color-mix(in srgb, #8870d6 65%, var(--sd-t00)); }
+    .sd-person-colour-3 { color: color-mix(in srgb, #5492d6 65%, var(--sd-t00)); }
+    .sd-person-colour-4 { color: color-mix(in srgb, #c6608c 65%, var(--sd-t00)); }
+    .sd-person-colour-5 { color: color-mix(in srgb, #a0a05a 65%, var(--sd-t00)); }
+}
 .sd-person-avatar-dot { min-width: 10px; min-height: 10px; border-radius: 5px; box-shadow: 0 0 0 2px var(--sd-card); }
 .sd-person-avatar-dot.sd-online  { background-color: var(--sd-ok); }
 .sd-person-avatar-dot.sd-absent  { background-color: var(--sd-away); }
@@ -2503,12 +2517,21 @@ image.sd-bubble-transfer-done { color: var(--sd-ok); }
 
 /* D-526: the rooms in bubbles, with each person's name in the colour of their picture */
 label.sd-bubble-name { font-size: var(--sd-fs-small); font-weight: 600; margin-bottom: 2px; }
-.sd-person-name-colour-0 { color: color-mix(in srgb, #35a295 80%, var(--sd-t00)); }
-.sd-person-name-colour-1 { color: color-mix(in srgb, #ca8050 80%, var(--sd-t00)); }
-.sd-person-name-colour-2 { color: color-mix(in srgb, #8870d6 80%, var(--sd-t00)); }
-.sd-person-name-colour-3 { color: color-mix(in srgb, #5492d6 80%, var(--sd-t00)); }
-.sd-person-name-colour-4 { color: color-mix(in srgb, #c6608c 80%, var(--sd-t00)); }
-.sd-person-name-colour-5 { color: color-mix(in srgb, #a0a05a 80%, var(--sd-t00)); }
+/* Light-mode review (13-12): names in a grey bubble at 4.5:1 or more in both modes (light was 3.2-4.3) */
+.sd-person-name-colour-0 { color: color-mix(in srgb, #35a295 55%, var(--sd-t00)); }
+.sd-person-name-colour-1 { color: color-mix(in srgb, #ca8050 55%, var(--sd-t00)); }
+.sd-person-name-colour-2 { color: color-mix(in srgb, #8870d6 55%, var(--sd-t00)); }
+.sd-person-name-colour-3 { color: color-mix(in srgb, #5492d6 55%, var(--sd-t00)); }
+.sd-person-name-colour-4 { color: color-mix(in srgb, #c6608c 55%, var(--sd-t00)); }
+.sd-person-name-colour-5 { color: color-mix(in srgb, #a0a05a 55%, var(--sd-t00)); }
+@media (prefers-color-scheme: dark) {
+    .sd-person-name-colour-0 { color: color-mix(in srgb, #35a295 65%, var(--sd-t00)); }
+    .sd-person-name-colour-1 { color: color-mix(in srgb, #ca8050 65%, var(--sd-t00)); }
+    .sd-person-name-colour-2 { color: color-mix(in srgb, #8870d6 65%, var(--sd-t00)); }
+    .sd-person-name-colour-3 { color: color-mix(in srgb, #5492d6 65%, var(--sd-t00)); }
+    .sd-person-name-colour-4 { color: color-mix(in srgb, #c6608c 65%, var(--sd-t00)); }
+    .sd-person-name-colour-5 { color: color-mix(in srgb, #a0a05a 65%, var(--sd-t00)); }
+}
 label.sd-bubble-event {
     margin: 6px 0;
     padding: 3px 12px;

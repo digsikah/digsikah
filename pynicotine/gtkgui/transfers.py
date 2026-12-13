@@ -1269,7 +1269,9 @@ class Transfers:
 
         details = "   ·   ".join(part for part in (username, quality) if part)
         return (f"{escape_markup(title, quote=False)}"
-                f"    <span alpha='60%'>{escape_markup(details, quote=False)}</span>")
+                # Light-mode review (13-12): 70 %, not 60 %: on the grey album row it was 4.3:1 in light
+                # and 4.2 in dark under the mouse; now 5.2 or more in both
+                f"    <span alpha='70%'>{escape_markup(details, quote=False)}</span>")
 
     def get_album_status(self, child_transfers, speed, total_size, current_byte_offset):
         """Album row status, as in the mockup: "2 of 18 · 19 % · about 9 min left"."""

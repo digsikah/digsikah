@@ -39,6 +39,9 @@ DEFAULT_FONT_SIZE = "normal"
 
 DARK_CARD = "#2b2b2b"
 LIGHT_CARD = "#fbfbfb"
+# Light-mode review (13-12): in light the hardest background for accent text is the window grey, not the card
+# (links such as «Learn more» or «14 advanced options below» sit on it): Turquoise was 4.24:1 there
+LIGHT_WINDOW = "#f3f3f3"
 DARK_ON_ACCENT = "#111111"
 LIGHT_ON_ACCENT = "#ffffff"
 MIN_CONTRAST = 4.5
@@ -75,10 +78,11 @@ def _mix(color_hex, target_hex, amount):
 def adjust_accent(color_hex, dark):
     """Aclareix (fosc) o enfosqueix (clar) l'accent pas a pas fins que llegeix bé.
 
-    Ha d'arribar a 4,5:1 com a text sobre la targeta i amb el text que porta a sobre."""
+    Ha d'arribar a 4,5:1 com a text sobre el fons més difícil (la targeta en fosc, el gris de la finestra en clar)
+    i amb el text que porta a sobre."""
 
     card, on_accent, target = (
-        (DARK_CARD, DARK_ON_ACCENT, "#ffffff") if dark else (LIGHT_CARD, LIGHT_ON_ACCENT, "#000000"))
+        (DARK_CARD, DARK_ON_ACCENT, "#ffffff") if dark else (LIGHT_WINDOW, LIGHT_ON_ACCENT, "#000000"))
 
     for step in range(101):
         candidate = _mix(color_hex, target, step / 100)
