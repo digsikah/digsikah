@@ -14948,3 +14948,6 @@ msgstr "Shared folders not updated"
 #~| msgid "Browse Folder"
 #~ msgid "Browse someone's folders"
 #~ msgstr "Browse folder"
+
+msgid "Open their Folders to find it"
+msgstr "Open their folders to find it"
