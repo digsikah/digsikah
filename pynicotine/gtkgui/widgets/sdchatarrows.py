@@ -75,15 +75,19 @@ class ChatArrows:
         adjustment = self.adjustment
         return adjustment.get_value() >= adjustment.get_upper() - adjustment.get_page_size() - BOTTOM_MARGIN
 
-    def message_added(self, was_at_bottom, mention_line=None):
-        """A new message arrived (not an old one from the log)."""
+    def message_added(self, was_at_bottom, mention_line=None, mention_widget=None):
+        """A new message arrived (not an old one from the log). The message that mentions you is a line of
+        a text view (rooms) or a bubble (private chats, D-480)."""
 
         if was_at_bottom:
             return
 
         self.num_new += 1
 
-        if mention_line is not None and self.mention_mark is None:
+        if mention_widget is not None and self.mention_mark is None:
+            self.mention_mark = mention_widget
+
+        elif mention_line is not None and self.mention_mark is None:
             text_buffer = self.chat_view.textbuffer
             self.mention_mark = text_buffer.create_mark(
                 None, self.chat_view.get_iter_at_line(mention_line), True)
@@ -104,7 +108,9 @@ class ChatArrows:
     def _clear_mention(self):
 
         if self.mention_mark is not None:
-            self.chat_view.textbuffer.delete_mark(self.mention_mark)
+            if isinstance(self.mention_mark, Gtk.TextMark):
+                self.chat_view.textbuffer.delete_mark(self.mention_mark)
+
             self.mention_mark = None
 
     def clear(self):
@@ -117,7 +123,11 @@ class ChatArrows:
 
     def on_mention(self, *_args):
 
-        if self.mention_mark is not None:
+        if isinstance(self.mention_mark, Gtk.Widget):
+            self.chat_view.scroll_to_widget(self.mention_mark)
+            self._clear_mention()
+
+        elif self.mention_mark is not None:
             self.chat_view.widget.scroll_to_mark(self.mention_mark, 0, True, 0, 0.3)
             self._clear_mention()
 
