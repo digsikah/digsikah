@@ -16150,3 +16150,7 @@ msgstr "Ikusi %s erabiltzailearen karpetak"
 #: souldigger
 msgid "Go to your profile"
 msgstr "Joan zure profilera"
+
+#, python-format
+msgid "First message: %s"
+msgstr "Lehen mezua: %s"

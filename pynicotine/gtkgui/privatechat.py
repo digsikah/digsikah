@@ -389,7 +389,7 @@ class PrivateChat:
             add_css_class(widget=inner_button, css_class="image-button")
 
         self.sd_status_label = None
-        self.sd_person_pane = self.sd_reading_width = self.sd_pane_button = None
+        self.sd_person_pane = self.sd_pane_button = None
 
         if SOULDIGGER_THEME_ENABLED:
             # As in the mockup W-Xat (D-295): a header with the person, the conversation in a card
@@ -484,8 +484,8 @@ class PrivateChat:
         if self.sd_status_label is None:
             return
 
-        if getattr(self, "sd_person_pane", None) is not None and self.sd_person_pane.widget.get_visible():
-            self.sd_person_pane.refresh()
+        if getattr(self, "sd_person_pane", None) is not None:
+            self.sd_refresh_intro()
 
         if status is None:
             status = core.users.statuses.get(self.username, UserStatus.OFFLINE)
@@ -541,16 +541,15 @@ class PrivateChat:
         menu.actions[_("Reply")].set_enabled(bool(self.chat_view.get_message_for_current_pos()[0]))
 
     def _sd_add_person_pane(self, header):
-        """D-397: the person's card on the right, and the conversation no wider than 800 px without it."""
+        """D-525 (replaces the card on the right of D-520): who they are on top of the conversation, and what
+        you've downloaded from each other between the messages. The conversation takes the whole width."""
 
-        from pynicotine.gtkgui.sdchatperson import ChatPersonPane  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdchatperson import ReadingWidth  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdchatperson import ConversationIntro  # pylint: disable=import-outside-toplevel
 
-        self.sd_person_pane = ChatPersonPane(self.window, self.username)
-        self.container.append(self.sd_person_pane.widget)
-        self.sd_reading_width = ReadingWidth(self.chat_view.widget, self.message_entry_container.get_parent())
+        self.sd_person_pane = ConversationIntro(self.window, self.username)
+        self.chat_view.set_intro(self.sd_person_pane.widget)
 
-        self.sd_pane_button = Gtk.ToggleButton(icon_name="sd-panel-right-symbolic", valign=Gtk.Align.CENTER,
+        self.sd_pane_button = Gtk.ToggleButton(icon_name="sd-fl-contact-card-symbolic", valign=Gtk.Align.CENTER,
                                                tooltip_text=_("Show the person's details"))
         add_css_class(self.sd_pane_button, "flat")
         add_css_class(self.sd_pane_button, "sd-icon-button")
@@ -563,17 +562,14 @@ class PrivateChat:
 
     def sd_sync_person_pane(self):
 
+        from pynicotine.gtkgui.sdchatperson import get_transfer_entries  # pylint: disable=import-outside-toplevel
+
         chosen = config.sections["ui"].get("sd_chat_details", True)
 
         if self.sd_pane_button.get_active() != chosen:
             self.sd_pane_button.set_active(chosen)
 
-        # D-401: in a narrow window it hides by itself, and comes back when it's wide again
-        chrome = self.window.sd_chrome
-        visible = chosen and not (chrome is not None and chrome.is_compact)
-        self.sd_person_pane.widget.set_visible(visible)
-        # D-520: without the card, the conversation keeps a comfortable width for reading (D-397)
-        self.sd_reading_width.set_active(not visible)
+        self.sd_person_pane.widget.set_visible(chosen)
 
         if (self.username not in core.users.countries and core.users.login_status != UserStatus.OFFLINE
                 and not getattr(self, "sd_country_asked", False)):
@@ -581,8 +577,17 @@ class PrivateChat:
             self.sd_country_asked = True
             core.users.request_ip_address(self.username)
 
-        if visible:
-            self.sd_person_pane.refresh()
+        self.chat_view.set_transfers(get_transfer_entries(self.username))
+        self.sd_refresh_intro()
+
+    def sd_refresh_intro(self):
+
+        if self.sd_person_pane is None or not self.sd_person_pane.widget.get_visible():
+            return
+
+        first_moment = next((entry[1] for entry in self.chat_view.entries
+                             if entry[0] == "message" and entry[1] is not None), None)
+        self.sd_person_pane.refresh(first_moment=first_moment)
 
     def on_sd_pane_toggled(self, button):
 

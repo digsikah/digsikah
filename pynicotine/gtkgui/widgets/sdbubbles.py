@@ -85,6 +85,7 @@ class BubbleChatView:
         self.status_users = {}
 
         self.entries = []
+        self.transfer_entries = []     # D-525: what you sent each other, between the messages
         self.group = None
         self.pressed_bubble = None
         self.pressed_url = None
@@ -95,7 +96,15 @@ class BubbleChatView:
         margin = round(SIDE_MARGIN * get_ui_scale())
         self.widget.set_left_margin(margin)
         self.widget.set_right_margin(margin)
-        parent.set_child(self.widget)
+
+        # D-525: the person's card on top of the conversation, the messages at the bottom
+        self.intro_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=SIDE_MARGIN,
+                                 margin_end=SIDE_MARGIN)
+        self.widget.set_vexpand(True)
+        self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.content.append(self.intro_box)
+        self.content.append(self.widget)
+        parent.set_child(self.content)
 
         self.adjustment = parent.get_vadjustment()
         self.was_at_bottom = True
@@ -158,7 +167,7 @@ class BubbleChatView:
 
     def scroll_to_widget(self, widget):
 
-        success, bounds = widget.compute_bounds(self.widget)
+        success, bounds = widget.compute_bounds(self.content)
 
         if not success:
             return
@@ -225,6 +234,28 @@ class BubbleChatView:
             _kind, moment, username, message, message_type = old_entries[-1]
             self.sd_last_message = (moment, username, message, message_type)
 
+    def set_intro(self, widget):
+        """D-525: a card at the top of the conversation (who they are and what they share)."""
+
+        while (child := self.intro_box.get_first_child()) is not None:
+            self.intro_box.remove(child)
+
+        if widget is not None:
+            self.intro_box.append(widget)
+
+    def set_transfers(self, transfer_entries):
+        """D-525: [(moment, direction, title, subtitle)] of what you've sent each other, oldest first. Each
+        one shows as a card at its moment, between the messages."""
+
+        entries = [("transfer", moment, direction, (title, subtitle), None)
+                   for moment, direction, title, subtitle in transfer_entries if moment]
+
+        if entries == self.transfer_entries:
+            return
+
+        self.transfer_entries = entries
+        self.rebuild()
+
     def rebuild(self):
 
         child = self.widget.get_first_child()
@@ -236,9 +267,21 @@ class BubbleChatView:
 
         self.group = None
         self.found_bubble = None
+        transfers = iter(self.transfer_entries)
+        transfer = next(transfers, None)
 
         for entry in self.entries:
+            moment = entry[1]
+
+            while transfer is not None and moment is not None and transfer[1] <= moment:
+                self._add_entry(transfer)
+                transfer = next(transfers, None)
+
             self._add_entry(entry)
+
+        while transfer is not None:
+            self._add_entry(transfer)
+            transfer = next(transfers, None)
 
     def clear(self):
 
@@ -260,6 +303,11 @@ class BubbleChatView:
         if kind == "divider":
             self.widget.append(self._create_divider(message))
             self.group = (None, 0, self.group[2] if self.group else None)
+            return None
+
+        if kind == "transfer":
+            self.widget.append(self._create_transfer_card(moment, username, *message))
+            self.group = (None, 0, day)
             return None
 
         if message_type in (MessageType.ACTION, MessageType.COMMAND) or not username:
@@ -289,6 +337,37 @@ class BubbleChatView:
         self.widget.append(bubble)
         self.group = (username, moment or 0, day)
         return bubble
+
+    @staticmethod
+    def _create_transfer_card(moment, direction, title, subtitle):
+        """D-525: «Bill Evans – Sunday at the Village Vanguard · They downloaded · 7 files · 412 MB ✓», on the
+        side of whoever sent it."""
+
+        is_own = (direction == "up")
+        row = Gtk.Box(halign=Gtk.Align.END if is_own else Gtk.Align.START)
+        card = Gtk.Box(spacing=12)
+        add_css_class(card, "sd-bubble-transfer")
+
+        icon = Gtk.Image(icon_name="sd-arrow-upload-symbolic" if is_own else "sd-arrow-download-symbolic",
+                         valign=Gtk.Align.CENTER)
+        add_css_class(icon, "sd-bubble-transfer-icon")
+        card.append(icon)
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+        title_label = Gtk.Label(label=title, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=48)
+        add_css_class(title_label, "sd-bubble-transfer-title")
+        texts.append(title_label)
+        subtitle_label = Gtk.Label(label=f"{subtitle} · {time.strftime('%H:%M', time.localtime(moment))}",
+                                   xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        add_css_class(subtitle_label, "sd-bubble-transfer-subtitle")
+        texts.append(subtitle_label)
+        card.append(texts)
+
+        done = Gtk.Image(icon_name="sd-checkmark-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("Finished"))
+        add_css_class(done, "sd-bubble-transfer-done")
+        card.append(done)
+        row.append(card)
+        return row
 
     def _create_divider(self, text):
 

@@ -18650,3 +18650,7 @@ msgstr "Voir les dossiers de %s"
 #: souldigger
 msgid "Go to your profile"
 msgstr "Aller à votre profil"
+
+#, python-format
+msgid "First message: %s"
+msgstr "Premier message : %s"

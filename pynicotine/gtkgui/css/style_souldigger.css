@@ -2454,11 +2454,35 @@ label.sd-room-wall-name { font-weight: 600; color: var(--sd-t00); }
 .sd-room-people-filter { margin: 0 12px 8px 12px; }
 
 /* La fitxa de la persona, a la dreta d'una conversa */
-.sd-chat-person { padding: 0; }
-.sd-chat-person-content { padding: 20px 16px 16px 16px; }
-.sd-chat-person-tile { padding: 8px 10px; border-radius: 4px; background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent); }
-label.sd-chat-person-number { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
-.sd-chat-person-section { margin-top: 4px; }
 label.sd-chat-person-title { font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t2); }
-image.sd-chat-person-icon { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); }
 .sd-chat-sidebar .sd-chat-search-row > searchentry.sd-chat-search { margin-right: 12px; }
+
+/* D-525: the user card on top of a private conversation, and what you've downloaded from each other between the messages */
+.sd-chat-intro {
+    margin: 16px 0 8px 0;
+    padding: 20px 24px;
+    border-radius: 8px;
+    background-color: color-mix(in srgb, var(--sd-t00) 3%, transparent);
+    box-shadow: inset 0 0 0 1px var(--sd-l1);
+}
+label.sd-chat-intro-name { font-size: 16px; font-weight: 600; color: var(--sd-t00); }
+image.sd-chat-intro-icon { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); }
+button.sd-chat-intro-link { padding: 4px 6px; min-height: 0; border-radius: 4px; }
+.sd-bubble-transfer {
+    margin: 6px 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    min-width: 420px;
+    background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent);
+    box-shadow: inset 0 0 0 1px var(--sd-l1);
+}
+.sd-bubble-transfer-icon {
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 6px;
+    background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
+    color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
+}
+label.sd-bubble-transfer-title { font-weight: 600; color: var(--sd-t00); }
+label.sd-bubble-transfer-subtitle { font-size: var(--sd-fs-list); color: var(--sd-t2); }
+image.sd-bubble-transfer-done { color: var(--sd-ok); }

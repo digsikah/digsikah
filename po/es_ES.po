@@ -18025,3 +18025,7 @@ msgstr "Ver las carpetas de %s"
 #: souldigger
 msgid "Go to your profile"
 msgstr "Ir a tu perfil"
+
+#, python-format
+msgid "First message: %s"
+msgstr "Primer mensaje: %s"
