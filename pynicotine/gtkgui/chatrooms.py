@@ -1208,6 +1208,17 @@ class ChatRoom:
 
         self.users_description_label.set_label(_("In the room"))
 
+        # D-515: the conversation no wider than the cards of Settings, centred between the list of rooms and
+        # the people in it, as a private conversation (Víctor, 13-12: more air next to the list)
+        from pynicotine.gtkgui.sdsettings import SouldiggerSettings  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
+
+        self.chat_paned.set_end_child(None)
+        clamp = Clamp(self.chat_container, SouldiggerSettings.CONTENT_WIDTH)
+        clamp.set_vexpand(True)
+        self.chat_paned.set_end_child(clamp)
+        self.chat_paned.set_shrink_end_child(False)
+
         if is_global:
             # Nobody is «in» the feed of all public rooms: the conversation takes the whole width
             self.users_container.set_visible(False)

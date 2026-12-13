@@ -14,6 +14,7 @@ import time
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
+from gi.repository import GObject
 from gi.repository import Gtk
 
 from pynicotine.config import config
@@ -430,7 +431,14 @@ class ChatSidebar:
 
         self.suggestions.append(Gtk.ScrolledWindow(child=content, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                                    vexpand=True, visible=True))
-        self._rows_boxes["chatrooms"].append(self.suggestions)
+        # D-515: no wider than the cards of Settings, centred, as a private conversation
+        from pynicotine.gtkgui.sdsettings import SouldiggerSettings  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
+
+        clamp = Clamp(self.suggestions, SouldiggerSettings.CONTENT_WIDTH)
+        clamp.set_vexpand(True)
+        self.suggestions.bind_property("visible", clamp, "visible", GObject.BindingFlags.SYNC_CREATE)
+        self._rows_boxes["chatrooms"].append(clamp)
         self._fill_suggestions()
 
     def _fill_suggestions(self):
