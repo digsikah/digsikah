@@ -19151,3 +19151,11 @@ msgid "You have %s folder that matches"
 msgid_plural "You have %s folders that match"
 msgstr[0] "Du hast %s passenden Ordner"
 msgstr[1] "Du hast %s passende Ordner"
+
+#: souldigger
+msgid "Show more"
+msgstr "Mehr anzeigen"
+
+#: souldigger
+msgid "Show less"
+msgstr "Weniger anzeigen"

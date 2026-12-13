@@ -16214,3 +16214,11 @@ msgid "You have %s folder that matches"
 msgid_plural "You have %s folders that match"
 msgstr[0] "%s karpeta duzu bat datorrena"
 msgstr[1] "%s karpeta dituzu bat datozenak"
+
+#: souldigger
+msgid "Show more"
+msgstr "Erakutsi gehiago"
+
+#: souldigger
+msgid "Show less"
+msgstr "Erakutsi gutxiago"

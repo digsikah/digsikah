@@ -18714,3 +18714,11 @@ msgid "You have %s folder that matches"
 msgid_plural "You have %s folders that match"
 msgstr[0] "Vous avez %s dossier qui correspond"
 msgstr[1] "Vous avez %s dossiers qui correspondent"
+
+#: souldigger
+msgid "Show more"
+msgstr "Afficher plus"
+
+#: souldigger
+msgid "Show less"
+msgstr "Afficher moins"

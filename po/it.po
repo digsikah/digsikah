@@ -18593,3 +18593,11 @@ msgid "You have %s folder that matches"
 msgid_plural "You have %s folders that match"
 msgstr[0] "Hai %s cartella che corrisponde"
 msgstr[1] "Hai %s cartelle che corrispondono"
+
+#: souldigger
+msgid "Show more"
+msgstr "Mostra di più"
+
+#: souldigger
+msgid "Show less"
+msgstr "Mostra di meno"

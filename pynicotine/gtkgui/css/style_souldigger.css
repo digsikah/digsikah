@@ -1638,6 +1638,8 @@ notebook.sd-search-tabs > stack { background-color: transparent; }
 notebook.sd-search-tabs > header.top { border-bottom: none; box-shadow: none; background-color: transparent; }
 /* W-Perfils: each rule with a line of accent colour before it (D-341) */
 label.sd-profile-rule { padding: 2px 0 2px 12px; box-shadow: inset 3px 0 var(--sd-accent); }
+.sd-profile-section button.sd-link { margin-left: -2px; }
+.sd-profile-section button.sd-profile-add { margin-left: -11px; }
 /* Nicotine+'s info bars (e.g. «you're offline» in Search): an inset band with rounded corners like
    the other banners, not a red strip from edge to edge (D-342) */
 .sd-main infobar { margin: 0 12px 8px 12px; border-radius: 4px; }

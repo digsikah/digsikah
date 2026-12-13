@@ -22,6 +22,7 @@ from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
+from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.logfacility import log
@@ -113,6 +114,56 @@ def _card(title=None, spacing=8):
         card.append(_label(title, css_classes=("sd-profile-card-title",)))
 
     return card
+
+
+def _section(title=None, spacing=6):
+    """A block inside the profile card on the left (D-529): a title and its content, no card of its own."""
+
+    section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
+    add_css_class(section, "sd-profile-section")
+
+    if title is not None:
+        section.append(_label(title, css_classes=("sd-profile-card-title",), ellipsize=False, wrap=True))
+
+    return section
+
+
+LONG_TEXT_LINES = 8
+LONG_TEXT_CHARS = 320
+
+
+def long_text(text, selectable=False):
+    """A text that can be long («About me»): only its beginning in the narrow card, with «Show more» (D-529).
+    Cut by hand: a label with a number of lines and «…» asks for its whole width and would widen the card."""
+
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+    label = _label(text, wrap=True)
+    label.set_selectable(selectable)
+    box.append(label)
+    lines = text.splitlines()
+
+    if len(lines) <= LONG_TEXT_LINES and len(text) <= LONG_TEXT_CHARS:
+        return box
+
+    short = "\n".join(lines[:LONG_TEXT_LINES])
+
+    if len(short) > LONG_TEXT_CHARS:
+        short = short[:LONG_TEXT_CHARS].rsplit(" ", 1)[0]
+
+    short = short.rstrip(" .,;:\n") + "…"
+    label.set_label(short)
+    button = Gtk.Button(label=_("Show more"), halign=Gtk.Align.START)
+    add_css_class(button, "flat")
+    add_css_class(button, "sd-link")
+
+    def on_clicked(*_args):
+        is_short = (label.get_label() == short)
+        label.set_label(text if is_short else short)
+        button.set_label(_("Show less") if is_short else _("Show more"))
+
+    button.connect("clicked", on_clicked)
+    box.append(button)
+    return box
 
 
 def _bar(fraction, css_class=None):
@@ -805,15 +856,8 @@ class OwnProfileView:
         name_row.append(dot)
         left.append(name_row)
 
+        # The city isn't repeated here: «Where I live» is a few lines below, in the same card (D-529)
         status_text = {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
-
-        from pynicotine.sdprofiletext import get_city  # pylint: disable=import-outside-toplevel
-        city = get_city()
-
-        if city:
-            # «Barcelona · Online now», as in W-Perfils (D-507)
-            status_text = f"{city} · {status_text}"
-
         left.append(_label(status_text, css_classes=("sd-t2",), wrap=True))
 
         database = _get_database()
@@ -849,25 +893,16 @@ class OwnProfileView:
             row.append(_label(value, css_classes=("sd-profile-value",), ellipsize=False))
             left.append(row)
 
-        self.profile_box.append(left)
-
-        # Right: first your activity, which changes every day, then what others read, which you rarely edit
-        # (D-509)
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
-        right.append(self._build_activity())
-
-        others_title = _label(_("What others see"), css_classes=("sd-group-title",))
-        others_title.set_margin_top(8)
-        right.append(others_title)
+        # D-529: everything others read about you goes in the same card, under your picture, as in someone
+        # else's profile; the right column is only your activity, so the page fits without scrolling
+        left.append(Gtk.Separator())
 
         description = unescape(config.sections["userinfo"]["descr"] or "").strip()
         about = self._text_block_card(_("About me"), None, self.on_edit_about, is_empty=not description,
                                       example=_("Others see this text in your profile, in any program."))
-        self.about_label = None
 
         if description:
-            self.about_label = _label(description, wrap=True)
-            about.append(self.about_label)
+            about.append(long_text(description))
 
         else:
             # D-508: say what others read while there's nothing written (what someone you don't follow gets)
@@ -879,9 +914,13 @@ class OwnProfileView:
                                       "Settings › Privacy.") % get_default_line(), css_classes=("sd-t2",),
                                     wrap=True))
 
-        right.append(about)
+        left.append(about)
+        self._build_text_blocks(left)
+        self.profile_box.append(FixedColumn(left))
 
-        self._build_text_blocks(right)
+        # Right: your activity, which changes every day (D-509), and the artists you share most
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
+        right.append(self._build_activity())
 
         artists = self._get_own_top_artists()
         artists_card = _card(_("The artists I share most"))
@@ -1047,7 +1086,7 @@ class OwnProfileView:
 
         return genres, sum(genres.values()) + untagged
 
-    def _build_text_blocks(self, right):
+    def _build_text_blocks(self, box):
 
         # «My Rules» and other sections travel inside the same text, each with who sees it (D-341)
         from pynicotine.sdprofiletext import get_city, get_rules, get_sections
@@ -1062,7 +1101,7 @@ class OwnProfileView:
         if city:
             city_card.append(_label(city, wrap=True))
 
-        right.append(city_card)
+        box.append(city_card)
 
         rules = get_rules()
         rules_card = self._text_block_card(
@@ -1073,9 +1112,9 @@ class OwnProfileView:
             # A line of accent colour before each rule, as in W-Perfils
             rules_card.append(_label(rule, css_classes=("sd-profile-rule",), wrap=True))
 
-        right.append(rules_card)
-        right.append(self._build_recommended())
-        right.append(self._build_wishes())
+        box.append(rules_card)
+        box.append(self._build_recommended())
+        box.append(self._build_wishes())
 
         sections = get_sections()
         sections_card = self._text_block_card(
@@ -1084,16 +1123,14 @@ class OwnProfileView:
                       "Ninja Tune”."))
 
         for title, text in sections:
-            line = Gtk.Box(spacing=12)
+            # The title above its text: the card is too narrow to have them side by side (D-529)
+            line = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             if title:
-                title_label = _label(title, css_classes=("sd-t2",), ellipsize=False)
-                title_label.set_width_chars(14)
-                title_label.set_valign(Gtk.Align.START)
-                line.append(title_label)
+                line.append(_label(title, css_classes=("sd-t2",), ellipsize=False, wrap=True))
             line.append(_label(text, wrap=True, hexpand=True))
             sections_card.append(line)
 
-        right.append(sections_card)
+        box.append(sections_card)
 
     def _build_recommended(self):
         """D-490: up to five of your folders, the way Bandcamp fans pick records."""
@@ -1118,6 +1155,12 @@ class OwnProfileView:
             remove_button.connect("clicked", self.on_remove_recommended, folder_path)
             row.append(remove_button)
             card.append(row)
+
+        add_button = getattr(card, "add_button", None)
+
+        if add_button is not None:
+            # «Add…» after the albums already chosen
+            card.reorder_child_after(add_button, card.get_last_child())
 
         return card
 
@@ -1153,9 +1196,12 @@ class OwnProfileView:
         """A block of the profile text. Empty, it's a single line with «Add…» (D-346); who sees it is a small
         icon that only says it in words when it isn't «Everyone»."""
 
-        card = _card(spacing=8)
-        header = Gtk.Box(spacing=8)
-        header.append(_label(title, css_classes=("sd-profile-card-title",), hexpand=True))
+        # D-529: a section of the card on the left, narrow, so the buttons are icons with their name as a tooltip;
+        # only «Add…» keeps its word, because an empty section has nothing else to say
+        card = _section(spacing=6)
+        header = Gtk.Box(spacing=4)
+        header.append(_label(title, css_classes=("sd-profile-card-title",), hexpand=True, ellipsize=False,
+                             wrap=True))
 
         if visibility_key is not None:
             header.append(self._visibility_button(visibility_key))
@@ -1166,11 +1212,23 @@ class OwnProfileView:
 
         if button is not None:
             label, icon_name = button
-            button = Gtk.Button(child=self._icon_and_label(icon_name, label), tooltip_text=example)
+            button = Gtk.Button(icon_name=icon_name, tooltip_text=label, valign=Gtk.Align.CENTER)
+            add_css_class(button, "sd-icon-button")
         elif is_empty:
-            button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("Add…")), tooltip_text=example)
+            # Under the title, where the text will go: next to the title and the globe it didn't fit in the narrow
+            # card at 125 % and was cut to «Afeg…» (PC test of D-529)
+            button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("Add…")), tooltip_text=example,
+                                halign=Gtk.Align.START)
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-profile-add")
+            button.connect("clicked", edit_callback)
+            card.append(header)
+            card.append(button)
+            card.add_button = button
+            return card
         else:
-            button = Gtk.Button(child=self._icon_and_label("sd-edit-symbolic", _("Edit")))
+            button = Gtk.Button(icon_name="sd-edit-symbolic", tooltip_text=_("Edit"), valign=Gtk.Align.CENTER)
+            add_css_class(button, "sd-icon-button")
 
         add_css_class(button, "flat")
         button.connect("clicked", edit_callback)
@@ -1186,14 +1244,10 @@ class OwnProfileView:
         if current not in icons:
             current = "everyone"
 
-        content = Gtk.Box(spacing=6)
-        content.append(Gtk.Image(icon_name=icons[current]))
-
-        if current != "everyone":
-            content.append(Gtk.Label(label=self._visibility_text(current)))
-
-        button = Gtk.MenuButton(child=content, valign=Gtk.Align.CENTER, has_frame=False,
-                                tooltip_text=_("Who sees it: %s") % self._visibility_text(current))
+        # Only the icon (D-529): the card is narrow; the tooltip and the menu say it in words
+        button = Gtk.MenuButton(child=Gtk.Image(icon_name=icons[current]), valign=Gtk.Align.CENTER,
+                                has_frame=False, tooltip_text=_("Who sees it: %s") % self._visibility_text(current))
+        add_css_class(button, "sd-icon-button")
 
         menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         popover = Gtk.Popover(child=menu, has_arrow=False)

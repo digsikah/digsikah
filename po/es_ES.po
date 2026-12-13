@@ -18089,3 +18089,11 @@ msgid "You have %s folder that matches"
 msgid_plural "You have %s folders that match"
 msgstr[0] "Tienes %s carpeta que coincide"
 msgstr[1] "Tienes %s carpetas que coinciden"
+
+#: souldigger
+msgid "Show more"
+msgstr "Mostrar más"
+
+#: souldigger
+msgid "Show less"
+msgstr "Mostrar menos"

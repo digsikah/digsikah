@@ -17767,3 +17767,11 @@ msgid "You have %s folder that matches"
 msgid_plural "You have %s folders that match"
 msgstr[0] "Tens %s carpeta que hi coincideix"
 msgstr[1] "Tens %s carpetes que hi coincideixen"
+
+#: souldigger
+msgid "Show more"
+msgstr "Mostra'n més"
+
+#: souldigger
+msgid "Show less"
+msgstr "Mostra'n menys"
