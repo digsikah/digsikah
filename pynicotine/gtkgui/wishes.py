@@ -16,6 +16,7 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FileChooser
 from pynicotine.gtkgui.widgets.filechooser import FileChooserSave
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
+from pynicotine.gtkgui.sdlayout import cap_field
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -102,13 +103,16 @@ class WishesPage:
         # As in the mockup: the new wish on its own row, and the chips and search field below it
         # (in one row, they made the window 1182 px wide)
         # D-394: in the same place as the first row of «Searches» (the bar of the section)
+        # D-500: only the new wish is above the card; the chips and the search field are the toolbar at the top
+        # of the card, so the box starts at the same height as in every section
         rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=12, margin_end=12,
                        margin_top=0, margin_bottom=12)
         add_row = self.add_row = Gtk.Box(spacing=8)
         toolbar = Gtk.Box(spacing=8)
         add_css_class(toolbar, "sd-show-bar")
         rows.append(add_row)
-        rows.append(shrinkable(toolbar))  # D-401: narrow windows
+        self.card_toolbar = shrinkable(toolbar)  # D-401: narrow windows
+        add_css_class(self.card_toolbar, "sd-card-toolbar")
 
         # The star says it's not the search field (D-322)
         self.add_entry = Gtk.Entry(
@@ -116,6 +120,7 @@ class WishesPage:
             primary_icon_name="sd-star-symbolic")
         self.add_entry.connect("activate", self.on_add)
         add_row.append(self.add_entry)
+        cap_field(self.add_entry)  # D-501: the standard width, «Add» right after it
 
         add_content = Gtk.Box(spacing=8)
         add_content.append(Gtk.Image(icon_name="sd-add-symbolic"))
@@ -170,7 +175,11 @@ class WishesPage:
         # The list
         list_side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, margin_start=12, margin_end=6,
                             margin_bottom=12)
+        self.list_side = list_side
         add_css_class(list_side, "sd-wish-card")
+        add_css_class(list_side, "sd-results-card")
+        list_side.set_overflow(Gtk.Overflow.HIDDEN)
+        list_side.append(self.card_toolbar)
 
         header = self._create_row_box()
         for index, text in enumerate((_("Wish"), _("Minimum quality"), _("Download automatically"), _("Status"))):
@@ -509,6 +518,8 @@ class WishesPage:
             self.empty_button.set_visible(False)
 
         self.detail_scrolled.set_visible(bool(wishes))
+        # Alone, the list keeps the same 12 px from the right edge as every section's box (it was 6 + nothing)
+        self.list_side.set_margin_end(6 if wishes else 12)
 
     def update_tab_label(self, num_found):
 

@@ -13,8 +13,9 @@ EDGE = 20
 GAP = 12
 PAGE_MARGIN = 12
 NOTEBOOK_MARGIN = EDGE - PAGE_MARGIN
-# D-462: the main field of a bar grows up to this and stops (Windows' AutoSuggestBox), the buttons right after it
-FIELD_MAX_WIDTH = 480
+# D-462: the main field of a bar grows up to this and stops (Windows' AutoSuggestBox), the buttons right after it.
+# D-501 (Víctor, 13-12: 480 was still too long): one standard width for the search fields of every section, 320
+FIELD_MAX_WIDTH = 320
 _compact_callbacks = []
 _compact_state = {"is_compact": False}
 

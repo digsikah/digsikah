@@ -28,8 +28,30 @@ def main():
 
     def bounds(widget, root):
         is_ok, rect = widget.compute_bounds(root)
-        return (rect.get_x(), rect.get_y(), rect.get_x() + rect.get_width(),
-                rect.get_y() + rect.get_height()) if is_ok else None
+
+        if not is_ok:
+            return None
+
+        left, top = rect.get_x(), rect.get_y()
+        right, bottom = left + rect.get_width(), top + rect.get_height()
+
+        # D-401: a row that doesn't fit is cut at the end (sdlayout.shrinkable): what is cut isn't on screen
+        ancestor = widget.get_parent()
+
+        while ancestor is not None and ancestor is not root:
+            if (isinstance(ancestor, Gtk.ScrolledWindow)
+                    and ancestor.get_policy()[0] == Gtk.PolicyType.EXTERNAL):
+                is_clip_ok, clip = ancestor.compute_bounds(root)
+
+                if is_clip_ok:
+                    right = min(right, clip.get_x() + clip.get_width())
+
+                    if right - left <= 0:
+                        return None
+
+            ancestor = ancestor.get_parent()
+
+        return (left, top, right, bottom)
 
     def walk(widget):
         child = widget.get_first_child()
@@ -126,17 +148,22 @@ def main():
 
             ancestor = widget.get_parent()
             in_card = False
+            in_tab_row = False
 
             while ancestor is not None and ancestor is not window.notebook.widget:
                 if {"sd-card", "sd-chat-sidebar", "sd-chat-card"} & set(ancestor.get_css_classes()):
                     in_card = True
+
+                # D-500: in Users, the views of the open tab go at the end of the row of tabs
+                if ancestor.get_css_name() == "header" and isinstance(ancestor.get_parent(), Gtk.Notebook):
+                    in_tab_row = True
 
                 ancestor = ancestor.get_parent()
 
             rect = bounds(widget, window.widget)
 
             if rect:
-                selector_bars.append({"x": rect[0], "in_card": in_card})
+                selector_bars.append({"x": rect[0], "in_card": in_card, "in_tab_row": in_tab_row})
 
         # U-1: while you're not connected, a strip at the top of every section, above the first row
         banner = next((bounds(widget, window.widget) for widget in walk(window.widget)

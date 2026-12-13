@@ -99,6 +99,11 @@ class LayoutTest(TestCase):
 
                     for selector_bar in result["selector_bars"]:
                         self.assertFalse(selector_bar["in_card"], msg="in-section tabs inside a card (D-407)")
+
+                        if selector_bar.get("in_tab_row"):
+                            # D-500: the views of the open tab, at the end of the row of tabs (Users)
+                            continue
+
                         self.assertAlmostEqual(selector_bar["x"], edge, delta=0.5,
                                                msg="in-section tabs not at the edge")
 
