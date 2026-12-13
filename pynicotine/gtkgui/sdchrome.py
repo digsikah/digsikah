@@ -1004,8 +1004,10 @@ class SouldiggerChrome:
         for tab in self.window.tabs.values():
             toolbar_content = next(iter(tab.toolbar), None)
 
-            if toolbar_content is not None and tab.toolbar is self.window.search_toolbar:
-                # Search's bar goes inside the card, with its own air (search.py)
+            if toolbar_content is not None and tab.toolbar in (self.window.search_toolbar,
+                                                              self.window.userbrowse_toolbar):
+                # D-500: the bars of Search and Users are in the row of their tabs, which gives the air
+                # (search.py, userbrowse.py)
                 continue
 
             if toolbar_content is not None:

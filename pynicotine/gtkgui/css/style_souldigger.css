@@ -1764,6 +1764,10 @@ label.sd-person-title { font-size: 20px; font-weight: 600; color: var(--sd-t00);
 /* D-373: a la Cerca, les pestanyes de les cerques obertes són la primera fila: 12 px sota la barra de dalt
    (com la primera fila de totes les seccions) i 12 px sobre la targeta */
 notebook.sd-search-tabs > header > tabs > tab { margin-top: 0; margin-bottom: 12px; }
+/* D-500: ara les pestanyes comparteixen fila amb la barra de la cerca (32 px): centrades en aquesta fila, i
+   els 12 px fins a la targeta els posa la capçalera */
+notebook.sd-search-tabs > header { padding-bottom: 12px; }
+notebook.sd-search-tabs > header > tabs > tab { margin-top: 4px; margin-bottom: 4px; }
 .sd-main button.sd-search-add.sd-search-add-floating { min-height: 24px; min-width: 24px; }
 
 /* D-377: el segment actiu ja no repeteix la ratlleta de les pestanyes de dalt: queda omplert amb un to
@@ -2264,3 +2268,8 @@ label.sd-me-header-name { font-weight: 600; }
 popover.sd-me-popover > contents { padding: 4px; min-width: 220px; }
 box.sd-me-menu > separator { margin: 4px 0; }
 button.sd-me-item { padding: 6px 12px; border-radius: 4px; font-weight: normal; }
+
+/* D-500: the toolbar of the results (quick filters, «214 results», «Save as Wish») inside the results box, at
+   its top, with a thin line under it, as the command bar of File Explorer */
+.sd-results-card > .sd-card-toolbar { padding: 8px 12px; box-shadow: inset 0 -1px var(--sd-l2); }
+.sd-results-card > scrolledwindow { margin: 0; border: none; box-shadow: none; border-radius: 0; }

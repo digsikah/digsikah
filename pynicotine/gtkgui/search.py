@@ -560,18 +560,27 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             # The window is closing
             return
 
-        if toolbar.get_parent() is not self.sd_toolbar_home:
+        # D-500: the first row of the section and the row of searches are one row, so the results box starts
+        # at the same height as in every section: the bar is the notebook's own start, before the searches.
+        # On «Wishes» and «Discover» the row of searches (and with it this bar) hides, and they show their own
+        # first row in the same place
+        if toolbar.get_parent() is not self.widget and self.widget.get_action_widget(Gtk.PackType.START) is None:
             toolbar.get_parent().remove(toolbar)
-            self.sd_toolbar_home.prepend(toolbar)
+            self.widget.set_action_widget(toolbar, Gtk.PackType.START)
 
-        # The toolbar itself is shown by the main window; on «Wishes» and «Discover» only its content hides,
-        # and they show their own first row in the same place
+            # The searches follow right after the bar, not at the far end of the row
+            widget = self.window.search_title
+
+            while widget is not None and widget is not self.widget:
+                widget.set_hexpand(False)
+                widget = widget.get_parent()
+
         search_bar = toolbar.get_first_child()
         search_bar.set_visible(not on_fixed_page)
-        search_bar.set_margin_start(PAGE_MARGIN)
-        search_bar.set_margin_end(PAGE_MARGIN)
+        search_bar.set_margin_start(PAGE_MARGIN - 4)  # the header of the tabs already leaves 4 px
+        search_bar.set_margin_end(GAP)
         search_bar.set_margin_top(0)
-        search_bar.set_margin_bottom(GAP)
+        search_bar.set_margin_bottom(0)
 
         self.sd_filters_tab = next((tab for tab in self.pages.values() if tab.container is page), None)
         self.sd_update_filters_proxy()
@@ -1187,6 +1196,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self._create_filter_chips()
             self._create_new_results_pill()
             self._create_state_view()
+            self._sd_put_toolbar_in_card()
 
         # Popup menus
         self.popup_menu_users = UserPopupMenu(self.window.application, tab_name="search")
@@ -2035,6 +2045,30 @@ class Search:  # pylint: disable=too-many-public-methods
     # D-404: «Searching…», «No results» and «Nothing matches the filters», as in the rest of the program #
 
     QUIET_SECONDS = 20
+
+    def _sd_put_toolbar_in_card(self):
+        """D-500: the quick filters, «214 results · 38 users» and «Save as Wish» act on the results, so they go
+        inside the results box as its toolbar, as in File Explorer. With the row of searches in the first row,
+        the box starts at the same height as in every section"""
+
+        list_box = self.tree_container.get_parent()
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=True,
+                       overflow=Gtk.Overflow.HIDDEN)
+        add_css_class(card, "sd-list-card")
+        add_css_class(card, "sd-results-card")
+        remove_css_class(self.tree_container, "sd-list-card")
+        list_box.prepend(card)
+
+        toolbar = self.add_wish_button.get_parent()
+        add_css_class(toolbar, "sd-card-toolbar")
+
+        for widget in (toolbar, self.filters_container, self.tree_container, self.sd_state.widget):
+            widget.get_parent().remove(widget)
+            card.append(widget)
+
+        for margin_setter in (toolbar.set_margin_start, toolbar.set_margin_end, toolbar.set_margin_top,
+                              toolbar.set_margin_bottom):
+            margin_setter(0)
 
     def _create_state_view(self):
 

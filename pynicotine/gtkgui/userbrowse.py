@@ -87,10 +87,12 @@ class UserBrowses(IconNotebook):
 
         self.sd_home = None
         self.sd_home_page = None
+        self.sd_tab_bar_holder = None
 
         if SOULDIGGER_THEME_ENABLED and GTK_API_VERSION >= 4:
             self._sd_arrange_toolbar()
             self._sd_arrange_home()
+            self._sd_join_first_row()
 
         # Events
         for event_name, callback in (
@@ -152,7 +154,16 @@ class UserBrowses(IconNotebook):
 
         from pynicotine.gtkgui.sdlayout import FIELD_MAX_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.sdclamp import cap_field_width  # pylint: disable=import-outside-toplevel
-        cap_field_width(self.userbrowse_combobox.widget, FIELD_MAX_WIDTH)
+        field_width = cap_field_width(self.userbrowse_combobox.widget, FIELD_MAX_WIDTH)
+
+        # D-500/D-401: the field shares its row with the tabs and the bar of the open tab, so in a narrow window
+        # it gives up some width first
+        def on_compact(is_compact):
+            field_width.maximum = FIELD_MAX_WIDTH * 2 // 3 if is_compact else FIELD_MAX_WIDTH
+            field_width.queue_resize()
+
+        sdlayout.connect_compact(on_compact)
+        on_compact(sdlayout.is_compact())
 
         # «Open List» goes in the 🕘 menu
         for widget in self.window.userbrowse_end:
@@ -213,6 +224,108 @@ class UserBrowses(IconNotebook):
 
         self.sd_home = BrowseHome(self.window)
 
+    def _sd_join_first_row(self):
+        """D-500: «Username», the tabs and the bar of the open tab (Following · Discover… or Profile · Folders) in
+        one row, so the box below starts at the same height as in every section"""
+
+        window = self.window
+        toolbar = window.userbrowse_toolbar
+        end = window.userbrowse_end
+
+        end.get_parent().remove(end)
+        row_end = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, margin_start=8)
+        self.sd_tab_bar_holder = Gtk.Box(valign=Gtk.Align.CENTER)
+        row_end.append(self.sd_tab_bar_holder)
+        row_end.append(end)
+
+        # The end only takes room (and the space before it) when something in it shows
+        def update_end_visible(*_args):
+            child = end.get_first_child()
+            is_visible = False
+
+            while child is not None:
+                is_visible = is_visible or child.get_visible()
+                child = child.get_next_sibling()
+
+            end.set_visible(is_visible)
+
+        child = end.get_first_child()
+
+        while child is not None:
+            child.connect("notify::visible", update_end_visible)
+            child = child.get_next_sibling()
+
+        update_end_visible()
+        # The notebook's own end (the ˅ with all the tabs) hides when it isn't needed: the bar goes next to it
+        pages_button_container = self.pages_button_container
+        # The header of the tabs leaves 8 px at its end: 4 more, and the bar ends where the box under it ends
+        end_box = Gtk.Box(valign=Gtk.Align.CENTER, margin_end=4)
+        self.widget.set_action_widget(end_box, Gtk.PackType.END)
+        # D-401: in a narrow window, what doesn't fit is cut at the end instead of widening the window
+        end_box.append(sdlayout.shrinkable(row_end))
+        end_box.append(pages_button_container)
+
+        toolbar.get_parent().remove(toolbar)
+        self.widget.set_action_widget(toolbar, Gtk.PackType.START)
+
+        # The tabs follow right after the field
+        widget = window.userbrowse_title
+
+        while widget is not None and widget is not self.widget:
+            widget.set_hexpand(False)
+            # The row is as tall as the field (32 px), as in Search: the 12 px down to the box are the header's
+            widget.set_margin_top(0)
+            widget.set_margin_bottom(0)
+            widget = widget.get_parent()
+
+        toolbar_box = window.userbrowse_title.get_parent()
+        toolbar_box.set_margin_top(0)
+        toolbar_box.set_margin_bottom(0)
+        toolbar_box.set_margin_end(8)
+        # The header of the tabs already leaves 4 px: the field starts where the box under it starts
+        toolbar_box.set_margin_start(sdlayout.PAGE_MARGIN - 4)
+
+    def _sd_show_tab_bar(self, page_container=None):
+        """The bar of the open tab goes at the end of the first row (D-500)."""
+
+        holder = self.sd_tab_bar_holder
+
+        if holder is None:
+            return
+
+        if page_container is None:
+            page_container = self.get_current_page()
+
+        bar = None
+
+        if page_container is not None and page_container is self.sd_home_page:
+            users_view = getattr(self.window, "sd_users", None)
+            bar = users_view.toolbar if users_view is not None else None
+        else:
+            for page in self.pages.values():
+                if page.container == page_container:
+                    bar = getattr(page, "sd_tab_bar", None)
+                    break
+
+        child = holder.get_first_child()
+
+        if child is bar:
+            return
+
+        if child is not None:
+            holder.remove(child)
+
+        if bar is not None:
+            if bar.get_parent() is not None:
+                bar.get_parent().remove(bar)
+
+            for margin_setter in (bar.set_margin_start, bar.set_margin_end, bar.set_margin_top,
+                                  bar.set_margin_bottom):
+                margin_setter(0)
+
+            bar.set_hexpand(False)
+            holder.append(bar)
+
     def sd_install_home(self, widget):
         """«Your users», the first tab of Users (D-472, D-486): the people you follow, suggestions, bans and browsed
         lately. It can't be closed or moved, as «Wishes» in Search."""
@@ -226,6 +339,7 @@ class UserBrowses(IconNotebook):
         self.tab_labels[page].set_close_button_visibility(False)
         self.sd_home_page = page
         self.set_current_page(page)
+        GLib.idle_add(self._sd_show_tab_bar)  # «Your users» is ready once Users has been built
 
     def sd_show_home(self):
 
@@ -347,6 +461,8 @@ class UserBrowses(IconNotebook):
                          num_albums) % {"num": humanize(num_albums)})
 
     def on_sd_switch_page(self, _notebook, page_container, _page_num):
+
+        self._sd_show_tab_bar(page_container)
 
         for username, page in self.pages.items():
             if page.container == page_container:
@@ -856,8 +972,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_subpage_stack.add_named(self.sd_profile_holder, "profile")
         self.sd_subpage_stack.add_named(overlay, "folders")
 
+        # D-500: the bar goes at the end of the section's first row while the tab is open
+        self.sd_tab_bar = header
+
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-        box.append(header)
         box.append(self.sd_subpage_stack)
         self.container.append(box)
 
