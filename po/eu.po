@@ -16222,3 +16222,34 @@ msgstr "Erakutsi gehiago"
 #: souldigger
 msgid "Show less"
 msgstr "Erakutsi gutxiago"
+
+msgid "Join"
+msgstr "Sartu"
+
+msgid "Find a room"
+msgstr "Aurkitu gela bat"
+
+msgid "Your rooms"
+msgstr "Zure gelak"
+
+msgid "Like what you share"
+msgstr "Partekatzen duzunaren antzekoak"
+
+msgid "Busiest right now"
+msgstr "Orain biziena daudenak"
+
+#, python-format
+msgid "You were there %s"
+msgstr "Bertan egon zinen %s"
+
+#, python-format
+msgid "%s room open now"
+msgid_plural "%s rooms open now"
+msgstr[0] "%s gela irekita orain"
+msgstr[1] "%s gela irekita orain"
+
+#, python-format
+msgid "You have %(num)s folder with “%(word)s”"
+msgid_plural "You have %(num)s folders with “%(word)s”"
+msgstr[0] "«%(word)s» duen karpeta %(num)s duzu"
+msgstr[1] "«%(word)s» duten %(num)s karpeta dituzu"

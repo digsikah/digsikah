@@ -2223,15 +2223,20 @@ class OwnProfileView:
         return box
 
 
-def history_grid(rows, application=None, show_username=True):
+def history_grid(rows, application=None, show_username=True, two_lines=False):
     """Rows of the history in a summary (D-509, D-510): ↑ or ↓, the file, who, its size (or why it
     failed) and when, as the columns of History. A grid: the columns line up, and in a narrow window the file
-    and the name give way first."""
+    and the name give way first. two_lines (D-531, someone's profile, also in the narrow card beside a chat):
+    the size or why it failed and when go under the file, so neither is cut."""
 
     grid = Gtk.Grid(column_spacing=12, row_spacing=8)
     add_css_class(grid, "sd-dashboard-history")
 
     for row_num, row in enumerate(rows):
+        if two_lines:
+            _attach_two_line_row(grid, row_num, row)
+            continue
+
         column = 0
         is_up = (row["direction"] == "up")
         icon = Gtk.Image(icon_name="sd-arrow-upload-symbolic" if is_up else "sd-arrow-download-symbolic",
@@ -2273,6 +2278,36 @@ def history_grid(rows, application=None, show_username=True):
         grid.attach(when_label, column, row_num, 1, 1)
 
     return grid
+
+
+def _attach_two_line_row(grid, row_num, row):
+
+    is_up = (row["direction"] == "up")
+    icon = Gtk.Image(icon_name="sd-arrow-upload-symbolic" if is_up else "sd-arrow-download-symbolic",
+                     tooltip_text=_("Uploaded") if is_up else _("Downloaded"), valign=Gtk.Align.START)
+    add_css_class(icon, "sd-t2")
+    grid.attach(icon, 0, row_num, 1, 1)
+
+    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+    file_label = _label(OwnProfileView._history_file_text(row["virtual_path"]))  # pylint: disable=protected-access
+    file_label.set_tooltip_text(row["virtual_path"])
+    texts.append(file_label)
+
+    details = Gtk.Box()
+
+    if row["result"] in DONE_RESULTS:
+        result_label = _label(human_size(row["size"]) if row["size"] else "—", css_classes=("sd-t2",),
+                              ellipsize=False)
+    else:
+        text, colour = describe_result(row)
+        result_label = _label(text, css_classes=(
+            {"ok": "sd-ok", "red": "sd-red", "accent": "sd-accent"}.get(colour, "sd-t2"),))
+        result_label.set_tooltip_text(text)
+
+    details.append(result_label)
+    details.append(_label(" · " + format_when(row["finished_at"]), css_classes=("sd-t2",), ellipsize=False))
+    texts.append(details)
+    grid.attach(texts, 1, row_num, 1, 1)
 
 
 def _bar_table(title, lines, empty_text=None, application=None):

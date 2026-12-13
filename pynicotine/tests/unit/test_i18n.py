@@ -107,14 +107,13 @@ class I18nTest(TestCase):
         """Souldigger (D-294): the program never calls itself Nicotine+, in any language we offer.
         The name may only appear in a text that talks about Nicotine+ itself (its English text names
         it too) and comes from one of these places: bringing your data over from it, the credits,
-        the first-run assistant. AppStream files (data/) and the classic assistant (fastconfigure.ui)
-        aren't used in Souldigger on Windows."""
+        the first-run assistant. Entries left in the .po files by files that no longer exist (the
+        classic windows of Nicotine+ and its Linux files, D-532) aren't shown anywhere."""
 
         from pynicotine.i18n import OFFERED_LANGUAGES
 
         allowed_sources = (
-            "data/", "pynicotine/gtkgui/ui/dialogs/fastconfigure.ui", "pynicotine/gtkgui/sdimportdialog.py",
-            "pynicotine/gtkgui/sdsettings.py", "pynicotine/gtkgui/sdwizard.py"
+            "pynicotine/gtkgui/sdimportdialog.py", "pynicotine/gtkgui/sdsettings.py", "pynicotine/gtkgui/sdwizard.py"
         )
         offending = []
 
@@ -135,6 +134,9 @@ class I18nTest(TestCase):
                 if "Nicotine" not in msgstr:
                     continue
 
+                if sources and not any(os.path.exists(os.path.join(BASE_PATH, source)) for source in sources):
+                    continue
+
                 if "Nicotine" in msgid and all(source.startswith(allowed_sources) for source in sources):
                     continue
 
@@ -153,14 +155,12 @@ class I18nTest(TestCase):
 
         allowed_files = {
             "pynicotine/__init__.py",                  # copyright lines (credits)
-            "pynicotine/gtkgui/dialogs/about.py",      # classic About: credits, not used in Souldigger
             "pynicotine/gtkgui/sdimportdialog.py",     # «Bring Your Data» from Nicotine+
             "pynicotine/gtkgui/sdsettings.py",         # Settings › About: credits and «Original project»
             "pynicotine/gtkgui/sdwizard.py",           # «Coming from Nicotine+?»
             "pynicotine/sdimport.py",                  # finds Nicotine+ on the computer
             "pynicotine/gtkgui/widgets/theme.py",      # internal icon theme name
-            "pynicotine/gtkgui/widgets/trayicon.py",   # internal Windows class name
-            "pynicotine/gtkgui/ui/dialogs/fastconfigure.ui"  # classic assistant, not used in Souldigger
+            "pynicotine/gtkgui/widgets/trayicon.py"    # internal Windows class name
         }
         offending = []
 

@@ -2478,7 +2478,7 @@ label.sd-chat-person-title { font-size: var(--sd-fs-list); font-weight: 600; col
 
 /* D-525, D-528: the user's card in a private chat, and the cards of folders between the messages */
 .sd-chat-person { padding: 0; }
-.sd-chat-person-content { padding: 20px 24px; }
+.sd-chat-person-content { padding: 4px 16px 20px 16px; }
 label.sd-chat-intro-name { font-size: 16px; font-weight: 600; color: var(--sd-t00); }
 image.sd-chat-intro-icon { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); }
 button.sd-chat-intro-link { padding: 4px 6px; min-height: 0; border-radius: 4px; }
@@ -2543,5 +2543,10 @@ label.sd-room-card-name { font-size: 15px; font-weight: 600; color: var(--sd-t00
 }
 button.sd-room-resource-button { padding: 0; border-radius: 6px; }
 button.sd-room-resource-button:hover .sd-room-resource { background-color: var(--sd-hover); }
-.sd-room-member-bar { margin: 0 12px 0 8px; }
-.sd-room-member > stack { margin: 0 12px 4px 12px; }
+.sd-room-member-bar { margin: 0 16px 4px 8px; }
+.sd-room-member > stack { margin: 0 0 4px 0; }
+
+/* D-538: the rooms while you're in none */
+.sd-room-directory { padding: 20px 24px 24px 24px; }
+flowboxchild.sd-room-tile-child { padding: 0; }
+flowboxchild.sd-room-tile-child:hover, flowboxchild.sd-room-tile-child:focus { background: none; }

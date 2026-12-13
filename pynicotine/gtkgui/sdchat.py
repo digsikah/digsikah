@@ -14,7 +14,6 @@ import time
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
-from gi.repository import GObject
 from gi.repository import Gtk
 
 from pynicotine.config import config
@@ -30,6 +29,12 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
+
+
+# D-538: the rooms while you're in none
+ROOM_TILE_WIDTH = 280
+MAX_ROOM_TILES = 6
+MAX_BUSY_TILES = 9
 
 
 class ChatSidebar:
@@ -475,80 +480,152 @@ class ChatSidebar:
     # Busy rooms, on the right while you're in none (D-356) #
 
     def _ensure_suggestions(self):
+        """D-538 (replaces the centred box of D-356/D-515): while you're in no room, the box takes the whole
+        width beside the list, 12 px from it (D-519), with your rooms, rooms like what you share and the
+        busiest ones."""
 
         if self.suggestions is not None:
             return
 
         self.suggestions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=False,
-                                   margin_start=12, margin_end=12, margin_bottom=12)
+                                   margin_start=GAP, margin_end=PAGE_MARGIN, margin_bottom=PAGE_MARGIN)
         add_css_class(self.suggestions, "sd-card")
         add_css_class(self.suggestions, "sd-room-suggestions")
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER,
-                          valign=Gtk.Align.CENTER, vexpand=True, margin_start=32, margin_end=32, visible=True)
-        add_css_class(content, "sd-empty-state")
-        icon = Gtk.Image(icon_name="sd-chat-symbolic", visible=True)
-        add_css_class(icon, "sd-empty-icon")
-        content.append(icon)
-        title = Gtk.Label(label=_("You're not in any room"), visible=True)
-        add_css_class(title, "sd-empty-title")
-        content.append(title)
-        self.suggestions_text = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=60,
-                                          visible=True)
-        add_css_class(self.suggestions_text, "sd-empty-text")
-        content.append(self.suggestions_text)
-
-        from pynicotine.gtkgui.sddiscover import _create_wrap_box  # pylint: disable=import-outside-toplevel
-        self.suggestions_chips = _create_wrap_box()
-        self.suggestions_chips.set_halign(Gtk.Align.CENTER)
-        self.suggestions_chips.set_hexpand(False)
-        self.suggestions_chips.set_margin_top(8)
-        self.suggestions_chips.set_size_request(-1, -1)
-        content.append(self.suggestions_chips)
-
-        self.suggestions.append(Gtk.ScrolledWindow(child=content, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                                   vexpand=True, visible=True))
-        # D-515: no wider than the cards of Settings, centred, as a private conversation
-        from pynicotine.gtkgui.sdsettings import SouldiggerSettings  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
-
-        clamp = Clamp(self.suggestions, SouldiggerSettings.CONTENT_WIDTH)
-        clamp.set_vexpand(True)
-        self.suggestions.bind_property("visible", clamp, "visible", GObject.BindingFlags.SYNC_CREATE)
-        self._rows_boxes["chatrooms"].append(clamp)
+        self.suggestions_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, visible=True)
+        add_css_class(self.suggestions_content, "sd-room-directory")
+        self.suggestions.append(Gtk.ScrolledWindow(child=self.suggestions_content,
+                                                   hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
+                                                   visible=True))
+        self._rows_boxes["chatrooms"].append(self.suggestions)
         self._fill_suggestions()
+
+    @staticmethod
+    def _room_tile(room_name, subtitle, detail=None):
+
+        tile = Gtk.Box(spacing=12, visible=True)
+        add_css_class(tile, "sd-room-resource")
+        tile.set_size_request(ROOM_TILE_WIDTH, -1)
+
+        icon = Gtk.Image(icon_name="sd-chat-symbolic", valign=Gtk.Align.CENTER, visible=True)
+        add_css_class(icon, "sd-room-card-icon")
+        tile.append(icon)
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
+                        visible=True)
+        name_label = Gtk.Label(label=room_name, xalign=0, ellipsize=3, visible=True)
+        add_css_class(name_label, "sd-bubble-transfer-title")
+        texts.append(name_label)
+
+        for text in (subtitle, detail):
+            if text:
+                label = Gtk.Label(label=text, xalign=0, ellipsize=3, visible=True, tooltip_text=text)
+                add_css_class(label, "sd-t2")
+                texts.append(label)
+
+        tile.append(texts)
+
+        button = Gtk.Button(label=_("Join"), valign=Gtk.Align.CENTER, visible=True,
+                            tooltip_text=_("Join the room"))
+        button.connect("clicked", ChatSidebar.on_suggestion_clicked, room_name)
+        tile.append(button)
+        return tile
+
+    @staticmethod
+    def _tiles(title, tiles):
+
+        section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=True)
+        title_label = Gtk.Label(label=title, xalign=0, visible=True)
+        add_css_class(title_label, "sd-chat-person-title")
+        section.append(title_label)
+
+        flow_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=1,
+                               max_children_per_line=3, column_spacing=12, row_spacing=12, visible=True)
+
+        for tile in tiles:
+            flow_box.append(tile)
+
+            # Tiles aren't chosen as rows: only their «Join» button does something
+            child = tile.get_parent()
+            child.set_focusable(False)
+            add_css_class(child, "sd-room-tile-child")
+
+        section.append(flow_box)
+        return section
 
     def _fill_suggestions(self):
 
         if self.suggestions is None:
             return
 
-        chips = self.suggestions_chips
+        from pynicotine.gtkgui.sdprofile import format_when  # pylint: disable=import-outside-toplevel
 
-        while (chip := chips.get_first_child()) is not None:
-            chips.remove(chip)
+        content = self.suggestions_content
 
-        public_rooms = [item for item in self.server_rooms if not item[2]][:12]
+        while (child := content.get_first_child()) is not None:
+            content.remove(child)
 
-        if public_rooms:
-            self.suggestions_text.set_text(
-                _("Pick one from the list on the left, or enter one of the busiest rooms right now:"))
+        public_rooms = [item for item in self.server_rooms if not item[2]]
+        num_users = {name: users for users, name, _is_private in self.server_rooms}
+
+        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, visible=True)
+        title = Gtk.Label(label=_("Find a room"), xalign=0, visible=True)
+        add_css_class(title, "sd-chat-intro-name")
+        header.append(title)
+        subtitle = Gtk.Label(xalign=0, wrap=True, visible=True)
+        add_css_class(subtitle, "sd-t2")
+        header.append(subtitle)
+        content.append(header)
+
+        if not public_rooms:
+            subtitle.set_text(_("Pick one from the list on the left, or create your own with “New private room”."))
         else:
-            self.suggestions_text.set_text(
-                _("Pick one from the list on the left, or create your own with “New private room”."))
+            subtitle.set_text(ngettext("%s room open now", "%s rooms open now", len(self.server_rooms))
+                              % humanize(len(self.server_rooms)))
 
-        for num_users, room_name, _is_private in public_rooms:
-            content = Gtk.Box(spacing=6, visible=True)
-            content.append(Gtk.Label(label=room_name, visible=True))
-            count_label = Gtk.Label(label=humanize(num_users), visible=True)
-            add_css_class(count_label, "sd-t2")
-            content.append(count_label)
-            chip = Gtk.Button(child=content, visible=True, tooltip_text=_("Join the room"))
-            add_css_class(chip, "sd-chip")
-            chip.connect("clicked", self.on_suggestion_clicked, room_name)
-            chips.append(chip)
+        def users_text(room_name):
+            users = num_users.get(room_name)
 
-        chips.set_visible(bool(public_rooms))
+            if users is None:
+                return None
+
+            return ngettext("%(num)s user", "%(num)s users", users) % {"num": humanize(users)}
+
+        shown = set()
+
+        # Your rooms: most people go back to the same two or three
+        history = config.sections["souldigger"].get("room_history") or {}
+        tiles = []
+
+        for room_name, (moment, username, message) in sorted(history.items(), key=lambda item: -item[1][0]):
+            if len(tiles) >= MAX_ROOM_TILES:
+                break
+
+            parts = [part for part in (users_text(room_name), _("You were there %s") % format_when(moment)) if part]
+            detail = f"{username}: {message}" if username and message else None
+            tiles.append(self._room_tile(room_name, " · ".join(parts), detail))
+            shown.add(room_name)
+
+        if tiles:
+            content.append(self._tiles(_("Your rooms"), tiles))
+
+        # Rooms whose name is in what you share: «Jazz» if you have folders with jazz
+        tiles = []
+
+        for room_name, word, num_folders in rooms_like_your_shares(public_rooms, shown)[:MAX_ROOM_TILES]:
+            detail = ngettext("You have %(num)s folder with “%(word)s”", "You have %(num)s folders with “%(word)s”",
+                              num_folders) % {"num": humanize(num_folders), "word": word}
+            tiles.append(self._room_tile(room_name, users_text(room_name), detail))
+            shown.add(room_name)
+
+        if tiles:
+            content.append(self._tiles(_("Like what you share"), tiles))
+
+        tiles = [self._room_tile(room_name, users_text(room_name))
+                 for _users, room_name, _is_private in public_rooms if room_name not in shown][:MAX_BUSY_TILES]
+
+        if tiles:
+            content.append(self._tiles(_("Busiest right now"), tiles))
 
     @staticmethod
     def on_suggestion_clicked(_button, room_name):
@@ -566,6 +643,10 @@ class ChatSidebar:
             self._ensure_suggestions()
 
         if self.suggestions is not None:
+            if no_rooms and not self.suggestions.get_visible():
+                # D-538: the room you've just left is now one of «Your rooms»
+                self._fill_suggestions()
+
             self.suggestions.set_visible(no_rooms)
 
         self.window.chatrooms_paned.set_visible(not no_rooms)
@@ -1537,7 +1618,7 @@ WALL_STOP_WORDS = {
     "album", "albums", "music", "discography", "rip", "rips", "set", "sets", "live", "vinyl", "flac", "mp3",
     "lossless", "320", "busco", "buscant", "tinc", "tengo", "molts", "muchos", "per", "para", "por", "que", "del",
     "les", "los", "las", "una", "uns", "unes", "amb", "con", "canviar", "cambiar", "discografia", "discografía",
-    "vinil", "vinilo", "cerco", "suche", "cherche", "recherche", "bon", "rotllo", "goa", "psy"
+    "vinil", "vinilo", "cerco", "suche", "cherche", "recherche", "bon", "rotllo"
 }
 MIN_WORD_LENGTH = 3
 
@@ -1576,6 +1657,71 @@ class _OwnFolderWords:
                 cls.folders.append((path, _words(" ".join(parts))))
 
         return cls.folders
+
+
+# Words in room names that say nothing about their music
+ROOM_STOP_WORDS = {"room", "rooms", "chat", "lovers", "lover", "mixes", "mix", "tunes", "friends", "club", "official",
+                   "zone", "place", "world", "fans", "sala", "salon"}
+MIN_FOLDERS_FOR_ROOM = 3
+
+
+class _OwnShareWords:
+    """How many of your shared folders have each word anywhere in their path (genre folders are usually
+    higher up than the albums), kept until your shares change."""
+
+    num_folders = None
+    counts = {}
+
+    @classmethod
+    def get(cls):
+
+        shares = core.shares
+        share_dbs = shares.share_dbs if shares is not None else {}
+        paths = []
+
+        for destination in ("public_streams", "buddy_streams", "trusted_streams"):
+            paths.extend(share_dbs.get(destination) or ())
+
+        if len(paths) != cls.num_folders:
+            cls.num_folders = len(paths)
+            counts = {}
+
+            for path in paths:
+                for word in _words(path.replace("\\", " ")):
+                    counts[word] = counts.get(word, 0) + 1
+
+            cls.counts = counts
+
+        return cls.counts
+
+
+def rooms_like_your_shares(rooms, skip=()):
+    """D-538: rooms whose name is in what you share: at least half of the words of their name (leaving out «room»,
+    «lovers»…) are in the paths of at least MIN_FOLDERS_FOR_ROOM of your folders. rooms: [(users, name,
+    is_private)]. Returns [(name, word, number of folders)], the rooms with more of your folders first."""
+
+    counts = _OwnShareWords.get()
+
+    if not counts:
+        return []
+
+    found = []
+
+    for _users, room_name, _is_private in rooms:
+        if room_name in skip:
+            continue
+
+        words = {word for word in _words(room_name) if word not in ROOM_STOP_WORDS and not word.isdigit()}
+        matched = [(counts[word], word) for word in words if counts.get(word, 0) >= MIN_FOLDERS_FOR_ROOM]
+
+        if not words or len(matched) * 2 < len(words):
+            continue
+
+        num_folders, word = max(matched)
+        found.append((num_folders, room_name, word))
+
+    found.sort(key=lambda item: (-item[0], item[1].lower()))
+    return [(room_name, word, num_folders) for num_folders, room_name, word in found]
 
 
 def find_own_folders_for(text):

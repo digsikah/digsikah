@@ -5,15 +5,12 @@
 # https://packaging.python.org/en/latest/guides/using-manifest-in/
 
 include *.md
-recursive-include data *.in
 recursive-include data *.py
 recursive-include doc *
 recursive-include po *
 recursive-include pynicotine *
 
 recursive-exclude * *.dbn
-recursive-exclude * *.desktop
-recursive-exclude * *.metainfo.xml
 recursive-exclude * *.mo
 recursive-exclude * *.old
 recursive-exclude * *.pyc

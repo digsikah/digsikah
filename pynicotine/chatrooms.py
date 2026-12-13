@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import time
+
 from dataclasses import dataclass, field
 
 from pynicotine.config import config
@@ -178,6 +180,27 @@ class ChatRooms:
 
         events.emit("show-room", room_name, is_private, switch_page, remembered)
 
+    SD_MAX_ROOM_HISTORY = 20
+
+    @classmethod
+    def sd_remember_room(cls, room_name, username=None, message=None):
+        """D-538: the rooms you've been in, when, and their last message, for «Your rooms» when you're in none.
+        Kept in memory and saved with the rest of the settings."""
+
+        history = config.sections["souldigger"].setdefault("room_history", {})
+        entry = history.get(room_name) or [0, None, None]
+        entry = [time.time(), entry[1], entry[2]]
+
+        if username is not None:
+            entry[1] = username
+            entry[2] = " ".join(message.split())[:200]
+
+        history[room_name] = entry
+
+        if len(history) > cls.SD_MAX_ROOM_HISTORY:
+            oldest = min(history, key=lambda name: history[name][0])
+            del history[oldest]
+
     def remove_room(self, room_name: str, is_permanent: bool = True) -> None:
 
         if room_name not in self.joined_rooms:
@@ -187,6 +210,9 @@ class ChatRooms:
             core.send_message_to_server(LeaveGlobalRoom())
         else:
             core.send_message_to_server(LeaveRoom(room_name))
+
+        if room_name != self.GLOBAL_ROOM_NAME:
+            self.sd_remember_room(room_name)
 
         room = self.joined_rooms.pop(room_name)
 
@@ -366,6 +392,7 @@ class ChatRooms:
         for user_stats in msg.users:
             self._update_room_user(room, user_stats)
 
+        self.sd_remember_room(room_name)
         core.pluginhandler.join_chatroom_notification(room_name)
 
     def _leave_room(self, msg: LeaveRoom) -> None:
@@ -630,6 +657,8 @@ class ChatRooms:
                 raise StopEventPropagation()
 
             _room_name, _username, msg.message = event
+            if username != SERVER_USERNAME:
+                self.sd_remember_room(room_name, username, msg.message)
         else:
             room_name = self.GLOBAL_ROOM_NAME
 

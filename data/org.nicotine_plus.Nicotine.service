@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=org.nicotine_plus.Nicotine
-Exec=nicotine --gapplication-service

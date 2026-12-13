@@ -75,15 +75,10 @@ class Application:
         self.isolated_mode = isolated_mode
 
         self.window = None
-        self.about = None
         self.fast_configure = None
-        self.preferences = None
         self.chat_history = None
         self.room_list = None
         self.file_properties = None
-        self.shortcuts = None
-        self.statistics = None
-        self.wishlist = None
         self.sd_settings = None
         self.sd_quick_access = None
         self.sd_tour = None
@@ -202,7 +197,6 @@ class Application:
             ("sd-my-profile", self.on_sd_my_profile, None, True),
             ("transfer-statistics", self.on_transfer_statistics, None, True),
             ("report-bug", self.on_report_bug, None, True),
-            ("improve-translations", self.on_improve_translations, None, True),
             ("about", self.on_about, None, True)
         ):
             if parameter_type:
@@ -330,139 +324,6 @@ class Application:
             self.lookup_action(action_name).set_enabled(is_online)
 
         self.tray_icon.update()
-
-    # Primary Menus #
-
-    @staticmethod
-    def _add_connection_section(menu):
-
-        menu.add_items(
-            ("=" + _("_Connect"), "app.connect"),
-            ("=" + _("_Disconnect"), "app.disconnect"),
-            ("#" + _("Soulseek Pri_vileges"), "app.soulseek-privileges"),
-            ("", None)
-        )
-
-    @staticmethod
-    def _add_preferences_item(menu):
-        menu.add_items(("^" + _("_Preferences"), "app.preferences"))
-
-    def _add_quit_item(self, menu):
-
-        menu.add_items(
-            ("", None),
-            ("^" + _("_Quit"), "app.quit")
-        )
-
-    def _create_file_menu(self):
-
-        from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
-
-        menu = PopupMenu(self)
-        self._add_connection_section(menu)
-        self._add_preferences_item(menu)
-        self._add_quit_item(menu)
-
-        return menu
-
-    def _add_browse_shares_section(self, menu):
-
-        menu.add_items(
-            ("#" + _("Browse _Public Shares"), "app.browse-public-shares"),
-            ("#" + _("Browse _Buddy Shares"), "app.browse-buddy-shares"),
-            ("#" + _("Browse _Trusted Shares"), "app.browse-trusted-shares")
-        )
-
-    def _create_shares_menu(self):
-
-        from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
-
-        menu = PopupMenu(self)
-        menu.add_items(
-            ("#" + _("_Rescan Shares"), "app.rescan-shares"),
-            ("#" + _("Configure _Shares"), "app.configure-shares"),
-            ("", None)
-        )
-        self._add_browse_shares_section(menu)
-
-        return menu
-
-    def _create_browse_shares_menu(self):
-
-        from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
-
-        menu = PopupMenu(self)
-        self._add_browse_shares_section(menu)
-
-        return menu
-
-    def _create_window_menu(self):
-
-        from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
-
-        menu = PopupMenu(self)
-        return menu
-
-    def _create_help_menu(self):
-
-        from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
-
-        menu = PopupMenu(self)
-        menu.add_items(
-            ("#" + _("_Keyboard Shortcuts"), "app.keyboard-shortcuts"),
-            ("#" + _("_Setup Assistant"), "app.setup-assistant"),
-            ("#" + _("_Transfer Statistics"), "app.transfer-statistics"),
-            ("", None)
-        )
-        if not self.isolated_mode:
-            menu.add_items(
-                ("#" + _("Report a _Bug"), "app.report-bug"),
-                ("#" + _("Improve T_ranslations"), "app.improve-translations"),
-                ("", None)
-            )
-        menu.add_items(
-            ("^" + _("_About Souldigger"), "app.about")
-        )
-
-        return menu
-
-    def _set_up_menubar(self):
-
-        from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
-
-        menu = PopupMenu(self)
-        menu.add_items(
-            (">" + _("_File"), self._create_file_menu()),
-            (">" + _("_Shares"), self._create_shares_menu())
-        )
-
-        if (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20) and sys.platform == "darwin":
-            # Special macOS submenu for window actions
-            menu.add_items((">" + _("_Window"), self._create_window_menu()))
-
-        menu.add_items((">" + _("_Help"), self._create_help_menu()))
-
-        menu.update_model()
-        self._instance.set_menubar(menu.model)
-
-    def create_hamburger_menu(self):
-
-        from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
-
-        menu = PopupMenu(self)
-        self._add_connection_section(menu)
-        menu.add_items(
-            ("#" + _("_Rescan Shares"), "app.rescan-shares"),
-            (">" + _("_Browse Shares"), self._create_browse_shares_menu()),
-            ("#" + _("Configure _Shares"), "app.configure-shares"),
-            ("", None),
-            (">" + _("_Help"), self._create_help_menu())
-        )
-        self._add_preferences_item(menu)
-        self._add_quit_item(menu)
-
-        menu.update_model()
-        return menu
 
     # Notifications #
 
@@ -692,60 +553,24 @@ class Application:
         core.users.request_check_privileges(should_open_url=True)
 
     def on_preferences(self, *_args, page_id=None):
+        """Settings in 12 sections (D-126, D-190). Nicotine+'s preferences window is gone (D-327, D-532)."""
 
-        from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
+        if page_id == "ignored-users":
+            # Bans are in Users › People › Banned people
+            self.window.change_main_page(self.window.userlist_page)
 
-        if SOULDIGGER_THEME_ENABLED:
-            # Souldigger: Settings in 12 sections (D-126, D-190). Nicotine+'s preferences window never
-            # opens (D-327)
-            if page_id == "ignored-users":
-                # Bans are in Users › People › Banned people
-                self.window.change_main_page(self.window.userlist_page)
-
-                if self.window.sd_users is not None:
-                    self.window.sd_users.view_buttons["banned"].set_active(True)
-                return
-
-            if self.sd_settings is None:
-                from pynicotine.gtkgui.sdsettings import SouldiggerSettings
-                self.sd_settings = SouldiggerSettings(self)
-
-            self.sd_settings.present()
-
-            if page_id in {"shares", "about"}:
-                self.sd_settings.show_section(page_id)
-
+            if self.window.sd_users is not None:
+                self.window.sd_users.view_buttons["banned"].set_active(True)
             return
 
-        self.show_classic_preferences(page_id=page_id)
+        if self.sd_settings is None:
+            from pynicotine.gtkgui.sdsettings import SouldiggerSettings
+            self.sd_settings = SouldiggerSettings(self)
 
-    def show_classic_preferences(self, page_id=None):
+        self.sd_settings.present()
 
-        if self.preferences is None:
-            from pynicotine.gtkgui.dialogs.preferences import Preferences
-            self.preferences = Preferences(self)
-
-        self.preferences.set_settings()
-
-        if page_id:
-            self.preferences.set_active_page(page_id)
-
-        elif self.window.is_visible():
-            page_ids = {
-                "search": "searches",
-                "downloads": "downloads",
-                "uploads": "uploads",
-                "userbrowse": "shares",
-                "userinfo": "user-profile",
-                "private": "chats",
-                "userlist": "network",
-                "chatrooms": "chats",
-                "interests": "user-profile"
-            }
-            page_id = page_ids.get(self.window.current_page_id)
-            self.preferences.set_active_page(page_id)
-
-        self.preferences.present()
+        if page_id in {"shares", "about"}:
+            self.sd_settings.show_section(page_id)
 
     def on_set_debug_level(self, action, state, level):
 
@@ -783,24 +608,12 @@ class Application:
     def on_fast_configure(self, *_args, invalid_password=False, invalid_username=False):
 
         if self.fast_configure is None:
-            from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
+            # The first-run assistant in 4 steps (D-153)
+            from pynicotine.gtkgui.sdwizard import SouldiggerWizard
+            self.fast_configure = SouldiggerWizard(self)
 
-            if SOULDIGGER_THEME_ENABLED:
-                # Souldigger: the first-run assistant in 4 steps (D-153)
-                from pynicotine.gtkgui.sdwizard import SouldiggerWizard
-                self.fast_configure = SouldiggerWizard(self)
-            else:
-                from pynicotine.gtkgui.dialogs.fastconfigure import FastConfigure
-                self.fast_configure = FastConfigure(self)
-
-        change_account = invalid_password or invalid_username
-        preferences_visible = self.preferences is not None and self.preferences.is_visible()
-
-        if change_account and self.fast_configure.is_visible():
+        if (invalid_password or invalid_username) and self.fast_configure.is_visible():
             self.fast_configure.hide()
-
-        if not change_account and preferences_visible:
-            return
 
         self.fast_configure.invalid_password = invalid_password
         self.fast_configure.invalid_username = invalid_username
@@ -865,18 +678,8 @@ class Application:
         DeleteDataDialog(self).present()
 
     def on_keyboard_shortcuts(self, *_args):
-
-        from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
-
-        if SOULDIGGER_THEME_ENABLED:
-            self.show_help()
-            return
-
-        if self.shortcuts is None:
-            from pynicotine.gtkgui.dialogs.shortcuts import Shortcuts
-            self.shortcuts = Shortcuts(self)
-
-        self.shortcuts.present()
+        # The keyboard shortcuts are a topic of the help (D-153)
+        self.show_help()
 
     def on_chat_history(self, *_args):
         self.chat_history.present()
@@ -893,53 +696,23 @@ class Application:
         self.room_list.present()
 
     def on_transfer_statistics(self, *_args):
+        """Your profile › Statistics (D-485); Nicotine+'s statistics window is gone (D-532)."""
 
-        if self.statistics is None:
-            from pynicotine.gtkgui.dialogs.statistics import Statistics
-            self.statistics = Statistics(self)
+        users_view = getattr(self.window, "sd_users", None)
 
-        self.statistics.present()
+        if users_view is not None:
+            users_view.show_own_profile(page_id="stats")
 
     def on_report_bug(self, *_args):
-
-        from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
-
-        if SOULDIGGER_THEME_ENABLED:
-            self.show_report_error()
-            return
-
-        open_uri(pynicotine.__issue_tracker_url__)
-
-    @staticmethod
-    def on_improve_translations(*_args):
-        open_uri(pynicotine.__translations_url__)
+        self.show_report_error()
 
     def on_wishlist(self, *_args):
-
-        if self.window.search.show_wishes():
-            # Souldigger: wishes are inside Search (D-068)
-            return
-
-        if self.wishlist is None:
-            from pynicotine.gtkgui.dialogs.wishlist import WishList
-            self.wishlist = WishList(self)
-
-        self.wishlist.present()
+        # Wishes are inside Search (D-068)
+        self.window.search.show_wishes()
 
     def on_about(self, *_args):
-
-        from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
-
-        if SOULDIGGER_THEME_ENABLED:
-            # Settings › About, the designed screen; Nicotine+ is credited there (D-330)
-            self.on_preferences(page_id="about")
-            return
-
-        if self.about is None:
-            from pynicotine.gtkgui.dialogs.about import About
-            self.about = About(self)
-
-        self.about.present()
+        # Settings › About, the designed screen; Nicotine+ is credited there (D-330)
+        self.on_preferences(page_id="about")
 
     def on_chatroom_notification_activated(self, _action, room_variant):
 
@@ -1301,7 +1074,6 @@ class Application:
 
         self._set_up_actions()
         self._set_up_action_accels()
-        self._set_up_menubar()
 
         self.tray_icon = TrayIcon(self)
 
@@ -1380,14 +1152,8 @@ class Application:
 
     def on_shutdown(self, *_args):
 
-        if self.about is not None:
-            self.about.destroy()
-
         if self.fast_configure is not None:
             self.fast_configure.destroy()
-
-        if self.preferences is not None:
-            self.preferences.destroy()
 
         if self.chat_history is not None:
             self.chat_history.destroy()
@@ -1397,12 +1163,6 @@ class Application:
 
         if self.file_properties is not None:
             self.file_properties.destroy()
-
-        if self.shortcuts is not None:
-            self.shortcuts.destroy()
-
-        if self.statistics is not None:
-            self.statistics.destroy()
 
         if self.sd_settings is not None:
             self.sd_settings.destroy()
@@ -1415,9 +1175,6 @@ class Application:
 
         if self.sd_help is not None:
             self.sd_help.destroy()
-
-        if self.wishlist is not None:
-            self.wishlist.destroy()
 
         if self.spell_checker is not None:
             self.spell_checker.destroy()
