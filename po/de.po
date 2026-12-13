@@ -19022,7 +19022,7 @@ msgstr "Du hast alles gelesen."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You have no conversations with the people you follow."
-msgstr "Du hast keine Gespräche mit den Nutzern, denen du folgst."
+msgstr "Du hast keine Gespräche mit den Benutzern, denen du folgst."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "No conversations yet. Write to someone with “New message”."
@@ -19030,7 +19030,7 @@ msgstr "Noch keine Gespräche. Schreib jemandem mit „Neue Nachricht“."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Show only some of the people in the room"
-msgstr "Nur einige Nutzer im Raum anzeigen"
+msgstr "Nur einige Benutzer im Raum anzeigen"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Everyone (%s)"
@@ -19038,7 +19038,7 @@ msgstr "Alle (%s)"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "People you follow (%s)"
-msgstr "Nutzer, denen du folgst (%s)"
+msgstr "Benutzer, denen du folgst (%s)"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You've joined %s"
@@ -19054,7 +19054,7 @@ msgstr "Von der Raumwand"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "People you follow who are here: %s"
-msgstr "Nutzer, denen du folgst, die hier sind: %s"
+msgstr "Benutzer, denen du folgst, die hier sind: %s"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Say hello"
