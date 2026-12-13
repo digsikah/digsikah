@@ -467,21 +467,17 @@ class MyShares:
         self.folder_search_entry.connect("changed", lambda entry: search_hint.set_visible(not entry.get_text()))
         Accelerator("<Primary>f", self.container, self.on_folder_search_accelerator)
 
-        # «Com funcionen els candaus? Mostra-ho»
-        help_text = _label(_("Locked: everyone can see it and ask you for access. Hidden: only people with access "
-                             "can see it."), wrap=True)
-        help_text.set_max_width_chars(36)
-        help_popover = Gtk.Popover(child=help_text)
-        help_button = Gtk.MenuButton(label=_("Show me"), popover=help_popover, valign=Gtk.Align.CENTER)
-        help_button.add_css_class("flat")
-        help_button.add_css_class("sd-link-button")
-
-        help_box = Gtk.Box(spacing=8, margin_start=12, margin_end=8, margin_bottom=8)
+        # «ⓘ Com funcionen els candaus?» (D-502): the explanation is a tooltip, on hover and on keyboard focus;
+        # no «Show me» button any more
+        help_text = _("Locked: everyone can see it and ask you for access. Hidden: only people with access "
+                      "can see it.")
+        help_box = Gtk.Box(spacing=8, margin_start=12, margin_end=8, margin_bottom=8, focusable=True,
+                           tooltip_text=help_text, halign=Gtk.Align.START)
         help_box.add_css_class("sd-help-line")
+        help_box.update_property([Gtk.AccessibleProperty.DESCRIPTION], [help_text])
         help_box.append(Gtk.Image(icon_name="sd-info-symbolic"))
         help_question = _label(_("How do locks work?"), ellipsize=False)
         help_box.append(help_question)
-        help_box.append(help_button)
 
         left_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
                            visible=config.sections["souldigger"].get("myshares_show_tree", True))
