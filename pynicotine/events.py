@@ -15,7 +15,6 @@ from typing import Any, TypeAlias
 
 EVENT_NAMES = {
     # General
-    "check-latest-version",
     "check-port-status",
     "confirm-quit",
     "enable-message-queue",
