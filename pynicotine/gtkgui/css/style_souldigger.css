@@ -1791,7 +1791,7 @@ label.sd-profile-picture-empty {
 .sd-crop-shade { background-color: rgba(0, 0, 0, 0.55); }
 .sd-crop-frame { border: 2px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
 button.sd-profile-picture-button { min-width: 32px; min-height: 32px; padding: 0; border-radius: 4px; background-color: color-mix(in srgb, var(--sd-win) 85%, transparent); }
-/* D-534, D-536: les pàgines amb ← i ruta (el teu perfil, el perfil d'un altre usuari) tenen el títol a Title (28),
+/* D-534, D-539: les pàgines amb ← i ruta (el teu perfil, el perfil d'un altre usuari) tenen el títol a Title (28),
    com Configuració i Ajuda i com totes les pàgines de Windows i PowerToys; el nom, a dins, a Subtitle (20) */
 button.sd-person-crumb { padding: 0 8px; min-height: 32px; font-size: var(--sd-fs-title); font-weight: 400; color: var(--sd-t2); }
 button.sd-person-crumb:hover { color: var(--sd-t0); }
