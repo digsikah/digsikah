@@ -176,8 +176,12 @@ class MessageEntry:
             self.attach_callback(self.entity)
 
     def _on_sd_emoji(self, *_args):
-        self.widget.grab_focus()
-        self.widget.activate_action("misc.insert-emoji", None)
+        """The emoji chooser of GTK. The action belongs to the text inside the field, not to the field: asked
+        of the field, nothing happened (Víctor, 13-12: «els emojis no funcionen»)."""
+
+        self.widget.grab_focus_without_selecting()
+        text = self.widget.get_delegate() if isinstance(self.widget, Gtk.Editable) else self.widget
+        text.activate_action("misc.insert-emoji", None)
 
     def destroy(self):
 

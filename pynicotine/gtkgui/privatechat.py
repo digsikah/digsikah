@@ -345,18 +345,33 @@ class PrivateChat:
         self.loaded = False
         self.offline_message = False
 
-        self.chat_view = ChatView(
-            self.chat_view_container, message_entry=self.chats.message_entry, editable=False,
-            horizontal_margin=10, vertical_margin=5, pixels_below_lines=2,
-            username_event=self.username_event
-        )
+        if SOULDIGGER_THEME_ENABLED:
+            # D-480: the conversation in bubbles, as WhatsApp
+            from pynicotine.gtkgui.widgets.sdbubbles import BubbleChatView  # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.widgets.sdbubbles import BubbleSearchBar  # pylint: disable=import-outside-toplevel
 
-        # Text Search
-        self.search_bar = TextSearchBar(
-            self.chat_view.widget, self.search_bar,
-            controller_widget=self.container, focus_widget=self.chats.message_entry,
-            placeholder_text=_("Search chat log…")
-        )
+            self.chat_view = BubbleChatView(
+                self.chat_view_container, message_entry=self.chats.message_entry,
+                username_event=self.username_event
+            )
+            self.search_bar = BubbleSearchBar(
+                self.chat_view, self.search_bar,
+                controller_widget=self.container, focus_widget=self.chats.message_entry,
+                placeholder_text=_("Search chat log…")
+            )
+        else:
+            self.chat_view = ChatView(
+                self.chat_view_container, message_entry=self.chats.message_entry, editable=False,
+                horizontal_margin=10, vertical_margin=5, pixels_below_lines=2,
+                username_event=self.username_event
+            )
+
+            # Text Search
+            self.search_bar = TextSearchBar(
+                self.chat_view.widget, self.search_bar,
+                controller_widget=self.container, focus_widget=self.chats.message_entry,
+                placeholder_text=_("Search chat log…")
+            )
 
         self.log_toggle.set_active(username in config.sections["logging"]["private_chats"])
         self.toggle_chat_buttons()

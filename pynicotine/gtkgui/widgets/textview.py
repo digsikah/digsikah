@@ -450,6 +450,12 @@ class ChatView(TextView):
         scale = get_ui_scale()
         self.sd_scale = scale
 
+        # D-481: the text starts 16 px from the edge of the card, as the header above it (it was 10 px and
+        # looked stuck to the edge). The margins of a text view are on screen, so they follow the scale here.
+        self.sd_side_margin = round(16 * scale)
+        self.widget.set_left_margin(self.sd_side_margin)
+        self.widget.set_right_margin(self.sd_side_margin)
+
         # The name and hour of each group, with air above it
         self.sd_header_tag = self.textbuffer.create_tag(pixels_above_lines=round(14 * scale))
         self.sd_time_tag = self.textbuffer.create_tag(scale=0.86)
@@ -502,7 +508,7 @@ class ChatView(TextView):
 
         self.sd_width_idle_id = None
         width = adjustment.get_page_size()
-        margin = max(12, round(width - (760 * self.sd_scale)))
+        margin = max(self.sd_side_margin, round(width - (760 * self.sd_scale)))
 
         if abs(self.widget.get_right_margin() - margin) > 1:
             self.widget.set_right_margin(margin)
