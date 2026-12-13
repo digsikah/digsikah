@@ -15,6 +15,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.textentry import TextSearchBar
@@ -310,7 +311,11 @@ class BubbleChatView:
 
     def _create_bubble(self, moment, username, message, message_type, is_first):
 
-        is_own = (username == core.users.login_username) if core.users is not None else False
+        # Before logging in there's no login name yet, and the log is read then: your messages are the LOCAL
+        # ones, or the ones with the name of the account in the configuration (PC test of 039f7dd)
+        login_username = core.users.login_username if core.users is not None else None
+        is_own = (message_type == MessageType.LOCAL
+                  or username in {login_username, config.sections["server"]["login"]} - {None, ""})
         bubble = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.END if is_own else Gtk.Align.START)
         add_css_class(bubble, "sd-bubble")
         add_css_class(bubble, "sd-bubble-own" if is_own else "sd-bubble-other")
