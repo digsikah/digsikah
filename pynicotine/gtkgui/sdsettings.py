@@ -1217,8 +1217,8 @@ class SouldiggerSettings:
             return row.widget
 
         if row.kind == "note":
-            label = Gtk.Label(label=row.title, xalign=0, wrap=True, margin_start=16, margin_end=16, margin_top=12,
-                              margin_bottom=12)
+            label = Gtk.Label(label=row.title, xalign=0, wrap=True, margin_start=16, margin_end=16, margin_top=16,
+                              margin_bottom=16)  # the same 16 px all round as the other cards (13-12)
             add_css_class(label, "sd-t2")
             return label
 
@@ -1770,7 +1770,9 @@ class SouldiggerSettings:
             box.get_display(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
 
         # Any colour, with the system's colour picker, after a line, as in mockup 23
-        box.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4))
+        separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        add_css_class(separator, "sd-bar-sep")
+        box.append(separator)
         custom_button = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=_("Custom color…"),
                                    child=Gtk.Image(icon_name="sd-palette-symbolic"))
         add_css_class(custom_button, "sd-swatch")

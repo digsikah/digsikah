@@ -172,6 +172,14 @@ def _real_name(path):
     return name
 
 
+def _bar_separator():
+    """The vertical divider of every bar: 16 px high and centred (.sd-bar-sep)"""
+
+    separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+    separator.add_css_class("sd-bar-sep")
+    return separator
+
+
 class MyShares:
 
     def __init__(self, window):
@@ -261,7 +269,7 @@ class MyShares:
         self.files_tools = files_tools = Gtk.Box(spacing=12, hexpand=True)
         # D-401: the tools don't set the window's minimum width (Snap, half a screen)
         top_bar.append(sdlayout.shrinkable(files_tools))
-        files_tools.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_top=6, margin_bottom=6))
+        files_tools.append(_bar_separator())
 
         # W-Comparticions (D-301): the shared folder you're in, and «Add Folder». The folder button opens
         # a menu to open it or stop sharing it (Víctor, 12-12: «how do I remove a folder?», D-313)
@@ -596,9 +604,9 @@ class MyShares:
 
         for widget in (self.selection_label, spacer, lock_label, self.permission_button, self.group_button,
                        self.note_button, self.revoke_all_button,
-                       Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_top=6, margin_bottom=6),
+                       _bar_separator(),
                        invisible_label, self.invisible_switch,
-                       Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_top=6, margin_bottom=6),
+                       _bar_separator(),
                        self.unlock_button):
             self.action_bar.append(widget)
 

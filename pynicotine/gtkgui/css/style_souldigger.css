@@ -1075,7 +1075,7 @@ menubutton.sd-icon-button > button:hover { background-color: var(--sd-hover); }
     font-weight: normal;
 }
 .sd-toolbar-actions button.sd-toolbar-button image { -gtk-icon-size: 16px; }
-.sd-toolbar-actions .sd-tab-sep { margin: 0 6px; }
+.sd-toolbar-actions separator.sd-bar-sep { margin: 0 6px; }
 button.sd-search-button { min-height: 32px; padding: 0 16px; }
 
 /* Pestanyes de cerques en forma de xip, com B-Win11 (D-255) */
@@ -1194,7 +1194,7 @@ label.sd-wizard-step-count { padding: 24px 32px 0 32px; font-size: 12px; }
 .sd-wizard-page { padding: 8px 32px 16px 32px; }
 .sd-wizard-title { font-size: var(--sd-fs-title, 20px); font-weight: 600; color: var(--sd-t00); }
 .sd-wizard-field-title { font-weight: 600; }
-.sd-wizard-note { background-color: var(--sd-card); border: 1px solid var(--sd-l1); border-radius: 8px; padding: 12px; }
+.sd-wizard-note { background-color: var(--sd-card); border: 1px solid var(--sd-l1); border-radius: 8px; padding: 12px 16px; }
 .sd-wizard-footer { padding: 12px 32px 16px 32px; border-top: 1px solid var(--sd-l1); }
 .sd-souldigger-mark { color: var(--sd-accent); }
 button.sd-swatch-turquesa { background-color: #2a9d8f; background-image: none; }
@@ -1297,6 +1297,8 @@ button.sd-chat-new-room {
     box-shadow: inset 0 0 0 1px var(--sd-l1);
 }
 .sd-chat-header { min-height: 40px; padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
+/* The header of a conversation has a picture and two lines: 10 px above and below, so the name doesn't touch the top of the card */
+.sd-chat-header.sd-chat-header-person { padding: 10px 16px; }
 .sd-chat-header-name { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 button.sd-chat-header-link { padding: 0 4px; margin-left: -4px; min-height: 24px; background-color: transparent; box-shadow: none; }
 button.sd-chat-header-link:hover { background-color: var(--sd-hover); }
@@ -1324,7 +1326,7 @@ image.large-icons, .large-icons image { -gtk-icon-size: 32px; }
 /* Les meves comparticions (W-Comparticions, D-301) */
 .sd-status-dot { min-width: 8px; min-height: 8px; border-radius: 4px; background-color: var(--sd-ok); }
 .sd-myshares-paned > separator { background: transparent; min-width: 12px; }
-listview.sd-folder-tree { background: transparent; padding: 4px; }
+listview.sd-folder-tree { background: transparent; padding: 4px 8px; }  /* the pills keep 8 px from the edges of the card */
 listview.sd-folder-tree > row { min-height: 28px; padding: 0 8px; border-radius: 4px; margin: 0; }
 listview.sd-folder-tree > row:selected {
     background-color: var(--sd-sel);
@@ -1411,8 +1413,9 @@ button.sd-rating-star { min-height: 24px; min-width: 24px; padding: 0; color: va
 button.sd-rating-star.sd-on { color: var(--sd-accent); }
 entry.sd-note-entry { background: transparent; box-shadow: none; padding: 0; min-height: 24px; }
 .sd-relationship { padding: 0; }
-label.sd-relationship-title { padding: 12px 12px; }
-.sd-relationship-row { padding: 12px 12px; box-shadow: inset 0 1px var(--sd-l3);  /* visible line between rows, as in W-Usuaris */ }
+/* The same 16 px of air as the other cards of the profile and the cards of Settings */
+label.sd-relationship-title { padding: 16px 16px 12px 16px; }
+.sd-relationship-row { padding: 14px 16px; box-shadow: inset 0 1px var(--sd-l3);  /* visible line between rows, as in W-Usuaris */ }
 button.sd-ban-button { color: var(--sd-red); background-color: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-red) 45%, transparent); }
 button.sd-ban-button:hover { background-color: color-mix(in srgb, var(--sd-red) 10%, transparent); }
 
@@ -1494,6 +1497,10 @@ button.sd-filters-proxy:checked { color: var(--sd-accent); box-shadow: inset 0 0
     outline: none;
 }
 .sd-summary-sep { min-width: 1px; min-height: 16px; margin: 0 4px; background-color: var(--sd-l4); }
+/* Víctor, 13-12: every vertical divider in a bar is the same: 1 px, 16 px high, centred, the colour of the
+   dividers of the selectors (D-475), as AppBarSeparator in the Windows command bars (PowerToys, File Explorer).
+   Only the main tabs keep theirs (.sd-tab-sep), lined up with their underline */
+separator.sd-bar-sep { min-width: 1px; min-height: 16px; margin: 0 4px; background-color: var(--sd-l4); }
 /* PC check of 64c4f7a (K1-K3): B-Config measures, the same with Segoe UI and Inter */
 label.sd-settings-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 .sd-settings-nav > entry, .sd-settings-nav > searchentry { min-height: 34px; }
@@ -1935,7 +1942,7 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
 .sd-player-details, .sd-player-time { font-size: var(--sd-fs-list); color: var(--sd-t2); }
 .sd-player-time { font-feature-settings: "tnum"; }
 .sd-player-volume-icon { color: var(--sd-t0); -gtk-icon-size: 16px; }
-.sd-player-separator { min-width: 1px; background-color: var(--sd-l2); }
+.sd-player-separator { min-width: 1px; }
 .sd-player-details.sd-player-error { color: var(--sd-t0); }
 /* D-422: the keyboard ring of the main tabs goes inside the tab: outside, the row of tabs cut it at the top
    and bottom and only two loose vertical lines were left. The same for the tabs inside a section, whose
@@ -2137,7 +2144,7 @@ window.dialog .sd-dialog-footer > checkbutton { padding-left: 0; margin-left: 0;
 /* D-467: the icons at the top right. 4 px between them, a thin line before your initial (the account apart
    from the tools), and the dots as WinUI's InfoBadge: the bell's on the corner of the bell, 6 px, with a ring
    of the bar's colour so it doesn't touch the lines of the icon; the status dot on the edge of the circle */
-separator.sd-tabrow-separator { min-height: 16px; min-width: 1px; margin: 0 6px; background-color: var(--sd-l2); }
+separator.sd-tabrow-separator { margin: 0 6px; }
 .sd-bell-dot {
     min-width: 6px;
     min-height: 6px;

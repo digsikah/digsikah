@@ -608,8 +608,10 @@ class UsersView:
             for child in self.discover_page.content:
                 child.set_margin_start(0)
                 child.set_margin_end(0)
-                # D-519: the same air under the boxes as in every section (it had 12 px more)
-                child.set_margin_bottom(0)
+                # D-519: the same air under the boxes as in every section (it had 12 px more). Only under the
+                # boxes: the row of your tastes keeps its 12 px, or it was glued to the boxes (13-12)
+                if child is not self.discover_page.content.get_first_child():
+                    child.set_margin_bottom(0)
 
             self.view_stack.add_named(self.discover_page.container, "discover")
 
@@ -1036,7 +1038,7 @@ class UsersView:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(box, "sd-stat-tile")
         add_css_class(box, "sd-relationship")
-        box.append(_label(_("Your relationship"), css_classes=("dim-label", "sd-relationship-title")))
+        box.append(_label(_("Your relationship"), css_classes=("sd-profile-card-title", "sd-relationship-title")))
 
         # Access to locked files
         access_text = _("They have no access to your locked files.")
@@ -1129,7 +1131,7 @@ class UsersView:
         add_css_class(icon, "dim-label")
         row.append(icon)
 
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         texts.append(_label(title, css_classes=("heading",)))
         texts.append(_label(text, wrap=True))
         row.append(texts)

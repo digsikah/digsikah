@@ -190,8 +190,9 @@ class UserBrowses(IconNotebook):
             if callback == self.on_sd_follow:
                 self.sd_follow_button = button
 
-        separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_start=8, margin_end=8)
-        add_css_class(separator, "sd-tab-sep")
+        separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER,
+                                  margin_start=8, margin_end=8)
+        add_css_class(separator, "sd-bar-sep")
         self.sd_header.append(separator)
 
         self.sd_downloaded_box = Gtk.Box(spacing=8)

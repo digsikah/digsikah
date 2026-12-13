@@ -1147,7 +1147,8 @@ def create_chat_header(name, username=None):
     header.sd_avatar = PersonAvatar(username, size="small", status=UserStatus.OFFLINE)
     header.append(header.sd_avatar.widget)
 
-    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER, visible=True)
+    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
+                    visible=True)
     name_button = Gtk.Button(child=name_label, has_frame=False, halign=Gtk.Align.START, visible=True,
                              tooltip_text=_("View profile"))
     add_css_class(name_button, "sd-chat-header-link")
