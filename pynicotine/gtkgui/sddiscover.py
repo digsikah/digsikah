@@ -269,7 +269,7 @@ class DiscoverPage:
 
         for icon_name, label, callback in (
             ("sd-person-symbolic", _("Profile"), self.on_profile),
-            ("sd-folder-symbolic", _("Browse"), self.on_browse),
+            ("sd-browse-symbolic", _("Folders"), self.on_browse),  # D-523: as the tab it opens
             ("sd-person-add-symbolic", _("Follow"), self.on_follow),
             ("sd-chat-symbolic", _("Message"), self.on_message)
         ):

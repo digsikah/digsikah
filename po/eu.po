@@ -990,8 +990,8 @@ msgstr "Gelan · %s"
 #, python-format
 msgid "%(num)s person"
 msgid_plural "%(num)s people"
-msgstr[0] "%(num)s pertsona"
-msgstr[1] "%(num)s pertsona"
+msgstr[0] "%(num)s erabiltzaile"
+msgstr[1] "%(num)s erabiltzaile"
 
 #: pynicotine/gtkgui/chatrooms.py:1416
 #, python-format
@@ -1163,8 +1163,7 @@ msgstr "Ezin dit ezer deskargatu"
 
 #: pynicotine/gtkgui/dialogs/ban.py:67
 msgid "They won't see your folders in search results or in Browse either."
-msgstr ""
-"Ez ditu zure karpetak ikusiko bilaketa-emaitzetan ezta Arakatu atalean ere."
+msgstr "Ez ditu zure karpetak ikusiko bilaketa-emaitzetan ere, ezta zure Karpetak irekitzean ere."
 
 #: pynicotine/gtkgui/dialogs/ban.py:69
 msgid "Also ban their IP address"
@@ -1197,9 +1196,7 @@ msgstr ""
 msgid ""
 "You'll find them in Users › Banned people. If the ban has an end date, it's "
 "lifted automatically on that day."
-msgstr ""
-"Erabiltzaileak › Debekatutako pertsonak atalean aurkituko duzu. Debekuak "
-"amaiera-data badu, egun horretan automatikoki kentzen da."
+msgstr "Erabiltzaileak › Debekatuak atalean aurkituko duzu. Debekuak amaiera-data badu, egun horretan automatikoki kentzen da."
 
 #: pynicotine/gtkgui/dialogs/ban.py:121 pynicotine/gtkgui/sdhelp.py:388
 #: pynicotine/gtkgui/sdusers.py:1100
@@ -1645,7 +1642,7 @@ msgstr "Ireki fitxategi-kudeatzailean"
 #: pynicotine/gtkgui/sdsettings.py:1034 pynicotine/gtkgui/sdtour.py:30
 #: pynicotine/gtkgui/search.py:523
 msgid "Search"
-msgstr "Bilatu"
+msgstr "Bilaketa"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:360
 #: pynicotine/gtkgui/sdplayer.py:322 pynicotine/gtkgui/transfers.py:354
@@ -3611,8 +3608,8 @@ msgstr "«%(group)s» taldea"
 #, python-format
 msgid "Group “%(group)s” and %(num)s person"
 msgid_plural "Group “%(group)s” and %(num)s people"
-msgstr[0] "«%(group)s» taldea eta pertsona %(num)s"
-msgstr[1] "«%(group)s» taldea eta %(num)s pertsona"
+msgstr[0] "«%(group)s» taldea eta erabiltzaile %(num)s"
+msgstr[1] "«%(group)s» taldea eta %(num)s erabiltzaile"
 
 #: pynicotine/gtkgui/myshares.py:1238
 msgid "Nobody yet"
@@ -3737,10 +3734,8 @@ msgstr "Banakakoa"
 #, python-format
 msgid "%(num)s person has access to your locked files"
 msgid_plural "%(num)s people have access to your locked files"
-msgstr[0] ""
-"Pertsona %(num)s-ek sarbidea du giltzarrapoarekin dituzun fitxategietara"
-msgstr[1] ""
-"%(num)s pertsonak sarbidea dute giltzarrapoarekin dituzun fitxategietara"
+msgstr[0] "Erabiltzaile %(num)s-ek sarbidea du giltzarrapoarekin dituzun fitxategietara"
+msgstr[1] "%(num)s erabiltzailek sarbidea dute giltzarrapoarekin dituzun fitxategietara"
 
 #: pynicotine/gtkgui/myshares.py:1907
 #, python-format
@@ -4290,9 +4285,7 @@ msgstr "Ez zaude inongo gelatan"
 msgid ""
 "Pick one from the list on the left, or enter one of the busiest rooms right "
 "now:"
-msgstr ""
-"Aukeratu bat ezkerreko zerrendan, edo sartu orain jende gehien duten geletako"
-" batean:"
+msgstr "Aukeratu bat ezkerreko zerrendan, edo sartu orain mugimendu handiena duten geletako batean:"
 
 #: pynicotine/gtkgui/sdchat.py:453
 msgid ""
@@ -5013,12 +5006,8 @@ msgid ""
 msgid_plural ""
 "“%(group)s” will be deleted, and its %(num)s members lose what the group "
 "opened to them. Nothing else changes."
-msgstr[0] ""
-"«%(group)s» ezabatu egingo da, eta bertan dagoen pertsona %(num)s-ek taldeak "
-"irekitzen ziona galduko du. Ez da beste ezer aldatzen."
-msgstr[1] ""
-"«%(group)s» ezabatu egingo da, eta bertan dauden %(num)s pertsonek taldeak "
-"irekitzen ziena galduko dute. Ez da beste ezer aldatzen."
+msgstr[0] "«%(group)s» ezabatu egingo da, eta bertan dagoen erabiltzaile %(num)s-ek taldeak irekitzen ziona galduko du. Ez da beste ezer aldatzen."
+msgstr[1] "«%(group)s» ezabatu egingo da, eta bertan dauden %(num)s erabiltzailek taldeak irekitzen ziena galduko dute. Ez da beste ezer aldatzen."
 
 #: pynicotine/gtkgui/sdgroups.py:248
 #, python-format
@@ -6152,8 +6141,7 @@ msgstr "Itxi bilaketa- edo txat-fitxa"
 
 #: pynicotine/gtkgui/sdhelp.py:361
 msgid "Next tab: searches, people in Users, conversations"
-msgstr ""
-"Hurrengo fitxa: bilaketak, Erabiltzaileak ataleko pertsonak, elkarrizketak"
+msgstr "Hurrengo fitxa: bilaketak, irekitako erabiltzaileak, elkarrizketak"
 
 #: pynicotine/gtkgui/sdhelp.py:362
 msgid "Previous tab"
@@ -6693,8 +6681,8 @@ msgstr "Souldigger-ek %s programan erabiltzen zenuena du orain."
 #, python-format
 msgid "%s person you follow"
 msgid_plural "%s people you follow"
-msgstr[0] "Jarraitzen duzun %s pertsona"
-msgstr[1] "Jarraitzen dituzun %s pertsona"
+msgstr[0] "Jarraitzen duzun %s erabiltzaile"
+msgstr[1] "Jarraitzen dituzun %s erabiltzaile"
 
 #: pynicotine/gtkgui/sdimportdialog.py:436
 #, python-format
@@ -6808,11 +6796,7 @@ msgid ""
 "Users is now about the people on Soulseek. Each person you open is a tab, as "
 "the searches, with Profile and Folders. Your profile, history and statistics "
 "open from your initial at the top right."
-msgstr ""
-"Orain Erabiltzaileak Soulseekeko jendeari buruzkoa da. Irekitzen duzun "
-"pertsona bakoitza fitxa bat da, bilaketak bezala, Profila eta Karpetak "
-"dituena. Zure profila, historia eta estatistikak goian eskuinean dagoen zure "
-"inizialetik irekitzen dira."
+msgstr "Orain Erabiltzaileak Soulseekeko erabiltzaileei buruzkoa da. Irekitzen duzun erabiltzaile bakoitza fitxa bat da, bilaketak bezala, Profila eta Karpetak dituena. Zure profila, historia eta estatistikak goian eskuinean dagoen zure inizialetik irekitzen dira."
 
 #: pynicotine/gtkgui/sdnews.py:28 pynicotine/gtkgui/sdsettings.py:555
 msgid "Small player"
@@ -9880,7 +9864,7 @@ msgstr "Aurkitu"
 
 #: pynicotine/gtkgui/sdusers.py:337
 msgid "Banned people"
-msgstr "Debekatutako pertsonak"
+msgstr "Debekatuak"
 
 #: pynicotine/gtkgui/sdusers.py:352
 msgid "Banned users"
@@ -9904,14 +9888,14 @@ msgstr "Ahaztu azken izenak"
 
 #: pynicotine/gtkgui/sdusers.py:455
 msgid "News from people you follow"
-msgstr "Jarraitzen dituzun pertsonen berritasunak"
+msgstr "Jarraitzen dituzun erabiltzaileen berritasunak"
 
 #: pynicotine/gtkgui/sdusers.py:456
 #, python-format
 msgid "News from people you follow · %(num)s new folder"
 msgid_plural "News from people you follow · %(num)s new folders"
-msgstr[0] "Jarraitzen dituzun pertsonen berritasunak · karpeta berri %(num)s"
-msgstr[1] "Jarraitzen dituzun pertsonen berritasunak · %(num)s karpeta berri"
+msgstr[0] "Jarraitzen dituzun erabiltzaileen berritasunak · karpeta berri %(num)s"
+msgstr[1] "Jarraitzen dituzun erabiltzaileen berritasunak · %(num)s karpeta berri"
 
 #: pynicotine/gtkgui/sdusers.py:459
 msgid "Expand"
@@ -10326,7 +10310,7 @@ msgstr "Denek deskargatu ahal izango dute zuregandik arazorik gabe"
 
 #: pynicotine/gtkgui/sdwizard.py:707
 msgid "Port closed: fewer people will be able to download from you."
-msgstr "Ataka itxita: jende gutxiagok deskargatu ahal izango du zuregandik."
+msgstr "Ataka itxita: erabiltzaile gutxiagok deskargatu ahal izango du zuregandik."
 
 #: pynicotine/gtkgui/sdwizard.py:708
 msgid ""
@@ -16038,8 +16022,6 @@ msgstr "_Freskatu profila"
 #~ "Bilatu artista edo disko bat. Deskargatzen duzuna hemen agertuko da, albumka "
 #~ "multzokatuta, eta karpeta honetara eramango da osorik dagoenean: %s."
 
-#~ msgid "Help"
-#~ msgstr "Laguntza"
 
 #~ msgid "For example, 09:00"
 #~ msgstr "Adibidez, 09:00"
@@ -16156,3 +16138,15 @@ msgid "%(num)s conversation"
 msgid_plural "%(num)s conversations"
 msgstr[0] "Elkarrizketa %(num)s"
 msgstr[1] "%(num)s elkarrizketa"
+
+#: souldigger
+msgid "Help"
+msgstr "Laguntza"
+
+#: souldigger
+msgid "View %s's folders"
+msgstr "Ikusi %s erabiltzailearen karpetak"
+
+#: souldigger
+msgid "Go to your profile"
+msgstr "Joan zure profilera"

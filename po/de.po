@@ -994,8 +994,8 @@ msgstr "Im Raum · %s"
 #, python-format
 msgid "%(num)s person"
 msgid_plural "%(num)s people"
-msgstr[0] "%(num)s Person"
-msgstr[1] "%(num)s Personen"
+msgstr[0] "%(num)s Benutzer"
+msgstr[1] "%(num)s Benutzer"
 
 #: pynicotine/gtkgui/chatrooms.py:1416
 #, python-format
@@ -1168,9 +1168,7 @@ msgstr "Darf nichts bei mir herunterladen"
 
 #: pynicotine/gtkgui/dialogs/ban.py:67
 msgid "They won't see your folders in search results or in Browse either."
-msgstr ""
-"Deine Ordner sieht die Person auch nicht in Suchergebnissen oder unter "
-"Durchsuchen."
+msgstr "Deine Ordner sieht er auch nicht in Suchergebnissen oder wenn er deine Ordner öffnet."
 
 #: pynicotine/gtkgui/dialogs/ban.py:69
 msgid "Also ban their IP address"
@@ -1653,7 +1651,7 @@ msgstr "Im Dateimanager öffnen"
 #: pynicotine/gtkgui/sdsettings.py:1034 pynicotine/gtkgui/sdtour.py:30
 #: pynicotine/gtkgui/search.py:523
 msgid "Search"
-msgstr "Suchen"
+msgstr "Suche"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:360
 #: pynicotine/gtkgui/sdplayer.py:322 pynicotine/gtkgui/transfers.py:354
@@ -2360,12 +2358,12 @@ msgstr "Freigaben"
 #: pynicotine/gtkgui/ui/settings/uploads.ui:52
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:658
 msgid "Uploads"
-msgstr "Hochgeladen"
+msgstr "Uploads"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3816
 #: pynicotine/gtkgui/search.py:400 pynicotine/gtkgui/ui/settings/search.ui:38
 msgid "Searches"
-msgstr "Suche"
+msgstr "Suchen"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3817
 msgid "User Profile"
@@ -3628,8 +3626,8 @@ msgstr "Gruppe „%(group)s“"
 #, python-format
 msgid "Group “%(group)s” and %(num)s person"
 msgid_plural "Group “%(group)s” and %(num)s people"
-msgstr[0] "Gruppe „%(group)s“ und %(num)s Person"
-msgstr[1] "Gruppe „%(group)s“ und %(num)s Personen"
+msgstr[0] "Gruppe „%(group)s“ und %(num)s Benutzer"
+msgstr[1] "Gruppe „%(group)s“ und %(num)s Benutzer"
 
 #: pynicotine/gtkgui/myshares.py:1238
 msgid "Nobody yet"
@@ -3754,8 +3752,8 @@ msgstr "Einzeln"
 #, python-format
 msgid "%(num)s person has access to your locked files"
 msgid_plural "%(num)s people have access to your locked files"
-msgstr[0] "%(num)s Person hat Zugriff auf deine verschlossenen Dateien"
-msgstr[1] "%(num)s Personen haben Zugriff auf deine verschlossenen Dateien"
+msgstr[0] "%(num)s Benutzer hat Zugriff auf deine verschlossenen Dateien"
+msgstr[1] "%(num)s Benutzer haben Zugriff auf deine verschlossenen Dateien"
 
 #: pynicotine/gtkgui/myshares.py:1907
 #, python-format
@@ -5031,12 +5029,8 @@ msgid ""
 msgid_plural ""
 "“%(group)s” will be deleted, and its %(num)s members lose what the group "
 "opened to them. Nothing else changes."
-msgstr[0] ""
-"„%(group)s“ verschwindet, und %(num)s Person verliert, was die Gruppe "
-"geöffnet hat. Sonst ändert sich nichts."
-msgstr[1] ""
-"„%(group)s“ verschwindet, und %(num)s Personen verlieren, was die Gruppe "
-"geöffnet hat. Sonst ändert sich nichts."
+msgstr[0] "„%(group)s“ verschwindet, und %(num)s Benutzer verliert, was die Gruppe geöffnet hat. Sonst ändert sich nichts."
+msgstr[1] "„%(group)s“ verschwindet, und %(num)s Benutzer verlieren, was die Gruppe geöffnet hat. Sonst ändert sich nichts."
 
 #: pynicotine/gtkgui/sdgroups.py:248
 #, python-format
@@ -6170,7 +6164,7 @@ msgstr "Such- oder Chat-Tab schließen"
 
 #: pynicotine/gtkgui/sdhelp.py:361
 msgid "Next tab: searches, people in Users, conversations"
-msgstr "Nächster Tab: Suchen, Personen in Benutzer, Unterhaltungen"
+msgstr "Nächster Tab: Suchen, geöffnete Benutzer, Unterhaltungen"
 
 #: pynicotine/gtkgui/sdhelp.py:362
 msgid "Previous tab"
@@ -6712,8 +6706,8 @@ msgstr "Du hast jetzt in Souldigger, was du in %s genutzt hast."
 #, python-format
 msgid "%s person you follow"
 msgid_plural "%s people you follow"
-msgstr[0] "%s Person, der du folgst"
-msgstr[1] "%s Personen, denen du folgst"
+msgstr[0] "%s Benutzer, dem du folgst"
+msgstr[1] "%s Benutzer, denen du folgst"
 
 #: pynicotine/gtkgui/sdimportdialog.py:436
 #, python-format
@@ -6826,10 +6820,7 @@ msgid ""
 "Users is now about the people on Soulseek. Each person you open is a tab, as "
 "the searches, with Profile and Folders. Your profile, history and statistics "
 "open from your initial at the top right."
-msgstr ""
-"In Benutzer geht es jetzt um die Leute auf Soulseek. Jede Person, die du "
-"öffnest, ist ein Tab, wie die Suchen, mit Profil und Ordner. Dein Profil, der"
-" Verlauf und die Statistik öffnen sich über deine Initiale oben rechts."
+msgstr "In Benutzer geht es jetzt um die Benutzer auf Soulseek. Jeder Benutzer, den du öffnest, ist ein Tab, wie die Suchen, mit Profil und Ordner. Dein Profil, der Verlauf und die Statistiken öffnen sich über deine Initiale oben rechts."
 
 #: pynicotine/gtkgui/sdnews.py:28 pynicotine/gtkgui/sdsettings.py:555
 msgid "Small player"
@@ -9926,8 +9917,8 @@ msgstr "Neues von Benutzern, denen du folgst"
 #, python-format
 msgid "News from people you follow · %(num)s new folder"
 msgid_plural "News from people you follow · %(num)s new folders"
-msgstr[0] "Neues von Personen, denen du folgst · %(num)s neuer Ordner"
-msgstr[1] "Neues von Personen, denen du folgst · %(num)s neue Ordner"
+msgstr[0] "Neues von Benutzern, denen du folgst · %(num)s neuer Ordner"
+msgstr[1] "Neues von Benutzern, denen du folgst · %(num)s neue Ordner"
 
 #: pynicotine/gtkgui/sdusers.py:459
 msgid "Expand"
@@ -16069,8 +16060,6 @@ msgstr "Profil _Aktualisieren"
 #~ "hier nach Alben gruppiert und wird nach %s verschoben, sobald es vollständig "
 #~ "ist."
 
-#~ msgid "Help"
-#~ msgstr "Hilfe"
 
 #~ msgid "For example, 09:00"
 #~ msgstr "Zum Beispiel 09:00"
@@ -19086,3 +19075,15 @@ msgid "%(num)s conversation"
 msgid_plural "%(num)s conversations"
 msgstr[0] "%(num)s Gespräch"
 msgstr[1] "%(num)s Gespräche"
+
+#: souldigger
+msgid "Help"
+msgstr "Hilfe"
+
+#: souldigger
+msgid "View %s's folders"
+msgstr "Ordner von %s ansehen"
+
+#: souldigger
+msgid "Go to your profile"
+msgstr "Zu deinem Profil"

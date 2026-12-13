@@ -1007,13 +1007,11 @@ msgstr ""
 
 #: pynicotine/gtkgui/chatrooms.py:1326 pynicotine/gtkgui/myshares.py:1163
 #: pynicotine/gtkgui/sdgroups.py:95
-#, fuzzy, python-format
-#| msgid "%(num)s Filter Enabled"
-#| msgid_plural "%(num)s Filters Enabled"
+#, python-format
 msgid "%(num)s person"
 msgid_plural "%(num)s people"
-msgstr[0] "%(num)s filter enabled"
-msgstr[1] "%(num)s filters enabled"
+msgstr[0] "%(num)s user"
+msgstr[1] "%(num)s users"
 
 #: pynicotine/gtkgui/chatrooms.py:1416
 #, python-format
@@ -1187,7 +1185,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/dialogs/ban.py:67
 msgid "They won't see your folders in search results or in Browse either."
-msgstr ""
+msgstr "They won't see your folders in search results or when they open your folders either."
 
 #: pynicotine/gtkgui/dialogs/ban.py:69
 #, fuzzy
@@ -1218,7 +1216,7 @@ msgstr ""
 msgid ""
 "You'll find them in Users › Banned people. If the ban has an end date, it's "
 "lifted automatically on that day."
-msgstr ""
+msgstr "You'll find them in Users › Banned. If the ban has an end date, it's lifted automatically on that day."
 
 #: pynicotine/gtkgui/dialogs/ban.py:121 pynicotine/gtkgui/sdhelp.py:336
 #: pynicotine/gtkgui/sdusers.py:1075
@@ -3509,7 +3507,7 @@ msgstr ""
 msgid ""
 "Locked: everyone can see it and ask you for access. Hidden: only people with "
 "access can see it."
-msgstr ""
+msgstr "Locked: everyone can see it and ask you for access. Hidden: only users with access can see it."
 
 #: pynicotine/gtkgui/myshares.py:435
 #, fuzzy
@@ -3567,7 +3565,7 @@ msgstr "Public files"
 
 #: pynicotine/gtkgui/myshares.py:517
 msgid "Only people who use Souldigger can see it"
-msgstr ""
+msgstr "Only users of Souldigger can see it"
 
 #: pynicotine/gtkgui/myshares.py:522 pynicotine/gtkgui/myshares.py:933
 #, fuzzy
@@ -3598,7 +3596,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:573
 msgid "Everything in this folder is hidden from this person."
-msgstr ""
+msgstr "Everything in this folder is hidden from this user."
 
 #: pynicotine/gtkgui/myshares.py:591 pynicotine/gtkgui/userbrowse.py:829
 msgid "Show the folder tree"
@@ -3676,8 +3674,8 @@ msgstr ""
 #, python-format
 msgid "Group “%(group)s” and %(num)s person"
 msgid_plural "Group “%(group)s” and %(num)s people"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Group “%(group)s” and %(num)s user"
+msgstr[1] "Group “%(group)s” and %(num)s users"
 
 #: pynicotine/gtkgui/myshares.py:1168
 msgid "Nobody yet"
@@ -3803,8 +3801,8 @@ msgstr ""
 #, python-format
 msgid "%(num)s person has access to your locked files"
 msgid_plural "%(num)s people have access to your locked files"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(num)s user has access to your locked files"
+msgstr[1] "%(num)s users have access to your locked files"
 
 #: pynicotine/gtkgui/myshares.py:1816
 #, python-format
@@ -3881,11 +3879,11 @@ msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:1965
 msgid "Accept people who already downloaded from you without problems"
-msgstr ""
+msgstr "Accept users who already downloaded from you without problems"
 
 #: pynicotine/gtkgui/myshares.py:1966
 msgid "Useful for trusted people who aren't in any group yet."
-msgstr ""
+msgstr "Useful for trusted users who aren't in any group yet."
 
 #: pynicotine/gtkgui/myshares.py:1967
 msgid "Ignore repeated requests from the same user for 24 h"
@@ -4343,7 +4341,7 @@ msgstr "Remove from private room %s"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:267
 msgid "The people whose folders you browse will show up here."
-msgstr ""
+msgstr "The users whose folders you browse will show up here."
 
 #: pynicotine/gtkgui/sdbrowsehome.py:304
 msgid ""
@@ -4480,7 +4478,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py:878
 msgid "Only the people you add can enter a private room. Give it a name:"
-msgstr ""
+msgstr "Only the users you add can enter a private room. Give it a name:"
 
 #: pynicotine/gtkgui/sdchat.py:879 pynicotine/gtkgui/sdgroups.py:179
 msgid "_Create"
@@ -4640,7 +4638,7 @@ msgstr ""
 msgid ""
 "Open someone's profile from a search result, the chat or the people you "
 "follow."
-msgstr ""
+msgstr "Open someone's profile from a search result, the chat or the users you follow."
 
 #: pynicotine/gtkgui/sdchrome.py:712
 msgid "No private conversations"
@@ -4649,7 +4647,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdchrome.py:713
 msgid ""
 "Start one from a search result, someone's profile or the people you follow."
-msgstr ""
+msgstr "Start one from a search result, someone's profile or the users you follow."
 
 #: pynicotine/gtkgui/sdchrome.py:715 pynicotine/gtkgui/sdusers.py:686
 msgid "You don't follow anyone yet"
@@ -4812,7 +4810,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py:198
 msgid "Ask Soulseek again for people with your tastes"
-msgstr ""
+msgstr "Ask Soulseek again for users with your tastes"
 
 #: pynicotine/gtkgui/sddiscover.py:203
 msgid "Your tastes:"
@@ -4841,7 +4839,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py:639
 msgid "When you're connected, you'll see people with tastes like yours here."
-msgstr ""
+msgstr "When you're connected, you'll see users with tastes like yours here."
 
 #: pynicotine/gtkgui/sddiscover.py:642
 msgid "Tell us what you like"
@@ -4850,7 +4848,7 @@ msgstr ""
 #: pynicotine/gtkgui/sddiscover.py:643
 msgid ""
 "Add a few artists or genres above. Soulseek finds people who like the same."
-msgstr ""
+msgstr "Add a few artists or genres above. Soulseek finds users who like the same."
 
 #: pynicotine/gtkgui/sddiscover.py:645
 msgid "Nobody found yet"
@@ -4870,7 +4868,7 @@ msgstr "Looking for users…"
 msgid ""
 "Searching for people who share your artists, one artist at a time. The first "
 "ones show up in a few seconds."
-msgstr ""
+msgstr "Searching for users who share your artists, one artist at a time. The first ones show up in a few seconds."
 
 #: pynicotine/gtkgui/sddiscover.py:702
 #, python-format
@@ -5011,7 +5009,7 @@ msgstr ""
 msgid ""
 "A group opens your locked items to several people at once. Create one here, "
 "or when you lock something for a group."
-msgstr ""
+msgstr "A group opens your locked items to several users at once. Create one here, or when you lock something for a group."
 
 #: pynicotine/gtkgui/sdgroups.py:98
 #: pynicotine/gtkgui/ui/dialogs/download.ui:139
@@ -5085,7 +5083,7 @@ msgid ""
 "By default, Souldigger asks people to share at least %s files before they "
 "can download from you, and you can change this. It's Soulseek's original "
 "idea: everyone contributes something."
-msgstr ""
+msgstr "By default, Souldigger asks users to share at least %s files before they can download from you, and you can change this. It's Soulseek's original idea: everyone contributes something."
 
 #: pynicotine/gtkgui/sdhelp.py:42
 msgid ""
@@ -5234,7 +5232,7 @@ msgid ""
 "first. In Souldigger, the people in your groups go next, followed by "
 "everyone else. Within each level, it takes turns: one file from each person "
 "(you can change this in Settings)."
-msgstr ""
+msgstr "Each user has their own upload queue. Users with Soulseek privileges go first. In Souldigger, the users in your groups go next, followed by everyone else. Within each level, it takes turns: one file from each user (you can change this in Settings)."
 
 #: pynicotine/gtkgui/sdhelp.py:94
 msgid "Be kind"
@@ -5319,7 +5317,7 @@ msgstr ""
 msgid ""
 "Many people explain what they ask for there: sharing a minimum, saying hello "
 "first, not downloading from some folders…"
-msgstr ""
+msgstr "Many users explain what they ask for there: sharing a minimum, saying hello first, not downloading from some folders…"
 
 #: pynicotine/gtkgui/sdhelp.py:116
 msgid "Say hello and thank you"
@@ -5388,7 +5386,7 @@ msgid ""
 "They are three different things. Following keeps you up to date and opens "
 "nothing. Giving access opens the locks to a person or a group. Banning means "
 "someone sees nothing of yours. Nobody knows who you follow."
-msgstr ""
+msgstr "They are three different things. Following keeps you up to date and opens nothing. Giving access opens the locks to a user or a group. Banning means someone sees nothing of yours. Nobody knows who you follow."
 
 #: pynicotine/gtkgui/sdhelp.py:139
 msgid ""
@@ -5847,7 +5845,7 @@ msgid ""
 "You can still download from people who have it open, but you can't connect "
 "with people who also have it closed. It's better for the network if it's "
 "open."
-msgstr ""
+msgstr "You can still download from users who have it open, but you can't connect with users who also have it closed. It's better for the network if it's open."
 
 #: pynicotine/gtkgui/sdhelp.py:277
 msgid "UPnP: automatic"
@@ -6002,7 +6000,7 @@ msgstr ""
 msgid ""
 "A mark you put on a folder or file: everyone can see it, but only people "
 "with access can download it."
-msgstr ""
+msgstr "A mark you put on a folder or file: everyone can see it, but only users with access can download it."
 
 #: pynicotine/gtkgui/sdhelp.py:322
 msgid "The folders you let others download."
@@ -6063,7 +6061,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py:330
 msgid "How many files each person can download from you at once."
-msgstr ""
+msgstr "How many files each user can download from you at once."
 
 #: pynicotine/gtkgui/sdhelp.py:331
 #, fuzzy
@@ -6075,7 +6073,7 @@ msgstr "Gift privileges"
 msgid ""
 "A perk Soulseek gives to people who donate: they go first in queues. You can "
 "give some of your days to someone."
-msgstr ""
+msgstr "A perk Soulseek gives to users who donate: they go first in queues. You can give some of your days to someone."
 
 #: pynicotine/gtkgui/sdhelp.py:333
 msgid "A public chat about a topic."
@@ -6458,8 +6456,8 @@ msgstr ""
 #, python-format
 msgid "%s person you follow"
 msgid_plural "%s people you follow"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%s user you follow"
+msgstr[1] "%s users you follow"
 
 #: pynicotine/gtkgui/sdimportdialog.py:436
 #, python-format
@@ -6978,7 +6976,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1027
 msgid "Different people"
-msgstr ""
+msgstr "Different users"
 
 #: pynicotine/gtkgui/sdprofile.py:1051
 msgid "Who downloads most from you"
@@ -7005,7 +7003,7 @@ msgstr[1] "%(num)s filters enabled"
 
 #: pynicotine/gtkgui/sdprofile.py:1090
 msgid "In red, people who don't share: they count as denied requests."
-msgstr ""
+msgstr "In red, users who don't share: they count as denied requests."
 
 #: pynicotine/gtkgui/sdprofile.py:1111
 msgid "All Uploads"
@@ -7042,7 +7040,7 @@ msgstr "Result filters"
 msgid ""
 "Not many uploads in this period yet: the statistics fill up as people "
 "download from you."
-msgstr ""
+msgstr "Not many uploads in this period yet: the statistics fill up as users download from you."
 
 #: pynicotine/gtkgui/sdprofile.py:1255
 msgid ""
@@ -7143,7 +7141,7 @@ msgstr ""
 msgid ""
 "No countries yet: they show up as Soulseek tells us where people connect "
 "from."
-msgstr ""
+msgstr "No countries yet: they show up as Soulseek tells us where users connect from."
 
 #: pynicotine/gtkgui/sdprofile.py:1422
 msgid "What time they download from you"
@@ -7707,7 +7705,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:485
 msgid "People who don't share"
-msgstr ""
+msgstr "Users who don't share"
 
 #: pynicotine/gtkgui/sdsettings.py:486
 msgid "Slow down anyone who downloads a lot without sharing anything"
@@ -7751,7 +7749,7 @@ msgstr "Completed downloads"
 
 #: pynicotine/gtkgui/sdsettings.py:497
 msgid "Message for people who don't share"
-msgstr ""
+msgstr "Message for users who don't share"
 
 #: pynicotine/gtkgui/sdsettings.py:499
 #, no-python-format
@@ -7847,7 +7845,7 @@ msgstr ""
 msgid ""
 "When someone sends you something you didn't ask for. Never people you've "
 "banned"
-msgstr ""
+msgstr "When someone sends you something you didn't ask for. Never users you've banned"
 
 #: pynicotine/gtkgui/sdsettings.py:535 pynicotine/gtkgui/sdsettings.py:667
 msgid "Nobody"
@@ -7971,7 +7969,7 @@ msgstr "Queued uploads"
 msgid ""
 "Who goes first when people are waiting. Soulseek's privileged users always "
 "go first"
-msgstr ""
+msgstr "Who goes first when users are waiting. Soulseek's privileged users always go first"
 
 #: pynicotine/gtkgui/sdsettings.py:573
 msgid "Privileged, then your groups, then the rest"
@@ -7989,7 +7987,7 @@ msgstr ""
 msgid ""
 "Round robin: each person gets one file, then the next person, so someone who "
 "queues 300 files doesn't make everyone wait"
-msgstr ""
+msgstr "Round robin: each user gets one file, then the next user, so someone who queues 300 files doesn't make everyone wait"
 
 #: pynicotine/gtkgui/sdsettings.py:579
 #, fuzzy
@@ -8084,7 +8082,7 @@ msgstr "Upload slots"
 
 #: pynicotine/gtkgui/sdsettings.py:605
 msgid "How many files the same person can download at once"
-msgstr ""
+msgstr "How many files the same user can download at once"
 
 #: pynicotine/gtkgui/sdsettings.py:607
 msgid "Maximum in queue per user"
@@ -8093,7 +8091,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdsettings.py:608
 msgid ""
 "How much one person can have waiting, adding up the size of all their files"
-msgstr ""
+msgstr "How much one user can have waiting, adding up the size of all their files"
 
 #: pynicotine/gtkgui/sdsettings.py:613
 msgid "Small files skip the queue"
@@ -8111,7 +8109,7 @@ msgstr ""
 msgid ""
 "People in your groups can queue as much as they want, without the maximum "
 "per user"
-msgstr ""
+msgstr "Users in your groups can queue as much as they want, without the maximum per user"
 
 #: pynicotine/gtkgui/sdsettings.py:621
 #, fuzzy
@@ -8174,7 +8172,7 @@ msgstr "Check for new folders from users you follow"
 msgid ""
 "Once a day, while they're online, we check their list, one person at a time, "
 "and show what's new at the top of Users"
-msgstr ""
+msgstr "Once a day, while they're online, we check their list, one user at a time, and show what's new at the top of Users"
 
 #: pynicotine/gtkgui/sdsettings.py:642
 msgid "Maximum results per search"
@@ -8232,7 +8230,7 @@ msgstr "Private message from %(user)s"
 msgid ""
 "Messages from people you don't follow and who aren't in your groups wait in "
 "“Message requests”, without notifications, until you reply"
-msgstr ""
+msgstr "Messages from users you don't follow and who aren't in your groups wait in “Message requests”, without notifications, until you reply"
 
 #: pynicotine/gtkgui/sdsettings.py:665
 msgid "Show who joins and leaves rooms"
@@ -8386,7 +8384,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:717
 msgid "Everything: also people you follow and keywords"
-msgstr ""
+msgstr "Everything: also users you follow and keywords"
 
 #: pynicotine/gtkgui/sdsettings.py:718
 msgid "Tell me when…"
@@ -8613,7 +8611,7 @@ msgstr ""
 msgid ""
 "From Nicotine+ or SoulseekQt: the people you follow, bans, folders and "
 "wishes. Only what's missing is added"
-msgstr ""
+msgstr "From Nicotine+ or SoulseekQt: the users you follow, bans, folders and wishes. Only what's missing is added"
 
 #: pynicotine/gtkgui/sdsettings.py:792 pynicotine/gtkgui/sdwizard.py:235
 msgid "Import…"
@@ -8947,7 +8945,7 @@ msgid ""
 "Talk to people in the rooms, look at the music someone shares and follow "
 "them. If you trust them, give them access to your locked items: just that "
 "person or a whole group."
-msgstr ""
+msgstr "Talk to users in the rooms, look at the music someone shares and follow them. If you trust them, give them access to your locked items: just that user or a whole group."
 
 #: pynicotine/gtkgui/sdtour.py:39
 msgid ""
@@ -9011,8 +9009,6 @@ msgid "Suggestions"
 msgstr ""
 
 #: pynicotine/gtkgui/sdusers.py:311
-#, fuzzy
-#| msgid "Banned Users"
 msgid "Banned people"
 msgstr "Banned users"
 
@@ -9030,14 +9026,14 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdusers.py:439
 msgid "News from people you follow"
-msgstr ""
+msgstr "News from users you follow"
 
 #: pynicotine/gtkgui/sdusers.py:440
 #, python-format
 msgid "News from people you follow · %(num)s new folder"
 msgid_plural "News from people you follow · %(num)s new folders"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "News from users you follow · %(num)s new folder"
+msgstr[1] "News from users you follow · %(num)s new folders"
 
 #: pynicotine/gtkgui/sdusers.py:443
 #, fuzzy
@@ -9055,7 +9051,7 @@ msgstr "Collapse all"
 msgid ""
 "Nothing new yet. Once a day, while they're online, we check the list of each "
 "person you follow and show the folders they add here."
-msgstr ""
+msgstr "Nothing new yet. Once a day, while they're online, we check the list of each user you follow and show the folders they add here."
 
 #: pynicotine/gtkgui/sdusers.py:548
 #, fuzzy
@@ -9280,7 +9276,7 @@ msgstr ""
 msgid ""
 "We found it on this computer. We can import the people you follow, bans, "
 "folders and wishes."
-msgstr ""
+msgstr "We found it on this computer. We can import the users you follow, bans, folders and wishes."
 
 #: pynicotine/gtkgui/sdwizard.py:242
 msgid "Coming from SoulseekQt or another folder?"
@@ -9355,7 +9351,7 @@ msgstr ""
 msgid ""
 "This mark next to a name means the other person uses Souldigger too: you'll "
 "be able to ask them for access with a message and trade gems."
-msgstr ""
+msgstr "This mark next to a name means the other user has Souldigger too: you'll be able to ask them for access with a message and trade gems."
 
 #: pynicotine/gtkgui/sdwizard.py:501
 msgid "I want to lock some folders now"
@@ -9371,7 +9367,7 @@ msgid ""
 "By default, people who share fewer than %(min)s files can't download "
 "anything from you. You can change it in Settings (with 0, it works like "
 "Soulseek)."
-msgstr ""
+msgstr "By default, users who share fewer than %(min)s files can't download anything from you. You can change it in Settings (with 0, it works like Soulseek)."
 
 #: pynicotine/gtkgui/sdwizard.py:518
 msgid ""
@@ -9453,7 +9449,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py:702
 msgid "We're checking that other people can reach you"
-msgstr ""
+msgstr "We're checking that other users can reach you"
 
 #: pynicotine/gtkgui/sdwizard.py:704
 msgid "Connection checked: the port is open."
@@ -9465,7 +9461,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py:707
 msgid "Port closed: fewer people will be able to download from you."
-msgstr ""
+msgstr "Port closed: fewer users will be able to download from you."
 
 #: pynicotine/gtkgui/sdwizard.py:708
 msgid ""
@@ -15003,3 +14999,27 @@ msgstr "Show your profile"
 
 msgid "Open their Folders to find it"
 msgstr "Open their folders to find it"
+
+#: souldigger
+msgid "What you share, who can download it, locks and people who don't share"
+msgstr "What you share, who can download it, locks and users who don't share"
+
+#: souldigger
+msgid "You have no conversations with the people you follow."
+msgstr "You have no conversations with the users you follow."
+
+#: souldigger
+msgid "People you follow who are here: %s"
+msgstr "Users you follow who are here: %s"
+
+#: souldigger
+msgid "Next tab: searches, people in Users, conversations"
+msgstr "Next tab: searches, open users, conversations"
+
+#: souldigger
+msgid "Users is now about the people on Soulseek. Each person you open is a tab, as the searches, with Profile and Folders. Your profile, history and statistics open from your initial at the top right."
+msgstr "Users is now about the users on Soulseek. Each user you open is a tab, as the searches, with Profile and Folders. Your profile, history and statistics open from your initial at the top right."
+
+#: souldigger
+msgid "A person's Folders show the last list you saw while they're offline, for 30 days."
+msgstr "A user's Folders show the last list you saw while they're offline, for 30 days."

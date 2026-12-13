@@ -910,7 +910,7 @@ class SouldiggerChrome:
         self.window.application.add_action(self.status_action)
         add_css_class(me_popover, "menu")
         add_css_class(me_popover, "sd-me-popover")
-        self.me_button = Gtk.MenuButton(popover=me_popover, valign=Gtk.Align.CENTER, tooltip_text=_("My profile"))
+        self.me_button = Gtk.MenuButton(popover=me_popover, valign=Gtk.Align.CENTER, tooltip_text=_("Your profile"))
         # The avatar's tooltip goes away while its menu is open (PC test of c633575: it stayed, cut by the menu)
         me_popover.connect("show", lambda *_args: self.me_button.set_has_tooltip(False))
         me_popover.connect("closed", lambda *_args: self.me_button.set_has_tooltip(True))
@@ -984,12 +984,12 @@ class SouldiggerChrome:
             status, "sd-offline"))
 
         status_text = {UserStatus.ONLINE: _("Connected"), UserStatus.AWAY: _("Away")}.get(status, _("Disconnected"))
-        self.me_button.set_tooltip_text(f"{username} · {status_text}" if username else _("My profile"))
+        self.me_button.set_tooltip_text(f"{username} · {status_text}" if username else _("Your profile"))
 
         # Your account on top (it opens your profile), then your status and Disconnect (D-511). History and
         # Statistics are inside your profile now (D-509)
         self.me_header_initial.set_text(username[:1].upper() or "?")
-        self.me_header_name.set_text(username or _("My profile"))
+        self.me_header_name.set_text(username or _("Your profile"))
 
         for css_class in ("sd-online", "sd-absent", "sd-offline"):
             remove_css_class(self.me_header_dot, css_class)

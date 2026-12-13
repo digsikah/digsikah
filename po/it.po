@@ -988,8 +988,8 @@ msgstr "Nel canale · %s"
 #, python-format
 msgid "%(num)s person"
 msgid_plural "%(num)s people"
-msgstr[0] "%(num)s persona"
-msgstr[1] "%(num)s persone"
+msgstr[0] "%(num)s utente"
+msgstr[1] "%(num)s utenti"
 
 #: pynicotine/gtkgui/chatrooms.py:1416
 #, python-format
@@ -1160,8 +1160,7 @@ msgstr "Non può scaricare niente da me"
 
 #: pynicotine/gtkgui/dialogs/ban.py:67
 msgid "They won't see your folders in search results or in Browse either."
-msgstr ""
-"Non vedrà le tue cartelle nemmeno nei risultati di ricerca o in Sfoglia."
+msgstr "Non vedrà le tue cartelle nemmeno nei risultati di ricerca o aprendo le tue Cartelle."
 
 #: pynicotine/gtkgui/dialogs/ban.py:69
 msgid "Also ban their IP address"
@@ -3599,8 +3598,8 @@ msgstr "Gruppo «%(group)s»"
 #, python-format
 msgid "Group “%(group)s” and %(num)s person"
 msgid_plural "Group “%(group)s” and %(num)s people"
-msgstr[0] "Gruppo «%(group)s» e %(num)s persona"
-msgstr[1] "Gruppo «%(group)s» e %(num)s persone"
+msgstr[0] "Gruppo «%(group)s» e %(num)s utente"
+msgstr[1] "Gruppo «%(group)s» e %(num)s utenti"
 
 #: pynicotine/gtkgui/myshares.py:1238
 msgid "Nobody yet"
@@ -3724,8 +3723,8 @@ msgstr "Individuale"
 #, python-format
 msgid "%(num)s person has access to your locked files"
 msgid_plural "%(num)s people have access to your locked files"
-msgstr[0] "%(num)s persona ha accesso ai tuoi file con lucchetto"
-msgstr[1] "%(num)s persone hanno accesso ai tuoi file con lucchetto"
+msgstr[0] "%(num)s utente ha accesso ai tuoi file con lucchetto"
+msgstr[1] "%(num)s utenti hanno accesso ai tuoi file con lucchetto"
 
 #: pynicotine/gtkgui/myshares.py:1907
 #, python-format
@@ -4987,12 +4986,8 @@ msgid ""
 msgid_plural ""
 "“%(group)s” will be deleted, and its %(num)s members lose what the group "
 "opened to them. Nothing else changes."
-msgstr[0] ""
-"«%(group)s» sparisce, e la sua %(num)s persona perde ciò che il gruppo le "
-"apriva. Non cambia nient'altro."
-msgstr[1] ""
-"«%(group)s» sparisce, e le sue %(num)s persone perdono ciò che il gruppo "
-"apriva loro. Non cambia nient'altro."
+msgstr[0] "«%(group)s» sparisce, e il suo %(num)s utente perde ciò che il gruppo gli apriva. Non cambia nient'altro."
+msgstr[1] "«%(group)s» sparisce, e i suoi %(num)s utenti perdono ciò che il gruppo apriva loro. Non cambia nient'altro."
 
 #: pynicotine/gtkgui/sdgroups.py:248
 #, python-format
@@ -6110,7 +6105,7 @@ msgstr "Chiudi la scheda di ricerca o di chat"
 
 #: pynicotine/gtkgui/sdhelp.py:361
 msgid "Next tab: searches, people in Users, conversations"
-msgstr "Scheda successiva: ricerche, persone in Utenti, conversazioni"
+msgstr "Scheda successiva: ricerche, utenti aperti, conversazioni"
 
 #: pynicotine/gtkgui/sdhelp.py:362
 msgid "Previous tab"
@@ -6642,8 +6637,8 @@ msgstr "Ora hai in Souldigger ciò che usavi in %s."
 #, python-format
 msgid "%s person you follow"
 msgid_plural "%s people you follow"
-msgstr[0] "%s persona che segui"
-msgstr[1] "%s persone che segui"
+msgstr[0] "%s utente che segui"
+msgstr[1] "%s utenti che segui"
 
 #: pynicotine/gtkgui/sdimportdialog.py:436
 #, python-format
@@ -6755,10 +6750,7 @@ msgid ""
 "Users is now about the people on Soulseek. Each person you open is a tab, as "
 "the searches, with Profile and Folders. Your profile, history and statistics "
 "open from your initial at the top right."
-msgstr ""
-"Ora Utenti parla delle persone su Soulseek. Ogni persona che apri è una "
-"scheda, come le ricerche, con Profilo e Cartelle. Il tuo profilo, la "
-"cronologia e le statistiche si aprono dalla tua iniziale, in alto a destra."
+msgstr "Ora Utenti parla degli utenti di Soulseek. Ogni utente che apri è una scheda, come le ricerche, con Profilo e Cartelle. Il tuo profilo, la cronologia e le statistiche si aprono dalla tua iniziale, in alto a destra."
 
 #: pynicotine/gtkgui/sdnews.py:28 pynicotine/gtkgui/sdsettings.py:555
 msgid "Small player"
@@ -6818,9 +6810,7 @@ msgstr "Elenchi degli utenti disconnessi"
 msgid ""
 "A person's Folders show the last list you saw while they're offline, for 30 "
 "days."
-msgstr ""
-"Le Cartelle di una persona mostrano l'ultima lista che hai visto mentre è "
-"offline, per 30 giorni."
+msgstr "Le Cartelle di un utente mostrano l'ultima lista che hai visto mentre è offline, per 30 giorni."
 
 #: pynicotine/gtkgui/sdnews.py:40
 msgid "Small details"
@@ -9818,14 +9808,14 @@ msgstr "Dimentica i nomi recenti"
 
 #: pynicotine/gtkgui/sdusers.py:455
 msgid "News from people you follow"
-msgstr "Novità dalle persone che segui"
+msgstr "Novità dagli utenti che segui"
 
 #: pynicotine/gtkgui/sdusers.py:456
 #, python-format
 msgid "News from people you follow · %(num)s new folder"
 msgid_plural "News from people you follow · %(num)s new folders"
-msgstr[0] "Novità dalle persone che segui · %(num)s nuova cartella"
-msgstr[1] "Novità dalle persone che segui · %(num)s nuove cartelle"
+msgstr[0] "Novità dagli utenti che segui · %(num)s nuova cartella"
+msgstr[1] "Novità dagli utenti che segui · %(num)s nuove cartelle"
 
 #: pynicotine/gtkgui/sdusers.py:459
 msgid "Expand"
@@ -15906,8 +15896,6 @@ msgstr "_Aggiorna profilo"
 #~ "Cerca un artista o un disco. Quello che scarichi apparirà qui, raggruppato "
 #~ "per album, e verrà spostato in %s quando sarà completo."
 
-#~ msgid "Help"
-#~ msgstr "Guida"
 
 #~ msgid "For example, 09:00"
 #~ msgstr "Per esempio, 09:00"
@@ -18529,3 +18517,15 @@ msgid "%(num)s conversation"
 msgid_plural "%(num)s conversations"
 msgstr[0] "%(num)s conversazione"
 msgstr[1] "%(num)s conversazioni"
+
+#: souldigger
+msgid "Help"
+msgstr "Guida"
+
+#: souldigger
+msgid "View %s's folders"
+msgstr "Vedi le cartelle di %s"
+
+#: souldigger
+msgid "Go to your profile"
+msgstr "Vai al tuo profilo"

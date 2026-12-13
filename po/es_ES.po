@@ -990,8 +990,8 @@ msgstr "En la sala · %s"
 #, python-format
 msgid "%(num)s person"
 msgid_plural "%(num)s people"
-msgstr[0] "%(num)s persona"
-msgstr[1] "%(num)s personas"
+msgstr[0] "%(num)s usuario"
+msgstr[1] "%(num)s usuarios"
 
 #: pynicotine/gtkgui/chatrooms.py:1416
 #, python-format
@@ -1162,8 +1162,7 @@ msgstr "No me puede descargar nada"
 
 #: pynicotine/gtkgui/dialogs/ban.py:67
 msgid "They won't see your folders in search results or in Browse either."
-msgstr ""
-"Tampoco verá tus carpetas en los resultados de búsqueda ni en Explorar."
+msgstr "Tampoco verá tus carpetas en los resultados de búsqueda ni cuando abra tus Carpetas."
 
 #: pynicotine/gtkgui/dialogs/ban.py:69
 msgid "Also ban their IP address"
@@ -1644,7 +1643,7 @@ msgstr "Mostrar en el gestor de archivos"
 #: pynicotine/gtkgui/sdsettings.py:1034 pynicotine/gtkgui/sdtour.py:30
 #: pynicotine/gtkgui/search.py:523
 msgid "Search"
-msgstr "Buscar"
+msgstr "Búsqueda"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:360
 #: pynicotine/gtkgui/sdplayer.py:322 pynicotine/gtkgui/transfers.py:354
@@ -3608,8 +3607,8 @@ msgstr "Grupo «%(group)s»"
 #, python-format
 msgid "Group “%(group)s” and %(num)s person"
 msgid_plural "Group “%(group)s” and %(num)s people"
-msgstr[0] "Grupo «%(group)s» y %(num)s persona"
-msgstr[1] "Grupo «%(group)s» y %(num)s personas"
+msgstr[0] "Grupo «%(group)s» y %(num)s usuario"
+msgstr[1] "Grupo «%(group)s» y %(num)s usuarios"
 
 #: pynicotine/gtkgui/myshares.py:1238
 msgid "Nobody yet"
@@ -3733,8 +3732,8 @@ msgstr "Individual"
 #, python-format
 msgid "%(num)s person has access to your locked files"
 msgid_plural "%(num)s people have access to your locked files"
-msgstr[0] "%(num)s persona tiene acceso a tus archivos con candado"
-msgstr[1] "%(num)s personas tienen acceso a tus archivos con candado"
+msgstr[0] "%(num)s usuario tiene acceso a tus archivos con candado"
+msgstr[1] "%(num)s usuarios tienen acceso a tus archivos con candado"
 
 #: pynicotine/gtkgui/myshares.py:1907
 #, python-format
@@ -4280,9 +4279,7 @@ msgstr "No estás en ninguna sala"
 msgid ""
 "Pick one from the list on the left, or enter one of the busiest rooms right "
 "now:"
-msgstr ""
-"Elige una de la lista de la izquierda, o entra en una de las salas con más "
-"gente ahora mismo:"
+msgstr "Elige una de la lista de la izquierda, o entra en una de las salas más animadas ahora mismo:"
 
 #: pynicotine/gtkgui/sdchat.py:453
 msgid ""
@@ -4996,12 +4993,8 @@ msgid ""
 msgid_plural ""
 "“%(group)s” will be deleted, and its %(num)s members lose what the group "
 "opened to them. Nothing else changes."
-msgstr[0] ""
-"«%(group)s» desaparece, y su %(num)s persona pierde lo que el grupo le abría."
-" No cambia nada más."
-msgstr[1] ""
-"«%(group)s» desaparece, y sus %(num)s personas pierden lo que el grupo les "
-"abría. No cambia nada más."
+msgstr[0] "«%(group)s» desaparece, y su %(num)s usuario pierde lo que el grupo le abría. No cambia nada más."
+msgstr[1] "«%(group)s» desaparece, y sus %(num)s usuarios pierden lo que el grupo les abría. No cambia nada más."
 
 #: pynicotine/gtkgui/sdgroups.py:248
 #, python-format
@@ -6117,7 +6110,7 @@ msgstr "Cerrar la pestaña de búsqueda o de chat"
 
 #: pynicotine/gtkgui/sdhelp.py:361
 msgid "Next tab: searches, people in Users, conversations"
-msgstr "Pestaña siguiente: búsquedas, personas en Usuarios, conversaciones"
+msgstr "Pestaña siguiente: búsquedas, usuarios abiertos, conversaciones"
 
 #: pynicotine/gtkgui/sdhelp.py:362
 msgid "Previous tab"
@@ -6654,8 +6647,8 @@ msgstr "Ya tienes en Souldigger lo que usabas en %s."
 #, python-format
 msgid "%s person you follow"
 msgid_plural "%s people you follow"
-msgstr[0] "%s persona que sigues"
-msgstr[1] "%s personas que sigues"
+msgstr[0] "%s usuario que sigues"
+msgstr[1] "%s usuarios que sigues"
 
 #: pynicotine/gtkgui/sdimportdialog.py:436
 #, python-format
@@ -6768,10 +6761,7 @@ msgid ""
 "Users is now about the people on Soulseek. Each person you open is a tab, as "
 "the searches, with Profile and Folders. Your profile, history and statistics "
 "open from your initial at the top right."
-msgstr ""
-"Ahora Usuarios trata de la gente de Soulseek. Cada persona que abres es una "
-"pestaña, como las búsquedas, con Perfil y Carpetas. Tu perfil, el historial y"
-" las estadísticas se abren desde tu inicial, arriba a la derecha."
+msgstr "Ahora Usuarios trata de los usuarios de Soulseek. Cada usuario que abres es una pestaña, como las búsquedas, con Perfil y Carpetas. Tu perfil, el historial y las estadísticas se abren desde tu inicial, arriba a la derecha."
 
 #: pynicotine/gtkgui/sdnews.py:28 pynicotine/gtkgui/sdsettings.py:555
 msgid "Small player"
@@ -6831,9 +6821,7 @@ msgstr "Listas de usuarios desconectados"
 msgid ""
 "A person's Folders show the last list you saw while they're offline, for 30 "
 "days."
-msgstr ""
-"Las Carpetas de una persona muestran la última lista que viste mientras no "
-"está conectada, durante 30 días."
+msgstr "Las Carpetas de un usuario muestran la última lista que viste mientras no está conectado, durante 30 días."
 
 #: pynicotine/gtkgui/sdnews.py:40
 msgid "Small details"
@@ -9018,9 +9006,7 @@ msgstr "Hacer parpadear el icono de la barra de tareas"
 msgid ""
 "When the window isn't in the foreground. In a busy room, “Everything” flashes"
 " very often"
-msgstr ""
-"Cuando la ventana no está delante. En una sala con mucha gente, «Todo» "
-"parpadea muy a menudo"
+msgstr "Cuando la ventana no está delante. En una sala muy animada, «Todo» parpadea muy a menudo"
 
 #: pynicotine/gtkgui/sdsettings.py:888
 msgid "Private messages and mentions"
@@ -9834,14 +9820,14 @@ msgstr "Olvidar los nombres recientes"
 
 #: pynicotine/gtkgui/sdusers.py:455
 msgid "News from people you follow"
-msgstr "Novedades de la gente a la que sigues"
+msgstr "Novedades de los usuarios que sigues"
 
 #: pynicotine/gtkgui/sdusers.py:456
 #, python-format
 msgid "News from people you follow · %(num)s new folder"
 msgid_plural "News from people you follow · %(num)s new folders"
-msgstr[0] "Novedades de la gente a la que sigues · %(num)s carpeta nueva"
-msgstr[1] "Novedades de la gente a la que sigues · %(num)s carpetas nuevas"
+msgstr[0] "Novedades de los usuarios que sigues · %(num)s carpeta nueva"
+msgstr[1] "Novedades de los usuarios que sigues · %(num)s carpetas nuevas"
 
 #: pynicotine/gtkgui/sdusers.py:459
 msgid "Expand"
@@ -15969,8 +15955,6 @@ msgstr "_Actualizar el perfil"
 #~ "Busca un artista o un disco. Lo que descargues aparecerá aquí, agrupado por "
 #~ "álbum, y se moverá a %s cuando esté completo."
 
-#~ msgid "Help"
-#~ msgstr "Ayuda"
 
 #~ msgid "For example, 09:00"
 #~ msgstr "Por ejemplo, 09:00"
@@ -18029,3 +18013,15 @@ msgid "%(num)s conversation"
 msgid_plural "%(num)s conversations"
 msgstr[0] "%(num)s conversación"
 msgstr[1] "%(num)s conversaciones"
+
+#: souldigger
+msgid "Help"
+msgstr "Ayuda"
+
+#: souldigger
+msgid "View %s's folders"
+msgstr "Ver las carpetas de %s"
+
+#: souldigger
+msgid "Go to your profile"
+msgstr "Ir a tu perfil"

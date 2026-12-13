@@ -460,7 +460,7 @@ msgstr "Millora les traduccions"
 
 #: pynicotine/gtkgui/application.py:424
 msgid "_About Souldigger"
-msgstr "_Sobre Souldigger"
+msgstr "_Quant a Souldigger"
 
 #: pynicotine/gtkgui/application.py:435
 msgid "_File"
@@ -988,8 +988,8 @@ msgstr "A la sala · %s"
 #, python-format
 msgid "%(num)s person"
 msgid_plural "%(num)s people"
-msgstr[0] "%(num)s persona"
-msgstr[1] "%(num)s persones"
+msgstr[0] "%(num)s usuari"
+msgstr[1] "%(num)s usuaris"
 
 #: pynicotine/gtkgui/chatrooms.py:1416
 #, python-format
@@ -1159,7 +1159,7 @@ msgstr "No em pot baixar res"
 
 #: pynicotine/gtkgui/dialogs/ban.py:67
 msgid "They won't see your folders in search results or in Browse either."
-msgstr "Tampoc veurà les teves carpetes als resultats de cerca ni a Navega."
+msgstr "Tampoc veurà les teves carpetes als resultats de cerca ni quan obri les teves Carpetes."
 
 #: pynicotine/gtkgui/dialogs/ban.py:69
 msgid "Also ban their IP address"
@@ -3595,8 +3595,8 @@ msgstr "Grup «%(group)s»"
 #, python-format
 msgid "Group “%(group)s” and %(num)s person"
 msgid_plural "Group “%(group)s” and %(num)s people"
-msgstr[0] "Grup «%(group)s» i %(num)s persona"
-msgstr[1] "Grup «%(group)s» i %(num)s persones"
+msgstr[0] "Grup «%(group)s» i %(num)s usuari"
+msgstr[1] "Grup «%(group)s» i %(num)s usuaris"
 
 #: pynicotine/gtkgui/myshares.py:1238
 msgid "Nobody yet"
@@ -3720,8 +3720,8 @@ msgstr "Individual"
 #, python-format
 msgid "%(num)s person has access to your locked files"
 msgid_plural "%(num)s people have access to your locked files"
-msgstr[0] "%(num)s persona té accés als teus fitxers amb candau"
-msgstr[1] "%(num)s persones tenen accés als teus fitxers amb candau"
+msgstr[0] "%(num)s usuari té accés als teus fitxers amb candau"
+msgstr[1] "%(num)s usuaris tenen accés als teus fitxers amb candau"
 
 #: pynicotine/gtkgui/myshares.py:1907
 #, python-format
@@ -4266,9 +4266,7 @@ msgstr "No ets a cap sala"
 msgid ""
 "Pick one from the list on the left, or enter one of the busiest rooms right "
 "now:"
-msgstr ""
-"Tria'n una de la llista de l'esquerra, o entra en una de les sales amb més "
-"gent ara mateix:"
+msgstr "Tria'n una de la llista de l'esquerra, o entra en una de les sales més animades ara mateix:"
 
 #: pynicotine/gtkgui/sdchat.py:453
 msgid ""
@@ -4980,12 +4978,8 @@ msgid ""
 msgid_plural ""
 "“%(group)s” will be deleted, and its %(num)s members lose what the group "
 "opened to them. Nothing else changes."
-msgstr[0] ""
-"«%(group)s» desapareix, i la %(num)s persona que hi ha perd el que el grup li"
-" obria. No canvia res més."
-msgstr[1] ""
-"«%(group)s» desapareix, i les %(num)s persones que hi ha perden el que el "
-"grup els obria. No canvia res més."
+msgstr[0] "«%(group)s» desapareix, i el %(num)s usuari que hi ha perd el que el grup li obria. No canvia res més."
+msgstr[1] "«%(group)s» desapareix, i els %(num)s usuaris que hi ha perden el que el grup els obria. No canvia res més."
 
 #: pynicotine/gtkgui/sdgroups.py:248
 #, python-format
@@ -6099,7 +6093,7 @@ msgstr "Tanca la pestanya de cerca o de xat"
 
 #: pynicotine/gtkgui/sdhelp.py:361
 msgid "Next tab: searches, people in Users, conversations"
-msgstr "Pestanya següent: cerques, persones a Usuaris, converses"
+msgstr "Pestanya següent: cerques, usuaris oberts, converses"
 
 #: pynicotine/gtkgui/sdhelp.py:362
 msgid "Previous tab"
@@ -6632,8 +6626,8 @@ msgstr "Ja tens a Souldigger el que feies servir a %s."
 #, python-format
 msgid "%s person you follow"
 msgid_plural "%s people you follow"
-msgstr[0] "%s persona que segueixes"
-msgstr[1] "%s persones que segueixes"
+msgstr[0] "%s usuari que segueixes"
+msgstr[1] "%s usuaris que segueixes"
 
 #: pynicotine/gtkgui/sdimportdialog.py:436
 #, python-format
@@ -6746,10 +6740,7 @@ msgid ""
 "Users is now about the people on Soulseek. Each person you open is a tab, as "
 "the searches, with Profile and Folders. Your profile, history and statistics "
 "open from your initial at the top right."
-msgstr ""
-"Ara Usuaris tracta de la gent de Soulseek. Cada persona que obres és una "
-"pestanya, com les cerques, amb Perfil i Carpetes. El teu perfil, l'historial "
-"i les estadístiques s'obren des de la teva inicial, a dalt a la dreta."
+msgstr "Ara Usuaris tracta dels usuaris de Soulseek. Cada usuari que obres és una pestanya, com les cerques, amb Perfil i Carpetes. El teu perfil, l'historial i les estadístiques s'obren des de la teva inicial, a dalt a la dreta."
 
 #: pynicotine/gtkgui/sdnews.py:28 pynicotine/gtkgui/sdsettings.py:555
 msgid "Small player"
@@ -6809,9 +6800,7 @@ msgstr "Llistes d'usuaris desconnectats"
 msgid ""
 "A person's Folders show the last list you saw while they're offline, for 30 "
 "days."
-msgstr ""
-"Les Carpetes d'una persona mostren l'última llista que vas veure mentre no "
-"està connectada, durant 30 dies."
+msgstr "Les Carpetes d'un usuari mostren l'última llista que vas veure mentre no està connectat, durant 30 dies."
 
 #: pynicotine/gtkgui/sdnews.py:40
 msgid "Small details"
@@ -7176,7 +7165,7 @@ msgstr "Candau · amb accés"
 #: pynicotine/gtkgui/sdprofile.py:265 pynicotine/gtkgui/sdusers.py:1093
 #: pynicotine/gtkgui/transfers.py:84
 msgid "Banned"
-msgstr "Bloquejat"
+msgstr "Vetat"
 
 #: pynicotine/gtkgui/sdprofile.py:269
 msgid "Denied · doesn't share"
@@ -8991,9 +8980,7 @@ msgstr "Fes parpellejar la icona de la barra de tasques"
 msgid ""
 "When the window isn't in the foreground. In a busy room, “Everything” flashes"
 " very often"
-msgstr ""
-"Quan la finestra no és al davant. En una sala amb molta gent, «Tot» "
-"parpelleja molt sovint"
+msgstr "Quan la finestra no és al davant. En una sala molt animada, «Tot» parpelleja molt sovint"
 
 #: pynicotine/gtkgui/sdsettings.py:888
 msgid "Private messages and mentions"
@@ -10887,7 +10874,7 @@ msgstr "Nom del fitxer"
 
 #: pynicotine/gtkgui/userbrowse.py:891 pynicotine/gtkgui/userbrowse.py:903
 msgid "Copy _File Path"
-msgstr "Copia _ruta del fitxer"
+msgstr "Copia el _camí del fitxer"
 
 #: pynicotine/gtkgui/userbrowse.py:892 pynicotine/gtkgui/userbrowse.py:904
 msgid "Copy File _URL"
@@ -11231,7 +11218,7 @@ msgstr[1] "%s pestanyes sense llegir"
 
 #: pynicotine/gtkgui/widgets/iconnotebook.py:485
 msgid "All Tabs"
-msgstr "Totes les Pestanyes"
+msgstr "Totes les pestanyes"
 
 #: pynicotine/gtkgui/widgets/iconnotebook.py:778
 #: pynicotine/gtkgui/widgets/iconnotebook.py:783
@@ -15886,8 +15873,6 @@ msgstr "_Actualitza el Perfil"
 #~ "Busca un artista o un disc. El que baixis apareixerà aquí, agrupat per àlbum,"
 #~ " i es mourà a %s quan estigui sencer."
 
-#~ msgid "Help"
-#~ msgstr "Ajuda"
 
 #~ msgid "For example, 09:00"
 #~ msgstr "Per exemple, 09:00"
@@ -17706,3 +17691,15 @@ msgid "%(num)s conversation"
 msgid_plural "%(num)s conversations"
 msgstr[0] "%(num)s conversa"
 msgstr[1] "%(num)s converses"
+
+#: souldigger
+msgid "Help"
+msgstr "Ajuda"
+
+#: souldigger
+msgid "View %s's folders"
+msgstr "Mira les carpetes de %s"
+
+#: souldigger
+msgid "Go to your profile"
+msgstr "Ves al teu perfil"
