@@ -1791,15 +1791,14 @@ label.sd-profile-picture-empty {
 .sd-crop-shade { background-color: rgba(0, 0, 0, 0.55); }
 .sd-crop-frame { border: 2px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
 button.sd-profile-picture-button { min-width: 32px; min-height: 32px; padding: 0; border-radius: 4px; background-color: color-mix(in srgb, var(--sd-win) 85%, transparent); }
-button.sd-person-crumb { padding: 0 8px; min-height: 32px; font-size: var(--sd-fs-subtitle); font-weight: 400; color: var(--sd-t2); }
+/* D-534, D-536: les pàgines amb ← i ruta (el teu perfil, el perfil d'un altre usuari) tenen el títol a Title (28),
+   com Configuració i Ajuda i com totes les pàgines de Windows i PowerToys; el nom, a dins, a Subtitle (20) */
+button.sd-person-crumb { padding: 0 8px; min-height: 32px; font-size: var(--sd-fs-title); font-weight: 400; color: var(--sd-t2); }
 button.sd-person-crumb:hover { color: var(--sd-t0); }
-label.sd-person-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); margin-left: 8px; }
+label.sd-person-title { font-size: var(--sd-fs-title); font-weight: 600; color: var(--sd-t00); margin-left: 8px; }
 /* D-509: el títol del tauler i el primer pas de la ruta, a ras de les targetes de sota (sense ← al davant) */
 label.sd-person-title.sd-own-profile-title { margin-left: 0; }
 button.sd-person-crumb.sd-own-profile-crumb-first { margin-left: -8px; }
-/* D-534: el teu perfil, l'historial i les estadístiques són pàgines com Configuració i Ajuda: títol de pàgina
-   a Title (28), com totes les pàgines de Windows i PowerToys; el teu nom, a dins, es queda a Subtitle (20) */
-.sd-own-profile-crumb label.sd-person-title, .sd-own-profile-crumb button.sd-person-crumb { font-size: var(--sd-fs-title); }
 flowbox.sd-dashboard-halves > flowboxchild { padding: 0; }
 
 /* D-373: a la Cerca, les pestanyes de les cerques obertes són la primera fila: 12 px sota la barra de dalt
