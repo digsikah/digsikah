@@ -2202,7 +2202,13 @@ label.sd-subtab-count {
    as the padding of the outer menubutton added to the inner button's). Only the inner button has padding,
    and the row moves left by the same amount, so the hover still has room around the text */
 menubutton.sd-stat-row { padding: 0; margin: 0 -4px; min-height: 0; }
-menubutton.sd-stat-row > button { padding: 2px 4px; min-height: 0; }
+menubutton.sd-stat-row > button,
+.sd-main menubutton.sd-stat-row.popup > button { padding: 2px 4px; min-height: 0; }
+/* (13-12) The «popup» class GTK gives every menu button made them 32 px tall in the main window (.sd-main
+   menubutton.popup > button): the clickable rows (genres, artists) were twice as tall as the plain rows
+   beside them (who downloads from you). Now all rows of Statistics are the same height: the rows you can't
+   click get the same 2 px above and below as the ones you can */
+.sd-profile-card > box.sd-stat-line { padding: 2px 0; }
 
 /* D-475 (Víctor, 13-12): thin dividers between the pieces of a selector, the same colour as the lines between the
    main tabs (.sd-tab-sep), 16 px high, as Windows' and iOS' Segmented. The line is drawn at the left edge of every piece

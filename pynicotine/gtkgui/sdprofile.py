@@ -1070,6 +1070,7 @@ class OwnProfileView:
 
         for index, (username, (num_files, num_bytes)) in enumerate(data.top_people, start=1):
             line = Gtk.Box(spacing=12)
+            add_css_class(line, "sd-stat-line")
             position = _label(str(index), css_classes=("sd-t2",))
             position.set_width_chars(2)
             line.append(position)
@@ -1587,6 +1588,7 @@ class OwnProfileView:
     def _stat_line(name, fraction, value_text):
 
         line = Gtk.Box(spacing=12)
+        add_css_class(line, "sd-stat-line")
         name_label = _label(name)
         name_label.set_width_chars(16)
         name_label.set_max_width_chars(16)
