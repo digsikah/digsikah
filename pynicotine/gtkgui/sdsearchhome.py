@@ -13,6 +13,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 
 MAX_RECENT = 16
+CONTENT_WIDTH = 1000  # as Settings' cards (D-515)
 MAX_FOUND = 5
 
 
@@ -61,10 +62,14 @@ class SearchHome:
                                       visible=True)
         self.widget = scrolled
 
-        # D-376: the whole card wide, the two blocks side by side, as Browse
+        # D-515 (Víctor, 13-12, option A): a column in the middle, as wide as Settings' cards, one card under the
+        # other (it used to go from edge to edge and looked crude on a big screen)
+        from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
+
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP)
         add_css_class(content, "sd-browse-home")
-        scrolled.set_child(content)
+        add_css_class(content, "sd-search-home")
+        scrolled.set_child(Clamp(content, CONTENT_WIDTH))
 
         header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         header.append(_label(_("Search for an artist, a record or a song"), css_classes=("sd-browse-home-title",)))
@@ -76,6 +81,7 @@ class SearchHome:
         self.recent_card, recent_title_row = self._card(_("Recent searches"))
         self.clear_button = _link(_("Clear"), self.on_clear_history)
         self.clear_button.set_tooltip_text(_("Forget your search history"))
+        recent_title_row.prepend(Gtk.Image(icon_name="sd-history-symbolic"))
         recent_title_row.append(self.clear_button)
         # One after the other, each as wide as its text (a FlowBox spread them out with gaps)
         from pynicotine.gtkgui.sddiscover import _create_wrap_box
@@ -85,24 +91,44 @@ class SearchHome:
         self.recent_empty = _label(css_classes=("sd-t2",), wrap=True)
         add_css_class(self.recent_empty, "sd-search-home-empty")
         self.recent_card.append(self.recent_empty)
-        columns = Gtk.Box(spacing=GAP, homogeneous=True)
-        content.append(columns)
-        columns.append(self.recent_card)
+        content.append(self.recent_card)
 
-        # Wishes at a glance, with the found ones first
-        self.wishes_card, wishes_title_row = self._card(_("Wishes"))
-        wishes_title_row.append(_link(_("Open Wishes"), self.on_open_wishes))
+        # Wishes at a glance, with the found ones first: a star in a soft circle, the summary and, with no wishes
+        # yet, the button that starts one
+        self.wishes_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        add_css_class(self.wishes_card, "sd-browse-home-card")
+        add_css_class(self.wishes_card, "sd-search-home-card")
+        wishes_row = Gtk.Box(spacing=16)
+        add_css_class(wishes_row, "sd-search-home-wishes")
+        star = Gtk.Image(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(star, "sd-search-home-star")
+        wishes_row.append(star)
+        wishes_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True,
+                               valign=Gtk.Align.CENTER)
+        wishes_texts.append(_label(_("Wishes"), css_classes=("sd-profile-card-title",)))
         self.wishes_summary = _label(css_classes=("sd-t2",), wrap=True)
-        add_css_class(self.wishes_summary, "sd-search-home-empty")
-        self.wishes_card.append(self.wishes_summary)
+        wishes_texts.append(self.wishes_summary)
+        wishes_row.append(wishes_texts)
+        self.add_wish_button = Gtk.Button(valign=Gtk.Align.CENTER)
+        add_wish_content = Gtk.Box(spacing=8)
+        add_wish_content.append(Gtk.Image(icon_name="sd-add-symbolic"))
+        add_wish_content.append(Gtk.Label(label=_("Add your first wish")))
+        self.add_wish_button.set_child(add_wish_content)
+        self.add_wish_button.connect("clicked", self.on_add_wish)
+        wishes_row.append(self.add_wish_button)
+        self.open_wishes_button = _link(_("Open Wishes"), self.on_open_wishes)
+        wishes_row.append(self.open_wishes_button)
+        self.wishes_card.append(wishes_row)
         self.found_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True)
         add_css_class(self.found_list, "sd-browse-home-list")
         self.found_list.connect("row-activated", self.on_found_activated)
         self.wishes_card.append(self.found_list)
-        columns.append(self.wishes_card)
+        content.append(self.wishes_card)
 
         # How to search, in one line, as the ⓘ of the field
-        tips = Gtk.Box(spacing=8)
+        # D-515: small and grey, a hint and not a block
+        tips = Gtk.Box(spacing=6)
+        add_css_class(tips, "sd-search-home-tip")
         tips.append(Gtk.Image(icon_name="sd-info-symbolic", valign=Gtk.Align.START))
         tips.append(_label(
             _("How to search: \"exact phrase\" for words together, -word to leave a word out, *ord for part of a "
@@ -116,6 +142,7 @@ class SearchHome:
 
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         add_css_class(card, "sd-browse-home-card")
+        add_css_class(card, "sd-search-home-card")
 
         title_row = Gtk.Box(spacing=8)
         title_row.append(_label(title, css_classes=("sd-profile-card-title",), hexpand=True))
@@ -140,7 +167,11 @@ class SearchHome:
             add_css_class(chip, "sd-search-home-chip")
 
             search_button = Gtk.Button(tooltip_text=_("Search again"))
-            search_button.set_child(_label(term))
+            # D-515: a clock, as the recent searches of Windows' search; a soft ✕ that darkens on hover or focus
+            search_content = Gtk.Box(spacing=6)
+            search_content.append(Gtk.Image(icon_name="sd-history-symbolic"))
+            search_content.append(_label(term))
+            search_button.set_child(search_content)
             add_css_class(search_button, "flat")
             search_button.connect("clicked", self.on_search_again, term)
             chip.append(search_button)
@@ -191,6 +222,8 @@ class SearchHome:
                                num_pending) % {"num": humanize(num_pending)}
 
         self.wishes_summary.set_text(summary)
+        self.add_wish_button.set_visible(not wishes)
+        self.open_wishes_button.set_visible(bool(wishes))
 
         for row in found[:MAX_FOUND]:
             list_row = Gtk.ListBoxRow()
@@ -228,6 +261,14 @@ class SearchHome:
 
     def on_open_wishes(self, *_args):
         self.searches.show_wishes()
+
+    def on_add_wish(self, *_args):
+
+        self.searches.show_wishes()
+        wishes_page = self.searches.wishes_page
+
+        if wishes_page is not None:
+            wishes_page.add_entry.grab_focus()
 
     def on_found_activated(self, _list_box, list_row):
 

@@ -2326,3 +2326,37 @@ button.sd-me-item { padding: 6px 12px; border-radius: 4px; font-weight: normal; 
 .sd-bubble-away { margin: 10px 0 2px 0; }
 .sd-bubble-away label { color: var(--sd-accent); font-size: 11px; font-weight: 600; }
 .sd-bubble-away separator { min-height: 1px; background-color: color-mix(in srgb, var(--sd-accent) 45%, transparent); }
+
+/* D-515 (Víctor, 13-12, opció A): l'inici de Cerca, més amable. Columna centrada com Configuració, targetes
+   suaus, xips arrodonits amb rellotge i ✕ suau que es marca en passar-hi, Desitjos amb estrella, el truc petit i gris */
+.sd-search-home { margin-top: 32px; }
+.sd-search-home > .sd-search-home-card {
+    border-radius: 8px;
+    background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent);
+    box-shadow: inset 0 0 0 1px var(--sd-l1);
+    padding: 14px 12px 12px 12px;
+}
+.sd-search-home-card > box:first-child > image { color: var(--sd-t2); margin-left: 0; }
+.sd-search-home .sd-search-home-chip {
+    border-radius: 16px;
+    background-color: color-mix(in srgb, var(--sd-t00) 8%, transparent);
+    box-shadow: none;
+}
+.sd-search-home .sd-search-home-chip:hover { background-color: color-mix(in srgb, var(--sd-t00) 12%, transparent); }
+.sd-search-home .sd-search-home-chip > button { border-radius: 16px; padding: 0 4px 0 12px; min-width: 0; }
+.sd-search-home .sd-search-home-chip > button image { color: var(--sd-t2); -gtk-icon-size: 14px; }
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove { opacity: .45; border-radius: 12px; margin-right: 4px; }
+.sd-search-home .sd-search-home-chip:hover > button.sd-search-home-chip-remove,
+.sd-search-home .sd-search-home-chip:focus-within > button.sd-search-home-chip-remove { opacity: .7; }
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove:hover { opacity: 1; }
+.sd-search-home-wishes { margin: 0 8px; }
+box.sd-search-home image.sd-search-home-star {
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 20px;
+    -gtk-icon-size: 18px;
+    color: var(--sd-accent);
+    background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
+}
+.sd-search-home-tip { margin: 4px 2px 0 2px; }
+.sd-search-home-tip label, .sd-search-home-tip image { font-size: 12px; -gtk-icon-size: 12px; color: var(--sd-t3); }
