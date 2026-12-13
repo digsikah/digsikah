@@ -1181,7 +1181,8 @@ button.sd-activity-item:hover { background-color: var(--sd-hover); }
 list.sd-settings-sidebar { background-color: transparent; }
 list.sd-settings-sidebar > row { border-radius: 4px; margin: 1px 0; }
 list.sd-settings-sidebar > row:selected { background-color: var(--sd-sel); color: inherit; background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; }
-.sd-group-title { font-weight: 600; }
+/* D-531: group header above cards = Fluent «Body Strong» (14 px semibold), one step above the card titles (12 px semibold) and below the page title (20 px), as in Windows Settings */
+.sd-group-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 .sd-settings-card > separator { background-color: var(--sd-l1); min-height: 1px; }
 
 /* First-run assistant (D-153, W-Assistent) */
