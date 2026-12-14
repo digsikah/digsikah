@@ -1269,6 +1269,10 @@ class ChatRoom:
             # On top of the people in the room, under «In the room · 39» (D-528)
             self.users_container.insert_child_after(self.sd_welcome.widget, self.users_container.get_first_child())
 
+            # D-546: «In the room · 39» ends on the same line as the room's header beside it
+            from pynicotine.gtkgui.sdlayout import add_header_line  # pylint: disable=import-outside-toplevel
+            add_header_line(self.users_container, self.users_container.get_first_child())
+
         if is_global:
             # Nobody is «in» the feed of all public rooms: the conversation takes the whole width
             self.users_container.set_visible(False)

@@ -211,3 +211,73 @@ def full_text_when_cut(label):
     label.set_has_tooltip(True)
     label.connect("query-tooltip", on_query_tooltip)
     return label
+
+
+# D-546: one header line for blocks side by side #
+
+_HEADER_REFERENCES = []
+
+
+def add_header_reference(widget):
+    """The header that sets the line of its screen (the conversation's header in Chat). Only the one that is
+    shown counts, so there can be one per page."""
+
+    _HEADER_REFERENCES.append(widget)
+    widget.connect("destroy", lambda *_args: _HEADER_REFERENCES.remove(widget)
+                   if widget in _HEADER_REFERENCES else None)
+
+
+def _shown_reference(root):
+
+    for widget in _HEADER_REFERENCES:
+        if widget.get_mapped() and widget.get_root() is root:
+            return widget
+
+    return None
+
+
+def add_header_line(box, after_widget, min_space=0):
+    """D-546: on a screen with blocks side by side, the headers of all of them end on the same line. Puts a
+    subtle line in the vertical box, after after_widget, at the height where the shown reference header ends
+    (add_header_reference), with a space before it that grows or shrinks to get there. Without a reference
+    shown, the line stays min_space px under after_widget. Returns the line."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled  # pylint: disable=import-outside-toplevel
+
+    spacer = Gtk.Box(can_target=False)
+    line = Gtk.Box(can_target=False)
+    line.add_css_class("sd-header-line")
+    box.insert_child_after(spacer, after_widget)
+    box.insert_child_after(line, spacer)
+    set_size_request_unscaled(spacer, -1, min_space)
+
+    def align(*_args):
+
+        if not line.get_mapped():
+            return True
+
+        root = line.get_root()
+        reference = _shown_reference(root)
+        space = spacer.get_height()
+
+        if reference is None:
+            wanted = min_space
+        else:
+            found_reference, reference_bounds = reference.compute_bounds(root)
+            found_line, line_bounds = line.compute_bounds(root)
+
+            if not found_reference or not found_line:
+                return True
+
+            # The line is drawn on the last pixel of the reference header (its bottom border)
+            reference_end = reference_bounds.get_y() + reference_bounds.get_height()
+            wanted = max(0, round(space + reference_end - line_bounds.get_y() - line_bounds.get_height()))
+
+        if wanted != space and spacer.get_size_request()[1] != wanted:
+            set_size_request_unscaled(spacer, -1, wanted)
+
+        return True
+
+    line.add_tick_callback(align)
+    return line

@@ -21,6 +21,8 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
+from pynicotine.gtkgui.sdlayout import add_header_line
+from pynicotine.gtkgui.sdlayout import add_header_reference
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
@@ -81,7 +83,8 @@ class ChatSidebar:
         # as the title of the list in the Mail and Teams apps
         title_row = Gtk.Box(spacing=8, visible=True)
         add_css_class(title_row, "sd-chat-title-row")
-        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, visible=True)
+        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
+                         visible=True)
         self.title_label = Gtk.Label(xalign=0, ellipsize=3, visible=True)
         add_css_class(self.title_label, "sd-chat-title")
         titles.append(self.title_label)
@@ -105,6 +108,9 @@ class ChatSidebar:
         self.new_message_button.connect("clicked", self.on_new_message)
         title_row.append(self.new_message_button)
         self.widget.append(title_row)
+
+        # D-546: the list's header ends on the same line as the conversation's header beside it
+        self.header_line = add_header_line(self.widget, title_row)
 
         self.search_entry = Gtk.SearchEntry(visible=True)
         self.search_entry.add_css_class("sd-panel-search")
@@ -336,8 +342,10 @@ class ChatSidebar:
         for widget in (self.new_message_button, self.history_button, self.filter_row):
             widget.set_visible(is_private)
 
-        # D-520: the inbox is wider than the list of rooms (it shows who wrote and what)
-        self.title_label.set_text(_("Messages") if is_private else _("Explore rooms"))
+        # D-520: the inbox is wider than the list of rooms (it shows who wrote and what). D-562 (1): no big
+        # «Messages» title, the selector above already says it; «3 conversations» stays
+        self.title_label.set_text(_("Explore rooms"))
+        self.title_label.set_visible(not is_private)
         self.width_strut.set_size_request(self.INBOX_WIDTH if is_private else self.EXPLORE_WIDTH, -1)
 
         for css_class, enabled in (("sd-chat-inbox", is_private), ("sd-chat-explore", not is_private)):
@@ -1210,6 +1218,8 @@ def create_chat_header(name, username=None):
 
     header = Gtk.Box(spacing=8, visible=True)
     add_css_class(header, "sd-chat-header")
+    # D-546: the line under it is the line of the whole screen (the list and the card beside it follow it)
+    add_header_reference(header)
 
     name_label = Gtk.Label(label=name, xalign=0, ellipsize=3, visible=True)
     add_css_class(name_label, "sd-chat-header-name")

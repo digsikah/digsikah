@@ -126,7 +126,7 @@ class ChatPersonPane:
         # D-537: the bar, the overview's text and the cards of Profile and Folders start on the same line, 16 px
         # from the card's edge, with air above and below the bar
         bar = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.CENTER, margin_top=16, margin_start=16,
-                      margin_end=16, margin_bottom=12)
+                      margin_end=16)
         add_css_class(bar, "sd-segmented")
         add_css_class(bar, "sd-chat-person-modes")
         group_button = None
@@ -141,6 +141,10 @@ class ChatPersonPane:
         self.widget.append(bar)
         self.mode_bar = bar
         self.header = None
+
+        # D-546: under «Overview · Profile · Folders», the same line as under the conversation's header
+        from pynicotine.gtkgui.sdlayout import add_header_line  # pylint: disable=import-outside-toplevel
+        add_header_line(self.widget, bar, min_space=12)
 
         self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         add_css_class(self.content, "sd-chat-person-content")
