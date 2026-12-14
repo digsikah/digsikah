@@ -396,17 +396,16 @@ class Transfers:
         )
         self.sd_popup_menu_clear.update_model()
 
-        # Right click on the empty space under the rows: only what acts on the whole list (14-12)
-        self.sd_popup_menu_empty = PopupMenu(self.window.application, parent=self.tree_view.widget,
-                                             connect_events=False)
-        self.sd_popup_menu_empty.add_items(
-            ("#" + _("Clear finished"), self.on_clear_finished),  # pylint: disable=no-member
+        # The other ways to clear the list, in the ⌄ beside «Clear finished» (a split button, as Windows 11).
+        # A right click on the empty space under the rows shows nothing (Víctor, 14-12)
+        self.sd_popup_menu_more_clear = PopupMenu(self.window.application)
+        self.sd_popup_menu_more_clear.add_items(
             ("#" + _("Clear failed"), self._on_sd_clear_failed),
             *((("#" + _("Clear paused"), self.on_clear_paused),) if is_downloads else ()),
             ("", None),
             ("#" + _("Clear everything…"), self.on_try_clear_all)  # pylint: disable=no-member
         )
-        self.tree_view.widget.sd_empty_area_menu = self.sd_popup_menu_empty
+        self.sd_popup_menu_more_clear.update_model()
 
         self.popup_menu.add_items(
             ("#" + _("Remove from list"), self.on_remove_transfer),
@@ -718,7 +717,19 @@ class Transfers:
 
             add_css_class(button, "sd-toolbar-button")
             button.connect("clicked", callback)
-            actions.append(button)
+
+            if is_bulk and getattr(self, "sd_popup_menu_more_clear", None) is not None:
+                more_button = Gtk.MenuButton(icon_name="sd-chevron-down-symbolic", tooltip_text=_("Clear"))
+                add_css_class(more_button, "sd-toolbar-button")
+                self.sd_popup_menu_more_clear.set_menu_button(more_button)
+                split = Gtk.Box()
+                add_css_class(split, "linked")
+                add_css_class(split, "sd-split-button")
+                split.append(button)
+                split.append(more_button)
+                actions.append(split)
+            else:
+                actions.append(button)
 
             if not is_bulk:
                 self.sd_selection_buttons.append(button)
