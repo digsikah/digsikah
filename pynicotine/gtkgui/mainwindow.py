@@ -341,6 +341,10 @@ class MainWindow(Window):
             self.content.set_orientation(Gtk.Orientation.VERTICAL)
             self.notebook.widget.set_vexpand(True)
             self.sd_chrome = SouldiggerChrome(self)
+
+            # D-621: a picture brought from Nicotine+ goes to 600 × 400 before anyone asks for it (once: False)
+            from pynicotine.gtkgui.sdpicturedialog import make_own_copy_if_needed  # pylint: disable=import-outside-toplevel
+            GLib.idle_add(lambda: make_own_copy_if_needed() and False)
             self.sd_chrome.show_header_bar()
 
             current_page = self.notebook.get_current_page()

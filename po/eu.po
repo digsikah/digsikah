@@ -16909,3 +16909,8 @@ msgstr "«%(file)s» programa bat da (.%(extension)s), ez musika. Soulseeken par
 
 msgid "This add-on wasn't made with this version of Souldigger, or it was changed on the way. Install it from Settings › Tools › Add-ons"
 msgstr "Gehigarri hau ez da Souldiggerren bertsio honekin egin, edo bidean aldatu da. Instalatu Ezarpenak › Tresnak › Gehigarriak ataletik"
+
+#: Souldigger profile picture (D-621)
+#, python-format
+msgid "Your profile picture is now %(width)s × %(height)s pixels, the size others see. You can reframe it in Your profile."
+msgstr "Zure profileko argazkiak %(width)s × %(height)s pixel ditu orain, besteek ikusten duten neurria. Zure profila atalean berriro enkoadra dezakezu."

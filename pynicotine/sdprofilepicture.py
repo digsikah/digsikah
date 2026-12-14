@@ -61,6 +61,27 @@ def get_source_path():
     return None
 
 
+def get_picture_to_convert():
+    """The picture others get, if it isn't Souldigger's own copy yet (D-621), or None."""
+
+    path = config.sections["userinfo"].get("pic")
+
+    if not path:
+        return None
+
+    path = os.path.expandvars(path)
+
+    if not os.path.isfile(path):
+        return None
+
+    own_paths = {os.path.normcase(os.path.abspath(get_saved_path(extension))) for extension in ("jpg", "png")}
+
+    if os.path.normcase(os.path.abspath(path)) in own_paths:
+        return None
+
+    return path
+
+
 def remove_old_copies(keep=None):
 
     for extension in ("jpg", "png"):
