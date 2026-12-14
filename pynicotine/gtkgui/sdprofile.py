@@ -1070,12 +1070,23 @@ class OwnProfileView:
         free_slots = max(0, slots - num_active)
         database_up = database.count_all_finished("up") if database is not None else 0
 
+        # D-567: the people you follow, and a click takes you to them («Follows you» doesn't exist: the list of
+        # people someone follows stays in their program, the server doesn't tell anyone)
+        num_following = len(self.users_view.get_following())
+        following_button = Gtk.Button(
+            label=ngettext("%(num)s person", "%(num)s people", num_following) % {"num": humanize(num_following)},
+            halign=Gtk.Align.START, tooltip_text=_("Show the people you follow"))
+        add_css_class(following_button, "flat")
+        add_css_class(following_button, "sd-link")
+        following_button.connect("clicked", lambda *_args: self.users_view.show_following())
+
         left.append(numbers_grid((
             (_("You share"), ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}),
             (_("Upload speed"), human_speed(upload_speed) if upload_speed else "—"),
             (_("Upload slots"), _("%(free)s free of %(total)s") % {"free": free_slots, "total": slots}),
             (_("Uploaded (total)"),
-             ngettext("%(num)s file", "%(num)s files", database_up) % {"num": humanize(database_up)})
+             ngettext("%(num)s file", "%(num)s files", database_up) % {"num": humanize(database_up)}),
+            (_("Following"), following_button)
         )))
         self.profile_box.append(FixedColumn(left))
 

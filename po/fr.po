@@ -19559,3 +19559,27 @@ msgstr "En vrac dans le dossier de téléchargement"
 #: souldigger D-635-639
 msgid "In a folder for each user"
 msgstr "Dans un dossier par utilisateur"
+
+#: souldigger D-561/D-567/D-643
+msgid "Show who"
+msgstr "Afficher qui"
+
+#: souldigger D-561/D-567/D-643
+msgid "Leechers blocked"
+msgstr "Leechers bloqués"
+
+#: souldigger D-561/D-567/D-643
+msgid "Show the people you follow"
+msgstr "Afficher les personnes que vous suivez"
+
+#: souldigger D-561/D-567/D-643
+#, python-format
+msgid "%(names)s and %(num)s more"
+msgstr "%(names)s et %(num)s de plus"
+
+#: souldigger D-561/D-643
+#, python-format
+msgid "%(num)s person who doesn't share: uploads denied"
+msgid_plural "%(num)s people who don't share: uploads denied"
+msgstr[0] "%(num)s utilisateur qui ne partage rien : envois refusés"
+msgstr[1] "%(num)s utilisateurs qui ne partagent rien : envois refusés"

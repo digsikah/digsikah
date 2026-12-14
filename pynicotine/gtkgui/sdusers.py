@@ -364,6 +364,13 @@ class UsersView:
         chrome.show_settings(self.own_profile.widget, name="own-profile")
         self.own_profile.show(page_id or "profile")
 
+    def show_following(self):
+        """D-567: «Following · N» on your profile leads here."""
+
+        self.hide_own_profile()
+        self.window.userbrowse.sd_show_home()
+        self.view_buttons["following"].set_active(True)
+
     def hide_own_profile(self):
 
         chrome = getattr(self.window, "sd_chrome", None)

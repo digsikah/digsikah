@@ -8,7 +8,7 @@ from pynicotine.events import events
 
 
 # Souldigger (D-388): where a click on a notification takes you. A target is «place:argument»
-NOTIFICATION_PLACES = ("uploads", "downloads", "person", "requests", "wishes", "url")
+NOTIFICATION_PLACES = ("uploads", "downloads", "person", "requests", "wishes", "url", "activity")
 
 
 def make_target(place: str, argument: str = "") -> str:

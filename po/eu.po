@@ -17031,3 +17031,27 @@ msgstr "Solte deskargen karpetan"
 #: souldigger D-635-639
 msgid "In a folder for each user"
 msgstr "Erabiltzaile bakoitzeko karpeta batean"
+
+#: souldigger D-561/D-567/D-643
+msgid "Show who"
+msgstr "Erakutsi nor"
+
+#: souldigger D-561/D-567/D-643
+msgid "Leechers blocked"
+msgstr "Leecher-ak blokeatuta"
+
+#: souldigger D-561/D-567/D-643
+msgid "Show the people you follow"
+msgstr "Erakutsi jarraitzen duzun jendea"
+
+#: souldigger D-561/D-567/D-643
+#, python-format
+msgid "%(names)s and %(num)s more"
+msgstr "%(names)s eta beste %(num)s"
+
+#: souldigger D-561/D-643
+#, python-format
+msgid "%(num)s person who doesn't share: uploads denied"
+msgid_plural "%(num)s people who don't share: uploads denied"
+msgstr[0] "Partekatzen ez duen erabiltzaile %(num)s: igoerak ukatuta"
+msgstr[1] "Partekatzen ez duten %(num)s erabiltzaile: igoerak ukatuta"

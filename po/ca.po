@@ -401,11 +401,11 @@ msgstr "No es troba %s; cal instal·lar-lo"
 
 #: pynicotine/gtkgui/application.py:340
 msgid "_Connect"
-msgstr "_Connectar"
+msgstr "_Connecta"
 
 #: pynicotine/gtkgui/application.py:341
 msgid "_Disconnect"
-msgstr "_Desconnectar"
+msgstr "_Desconnecta"
 
 #: pynicotine/gtkgui/application.py:342
 msgid "Soulseek Pri_vileges"
@@ -551,7 +551,7 @@ msgstr ""
 #: pynicotine/gtkgui/ui/dialogs/download.ui:9
 #: pynicotine/gtkgui/ui/dialogs/preferences.ui:9
 msgid "_Cancel"
-msgstr "_Cancel·lar"
+msgstr "_Cancel·la"
 
 #: pynicotine/gtkgui/application.py:644 pynicotine/gtkgui/uploads.py:33
 msgid "_Retry"
@@ -1202,7 +1202,7 @@ msgstr "Veta"
 #: pynicotine/gtkgui/sddata.py:167 pynicotine/gtkgui/sdimportdialog.py:89
 #: pynicotine/gtkgui/sdpicturedialog.py:338
 msgid "Cancel"
-msgstr "Cancel·lar"
+msgstr "Cancel·la"
 
 #: pynicotine/gtkgui/dialogs/chathistory.py:41 pynicotine/gtkgui/sdchat.py:157
 msgid "Closed conversations"
@@ -1388,7 +1388,7 @@ msgstr "_Anterior"
 
 #: pynicotine/gtkgui/dialogs/fastconfigure.py:135
 msgid "_Finish"
-msgstr "_Acabar"
+msgstr "_Acaba"
 
 #: pynicotine/gtkgui/dialogs/fastconfigure.py:135
 #: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:140
@@ -1463,7 +1463,7 @@ msgstr "Propietats del fitxer  -  %(num)s de %(total)s  /  %(size)s"
 
 #: pynicotine/gtkgui/dialogs/pluginsettings.py:31
 msgid "_Apply"
-msgstr "_Aplicar"
+msgstr "_Aplica"
 
 #: pynicotine/gtkgui/dialogs/pluginsettings.py:259
 #: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:492
@@ -7044,7 +7044,7 @@ msgstr "Tria una altra foto…"
 #: pynicotine/gtkgui/sdpicturedialog.py:331 pynicotine/gtkgui/sdprofile.py:1221
 #: pynicotine/gtkgui/sdprofile.py:1272 pynicotine/gtkgui/sdprofile.py:1369
 msgid "_Save"
-msgstr "_Desar"
+msgstr "_Desa"
 
 #: pynicotine/gtkgui/sdpicturedialog.py:335
 #: pynicotine/gtkgui/ui/settings/userinfo.ui:10
@@ -18591,3 +18591,27 @@ msgstr "Soltes a la carpeta de baixades"
 #: souldigger D-635-639
 msgid "In a folder for each user"
 msgstr "En una carpeta per a cada usuari"
+
+#: souldigger D-561/D-567/D-643
+msgid "Show who"
+msgstr "Mostra qui"
+
+#: souldigger D-561/D-567/D-643
+msgid "Leechers blocked"
+msgstr "Leechers bloquejats"
+
+#: souldigger D-561/D-567/D-643
+msgid "Show the people you follow"
+msgstr "Mostra la gent que segueixes"
+
+#: souldigger D-561/D-567/D-643
+#, python-format
+msgid "%(names)s and %(num)s more"
+msgstr "%(names)s i %(num)s més"
+
+#: souldigger D-561/D-643
+#, python-format
+msgid "%(num)s person who doesn't share: uploads denied"
+msgid_plural "%(num)s people who don't share: uploads denied"
+msgstr[0] "%(num)s usuari que no comparteix: pujades denegades"
+msgstr[1] "%(num)s usuaris que no comparteixen: pujades denegades"

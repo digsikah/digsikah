@@ -19980,3 +19980,27 @@ msgstr "Lose im Download-Ordner"
 #: souldigger D-635-639
 msgid "In a folder for each user"
 msgstr "In einem Ordner pro Benutzer"
+
+#: souldigger D-561/D-567/D-643
+msgid "Show who"
+msgstr "Zeigen, wer"
+
+#: souldigger D-561/D-567/D-643
+msgid "Leechers blocked"
+msgstr "Leecher blockiert"
+
+#: souldigger D-561/D-567/D-643
+msgid "Show the people you follow"
+msgstr "Personen anzeigen, denen du folgst"
+
+#: souldigger D-561/D-567/D-643
+#, python-format
+msgid "%(names)s and %(num)s more"
+msgstr "%(names)s und %(num)s weitere"
+
+#: souldigger D-561/D-643
+#, python-format
+msgid "%(num)s person who doesn't share: uploads denied"
+msgid_plural "%(num)s people who don't share: uploads denied"
+msgstr[0] "%(num)s Benutzer, der nichts teilt: Uploads verweigert"
+msgstr[1] "%(num)s Benutzer, die nichts teilen: Uploads verweigert"

@@ -1265,6 +1265,17 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         with self.transaction() as connection:
             connection.execute("UPDATE activity SET seen = 1 WHERE seen = 0")
 
+    def mark_activity_items_seen(self, activity_ids) -> None:
+        """D-561: only these (the one you opened, or a group of them)."""
+
+        activity_ids = [int(activity_id) for activity_id in activity_ids]
+
+        if not activity_ids:
+            return
+
+        with self.transaction() as connection:
+            connection.executemany("UPDATE activity SET seen = 1 WHERE id = ?", [(i,) for i in activity_ids])
+
     def update_activity(self, activity_id: int, data: str) -> None:
         """New again, with what's new (more messages from the same person)."""
 

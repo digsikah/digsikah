@@ -6,6 +6,7 @@ Like «Your info › Choose a file» in Windows 11 Settings: the picture under a
 profile, to move and zoom, and a copy of at most 600 × 400 pixels is saved."""
 
 import os
+import sys
 import tempfile
 
 from gi.repository import Gdk
@@ -43,6 +44,16 @@ def load_picture(file_path):
                                      GdkPixbuf.InterpType.HYPER)
     return pixbuf
 
+
+
+def _get_move_cursor(dragging=False):
+    """D-557: GTK on Windows has no «grab» / «grabbing» cursors and showed none at all over the photo; there
+    it's Windows' own four-arrow «move». Elsewhere the hand, as before."""
+
+    if sys.platform == "win32":
+        return Gdk.Cursor.new_from_name("move")
+
+    return Gdk.Cursor.new_from_name("grabbing" if dragging else "grab")
 
 class PictureFrame(Gtk.Widget):
     """The place of the picture in a profile: always 3:2, as wide as the column, so the editor's frame
@@ -125,7 +136,7 @@ class CropArea(Gtk.Widget):
         keys.connect("key-pressed", self.on_key_pressed)
         self.add_controller(keys)
 
-        self.set_cursor(Gdk.Cursor.new_from_name("grab"))
+        self.set_cursor(_get_move_cursor())
 
     def set_pixbuf(self, pixbuf, crop=None):
 
@@ -237,7 +248,7 @@ class CropArea(Gtk.Widget):
 
         self.grab_focus()
         self.drag_center = (self.center_x, self.center_y)
-        self.set_cursor(Gdk.Cursor.new_from_name("grabbing"))
+        self.set_cursor(_get_move_cursor(dragging=True))
 
     def on_drag_update(self, _gesture, offset_x, offset_y):
 
@@ -252,7 +263,7 @@ class CropArea(Gtk.Widget):
     def on_drag_end(self, *_args):
 
         self.drag_center = None
-        self.set_cursor(Gdk.Cursor.new_from_name("grab"))
+        self.set_cursor(_get_move_cursor())
 
     def on_scroll(self, _controller, _delta_x, delta_y):
 
