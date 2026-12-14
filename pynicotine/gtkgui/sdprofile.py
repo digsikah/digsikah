@@ -5,7 +5,6 @@
 mockups «El meu perfil», W-Historial and W-Estadístiques)."""
 
 import os
-import re
 import threading
 import time
 
@@ -19,6 +18,9 @@ from gi.repository import Pango
 
 from pynicotine.sdcollection import album_folder_name
 from pynicotine.sdcollection import is_confusing_folder_name
+from pynicotine.sdtastes import LEADING_YEAR_PATTERN
+from pynicotine.sdtastes import guess_folder_artists
+from pynicotine.sdtastes import is_artist_name
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import shrinkable
@@ -39,29 +41,6 @@ PERIODS = (("7", 7 * DAY), ("30", 30 * DAY), ("365", 365 * DAY), ("all", None))
 DONE_RESULTS = {"done"}
 REFUSED_RESULTS = {"denied", "banned"}
 AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "aif", "aiff", "wma", "ape", "wv", "mpc"}
-
-# Not an artist: compilations («V.A», «Various Artists»…) and numbered folders such as «2. TROPICAL BASS»
-# (PC review of 2f251d1: they topped «The Artists I Share Most»)
-NOT_ARTIST_PATTERN = re.compile(
-    r"^(v\W*a\W*|vv\W*aa\W*|various(\s+artists?)?|varios(\s+artistas)?|diversos(\s+artistes)?|"
-    r"compilations?|soundtracks?|ost|unknown(\s+artist)?|desconegut)$", re.IGNORECASE)
-# Folder names that are a genre or a kind of folder, not an artist (PC test of 0126d31: «jazz», «electronic»)
-NOT_ARTIST_WORDS = frozenset((
-    "acid jazz", "albums", "alternative", "ambient", "audio", "blues", "breakbeat", "breaks", "chill", "chillout",
-    "classical", "classic rock", "country", "dance", "disco", "dnb", "downloads", "downtempo", "drum and bass",
-    "drum & bass", "dub", "dubstep", "easy listening", "electro", "electronic", "electronica", "experimental",
-    "flac", "folk", "funk", "garage", "gospel", "grunge", "hard rock", "hardcore", "hip hop", "hip-hop", "house",
-    "idm", "indie", "industrial", "jazz", "jungle", "latin", "lounge", "lossless", "metal", "misc", "mp3", "music",
-    "musica", "música", "new wave", "noise", "nu jazz", "pop", "post-punk", "post-rock", "progressive", "psych",
-    "psychedelic", "punk", "r&b", "rap", "reggae", "rock", "salsa", "singles", "ska", "soul", "soundtrack",
-    "techno", "trance", "trip hop", "trip-hop", "world", "world music"
-))
-NUMBERED_FOLDER_PATTERN = re.compile(r"^\s*\d+\s*[.)\-_]\s*")
-# «[2020] VA», «(2018) V.A.», «2016 - Various»: a year or a number in front doesn't make it an artist
-LEADING_YEAR_PATTERN = re.compile(r"^\s*(?:[\[(]\s*\d+\s*[\])]|\d{4}\s*[-–.]?)\s*")
-COMPILATION_WORD_PATTERN = re.compile(r"(?:^|[\s\[\]()_.-])(?:v\.?\s?a\.?|various|varios|diversos)(?:$|[\s\[\]()_.-])",
-                                      re.IGNORECASE)
-
 
 def _get_database():
 
@@ -316,26 +295,6 @@ def _folder_of(virtual_path):
     return "\\".join(parts[:-1]) if len(parts) > 1 else ""
 
 
-def is_artist_name(name):
-    """False for compilations, numbered folders and empty names."""
-
-    name = (name or "").strip()
-
-    if not name or NUMBERED_FOLDER_PATTERN.match(name):
-        return False
-
-    if name.startswith("[") and name.endswith("]"):
-        # «[VA]», «[breaks-lounge-trip-hop-nu jazz]»: a label for the folder, not an artist
-        return False
-
-    name = LEADING_YEAR_PATTERN.sub("", name).strip()
-
-    if name.lower() in NOT_ARTIST_WORDS:
-        return False
-
-    return bool(name) and not NOT_ARTIST_PATTERN.match(name) and not COMPILATION_WORD_PATTERN.search(name)
-
-
 def _artist_and_album_from_path(virtual_path):
     """Without tags: «Artist - Album» in the folder name, or the folder above the album if it can be an
     artist (never «V.A» or «2. TROPICAL BASS»)."""
@@ -357,16 +316,6 @@ def _artist_and_album_from_path(virtual_path):
         return parts[-3], album_folder
 
     return None, album_folder
-
-
-def _artist_from_folder_name(folder_name):
-    """«Artist - Album» → Artist, or None: a folder name alone isn't taken as an artist."""
-
-    if " - " not in folder_name:
-        return None
-
-    artist = LEADING_YEAR_PATTERN.sub("", folder_name.partition(" - ")[0]).strip()
-    return artist if is_artist_name(artist) else None
 
 
 def read_folder_artist(file_path):
@@ -496,12 +445,14 @@ def get_own_top_artists(limit, on_read=None):
         _read_folder_artists(missing, on_read)
 
     counts = Counter()
+    from_names = _get_folder_name_artists(folders)
 
     for folder_path, (count, _audio_file) in folders.items():
         artist = _FOLDER_ARTISTS.get(folder_path)
 
         if artist is None:
-            artist = _artist_from_folder_name(os.path.basename(folder_path))
+            # D-608: no tags, so the names of the folders («Artist\\[2011] Album», «Artist - Album»)
+            artist = from_names.get(folder_path)
 
         if artist:
             counts[artist] += count
@@ -509,9 +460,36 @@ def get_own_top_artists(limit, on_read=None):
     return counts.most_common(limit)
 
 
+_FOLDER_NAME_ARTISTS = {"folders": None, "found": {}}
+
+
+def _get_share_roots():
+
+    roots = []
+
+    for shares in core.shares.get_shared_folders():
+        for _virtual_name, folder_path, *_unused in shares:
+            roots.append(folder_path)
+
+    return roots
+
+
+def _get_folder_name_artists(folders):
+    """The artist each folder has from its name and the one above it (D-608); kept until your shares change."""
+
+    music_folders = [folder_path for folder_path, (_count, audio_file) in folders.items() if audio_file is not None]
+    key = (len(music_folders), hash(frozenset(music_folders)))
+
+    if _FOLDER_NAME_ARTISTS["folders"] != key:
+        _FOLDER_NAME_ARTISTS["found"] = guess_folder_artists(music_folders, _get_share_roots())
+        _FOLDER_NAME_ARTISTS["folders"] = key
+
+    return _FOLDER_NAME_ARTISTS["found"]
+
+
 def get_collection_health(on_read=None):
     """D-555: of the folders with music in your shares, the ones without artist tags, the ones we don't
-    recognise (no tags and no «Artist - Album» in the name, so they don't count for your tastes, D-550) and
+    recognise (no tags, and the folder names say no artist either, D-608: they don't count for your tastes) and
     the ones with a name that says nothing. None while the tags are still being read (on_read is called when
     they are) or when nothing is shared."""
 
@@ -541,7 +519,7 @@ def get_collection_health(on_read=None):
         if _FOLDER_ARTISTS[folder_path] is None:
             health["untagged"].append(folder_path)
 
-            if not _artist_from_folder_name(name):
+            if not _FOLDER_NAME_ARTISTS["found"].get(folder_path):
                 health["unrecognized"].append(folder_path)
 
     return health

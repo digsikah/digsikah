@@ -312,7 +312,10 @@ class Config:
                 "public_interest": False,
                 "stats_order": [],  # D-355: Statistics blocks in the order chosen in «Customize»
                 "stats_hidden": [],
-                "likes_seeded": [],  # D-350: artists already put in «Likes» by themselves (normalized)
+                "likes_seeded": [],  # D-350: artists already put in «Likes» by themselves (normalized), until D-608
+                "likes_auto": [],  # D-608: likes that came by themselves from your shares (they follow them)
+                "likes_removed": [],  # D-608: artists you removed from your likes: they don't come back by themselves
+                "likes_auto_migrated": False,
                 "start_page": "transfers",  # Souldigger: the screen at start (a top tab group, or "last")
                 "nicotine_room_removed": False,
                 "stats_curious_hidden": False,

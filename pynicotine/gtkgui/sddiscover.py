@@ -26,6 +26,7 @@ from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdtastes import plan_auto_likes
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
 
@@ -209,8 +210,9 @@ class DiscoverPage:
 
         tastes_row = self.tastes_row = Gtk.Box(spacing=8)
         tastes_label = Gtk.Label(label=_("Your tastes:"), valign=Gtk.Align.START, margin_top=4, margin_end=4,
-                                 tooltip_text=_("Your Soulseek “Likes”. At first, they're the artists you share "
-                                                "most; add or remove whatever you want."))
+                                 tooltip_text=_("Your Soulseek “Likes”. They're the artists you share most, and the "
+                                                "list updates by itself when your folders change; add or remove "
+                                                "whatever you want. What you remove doesn't come back on its own."))
         add_css_class(tastes_label, "sd-t2")
         tastes_row.append(tastes_label)
 
@@ -455,6 +457,10 @@ class DiscoverPage:
         if name != item:
             config.sections["souldigger"]["likes_names"][item] = name
 
+        if item in config.sections["souldigger"]["likes_removed"]:
+            # Added again by hand: it's yours again
+            config.sections["souldigger"]["likes_removed"].remove(item)
+
         core.interests.add_thing_i_like(name)
 
     def on_add_like(self, *_args):
@@ -471,39 +477,54 @@ class DiscoverPage:
     @staticmethod
     def on_remove_like(button, item):
         button.set_has_tooltip(False)
-        config.sections["souldigger"]["likes_names"].pop(item, None)
+        settings = config.sections["souldigger"]
+        settings["likes_names"].pop(item, None)
+
+        if item in settings["likes_auto"]:
+            # D-608: one of your artists that you don't want among your tastes: it doesn't come back by itself
+            settings["likes_auto"].remove(item)
+
+        if item not in settings["likes_removed"]:
+            settings["likes_removed"].append(item)
+
         GLib.idle_add(core.interests.remove_thing_i_like, item)
 
     def seed_likes(self, *_args):
-        """D-350: the artists you share most become your «Likes». What you remove doesn't come back by itself."""
+        """D-350, D-608: the artists you share most are your «Likes» by themselves, and follow your shares. The
+        ones you add by hand stay; the ones you remove don't come back by themselves."""
 
         from pynicotine.gtkgui.sdprofile import get_own_top_artists  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdprofile import own_artists_pending  # pylint: disable=import-outside-toplevel
 
         top_artists = get_own_top_artists(SEEDED_LIKES, self.seed_likes)
 
-        if own_artists_pending():
-            # Called again when the tags have been read
+        if own_artists_pending() or not top_artists:
+            # Called again when the tags have been read; with nothing shared (or not scanned yet), nothing changes
             return
 
-        seeded = config.sections["souldigger"]["likes_seeded"]
-        likes = {_normalize(item) for item in config.sections["interests"]["likes"]}
-        added = False
+        settings = config.sections["souldigger"]
 
-        for artist, _count in top_artists:
-            key = _normalize(artist)
+        if not settings["likes_auto_migrated"]:
+            # Before D-608, «likes_seeded» said what had been offered once, also what was gone without anyone
+            # knowing why: only what is still in your likes counts as having come by itself
+            likes = config.sections["interests"]["likes"]
+            settings["likes_auto"] = [key for key in settings["likes_seeded"] if key in likes]
+            settings["likes_auto_migrated"] = True
 
-            if key in seeded:
-                continue
+        to_add, to_remove, settings["likes_auto"], settings["likes_removed"] = plan_auto_likes(
+            [artist for artist, _count in top_artists], config.sections["interests"]["likes"],
+            settings["likes_auto"], settings["likes_removed"])
 
-            seeded.append(key)
+        for item in to_remove:
+            settings["likes_names"].pop(item, None)
+            core.interests.remove_thing_i_like(item)
 
-            if key not in likes:
-                self.add_like(artist)
-                added = True
+        for artist in to_add:
+            self.add_like(artist)
 
-        if added:
-            config.write_configuration()
+        config.write_configuration()
+
+        if to_add or to_remove:
             self.on_refresh()
 
         self.own_library = None
@@ -528,6 +549,10 @@ class DiscoverPage:
             self.people_list.select_row(first_row)
 
     def on_server_login(self, msg):
+
+        if msg.success:
+            # D-608: your tastes follow your shares even if you never open Discover
+            self.seed_likes()
 
         if msg.success and self.container.get_mapped():
             self.on_refresh()

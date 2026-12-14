@@ -4348,8 +4348,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py:174
 msgid ""
-"Your Soulseek “Likes”. At first, they're the artists you share most; add or "
-"remove whatever you want."
+"Your Soulseek “Likes”. They're the artists you share most, and the list updates by itself when your folders change; add or remove whatever you want. What you remove doesn't come back on its own."
 msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py:194

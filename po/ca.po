@@ -4694,11 +4694,9 @@ msgstr "Els teus gustos:"
 
 #: pynicotine/gtkgui/sddiscover.py:207
 msgid ""
-"Your Soulseek “Likes”. At first, they're the artists you share most; add or "
-"remove whatever you want."
+"Your Soulseek “Likes”. They're the artists you share most, and the list updates by itself when your folders change; add or remove whatever you want. What you remove doesn't come back on its own."
 msgstr ""
-"La teva llista «M'agrada» de Soulseek. Al principi són els artistes que més "
-"comparteixes; afegeix-hi o treu-ne el que vulguis."
+"La teva llista «M'agrada» de Soulseek. Són els artistes que més comparteixes, i s'actualitza sola quan canvien les teves carpetes; afegeix-hi o treu-ne el que vulguis. El que treguis no hi torna sol."
 
 #: pynicotine/gtkgui/sddiscover.py:227
 msgid "People with similar tastes"
@@ -18275,8 +18273,9 @@ msgstr "La salut de la teva col·lecció"
 msgid "Not recognized"
 msgstr "No reconegudes"
 
-msgid "Without artist tags, and the name isn't “Artist - Album”. They don't count for your tastes."
-msgstr "Sense etiquetes d'artista, i el nom no és «Artista - Àlbum». No compten per als teus gustos."
+msgid ""
+"Without artist tags, and the folder names don't say the artist either (“Artist - Album” or “Artist\\Album”). They don't count for your tastes."
+msgstr "Sense etiquetes d'artista, i els noms de les carpetes tampoc no diuen l'artista («Artista - Àlbum» o «Artista\\Àlbum»). No compten per als teus gustos."
 
 msgid "No artist tags"
 msgstr "Sense etiquetes d'artista"

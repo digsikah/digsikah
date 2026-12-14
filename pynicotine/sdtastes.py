@@ -1,0 +1,198 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Your tastes from what you share (D-350, D-608): which artist each folder is, and which artists go to your
+«Likes» by themselves. Without GTK, so it can be tested on its own; the reading of the tags is in
+gtkgui/sdprofile.get_own_top_artists and the chips in gtkgui/sddiscover."""
+
+import re
+
+from pynicotine.sdcollection import DISC_FOLDER_PATTERN
+
+# Not an artist: compilations («V.A», «Various Artists»…) and numbered folders such as «2. TROPICAL BASS»
+# (PC review of 2f251d1: they topped «The Artists I Share Most»)
+NOT_ARTIST_PATTERN = re.compile(
+    r"^(v\W*a\W*|vv\W*aa\W*|various(\s+artists?)?|varios(\s+artistas)?|diversos(\s+artistes)?|"
+    r"compilations?|soundtracks?|ost|unknown(\s+artist)?|desconegut)$", re.IGNORECASE)
+# Folder names that are a genre or a kind of folder, not an artist (PC test of 0126d31: «jazz», «electronic»)
+NOT_ARTIST_WORDS = frozenset((
+    "acid jazz", "albums", "alternative", "ambient", "audio", "bass", "bass music", "blues", "breakbeat", "breaks",
+    "chill", "chillout", "classical", "classic rock", "country", "dance", "disco", "dnb", "downloads", "downtempo",
+    "drum and bass", "drum & bass", "drum'n'bass", "drum n bass", "dub", "dubstep", "easy listening", "electro",
+    "electro swing", "electroswing", "electronic", "electronica", "eurodance", "experimental", "flac", "folk",
+    "funk", "garage", "gospel", "grunge", "hard rock", "hardcore", "hip hop", "hip-hop", "house", "idm", "indie",
+    "industrial", "jazz", "jungle", "latin", "lounge", "lossless", "metal", "misc", "mp3", "music", "musica",
+    "música", "new wave", "noise", "nu jazz", "pop", "post-punk", "post-rock", "progressive", "psych",
+    "psychedelic", "punk", "r&b", "rap", "reggae", "rock", "salsa", "singles", "ska", "soul", "soundtrack",
+    "techno", "trance", "trip hop", "trip-hop", "world", "world music",
+    # Kinds of folder (D-608: a folder with loose songs beside artists isn't an artist because of them)
+    "unsorted", "sorted", "others", "other", "otros", "altres", "random", "mixes", "mixtapes", "live", "covers",
+    "remixes", "bootlegs", "edits", "new", "nou", "nuevo", "per ordenar", "sin ordenar", "sense ordenar", "temp",
+    "inbox", "incoming", "to sort", "varios", "diversos", "best of", "favorites", "favourites", "preferits",
+    "favoritos", "playlist", "playlists", "radio", "podcasts", "samples", "tracks"
+))
+NUMBERED_FOLDER_PATTERN = re.compile(r"^\s*\d+\s*[.)\-_]\s*")
+# «[2020] VA», «(2018) V.A.», «2016 - Various»: a year or a number in front doesn't make it an artist
+LEADING_YEAR_PATTERN = re.compile(r"^\s*(?:[\[(]\s*\d+\s*[\])]|\d{4}\s*[-–.]?)\s*")
+COMPILATION_WORD_PATTERN = re.compile(r"(?:^|[\s\[\]()_.-])(?:v\.?\s?a\.?|various|varios|diversos)(?:$|[\s\[\]()_.-])",
+                                      re.IGNORECASE)
+# «[2011] Cross The Line», «(1997) Aquarium», «2013 - Zeitgeist»: an album folder, so the folder above is the artist
+YEAR_ALBUM_PATTERN = re.compile(r"^\s*(?:[\[(]\s*(?:19|20)\d{2}\s*[\])]|(?:19|20)\d{2}\s*[-–.]\s)")
+# «Artist\Album» without a year: the folder above counts as the artist only if it doesn't hold many albums
+# (a genre folder holds many artists; an artist rarely has this many albums shared)
+MAX_ALBUMS_PER_ARTIST = 15
+AUTO_LIKES = 10
+
+
+def is_artist_name(name):
+    """False for compilations, numbered folders, genres and empty names."""
+
+    name = (name or "").strip()
+
+    if not name or NUMBERED_FOLDER_PATTERN.match(name):
+        return False
+
+    if name.startswith("[") and name.endswith("]"):
+        # «[VA]», «[breaks-lounge-trip-hop-nu jazz]»: a label for the folder, not an artist
+        return False
+
+    name = LEADING_YEAR_PATTERN.sub("", name).strip()
+
+    if name.lower() in NOT_ARTIST_WORDS:
+        return False
+
+    return bool(name) and not NOT_ARTIST_PATTERN.match(name) and not COMPILATION_WORD_PATTERN.search(name)
+
+
+def artist_from_folder_name(folder_name):
+    """«Artist - Album» → Artist, or None: a folder name alone isn't taken as an artist."""
+
+    if " - " not in folder_name:
+        return None
+
+    artist = LEADING_YEAR_PATTERN.sub("", folder_name.partition(" - ")[0]).strip()
+    return artist if is_artist_name(artist) else None
+
+
+def _clean(path):
+    return path.replace("\\", "/").rstrip("/")
+
+
+def _parent(path):
+    return path.rpartition("/")[0]
+
+
+def _name(path):
+    return path.rpartition("/")[2]
+
+
+def guess_folder_artists(music_folders, share_roots):
+    """D-608: for folders whose files have no artist tags, the artist from the names of the folders:
+    «Artist - Album», «Artist\\[2011] Album», «Artist\\Album» (an artist folder with a few albums), «Artist»
+    with loose songs (with its «[year] Album» folders inside, or beside other artists), and
+    «Artist\\Album\\CD1». Never a shared folder itself or a folder above it («BASS», «Music»), nor a genre or a
+    numbered folder («1. DRUM'N'BASS»). Returns {folder: artist or None}, with the folders as they were given."""
+
+    roots = {_clean(root).casefold() for root in share_roots if root}
+    folders = {folder: _clean(folder) for folder in music_folders}
+
+    def is_inside_a_share(path):
+        """Strictly below a shared folder: the shared folder is only a name you gave to a group of music."""
+
+        lowered = path.casefold()
+        return any(lowered.startswith(root + "/") for root in roots)
+
+    def album_folder(path):
+        name = _name(path)
+
+        if DISC_FOLDER_PATTERN.match(name) and is_inside_a_share(_parent(path)):
+            return _parent(path)
+
+        return path
+
+    album_folders = {folder: album_folder(path) for folder, path in folders.items()}
+    albums_in = {}  # each folder (lower case): the folders inside it that lead to music
+
+    for path in set(album_folders.values()):
+        while is_inside_a_share(path):
+            parent = _parent(path)
+            albums_in.setdefault(parent.casefold(), set()).add(path)
+            path = parent
+
+    def has_year_albums(path):
+        return any(YEAR_ALBUM_PATTERN.match(_name(child)) for child in albums_in.get(path.casefold(), ()))
+
+    found = {}
+
+    for folder, path in album_folders.items():
+        name = _name(path)
+        artist = artist_from_folder_name(name)
+
+        if artist is None:
+            parent = _parent(path)
+            parent_name = _name(parent)
+
+            siblings = albums_in.get(parent.casefold(), ())
+
+            if is_inside_a_share(parent) and is_artist_name(parent_name) and (
+                    YEAR_ALBUM_PATTERN.match(name)
+                    or (len(siblings) <= MAX_ALBUMS_PER_ARTIST
+                        and not any(albums_in.get(sibling.casefold()) for sibling in siblings))):
+                # «[2011] Album» is an album, so the folder above is its artist. Without a year, only if the
+                # folders beside it are albums, not artists with albums of their own (then it's a genre)
+                artist = parent_name
+
+            elif (is_inside_a_share(path) and is_artist_name(name) and not YEAR_ALBUM_PATTERN.match(name)
+                  and (has_year_albums(path)
+                       or any(albums_in.get(sibling.casefold()) for sibling in siblings if sibling != path))):
+                # «Kormac» with loose songs and «[2016] Doorways» inside, or «Bru-C» with loose songs beside
+                # «Chase & Status\[2011] No More Idols»: the folder is an artist
+                artist = name
+
+        found[folder] = LEADING_YEAR_PATTERN.sub("", artist).strip() if artist else None
+
+    return found
+
+
+def like_key(name):
+    """How a like is kept: the server only knows it in lower case."""
+    return " ".join(name.split()).lower()
+
+
+def plan_auto_likes(top_artists, likes, auto, removed):
+    """D-608: your «Likes» follow the artists you share most, by themselves. The ones you add by hand stay;
+    the ones you remove don't come back; the ones that came by themselves go away when they stop being among
+    the artists you share most. Returns (artists to add, keys to remove, new auto keys, new removed keys)."""
+
+    likes = set(likes)
+    auto = [key for key in auto]
+    removed = [key for key in removed]
+    top = {}
+
+    for artist in top_artists:
+        top.setdefault(like_key(artist), artist)
+
+    to_remove = []
+
+    for key in list(auto):
+        if key not in likes:
+            # Removed somewhere else (your profile, the old «Interests»): it doesn't come back by itself
+            auto.remove(key)
+
+            if key not in removed:
+                removed.append(key)
+
+        elif key not in top:
+            auto.remove(key)
+            to_remove.append(key)
+
+    to_add = []
+
+    for key, artist in top.items():
+        if key in removed or key in likes:
+            continue
+
+        to_add.append(artist)
+        auto.append(key)
+
+    return to_add, to_remove, auto, removed

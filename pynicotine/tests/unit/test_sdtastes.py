@@ -1,0 +1,116 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Your tastes from what you share (D-608): the artist from the names of the folders, and the «Likes» that
+follow your shares by themselves."""
+
+from unittest import TestCase
+
+from pynicotine.sdtastes import guess_folder_artists
+from pynicotine.sdtastes import plan_auto_likes
+
+ROOTS = ("C:\\Music\\BASS", "C:\\Music\\DANCE", "C:\\Music\\ELECTROSWING", "/home/me/Music")
+
+
+class FolderArtistTest(TestCase):
+
+    def guess(self, *folders):
+        return guess_folder_artists(folders, ROOTS)
+
+    def test_artist_then_year_album(self):
+        """The structure of a real library (PC of 14-12): Genre\\Artist\\[year] Album."""
+
+        found = self.guess("C:\\Music\\BASS\\1. DRUM'N'BASS\\Chase & Status\\[2011] No More Idols",
+                           "C:\\Music\\ELECTROSWING\\Caravan Palace\\[2012] Panic",
+                           "C:\\Music\\DANCE\\1. EURODANCE\\Aqua\\[1997] Aquarium")
+        self.assertEqual(list(found.values()), ["Chase & Status", "Caravan Palace", "Aqua"])
+
+    def test_artist_then_album_without_year(self):
+
+        found = self.guess("/home/me/Music/Radiohead/OK Computer", "/home/me/Music/Radiohead/Kid A")
+        self.assertEqual(set(found.values()), {"Radiohead"})
+
+    def test_artist_dash_album(self):
+
+        found = self.guess("/home/me/Music/Miles Davis - Kind of Blue", "/home/me/Music/2016 - Various")
+        self.assertEqual(found["/home/me/Music/Miles Davis - Kind of Blue"], "Miles Davis")
+        self.assertIsNone(found["/home/me/Music/2016 - Various"])
+
+    def test_disc_folders(self):
+
+        found = self.guess("/home/me/Music/Pink Floyd/[1979] The Wall/CD1",
+                           "/home/me/Music/Pink Floyd/[1979] The Wall/CD2")
+        self.assertEqual(set(found.values()), {"Pink Floyd"})
+
+    def test_artist_with_loose_songs(self):
+        """«Kormac» with songs in it and an album folder inside: the folder is the artist."""
+
+        found = self.guess("C:\\Music\\ELECTROSWING\\Kormac", "C:\\Music\\ELECTROSWING\\Kormac\\[2016] Doorways")
+        self.assertEqual(set(found.values()), {"Kormac"})
+
+    def test_artist_with_loose_songs_beside_other_artists(self):
+        """«1. DRUM'N'BASS\\Bru-C» with two songs, beside «1. DRUM'N'BASS\\Netsky\\[2012] 2»."""
+
+        found = self.guess("C:\\Music\\BASS\\1. DRUM'N'BASS\\Bru-C",
+                           "C:\\Music\\BASS\\1. DRUM'N'BASS\\Netsky\\[2012] 2",
+                           "C:\\Music\\BASS\\4. RAGGAJUNGLE\\V.A\\[2016] VA - Welcome To The Jungle")
+        self.assertEqual(list(found.values()), ["Bru-C", "Netsky", None])
+
+    def test_never_a_shared_folder_genre_or_compilation(self):
+
+        found = self.guess("C:\\Music\\ELECTROSWING\\[2010] Electro Swing Fever",  # above it: the shared folder
+                           "C:\\Music\\BASS\\1. DRUM'N'BASS\\Bru-C",                  # alone in a numbered genre
+                           "/home/me/Music/Jazz/Some Album",                          # above it: a genre
+                           "/home/me/Music/Various Artists/[2001] Hits",
+                           "/home/me/Music/Unsorted")                                 # a kind of folder
+        self.assertEqual(set(found.values()), {None})
+
+        # Loose songs and nothing else around: nothing says it's an artist
+        self.assertEqual(self.guess("/home/me/Music/Bonobo"), {"/home/me/Music/Bonobo": None})
+
+    def test_genre_folder_holding_artists_is_not_an_artist(self):
+        """Synthwave\\Kavinsky (loose songs) beside Synthwave\\Perturbator\\[2016] The Uncanny Valley: both are
+        artists, «Synthwave» isn't."""
+
+        found = self.guess("/home/me/Music/Synthwave/Kavinsky",
+                           "/home/me/Music/Synthwave/Perturbator/[2016] The Uncanny Valley")
+        self.assertEqual(list(found.values()), ["Kavinsky", "Perturbator"])
+
+
+class AutoLikesTest(TestCase):
+
+    def test_first_time_all_come(self):
+
+        to_add, to_remove, auto, removed = plan_auto_likes(["Parov Stelar", "Caravan Palace"], [], [], [])
+        self.assertEqual(to_add, ["Parov Stelar", "Caravan Palace"])
+        self.assertEqual(to_remove, [])
+        self.assertEqual(auto, ["parov stelar", "caravan palace"])
+        self.assertEqual(removed, [])
+
+    def test_hand_likes_stay_and_are_not_auto(self):
+
+        to_add, to_remove, auto, _removed = plan_auto_likes(["Netsky"], ["netsky", "jazz"], [], [])
+        self.assertEqual((to_add, to_remove, auto), ([], [], []))
+
+    def test_removed_ones_dont_come_back(self):
+
+        to_add, _to_remove, auto, removed = plan_auto_likes(["Netsky", "Dimaa"], ["dimaa"], [], ["netsky"])
+        self.assertEqual(to_add, [])
+        self.assertEqual(auto, [])
+        self.assertEqual(removed, ["netsky"])
+
+    def test_removed_elsewhere_is_remembered(self):
+        """Removed in the profile or the old «Interests»: it stops being auto and doesn't come back."""
+
+        to_add, _to_remove, auto, removed = plan_auto_likes(["Netsky"], [], ["netsky"], [])
+        self.assertEqual((to_add, auto, removed), ([], [], ["netsky"]))
+
+    def test_follow_the_shares(self):
+        """An artist that came by itself and is no longer among the ones you share most goes away; one added by
+        hand doesn't."""
+
+        to_add, to_remove, auto, _removed = plan_auto_likes(
+            ["Caravan Palace"], ["netsky", "jazz", "caravan palace"], ["netsky", "caravan palace"], [])
+        self.assertEqual(to_add, [])
+        self.assertEqual(to_remove, ["netsky"])
+        self.assertEqual(auto, ["caravan palace"])

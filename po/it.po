@@ -4703,11 +4703,9 @@ msgstr "I tuoi gusti:"
 
 #: pynicotine/gtkgui/sddiscover.py:207
 msgid ""
-"Your Soulseek “Likes”. At first, they're the artists you share most; add or "
-"remove whatever you want."
+"Your Soulseek “Likes”. They're the artists you share most, and the list updates by itself when your folders change; add or remove whatever you want. What you remove doesn't come back on its own."
 msgstr ""
-"La tua lista «Mi piace» di Soulseek. All'inizio sono gli artisti che "
-"condividi di più; aggiungi o togli quello che vuoi."
+"La tua lista «Mi piace» di Soulseek. Sono gli artisti che condividi di più, e si aggiorna da sola quando cambiano le tue cartelle; aggiungi o togli quello che vuoi. Quello che togli non torna da solo."
 
 #: pynicotine/gtkgui/sddiscover.py:227
 msgid "People with similar tastes"
@@ -19098,8 +19096,9 @@ msgstr "La salute della tua collezione"
 msgid "Not recognized"
 msgstr "Non riconosciute"
 
-msgid "Without artist tags, and the name isn't “Artist - Album”. They don't count for your tastes."
-msgstr "Senza tag dell'artista, e il nome non è «Artista - Album». Non contano per i tuoi gusti."
+msgid ""
+"Without artist tags, and the folder names don't say the artist either (“Artist - Album” or “Artist\\Album”). They don't count for your tastes."
+msgstr "Senza tag dell'artista, e nemmeno i nomi delle cartelle dicono l'artista («Artista - Album» o «Artista\\Album»). Non contano per i tuoi gusti."
 
 msgid "No artist tags"
 msgstr "Senza tag dell'artista"

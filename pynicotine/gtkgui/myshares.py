@@ -1659,7 +1659,8 @@ class MyShares:
 
         for kind, label_text, tooltip in (
             ("unrecognized", _("Not recognized"),
-             _("Without artist tags, and the name isn't “Artist - Album”. They don't count for your tastes.")),
+             _("Without artist tags, and the folder names don't say the artist either (“Artist - Album” or "
+               "“Artist\\Album”). They don't count for your tastes.")),
             ("untagged", _("No artist tags"), _("The files have no artist or album artist tags")),
             ("confusing", _("Confusing names"), _("“New folder”, “Untitled (2)”, “01”: nobody can tell what's inside"))
         ):
