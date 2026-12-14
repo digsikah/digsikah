@@ -107,6 +107,33 @@ def is_inside_shares(folder_path):
     return False
 
 
+def add_recommended(selected):
+    """Adds the folder chosen in the folder chooser to «Albums I recommend» (D-490). selected is the list the
+    chooser gives (D-600). Returns «added», «not_shared», «already» (already there or the list is full) or
+    «nothing»."""
+
+    if isinstance(selected, (str, bytes, os.PathLike)):
+        selected = [selected]
+
+    folder_path = next((path for path in (selected or []) if path), None)
+
+    if folder_path is None:
+        return "nothing"
+
+    folder_path = os.path.normpath(os.fspath(folder_path))
+
+    if not is_inside_shares(folder_path):
+        return "not_shared"
+
+    folders = config.sections["souldigger"]["profile_recommended"]
+
+    if folder_path in folders or len(folders) >= MAX_RECOMMENDED:
+        return "already"
+
+    folders.append(folder_path)
+    return "added"
+
+
 def get_folder_title(folder_path):
     """What others read for a recommended folder: its name, or «Artist - CD1» for a disc folder."""
 

@@ -137,8 +137,12 @@ class FixedColumn(Gtk.Widget):
             minimum, _natural, _min_baseline, _nat_baseline = self.child.measure(orientation, -1)
             return minimum, minimum, -1, -1
 
-        minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, for_size)
-        return minimum, natural, -1, -1
+        # The height is always the one at the column's own width. The box of columns can ask for the height at a
+        # wider width than it then gives, and the end of a long card was cut off and couldn't be scrolled to
+        # (D-600: long «About me» or many rules hid «More about me»)
+        width, _natural, _min_baseline, _nat_baseline = self.child.measure(Gtk.Orientation.HORIZONTAL, -1)
+        minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, width)
+        return minimum, max(minimum, natural), -1, -1
 
     def do_size_allocate(self, width, height, baseline):
         self.child.allocate(width, height, baseline, None)

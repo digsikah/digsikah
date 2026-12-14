@@ -158,3 +158,56 @@ class ProfileTextTest(TestCase):
 
         config.sections["souldigger"]["profile_city"] = "Barcelona"
         self.assertNotIn("Souldigger", build_profile_text("stranger"))
+
+    def test_add_recommended_from_the_folder_chooser(self):
+        """D-600: the folder chooser gives a list of paths; a single path made the program close (13-12)."""
+
+        from pynicotine.sdprofiletext import MAX_RECOMMENDED
+        from pynicotine.sdprofiletext import add_recommended
+        from pynicotine.sdprofiletext import get_recommended
+
+        shared_path = os.path.join(self.temp_path, "Música")
+        names = ["Ñandú & «L'Àlbum» 🎵 [FLAC]", "日本語", "x" * 200, "Björk — Homogenic", "CD1", "Album 6"]
+        album_paths = [os.path.join(shared_path, "Artista", name) for name in names]
+
+        for album_path in album_paths:
+            os.makedirs(album_path)
+
+        config.sections["transfers"]["shared"] = [("Música", shared_path)]
+        folders = config.sections["souldigger"]["profile_recommended"]
+
+        self.assertEqual(add_recommended([album_paths[0]]), "added")
+        self.assertEqual(add_recommended([album_paths[0]]), "already")
+        self.assertEqual(add_recommended(album_paths[1]), "added")  # a single path still works
+        self.assertEqual(add_recommended([]), "nothing")
+        self.assertEqual(add_recommended(None), "nothing")
+        self.assertEqual(add_recommended([self.temp_path]), "not_shared")
+        self.assertEqual(add_recommended([os.path.join(self.temp_path, "Música (no)")]), "not_shared")
+
+        for album_path in album_paths[2:]:
+            add_recommended([album_path])
+
+        self.assertEqual(len(folders), MAX_RECOMMENDED)
+        self.assertNotIn(album_paths[-1], folders)
+        self.assertEqual([title for _path, title in get_recommended()][:2], names[:2])
+        self.assertIn("Artista - CD1", [title for _path, title in get_recommended()])
+
+        # What others read, with the strange names, is read back the same
+        from pynicotine.sdprofiletext import split_profile_text
+
+        _rest, blocks = split_profile_text(build_profile_text("stranger"))
+        self.assertEqual(blocks["recommended"][:2], names[:2])
+
+    def test_strange_profile_texts_round_trip(self):
+        """D-600: what you write is what others read, with quotes, backslashes, emoji and long texts."""
+
+        from pynicotine.sdprofiletext import split_profile_text
+
+        about = "«cometes» \"dobles\" 'simples' \\ barra \\n literal\ttab 🎵 مرحبا " + "Paraula " * 2000
+        config.sections["userinfo"]["descr"] = repr(about.strip())
+        config.sections["souldigger"]["profile_rules"] = ["Regla amb \\ i 'cometes'", "🎵"]
+        config.sections["souldigger"]["profile_sections"] = []
+        rest, blocks = split_profile_text(build_profile_text("stranger"))
+
+        self.assertEqual(rest, about.strip())
+        self.assertEqual(blocks["rules"], ["Regla amb \\ i 'cometes'", "🎵"])

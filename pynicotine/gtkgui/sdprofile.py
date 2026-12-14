@@ -1405,15 +1405,14 @@ class OwnProfileView:
             callback=self.on_recommended_folder_selected
         ).present()
 
-    def on_recommended_folder_selected(self, folder_path, _data):
+    def on_recommended_folder_selected(self, selected, _data):
 
-        from pynicotine.sdprofiletext import MAX_RECOMMENDED  # pylint: disable=import-outside-toplevel
-        from pynicotine.sdprofiletext import is_inside_shares  # pylint: disable=import-outside-toplevel
+        # The folder chooser gives a list of paths, never a single one (it closed the program, 13-12, D-600)
+        from pynicotine.sdprofiletext import add_recommended  # pylint: disable=import-outside-toplevel
 
-        if not folder_path:
-            return
+        result = add_recommended(selected)
 
-        if not is_inside_shares(folder_path):
+        if result == "not_shared":
             from pynicotine.gtkgui.widgets.dialogs import MessageDialog  # pylint: disable=import-outside-toplevel
 
             MessageDialog(
@@ -1423,11 +1422,7 @@ class OwnProfileView:
             ).present()
             return
 
-        folders = config.sections["souldigger"]["profile_recommended"]
-        folder_path = os.path.normpath(folder_path)
-
-        if folder_path not in folders and len(folders) < MAX_RECOMMENDED:
-            folders.append(folder_path)
+        if result == "added":
             config.write_configuration()
 
         self.refresh()
