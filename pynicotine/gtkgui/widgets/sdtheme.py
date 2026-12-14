@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Parts del tema de Souldigger que depenen del que tria la persona (Configuració › Aspecte).

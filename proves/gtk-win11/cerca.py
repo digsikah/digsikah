@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """PROVA: la pantalla de Cerca de la maqueta (W-Cerca), copiada peça per peça amb GTK 4.

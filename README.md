@@ -36,6 +36,10 @@ Soulseek [rules](https://www.slsknet.org/news/node/681) and
 
 Soulseek is an unencrypted protocol not intended for secure communication.
 
+To report a security problem, or a legal notice about Souldigger's code, please don't
+use public issues: see [SECURITY.md](SECURITY.md) for the private channel. Souldigger
+doesn't host any files, so notices about files shared on Soulseek go to Soulseek, LLC.
+
 
 ## Licence
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-FileCopyrightText: 2021-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -288,8 +289,30 @@ def add_translations() -> None:
     )
 
 
+def add_licenses() -> None:
+    """Souldigger (D-575): the texts of the licenses next to Souldigger.exe, so that Settings › About can show
+    them without Internet (pynicotine/sdlegal.py looks for these names). THIRD-PARTY-NOTICES.txt, with the
+    libraries of this build, is added afterwards by third_party_notices.py."""
+
+    from pynicotine import sdlegal  # noqa: E402  # pylint: disable=import-outside-toplevel
+
+    for frozen_name, source_name in sdlegal.LICENSE_FILES.values():
+        add_file(file_path=os.path.join(PROJECT_PATH, source_name), output_path=os.path.join("licenses", frozen_name))
+
+    # The other licenses of what goes inside: LGPL (GTK, GLib, Pango…), PSF (Python), Apache (OpenSSL)…
+    names = {frozen_name for frozen_name, _source_name in sdlegal.LICENSE_FILES.values()}
+
+    for file_name in sorted(os.listdir(os.path.join(PROJECT_PATH, "LICENSES"))):
+        if file_name.endswith(".txt") and file_name not in names:
+            add_file(file_path=os.path.join(PROJECT_PATH, "LICENSES", file_name),
+                     output_path=os.path.join("licenses", file_name))
+
+
 # GTK
 add_gtk()
+
+# Licenses (D-575)
+add_licenses()
 
 # Translations
 add_translations()

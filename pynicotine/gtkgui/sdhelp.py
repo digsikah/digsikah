@@ -104,10 +104,22 @@ def get_topics():
              _("An invisible mark tells other Souldigger users that you use Souldigger, so a small icon shows up "
                "next to your name. The mark never gives access to anything."))
         ]),
+        # D-577: what goes out without you doing anything, said out loud
+        (_("Done on its own, so you know"), [
+            (_("Which program you use"),
+             _("If someone asks, they get “Souldigger” and its version. If your profile is empty, others read “I use "
+               "Souldigger, a client for the Soulseek network.” You can turn off both in Settings › Privacy.")),
+            (_("News from people you follow"),
+             _("Once a day, we look at the folders of each user you follow, to show you what's new. They may see "
+               "that you looked, as when you open their folders yourself.")),
+            (_("Your tastes in Discover"),
+             _("When you open Discover, the artists you share most become your Soulseek “Likes”, which everyone "
+               "can see. You can remove them, and they don't come back."))
+        ]),
         (_("Other connections: few, and out in the open"), [
             (_("New versions"),
-             _("Once a day, we ask GitHub for the latest version. GitHub sees your IP address and nothing else. You "
-               "can turn it off in Settings › General.")),
+             _("Once a day, we ask GitHub for the latest version. GitHub sees your IP address and that you use "
+               "Souldigger. You can turn it off in Settings › General.")),
             (_("Check the connection"),
              _("The Soulseek website (slsknet.org) checks if your port is open: in the setup assistant and when you "
                "click the button. UPnP only talks to your router.")),
@@ -116,7 +128,8 @@ def get_topics():
                "MusicBrainz for it with the artist and album names. MusicBrainz sees your IP address and those "
                "names.")),
             (_("Links"),
-             _("GitHub and slsknet.org open in the browser: nothing is sent from the program."))
+             _("GitHub and slsknet.org open in the browser: nothing is sent from the program. The page for "
+               "becoming privileged gets your username in its address."))
         ]),
         (_("What never leaves your computer"), [
             (_("It stays on this computer"),
@@ -124,6 +137,11 @@ def get_topics():
                "and backups. We get each user's country from a list that comes with the program "
                "(IP2Location), without asking anyone. And an error is only sent if you send it, after "
                "reading it.")),
+            # D-577
+            (_("What's saved, and how"),
+             _("Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user "
+               "are kept for 30 days, so you can see them when they're offline. Your Soulseek password is saved "
+               "without encryption in the settings file: keep your Windows account safe.")),
             (_("To delete it all from this computer"), _("Settings › Tools › Delete my data."))
         ])
     ]

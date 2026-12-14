@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -56,6 +57,10 @@ jobs:
 
       - name: Freeze application
         run: python3 build-aux/windows/setup.py bdist_msi
+
+      # D-575: the libraries inside this build, with their versions, licenses and source code (LGPL)
+      - name: Write the third-party notices
+        run: python3 build-aux/windows/third_party_notices.py
 
       - name: Make package portable
         run: |

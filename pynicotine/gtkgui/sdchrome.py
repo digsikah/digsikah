@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Souldigger: the frame of the main window, as in the mockup (B-Win11, fase 4).

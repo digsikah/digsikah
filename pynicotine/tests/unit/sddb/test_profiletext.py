@@ -154,7 +154,7 @@ class ProfileTextTest(TestCase):
         config.sections["souldigger"]["profile_rules"] = []
         config.sections["souldigger"]["profile_sections"] = []
         config.sections["souldigger"]["profile_default_line"] = True
-        self.assertEqual(build_profile_text("stranger"), _("I use Souldigger, a Soulseek client."))
+        self.assertEqual(build_profile_text("stranger"), _("I use Souldigger, a client for the Soulseek network."))
 
         config.sections["souldigger"]["profile_city"] = "Barcelona"
         self.assertNotIn("Souldigger", build_profile_text("stranger"))

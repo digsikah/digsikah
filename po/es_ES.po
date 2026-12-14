@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-FileCopyrightText: 2003-2026 Nicotine+ Translators
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -4659,13 +4660,15 @@ msgstr "Ver qué se enviará"
 
 #: pynicotine/gtkgui/sddata.py:153
 msgid ""
-"We've replaced usernames with [you], [user-1]… and removed IP addresses, "
-"folder and file names, and your Windows username. Read it before sending: you"
-" can still edit it on GitHub."
+"We've replaced the usernames and rooms we know with [you], [user-1], "
+"[room-1]… and removed IP addresses, folder and file names, and your Windows "
+"username. Read it before sending: a name we don't know may remain, and you "
+"can still edit it on GitHub."
 msgstr ""
-"Hemos cambiado los nombres de usuario por [tú], [usuario-1]… y hemos quitado "
-"las direcciones IP, los nombres de carpetas y archivos y tu nombre de "
-"Windows. Léelo antes de enviarlo: todavía puedes editarlo en GitHub."
+"Hemos cambiado los nombres de usuario y de salas que conocemos por [tú], "
+"[usuario-1], [sala-1]… y hemos quitado las direcciones IP, los nombres de "
+"carpetas y archivos y tu nombre de Windows. Léelo antes de enviarlo: puede "
+"quedar algún nombre que no conocemos, y todavía puedes editarlo en GitHub."
 
 #: pynicotine/gtkgui/sddata.py:158
 msgid ""
@@ -5122,10 +5125,11 @@ msgstr "Versiones nuevas"
 #: pynicotine/gtkgui/sdhelp.py:109
 msgid ""
 "Once a day, we ask GitHub for the latest version. GitHub sees your IP address"
-" and nothing else. You can turn it off in Settings › General."
+" and that you use Souldigger. You can turn it off in Settings › General."
 msgstr ""
 "Una vez al día preguntamos a GitHub cuál es la última versión. GitHub ve tu "
-"dirección IP y nada más. Puedes desactivarlo en Configuración › General."
+"dirección IP y que usas Souldigger. Puedes desactivarlo en Configuración › "
+"General."
 
 #: pynicotine/gtkgui/sdhelp.py:111 pynicotine/gtkgui/sdsettings.py:931
 msgid "Check the connection"
@@ -5161,9 +5165,11 @@ msgstr "Enlaces"
 #: pynicotine/gtkgui/sdhelp.py:119
 msgid ""
 "GitHub and slsknet.org open in the browser: nothing is sent from the program."
+" The page for becoming privileged gets your username in its address."
 msgstr ""
 "GitHub y slsknet.org se abren en el navegador: desde el programa no se envía "
-"nada."
+"nada. La página para hacerte privilegiado recibe tu nombre de usuario en la "
+"dirección."
 
 #: pynicotine/gtkgui/sdhelp.py:121
 msgid "What never leaves your computer"
@@ -8965,11 +8971,11 @@ msgstr "Decir que uso Souldigger cuando mi perfil está vacío"
 
 #: pynicotine/gtkgui/sdsettings.py:871
 msgid ""
-"Others read “I use Souldigger, a Soulseek client.” Only if you haven't "
-"written anything"
+"Others read “I use Souldigger, a client for the Soulseek network.” Only if "
+"you haven't written anything"
 msgstr ""
-"Los demás leen «Uso Souldigger, un cliente de Soulseek.» Solo si no has "
-"escrito nada"
+"Los demás leen «Uso Souldigger, un cliente para la red Soulseek.» Solo si no "
+"has escrito nada"
 
 #: pynicotine/gtkgui/sdsettings.py:876
 msgid "In general"
@@ -9287,8 +9293,8 @@ msgid "Version"
 msgstr "Versión"
 
 #: pynicotine/gtkgui/sdsettings.py:985
-msgid "A Soulseek client to discover music"
-msgstr "Un cliente de Soulseek para descubrir música"
+msgid "A client for the Soulseek network, to discover music"
+msgstr "Un cliente para la red Soulseek, para descubrir música"
 
 #: pynicotine/gtkgui/sdsettings.py:988
 msgid "Linux and Mac"
@@ -9335,11 +9341,13 @@ msgstr "Software libre · GPL 3.0 o posterior"
 
 #: pynicotine/gtkgui/sdsettings.py:999
 msgid ""
-"You can use it, study it, change it and share it under this license. It comes"
-" as is, without any warranty"
+"Souldigger is a modified version of Nicotine+. You can use it, study it, "
+"change it and share it under this license. It comes as is, without any "
+"warranty"
 msgstr ""
-"Puedes usarlo, estudiarlo, cambiarlo y compartirlo con esta licencia. Se "
-"ofrece tal cual, sin ninguna garantía"
+"Souldigger es una versión modificada de Nicotine+. Puedes usarlo, estudiarlo,"
+" cambiarlo y compartirlo con esta licencia. Se ofrece tal cual, sin ninguna "
+"garantía"
 
 #: pynicotine/gtkgui/sdsettings.py:1000
 msgid "Read the license"
@@ -13704,8 +13712,8 @@ msgstr "Versión nueva"
 
 #: pynicotine/sdprofiletext.py:198
 #: pynicotine/tests/unit/sddb/test_profiletext.py:157
-msgid "I use Souldigger, a Soulseek client."
-msgstr "Uso Souldigger, un cliente de Soulseek."
+msgid "I use Souldigger, a client for the Soulseek network."
+msgstr "Uso Souldigger, un cliente para la red Soulseek."
 
 #: pynicotine/sdrename.py:46
 msgid "artist"
@@ -18128,6 +18136,145 @@ msgid "You have %(num)s folder with “%(word)s”"
 msgid_plural "You have %(num)s folders with “%(word)s”"
 msgstr[0] "Tienes %(num)s carpeta con «%(word)s»"
 msgstr[1] "Tienes %(num)s carpetas con «%(word)s»"
+
+#: pynicotine/sdlegal.py
+msgid "Country flags"
+msgstr "Banderas de los países"
+
+#: pynicotine/gtkgui/sdlegaldialog.py
+msgid "Third-party licenses"
+msgstr "Licencias de terceros"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid ""
+"Icons, flags, country data and the libraries that Souldigger carries, each "
+"with its license"
+msgstr ""
+"Iconos, banderas, datos de países y las bibliotecas que lleva Souldigger, "
+"cada uno con su licencia"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Show"
+msgstr "Mostrarlas"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Tell others which program I use"
+msgstr "Decir a los demás qué programa uso"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When someone asks, they get “Souldigger” and its version"
+msgstr "Si alguien lo pregunta, recibe «Souldigger» y su versión"
+
+#: pynicotine/sdprivacy.py
+msgid "[room-%s]"
+msgstr "[sala-%s]"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Done on its own, so you know"
+msgstr "Lo que hace solo, para que lo sepas"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Which program you use"
+msgstr "Qué programa usas"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid ""
+"If someone asks, they get “Souldigger” and its version. If your profile is "
+"empty, others read “I use Souldigger, a client for the Soulseek network.” You"
+" can turn off both in Settings › Privacy."
+msgstr ""
+"Si alguien lo pregunta, recibe «Souldigger» y su versión. Si tu perfil está "
+"vacío, los demás leen «Uso Souldigger, un cliente para la red Soulseek.» "
+"Puedes desactivar las dos cosas en Configuración › Privacidad."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid ""
+"Once a day, we look at the folders of each user you follow, to show you "
+"what's new. They may see that you looked, as when you open their folders "
+"yourself."
+msgstr ""
+"Una vez al día miramos las carpetas de cada usuario que sigues, para "
+"enseñarte lo nuevo. Puede que vean que las has mirado, como cuando abres tú "
+"sus carpetas."
+
+#: pynicotine/sdlegal.py
+msgid "Reads the tags of audio files"
+msgstr "Lee las etiquetas de los archivos de audio"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your tastes in Discover"
+msgstr "Tus gustos en Descubrir"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid ""
+"When you open Discover, the artists you share most become your Soulseek "
+"“Likes”, which everyone can see. You can remove them, and they don't come "
+"back."
+msgstr ""
+"Cuando abres Descubrir, los artistas que más compartes pasan a ser tus «Me "
+"gusta» de Soulseek, que todo el mundo puede ver. Puedes quitarlos, y no "
+"vuelven."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "What's saved, and how"
+msgstr "Qué se guarda, y cómo"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid ""
+"Chats are saved unless you turn that off (Settings › Tools). The last folders"
+" you saw of each user are kept for 30 days, so you can see them when they're "
+"offline. Your Soulseek password is saved without encryption in the settings "
+"file: keep your Windows account safe."
+msgstr ""
+"Los chats se guardan si no lo desactivas (Configuración › Herramientas). Las "
+"últimas carpetas que has visto de cada usuario se guardan 30 días, para que "
+"puedas verlas cuando no está conectado. Tu contraseña de Soulseek se guarda "
+"sin cifrar en el archivo de configuración: protege tu cuenta de Windows."
+
+#: pynicotine/sdlegal.py
+msgid ""
+"Souldigger uses the IP2Location LITE database for IP geolocation: the country"
+" of each user. Adapted to another format"
+msgstr ""
+"Souldigger usa la base de datos IP2Location LITE para la geolocalización de "
+"IP: el país de cada usuario. Adaptada a otro formato"
+
+#: pynicotine/gtkgui/sdlegaldialog.py
+msgid ""
+"The text of the license isn't on this computer. You can read it on the web."
+msgstr ""
+"El texto de la licencia no está en este ordenador. Puedes leerlo en la web."
+
+#: pynicotine/gtkgui/sdlegaldialog.py
+msgid "Open in the browser"
+msgstr "Abrir en el navegador"
+
+#: pynicotine/gtkgui/sdlegaldialog.py
+msgid ""
+"Souldigger carries work made by other people, each under its own free "
+"license. Thank you to all of them."
+msgstr ""
+"Souldigger lleva trabajo hecho por otras personas, cada una con su licencia "
+"libre. Gracias a todas."
+
+#: pynicotine/gtkgui/sdlegaldialog.py
+msgid "Libraries of the Windows version"
+msgstr "Bibliotecas de la versión para Windows"
+
+#: pynicotine/gtkgui/sdlegaldialog.py
+msgid ""
+"GTK, libadwaita, GLib, Pango and PyGObject (LGPL 2.1 or later), Python (PSF),"
+" and others. The full list, with each version, its license and where to get "
+"its source code, is in the “licenses” folder next to Souldigger."
+msgstr ""
+"GTK, libadwaita, GLib, Pango y PyGObject (LGPL 2.1 o posterior), Python (PSF)"
+" y otras. La lista completa, con la versión de cada una, su licencia y dónde "
+"encontrar su código fuente, está en la carpeta «licenses», junto a "
+"Souldigger."
+
+#: pynicotine/gtkgui/sdlegaldialog.py
+msgid "Open the list"
+msgstr "Abrir la lista"
 
 #: souldigger
 #, python-format

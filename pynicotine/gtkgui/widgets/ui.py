@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-FileCopyrightText: 2020-2023 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 

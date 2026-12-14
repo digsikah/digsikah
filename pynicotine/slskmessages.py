@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2009-2011 quinox <quinox@users.sf.net>
 # SPDX-FileCopyrightText: 2007-2009 daelstorm <daelstorm@gmail.com>

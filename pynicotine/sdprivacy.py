@@ -45,6 +45,9 @@ UPDATE_CHECK_INTERVAL = 24 * 60 * 60
 
 IP_PATTERN = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?:[0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{1,4}\b")
 WINDOWS_PATH_PATTERN = re.compile(r"(?<![\w])(?:[A-Za-z]:\\|\\\\)[^\n\"'<>|*?]*")
+# Soulseek's own paths (D-577): «@@abcde\Artist\Album\01 Song.flac», as others see your files and you see theirs
+VIRTUAL_PATH_PATTERN = re.compile(
+    r"@@[^\s\\\"'<>|*?]*\\(?:[^\n\"'<>|*?]*?\.[A-Za-z0-9]{1,5}(?=[\s,;)]|$)|[^\n\"'<>|*?]*)", re.M)
 UNIX_PATH_PATTERN = re.compile(r"(?<![\w.:/\]])/[^\s/\"'<>|*?]+(?:/[^\n/\"'<>|*?]*)*")
 FILE_END_PATTERN = re.compile(r"^(.*?)(\.[A-Za-z0-9]{1,5})(?=[\s,;)]|$)(.*)$", re.S)
 
@@ -76,9 +79,14 @@ def _anonymize_path(path):
     return result
 
 
-def anonymize(text, own_username=None, usernames=(), windows_username=None):
-    """Your username becomes [you], the others [user-1], [user-2]…; IP addresses,
-    folder and file names and your Windows name go away."""
+def _anonymize_virtual_path(path):
+    """@@abcde\\Artist\\Album\\01 Song.flac → @@[folder]\\[folder]\\[folder]\\[file].flac (D-577)."""
+    return "@@" + _anonymize_path("\\\\" + path[2:])[2:]
+
+
+def anonymize(text, own_username=None, usernames=(), windows_username=None, rooms=()):
+    """Your username becomes [you], the others [user-1], [user-2]…, the rooms [room-1]…; IP addresses,
+    folder and file names (also Soulseek's @@ paths) and your Windows name go away."""
 
     names = {}
 
@@ -95,7 +103,15 @@ def anonymize(text, own_username=None, usernames=(), windows_username=None):
     if windows_username and windows_username not in names:
         names[windows_username] = _("[name]")
 
+    number = 0
+
+    for room in sorted(rooms):
+        if room and room not in names:
+            number += 1
+            names[room] = _("[room-%s]") % number
+
     text = IP_PATTERN.sub(_("[IP]"), text)
+    text = VIRTUAL_PATH_PATTERN.sub(lambda match: _anonymize_virtual_path(match[0]), text)
     text = WINDOWS_PATH_PATTERN.sub(lambda match: _anonymize_path(match[0]), text)
     text = UNIX_PATH_PATTERN.sub(lambda match: _anonymize_path(match[0]), text)
 
@@ -121,8 +137,26 @@ def get_known_usernames():
         usernames.update(core.users.watched)
 
     usernames.update(row[0] for row in config.sections["server"]["userlist"] if row)
+
+    # D-577: also the people in the rooms you're in, whose names the log can mention
+    if core.chatrooms is not None:
+        for room in core.chatrooms.joined_rooms.values():
+            usernames.update(room.users)
+
     usernames.discard(None)
     return usernames
+
+
+def get_known_rooms():
+    """Rooms the program knows about, to replace them in the report (D-577)."""
+
+    rooms = set(config.sections["server"].get("autojoin") or [])
+
+    if core.chatrooms is not None:
+        rooms.update(core.chatrooms.joined_rooms)
+
+    rooms.discard(None)
+    return rooms
 
 
 def get_system_line():
@@ -134,17 +168,17 @@ def get_system_line():
     return f"Souldigger {SOULDIGGER_VERSION} · {system} · Python {sys.version.split()[0]} · {gtk_version}"
 
 
-def build_report(description, log_lines=None, own_username=None, usernames=(), extra=None):
+def build_report(description, log_lines=None, own_username=None, usernames=(), extra=None, rooms=()):
     """The text that is copied: what happened, the system and, if wanted, the log."""
 
     windows_username = os.environ.get("USERNAME") or os.environ.get("USER")
     parts = [_("What happened?"), description.strip() or "—", "", get_system_line()]
 
     if extra:
-        parts += ["", anonymize(extra, own_username, usernames, windows_username)]
+        parts += ["", anonymize(extra, own_username, usernames, windows_username, rooms)]
 
     if log_lines:
-        parts += ["", anonymize("\n".join(log_lines), own_username, usernames, windows_username)]
+        parts += ["", anonymize("\n".join(log_lines), own_username, usernames, windows_username, rooms)]
 
     return "\n".join(parts)
 

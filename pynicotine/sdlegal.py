@@ -1,0 +1,110 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Souldigger: the legal notices (D-573, D-575; documentacio/legal/1-llicencies.md).
+
+The GPL (sections 0 and 5d) asks a program with windows to show «Appropriate Legal Notices»: the copyright,
+that there is no warranty, that it can be shared under the GPL, and how to read the license. Settings › About
+shows them, with the licenses of the work of other people that travels with Souldigger. The texts of the
+licenses are read from disk, so they can be read without Internet: from the «licenses» folder next to
+Souldigger.exe (setup.py puts them there), or from the repository when running from the source code.
+"""
+
+import os
+import sys
+
+import pynicotine
+
+LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
+THIRD_PARTY_NOTICES_FILE = "THIRD-PARTY-NOTICES.txt"
+LICENSE_NAMES = {"GPL-3.0-or-later": "GPL 3.0+", "MIT": "MIT", "CC-BY-SA-4.0": "CC BY-SA 4.0"}
+
+# The license files, by SPDX identifier: their name in the «licenses» folder of the Windows version
+# and in the repository (COPYING for the GPL, the rest in LICENSES/)
+LICENSE_FILES = {
+    "GPL-3.0-or-later": ("COPYING.txt", "COPYING"),
+    "MIT": ("MIT.txt", os.path.join("LICENSES", "MIT.txt")),
+    "CC-BY-SA-4.0": ("CC-BY-SA-4.0.txt", os.path.join("LICENSES", "CC-BY-SA-4.0.txt"))
+}
+
+
+def get_copyright_lines():
+    """The copyright of Souldigger and of the projects it comes from, as pynicotine/__init__.py says it."""
+    return pynicotine.__copyright__.splitlines()
+
+
+def get_third_party():
+    """What other people made and Souldigger carries inside: (name, what it's for, license, copyright, URL)."""
+
+    return [
+        ("Fluent UI System Icons", _("Icons"), "MIT", "© 2020 Microsoft Corporation",
+         "https://github.com/microsoft/fluentui-system-icons"),
+        ("FlagKit", _("Country flags"), "MIT", "© 2016 Bowtie AB", "https://github.com/madebybowtie/FlagKit"),
+        ("tinytag", _("Reads the tags of audio files"), "MIT",
+         "© 2014–2026 Tom Wallroth, Mat (mathiascode) et al.", "https://github.com/tinytag/tinytag"),
+        # CC BY-SA 4.0 §3: creator, copyright, license, link, and that it was adapted. IP2Location asks for
+        # the sentence «… uses the IP2Location LITE database for IP geolocation»
+        ("IP2Location LITE",
+         _("Souldigger uses the IP2Location LITE database for IP geolocation: the country of each user. "
+           "Adapted to another format"),
+         "CC-BY-SA-4.0", "© 2001–2025 Hexasoft Development Sdn. Bhd.", "https://lite.ip2location.com")
+    ]
+
+
+def _license_folders():
+
+    folders = []
+
+    if getattr(sys, "frozen", False):
+        folders.append(os.path.join(os.path.dirname(sys.executable), "licenses"))
+
+    # Running from the source code: the root of the repository
+    folders.append(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+    return folders
+
+
+def get_license_path(license_id):
+    """The text of a license on disk, or None if it isn't there."""
+
+    if license_id not in LICENSE_FILES:
+        return None
+
+    frozen_name, source_name = LICENSE_FILES[license_id]
+
+    for folder_path in _license_folders():
+        for file_name in (frozen_name, source_name):
+            file_path = os.path.join(folder_path, file_name)
+
+            if os.path.isfile(file_path):
+                return file_path
+
+    return None
+
+
+def read_license(license_id):
+    """The text of a license, or None if it can't be read (the window then offers the web page)."""
+
+    file_path = get_license_path(license_id)
+
+    if file_path is None:
+        return None
+
+    try:
+        with open(file_path, encoding="utf-8") as file_handle:
+            return file_handle.read()
+
+    except OSError:
+        return None
+
+
+def get_third_party_notices_path():
+    """THIRD-PARTY-NOTICES.txt: the libraries of the Windows version (GTK, Python…) with their versions,
+    licenses and where their source code is. The build makes it (D-575); it doesn't exist in the source code."""
+
+    for folder_path in _license_folders()[:-1]:
+        file_path = os.path.join(folder_path, THIRD_PARTY_NOTICES_FILE)
+
+        if os.path.isfile(file_path):
+            return file_path
+
+    return None
