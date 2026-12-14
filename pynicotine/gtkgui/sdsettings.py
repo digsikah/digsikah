@@ -27,10 +27,12 @@ from pynicotine.gtkgui.widgets.dialogs import EntryDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets import sdtheme
 from pynicotine.gtkgui.widgets import sdkeyboard
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
@@ -209,6 +211,10 @@ OPTION_ICONS = {
 # The same title in two sections
 SECTION_OPTION_ICONS = {("general", "Souldigger"): "sd-fl-arrow-sync-circle-symbolic", ("about", "Souldigger"): "sd-logo-symbolic"}
 
+
+# D-585: wider than this, a choice of two or three is a drop-down list instead of buttons side by side.
+# Measured before it's on screen, without the theme's padding: 320 is about 360 px once shown
+SEGMENTED_MAX_WIDTH = 320
 
 class Row:
     """One option: a title, a line that explains it, and its control."""
@@ -505,7 +511,9 @@ class SouldiggerSettings:
         sidebar.append(self.sidebar)
         container.append(sidebar)
 
-        self.stack = Gtk.Stack(hexpand=True, vexpand=True, transition_type=Gtk.StackTransitionType.CROSSFADE)
+        # Only the section on screen sets how narrow the window can be, not the widest of all (D-585)
+        self.stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=False,
+                               transition_type=Gtk.StackTransitionType.CROSSFADE)
         container.append(self.stack)
 
         for section_id, title, icon_name, rows in self.sections:
@@ -541,7 +549,6 @@ class SouldiggerSettings:
 
         self.sidebar.select_row(self.sidebar_rows["general"])
 
-        from pynicotine.gtkgui import sdlayout  # pylint: disable=import-outside-toplevel
         sdlayout.wrap_when_squeezed(self.stack, self._on_squeezed)
 
     WRAP_CONTROL_WIDTH = 160
@@ -1442,7 +1449,12 @@ class SouldiggerSettings:
 
             # Side by side only when the choices are short; long ones squeezed the title (PC test)
             if len(row.options) <= 3 and sum(len(str(label)) for _value, label in row.options) <= 40:
-                return self._create_segmented(row, values, current)
+                segmented = self._create_segmented(row, values, current)
+
+                # The buttons are as wide as the longest choice: in German, French or Italian «Use system
+                # setting» made a 700 px control that widened the window (general review 14-12, D-585)
+                if segmented.measure(Gtk.Orientation.HORIZONTAL, -1)[1] <= SEGMENTED_MAX_WIDTH * get_ui_scale():
+                    return segmented
 
             row.widget = Gtk.DropDown.new_from_strings([label for _value, label in row.options])
             row.widget.set_selected(values.index(current))
@@ -1568,7 +1580,8 @@ class SouldiggerSettings:
 
         row.order_preview = Gtk.Box(spacing=0)
         add_css_class(row.order_preview, "sd-order-preview")
-        same_width.append(row.order_preview)
+        # In half a screen the preview is cut at the end instead of widening the window (D-585)
+        same_width.append(sdlayout.shrinkable(row.order_preview))
 
         row.widget = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         add_css_class(row.widget, "sd-order-list")
