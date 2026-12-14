@@ -47,7 +47,6 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
-from pynicotine.gtkgui.widgets.theme import is_dark_mode
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
@@ -1023,7 +1022,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 # Locked results (D-412, D-484): everything in the row a bit dimmed. Light-mode review (D-570): 55 % was 5.4:1 in
 # dark but 3.8 in light (dark text fades faster on a light card); 64 % in light gives 5.1, the same step back
 def get_locked_alpha():
-    return "55%" if is_dark_mode() else "64%"
+    # D-652 (Víctor, 14-12): the lock and «Request access» already say it; the text keeps its normal colour
+    return "100%"
 
 
 def get_locked_file_tooltip(tree_view, row):
