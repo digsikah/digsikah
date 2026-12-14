@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """PROVA: mostrari del tema de Souldigger fet amb GTK 4 de veritat.

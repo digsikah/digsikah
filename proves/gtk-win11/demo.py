@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """PROVA: què es pot fer amb GTK 4.24 + libadwaita de l'aspecte «B amb toc Windows 11».

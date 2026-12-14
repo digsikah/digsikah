@@ -42,6 +42,21 @@ class AnonymizeTest(TestCase):
         self.assertIn(_("[file]") + ".flac", text)
         self.assertIn(_("[file]") + ".mp3", text)
 
+    def test_soulseek_paths_and_rooms_go_away(self):
+        """D-577: the paths as Soulseek writes them (@@…) and the names of rooms, found by the legal audit."""
+
+        text = anonymize(
+            "Download finished: user laia_m, file @@abcde\\Stereolab\\Dots\\05 Cybele.flac\n"
+            "User pere.k has been added to private room nit_de_vinils",
+            own_username="victor91", usernames=["laia_m", "pere.k"], rooms=["nit_de_vinils"])
+
+        for private in ("laia_m", "pere.k", "abcde", "Stereolab", "Dots", "Cybele", "nit_de_vinils"):
+            self.assertNotIn(private, text)
+
+        self.assertIn("@@" + _("[folder]"), text)
+        self.assertIn(_("[file]") + ".flac", text)
+        self.assertIn(_("[room-%s]") % 1, text)
+
     def test_report_has_the_system_line(self):
 
         report = build_report("Downloads stop", ["[2026-12-12 01:00:00] Connected as victor91"],

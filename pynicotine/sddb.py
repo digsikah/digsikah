@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Souldigger's own database (decision D-152).

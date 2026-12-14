@@ -37,12 +37,12 @@ from pynicotine.utils import open_folder_path
 from pynicotine import sdaudio
 from pynicotine import sdautostart
 from pynicotine import sdsounds
+from pynicotine.sdlegal import get_copyright_lines
 from pynicotine.sdprivacy import DONATION_URL
 from pynicotine.utils import open_uri
 
 SOURCE_URL = "https://github.com/kenjii91/nicotine-plus"
 NICOTINE_URL = "https://github.com/nicotine-plus/nicotine-plus"
-LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 
 
 def accent_labels():
@@ -195,6 +195,8 @@ OPTION_ICONS = {
     'Enable plugins': "sd-fl-puzzle-piece-symbolic",
     'Linux and Mac': "sd-fl-desktop-symbolic",
     'Free software · GPL 3.0 or later': "sd-fl-certificate-symbolic",
+    'Third-party licenses': "sd-document-symbolic",
+    'Tell others which program I use': "sd-globe-symbolic",
     'Source code': "sd-fl-code-symbolic",
     'Original project: Nicotine+': "sd-heart-symbolic",
     'Privilege days you have left': "sd-fl-calendar-star-symbolic",
@@ -869,8 +871,12 @@ class SouldiggerSettings:
                 "picture_visible"),
             # D-508
             Row("switch", _("Say that I use Souldigger when my profile is empty"),
-                _("Others read “I use Souldigger, a Soulseek client.” Only if you haven't written anything"),
-                "souldigger", "profile_default_line")
+                _("Others read “I use Souldigger, a client for the Soulseek network.” Only if you haven't written "
+                  "anything"),
+                "souldigger", "profile_default_line"),
+            # D-577: Nicotine+ answers the CTCP «VERSION» question; it was on with no way to turn it off
+            Row("switch", _("Tell others which program I use"),
+                _("When someone asks, they get “Souldigger” and its version"), "ctcp", "enable")
         ]
 
         notifications = [
@@ -983,7 +989,7 @@ class SouldiggerSettings:
 
         about = [
             group(_("Version")),
-            Row("label", _("Souldigger"), _("A Soulseek client to discover music"),
+            Row("label", _("Souldigger"), _("A client for the Soulseek network, to discover music"),
                 get=_get_version),
             # D-347: Linux and Mac, some day, and help welcome
             Row("button", _("Linux and Mac"),
@@ -996,10 +1002,16 @@ class SouldiggerSettings:
                           "2001. Souldigger is an independent fork of Nicotine+, not related to the Nicotine+ "
                           "team or to Soulseek, and neither of them endorses it.")),
             group(_("License and source code")),
+            # D-573: the «Appropriate Legal Notices» of the GPL (sections 0 and 5d): copyright, no warranty, that
+            # it can be shared, and the license itself, readable without Internet
             Row("button", _("Free software · GPL 3.0 or later"),
-                _("You can use it, study it, change it and share it under this license. It comes as is, without any "
-                  "warranty"), button=_("Read the license"),
-                callback=lambda *_args: open_uri(LICENSE_URL), link="web"),
+                _("Souldigger is a modified version of Nicotine+. You can use it, study it, change it and share it "
+                  "under this license. It comes as is, without any warranty"), button=_("Read the license"),
+                callback=self.on_read_license),
+            Row("note", "\n".join(get_copyright_lines())),
+            Row("button", _("Third-party licenses"),
+                _("Icons, flags, country data and the libraries that Souldigger carries, each with its license"),
+                button=_("Show"), callback=self.on_third_party),
             Row("button", _("Source code"), SOURCE_URL.replace("https://", ""), button=_("Open on GitHub"),
                 callback=lambda *_args: open_uri(SOURCE_URL), link="web"),
             Row("button", _("Original project: Nicotine+"), NICOTINE_URL.replace("https://", ""),
@@ -2207,6 +2219,14 @@ class SouldiggerSettings:
 
     def on_report_error(self):
         self.application.show_report_error()
+
+    def on_read_license(self):
+        from pynicotine.gtkgui.sdlegaldialog import LicenseTextDialog  # pylint: disable=import-outside-toplevel
+        LicenseTextDialog(self.application).present()
+
+    def on_third_party(self):
+        from pynicotine.gtkgui.sdlegaldialog import ThirdPartyDialog  # pylint: disable=import-outside-toplevel
+        ThirdPartyDialog(self.application).present()
 
     @staticmethod
     def _get_experimental_rows():

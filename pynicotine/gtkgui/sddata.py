@@ -150,9 +150,11 @@ class ReportErrorDialog(Dialog):
                                               hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.preview_expander = Gtk.Expander(label=_("See what will be sent"), child=preview_scrolled)
         log_card.append(self.preview_expander)
-        log_card.append(_label(_("We've replaced usernames with [you], [user-1]… and removed IP addresses, folder "
-                                 "and file names, and your Windows username. Read it before sending: you can still "
-                                 "edit it on GitHub."), "dim-label"))
+        # D-577: say what it does, not more. It only knows the names the program knows
+        log_card.append(_label(_("We've replaced the usernames and rooms we know with [you], [user-1], [room-1]… "
+                                 "and removed IP addresses, folder and file names, and your Windows username. Read it "
+                                 "before sending: a name we don't know may remain, and you can still edit it on "
+                                 "GitHub."), "dim-label"))
         box.append(log_card)
 
         box.append(_label(_("Nothing is sent automatically. We copy the report and open GitHub in your browser so "
@@ -180,6 +182,7 @@ class ReportErrorDialog(Dialog):
     def get_report(self):
 
         from pynicotine.sdprivacy import build_report
+        from pynicotine.sdprivacy import get_known_rooms
         from pynicotine.sdprivacy import get_known_usernames
 
         text_buffer = self.description_view.get_buffer()
@@ -190,7 +193,7 @@ class ReportErrorDialog(Dialog):
             log_lines = core.privacy.error_log.get_last_lines()
 
         return build_report(description, log_lines, own_username=config.sections["server"]["login"],
-                            usernames=get_known_usernames(), extra=self.extra)
+                            usernames=get_known_usernames(), extra=self.extra, rooms=get_known_rooms())
 
     def update_preview(self, *_args):
         self.preview_view.get_buffer().set_text(self.get_report())

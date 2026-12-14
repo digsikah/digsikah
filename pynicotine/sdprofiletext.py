@@ -195,7 +195,7 @@ def build_profile_text(requesting_username=None, followed=None):
 
 def get_default_line():
     """What others read when your profile is empty (D-508). No link until there's a public page."""
-    return _("I use Souldigger, a Soulseek client.")
+    return _("I use Souldigger, a client for the Soulseek network.")
 
 
 # Reading someone else's text back #
