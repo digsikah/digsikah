@@ -1417,7 +1417,11 @@ class Souldigger:
             ("souldigger-upload-finished", self._upload_finished),
             ("souldigger-upload-refused", self._upload_refused),
             ("start", self._start),
-            ("user-status", self._user_status)
+            ("user-status", self._user_status),
+            # Following is one list: the database's and Nicotine+'s buddy list (connection alerts, message
+            # requests, rooms…) always say the same, whoever changes them (/add, importing…)
+            ("add-buddy", self._buddy_added),
+            ("remove-buddy", self._buddy_removed)
         ):
             events.connect(event_name, callback)
 
@@ -1427,8 +1431,53 @@ class Souldigger:
 
     def _server_login(self, msg) -> None:
 
+        if msg.success:
+            self.sync_following()
+
         if msg.success and config.sections["souldigger"]["public_interest"]:
             core.send_message_to_server(AddThingILike(self.PUBLIC_INTEREST))
+
+    # One list of people you follow #
+
+    def sync_following(self) -> None:
+        """The people you follow in the database (importing writes only there) also go to Nicotine+'s buddy
+        list, which gives the connection alerts and decides who isn't a stranger; and the other way round."""
+
+        if self.db is None or not self.db.is_open or core.buddies is None:
+            return
+
+        for username in self.db.get_following():
+            if username not in core.buddies.users:
+                core.buddies.add_buddy(username)
+
+            person = self.db.get_person(username)
+            notify = bool(person is not None and person["notify_status"])
+
+            if username in core.buddies.users and core.buddies.users[username].notify_status != notify:
+                core.buddies.set_buddy_notify(username, notify)
+
+        for username, buddy in list(core.buddies.users.items()):
+            self._buddy_added(username, buddy)
+
+    def _buddy_added(self, username, user_data=None) -> None:
+
+        if self.db is None or not self.db.is_open or not username:
+            return
+
+        person = self.db.get_person(username)
+
+        if person is None or not person["following"]:
+            self.db.follow(username, notify_status=bool(getattr(user_data, "notify_status", False)))
+
+    def _buddy_removed(self, username) -> None:
+
+        if self.db is None or not self.db.is_open or not username:
+            return
+
+        person = self.db.get_person(username)
+
+        if person is not None and person["following"]:
+            self.db.unfollow(username)
 
     # «Last seen» of the people you follow (D-491) #
 

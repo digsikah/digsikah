@@ -2726,10 +2726,10 @@ class MyShares:
         username = request["username"]
         person = database.get_person(username)
         is_following = person is not None and bool(person["following"])
-        relation = [_("You follow them") if is_following else _("You don't follow them")]
+        relation = [_("You follow them")] if is_following else []  # D-189: no «You don't follow them» label
 
         if core.souldigger.uses_souldigger(username):
-            relation.append(_("uses Souldigger"))
+            relation.append(_("uses Souldigger") if relation else _("Uses Souldigger"))
 
         self.request_library.show_user(username)
 
@@ -2744,7 +2744,9 @@ class MyShares:
             name_row.append(self._souldigger_mark())
 
         name_box.append(name_row)
-        name_box.append(_label(" · ".join(relation), css_classes=("dim-label",), wrap=True))
+
+        if relation:
+            name_box.append(_label(" · ".join(relation), css_classes=("dim-label",), wrap=True))
         header.append(name_box)
 
         buttons = [

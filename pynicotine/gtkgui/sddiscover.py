@@ -343,6 +343,9 @@ class DiscoverPage:
             button.connect("clicked", callback)
             self.person_buttons.append(button)
 
+            if callback == self.on_follow:
+                self.follow_button = button
+
         header.append(self.person_buttons)
         right.append(header)
 
@@ -894,6 +897,9 @@ class DiscoverPage:
         self.person_reason.set_visible(True)
         self.person_name.set_text(username)
 
+        from pynicotine.gtkgui.sdusers import show_follow_state  # pylint: disable=import-outside-toplevel
+        show_follow_state(self.follow_button, username)
+
         if username not in self.libraries and username not in self.requested:
             self.requested.add(username)
             core.userbrowse.request_user_shares(username)
@@ -1138,8 +1144,10 @@ class DiscoverPage:
         if not self.selected_username:
             return
 
-        from pynicotine.gtkgui.sdusers import follow  # pylint: disable=import-outside-toplevel
-        follow(self.selected_username)
+        from pynicotine.gtkgui.sdusers import show_follow_state  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdusers import toggle_follow  # pylint: disable=import-outside-toplevel
+        toggle_follow(self.selected_username)
+        show_follow_state(self.follow_button, self.selected_username)
 
     def on_message(self, *_args):
         if self.selected_username:

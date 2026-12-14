@@ -86,3 +86,40 @@ class SouldiggerComponentTest(TestCase):
         core.souldigger.user_seen_with_marker("laia_m")
         self.assertTrue(core.souldigger.uses_souldigger("laia_m"))
         self.assertFalse(core.souldigger.uses_souldigger("anna"))
+
+
+class OneFollowingListTest(TestCase):
+
+    def setUp(self):
+
+        self.temp_path = tempfile.mkdtemp()
+        config.set_data_folder(os.path.join(self.temp_path, "data"))
+        config.set_config_file(os.path.join(self.temp_path, "data", "config"))
+
+        core.init_components(enabled_components={"souldigger", "buddies", "users"})
+        config.load_config(isolated_mode=True)
+        config.sections["souldigger"]["backup_folder"] = os.path.join(self.temp_path, "Còpies")
+        config.sections["words"]["buddies"] = False  # no chat components here
+        events.emit("start")
+
+    def tearDown(self):
+        core.quit()
+        shutil.rmtree(self.temp_path)
+
+    def test_one_list_of_people_you_follow(self):
+        """Following is one list: the database and Nicotine+'s buddy list say the same."""
+
+        database = core.souldigger.db
+
+        # Imported people are only in the database: after logging in they also get the alerts
+        database.follow("laia_m", notify_status=True)
+        core.souldigger.sync_following()  # what logging in does
+        self.assertIn("laia_m", core.buddies.users)
+        self.assertTrue(core.buddies.users["laia_m"].notify_status)
+
+        # /add and /rem (only the buddy list) reach the database too
+        core.buddies.add_buddy("pau")
+        self.assertTrue(database.get_person("pau")["following"])
+
+        core.buddies.remove_buddy("laia_m")
+        self.assertFalse(database.get_person("laia_m")["following"])

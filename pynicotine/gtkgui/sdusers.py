@@ -78,6 +78,36 @@ def unfollow(username):
         core.buddies.remove_buddy(username)
 
 
+def toggle_follow(username):
+    """The «Follow» / «Following» button does the same everywhere: follow, or stop following."""
+
+    if is_following(username):
+        unfollow(username)
+    else:
+        follow(username)
+
+
+def show_follow_state(button, username):
+    """The button shows if you follow them, as on their profile: «Following» (click to stop) or «Follow».
+    The button's child is a box with an icon and a label."""
+
+    child = button.get_child()
+    icon = child.get_first_child() if child is not None else None
+    label = icon.get_next_sibling() if icon is not None else None
+
+    if icon is None or label is None:
+        return
+
+    if is_following(username):
+        icon.set_from_icon_name("sd-person-symbolic")
+        label.set_text(_("Following"))
+        button.set_tooltip_text(_("Click to stop following them"))
+    else:
+        icon.set_from_icon_name("sd-person-add-symbolic")
+        label.set_text(_("Follow"))
+        button.set_tooltip_text(None)
+
+
 class _Column(Gtk.Widget):
     """A column of the list with the same width in every row and in the header, so they stay aligned (PC
     review V6). D-549: the columns don't grow with the window any more; in a narrow one they give up width

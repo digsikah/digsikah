@@ -426,14 +426,16 @@ def _get_who_sends():
     if not section["remotedownloads"]:
         return "nobody"
 
-    return {1: "following", 2: "following", 3: "groups", 4: "everyone"}.get(section["uploadallowed"], "groups")
+    # D-260: only the people in your groups (2 and 3, the old buddies options, mean this too). Following
+    # someone doesn't allow it, and «everyone» (1) is always refused, so they aren't offered
+    return "groups" if section["uploadallowed"] in {2, 3} else "nobody"
 
 
 def _set_who_sends(value):
 
     section = config.sections["transfers"]
     section["remotedownloads"] = (value != "nobody")
-    section["uploadallowed"] = {"following": 2, "groups": 3, "everyone": 4}.get(value, section["uploadallowed"])
+    section["uploadallowed"] = 3
 
 
 def _get_notification_kind(kind):
@@ -934,8 +936,7 @@ class SouldiggerSettings:
             Row("choice", _("Who can send you folders"),
                 _("When someone sends you something you didn't ask for. Never people you've banned"),
                 get=_get_who_sends, set=_set_who_sends,
-                options=[("nobody", _("Nobody")), ("following", _("People I follow")),
-                         ("groups", _("People in my groups")), ("everyone", _("Everyone"))]),
+                options=[("nobody", _("Nobody")), ("groups", _("People in my groups"))]),
             Row("switch", _("Accept invitations to private rooms"), "", "server", "private_chatrooms",
                 apply=lambda: self.application.room_list.toggle_room_invitations(
                     config.sections["server"]["private_chatrooms"]))
