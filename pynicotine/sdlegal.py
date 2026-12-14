@@ -44,7 +44,7 @@ def get_third_party():
         ("Fluent UI System Icons", _("Icons"), "MIT", "© 2020 Microsoft Corporation",
          "https://github.com/microsoft/fluentui-system-icons"),
         ("FlagKit", _("Country flags"), "MIT", "© 2016 Bowtie AB", "https://github.com/madebybowtie/FlagKit"),
-        # D-651: the emoji font of Windows has no country flags. The flags are Twemoji art (CC BY 4.0); the font
+        # D-654: the emoji font of Windows has no country flags. The flags are Twemoji art (CC BY 4.0); the font
         # that holds them, by TalkJS, is MIT, and we renamed it and gave each flag an outline (no change in the art)
         ("Twemoji Country Flags", _("Country flags in emojis"), "CC-BY-4.0",
          "© Twitter, Inc and other contributors (art), © 2022 TalkJS (font)",

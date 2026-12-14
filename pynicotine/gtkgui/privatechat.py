@@ -517,7 +517,7 @@ class PrivateChat:
         # D-520: «Online now · Spain», the country from their address (D-507)
         country_code = core.users.countries.get(self.username)
         country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
-        country = format_country(country_code, country)  # D-652: «🇸🇦 Saudi Arabia»
+        country = format_country(country_code, country)  # D-655: «🇸🇦 Saudi Arabia»
 
         if country and core.users.login_status != UserStatus.OFFLINE:
             text = f"{text} · {country}"
