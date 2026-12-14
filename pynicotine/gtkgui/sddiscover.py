@@ -306,7 +306,7 @@ class DiscoverPage:
         # D-550: the title says what the list really has; the long explanation goes to an ⓘ beside it
         title_row = Gtk.Box(spacing=6, margin_start=12, margin_end=12, margin_top=12, margin_bottom=8)
         self.people_title = Gtk.Label(label=_("People with similar tastes"), xalign=0)
-        add_css_class(self.people_title, "sd-profile-card-title")
+        add_css_class(self.people_title, "sd-box-title")
         title_row.append(self.people_title)
         info = Gtk.Image(
             icon_name="sd-info-symbolic", valign=Gtk.Align.CENTER,
@@ -338,7 +338,7 @@ class DiscoverPage:
         header = Gtk.Box(spacing=8, margin_start=12, margin_end=12, margin_top=12)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
         self.person_name = Gtk.Label(xalign=0)
-        add_css_class(self.person_name, "sd-profile-card-title")
+        add_css_class(self.person_name, "sd-box-title")
         self.person_reason = Gtk.Label(xalign=0, wrap=True)
         add_css_class(self.person_reason, "sd-t2")
         texts.append(self.person_name)

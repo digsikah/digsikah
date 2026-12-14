@@ -165,6 +165,14 @@ window {
     font-size: var(--sd-fs-body);
     color: var(--sd-t0);
 }
+/* Repàs de jerarquia (14-12): els menús i bombolles flotants (popover) no hereten la lletra de la finestra i
+   sortien a la mida de GTK (10 pt = 13,3 px), fora de la rampa i sense seguir Configuració › Aspecte. Ara fan
+   la mida de la finestra principal (Llista, 12), com el menú «···»; la visita guiada, a Body (14) */
+popover {
+    font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    font-size: var(--sd-fs-list);
+}
+popover.sd-tour-popover { font-size: var(--sd-fs-body); }
 
 /* Rampa de tipus (D-533). Els noms són els de la rampa de Windows 11 (Fluent «Type ramp»), més la mida
    densa «Llista» de Souldigger. Per a text nou, fes servir aquestes classes o una de les variables
@@ -198,6 +206,12 @@ window {
 
 /* Els títols de libadwaita entren a l'escala (res de 700) */
 .title-1, .title-2, .title-3, .title-4, .heading { font-weight: 600; }
+/* El títol de la barra dels diàlegs (Importa, Esborra les meves dades, Informa d'un error) era 14 px en negreta 700
+   de GTK: ara com el nom de la finestra principal (12 seminegreta) */
+headerbar .title { font-size: var(--sd-fs-list); font-weight: 600; }
+/* Títol d'una caixa (la capçalera de 48 px de D-625): Body Strong (14 seminegreta), com el nom de la conversa i el
+   de la sala (D-540). Abans, Descobreix, Historial i «A la sala» el tenien a 12, com un títol de targeta */
+label.sd-box-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 
 /* ===== 3. BOTONS (D-123, D-188, D-194, D-200, fitxa W-Components) ===== */
 
@@ -1844,7 +1858,8 @@ label.sd-profile-picture-empty {
 button.sd-profile-picture-button { min-width: 32px; min-height: 32px; padding: 0; border-radius: 4px; background-color: color-mix(in srgb, var(--sd-win) 85%, transparent); }
 /* D-534, D-539: les pàgines amb ← i ruta (el teu perfil, el perfil d'un altre usuari) tenen el títol a Title (28),
    com Configuració i Ajuda i com totes les pàgines de Windows i PowerToys; el nom, a dins, a Subtitle (20) */
-button.sd-person-crumb { padding: 0 8px; min-height: 32px; font-size: var(--sd-fs-title); font-weight: 400; color: var(--sd-t2); }
+/* El pas anterior de la ruta, gris però amb el mateix pes que el títol, com la ruta de la Configuració de Windows */
+button.sd-person-crumb { padding: 0 8px; min-height: 32px; font-size: var(--sd-fs-title); font-weight: 600; color: var(--sd-t2); }
 button.sd-person-crumb:hover { color: var(--sd-t0); }
 label.sd-person-title { font-size: var(--sd-fs-title); font-weight: 600; color: var(--sd-t00); margin-left: 8px; }
 /* D-509: el títol del tauler i el primer pas de la ruta, a ras de les targetes de sota (sense ← al davant) */
@@ -2507,6 +2522,8 @@ label.sd-chat-group { margin: 12px 16px 4px 16px; font-size: var(--sd-fs-list); 
 list.sd-inbox-list > row { min-height: 60px; padding: 8px 12px; }
 list.sd-inbox-list > row > box { border-spacing: 12px; }
 list.sd-inbox-list label.sd-inbox-name { font-size: var(--sd-fs-body); color: var(--sd-t00); }
+/* Mateixa peça, mateixa lletra: les files de persona de dues línies amb avatar (Descobreix) com les de Missatges */
+list.sd-discover-people label.sd-person-name { font-size: var(--sd-fs-body); color: var(--sd-t00); }
 list.sd-inbox-list > row.sd-unread label { font-weight: normal; }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-name { font-weight: 600; }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-preview { color: var(--sd-t0); }

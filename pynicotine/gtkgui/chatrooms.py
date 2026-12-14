@@ -1385,7 +1385,8 @@ class ChatRoom:
         files_label = Gtk.Label(label=_("Files"), hexpand=True, xalign=1)
         add_css_class(files_label, "sd-t2")
         self.users_description_label.get_parent().insert_child_after(files_label, self.users_description_label)
-        add_css_class(self.users_description_label, "sd-t2")
+        # Box title, as the room's name in the header beside it (repàs de jerarquia, 14-12)
+        add_css_class(self.users_description_label, "sd-box-title")
 
         if not self.is_global:
             self._sd_add_people_filter()

@@ -1500,7 +1500,7 @@ class OwnProfileView:
 
         header = Gtk.Box(spacing=12, margin_start=16, margin_end=12, margin_top=8, margin_bottom=8)
         header.append(_label(_("All Uploads") if is_up else _("All Downloads"),
-                             css_classes=("sd-profile-card-title",), hexpand=True))
+                             css_classes=("sd-box-title",), hexpand=True))
         search_entry = Gtk.SearchEntry(placeholder_text=_("Filter by user or file"), text=self.history_filter)
         add_css_class(search_entry, "sd-panel-search")
         search_entry.set_size_request(240, -1)

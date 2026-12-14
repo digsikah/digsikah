@@ -151,7 +151,7 @@ class ActivityBell:
             add_css_class(icon, "sd-t3")
             empty.append(icon)
             empty_title = Gtk.Label(label=_("Nothing new"), justify=Gtk.Justification.CENTER)
-            add_css_class(empty_title, "sd-strong")
+            add_css_class(empty_title, "sd-body-strong")  # as every empty screen's title
             empty.append(empty_title)
             empty_text = Gtk.Label(label=_("Here you'll see requests, found wishes, finished albums and messages "
                                            "from while you were away, for 30 days."),
