@@ -1367,14 +1367,16 @@ class NetworkThread(Thread):
 
                 # Soulseek client major version
                 # NS and SoulseekQt use 157, Soulseek.NET and slskd use 170
-                # We use our reserved major version number for Nicotine+
-                major_version=160,
+                # 160 is reserved for Nicotine+, so Souldigger uses 177, the
+                # number for experimental clients, until it gets its own (D-576)
+                major_version=177,
 
                 # Soulseek client minor version
                 # 17 stands for 157 ns 13c, 19 for 157 ns 13e
                 # SoulseekQt seems to go higher than this
                 # Nicotine+ increments the number for new network capabilities
                 # 1 was >=2.2.1, 2 was >=3.3.0, 3 since >=3.4.0
+                # We keep 3: we have the same capabilities as Nicotine+ 3.4.0
                 minor_version=3
             )
         )
