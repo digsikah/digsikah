@@ -15,6 +15,7 @@ import time
 from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine import sdsafety
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
@@ -512,9 +513,42 @@ class Downloads(Transfers):
 
     def on_open_file(self, *_args):
 
+        programs = []
+
         for transfer in self.selected_transfers:
             file_path = core.downloads.get_current_download_file_path(transfer)
+
+            if sdsafety.is_program(file_path):
+                # Security review (D-619): a program from Soulseek is never run from here
+                programs.append(file_path)
+                continue
+
             open_file_path(file_path)
+
+        if programs:
+            self._sd_refuse_programs(programs)
+
+    def _sd_refuse_programs(self, file_paths):
+        """«song.mp3.exe» is a program, not a song: say so, and offer its folder, where Windows warns before
+        it runs it (the download carries the mark of the web)."""
+
+        from pynicotine.gtkgui.widgets.dialogs import MessageDialog  # pylint: disable=import-outside-toplevel
+
+        basename = os.path.basename(file_paths[0])
+
+        def on_response(_dialog, response_id, _data):
+            if response_id == "folder":
+                open_folder_path(os.path.dirname(file_paths[0]))
+
+        MessageDialog(
+            application=self.window.application,
+            title=_("Souldigger doesn't open programs"),
+            message=_("“%(file)s” is a program (.%(extension)s), not music. Programs shared on Soulseek can "
+                      "carry viruses, so Souldigger doesn't run them. If you trust it, open it from its "
+                      "folder.") % {"file": basename, "extension": sdsafety.get_extension(basename)},
+            buttons=[("cancel", _("Close")), ("folder", _("Open folder"))],
+            callback=on_response
+        ).present()
 
     def on_browse_folder(self, *_args):
 

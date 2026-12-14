@@ -16,6 +16,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine import sdsafety
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets import clipboard
@@ -608,6 +609,8 @@ class BubbleChatView:
             add_css_class(automatic_label, "sd-bubble-automatic")
             bubble.append(automatic_label)
 
+        # Security review (D-619): a label with a whole book in it hangs the window
+        text = sdsafety.limit_text(text, sdsafety.MAX_SHOWN_MESSAGE)
         text_label = self._create_label(text, markup=self._get_markup(text, message_type))
         text_label.connect("activate-link", self.on_activate_link)
         add_css_class(text_label, "sd-bubble-text")

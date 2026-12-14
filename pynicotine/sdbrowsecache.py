@@ -4,6 +4,7 @@
 """The last list of shared files of each person you browse, kept for 30 days, so Browse still shows it when
 they're offline or can't be reached (D-114). It lives in the data folder, so «Delete my data» takes it too."""
 
+import hashlib
 import os
 import time
 
@@ -19,8 +20,15 @@ def get_folder():
     return os.path.join(config.data_folder_path, "browse-cache")
 
 
+def _get_file_name(username):
+    """Security review (D-619): not the username itself. On Windows «Laia» and «laia» are the same file name,
+    and «laia.» or «laia?» become «laia» too, so another user could replace the saved list of someone you
+    browse. The hash is different for each username."""
+    return hashlib.sha256(username.encode("utf-8", "replace")).hexdigest()
+
+
 def get_path(username):
-    return safe_path_join(get_folder(), username)
+    return safe_path_join(get_folder(), _get_file_name(username))
 
 
 def get_saved_time(username):
@@ -40,7 +48,7 @@ def get_saved_time(username):
 
 def _get_count_path(username):
     # Beside the lists, in a folder of their own, so a username can't clash with them
-    return safe_path_join(os.path.join(get_folder(), "counts"), username)
+    return safe_path_join(os.path.join(get_folder(), "counts"), _get_file_name(username))
 
 
 def save_num_files(username, num_files):

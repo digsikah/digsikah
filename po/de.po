@@ -19846,3 +19846,18 @@ msgstr "Standardmäßig kann bei dir nichts herunterladen, wer weniger als %(min
 
 msgid "Anyone can download from you, as in Soulseek. You can ask for a minimum of shared files in Settings › Shared folders."
 msgstr "Jeder kann bei dir herunterladen, wie bei Soulseek. Unter Einstellungen › Freigegebene Ordner kannst du ein Minimum an geteilten Dateien verlangen."
+
+#: Souldigger security review (D-619)
+#, python-format
+msgid "Souldigger only opens web, email and slsk:// links: %s"
+msgstr "Souldigger öffnet nur Web-, E-Mail- und slsk://-Links: %s"
+
+msgid "Souldigger doesn't open programs"
+msgstr "Souldigger öffnet keine Programme"
+
+#, python-format
+msgid "“%(file)s” is a program (.%(extension)s), not music. Programs shared on Soulseek can carry viruses, so Souldigger doesn't run them. If you trust it, open it from its folder."
+msgstr "„%(file)s“ ist ein Programm (.%(extension)s), keine Musik. Auf Soulseek geteilte Programme können Viren enthalten, deshalb startet Souldigger sie nicht. Wenn du ihm vertraust, öffne es aus seinem Ordner."
+
+msgid "This add-on wasn't made with this version of Souldigger, or it was changed on the way. Install it from Settings › Tools › Add-ons"
+msgstr "Diese Erweiterung wurde nicht mit dieser Version von Souldigger erstellt oder unterwegs verändert. Installiere sie über Einstellungen › Werkzeuge › Erweiterungen"

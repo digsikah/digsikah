@@ -24,6 +24,7 @@ version. When Souldigger is updated, it's downloaded again on its own. It can
 also be installed from a file (for tests, before there are releases).
 """
 
+import hashlib
 import json
 import os
 import shutil
@@ -41,6 +42,11 @@ from pynicotine.utils import encode_path
 REPOSITORY = "kenjii91/nicotine-plus"
 MAX_DOWNLOAD_SIZE = 200 * 1024 * 1024
 MAX_UNCOMPRESSED_SIZE = 600 * 1024 * 1024
+
+# Security review (D-619): the build writes, beside Souldigger.exe, the SHA-256 of each add-on it makes
+# (build-aux/windows/addon.py). An add-on runs inside the program, so only the one made with this same
+# build is installed: one that was changed on the way, or a zip someone sent you in a chat, is refused
+HASHES_FILE_NAME = "addons.sha256.json"
 
 STATE_NOT_INSTALLED = "not_installed"
 STATE_INSTALLED = "installed"
@@ -108,14 +114,51 @@ def _read_info(zip_file):
     return info
 
 
+def get_expected_hashes(folder_path=None):
+    """{add-on id: SHA-256} of the add-ons made with this build, or {} when running from the source code."""
+
+    if folder_path is None:
+        if not getattr(sys, "frozen", False):
+            return {}
+
+        folder_path = os.path.dirname(sys.executable)
+
+    try:
+        with open(encode_path(os.path.join(folder_path, HASHES_FILE_NAME)), encoding="utf-8") as hashes_file:
+            hashes = json.load(hashes_file)
+
+    except (OSError, ValueError):
+        return {}
+
+    if not isinstance(hashes, dict):
+        return {}
+
+    return {addon_id: value.lower() for addon_id, value in hashes.items() if isinstance(value, str)}
+
+
+def _get_file_hash(file_handle):
+
+    digest = hashlib.sha256()
+
+    for chunk in iter(lambda: file_handle.read(1024 * 1024), b""):
+        digest.update(chunk)
+
+    file_handle.seek(0)
+    return digest.hexdigest()
+
+
 def _open_addon_zip(file_path, stack):
-    """The add-on's zip. What GitHub Actions gives you is a zip with the add-on's zip inside: that works too."""
+    """The add-on's zip, and its SHA-256. What GitHub Actions gives you is a zip with the add-on's zip
+    inside: that works too (the hash is then the inner zip's)."""
+
+    with open(encode_path(file_path) if isinstance(file_path, str) else file_path, "rb") as outer_file:
+        outer_hash = _get_file_hash(outer_file)
 
     zip_file = stack.enter(zipfile.ZipFile(file_path))
     names = zip_file.namelist()
 
     if "addon.json" in names:
-        return zip_file
+        return zip_file, outer_hash
 
     inner_zips = [name for name in names if name.lower().endswith(".zip") and "/" not in name]
 
@@ -124,10 +167,11 @@ def _open_addon_zip(file_path, stack):
         inner_copy = stack.enter(tempfile.TemporaryFile())
         shutil.copyfileobj(inner_file, inner_copy)
         inner_copy.seek(0)
+        inner_hash = _get_file_hash(inner_copy)
         inner_zip = stack.enter(zipfile.ZipFile(inner_copy))
 
         if "addon.json" in inner_zip.namelist():
-            return inner_zip
+            return inner_zip, inner_hash
 
     raise AddonError(_("This file is not a Souldigger add-on"))
 
@@ -151,11 +195,12 @@ class _Stack:
 
 
 class Addons:
-    __slots__ = ("folder_path", "_working", "_activated", "_last_error")
+    __slots__ = ("folder_path", "hashes_folder_path", "_working", "_activated", "_last_error")
 
-    def __init__(self, folder_path=None):
+    def __init__(self, folder_path=None, hashes_folder_path=None):
 
         self.folder_path = folder_path or os.path.join(config.data_folder_path, "addons")
+        self.hashes_folder_path = hashes_folder_path   # None: beside Souldigger.exe (tests give another one)
         self._working = set()
         self._activated = set()
         self._last_error = {}
@@ -286,9 +331,15 @@ class Addons:
         stack = _Stack()
 
         try:
-            zip_file = _open_addon_zip(file_path, stack)
+            zip_file, file_hash = _open_addon_zip(file_path, stack)
             info = _read_info(zip_file)
             addon_id = info["id"]
+            expected_hash = get_expected_hashes(self.hashes_folder_path).get(addon_id)
+
+            if expected_hash and file_hash != expected_hash:
+                log.add_debug("Add-on %s refused: SHA-256 %s, expected %s", (addon_id, file_hash, expected_hash))
+                raise AddonError(_("This add-on wasn't made with this version of Souldigger, or it was changed "
+                                   "on the way. Install it from Settings › Tools › Add-ons"))
 
             if info.get("platform") and info["platform"] != sys.platform:
                 raise AddonError(_("This add-on is for another system"))

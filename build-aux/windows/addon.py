@@ -17,6 +17,7 @@ has what pynicotine/sdaddons.py expects:
   (D-575, made by third_party_notices.py --addon)
 """
 
+import hashlib
 import json
 import os
 import re
@@ -245,6 +246,22 @@ def main():
                 zip_file.write(file_path, os.path.relpath(file_path, STAGING_PATH).replace(os.sep, "/"))
 
     print(f"Add-on: {zip_path} ({os.path.getsize(zip_path) // (1024 * 1024)} MB)")
+
+    # Security review (D-619): its SHA-256 goes beside Souldigger.exe (before the installer and the portable
+    # zip are made), and the program only installs this same zip (HASHES_FILE_NAME in pynicotine/sdaddons.py)
+    with open(zip_path, "rb") as zip_file:
+        zip_hash = hashlib.sha256(zip_file.read()).hexdigest()
+
+    package_path = os.path.join(BUILD_PATH, "package", pynicotine.__application_name__)
+    hashes_path = os.path.join(package_path, "addons.sha256.json")
+
+    if not os.path.isdir(package_path):
+        raise RuntimeError(f"The frozen program isn't in {package_path}: freeze it before making the add-on")
+
+    with open(hashes_path, "w", encoding="utf-8") as hashes_file:
+        json.dump({ADDON_ID: zip_hash}, hashes_file, indent=2)
+
+    print(f"SHA-256: {zip_hash} (in {hashes_path})")
 
 
 if __name__ == "__main__":
