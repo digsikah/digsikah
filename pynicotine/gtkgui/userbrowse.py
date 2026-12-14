@@ -104,6 +104,7 @@ class UserBrowses(IconNotebook):
         for event_name, callback in (
             ("quit", self.quit),
             ("server-disconnect", self.server_disconnect),
+            ("server-login", self.server_login),
             ("shared-file-list-failed", self.shared_file_list_failed),
             ("shared-file-list-progress", self.shared_file_list_progress),
             ("shared-file-list-response", self.shared_file_list),
@@ -738,6 +739,22 @@ class UserBrowses(IconNotebook):
         for username, page in self.pages.items():
             self.set_user_status(page.container, username, UserStatus.OFFLINE)
 
+            if page.refreshing and username != config.sections["server"]["login"]:
+                # The answer won't come now: «Reconnecting…» instead of waiting for ever
+                page.shared_file_list_failed()
+
+    def server_login(self, msg):
+
+        if not msg.success:
+            return
+
+        for page in self.pages.values():
+            if page.sd_retry_on_login:
+                page.sd_retry_on_login = False
+                page.sd_retrying = True
+                page.on_refresh()
+                page.sd_retrying = False
+
 
 class UserBrowse:  # pylint: disable=too-many-public-methods
 
@@ -771,6 +788,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.username = username
         self.indeterminate_progress = False
         self.refreshing = False
+        self.sd_retry_on_login = self.sd_retrying = False
         self.local_permission_level = None
         self.queued_path = None
         self.save_button_timer_id = None
@@ -1547,9 +1565,34 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         retry_enabled = True
 
+        if disk_error is None and self.sd_page_stack is not None and core.users.login_status == UserStatus.OFFLINE:
+            # It's you who isn't connected, not them: say so, and ask again on your own when you connect
+            self.sd_retry_on_login = True
+
+            if self.folder_tree_view.is_empty():
+                from pynicotine.gtkgui.sdstatus import describe_connection  # pylint: disable=import-outside-toplevel
+
+                self.sd_state.show_empty(describe_connection(self.window),
+                                         _("Their folders will be asked for as soon as you're connected."),
+                                         icon_name="sd-globe-symbolic")
+                self.sd_page_stack.set_visible_child_name("state")
+
+            self.set_finished()
+            return
+
         if disk_error is not None:
             error_message = _("Failed to load shares from disk: %(error)s") % {"error": disk_error}
             retry_enabled = False
+
+        elif self.sd_page_stack is not None and self.folder_tree_view.is_empty():
+            # D-556: the same plain words as «Why isn't it downloading?»
+            from pynicotine.gtkgui.sdstatus import describe_unreachable  # pylint: disable=import-outside-toplevel
+
+            title, error_message = describe_unreachable(self.username, is_offline)
+            self.sd_state.show_error(title, error_message, retry_callback=self.on_refresh)
+            self.sd_page_stack.set_visible_child_name("state")
+            self.set_finished()
+            return
 
         elif is_offline:
             error_message = _("Cannot request information from the user, since they are offline")
@@ -1606,6 +1649,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_state.show_waiting(_("Asking for %s's list…") % self.username,
                                        _("A long list can take a minute."), skeleton=True)
             self.sd_page_stack.set_visible_child_name("state")
+            # The grey rows already say it's on its way: not the bar too
+            self.progress_bar.get_parent().set_reveal_child(False)
         else:
             self.progress_bar.get_parent().set_reveal_child(True)
 
@@ -2972,7 +3017,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             core.userbrowse.browse_local_shares(
                 path=file_path, permission_level=self.local_permission_level, new_request=True)
         else:
-            core.userbrowse.browse_user(self.username, path=file_path, new_request=True)
+            # Asked again from a chat's card, or on its own when you connect: stay where you are
+            switch_page = self.sd_folders_lent_to is None and not self.sd_retrying
+            core.userbrowse.browse_user(self.username, path=file_path, new_request=True, switch_page=switch_page)
 
     def on_focus(self):
 

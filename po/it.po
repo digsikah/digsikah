@@ -18912,3 +18912,48 @@ msgstr "Non contiene file né cartelle."
 #: souldigger
 msgid "Searches go to the other users, so they need a connection. This one goes out when you connect."
 msgstr "Le ricerche vanno agli altri utenti, quindi serve la connessione. Questa partirà quando ti connetti."
+#, python-format
+msgid "%s isn't connected"
+msgstr "%s non è connesso"
+
+msgid "Try again when they're back: their dot turns green when they connect."
+msgstr "Riprova quando torna: il suo pallino diventa verde quando si connette."
+
+#, python-format
+msgid "%s isn't answering"
+msgstr "%s non risponde"
+
+msgid "Their port may be closed, or they may have just left. Try again in a while."
+msgstr "Forse ha la porta chiusa, o se n'è appena andato. Riprova tra un po'."
+
+msgid "Their folders will be asked for as soon as you're connected."
+msgstr "Le sue cartelle verranno richieste appena ti connetti."
+
+msgid "You were removed from this private room, or it was closed. You can close its tab."
+msgstr "Sei stato rimosso da questo canale privato, oppure è stato chiuso. Puoi chiuderne la scheda."
+
+msgid "You're no longer a member"
+msgstr "Non sei più membro"
+
+msgid "You'll be back in the room as soon as you're connected."
+msgstr "Tornerai nel canale appena ti connetti."
+
+msgid "Joining the room…"
+msgstr "Ingresso nel canale…"
+
+msgid "You're no longer a member of this private room"
+msgstr "Non sei più membro di questo canale privato"
+
+#, python-format
+msgid "Disconnected at %s: what's said meanwhile won't reach you"
+msgstr "Disconnesso alle %s: quello che si dice nel frattempo non ti arriverà"
+
+#, python-format
+msgid "Back in the room at %s"
+msgstr "Di nuovo nel canale alle %s"
+
+msgid "The rooms open now show up when you're connected. You can already pick one of yours: you'll be in as soon as you connect."
+msgstr "I canali aperti ora compaiono quando sei connesso. Puoi già sceglierne uno dei tuoi: ci entrerai appena ti connetti."
+
+msgid "The rooms open now show up when you're connected."
+msgstr "I canali aperti ora compaiono quando sei connesso."

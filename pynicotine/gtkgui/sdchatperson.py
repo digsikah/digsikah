@@ -271,9 +271,8 @@ class ChatPersonPane:
 
         country_code = core.users.countries.get(username)
         country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
-        parts = [part for part in (
-            country,
-            {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))) if part]
+        from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
+        parts = [part for part in (country, describe_person_status(status, self.window)) if part]
 
         watched_user = core.users.watched.get(username)
         stats = watched_user.stats if watched_user is not None else None

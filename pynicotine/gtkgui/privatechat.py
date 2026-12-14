@@ -321,6 +321,9 @@ class PrivateChats(IconNotebook):
         self.message_entry.set_sensitive(True)
 
         for tab in self.pages.values():
+            tab.update_sd_status()
+
+        for tab in self.pages.values():
             if tab.container == page:
                 tab.on_focus()
                 break
@@ -491,16 +494,15 @@ class PrivateChat:
         if status is None:
             status = core.users.statuses.get(self.username, UserStatus.OFFLINE)
 
-        text = {
-            UserStatus.ONLINE: _("Online now"),
-            UserStatus.AWAY: _("Away")
-        }.get(status, _("Offline"))
+        # While you're not connected, «Reconnecting…» instead of a status nobody knows
+        from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
+        text = describe_person_status(status, self.window)
 
         # D-520: «Online now · Spain», the country from their address (D-507)
         country_code = core.users.countries.get(self.username)
         country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
 
-        if country:
+        if country and core.users.login_status != UserStatus.OFFLINE:
             text = f"{text} · {country}"
 
         self.sd_status_label.set_text(text)
@@ -509,6 +511,8 @@ class PrivateChat:
     def server_disconnect(self):
         self.offline_message = False
         self.chat_view.update_user_tags()
+        # The strip at the top updates it again once it knows «Reconnecting…» or «You're not connected»
+        self.update_sd_status()
 
     def clear(self):
         self.chat_view.clear()

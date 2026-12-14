@@ -278,9 +278,12 @@ class PersonProfileView:
         name_row.append(dot)
         left.append(name_row)
 
-        status_text = {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
+        # While you're not connected, «Reconnecting…» instead of a status nobody knows
+        from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
+        status_text = describe_person_status(status, getattr(users_view, "window", None))
 
-        if status == UserStatus.OFFLINE and core.souldigger is not None:
+        if (status == UserStatus.OFFLINE and core.souldigger is not None
+                and core.users.login_status != UserStatus.OFFLINE):
             # D-491: only what this program saw, for the people you follow
             last_seen = core.souldigger.get_last_seen(username)
 
