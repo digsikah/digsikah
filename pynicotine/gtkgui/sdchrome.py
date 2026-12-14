@@ -928,12 +928,9 @@ class SouldiggerChrome:
         self.window.application.add_action(theme_action)
         self.theme_menu_section = Gio.Menu()
 
-        # D-637 (Víctor, card 14-12): a «?» button instead of the ··· menu. Once the theme left it (D-559),
-        # it only had Help, About (also in Settings and Help) and Quit (✕, Ctrl+Q, the tray icon)
-        self.help_button = Gtk.Button(icon_name="sd-fl-book-question-mark-symbolic",
-                                      tooltip_text=with_shortcut(_("Help"), "F1"))
-        self.help_button.set_action_name("app.keyboard-shortcuts")
-        add_css_class(self.help_button, "sd-icon-button")
+        # D-637: no ··· menu (it only had Help, About and Quit) and, after trying it, no «?» button either
+        # (Víctor, 14-12: «ja se sap que això està a Config, i deixem la barra més neta»). Help: F1, Settings ›
+        # About › Help and keyboard shortcuts, and the command palette
 
         # The downloads folder in one click, as in SoulseekQt (D-311)
         self.downloads_folder_button = Gtk.Button(icon_name="sd-folder-open-symbolic",
@@ -948,7 +945,6 @@ class SouldiggerChrome:
         end_box.append(self.bell.button)
 
         # The theme button isn't in the bar any more (D-470); it stays as the state the command palette reads
-        end_box.append(self.help_button)
         add_css_class(settings_button, "sd-icon-button")
         end_box.append(settings_button)
 
