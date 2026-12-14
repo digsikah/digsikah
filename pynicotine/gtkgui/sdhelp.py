@@ -1,11 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the basic help, F1 (D-153, D-160, D-272; mockup W-Estats › Ajuda).
+"""Souldigger: the help, F1 (D-153, D-160, D-272; mockup W-Estats › Ajuda).
 
-The v1 has the topics people new to Soulseek need first. The rest of the
-mockup (formats, bitrate, fake FLACs, tags, supporting artists, glossary)
-can come later.
+The topics of the mockup, brought up to date with the structure frozen at
+D-595 (D-617).
 """
 
 from gi.repository import GLib
@@ -114,8 +113,9 @@ def get_topics():
              _("Once a day, we look at the folders of each user you follow, to show you what's new. They may see "
                "that you looked, as when you open their folders yourself.")),
             (_("Your tastes in Discover"),
-             _("When you open Discover, the artists you share most become your Soulseek “Likes”, which everyone "
-               "can see. You can remove them, and they don't come back."))
+             _("When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can "
+               "see, and they change when your folders change. The ones you add yourself stay. You can remove "
+               "them, and they don't come back."))
         ]),
         (_("Other connections: few, and out in the open"), [
             (_("New versions"),
@@ -163,6 +163,10 @@ def get_topics():
             (_("Locks and trades"),
              _("Locked items can be seen but not downloaded. Ask for access with a message and, if you like, offer a "
                "trade.")),
+            (_("If a download doesn't start"),
+             _("Right-click it in Transfers and choose “Why isn't it downloading?”: it tells you the reason in plain "
+               "words. With “Find another source” you see the other users who have the same album, with the same "
+               "quality or better, and you switch with one click. It never changes on its own.")),
             (_("Chat rooms"),
              _("While you're in a room you'll get all its messages, even if you're looking at something else. When "
                "you leave it, you'll stop getting them. To leave, right-click the room in the list on the left, or "
@@ -215,6 +219,9 @@ def get_topics():
              ("stereolab -live", _("Leave a word out: a hyphen in front of the word you don't want.")),
              ("*lab", _("Part of a word: put an asterisk in front and it also finds words that contain it, like "
                         "“Stereolab”.")),
+             (_("The same album from several users"),
+              _("It shows up in a single row, with how many users have it and who will give it to you first. Open "
+                "the row to choose a user. You can turn it off in Settings › Search.")),
              (_("They can be combined"),
               _('For example: "tender buttons" -live. The Soulseek network only understands separate words '
                 "and the hyphen; Souldigger does the exact phrase by filtering the results."))
@@ -306,8 +313,9 @@ def get_topics():
                  (_("Audacity"), _("The free audio editor also has a spectrogram view.")),
                  (_("Fakin' The Funk?"), _("Paid. It analyzes whole folders and marks the suspicious files.")),
                  (_("Souldigger"),
-                  _("It runs this check automatically when each download finishes, if it's turned on in Settings › "
-                    "Downloads."))
+                  _("With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically "
+                    "when each download finishes, if “Check the files when they finish” is on in Settings › "
+                    "Downloads. Without the add-on, it only checks that no file is cut off."))
              ])
          ]),
         ("tags", _("Tags and covers"),
@@ -345,7 +353,10 @@ def get_topics():
                 "and it's on by default.")),
              (_("If it doesn't work"),
               _("You have to open the port manually in the router settings (“port forwarding”). The number is in "
-                "Settings › Connection. There you can also check if it's open."))
+                "Settings › Connection. There you can also check if it's open.")),
+             (_("If another program is using the port"),
+              _("If another Soulseek program is open with the same port, Souldigger tells you in the strip at the "
+                "top and connects through the next free port."))
          ])]),  # noqa: E122
         ("privacy", _("Privacy and data"),
          _("Souldigger doesn't collect anything about you: no usage statistics, no ads, no account with us. "
@@ -373,10 +384,11 @@ def get_topics():
             ("F1", _("This help")),
             ("Ctrl+,", _("Settings")),
             ("Ctrl+Shift+P", _("Command palette: type what you want to do")),
-            ("Ctrl+1–6", _("Go to a tab at the top, in the order you see them")),
+            ("Ctrl+1–5", _("Go to a tab at the top, in the order you see them")),
             ("Alt+←", _("Back to where you were (also Esc and the mouse's back button)")),
             ("Alt+→", _("Forward again, after going back (also the mouse's forward button)")),
             ("Ctrl+F", _("Search inside the list you have open")),
+            ("Ctrl+T", _("New Search")),
             ("Ctrl+Shift+W", _("Wishes")),
             ("Ctrl+W", _("Close the search or chat tab")),
             ("Ctrl+Tab", _("Next tab: searches, people in Users, conversations")),
@@ -407,7 +419,14 @@ def get_topics():
             (_("Lossless"), _("A format that keeps the sound exactly the same as the original.")),
             (_("UPnP"), _("A system that lets the program open the router's port automatically.")),
             (_("Ban"), _("A restriction on a user: you don't see their messages, they can't download anything from "
-                         "you, or both. It can have an end date."))
+                         "you, or both. It can have an end date.")),
+            (_("Follow"), _("Keeping a user in your list to find them easily and see their new folders (and, if you "
+                            "want, when they connect). It gives them access to nothing, and nobody knows who you "
+                            "follow.")),
+            (_("Group"), _("A list of users you give access to together. The people in your groups also go ahead "
+                           "in your upload queue.")),
+            (_("Add-on"), _("An extra part of Souldigger that you install with one click from Settings › Tools, "
+                            "like FLAC Detective."))
         ])])
     ]
 

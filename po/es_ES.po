@@ -5833,14 +5833,6 @@ msgstr "De pago. Analiza carpetas enteras y marca los archivos sospechosos."
 msgid "Souldigger"
 msgstr "Souldigger"
 
-#: pynicotine/gtkgui/sdhelp.py:290
-msgid ""
-"It runs this check automatically when each download finishes, if it's turned "
-"on in Settings › Downloads."
-msgstr ""
-"Hace esta comprobación solo cuando termina cada descarga, si está activado en"
-" Configuración › Descargas."
-
 #: pynicotine/gtkgui/sdhelp.py:294
 msgid "Tags and covers"
 msgstr "Etiquetas y portadas"
@@ -9692,49 +9684,13 @@ msgstr "%(running)s en marcha a %(speed)s · %(waiting)s en espera"
 msgid "The main tabs"
 msgstr "Las pestañas principales"
 
-#: pynicotine/gtkgui/sdtour.py:29
-msgid ""
-"Here are the sections of the program. Each tab remembers where you left off."
-msgstr ""
-"Aquí están las secciones del programa. Cada pestaña recuerda dónde la "
-"dejaste."
-
-#: pynicotine/gtkgui/sdtour.py:31
-msgid "Search for music on the whole network. Your Wishes are inside too."
-msgstr "Busca música en toda la red. Dentro también están tus Deseos."
-
 #: pynicotine/gtkgui/sdtour.py:32
 msgid "Your Downloads"
 msgstr "Tus descargas"
 
-#: pynicotine/gtkgui/sdtour.py:33
-msgid ""
-"Downloads are grouped by album. When an album is complete, we check that the "
-"files are fine: no fake FLACs or cut-off files."
-msgstr ""
-"Se descargan agrupadas por álbum. Cuando un álbum está completo, comprobamos "
-"que los archivos estén bien: FLAC falsos y archivos cortados."
-
 #: pynicotine/gtkgui/sdtour.py:35
 msgid "Chat and Users"
 msgstr "Chat y Usuarios"
-
-#: pynicotine/gtkgui/sdtour.py:36
-msgid ""
-"Talk to people in the rooms, look at the music someone shares and follow "
-"them. If you trust them, give them access to your locked items: just that "
-"person or a whole group."
-msgstr ""
-"Habla con los usuarios en las salas, mira la música que comparte alguien y "
-"síguelo. Si te fías, dale acceso a tus cosas con candado: solo a ese usuario "
-"o a todo un grupo."
-
-#: pynicotine/gtkgui/sdtour.py:39
-msgid ""
-"The most important one: here you lock your gems and see who has access to "
-"them."
-msgstr ""
-"La más importante: aquí pones candado a tus joyas y ves quién tiene acceso."
 
 #: pynicotine/gtkgui/sdtour.py:41
 msgid ""
@@ -9755,16 +9711,6 @@ msgstr ""
 #: pynicotine/gtkgui/sdtour.py:45
 msgid "The status bar"
 msgstr "La barra de estado"
-
-#: pynicotine/gtkgui/sdtour.py:46
-msgid ""
-"On the left, your status: click it to change it. Next to it, how many files "
-"you share and the minimum you ask for. You can take this tour again from Help"
-" (F1)."
-msgstr ""
-"A la izquierda, tu estado: haz clic para cambiarlo. Al lado, cuántos archivos"
-" compartes y el mínimo que pides. Puedes repetir esta visita desde la Ayuda "
-"(F1)."
 
 #: pynicotine/gtkgui/sdtour.py:73 pynicotine/gtkgui/sdtour.py:93
 msgid "Skip the tour"
@@ -10033,14 +9979,6 @@ msgstr ""
 msgid "Coming from Nicotine+?"
 msgstr "¿Vienes de Nicotine+?"
 
-#: pynicotine/gtkgui/sdwizard.py:233
-msgid ""
-"We found it on this computer. We can import the people you follow, bans, "
-"folders and wishes."
-msgstr ""
-"Lo hemos encontrado en este ordenador. Podemos traer los usuarios a los que "
-"sigues, los vetos, las carpetas y los deseos."
-
 #: pynicotine/gtkgui/sdwizard.py:242
 msgid "Coming from SoulseekQt or another folder?"
 msgstr "¿Vienes de SoulseekQt o de otra carpeta?"
@@ -10132,23 +10070,6 @@ msgstr "Quiero poner candado a algunas carpetas ahora"
 #: pynicotine/gtkgui/sdwizard.py:502
 msgid "We'll open My Shares for you when you finish."
 msgstr "Te abriremos la pantalla de Carpetas compartidas al terminar."
-
-#: pynicotine/gtkgui/sdwizard.py:514
-#, python-format
-msgid ""
-"By default, people who share fewer than %(min)s files can't download anything"
-" from you. You can change it in Settings (with 0, it works like Soulseek)."
-msgstr ""
-"Por defecto, quien comparte menos de %(min)s archivos no puede descargarte "
-"nada. Puedes cambiarlo en Configuración (con 0 funciona como Soulseek)."
-
-#: pynicotine/gtkgui/sdwizard.py:518
-msgid ""
-"Anyone can download from you, as in Soulseek. You can ask for a minimum of "
-"shared files in Settings."
-msgstr ""
-"Todo el mundo puede descargarte, como en Soulseek. En Configuración puedes "
-"pedir un mínimo de archivos compartidos."
 
 #: pynicotine/gtkgui/sdwizard.py:531
 msgid "How would you like it to look?"
@@ -18220,16 +18141,6 @@ msgid "Your tastes in Discover"
 msgstr "Tus gustos en Descubrir"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid ""
-"When you open Discover, the artists you share most become your Soulseek "
-"“Likes”, which everyone can see. You can remove them, and they don't come "
-"back."
-msgstr ""
-"Cuando abres Descubrir, los artistas que más compartes pasan a ser tus «Me "
-"gusta» de Soulseek, que todo el mundo puede ver. Puedes quitarlos, y no "
-"vuelven."
-
-#: pynicotine/gtkgui/sdhelp.py
 msgid "What's saved, and how"
 msgstr "Qué se guarda, y cómo"
 
@@ -18797,3 +18708,72 @@ msgstr "Quién puede contactarte"
 
 msgid "What Souldigger sends, who can contact you and what others see"
 msgstr "Qué envía Souldigger, quién puede contactarte y qué ven los demás"
+
+msgid "Here are the sections of the program. Each tab remembers where you left off. To go back to where you were, press Esc or Alt+←, or the back button of your mouse."
+msgstr "Aquí están las secciones del programa. Cada pestaña recuerda dónde la dejaste. Para volver a donde estabas, pulsa Esc o Alt+←, o el botón atrás del ratón."
+
+msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. Your Wishes are inside too, next to the results."
+msgstr "Busca música en toda la red. Si varios usuarios tienen el mismo álbum, sale en una sola fila. Dentro también están tus Deseos, junto a los resultados."
+
+msgid "Downloads are grouped by album. If one doesn't start, right-click it: “Why isn't it downloading?” tells you the reason, and “Find another source” looks for other users who have the same album."
+msgstr "Se descargan agrupadas por álbum. Si una no empieza, haz clic derecho en ella: «¿Por qué no se descarga?» te dice el motivo, y «Buscar otra fuente» busca otros usuarios que tienen el mismo álbum."
+
+msgid "Talk in the rooms or in private. In Users, each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
+msgstr "Habla en las salas o en privado. En Usuarios, cada usuario se abre con su perfil y sus carpetas. Sigue a los que te gusten para ver qué hay de nuevo, y encuentra usuarios con tus gustos en Descubrir."
+
+msgid "The most important one: what you share, the locks for your gems and who has access to them. Access requests arrive here too."
+msgstr "La más importante: lo que compartes, los candados de tus joyas y quién tiene acceso. Aquí también llegan las solicitudes de acceso."
+
+msgid "Your picture and your status. From here you open your profile, which is what others see of you, and you switch between connected and away."
+msgstr "Tu foto y tu estado. Desde aquí abres tu perfil, que es lo que los demás ven de ti, y pasas de conectado a ausente."
+
+msgid "On the left, your status: click it to change it. Next to it, how many files you share and how many are locked. On the right, the download and upload speeds. You can take this tour again from Help (F1)."
+msgstr "A la izquierda, tu estado: haz clic para cambiarlo. Al lado, cuántos archivos compartes y cuántos tienen candado. A la derecha, las velocidades de descarga y de subida. Puedes repetir esta visita desde la Ayuda (F1)."
+
+msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. You can remove them, and they don't come back."
+msgstr "Cuando te conectas, los 10 artistas que más compartes pasan a ser tus «Me gusta» de Soulseek, que todo el mundo puede ver, y cambian cuando cambian tus carpetas. Los que añades tú se quedan. Puedes quitarlos, y no vuelven."
+
+msgid "If a download doesn't start"
+msgstr "Si una descarga no empieza"
+
+msgid "Right-click it in Transfers and choose “Why isn't it downloading?”: it tells you the reason in plain words. With “Find another source” you see the other users who have the same album, with the same quality or better, and you switch with one click. It never changes on its own."
+msgstr "Haz clic derecho en ella en Transferencias y elige «¿Por qué no se descarga?»: te dice el motivo con palabras sencillas. Con «Buscar otra fuente» ves los otros usuarios que tienen el mismo álbum, con la misma calidad o mejor, y cambias con un clic. Nunca cambia solo."
+
+msgid "The same album from several users"
+msgstr "El mismo álbum de varios usuarios"
+
+msgid "It shows up in a single row, with how many users have it and who will give it to you first. Open the row to choose a user. You can turn it off in Settings › Search."
+msgstr "Sale en una sola fila, con cuántos usuarios lo tienen y quién te lo dará antes. Abre la fila para elegir un usuario. Puedes desactivarlo en Configuración › Búsqueda."
+
+msgid "With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically when each download finishes, if “Check the files when they finish” is on in Settings › Downloads. Without the add-on, it only checks that no file is cut off."
+msgstr "Con el complemento FLAC Detective (Configuración › Herramientas › Complementos), hace esta comprobación solo cuando termina cada descarga, si «Comprobar los archivos al terminar» está activado en Configuración › Descargas. Sin el complemento, solo comprueba que ningún archivo esté cortado."
+
+msgid "If another program is using the port"
+msgstr "Si otro programa usa el puerto"
+
+msgid "If another Soulseek program is open with the same port, Souldigger tells you in the strip at the top and connects through the next free port."
+msgstr "Si tienes abierto otro programa de Soulseek con el mismo puerto, Souldigger te lo dice en la franja de arriba y se conecta por el siguiente puerto libre."
+
+msgid "Keeping a user in your list to find them easily and see their new folders (and, if you want, when they connect). It gives them access to nothing, and nobody knows who you follow."
+msgstr "Tener a un usuario en tu lista para encontrarlo fácilmente y ver sus carpetas nuevas (y, si quieres, cuándo se conecta). No le da acceso a nada, y nadie sabe a quién sigues."
+
+msgid "Group"
+msgstr "Grupo"
+
+msgid "A list of users you give access to together. The people in your groups also go ahead in your upload queue."
+msgstr "Una lista de usuarios a los que das acceso a la vez. Los usuarios de tus grupos también pasan delante en tu cola de subidas."
+
+msgid "Add-on"
+msgstr "Complemento"
+
+msgid "An extra part of Souldigger that you install with one click from Settings › Tools, like FLAC Detective."
+msgstr "Una parte extra de Souldigger que se instala con un clic desde Configuración › Herramientas, como FLAC Detective."
+
+msgid "We found it on this computer. We can import your account, the people you follow, bans, folders, pending downloads and wishes."
+msgstr "Lo hemos encontrado en este ordenador. Podemos traer tu cuenta, los usuarios a los que sigues, los vetos, las carpetas, las descargas pendientes y los deseos."
+
+msgid "By default, people who share fewer than %(min)s files can't download anything from you. You can change it in Settings › Shared folders (with 0, it works like Soulseek)."
+msgstr "Por defecto, quien comparte menos de %(min)s archivos no puede descargarte nada. Puedes cambiarlo en Configuración › Carpetas compartidas (con 0 funciona como Soulseek)."
+
+msgid "Anyone can download from you, as in Soulseek. You can ask for a minimum of shared files in Settings › Shared folders."
+msgstr "Todo el mundo puede descargarte, como en Soulseek. En Configuración › Carpetas compartidas puedes pedir un mínimo de archivos compartidos."
