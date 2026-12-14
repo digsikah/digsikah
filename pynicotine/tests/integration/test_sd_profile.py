@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+from unittest import skipIf
+from unittest import TestCase
+
+DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_profile_data")
+CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
+SHARED_PATH = os.path.join(DATA_FOLDER_PATH, "Música")
+REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        reason="Needs a display (e.g. xvfb-run)")
+class ProfileTest(TestCase):
+    """D-600 and D-601: what closed the program on the PC, done in the real window."""
+
+    @classmethod
+    def setUpClass(cls):
+
+        os.makedirs(os.path.join(SHARED_PATH, "Artista", "Ñandú & «L'Àlbum» 🎵"), exist_ok=True)
+
+        with open(CONFIG_FILE, "w", encoding="utf-8") as file_handle:
+            file_handle.write("[server]\nlogin = 'profiletest'\npassw = 'x'\nauto_connect_startup = False\n"
+                              "[ui]\nwidth = 1280\nheight = 800\n")
+
+        output_path = os.path.join(DATA_FOLDER_PATH, "profile.json")
+        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_profile_probe", output_path,
+                        SHARED_PATH, f"--config={CONFIG_FILE}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
+                       timeout=120, check=False, cwd=REPO_PATH)
+
+        with open(output_path, encoding="utf-8") as file_handle:
+            cls.results = json.load(file_handle)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
+
+    def test_nothing_closes_the_program(self):
+        self.assertEqual(self.results["errors"], [])
+
+    def test_album_added_from_the_folder_chooser(self):
+        self.assertEqual([os.path.basename(path) for path in self.results["recommended"]],
+                         ["Ñandú & «L'Àlbum» 🎵"])
+
+    def test_long_profile_is_not_cut(self):
+        self.assertGreaterEqual(self.results["box_height"], self.results["column_height"])
+
+    def test_list_in_the_background_with_only_the_profile_open(self):
+        self.assertFalse(self.results["browsed"])
