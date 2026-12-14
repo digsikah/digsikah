@@ -47,6 +47,7 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
+from pynicotine.gtkgui.widgets.theme import is_dark_mode
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
@@ -398,7 +399,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         add_css_class(switcher, "sd-selector-bar")
         buttons = {}
 
-        for mode, label in (("searches", _("Searches")), ("wishes", _("Wishes"))):
+        # D-563: «Results | Wishes», not «Search › Searches»
+        for mode, label in (("searches", _("Results")), ("wishes", _("Wishes"))):
             content = Gtk.Box(spacing=4, visible=True)
             content.append(Gtk.Label(label=label, visible=True))
             count_label = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
@@ -540,7 +542,11 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         from pynicotine.gtkgui.sdlayout import FIELD_MAX_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.sdclamp import cap_field_width  # pylint: disable=import-outside-toplevel
-        cap_field_width(widget, FIELD_MAX_WIDTH)
+        self.sd_field_width = cap_field_width(widget, FIELD_MAX_WIDTH)
+        self.sd_hero = False
+
+        # D-548: Ctrl+F always finds the search field (inside a search with results, it filters the results)
+        Accelerator("<Primary>f", window.search_page, self._sd_on_focus_field)
 
         history_button = next(iter(self.search_combobox.dropdown), None)
 
@@ -578,6 +584,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         search_bar = toolbar.get_first_child()
         search_bar.set_visible(not on_fixed_page)
+        self._sd_update_hero(page)
         search_bar.set_margin_start(PAGE_MARGIN - 4)  # the header of the tabs already leaves 4 px
         search_bar.set_margin_end(GAP)
         search_bar.set_margin_top(0)
@@ -591,6 +598,75 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                 # The search field shows the search of the tab, as in the mockup
                 self.window.search_entry.set_text(tab.text)
                 break
+
+    def _sd_has_searches(self):
+        return any(tab.container is not None and self.widget.page_num(tab.container) >= 0
+                   for tab in self.pages.values())
+
+    def _sd_update_hero(self, page):
+        """D-548: hero search. While there are no searches, the field goes big inside the start page, under its
+        title, and the «New search ×» tab doesn't show (D-553: a lonely tab isn't shown); when you search, it
+        goes back to the bar on top, as before."""
+
+        home = self.sd_search_home
+        title_box = self.window.search_title
+        hero = (home is not None and page is not None and page is self.sd_new_search_page
+                and not self._sd_has_searches())
+
+        if self.sd_new_search_page is not None:
+            tab_widget = self.tab_labels[self.sd_new_search_page].container.get_parent()
+
+            if tab_widget is not None:
+                tab_widget.set_visible(not hero)
+
+        if hero == self.sd_hero:
+            return
+
+        if hero:
+            self.sd_bar_place = (title_box.get_parent(), title_box.get_prev_sibling())
+            title_box.get_parent().remove(title_box)
+            home.hero_slot.append(title_box)
+            title_box.set_hexpand(True)
+            self.sd_field_width.maximum = 100000
+            add_css_class(title_box, "sd-hero")
+        else:
+            parent, previous = self.sd_bar_place
+            child = parent.get_first_child()
+
+            while child is not None:
+                # Right after «Results | Wishes», which may have come after the field went into the page
+                if child.has_css_class("sd-search-modes"):
+                    previous = child
+
+                child = child.get_next_sibling()
+
+            title_box.get_parent().remove(title_box)
+            parent.insert_child_after(title_box, previous)
+            title_box.set_hexpand(False)
+            self.sd_field_width.maximum = sdlayout.FIELD_MAX_WIDTH
+            remove_css_class(title_box, "sd-hero")
+
+        self.sd_field_width.queue_resize()
+        self.sd_hero = hero
+
+        if hero:
+            GLib.idle_add(self._sd_focus_field_idle)
+
+    def _sd_focus_field_idle(self):
+        self.window.search_entry.grab_focus()
+        return False
+
+    def _sd_on_focus_field(self, *_args):
+
+        if self.window.current_page_id != self.window.search_page.id:
+            return False
+
+        if not self.window.search_title.get_mapped():
+            # On Wishes: back to the searches, where the field is
+            self.on_sd_mode_clicked(None, "searches")
+
+        self.window.search_entry.grab_focus()
+        return True
 
     def sd_update_filters_proxy(self):
         """«Filters 2» next to the field shows the filters of the open search."""
@@ -896,8 +972,10 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                 page.update_wish_button()
 
 
-# Locked results (D-412, D-484): everything in the row a bit dimmed
-LOCKED_ALPHA = "55%"
+# Locked results (D-412, D-484): everything in the row a bit dimmed. Light-mode review (D-570): 55 % was 5.4:1 in
+# dark but 3.8 in light (dark text fades faster on a light card); 64 % in light gives 5.1, the same step back
+def get_locked_alpha():
+    return "55%" if is_dark_mode() else "64%"
 
 
 def get_locked_file_tooltip(tree_view, row):
@@ -1579,7 +1657,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 return f"<span alpha='45%'>{text}</span>"
 
             if not tree_view.get_row_value(row, "public_data"):
-                return f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+                return f"<span alpha='{get_locked_alpha()}'>{text}</span>"
 
             return text
 
@@ -1593,11 +1671,13 @@ class Search:  # pylint: disable=too-many-public-methods
         country_code = (tree_view.get_row_value(row, "country") or "").rpartition("-")[2].upper()
         details = "   ".join(part for part in (country_code if country_code != "XX" else "", folder_path) if part)
         text = (f"<span weight='600'>{escape_markup(username, quote=False)}</span>"
-                f"    <span alpha='60%'>{escape_markup(details, quote=False)}</span>")
+                # Light-mode review (D-570): 70 %, not 60 %: on the grey album row it was 4.3:1 in light
+                # and 4.2 in dark under the mouse; now 5.2 or more in both
+                f"    <span alpha='70%'>{escape_markup(details, quote=False)}</span>")
 
         if not is_banned and not tree_view.get_row_value(row, "public_data"):
             # Only locked files in this folder: dimmed like its files, and at the end of the list
-            text = f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+            text = f"<span alpha='{get_locked_alpha()}'>{text}</span>"
 
         if is_banned:
             # Outside the f-string: inside one, the text didn't reach the translations and stayed in English
@@ -1656,7 +1736,7 @@ class Search:  # pylint: disable=too-many-public-methods
         text = format_quality(filename, file_data.attributes, markup=True)
 
         if text and not tree_view.get_row_value(row, "public_data"):
-            text = f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+            text = f"<span alpha='{get_locked_alpha()}'>{text}</span>"
 
         return text
 
@@ -1667,7 +1747,7 @@ class Search:  # pylint: disable=too-many-public-methods
         text = escape_markup(tree_view.get_row_value(row, "size") or "", quote=False)
 
         if text and tree_view.get_row_value(row, "filename") and not tree_view.get_row_value(row, "public_data"):
-            text = f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+            text = f"<span alpha='{get_locked_alpha()}'>{text}</span>"
 
         return text
 
@@ -1693,7 +1773,7 @@ class Search:  # pylint: disable=too-many-public-methods
         text = escape_markup(" · ".join(part for part in (queue_text, speed) if part), quote=False)
 
         if not tree_view.get_row_value(row, "public_data"):
-            text = f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+            text = f"<span alpha='{get_locked_alpha()}'>{text}</span>"
 
         return text
 
@@ -2102,8 +2182,11 @@ class Search:  # pylint: disable=too-many-public-methods
                                  icon_name="sd-filter-symbolic", button_label=_("Clear Filters"),
                                  callback=self.on_clear_undo_filters)
             elif core.users.login_status == UserStatus.OFFLINE:
-                # The bar above says why; no ring turning for nothing
-                state.show_empty(_("You're not connected"))
+                # The bar above says why; no ring turning for nothing. D-553 (4): what it is, why and what to do
+                state.show_empty(_("You're not connected"), _("Searches go to the other users, so they need a "
+                                                              "connection. This one goes out when you connect."),
+                                 button_label=_("Connect"),
+                                 callback=lambda: self.window.application.lookup_action("connect").activate())
             elif self.sd_quiet:
                 state.show_empty(_("No results"),
                                  _("Try other words. Or add it to your wishes and we'll keep looking for you."),

@@ -125,12 +125,13 @@ class BrowseHome:
         row.sd_username = username
         content = Gtk.Box(spacing=8)
 
+        # D-553 (5): the picture of the chat, with the status dot
+        from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar  # pylint: disable=import-outside-toplevel
+
         status = core.users.statuses.get(username, UserStatus.OFFLINE)
-        dot = Gtk.Box(valign=Gtk.Align.CENTER)
-        add_css_class(dot, "sd-dot")
-        add_css_class(dot, {UserStatus.ONLINE: "sd-online", UserStatus.AWAY: "sd-absent"}.get(status, "sd-offline"))
-        dot.set_tooltip_text({UserStatus.ONLINE: _("Online"), UserStatus.AWAY: _("Away")}.get(status, _("Offline")))
-        content.append(dot)
+        avatar = PersonAvatar(username, size="small", status=status).widget
+        avatar.set_tooltip_text({UserStatus.ONLINE: _("Online"), UserStatus.AWAY: _("Away")}.get(status, _("Offline")))
+        content.append(avatar)
 
         content.append(_label(username))
 

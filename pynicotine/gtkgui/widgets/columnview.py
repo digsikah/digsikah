@@ -109,6 +109,9 @@ class _Cell:
                 target.add_css_class(css_class)
 
             value = None
+        elif column_data.get("icon_callback") is not None:
+            # Virtual icon column: the callback says which icon this row has, e.g. «›» on folders (D-566)
+            value = column_data["icon_callback"](view, row)
         else:
             value = row.values[view.column_index[self.column_id]]
 
@@ -180,6 +183,18 @@ class _Cell:
 
             if target.get_fraction() != fraction:
                 target.set_fraction(fraction)
+
+            class_callback = column_data.get("progress_class_callback")
+
+            if class_callback is not None:
+                # The colour of the bar says the state, e.g. soft green when finished (Transfers)
+                wanted = class_callback(view, row)
+
+                for css_class in ("sd-done", "sd-paused", "sd-error"):
+                    if css_class == wanted:
+                        target.add_css_class(css_class)
+                    else:
+                        target.remove_css_class(css_class)
 
         elif column_type == "icon":
             target.set_from_icon_name(value or None)
@@ -932,6 +947,9 @@ class ColumnTreeView:
 
         elif column_type == "icon":
             cell.label = cell.widget = Gtk.Image()
+
+            for css_class in column_data.get("css_classes", ()):
+                cell.widget.add_css_class(css_class)
 
         elif column_type == "button":
             button = Gtk.Button(halign=Gtk.Align.END, valign=Gtk.Align.CENTER)

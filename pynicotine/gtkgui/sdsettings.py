@@ -372,7 +372,8 @@ def _apply_css():
 
 def _get_version():
 
-    return f"{pynicotine.__version__} · Nicotine+ {pynicotine.__nicotine_version__}"
+    # D-552: only Souldigger's version (D-353); the fork of Nicotine+ is told in About
+    return pynicotine.__version__
 
 
 def _get_privilege_days():
@@ -480,9 +481,19 @@ class SouldiggerSettings:
 
         # Sidebar: search field and the 12 sections
         # D-373: 20 px from the window edge, as the cards of every section
+        # D-552: no divider; the menu and the page are kept apart by space, as Windows 11 Settings and
+        # PowerToys, and nothing in the menu touches its right edge (the same air as on the left)
         sidebar = Gtk.Box(css_classes=["sd-settings-nav"], orientation=Gtk.Orientation.VERTICAL, spacing=8,
-                          width_request=240, margin_start=EDGE, margin_end=12, margin_top=EDGE, margin_bottom=EDGE)
+                          width_request=240, margin_start=EDGE, margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
         self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search settings"))
+
+        # D-552: the text of the field starts where the names of the sections do (the CSS margin of
+        # the magnifier isn't applied to a search entry, so it's done here)
+        magnifier = self.search_entry.get_first_child()
+
+        if magnifier is not None:
+            magnifier.set_margin_end(6)
+
         self.search_entry.connect("search-changed", self.on_search_changed)
         sidebar.append(self.search_entry)
 
@@ -499,7 +510,12 @@ class SouldiggerSettings:
             label_box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=8)
             label_box.append(Gtk.Image(icon_name=icon_name))
             label_box.append(Gtk.Label(label=title, xalign=0))
-            list_row = Gtk.ListBoxRow(child=label_box)
+
+            # D-552: the chosen row is marked with a rounded 3×16 px «pill», as WinUI's NavigationView
+            row_overlay = Gtk.Overlay(child=label_box)
+            row_overlay.add_overlay(Gtk.Box(css_classes=["sd-pill"], halign=Gtk.Align.START,
+                                            valign=Gtk.Align.CENTER, can_target=False))
+            list_row = Gtk.ListBoxRow(child=row_overlay)
             list_row.section_id = section_id
             self.sidebar.append(list_row)
             self.sidebar_rows[section_id] = list_row
@@ -1116,8 +1132,10 @@ class SouldiggerSettings:
             row.page_icon = None
 
             if row.sensitive is not None and last_card is not None:
-                # U-16: options that depend on the switch above go inside its card, as the items of a
-                # Windows 11 SettingsExpander, and only show while the switch is on
+                # U-16, D-554 (5): options that depend on the switch above go inside its card, as the items of
+                # a Windows 11 SettingsExpander: folded under a chevron, greyed out while the switch is off
+                expander = getattr(last_card, "sd_expander", None) or self._add_expander(last_card)
+                row.expander = expander
                 row_widget = self._create_row(row)
                 row_widget.set_margin_start(48)
                 child_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -1126,7 +1144,9 @@ class SouldiggerSettings:
                 child_box.append(row_widget)
                 last_card.append(child_box)
                 row.child_box = child_box
-                child_box.set_visible(bool(row.sensitive()))
+                child_box.set_visible(expander.get_active())
+                expander.connect("toggled", lambda button, child_box=child_box: child_box.set_visible(
+                    button.get_active()))
                 self.all_rows.append((section_id, row))
                 continue
 
@@ -1159,6 +1179,43 @@ class SouldiggerSettings:
                                       hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.section_boxes[section_id] = scrolled
         return scrolled
+
+    @staticmethod
+    def _add_expander(card):
+        """The ˅ at the end of an option's card that shows the options that depend on it (SettingsExpander)."""
+
+        button = Gtk.ToggleButton(icon_name="sd-chevron-down-symbolic", valign=Gtk.Align.CENTER,
+                                  tooltip_text=_("More options"))
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-icon-button")
+        add_css_class(button, "sd-settings-expander")
+        button.update_property([Gtk.AccessibleProperty.LABEL], [_("More options")])
+
+        def on_toggled(button):
+            button.set_icon_name("sd-chevron-up-symbolic" if button.get_active() else "sd-chevron-down-symbolic")
+
+        button.connect("toggled", on_toggled)
+        row_box = card.get_first_child()
+
+        # Turning the option on unfolds what goes with it (the hours of a schedule…), so you see what to set
+        widgets = [row_box]
+
+        while widgets:
+            widget = widgets.pop()
+
+            if isinstance(widget, Gtk.Switch):
+                widget.connect("notify::active", lambda switch, _param: switch.get_active() and button.set_active(True))
+                break
+
+            child = widget.get_first_child()
+
+            while child is not None:
+                widgets.append(child)
+                child = child.get_next_sibling()
+
+        row_box.append(button)
+        card.sd_expander = button
+        return button
 
     def _get_option_icon(self, row, section_id):
 
@@ -1319,11 +1376,6 @@ class SouldiggerSettings:
         self.schedule_timeline.refresh()
 
         for _section_id, row in self.all_rows:
-            child_box = getattr(row, "child_box", None)
-
-            if child_box is not None:
-                child_box.set_visible(bool(row.sensitive()))
-
             box = getattr(row, "row_box", None)
 
             if box is not None:
@@ -2045,7 +2097,7 @@ class SouldiggerSettings:
             label_box.append(title)
             label_box.append(where)
             button.set_child(label_box)
-            button.connect("clicked", self.on_search_result_clicked, section_id)
+            button.connect("clicked", self.on_search_result_clicked, section_id, row)
             self.results_box.append(button)
 
         if not num_found:
@@ -2055,7 +2107,13 @@ class SouldiggerSettings:
 
         self.stack.set_visible_child_name("search-results")
 
-    def on_search_result_clicked(self, _button, section_id):
+    def on_search_result_clicked(self, _button, section_id, row=None):
+
+        expander = getattr(row, "expander", None)
+
+        if expander is not None:
+            # An option inside a folded card: it opens, so you see what you looked for
+            expander.set_active(True)
 
         self.search_entry.set_text("")
         self.sidebar.select_row(self.sidebar_rows[section_id])

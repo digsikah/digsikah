@@ -21,9 +21,9 @@
 
 :root {
     /* Accent (el codi el reescriu) */
-    --sd-accent: #228175;
+    --sd-accent: #217c71;
     --sd-onA: #ffffff;
-    --sd-tint: rgba(34, 129, 117, 0.12);
+    --sd-tint: rgba(33, 124, 113, 0.12);
 
     /* Superfícies */
     --sd-win: #f3f3f3;
@@ -659,7 +659,11 @@ entry:focus-within {
     outline: none;
 }
 entry:disabled { color: var(--sd-td); }
-entry > text > placeholder { color: var(--sd-t2); }
+/* Light-mode review (D-570): libadwaita also dims these with opacity 55%, so the hint in a field («Search users»,
+   «Write to…») came out at 1.5-2.5:1 in light and ~3:1 in dark. Fluent draws them in TextFillColorSecondary, solid:
+   our --sd-t2 (7:1). Early in the file, so a later rule with its own colour still wins */
+entry > text > placeholder, spinbutton > text > placeholder,
+.dim-label, .dimmed { color: var(--sd-t2); opacity: 1; }
 entry > image { color: var(--sd-t2); }
 
 /* Cercador dins d'una llista: 26 px (D-206) */
@@ -688,6 +692,8 @@ progressbar > trough > progress {
 }
 progressbar.sd-paused > trough > progress { background-color: var(--sd-away); }
 progressbar.sd-error  > trough > progress { background-color: var(--sd-red); }
+/* 13-12 (Transfers): a finished download keeps its bar, in a soft green */
+progressbar.sd-done   > trough > progress { background-color: color-mix(in srgb, var(--sd-ok) 60%, transparent); }
 
 /* Lliscador (reproductor, volum), com la maqueta: carril de 4 px i bola de 16 px
    (vora del color dels menús + punt d'accent de 8 px; el punt creix en passar i s'encongeix en prémer, com WinUI) */
@@ -1194,7 +1200,10 @@ button.sd-activity-item:hover { background-color: var(--sd-hover); }
 /* Settings in 12 sections (D-126, B-Config) */
 list.sd-settings-sidebar { background-color: transparent; }
 list.sd-settings-sidebar > row { border-radius: 4px; margin: 1px 0; }
-list.sd-settings-sidebar > row:selected { background-color: var(--sd-sel); color: inherit; background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; }
+list.sd-settings-sidebar > row:selected { background-color: var(--sd-sel); color: inherit; }
+/* D-552: the mark of the chosen row is a rounded pill (WinUI NavigationView), not a square bar */
+list.sd-settings-sidebar > row .sd-pill { min-width: 3px; min-height: 16px; border-radius: 2px; }
+list.sd-settings-sidebar > row:selected .sd-pill { background-color: var(--sd-accent); }
 /* D-531: group header above cards = Fluent «Body Strong» (14 px semibold), one step above the card titles (12 px semibold) and below the page title (20 px), as in Windows Settings */
 .sd-group-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 .sd-settings-card > separator { background-color: var(--sd-l1); min-height: 1px; }
@@ -1314,7 +1323,10 @@ button.sd-chat-new-room {
     background-color: var(--sd-card);
     box-shadow: inset 0 0 0 1px var(--sd-l1);
 }
-.sd-chat-header { min-height: 40px; padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
+/* D-546: a room's header as tall as a conversation's (two lines with the picture), so nothing jumps between
+   Messages and Rooms, and its bottom border is the line of the whole screen */
+.sd-chat-header { min-height: 41px; padding: 10px 16px; box-shadow: inset 0 -1px var(--sd-l1); }
+.sd-header-line { min-height: 1px; background-color: var(--sd-l1); }
 /* The header of a conversation has a picture and two lines: 10 px above and below, so the name doesn't touch the top of the card */
 .sd-chat-header.sd-chat-header-person { padding: 10px 16px; }
 .sd-chat-header-name { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
@@ -1486,7 +1498,8 @@ list.sd-request-folders { background-color: transparent; }
 button.sd-titlebar-back { min-width: 32px; min-height: 32px; padding: 0; margin-right: 4px; background: none; box-shadow: none; border-radius: 4px; }
 button.sd-titlebar-back:hover { background-color: var(--sd-hover); }
 /* B-Config inside the main window: a line between the sections and the page */
-.sd-settings-nav { box-shadow: 1px 0 var(--sd-l1); }
+/* D-552: no divider between the menu and the page, only space (Windows 11 Settings, PowerToys) */
+.sd-settings-nav { box-shadow: none; }
 .sd-settings-card > box { min-height: 48px; }
 /* Light · Dark · System side by side, the chosen one lit (B-Config) */
 .sd-segmented { padding: 3px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--sd-l2); background-color: var(--sd-win); }
@@ -2337,6 +2350,8 @@ button.sd-me-item { padding: 6px 12px; border-radius: 4px; font-weight: normal; 
 .sd-bubble-text link:hover { text-decoration: underline; }
 .sd-bubble-time { color: var(--sd-t2); font-size: var(--sd-fs-small); margin-left: 10px; }
 .sd-bubble-own .sd-bubble-time { color: color-mix(in srgb, var(--sd-accent) 55%, var(--sd-t2)); }
+/* Light-mode review (D-570): in dark the time in your own bubble was 3.9:1; mixed with the main text it gives 5.5 */
+@media (prefers-color-scheme: dark) { .sd-bubble-own .sd-bubble-time { color: color-mix(in srgb, var(--sd-accent) 55%, var(--sd-t0)); } }
 .sd-bubble-automatic { color: var(--sd-t2); font-size: var(--sd-fs-small); font-style: italic; }
 .sd-bubble-quote {
     margin-bottom: 4px;
@@ -2406,18 +2421,43 @@ box.sd-search-home image.sd-search-home-star {
 }
 .sd-person-avatar.sd-person-avatar-small { min-width: 32px; min-height: 32px; border-radius: 16px; font-size: 13px; }
 .sd-person-avatar.sd-person-avatar-large { min-width: 72px; min-height: 72px; border-radius: 36px; font-size: 28px; }
-.sd-person-colour-0 { background-color: color-mix(in srgb, #35a295 24%, transparent); color: color-mix(in srgb, #35a295 70%, var(--sd-t00)); }
-.sd-person-colour-1 { background-color: color-mix(in srgb, #ca8050 24%, transparent); color: color-mix(in srgb, #ca8050 70%, var(--sd-t00)); }
-.sd-person-colour-2 { background-color: color-mix(in srgb, #8870d6 24%, transparent); color: color-mix(in srgb, #8870d6 70%, var(--sd-t00)); }
-.sd-person-colour-3 { background-color: color-mix(in srgb, #5492d6 24%, transparent); color: color-mix(in srgb, #5492d6 70%, var(--sd-t00)); }
-.sd-person-colour-4 { background-color: color-mix(in srgb, #c6608c 24%, transparent); color: color-mix(in srgb, #c6608c 70%, var(--sd-t00)); }
-.sd-person-colour-5 { background-color: color-mix(in srgb, #a0a05a 24%, transparent); color: color-mix(in srgb, #a0a05a 70%, var(--sd-t00)); }
+/* Light-mode review (D-570): the initial reaches 4.5:1 on its soft circle in both modes (it was 3.6 in light):
+   in light the colour takes more of the dark text, in dark a bit more of the white. D-562: 12 colours, not 6 */
+.sd-person-colour-0 { background-color: color-mix(in srgb, #35a295 24%, transparent); color: color-mix(in srgb, #35a295 55%, var(--sd-t00)); }
+.sd-person-colour-1 { background-color: color-mix(in srgb, #ca8050 24%, transparent); color: color-mix(in srgb, #ca8050 55%, var(--sd-t00)); }
+.sd-person-colour-2 { background-color: color-mix(in srgb, #8870d6 24%, transparent); color: color-mix(in srgb, #8870d6 55%, var(--sd-t00)); }
+.sd-person-colour-3 { background-color: color-mix(in srgb, #5492d6 24%, transparent); color: color-mix(in srgb, #5492d6 55%, var(--sd-t00)); }
+.sd-person-colour-4 { background-color: color-mix(in srgb, #c6608c 24%, transparent); color: color-mix(in srgb, #c6608c 55%, var(--sd-t00)); }
+.sd-person-colour-5 { background-color: color-mix(in srgb, #a0a05a 24%, transparent); color: color-mix(in srgb, #a0a05a 55%, var(--sd-t00)); }
+.sd-person-colour-6 { background-color: color-mix(in srgb, #4fa86a 24%, transparent); color: color-mix(in srgb, #4fa86a 55%, var(--sd-t00)); }
+.sd-person-colour-7 { background-color: color-mix(in srgb, #d0a040 24%, transparent); color: color-mix(in srgb, #d0a040 55%, var(--sd-t00)); }
+.sd-person-colour-8 { background-color: color-mix(in srgb, #b06ad0 24%, transparent); color: color-mix(in srgb, #b06ad0 55%, var(--sd-t00)); }
+.sd-person-colour-9 { background-color: color-mix(in srgb, #40aac4 24%, transparent); color: color-mix(in srgb, #40aac4 55%, var(--sd-t00)); }
+.sd-person-colour-10 { background-color: color-mix(in srgb, #d06e6e 24%, transparent); color: color-mix(in srgb, #d06e6e 55%, var(--sd-t00)); }
+.sd-person-colour-11 { background-color: color-mix(in srgb, #7a86dc 24%, transparent); color: color-mix(in srgb, #7a86dc 55%, var(--sd-t00)); }
+@media (prefers-color-scheme: dark) {
+    .sd-person-colour-0 { color: color-mix(in srgb, #35a295 65%, var(--sd-t00)); }
+    .sd-person-colour-1 { color: color-mix(in srgb, #ca8050 65%, var(--sd-t00)); }
+    .sd-person-colour-2 { color: color-mix(in srgb, #8870d6 65%, var(--sd-t00)); }
+    .sd-person-colour-3 { color: color-mix(in srgb, #5492d6 65%, var(--sd-t00)); }
+    .sd-person-colour-4 { color: color-mix(in srgb, #c6608c 65%, var(--sd-t00)); }
+    .sd-person-colour-5 { color: color-mix(in srgb, #a0a05a 65%, var(--sd-t00)); }
+    .sd-person-colour-6 { color: color-mix(in srgb, #4fa86a 65%, var(--sd-t00)); }
+    .sd-person-colour-7 { color: color-mix(in srgb, #d0a040 65%, var(--sd-t00)); }
+    .sd-person-colour-8 { color: color-mix(in srgb, #b06ad0 65%, var(--sd-t00)); }
+    .sd-person-colour-9 { color: color-mix(in srgb, #40aac4 65%, var(--sd-t00)); }
+    .sd-person-colour-10 { color: color-mix(in srgb, #d06e6e 65%, var(--sd-t00)); }
+    .sd-person-colour-11 { color: color-mix(in srgb, #7a86dc 65%, var(--sd-t00)); }
+}
 .sd-person-avatar-dot { min-width: 10px; min-height: 10px; border-radius: 5px; box-shadow: 0 0 0 2px var(--sd-card); }
 .sd-person-avatar-dot.sd-online  { background-color: var(--sd-ok); }
 .sd-person-avatar-dot.sd-absent  { background-color: var(--sd-away); }
 .sd-person-avatar-dot.sd-offline { background-color: var(--sd-t3); }
 
-.sd-chat-title-row { margin: 4px 12px 12px 16px; }
+/* D-546: the header of the list ends on the conversation's line (sdlayout.add_header_line), and the field
+   keeps 12 px under it */
+.sd-chat-title-row { margin: 4px 12px 0 16px; }
+.sd-chat-sidebar .sd-chat-search-row { margin-top: 12px; }
 .sd-chat-title-row button.sd-chat-new-message { margin: 0; }
 label.sd-chat-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 label.sd-chat-summary { font-size: var(--sd-fs-small); color: var(--sd-t2); }
@@ -2478,7 +2518,7 @@ label.sd-chat-person-title { font-size: var(--sd-fs-list); font-weight: 600; col
 
 /* D-525, D-528: the user's card in a private chat, and the cards of folders between the messages */
 .sd-chat-person { padding: 0; }
-.sd-chat-person-content { padding: 4px 16px 20px 16px; }
+.sd-chat-person-content { padding: 16px 16px 20px 16px; }  /* D-546: air under the header line */
 label.sd-chat-intro-name { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 image.sd-chat-intro-icon { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); }
 button.sd-chat-intro-link { padding: 4px 6px; min-height: 0; border-radius: 4px; }
@@ -2503,12 +2543,33 @@ image.sd-bubble-transfer-done { color: var(--sd-ok); }
 
 /* D-526: the rooms in bubbles, with each person's name in the colour of their picture */
 label.sd-bubble-name { font-size: var(--sd-fs-small); font-weight: 600; margin-bottom: 2px; }
-.sd-person-name-colour-0 { color: color-mix(in srgb, #35a295 80%, var(--sd-t00)); }
-.sd-person-name-colour-1 { color: color-mix(in srgb, #ca8050 80%, var(--sd-t00)); }
-.sd-person-name-colour-2 { color: color-mix(in srgb, #8870d6 80%, var(--sd-t00)); }
-.sd-person-name-colour-3 { color: color-mix(in srgb, #5492d6 80%, var(--sd-t00)); }
-.sd-person-name-colour-4 { color: color-mix(in srgb, #c6608c 80%, var(--sd-t00)); }
-.sd-person-name-colour-5 { color: color-mix(in srgb, #a0a05a 80%, var(--sd-t00)); }
+/* Light-mode review (D-570): names in a grey bubble at 4.5:1 or more in both modes (light was 3.2-4.3) */
+.sd-person-name-colour-0 { color: color-mix(in srgb, #35a295 55%, var(--sd-t00)); }
+.sd-person-name-colour-1 { color: color-mix(in srgb, #ca8050 55%, var(--sd-t00)); }
+.sd-person-name-colour-2 { color: color-mix(in srgb, #8870d6 55%, var(--sd-t00)); }
+.sd-person-name-colour-3 { color: color-mix(in srgb, #5492d6 55%, var(--sd-t00)); }
+.sd-person-name-colour-4 { color: color-mix(in srgb, #c6608c 55%, var(--sd-t00)); }
+.sd-person-name-colour-5 { color: color-mix(in srgb, #a0a05a 55%, var(--sd-t00)); }
+.sd-person-name-colour-6 { color: color-mix(in srgb, #4fa86a 55%, var(--sd-t00)); }
+.sd-person-name-colour-7 { color: color-mix(in srgb, #d0a040 55%, var(--sd-t00)); }
+.sd-person-name-colour-8 { color: color-mix(in srgb, #b06ad0 55%, var(--sd-t00)); }
+.sd-person-name-colour-9 { color: color-mix(in srgb, #40aac4 55%, var(--sd-t00)); }
+.sd-person-name-colour-10 { color: color-mix(in srgb, #d06e6e 55%, var(--sd-t00)); }
+.sd-person-name-colour-11 { color: color-mix(in srgb, #7a86dc 55%, var(--sd-t00)); }
+@media (prefers-color-scheme: dark) {
+    .sd-person-name-colour-0 { color: color-mix(in srgb, #35a295 65%, var(--sd-t00)); }
+    .sd-person-name-colour-1 { color: color-mix(in srgb, #ca8050 65%, var(--sd-t00)); }
+    .sd-person-name-colour-2 { color: color-mix(in srgb, #8870d6 65%, var(--sd-t00)); }
+    .sd-person-name-colour-3 { color: color-mix(in srgb, #5492d6 65%, var(--sd-t00)); }
+    .sd-person-name-colour-4 { color: color-mix(in srgb, #c6608c 65%, var(--sd-t00)); }
+    .sd-person-name-colour-5 { color: color-mix(in srgb, #a0a05a 65%, var(--sd-t00)); }
+    .sd-person-name-colour-6 { color: color-mix(in srgb, #4fa86a 65%, var(--sd-t00)); }
+    .sd-person-name-colour-7 { color: color-mix(in srgb, #d0a040 65%, var(--sd-t00)); }
+    .sd-person-name-colour-8 { color: color-mix(in srgb, #b06ad0 65%, var(--sd-t00)); }
+    .sd-person-name-colour-9 { color: color-mix(in srgb, #40aac4 65%, var(--sd-t00)); }
+    .sd-person-name-colour-10 { color: color-mix(in srgb, #d06e6e 65%, var(--sd-t00)); }
+    .sd-person-name-colour-11 { color: color-mix(in srgb, #7a86dc 65%, var(--sd-t00)); }
+}
 label.sd-bubble-event {
     margin: 6px 0;
     padding: 3px 12px;
@@ -2550,3 +2611,15 @@ button.sd-room-resource-button:hover .sd-room-resource { background-color: var(-
 .sd-room-directory { padding: 20px 24px 24px 24px; }
 flowboxchild.sd-room-tile-child { padding: 0; }
 flowboxchild.sd-room-tile-child:hover, flowboxchild.sd-room-tile-child:focus { background: none; }
+/* D-566: «›» at the end of a folder row of a table, as in Windows Settings: discreet, tertiary text colour */
+image.sd-row-chevron { color: var(--sd-t3); -gtk-icon-size: 12px; }
+/* 13-12 (Transfers, 5): the «···» of a row shows when the pointer is over the row, right after the status, as
+   the download button of Browse */
+columnview > listview > row:not(:hover):not(:selected) button.sd-row-more { opacity: 0; }
+/* D-548: hero search, the field big under the title of the start page of Search (44 px, Body text of the ramp) */
+.sd-hero entry, .sd-hero > box > entry, box.sd-hero entry { min-height: 44px; font-size: var(--sd-fs-body); }
+.sd-hero button.sd-scope-button, .sd-hero menubutton > button { min-height: 44px; }
+/* D-550: Discover without tastes, the box that asks for a few (16 px inside, as the cards of the profile) */
+.sd-discover-call { padding: 14px 16px; }
+/* D-554: teaching tip, as WinUI's (title, text and ✕; 12 px inside, 16 at the start) */
+popover.sd-teaching-tip > contents { padding: 12px 8px 14px 16px; }

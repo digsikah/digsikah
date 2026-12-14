@@ -20,6 +20,7 @@ import time
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
+from gi.repository import GObject
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -37,6 +38,7 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.sdrequestlib import RequestLibrary
+from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sddb import Access
@@ -71,6 +73,7 @@ def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False):
 
     if ellipsize and not wrap:
         label.set_ellipsize(Pango.EllipsizeMode.END)
+        sdlayout.full_text_when_cut(label)  # D-569
 
     for css_class in css_classes:
         label.add_css_class(css_class)
@@ -205,6 +208,11 @@ class MyShares:
         else:
             self.expanded_paths = set()
         self.folder_expanders = {}
+        self.folder_matches = {}      # D-564, while filtering: "match", "parent" (grey, on the way) or None
+        self.filter_collapsed = set()
+        self._subfolder_cache = {}
+        self._match_cache = {}
+        self.locked_only = False      # D-551 (5): the flat list of everything with a lock
         self.root_paths = []
         self.preview_as = None        # None: your own view; "": anyone; or a username
         self.preview_people = []
@@ -276,7 +284,9 @@ class MyShares:
         actions = Gio.SimpleActionGroup()
 
         for action_name, callback in (("open-folder", self.on_open_folder_action),
-                                      ("stop-sharing", self.on_stop_sharing_action)):
+                                      ("stop-sharing", self.on_stop_sharing_action),
+                                      ("go-to-folder", lambda _action, parameter: self.open_folder(
+                                          parameter.get_string()))):
             action = Gio.SimpleAction(name=action_name, parameter_type=GLib.VariantType.new("s"))
             action.connect("activate", callback)
             actions.add_action(action)
@@ -300,9 +310,10 @@ class MyShares:
         self.root_label.set_max_width_chars(24)
         self.root_label.set_width_chars(10)
         root_content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic"))
-        self.root_button = Gtk.MenuButton(child=root_content, tooltip_text=_("Shared folder"))
+        # D-551 (2): no folder button in the top bar. It didn't change folder, it only had «Open in File
+        # Explorer» and «Stop sharing…», which are on the right click of the tree and of the path
+        self.root_button = Gtk.MenuButton(child=root_content, tooltip_text=_("Shared folder"), visible=False)
         self.root_button.set_create_popup_func(self._update_root_menu)
-        files_tools.append(self.root_button)
 
         # The page's main action, in the accent colour (D-360). While something is selected, «With
         # Permission» takes the accent instead: only one accent button at a time
@@ -317,8 +328,7 @@ class MyShares:
         preview_button = Gtk.Button(child=self._icon_and_label("sd-eye-symbolic", _("See it as…")), visible=False)
         preview_button.connect("clicked", self.on_preview_clicked)
         files_tools.append(preview_button)
-        self.compact_labels += [(self.root_button, self.root_label),
-                                (add_folder_button, add_folder_button.get_child().get_last_child()),
+        self.compact_labels += [(add_folder_button, add_folder_button.get_child().get_last_child()),
                                 (preview_button, preview_button.get_child().get_last_child())]
 
         watch_box = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END)
@@ -487,6 +497,7 @@ class MyShares:
         self.folder_search_entry = Gtk.SearchEntry(placeholder_text=_("Search your shared folders"), hexpand=True)
         self.folder_search_entry.add_css_class("sd-panel-search")
         self.folder_search_entry.connect("search-changed", self.on_folder_search_changed)
+        self.folder_search_entry.set_search_delay(250)  # D-564: the filter reads the disk; not at every key
         folder_search = Gtk.Overlay(child=self.folder_search_entry, margin_start=12, margin_end=12, margin_top=12)
         search_hint = Gtk.Label(label=_("Ctrl+F"), halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=12,
                                 can_target=False)
@@ -496,17 +507,10 @@ class MyShares:
         self.folder_search_entry.connect("changed", lambda entry: search_hint.set_visible(not entry.get_text()))
         Accelerator("<Primary>f", self.container, self.on_folder_search_accelerator)
 
-        # «ⓘ Com funcionen els candaus?» (D-502): the explanation is a tooltip, on hover and on keyboard focus;
-        # no «Show me» button any more
+        # D-554: no «ⓘ How do locks work?» line always there (D-502): a teaching tip explains it the first time
+        # the lock bar shows, and the same words stay as the tooltip of «Hidden»
         help_text = _("Locked: everyone can see it and ask you for access. Hidden: only people with access "
                       "can see it.")
-        help_box = Gtk.Box(spacing=8, margin_start=12, margin_end=8, margin_bottom=8, focusable=True,
-                           tooltip_text=help_text, halign=Gtk.Align.START)
-        help_box.add_css_class("sd-help-line")
-        help_box.update_property([Gtk.AccessibleProperty.DESCRIPTION], [help_text])
-        help_box.append(Gtk.Image(icon_name="sd-info-symbolic"))
-        help_question = _label(_("How do locks work?"), ellipsize=False)
-        help_box.append(help_question)
 
         left_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
                            visible=config.sections["souldigger"].get("myshares_show_tree", True))
@@ -514,9 +518,9 @@ class MyShares:
         self.tree_card = left_box
         # D-514: in a side panel the field stays open (alone in its row, the 🔍 of D-503 looked lost)
         left_box.append(folder_search)
+        # D-546: the field of the tree ends on the same line as the path bar beside it
+        sdlayout.add_header_line(left_box, folder_search, min_space=4)
         left_box.append(folder_scroll)
-        left_box.append(Gtk.Separator(margin_start=12, margin_end=12))
-        left_box.append(help_box)
         paned.set_start_child(left_box)
         paned.set_shrink_start_child(False)
 
@@ -538,17 +542,24 @@ class MyShares:
         self.check_column = Gtk.ColumnViewColumn(factory=check_factory)
         self.file_view.append_column(self.check_column)
 
+        self.file_columns = {}
+
         for title, key, expand in (
             (_("Name"), "name", True),
             (_("Size"), "size", False),
             (_("Origin"), "origin", False),
-            (_("Who can download it"), "who", True)
+            (_("Who can download it"), "who", True),
+            ("", "chevron", False)
         ):
             column_factory = Gtk.SignalListItemFactory()
             column_factory.connect("setup", self._setup_cell)
             column_factory.connect("bind", self._bind_file_cell, key)
             column = Gtk.ColumnViewColumn(title=title, factory=column_factory, expand=expand)
             self.file_view.append_column(column)
+            self.file_columns[key] = column
+
+        # D-566: a discreet «›» at the end of each folder row says you can go into it, as in Windows Settings
+        self.file_columns["chevron"].set_fixed_width(36)
 
         self.file_view.connect("activate", self.on_file_activated)
         sdlayout.add_type_ahead(
@@ -565,6 +576,7 @@ class MyShares:
         self.permission_button = Gtk.Button(child=self._icon_and_label("sd-lock-symbolic",
                                                                        _("On request")))
         self.permission_button.connect("clicked", self.on_lock_with_permission)
+        TeachingTip("locks", self.permission_button, _("How do locks work?"), help_text).show_when_mapped()
 
         self.group_button = Gtk.MenuButton(child=self._icon_and_label("sd-users-symbolic", _("A group…")))
         self.group_popover = Gtk.Popover()
@@ -579,7 +591,8 @@ class MyShares:
         self.revoke_all_button.connect("clicked", self.on_revoke_all_access)
 
         invisible_label = _label(_("Hidden"), ellipsize=False)
-        self.invisible_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
+        invisible_label.set_tooltip_text(help_text)
+        self.invisible_switch = Gtk.Switch(valign=Gtk.Align.CENTER, tooltip_text=help_text)
         self.invisible_handler = self.invisible_switch.connect("notify::active", self.on_invisible_toggled)
 
         self.note_button = Gtk.Button(
@@ -597,18 +610,21 @@ class MyShares:
         self.action_bar = Gtk.Box(spacing=6)
         self.action_bar.add_css_class("toolbar")
         self.action_bar.add_css_class("sd-lock-bar")
+        separators = [_bar_separator(), _bar_separator()]
         self.compact_labels += [(None, lock_label),
                                 (self.permission_button, self.permission_button.get_child().get_last_child()),
                                 (self.group_button, self.group_button.get_child().get_last_child())]
         spacer = Gtk.Box(hexpand=True)
 
-        for widget in (self.selection_label, spacer, lock_label, self.permission_button, self.group_button,
-                       self.note_button, self.revoke_all_button,
-                       _bar_separator(),
-                       invisible_label, self.invisible_switch,
-                       _bar_separator(),
-                       self.unlock_button):
+        commands = (lock_label, self.permission_button, self.group_button, self.note_button, self.revoke_all_button,
+                    separators[0], invisible_label, self.invisible_switch, separators[1], self.unlock_button)
+
+        for widget in (self.selection_label, spacer, *commands):
             self.action_bar.append(widget)
+
+        # D-551 (4), D-553 (3): with nothing selected the bar only says what's in the folder («11 folders»);
+        # the commands show when you select something
+        self.contextual_commands = sdlayout.ContextualCommands(commands, self.selection_label)
 
         # «Mira-ho com…» (D-028): how someone else sees this folder. Only for looking.
         self.preview_bar = Gtk.Box(spacing=12, visible=False)
@@ -628,6 +644,7 @@ class MyShares:
 
         (path_box, self.tree_button, self.back_button, self.up_button, self.crumb_box,
          self.path_hint) = self._build_path_box(left_box.get_visible())
+        sdlayout.add_header_reference(path_box)  # D-546: its bottom line is the line of the screen
 
         right_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         add_css_class(right_box, "sd-card")
@@ -686,6 +703,19 @@ class MyShares:
         path_box.append(path_hint)
 
         path_hint.set_visible(False)  # not in the mockup; the checkboxes say it
+
+        # D-551 (5): a filter chip on the right of the path: a flat list of everything with a lock
+        locked_content = Gtk.Box(spacing=6)
+        locked_content.append(Gtk.Image(icon_name="sd-lock-symbolic"))
+        locked_content.append(Gtk.Label(label=_("With a lock")))
+        self.locked_count_label = Gtk.Label()
+        self.locked_count_label.add_css_class("sd-t2")
+        locked_content.append(self.locked_count_label)
+        self.locked_button = Gtk.ToggleButton(child=locked_content, valign=Gtk.Align.CENTER, visible=False,
+                                              tooltip_text=_("Everything you've locked, in one list"))
+        self.locked_button.add_css_class("sd-chip")
+        self.locked_button.connect("toggled", self.on_locked_toggled)
+        path_box.append(self.locked_button)
         path_box.add_css_class("sd-breadcrumb-bar")
         return path_box, tree_button, back_button, up_button, crumb_box, path_hint
 
@@ -728,8 +758,27 @@ class MyShares:
             expander.sd_connected = True
 
         box.set_margin_start(depth * 16)
-        label.set_text(folder_path if depth == 0 else os.path.basename(folder_path))
-        box.set_tooltip_text(folder_path if depth == 0 else None)
+
+        # D-551 (1): the short name («BASS»), and the whole path under the pointer
+        name = os.path.basename(folder_path.rstrip(os.sep)) or folder_path
+        box.set_tooltip_text(folder_path)
+
+        # D-564: while filtering, the text that matches is highlighted, and the folders above it are grey
+        query = self.folder_search_entry.get_text().strip()
+        match = self.folder_matches.get(folder_path)
+
+        if match == "match" and query:
+            start = name.casefold().find(query.casefold())
+            end = start + len(query)
+            label.set_markup(GLib.markup_escape_text(name[:start]) + "<b>" + GLib.markup_escape_text(name[start:end])
+                             + "</b>" + GLib.markup_escape_text(name[end:]))
+        else:
+            label.set_text(name)
+
+        if match == "parent":
+            label.add_css_class("dim-label")
+        else:
+            label.remove_css_class("dim-label")
         lock_icon.set_visible(mode != PathMode.PUBLIC)
         lock_icon.set_from_icon_name(
             "sd-eye-off-symbolic" if mode == PathMode.INVISIBLE else "sd-lock-symbolic")
@@ -822,6 +871,13 @@ class MyShares:
         elif key == "origin":
             label.set_text(row["origin"])
 
+        elif key == "chevron":
+            # D-566: folders you can go into
+            label.set_text("")
+            icon.set_from_icon_name("sd-chevron-right-symbolic")
+            icon.set_visible(row["is_folder"])
+            icon.add_css_class("sd-row-chevron")
+
         elif key == "who":
             label.set_text(row["who"])
 
@@ -838,7 +894,12 @@ class MyShares:
         self.folder_paths = []
         self.root_paths = []
         self.folder_expanders = {}
+        self.folder_matches = {}
         query = self.folder_search_entry.get_text().strip().casefold()
+
+        if not query:
+            self._subfolder_cache.clear()
+            self._match_cache.clear()
 
         for shares in core.shares.get_shared_folders():
             for _virtual_name, root_path, *_unused in shares:
@@ -861,12 +922,16 @@ class MyShares:
         """Only what you opened yourself. Opening or closing a folder doesn't depend on which one is selected."""
         return folder_path in self.expanded_paths
 
-    def _add_folder_rows(self, folder_path, depth, database, query=""):
+    def _get_subfolders(self, folder_path, depth):
+        """The subfolders of a folder (6 levels at most). While you filter, they're read from the disk once."""
 
-        mode = PathMode.PUBLIC
+        if depth >= 6:
+            return []
 
-        if database is not None:
-            mode = database.get_effective_rule(folder_path)[1]
+        subfolders = self._subfolder_cache.get(folder_path)
+
+        if subfolders is not None:
+            return subfolders
 
         try:
             with os.scandir(encode_path(folder_path, prefix=False)) as entries:
@@ -878,22 +943,61 @@ class MyShares:
         except OSError:
             subfolders = []
 
-        if depth >= 6:
-            subfolders = []
+        self._subfolder_cache[folder_path] = subfolders
+        return subfolders
 
-        expanded = bool(query) or self._is_expanded(folder_path)
+    def _has_match(self, folder_path, depth, query):
+        """Whether the folder or any folder inside it has the text of the filter in its name."""
 
-        if not query or query in os.path.basename(folder_path.rstrip(os.sep)).casefold():
-            self.folder_paths.append((depth, folder_path, mode))
-            self.folder_expanders[folder_path] = (bool(subfolders), expanded)
+        key = (folder_path, query)
+        found = self._match_cache.get(key)
+
+        if found is None:
+            found = (query in os.path.basename(folder_path.rstrip(os.sep)).casefold()
+                     or any(self._has_match(os.path.join(folder_path, name), depth + 1, query)
+                            for name in self._get_subfolders(folder_path, depth)))
+            self._match_cache[key] = found
+
+        return found
+
+    def _add_folder_rows(self, folder_path, depth, database, query=""):
+        """D-564 (as File Explorer and the tree of Browse): with a filter, a folder that matches shows with the
+        folders above it (grey), and opens and closes as usual, whether its subfolders match or not; a folder
+        that neither matches nor has anything inside that matches is hidden."""
+
+        if query and not self._has_match(folder_path, depth, query):
+            return
+
+        mode = PathMode.PUBLIC
+
+        if database is not None:
+            mode = database.get_effective_rule(folder_path)[1]
+
+        subfolders = self._get_subfolders(folder_path, depth)
+        matches = bool(query) and query in os.path.basename(folder_path.rstrip(os.sep)).casefold()
+
+        if query and not matches:
+            # Only on the way to a match: open, unless you closed it
+            expanded = folder_path not in self.filter_collapsed
+            self.folder_matches[folder_path] = "parent"
+        else:
+            expanded = self._is_expanded(folder_path)
+            self.folder_matches[folder_path] = "match" if matches else None
+
+        self.folder_paths.append((depth, folder_path, mode))
+        self.folder_expanders[folder_path] = (bool(subfolders), expanded)
 
         if not expanded:
             return
 
+        # Inside a folder that matches, everything shows, as without a filter
+        inner_query = "" if matches else query
+
         for name in subfolders:
-            self._add_folder_rows(os.path.join(folder_path, name), depth + 1, database, query)
+            self._add_folder_rows(os.path.join(folder_path, name), depth + 1, database, inner_query)
 
     def on_folder_search_changed(self, *_args):
+        self.filter_collapsed.clear()
         self.refresh_folders()
 
     def on_folder_search_accelerator(self, *_args):
@@ -910,6 +1014,17 @@ class MyShares:
 
         folder_path = gesture.get_widget().sd_folder_path
         _has_children, expanded = self.folder_expanders.get(folder_path, (False, False))
+
+        if self.folder_matches.get(folder_path) == "parent":
+            # D-564: a grey folder on the way to a match closes and opens only while you filter
+            if expanded:
+                self.filter_collapsed.add(folder_path)
+            else:
+                self.filter_collapsed.discard(folder_path)
+
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+            self.refresh_folders()
+            return
 
         if expanded:
             self.expanded_paths.discard(folder_path)
@@ -1117,10 +1232,18 @@ class MyShares:
             del self.back_history[:-50]
 
         self.current_folder = folder_path
+
+        if self.locked_only:
+            self.locked_button.set_active(False)
+            return
+
         self.refresh_files()
 
     def open_folder(self, folder_path):
         """Opens a folder from the list, the path or the buttons, and keeps the tree on it (D-379)."""
+
+        if self.locked_only:
+            self.locked_button.set_active(False)
 
         root_path = self._get_root_path(folder_path)
 
@@ -1220,15 +1343,57 @@ class MyShares:
                 separator.add_css_class("sd-crumb-sep")
                 self.crumb_box.append(separator)
 
-            button = Gtk.Button(label=root_path if index == 0 else parts[index - 1], valign=Gtk.Align.CENTER)
+            # D-551 (1): the short name of the shared folder, the whole path under the pointer
+            name = (os.path.basename(root_path.rstrip(os.sep)) or root_path) if index == 0 else parts[index - 1]
+            button = Gtk.Button(label=name, valign=Gtk.Align.CENTER, tooltip_text=path if index == 0 else None)
             button.add_css_class("flat")
             button.add_css_class("sd-crumb")
 
             if index == len(paths) - 1:
                 button.add_css_class("sd-crumb-current")
 
-            button.connect("clicked", lambda _button, path=path: self.open_folder(path))
+            if index == 0:
+                # D-551 (2): the menu of the shared folder (and the others, to go to them) on its name, also
+                # with the tree hidden; a click on it when you're already there opens the same menu
+                right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
+                right_click.connect("pressed", lambda *_args, widget=button: self._show_root_menu(widget))
+                button.add_controller(right_click)
+
+            button.connect("clicked", self.on_crumb_clicked, path)
             self.crumb_box.append(button)
+
+    def on_crumb_clicked(self, button, path):
+
+        if path == self.current_folder and path in self.root_paths and not self.locked_only:
+            self._show_root_menu(button)
+            return
+
+        self.open_folder(path)
+
+    def _show_root_menu(self, widget):
+
+        root_path = self._get_root_path(self.current_folder)
+
+        if root_path is None:
+            return
+
+        menu = self._create_folder_menu(root_path)
+        others = [path for path in self.root_paths if path != root_path]
+
+        if others:
+            section = Gio.Menu()
+
+            for path in others:
+                item = Gio.MenuItem.new(os.path.basename(path.rstrip(os.sep)) or path, None)
+                item.set_action_and_target_value("myshares.go-to-folder", GLib.Variant("s", path))
+                section.append_item(item)
+
+            menu.prepend_section(_("Shared folders"), section)
+
+        popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=False, halign=Gtk.Align.START)
+        popover.set_parent(widget)
+        popover.connect("closed", lambda *_args: GLib.idle_add(popover.unparent))
+        popover.popup()
 
     def _describe_who(self, path, database):
         """The «Qui ho pot baixar» column: Tothom, N persones, Grup «x», Ningú encara."""
@@ -1308,12 +1473,102 @@ class MyShares:
 
         self._update_nav_buttons()
 
+        if self.locked_only:
+            self.file_rows = self._get_locked_rows(database)
+            self._populate_locked_crumb()
+
+        self._update_locked_chip(database)
+
+        # D-551 (3): «Origin» only says something for what you downloaded with Souldigger; when nothing in the
+        # folder has one, the column goes
+        self.file_columns["origin"].set_visible(any(row["origin"] != "—" for row in self.file_rows))
+
         self.file_store.splice(0, self.file_store.get_n_items(), [row["path"] for row in self.file_rows])
         if self.file_rows or not self.current_folder:
             self.file_list_stack.set_visible_child_name("files")
         else:
             self.file_list_stack.set_visible_child_name("empty" if self.preview_as is None else "empty-preview")
         self._update_action_bar()
+
+    def _get_locked_rows(self, database):
+        """D-551 (5): everything with its own lock (or hidden), under the folders you share, in one list."""
+
+        rows = []
+
+        if database is None:
+            return rows
+
+        root_keys = [(root_path, database.normalize_path(root_path)) for root_path in self.root_paths]
+
+        for rule in database.get_path_rules():
+            if PathMode(rule["mode"]) == PathMode.PUBLIC:
+                continue
+
+            root_path = next((path for path, key in root_keys if database.is_inside(rule["path"], key)), None)
+
+            if root_path is None:
+                continue
+
+            # On Windows the rules are kept without capitals: the real path is rebuilt from the shared folder
+            relative = rule["path"][len(database.normalize_path(root_path)):].strip("\\/")
+            path = root_path
+            for part in [part for part in relative.replace("\\", "/").split("/") if part]:
+                real_name = _real_name(os.path.join(path, part)) if database.case_insensitive_paths else part
+                path = os.path.join(path, real_name)
+
+            is_folder = os.path.isdir(encode_path(path, prefix=False))
+
+            if not is_folder and not os.path.exists(encode_path(path, prefix=False)):
+                continue
+
+            mode, who = self._describe_who(path, database)
+            parent_name = os.path.relpath(os.path.dirname(path), os.path.dirname(root_path.rstrip(os.sep)))
+            rows.append({
+                "path": path,
+                "name": os.path.basename(path),
+                "is_folder": is_folder,
+                "size": None if is_folder else os.path.getsize(encode_path(path, prefix=False)),
+                "mode": mode,
+                "who": who,
+                "locked_look": True,
+                "origin": "—",
+                "note": database.get_public_note(path),
+                "where": parent_name
+            })
+
+        rows.sort(key=lambda row: natural_sort_key(row["path"]))
+        return rows
+
+    def _update_locked_chip(self, database):
+
+        num_locked = 0
+
+        if database is not None:
+            num_locked = sum(1 for rule in database.get_path_rules() if PathMode(rule["mode"]) != PathMode.PUBLIC)
+
+        self.locked_count_label.set_text(humanize(num_locked))
+        # D-553 (2): no chip with a 0
+        self.locked_button.set_visible(bool(num_locked) or self.locked_only)
+
+    def _populate_locked_crumb(self):
+
+        child = self.crumb_box.get_first_child()
+
+        while child is not None:
+            next_child = child.get_next_sibling()
+            self.crumb_box.remove(child)
+            child = next_child
+
+        label = Gtk.Label(label=_("Everything with a lock"), valign=Gtk.Align.CENTER)
+        label.add_css_class("sd-crumb-current")
+        label.add_css_class("sd-crumb")
+        self.crumb_box.append(label)
+
+    def on_locked_toggled(self, button):
+
+        self.locked_only = button.get_active()
+        self.file_selection.unselect_all()
+        self.refresh_files()
 
     @staticmethod
     def _get_folder_sizes(folder_path):
@@ -1533,13 +1788,31 @@ class MyShares:
 
         selected_paths = self._get_selected_paths()
         num_selected = len(selected_paths)
-        self.action_bar.set_sensitive(num_selected > 0 and _get_database() is not None)
+        self.action_bar.set_sensitive(_get_database() is not None)
+
+        # D-551 (4): «11 folders», «3 folders · 5 files» with nothing selected; «2 selected» and the commands
+        num_folders = sum(1 for row in self.file_rows if row["is_folder"])
+        num_files = len(self.file_rows) - num_folders
+        idle_parts = []
+
+        if num_folders:
+            idle_parts.append(ngettext("%(num)s folder", "%(num)s folders", num_folders) % {"num": humanize(num_folders)})
+
+        if num_files:
+            idle_parts.append(ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)})
+
+        self.contextual_commands.update(num_selected, " · ".join(idle_parts),
+                                        _("%(num)s selected") % {"num": num_selected})
+
+        if num_selected:
+            self.selection_label.add_css_class("heading")
+        else:
+            self.selection_label.remove_css_class("heading")
 
         # U-14: with nothing selected, every command looks off in the same way («A group…» looked on)
         self.permission_button.set_sensitive(num_selected > 0)
         self.group_button.set_sensitive(num_selected > 0)
         self.note_button.set_sensitive(num_selected == 1)
-        self.selection_label.set_text(_("%(num)s selected") % {"num": num_selected})
 
         # One accent button (D-360): «Add Folder», or «With Permission» while something is selected
         if num_selected:
@@ -1661,10 +1934,27 @@ class MyShares:
     # Who has access #
 
     @staticmethod
-    def _create_access_empty_state():
+    def _create_access_empty_state(myshares=None):
+        """D-551 (7): what it is, why it's empty and what you can do (D-553 (4)): lock something, or make a group."""
+
+        buttons = None
+
+        if myshares is not None:
+            buttons = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+            lock_button = Gtk.Button(child=myshares._icon_and_label(  # pylint: disable=protected-access
+                "sd-lock-symbolic", _("Lock something…")))
+            lock_button.add_css_class("suggested-action")
+            lock_button.connect("clicked", lambda *_args: myshares.view_buttons["files"].set_active(True))
+            group_button = Gtk.Button(child=myshares._icon_and_label(  # pylint: disable=protected-access
+                "sd-users-symbolic", _("Create a group…")))
+            group_button.connect("clicked", lambda *_args: myshares.groups_list.on_new_group())
+            buttons.append(lock_button)
+            buttons.append(group_button)
+
         return MyShares._create_empty_state(
             "sd-lock-symbolic", _("Nobody has access to your locked files"),
-            _("When you give someone access to something locked, or accept their request, they'll show up here."))
+            _("When you give someone access to something locked, or accept their request, they'll show up here."),
+            button=buttons)
 
     @staticmethod
     def _create_empty_state(icon_name, title_text, text, button=None):
@@ -1740,7 +2030,7 @@ class MyShares:
 
         self.access_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         self.access_list.add_css_class("sd-access-list")
-        self.access_list.set_placeholder(self._create_access_empty_state())
+        self.access_list.set_placeholder(self._create_access_empty_state(self))
 
         note = _label(_("If you remove someone's access, they aren't told. What they already downloaded can't be "
                         "removed from their computer, but they won't be able to download anything else."),
@@ -1765,8 +2055,12 @@ class MyShares:
         box.append(sdlayout.shrinkable(self.access_header))
         box.append(Gtk.ScrolledWindow(child=self.access_list, vexpand=True,
                                       hscrollbar_policy=Gtk.PolicyType.EXTERNAL))
-        box.append(Gtk.Separator())
+        self.access_note_separator = Gtk.Separator()
+        box.append(self.access_note_separator)
         box.append(note)
+        self.access_note = note
+        self.access_note.bind_property("visible", self.access_note_separator, "visible",
+                                       GObject.BindingFlags.SYNC_CREATE)
         return outer
 
     def on_access_filter_toggled(self, button, filter_id):
@@ -1833,9 +2127,6 @@ class MyShares:
         for button, label in self.compact_labels:
             label.set_visible(not is_compact)
 
-            if button is self.root_button:
-                continue  # its tooltip already says what it is
-
             if button is not None:
                 button.set_tooltip_text(label.get_label() if is_compact else None)
 
@@ -1850,13 +2141,13 @@ class MyShares:
 
     @staticmethod
     def _avatar(username, large=False, valign=Gtk.Align.CENTER):
+        """D-553 (5): the same picture as in the chat, in the person's colour and with their status."""
 
-        avatar = Gtk.Label(label=username[:1].upper(), valign=valign)
-        avatar.add_css_class("sd-avatar")
+        from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar  # pylint: disable=import-outside-toplevel
 
-        if large:
-            avatar.add_css_class("large")
-
+        avatar = PersonAvatar(username, size="normal" if large else "small",
+                              status=core.users.statuses.get(username)).widget
+        avatar.set_valign(valign)
         return avatar
 
     @staticmethod
@@ -1920,8 +2211,16 @@ class MyShares:
         self.access_header.set_visible(bool(rows))
         self.access_summary_box.set_visible(bool(rows))  # «0 people…» repeated the empty page
         self.groups_list.refresh()
-        self.access_filter_buttons["people"][1].set_text(humanize(len(people)))
-        self.access_filter_buttons["groups"][1].set_text(humanize(self.groups_list.get_num_groups()))
+        # D-551 (6), D-553 (2): the number on a chip only when it's more than 0
+        num_groups = self.groups_list.get_num_groups()
+
+        for filter_id, number in (("people", len(people)), ("groups", num_groups)):
+            count_label = self.access_filter_buttons[filter_id][1]
+            count_label.set_text(humanize(number))
+            count_label.set_visible(number > 0)
+
+        # D-551 (8): the note about removing access only when there's someone to remove
+        self.access_note.set_visible(bool(rows))
         num_in_groups = len({row["username"] for row in rows.values() if row["group_id"] is not None})
         num_individual = len({row["username"] for row in rows.values() if row["group_id"] is None})
 

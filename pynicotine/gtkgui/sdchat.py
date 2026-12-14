@@ -21,8 +21,11 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
+from pynicotine.gtkgui.sdlayout import add_header_line
+from pynicotine.gtkgui.sdlayout import add_header_reference
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.widgets.sdbubbles import get_automatic_event
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -81,7 +84,8 @@ class ChatSidebar:
         # as the title of the list in the Mail and Teams apps
         title_row = Gtk.Box(spacing=8, visible=True)
         add_css_class(title_row, "sd-chat-title-row")
-        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, visible=True)
+        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
+                         visible=True)
         self.title_label = Gtk.Label(xalign=0, ellipsize=3, visible=True)
         add_css_class(self.title_label, "sd-chat-title")
         titles.append(self.title_label)
@@ -102,9 +106,15 @@ class ChatSidebar:
         self.new_message_button = Gtk.Button(icon_name="sd-edit-symbolic", valign=Gtk.Align.CENTER,
                                              tooltip_text=_("New message"), visible=True)
         add_css_class(self.new_message_button, "sd-chat-new-message")
+        # D-562: the same style as the button beside it, without a border, as a command bar
+        add_css_class(self.new_message_button, "flat")
+        add_css_class(self.new_message_button, "sd-icon-button")
         self.new_message_button.connect("clicked", self.on_new_message)
         title_row.append(self.new_message_button)
         self.widget.append(title_row)
+
+        # D-546: the list's header ends on the same line as the conversation's header beside it
+        self.header_line = add_header_line(self.widget, title_row)
 
         self.search_entry = Gtk.SearchEntry(visible=True)
         self.search_entry.add_css_class("sd-panel-search")
@@ -330,14 +340,16 @@ class ChatSidebar:
             self.side_stack.set_visible_child_name(page_id)
             self.search_entry.set_text("")
 
-        self.search_entry.set_placeholder_text(_("Search people") if page_id == "private" else _("Search rooms"))
+        self.search_entry.set_placeholder_text(_("Search or start a conversation") if page_id == "private" else _("Search rooms"))
         is_private = (page_id == "private")
 
         for widget in (self.new_message_button, self.history_button, self.filter_row):
             widget.set_visible(is_private)
 
-        # D-520: the inbox is wider than the list of rooms (it shows who wrote and what)
-        self.title_label.set_text(_("Messages") if is_private else _("Explore rooms"))
+        # D-520: the inbox is wider than the list of rooms (it shows who wrote and what). D-562 (1): no big
+        # «Messages» title, the selector above already says it; «3 conversations» stays
+        self.title_label.set_text(_("Explore rooms"))
+        self.title_label.set_visible(not is_private)
         self.width_strut.set_size_request(self.INBOX_WIDTH if is_private else self.EXPLORE_WIDTH, -1)
 
         for css_class, enabled in (("sd-chat-inbox", is_private), ("sd-chat-explore", not is_private)):
@@ -535,8 +547,9 @@ class ChatSidebar:
     def _tiles(title, tiles):
 
         section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=True)
+        # D-547: a group title above tiles is Body Strong (14 px semibold, D-531), above the room names
         title_label = Gtk.Label(label=title, xalign=0, visible=True)
-        add_css_class(title_label, "sd-chat-person-title")
+        add_css_class(title_label, "sd-body-strong")
         section.append(title_label)
 
         flow_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=1,
@@ -577,11 +590,9 @@ class ChatSidebar:
         header.append(subtitle)
         content.append(header)
 
-        if not public_rooms:
-            subtitle.set_text(_("Pick one from the list on the left, or create your own with “New private room”."))
-        else:
-            subtitle.set_text(ngettext("%s room open now", "%s rooms open now", len(self.server_rooms))
-                              % humanize(len(self.server_rooms)))
+        # D-547: «N rooms open now» is already said by «Explore rooms» on top
+        subtitle.set_text(_("Pick one from the list on the left, or create your own with “New private room”."))
+        subtitle.set_visible(not public_rooms)
 
         def users_text(room_name):
             users = num_users.get(room_name)
@@ -720,7 +731,6 @@ class ChatSidebar:
 
         num_unread_users = 0
         num_conversations = 0
-        num_following = 0
         list_filter = self.list_filter
         users = []
         requests = []
@@ -735,7 +745,6 @@ class ChatSidebar:
             is_following = username in core.buddies.users
             num_unread_users += unread
             num_conversations += 1
-            num_following += is_following
 
             if filter_text and filter_text not in username.lower():
                 continue
@@ -759,10 +768,16 @@ class ChatSidebar:
         self._request_names = {name for _kind, name, _value, _page in requests}
         request_names = {name for _kind, name, _value, _page in requests}
 
+        groups = set()
+
         for kind, name, unread, _page in users:
             row = self._rows[(kind, name)][0]
             row.sd_group = None if kind == "requests" or name in request_names else (
-                "unread" if unread else "earlier")
+                "unread" if unread else "read")
+            groups.add(row.sd_group)
+
+        # D-562: «Unread» and «Read» only when there are both; one group alone needs no title
+        self._show_group_headers = {"unread", "read"} <= groups
 
         self.private_list.invalidate_headers()
         self.room_tabs.update(rooms, current)
@@ -777,10 +792,10 @@ class ChatSidebar:
         self._summaries["private"] = " · ".join(summary)
         self._show_summary()
 
-        for filter_id, number in (("unread", num_unread_users), ("following", num_following)):
-            count_label = self.filter_buttons[filter_id][1]
-            count_label.set_text(humanize(number))
-            count_label.set_visible(bool(number))
+        # D-562: only «Unread» has a number; on «Following» it looked like unread messages too
+        count_label = self.filter_buttons["unread"][1]
+        count_label.set_text(humanize(num_unread_users))
+        count_label.set_visible(bool(num_unread_users))
 
         if users:
             hint = ""
@@ -820,9 +835,9 @@ class ChatSidebar:
         self.summary_label.set_visible(bool(text))
 
     def _private_list_header(self, row, before):
-        """«Unread» and «Earlier» above each group of the inbox (D-520)."""
+        """«Unread» and «Read» above each group of the inbox (D-520, D-562)."""
 
-        group = getattr(row, "sd_group", None)
+        group = getattr(row, "sd_group", None) if getattr(self, "_show_group_headers", False) else None
         before_group = getattr(before, "sd_group", None) if before is not None else None
 
         if group is None or group == before_group:
@@ -835,7 +850,8 @@ class ChatSidebar:
         if header is not None and getattr(header, "sd_group", None) == group:
             return
 
-        header = Gtk.Label(label=_("Unread") if group == "unread" else _("Earlier"), xalign=0, visible=True)
+        # D-562: «Earlier» meant «already read», not a time: it showed above conversations of today
+        header = Gtk.Label(label=_("Unread") if group == "unread" else _("Already read"), xalign=0, visible=True)
         header.sd_group = group
         add_css_class(header, "sd-chat-group")
         row.set_header(header)
@@ -1031,13 +1047,16 @@ class ChatSidebar:
             return
 
         moment, username, message, _message_type = last_message
-        message = " ".join(message.replace(AUTOMATIC_MESSAGE_PREFIX, "").split())
+        is_own = bool(username) and username == core.users.login_username
+        # D-562: what the program sent by itself says so, as the grey line in the conversation
+        automatic_event = get_automatic_event(message) if is_own else None
+        message = " ".join((automatic_event or message).replace(AUTOMATIC_MESSAGE_PREFIX, "").split())
 
         if message.startswith("> "):
             # A reply: the answer, not the quote
             message = message.partition(" ")[2] if "\n" not in message else message
 
-        if username and username == core.users.login_username:
+        if is_own and automatic_event is None:
             message = _("You: %s") % message
 
         row.sd_preview_label.set_text(message)
@@ -1211,6 +1230,8 @@ def create_chat_header(name, username=None):
 
     header = Gtk.Box(spacing=8, visible=True)
     add_css_class(header, "sd-chat-header")
+    # D-546: the line under it is the line of the whole screen (the list and the card beside it follow it)
+    add_header_reference(header)
 
     name_label = Gtk.Label(label=name, xalign=0, ellipsize=3, visible=True)
     add_css_class(name_label, "sd-chat-header-name")
@@ -1697,8 +1718,8 @@ class _OwnShareWords:
 
 
 def rooms_like_your_shares(rooms, skip=()):
-    """D-538, D-541: rooms with at least MIN_USERS_FOR_ROOM users whose name is in what you share: at least
-    half of the words of their name (leaving out «room», «lovers»…) are in the paths of at least
+    """D-538, D-541, D-547: rooms with at least MIN_USERS_FOR_ROOM users whose name is in what you share: at least
+    half of the words of their name, both when there are two (leaving out «room», «lovers»…) are in the paths of at least
     MIN_FOLDERS_FOR_ROOM of your folders; of names that differ only in capitals, the busiest one.
     rooms: [(users, name, is_private)]. Returns [(name, word, number of folders)], more of your folders first."""
 
@@ -1721,6 +1742,10 @@ def rooms_like_your_shares(rooms, skip=()):
         matched = [(counts[word], word) for word in words if counts.get(word, 0) >= MIN_FOLDERS_FOR_ROOM]
 
         if not words or len(matched) * 2 < len(words):
+            continue
+
+        if len(words) == 2 and len(matched) < 2:
+            # D-547: a name of two words needs both («Hip Hop» and «Trip-Hop» came out only for «hop»)
             continue
 
         num_folders, word = max(matched)

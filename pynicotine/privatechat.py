@@ -497,7 +497,10 @@ class PrivateChat:
                     and username not in config.sections["souldigger"]["chat_requests"]):
                 config.sections["souldigger"]["chat_requests"].append(username)
 
-            self.show_user(username, switch_page=False)
+            # D-562: a CTCP query (their program asking ours its version) is answered by itself, and doesn't
+            # open a conversation that would only show what you sent them automatically
+            if not (message.startswith("\x01") and message.endswith("\x01")):
+                self.show_user(username, switch_page=False)
 
             _username, msg.message = user_text
             message = msg.message

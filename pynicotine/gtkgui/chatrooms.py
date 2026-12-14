@@ -35,6 +35,7 @@ from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import USER_STATUS_ICON_NAMES
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
+from pynicotine.gtkgui.widgets.theme import get_souldigger_semantic_color
 from pynicotine.gtkgui.widgets.treeview import TreeView
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import MentionType
@@ -1270,6 +1271,10 @@ class ChatRoom:
             # On top of the people in the room, under «In the room · 39» (D-528)
             self.users_container.insert_child_after(self.sd_welcome.widget, self.users_container.get_first_child())
 
+            # D-546: «In the room · 39» ends on the same line as the room's header beside it
+            from pynicotine.gtkgui.sdlayout import add_header_line  # pylint: disable=import-outside-toplevel
+            add_header_line(self.users_container, self.users_container.get_first_child())
+
         if is_global:
             # Nobody is «in» the feed of all public rooms: the conversation takes the whole width
             self.users_container.set_visible(False)
@@ -1345,9 +1350,9 @@ class ChatRoom:
                 column.set_sizing(Gtk.TreeViewColumnSizing.AUTOSIZE)
 
             elif column_id == "country_code":
-                # Grey, like the secondary texts (W-Xat: «vinil_bcn ◉ ES»)
-                renderer = column.get_cells()[0]
-                renderer.set_property("foreground-rgba", Gdk.RGBA(red=0.55, green=0.55, blue=0.55, alpha=1))
+                # Grey, like the secondary texts (W-Xat: «vinil_bcn ◉ ES»). Light-mode review (D-570): a fixed
+                # #8c8c8c was 3.2:1 on the light card; now --sd-t2 of each theme, picked when the row is drawn
+                column.set_cell_data_func(column.get_cells()[0], self._sd_country_cell_data)
 
         # The count goes in «In the Room · 7»; its box and the frame around the list go away
         count_box = self.users_label.get_parent()
@@ -1638,6 +1643,13 @@ class ChatRoom:
 
         users_list_view.unfreeze()
         self._sd_update_filter_choices()
+
+    def _sd_country_cell_data(self, _column, renderer, _model, _iterator, _data=None):
+
+        # --sd-t2 of the current theme (7:1 on the card)
+        grey = Gdk.RGBA()
+        grey.parse(get_souldigger_semantic_color("t2"))
+        renderer.set_property("foreground-rgba", grey)
 
     def _sd_files_cell_data(self, _column, renderer, model, iterator, _data=None):
 

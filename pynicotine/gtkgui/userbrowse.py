@@ -90,6 +90,7 @@ class UserBrowses(IconNotebook):
         self.sd_home_page = None
         self.sd_tab_bar_holder = None
         self.sd_selector_holder = None
+        self.sd_after_field_holder = None
 
         if SOULDIGGER_THEME_ENABLED and GTK_API_VERSION >= 4:
             self._sd_arrange_toolbar()
@@ -291,6 +292,14 @@ class UserBrowses(IconNotebook):
         self.sd_selector_holder = Gtk.Box(valign=Gtk.Align.CENTER)
         toolbar_box.prepend(self.sd_selector_holder)
 
+        # D-549: the ··· of «Your users» goes right beside the field it belongs with, not alone at the far end
+        self.sd_after_field_holder = Gtk.Box(valign=Gtk.Align.CENTER, margin_start=4)
+        toolbar_box.insert_child_after(self.sd_after_field_holder, window.userbrowse_title)
+
+        # D-549: «Your users» alone is not a tab, as «New search ×» in Search
+        self.widget.connect("page-added", self._sd_update_home_tab)
+        self.widget.connect("page-removed", self._sd_update_home_tab)
+
         # D-401: in a narrow window, what doesn't fit is cut at the end instead of widening the window
         toolbar_parent = toolbar_box.get_parent()
         toolbar_parent.remove(toolbar_box)
@@ -326,7 +335,23 @@ class UserBrowses(IconNotebook):
                     break
 
         self._sd_put_in_holder(self.sd_selector_holder, selector)
-        self._sd_put_in_holder(holder, bar)
+
+        if page_container is not None and page_container is self.sd_home_page:
+            self._sd_put_in_holder(holder, None)
+            self._sd_put_in_holder(self.sd_after_field_holder, bar)
+        else:
+            self._sd_put_in_holder(self.sd_after_field_holder, None)
+            self._sd_put_in_holder(holder, bar)
+
+    def _sd_update_home_tab(self, *_args):
+
+        if self.sd_home_page is None:
+            return
+
+        tab_widget = self.tab_labels[self.sd_home_page].container.get_parent()
+
+        if tab_widget is not None:
+            tab_widget.set_visible(self.widget.get_n_pages() > 1)
 
     @staticmethod
     def _sd_put_in_holder(holder, widget):
@@ -365,6 +390,7 @@ class UserBrowses(IconNotebook):
         self.tab_labels[page].set_close_button_visibility(False)
         self.sd_home_page = page
         self.set_current_page(page)
+        self._sd_update_home_tab()
         GLib.idle_add(self._sd_show_tab_bar)  # «Your users» is ready once Users has been built
 
     def sd_show_home(self):
@@ -1195,6 +1221,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         add_css_class(left_card, "sd-card")
         # D-514: in a side panel the field stays open (alone in its row, the 🔍 of D-503 looked lost)
         left_card.append(search_box)
+        # D-546: the field of the tree ends on the same line as the path bar beside it
+        sdlayout.add_header_line(left_card, search_box, min_space=4)
         left_card.append(self.folder_tree_container)
         self.sd_left_card = left_card
 
@@ -1202,6 +1230,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.path_bar_container.set_valign(Gtk.Align.CENTER)
         path_header = Gtk.Box(spacing=8)
         add_css_class(path_header, "sd-breadcrumb-bar")
+        sdlayout.add_header_reference(path_header)
 
         # As File Explorer (D-379): show or hide the folder tree, ← back and ↑ to the folder above
         nav_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
@@ -1253,7 +1282,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         # instead of an empty list (PC review of 2f251d1, R8)
         # Now that the folders inside show up too (D-379), only a really empty folder gets here (D-404)
         empty_state = StateView("sd-folder-symbolic")
-        empty_state.show_empty(_("This folder is empty"))
+        empty_state.show_empty(_("This folder is empty"), _("It has no files or folders inside."))
         empty = empty_state.widget
 
         self.sd_files_stack = Gtk.Stack(vexpand=True)
@@ -1472,9 +1501,12 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_page_stack.set_visible_child_name("state" if is_empty else "list")
 
             if is_empty:
+                # D-553 (4): what you can do about it, too
                 self.sd_state.show_empty(
                     _("Their list is empty"),
-                    _("Either they aren't sharing anything, or they share it only with some people."))
+                    _("Either they aren't sharing anything, or they share it only with some people."),
+                    button_label=_("Send them a message"),
+                    callback=lambda: core.privatechat.show_user(self.username))
 
         if msg.sd_saved_time is not None and not is_empty:
             # They can't be reached: this is the list we kept (D-114)
@@ -2345,7 +2377,12 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             "row_action": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
                            "position": 1001, "width": 110, "default_visible": not is_own_list,
                            "label_callback": self._get_sd_row_action, "click_callback": self._on_sd_row_action,
-                           "css_classes": ("sd-row-download",)}
+                           "css_classes": ("sd-row-download",)},
+            # D-566: a discreet «›» at the end of a folder row: you can go into it (double click)
+            "sd_chevron": {"virtual": True, "column_type": "icon", "title": "", "hide_header": True,
+                           "position": 1002, "width": 36, "css_classes": ("sd-row-chevron",),
+                           "icon_callback": lambda view, row: "sd-chevron-right-symbolic"
+                           if self._is_sd_folder_row(view, row) else None}
         }
 
     def _get_sd_sort_group(self, row):

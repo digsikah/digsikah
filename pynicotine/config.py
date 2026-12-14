@@ -290,6 +290,7 @@ class Config:
                 "muted_rooms": [],
                 "chat_side": "chatrooms",
                 "room_hint_seen": False,
+                "seen_tips": [],  # D-554: teaching tips already closed
                 "separate_strangers": True,
                 "room_spam_filter": True,  # D-371
                 "split_lines": True,  # D-371

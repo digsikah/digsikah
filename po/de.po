@@ -7945,7 +7945,7 @@ msgid ""
 "How to search: \"exact phrase\" for words together, -word to leave a word "
 "out, *ord for part of a word. More in Help (F1)"
 msgstr ""
-"So suchst du: \"genaue Phrase\" für zusammenhängende Wörter, -Wort zum "
+"So suchst du: „genaue Phrase“ für zusammenhängende Wörter, -Wort zum "
 "Ausschließen, *ort für einen Wortteil. Mehr in der Hilfe (F1)"
 
 #: pynicotine/gtkgui/sdsearchhome.py:142
@@ -19339,3 +19339,138 @@ msgstr ""
 #: pynicotine/gtkgui/sdlegaldialog.py
 msgid "Open the list"
 msgstr "Liste öffnen"
+
+#: souldigger
+#, python-format
+msgid "%s locked: only users with access can download them"
+msgstr "%s mit Schloss: nur Nutzer mit Zugriff können es herunterladen"
+
+#: souldigger
+#, python-format
+msgid "Minimum to download from you: %s files"
+msgstr "Mindestens, um bei dir herunterzuladen: %s Dateien"
+
+#: souldigger
+msgid "With a lock"
+msgstr "Verschlossen"
+
+#: souldigger
+msgid "Everything you've locked, in one list"
+msgstr "Alles, was du abgeschlossen hast, in einer Liste"
+
+#: souldigger
+msgid "Everything with a lock"
+msgstr "Alles Verschlossene"
+
+#: souldigger
+msgid "Lock something…"
+msgstr "Etwas abschließen…"
+
+#: souldigger
+msgid "Create a group…"
+msgstr "Gruppe erstellen…"
+
+#: souldigger
+#, python-format
+msgid "for %s"
+msgstr "für %s"
+
+#: souldigger
+#, python-format
+msgid "According to their list saved %s"
+msgstr "Laut der gespeicherten Liste (%s)"
+
+#: souldigger
+msgid "You might want to follow"
+msgstr "Vielleicht möchtest du folgen"
+
+#: souldigger
+msgid "Users you downloaded music from and don't follow yet"
+msgstr "Nutzer, von denen du Musik heruntergeladen hast und denen du noch nicht folgst"
+
+#: souldigger
+msgid "New people with your tastes, in Discover"
+msgstr "Neue Leute mit deinem Geschmack, unter Entdecken"
+
+#: souldigger
+msgid "Add them to the users you follow"
+msgstr "Zu den Nutzern hinzufügen, denen du folgst"
+
+#: souldigger
+#, python-format
+msgid "You downloaded %(num)s folder from them"
+msgid_plural "You downloaded %(num)s folders from them"
+msgstr[0] "%(num)s Ordner von dieser Person heruntergeladen"
+msgstr[1] "%(num)s Ordner von dieser Person heruntergeladen"
+
+#: souldigger
+#, python-format
+msgid "You downloaded %(num)s file from them"
+msgid_plural "You downloaded %(num)s files from them"
+msgstr[0] "%(num)s Datei von dieser Person heruntergeladen"
+msgstr[1] "%(num)s Dateien von dieser Person heruntergeladen"
+
+#: souldigger
+#, python-format
+msgid "They share %(num)s file"
+msgid_plural "They share %(num)s files"
+msgstr[0] "Teilt %(num)s Datei"
+msgstr[1] "Teilt %(num)s Dateien"
+
+#: souldigger
+msgid "Add to your tastes"
+msgstr "Zu deinem Geschmack hinzufügen"
+
+#: souldigger
+msgid "Add 3 artists or genres and we'll find users with similar tastes. Some of the ones you share most:"
+msgstr "Füge 3 Künstler oder Genres hinzu, und wir finden Nutzer mit ähnlichem Geschmack. Einige, die du am meisten teilst:"
+
+#: souldigger
+msgid "Add 3 artists or genres and we'll find users with similar tastes."
+msgstr "Füge 3 Künstler oder Genres hinzu, und wir finden Nutzer mit ähnlichem Geschmack."
+
+#: souldigger
+msgid "They download music from you"
+msgstr "Sie laden Musik von dir herunter"
+
+#: souldigger
+msgid "Add some tastes to be able to look"
+msgstr "Füge etwas Geschmack hinzu, um suchen zu können"
+
+#: souldigger
+msgid "Already read"
+msgstr "Gelesen"
+
+#: souldigger
+msgid "Search or start a conversation"
+msgstr "Unterhaltung suchen oder beginnen"
+
+#: souldigger
+#, python-format
+msgid "Automatic message: %s"
+msgstr "Automatische Nachricht: %s"
+
+#: souldigger
+#, python-format
+msgid "Automatic message, because they don't share enough: %s"
+msgstr "Automatische Nachricht, weil die Person nicht genug teilt: %s"
+
+#: souldigger
+msgid "More options"
+msgstr "Weitere Optionen"
+
+#: souldigger
+msgid "Send them a message"
+msgstr "Eine Nachricht senden"
+
+#: souldigger
+msgid "Press Enter to open their profile."
+msgstr "Drück die Eingabetaste, um das Profil zu öffnen."
+
+#: souldigger
+msgid "It has no files or folders inside."
+msgstr "Er enthält keine Dateien oder Ordner."
+
+#: souldigger
+msgid "Searches go to the other users, so they need a connection. This one goes out when you connect."
+msgstr "Suchen gehen an die anderen Nutzer und brauchen deshalb eine Verbindung. Diese geht raus, sobald du verbunden bist."

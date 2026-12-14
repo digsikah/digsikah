@@ -635,6 +635,11 @@ class Search:
 
         included_words = []
         excluded_words = []
+
+        # D-548: the help writes «exact phrase» with the quotes of each language, so they work as "…" too
+        for quote in ("«", "»", "“", "”", "„"):
+            search_term = search_term.replace(quote, '"')
+
         search_term = search_term_transmitted = search_term.strip()
 
         try:

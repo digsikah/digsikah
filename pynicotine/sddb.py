@@ -1023,6 +1023,23 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                  finished_at if finished_at is not None else _now(), result, int(locked), check_result,
                  reason)).lastrowid
 
+    def get_download_sources(self) -> list[tuple[str, int, int, int]]:
+        """D-549: who you downloaded from, newest first: (username, folders, files, when the last one finished)."""
+
+        sources = {}
+
+        for row in self._query(
+                "SELECT username, virtual_path, finished_at FROM transfer_history "
+                "WHERE direction = 'down' AND result = 'done' ORDER BY finished_at DESC"):
+            username = row["username"]
+            folders, num_files, last_at = sources.get(username, (set(), 0, row["finished_at"] or 0))
+            folders.add(row["virtual_path"].rpartition("\\")[0])
+            sources[username] = (folders, num_files + 1, last_at)
+
+        return sorted(((username, len(folders), num_files, last_at)
+                       for username, (folders, num_files, last_at) in sources.items()),
+                      key=lambda source: -source[3])
+
     def get_history(self, direction: str, since: int | None = None) -> list[sqlite3.Row]:
         """Everything of one direction since a time, newest first, for Historial and Estadístiques (D-336)."""
 
