@@ -189,3 +189,25 @@ def with_icon(button, icon_name):
     content.append(label)
     button.set_child(content)
     return button
+
+
+def full_text_when_cut(label):
+    """D-569: a text cut with «…» shows all of it under the pointer, as File Explorer does. A tooltip of
+    its own (a path, an explanation) still wins; a text that fits shows nothing."""
+
+    def on_query_tooltip(widget, _pos_x, _pos_y, _keyboard_mode, tooltip):
+
+        if widget.get_tooltip_text() or widget.get_tooltip_markup():
+            return False
+
+        layout = widget.get_layout()
+
+        if layout is None or not layout.is_ellipsized():
+            return False
+
+        tooltip.set_text(widget.get_text())
+        return True
+
+    label.set_has_tooltip(True)
+    label.connect("query-tooltip", on_query_tooltip)
+    return label

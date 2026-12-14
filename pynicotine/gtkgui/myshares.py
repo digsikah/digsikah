@@ -71,6 +71,7 @@ def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False):
 
     if ellipsize and not wrap:
         label.set_ellipsize(Pango.EllipsizeMode.END)
+        sdlayout.full_text_when_cut(label)  # D-569
 
     for css_class in css_classes:
         label.add_css_class(css_class)

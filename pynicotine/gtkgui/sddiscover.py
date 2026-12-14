@@ -925,26 +925,32 @@ class DiscoverPage:
 
         # D-519: the format, the size and the button right after the name, as the columns of File Explorer;
         # what's left of a wide window stays empty at the end, not a big hole in the middle
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, width_request=FOLDER_NAME_WIDTH)
-        title = Gtk.Label(label=item["album"], xalign=0, ellipsize=Pango.EllipsizeMode.END,
+        # D-569: the name column is exactly FOLDER_NAME_WIDTH in every row: a longer name is cut with «…»
+        # (all of it under the pointer) instead of pushing the format, the size and the button to the right.
+        # max_width_chars=1 keeps the labels' natural width small, so the box doesn't grow with the text
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, width_request=FOLDER_NAME_WIDTH,
+                        hexpand=False)
+        title = Gtk.Label(label=item["album"], xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
                           tooltip_text=item["folder"])
         add_css_class(title, "sd-folder-name")
         texts.append(title)
 
         if item.get("reason"):
-            reason = Gtk.Label(label=_("Why: %s") % item["reason"], xalign=0, ellipsize=Pango.EllipsizeMode.END)
+            reason = sdlayout.full_text_when_cut(Gtk.Label(label=_("Why: %s") % item["reason"], xalign=0,
+                                                           ellipsize=Pango.EllipsizeMode.END, max_width_chars=1))
             add_css_class(reason, "sd-t2")
             texts.append(reason)
 
         row.append(texts)
 
         first_audio = item["audio_files"][0]
-        quality = Gtk.Label(label=format_quality(first_audio.path, first_audio.attributes), xalign=0,
-                            width_chars=22, max_width_chars=22, ellipsize=Pango.EllipsizeMode.END)
+        quality = sdlayout.full_text_when_cut(Gtk.Label(
+            label=format_quality(first_audio.path, first_audio.attributes), xalign=0,
+            width_chars=22, max_width_chars=22, ellipsize=Pango.EllipsizeMode.END))
         row.append(quality)
 
         size = Gtk.Label(label=human_size(sum(file_data.size for file_data in item["files"])), xalign=1,
-                         width_chars=9)
+                         width_chars=10, max_width_chars=10)
         add_css_class(size, "sd-t2")
         row.append(size)
 
