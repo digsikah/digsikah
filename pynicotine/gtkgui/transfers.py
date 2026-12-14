@@ -365,6 +365,11 @@ class Transfers:
 
         # As in the mockup: Pause, Try Again, Find Another Source, Remove | Copy Link, the person ›, Clear ›
         is_downloads = (type(self).__name__ == "Downloads")
+        if is_downloads:
+            # D-556: the cause in plain words, and the way out in the same place
+            self.popup_menu.add_items(("=" + _("Why isn't it downloading?"), self._on_sd_why_not_downloading),
+                                      ("", None))
+
         self.popup_menu.add_items(
             ("#" + (_("Pause") if is_downloads else _("Abort")), self.on_abort_transfer),
             ("#" + (_("Try again") if is_downloads else _("Retry")), self.on_retry_transfer)
@@ -407,6 +412,68 @@ class Transfers:
             TransferStatus.CANCELLED, TransferStatus.USER_LOGGED_OFF, TransferStatus.CONNECTION_CLOSED,
             TransferStatus.CONNECTION_TIMEOUT, TransferStatus.DOWNLOAD_FOLDER_ERROR,
             TransferStatus.LOCAL_FILE_ERROR, TransferStatus.NOT_ENOUGH_SHARED_FILES})
+
+    def _get_sd_unexplained_transfer(self):
+        """The first selected download that isn't downloading or finished, with its explanation (D-556)."""
+
+        from pynicotine.gtkgui.sdstatus import explain_download  # pylint: disable=import-outside-toplevel
+
+        for transfer in self.selected_transfers:
+            explanation = explain_download(transfer)
+
+            if explanation is not None:
+                return transfer, explanation
+
+        return None, None
+
+    def _on_sd_why_not_downloading(self, *_args):
+
+        from pynicotine.gtkgui.widgets.dialogs import MessageDialog  # pylint: disable=import-outside-toplevel
+
+        transfer, explanation = self._get_sd_unexplained_transfer()
+
+        if transfer is None:
+            return
+
+        title, text, can_find_another_source, can_try_again = explanation
+        buttons = []
+
+        if can_find_another_source:
+            buttons.append(("find", _("Find another source")))
+
+        if can_try_again:
+            buttons.append(("retry", _("Try again")))
+
+        buttons.append(("cancel", _("Close")))
+        transfers = [transfer_i for transfer_i in self.selected_transfers
+                     if transfer_i.status not in {TransferStatus.TRANSFERRING, TransferStatus.FINISHED}]
+
+        def on_response(_dialog, response_id, _data):
+            if response_id == "find":
+                self.search_album(transfer.virtual_path.rpartition("\\")[0], [transfer])
+
+            elif response_id == "retry":
+                core.downloads.retry_downloads(dict.fromkeys(transfers))
+
+        MessageDialog(application=self.window.application, title=title, message=text, buttons=buttons,
+                      callback=on_response).present()
+
+    def _get_sd_status_tooltip(self, view, row):
+        """Over the status of a download: why it isn't downloading, in a few words (D-556)."""
+
+        from pynicotine.gtkgui.sdstatus import explain_download  # pylint: disable=import-outside-toplevel
+
+        transfer = view.get_row_value(row, "transfer_data")
+
+        if not isinstance(transfer, Transfer):
+            return None
+
+        explanation = explain_download(transfer)
+
+        if explanation is None:
+            return None
+
+        return f"{explanation[0]}. {explanation[1]}"
 
     def _on_sd_find_another_source(self, *_args):
 
@@ -525,7 +592,8 @@ class Transfers:
             "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0},
             "size": {"position": 1, "width": 90},
             "quality": {"position": 2, "use_markup": True, "text_callback": self.get_quality_markup},
-            "status": {"position": 3, "width": 170, "use_markup": True, "text_callback": self.get_status_markup},
+            "status": {"position": 3, "width": 170, "use_markup": True, "text_callback": self.get_status_markup,
+                       **({"tooltip_callback": self._get_sd_status_tooltip} if self.type == "download" else {})},
             # 13-12 (5): the «···» right after the status, shown when the pointer is over the row
             "sd_more": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
                         "position": 4, "width": 40, "label_callback": self._get_sd_more_button,
@@ -2083,6 +2151,7 @@ class Transfers:
             (_("Pause") if is_downloads else _("Abort"), bool(statuses & running)),
             (_("Try again") if is_downloads else _("Retry"), bool(statuses - running - finished)),
             (_("Find another source"), bool(statuses - finished)),
+            (_("Why isn't it downloading?"), is_downloads and self._get_sd_unexplained_transfer()[0] is not None),
             # Only finished downloads can be opened; an album header opens its folder instead
             ("open_file", not is_downloads or bool(statuses & finished)),
             (_("Play"), is_downloads and self._has_sd_playable_file()),

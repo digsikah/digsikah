@@ -94,3 +94,118 @@ def pause_downloads():
     downloads = {transfer: None for transfer in core.downloads.transfers.values()
                  if transfer.status in on_their_way}
     core.downloads.abort_downloads(downloads)
+
+
+def explain_download(transfer):
+    """«Why isn't it downloading?» (D-556): the cause in plain words, with what Soulseek already tells us,
+    and what happens next. Returns (title, text, can_find_another_source, can_try_again), or None while it
+    downloads or once it's finished. The texts for someone who doesn't answer are the same as in their
+    Folders (describe_unreachable)."""
+
+    from pynicotine.slskmessages import TransferRejectReason  # pylint: disable=import-outside-toplevel
+    from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
+    import time  # pylint: disable=import-outside-toplevel
+
+    status = transfer.status
+    user = transfer.username
+
+    if status in {None, TransferStatus.TRANSFERRING, TransferStatus.FINISHED}:
+        return None
+
+    if core.users is None or core.users.login_status == UserStatus.OFFLINE:
+        return (_("You're not connected"),
+                _("Nothing can download while you're not connected. Everything carries on when you connect."),
+                False, False)
+
+    if status in {TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED, TransferStatus.QUEUED_PRIVILEGED}:
+        downloads = core.downloads
+        retry_time = None
+
+        if downloads is not None and transfer.virtual_path in downloads.failed_users.get(user, {}):
+            retry_time = downloads.get_queue_full_retry_time(user)
+
+        if retry_time is not None:
+            return (_("%s's queue is full") % user,
+                    _("They don't accept more files from you right now. We'll ask again on our own at %s.")
+                    % time.strftime("%H:%M", time.localtime(retry_time)),
+                    True, False)
+
+        title = _("You're in %s's queue") % user
+
+        if transfer.queue_position:
+            text = _("You're number %s. It starts when your turn comes; the order is decided by who shares, "
+                     "not by us.") % transfer.queue_position
+        else:
+            text = _("They haven't told us your place yet. It starts when your turn comes.")
+
+        if status == TransferStatus.QUEUED_PRIVILEGED:
+            text += " " + _("You have privileges, so you go ahead of most people.")
+
+        return title, text, True, False
+
+    if status == TransferStatus.GETTING_STATUS:
+        return (_("Asking %s") % user,
+                _("We're asking them for the file. If they don't answer, we'll tell you why here."),
+                False, False)
+
+    if status == TransferStatus.USER_LOGGED_OFF:
+        return (_("%s isn't connected") % user,
+                _("It carries on by itself when they connect again. If you'd rather not wait, look for the same "
+                  "album from someone else."),
+                True, False)
+
+    if status in {TransferStatus.CONNECTION_CLOSED, TransferStatus.CONNECTION_TIMEOUT}:
+        return (_("%s isn't answering") % user,
+                _("Their port may be closed, or they may have just left. We try again on our own every few "
+                  "minutes."),
+                True, True)
+
+    if status == TransferRejectReason.PENDING_SHUTDOWN:
+        return (_("%s is closing their program") % user,
+                _("We try again on our own every few minutes."),
+                True, True)
+
+    if status == TransferRejectReason.BANNED:
+        return (_("%s doesn't let you download") % user,
+                _("They have banned you, or they don't share with you. Waiting won't change it: look for "
+                  "another source."),
+                True, False)
+
+    if status == TransferRejectReason.FILE_NOT_SHARED:
+        return (_("%s doesn't share this file any more") % user,
+                _("They may have moved or deleted it, or it has a lock. Look for another source, or ask them in "
+                  "a message."),
+                True, False)
+
+    if status == TransferRejectReason.FILE_READ_ERROR:
+        return (_("%s's program can't read the file") % user,
+                _("The problem is on their computer. We try again on our own in a while."),
+                True, True)
+
+    if status in {TransferStatus.DOWNLOAD_FOLDER_ERROR, TransferStatus.LOCAL_FILE_ERROR}:
+        return (_("The file can't be saved on your computer"),
+                _("The disk may be full, or the downloads folder may be missing or read-only. Check it in "
+                  "Settings › Downloads. We try again on our own in a while."),
+                False, True)
+
+    if status == TransferStatus.NOT_ENOUGH_SHARED_FILES:
+        return (_("You share fewer files than your own minimum"),
+                _("Your rule for sharing applies to you too. Share a folder, or lower the minimum in "
+                  "Settings › Shared folders, and try again."),
+                False, True)
+
+    if status == TransferStatus.PAUSED:
+        return (_("You paused it"), _("It waits until you resume it."), False, True)
+
+    if status == TransferStatus.CANCELLED:
+        return (_("You stopped it"), _("Try again to ask for it once more."), False, True)
+
+    if status == TransferStatus.FILTERED:
+        return (_("Skipped as a junk file"),
+                _("It's one of the useless files that are skipped when you download a folder. Try again to download "
+                  "it anyway."), False, True)
+
+    # Any other answer comes from the other program, word for word
+    return (_("%s said no") % user,
+            _("Their program answered: “%s”.") % status,
+            True, True)

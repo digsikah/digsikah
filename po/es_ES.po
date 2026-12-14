@@ -18466,3 +18466,99 @@ msgstr "Volver a donde estabas (también Esc y el botón atrás del ratón)"
 
 msgid "Forward again, after going back (also the mouse's forward button)"
 msgstr "Volver adelante después de ir atrás (también el botón adelante del ratón)"
+
+msgid "Why isn't it downloading?"
+msgstr "¿Por qué no se descarga?"
+
+msgid "Nothing can download while you're not connected. Everything carries on when you connect."
+msgstr "Sin conexión no se descarga nada. Todo sigue cuando te conectes."
+
+msgid "%s's queue is full"
+msgstr "La cola de %s está llena"
+
+msgid "They don't accept more files from you right now. We'll ask again on our own at %s."
+msgstr "Ahora no te acepta más archivos. Lo volveremos a pedir solos a las %s."
+
+msgid "You're in %s's queue"
+msgstr "Estás en la cola de %s"
+
+msgid "You're number %s. It starts when your turn comes; the order is decided by who shares, not by us."
+msgstr "Eres el número %s. Empezará cuando te toque; el orden lo decide quien comparte, no nosotros."
+
+msgid "They haven't told us your place yet. It starts when your turn comes."
+msgstr "Aún no te ha dicho qué puesto ocupas. Empezará cuando te toque."
+
+msgid "You have privileges, so you go ahead of most people."
+msgstr "Tienes privilegios: pasas delante de la mayoría."
+
+msgid "Asking %s"
+msgstr "Preguntando a %s"
+
+msgid "We're asking them for the file. If they don't answer, we'll tell you why here."
+msgstr "Le estamos pidiendo el archivo. Si no responde, aquí te diremos por qué."
+
+msgid "It carries on by itself when they connect again. If you'd rather not wait, look for the same album from someone else."
+msgstr "Seguirá solo cuando vuelva a conectarse. Si no quieres esperar, busca el mismo álbum de otro usuario."
+
+msgid "Their port may be closed, or they may have just left. We try again on our own every few minutes."
+msgstr "Puede que tenga el puerto cerrado, o que acabe de irse. Lo volvemos a intentar solos cada pocos minutos."
+
+msgid "%s is closing their program"
+msgstr "%s está cerrando el programa"
+
+msgid "We try again on our own every few minutes."
+msgstr "Lo volvemos a intentar solos cada pocos minutos."
+
+msgid "%s doesn't let you download"
+msgstr "%s no te deja descargar"
+
+msgid "They have banned you, or they don't share with you. Waiting won't change it: look for another source."
+msgstr "Te ha vetado, o no comparte contigo. Esperar no lo cambiará: busca otra fuente."
+
+msgid "%s doesn't share this file any more"
+msgstr "%s ya no comparte este archivo"
+
+msgid "They may have moved or deleted it, or it has a lock. Look for another source, or ask them in a message."
+msgstr "Puede que lo haya movido o borrado, o que tenga candado. Busca otra fuente o pídeselo en un mensaje."
+
+msgid "%s's program can't read the file"
+msgstr "El programa de %s no puede leer el archivo"
+
+msgid "The problem is on their computer. We try again on our own in a while."
+msgstr "El problema está en su ordenador. Lo volvemos a intentar solos dentro de un rato."
+
+msgid "The file can't be saved on your computer"
+msgstr "El archivo no se puede guardar en tu ordenador"
+
+msgid "The disk may be full, or the downloads folder may be missing or read-only. Check it in Settings › Downloads. We try again on our own in a while."
+msgstr "Puede que el disco esté lleno, o que la carpeta de descargas no exista o no se pueda escribir en ella. Míralo en Configuración › Descargas. Lo volvemos a intentar solos dentro de un rato."
+
+msgid "You share fewer files than your own minimum"
+msgstr "Compartes menos archivos que tu propio mínimo"
+
+msgid "Your rule for sharing applies to you too. Share a folder, or lower the minimum in Settings › Shared folders, and try again."
+msgstr "Tu norma para compartir también te afecta a ti. Comparte una carpeta o baja el mínimo en Configuración › Carpetas compartidas, y vuelve a intentarlo."
+
+msgid "You paused it"
+msgstr "Lo has pausado"
+
+msgid "It waits until you resume it."
+msgstr "Espera hasta que lo reanudes."
+
+msgid "You stopped it"
+msgstr "Lo has detenido"
+
+msgid "Try again to ask for it once more."
+msgstr "Reintenta para pedirlo otra vez."
+
+msgid "Skipped as a junk file"
+msgstr "Omitido por ser un archivo basura"
+
+msgid "It's one of the useless files that are skipped when you download a folder. Try again to download it anyway."
+msgstr "Es uno de los archivos inútiles que se omiten al descargar una carpeta. Reintenta para descargarlo igualmente."
+
+msgid "%s said no"
+msgstr "%s ha dicho que no"
+
+msgid "Their program answered: “%s”."
+msgstr "Su programa ha respondido: «%s»."
