@@ -12,6 +12,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.core import core
+from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
@@ -491,8 +492,8 @@ class HelpDialog:
             self.sidebar.append(row)
 
             # As the pages of Settings: 24 px after the sidebar, EDGE at the other sides (D-373)
-            page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=EDGE, margin_bottom=EDGE,
-                           margin_start=24, margin_end=EDGE)
+            page = sdkeyboard.ReadingArea(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=EDGE,
+                                          margin_bottom=EDGE, margin_start=24, margin_end=EDGE)  # D-545
             add_css_class(page, "sd-help-page")  # text to read: Body, 14 px (D-535)
             page.append(_label(title, "sd-wizard-title"))
 
@@ -530,6 +531,7 @@ class HelpDialog:
             page.append(self._footer())
             scrolled = Gtk.ScrolledWindow(child=Clamp(page, self.CONTENT_WIDTH, start=True),
                                           hscrollbar_policy=Gtk.PolicyType.NEVER)
+            page.set_scrolled(scrolled)
             self.stack.add_named(scrolled, topic_id)
             self.pages[topic_id] = scrolled
 

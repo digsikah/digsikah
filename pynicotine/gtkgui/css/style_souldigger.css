@@ -233,6 +233,11 @@ columnview > listview > row:focus-visible,
 listbox > row:focus-visible,
 gridview > child:focus-visible { border-radius: 4px; outline-offset: -3px; }
 
+/* D-545: una zona de lectura (Ajuda) i una zona que es desplaça amb el teclat (el xat) també mostren
+ * el marc quan hi arribes amb Tab, com el ScrollViewer de Windows; si no, el focus semblava perdut */
+.sd-reading-area:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: 4px; border-radius: 4px; }
+scrolledwindow:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: -2px; border-radius: 4px; }
+
 /* Als menús, el focus és el fons de pas per sobre, com a Windows */
 popover.menu modelbutton:focus-visible,
 popover.menu row:focus-visible { outline: none; background-color: var(--sd-hover); }
