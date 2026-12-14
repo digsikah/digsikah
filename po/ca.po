@@ -5391,14 +5391,8 @@ msgid "Following, giving access and banning"
 msgstr "Seguir, donar accés i vetar"
 
 #: pynicotine/gtkgui/sdhelp.py:182
-msgid ""
-"They are three different things. Following keeps you up to date and opens "
-"nothing. Giving access opens the locks to a person or a group. Banning means "
-"someone sees nothing of yours. Nobody knows who you follow."
-msgstr ""
-"Són tres coses diferents. Seguir és per estar al dia i no obre res. Donar "
-"accés obre els candaus a un usuari o a un grup. Vetar fa que algú no vegi res"
-" teu. Ningú sap a qui segueixes."
+msgid "They are three different things. Following keeps you up to date and opens nothing, except the parts of your profile you show to “People I follow”. Giving access opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows who you follow."
+msgstr "Són tres coses diferents. Seguir és per estar al dia i no obre res, tret de les parts del teu perfil que ensenyes a «Usuaris que segueixo». Donar accés obre els candaus a un usuari o a un grup. Vetar fa que algú no vegi res teu. Ningú sap a qui segueixes."
 
 #: pynicotine/gtkgui/sdhelp.py:186
 msgid ""

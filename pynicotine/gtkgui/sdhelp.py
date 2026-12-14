@@ -198,9 +198,9 @@ def get_topics():
               _("They can leave you a message. With one click, you give them access for the same time as last time "
                 "(7 days by default). Use the small arrow to change it: once, 7 days, 30 days or forever.")),
              (_("Following, giving access and banning"),
-              _("They are three different things. Following keeps you up to date and opens nothing. Giving access "
-                "opens the locks to a person or a group. Banning means someone sees nothing of yours. Nobody knows "
-                "who you follow.")),
+              _("They are three different things. Following keeps you up to date and opens nothing, except the "
+                "parts of your profile you show to “People I follow”. Giving access opens the locks to a person or "
+                "a group. Banning means someone sees nothing of yours. Nobody knows who you follow.")),
              (_("Who has access"),
               _("In My shares › Who has access you see all the permissions you've given and you can take them away "
                 "whenever you want.")),
