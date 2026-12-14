@@ -16799,3 +16799,6 @@ msgstr "Oraindik gehi ditzakezu: %s"
 #, python-format
 msgid "%(num)s of %(total)s"
 msgstr "%(num)s / %(total)s"
+
+msgid "Theme, accent color, text size and the tabs"
+msgstr "Gaia, nabarmentze-kolorea, letra-tamaina eta fitxak"

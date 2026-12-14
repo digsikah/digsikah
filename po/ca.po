@@ -18355,3 +18355,6 @@ msgstr "Encara pots afegir: %s"
 #, python-format
 msgid "%(num)s of %(total)s"
 msgstr "%(num)s de %(total)s"
+
+msgid "Theme, accent color, text size and the tabs"
+msgstr "Tema, color d'èmfasi, mida de la lletra i pestanyes"

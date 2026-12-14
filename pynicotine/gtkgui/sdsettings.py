@@ -648,6 +648,10 @@ class SouldiggerSettings:
                 apply=_apply_css),
             # D-324: with arrows, the usual way on Windows and with the keyboard (no dragging)
             Row("order", _("Tab order"), _("The first one is on the left"), "souldigger", "tab_order"),
+            # D-308; here since D-603: it's about how the tabs look, not about downloads
+            Row("switch", _("Number on the Transfers tab"),
+                _("How many files are downloading right now"), "souldigger", "transfers_tab_count",
+                apply=self._update_counts),
         ]
 
         shares = [
@@ -722,9 +726,6 @@ class SouldiggerSettings:
             Row("switch", _("Also share what you download"),
                 _("Recommended: this way the network works better for everyone"), "transfers",
                 "sd_share_downloads", set=core.shares.set_share_downloads),
-            Row("switch", _("Number on the Transfers tab"),
-                _("How many files are downloading right now"), "souldigger", "transfers_tab_count",
-                apply=self._update_counts),
             ADVANCED,
             group(_("Folders")),
             Row("folder", _("Folder for files being downloaded"),
@@ -1275,7 +1276,7 @@ class SouldiggerSettings:
 
         return {
             "general": (_("How Souldigger starts and closes, its language, the small player and updates"), None),
-            "appearance": (_("Theme, accent color, text size and the order of the tabs"), None),
+            "appearance": (_("Theme, accent color, text size and the tabs"), None),
             "shares": (_("What you share, who can download it, locks and people who don't share"), "locks"),
             "downloads": (_("Where your downloads go, what happens while they download and when they finish"),
                           "formats"),
