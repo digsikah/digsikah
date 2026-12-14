@@ -18668,3 +18668,14 @@ msgstr "Juntar el mismo álbum"
 
 msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
 msgstr "El mismo álbum de varios usuarios va en una sola fila, con quién te lo da antes. Una edición distinta, o un número de pistas distinto, queda aparte"
+
+msgid "Edit profile"
+msgstr "Editar el perfil"
+
+#, python-format
+msgid "You can still add: %s"
+msgstr "Aún puedes añadir: %s"
+
+#, python-format
+msgid "%(num)s of %(total)s"
+msgstr "%(num)s de %(total)s"

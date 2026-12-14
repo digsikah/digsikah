@@ -18344,3 +18344,14 @@ msgstr "Ajunta el mateix àlbum"
 
 msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
 msgstr "El mateix àlbum de diversos usuaris va en una sola fila, amb qui te'l dona abans. Una edició diferent, o un nombre de pistes diferent, queda a part"
+
+msgid "Edit profile"
+msgstr "Edita el perfil"
+
+#, python-format
+msgid "You can still add: %s"
+msgstr "Encara pots afegir: %s"
+
+#, python-format
+msgid "%(num)s of %(total)s"
+msgstr "%(num)s de %(total)s"

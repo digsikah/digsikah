@@ -106,10 +106,23 @@ class ProfileTextTest(TestCase):
         self.assertEqual(blocks["recommended"], ["Zuckerzeit"])
         self.assertEqual(blocks["wishes"], ["Broadcast BBC sessions"])
         self.assertEqual(blocks["rules"], ["Ask before a whole discography."])
-        self.assertEqual(rest, "Vinyl rips from Barcelona.\n\nLooking for: Japanese jazz")
+        # D-602: «More about me», the last «Title: text» lines, comes back as two columns
+        self.assertEqual(rest, "Vinyl rips from Barcelona.")
+        self.assertEqual(blocks["sections"], [("Looking for", "Japanese jazz")])
 
         options["profile_city_visible"] = "nobody"
         self.assertNotIn("city", split_profile_text(build_profile_text("stranger"))[1])
+
+    def test_more_about_me_is_only_the_last_block(self):
+        """D-602: a profile of one paragraph, or a link alone, is never taken for «More about me»."""
+
+        from pynicotine.sdprofiletext import split_profile_text
+
+        self.assertEqual(split_profile_text("Hi: I'm Pau"), ("Hi: I'm Pau", {}))
+        self.assertEqual(split_profile_text("Hi!\n\nhttps://example.com"), ("Hi!\n\nhttps://example.com", {}))
+        self.assertEqual(split_profile_text("Hi!\n\nLabels: Warp\nnot a pair"), ("Hi!\n\nLabels: Warp\nnot a pair", {}))
+        self.assertEqual(split_profile_text("Hi!\n\nLabels: Warp, Stax\nGear: Technics"),
+                         ("Hi!", {"sections": [("Labels", "Warp, Stax"), ("Gear", "Technics")]}))
 
     def test_wishes_found_in_someone_elses_list(self):
         """D-487: all the words of the wish in the folder or its files, «-word» left out."""
