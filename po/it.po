@@ -18632,3 +18632,13 @@ msgid "You have %(num)s folder with “%(word)s”"
 msgid_plural "You have %(num)s folders with “%(word)s”"
 msgstr[0] "Hai %(num)s cartella con «%(word)s»"
 msgstr[1] "Hai %(num)s cartelle con «%(word)s»"
+
+#: souldigger
+#, python-format
+msgid "%s locked: only users with access can download them"
+msgstr "%s con lucchetto: lo scaricano solo gli utenti con accesso"
+
+#: souldigger
+#, python-format
+msgid "Minimum to download from you: %s files"
+msgstr "Minimo per scaricare da te: %s file"

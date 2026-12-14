@@ -16253,3 +16253,13 @@ msgid "You have %(num)s folder with “%(word)s”"
 msgid_plural "You have %(num)s folders with “%(word)s”"
 msgstr[0] "«%(word)s» duen karpeta %(num)s duzu"
 msgstr[1] "«%(word)s» duten %(num)s karpeta dituzu"
+
+#: souldigger
+#, python-format
+msgid "%s locked: only users with access can download them"
+msgstr "%s giltzarrapoarekin: sarbidea duten erabiltzaileek bakarrik deskarga dezakete"
+
+#: souldigger
+#, python-format
+msgid "Minimum to download from you: %s files"
+msgstr "Zuri deskargatzeko gutxienekoa: %s fitxategi"

@@ -1295,8 +1295,19 @@ class SouldiggerChrome:
         self.status_bar.prepend(status_button)
         add_css_class(status_button, "sd-status-button")
 
-        self.shares_summary_label = Gtk.Label(xalign=0, ellipsize=3)  # Pango.EllipsizeMode.END
+        # D-553 (7): short, «📁 1,771 files · 🔒 1», with the whole sentence in the tooltip. The
+        # folder icon says whose files they are (yours, shared), since there's no verb any more
+        self.shares_summary_label = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
         add_css_class(self.shares_summary_label, "sd-shares-summary")
+        self.shares_summary_label.append(Gtk.Image(icon_name="sd-shared-folder-symbolic", pixel_size=12))
+        self.shares_files_label = Gtk.Label(xalign=0)
+        self.shares_summary_label.append(self.shares_files_label)
+        self.shares_locked_box = Gtk.Box(spacing=6, visible=False)
+        self.shares_locked_box.append(Gtk.Label(label="·"))
+        self.shares_locked_box.append(Gtk.Image(icon_name="sd-lock-symbolic", pixel_size=12))
+        self.shares_locked_label = Gtk.Label(xalign=0)
+        self.shares_locked_box.append(self.shares_locked_label)
+        self.shares_summary_label.append(self.shares_locked_box)
         self.status_bar.insert_child_after(self.shares_summary_label, status_button)
 
         # What the current page sums up, e.g. «9 albums» in Transfers (D-334)
@@ -1533,20 +1544,26 @@ class SouldiggerChrome:
         if shares is None:
             return
 
+        num_files = shares.get_num_shared_files()
         num_locked = len(shares.share_dbs.get("buddy_files", {}))
-        text = _("You share %(num)s files") % {"num": humanize(shares.get_num_shared_files())}
-
-        if num_locked:
-            text = _("You share %(num)s files (%(locked)s locked)") % {
-                "num": humanize(shares.get_num_shared_files()), "locked": humanize(num_locked)}
-
         minimum = core.leechrules.get_minimum() if core.leechrules is not None else 0
 
-        if minimum > 0:
-            text += " · " + _("minimum to download from you: %s files") % humanize(minimum)
+        # D-553 (7): the short line, and the detail in the tooltip, one fact per line
+        files_text = _("%s files") % humanize(num_files)
+        tooltip_lines = [_("You share %(num)s files") % {"num": humanize(num_files)}]
 
-        if self.shares_summary_label.get_text() != text:
-            self.shares_summary_label.set_text(text)
+        if num_locked:
+            tooltip_lines.append(_("%s locked: only users with access can download them") % humanize(num_locked))
+
+        if minimum > 0:
+            tooltip_lines.append(_("Minimum to download from you: %s files") % humanize(minimum))
+
+        if self.shares_files_label.get_text() != files_text:
+            self.shares_files_label.set_text(files_text)
+
+        self.shares_locked_label.set_text(humanize(num_locked))
+        self.shares_locked_box.set_visible(bool(num_locked))
+        self.shares_summary_label.set_tooltip_text("\n".join(tooltip_lines))
 
     def set_page_summary(self, text):
 

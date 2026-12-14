@@ -17806,3 +17806,13 @@ msgid "You have %(num)s folder with “%(word)s”"
 msgid_plural "You have %(num)s folders with “%(word)s”"
 msgstr[0] "Tens %(num)s carpeta amb «%(word)s»"
 msgstr[1] "Tens %(num)s carpetes amb «%(word)s»"
+
+#: souldigger
+#, python-format
+msgid "%s locked: only users with access can download them"
+msgstr "%s amb candau: només el baixen els usuaris amb accés"
+
+#: souldigger
+#, python-format
+msgid "Minimum to download from you: %s files"
+msgstr "Mínim per baixar-te: %s fitxers"
