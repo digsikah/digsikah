@@ -53,6 +53,7 @@ from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
 from pynicotine.gtkgui.widgets.columnview import format_quality
+from pynicotine import sdsources
 from pynicotine.sdowned import BETTER
 from pynicotine.sdowned import OWNED
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
@@ -73,6 +74,24 @@ class SearchResultFile:
     path: str
     attributes: FileAttributes | None = None
     is_downloading: bool = False
+
+
+class SdAlbumGroup:
+    """D-593: the row that puts the same album from several users together. Its children are their folders."""
+
+    __slots__ = ("key", "title", "num_tracks", "sources", "best_source", "best_quality", "path", "attributes",
+                 "is_downloading")
+
+    def __init__(self, key, title, num_tracks):
+        self.key = key
+        self.title = title
+        self.num_tracks = num_tracks
+        self.sources = {}         # user + folder: its row
+        self.best_source = None
+        self.best_quality = None  # (rank, file name, attributes)
+        self.path = ""            # the best source's folder: selecting the album row selects it
+        self.attributes = None
+        self.is_downloading = False
 
 
 def _shows_locked_results():
@@ -1260,6 +1279,13 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_updating_chips = False
         self.sd_extra_filters = {"sd_hires": False, "sd_hide_owned": False}
         self.sd_held_rows = []
+        # D-593: the same album from several users in one row
+        self.sd_folder_keys = {}      # user + folder: album key
+        self.sd_folder_qualities = {}  # user + folder: (rank, file name, attributes) of its best audio file
+        self.sd_key_sources = {}      # album key: {user + folder} that are (or go) in the list
+        self.sd_album_rows = {}       # album key: its row
+        self.sd_regroup_timer_id = None
+        self.sd_regroup_pending = False
         self.sd_holding = False
         self.sd_hold_timer_id = None
         self.sd_new_results_revealer = None
@@ -1688,6 +1714,14 @@ class Search:  # pylint: disable=too-many-public-methods
             return text
 
         file_data = tree_view.get_row_value(row, "file_data")
+
+        if isinstance(file_data, SdAlbumGroup):
+            # D-593: «Miles Davis — Kind of Blue (1959)   5 files»; its users are inside
+            num_files = ngettext("%(num)s file", "%(num)s files", file_data.num_tracks) % {
+                "num": humanize(file_data.num_tracks)}
+            return (f"<span weight='600'>{escape_markup(file_data.title, quote=False)}</span>"
+                    f"   <span alpha='70%'>{escape_markup(num_files, quote=False)}</span>")
+
         folder_path = file_data.path if file_data is not None else ""
 
         if folder_path.startswith("@@"):
@@ -1723,6 +1757,10 @@ class Search:  # pylint: disable=too-many-public-methods
         of 12 locked files doesn't show 12 buttons."""
 
         if not tree_view.get_row_value(row, "filename"):
+            if isinstance(tree_view.get_row_value(row, "file_data"), SdAlbumGroup):
+                # D-593: from who gives it first
+                return _("Download"), "sd-row-download", "sd-arrow-download-symbolic"
+
             if getattr(row, "sd_has_locked", False) or (
                     tree_view.get_row_value(row, "file_data") is not None
                     and not tree_view.get_row_value(row, "public_data")):
@@ -1740,6 +1778,11 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.selected_results.clear()
         self.selected_users.clear()
+
+        if self.is_album_row(tree_view, row):
+            self._sd_download_album(row)
+            return
+
         self.select_result(row)
 
         if not tree_view.get_row_value(row, "filename"):
@@ -1750,13 +1793,49 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.on_download_files()
 
+    def _sd_download_album(self, album_iterator):
+        """«Download» on an album row: the whole folder of who gives it first, in its own folder, as
+        «Download folder» does."""
+
+        album = self.tree_view.get_row_value(album_iterator, "file_data")
+        username = self.tree_view.get_row_value(album_iterator, "user")
+        folder_data = self.folders.get(username + album.path)
+
+        if folder_data is None:
+            return
+
+        destination = core.downloads.get_folder_destination(username, album.path)
+
+        for iterator in folder_data[1]:
+            file_data = self.tree_view.get_row_value(iterator, "file_data")
+
+            if not self.tree_view.get_row_value(iterator, "public_data"):
+                continue
+
+            core.downloads.enqueue_download(
+                username, file_data.path, folder_path=destination,
+                size=self.tree_view.get_row_value(iterator, "size_data"), file_attributes=file_data.attributes)
+
+            file_data.is_downloading = True
+            self.tree_view.set_row_value(iterator, "downloading", "folder-download-symbolic")
+
     @staticmethod
     def get_quality_text(tree_view, row):
 
         filename = tree_view.get_row_value(row, "filename")
         file_data = tree_view.get_row_value(row, "file_data")
 
-        if not filename or file_data is None:
+        if not filename:
+            # D-593: an album row shows its best quality, and each user's folder inside it, its own
+            quality = (file_data.best_quality if isinstance(file_data, SdAlbumGroup)
+                       else getattr(row, "sd_quality", None) if row.parent is not None else None)
+
+            if quality is None:
+                return ""
+
+            return format_quality(quality[1], quality[2], markup=True)
+
+        if file_data is None:
             return ""
 
         text = format_quality(filename, file_data.attributes, markup=True)
@@ -1768,7 +1847,15 @@ class Search:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def get_size_text(tree_view, row):
-        """Locked files: the whole row dimmed, so they stand apart at a glance, as in SoulseekQt."""
+        """Locked files: the whole row dimmed, so they stand apart at a glance, as in SoulseekQt.
+        Album rows (D-593): how many users have it."""
+
+        file_data = tree_view.get_row_value(row, "file_data")
+
+        if isinstance(file_data, SdAlbumGroup):
+            num_users = len(file_data.sources)
+            return escape_markup(ngettext("%(num)s user", "%(num)s users", num_users) % {
+                "num": humanize(num_users)}, quote=False)
 
         text = escape_markup(tree_view.get_row_value(row, "size") or "", quote=False)
 
@@ -1781,7 +1868,11 @@ class Search:  # pylint: disable=too-many-public-methods
     def get_queue_speed_text(tree_view, row):
         """"Free · 1.4 MiB/s" or "2 queued · 600 KiB/s", only on file rows."""
 
-        if not tree_view.get_row_value(row, "filename"):
+        is_album = isinstance(tree_view.get_row_value(row, "file_data"), SdAlbumGroup)
+        in_album = row.parent is not None and isinstance(
+            tree_view.get_row_value(row.parent, "file_data"), SdAlbumGroup)
+
+        if not tree_view.get_row_value(row, "filename") and not is_album and not in_album:
             # Folder rows: «shares 12,480 files», when we know it (W-Cerca)
             watched_user = core.users.watched.get(tree_view.get_row_value(row, "user"))
             num_files = watched_user.stats.num_files if watched_user is not None else 0
@@ -1795,6 +1886,10 @@ class Search:  # pylint: disable=too-many-public-methods
         num_queued = tree_view.get_row_value(row, "in_queue_data")
         speed = tree_view.get_row_value(row, "speed")
         queue_text = _("Free") if not num_queued else _("%s queued") % humanize(num_queued)
+
+        if is_album:
+            # D-593: who gives it first, as in the mockup («laia · Free»)
+            return escape_markup(" · ".join((tree_view.get_row_value(row, "user"), queue_text)), quote=False)
 
         text = escape_markup(" · ".join(part for part in (queue_text, speed) if part), quote=False)
 
@@ -2045,6 +2140,7 @@ class Search:  # pylint: disable=too-many-public-methods
             h_upload_speed = human_speed(upload_speed)
 
         update_ui_private = False
+        self._sd_note_album_keys(username, msg.public_files)
 
         if msg.private_files and _shows_locked_results():
             update_ui_private = self.add_result_list(
@@ -2129,7 +2225,12 @@ class Search:  # pylint: disable=too-many-public-methods
 
         view = self.tree_view
 
-        if row_a.parent is not None or row_b.parent is not None:
+        if (row_a.parent is not None and row_a.parent is row_b.parent
+                and isinstance(view.get_row_value(row_a.parent, "file_data"), SdAlbumGroup)):
+            # The users of one album (D-593): who gives it first, as the albums themselves
+            pass
+
+        elif row_a.parent is not None or row_b.parent is not None:
             if row_a.parent is None or row_b.parent is None:
                 return 0
 
@@ -2146,6 +2247,173 @@ class Search:  # pylint: disable=too-many-public-methods
                          -view.get_row_value(row, "speed_data"), stars))
 
         return (keys[0] > keys[1]) - (keys[0] < keys[1])
+
+    # D-593: the same album from several users, in one row #
+
+    REGROUP_DELAY_MS = 800
+
+    def _sd_groups_albums(self):
+        return (self.sd_albums and self.grouping_mode == "folder_grouping"
+                and config.sections["searches"].get("sd_group_same_album", True))
+
+    def _sd_note_album_keys(self, username, result_list):
+        """Which album each folder of this user is: its name and number of tracks (sdsources.album_group_key).
+        Always noted, so the switch in Settings can put them together afterwards too."""
+
+        folders = {}
+
+        for file_data in result_list:
+            file_path = file_data.path
+
+            if not sdsources.is_audio_path(file_path):
+                continue
+
+            folder_path, _separator, basename = file_path.rpartition("\\")
+            extension = basename.rpartition(".")[2].lower()
+            rank = sdsources.quality_rank(extension, file_data.attributes)
+            num_tracks, best = folders.get(folder_path, (0, None))
+
+            if best is None or rank > best[0]:
+                best = (rank, basename, file_data.attributes)
+
+            folders[folder_path] = (num_tracks + 1, best)
+
+        for folder_path, (num_tracks, best) in folders.items():
+            user_folder_path = username + folder_path
+            self.sd_folder_qualities[user_folder_path] = best
+            key = sdsources.album_group_key(folder_path, num_tracks)
+
+            if key is not None:
+                self.sd_folder_keys[user_folder_path] = key
+
+    def _sd_count_album_sources(self, rows):
+        """Before the list is built again: which folders of each album will be in it (filters included)."""
+
+        self.sd_key_sources.clear()
+
+        if not self._sd_groups_albums():
+            return
+
+        for row in rows:
+            user_folder_path = row[0] + row[18].path.rpartition("\\")[0]
+            key = self.sd_folder_keys.get(user_folder_path)
+
+            if key is not None:
+                self.sd_key_sources.setdefault(key, set()).add(user_folder_path)
+
+    def _sd_get_album_row(self, user_folder_path, row):
+        """The album row a new folder row goes into, or None if it stays on its own."""
+
+        if not self._sd_groups_albums():
+            return None
+
+        key = self.sd_folder_keys.get(user_folder_path)
+
+        if key is None:
+            return None
+
+        sources = self.sd_key_sources.setdefault(key, set())
+        sources.add(user_folder_path)
+        album_iterator = self.sd_album_rows.get(key)
+
+        if album_iterator is not None:
+            return album_iterator
+
+        if len(sources) < 2:
+            return None
+
+        if any(source != user_folder_path and source in self.folders for source in sources):
+            # The first user's folder is already on its own in the list: put them together a moment later
+            self._sd_schedule_regroup()
+            return None
+
+        username = row[0]
+        album = SdAlbumGroup(key, sdsources.album_group_title(user_folder_path[len(username):]), key[1])
+        album.path = user_folder_path[len(username):]
+        album_iterator = self.tree_view.add_row(
+            [
+                username, "", row[2], row[3], "", "album", "", "", "", "", "", "",
+                row[12], row[13], 0, 0, 0, True, album, self.row_id
+            ], select_row=False
+        )
+        self.row_id -= 1
+        album_iterator.sd_album_user = username
+        self.sd_album_rows[key] = album_iterator
+        return album_iterator
+
+    def _sd_add_album_source(self, album_iterator, user_folder_path, folder_iterator):
+        """A user more for this album: the album row shows the best quality and who gives it first."""
+
+        view = self.tree_view
+        album = view.get_row_value(album_iterator, "file_data")
+        album.sources[user_folder_path] = folder_iterator
+        quality = getattr(folder_iterator, "sd_quality", None)
+        is_lossless = quality is not None and quality[0][0]
+
+        username = view.get_row_value(folder_iterator, "user")
+        banned, stars = self.get_person_order(username)
+        # Who gives it first, but a lossless copy before an MP3: «Download» and the quality shown are the same
+        # copy, so the row never promises a FLAC and downloads an MP3
+        order = (banned, not is_lossless, view.get_row_value(folder_iterator, "in_queue_data"),
+                 -view.get_row_value(folder_iterator, "speed_data"), stars)
+
+        if album.best_source is None or order < album.best_source[0]:
+            album.best_source = (order, user_folder_path)
+            album.best_quality = quality
+            album.path = user_folder_path[len(username):]
+            view.set_row_values(
+                album_iterator, ["user", "speed", "in_queue", "speed_data", "in_queue_data"],
+                [username, view.get_row_value(folder_iterator, "speed"),
+                 view.get_row_value(folder_iterator, "in_queue"),
+                 view.get_row_value(folder_iterator, "speed_data"),
+                 view.get_row_value(folder_iterator, "in_queue_data")])
+
+        for cell in album_iterator.cells:
+            cell.update()
+
+    def _sd_schedule_regroup(self):
+
+        if self.sd_holding:
+            # The list doesn't move while you look at it (D-063): it's done with «Show new results»
+            self.sd_regroup_pending = True
+            self._sd_show_regroup_pill()
+            return
+
+        if self.sd_regroup_timer_id is None:
+            self.sd_regroup_timer_id = GLib.timeout_add(self.REGROUP_DELAY_MS, self._sd_on_regroup)
+
+    def _sd_show_regroup_pill(self):
+
+        if self.sd_new_results_revealer is not None and not self.sd_held_rows:
+            self.sd_new_results_button.set_label("↑  " + _("Show 1 new result"))
+            self.sd_new_results_revealer.set_reveal_child(True)
+
+    def _sd_on_regroup(self):
+
+        self.sd_regroup_timer_id = None
+
+        if self.sd_holding:
+            self.sd_regroup_pending = True
+            self._sd_show_regroup_pill()
+            return False
+
+        self.clear_model()
+        self.update_model()
+        return False
+
+    def _sd_collapse_albums(self):
+        """Albums of several users start closed, and so do their users' folders, as in the mockup. «Expand all»
+        still opens everything."""
+
+        for album_iterator in self.sd_album_rows.values():
+            for child in list(album_iterator.children or ()):
+                self.tree_view.collapse_row(child)
+
+            self.tree_view.collapse_row(album_iterator)
+
+    @staticmethod
+    def is_album_row(tree_view, row):
+        return isinstance(tree_view.get_row_value(row, "file_data"), SdAlbumGroup)
 
     # Late results: «Show N new results» (D-063) #
 
@@ -2285,6 +2553,11 @@ class Search:  # pylint: disable=too-many-public-methods
                 self.add_row_to_model(row)
 
         self.tree_view.unfreeze()
+
+        if self.sd_regroup_pending:
+            # The same album came from another user while the list was still: put it together now (D-593)
+            self.clear_model()
+            self.update_model()
         self.update_result_counter()
         self._update_new_results_pill()
         self.tree_container.get_vadjustment().set_value(0)
@@ -2353,6 +2626,11 @@ class Search:  # pylint: disable=too-many-public-methods
                 user_folder_path = username + folder_path
 
                 if user_folder_path not in self.folders:
+                    album_iterator = self._sd_get_album_row(user_folder_path, row)
+
+                    if album_iterator is not None:
+                        user_iterator = album_iterator
+
                     iterator = self.tree_view.add_row(
                         [
                             username,
@@ -2378,8 +2656,14 @@ class Search:  # pylint: disable=too-many-public-methods
                         ], select_row=False, parent_iterator=user_iterator
                     )
                     user_child_iterators.append(iterator)
+                    iterator.sd_quality = self.sd_folder_qualities.get(user_folder_path)
 
-                    if self.sd_albums:
+                    if album_iterator is not None:
+                        self._sd_add_album_source(album_iterator, user_folder_path, iterator)
+
+                        # Inside an album row: the folders of each user stay closed (D-593)
+                        expand_folder = False
+                    elif self.sd_albums:
                         expand_folder = expand_allowed and self.expand_mode != "none"
                     else:
                         expand_folder = expand_allowed and self.expand_mode == "all"
@@ -2726,9 +3010,13 @@ class Search:  # pylint: disable=too-many-public-methods
         if stored_results:
             self.all_data.clear()
             self.num_results_found = 0
+            self.sd_folder_keys.clear()
+            self.sd_folder_qualities.clear()
 
         self.users.clear()
         self.folders.clear()
+        self.sd_album_rows.clear()
+        self.sd_key_sources.clear()
         self.tree_view.clear()
         self.row_id = 0
         self.num_results_visible = 0
@@ -2743,13 +3031,15 @@ class Search:  # pylint: disable=too-many-public-methods
 
         # Everything is shown again, the late results too
         self.sd_held_rows = []
+        self.sd_regroup_pending = False
         self._update_new_results_pill()
         self.tree_view.freeze()
+        visible_rows = [row for row in self.all_data if self.check_filter(row)]
+        self._sd_count_album_sources(visible_rows)
 
-        for row in self.all_data:
-            if self.check_filter(row):
-                row[8] = "folder-download-symbolic" if row[18].is_downloading else ""
-                self.add_row_to_model(row)
+        for row in visible_rows:
+            row[8] = "folder-download-symbolic" if row[18].is_downloading else ""
+            self.add_row_to_model(row)
 
         self.row_id = end_row_id + 1
 
@@ -2758,6 +3048,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.tree_view.unfreeze()
         self.update_expand_state()
+        self._sd_collapse_albums()
 
         self.initialized = True
 
@@ -3324,6 +3615,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self.expand_button.set_active(True)
             self.tree_view.collapse_all_rows()
             self.tree_view.expand_root_rows()
+
 
         else:
             icon_name = "view-fullscreen-symbolic"

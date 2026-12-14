@@ -130,3 +130,74 @@ def find_sources(wanted, responses, exclude_users=()):
 
     return sorted(sources.values(), key=lambda source: (
         not source["has_free_slot"], source["queue_length"], -source["speed"], source["username"].lower()))
+
+
+# The same album from several users, in one row of the search (D-593) #
+
+AUDIO_EXTENSIONS = LOSSLESS_EXTENSIONS | {"mp3", "ogg", "oga", "m4a", "aac", "opus", "wma", "mpc"}
+
+
+def is_audio_path(virtual_path):
+    return split_path(virtual_path)[2] in AUDIO_EXTENSIONS
+
+
+def _folder_words(name):
+    return " ".join(word for word in _NOT_WORD.split(name.lower()) if word)
+
+
+def album_group_key(folder_path, num_tracks):
+    """The key that puts the same album from different users together: the album folder's name, cleaned (case,
+    punctuation and spaces don't count), and its number of tracks. A different edition («Legacy Edition») has a
+    different name or number of tracks, so it stays apart. Disc folders («CD1») go with their album's name;
+    names that say nothing («New folder», «01») are never put together. None when it can't be grouped."""
+
+    from pynicotine.sdcollection import DISC_FOLDER_PATTERN  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdcollection import is_confusing_folder_name  # pylint: disable=import-outside-toplevel
+
+    parts = [part for part in folder_path.replace("/", "\\").split("\\") if part and not part.startswith("@@")]
+
+    if not parts or num_tracks < 1:
+        return None
+
+    name = parts[-1]
+
+    if DISC_FOLDER_PATTERN.match(name):
+        if len(parts) < 2 or is_confusing_folder_name(parts[-2]):
+            return None
+
+        name = f"{parts[-2]}\\{name}"
+
+    elif is_confusing_folder_name(name):
+        return None
+
+    words = _folder_words(name)
+    return (words, num_tracks) if words else None
+
+
+def album_group_title(folder_path):
+    """«Miles Davis — Kind of Blue (1959)» from «…\\Miles Davis - Kind of Blue (1959)», and «Album · CD1»."""
+
+    from pynicotine.sdcollection import DISC_FOLDER_PATTERN  # pylint: disable=import-outside-toplevel
+
+    parts = [part for part in folder_path.replace("/", "\\").split("\\") if part and not part.startswith("@@")]
+
+    if not parts:
+        return folder_path
+
+    name = parts[-1]
+    disc = None
+
+    if DISC_FOLDER_PATTERN.match(name) and len(parts) >= 2:
+        disc, name = name, parts[-2]
+
+    title = name.replace(" - ", " — ", 1)
+    return f"{title} · {disc}" if disc else title
+
+
+def quality_rank(extension, attributes):
+    """Higher is better: lossless before lossy, then more bits, then a higher bitrate."""
+
+    is_lossless = extension in LOSSLESS_EXTENSIONS
+    return (is_lossless, (getattr(attributes, "bit_depth", None) or 0) if is_lossless else 0,
+            (getattr(attributes, "sample_rate", None) or 0) if is_lossless else 0,
+            0 if is_lossless else (getattr(attributes, "bitrate", None) or 0))

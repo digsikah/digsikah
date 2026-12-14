@@ -849,6 +849,11 @@ class SouldiggerSettings:
             Row("switch", _("Mark what you already have"),
                 _("In the results, “you have it” on files you already share or downloaded, and “↑ better quality” "
                   "when theirs is better than yours"), "searches", "sd_mark_owned"),
+            # D-593
+            Row("switch", _("Put the same album together"),
+                _("The same album from several users goes in one row, with who gives it to you first. A different "
+                  "edition, or a different number of tracks, stays apart"), "searches", "sd_group_same_album",
+                apply=self.on_regroup_searches),
             # D-060
             Row("button", _("Quick filters"),
                 _("Saved from the filters of a search with “Save as quick filter”. They show up as chips under the "
@@ -2292,6 +2297,12 @@ class SouldiggerSettings:
 
     def on_clear_history(self):
         self.application.window.search.clear_search_history()
+
+    def on_regroup_searches(self):
+
+        for page in self.application.window.search.pages.values():
+            page.clear_model()
+            page.update_model()
 
     def on_clear_quick_filters(self):
 

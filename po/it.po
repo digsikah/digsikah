@@ -19136,3 +19136,9 @@ msgstr "Coda: %s davanti"
 
 msgid "Switch"
 msgstr "Cambia"
+
+msgid "Put the same album together"
+msgstr "Raggruppa lo stesso album"
+
+msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
+msgstr "Lo stesso album di più utenti va in una sola riga, con chi te lo dà prima. Un'edizione diversa, o un numero di tracce diverso, resta a parte"

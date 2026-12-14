@@ -19710,3 +19710,9 @@ msgstr "Warteschlange: %s davor"
 
 msgid "Switch"
 msgstr "Wechseln"
+
+msgid "Put the same album together"
+msgstr "Gleiches Album zusammenfassen"
+
+msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
+msgstr "Das gleiche Album von mehreren Benutzern steht in einer Zeile, mit dem, der es dir zuerst gibt. Eine andere Ausgabe oder eine andere Anzahl von Titeln bleibt getrennt"

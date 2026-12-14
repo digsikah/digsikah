@@ -436,6 +436,7 @@ class Config:
                 "defilter": [],
                 "sd_quick_filters": [],  # Souldigger (D-060): «Save as Quick Filter»
                 "sd_mark_owned": True,  # Souldigger (D-061): «You have it» and «Better quality» in the results
+                "sd_group_same_album": True,  # Souldigger (D-593): the same album from several users in one row
                 "filtercc": [],
                 "filterin": [],
                 "filterout": [],

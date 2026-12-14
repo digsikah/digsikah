@@ -18313,3 +18313,9 @@ msgstr "Cua: %s davant"
 
 msgid "Switch"
 msgstr "Canvia-hi"
+
+msgid "Put the same album together"
+msgstr "Ajunta el mateix àlbum"
+
+msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
+msgstr "El mateix àlbum de diversos usuaris va en una sola fila, amb qui te'l dona abans. Una edició diferent, o un nombre de pistes diferent, queda a part"

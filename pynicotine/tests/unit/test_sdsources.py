@@ -50,3 +50,27 @@ class SwitchSourceTest(TestCase):
         responses = [("a", True, 0, 1, album("@@a\\M", "flac", FLAC16, ("Angel",))),
                      ("b", True, 0, 1, album("@@b\\M", "mp3", MP3_192, ("Angel",)))]
         self.assertEqual([source["username"] for source in find_sources(wanted, responses)], ["a"])
+
+
+class AlbumGroupTest(TestCase):
+
+    def test_same_album_same_key(self):
+
+        from pynicotine.sdsources import album_group_key  # pylint: disable=import-outside-toplevel
+
+        self.assertEqual(album_group_key("@@a\\Jazz\\Miles Davis - Kind of Blue (1959)", 5),
+                         album_group_key("@@b\\MILES DAVIS -- Kind of Blue [1959]", 5))
+        self.assertNotEqual(album_group_key("@@a\\Miles Davis - Kind of Blue", 5),
+                            album_group_key("@@a\\Miles Davis - Kind of Blue", 13))
+        self.assertNotEqual(album_group_key("@@a\\Radiohead - OK Computer\\CD1", 7),
+                            album_group_key("@@a\\Bjork - Post\\CD1", 7))
+        self.assertIsNone(album_group_key("@@a\\Music\\New folder", 5))
+        self.assertIsNone(album_group_key("@@a\\Music\\CD1", 5))
+
+    def test_title(self):
+
+        from pynicotine.sdsources import album_group_title  # pylint: disable=import-outside-toplevel
+
+        self.assertEqual(album_group_title("@@a\\Jazz\\Miles Davis - Kind of Blue (1959)"),
+                         "Miles Davis — Kind of Blue (1959)")
+        self.assertEqual(album_group_title("@@a\\Radiohead - OK Computer\\CD1"), "Radiohead — OK Computer · CD1")

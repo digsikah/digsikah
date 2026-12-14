@@ -19285,3 +19285,9 @@ msgstr "File d'attente : %s devant"
 
 msgid "Switch"
 msgstr "Changer"
+
+msgid "Put the same album together"
+msgstr "Regrouper le même album"
+
+msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
+msgstr "Le même album de plusieurs utilisateurs apparaît sur une seule ligne, avec celui qui vous le donne en premier. Une autre édition, ou un autre nombre de pistes, reste à part"

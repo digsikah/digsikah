@@ -18637,3 +18637,9 @@ msgstr "Cola: %s delante"
 
 msgid "Switch"
 msgstr "Cambiar"
+
+msgid "Put the same album together"
+msgstr "Juntar el mismo álbum"
+
+msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
+msgstr "El mismo álbum de varios usuarios va en una sola fila, con quién te lo da antes. Una edición distinta, o un número de pistas distinto, queda aparte"
