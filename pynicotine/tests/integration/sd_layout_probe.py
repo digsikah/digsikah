@@ -161,6 +161,11 @@ def main():
                 ancestor = ancestor.get_parent()
 
             rect = bounds(widget, window.widget)
+            before = widget.get_prev_sibling()
+
+            if rect and before is not None and before.get_visible() and before.has_css_class("sd-narrow-back"):
+                # D-579: in a narrow window, ← back to the list starts the row, at the edge, before the tabs
+                rect = bounds(before, window.widget)
 
             if rect:
                 selector_bars.append({"x": rect[0], "in_card": in_card, "in_tab_row": in_tab_row})

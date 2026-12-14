@@ -7,6 +7,7 @@ only it shows, and ← at the start of the first row goes back to the list; choo
 
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
@@ -29,6 +30,7 @@ class ChatNarrow:
                                       margin_end=8)
         add_css_class(self.back_button, "flat")
         add_css_class(self.back_button, "sd-icon-button")
+        add_css_class(self.back_button, "sd-narrow-back")
         self.back_button.connect("clicked", self.on_back)
 
         self.window.widget.add_tick_callback(self.on_tick)
@@ -97,8 +99,10 @@ class ChatNarrow:
         show_list = self.shows_list(page_id)
 
         sidebar.widget.set_visible(show_list)
-        # Alone, the list takes the whole width
-        sidebar.widget.set_hexpand(self.is_collapsed and show_list)
+        # Alone, the list takes the whole width, with the page's air on its right as the conversation had
+        is_alone = self.is_collapsed and show_list
+        sidebar.widget.set_hexpand(is_alone)
+        sidebar.widget.set_margin_end(PAGE_MARGIN if is_alone else 0)
 
         # The conversation of Messages; the rooms' side says itself what it shows (a room or «Find a room»)
         private_box = sidebar.get_rows_boxes()["private"]
