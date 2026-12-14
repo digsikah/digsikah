@@ -19652,3 +19652,83 @@ msgstr "Désépingler"
 #: pynicotine/gtkgui/sdchat.py
 msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
 msgstr "Quand une conversation ne contient que votre message automatique à quelqu'un qui ne partage rien, et qu'il ne répond pas. Elle revient s'il vous écrit"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "About you"
+msgstr "À propos de vous"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Add a line"
+msgstr "Ajouter une ligne"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Add a rule"
+msgstr "Ajouter une règle"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Add an album…"
+msgstr "Ajouter un album…"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Change the picture…"
+msgstr "Changer la photo…"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Choose a city from the list, or leave it empty."
+msgstr "Choisissez une ville dans la liste ou laissez vide."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Every Soulseek program shows it, so it can't be hidden"
+msgstr "Tous les programmes Soulseek l'affichent, il ne peut donc pas être masqué"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "For example: Ask before taking a whole discography"
+msgstr "Par exemple : Demandez avant de prendre une discographie entière"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "No city with this name. Write it as in a map, or leave it empty."
+msgstr "Aucune ville de ce nom. Écrivez-la comme sur une carte ou laissez vide."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Others read it in your profile, in any Soulseek program."
+msgstr "Les autres le lisent dans votre profil, avec n'importe quel programme Soulseek."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Picture"
+msgstr "Photo"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Search for your city"
+msgstr "Recherchez votre ville"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "The picture others see next to your text. It's cut to 3:2, as in your profile."
+msgstr "La photo que les autres voient à côté de votre texte. Elle est recadrée en 3:2, comme dans votre profil."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Two columns in your profile: favourite labels, gear, what you play…"
+msgstr "Deux colonnes dans votre profil : labels préférés, matériel, ce que vous jouez…"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Under your name, before the country. Empty, only the country shows."
+msgstr "Sous votre nom, avant le pays. Vide, seul le pays s'affiche."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Who you are"
+msgstr "Qui vous êtes"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Who you are, what you share, what you like…"
+msgstr "Qui vous êtes, ce que vous partagez, ce que vous aimez…"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "You have no Wishes yet."
+msgstr "Vous n'avez encore aucun souhait."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Your music"
+msgstr "Votre musique"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Your open Wishes, the newest first."
+msgstr "Vos souhaits ouverts, les plus récents d'abord."
