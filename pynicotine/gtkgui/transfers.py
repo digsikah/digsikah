@@ -388,16 +388,6 @@ class Transfers:
         if is_downloads:
             self.popup_menu.add_items(("#" + _("Find another source"), self._on_sd_find_another_source))
 
-        self.sd_popup_menu_clear = PopupMenu(self.window.application)
-        self.sd_popup_menu_clear.add_items(
-            ("#" + _("All finished"), self.on_clear_finished),  # pylint: disable=no-member
-            ("#" + _("All failed"), self._on_sd_clear_failed),
-            *((("#" + _("All paused"), self.on_clear_paused),) if is_downloads else ()),
-            ("", None),
-            ("#" + _("Everything…"), self.on_try_clear_all)  # pylint: disable=no-member
-        )
-        self.sd_popup_menu_clear.update_model()
-
         # The other ways to clear the list, in the ⌄ beside «Clear finished» (a split button, as Windows 11).
         # A right click on the empty space under the rows shows nothing (Víctor, 14-12)
         self.sd_popup_menu_more_clear = PopupMenu(self.window.application)
@@ -413,7 +403,7 @@ class Transfers:
             ("#" + _("Remove from list"), self.on_remove_transfer),
             ("", None),
             ("#" + _("Copy Link"), self.on_copy_file_url),
-            (">" + _("Clear"), self.sd_popup_menu_clear),
+            # D-648: no «Clear ›» here: a right click acts on what you click; the clears are in the button
             # The person's menu, the same everywhere (D-332), in «name ›» (see populate_popup_menu_users)
             ("@", self.popup_menu_users)
         )

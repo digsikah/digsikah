@@ -581,28 +581,26 @@ class UserPopupMenu(PopupMenu):
         )
 
     def _setup_souldigger_user_menu(self):
-        """The same menu for a person everywhere (D-332): Profile · Message · Browse Files · Follow ·
-        ─ · Send Them a Folder… · Gift Privilege Days… · Copy Name · ─ · Ban… and, if you have
-        private rooms, «Invite to Private Room ›». Without the item that leads where you already are."""
-
-        if self.leading_items:
-            self.add_items(*self.leading_items, ("", None))
-
-        if self.tab_name not in {"userinfo", "userlist"}:
-            self.add_items(("#" + _("Profile"), self.on_user_profile))
-
-        if self.tab_name != "privatechat":
-            self.add_items(("#" + _("Message"), self.on_send_message))
+        """The same short menu for a person everywhere (D-332, D-647): Folders · Message · Profile · Follow ·
+        ─ · what the page adds (Transfers: «Select all their transfers») · ─ · Ban… and, if you have private
+        rooms, «Invite to Private Room ›». Without the item that leads where you already are. Send them a folder,
+        Gift privilege days and Copy name are in the ··· of their profile (Víctor, 14-12: too many options)."""
 
         if self.tab_name != "userbrowse":
             self.add_items(("#" + _("Folders"), self.on_browse_user))  # D-523: as the tab it opens
 
+        if self.tab_name != "privatechat":
+            self.add_items(("#" + _("Message"), self.on_send_message))
+
+        if self.tab_name not in {"userinfo", "userlist"}:
+            self.add_items(("#" + _("Profile"), self.on_user_profile))
+
+        self.add_items(("#" + _("Follow"), self.on_toggle_follow))
+
+        if self.leading_items:
+            self.add_items(("", None), *self.leading_items)
+
         self.add_items(
-            ("#" + _("Follow"), self.on_toggle_follow),
-            ("", None),
-            ("#" + _("Send them a _folder…"), self.on_send_folder),
-            ("#" + _("_Gift privilege days…"), self.on_gift_privileges),
-            ("#" + _("Copy name"), self.on_copy_user),
             ("", None),
             ("#" + _("Ban…"), self.on_sd_ban),
             ("%" + _("Invite to private room"), self.popup_menu_private_rooms)
