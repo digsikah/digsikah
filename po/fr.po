@@ -19442,3 +19442,44 @@ msgstr "Ce module complémentaire n'a pas été créé avec cette version de Sou
 #, python-format
 msgid "Your profile picture is now %(width)s × %(height)s pixels, the size others see. You can reframe it in Your profile."
 msgstr "Votre photo de profil fait maintenant %(width)s × %(height)s pixels, la taille que voient les autres. Vous pouvez la recadrer dans Votre profil."
+
+msgid "From your folders: it's one of the artists you share most"
+msgstr "De vos dossiers : c'est l'un des artistes que vous partagez le plus"
+
+msgid "Added by you"
+msgstr "Ajouté par vous"
+
+msgid "They come by themselves from the folders you share. Add genres, or what you like and don't share."
+msgstr "Ils viennent tout seuls des dossiers que vous partagez. Ajoutez des genres, ou ce que vous aimez sans le partager."
+
+msgid "When you download music from someone you don't follow, you'll see them here."
+msgstr "Quand vous téléchargerez de la musique de quelqu'un que vous ne suivez pas, vous le verrez ici."
+
+msgid "Ideas for wishes"
+msgstr "Idées de souhaits"
+
+msgid "What you looked for and couldn't get. Make it a wish and we'll keep looking for you."
+msgstr "Ce que vous avez cherché sans l'obtenir. Faites-en un souhait et nous continuerons à le chercher pour vous."
+
+msgid "Nothing yet. When a search finds nothing, or a download doesn't finish, you'll see it here."
+msgstr "Rien pour l'instant. Quand une recherche ne trouvera rien, ou qu'un téléchargement ne se terminera pas, vous le verrez ici."
+
+msgid "Search with no results"
+msgstr "Recherche sans résultat"
+
+msgid "Unfinished download from %s"
+msgstr "Téléchargement de %s inachevé"
+
+msgid "Wish for it"
+msgstr "En faire un souhait"
+
+msgid "Don't suggest it again"
+msgstr "Ne plus le proposer"
+
+msgid "Open all"
+msgstr "Tout ouvrir"
+
+msgid "Search with %(num)s result"
+msgid_plural "Search with %(num)s results"
+msgstr[0] "Recherche avec %(num)s résultat"
+msgstr[1] "Recherche avec %(num)s résultats"

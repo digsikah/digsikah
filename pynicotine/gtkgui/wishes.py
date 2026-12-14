@@ -321,7 +321,11 @@ class WishesPage:
         side.append(self.detail)
         side.append(self._create_ideas())
         detail_scrolled.set_child(side)
-        paned.set_end_child(detail_scrolled)
+        # D-632: the box on the right is always there now; in a narrow window it hides (D-572), as the other
+        # side boxes, instead of pushing the list out of the window
+        from pynicotine.gtkgui import sdlayout  # pylint: disable=import-outside-toplevel
+        paned.set_end_child(sdlayout.side_column(
+            detail_scrolled, 560, on_change=lambda is_hidden: self.list_side.set_margin_end(12 if is_hidden else 0)))
         self.detail_scrolled = detail_scrolled
 
     def _create_ideas(self):
@@ -625,7 +629,6 @@ class WishesPage:
         # D-632: the box on the right is always there (the wish, or ideas for wishes); with no wishes, the
         # chips, the field to look in them and the note at the bottom go: the empty state says it all
         self.detail_scrolled.set_visible(True)
-        self.list_side.set_margin_end(0)
         self.card_toolbar.set_visible(bool(wishes))
         self.note_box.set_visible(bool(wishes))
 

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger contributors
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """D-632: ideas for wishes the program already knows, shown next to the wishlist. No GTK here.

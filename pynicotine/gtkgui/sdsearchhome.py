@@ -296,11 +296,12 @@ class WishesSidePanel:
     The whole list, with its filters, still opens from «Open all»."""
 
     WIDTH = 360  # as the side panes of Users and Wishes (D-632, D-633)
+    MIN_WIDTH = 260  # in a narrow window it gives up some width before hiding (D-401, D-572)
 
     def __init__(self, searches):
 
         self.searches = searches
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=self.WIDTH, hexpand=False)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=self.MIN_WIDTH, hexpand=False)
         add_css_class(box, "sd-wish-card")
         add_css_class(box, "sd-search-side-wishes")
 
@@ -350,6 +351,10 @@ class WishesSidePanel:
         self.widget = Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
                                          propagate_natural_width=True)
         self.widget.set_max_content_width(self.WIDTH)
+        # 12 px from the box on its left (the card of the search ends there) and from the window, as every box
+        self.widget.set_margin_start(12)
+        self.widget.set_margin_end(12)
+        self.widget.set_margin_bottom(12)
         self.widget.set_hexpand(False)
         add_css_class(self.widget, "sd-search-side-holder")
         self.widget.connect("map", self.refresh)

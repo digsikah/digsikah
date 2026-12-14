@@ -2716,6 +2716,5 @@ box.sd-wish-idea { min-height: 48px; padding: 4px 0; }
 .sd-users-side-card button.sd-users-news-item { padding: 8px; margin: 0 -8px; }
 
 /* D-632: the start of Search and, 12 px to its right, the pane with your wishes */
-.sd-empty-card.sd-empty-card-with-side { margin-right: 0; }
-scrolledwindow.sd-search-side-holder { margin: 0 12px 12px 12px; }
 .sd-search-side-wishes { padding: 16px; }
+.sd-empty-card.sd-empty-card-with-side { margin-right: 0; }

@@ -19297,3 +19297,44 @@ msgstr "Questo componente aggiuntivo non è stato creato con questa versione di 
 #, python-format
 msgid "Your profile picture is now %(width)s × %(height)s pixels, the size others see. You can reframe it in Your profile."
 msgstr "La tua foto del profilo ora è di %(width)s × %(height)s pixel, la dimensione che vedono gli altri. Puoi reinquadrarla in Il tuo profilo."
+
+msgid "From your folders: it's one of the artists you share most"
+msgstr "Dalle tue cartelle: è uno degli artisti che condividi di più"
+
+msgid "Added by you"
+msgstr "Aggiunto da te"
+
+msgid "They come by themselves from the folders you share. Add genres, or what you like and don't share."
+msgstr "Arrivano da soli dalle cartelle che condividi. Aggiungi generi, o ciò che ti piace e non condividi."
+
+msgid "When you download music from someone you don't follow, you'll see them here."
+msgstr "Quando scaricherai musica da qualcuno che non segui, lo vedrai qui."
+
+msgid "Ideas for wishes"
+msgstr "Idee per i desideri"
+
+msgid "What you looked for and couldn't get. Make it a wish and we'll keep looking for you."
+msgstr "Ciò che hai cercato e non hai ottenuto. Trasformalo in un desiderio e continueremo a cercarlo per te."
+
+msgid "Nothing yet. When a search finds nothing, or a download doesn't finish, you'll see it here."
+msgstr "Ancora niente. Quando una ricerca non trova nulla, o un download non finisce, lo vedrai qui."
+
+msgid "Search with no results"
+msgstr "Ricerca senza risultati"
+
+msgid "Unfinished download from %s"
+msgstr "Download di %s non finito"
+
+msgid "Wish for it"
+msgstr "Desideralo"
+
+msgid "Don't suggest it again"
+msgstr "Non suggerirlo più"
+
+msgid "Open all"
+msgstr "Apri tutto"
+
+msgid "Search with %(num)s result"
+msgid_plural "Search with %(num)s results"
+msgstr[0] "Ricerca con %(num)s risultato"
+msgstr[1] "Ricerca con %(num)s risultati"

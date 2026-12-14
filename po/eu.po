@@ -16914,3 +16914,44 @@ msgstr "Gehigarri hau ez da Souldiggerren bertsio honekin egin, edo bidean aldat
 #, python-format
 msgid "Your profile picture is now %(width)s × %(height)s pixels, the size others see. You can reframe it in Your profile."
 msgstr "Zure profileko argazkiak %(width)s × %(height)s pixel ditu orain, besteek ikusten duten neurria. Zure profila atalean berriro enkoadra dezakezu."
+
+msgid "From your folders: it's one of the artists you share most"
+msgstr "Zure karpetetatik: gehien partekatzen dituzun artistetako bat da"
+
+msgid "Added by you"
+msgstr "Zuk gehitua"
+
+msgid "They come by themselves from the folders you share. Add genres, or what you like and don't share."
+msgstr "Partekatzen dituzun karpetetatik datoz berez. Gehitu generoak, edo gustuko duzuna eta partekatzen ez duzuna."
+
+msgid "When you download music from someone you don't follow, you'll see them here."
+msgstr "Jarraitzen ez duzun norbaiti musika deskargatzen diozunean, hemen ikusiko duzu."
+
+msgid "Ideas for wishes"
+msgstr "Nahietarako ideiak"
+
+msgid "What you looked for and couldn't get. Make it a wish and we'll keep looking for you."
+msgstr "Bilatu eta lortu ez duzuna. Egin ezazu nahi bat eta zuregatik bilatzen jarraituko dugu."
+
+msgid "Nothing yet. When a search finds nothing, or a download doesn't finish, you'll see it here."
+msgstr "Ezer ez oraindik. Bilaketa batek ezer aurkitzen ez duenean, edo deskarga bat amaitzen ez denean, hemen ikusiko duzu."
+
+msgid "Search with no results"
+msgstr "Emaitzarik gabeko bilaketa"
+
+msgid "Unfinished download from %s"
+msgstr "%s erabiltzailearen deskarga amaitu gabea"
+
+msgid "Wish for it"
+msgstr "Nahi gisa gehitu"
+
+msgid "Don't suggest it again"
+msgstr "Ez proposatu berriro"
+
+msgid "Open all"
+msgstr "Ireki dena"
+
+msgid "Search with %(num)s result"
+msgid_plural "Search with %(num)s results"
+msgstr[0] "Bilaketa, emaitza %(num)s"
+msgstr[1] "Bilaketa, %(num)s emaitza"

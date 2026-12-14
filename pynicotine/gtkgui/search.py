@@ -509,7 +509,10 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                 from pynicotine.gtkgui import sdlayout
                 add_css_class(content, "sd-empty-card-with-side")
                 self.sd_wishes_side = WishesSidePanel(self)
-                page.append(sdlayout.side_column(self.sd_wishes_side.widget, 560))
+                # Hidden in a narrow window: the search card goes back to the window's edge
+                page.append(sdlayout.side_column(
+                    self.sd_wishes_side.widget, 560,
+                    on_change=lambda is_hidden, card=content: card.set_margin_end(12 if is_hidden else 0)))
             self.append_page(page, _("New Search"), close_callback=self.on_close_new_search_tab)
             self.sd_new_search_page = page
 

@@ -18797,3 +18797,44 @@ msgstr "Este complemento no se ha hecho con esta versión de Souldigger, o se ha
 #, python-format
 msgid "Your profile picture is now %(width)s × %(height)s pixels, the size others see. You can reframe it in Your profile."
 msgstr "Tu foto de perfil ahora mide %(width)s × %(height)s píxeles, el tamaño que ven los demás. Puedes volver a encuadrarla en Tu perfil."
+
+msgid "From your folders: it's one of the artists you share most"
+msgstr "De tus carpetas: es uno de los artistas que más compartes"
+
+msgid "Added by you"
+msgstr "Añadido por ti"
+
+msgid "They come by themselves from the folders you share. Add genres, or what you like and don't share."
+msgstr "Salen solos de las carpetas que compartes. Añade géneros, o lo que te gusta y no compartes."
+
+msgid "When you download music from someone you don't follow, you'll see them here."
+msgstr "Cuando descargues música de alguien a quien no sigues, lo verás aquí."
+
+msgid "Ideas for wishes"
+msgstr "Ideas para deseos"
+
+msgid "What you looked for and couldn't get. Make it a wish and we'll keep looking for you."
+msgstr "Lo que has buscado y no has conseguido. Conviértelo en un deseo y lo seguiremos buscando por ti."
+
+msgid "Nothing yet. When a search finds nothing, or a download doesn't finish, you'll see it here."
+msgstr "Nada todavía. Cuando una búsqueda no encuentre nada, o una descarga no termine, lo verás aquí."
+
+msgid "Search with no results"
+msgstr "Búsqueda sin resultados"
+
+msgid "Unfinished download from %s"
+msgstr "Descarga de %s sin terminar"
+
+msgid "Wish for it"
+msgstr "Deséalo"
+
+msgid "Don't suggest it again"
+msgstr "No volver a sugerirlo"
+
+msgid "Open all"
+msgstr "Abrir todo"
+
+msgid "Search with %(num)s result"
+msgid_plural "Search with %(num)s results"
+msgstr[0] "Búsqueda con %(num)s resultado"
+msgstr[1] "Búsqueda con %(num)s resultados"
