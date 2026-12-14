@@ -1,0 +1,125 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""D-579: the Chat in a narrow window (half a laptop screen), as Windows' ListDetailsView (Mail, WhatsApp):
+under COLLAPSE_WIDTH the list on the left and the conversation take turns. With a conversation or a room open,
+only it shows, and ← at the start of the first row goes back to the list; choosing one there shows it again."""
+
+from gi.repository import Gtk
+
+from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
+
+
+class ChatNarrow:
+
+    # Effective px of the window. Wider, the list and the conversation fit side by side (D-572 measured
+    # 699 px for Messages and 659 for a room as their minimum)
+    COLLAPSE_WIDTH = 800
+
+    def __init__(self, sidebar):
+
+        self.sidebar = sidebar
+        self.window = sidebar.window
+        self.is_collapsed = False
+        self.is_showing_list = False
+        self.last_current = None
+
+        self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER, visible=False,
+                                      margin_end=8)
+        add_css_class(self.back_button, "flat")
+        add_css_class(self.back_button, "sd-icon-button")
+        self.back_button.connect("clicked", self.on_back)
+
+        self.window.widget.add_tick_callback(self.on_tick)
+
+    def place_back_button(self, switcher_row):
+        """Before «Messages | Rooms», in the first row of the page that is shown."""
+
+        parent = self.back_button.get_parent()
+
+        if parent is switcher_row:
+            return
+
+        if parent is not None:
+            parent.remove(self.back_button)
+
+        switcher_row.prepend(self.back_button)
+
+    def on_tick(self, *_args):
+
+        width = self.window.widget.get_width()
+
+        if width <= 0:
+            return True
+
+        is_collapsed = width < round(self.COLLAPSE_WIDTH * get_ui_scale())
+        current = self.sidebar.get_current_key()
+        changed = False
+
+        if is_collapsed != self.is_collapsed:
+            self.is_collapsed = is_collapsed
+            # Made narrow: what you were reading stays on screen
+            self.is_showing_list = False
+            changed = True
+
+        if current != self.last_current:
+            # A conversation or a room chosen in the list (or opened from elsewhere): it shows
+            self.last_current = current
+            self.is_showing_list = False
+            changed = True
+
+        if changed:
+            self.apply()
+
+        return True
+
+    def show_detail(self):
+
+        if self.is_showing_list:
+            self.is_showing_list = False
+            self.apply()
+
+    def on_back(self, *_args):
+        self.is_showing_list = True
+        self.apply()
+
+    def shows_list(self, page_id):
+        return not self.is_collapsed or self.is_showing_list or not self.has_detail(page_id)
+
+    def shows_detail(self, page_id):
+        return not self.is_collapsed or not self.shows_list(page_id)
+
+    def apply(self):
+
+        sidebar = self.sidebar
+        page_id = sidebar.get_active_page_id()
+        show_list = self.shows_list(page_id)
+
+        sidebar.widget.set_visible(show_list)
+        # Alone, the list takes the whole width
+        sidebar.widget.set_hexpand(self.is_collapsed and show_list)
+
+        # The conversation of Messages; the rooms' side says itself what it shows (a room or «Find a room»)
+        private_box = sidebar.get_rows_boxes()["private"]
+        child = private_box.get_first_child()
+
+        while child is not None:
+            if child is not sidebar.widget:
+                child.set_visible(self.shows_detail("private"))
+
+            child = child.get_next_sibling()
+
+        sidebar.update_directory()
+
+        self.back_button.set_visible(self.is_collapsed and not show_list)
+        title = _("Messages") if page_id == "private" else _("Explore rooms")
+        self.back_button.set_tooltip_text(_("Back to %s") % title)
+
+    def has_detail(self, page_id):
+        """A conversation open; on the rooms' side there's always one: a room, or «Find a room» in none."""
+
+        if page_id == "chatrooms":
+            return True
+
+        return self.sidebar.get_current_key() is not None

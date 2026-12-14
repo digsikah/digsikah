@@ -113,6 +113,11 @@ def side_column(column, main_min, on_change=None):
 
         is_hidden = width < round(main_min * get_ui_scale()) + column_min
 
+        if not is_hidden and not holder.sd_hidden_by_width:
+            # The window made as narrow as it goes with the column on screen: if the main content can't
+            # shrink to main_min, the column has to go, or the window could never get narrower
+            is_hidden = width <= parent.measure(Gtk.Orientation.HORIZONTAL, -1)[0] + 1
+
         # The holder isn't drawn and takes no width; the column keeps what was chosen. While it's shown, it asks
         # for the column's minimum, so it isn't cut; set here, not by the column, so that a column that grows
         # (Folders in the card) hides instead of making the window wider

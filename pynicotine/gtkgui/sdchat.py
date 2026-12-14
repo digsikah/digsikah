@@ -50,6 +50,7 @@ class ChatSidebar:
         self._refresh_timer_id = None
         self.person_menu = None
         self.suggestions = None        # Busy rooms, on the right while you're in none (D-356)
+        self._suggestions_wanted = False
         self.suggestions_text = None
         self.suggestions_chips = None
         self.server_rooms = []         # [(num_users, name, is_private)], busiest first
@@ -259,6 +260,10 @@ class ChatSidebar:
             for signal_name in ("page-added", "page-removed", "switch-page"):
                 tab.widget.connect(signal_name, self.on_pages_changed)
 
+        # D-579: in a narrow window the list and the conversation take turns
+        from pynicotine.gtkgui.sdchatnarrow import ChatNarrow  # pylint: disable=import-outside-toplevel
+        self.narrow = ChatNarrow(self)
+
         self.widget.connect("map", self.on_map)
         events.connect("room-list", self.on_room_list)
         events.connect("server-disconnect", self.on_server_disconnect)
@@ -322,6 +327,8 @@ class ChatSidebar:
 
             switcher_row.append(self.switcher)
 
+        self.narrow.place_back_button(switcher_row)
+
         if page_id == "chatrooms":
             self.update_directory()
             self.request_room_list()
@@ -354,6 +361,18 @@ class ChatSidebar:
         # The Chat opens on the side you looked at last (D-317)
         config.sections["souldigger"]["chat_side"] = page_id
         self.refresh()
+        self.narrow.apply()
+
+    # For the narrow window (D-579) #
+
+    def get_current_key(self):
+        return self._current()
+
+    def get_active_page_id(self):
+        return self.side_stack.get_visible_child_name()
+
+    def get_rows_boxes(self):
+        return self._rows_boxes
 
     def on_side_clicked(self, button, page_id):
 
@@ -642,14 +661,18 @@ class ChatSidebar:
         if no_rooms:
             self._ensure_suggestions()
 
+        # D-579: in a narrow window, hidden while the list is shown instead
+        shows_detail = self.narrow.shows_detail("chatrooms")
+
         if self.suggestions is not None:
-            if no_rooms and not self.suggestions.get_visible():
+            if no_rooms and not self._suggestions_wanted:
                 # D-538: the room you've just left is now one of «Your rooms»
                 self._fill_suggestions()
 
-            self.suggestions.set_visible(no_rooms)
+            self._suggestions_wanted = no_rooms
+            self.suggestions.set_visible(no_rooms and shows_detail)
 
-        self.window.chatrooms_paned.set_visible(not no_rooms)
+        self.window.chatrooms_paned.set_visible(not no_rooms and shows_detail)
         self._update_directory_state()
         return False
 
@@ -1135,11 +1158,15 @@ class ChatSidebar:
         if kind == "requests":
             self._requests_expanded = not self._requests_expanded
             self.refresh()
+            return
 
-        elif kind == "room":
+        if kind == "room":
             core.chatrooms.show_room(name)
         else:
             core.privatechat.show_user(name)
+
+        # D-579: in a narrow window, the one chosen shows instead of the list (also the one already open)
+        self.narrow.show_detail()
 
     # Search and new room #
 

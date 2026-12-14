@@ -47,7 +47,7 @@ from pynicotine.utils import human_speed
 
 # D-530: the column on the right while it shows someone's Profile or Folders
 MEMBER_VIEW_WIDTH = 820
-ROOM_CONVERSATION_MIN_WIDTH = 380
+ROOM_CONVERSATION_MIN_WIDTH = 440
 
 
 class ChatRooms(IconNotebook):

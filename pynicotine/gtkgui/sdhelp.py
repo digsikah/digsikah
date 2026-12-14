@@ -422,7 +422,10 @@ class HelpDialog:
         content.append(nav)
         content.append(self.stack)
 
-        self.widget = content
+        # D-580: in a narrow window the topics go behind a «☰» button over the page, as in Settings
+        from pynicotine.gtkgui.sdnavmenu import NavMenu  # pylint: disable=import-outside-toplevel
+        self.nav_menu = NavMenu(content, nav, self.sidebar)
+        self.widget = self.nav_menu.widget
         Accelerator("Escape", content, self.on_escape)
 
     def present(self):

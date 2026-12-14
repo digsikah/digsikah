@@ -714,6 +714,9 @@ scrollbar:hover slider { min-width: 6px; min-height: 6px; border-radius: 3px; }
 
 /* ===== 11. FLYOUTS, DIÀLEGS, AVISOS I FRANGES (D-087, D-188, D-205, D-212) ===== */
 
+/* D-580: the sections of Settings and Help behind «☰» in a narrow window keep the window's letters */
+popover.sd-nav-menu-popover { font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; font-size: var(--sd-fs-body); }
+
 popover > contents, popover > arrow {
     border-radius: 8px;
     background-color: var(--sd-fly);

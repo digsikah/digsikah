@@ -514,7 +514,10 @@ class SouldiggerSettings:
         self.stack.add_named(results_scrolled, "search-results")
 
         # Esc goes back to where you were, as the ← in the title bar
-        self.widget = container
+        # D-580: in a narrow window the sections go behind a «☰» button over the page
+        from pynicotine.gtkgui.sdnavmenu import NavMenu  # pylint: disable=import-outside-toplevel
+        self.nav_menu = NavMenu(container, sidebar, self.sidebar)
+        self.widget = self.nav_menu.widget
         Accelerator("Escape", container, self.on_escape)
 
         self.sidebar.select_row(self.sidebar_rows["general"])
