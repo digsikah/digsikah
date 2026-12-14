@@ -468,6 +468,7 @@ class SouldiggerSettings:
         self._option_icons = None
         self._section_icons = None
         self.sections = self._get_sections()
+        self.sd_wrap_rows = []
         self.section_boxes = {}
         self.sidebar_rows = {}
         self.all_rows = []
@@ -517,6 +518,25 @@ class SouldiggerSettings:
         Accelerator("Escape", container, self.on_escape)
 
         self.sidebar.select_row(self.sidebar_rows["general"])
+
+        from pynicotine.gtkgui import sdlayout  # pylint: disable=import-outside-toplevel
+        sdlayout.wrap_when_squeezed(self.stack, self._on_squeezed)
+
+    WRAP_CONTROL_WIDTH = 160
+
+    def _on_squeezed(self, is_compact):
+        """D-572: when the window is made as narrow as Settings allows, a row whose control is wide (a choice, a
+        segmented control, a field) puts it under its title and description, as a Windows 11 SettingsCard does
+        in a narrow window, so Settings fits in half a screen. Switches stay on the right."""
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+
+        for box, control in self.sd_wrap_rows:
+            is_wide = control.measure(Gtk.Orientation.HORIZONTAL, -1)[0] > self.WRAP_CONTROL_WIDTH * get_ui_scale()
+            wrap = is_compact and is_wide
+            box.set_orientation(Gtk.Orientation.VERTICAL if wrap else Gtk.Orientation.HORIZONTAL)
+            box.set_spacing(8 if wrap else 16)
+            control.set_halign(Gtk.Align.START if wrap else Gtk.Align.FILL)
 
     # Sections #
 
@@ -1294,6 +1314,10 @@ class SouldiggerSettings:
         if control is not None:
             control.set_valign(Gtk.Align.CENTER)
             box.append(control)
+
+            if row.kind != "switch":
+                # D-572: wide controls go under the title in a narrow window, as a SettingsCard
+                self.sd_wrap_rows.append((box, control))
 
         if row.sensitive is not None:
             # Rows that depend on a switch above are greyed out while it's off (PC review C4)

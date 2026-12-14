@@ -538,7 +538,8 @@ class HelpDialog:
 
         footer = Gtk.Box(spacing=8, margin_top=24)
         add_css_class(footer, "sd-help-footer")
-        footer.append(_label(_("Something missing or wrong in this page?"), "sd-t2", wrap=False))
+        # D-572: the question breaks into lines in a narrow window, instead of making it wider
+        footer.append(_label(_("Something missing or wrong in this page?"), "sd-t2", wrap=True))
 
         for label, callback in ((_("Suggest a change"), self.on_suggest),
                                 (_("Report an error"), self.on_report_error)):

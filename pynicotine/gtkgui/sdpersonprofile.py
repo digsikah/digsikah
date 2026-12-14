@@ -192,6 +192,10 @@ class PersonProfileView:
             return
 
         _clear(self.page_box)
+        # D-572: beside a private chat, one column (the card, then what's between you two), as a details pane: two
+        # columns made the chat's card too wide to fit
+        self.page_box.set_orientation(Gtk.Orientation.VERTICAL if getattr(self, "sd_borrowed_by", None) is not None
+                                      else Gtk.Orientation.HORIZONTAL)
         self.title_label.set_label(username)
         database = _get_database()
         person = database.get_person(username) if database is not None else None

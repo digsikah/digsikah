@@ -544,13 +544,19 @@ class PrivateChat:
         """D-528 (replaces the card on top of D-525): the conversation keeps a comfortable width for reading,
         READING_WIDTH, and the user's card on its right takes the rest of the width."""
 
+        from pynicotine.gtkgui.sdchatperson import CONVERSATION_MIN_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdchatperson import ChatPersonPane  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdchatperson import READING_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdlayout import side_column  # pylint: disable=import-outside-toplevel
 
         self.sd_person_pane = ChatPersonPane(self.window, self.username)
         self.sd_person_pane.align_with_header(header)
-        self.container.append(self.sd_person_pane.widget)
+        # D-572: the card doesn't set the window's minimum width: it hides by itself when the conversation
+        # would be left narrower than CONVERSATION_MIN_WIDTH, also with Profile or Folders open in it
+        self.sd_person_holder = side_column(self.sd_person_pane.widget, CONVERSATION_MIN_WIDTH,
+                                            on_change=lambda _is_hidden: self.sd_sync_person_pane())
+        self.container.append(self.sd_person_holder)
 
         # The conversation's natural width, which doesn't set a minimum: in a narrower window it shrinks first
         self.sd_conversation = self.container.get_first_child()
@@ -579,10 +585,10 @@ class PrivateChat:
         if self.sd_pane_button.get_active() != chosen:
             self.sd_pane_button.set_active(chosen)
 
-        # D-401: in a narrow window it hides by itself, and comes back when it's wide again
-        chrome = self.window.sd_chrome
-        visible = chosen and not (chrome is not None and chrome.is_compact)
-        self.sd_person_pane.widget.set_visible(visible)
+        # D-572 (replaces the 1008 px of D-401, which the card itself kept the window from reaching): it hides
+        # by itself when the conversation would be too narrow beside it, and comes back when there's room
+        self.sd_person_pane.widget.set_visible(chosen)
+        visible = chosen and not self.sd_person_holder.sd_hidden_by_width
         # Without the card, the conversation takes the whole width
         self.sd_conversation.set_hexpand(not visible)
 

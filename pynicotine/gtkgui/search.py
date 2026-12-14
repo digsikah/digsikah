@@ -1340,7 +1340,15 @@ class Search:  # pylint: disable=too-many-public-methods
             self.sd_chips[chip_id] = chip
 
         chips_row = self.add_wish_button.get_parent()
-        chips_row.prepend(chips_box)
+        # D-572: in a narrow window the last chips are cut instead of making the window wider (D-401)
+        from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
+        chips_row.prepend(shrinkable(chips_box))
+
+        # D-572: the result filters go one under the other when there's no room for two in a row
+        flow_box = self.filters_container.get_child().get_first_child()
+
+        if isinstance(flow_box, Gtk.FlowBox):
+            flow_box.set_min_children_per_line(1)
 
         # Same 12 px from the edge as the list below (PC test M5)
         chips_row.set_margin_start(12)

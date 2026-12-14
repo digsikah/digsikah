@@ -598,6 +598,12 @@ class OwnProfileView:
         self.profile_box = Gtk.Box(spacing=12, hexpand=True, vexpand=True)
         self.history_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         self.stats_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
+        # D-572: the two columns of Statistics go one under the other when the window is made as narrow as
+        # they allow, so it fits in half a screen
+        self.sd_stats_columns = None
+        self.sd_stats_stacked = False
+        from pynicotine.gtkgui.sdlayout import wrap_when_squeezed  # pylint: disable=import-outside-toplevel
+        wrap_when_squeezed(self.stats_box, self._on_stats_squeezed)
         self.stack.add_named(Gtk.ScrolledWindow(child=Clamp(self.profile_box, self.CONTENT_WIDTH),
                                                 hscrollbar_policy=Gtk.PolicyType.NEVER), "profile")
         self.stack.add_named(Clamp(self.history_box, self.WIDE_CONTENT_WIDTH), "history")
@@ -1697,6 +1703,8 @@ class OwnProfileView:
         }
         group_titles = self._get_stats_group_titles(is_up)
         columns = Gtk.Box(spacing=12, homogeneous=True)
+        self.sd_stats_columns = columns
+        self._on_stats_squeezed(self.sd_stats_stacked)
 
         for group_id, block_ids in self._get_stats_groups():
             shown = [block_id for block_id in block_ids
@@ -1725,6 +1733,14 @@ class OwnProfileView:
             return
 
         self.stats_box.append(columns)
+
+    def _on_stats_squeezed(self, is_stacked):
+
+        self.sd_stats_stacked = is_stacked
+
+        if self.sd_stats_columns is not None:
+            self.sd_stats_columns.set_orientation(
+                Gtk.Orientation.VERTICAL if is_stacked else Gtk.Orientation.HORIZONTAL)
 
     @staticmethod
     def _get_stats_group_titles(is_up):

@@ -71,6 +71,108 @@ def shrinkable(widget):
                               propagate_natural_height=True, hexpand=widget.get_hexpand())
 
 
+def side_column(column, main_min, on_change=None):
+    """D-572: a secondary column beside the main content (a person's card in a private chat, the people in a
+    room) doesn't set the window's minimum width, as Windows' details panes: when the main content would be left
+    with less than main_min px (effective px), the column hides by itself, and comes back when there's room.
+
+    Returns the holder to put where the column goes. on_change(is_hidden) runs when it hides or comes back.
+    What is chosen (shown or not) stays the column's own visibility; the holder only says if it fits."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled  # pylint: disable=import-outside-toplevel
+
+    holder = Gtk.ScrolledWindow(child=column, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
+                                vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=True,
+                                propagate_natural_height=True, hexpand=column.get_hexpand(),
+                                vexpand=column.get_vexpand())
+    holder.sd_hidden_by_width = False
+    holder.sd_min_when_hidden = 0
+
+    def on_tick(parent, _clock):
+        if holder.get_parent() is not parent:
+            return False  # moved elsewhere: the new parent ticks instead
+
+        if not column.get_visible():
+            # Not chosen: the holder goes too, so it doesn't take the width it would expand to
+            holder.set_visible(False)
+            return True
+
+        width = parent.get_width()
+
+        if width <= 0:
+            return True
+
+        column_min = column.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+        column_min += column.get_margin_start() + column.get_margin_end()
+        if holder.sd_hidden_by_width:
+            # What it needed when it hid: a column can need less once hidden (the chat's card gives Folders back
+            # when it's not on screen), and it would come back and hide again at every frame
+            column_min = max(column_min, holder.sd_min_when_hidden)
+
+        is_hidden = width < round(main_min * get_ui_scale()) + column_min
+
+        # The holder isn't drawn and takes no width; the column keeps what was chosen. While it's shown, it asks
+        # for the column's minimum, so it isn't cut; set here, not by the column, so that a column that grows
+        # (Folders in the card) hides instead of making the window wider
+        set_size_request_unscaled(holder, 0 if is_hidden else column_min, -1)
+        holder.set_visible(not is_hidden)
+
+        if is_hidden != holder.sd_hidden_by_width:
+            holder.sd_hidden_by_width = is_hidden
+            holder.sd_min_when_hidden = column_min if is_hidden else 0
+
+            if on_change is not None:
+                on_change(is_hidden)
+
+        return True
+
+    def on_parent(*_args):
+        # The parent ticks, not the holder: a hidden widget doesn't, and the holder has to come back
+        parent = holder.get_parent()
+
+        if parent is not None:
+            parent.add_tick_callback(on_tick)
+
+    holder.connect("notify::parent", on_parent)
+    return holder
+
+
+def wrap_when_squeezed(widget, callback, slack=32):
+    """D-572: callback(True) when the window is made as narrow as widget allows (it's at its minimum width), so
+    it can put things one under the other and let the window go narrower; callback(False) when there's again
+    slack px more than the width it had then. As a Windows 11 SettingsCard that wraps only when it must."""
+
+    from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+
+    state = {"wrapped": False, "unwrap_at": 0}
+
+    def on_tick(_widget, _clock):
+        if not widget.get_mapped():
+            return True
+
+        width = widget.get_width()
+
+        if not state["wrapped"]:
+            from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+            minimum = widget.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+
+            if 0 < width <= minimum + 1:
+                state["wrapped"] = True
+                state["unwrap_at"] = width + round(slack * get_ui_scale())
+                callback(True)
+
+        elif width >= state["unwrap_at"]:
+            state["wrapped"] = False
+            callback(False)
+
+        return True
+
+    widget.add_tick_callback(on_tick)
+
+
 def cap_field(widget):
     """D-462: the main field of a bar grows with the window up to FIELD_MAX_WIDTH, and the buttons stay right
     after it, as Windows' AutoSuggestBox. It used to stretch from edge to edge on a big screen."""

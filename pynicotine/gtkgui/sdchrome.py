@@ -305,8 +305,10 @@ class SouldiggerChrome:
             main_content = self._get_content()
             self._set_content(None)
 
+            # D-572: not homogeneous, so the section underneath doesn't set the minimum width of Settings or
+            # Help, nor them the section's
             self.content_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE,
-                                           transition_duration=83)
+                                           transition_duration=83, hhomogeneous=False)
             self.content_stack.add_named(main_content, "main")
             self._set_content(self.content_stack)
 
