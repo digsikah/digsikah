@@ -16,6 +16,7 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FileChooser
 from pynicotine.gtkgui.widgets.filechooser import FileChooserSave
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
+from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.sdlayout import cap_field
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdlayout import shrinkable
@@ -662,7 +663,10 @@ class WishesPage:
         for widget in (user, file_format, queue, button_box):
             box.append(widget)
 
-        return Gtk.ListBoxRow(child=box, activatable=False)
+        row = Gtk.ListBoxRow(child=box, activatable=False)
+        # Right click on who has it: their profile, their folders, a message… before you download (D-332, D-590)
+        add_person_menu(row, self.window.application, lambda username=source.username: username)
+        return row
 
     # Actions #
 

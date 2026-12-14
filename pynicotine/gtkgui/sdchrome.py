@@ -436,6 +436,34 @@ class SouldiggerChrome:
         self.back_stack.append(place)
         del self.back_stack[:-20]
 
+    def remember_current_place(self):
+        """A jump inside the same section (Discover or Following › someone, someone › someone else): the
+        section doesn't change, so on_main_page_switched() doesn't see it. Whoever jumps says it (D-590)."""
+
+        if self._is_settings_visible():
+            return
+
+        page = self.window.notebook.get_current_page()
+
+        if page is not None:
+            self._push_place(self._main_place(page))
+            self.update_back_button()
+
+    def _local_back(self):
+        """Back inside what you're looking at first, as Alt+Left does: the folders you came from in someone's
+        Folders, as File Explorer (D-379, D-590)."""
+
+        if self._is_settings_visible():
+            return False
+
+        page = self.window.notebook.get_current_page()
+        handler = getattr(self.window.tabs.get(page.id), "sd_local_back", None) if page is not None else None
+
+        try:
+            return bool(handler is not None and handler())
+        except Exception:  # pylint: disable=broad-except
+            return False
+
     def before_main_page_change(self):
 
         if self._is_settings_visible() and not self._going_back:
@@ -485,14 +513,19 @@ class SouldiggerChrome:
         if not page.get_visible():
             return False
 
+        tab = self.window.tabs.get(page.id)
+
+        if (secondary_page is not None and isinstance(tab, IconNotebook)
+                and tab.page_num(secondary_page) < 0):
+            # The tab was closed (a search, someone's tab): skip it, as the docstring says (D-590)
+            return False
+
         if self._is_settings_visible():
             self.content_stack.set_visible_child_name("main")
 
         self.window.change_main_page(page)
-        tab = self.window.tabs.get(page.id)
 
-        if (secondary_page is not None and isinstance(tab, IconNotebook)
-                and tab.page_num(secondary_page) >= 0):
+        if secondary_page is not None and isinstance(tab, IconNotebook):
             tab.set_current_page(secondary_page)
 
         if state is not None and hasattr(tab, "sd_show_place_state"):
@@ -578,7 +611,14 @@ class SouldiggerChrome:
 
     def on_mouse_back(self, gesture, _num_press, _x, _y, back_buttons):
 
-        if gesture.get_current_button() in back_buttons and self.can_go_back():
+        if gesture.get_current_button() not in back_buttons:
+            return
+
+        if self._local_back():
+            # The mouse's back button does what Alt+Left does: the folder you came from first (D-590)
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+
+        elif self.can_go_back():
             gesture.set_state(Gtk.EventSequenceState.CLAIMED)
             self.go_back()
 

@@ -51,7 +51,18 @@ EXPECTED = {
         ["settings", "notifications", 1], ["main", "search", "wishes", 0]],
     "help-from-your-profile": [
         ["main", "chatrooms", 0], ["own-profile", "profile", "", 1], ["help", "privacy", 2],
-        ["own-profile", "profile", "", 1], ["main", "chatrooms", 0]]
+        ["own-profile", "profile", "", 1], ["main", "chatrooms", 0]],
+    "discover-someone": [
+        ["main", "userbrowse", "home", "following", 0], ["main", "userbrowse", "home", "discover", 0],
+        ["main", "userbrowse", "someone", "profile", 1], ["main", "userbrowse", "home", "discover", 0]],
+    "someone-someone-else-closed": [
+        ["main", "userbrowse", "home", "discover", 0], ["main", "userbrowse", "home", "following", 0],
+        ["main", "userbrowse", "someone", "profile", 1], ["main", "userbrowse", "other", "profile", 2],
+        ["main", "userbrowse", "someone", "profile", 1], ["main", "userbrowse", "other", "profile", 2],
+        ["main", "userbrowse", "other", "profile", 2], ["main", "userbrowse", "home", "following", 0]],
+    "search-folders-mouse-back": [
+        ["main", "search", "wishes", 0], ["main", "userbrowse", "third", "folders", 1],
+        ["main", "search", "wishes", 0]]
 }
 
 

@@ -147,6 +147,27 @@ def main():
                 (lambda: users.show_own_profile("profile"), None),
                 (lambda: application.show_help("privacy"), None),
                 (back, None), (back, None)]),
+            # D-590: jumps inside Users are remembered too
+            ("discover-someone", [
+                (lambda: (by_tab(window.userbrowse_page), window.userbrowse.sd_show_home()), None),
+                (lambda: users.view_buttons["discover"].set_active(True), None),
+                (lambda: users.show_user("someone"), None),
+                (back, None)]),
+            ("someone-someone-else-closed", [
+                (lambda: (by_tab(window.userbrowse_page), window.userbrowse.sd_show_home()), None),
+                (lambda: users.view_buttons["following"].set_active(True), None),
+                (lambda: users.show_user("someone"), None),
+                (lambda: users.show_user("other"), None),
+                (back, None),
+                (lambda: users.show_user("other"), None),
+                # A closed tab is skipped: back goes to Following
+                (lambda: window.userbrowse.remove_user("someone"), None),
+                (back, None)]),
+            ("search-folders-mouse-back", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: window.userbrowse.show_user("third"), None),
+                # No folder to go back to in their Folders: the mouse's back button goes to Search
+                (lambda: chrome._local_back() or back(), None)]),  # pylint: disable=protected-access
         ]
 
         queue = []

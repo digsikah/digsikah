@@ -39,6 +39,7 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.sdrequestlib import RequestLibrary
+from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -2251,6 +2252,8 @@ class MyShares:
             person = Gtk.Box(spacing=8)
             person.append(self._avatar(row["username"]))
             person.append(_label(row["username"], css_classes=("heading",)))
+            # The person's menu, the same everywhere (D-332, D-590)
+            add_person_menu(person, self.window.application, lambda username=row["username"]: username)
 
             if row["group_id"] is not None:
                 button = Gtk.Button(label=_("Remove from group"))
@@ -2463,6 +2466,7 @@ class MyShares:
                 row_box = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
                 user_label = _label(request["username"], css_classes=("heading",))
                 user_label.set_size_request(160, -1)
+                add_person_menu(row_box, self.window.application, lambda username=request["username"]: username)
                 item_label = _label(item["name"] or _real_name(item["path"]))
                 item_label.set_hexpand(True)
                 result = _("Access given") if item["result"] == "granted" else _("Denied")

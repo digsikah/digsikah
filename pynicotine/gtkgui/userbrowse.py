@@ -437,6 +437,30 @@ class UserBrowses(IconNotebook):
                     page.sd_select(subpage)
                     break
 
+    def _sd_remember_place(self, container):
+        """Discover or Following › someone, someone › someone else: a jump inside Users, that back must
+        remember too (D-590). From another section, the section change already remembers it."""
+
+        chrome = getattr(self.window, "sd_chrome", None)
+
+        if (chrome is None or self.window.notebook.get_current_page() is not self.window.userbrowse_page
+                or self.get_current_page() == container):
+            return
+
+        chrome.remember_current_place()
+
+    def sd_local_back(self):
+        """The mouse's back button in someone's Folders: the folder you came from first, as Alt+Left (D-590)."""
+
+        current = self.get_current_page()
+
+        for page in self.pages.values():
+            if page.container == current and page.sd_subpage == "folders" and page.sd_back_history:
+                page._on_sd_back()  # pylint: disable=protected-access
+                return True
+
+        return False
+
     def sd_open_person(self, username, subpage="profile", switch_page=True):
         """Their tab in Users, on «Profile», without asking for their list."""
 
@@ -454,6 +478,7 @@ class UserBrowses(IconNotebook):
             page = self._sd_create_page(username)
 
         if switch_page:
+            self._sd_remember_place(page.container)
             self.set_current_page(page.container)
             self.window.change_main_page(self.window.userbrowse_page)
 
@@ -661,6 +686,7 @@ class UserBrowses(IconNotebook):
             self.update_sd_recent_names()
 
         if switch_page:
+            self._sd_remember_place(page.container)
             self.set_current_page(page.container)
             self.window.change_main_page(self.window.userbrowse_page)
 
@@ -2049,6 +2075,11 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                     self._sd_going_back = False
 
                 break
+        else:
+            # No folder to go back to: Alt+Left goes on to the back of the whole program, to where you came
+            # from (Search, the chat…), instead of doing nothing (D-590)
+            self._update_sd_navigation_buttons()
+            return False
 
         self._update_sd_navigation_buttons()
         return True

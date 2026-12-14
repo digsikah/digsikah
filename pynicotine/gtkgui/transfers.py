@@ -386,6 +386,8 @@ class Transfers:
         self.popup_menu.add_items(
             ("#" + _("Remove from list"), self.on_remove_transfer),
             ("", None),
+            # As in Search: the rest of the album where it comes from, in their Folders (D-590)
+            *((("#" + _("Browse their folders"), self.on_browse_folder),) if is_downloads else ()),
             ("#" + _("Copy Link"), self.on_copy_file_url),
             (">" + _("Clear"), self.sd_popup_menu_clear),
             # The person's menu, the same everywhere (D-332), in «name ›» (see populate_popup_menu_users)
