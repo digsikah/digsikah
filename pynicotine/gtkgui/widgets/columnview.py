@@ -776,24 +776,38 @@ class ColumnTreeView:
 
         header = controller.get_widget()
         on_line = self._resize_column is not None or self._find_resize_column(pos_x) is not None
-        cursor_name = "col-resize" if on_line else None
 
         # Near the line a press only resizes: GTK would otherwise start moving the column to another place
         if self.widget.get_reorderable() == on_line:
             self.widget.set_reorderable(not on_line)
 
-        if getattr(header, "sd_cursor_name", None) != cursor_name:
-            header.sd_cursor_name = cursor_name
-            header.set_cursor_from_name(cursor_name)
+        self._set_header_cursor(header, "col-resize" if on_line else None)
 
     @staticmethod
-    def on_header_leave(controller):
+    def _set_header_cursor(header, cursor_name):
+        """The ↔ cursor goes on the titles, not on the header: GTK's own header motion handler sets the header's
+        cursor back to none on every move when no column is resizable in GTK's way (D-430 turned that off), so the
+        cursor never showed (PC, 14-12). The cursor of the title under the pointer wins over the header's."""
 
-        header = controller.get_widget()
+        if cursor_name:
+            header.add_css_class("sd-on-resize-line")
+        else:
+            header.remove_css_class("sd-on-resize-line")
 
-        if getattr(header, "sd_cursor_name", None) is not None:
-            header.sd_cursor_name = None
-            header.set_cursor_from_name(None)
+        title = header.get_first_child()
+
+        while title is not None:
+            cursor = title.get_cursor()
+
+            if (cursor.get_name() if cursor is not None else None) != cursor_name:
+                title.set_cursor_from_name(cursor_name)
+
+            title = title.get_next_sibling()
+
+    def on_header_leave(self, controller):
+
+        if self._resize_column is None:
+            self._set_header_cursor(controller.get_widget(), None)
 
     def _on_map_add_header_infos(self, *_args):
         GLib.idle_add(self._add_header_infos)
