@@ -7911,7 +7911,7 @@ msgid ""
 "How to search: \"exact phrase\" for words together, -word to leave a word "
 "out, *ord for part of a word. More in Help (F1)"
 msgstr ""
-"Nola bilatu: \"esaldi zehatza\" hitzak elkarrekin bilatzeko, -hitza hitz bat "
+"Nola bilatu: «esaldi zehatza» hitzak elkarrekin bilatzeko, -hitza hitz bat "
 "kanpoan uzteko, *itza hitz zati baterako. Gehiago Laguntzan (F1)"
 
 #: pynicotine/gtkgui/sdsearchhome.py:142

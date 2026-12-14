@@ -7851,7 +7851,7 @@ msgid ""
 "How to search: \"exact phrase\" for words together, -word to leave a word "
 "out, *ord for part of a word. More in Help (F1)"
 msgstr ""
-"Com cercar: \"frase exacta\" per a paraules juntes, -paraula per deixar fora "
+"Com cercar: «frase exacta» per a paraules juntes, -paraula per deixar fora "
 "una paraula, *raula per a un tros de paraula. Més a l'Ajuda (F1)"
 
 #: pynicotine/gtkgui/sdsearchhome.py:142

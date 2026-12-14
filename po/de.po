@@ -7939,7 +7939,7 @@ msgid ""
 "How to search: \"exact phrase\" for words together, -word to leave a word "
 "out, *ord for part of a word. More in Help (F1)"
 msgstr ""
-"So suchst du: \"genaue Phrase\" für zusammenhängende Wörter, -Wort zum "
+"So suchst du: „genaue Phrase“ für zusammenhängende Wörter, -Wort zum "
 "Ausschließen, *ort für einen Wortteil. Mehr in der Hilfe (F1)"
 
 #: pynicotine/gtkgui/sdsearchhome.py:142

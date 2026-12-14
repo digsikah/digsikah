@@ -2567,3 +2567,6 @@ image.sd-row-chevron { color: var(--sd-t3); -gtk-icon-size: 12px; }
 /* 13-12 (Transfers, 5): the «···» of a row shows when the pointer is over the row, right after the status, as
    the download button of Browse */
 columnview > listview > row:not(:hover):not(:selected) button.sd-row-more { opacity: 0; }
+/* D-548: hero search, the field big under the title of the start page of Search (44 px, text 15 px) */
+.sd-hero entry, .sd-hero > box > entry, box.sd-hero entry { min-height: 44px; font-size: 15px; }
+.sd-hero button.sd-scope-button, .sd-hero menubutton > button { min-height: 44px; }

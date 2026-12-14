@@ -71,6 +71,16 @@ class SearchTest(TestCase):
         self.assertIn("no", search.excluded_words)
         self.assertIn("mp3", search.excluded_words)
 
+    def test_language_quotes(self):
+        """D-548: the help writes «exact phrase» with the quotes of each language; they work as "…"."""
+
+        for text in ("«kind of blue» -live", "„kind of blue“ -live", "“kind of blue” -live"):
+            core.search.do_search(text, SEARCH_MODE)
+            search = core.search.searches[core.search._token]
+
+            self.assertIn("kind of blue", search.included_words)
+            self.assertIn("live", search.excluded_words)
+
     def test_hidden_search(self):
         """A Discover search (D-379) adds no history and is gone once removed."""
 

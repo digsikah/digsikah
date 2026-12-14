@@ -71,10 +71,14 @@ class SearchHome:
         add_css_class(content, "sd-search-home")
         scrolled.set_child(Clamp(content, CONTENT_WIDTH))
 
-        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        # D-548: hero search. The search field, big, goes right under the title (search.py moves it here while
+        # there are no searches, and back to the bar on top when you search); no «Type what you're looking for
+        # above» any more
+        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP)
         header.append(_label(_("Search for an artist, a record or a song"), css_classes=("sd-browse-home-title",)))
-        header.append(_label(_("Type what you're looking for above. Your recent searches and your wishes are here, "
-                               "one click away."), css_classes=("sd-t2",), wrap=True))
+        self.hero_slot = Gtk.Box()
+        add_css_class(self.hero_slot, "sd-hero-field")
+        header.append(self.hero_slot)
         content.append(header)
 
         # Last searches, as chips
@@ -100,12 +104,13 @@ class SearchHome:
         add_css_class(self.wishes_card, "sd-search-home-card")
         wishes_row = Gtk.Box(spacing=16)
         add_css_class(wishes_row, "sd-search-home-wishes")
-        star = Gtk.Image(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(star, "sd-search-home-star")
-        wishes_row.append(star)
         wishes_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True,
                                valign=Gtk.Align.CENTER)
-        wishes_texts.append(_label(_("Wishes"), css_classes=("sd-profile-card-title",)))
+        # D-548: a small star on the title's row, as the clock of «Recent searches» (no circle)
+        wishes_title_row = Gtk.Box(spacing=8)
+        wishes_title_row.append(Gtk.Image(icon_name="sd-star-symbolic"))
+        wishes_title_row.append(_label(_("Wishes"), css_classes=("sd-profile-card-title",)))
+        wishes_texts.append(wishes_title_row)
         self.wishes_summary = _label(css_classes=("sd-t2",), wrap=True)
         wishes_texts.append(self.wishes_summary)
         wishes_row.append(wishes_texts)

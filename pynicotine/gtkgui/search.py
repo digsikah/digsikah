@@ -397,7 +397,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         add_css_class(switcher, "sd-selector-bar")
         buttons = {}
 
-        for mode, label in (("searches", _("Searches")), ("wishes", _("Wishes"))):
+        # D-563: «Results | Wishes», not «Search › Searches»
+        for mode, label in (("searches", _("Results")), ("wishes", _("Wishes"))):
             content = Gtk.Box(spacing=4, visible=True)
             content.append(Gtk.Label(label=label, visible=True))
             count_label = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
@@ -539,7 +540,11 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         from pynicotine.gtkgui.sdlayout import FIELD_MAX_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.sdclamp import cap_field_width  # pylint: disable=import-outside-toplevel
-        cap_field_width(widget, FIELD_MAX_WIDTH)
+        self.sd_field_width = cap_field_width(widget, FIELD_MAX_WIDTH)
+        self.sd_hero = False
+
+        # D-548: Ctrl+F always finds the search field (inside a search with results, it filters the results)
+        Accelerator("<Primary>f", window.search_page, self._sd_on_focus_field)
 
         history_button = next(iter(self.search_combobox.dropdown), None)
 
@@ -577,6 +582,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         search_bar = toolbar.get_first_child()
         search_bar.set_visible(not on_fixed_page)
+        self._sd_update_hero(page)
         search_bar.set_margin_start(PAGE_MARGIN - 4)  # the header of the tabs already leaves 4 px
         search_bar.set_margin_end(GAP)
         search_bar.set_margin_top(0)
@@ -590,6 +596,75 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                 # The search field shows the search of the tab, as in the mockup
                 self.window.search_entry.set_text(tab.text)
                 break
+
+    def _sd_has_searches(self):
+        return any(tab.container is not None and self.widget.page_num(tab.container) >= 0
+                   for tab in self.pages.values())
+
+    def _sd_update_hero(self, page):
+        """D-548: hero search. While there are no searches, the field goes big inside the start page, under its
+        title, and the «New search ×» tab doesn't show (D-553: a lonely tab isn't shown); when you search, it
+        goes back to the bar on top, as before."""
+
+        home = self.sd_search_home
+        title_box = self.window.search_title
+        hero = (home is not None and page is not None and page is self.sd_new_search_page
+                and not self._sd_has_searches())
+
+        if self.sd_new_search_page is not None:
+            tab_widget = self.tab_labels[self.sd_new_search_page].container.get_parent()
+
+            if tab_widget is not None:
+                tab_widget.set_visible(not hero)
+
+        if hero == self.sd_hero:
+            return
+
+        if hero:
+            self.sd_bar_place = (title_box.get_parent(), title_box.get_prev_sibling())
+            title_box.get_parent().remove(title_box)
+            home.hero_slot.append(title_box)
+            title_box.set_hexpand(True)
+            self.sd_field_width.maximum = 100000
+            add_css_class(title_box, "sd-hero")
+        else:
+            parent, previous = self.sd_bar_place
+            child = parent.get_first_child()
+
+            while child is not None:
+                # Right after «Results | Wishes», which may have come after the field went into the page
+                if child.has_css_class("sd-search-modes"):
+                    previous = child
+
+                child = child.get_next_sibling()
+
+            title_box.get_parent().remove(title_box)
+            parent.insert_child_after(title_box, previous)
+            title_box.set_hexpand(False)
+            self.sd_field_width.maximum = sdlayout.FIELD_MAX_WIDTH
+            remove_css_class(title_box, "sd-hero")
+
+        self.sd_field_width.queue_resize()
+        self.sd_hero = hero
+
+        if hero:
+            GLib.idle_add(self._sd_focus_field_idle)
+
+    def _sd_focus_field_idle(self):
+        self.window.search_entry.grab_focus()
+        return False
+
+    def _sd_on_focus_field(self, *_args):
+
+        if self.window.current_page_id != self.window.search_page.id:
+            return False
+
+        if not self.window.search_title.get_mapped():
+            # On Wishes: back to the searches, where the field is
+            self.on_sd_mode_clicked(None, "searches")
+
+        self.window.search_entry.grab_focus()
+        return True
 
     def sd_update_filters_proxy(self):
         """«Filters 2» next to the field shows the filters of the open search."""

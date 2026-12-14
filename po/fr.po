@@ -7975,7 +7975,7 @@ msgid ""
 "How to search: \"exact phrase\" for words together, -word to leave a word "
 "out, *ord for part of a word. More in Help (F1)"
 msgstr ""
-"Comment chercher : \"phrase exacte\" pour des mots ensemble, -mot pour "
+"Comment chercher : « phrase exacte » pour des mots ensemble, -mot pour "
 "exclure un mot, *ot pour une partie de mot. Plus dans l'Aide (F1)"
 
 #: pynicotine/gtkgui/sdsearchhome.py:142
