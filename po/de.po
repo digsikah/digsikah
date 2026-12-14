@@ -19861,3 +19861,8 @@ msgstr "„%(file)s“ ist ein Programm (.%(extension)s), keine Musik. Auf Souls
 
 msgid "This add-on wasn't made with this version of Souldigger, or it was changed on the way. Install it from Settings › Tools › Add-ons"
 msgstr "Diese Erweiterung wurde nicht mit dieser Version von Souldigger erstellt oder unterwegs verändert. Installiere sie über Einstellungen › Werkzeuge › Erweiterungen"
+
+#: Souldigger profile picture (D-621)
+#, python-format
+msgid "Your profile picture is now %(width)s × %(height)s pixels, the size others see. You can reframe it in Your profile."
+msgstr "Dein Profilbild ist jetzt %(width)s × %(height)s Pixel groß, so wie andere es sehen. Du kannst den Ausschnitt in Dein Profil neu wählen."

@@ -18469,3 +18469,8 @@ msgstr "«%(file)s» és un programa (.%(extension)s), no música. Els programes
 
 msgid "This add-on wasn't made with this version of Souldigger, or it was changed on the way. Install it from Settings › Tools › Add-ons"
 msgstr "Aquest complement no s'ha fet amb aquesta versió de Souldigger, o s'ha modificat pel camí. Instal·la'l des de Configuració › Eines › Complements"
+
+#: Souldigger profile picture (D-621)
+#, python-format
+msgid "Your profile picture is now %(width)s × %(height)s pixels, the size others see. You can reframe it in Your profile."
+msgstr "La teva foto del perfil ara fa %(width)s × %(height)s píxels, la mida que veuen els altres. La pots tornar a encaixar a El teu perfil."

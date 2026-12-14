@@ -427,46 +427,12 @@ class PictureDialog(Dialog):
         if self.source_path is None:
             return
 
-        pixbuf = self.crop_area.pixbuf
-        x, y, crop_width, crop_height = self.crop_area.get_crop()
-        width, height = sdprofilepicture.output_size(crop_width, crop_height)
-        cropped = pixbuf.new_subpixbuf(x, y, crop_width, crop_height)
+        crop_area = self.crop_area
+        pixbuf = crop_area.pixbuf
 
-        if (width, height) != (crop_width, crop_height):
-            cropped = cropped.scale_simple(width, height, GdkPixbuf.InterpType.HYPER)
-        else:
-            cropped = cropped.copy()
-
-        # Transparent pictures stay PNG; photos are JPG, much smaller
-        formats = [("png", [], [])] if cropped.get_has_alpha() else [("jpeg", ["quality"], ["90"]), ("png", [], [])]
-
-        for file_type, keys, values in formats:
-            extension = "jpg" if file_type == "jpeg" else "png"
-            saved_path = sdprofilepicture.get_saved_path(extension)
-
-            try:
-                os.makedirs(os.path.dirname(saved_path), exist_ok=True)
-
-                # Written apart and then moved, so nobody receives half a file
-                file_handle, temporary_path = tempfile.mkstemp(dir=os.path.dirname(saved_path), suffix=".tmp")
-                os.close(file_handle)
-                cropped.savev(temporary_path, file_type, keys, values)
-                os.chmod(temporary_path, 0o644)
-                os.replace(temporary_path, saved_path)
-
-            except (GLib.Error, OSError) as error:
-                log.add_debug("Cannot save profile picture as %s: %s", (file_type, error))
-
-                try:
-                    os.remove(temporary_path)
-                except (OSError, NameError):
-                    pass
-                continue
-
-            crop_area = self.crop_area
-            sdprofilepicture.set_picture(saved_path, self.source_path, (
+        if save_copy(pixbuf, crop_area.get_crop(), self.source_path, (
                 round(crop_area.zoom, 3), round(crop_area.center_x / pixbuf.get_width(), 4),
-                round(crop_area.center_y / pixbuf.get_height(), 4)))
+                round(crop_area.center_y / pixbuf.get_height(), 4))):
             self.close()
             self.on_done()
             return
@@ -482,6 +448,79 @@ class PictureDialog(Dialog):
         sdprofilepicture.remove_picture()
         self.close()
         self.on_done()
+
+
+def save_copy(pixbuf, crop, source_path, last_crop):
+    """The copy others get: the part inside the frame, at most 600 × 400 (D-406). True if it was saved."""
+
+    x, y, crop_width, crop_height = crop
+    width, height = sdprofilepicture.output_size(crop_width, crop_height)
+    cropped = pixbuf.new_subpixbuf(x, y, crop_width, crop_height)
+
+    if (width, height) != (crop_width, crop_height):
+        cropped = cropped.scale_simple(width, height, GdkPixbuf.InterpType.HYPER)
+    else:
+        cropped = cropped.copy()
+
+    # Transparent pictures stay PNG; photos are JPG, much smaller
+    formats = [("png", [], [])] if cropped.get_has_alpha() else [("jpeg", ["quality"], ["90"]), ("png", [], [])]
+
+    for file_type, keys, values in formats:
+        extension = "jpg" if file_type == "jpeg" else "png"
+        saved_path = sdprofilepicture.get_saved_path(extension)
+        temporary_path = None
+
+        try:
+            os.makedirs(os.path.dirname(saved_path), exist_ok=True)
+
+            # Written apart and then moved, so nobody receives half a file
+            file_handle, temporary_path = tempfile.mkstemp(dir=os.path.dirname(saved_path), suffix=".tmp")
+            os.close(file_handle)
+            cropped.savev(temporary_path, file_type, keys, values)
+            os.chmod(temporary_path, 0o644)
+            os.replace(temporary_path, saved_path)
+
+        except (GLib.Error, OSError) as error:
+            log.add_debug("Cannot save profile picture as %s: %s", (file_type, error))
+
+            if temporary_path is not None:
+                try:
+                    os.remove(temporary_path)
+                except OSError:
+                    pass
+            continue
+
+        sdprofilepicture.set_picture(saved_path, source_path, last_crop)
+        return True
+
+    return False
+
+
+def make_own_copy_if_needed():
+    """A picture that isn't Souldigger's copy (brought from Nicotine+, or set before D-406) was sent just as it
+    is: a camera photo of 6000 × 4000 and several MB, which other Souldiggers don't show (D-619). It's made the
+    copy of the editor on its own, centred, and the original is kept to cut it again (D-621)."""
+
+    picture_path = sdprofilepicture.get_picture_to_convert()
+
+    if picture_path is None:
+        return False
+
+    pixbuf = load_picture(picture_path)
+
+    if pixbuf is None:
+        return False
+
+    width, height = pixbuf.get_width(), pixbuf.get_height()
+    crop = sdprofilepicture.crop_rectangle(width, height, 1.0, width / 2, height / 2)
+
+    if not save_copy(pixbuf, crop, picture_path, (1.0, 0.5, 0.5)):
+        return False
+
+    log.add(_("Your profile picture is now %(width)s × %(height)s pixels, the size others see. You can "
+              "reframe it in Your profile."), {
+        "width": sdprofilepicture.MAX_WIDTH, "height": sdprofilepicture.MAX_HEIGHT})
+    return True
 
 
 def show_cannot_open(application):
