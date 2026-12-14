@@ -1269,7 +1269,7 @@ class Transfers:
 
         details = "   ·   ".join(part for part in (username, quality) if part)
         return (f"{escape_markup(title, quote=False)}"
-                # Light-mode review (13-12): 70 %, not 60 %: on the grey album row it was 4.3:1 in light
+                # Light-mode review (D-570): 70 %, not 60 %: on the grey album row it was 4.3:1 in light
                 # and 4.2 in dark under the mouse; now 5.2 or more in both
                 f"    <span alpha='70%'>{escape_markup(details, quote=False)}</span>")
 

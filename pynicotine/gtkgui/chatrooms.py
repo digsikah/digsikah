@@ -1345,7 +1345,7 @@ class ChatRoom:
                 column.set_sizing(Gtk.TreeViewColumnSizing.AUTOSIZE)
 
             elif column_id == "country_code":
-                # Grey, like the secondary texts (W-Xat: «vinil_bcn ◉ ES»). Light-mode review (13-12): a fixed
+                # Grey, like the secondary texts (W-Xat: «vinil_bcn ◉ ES»). Light-mode review (D-570): a fixed
                 # #8c8c8c was 3.2:1 on the light card; now --sd-t2 of each theme, picked when the row is drawn
                 column.set_cell_data_func(column.get_cells()[0], self._sd_country_cell_data)
 

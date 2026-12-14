@@ -659,7 +659,7 @@ entry:focus-within {
     outline: none;
 }
 entry:disabled { color: var(--sd-td); }
-/* Light-mode review (13-12): libadwaita also dims these with opacity 55%, so the hint in a field («Search users»,
+/* Light-mode review (D-570): libadwaita also dims these with opacity 55%, so the hint in a field («Search users»,
    «Write to…») came out at 1.5-2.5:1 in light and ~3:1 in dark. Fluent draws them in TextFillColorSecondary, solid:
    our --sd-t2 (7:1). Early in the file, so a later rule with its own colour still wins */
 entry > text > placeholder, spinbutton > text > placeholder,
@@ -2341,6 +2341,8 @@ button.sd-me-item { padding: 6px 12px; border-radius: 4px; font-weight: normal; 
 .sd-bubble-text link:hover { text-decoration: underline; }
 .sd-bubble-time { color: var(--sd-t2); font-size: var(--sd-fs-small); margin-left: 10px; }
 .sd-bubble-own .sd-bubble-time { color: color-mix(in srgb, var(--sd-accent) 55%, var(--sd-t2)); }
+/* Light-mode review (D-570): in dark the time in your own bubble was 3.9:1; mixed with the main text it gives 5.5 */
+@media (prefers-color-scheme: dark) { .sd-bubble-own .sd-bubble-time { color: color-mix(in srgb, var(--sd-accent) 55%, var(--sd-t0)); } }
 .sd-bubble-automatic { color: var(--sd-t2); font-size: var(--sd-fs-small); font-style: italic; }
 .sd-bubble-quote {
     margin-bottom: 4px;
@@ -2410,7 +2412,7 @@ box.sd-search-home image.sd-search-home-star {
 }
 .sd-person-avatar.sd-person-avatar-small { min-width: 32px; min-height: 32px; border-radius: 16px; font-size: 13px; }
 .sd-person-avatar.sd-person-avatar-large { min-width: 72px; min-height: 72px; border-radius: 36px; font-size: 28px; }
-/* Light-mode review (13-12): the initial reaches 4.5:1 on its soft circle in both modes (it was 3.6 in light):
+/* Light-mode review (D-570): the initial reaches 4.5:1 on its soft circle in both modes (it was 3.6 in light):
    in light the colour takes more of the dark text, in dark a bit more of the white */
 .sd-person-colour-0 { background-color: color-mix(in srgb, #35a295 24%, transparent); color: color-mix(in srgb, #35a295 55%, var(--sd-t00)); }
 .sd-person-colour-1 { background-color: color-mix(in srgb, #ca8050 24%, transparent); color: color-mix(in srgb, #ca8050 55%, var(--sd-t00)); }
@@ -2517,7 +2519,7 @@ image.sd-bubble-transfer-done { color: var(--sd-ok); }
 
 /* D-526: the rooms in bubbles, with each person's name in the colour of their picture */
 label.sd-bubble-name { font-size: var(--sd-fs-small); font-weight: 600; margin-bottom: 2px; }
-/* Light-mode review (13-12): names in a grey bubble at 4.5:1 or more in both modes (light was 3.2-4.3) */
+/* Light-mode review (D-570): names in a grey bubble at 4.5:1 or more in both modes (light was 3.2-4.3) */
 .sd-person-name-colour-0 { color: color-mix(in srgb, #35a295 55%, var(--sd-t00)); }
 .sd-person-name-colour-1 { color: color-mix(in srgb, #ca8050 55%, var(--sd-t00)); }
 .sd-person-name-colour-2 { color: color-mix(in srgb, #8870d6 55%, var(--sd-t00)); }

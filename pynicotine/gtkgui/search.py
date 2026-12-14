@@ -896,7 +896,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                 page.update_wish_button()
 
 
-# Locked results (D-412, D-484): everything in the row a bit dimmed. Light-mode review (13-12): 55 % was 5.4:1 in
+# Locked results (D-412, D-484): everything in the row a bit dimmed. Light-mode review (D-570): 55 % was 5.4:1 in
 # dark but 3.8 in light (dark text fades faster on a light card); 64 % in light gives 5.1, the same step back
 def get_locked_alpha():
     return "55%" if is_dark_mode() else "64%"
@@ -1595,7 +1595,7 @@ class Search:  # pylint: disable=too-many-public-methods
         country_code = (tree_view.get_row_value(row, "country") or "").rpartition("-")[2].upper()
         details = "   ".join(part for part in (country_code if country_code != "XX" else "", folder_path) if part)
         text = (f"<span weight='600'>{escape_markup(username, quote=False)}</span>"
-                # Light-mode review (13-12): 70 %, not 60 %: on the grey album row it was 4.3:1 in light
+                # Light-mode review (D-570): 70 %, not 60 %: on the grey album row it was 4.3:1 in light
                 # and 4.2 in dark under the mouse; now 5.2 or more in both
                 f"    <span alpha='70%'>{escape_markup(details, quote=False)}</span>")
 

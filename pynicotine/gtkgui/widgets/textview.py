@@ -527,7 +527,7 @@ class ChatView(TextView):
         band.alpha = 0.14
         self.sd_mention_tag.props.paragraph_background_rgba = band
 
-        # --sd-t3 of each theme. Light-mode review (13-12): the fixed #959595 of dark was 2.9:1 on the light card
+        # --sd-t3 of each theme. Light-mode review (D-570): the fixed #959595 of dark was 2.9:1 on the light card
         from pynicotine.gtkgui.widgets.theme import get_souldigger_semantic_color
 
         grey = Gdk.RGBA()
