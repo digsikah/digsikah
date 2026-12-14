@@ -129,6 +129,8 @@ class SearchHome:
         self.found_list.connect("row-activated", self.on_found_activated)
         self.wishes_card.append(self.found_list)
         content.append(self.wishes_card)
+        # D-635 (version to compare): the wishes go to their own pane beside the start of Search
+        self.wishes_card.set_visible(not config.sections["souldigger"].get("search_home_side_wishes", False))
 
         # How to search, in one line, as the ⓘ of the field
         # D-516: small and grey, a hint and not a block
@@ -286,3 +288,146 @@ class SearchHome:
         wishes_page.selected_query = list_row.sd_query
         wishes_page.update_list()
         self.searches.show_wishes()
+
+
+class WishesSidePanel:
+    """D-635 (version to compare): your wishes beside the start of Search, always in view, instead of a card
+    under the field. A wish is a search that keeps looking: the field on the left and your wishes on the right.
+    The whole list, with its filters, still opens from «Open all»."""
+
+    WIDTH = 360  # as the side panes of Users and Wishes (D-633, D-634)
+
+    def __init__(self, searches):
+
+        self.searches = searches
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=self.WIDTH, hexpand=False)
+        add_css_class(box, "sd-wish-card")
+        add_css_class(box, "sd-search-side-wishes")
+
+        header = Gtk.Box(spacing=8)
+        header.append(Gtk.Image(icon_name="sd-star-symbolic"))
+        header.append(_label(_("Wishes"), css_classes=("sd-body-strong",), hexpand=True))
+        header.append(_link(_("Open all"), lambda *_args: self.searches.show_wishes()))
+        box.append(header)
+
+        add_row = Gtk.Box(spacing=8)
+        self.add_entry = Gtk.Entry(placeholder_text=_("New wish: artist, album or song"), hexpand=True,
+                                   primary_icon_name="sd-star-symbolic")
+        self.add_entry.connect("activate", self.on_add)
+        add_row.append(self.add_entry)
+        add_button = Gtk.Button(icon_name="sd-add-symbolic", tooltip_text=_("Add"))
+        add_button.connect("clicked", self.on_add)
+        add_row.append(add_button)
+        box.append(add_row)
+
+        self.wishes_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True)
+        add_css_class(self.wishes_list, "sd-wish-ideas")
+        self.wishes_list.connect("row-activated", self.on_wish_activated)
+        box.append(self.wishes_list)
+        self.wishes_empty = _label(_("Add the records you can't find. We'll keep searching for them every few "
+                                     "minutes and let you know when they show up."), css_classes=("sd-t2",),
+                                   wrap=True)
+        box.append(self.wishes_empty)
+
+        separator = Gtk.Separator()
+        box.append(separator)
+
+        ideas_header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        ideas_header.append(_label(_("Ideas for wishes"), css_classes=("sd-body-strong",)))
+        ideas_header.append(_label(_("What you looked for and couldn't get. Make it a wish and we'll keep "
+                                     "looking for you."), css_classes=("sd-t2",), wrap=True))
+        box.append(ideas_header)
+        self.ideas_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        add_css_class(self.ideas_list, "sd-wish-ideas")
+        box.append(self.ideas_list)
+        self.ideas_empty = _label(_("Nothing yet. When a search finds nothing, or a download doesn't finish, "
+                                    "you'll see it here."), css_classes=("sd-t2",), wrap=True)
+        box.append(self.ideas_empty)
+
+        for label in (self.wishes_empty, self.ideas_empty, ideas_header.get_last_child()):
+            label.set_max_width_chars(36)
+
+        self.widget = Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
+                                         propagate_natural_width=True)
+        self.widget.set_max_content_width(self.WIDTH)
+        self.widget.set_hexpand(False)
+        add_css_class(self.widget, "sd-search-side-holder")
+        self.widget.connect("map", self.refresh)
+
+    def refresh(self, *_args):
+
+        from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.wishes import build_idea_row  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import FOUND  # pylint: disable=import-outside-toplevel
+
+        wishes_page = self.searches.wishes_page
+        wishes = wishes_page.get_wishes() if wishes_page is not None else []
+        active = [row for row in wishes if row["state"] in {FOUND, "pending"}]
+        active.sort(key=lambda row: (row["state"] != FOUND, -(row["created_at"] or 0)))
+
+        while (child := self.wishes_list.get_row_at_index(0)) is not None:
+            self.wishes_list.remove(child)
+
+        for row in active[:8]:
+            list_row = Gtk.ListBoxRow()
+            list_row.sd_query = row["query"]
+            line = Gtk.Box(spacing=12)
+            add_css_class(line, "sd-wish-idea")
+            icon = Gtk.Image(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER)
+            add_css_class(icon, "accent" if row["state"] == FOUND else "sd-t2")
+            line.append(icon)
+            texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+            texts.append(_label(row["query"]))
+            status = _label(wishes_page.get_status_text(row), css_classes=("sd-t2", "sd-caption"))
+            texts.append(status)
+            line.append(texts)
+            list_row.set_child(line)
+            self.wishes_list.append(list_row)
+
+        self.wishes_list.set_visible(bool(active))
+        self.wishes_empty.set_visible(not active)
+
+        while (child := self.ideas_list.get_row_at_index(0)) is not None:
+            self.ideas_list.remove(child)
+
+        ideas = sdwishideas.get_ideas(wishes_page.get_database() if wishes_page else None, wishes)
+
+        for kind, query, detail, timestamp in ideas[:4]:
+            self.ideas_list.append(build_idea_row(kind, query, detail, timestamp, self.on_idea_add,
+                                                  self.on_idea_dismiss))
+
+        self.ideas_list.set_visible(bool(ideas))
+        self.ideas_empty.set_visible(not ideas)
+
+    def on_add(self, *_args):
+
+        text = self.add_entry.get_text().strip()
+
+        if text:
+            self.add_entry.set_text("")
+            core_wishes().add(text)
+            self.refresh()
+
+    def on_idea_add(self, _button, query):
+        core_wishes().add(query)
+        self.refresh()
+
+    def on_idea_dismiss(self, _button, query):
+        from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
+        sdwishideas.dismiss(query)
+        self.refresh()
+
+    def on_wish_activated(self, _list_box, list_row):
+
+        wishes_page = self.searches.wishes_page
+
+        if wishes_page is not None:
+            wishes_page.filter_chips["active"].set_active(True)
+            wishes_page.selected_query = list_row.sd_query
+            self.searches.show_wishes()
+            wishes_page.update_list()
+
+
+def core_wishes():
+    from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+    return core.wishes

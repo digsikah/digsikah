@@ -52,6 +52,47 @@ def get_state_labels():
     }
 
 
+def build_idea_row(kind, query, detail, timestamp, on_add, on_dismiss):
+    """D-634: one idea for a wish: what, why and when, ☆ to wish for it and ✕ to stop suggesting it."""
+
+    from pynicotine.gtkgui.sdbell import time_ago as bell_time_ago  # pylint: disable=import-outside-toplevel
+
+    row = Gtk.Box(spacing=12)
+    add_css_class(row, "sd-wish-idea")
+    icon = Gtk.Image(icon_name="sd-search-symbolic" if kind == "search" else "sd-arrow-download-symbolic",
+                     valign=Gtk.Align.CENTER)
+    add_css_class(icon, "sd-t2")
+    row.append(icon)
+
+    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+    texts.append(Gtk.Label(label=query, xalign=0, ellipsize=3, tooltip_text=query))
+
+    if kind == "search":
+        why = (_("Search with no results") if not detail else
+               ngettext("Search with %(num)s result", "Search with %(num)s results", detail)
+               % {"num": humanize(detail)})
+    else:
+        why = _("Unfinished download from %s") % detail
+
+    why_label = Gtk.Label(label=f"{why} · {bell_time_ago(timestamp)}", xalign=0, ellipsize=3)
+    add_css_class(why_label, "sd-t2")
+    add_css_class(why_label, "sd-caption")
+    texts.append(why_label)
+    row.append(texts)
+
+    # An icon with its name in the tooltip: in a 360 px column the name of the record needs the room
+    add_button = Gtk.Button(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("Wish for it"))
+    add_button.connect("clicked", on_add, query)
+    row.append(add_button)
+
+    close_button = Gtk.Button(icon_name="sd-caption-close-symbolic", valign=Gtk.Align.CENTER,
+                              tooltip_text=_("Don't suggest it again"))
+    add_css_class(close_button, "flat")
+    close_button.connect("clicked", on_dismiss, query)
+    row.append(close_button)
+    return row
+
+
 def time_ago(timestamp):
 
     if not timestamp:
@@ -309,49 +350,13 @@ class WishesPage:
     def update_ideas(self, wishes):
 
         from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdbell import time_ago as bell_time_ago  # pylint: disable=import-outside-toplevel
-
         while (child := self.ideas_list.get_row_at_index(0)) is not None:
             self.ideas_list.remove(child)
 
         ideas = sdwishideas.get_ideas(self.get_database(), wishes)
 
         for kind, query, detail, timestamp in ideas:
-            row = Gtk.Box(spacing=12)
-            add_css_class(row, "sd-wish-idea")
-            icon = Gtk.Image(icon_name="sd-search-symbolic" if kind == "search" else "sd-arrow-download-symbolic",
-                             valign=Gtk.Align.CENTER)
-            add_css_class(icon, "sd-t2")
-            row.append(icon)
-
-            texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-            name = Gtk.Label(label=query, xalign=0, ellipsize=3, tooltip_text=query)
-            texts.append(name)
-
-            if kind == "search":
-                why = (_("Search with no results") if not detail else
-                       ngettext("Search with %(num)s result", "Search with %(num)s results", detail)
-                       % {"num": humanize(detail)})
-            else:
-                why = _("Unfinished download from %s") % detail
-
-            why_label = Gtk.Label(label=f"{why} · {bell_time_ago(timestamp)}", xalign=0, ellipsize=3)
-            add_css_class(why_label, "sd-t2")
-            add_css_class(why_label, "sd-caption")
-            texts.append(why_label)
-            row.append(texts)
-
-            # An icon with its name in the tooltip: in a 360 px column the name of the record needs the room
-            add_button = Gtk.Button(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER,
-                                    tooltip_text=_("Wish for it"))
-            add_button.connect("clicked", self.on_idea_add, query)
-            row.append(add_button)
-
-            close_button = Gtk.Button(icon_name="sd-caption-close-symbolic", valign=Gtk.Align.CENTER,
-                                      tooltip_text=_("Don't suggest it again"))
-            add_css_class(close_button, "flat")
-            close_button.connect("clicked", self.on_idea_dismiss, query)
-            row.append(close_button)
+            row = build_idea_row(kind, query, detail, timestamp, self.on_idea_add, self.on_idea_dismiss)
             self.ideas_list.append(row)
 
         self.ideas_list.set_visible(bool(ideas))

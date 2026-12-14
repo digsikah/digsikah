@@ -16910,6 +16910,9 @@ msgid_plural "Search with %(num)s results"
 msgstr[0] "Cerca amb %(num)s resultat"
 msgstr[1] "Cerca amb %(num)s resultats"
 
+msgid "Open all"
+msgstr "Obre-ho tot"
+
 #~ msgid "Chat History"
 #~ msgstr "Historial de xat"
 

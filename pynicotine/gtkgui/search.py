@@ -502,6 +502,14 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             from pynicotine.gtkgui.sdsearchhome import SearchHome
             self.sd_search_home = SearchHome(self)
             content.append(self.sd_search_home.widget)
+
+            # D-635 (version to compare): your wishes in a pane of their own beside the start of Search
+            if config.sections["souldigger"].get("search_home_side_wishes", False):
+                from pynicotine.gtkgui.sdsearchhome import WishesSidePanel
+                from pynicotine.gtkgui import sdlayout
+                add_css_class(content, "sd-empty-card-with-side")
+                self.sd_wishes_side = WishesSidePanel(self)
+                page.append(sdlayout.side_column(self.sd_wishes_side.widget, 560))
             self.append_page(page, _("New Search"), close_callback=self.on_close_new_search_tab)
             self.sd_new_search_page = page
 
