@@ -12,7 +12,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
 
-NUM_COLOURS = 6
+NUM_COLOURS = 12  # D-562: with 6, names side by side often shared one
 STATUS_CLASSES = {
     UserStatus.ONLINE: "sd-online",
     UserStatus.AWAY: "sd-absent",

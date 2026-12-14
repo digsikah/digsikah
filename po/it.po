@@ -18729,3 +18729,21 @@ msgstr "Scaricano la tua musica"
 #: souldigger
 msgid "Add some tastes to be able to look"
 msgstr "Aggiungi qualche gusto per poter cercare"
+
+#: souldigger
+msgid "Already read"
+msgstr "Già lette"
+
+#: souldigger
+msgid "Search or start a conversation"
+msgstr "Cerca o inizia una conversazione"
+
+#: souldigger
+#, python-format
+msgid "Automatic message: %s"
+msgstr "Messaggio automatico: %s"
+
+#: souldigger
+#, python-format
+msgid "Automatic message, because they don't share enough: %s"
+msgstr "Messaggio automatico, perché non condivide abbastanza: %s"

@@ -2421,6 +2421,13 @@ box.sd-search-home image.sd-search-home-star {
 .sd-person-colour-3 { background-color: color-mix(in srgb, #5492d6 24%, transparent); color: color-mix(in srgb, #5492d6 70%, var(--sd-t00)); }
 .sd-person-colour-4 { background-color: color-mix(in srgb, #c6608c 24%, transparent); color: color-mix(in srgb, #c6608c 70%, var(--sd-t00)); }
 .sd-person-colour-5 { background-color: color-mix(in srgb, #a0a05a 24%, transparent); color: color-mix(in srgb, #a0a05a 70%, var(--sd-t00)); }
+/* D-562: 12 soft colours instead of 6, so two names side by side rarely share one */
+.sd-person-colour-6 { background-color: color-mix(in srgb, #4fa86a 24%, transparent); color: color-mix(in srgb, #4fa86a 70%, var(--sd-t00)); }
+.sd-person-colour-7 { background-color: color-mix(in srgb, #d0a040 24%, transparent); color: color-mix(in srgb, #d0a040 70%, var(--sd-t00)); }
+.sd-person-colour-8 { background-color: color-mix(in srgb, #b06ad0 24%, transparent); color: color-mix(in srgb, #b06ad0 70%, var(--sd-t00)); }
+.sd-person-colour-9 { background-color: color-mix(in srgb, #40aac4 24%, transparent); color: color-mix(in srgb, #40aac4 70%, var(--sd-t00)); }
+.sd-person-colour-10 { background-color: color-mix(in srgb, #d06e6e 24%, transparent); color: color-mix(in srgb, #d06e6e 70%, var(--sd-t00)); }
+.sd-person-colour-11 { background-color: color-mix(in srgb, #7a86dc 24%, transparent); color: color-mix(in srgb, #7a86dc 70%, var(--sd-t00)); }
 .sd-person-avatar-dot { min-width: 10px; min-height: 10px; border-radius: 5px; box-shadow: 0 0 0 2px var(--sd-card); }
 .sd-person-avatar-dot.sd-online  { background-color: var(--sd-ok); }
 .sd-person-avatar-dot.sd-absent  { background-color: var(--sd-away); }
