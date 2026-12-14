@@ -535,8 +535,9 @@ class ChatSidebar:
     def _tiles(title, tiles):
 
         section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=True)
+        # D-547: a group title above tiles is Body Strong (14 px semibold, D-531), above the room names
         title_label = Gtk.Label(label=title, xalign=0, visible=True)
-        add_css_class(title_label, "sd-chat-person-title")
+        add_css_class(title_label, "sd-body-strong")
         section.append(title_label)
 
         flow_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=1,
@@ -577,11 +578,9 @@ class ChatSidebar:
         header.append(subtitle)
         content.append(header)
 
-        if not public_rooms:
-            subtitle.set_text(_("Pick one from the list on the left, or create your own with “New private room”."))
-        else:
-            subtitle.set_text(ngettext("%s room open now", "%s rooms open now", len(self.server_rooms))
-                              % humanize(len(self.server_rooms)))
+        # D-547: «N rooms open now» is already said by «Explore rooms» on top
+        subtitle.set_text(_("Pick one from the list on the left, or create your own with “New private room”."))
+        subtitle.set_visible(not public_rooms)
 
         def users_text(room_name):
             users = num_users.get(room_name)
@@ -1697,8 +1696,8 @@ class _OwnShareWords:
 
 
 def rooms_like_your_shares(rooms, skip=()):
-    """D-538, D-541: rooms with at least MIN_USERS_FOR_ROOM users whose name is in what you share: at least
-    half of the words of their name (leaving out «room», «lovers»…) are in the paths of at least
+    """D-538, D-541, D-547: rooms with at least MIN_USERS_FOR_ROOM users whose name is in what you share: at least
+    half of the words of their name, both when there are two (leaving out «room», «lovers»…) are in the paths of at least
     MIN_FOLDERS_FOR_ROOM of your folders; of names that differ only in capitals, the busiest one.
     rooms: [(users, name, is_private)]. Returns [(name, word, number of folders)], more of your folders first."""
 
@@ -1721,6 +1720,10 @@ def rooms_like_your_shares(rooms, skip=()):
         matched = [(counts[word], word) for word in words if counts.get(word, 0) >= MIN_FOLDERS_FOR_ROOM]
 
         if not words or len(matched) * 2 < len(words):
+            continue
+
+        if len(words) == 2 and len(matched) < 2:
+            # D-547: a name of two words needs both («Hip Hop» and «Trip-Hop» came out only for «hop»)
             continue
 
         num_folders, word = max(matched)
