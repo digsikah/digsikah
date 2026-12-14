@@ -17072,3 +17072,55 @@ msgstr "Errenkada bakarra abesti bakar baterako"
 #: souldigger D-650
 msgid "When only one song of a folder is in the list, it's shown in a single row instead of the folder with the song under it. Also in Uploads"
 msgstr "Karpeta bateko abesti bakarra dagoenean zerrendan, errenkada bakarrean erakusten da, karpeta eta azpian abestia erakutsi beharrean. Igoeretan ere bai"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "After %s days"
+msgstr "%s egun igaro ondoren"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Archive conversation"
+msgstr "Artxibatu elkarrizketa"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Archive unanswered automatic messages"
+msgstr "Artxibatu erantzunik gabeko mezu automatikoak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Archived"
+msgstr "Artxibatuak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to your conversations"
+msgstr "Itzuli zure elkarrizketetara"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Conversations you archived. One comes back by itself when that person writes to you"
+msgstr "Artxibatu dituzun elkarrizketak. Pertsona horrek idazten dizunean, berez itzultzen da"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "In messages"
+msgstr "Mezuetan"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No archived conversation with that name."
+msgstr "Ez dago izen hori duen artxibatutako elkarrizketarik."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No archived conversations."
+msgstr "Ez dago artxibatutako elkarrizketarik."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pin to top"
+msgstr "Ainguratu goian"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pinned"
+msgstr "Ainguratuak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Unpin"
+msgstr "Kendu aingura"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
+msgstr "Elkarrizketa batean partekatzen ez duen norbaiti bidalitako zure mezu automatikoa bakarrik dagoenean, eta ez duenean erantzuten. Idazten badizu, itzultzen da"

@@ -1026,7 +1026,7 @@ class OwnProfileView:
         country = core.network_filter.COUNTRIES.get(country_code) \
             if country_code and core.network_filter is not None else None
         place = ", ".join(part for part in (get_city(), country) if part)
-        place = format_country(country_code, place) if country else place  # D-652: «🇪🇸 Barcelona, Spain»
+        place = format_country(country_code, place) if country else place  # D-655: «🇪🇸 Barcelona, Spain»
 
         if place:
             status_text = f"{place} · {status_text}"

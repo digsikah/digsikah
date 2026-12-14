@@ -488,7 +488,7 @@ def set_use_header_bar(enabled):
     GTK_SETTINGS.props.gtk_dialogs_use_header = enabled
 
 
-# D-651: the emoji font of Windows (Segoe UI Emoji) has no country flags: 🇸🇦 shows the letters «SA». This small
+# D-654: the emoji font of Windows (Segoe UI Emoji) has no country flags: 🇸🇦 shows the letters «SA». This small
 # font has only the flags (Twemoji art), and goes in the list of fonts right after Segoe UI, before the emoji font
 # Windows falls back to, so the rest of the emojis keep the look of Windows
 FLAGS_FONT_FAMILY = "Twemoji Country Flags"
@@ -496,7 +496,7 @@ FLAGS_FONT_PATH = os.path.join(GTK_GUI_FOLDER_PATH, "fonts", "TwemojiCountryFlag
 
 
 def get_country_flag_emoji(country_code):
-    """🇸🇦 for «SA»: two regional indicator letters, drawn as a flag by the font above (D-652)."""
+    """🇸🇦 for «SA»: two regional indicator letters, drawn as a flag by the font above (D-655)."""
 
     if not country_code or len(country_code) != 2 or not country_code.isascii() or not country_code.isalpha():
         return ""
@@ -506,7 +506,7 @@ def get_country_flag_emoji(country_code):
 
 def format_country(country_code, country_name):
     """«🇸🇦 Saudi Arabia», where the name of the country is written in full (header of a conversation, profiles;
-    D-652). The lists keep the grey code of 2 letters (D-135). A no-break space keeps the flag with the name."""
+    D-655). The lists keep the grey code of 2 letters (D-135). A no-break space keeps the flag with the name."""
 
     if not country_name:
         return country_name

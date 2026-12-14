@@ -19455,3 +19455,55 @@ msgstr "Una sola riga per un brano da solo"
 #: souldigger D-650
 msgid "When only one song of a folder is in the list, it's shown in a single row instead of the folder with the song under it. Also in Uploads"
 msgstr "Quando di una cartella c’è un solo brano nell’elenco, viene mostrato in una sola riga invece della cartella con il brano sotto. Anche in Upload"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "After %s days"
+msgstr "Dopo %s giorni"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Archive conversation"
+msgstr "Archivia la conversazione"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Archive unanswered automatic messages"
+msgstr "Archivia i messaggi automatici senza risposta"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Archived"
+msgstr "Archiviate"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to your conversations"
+msgstr "Torna alle tue conversazioni"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Conversations you archived. One comes back by itself when that person writes to you"
+msgstr "Conversazioni che hai archiviato. Una torna da sola quando quella persona ti scrive"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "In messages"
+msgstr "Nei messaggi"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No archived conversation with that name."
+msgstr "Nessuna conversazione archiviata con questo nome."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No archived conversations."
+msgstr "Nessuna conversazione archiviata."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pin to top"
+msgstr "Fissa in alto"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pinned"
+msgstr "Fissate"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Unpin"
+msgstr "Rimuovi dai fissati"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
+msgstr "Quando in una conversazione c'è solo il tuo messaggio automatico a qualcuno che non condivide, e non risponde. Torna se ti scrive"

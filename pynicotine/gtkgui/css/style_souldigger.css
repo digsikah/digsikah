@@ -2702,3 +2702,6 @@ box.sd-wish-idea { min-height: 48px; padding: 4px 0; }
 /* D-632: the start of Search and, 12 px to its right, the pane with your wishes */
 .sd-search-side-wishes { padding: 16px; }
 .sd-empty-card.sd-empty-card-with-side { margin-right: 0; }
+
+/* D-656: the pin beside the hour of a pinned conversation, small and grey as the hour */
+list.sd-inbox-list image.sd-pin-icon { -gtk-icon-size: 12px; color: var(--sd-t2); }

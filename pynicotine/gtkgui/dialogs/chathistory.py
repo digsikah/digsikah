@@ -127,20 +127,25 @@ class ChatHistory(Dialog):
         with open(file_path, "rb") as lines:
             lines = deque(lines, read_num_lines)
 
+            if lines:
+                # D-656: the newest line, also when 25 are read to find the name (it took the oldest of them)
+                try:
+                    latest_message = lines[-1].decode("utf-8")
+
+                except UnicodeDecodeError:
+                    latest_message = lines[-1].decode("latin-1")
+
+            if is_safe_username:
+                lines = ()
+
+            username_chars = set(username.replace("_", ""))
+
             for line in lines:
                 try:
                     line = line.decode("utf-8")
 
                 except UnicodeDecodeError:
                     line = line.decode("latin-1")
-
-                if latest_message is None:
-                    latest_message = line
-
-                    if is_safe_username:
-                        break
-
-                    username_chars = set(username.replace("_", ""))
 
                 if login_username in line:
                     continue

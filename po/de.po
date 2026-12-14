@@ -20021,3 +20021,55 @@ msgstr "Eine Zeile für einen einzelnen Song"
 #: souldigger D-650
 msgid "When only one song of a folder is in the list, it's shown in a single row instead of the folder with the song under it. Also in Uploads"
 msgstr "Wenn von einem Ordner nur ein Song in der Liste ist, wird er in einer einzigen Zeile gezeigt statt des Ordners mit dem Song darunter. Auch bei Uploads"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "After %s days"
+msgstr "Nach %s Tagen"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Archive conversation"
+msgstr "Unterhaltung archivieren"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Archive unanswered automatic messages"
+msgstr "Unbeantwortete automatische Nachrichten archivieren"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Archived"
+msgstr "Archiviert"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to your conversations"
+msgstr "Zurück zu deinen Unterhaltungen"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Conversations you archived. One comes back by itself when that person writes to you"
+msgstr "Unterhaltungen, die du archiviert hast. Eine kommt von selbst zurück, wenn diese Person dir schreibt"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "In messages"
+msgstr "In Nachrichten"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No archived conversation with that name."
+msgstr "Keine archivierte Unterhaltung mit diesem Namen."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No archived conversations."
+msgstr "Keine archivierten Unterhaltungen."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pin to top"
+msgstr "Oben anheften"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pinned"
+msgstr "Angeheftet"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Unpin"
+msgstr "Lösen"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
+msgstr "Wenn in einer Unterhaltung nur deine automatische Nachricht an jemanden steht, der nichts teilt, und keine Antwort kommt. Sie kommt zurück, wenn die Person dir schreibt"

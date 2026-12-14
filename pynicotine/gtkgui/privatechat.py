@@ -34,6 +34,20 @@ from pynicotine.slskmessages import MessageType
 from pynicotine.slskmessages import UserStatus
 
 
+
+class _ConversationUserMenu(UserPopupMenu):
+    """D-653: in a conversation, Profile and Folders open in the card beside it when it's open."""
+
+    def __init__(self, *args, page=None, **kwargs):
+        self.sd_page = page
+        super().__init__(*args, **kwargs)
+
+    def on_user_profile(self, *_args):
+        self.sd_page.sd_show_person("profile")
+
+    def on_browse_user(self, *_args):
+        self.sd_page.sd_show_person("folders")
+
 class PrivateChats(IconNotebook):
 
     def __init__(self, window):
@@ -400,7 +414,8 @@ class PrivateChat:
             # As in the mockup W-Xat (D-295): a header with the person, the conversation in a card
             from pynicotine.gtkgui.sdchat import create_chat_header
 
-            header, self.sd_status_label = create_chat_header(username, username=username)
+            header, self.sd_status_label = create_chat_header(
+                username, username=username, on_name_clicked=lambda: self.sd_show_person("profile"))
             self.sd_header_avatar = header.sd_avatar
             self.update_sd_status()
             content = self.container.get_first_child()
@@ -410,12 +425,12 @@ class PrivateChat:
             # D-520 (replaces D-515): the conversation takes the width between the inbox and the person's card
             self.help_button.set_visible(False)
 
-        self.popup_menu_user_chat = UserPopupMenu(
-            self.window.application, parent=self.chat_view.widget, connect_events=False,
+        self.popup_menu_user_chat = _ConversationUserMenu(
+            self.window.application, page=self, parent=self.chat_view.widget, connect_events=False,
             username=username, tab_name="privatechat"
         )
-        self.popup_menu_user_tab = UserPopupMenu(
-            self.window.application, callback=self.on_popup_menu_user, username=username,
+        self.popup_menu_user_tab = _ConversationUserMenu(
+            self.window.application, page=self, callback=self.on_popup_menu_user, username=username,
             tab_name="privatechat"
         )
 
@@ -502,7 +517,7 @@ class PrivateChat:
         # D-520: «Online now · Spain», the country from their address (D-507)
         country_code = core.users.countries.get(self.username)
         country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
-        country = format_country(country_code, country)  # D-652: «🇸🇦 Saudi Arabia»
+        country = format_country(country_code, country)  # D-655: «🇸🇦 Saudi Arabia»
 
         if country and core.users.login_status != UserStatus.OFFLINE:
             text = f"{text} · {country}"
@@ -655,17 +670,9 @@ class PrivateChat:
         self.sd_sync_person_pane()
 
     def _sd_add_header_actions(self, header):
-        """Profile, Browse and ··· on the right of the header, as on the rows of Users (PC review V4)."""
-
-        for icon_name, tooltip_text, callback in (
-            ("sd-person-symbolic", _("View profile"), lambda *_args: self.sd_show_person("profile")),
-            ("sd-browse-symbolic", _("Folders"), lambda *_args: self.sd_show_person("folders"))
-        ):
-            button = Gtk.Button(icon_name=icon_name, tooltip_text=tooltip_text, valign=Gtk.Align.CENTER)
-            add_css_class(button, "flat")
-            add_css_class(button, "sd-icon-button")
-            button.connect("clicked", callback)
-            header.append(button)
+        """··· on the right of the header (and the button of the card, D-528). D-653: no Profile and Folders
+        buttons here: with the card open they repeated its selector. The name and ··· › Profile / Folders open
+        them, in the card when it's open, in Users when it isn't."""
 
         more_button = Gtk.Button(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER)
         add_css_class(more_button, "flat")

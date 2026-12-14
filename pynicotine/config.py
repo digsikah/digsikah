@@ -293,6 +293,8 @@ class Config:
                 "transfers_single_file_row": False,  # D-650: a song alone in one row, off as in Soulseek
                 "taskbar_flash": "mentions",
                 "muted_rooms": [],
+                "pinned_chats": [],  # D-656
+                "chat_auto_archive_days": 30,  # D-656: 0 = never
                 "chat_side": "chatrooms",
                 "room_hint_seen": False,
                 "seen_tips": [],  # D-554: teaching tips already closed
