@@ -213,3 +213,13 @@ class UserInfo:
 
     def _user_info_response(self, msg: UserInfoResponse) -> None:
         core.send_message_to_network_thread(RemoveAllowedResponse(UserInfoResponse, msg.username))
+
+        # Souldigger (security review, D-619): a profile can be up to 448 MB. Before the screens see it, a text
+        # that is too long is cut, and a picture that could hang or close the program is left out
+        from pynicotine import sdsafety  # pylint: disable=import-outside-toplevel
+
+        msg.description = sdsafety.limit_text(msg.description, sdsafety.MAX_PROFILE_TEXT)
+
+        if msg.picture and not sdsafety.is_safe_picture(msg.picture):
+            log.add_debug("Picture of %s left out: not a picture we can show safely", msg.username)
+            msg.picture = None

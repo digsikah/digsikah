@@ -206,3 +206,78 @@ class NoNicotinePluginsTest(TestCase):
         finally:
             core.quit()
             shutil.rmtree(temp_path)
+
+
+class AddonHashTest(TestCase):
+    """Security review (D-619): only the add-on made with the same build is installed."""
+
+    def setUp(self):
+
+        self.temp_path = tempfile.mkdtemp()
+        self.zip_path = os.path.join(self.temp_path, "addon.zip")
+        self.saved_path = list(sys.path)
+        make_addon_zip(self.zip_path)
+
+        config.set_data_folder(os.path.join(self.temp_path, "data"))
+        config.set_config_file(os.path.join(self.temp_path, "data", "config"))
+        core.init_components(enabled_components={"addons"})
+        config.load_config(isolated_mode=True)
+
+    def tearDown(self):
+
+        core.quit()
+        sys.path[:] = self.saved_path
+        sys.modules.pop(MODULE_NAME, None)
+        shutil.rmtree(self.temp_path)
+
+    def _write_hashes(self, hashes):
+
+        with open(os.path.join(self.temp_path, sdaddons.HASHES_FILE_NAME), "w", encoding="utf-8") as hashes_file:
+            json.dump(hashes, hashes_file)
+
+    def _get_zip_hash(self):
+
+        import hashlib  # pylint: disable=import-outside-toplevel
+
+        with open(self.zip_path, "rb") as zip_file:
+            return hashlib.sha256(zip_file.read()).hexdigest()
+
+    def test_the_same_zip_is_installed(self):
+
+        self._write_hashes({"flac_detective": self._get_zip_hash().upper()})
+        addons = sdaddons.Addons(os.path.join(self.temp_path, "addons"), hashes_folder_path=self.temp_path)
+        self.assertEqual(addons.install_from_file(self.zip_path), "flac_detective")
+
+    def test_a_changed_zip_is_refused(self):
+
+        self._write_hashes({"flac_detective": "0" * 64})
+        addons = sdaddons.Addons(os.path.join(self.temp_path, "addons"), hashes_folder_path=self.temp_path)
+
+        with self.assertRaises(sdaddons.AddonError):
+            addons.install_from_file(self.zip_path)
+
+        self.assertFalse(os.path.exists(addons.get_addon_path("flac_detective")))
+
+    def test_inside_the_zip_of_github_actions_the_inner_zip_counts(self):
+
+        self._write_hashes({"flac_detective": self._get_zip_hash()})
+        outer_path = os.path.join(self.temp_path, "artifact.zip")
+
+        with zipfile.ZipFile(outer_path, "w") as outer_zip:
+            outer_zip.write(self.zip_path, "Souldigger-FLAC-Detective.zip")
+
+        addons = sdaddons.Addons(os.path.join(self.temp_path, "addons"), hashes_folder_path=self.temp_path)
+        self.assertEqual(addons.install_from_file(outer_path), "flac_detective")
+
+    def test_without_the_file_of_hashes_nothing_is_checked(self):
+        """Running from the source code: there's no build, so there's nothing to compare with."""
+
+        self.assertEqual(sdaddons.get_expected_hashes(), {})
+        self.assertEqual(sdaddons.get_expected_hashes(self.temp_path), {})
+
+    def test_the_build_writes_the_hash_beside_the_program(self):
+
+        build_script = os.path.join(os.path.dirname(pynicotine.__file__), "..", "build-aux", "windows", "addon.py")
+
+        with open(build_script, encoding="utf-8") as script_file:
+            self.assertIn(f'"{sdaddons.HASHES_FILE_NAME}"', script_file.read())

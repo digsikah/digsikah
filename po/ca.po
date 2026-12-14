@@ -18454,3 +18454,18 @@ msgstr "Per defecte, qui comparteix menys de %(min)s fitxers no et pot baixar re
 
 msgid "Anyone can download from you, as in Soulseek. You can ask for a minimum of shared files in Settings › Shared folders."
 msgstr "Tothom et pot baixar, com a Soulseek. A Configuració › Carpetes compartides pots demanar un mínim de fitxers compartits."
+
+#: Souldigger security review (D-619)
+#, python-format
+msgid "Souldigger only opens web, email and slsk:// links: %s"
+msgstr "Souldigger només obre enllaços web, de correu i slsk://: %s"
+
+msgid "Souldigger doesn't open programs"
+msgstr "Souldigger no obre programes"
+
+#, python-format
+msgid "“%(file)s” is a program (.%(extension)s), not music. Programs shared on Soulseek can carry viruses, so Souldigger doesn't run them. If you trust it, open it from its folder."
+msgstr "«%(file)s» és un programa (.%(extension)s), no música. Els programes compartits a Soulseek poden portar virus, i per això Souldigger no els obre. Si te'n fies, obre'l des de la seva carpeta."
+
+msgid "This add-on wasn't made with this version of Souldigger, or it was changed on the way. Install it from Settings › Tools › Add-ons"
+msgstr "Aquest complement no s'ha fet amb aquesta versió de Souldigger, o s'ha modificat pel camí. Instal·la'l des de Configuració › Eines › Complements"

@@ -16,6 +16,9 @@ import sys
 from collections.abc import Callable, Iterable
 from typing import Literal, ParamSpec, TextIO, TypeVar
 
+from pynicotine.sdsafety import is_reserved_name
+from pynicotine.sdsafety import strip_bidi_controls
+
 T = TypeVar("T")
 P = ParamSpec("P")
 
@@ -149,6 +152,10 @@ TRANSLATE_PUNCTUATION = str.maketrans(dict.fromkeys(PUNCTUATION, " "))
 def clean_file(part: str) -> str:
     """Sanitizes a file path component."""
 
+    # Souldigger (security review, D-619): no characters that hide the real extension
+    # («song[U+202E]3pm.exe» looks like «songexe.mp3»)
+    part = strip_bidi_controls(part)
+
     for char in ILLEGALFILECHARS:
         if char in part:
             part = part.replace(char, REPLACEMENTCHAR)
@@ -159,6 +166,10 @@ def clean_file(part: str) -> str:
 
     if not part_stripped:
         part_stripped = REPLACEMENTCHAR * len(part)
+
+    # Souldigger (security review, D-619): no names Windows keeps for devices
+    if is_reserved_name(part_stripped):
+        part_stripped = REPLACEMENTCHAR + part_stripped
 
     return part_stripped
 
@@ -722,6 +733,15 @@ def open_uri(uri: str) -> bool:
                 from pynicotine.core import core
                 core.userbrowse.open_soulseek_url(uri.strip())
                 return True
+
+        # Souldigger (security review, D-619): only web, e-mail and slsk:// links. A «file://» link said in a
+        # chat could run a program, or send your Windows password hash to another computer
+        from pynicotine.sdsafety import is_safe_link
+
+        if not is_safe_link(uri):
+            from pynicotine.logfacility import log
+            log.add(_("Souldigger only opens web, email and slsk:// links: %s"), uri)
+            return False
 
         # Situation 2, user did not define a way of handling the protocol
         _try_open_uri(uri)

@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from socket import socket
 
 from pynicotine import sdrename
+from pynicotine import sdsafety
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
@@ -393,6 +394,7 @@ class Downloads(Transfers):
                         new_names.get(basename) or basename, destination, avoid_conflict=True)
                     final_file_path = safe_path_join(destination, final_basename)
                     shutil.move(entry.path, encode_path(final_file_path))
+                    sdsafety.mark_as_downloaded(encode_path(final_file_path))
                     moved_files.append((basename, final_file_path))
 
             os.remove(encode_path(os.path.join(staging_folder_path, self.ALBUM_STAGING_INFO)))
@@ -492,6 +494,9 @@ class Downloads(Transfers):
                 os.makedirs(download_folder_path_encoded)
 
             shutil.move(incomplete_file_path, encode_path(download_file_path))
+
+            # Security review (D-619): marked as coming from the internet, as browsers do
+            sdsafety.mark_as_downloaded(encode_path(download_file_path))
 
         except OSError as error:
             log.add(
