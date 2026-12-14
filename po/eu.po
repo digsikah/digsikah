@@ -16586,3 +16586,29 @@ msgstr "Itzuli zeunden lekura (baita Esc eta saguaren atzera botoia ere)"
 
 msgid "Forward again, after going back (also the mouse's forward button)"
 msgstr "Joan berriro aurrera, atzera egin ondoren (baita saguaren aurrera botoia ere)"
+
+msgid "Getting the list of rooms…"
+msgstr "Gelen zerrenda lortzen…"
+
+msgid "The server didn't send the list of rooms."
+msgstr "Zerbitzariak ez du gelen zerrendarik bidali."
+
+msgid "Results are still arriving"
+msgstr "Emaitzak iristen ari dira oraindik"
+
+#, python-format
+msgid "Receiving %s's list…"
+msgstr "%s(r)en zerrenda jasotzen…"
+
+#, python-format
+msgid "%(percent)s%% received"
+msgstr "%%%(percent)s jasota"
+
+msgid "Rescanning…"
+msgstr "Berriro eskaneatzen…"
+
+#, python-format
+msgid "Rescanning… %(num)s folder"
+msgid_plural "Rescanning… %(num)s folders"
+msgstr[0] "Berriro eskaneatzen… karpeta %(num)s"
+msgstr[1] "Berriro eskaneatzen… %(num)s karpeta"

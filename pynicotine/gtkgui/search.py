@@ -1254,6 +1254,7 @@ class Search:  # pylint: disable=too-many-public-methods
         )
 
         self.sd_summary_label = None
+        self.sd_summary_spinner = None
         self.sd_chips = {}
         self.sd_chips_box = None
         self.sd_quick_chips = []
@@ -1278,18 +1279,26 @@ class Search:  # pylint: disable=too-many-public-methods
             # "214 results · 38 users" on the right, instead of the counter on the left
             self.results_button.get_parent().set_visible(False)
             self.expand_button.set_visible(False)
-            self.sd_summary_label = Gtk.Label(hexpand=True, xalign=1)
+            self.sd_summary_label = Gtk.Label(xalign=1)
             add_css_class(self.sd_summary_label, "sd-toolbar-summary")
+            # D-596: while results are still arriving, the progress ring beside the count, as Navega's bar
+            self.sd_summary_spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False,
+                                                  tooltip_text=_("Results are still arriving"))
+            add_css_class(self.sd_summary_spinner, "sd-inline-spinner")
+            summary_box = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END)
+            summary_box.append(self.sd_summary_spinner)
+            summary_box.append(self.sd_summary_label)
             self.add_wish_button.get_parent().insert_child_after(
-                self.sd_summary_label, self.results_button.get_parent())
+                summary_box, self.results_button.get_parent())
 
             # «Filters» lives next to the search field (W-Cerca)
             self.filters_button.set_visible(False)
 
             # A thin line between «214 results · 38 users» and «Save as Wish», as in W-Cerca
-            summary_separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+            summary_separator = self.sd_summary_separator = Gtk.Separator(
+                orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
             add_css_class(summary_separator, "sd-summary-sep")
-            self.add_wish_button.get_parent().insert_child_after(summary_separator, self.sd_summary_label)
+            self.add_wish_button.get_parent().insert_child_after(summary_separator, summary_box)
             self._create_filter_chips()
             self._create_new_results_pill()
             self._create_state_view()
@@ -2225,6 +2234,15 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.tree_container.set_visible(has_rows)
         state.widget.set_visible(not has_rows)
+
+        if self.sd_summary_spinner is not None:
+            # D-596: results keep coming for a while after the first ones. Before any, the grey rows say it and
+            # «0 results · 0 users» would be an empty promise
+            still_arriving = (has_rows and not self.sd_quiet and core.users.login_status != UserStatus.OFFLINE)
+            self.sd_summary_spinner.set_visible(still_arriving)
+            self.sd_summary_spinner.set_spinning(still_arriving)
+            self.sd_summary_label.set_visible(self.num_results_found > 0)
+            self.sd_summary_separator.set_visible(self.num_results_found > 0)
 
     def _create_new_results_pill(self):
 

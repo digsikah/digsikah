@@ -1678,6 +1678,10 @@ class SouldiggerChrome:
         self.shares_locked_box.set_visible(bool(num_locked))
         self.shares_summary_label.set_tooltip_text("\n".join(tooltip_lines))
 
+        # D-596: during the first scan, «0 files» isn't true yet; «Scanned folders: …» beside it says what's going on
+        is_scanning = getattr(shares, "_scanner_process", None) is not None
+        self.shares_summary_label.set_visible(bool(num_files) or not is_scanning)
+
     def set_page_summary(self, text):
 
         if self.page_summary_label.get_text() != text:

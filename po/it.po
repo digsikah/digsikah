@@ -18965,3 +18965,29 @@ msgstr "Torna dov'eri (anche Esc e il pulsante Indietro del mouse)"
 
 msgid "Forward again, after going back (also the mouse's forward button)"
 msgstr "Vai di nuovo avanti dopo essere tornato indietro (anche il pulsante Avanti del mouse)"
+
+msgid "Getting the list of rooms…"
+msgstr "Recupero dell'elenco dei canali…"
+
+msgid "The server didn't send the list of rooms."
+msgstr "Il server non ha inviato l'elenco dei canali."
+
+msgid "Results are still arriving"
+msgstr "Stanno ancora arrivando risultati"
+
+#, python-format
+msgid "Receiving %s's list…"
+msgstr "Ricezione dell'elenco di %s…"
+
+#, python-format
+msgid "%(percent)s%% received"
+msgstr "%(percent)s%% ricevuto"
+
+msgid "Rescanning…"
+msgstr "Nuova scansione…"
+
+#, python-format
+msgid "Rescanning… %(num)s folder"
+msgid_plural "Rescanning… %(num)s folders"
+msgstr[0] "Nuova scansione… %(num)s cartella"
+msgstr[1] "Nuova scansione… %(num)s cartelle"

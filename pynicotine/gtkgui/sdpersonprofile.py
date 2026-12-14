@@ -109,6 +109,15 @@ def find_folder_by_title(folders, title):
     return None
 
 
+
+def _skeleton_value(width=56):
+    """A short grey bar that pulses where a number will go (D-596), as the rows of the lists (D-458)."""
+
+    bar = Gtk.Box(valign=Gtk.Align.CENTER, halign=Gtk.Align.END, accessible_role=Gtk.AccessibleRole.PRESENTATION)
+    bar.set_size_request(width, -1)
+    add_css_class(bar, "sd-skeleton-bar")
+    return bar
+
 class PersonProfileView:
 
     CONTENT_WIDTH = 1000  # as your own profile (D-345)
@@ -318,9 +327,13 @@ class PersonProfileView:
         watched_user = core.users.watched.get(username)
         speed = watched_user.stats.upload_speed if watched_user is not None else 0
         info = self.user_info.get(username)
+        # D-596: while their answer is on its way, a grey bar where each number goes (the Shimmer of the lists),
+        # not «—», which says «nothing»; and the rows that come with the answer keep their place, so the buttons
+        # don't jump down when it arrives
+        waiting = self._is_waiting(username)
         rows = [
-            (_("They share"), humanize(num_files) if num_files else "—"),
-            (_("Upload speed"), human_speed(speed) if speed else "—")
+            (_("They share"), humanize(num_files) if num_files else None if waiting else "—"),
+            (_("Upload speed"), human_speed(speed) if speed else None if waiting else "—")
         ]
 
         if info is not None:
@@ -329,10 +342,19 @@ class PersonProfileView:
                          % humanize(num_slots)))
             rows.append((_("In Queue"), humanize(num_queued)))
 
+        elif waiting:
+            rows.append((_("Upload slots"), None))
+            rows.append((_("In Queue"), None))
+
         for title, value in rows:
             row = Gtk.Box(spacing=8)
             row.append(_label(title, css_classes=("sd-t2",), hexpand=True))
-            row.append(_label(value, css_classes=("sd-profile-value",), ellipsize=False))
+
+            if value is None:
+                row.append(_skeleton_value())
+            else:
+                row.append(_label(value, css_classes=("sd-profile-value",), ellipsize=False))
+
             left.append(row)
 
         left.append(self._build_buttons(username))
@@ -646,6 +668,15 @@ class PersonProfileView:
         return card
 
     # Events #
+
+    def _is_waiting(self, username):
+        """Their profile was asked for and hasn't come yet, and it isn't late (D-423)."""
+
+        if username in self.users_view.descriptions or core.users.login_status == UserStatus.OFFLINE:
+            return False
+
+        asked_at = self._asked_at.get(username)
+        return asked_at is not None and time.monotonic() - asked_at <= self.ANSWER_TIMEOUT
 
     def _on_answer_timeout(self):
 

@@ -131,6 +131,7 @@ class DiscoverPage:
         self.similar_users = []          # [(username, rating)]
         self.libraries = {}              # username: {"public": [(folder, files)], "private": [...]}
         self.requested = set()
+        self._failed_offline = {}        # username: whether they were offline when their list failed (D-596)
         self.comparisons = {}            # username: comparison
         self.selected_username = None
         self.view = "only"
@@ -898,13 +899,14 @@ class DiscoverPage:
         if username == self.selected_username:
             self._fill_folders()
 
-    def on_shared_file_list_failed(self, username, *_args, **_kwargs):
+    def on_shared_file_list_failed(self, username, is_offline=False, **_kwargs):
 
         if username not in self.requested:
             return
 
         self.requested.discard(username)
         self.libraries[username] = None
+        self._failed_offline[username] = bool(is_offline)
 
         if username == self.selected_username:
             self._fill_folders()
@@ -974,19 +976,21 @@ class DiscoverPage:
             return
 
         if username not in self.libraries:
-            self.person_reason.set_text(_("Asking for their list…"))
-            self._set_waiting(self.folders_empty, _("Asking for their list…"),
-                              _("It takes a few seconds, or longer if their list is big."))
+            # D-596: a list is coming, so the grey rows of Navega and Search, and the title says it once
+            self.person_reason.set_text("")
+            self.folders_empty.sd_state.show_waiting(_("Asking for %s's list…") % username,
+                                                     _("A long list can take a minute."), skeleton=True)
             return
 
         comparison = self.comparisons.get(username)
 
         if comparison is None:
-            self.person_reason.set_text(_("We couldn't get their list. They may be offline or not accepting "
-                                          "connections."))
-            self.folders_empty.sd_state.show_error(_("We couldn't get their list"),
-                                                   _("They may be offline. Try again later."),
-                                                   retry_callback=lambda: self._retry_person(username))
+            # D-596: the same words as their Folders and «Why isn't it downloading?» (D-556)
+            from pynicotine.gtkgui.sdstatus import describe_unreachable  # pylint: disable=import-outside-toplevel
+
+            title, text = describe_unreachable(username, self._failed_offline.get(username, False))
+            self.person_reason.set_text("")
+            self.folders_empty.sd_state.show_error(title, text, retry_callback=lambda: self._retry_person(username))
             return
 
         self.view_tabs.set_visible(True)

@@ -24,6 +24,7 @@ from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.sdlayout import add_header_line
 from pynicotine.gtkgui.sdlayout import add_header_reference
 from pynicotine.gtkgui.sdlayout import shrinkable
+from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
@@ -57,6 +58,8 @@ class ChatSidebar:
         self.suggestions_chips = None
         self.server_rooms = []         # [(num_users, name, is_private)], busiest first
         self._room_list_requested = 0
+        self._room_list_since = None   # D-596: since when the list is on its way (None: not waiting)
+        self._room_list_timer_id = None
         self._filter_text = ""
         self._summaries = {"private": "", "chatrooms": ""}
         self._requests_expanded = False
@@ -198,11 +201,23 @@ class ChatSidebar:
         self.directory_list.connect("row-activated", self.on_directory_row_activated)
         lists.append(self.directory_list)
 
-        self.directory_hint = Gtk.Label(xalign=0, wrap=True, visible=False, margin_start=16, margin_end=12,
-                                        margin_top=4)
+        # The line under the list: why it's empty, and while it's on its way, the progress ring beside it (D-596)
+        self.directory_hint_box = Gtk.Box(spacing=8, visible=False, margin_start=16, margin_end=12, margin_top=4)
+        self.directory_spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False)
+        add_css_class(self.directory_spinner, "sd-inline-spinner")
+        self.directory_hint_box.append(self.directory_spinner)
+        self.directory_hint = Gtk.Label(xalign=0, wrap=True, hexpand=True, visible=True)
         add_css_class(self.directory_hint, "sd-t2")
         add_css_class(self.directory_hint, "sd-small")
-        lists.append(self.directory_hint)
+        self.directory_hint_box.append(self.directory_hint)
+        lists.append(self.directory_hint_box)
+        self.directory_retry = Gtk.Button(label=_("Try again"), halign=Gtk.Align.START, visible=False,
+                                          margin_start=8, margin_top=2)
+        with_icon(self.directory_retry, "sd-retry-symbolic")  # D-521
+        add_css_class(self.directory_retry, "flat")
+        add_css_class(self.directory_retry, "sd-link")
+        self.directory_retry.connect("clicked", lambda *_args: self.request_room_list(force=True))
+        lists.append(self.directory_retry)
 
         rooms_side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         rooms_side.append(Gtk.ScrolledWindow(child=lists, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
@@ -275,6 +290,7 @@ class ChatSidebar:
 
         self.widget.connect("map", self.on_map)
         events.connect("room-list", self.on_room_list)
+        events.connect("server-login", self.on_server_login)
         events.connect("server-disconnect", self.on_server_disconnect)
         self.widget.connect("unmap", self.on_unmap)
 
@@ -411,8 +427,56 @@ class ChatSidebar:
 
         self._room_list_requested = now
         core.chatrooms.request_room_list()
+        self._wait_for_room_list()
+
+    # D-596: the server sends the list when you log in. Until it comes, «Getting…» with the progress ring, not
+    # «when you're connected»; if it doesn't come, say so, with «Try again»
+    ROOM_LIST_TIMEOUT = 20
+
+    def _wait_for_room_list(self, update=True):
+
+        if self.server_rooms:
+            return
+
+        self._room_list_since = time.monotonic()
+
+        if self._room_list_timer_id is not None:
+            GLib.source_remove(self._room_list_timer_id)
+
+        self._room_list_timer_id = GLib.timeout_add_seconds(self.ROOM_LIST_TIMEOUT, self._on_room_list_timeout)
+
+        if update:
+            self._update_directory_state()
+
+    def _stop_waiting_for_room_list(self):
+
+        self._room_list_since = None
+
+        if self._room_list_timer_id is not None:
+            GLib.source_remove(self._room_list_timer_id)
+            self._room_list_timer_id = None
+
+    def _on_room_list_timeout(self):
+
+        self._room_list_timer_id = None
+        self._update_directory_state()
+        self._fill_suggestions()
+        return False
+
+    def _is_waiting_for_room_list(self):
+
+        return (self._room_list_since is not None
+                and time.monotonic() - self._room_list_since < self.ROOM_LIST_TIMEOUT)
+
+    def on_server_login(self, msg):
+
+        if getattr(msg, "success", True):
+            self._wait_for_room_list()
+            self._fill_suggestions()
 
     def on_room_list(self, msg):
+
+        self._stop_waiting_for_room_list()
 
         rooms = {}
 
@@ -427,6 +491,7 @@ class ChatSidebar:
     def on_server_disconnect(self, *_args):
 
         self._room_list_requested = 0
+        self._stop_waiting_for_room_list()
 
         # The list says «open now»: it isn't known while you're not connected, and comes again when you are
         self.server_rooms = []
@@ -490,8 +555,20 @@ class ChatSidebar:
 
             row = row.get_next_sibling()
 
-        if not self.server_rooms:
+        is_waiting = failed = False
+
+        if not self.server_rooms and core.users.login_status != UserStatus.OFFLINE and self._room_list_since is None:
+            # Connected before this list was built: the list is on its way
+            self._wait_for_room_list(update=False)
+
+        if not self.server_rooms and core.users.login_status == UserStatus.OFFLINE:
             hint = _("The list of rooms shows up when you're connected.")
+        elif not self.server_rooms and self._is_waiting_for_room_list():
+            hint = _("Getting the list of rooms…")
+            is_waiting = True
+        elif not self.server_rooms:
+            hint = _("The server didn't send the list of rooms.")
+            failed = True
         elif not num_shown and filter_text:
             hint = _("There's no room with that name. Press Enter to create “%s”.") % (
                 self.search_entry.get_text().strip())
@@ -499,7 +576,10 @@ class ChatSidebar:
             hint = ""
 
         self.directory_hint.set_text(hint)
-        self.directory_hint.set_visible(bool(hint))
+        self.directory_hint_box.set_visible(bool(hint))
+        self.directory_spinner.set_visible(is_waiting)
+        self.directory_spinner.set_spinning(is_waiting)
+        self.directory_retry.set_visible(failed)
 
     def on_directory_row_activated(self, _list_box, row):
 

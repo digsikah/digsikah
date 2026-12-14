@@ -1662,12 +1662,23 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         self.progress_bar.set_fraction(fraction)
 
+        if (self.sd_page_stack is not None and 0.0 < fraction < 1.0 and self.folder_tree_view.is_empty()
+                and self.sd_page_stack.get_visible_child_name() == "state"):
+            # D-596: once their list is on its way, how much of it has come, as the bar does on top of a list
+            percent = int(fraction * 100)
+
+            if percent != getattr(self, "sd_last_percent", None):
+                self.sd_last_percent = percent
+                self.sd_state.show_waiting(_("Receiving %s's list…") % self.username,
+                                           _("%(percent)s%% received") % {"percent": percent}, skeleton=True)
+
     def set_indeterminate_progress(self):
 
         if self.indeterminate_progress:
             return
 
         self.indeterminate_progress = self.refreshing = True
+        self.sd_last_percent = None
         self.info_bar.set_visible(False)
 
         if self.sd_page_stack is not None and self.folder_tree_view.is_empty():

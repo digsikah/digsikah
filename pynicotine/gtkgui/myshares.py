@@ -337,6 +337,10 @@ class MyShares:
         self.watch_dot = watch_dot = Gtk.Box(valign=Gtk.Align.CENTER)
         watch_dot.add_css_class("sd-status-dot")
         watch_box.append(watch_dot)
+        # D-596: while it rescans, the progress ring in place of the dot, and the words say so
+        self.watch_spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False)
+        self.watch_spinner.add_css_class("sd-inline-spinner")
+        watch_box.append(self.watch_spinner)
         self.watch_label = _label(_("Automatic rescan"), css_classes=("dim-label",))
         watch_box.append(self.watch_label)
 
@@ -383,7 +387,8 @@ class MyShares:
         for event_name, callback in (
             ("access-request-added", self._requests_changed),
             ("access-request-removed", self._requests_changed),
-            ("shares-ready", self._shares_ready)
+            ("shares-ready", self._shares_ready),
+            ("shares-scanning", self._shares_scanning)
         ):
             events.connect(event_name, callback)
 
@@ -446,8 +451,24 @@ class MyShares:
         if self.window.current_page_id == self.page.id:
             self.refresh()
 
+    def _shares_scanning(self, folder_count=None):
+
+        self.watch_dot.set_visible(False)
+        self.watch_spinner.set_visible(True)
+        self.watch_spinner.set_spinning(True)
+        self.watch_retry.set_visible(False)
+        self.watch_dot.remove_css_class("sd-status-error")
+        self.watch_box.set_tooltip_text(None)
+        self.watch_label.set_label(
+            ngettext("Rescanning… %(num)s folder", "Rescanning… %(num)s folders", folder_count)
+            % {"num": humanize(folder_count)} if folder_count else _("Rescanning…"))
+
     def update_watch_state(self, successful):
         """U-9: «● Automatic rescan» in green, or in red with the reason when the last rescan failed."""
+
+        self.watch_spinner.set_spinning(False)
+        self.watch_spinner.set_visible(False)
+        self.watch_dot.set_visible(True)
 
         error = "" if successful else (core.shares.last_scan_error or _("We couldn't read your shared folders."))
 

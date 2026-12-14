@@ -18142,3 +18142,29 @@ msgstr "Torna on eres (també Esc i el botó enrere del ratolí)"
 
 msgid "Forward again, after going back (also the mouse's forward button)"
 msgstr "Torna endavant, després d'haver anat enrere (també el botó endavant del ratolí)"
+
+msgid "Getting the list of rooms…"
+msgstr "Obtenint la llista de sales…"
+
+msgid "The server didn't send the list of rooms."
+msgstr "El servidor no ha enviat la llista de sales."
+
+msgid "Results are still arriving"
+msgstr "Encara arriben resultats"
+
+#, python-format
+msgid "Receiving %s's list…"
+msgstr "Rebent la llista de %s…"
+
+#, python-format
+msgid "%(percent)s%% received"
+msgstr "%(percent)s %% rebut"
+
+msgid "Rescanning…"
+msgstr "Reescanejant…"
+
+#, python-format
+msgid "Rescanning… %(num)s folder"
+msgid_plural "Rescanning… %(num)s folders"
+msgstr[0] "Reescanejant… %(num)s carpeta"
+msgstr[1] "Reescanejant… %(num)s carpetes"
