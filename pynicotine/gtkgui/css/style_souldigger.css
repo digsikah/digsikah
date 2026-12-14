@@ -1218,7 +1218,7 @@ list.sd-wish-sources { background-color: transparent; }
 /* The bell, the activity center (D-150) */
 .sd-bell-dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: var(--sd-accent); margin-top: 1px; margin-right: 0; }
 popover.sd-activity-popover > contents { padding: 0 0 8px 0; }
-button.sd-activity-item { padding: 6px 8px; border-radius: 4px; }
+button.sd-activity-item { padding: 8px 12px; border-radius: 4px; }
 button.sd-activity-item:hover { background-color: var(--sd-hover); }
 .sd-unseen-dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: var(--sd-accent); }
 .sd-seen-dot { min-width: 6px; min-height: 6px; }
@@ -1448,7 +1448,7 @@ list.sd-users-list > row:not(:hover):not(:focus-within) .sd-row-actions { opacit
 .sd-users-news { padding: 8px 12px 12px 12px; }
 label.sd-users-news-title { font-weight: 600; color: var(--sd-t00); }
 flowbox.sd-users-news-list > flowboxchild { padding: 0; }
-button.sd-users-news-item { padding: 6px 8px; border-radius: 4px; }
+button.sd-users-news-item { padding: 8px 12px; border-radius: 4px; }
 button.sd-users-news-item:hover { background-color: var(--sd-hover); }
 image.sd-users-news-icon { color: var(--sd-accent); }
 label.sd-users-news-name { color: var(--sd-t00); }
@@ -2105,7 +2105,7 @@ image.sd-settings-row-icon { color: var(--sd-t0); -gtk-icon-size: 16px; }
 
 /* «Copied» (D-450): a small note above the status bar after a copy from a menu, as a WinUI TeachingTip */
 .sd-copied-toast > contents {
-  padding: 6px 12px;
+  padding: 8px 12px;
 }
 
 .sd-copied-toast image {
@@ -2365,7 +2365,7 @@ button.sd-me-item .sd-me-status-dot { min-width: 10px; min-height: 10px; border-
 button.sd-me-back { font-weight: 600; }
 popover.sd-me-popover > contents { padding: 4px; min-width: 220px; }
 box.sd-me-menu > separator { margin: 4px 0; }
-button.sd-me-item { padding: 6px 12px; border-radius: 4px; font-weight: normal; }
+button.sd-me-item { padding: 8px 12px; border-radius: 4px; font-weight: normal; }
 
 /* D-500: the toolbar of the results (quick filters, «214 results», «Save as Wish») inside the results box, at
    its top, with a thin line under it, as the command bar of File Explorer */
@@ -2525,7 +2525,7 @@ list.sd-chat-list label.sd-chat-tag {
 
 /* Les sales on ets, en pestanyes a dalt de la conversa (la × surt de la sala) */
 .sd-room-tabs {
-    padding: 6px 8px 0 8px;
+    padding: 8px 12px 0 12px;
     background-color: color-mix(in srgb, var(--sd-t00) 3%, transparent);
     box-shadow: inset 0 -1px var(--sd-l1);
 }
@@ -2562,7 +2562,7 @@ label.sd-chat-person-title { font-size: var(--sd-fs-list); font-weight: 600; col
 .sd-chat-person-content { padding: 16px 16px 20px 16px; }  /* D-546: air under the header line */
 label.sd-chat-intro-name { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 image.sd-chat-intro-icon { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); }
-button.sd-chat-intro-link { padding: 4px 6px; min-height: 0; border-radius: 4px; }
+button.sd-chat-intro-link { padding: 4px 8px; min-height: 0; border-radius: 4px; }
 .sd-bubble-transfer {
     margin: 6px 0;
     padding: 10px 14px;
@@ -2665,4 +2665,4 @@ columnview > listview > row:not(:hover):not(:selected) button.sd-row-more { opac
 /* D-622: «+ Add» among your tastes is a chip that opens a flyout: only the button inside looks like a chip */
 menubutton.sd-chip-menu { padding: 0; background: none; box-shadow: none; border: none; min-height: 0; }
 /* D-554: teaching tip, as WinUI's (title, text and ✕; 12 px inside, 16 at the start) */
-popover.sd-teaching-tip > contents { padding: 12px 8px 14px 16px; }
+popover.sd-teaching-tip > contents { padding: 12px 8px 16px 16px; }
