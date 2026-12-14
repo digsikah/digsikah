@@ -722,7 +722,7 @@ class SouldiggerSettings:
             Row("switch", _("Also share what you download"),
                 _("Recommended: this way the network works better for everyone"), "transfers",
                 "sd_share_downloads", set=core.shares.set_share_downloads),
-            # D-606: the «clear finished» everyone uses in SoulseekQt
+            # D-607: the «clear finished» everyone uses in SoulseekQt
             Row("switch", _("Remove finished ones automatically"),
                 _("Finished downloads disappear from the list. The files are never touched"), "transfers",
                 "autoclear_downloads"),
