@@ -518,6 +518,18 @@ def format_country(country_code, country_name):
 def load_bundled_fonts():
     """Makes the fonts that travel with Souldigger available to the program alone (nothing is installed)."""
 
+    if sys.platform == "win32":
+        # PC check of 657f358: with DirectWrite alone the flags still showed «SA». Pango on Windows also
+        # measures and shapes fonts through GDI (by their name), and GDI didn't know this one: it is also
+        # given to GDI, for this program alone (FR_PRIVATE), as an installed font would be
+        try:
+            import ctypes  # pylint: disable=import-outside-toplevel
+            fr_private = 0x10
+            ctypes.windll.gdi32.AddFontResourceExW(FLAGS_FONT_PATH, fr_private, 0)
+
+        except (AttributeError, OSError) as error:
+            log.add_debug("Could not give the font of the flags to GDI: %s", error)
+
     try:
         from gi.repository import PangoCairo  # pylint: disable=import-outside-toplevel
         PangoCairo.FontMap.get_default().add_font_file(FLAGS_FONT_PATH)  # Pango 1.56+
