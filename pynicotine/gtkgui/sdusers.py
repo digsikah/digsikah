@@ -195,7 +195,6 @@ class UsersView:
     # left stays empty at the end, with the row's actions right after the last column
     COLUMN_WIDTHS = (300, 110, 280)
     NARROW_HIDDEN_COLUMNS = (1,)
-    SPARSE_MAXIMUM = 8      # D-549: under this many people followed, «You might want to follow» shows
     SUGGESTIONS_MAXIMUM = 6
     SIDE_PANE_WIDTH = 360   # D-633: as the people of a room and a person's card in a chat
     LIST_MIN_WIDTH = 560    # under this, the side pane hides (D-572)
