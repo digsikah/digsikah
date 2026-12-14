@@ -18,7 +18,8 @@ permissions: {}
 jobs:
   windows:
     runs-on: windows-2025
-    timeout-minutes: 30
+    # D-542: building GTK with AccessKit takes about 25 min when it isn't in the cache
+    timeout-minutes: 75
     env:
       ARCH: x86_64
     defaults:
@@ -53,6 +54,19 @@ jobs:
       - name: Install additional dependencies
         run: python3 build-aux/windows/dependencies.py
 
+      # D-542: GTK with AccessKit, so that Narrator and NVDA can read the program. The built package is kept
+      # in the cache and only built again when MSYS2 publishes a new GTK (or once a week, when the cache expires)
+      - name: Cache GTK with AccessKit
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: gtk-accesskit
+          key: gtk-accesskit-${{ runner.os }}-${{ hashFiles('build-aux/windows/build-gtk-accesskit.sh') }}-${{ github.run_id }}
+          restore-keys: |
+            gtk-accesskit-${{ runner.os }}-${{ hashFiles('build-aux/windows/build-gtk-accesskit.sh') }}-
+
+      - name: Build GTK with AccessKit
+        run: build-aux/windows/build-gtk-accesskit.sh gtk-accesskit
+
       - name: Read the version
         id: version
         run: echo "version=$(python3 -m pynicotine --ci-version)" >> "$GITHUB_OUTPUT"
@@ -83,6 +97,14 @@ jobs:
           New-Item -ItemType Directory -Force "$package\portable" | Out-Null
           Copy-Item build-aux\windows\readme-portable.txt "$package\portable\README.txt"
           Compress-Archive -Path $package -DestinationPath "build-aux\windows\build\Souldigger-${{ steps.version.outputs.version }}-x86_64-portable.zip"
+
+      - name: Check that AccessKit is in the package
+        shell: pwsh
+        run: |
+          if (-not (Get-ChildItem -Recurse build-aux\windows\build\package -Filter "*accesskit*.dll")) {
+            Write-Error "The library of AccessKit isn't in the package: screen readers won't work (D-542)"
+            exit 1
+          }
 
       - name: Test application startup
         shell: cmd  # Exclude msys2 dependencies

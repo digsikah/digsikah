@@ -32,6 +32,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
@@ -594,6 +595,11 @@ class MyShares:
         invisible_label.set_tooltip_text(help_text)
         self.invisible_switch = Gtk.Switch(valign=Gtk.Align.CENTER, tooltip_text=help_text)
         self.invisible_handler = self.invisible_switch.connect("notify::active", self.on_invisible_toggled)
+        # D-545: Narrator reads «Hidden, toggle switch», and the two locks keep their names in a narrow
+        # window, where their words are hidden
+        sdkeyboard.label_control(self.invisible_switch, invisible_label)
+        sdkeyboard.set_name(self.permission_button, _("On request"))
+        sdkeyboard.set_name(self.group_button, _("A group…"))
 
         self.note_button = Gtk.Button(
             child=Gtk.Image(icon_name="sd-edit-symbolic"), css_classes=["flat"],
