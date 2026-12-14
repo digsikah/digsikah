@@ -17,6 +17,7 @@ import pynicotine
 
 LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 THIRD_PARTY_NOTICES_FILE = "THIRD-PARTY-NOTICES.txt"
+SOURCE_CODE_FILE = "SOURCE-CODE.txt"  # written by build-aux/windows/third_party_notices.py
 LICENSE_NAMES = {"GPL-3.0-or-later": "GPL 3.0+", "MIT": "MIT", "CC-BY-SA-4.0": "CC BY-SA 4.0"}
 
 # The license files, by SPDX identifier: their name in the «licenses» folder of the Windows version
@@ -108,3 +109,22 @@ def get_third_party_notices_path():
             return file_path
 
     return None
+
+
+def get_source_url(default_url):
+    """GPL section 6: where the source code of this very version is. The Windows build knows its commit and
+    leaves it in licenses/SOURCE-CODE.txt; without it (from the source code, or an older build), the
+    repository's page."""
+
+    for folder_path in _license_folders()[:-1]:
+        try:
+            with open(os.path.join(folder_path, SOURCE_CODE_FILE), encoding="utf-8") as file_handle:
+                url = file_handle.readline().strip()
+
+        except OSError:
+            continue
+
+        if url.startswith(default_url.rstrip("/") + "/"):
+            return url
+
+    return default_url

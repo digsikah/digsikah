@@ -177,3 +177,70 @@ class ThirdPartyNoticesTest(TestCase):
         self.assertIn("License: spdx:LGPL-2.1-or-later", entry)
         self.assertIn("https://repo.msys2.org/mingw/sources/mingw-w64-gtk4-4.18.6-1.src.tar.zst", entry)
         self.assertIn("mingw-w64-ucrt-x86_64-cairo", info["Depends On"])
+
+    def test_the_gtk_we_build_says_it_was_changed(self):
+        """LGPL 2.1 section 2a: GTK is built again with AccessKit (D-542), and the list says so and how."""
+
+        script = self._load_script()
+        info = {"Version": "4.24.2-1", "Licenses": "spdx:LGPL-2.1-or-later", "URL": "https://www.gtk.org"}
+        entry = script.format_entry("mingw-w64-ucrt-x86_64-gtk4", info, "mingw-w64-ucrt-x86_64-")
+
+        self.assertIn("Changed:", entry)
+        self.assertIn("-Daccesskit=enabled", entry)
+        self.assertIn("build-gtk-accesskit.sh", entry)
+        self.assertTrue(os.path.isfile(os.path.join(BASE_PATH, "build-aux", "windows", "build-gtk-accesskit.sh")))
+
+        entry = script.format_entry("mingw-w64-ucrt-x86_64-pango", dict(info, Version="1.59.0-1"),
+                                    "mingw-w64-ucrt-x86_64-")
+        self.assertNotIn("Changed:", entry)
+
+    def test_the_build_knows_its_source_code(self):
+        """GPL section 6: the build points to the commit it was made from, not only to the repository."""
+
+        script = self._load_script()
+        commit = "64f6ba4" + "0" * 33
+        url = script.get_source_url({"GITHUB_SERVER_URL": "https://github.com",
+                                     "GITHUB_REPOSITORY": "kenjii91/nicotine-plus", "GITHUB_SHA": commit})
+
+        self.assertEqual(url, f"https://github.com/kenjii91/nicotine-plus/tree/{commit}")
+        self.assertTrue(url.startswith(pynicotine.__website_url__ + "/"))
+        self.assertEqual(script.SOURCE_CODE_FILE, sdlegal.SOURCE_CODE_FILE)
+        self.assertIsNone(script.get_source_url({}, run_git=lambda _arguments: ""))
+        self.assertEqual(script.get_source_url({}, run_git=lambda _arguments: commit),
+                         f"https://github.com/kenjii91/nicotine-plus/tree/{commit}")
+
+
+class SourceCodeLinkTest(TestCase):
+    """GPL section 6: Settings › About › Source code opens the commit of the build, from SOURCE-CODE.txt."""
+
+    def test_link_goes_to_the_commit_of_the_build(self):
+        import sys  # pylint: disable=import-outside-toplevel
+        import tempfile  # pylint: disable=import-outside-toplevel
+        from unittest import mock  # pylint: disable=import-outside-toplevel
+
+        default_url = pynicotine.__website_url__
+
+        with tempfile.TemporaryDirectory() as folder_path:
+            licenses_path = os.path.join(folder_path, "licenses")
+            os.makedirs(licenses_path)
+            executable = os.path.join(folder_path, "Souldigger.exe")
+
+            with mock.patch.object(sys, "frozen", True, create=True), \
+                    mock.patch.object(sys, "executable", executable):
+                # Older build, without the file: the repository
+                self.assertEqual(sdlegal.get_source_url(default_url), default_url)
+
+                with open(os.path.join(licenses_path, sdlegal.SOURCE_CODE_FILE), "w", encoding="utf-8") as file:
+                    file.write(default_url + "/tree/" + "a" * 40 + "\r\n")
+
+                self.assertEqual(sdlegal.get_source_url(default_url), default_url + "/tree/" + "a" * 40)
+
+                # Anything else in the file isn't followed
+                with open(os.path.join(licenses_path, sdlegal.SOURCE_CODE_FILE), "w", encoding="utf-8") as file:
+                    file.write("https://example.com/\n")
+
+                self.assertEqual(sdlegal.get_source_url(default_url), default_url)
+
+    def test_about_uses_it(self):
+        with open(SETTINGS_PATH, encoding="utf-8") as file_handle:
+            self.assertIn("open_uri(get_source_url(SOURCE_URL))", file_handle.read())

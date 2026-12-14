@@ -31,6 +31,14 @@ LIBRARY_EXTENSIONS = (".dll", ".pyd", ".exe")
 ALWAYS_INCLUDED = ("python", "python-gobject", "python-cx-freeze")
 SOURCES_URL = "https://repo.msys2.org/mingw/sources/"
 PACKAGE_URL = "https://packages.msys2.org/base/"
+SOURCE_CODE_FILE = "SOURCE-CODE.txt"  # the same as in pynicotine/sdlegal.py
+# Packages that the build makes itself instead of taking them as MSYS2 publishes them. The LGPL asks to say
+# what was changed and how to build it again
+CHANGED_PACKAGES = {
+    "gtk4": ("built by Souldigger from this same source with AccessKit turned on (-Daccesskit=enabled), so "
+             "that screen readers can read the program. How: build-aux/windows/build-gtk-accesskit.sh, in "
+             "Souldigger's source code")
+}
 
 
 def run(arguments):
@@ -95,17 +103,48 @@ def find_libraries(package_path):
     return names
 
 
-def format_entry(package, info, prefix):
+def format_entry(package, info, prefix, changed=None):
 
+    if changed is None:
+        changed = CHANGED_PACKAGES
+
+    name = short_name(package, prefix)
     version = info.get("Version", "?")
     base = info.get("Base") or base_name(package, prefix)
-    return "\n".join((
-        f"{short_name(package, prefix)} {version}",
+    lines = [
+        f"{name} {version}",
         f"  License: {info.get('Licenses', '?')}",
         f"  Website: {info.get('URL', '?')}",
         f"  Source code: {SOURCES_URL}{base}-{version}.src.tar.zst",
         f"  Package: {PACKAGE_URL}{base}"
-    ))
+    ]
+
+    if name in changed:
+        lines.append(f"  Changed: {changed[name]}")
+
+    return "\n".join(lines)
+
+
+def get_source_url(environ=None, run_git=None):
+    """Where the source code of this very build is (GPL section 6): the commit on GitHub. GitHub Actions tells
+    it in GITHUB_SERVER_URL, GITHUB_REPOSITORY and GITHUB_SHA; elsewhere, git is asked. None if neither knows."""
+
+    if environ is None:
+        environ = os.environ
+
+    if run_git is None:
+        def run_git(arguments):
+            return run(["git", "-C", os.path.join(CURRENT_PATH, "..", "..")] + arguments)
+
+    commit = (environ.get("GITHUB_SHA") or run_git(["rev-parse", "HEAD"]) or "").strip().lower()
+
+    if len(commit) != 40 or any(character not in "0123456789abcdef" for character in commit):
+        return None
+
+    server = environ.get("GITHUB_SERVER_URL") or "https://github.com"
+    # The same repository as __website_url__ in pynicotine/__init__.py
+    repository = environ.get("GITHUB_REPOSITORY") or "kenjii91/nicotine-plus"
+    return f"{server}/{repository}/tree/{commit}"
 
 
 def main():
@@ -124,6 +163,8 @@ def main():
     if not is_addon:
         packages.update(msystem_prefix + name for name in ALWAYS_INCLUDED)
 
+    source_url = get_source_url()
+
     entries = []
 
     for package in sorted(packages):
@@ -132,7 +173,7 @@ def main():
         if not info.get("Version"):
             continue  # Not installed (one of ALWAYS_INCLUDED)
 
-        entries.append(format_entry(package, info, msystem_prefix))
+        entries.append(format_entry(package, info, msystem_prefix, changed={} if is_addon else None))
 
         # MSYS2 keeps some packages' license files in share/licenses/<name>
         source_folder = os.path.join(os.environ.get("MINGW_PREFIX", sys.prefix), "share", "licenses",
@@ -157,6 +198,9 @@ def main():
         "Settings › About › Third-party licenses.\n"
     )
 
+    if source_url:
+        header += f"\nThe source code of this build of Souldigger: {source_url}\n"
+
     if is_addon:
         header = (
             "Souldigger add-on: third-party libraries\n"
@@ -167,10 +211,18 @@ def main():
             "given.\n"
         )
 
+        if source_url:
+            header += f"\nHow this add-on is made, in the source code of Souldigger: {source_url}\n"
+
     with open(os.path.join(licenses_path, "THIRD-PARTY-NOTICES.txt"), "w", encoding="utf-8", newline="\r\n") as file:
         file.write(header + "\n" + "\n\n".join(entries) + "\n")
 
-    print(f"THIRD-PARTY-NOTICES.txt: {len(entries)} packages")
+    # Settings › About › Source code opens this address (pynicotine/sdlegal.py)
+    if source_url and not is_addon:
+        with open(os.path.join(licenses_path, SOURCE_CODE_FILE), "w", encoding="utf-8", newline="\r\n") as file:
+            file.write(source_url + "\n")
+
+    print(f"THIRD-PARTY-NOTICES.txt: {len(entries)} packages, source code: {source_url}")
     return 0
 
 

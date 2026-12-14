@@ -42,6 +42,7 @@ from pynicotine import sdaudio
 from pynicotine import sdautostart
 from pynicotine import sdsounds
 from pynicotine.sdlegal import get_copyright_lines
+from pynicotine.sdlegal import get_source_url
 from pynicotine.sdprivacy import DONATION_URL
 from pynicotine.utils import open_uri
 
@@ -1080,8 +1081,9 @@ class SouldiggerSettings:
             Row("button", _("Third-party licenses"),
                 _("Icons, flags, country data and the libraries that Souldigger carries, each with its license"),
                 button=_("Show"), callback=self.on_third_party),
+            # GPL section 6: the source code of this very version (its commit), when the build knows it
             Row("button", _("Source code"), SOURCE_URL.replace("https://", ""), button=_("Open on GitHub"),
-                callback=lambda *_args: open_uri(SOURCE_URL), link="web"),
+                callback=lambda *_args: open_uri(get_source_url(SOURCE_URL)), link="web"),
             Row("button", _("Original project: Nicotine+"), NICOTINE_URL.replace("https://", ""),
                 button=_("Open"), callback=lambda *_args: open_uri(NICOTINE_URL), link="web"),
             group(_("Support Soulseek")),
