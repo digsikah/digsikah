@@ -1223,7 +1223,10 @@ class Downloads(Transfers):
         transfer = self.transfers.get(username + virtual_path)
 
         if not folder_path:
-            folder_path = self.get_default_download_folder(username)
+            # D-565: a song picked on its own goes inside the folder it comes from. The folder was set here to the
+            # download folder, so the rule never applied (Víctor, PC 14-12)
+            folder_path = self.get_loose_file_folder(
+                Transfer(username=username, virtual_path=virtual_path, folder_path="", size=0))
 
         if transfer is not None and transfer.folder_path != folder_path and transfer.status == TransferStatus.FINISHED:
             # Only one user + virtual path transfer possible at a time, remove the old one

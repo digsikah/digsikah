@@ -2328,6 +2328,12 @@ class Transfers:
         self.select_transfers()
         action = config.sections["transfers"][f"{self.type}_doubleclick"]
 
+        if (SOULDIGGER_THEME_ENABLED and self.type == "download" and self.selected_transfers
+                and all(transfer.status == TransferStatus.FINISHED for transfer in self.selected_transfers)):
+            # 14-12 (Víctor, PC): a finished song opens, as in Windows (D-638 asks the first time with which
+            # program); Nicotine+'s «open its folder» stays for the rest. Settings has no option for it
+            action = 1
+
         if self.window.application.isolated_mode and action in {1, 2}:
             # External applications not available in isolated_mode mode
             return

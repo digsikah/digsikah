@@ -142,6 +142,14 @@ class DownloadsTest(TestCase):
 
         self.assertEqual(transfer.username, "newuser")
         self.assertEqual(transfer.virtual_path, "Hello\\Path\\File.mp3")
+        # Souldigger (D-565): a file on its own goes inside a folder named as the one it comes from
+        self.assertEqual(transfer.folder_path, os.path.join(config.data_folder_path, "Path"))
+
+        config.sections["transfers"]["sd_download_layout"] = "flat"
+        core.downloads.enqueue_download("newuser2", "Hello\\Path\\File.mp3", "")
+        transfer = list(core.downloads.transfers.values())[-1]
+        config.sections["transfers"]["sd_download_layout"] = "origin"
+
         self.assertEqual(transfer.folder_path, config.data_folder_path)
 
     def test_empty_basename(self):
