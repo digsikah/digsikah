@@ -16612,3 +16612,179 @@ msgid "Rescanning… %(num)s folder"
 msgid_plural "Rescanning… %(num)s folders"
 msgstr[0] "Berriro eskaneatzen… karpeta %(num)s"
 msgstr[1] "Berriro eskaneatzen… %(num)s karpeta"
+msgid "Why isn't it downloading?"
+msgstr "Zergatik ez da deskargatzen?"
+
+msgid "Nothing can download while you're not connected. Everything carries on when you connect."
+msgstr "Konexiorik gabe ez da ezer deskargatzen. Dena jarraituko du konektatzen zarenean."
+
+msgid "%s's queue is full"
+msgstr "%s erabiltzailearen ilara beteta dago"
+
+msgid "They don't accept more files from you right now. We'll ask again on our own at %s."
+msgstr "Oraingoz ez dizu fitxategi gehiago onartzen. Berriro eskatuko dugu guk geuk ordu honetan: %s."
+
+msgid "You're in %s's queue"
+msgstr "%s erabiltzailearen ilaran zaude"
+
+msgid "You're number %s. It starts when your turn comes; the order is decided by who shares, not by us."
+msgstr "%s. zenbakia zara. Zure txanda iristean hasiko da; ordena partekatzen duenak erabakitzen du, ez guk."
+
+msgid "They haven't told us your place yet. It starts when your turn comes."
+msgstr "Oraindik ez dizu esan zein postu duzun. Zure txanda iristean hasiko da."
+
+msgid "You have privileges, so you go ahead of most people."
+msgstr "Pribilegioak dituzu: gehienen aurretik zoaz."
+
+msgid "Asking %s"
+msgstr "%s erabiltzaileari galdetzen"
+
+msgid "We're asking them for the file. If they don't answer, we'll tell you why here."
+msgstr "Fitxategia eskatzen ari gatzaizkio. Erantzuten ez badu, hemen esango dizugu zergatik."
+
+msgid "It carries on by itself when they connect again. If you'd rather not wait, look for the same album from someone else."
+msgstr "Berez jarraituko du berriro konektatzen denean. Itxaron nahi ez baduzu, bilatu album bera beste erabiltzaile batengan."
+
+msgid "Their port may be closed, or they may have just left. We try again on our own every few minutes."
+msgstr "Agian ataka itxita du, edo oraintxe joan da. Minutu gutxiro saiatzen gara berriro guk geuk."
+
+msgid "%s is closing their program"
+msgstr "%s erabiltzailea programa ixten ari da"
+
+msgid "We try again on our own every few minutes."
+msgstr "Minutu gutxiro saiatzen gara berriro guk geuk."
+
+msgid "%s doesn't let you download"
+msgstr "%s erabiltzaileak ez dizu deskargatzen uzten"
+
+msgid "They have banned you, or they don't share with you. Waiting won't change it: look for another source."
+msgstr "Debekatu egin zaitu, edo ez du zurekin partekatzen. Itxaroteak ez du aldatuko: bilatu beste iturri bat."
+
+msgid "%s doesn't share this file any more"
+msgstr "%s erabiltzaileak jada ez du fitxategi hau partekatzen"
+
+msgid "They may have moved or deleted it, or it has a lock. Look for another source, or ask them in a message."
+msgstr "Agian lekuz aldatu edo ezabatu du, edo giltzarrapoa du. Bilatu beste iturri bat edo eskatu mezu batean."
+
+msgid "%s's program can't read the file"
+msgstr "%s erabiltzailearen programak ezin du fitxategia irakurri"
+
+msgid "The problem is on their computer. We try again on our own in a while."
+msgstr "Arazoa bere ordenagailuan dago. Pixka bat barru saiatuko gara berriro guk geuk."
+
+msgid "The file can't be saved on your computer"
+msgstr "Fitxategia ezin da zure ordenagailuan gorde"
+
+msgid "The disk may be full, or the downloads folder may be missing or read-only. Check it in Settings › Downloads. We try again on our own in a while."
+msgstr "Agian diskoa beteta dago, edo deskargen karpeta ez dago edo ezin da bertan idatzi. Begiratu Ezarpenak › Deskargak atalean. Pixka bat barru saiatuko gara berriro guk geuk."
+
+msgid "You share fewer files than your own minimum"
+msgstr "Zure gutxienekoa baino fitxategi gutxiago partekatzen dituzu"
+
+msgid "Your rule for sharing applies to you too. Share a folder, or lower the minimum in Settings › Shared folders, and try again."
+msgstr "Partekatzeko zure araua zuri ere aplikatzen zaizu. Partekatu karpeta bat edo jaitsi gutxienekoa Ezarpenak › Partekatutako karpetak atalean, eta saiatu berriro."
+
+msgid "You paused it"
+msgstr "Pausatu egin duzu"
+
+msgid "It waits until you resume it."
+msgstr "Berriro abiarazi arte itxarongo du."
+
+msgid "You stopped it"
+msgstr "Gelditu egin duzu"
+
+msgid "Try again to ask for it once more."
+msgstr "Saiatu berriro beste behin eskatzeko."
+
+msgid "Skipped as a junk file"
+msgstr "Zabor-fitxategia delako saltatua"
+
+msgid "It's one of the useless files that are skipped when you download a folder. Try again to download it anyway."
+msgstr "Karpeta bat deskargatzean saltatzen diren fitxategi alferrikakoetako bat da. Saiatu berriro hala ere deskargatzeko."
+
+msgid "%s said no"
+msgstr "%s erabiltzaileak ezetz esan du"
+
+msgid "Their program answered: “%s”."
+msgstr "Bere programak erantzun du: «%s»."
+
+msgid "Folders we don't recognize"
+msgstr "Ezagutzen ez ditugun karpetak"
+
+msgid "Folders without artist tags"
+msgstr "Artista-etiketarik gabeko karpetak"
+
+msgid "Folders with a confusing name"
+msgstr "Izen nahasgarria duten karpetak"
+
+msgid "The health of your collection"
+msgstr "Zure bildumaren osasuna"
+
+msgid "Not recognized"
+msgstr "Ezagutu gabeak"
+
+msgid "Without artist tags, and the name isn't “Artist - Album”. They don't count for your tastes."
+msgstr "Artista-etiketarik gabe, eta izena ez da «Artista - Albuma». Ez dira zure gustuetarako kontuan hartzen."
+
+msgid "No artist tags"
+msgstr "Artista-etiketarik gabe"
+
+msgid "The files have no artist or album artist tags"
+msgstr "Fitxategiek ez dute ez artista-etiketarik ez albumeko artista-etiketarik"
+
+msgid "Confusing names"
+msgstr "Izen nahasgarriak"
+
+msgid "“New folder”, “Untitled (2)”, “01”: nobody can tell what's inside"
+msgstr "«Karpeta berria», «Izengabea (2)», «01»: inork ez daki zer dagoen barruan"
+
+msgid "Hide until something changes"
+msgstr "Ezkutatu zerbait aldatu arte"
+
+msgid "%(num)s of your %(total)s music folders don't count for your tastes in Discover and your profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, fixes it."
+msgstr "Zure %(total)s musika-karpetetatik %(num)s ez dira zure gustuetarako kontuan hartzen Aurkitu atalean eta zure profilean: ez dakigu zein artistarenak diren. Etiketak jarriz edo «Artista - Albuma» izena emanez konpontzen da."
+
+msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
+msgstr "Zure musika-karpeta guztiak ezagutzen dira, baina batzuk argiagoak izan litezke arakatzen dituenarentzat."
+
+msgid "When it starts"
+msgstr "Noiz hasiko den"
+
+msgid "Switch source"
+msgstr "Aldatu iturria"
+
+msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
+msgstr "%(album)s. %(reason)sErabiltzaile hauek karpeta bera dute, %(num)s fitxategiekin eta kalitate berarekin edo hobearekin:"
+
+msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
+msgstr "Aldatzean, falta diren fitxategiak erabiltzaile berriari eskatzen zaizkio eta zerrendatik eta %s erabiltzailearen ilaratik kentzen dira. Ezer ez da berez aldatzen: zuk aukeratzen duzu."
+
+msgid "Do a full search"
+msgstr "Egin bilaketa osoa"
+
+msgid "Connect to look for other sources."
+msgstr "Konektatu beste iturri batzuk bilatzeko."
+
+msgid "Looking for the same album…"
+msgstr "Album bera bilatzen…"
+
+msgid "Nobody else has this folder right now"
+msgstr "Oraintxe bertan beste inork ez du karpeta hau"
+
+msgid "Try again later, or do a full search to look for other versions."
+msgstr "Saiatu berriro geroago, edo egin bilaketa osoa beste bertsio batzuk bilatzeko."
+
+msgid "Now (free slot)"
+msgstr "Orain (leku librea)"
+
+msgid "Queue: %s ahead"
+msgstr "Ilara: %s aurretik"
+
+msgid "Switch"
+msgstr "Aldatu"
+
+msgid "Put the same album together"
+msgstr "Bildu album bera"
+
+msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
+msgstr "Hainbat erabiltzaileren album bera errenkada bakar batean doa, lehenago nork emango dizun adierazita. Edizio desberdin bat, edo pista kopuru desberdina, aparte geratzen da"

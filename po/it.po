@@ -18991,3 +18991,179 @@ msgid "Rescanning… %(num)s folder"
 msgid_plural "Rescanning… %(num)s folders"
 msgstr[0] "Nuova scansione… %(num)s cartella"
 msgstr[1] "Nuova scansione… %(num)s cartelle"
+msgid "Why isn't it downloading?"
+msgstr "Perché non si scarica?"
+
+msgid "Nothing can download while you're not connected. Everything carries on when you connect."
+msgstr "Senza connessione non si scarica niente. Tutto riprende quando ti connetti."
+
+msgid "%s's queue is full"
+msgstr "La coda di %s è piena"
+
+msgid "They don't accept more files from you right now. We'll ask again on our own at %s."
+msgstr "Adesso non accetta altri file da te. Lo richiederemo da soli alle %s."
+
+msgid "You're in %s's queue"
+msgstr "Sei nella coda di %s"
+
+msgid "You're number %s. It starts when your turn comes; the order is decided by who shares, not by us."
+msgstr "Sei il numero %s. Partirà quando sarà il tuo turno; l'ordine lo decide chi condivide, non noi."
+
+msgid "They haven't told us your place yet. It starts when your turn comes."
+msgstr "Non ti ha ancora detto che posto occupi. Partirà quando sarà il tuo turno."
+
+msgid "You have privileges, so you go ahead of most people."
+msgstr "Hai dei privilegi: passi davanti alla maggior parte degli utenti."
+
+msgid "Asking %s"
+msgstr "Richiesta a %s"
+
+msgid "We're asking them for the file. If they don't answer, we'll tell you why here."
+msgstr "Gli stiamo chiedendo il file. Se non risponde, qui ti diremo perché."
+
+msgid "It carries on by itself when they connect again. If you'd rather not wait, look for the same album from someone else."
+msgstr "Riprenderà da solo quando si riconnette. Se non vuoi aspettare, cerca lo stesso album da un altro utente."
+
+msgid "Their port may be closed, or they may have just left. We try again on our own every few minutes."
+msgstr "Forse ha la porta chiusa, o è appena uscito. Riproviamo da soli ogni pochi minuti."
+
+msgid "%s is closing their program"
+msgstr "%s sta chiudendo il programma"
+
+msgid "We try again on our own every few minutes."
+msgstr "Riproviamo da soli ogni pochi minuti."
+
+msgid "%s doesn't let you download"
+msgstr "%s non ti lascia scaricare"
+
+msgid "They have banned you, or they don't share with you. Waiting won't change it: look for another source."
+msgstr "Ti ha bannato, o non condivide con te. Aspettare non cambierà niente: cerca un'altra fonte."
+
+msgid "%s doesn't share this file any more"
+msgstr "%s non condivide più questo file"
+
+msgid "They may have moved or deleted it, or it has a lock. Look for another source, or ask them in a message."
+msgstr "Forse l'ha spostato o cancellato, o ha il lucchetto. Cerca un'altra fonte o chiediglielo in un messaggio."
+
+msgid "%s's program can't read the file"
+msgstr "Il programma di %s non riesce a leggere il file"
+
+msgid "The problem is on their computer. We try again on our own in a while."
+msgstr "Il problema è sul suo computer. Riproviamo da soli tra un po'."
+
+msgid "The file can't be saved on your computer"
+msgstr "Il file non si può salvare sul tuo computer"
+
+msgid "The disk may be full, or the downloads folder may be missing or read-only. Check it in Settings › Downloads. We try again on our own in a while."
+msgstr "Forse il disco è pieno, o la cartella dei download non c'è o è di sola lettura. Controlla in Impostazioni › Download. Riproviamo da soli tra un po'."
+
+msgid "You share fewer files than your own minimum"
+msgstr "Condividi meno file del tuo stesso minimo"
+
+msgid "Your rule for sharing applies to you too. Share a folder, or lower the minimum in Settings › Shared folders, and try again."
+msgstr "La tua regola di condivisione vale anche per te. Condividi una cartella o abbassa il minimo in Impostazioni › Cartelle condivise, e riprova."
+
+msgid "You paused it"
+msgstr "L'hai messo in pausa"
+
+msgid "It waits until you resume it."
+msgstr "Aspetta finché non lo riprendi."
+
+msgid "You stopped it"
+msgstr "L'hai fermato"
+
+msgid "Try again to ask for it once more."
+msgstr "Riprova per richiederlo un'altra volta."
+
+msgid "Skipped as a junk file"
+msgstr "Saltato perché file inutile"
+
+msgid "It's one of the useless files that are skipped when you download a folder. Try again to download it anyway."
+msgstr "È uno dei file inutili che si saltano quando scarichi una cartella. Riprova per scaricarlo comunque."
+
+msgid "%s said no"
+msgstr "%s ha detto di no"
+
+msgid "Their program answered: “%s”."
+msgstr "Il suo programma ha risposto: «%s»."
+
+msgid "Folders we don't recognize"
+msgstr "Cartelle che non riconosciamo"
+
+msgid "Folders without artist tags"
+msgstr "Cartelle senza tag dell'artista"
+
+msgid "Folders with a confusing name"
+msgstr "Cartelle con un nome confuso"
+
+msgid "The health of your collection"
+msgstr "La salute della tua collezione"
+
+msgid "Not recognized"
+msgstr "Non riconosciute"
+
+msgid "Without artist tags, and the name isn't “Artist - Album”. They don't count for your tastes."
+msgstr "Senza tag dell'artista, e il nome non è «Artista - Album». Non contano per i tuoi gusti."
+
+msgid "No artist tags"
+msgstr "Senza tag dell'artista"
+
+msgid "The files have no artist or album artist tags"
+msgstr "I file non hanno il tag dell'artista né quello dell'artista dell'album"
+
+msgid "Confusing names"
+msgstr "Nomi confusi"
+
+msgid "“New folder”, “Untitled (2)”, “01”: nobody can tell what's inside"
+msgstr "«Nuova cartella», «Senza titolo (2)», «01»: nessuno sa cosa c'è dentro"
+
+msgid "Hide until something changes"
+msgstr "Nascondi finché non cambia qualcosa"
+
+msgid "%(num)s of your %(total)s music folders don't count for your tastes in Discover and your profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, fixes it."
+msgstr "%(num)s delle tue %(total)s cartelle di musica non contano per i tuoi gusti in Scopri e nel tuo profilo: non sappiamo di quale artista siano. Si risolve aggiungendo i tag o chiamandole «Artista - Album»."
+
+msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
+msgstr "Tutte le tue cartelle di musica sono riconosciute, ma alcune potrebbero essere più chiare per chi le sfoglia."
+
+msgid "When it starts"
+msgstr "Quando parte"
+
+msgid "Switch source"
+msgstr "Cambia fonte"
+
+msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
+msgstr "%(album)s. %(reason)sQuesti utenti hanno la stessa cartella, con i %(num)s file e la stessa qualità o migliore:"
+
+msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
+msgstr "Quando cambi, i file che mancano vengono chiesti al nuovo utente e tolti dalla lista e dalla coda di %s. Niente cambia da solo: scegli tu."
+
+msgid "Do a full search"
+msgstr "Fai una ricerca completa"
+
+msgid "Connect to look for other sources."
+msgstr "Connettiti per cercare altre fonti."
+
+msgid "Looking for the same album…"
+msgstr "Ricerca dello stesso album…"
+
+msgid "Nobody else has this folder right now"
+msgstr "In questo momento nessun altro ha questa cartella"
+
+msgid "Try again later, or do a full search to look for other versions."
+msgstr "Riprova più tardi, o fai una ricerca completa per cercare altre versioni."
+
+msgid "Now (free slot)"
+msgstr "Adesso (posto libero)"
+
+msgid "Queue: %s ahead"
+msgstr "Coda: %s davanti"
+
+msgid "Switch"
+msgstr "Cambia"
+
+msgid "Put the same album together"
+msgstr "Raggruppa lo stesso album"
+
+msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
+msgstr "Lo stesso album di più utenti va in una sola riga, con chi te lo dà prima. Un'edizione diversa, o un numero di tracce diverso, resta a parte"

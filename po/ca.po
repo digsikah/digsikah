@@ -18168,3 +18168,179 @@ msgid "Rescanning… %(num)s folder"
 msgid_plural "Rescanning… %(num)s folders"
 msgstr[0] "Reescanejant… %(num)s carpeta"
 msgstr[1] "Reescanejant… %(num)s carpetes"
+msgid "Why isn't it downloading?"
+msgstr "Per què no baixa?"
+
+msgid "Nothing can download while you're not connected. Everything carries on when you connect."
+msgstr "Sense connexió no baixa res. Tot continua quan et connectis."
+
+msgid "%s's queue is full"
+msgstr "La cua de %s és plena"
+
+msgid "They don't accept more files from you right now. We'll ask again on our own at %s."
+msgstr "Ara no t'accepta més fitxers. Ho tornarem a demanar sols a les %s."
+
+msgid "You're in %s's queue"
+msgstr "Ets a la cua de %s"
+
+msgid "You're number %s. It starts when your turn comes; the order is decided by who shares, not by us."
+msgstr "Ets el número %s. Començarà quan et toqui; l'ordre el decideix qui comparteix, no nosaltres."
+
+msgid "They haven't told us your place yet. It starts when your turn comes."
+msgstr "Encara no t'ha dit quin lloc ocupes. Començarà quan et toqui."
+
+msgid "You have privileges, so you go ahead of most people."
+msgstr "Tens privilegis: passes davant de la majoria."
+
+msgid "Asking %s"
+msgstr "Preguntant a %s"
+
+msgid "We're asking them for the file. If they don't answer, we'll tell you why here."
+msgstr "Li estem demanant el fitxer. Si no respon, aquí et direm per què."
+
+msgid "It carries on by itself when they connect again. If you'd rather not wait, look for the same album from someone else."
+msgstr "Continuarà sol quan es torni a connectar. Si no vols esperar, busca el mateix àlbum d'un altre usuari."
+
+msgid "Their port may be closed, or they may have just left. We try again on our own every few minutes."
+msgstr "Potser té el port tancat, o acaba de marxar. Ho tornem a provar sols cada pocs minuts."
+
+msgid "%s is closing their program"
+msgstr "%s està tancant el programa"
+
+msgid "We try again on our own every few minutes."
+msgstr "Ho tornem a provar sols cada pocs minuts."
+
+msgid "%s doesn't let you download"
+msgstr "%s no et deixa baixar"
+
+msgid "They have banned you, or they don't share with you. Waiting won't change it: look for another source."
+msgstr "T'ha vetat, o no comparteix amb tu. Esperar no ho canviarà: busca una altra font."
+
+msgid "%s doesn't share this file any more"
+msgstr "%s ja no comparteix aquest fitxer"
+
+msgid "They may have moved or deleted it, or it has a lock. Look for another source, or ask them in a message."
+msgstr "Potser l'ha mogut o esborrat, o té candau. Busca una altra font o demana-l'hi en un missatge."
+
+msgid "%s's program can't read the file"
+msgstr "El programa de %s no pot llegir el fitxer"
+
+msgid "The problem is on their computer. We try again on our own in a while."
+msgstr "El problema és al seu ordinador. Ho tornem a provar sols d'aquí a una estona."
+
+msgid "The file can't be saved on your computer"
+msgstr "El fitxer no es pot desar al teu ordinador"
+
+msgid "The disk may be full, or the downloads folder may be missing or read-only. Check it in Settings › Downloads. We try again on our own in a while."
+msgstr "Potser el disc és ple, o la carpeta de baixades no hi és o no s'hi pot escriure. Mira-ho a Configuració › Baixades. Ho tornem a provar sols d'aquí a una estona."
+
+msgid "You share fewer files than your own minimum"
+msgstr "Comparteixes menys fitxers que el teu propi mínim"
+
+msgid "Your rule for sharing applies to you too. Share a folder, or lower the minimum in Settings › Shared folders, and try again."
+msgstr "La teva norma per compartir també t'afecta a tu. Comparteix una carpeta o baixa el mínim a Configuració › Carpetes compartides, i torna-ho a provar."
+
+msgid "You paused it"
+msgstr "L'has posat en pausa"
+
+msgid "It waits until you resume it."
+msgstr "Espera fins que la reprenguis."
+
+msgid "You stopped it"
+msgstr "L'has aturat"
+
+msgid "Try again to ask for it once more."
+msgstr "Torna a provar per demanar-lo un altre cop."
+
+msgid "Skipped as a junk file"
+msgstr "Saltat per ser un fitxer brossa"
+
+msgid "It's one of the useless files that are skipped when you download a folder. Try again to download it anyway."
+msgstr "És un dels fitxers inútils que se salten quan baixes una carpeta. Torna a provar per baixar-lo igualment."
+
+msgid "%s said no"
+msgstr "%s ha dit que no"
+
+msgid "Their program answered: “%s”."
+msgstr "El seu programa ha respost: «%s»."
+
+msgid "Folders we don't recognize"
+msgstr "Carpetes que no reconeixem"
+
+msgid "Folders without artist tags"
+msgstr "Carpetes sense etiquetes d'artista"
+
+msgid "Folders with a confusing name"
+msgstr "Carpetes amb un nom confús"
+
+msgid "The health of your collection"
+msgstr "La salut de la teva col·lecció"
+
+msgid "Not recognized"
+msgstr "No reconegudes"
+
+msgid "Without artist tags, and the name isn't “Artist - Album”. They don't count for your tastes."
+msgstr "Sense etiquetes d'artista, i el nom no és «Artista - Àlbum». No compten per als teus gustos."
+
+msgid "No artist tags"
+msgstr "Sense etiquetes d'artista"
+
+msgid "The files have no artist or album artist tags"
+msgstr "Els fitxers no tenen l'etiqueta d'artista ni la d'artista de l'àlbum"
+
+msgid "Confusing names"
+msgstr "Noms confusos"
+
+msgid "“New folder”, “Untitled (2)”, “01”: nobody can tell what's inside"
+msgstr "«Nova carpeta», «Sense títol (2)», «01»: ningú no sap què hi ha a dins"
+
+msgid "Hide until something changes"
+msgstr "Amaga-ho fins que canviï alguna cosa"
+
+msgid "%(num)s of your %(total)s music folders don't count for your tastes in Discover and your profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, fixes it."
+msgstr "%(num)s de les teves %(total)s carpetes de música no compten per als teus gustos a Descobreix i al teu perfil: no sabem de quin artista són. S'arregla posant-hi etiquetes o anomenant-les «Artista - Àlbum»."
+
+msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
+msgstr "Totes les teves carpetes de música es reconeixen, però algunes podrien ser més clares per a qui les miri."
+
+msgid "When it starts"
+msgstr "Quan baixarà"
+
+msgid "Switch source"
+msgstr "Canvia de font"
+
+msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
+msgstr "%(album)s. %(reason)sAquests usuaris tenen la mateixa carpeta, amb els %(num)s fitxers i la mateixa qualitat o millor:"
+
+msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
+msgstr "En canviar, els fitxers que falten es demanen al nou usuari i es treuen de la llista i de la cua de %s. Res no canvia sol: tries tu."
+
+msgid "Do a full search"
+msgstr "Fes una cerca sencera"
+
+msgid "Connect to look for other sources."
+msgstr "Connecta't per buscar altres fonts."
+
+msgid "Looking for the same album…"
+msgstr "Buscant el mateix àlbum…"
+
+msgid "Nobody else has this folder right now"
+msgstr "Ara mateix ningú més no té aquesta carpeta"
+
+msgid "Try again later, or do a full search to look for other versions."
+msgstr "Torna-ho a provar més tard, o fes una cerca sencera per buscar altres versions."
+
+msgid "Now (free slot)"
+msgstr "Ara (lloc lliure)"
+
+msgid "Queue: %s ahead"
+msgstr "Cua: %s davant"
+
+msgid "Switch"
+msgstr "Canvia-hi"
+
+msgid "Put the same album together"
+msgstr "Ajunta el mateix àlbum"
+
+msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
+msgstr "El mateix àlbum de diversos usuaris va en una sola fila, amb qui te'l dona abans. Una edició diferent, o un nombre de pistes diferent, queda a part"

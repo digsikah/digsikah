@@ -297,6 +297,7 @@ class Config:
                 "chat_requests": [],
                 "room_joins": "followed",
                 "myshares_tree": "folded",
+                "collection_health_hidden": "",  # D-555: the counts when the card was closed with ✕
                 "myshares_show_tree": True,  # D-379: the folder tree next to the folders and files
                 "myshares_expanded": [],
                 "tab_order": ["transfers", "chat", "search", "users", "myshares"],
@@ -435,6 +436,7 @@ class Config:
                 "defilter": [],
                 "sd_quick_filters": [],  # Souldigger (D-060): «Save as Quick Filter»
                 "sd_mark_owned": True,  # Souldigger (D-061): «You have it» and «Better quality» in the results
+                "sd_group_same_album": True,  # Souldigger (D-593): the same album from several users in one row
                 "filtercc": [],
                 "filterin": [],
                 "filterout": [],

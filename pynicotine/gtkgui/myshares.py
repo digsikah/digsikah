@@ -215,6 +215,9 @@ class MyShares:
         self._subfolder_cache = {}
         self._match_cache = {}
         self.locked_only = False      # D-551 (5): the flat list of everything with a lock
+        self.health_view = None       # D-555: "untagged", "unrecognized" or "confusing": those folders, in one list
+        self.health = None
+        self.health_buttons = {}
         self.root_paths = []
         self.preview_as = None        # None: your own view; "": anyone; or a username
         self.preview_people = []
@@ -370,7 +373,10 @@ class MyShares:
 
         # No shared folders yet: an empty page with «Add Folder» instead of two empty cards (D-332)
         self.files_stack = Gtk.Stack(vexpand=True)
-        self.files_stack.add_named(self._build_files_view(), "files")
+        files_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        files_page.append(self._build_health_banner())
+        files_page.append(self._build_files_view())
+        self.files_stack.add_named(files_page, "files")
         add_button = Gtk.Button(child=self._icon_and_label("sd-folder-add-symbolic", _("Add folder")))
         add_button.add_css_class("suggested-action")
         add_button.connect("clicked", self.on_add_folder)
@@ -443,6 +449,7 @@ class MyShares:
         self.refresh_files()
         self.refresh_access()
         self.refresh_requests()
+        self.update_health()
 
     def _shares_ready(self, successful):
 
@@ -1265,6 +1272,10 @@ class MyShares:
             self.locked_button.set_active(False)
             return
 
+        if self.health_view is not None:
+            self.set_health_view(None)
+            return
+
         self.refresh_files()
 
     def open_folder(self, folder_path):
@@ -1272,6 +1283,9 @@ class MyShares:
 
         if self.locked_only:
             self.locked_button.set_active(False)
+
+        if self.health_view is not None:
+            self.set_health_view(None, refresh=False)
 
         root_path = self._get_root_path(folder_path)
 
@@ -1518,6 +1532,10 @@ class MyShares:
             self.file_rows = self._get_locked_rows(database)
             self._populate_locked_crumb()
 
+        elif self.health_view is not None:
+            self.file_rows = self._get_health_rows(database)
+            self._populate_locked_crumb(self.HEALTH_TITLES[self.health_view]())
+
         self._update_locked_chip(database)
 
         # D-551 (3): «Origin» only says something for what you downloaded with Souldigger; when nothing in the
@@ -1591,7 +1609,7 @@ class MyShares:
         # D-553 (2): no chip with a 0
         self.locked_button.set_visible(bool(num_locked) or self.locked_only)
 
-    def _populate_locked_crumb(self):
+    def _populate_locked_crumb(self, title=None):
 
         child = self.crumb_box.get_first_child()
 
@@ -1600,7 +1618,7 @@ class MyShares:
             self.crumb_box.remove(child)
             child = next_child
 
-        label = Gtk.Label(label=_("Everything with a lock"), valign=Gtk.Align.CENTER)
+        label = Gtk.Label(label=title or _("Everything with a lock"), valign=Gtk.Align.CENTER)
         label.add_css_class("sd-crumb-current")
         label.add_css_class("sd-crumb")
         self.crumb_box.append(label)
@@ -1608,8 +1626,168 @@ class MyShares:
     def on_locked_toggled(self, button):
 
         self.locked_only = button.get_active()
+
+        if self.locked_only and self.health_view is not None:
+            self.set_health_view(None, refresh=False)
+
         self.file_selection.unselect_all()
         self.refresh_files()
+
+    # The health of your collection (D-555) #
+
+    HEALTH_KINDS = ("unrecognized", "untagged", "confusing")
+    HEALTH_TITLES = {
+        "unrecognized": lambda: _("Folders we don't recognize"),
+        "untagged": lambda: _("Folders without artist tags"),
+        "confusing": lambda: _("Folders with a confusing name")
+    }
+
+    def _build_health_banner(self):
+        """A card that only shows when some music folders can't be recognized: they don't count for your tastes
+        in Discover and your profile (D-550). Each chip opens those folders in one list, as «With a lock»."""
+
+        self.health_banner = Gtk.Box(spacing=12, visible=False)
+        self.health_banner.add_css_class("sd-own-minimum")
+        self.health_banner.add_css_class("sd-health")
+
+        icon = Gtk.Image(icon_name="dialog-information-symbolic", valign=Gtk.Align.START)
+        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True, valign=Gtk.Align.CENTER)
+        title = Gtk.Label(label=_("The health of your collection"), xalign=0, wrap=True)
+        title.add_css_class("sd-banner-title")
+        self.health_text = Gtk.Label(xalign=0, wrap=True)
+        chips = Gtk.Box(spacing=8)
+
+        for kind, label_text, tooltip in (
+            ("unrecognized", _("Not recognized"),
+             _("Without artist tags, and the name isn't “Artist - Album”. They don't count for your tastes.")),
+            ("untagged", _("No artist tags"), _("The files have no artist or album artist tags")),
+            ("confusing", _("Confusing names"), _("“New folder”, “Untitled (2)”, “01”: nobody can tell what's inside"))
+        ):
+            content = Gtk.Box(spacing=6)
+            content.append(Gtk.Label(label=label_text))
+            count_label = Gtk.Label()
+            count_label.add_css_class("sd-t2")
+            content.append(count_label)
+            button = Gtk.ToggleButton(child=content, tooltip_text=tooltip, valign=Gtk.Align.CENTER)
+            button.add_css_class("sd-chip")
+            button.connect("toggled", self.on_health_toggled, kind)
+            self.health_buttons[kind] = (button, count_label)
+            chips.append(button)
+
+        text_box.append(title)
+        text_box.append(self.health_text)
+        text_box.append(chips)
+
+        close_button = Gtk.Button(icon_name="sd-dismiss-symbolic", valign=Gtk.Align.START,
+                                  tooltip_text=_("Hide until something changes"))
+        close_button.add_css_class("flat")
+        sdkeyboard.set_name(close_button, _("Hide until something changes"))
+        close_button.connect("clicked", self.on_health_hidden)
+
+        for widget in (icon, text_box, close_button):
+            self.health_banner.append(widget)
+
+        return self.health_banner
+
+    def _health_signature(self):
+        return "/".join(str(len(self.health[kind])) for kind in self.HEALTH_KINDS) if self.health else ""
+
+    def update_health(self, *_args):
+
+        from pynicotine.gtkgui.sdprofile import get_collection_health  # pylint: disable=import-outside-toplevel
+
+        if GTK_API_VERSION < 4:
+            return
+
+        self.health = get_collection_health(on_read=self.update_health)
+
+        if self.health is None:
+            # Still reading the tags, or nothing shared: nothing to say yet
+            self.health_banner.set_visible(self.health_view is not None)
+            return
+
+        counts = {kind: len(self.health[kind]) for kind in self.HEALTH_KINDS}
+
+        for kind, (button, count_label) in self.health_buttons.items():
+            count_label.set_text(humanize(counts[kind]))
+            # D-553 (2): no chip with a 0
+            button.set_visible(bool(counts[kind]) or self.health_view == kind)
+
+        if counts["unrecognized"]:
+            text = _("%(num)s of your %(total)s music folders don't count for your tastes in Discover and your "
+                     "profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, "
+                     "fixes it.") % {"num": humanize(counts["unrecognized"]), "total": humanize(self.health["total"])}
+        else:
+            text = _("All your music folders are recognized, but some could be clearer for whoever browses them.")
+
+        self.health_text.set_text(text)
+        hidden = config.sections["souldigger"].get("collection_health_hidden", "")
+        has_problems = any(counts.values())
+        self.health_banner.set_visible(
+            self.health_view is not None or (has_problems and hidden != self._health_signature()))
+
+    def on_health_hidden(self, *_args):
+
+        config.sections["souldigger"]["collection_health_hidden"] = self._health_signature()
+        self.set_health_view(None)
+        self.health_banner.set_visible(False)
+
+    def on_health_toggled(self, button, kind):
+
+        if self._updating_health_buttons:
+            return
+
+        self.set_health_view(kind if button.get_active() else None)
+
+    _updating_health_buttons = False
+
+    def set_health_view(self, kind, refresh=True):
+
+        self.health_view = kind
+        self._updating_health_buttons = True
+
+        try:
+            for button_kind, (button, _count_label) in self.health_buttons.items():
+                button.set_active(button_kind == kind)
+
+            if kind is not None and self.locked_only:
+                self.locked_only = False
+                self.locked_button.set_active(False)
+        finally:
+            self._updating_health_buttons = False
+
+        if refresh:
+            self.file_selection.unselect_all()
+            self.refresh_files()
+
+    def _get_health_rows(self, database):
+        """D-555: the folders of one kind, with where they are, in one list."""
+
+        rows = []
+
+        if not self.health:
+            return rows
+
+        for path in self.health.get(self.health_view, []):
+            root_path = self._get_root_path(path)
+
+            if root_path is None or not os.path.isdir(encode_path(path, prefix=False)):
+                continue
+
+            mode, who = self._describe_who(path, database) if database is not None else (PathMode.PUBLIC, "")
+            rows.append({
+                "path": path,
+                "name": os.path.relpath(path, os.path.dirname(root_path.rstrip(os.sep))),
+                "is_folder": True,
+                "size": None,
+                "mode": mode,
+                "who": who,
+                "locked_look": mode != PathMode.PUBLIC,
+                "origin": "—",
+                "note": database.get_public_note(path) if database is not None else None
+            })
+
+        return rows
 
     @staticmethod
     def _get_folder_sizes(folder_path):
