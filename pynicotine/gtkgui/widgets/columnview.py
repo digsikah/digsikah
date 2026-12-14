@@ -527,7 +527,14 @@ class ColumnTreeView:
             # last columns out of the window. The lines between titles are dragged with _add_resize_grips()
             column.set_resizable(False)
 
-            if column_type != "icon":
+            # D-656 (Víctor, 14-12): Size always holds the same short text («999,9 MB»), so it has a fixed width;
+            # dragging its line moved its figures with it and it felt glued to Quality
+            is_fixed_size = (column_id == "size" and column_type == "number")
+
+            if is_fixed_size and isinstance(self._default_widths.get(column_id), int):
+                column.set_fixed_width(self._default_widths[column_id])
+
+            if column_type != "icon" and not is_fixed_size:
                 self._resizable_column_ids.add(column_id)
             column.set_expand(bool(column_data.get("expand_column")))
             column.set_visible(bool(properties.get("visible", column_data.get("default_visible", True))))
