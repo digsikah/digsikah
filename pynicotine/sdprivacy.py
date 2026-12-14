@@ -367,7 +367,11 @@ def get_data_items():
         ("logs", log_paths, True),
         ("incomplete", [incomplete_path], False)
     ):
-        paths = sorted({path for path in paths if path and os.path.exists(path)})
+        paths = sorted({os.path.normpath(path) for path in paths if path and os.path.exists(path)})
+        # A folder inside another one of the list is already in it (portable\data and portable\data\config):
+        # shown once, and counted once
+        paths = [path for path in paths
+                 if not any(other != path and os.path.commonpath((other, path)) == other for other in paths)]
         items.append((item_id, paths, sum(_folder_size(path) for path in paths), checked))
 
     return items

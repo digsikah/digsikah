@@ -1290,7 +1290,19 @@ popover.sd-tour-popover > contents { padding: 16px 16px 12px 16px; }
    Els títols de cada punt hi queden a Body Strong (14 semibold); el títol de pàgina i els de secció, com eren */
 .sd-help-page { font-size: var(--sd-fs-body); }
 .sd-help-key { font-family: monospace; color: var(--sd-t00); }
-textview.sd-report-text { border: 1px solid var(--sd-l1); border-radius: 4px; }
+/* «What happened?» looks like a text field (it was a faint line, almost an empty area): the frame of an entry,
+   on the scrolled window around it, with the accent line at the bottom while you type */
+scrolledwindow.sd-report-field {
+    border-radius: 4px;
+    background-color: var(--sd-ctl);
+    box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -1px var(--sd-input-stroke);
+}
+scrolledwindow.sd-report-field:hover { background-color: var(--sd-ctl-hover); }
+scrolledwindow.sd-report-field:focus-within {
+    background-color: var(--sd-input-active);
+    box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-accent);
+}
+textview.sd-report-text, textview.sd-report-text > text { background-color: transparent; }
 
 /* Fila de pestanyes de Cerca a dalt de tot (D-295): l'estrella de Desitjos amb l'accent, «+» al final */
 notebook.sd-search-tabs > header > tabs > tab image { color: var(--sd-accent); -gtk-icon-size: 12px; }
@@ -1375,6 +1387,12 @@ button.sd-chat-header-link { padding: 0 4px; margin-left: -4px; min-height: 0; b
 button.sd-chat-header-link:hover { background-color: var(--sd-hover); }
 button.sd-chat-header-link:hover .sd-chat-header-name { text-decoration: underline; }
 .sd-chat-header-info { font-size: var(--sd-fs-list); color: var(--sd-t2); }
+/* Name and status of a conversation, two lines in the 48 px header (D-625): with the line height of Segoe UI on
+   Windows they filled it and the name touched the top. Lines at 90 % of the
+   font's own (GTK multiplies the font's line height, not its size; 1.2 made them taller): more air above and below */
+.sd-chat-header-person .sd-chat-header-name { line-height: 0.9; }
+.sd-chat-header-person .sd-chat-header-info { line-height: 0.9; }
+.sd-chat-header-person button.sd-chat-header-link { padding-top: 0; padding-bottom: 0; margin-top: 0; margin-bottom: 0; }
 .sd-chat-card textview, .sd-chat-card textview > text { background-color: transparent; font-size: var(--sd-fs-list); }
 /* Barra d'escriure (W-Xat; Víctor 14-12): 📎 🙂 DINS el camp, al començament, i ➤ d'accent fora. El camp és la
    caixa que ho envolta tot, amb la línia d'accent quan hi escrius; el text de dins no porta fons ni vora */

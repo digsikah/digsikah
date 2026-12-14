@@ -4,6 +4,7 @@
 """Souldigger: «Delete My Data» and «Report an Error» (D-271, D-273; mockup W-Dades)."""
 
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
@@ -52,15 +53,19 @@ class DeleteDataDialog(Dialog):
 
         for item_id, paths, size, checked in get_data_items():
             title, subtitle = titles[item_id]
-            details = [" · ".join(paths) if paths else _("Nothing here"), human_size(size)]
-
-            if subtitle:
-                details.insert(0, subtitle)
+            details = [subtitle] if subtitle else []
+            details.append(human_size(size) if paths else _("Nothing here") + " · " + human_size(size))
 
             check = Gtk.CheckButton(active=checked and bool(paths), sensitive=bool(paths), valign=Gtk.Align.START)
-            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
             text.append(_label(title, "sd-wizard-field-title"))
             text.append(_label(" · ".join(details), "dim-label"))
+
+            # Each folder on a line of its own, cut in the middle if it doesn't fit (the whole path in the tooltip):
+            # a long path wrapped badly, with a line that ended in «C:»
+            for path in paths:
+                text.append(_label(path, "dim-label", wrap=False, ellipsize=Pango.EllipsizeMode.MIDDLE,
+                                   tooltip_text=path, width_chars=20, max_width_chars=60))
             row = Gtk.Box(spacing=12)
             row.append(check)
             row.append(text)
@@ -132,6 +137,7 @@ class ReportErrorDialog(Dialog):
         add_css_class(self.description_view, "sd-report-text")
         description_scrolled = Gtk.ScrolledWindow(child=self.description_view, min_content_height=64,
                                                   hscrollbar_policy=Gtk.PolicyType.NEVER)
+        add_css_class(description_scrolled, "sd-report-field")
         box.append(description_scrolled)
         self.description_view.get_buffer().connect("changed", self.update_preview)
 

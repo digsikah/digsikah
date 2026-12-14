@@ -21,6 +21,7 @@ from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.filechooser import FileChooser
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import humanize
 
 
@@ -76,8 +77,20 @@ class ImportDialog(Dialog):
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_bottom=16,
                           margin_start=24, margin_end=24)
-        self.steps_label = _label("", "dim-label", wrap=False)
-        content.append(self.steps_label)
+        # The steps: the one you are on in semibold and the main text colour, the others grey (it showed
+        # «[Where from] › What you import › Done», with the brackets)
+        self.steps_box = Gtk.Box(spacing=6)
+        self.step_labels = []
+
+        for index, name in enumerate((_("Where from"), _("What you import"), _("Done"))):
+            if index:
+                self.steps_box.append(_label("›", "dim-label", wrap=False))
+
+            step_label = _label(name, None, wrap=False)
+            self.step_labels.append(step_label)
+            self.steps_box.append(step_label)
+
+        content.append(self.steps_box)
 
         self.stack = Gtk.Stack(vexpand=True, transition_type=Gtk.StackTransitionType.CROSSFADE)
         self.stack.add_named(self._create_source_page(), "source")
@@ -474,9 +487,11 @@ class ImportDialog(Dialog):
 
         self.stack.set_visible_child_name(page_name)
         step = {"source": 1, "items": 2, "done": 3}[page_name]
-        self.steps_label.set_label(" › ".join(
-            f"[{name}]" if index == step else name
-            for index, name in enumerate((_("Where from"), _("What you import"), _("Done")), start=1)))
+        for index, step_label in enumerate(self.step_labels, start=1):
+            is_current = (index == step)
+            (add_css_class if is_current else remove_css_class)(step_label, "sd-strong")
+            (add_css_class if is_current else remove_css_class)(step_label, "sd-t00")
+            (remove_css_class if is_current else add_css_class)(step_label, "dim-label")
 
         self.cancel_button.set_visible(page_name != "done")
         self.back_button.set_visible(page_name == "items")

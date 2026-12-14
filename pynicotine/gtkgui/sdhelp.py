@@ -673,7 +673,8 @@ class HelpDialog:
         open_uri(DISCUSSIONS_URL)
 
     def on_report_error(self, *_args):
-        self.close()
+        # The dialog opens over the Help, which stays where it was (closing it first left the dialog over the
+        # section you were in before)
         self.application.show_report_error()
 
     def on_tour(self, *_args):
