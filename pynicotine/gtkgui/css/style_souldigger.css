@@ -1351,12 +1351,12 @@ button.sd-chat-new-room {
 }
 /* D-546: a room's header as tall as a conversation's (two lines with the picture), so nothing jumps between
    Messages and Rooms, and its bottom border is the line of the whole screen */
-.sd-chat-header { min-height: 41px; padding: 10px 16px; box-shadow: inset 0 -1px var(--sd-l1); }
+/* D-625: every box header is 48 px, and its line is the pixel under them (min-height counts it) */
+.sd-chat-header { min-height: 49px; padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
 .sd-header-line { min-height: 1px; background-color: var(--sd-l1); }
 /* The header of a conversation has a picture and two lines: 10 px above and below, so the name doesn't touch the top of the card */
-.sd-chat-header.sd-chat-header-person { padding: 10px 16px; }
 .sd-chat-header-name { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
-button.sd-chat-header-link { padding: 0 4px; margin-left: -4px; min-height: 24px; background-color: transparent; box-shadow: none; }
+button.sd-chat-header-link { padding: 0 4px; margin-left: -4px; min-height: 0; background-color: transparent; box-shadow: none; }
 button.sd-chat-header-link:hover { background-color: var(--sd-hover); }
 button.sd-chat-header-link:hover .sd-chat-header-name { text-decoration: underline; }
 .sd-chat-header-info { font-size: var(--sd-fs-list); color: var(--sd-t2); }
@@ -1407,7 +1407,7 @@ image.sd-tree-lock { color: var(--sd-accent); -gtk-icon-size: 12px; }
 button.sd-link-button { color: var(--sd-t2); padding: 0 4px; min-height: 24px; }
 menubutton.sd-link-button > button { color: var(--sd-t2); padding: 0 4px; min-height: 24px; background: transparent; box-shadow: none; }
 label.sd-folder-name { font-weight: 600; }
-.sd-breadcrumb-bar { padding: 8px 12px; box-shadow: inset 0 -1px var(--sd-l2); }
+.sd-breadcrumb-bar { padding: 8px 12px; box-shadow: inset 0 -1px var(--sd-l1); }  /* D-625: the line of every box header */
 .sd-lock-bar { padding: 8px 12px; box-shadow: inset 0 1px var(--sd-l2); }
 
 /* Navega (W-Navega, D-302) */
@@ -2496,7 +2496,7 @@ box.sd-search-home image.sd-search-home-star {
 
 /* D-546: the header of the list ends on the conversation's line (sdlayout.add_header_line), and the field
    keeps 12 px under it */
-.sd-chat-title-row { margin: 4px 12px 0 12px; }  /* D-624: at 12 px, as the search field and the filters below */
+.sd-chat-title-row { margin: 4px 12px 0 12px; min-height: 32px; }  /* D-624: at 12 px, as the search field and the filters below */
 .sd-chat-sidebar .sd-chat-search-row { margin-top: 12px; }
 .sd-chat-title-row button.sd-chat-new-message { margin: 0; }
 label.sd-chat-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }

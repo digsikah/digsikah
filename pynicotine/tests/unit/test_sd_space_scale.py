@@ -38,7 +38,7 @@ BUBBLES = {
 
 # Still off the scale; take them out of here when they are put right (no new ones)
 PENDING = {
-    ".sd-chat-header", ".sd-chat-header.sd-chat-header-person", ".sd-room-tabs", ".sd-copied-toast > contents",
+    ".sd-room-tabs", ".sd-copied-toast > contents",
     "button.sd-activity-item", "button.sd-users-news-item", "button.sd-me-item", "button.sd-chat-intro-link",
     "popover.sd-teaching-tip > contents"
 }

@@ -1250,7 +1250,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                                 self.search_entry.set_margin_bottom):
             margin_function(0)
 
-        search_box = Gtk.Overlay(child=self.search_entry, margin_start=8, margin_end=8, margin_top=8)
+        # D-625: the field sits in the 48 px header of the box (8 + 32 + 8); 12 px at the sides, as every list box
+        search_box = Gtk.Overlay(child=self.search_entry, margin_start=12, margin_end=12, margin_top=8)
         search_hint = Gtk.Label(label=_("Ctrl+F"), halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=12,
                                 can_target=False)
         add_css_class(search_hint, "sd-shortcut-hint")
@@ -1266,12 +1267,13 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.folder_tree_container.set_vexpand(True)
         self.folder_tree_container.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
 
-        left_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, visible=show_tree)
+        left_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=show_tree)
         add_css_class(left_card, "sd-card")
         # D-514: in a side panel the field stays open (alone in its row, the 🔍 of D-503 looked lost)
         left_card.append(search_box)
         # D-546: the field of the tree ends on the same line as the path bar beside it
-        sdlayout.add_header_line(left_card, search_box, min_space=4)
+        sdlayout.add_header_line(left_card, search_box, min_space=8)
+        self.folder_tree_container.set_margin_top(4)
         left_card.append(self.folder_tree_container)
         self.sd_left_card = left_card
 

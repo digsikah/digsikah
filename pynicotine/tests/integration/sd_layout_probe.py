@@ -198,6 +198,27 @@ def main():
             if rect and rect[2] - rect[0] > 20 and rect[3] - rect[1] > 20:
                 box_top = rect[1] if box_top is None else min(box_top, rect[1])
 
+        # D-625: every box header is 48 px; its line is the pixel under them, at the same height in every box
+        header_lines = []
+
+        for widget in walk(window.notebook.widget):
+            classes = set(widget.get_css_classes())
+
+            if not {"sd-header-line", "sd-chat-header", "sd-breadcrumb-bar"} & classes:
+                continue
+
+            rect = bounds(widget, window.widget)
+            ancestor = widget.get_parent()
+
+            while ancestor is not None and not (box_classes - row_classes) & set(ancestor.get_css_classes()):
+                ancestor = ancestor.get_parent()
+
+            box = bounds(ancestor, window.widget) if ancestor is not None else None
+
+            if rect and box:
+                line_y = rect[1] if "sd-header-line" in classes else rect[3] - 1
+                header_lines.append({"what": sorted(classes), "y": line_y - box[1]})
+
         leftmost = min(edges, key=lambda edge: edge[0])
         topmost = min(edges, key=lambda edge: edge[1])
 
@@ -209,7 +230,7 @@ def main():
             "min_width": window.notebook.get_current_page().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
             if window.notebook.get_current_page() is not None else 0,
             "fractional": sorted({value for edge in edges for value in edge if value != int(value)}),
-            "tab_row": tab_row, "status_bar": status_bar, "box_top": box_top, "gaps": sorted(set(gaps)),
+            "header_lines": header_lines, "tab_row": tab_row, "status_bar": status_bar, "box_top": box_top, "gaps": sorted(set(gaps)),
             "window": [window.widget.get_width(), window.widget.get_height()],
             "notebook": notebook,
             "left": min(edge[0] for edge in edges), "right": max(edge[2] for edge in edges),
@@ -221,7 +242,10 @@ def main():
     def init(self, *args, **kwargs):
         original_init(self, *args, **kwargs)
         pages = [("transfers", self.downloads_page), ("uploads", self.uploads_page),
-                 ("chat", self.private_page), ("rooms", self.chatrooms_page), ("search", self.search_page),
+                 ("chat", self.private_page),
+                 # D-625: with a conversation open, its header beside the list's
+                 ("chat-person", self.private_page, lambda: self.privatechat.show_user("someone")),
+                 ("rooms", self.chatrooms_page), ("search", self.search_page),
                  ("users", self.userlist_page), ("browse", self.userbrowse_page),
                  ("myshares", self.myshares_ui.page),
                  # D-519: the views with a list on the left and a box on the right, as the others

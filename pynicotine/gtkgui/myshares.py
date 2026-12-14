@@ -536,7 +536,8 @@ class MyShares:
         self.folder_search_entry.add_css_class("sd-panel-search")
         self.folder_search_entry.connect("search-changed", self.on_folder_search_changed)
         self.folder_search_entry.set_search_delay(250)  # D-564: the filter reads the disk; not at every key
-        folder_search = Gtk.Overlay(child=self.folder_search_entry, margin_start=12, margin_end=12, margin_top=12)
+        # D-625: the field sits in the 48 px header of the box (8 + 32 + 8), as the path bar beside it
+        folder_search = Gtk.Overlay(child=self.folder_search_entry, margin_start=12, margin_end=12, margin_top=8)
         search_hint = Gtk.Label(label=_("Ctrl+F"), halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=12,
                                 can_target=False)
         search_hint.add_css_class("sd-shortcut-hint")
@@ -550,14 +551,15 @@ class MyShares:
         help_text = _("Locked: everyone can see it and ask you for access. Hidden: only people with access "
                       "can see it.")
 
-        left_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
+        left_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,
                            visible=config.sections["souldigger"].get("myshares_show_tree", True))
         add_css_class(left_box, "sd-card")
         self.tree_card = left_box
         # D-514: in a side panel the field stays open (alone in its row, the 🔍 of D-503 looked lost)
         left_box.append(folder_search)
         # D-546: the field of the tree ends on the same line as the path bar beside it
-        sdlayout.add_header_line(left_box, folder_search, min_space=4)
+        sdlayout.add_header_line(left_box, folder_search, min_space=8)
+        folder_scroll.set_margin_top(8)
         left_box.append(folder_scroll)
         paned.set_start_child(left_box)
         paned.set_shrink_start_child(False)

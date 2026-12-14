@@ -19,6 +19,9 @@ SCALES = (1.0, 1.25, 1.5, 1.75)
 MIN_WINDOW_WIDTH = 640
 # Being redone (D-379, D-380): take them out of here when their bars fit in a narrow window
 NARROW_PENDING = set()
+# D-579: under 800 px the chat shows the list or the conversation, not both (sdchatnarrow), so the width of the
+# two side by side isn't the narrowest it goes
+SWITCHES_WHEN_NARROW = {"chat-person"}
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
 
@@ -67,6 +70,17 @@ class LayoutTest(TestCase):
                     self.assertAlmostEqual(result["box_top"] - result["tab_row"][3], reference, delta=0.5,
                                            msg="the box starts lower or higher than in Transfers")
 
+    def test_every_box_header_is_48_px(self):
+        """D-625 (Víctor's card, completes D-546): the header of every box is 48 px, so the line under it is at
+        the same height in the boxes side by side and in every section."""
+
+        for scale, results in self.results.items():
+            for section, result in results.items():
+                for line in result["header_lines"]:
+                    with self.subTest(scale=scale, section=section, what=line["what"]):
+                        self.assertAlmostEqual(line["y"], round(48 * scale), delta=1,
+                                               msg="the line under the box header isn't 48 px under its top")
+
     def test_every_section_has_the_same_air(self):
 
         for scale, results in self.results.items():
@@ -106,7 +120,7 @@ class LayoutTest(TestCase):
                     # D-401: a window of half a 1280 px screen still fits (Windows' «small» windows go to 640)
                     self.assertEqual(result["unnamed"], [], msg="buttons with an icon and no name (tooltip)")
 
-                    if section not in NARROW_PENDING:
+                    if section not in NARROW_PENDING | SWITCHES_WHEN_NARROW:
                         self.assertLessEqual(result["min_width"], round(MIN_WINDOW_WIDTH * scale) - 2 * edge,
                                              msg="the page doesn't let the window be narrower")
 

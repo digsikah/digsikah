@@ -370,8 +370,9 @@ class ChatSidebar:
 
         # D-520: the inbox is wider than the list of rooms (it shows who wrote and what). D-562 (1): no big
         # «Messages» title, the selector above already says it; «3 conversations» stays
+        # D-625: no big «Explore rooms» either: the 48 px header says «959 rooms open now», as «3 conversations»
         self.title_label.set_text(_("Explore rooms"))
-        self.title_label.set_visible(not is_private)
+        self.title_label.set_visible(False)
         self.width_strut.set_size_request(self.INBOX_WIDTH if is_private else self.EXPLORE_WIDTH, -1)
 
         for css_class, enabled in (("sd-chat-inbox", is_private), ("sd-chat-explore", not is_private)):
@@ -1368,8 +1369,8 @@ def create_chat_header(name, username=None):
     header.sd_avatar = PersonAvatar(username, size="small", status=UserStatus.OFFLINE)
     header.append(header.sd_avatar.widget)
 
-    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
-                    visible=True)
+    # D-625: name and status fit in the 48 px header, beside a 32 px picture
+    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER, visible=True)
     name_button = Gtk.Button(child=name_label, has_frame=False, halign=Gtk.Align.START, visible=True,
                              tooltip_text=_("View profile"))
     add_css_class(name_button, "sd-chat-header-link")
