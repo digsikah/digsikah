@@ -17,6 +17,7 @@ changes pages (notifications, shortcuts, links) keeps working.
 
 import os
 import sys
+import time
 
 from gi.repository import Gio
 from gi.repository import GLib
@@ -1770,11 +1771,28 @@ class SouldiggerChrome:
         # browser's download manager; finished, failed, denied or paused ones don't count
         on_their_way = {TransferStatus.TRANSFERRING, TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED,
                         TransferStatus.QUEUED_PRIVILEGED, TransferStatus.GETTING_STATUS}
+        # D-640 (Víctor, card 14-12): and the ones that finished in the last hour, so at a glance you see what
+        # you've done lately too; they leave the count on their own once the hour has passed
+        recent_since = time.time() - 3600
+
+        def count(page):
+            num = 0
+
+            for transfer in page.transfer_list:
+                if transfer.status in on_their_way:
+                    num += 1
+
+                elif transfer.status == TransferStatus.FINISHED:
+                    finished_at = page._get_finished_at(transfer)  # pylint: disable=protected-access
+
+                    if finished_at and finished_at >= recent_since:
+                        num += 1
+
+            return num
+
         counts = {
-            "downloads": sum(1 for transfer in window.downloads.transfer_list
-                             if transfer.status in on_their_way),
-            "uploads": sum(1 for transfer in window.uploads.transfer_list
-                           if transfer.status in on_their_way)
+            "downloads": count(window.downloads),
+            "uploads": count(window.uploads)
         }
 
         for buttons in self.sub_buttons.values():
