@@ -19,6 +19,7 @@ from pynicotine.config import config
 from pynicotine.logfacility import log
 from pynicotine.utils import clean_file
 from pynicotine.utils import encode_path
+from pynicotine.utils import truncate_string_byte
 
 DEFAULT_FOLDER_PATTERN = "{artist}\\{year} - {album}"
 DEFAULT_FILE_PATTERN = "{track} - {title}"
@@ -112,7 +113,8 @@ def render(pattern, values, needs):
     if not any(values.get(token) for token in _TOKEN_RE.findall(pattern)):
         return None
 
-    text = _TOKEN_RE.sub(lambda match: str(values.get(match.group(1), "")), pattern)
+    # A slash inside a tag («AC/DC») is part of the name, not a folder of its own (general review 14-12, D-589)
+    text = _TOKEN_RE.sub(lambda match: re.sub(r"[\\/]", "_", str(values.get(match.group(1), ""))), pattern)
     parts = []
 
     for part in re.split(r"[\\/]", text):
@@ -120,9 +122,26 @@ def render(pattern, values, needs):
         part = re.sub(r"\s+", " ", part).strip(" -·")
 
         if part:
-            parts.append(clean_file(part))
+            parts.append(_safe_part(clean_file(part)))
 
     return parts or None
+
+
+# Names Windows keeps for devices: a folder «Con» or a file «Aux.mp3» can't be created (D-589)
+_WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{number}" for number in range(10)),
+                     *(f"LPT{number}" for number in range(10))}
+# A tag can be very long; a part of a path can't be over 255 bytes (D-589)
+MAX_PART_BYTES = 200
+
+
+def _safe_part(part):
+
+    part = truncate_string_byte(part, MAX_PART_BYTES).rstrip(". ")
+
+    if part.split(".", 1)[0].rstrip(" ").upper() in _WINDOWS_RESERVED:
+        part = "_" + part
+
+    return part
 
 
 def get_file_name(file_path, values, username=None):
@@ -138,7 +157,7 @@ def get_file_name(file_path, values, username=None):
         name = clean_name(os.path.splitext(os.path.basename(file_path))[0], username)
 
         if name:
-            return clean_file(name) + extension
+            return _safe_part(clean_file(name)) + extension
 
     return None
 
@@ -155,7 +174,7 @@ def get_folder_parts(folder_name, values, username=None):
         name = clean_name(folder_name, username)
 
         if name:
-            return [clean_file(name)]
+            return [_safe_part(clean_file(name))]
 
     return None
 
