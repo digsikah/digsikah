@@ -19533,3 +19533,9 @@ msgstr "Die gerade offenen Räume erscheinen, wenn du verbunden bist. Du kannst 
 
 msgid "The rooms open now show up when you're connected."
 msgstr "Die gerade offenen Räume erscheinen, wenn du verbunden bist."
+
+msgid "Back to where you were (also Esc and the mouse's back button)"
+msgstr "Zurück dorthin, wo du warst (auch Esc und die Zurück-Taste der Maus)"
+
+msgid "Forward again, after going back (also the mouse's forward button)"
+msgstr "Wieder vorwärts, nachdem du zurückgegangen bist (auch die Vorwärts-Taste der Maus)"

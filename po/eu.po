@@ -16580,3 +16580,9 @@ msgstr "Orain irekita dauden gelak konektatuta zaudenean agertzen dira. Zure gel
 
 msgid "The rooms open now show up when you're connected."
 msgstr "Orain irekita dauden gelak konektatuta zaudenean agertzen dira."
+
+msgid "Back to where you were (also Esc and the mouse's back button)"
+msgstr "Itzuli zeunden lekura (baita Esc eta saguaren atzera botoia ere)"
+
+msgid "Forward again, after going back (also the mouse's forward button)"
+msgstr "Joan berriro aurrera, atzera egin ondoren (baita saguaren aurrera botoia ere)"

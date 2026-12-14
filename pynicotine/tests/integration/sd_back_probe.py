@@ -168,6 +168,16 @@ def main():
                 (lambda: window.userbrowse.show_user("third"), None),
                 # No folder to go back to in their Folders: the mouse's back button goes to Search
                 (lambda: chrome._local_back() or back(), None)]),  # pylint: disable=protected-access
+            # D-591: forward undoes a back, and a new jump forgets it
+            ("forward", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: settings_section("privacy"), None),
+                (lambda: application.sd_settings.on_show_my_profile(), None),
+                (back, None), (back, None),
+                (chrome.go_forward, None), (chrome.go_forward, None),
+                (back, None),
+                (lambda: application.sd_settings.on_privacy_help(), None),
+                (lambda: results["forward"].append(["can-forward", bool(chrome.forward_stack)]), None)]),
         ]
 
         queue = []

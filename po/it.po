@@ -18959,3 +18959,9 @@ msgstr "I canali aperti ora compaiono quando sei connesso. Puoi già sceglierne 
 
 msgid "The rooms open now show up when you're connected."
 msgstr "I canali aperti ora compaiono quando sei connesso."
+
+msgid "Back to where you were (also Esc and the mouse's back button)"
+msgstr "Torna dov'eri (anche Esc e il pulsante Indietro del mouse)"
+
+msgid "Forward again, after going back (also the mouse's forward button)"
+msgstr "Vai di nuovo avanti dopo essere tornato indietro (anche il pulsante Avanti del mouse)"

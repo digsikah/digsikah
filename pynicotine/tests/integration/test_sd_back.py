@@ -62,7 +62,13 @@ EXPECTED = {
         ["main", "userbrowse", "other", "profile", 2], ["main", "userbrowse", "home", "following", 0]],
     "search-folders-mouse-back": [
         ["main", "search", "wishes", 0], ["main", "userbrowse", "third", "folders", 1],
-        ["main", "search", "wishes", 0]]
+        ["main", "search", "wishes", 0]],
+    "forward": [
+        ["main", "downloads", 0], ["settings", "privacy", 1], ["own-profile", "profile", "", 2],
+        ["settings", "privacy", 1], ["main", "downloads", 0],
+        ["settings", "privacy", 1], ["own-profile", "profile", "", 2],
+        ["settings", "privacy", 1], ["help", "privacy", 2],
+        ["can-forward", False], ["help", "privacy", 2]]
 }
 
 

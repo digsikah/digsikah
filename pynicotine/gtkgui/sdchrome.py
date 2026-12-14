@@ -301,6 +301,7 @@ class SouldiggerChrome:
         # profile, with its section, topic or page (("overlay", name, state)). Settings › Privacy › «Your
         # profile» and back is Settings › Privacy again, not the section that was under Settings
         self.back_stack = []
+        self.forward_stack = []  # D-591: Alt+Right and the mouse's forward button undo a back
         self._current_main_page = None
         self._navigating_by_tab = False
         self._going_back = False
@@ -382,7 +383,8 @@ class SouldiggerChrome:
         # history of Alt+Left in Folders), and only what nobody used goes back
         controller = Gtk.ShortcutController(propagation_phase=Gtk.PropagationPhase.BUBBLE)
 
-        for accelerator, callback in (("<Alt>Left", self.on_back_shortcut), ("Escape", self.on_escape_back)):
+        for accelerator, callback in (("<Alt>Left", self.on_back_shortcut), ("Escape", self.on_escape_back),
+                                      ("<Alt>Right", self.on_forward_shortcut)):
             controller.add_shortcut(Gtk.Shortcut(trigger=Gtk.ShortcutTrigger.parse_string(accelerator),
                                                  action=Gtk.CallbackAction.new(callback)))
 
@@ -390,8 +392,10 @@ class SouldiggerChrome:
 
         # The back button of the mouse: 8 on Linux, 4 on Windows (GTK gives XBUTTON1 the number 4 there)
         back_buttons = {8, 4} if sys.platform == "win32" else {8}
+        forward_buttons = {9, 5} if sys.platform == "win32" else {9}  # D-591
         click = Gtk.GestureClick(button=0, propagation_phase=Gtk.PropagationPhase.CAPTURE)
         click.connect("pressed", self.on_mouse_back, back_buttons)
+        click.connect("pressed", self.on_mouse_forward, forward_buttons)
         window.add_controller(click)
 
     def _is_settings_visible(self):
@@ -429,6 +433,9 @@ class SouldiggerChrome:
 
         if self._going_back or self._navigating_by_tab:
             return
+
+        # A new jump: what you had gone back from isn't «forward» anymore, as in a browser (D-591)
+        self.forward_stack.clear()
 
         if self.back_stack and self.back_stack[-1] == place:
             return
@@ -484,6 +491,7 @@ class SouldiggerChrome:
 
         if self._navigating_by_tab:
             self.back_stack.clear()
+            self.forward_stack.clear()
 
         elif not self._left_overlay:
             # Under Settings or in the middle of a jump out of it, the section that was under it isn't a place
@@ -536,6 +544,38 @@ class SouldiggerChrome:
 
         return True
 
+    def _current_place(self):
+
+        if self._is_settings_visible():
+            return self._overlay_place(self.content_stack.get_visible_child_name())
+
+        page = self.window.notebook.get_current_page()
+        return self._main_place(page) if page is not None else None
+
+    def go_forward(self):
+        """Undoes a back: the place you went back from (D-591). No button for it, as Windows Settings."""
+
+        if not self.forward_stack:
+            return False
+
+        current = self._current_place()
+        self._going_back = True
+
+        try:
+            while self.forward_stack:
+                place = self.forward_stack.pop()
+
+                if self._show_place(place):
+                    if current is not None and (not self.back_stack or self.back_stack[-1] != current):
+                        self.back_stack.append(current)
+                    return True
+
+            return False
+
+        finally:
+            self._going_back = False
+            self.update_back_button()
+
     def go_back(self):
 
         if self._is_settings_visible():
@@ -546,6 +586,7 @@ class SouldiggerChrome:
                 self.update_back_button()
                 return True
 
+        current = self._current_place()
         self._going_back = True
 
         try:
@@ -553,10 +594,15 @@ class SouldiggerChrome:
                 place = self.back_stack.pop()
 
                 if self._show_place(place):
+                    if current is not None:
+                        self.forward_stack.append(current)
+                        del self.forward_stack[:-20]
                     return True
 
             if self._is_settings_visible():
                 # Nothing remembered: back from Settings is the content that was under it
+                if current is not None:
+                    self.forward_stack.append(current)
                 self.hide_settings()
                 return True
 
@@ -608,6 +654,15 @@ class SouldiggerChrome:
             return False
 
         return self.go_back() if self.back_stack else False
+
+    def on_forward_shortcut(self, *_args):
+        return self.go_forward()
+
+    def on_mouse_forward(self, gesture, _num_press, _x, _y, forward_buttons):
+
+        if gesture.get_current_button() in forward_buttons and self.forward_stack:
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+            self.go_forward()
 
     def on_mouse_back(self, gesture, _num_press, _x, _y, back_buttons):
 
@@ -1185,6 +1240,7 @@ class SouldiggerChrome:
                 self.hide_settings()
                 self._navigating_by_tab = False
                 self.back_stack.clear()
+                self.forward_stack.clear()
                 self.update_back_button()
             return
 

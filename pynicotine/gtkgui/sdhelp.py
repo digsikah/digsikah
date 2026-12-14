@@ -374,6 +374,8 @@ def get_topics():
             ("Ctrl+,", _("Settings")),
             ("Ctrl+Shift+P", _("Command palette: type what you want to do")),
             ("Ctrl+1–6", _("Go to a tab at the top, in the order you see them")),
+            ("Alt+←", _("Back to where you were (also Esc and the mouse's back button)")),
+            ("Alt+→", _("Forward again, after going back (also the mouse's forward button)")),
             ("Ctrl+F", _("Search inside the list you have open")),
             ("Ctrl+Shift+W", _("Wishes")),
             ("Ctrl+W", _("Close the search or chat tab")),

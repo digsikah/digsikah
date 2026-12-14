@@ -1295,9 +1295,22 @@ class MyShares:
                     self._going_back = False
 
                 break
+        else:
+            # No folder to go back to: Alt+Left goes on to the back of the whole program (D-590)
+            self._update_nav_buttons()
+            return False
 
         self._update_nav_buttons()
         return True
+
+    def sd_local_back(self):
+        """The mouse's back button in Files: the folder you came from first, as Alt+Left (D-590)."""
+
+        if self.view_buttons["files"].get_active() and self.back_history:
+            self.on_back()
+            return True
+
+        return False
 
     def on_up(self, *_args):
 

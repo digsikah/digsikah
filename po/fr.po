@@ -19108,3 +19108,9 @@ msgstr ""
 
 msgid "The rooms open now show up when you're connected."
 msgstr "Les salons ouverts maintenant s'affichent quand vous êtes connecté."
+
+msgid "Back to where you were (also Esc and the mouse's back button)"
+msgstr "Revenir là où vous étiez (aussi Échap et le bouton Précédent de la souris)"
+
+msgid "Forward again, after going back (also the mouse's forward button)"
+msgstr "Avancer à nouveau après un retour (aussi le bouton Suivant de la souris)"

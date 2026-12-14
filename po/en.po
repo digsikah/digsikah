@@ -15039,3 +15039,9 @@ msgstr "Show more"
 #: souldigger
 msgid "Show less"
 msgstr "Show less"
+
+msgid "Back to where you were (also Esc and the mouse's back button)"
+msgstr ""
+
+msgid "Forward again, after going back (also the mouse's forward button)"
+msgstr ""

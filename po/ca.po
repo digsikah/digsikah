@@ -18136,3 +18136,9 @@ msgstr "Les sales obertes ara surten quan estàs connectat. Ja pots triar una de
 
 msgid "The rooms open now show up when you're connected."
 msgstr "Les sales obertes ara surten quan estàs connectat."
+
+msgid "Back to where you were (also Esc and the mouse's back button)"
+msgstr "Torna on eres (també Esc i el botó enrere del ratolí)"
+
+msgid "Forward again, after going back (also the mouse's forward button)"
+msgstr "Torna endavant, després d'haver anat enrere (també el botó endavant del ratolí)"
