@@ -532,12 +532,8 @@ class Transfers:
 
             return escape_markup(view.get_row_value(row, "quality") or "", quote=False)
 
-        # 13-12 (Uploads b): a file of the same quality as its album leaves it empty; the album row says it
-        album = self.paths.get(transfer.username + self.get_transfer_folder_path(transfer)) if self.sd_albums else None
-
-        if album and album[1] and self.get_quality_text(album[1][0]) == self.get_quality_text(transfer):
-            return ""
-
+        # D-644 (Víctor, card 14-12): every row says its quality, also when it's the same as its album's; an
+        # empty cell next to a song on its own looked like missing data (undoes 13-12, Uploads b)
         return format_quality(transfer.virtual_path.rpartition("\\")[2], transfer.file_attributes, markup=True)
 
     @staticmethod
