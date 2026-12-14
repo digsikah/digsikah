@@ -1671,6 +1671,11 @@ class ColumnTreeView:
             if cell is not None:
                 break
 
+            if widget.get_css_name() == "row":
+                # Between two cells of a row (their margins): any cell of the row says which row it is
+                cell = self._find_cell_in(widget)
+                break
+
             widget = widget.get_parent()
 
         if cell is None or cell.list_item is None:
@@ -1678,6 +1683,26 @@ class ColumnTreeView:
 
         position = cell.list_item.get_position()
         return None if position == Gtk.INVALID_LIST_POSITION else position
+
+    @staticmethod
+    def _find_cell_in(widget, depth=0):
+
+        cell = getattr(widget, "sd_cell_ref", None)
+
+        if cell is not None or depth > 4:
+            return cell
+
+        child = widget.get_first_child()
+
+        while child is not None:
+            cell = ColumnTreeView._find_cell_in(child, depth + 1)
+
+            if cell is not None:
+                return cell
+
+            child = child.get_next_sibling()
+
+        return None
 
     def get_row_at(self, pos_x, pos_y):
         """The row under the pointer (its iterator) and whether it's selected, or (None, False)."""
@@ -1696,8 +1721,17 @@ class ColumnTreeView:
 
         position = self.get_position_at(pos_x, pos_y)
 
-        if position is not None and not self.selection.is_selected(position):
+        if position is None:
+            # On the empty space under the rows, as in File Explorer: nothing stays selected, and the menu
+            # (if the list has one for the empty space) only has what acts on the whole list (Víctor, 14-12:
+            # «Open folder» showed up there and did nothing)
+            self.selection.unselect_all()
+            return False
+
+        if not self.selection.is_selected(position):
             self.selection.select_item(position, True)
+
+        return True
 
     def on_copy_cell_data_accelerator(self, *_args):
 

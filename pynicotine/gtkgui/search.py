@@ -1797,8 +1797,9 @@ class Search:  # pylint: disable=too-many-public-methods
         if not tree_view.get_row_value(row, "public_data"):
             return _("Request access"), "sd-row-request"
 
-        # A button with ↓ and a border, as in the mockup (PC review of 2f251d1, R9: it read as plain text)
-        return _("Download"), "sd-row-download", "sd-arrow-download-symbolic"
+        # D-639 (Víctor, card 14-12): no «Download» on each file. A double click, Return or the right click
+        # download it, as always in Soulseek; the button stayed on the row after downloading and was noise
+        return "", None
 
     def on_row_action(self, tree_view, row):
 

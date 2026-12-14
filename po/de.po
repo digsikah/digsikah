@@ -18697,9 +18697,6 @@ msgstr[1] "Musik hinzufügen (%s Dateien)"
 #~ msgid "Lookup a User's IP"
 #~ msgstr "IP eines Benutzers anzeigen"
 
-#~ msgid "Clear failed"
-#~ msgstr "Entferne Fehlgeschlagene"
-
 #~ msgid "Directories"
 #~ msgstr "Verzeichnisse"
 
@@ -19907,3 +19904,79 @@ msgid "Search with %(num)s result"
 msgid_plural "Search with %(num)s results"
 msgstr[0] "Suche mit %(num)s Ergebnis"
 msgstr[1] "Suche mit %(num)s Ergebnissen"
+
+#: souldigger D-635-639
+msgid "Clear finished"
+msgstr "Abgeschlossene entfernen"
+
+#: souldigger D-635-639
+msgid "Clear failed"
+msgstr "Fehlgeschlagene entfernen"
+
+#: souldigger D-635-639
+msgid "Clear paused"
+msgstr "Pausierte entfernen"
+
+#: souldigger D-635-639
+msgid "Clear everything…"
+msgstr "Alles entfernen…"
+
+#: souldigger D-635-639
+msgid "Show in their folders"
+msgstr "In seinen Ordnern zeigen"
+
+#: souldigger D-635-639
+msgid "Download list"
+msgstr "Download-Liste"
+
+#: souldigger D-635-639
+msgid "Search field in the list"
+msgstr "Suchfeld in der Liste"
+
+#: souldigger D-635-639
+msgid "To find a download quickly when you have a lot of them. Ctrl+F takes you to it"
+msgstr "Um einen Download schnell zu finden, wenn du viele hast. Strg+F bringt dich hin"
+
+#: souldigger D-635-639
+msgid "How do you want to open this song?"
+msgstr "Wie möchtest du diesen Song öffnen?"
+
+#: souldigger D-635-639
+msgid "In the small player of Souldigger or in the program Windows uses for music. You can change it later in Settings › General › Player."
+msgstr "Im kleinen Player von Souldigger oder in dem Programm, das Windows für Musik nutzt. Du kannst es später unter Einstellungen › Allgemein › Player ändern."
+
+#: souldigger D-635-639
+msgid "Remember my choice"
+msgstr "Meine Wahl merken"
+
+#: souldigger D-635-639
+msgid "Windows program"
+msgstr "Windows-Programm"
+
+#: souldigger D-635-639
+msgid "Open songs with"
+msgstr "Songs öffnen mit"
+
+#: souldigger D-635-639
+msgid "When you open a downloaded song. The first time, we ask you"
+msgstr "Wenn du einen heruntergeladenen Song öffnest. Beim ersten Mal fragen wir dich"
+
+#: souldigger D-635-639
+msgid "Where what you download is saved"
+msgstr "Wo deine Downloads gespeichert werden"
+
+#: souldigger D-635-639
+msgid "A whole folder always keeps its name. This says where the songs you download one by one go"
+msgstr "Ein ganzer Ordner behält immer seinen Namen. Hier legst du fest, wohin einzeln heruntergeladene Songs kommen"
+
+#: souldigger D-635-639
+msgid "Inside the folder it comes from"
+msgstr "Im Ursprungsordner"
+
+#: souldigger D-635-639
+msgid "Loose in the download folder"
+msgstr "Lose im Download-Ordner"
+
+#: souldigger D-635-639
+msgid "In a folder for each user"
+msgstr "In einem Ordner pro Benutzer"

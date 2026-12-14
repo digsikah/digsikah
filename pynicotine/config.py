@@ -206,6 +206,7 @@ class Config:
                 "sd_share_downloads_done": False,
                 "sd_check_files": True,  # Souldigger (D-187): check the files when they finish
                 "sd_stuck_queue_hours": 6,  # Souldigger (D-082): notice when the queue doesn't move; 0 = never
+                "sd_download_layout": "origin",  # D-565: "origin" (as SoulseekQt), "flat" or "user"
                 "sd_large_folder_files": 1000,  # Souldigger (D-088): ask before downloading more; 0 = never ask
                 "share_filters": [
                     ".*",
@@ -288,6 +289,7 @@ class Config:
                 "profile_city_visible": "everyone",
                 "profile_default_line": True,
                 "transfers_tab_count": True,
+                "transfers_search_field": False,  # 14-12 (Víctor): off by default
                 "taskbar_flash": "mentions",
                 "muted_rooms": [],
                 "chat_side": "chatrooms",
@@ -337,6 +339,8 @@ class Config:
                 "player_enabled": False,  # D-092, D-420: the small player, off by default
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)
                 "player_volume": 70,
+                # D-638: what «Open file» does with a song: "ask" the first time, "player" or "system"
+                "player_open": "ask",
                 "whats_new_enabled": True,  # D-448
                 "whats_new_seen": 0,
                 "experimental": {},  # D-460: features being tried, by id → on/off (sdexperimental)

@@ -19483,3 +19483,79 @@ msgid "Search with %(num)s result"
 msgid_plural "Search with %(num)s results"
 msgstr[0] "Recherche avec %(num)s résultat"
 msgstr[1] "Recherche avec %(num)s résultats"
+
+#: souldigger D-635-639
+msgid "Clear finished"
+msgstr "Effacer les terminés"
+
+#: souldigger D-635-639
+msgid "Clear failed"
+msgstr "Effacer les échoués"
+
+#: souldigger D-635-639
+msgid "Clear paused"
+msgstr "Effacer les suspendus"
+
+#: souldigger D-635-639
+msgid "Clear everything…"
+msgstr "Tout effacer…"
+
+#: souldigger D-635-639
+msgid "Show in their folders"
+msgstr "Afficher dans ses dossiers"
+
+#: souldigger D-635-639
+msgid "Download list"
+msgstr "Liste des téléchargements"
+
+#: souldigger D-635-639
+msgid "Search field in the list"
+msgstr "Champ de recherche dans la liste"
+
+#: souldigger D-635-639
+msgid "To find a download quickly when you have a lot of them. Ctrl+F takes you to it"
+msgstr "Pour trouver vite un téléchargement quand vous en avez beaucoup. Ctrl+F vous y amène"
+
+#: souldigger D-635-639
+msgid "How do you want to open this song?"
+msgstr "Comment voulez-vous ouvrir ce morceau ?"
+
+#: souldigger D-635-639
+msgid "In the small player of Souldigger or in the program Windows uses for music. You can change it later in Settings › General › Player."
+msgstr "Dans le petit lecteur de Souldigger ou dans le programme que Windows utilise pour la musique. Vous pourrez le changer plus tard dans Paramètres › Général › Lecteur."
+
+#: souldigger D-635-639
+msgid "Remember my choice"
+msgstr "Mémoriser mon choix"
+
+#: souldigger D-635-639
+msgid "Windows program"
+msgstr "Programme de Windows"
+
+#: souldigger D-635-639
+msgid "Open songs with"
+msgstr "Ouvrir les morceaux avec"
+
+#: souldigger D-635-639
+msgid "When you open a downloaded song. The first time, we ask you"
+msgstr "Quand vous ouvrez un morceau téléchargé. La première fois, nous vous le demandons"
+
+#: souldigger D-635-639
+msgid "Where what you download is saved"
+msgstr "Où est enregistré ce que vous téléchargez"
+
+#: souldigger D-635-639
+msgid "A whole folder always keeps its name. This says where the songs you download one by one go"
+msgstr "Un dossier entier garde toujours son nom. Ceci indique où vont les morceaux que vous téléchargez un par un"
+
+#: souldigger D-635-639
+msgid "Inside the folder it comes from"
+msgstr "Dans le dossier d'origine"
+
+#: souldigger D-635-639
+msgid "Loose in the download folder"
+msgstr "En vrac dans le dossier de téléchargement"
+
+#: souldigger D-635-639
+msgid "In a folder for each user"
+msgstr "Dans un dossier par utilisateur"

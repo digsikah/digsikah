@@ -346,7 +346,16 @@ class PopupMenu:
         select_row_at = getattr(self.parent, "sd_select_row_at", None)
 
         if select_row_at is not None and pos_x is not None and pos_y is not None:
-            select_row_at(pos_x, pos_y)  # pylint: disable=not-callable
+            if not select_row_at(pos_x, pos_y):  # pylint: disable=not-callable
+                # The empty space of a list: its own menu, if it has one, or none (14-12)
+                empty_menu = getattr(self.parent, "sd_empty_area_menu", None)
+
+                if empty_menu is None:
+                    return False
+
+                empty_menu.update_model()
+                empty_menu.popup(pos_x, pos_y, controller, menu=empty_menu.create_context_menu(self.parent))
+                return True
 
         if isinstance(self.parent, Gtk.TreeView):
             if pos_x and pos_y:
@@ -513,12 +522,14 @@ def user_actions_item(user_menu, username=None):
 class UserPopupMenu(PopupMenu):
 
     def __init__(self, application, parent=None, callback=None, connect_events=True, username=None,
-                 tab_name=None):
+                 tab_name=None, leading_items=()):
 
         super().__init__(application=application, parent=parent, callback=callback,
                          connect_events=connect_events)
 
         self.username = username
+        # Items of the place the menu is in, first: «Select all their transfers» in Transfers (14-12)
+        self.leading_items = leading_items
         self.tab_name = tab_name
         self.popup_menu_private_rooms = None
 
@@ -573,6 +584,9 @@ class UserPopupMenu(PopupMenu):
         """The same menu for a person everywhere (D-332): Profile · Message · Browse Files · Follow ·
         ─ · Send Them a Folder… · Gift Privilege Days… · Copy Name · ─ · Ban… and, if you have
         private rooms, «Invite to Private Room ›». Without the item that leads where you already are."""
+
+        if self.leading_items:
+            self.add_items(*self.leading_items, ("", None))
 
         if self.tab_name not in {"userinfo", "userlist"}:
             self.add_items(("#" + _("Profile"), self.on_user_profile))

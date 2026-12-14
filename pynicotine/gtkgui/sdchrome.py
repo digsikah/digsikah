@@ -303,9 +303,6 @@ class SouldiggerChrome:
         if getattr(self, "command_palette", None) is not None:
             self.command_palette.destroy()
 
-        if getattr(self, "transfers_progress_timer_id", None):
-            GLib.source_remove(self.transfers_progress_timer_id)
-            self.transfers_progress_timer_id = None
 
         if self._timer_id is not None:
             GLib.source_remove(self._timer_id)
@@ -848,32 +845,6 @@ class SouldiggerChrome:
 
         return True
 
-    def _update_transfers_progress(self):
-        """The pie on the Transfers tab (D-456): bytes received of the downloads that are on their way."""
-
-        done = total = 0
-
-        if core.downloads is not None:
-            for transfer in core.downloads.transfers.values():
-                if transfer.status == TransferStatus.TRANSFERRING and transfer.size:
-                    done += min(transfer.current_byte_offset or 0, transfer.size)
-                    total += transfer.size
-
-        step = round(done * 20 / total) * 5 if total else None
-
-        if step != self.transfers_progress_step:
-            if self.transfers_progress_step is not None:
-                self.transfers_progress.remove_css_class(f"sd-p{self.transfers_progress_step}")
-
-            if step is not None:
-                add_css_class(self.transfers_progress, f"sd-p{step}")
-                self.transfers_progress.set_tooltip_text(_("Downloading: %s %%") % step)
-
-            self.transfers_progress.set_visible(step is not None)
-            self.transfers_progress_step = step
-
-        return True
-
     def apply_compact(self, is_compact):
         """Below 1008 px, as Windows 11 apps: the top tabs keep their icon (the name goes to the tooltip),
         and the card on the right of a private chat hides by itself, without changing your choice."""
@@ -917,11 +888,8 @@ class SouldiggerChrome:
             content.append(label_widget)
             self.group_labels[group_id] = label_widget
 
-            if group_id == "transfers":
-                # D-456: how far the downloads have got, while some are on their way
-                self.transfers_progress = Gtk.Box(visible=False, valign=Gtk.Align.CENTER, can_target=False)
-                add_css_class(self.transfers_progress, "sd-tab-progress")
-                content.append(self.transfers_progress)
+            # D-456 (the pie on the Transfers tab) was taken out (D-636, Víctor, card 14-12): the number of
+            # files downloading says almost the same, with less movement in the bar
 
             badge = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
             add_css_class(badge, "sd-badge")
@@ -941,8 +909,6 @@ class SouldiggerChrome:
         add_drop_target(self.window.downloads_page)
 
         self.update_tab_order()
-        self.transfers_progress_step = None
-        self.transfers_progress_timer_id = GLib.timeout_add_seconds(1, self._update_transfers_progress)
 
         end_box = Gtk.Box(spacing=4, hexpand=True, halign=Gtk.Align.END, valign=Gtk.Align.CENTER)
         add_css_class(end_box, "sd-tabrow-end")
@@ -961,17 +927,12 @@ class SouldiggerChrome:
         self.window.application.add_action(theme_action)
         self.theme_menu_section = Gio.Menu()
 
-        other_section = Gio.Menu()
-        other_section.append(_("Help and shortcuts"), "app.keyboard-shortcuts")
-        # D-498: the guided tour isn't here any more: it's on the first page of Help (D-417)
-        other_section.append(_("About Souldigger"), "app.about")
-        other_section.append(_("Quit Souldigger"), "app.quit")
-
-        menu = Gio.Menu()
-        menu.append_section(None, self.theme_menu_section)
-        menu.append_section(None, other_section)
-        self.more_button = more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
-                                                        menu_model=menu)
+        # D-637 (Víctor, card 14-12): a «?» button instead of the ··· menu. Once the theme left it (D-559),
+        # it only had Help, About (also in Settings and Help) and Quit (✕, Ctrl+Q, the tray icon)
+        self.help_button = Gtk.Button(icon_name="sd-fl-book-question-mark-symbolic",
+                                      tooltip_text=with_shortcut(_("Help"), "F1"))
+        self.help_button.set_action_name("app.keyboard-shortcuts")
+        add_css_class(self.help_button, "sd-icon-button")
 
         # The downloads folder in one click, as in SoulseekQt (D-311)
         self.downloads_folder_button = Gtk.Button(icon_name="sd-folder-open-symbolic",
@@ -986,6 +947,7 @@ class SouldiggerChrome:
         end_box.append(self.bell.button)
 
         # The theme button isn't in the bar any more (D-470); it stays as the state the command palette reads
+        end_box.append(self.help_button)
         add_css_class(settings_button, "sd-icon-button")
         end_box.append(settings_button)
 
@@ -998,14 +960,11 @@ class SouldiggerChrome:
         end_box.append(account_separator)
         end_box.append(self._create_me_button())
 
-        add_css_class(more_button, "sd-icon-button")
-        end_box.append(more_button)
-
         self.tab_row.append(end_box)
 
         # The flyouts of the top bar open 8 px under its bottom line, as in Windows 11 (Víctor, 12-12:
         # the Activity box touched the line). Each popover gets its offset just before it shows.
-        for button in (self.bell.button, self.me_button, more_button):
+        for button in (self.bell.button, self.me_button):
             popover = button.get_popover()
 
             if popover is not None:

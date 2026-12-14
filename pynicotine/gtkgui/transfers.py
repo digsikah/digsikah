@@ -351,6 +351,8 @@ class Transfers:
     def _sd_add_popup_items(self):
         """The file menu of the B-Win11 mockup (D-297)."""
 
+        is_downloads = (type(self).__name__ == "Downloads")
+
         if not self.window.application.isolated_mode:
             self.popup_menu.add_items(
                 ("#" + "open_file", self.on_open_file),
@@ -360,11 +362,17 @@ class Transfers:
                 *((("=" + _("View spectrogram"), self._on_sd_spectrogram),)
                   if type(self).__name__ == "Downloads" else ()),
                 ("#" + _("Open folder"), self.on_open_file_manager),
-                ("", None)
             )
 
+        if is_downloads:
+            # As in Search: the album's folder where it comes from, in their Folders (D-590). Next to «Open
+            # folder», which is yours; «Folders» in the person's menu opens all of theirs from the start (14-12)
+            self.popup_menu.add_items(("#" + _("Show in their folders"), self.on_browse_folder))
+
+        if not self.window.application.isolated_mode or is_downloads:
+            self.popup_menu.add_items(("", None))
+
         # As in the mockup: Pause, Try Again, Find Another Source, Remove | Copy Link, the person ›, Clear ›
-        is_downloads = (type(self).__name__ == "Downloads")
         if is_downloads:
             # D-556: the cause in plain words, and the way out in the same place
             self.popup_menu.add_items(("=" + _("Why isn't it downloading?"), self._on_sd_why_not_downloading),
@@ -388,11 +396,21 @@ class Transfers:
         )
         self.sd_popup_menu_clear.update_model()
 
+        # Right click on the empty space under the rows: only what acts on the whole list (14-12)
+        self.sd_popup_menu_empty = PopupMenu(self.window.application, parent=self.tree_view.widget,
+                                             connect_events=False)
+        self.sd_popup_menu_empty.add_items(
+            ("#" + _("Clear finished"), self.on_clear_finished),  # pylint: disable=no-member
+            ("#" + _("Clear failed"), self._on_sd_clear_failed),
+            *((("#" + _("Clear paused"), self.on_clear_paused),) if is_downloads else ()),
+            ("", None),
+            ("#" + _("Clear everything…"), self.on_try_clear_all)  # pylint: disable=no-member
+        )
+        self.tree_view.widget.sd_empty_area_menu = self.sd_popup_menu_empty
+
         self.popup_menu.add_items(
             ("#" + _("Remove from list"), self.on_remove_transfer),
             ("", None),
-            # As in Search: the rest of the album where it comes from, in their Folders (D-590)
-            *((("#" + _("Browse their folders"), self.on_browse_folder),) if is_downloads else ()),
             ("#" + _("Copy Link"), self.on_copy_file_url),
             (">" + _("Clear"), self.sd_popup_menu_clear),
             # The person's menu, the same everywhere (D-332), in «name ›» (see populate_popup_menu_users)
@@ -505,6 +523,13 @@ class Transfers:
         transfer = view.get_row_value(row, "transfer_data")
 
         if not isinstance(transfer, Transfer):
+            album_transfers = self.get_album_transfers(row) if self.sd_albums else []
+
+            if album_transfers:
+                # The album row says the quality of its files, «24 bits» in accent too
+                first = album_transfers[0]
+                return format_quality(first.virtual_path.rpartition("\\")[2], first.file_attributes, markup=True)
+
             return escape_markup(view.get_row_value(row, "quality") or "", quote=False)
 
         # 13-12 (Uploads b): a file of the same quality as its album leaves it empty; the album row says it
@@ -531,12 +556,22 @@ class Transfers:
         return None
 
     def _get_speed_text(self, view, row):
+        """Only what is moving has a speed. When a finished one finished is said in Status (D-635)."""
 
         transfer = view.get_row_value(row, "transfer_data")
-        status = getattr(transfer, "status", None)
 
-        if status != TransferStatus.FINISHED:
-            return view.get_row_value(row, "speed") or ""
+        if getattr(transfer, "status", None) == TransferStatus.FINISHED:
+            return ""
+
+        return view.get_row_value(row, "speed") or ""
+
+    def _get_finished_ago(self, view, row):
+        """«5 min ago» for a finished file or album, or "" if we don't know when (13-12, Transfers 3)."""
+
+        transfer = view.get_row_value(row, "transfer_data")
+
+        if getattr(transfer, "status", None) != TransferStatus.FINISHED:
+            return ""
 
         if isinstance(transfer, Transfer):
             finished_at = self._get_finished_at(transfer)
@@ -550,7 +585,10 @@ class Transfers:
         """When a file finished: this session's own count, or the history kept in the database."""
 
         if transfer.start_time and transfer.time_elapsed and transfer.status == TransferStatus.FINISHED:
-            return transfer.start_time + transfer.time_elapsed
+            # start_time counts on the monotonic clock (seconds since the computer started), not the wall
+            # clock: without turning it into a date, «ago» said some 20,000 days (Víctor, 14-12)
+            finished_monotonic = transfer.start_time + transfer.time_elapsed
+            return time.time() - max(time.monotonic() - finished_monotonic, 0)
 
         now = time.monotonic()
 
@@ -601,7 +639,7 @@ class Transfers:
                         "css_classes": ("sd-row-more",)},
             "percent": {"title": _("Progress"), "position": 5, "width": 100,
                         "progress_class_callback": self._get_progress_class},
-            # 13-12 (3): a finished one says when it finished («5 min ago») instead of an empty speed
+            # D-635: a finished one says when it finished in Status; here only the speed of what is moving
             "speed": {"position": 6, "width": 100, "text_callback": self._get_speed_text},
             **({"find_missing": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
                                  "position": 7, "width": 170, "label_callback": self.get_find_missing_button,
@@ -677,7 +715,11 @@ class Transfers:
                         self.on_remove_transfer: _("Del")}.get(callback)
             button = Gtk.Button(child=content, tooltip_text=None if is_bulk else sdlayout.with_shortcut(
                 label.replace("_", ""), shortcut))
-            add_css_class(button, "flat")
+            if not is_bulk:
+                # 14-12 (Víctor: «Clear finished» looked like it floated): it keeps the standard Windows 11
+                # button (soft fill and thin border), a step below the accent one and unlike the selectors
+                add_css_class(button, "flat")
+
             add_css_class(button, "sd-toolbar-button")
             button.connect("clicked", callback)
             actions.append(button)
@@ -1004,6 +1046,10 @@ class Transfers:
                 # 13-12 (4), D-553 (2): no «Incomplete albums 0»; it stays while it's the view you chose
                 chip.set_visible(bool(counts[show_id]) or chip.get_active())
 
+        # 14-12 (Víctor: «no entenc aquest Tot, 2»): «All» alone, without «Incomplete albums» beside it, picks
+        # nothing; as a lone tab (D-553, 1), the row of filters only shows when there are two to choose from
+        self.sd_show_bar.set_visible(self.sd_show_chips["incomplete"].get_visible())
+
     def on_show_chip_toggled(self, chip, show_id):
 
         if not chip.get_active():
@@ -1017,6 +1063,10 @@ class Transfers:
 
     def on_show_search_accelerator(self, *_args):
         """Ctrl+F: search the downloads."""
+
+        if not self.sd_search_overlay.get_visible():
+            # The field is off (Settings › Transfers) or there's nothing to search
+            return False
 
         self.sd_search_entry.grab_focus()
         return True
@@ -1100,6 +1150,11 @@ class Transfers:
         for widget in (self.sd_show_bar, self.sd_toolbar_actions, self.sd_search_overlay):
             if widget is not None:
                 widget.set_visible(bool(num_albums))
+
+        if self.sd_search_overlay is not None and not config.sections["souldigger"]["transfers_search_field"]:
+            # 14-12 (Víctor): off by default; useful with hundreds of downloads, so it can be turned on in
+            # Settings › Transfers
+            self.sd_search_overlay.set_visible(False)
 
         if self.sd_summary_label.get_text() != text:
             self.sd_summary_label.set_text(text)
@@ -1252,6 +1307,13 @@ class Transfers:
 
         text = escape_markup(view.get_row_value(row, "status") or "", quote=False)
         transfer = view.get_row_value(row, "transfer_data")
+
+        if self.sd_albums:
+            # D-635 (Víctor, card 14-12): «Finished · 9 hours ago» here, not under the Speed title
+            finished_ago = self._get_finished_ago(view, row)
+
+            if finished_ago:
+                text = f"{text} · {escape_markup(finished_ago, quote=False)}"
 
         if not isinstance(transfer, Transfer) or core.filechecker is None:
             return text
@@ -1789,7 +1851,9 @@ class Transfers:
                         album_title = self.get_album_markup(
                             # 13-12 (Uploads e): in Uploads the user is the one who downloads it from you
                             _("for %s") % username if self.type == "upload" else username,
-                            original_folder_path, album_quality)
+                            # 14-12: the quality goes in its own column, not in grey after the name. The files of
+                            # the same quality leave it empty (13-12, b), so the column was always empty (Víctor)
+                            original_folder_path, None)
 
                     iterator = self.tree_view.add_row(
                         [
@@ -1797,7 +1861,7 @@ class Transfers:
                             folder_path,
                             empty_str,
                             album_title,
-                            empty_str,
+                            album_quality,
                             translated_status,
                             empty_str,
                             empty_int,
@@ -2017,8 +2081,18 @@ class Transfers:
         # actions above, and the person's in «name ›» (Víctor, 12-12, on D-332)
         if len(self.selected_users) > 1 or SOULDIGGER_THEME_ENABLED:
             for username in islice(self.selected_users, 20):
-                popup = UserPopupMenu(self.window.application, username=username, tab_name="transfers")
-                self.add_popup_menu_user(popup, username)
+                if SOULDIGGER_THEME_ENABLED:
+                    # 14-12 (Víctor): what this section does with the person goes first, not last
+                    popup = UserPopupMenu(
+                        self.window.application, username=username, tab_name="transfers",
+                        leading_items=(("#" + _("Select all their transfers"), self.on_select_user_transfers,
+                                        username),))
+                    popup.update_model()
+                    popup.toggle_user_items()
+                else:
+                    popup = UserPopupMenu(self.window.application, username=username, tab_name="transfers")
+                    self.add_popup_menu_user(popup, username)
+
                 self.popup_menu_users.add_items((">" + username, popup))
                 self.popup_menu_users.update_model()
             return

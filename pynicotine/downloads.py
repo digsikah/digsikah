@@ -483,7 +483,7 @@ class Downloads(Transfers):
 
     def _move_finished_transfer(self, transfer: Transfer, incomplete_file_path):
 
-        download_folder_path = transfer.folder_path or self.get_default_download_folder(transfer.username)
+        download_folder_path = transfer.folder_path or self.get_loose_file_folder(transfer)
         download_folder_path_encoded = encode_path(download_folder_path)
 
         download_basename = self.get_download_basename(transfer.virtual_path, download_folder_path, avoid_conflict=True)
@@ -609,7 +609,7 @@ class Downloads(Transfers):
             return False
 
         _file_path, file_exists = self.get_complete_download_file_path(
-            username, virtual_path, size, transfer.folder_path)
+            username, virtual_path, size, transfer.folder_path or self.get_loose_file_folder(transfer))
 
         if file_exists:
             # File was already downloaded previously, mark as finished
@@ -995,12 +995,26 @@ class Downloads(Transfers):
         # Merge download path with target folder name
         return safe_path_join(download_folder_path, *target_folders)
 
+    def get_loose_file_folder(self, transfer):
+        """Souldigger (D-565): a file downloaded on its own (a song picked in Search) goes inside a folder with
+        the name of the folder it comes from, as in SoulseekQt; more songs of the same folder go to the same one.
+        «Everything in the same folder» and «A folder for each user» keep Nicotine+'s way."""
+
+        if config.sections["transfers"].get("sd_download_layout", "origin") == "origin":
+            parent_folder_path = transfer.virtual_path.rpartition("\\")[0]
+
+            if parent_folder_path.rpartition("\\")[2]:
+                return self.get_folder_destination(transfer.username, parent_folder_path)
+
+        return self.get_default_download_folder(transfer.username)
+
     def get_default_download_folder(self, username=None):
 
         download_folder_path = os.path.normpath(os.path.expandvars(config.sections["transfers"]["downloaddir"]))
 
         # Check if username subfolders should be created for downloads
-        if username and config.sections["transfers"]["usernamesubfolders"]:
+        if username and (config.sections["transfers"]["usernamesubfolders"]
+                         or config.sections["transfers"].get("sd_download_layout") == "user"):
             download_folder_path = safe_path_join(download_folder_path, username)
 
         return download_folder_path
@@ -1138,10 +1152,19 @@ class Downloads(Transfers):
         """Returns the current file path of a download."""
 
         file_path, file_exists = self.get_complete_download_file_path(
-            transfer.username, transfer.virtual_path, transfer.size, transfer.folder_path)
+            transfer.username, transfer.virtual_path, transfer.size,
+            transfer.folder_path or self.get_loose_file_folder(transfer))
 
         if file_exists:
             return file_path
+
+        if not transfer.folder_path:
+            # Downloaded on its own before D-565, straight in the download folder
+            old_file_path, old_file_exists = self.get_complete_download_file_path(
+                transfer.username, transfer.virtual_path, transfer.size)
+
+            if old_file_exists:
+                return old_file_path
 
         if transfer.status == TransferStatus.FINISHED:
             if self._is_album_download(transfer):
@@ -1276,7 +1299,8 @@ class Downloads(Transfers):
                     continue
 
                 _file_path, file_exists = self.get_complete_download_file_path(
-                    download.username, download.virtual_path, download.size, download.folder_path)
+                    download.username, download.virtual_path, download.size,
+                    download.folder_path or self.get_loose_file_folder(download))
 
                 if file_exists:
                     continue

@@ -2185,36 +2185,6 @@ button.sd-chat-arrow:hover {
   font-weight: 600;
 }
 
-/* D-456: the progress of the downloads on the Transfers tab, a small pie as Windows Terminal's tab ring (GTK's CSS
- * can't cut the hole of a ring; one class every 5 %) */
-.sd-tab-progress {
-  min-width: 12px;
-  min-height: 12px;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 1px var(--sd-accent);
-}
-.sd-tab-progress.sd-p0 { background-image: conic-gradient(var(--sd-accent) 0%, transparent 0%); }
-.sd-tab-progress.sd-p5 { background-image: conic-gradient(var(--sd-accent) 5%, transparent 5%); }
-.sd-tab-progress.sd-p10 { background-image: conic-gradient(var(--sd-accent) 10%, transparent 10%); }
-.sd-tab-progress.sd-p15 { background-image: conic-gradient(var(--sd-accent) 15%, transparent 15%); }
-.sd-tab-progress.sd-p20 { background-image: conic-gradient(var(--sd-accent) 20%, transparent 20%); }
-.sd-tab-progress.sd-p25 { background-image: conic-gradient(var(--sd-accent) 25%, transparent 25%); }
-.sd-tab-progress.sd-p30 { background-image: conic-gradient(var(--sd-accent) 30%, transparent 30%); }
-.sd-tab-progress.sd-p35 { background-image: conic-gradient(var(--sd-accent) 35%, transparent 35%); }
-.sd-tab-progress.sd-p40 { background-image: conic-gradient(var(--sd-accent) 40%, transparent 40%); }
-.sd-tab-progress.sd-p45 { background-image: conic-gradient(var(--sd-accent) 45%, transparent 45%); }
-.sd-tab-progress.sd-p50 { background-image: conic-gradient(var(--sd-accent) 50%, transparent 50%); }
-.sd-tab-progress.sd-p55 { background-image: conic-gradient(var(--sd-accent) 55%, transparent 55%); }
-.sd-tab-progress.sd-p60 { background-image: conic-gradient(var(--sd-accent) 60%, transparent 60%); }
-.sd-tab-progress.sd-p65 { background-image: conic-gradient(var(--sd-accent) 65%, transparent 65%); }
-.sd-tab-progress.sd-p70 { background-image: conic-gradient(var(--sd-accent) 70%, transparent 70%); }
-.sd-tab-progress.sd-p75 { background-image: conic-gradient(var(--sd-accent) 75%, transparent 75%); }
-.sd-tab-progress.sd-p80 { background-image: conic-gradient(var(--sd-accent) 80%, transparent 80%); }
-.sd-tab-progress.sd-p85 { background-image: conic-gradient(var(--sd-accent) 85%, transparent 85%); }
-.sd-tab-progress.sd-p90 { background-image: conic-gradient(var(--sd-accent) 90%, transparent 90%); }
-.sd-tab-progress.sd-p95 { background-image: conic-gradient(var(--sd-accent) 95%, transparent 95%); }
-.sd-tab-progress.sd-p100 { background-image: conic-gradient(var(--sd-accent) 100%, transparent 100%); }
-
 /* D-458: files grises que bateguen mentre arriba una llista (Shimmer de Dev Home) */
 .sd-skeleton-row { min-height: 25px; }
 .sd-skeleton-bar { min-height: 10px; border-radius: 4px; background-color: alpha(currentColor, .09);

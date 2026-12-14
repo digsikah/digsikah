@@ -614,6 +614,11 @@ class SouldiggerSettings:
                    _("A thin bar at the bottom to listen to what you already have (downloads and shares) before "
                      "deciding if it's worth it. No playlists or library: for that, your usual player"),
                    "souldigger", "player_enabled", apply=self._apply_player),
+               # D-638: what «Open file» does with a song in Downloads
+               Row("choice", _("Open songs with"),
+                   _("When you open a downloaded song. The first time, we ask you"), "souldigger", "player_open",
+                   options=[("ask", _("Ask me")), ("player", _("Small player")), ("system", _("Windows program"))],
+                   sensitive=lambda: config.sections["souldigger"]["player_enabled"]),
                Row("choice", _("When a song ends"),
                    _("In the small player. It doesn't make playlists: at most, it goes on with the folder"),
                    "souldigger", "player_end",
@@ -727,6 +732,13 @@ class SouldiggerSettings:
         downloads = [
             group(_("Where and how")),
             Row("folder", _("Download folder"), "", "transfers", "downloaddir"),
+            # D-565: as SoulseekQt, a song downloaded on its own goes in a folder named as the one it comes from
+            Row("choice", _("Where what you download is saved"),
+                _("A whole folder always keeps its name. This says where the songs you download one by one go"),
+                "transfers", "sd_download_layout",
+                options=[("origin", _("Inside the folder it comes from")),
+                         ("flat", _("Loose in the download folder")),
+                         ("user", _("In a folder for each user"))]),
             Row("switch", _("Also share what you download"),
                 _("Recommended: this way the network works better for everyone"), "transfers",
                 "sd_share_downloads", set=core.shares.set_share_downloads),
@@ -735,6 +747,11 @@ class SouldiggerSettings:
                 _("Finished downloads disappear from the list. The files are never touched"), "transfers",
                 "autoclear_downloads"),
             ADVANCED,
+            # 14-12 (Víctor): the search field of the list is off by default
+            group(_("Download list")),
+            Row("switch", _("Search field in the list"),
+                _("To find a download quickly when you have a lot of them. Ctrl+F takes you to it"), "souldigger",
+                "transfers_search_field", apply=self._update_transfers_search),
             group(_("Folders")),
             # D-614: empty = «.incomplete» inside the download folder; the row shows the real folder
             Row("folder", _("Folder for files being downloaded"),
@@ -2348,6 +2365,13 @@ class SouldiggerSettings:
             self.application.tray_icon.load()
         else:
             self.application.tray_icon.unload(is_shutdown=False)
+
+    def _update_transfers_search(self):
+
+        downloads = getattr(self.application.window, "downloads", None)
+
+        if downloads is not None and getattr(downloads, "sd_summary_label", None) is not None:
+            downloads.update_album_summary()
 
     def _update_counts(self):
 

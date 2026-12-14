@@ -539,6 +539,61 @@ class Downloads(Transfers):
 
     def on_open_file(self, *_args):
 
+        if self._sd_open_in_player():
+            return
+
+        self._sd_open_files()
+
+    def _sd_open_in_player(self):
+        """D-638 (Víctor, card 14-12): a song, with the small player on, asks the first time where to open it, as
+        Windows' «How do you want to open this file?»; with «Remember» it doesn't ask again (Settings › General ›
+        Player). True if the player took it or the question is on the screen."""
+
+        if not SOULDIGGER_THEME_ENABLED or getattr(self.window, "sd_player", None) is None:
+            return False
+
+        from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
+        file_path = sdplayer.get_playable_download(self.selected_transfers)
+
+        if not file_path:
+            return False
+
+        mode = config.sections["souldigger"]["player_open"]
+
+        if mode == "system":
+            return False
+
+        if mode == "player":
+            self.window.sd_player.play_file(file_path)
+            return True
+
+        def on_response(dialog, response_id, _data):
+
+            if dialog.get_option_value():
+                config.sections["souldigger"]["player_open"] = response_id
+                config.write_configuration()
+
+            if response_id == "player":
+                self.window.sd_player.play_file(file_path)
+            else:
+                open_file_path(file_path)
+
+        OptionDialog(
+            application=self.window.application,
+            title=_("How do you want to open this song?"),
+            message=_("In the small player of Souldigger or in the program Windows uses for music. You can change "
+                      "it later in Settings › General › Player."),
+            option_label=_("Remember my choice"),
+            buttons=[
+                ("player", _("Small player")),  # the first one is the main answer (D-297)
+                ("system", _("Windows program"))
+            ],
+            callback=on_response
+        ).present()
+        return True
+
+    def _sd_open_files(self):
+
         programs = []
 
         for transfer in self.selected_transfers:
