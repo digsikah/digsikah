@@ -192,7 +192,7 @@ msgstr "%(user)s deskonektatuta dago"
 
 #: pynicotine/buddies.py:306
 msgid "Buddy Status"
-msgstr "Lagunaren egoera"
+msgstr "Jarraitzen dituzun erabiltzaileen egoera"
 
 #: pynicotine/chatrooms.py:347
 #, python-format
@@ -286,7 +286,7 @@ msgstr "aplikazioa ixten"
 #: pynicotine/core.py:354
 #, python-format
 msgid "Quit %(program)s %(version)s!"
-msgstr "Irten %(program)s %(version)s programatik!"
+msgstr "%(program)s %(version)s itxi da!"
 
 #: pynicotine/core.py:362
 msgid "You need to specify a username and password before connecting…"
@@ -594,11 +594,13 @@ msgstr "_Bidali"
 
 #: pynicotine/gtkgui/application.py:1057
 msgid "Message Buddies"
-msgstr "Bidali mezua lagunei"
+msgstr "Bidali mezua jarraitzen dituzun erabiltzaileei"
 
 #: pynicotine/gtkgui/application.py:1058
 msgid "Send private message to all online buddies:"
-msgstr "Bidali mezu pribatua konektatuta dauden lagun guztiei:"
+msgstr ""
+"Bidali mezu pribatua jarraitzen dituzun eta konektatuta dauden erabiltzaile "
+"guztiei:"
 
 #: pynicotine/gtkgui/application.py:1090
 msgid "Select a Saved Shares List File"
@@ -1146,7 +1148,7 @@ msgstr "Debekatu %(user)s"
 
 #: pynicotine/gtkgui/dialogs/ban.py:56
 msgid "Choose what you want to block. You can choose one or both."
-msgstr "Aukeratu zer blokeatu nahi duzun. Bat edo biak aukera ditzakezu."
+msgstr "Aukeratu zer debekatu nahi diozun. Bat edo biak aukera ditzakezu."
 
 #: pynicotine/gtkgui/dialogs/ban.py:63
 msgid "I don't want to see their messages"
@@ -1723,7 +1725,7 @@ msgstr "Publikoa"
 #: pynicotine/gtkgui/ui/buddies.ui:22 pynicotine/gtkgui/ui/mainwindow.ui:1248
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:706
 msgid "Buddies"
-msgstr "Lagunak"
+msgstr "Jarraitzen dituzun erabiltzaileak"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:656
 msgid "Trusted buddies"
@@ -5445,8 +5447,8 @@ msgid ""
 "In My shares › Who has access you see all the permissions you've given and "
 "you can take them away whenever you want."
 msgstr ""
-"Nire partekatutakoak › Nork du sarbidea atalean eman dituzun baimen guztiak "
-"ikusten dituzu, eta nahi duzunean ken ditzakezu."
+"Partekatutako karpetak › Nork du sarbidea atalean eman dituzun baimen "
+"guztiak ikusten dituzu, eta nahi duzunean ken ditzakezu."
 
 #: pynicotine/gtkgui/sdhelp.py:188
 msgid "If you say no"
@@ -6552,7 +6554,7 @@ msgid ""
 "it in My Shares"
 msgstr ""
 "%s ez dago ordenagailu honetan, beraz kanpoan geratzen da. Aurkitzen "
-"duzunean, partekatu Nire partekatutakoak atalean"
+"duzunean, partekatu Partekatutako karpetak atalean"
 
 #: pynicotine/gtkgui/sdimportdialog.py:268
 msgid "Folders you share"
@@ -6758,9 +6760,9 @@ msgid ""
 "%s doesn't exist on this computer, so we didn't share it. If it's on a disk "
 "that isn't connected, connect it and share it in My Shares."
 msgstr ""
-"%s ez dago ordenagailu honetan, eta horregatik ez dugu partekatu. Konektatuta"
-" ez dagoen disko batean badago, konektatu eta partekatu Nire partekatutakoak "
-"atalean."
+"%s ez dago ordenagailu honetan, eta horregatik ez dugu partekatu. "
+"Konektatuta ez dagoen disko batean badago, konektatu eta partekatu "
+"Partekatutako karpetak atalean."
 
 #: pynicotine/gtkgui/sdimportdialog.py:463
 msgid ""
@@ -7551,7 +7553,7 @@ msgstr "Jasotako datuak"
 
 #: pynicotine/gtkgui/sdprofile.py:1395
 msgid "Different people"
-msgstr "Pertsona desberdinak"
+msgstr "Erabiltzaile desberdinak"
 
 #: pynicotine/gtkgui/sdprofile.py:1419
 msgid "Who you download most from"
@@ -8276,7 +8278,7 @@ msgstr "Partekatutako karpetak"
 #: pynicotine/gtkgui/sdsettings.py:606
 msgid "You can add more and put locks on them in My Shares"
 msgstr ""
-"Gehiago gehitu eta giltzarrapoak jar diezazkiekezu Nire partekatutakoak "
+"Gehiago gehitu eta giltzarrapoak jar diezazkiekezu Partekatutako karpetak "
 "atalean"
 
 #: pynicotine/gtkgui/sdsettings.py:606
@@ -10211,7 +10213,7 @@ msgstr "Karpeta batzuei giltzarrapoa jarri nahi diet orain"
 
 #: pynicotine/gtkgui/sdwizard.py:502
 msgid "We'll open My Shares for you when you finish."
-msgstr "Amaitzean Nire partekatutakoak irekiko dizugu."
+msgstr "Amaitzean Partekatutako karpetak pantaila irekiko dizugu."
 
 #: pynicotine/gtkgui/sdwizard.py:514
 #, python-format
@@ -10904,7 +10906,7 @@ msgstr "%(username)s (%(status)s)"
 
 #: pynicotine/gtkgui/transfers.py:1996
 msgid "Buddy"
-msgstr "Laguna"
+msgstr "jarraitzen diozu"
 
 #: pynicotine/gtkgui/uploads.py:34
 msgid "_Abort"
@@ -11200,11 +11202,11 @@ msgstr "Erakutsi _irudia"
 
 #: pynicotine/gtkgui/userinfo.py:616
 msgid "Remove _Buddy"
-msgstr "Kendu _laguna"
+msgstr "Utzi _jarraitzeari"
 
 #: pynicotine/gtkgui/userinfo.py:616
 msgid "Add _Buddy"
-msgstr "Gehitu _laguna"
+msgstr "_Jarraitu"
 
 #: pynicotine/gtkgui/userinfo.py:620
 msgid "Unban User"
@@ -11376,7 +11378,7 @@ msgstr "_Oparitu pribilegio-egunak…"
 #: pynicotine/gtkgui/widgets/popupmenu.py:557
 #: pynicotine/gtkgui/widgets/popupmenu.py:652
 msgid "_Add Buddy"
-msgstr "_Gehitu laguna"
+msgstr "_Jarraitu"
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:564
 #: pynicotine/gtkgui/widgets/popupmenu.py:660
@@ -11442,8 +11444,8 @@ msgstr "Gehitu %s gelako operadore gisa"
 #: pynicotine/gtkgui/widgets/popupmenu.py:740
 msgid "You can only send folders you share. Add it in My Shares first."
 msgstr ""
-"Partekatzen dituzun karpetak bakarrik bidal ditzakezu. Gehitu lehenik Nire "
-"partekatutakoak atalean."
+"Partekatzen dituzun karpetak bakarrik bidal ditzakezu. Gehitu lehenik "
+"Partekatutako karpetak atalean."
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:743
 #, python-format
@@ -11452,7 +11454,7 @@ msgid ""
 "access first in My Shares."
 msgstr ""
 "Karpeta honetako guztia giltzarrapoarekin dago, eta %s erabiltzaileak ez du "
-"sarbiderik. Eman sarbidea lehenik Nire partekatutakoak atalean."
+"sarbiderik. Eman sarbidea lehenik Partekatutako karpetak atalean."
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:747
 #, python-format
@@ -11591,11 +11593,11 @@ msgstr "Idatzi @ norbait aipatzeko"
 
 #: pynicotine/gtkgui/widgets/textentry.py:568
 msgid "Find Previous Match"
-msgstr "Aurreko bat-etortzea"
+msgstr "Bilatu aurreko bat-etortzea"
 
 #: pynicotine/gtkgui/widgets/textentry.py:569
 msgid "Find Next Match"
-msgstr "Hurrengo bat-etortzea"
+msgstr "Bilatu hurrengo bat-etortzea"
 
 #: pynicotine/gtkgui/widgets/textview.py:642
 msgid "Monday"
@@ -11755,11 +11757,11 @@ msgstr "Nahi berria: artista, albuma edo abestia"
 
 #: pynicotine/gtkgui/wishes.py:140
 msgid "Import Wishes…"
-msgstr "Inportatu nahiak"
+msgstr "Inportatu nahiak…"
 
 #: pynicotine/gtkgui/wishes.py:141
 msgid "Export Wishes…"
-msgstr "Esportatu nahiak"
+msgstr "Esportatu nahiak…"
 
 #: pynicotine/gtkgui/wishes.py:164 pynicotine/gtkgui/wishes.py:169
 msgid "Search your wishes"
@@ -11927,7 +11929,7 @@ msgstr "Artxiboa: deskargatuak"
 
 #: pynicotine/gtkgui/wishes.py:511
 msgid "Your wishlist is empty"
-msgstr "Zure Nahi-zerrenda hutsik dago"
+msgstr "Zure nahi-zerrenda hutsik dago"
 
 #: pynicotine/gtkgui/wishes.py:512
 msgid ""
@@ -13223,11 +13225,11 @@ msgstr "Bidali mezu pribatua erabiltzaileari"
 
 #: pynicotine/plugins/core_commands/__init__.py:134
 msgid "Add user to buddy list"
-msgstr "Gehitu erabiltzailea lagunen zerrendara"
+msgstr "Jarraitu erabiltzaileari"
 
 #: pynicotine/plugins/core_commands/__init__.py:142
 msgid "Remove buddy from buddy list"
-msgstr "Kendu laguna lagunen zerrendatik"
+msgstr "Utzi erabiltzaileari jarraitzeari"
 
 #: pynicotine/plugins/core_commands/__init__.py:150
 msgid "Browse files of user"
@@ -13243,7 +13245,7 @@ msgstr "Erakutsi IP helbidea edo erabiltzaile-izena"
 
 #: pynicotine/plugins/core_commands/__init__.py:174
 msgid "Block connections from user or IP address"
-msgstr "Blokeatu erabiltzaile edo IP helbide baten konexioak"
+msgstr "Debekatu erabiltzaile edo IP helbide baten konexioak"
 
 #: pynicotine/plugins/core_commands/__init__.py:181
 msgid "Remove user or IP address from ban lists"
@@ -13279,7 +13281,7 @@ msgstr "Bilatu fitxategiak sartuta zauden geletan"
 
 #: pynicotine/plugins/core_commands/__init__.py:246
 msgid "Search files of all buddies"
-msgstr "Bilatu lagun guztien fitxategiak"
+msgstr "Bilatu jarraitzen dituzun erabiltzaile guztien fitxategiak"
 
 #: pynicotine/plugins/core_commands/__init__.py:254
 msgid "Search a user's shared files"
@@ -13366,7 +13368,7 @@ msgstr "publikoa"
 #: pynicotine/plugins/core_commands/__init__.py:544
 #: pynicotine/plugins/core_commands/__init__.py:583
 msgid "buddy"
-msgstr "laguna"
+msgstr "jarraituak"
 
 #: pynicotine/plugins/core_commands/__init__.py:545
 #: pynicotine/plugins/core_commands/__init__.py:584
@@ -13856,7 +13858,7 @@ msgstr "%(wish)s nahia deskargatzen %(user)s erabiltzailearengandik"
 #: pynicotine/search.py:797
 #, python-format
 msgid "Searching for wishlist item \"%s\""
-msgstr "«%s» Nahi-zerrendako elementua bilatzen"
+msgstr "«%s» nahia bilatzen"
 
 #: pynicotine/search.py:868
 #, python-format
@@ -14630,9 +14632,7 @@ msgstr "_Bidali mezua denei"
 msgid ""
 "Add users as buddies to share specific folders with them and receive "
 "notifications when they are online"
-msgstr ""
-"Gehitu erabiltzaileak lagun gisa haiekin karpeta jakin batzuk partekatzeko "
-"eta konektatzen direnean jakinarazpenak jasotzeko"
+msgstr "Jarraitu erabiltzaileei konektatzen direnean abisuak jasotzeko"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:1282
 msgid "Join or create room…"
@@ -15037,7 +15037,7 @@ msgstr "Herrialde-kodea, adib. US ES edo !DE !GB"
 
 #: pynicotine/gtkgui/ui/search.ui:222
 msgid "Store Wishlist Filters"
-msgstr "Gorde Nahi-zerrendako iragazkiak"
+msgstr "Gorde nahi-zerrendako iragazkiak"
 
 #: pynicotine/gtkgui/ui/settings/ban.ui:33
 msgid ""
@@ -16109,7 +16109,7 @@ msgstr "Denak (%s)"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "People you follow (%s)"
-msgstr "Jarraitzen dituzunak (%s)"
+msgstr "Jarraitzen dituzun erabiltzaileak (%s)"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You've joined %s"
@@ -16451,7 +16451,7 @@ msgstr "Musika deskargatu diezun eta oraindik jarraitzen ez dituzun erabiltzaile
 
 #: souldigger
 msgid "New people with your tastes, in Discover"
-msgstr "Zure gustuko jende berria, Aurkitu atalean"
+msgstr "Zure gustuko erabiltzaile berriak, Aurkitu atalean"
 
 #: souldigger
 msgid "Add them to the users you follow"
