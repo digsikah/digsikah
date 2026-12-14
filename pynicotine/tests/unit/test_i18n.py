@@ -156,11 +156,17 @@ class I18nTest(TestCase):
         allowed_files = {
             "pynicotine/__init__.py",                  # copyright lines (credits)
             "pynicotine/gtkgui/sdimportdialog.py",     # «Bring Your Data» from Nicotine+
-            "pynicotine/gtkgui/sdsettings.py",         # Settings › About: credits and «Original project»
             "pynicotine/gtkgui/sdwizard.py",           # «Coming from Nicotine+?»
             "pynicotine/sdimport.py",                  # finds Nicotine+ on the computer
             "pynicotine/gtkgui/widgets/theme.py",      # internal icon theme name
             "pynicotine/gtkgui/widgets/trayicon.py"    # internal Windows class name
+        }
+        # D-552/D-553: in these files only the translated texts may name Nicotine+ (About: credits and
+        # «Original project»; test_no_nicotine_name_in_translations checks those). A text written
+        # straight in the code, such as the version line «0.1.0b1 · Nicotine+ 3.4.0» of
+        # Settings › Updates, is shown as is and is caught.
+        gettext_only_files = {
+            "pynicotine/gtkgui/sdsettings.py"
         }
         offending = []
 
@@ -177,6 +183,16 @@ class I18nTest(TestCase):
                         tree = ast.parse(file_handle.read())
 
                     docstrings = set()
+                    translated = set()
+
+                    if relative_path in gettext_only_files:
+                        for node in ast.walk(tree):
+                            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "_":
+                                translated.update(id(child) for child in ast.walk(node))
+
+                            elif isinstance(node, ast.Dict):
+                                # Keys of a table by English text (icons of the rows), not shown
+                                translated.update(id(key) for key in node.keys if key is not None)
 
                     for node in ast.walk(tree):
                         if (isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
@@ -186,7 +202,8 @@ class I18nTest(TestCase):
 
                     for node in ast.walk(tree):
                         if (isinstance(node, ast.Constant) and isinstance(node.value, str)
-                                and "Nicotine" in node.value and id(node) not in docstrings):
+                                and "Nicotine" in node.value and id(node) not in docstrings
+                                and id(node) not in translated):
                             offending.append((relative_path, node.lineno, node.value))
 
                 elif file_name.endswith(".ui"):

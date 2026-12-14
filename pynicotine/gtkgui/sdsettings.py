@@ -370,7 +370,8 @@ def _apply_css():
 
 def _get_version():
 
-    return f"{pynicotine.__version__} · Nicotine+ {pynicotine.__nicotine_version__}"
+    # D-552: only Souldigger's version (D-353); the fork of Nicotine+ is told in About
+    return pynicotine.__version__
 
 
 def _get_privilege_days():
@@ -478,9 +479,19 @@ class SouldiggerSettings:
 
         # Sidebar: search field and the 12 sections
         # D-373: 20 px from the window edge, as the cards of every section
+        # D-552: no divider; the menu and the page are kept apart by space, as Windows 11 Settings and
+        # PowerToys, and nothing in the menu touches its right edge (the same air as on the left)
         sidebar = Gtk.Box(css_classes=["sd-settings-nav"], orientation=Gtk.Orientation.VERTICAL, spacing=8,
-                          width_request=240, margin_start=EDGE, margin_end=12, margin_top=EDGE, margin_bottom=EDGE)
+                          width_request=240, margin_start=EDGE, margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
         self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search settings"))
+
+        # D-552: the text of the field starts where the names of the sections do (the CSS margin of
+        # the magnifier isn't applied to a search entry, so it's done here)
+        magnifier = self.search_entry.get_first_child()
+
+        if magnifier is not None:
+            magnifier.set_margin_end(6)
+
         self.search_entry.connect("search-changed", self.on_search_changed)
         sidebar.append(self.search_entry)
 
@@ -497,7 +508,12 @@ class SouldiggerSettings:
             label_box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=8)
             label_box.append(Gtk.Image(icon_name=icon_name))
             label_box.append(Gtk.Label(label=title, xalign=0))
-            list_row = Gtk.ListBoxRow(child=label_box)
+
+            # D-552: the chosen row is marked with a rounded 3×16 px «pill», as WinUI's NavigationView
+            row_overlay = Gtk.Overlay(child=label_box)
+            row_overlay.add_overlay(Gtk.Box(css_classes=["sd-pill"], halign=Gtk.Align.START,
+                                            valign=Gtk.Align.CENTER, can_target=False))
+            list_row = Gtk.ListBoxRow(child=row_overlay)
             list_row.section_id = section_id
             self.sidebar.append(list_row)
             self.sidebar_rows[section_id] = list_row
