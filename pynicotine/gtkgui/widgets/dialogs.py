@@ -284,6 +284,52 @@ class Dialog(Window):
         GLib.idle_add(self._finish_present, super().present, priority=GLib.PRIORITY_HIGH_IDLE)
 
 
+def sd_content_dialog_box(title, body, buttons, start_buttons=()):
+    """Souldigger (D-188, D-297, D-343): the content of a dialog as the Windows 11 ContentDialog. Title of
+    20 px in the dialog, the text, and a footer band with the buttons on the right, each as wide as the widest:
+    the main one first (accent), «Cancel» last. start_buttons (as «Back» in a step-by-step dialog) go apart, at
+    the left of the band. After creating the Dialog, call sd_content_dialog_finish()."""
+
+    title_label = Gtk.Label(label=title, xalign=0, wrap=True, margin_start=24, margin_end=24)
+    add_css_class(title_label, "sd-dialog-title")
+
+    footer = Gtk.Box()
+    add_css_class(footer, "dialog-action-box")
+    add_css_class(footer, "sd-dialog-footer")
+
+    if start_buttons:
+        start_area = Gtk.Box(spacing=8, homogeneous=True)
+        add_css_class(start_area, "dialog-action-area")
+
+        for button in start_buttons:
+            start_area.append(button)
+
+        footer.append(start_area)
+
+    action_area = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END, homogeneous=True)
+    add_css_class(action_area, "dialog-action-area")
+
+    for button in buttons:
+        action_area.append(button)
+
+    footer.append(action_area)
+
+    content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    content.append(title_label)
+    content.append(body)
+    content.append(footer)
+    return content
+
+
+def sd_content_dialog_finish(dialog):
+    """No title bar, only a strip to move the dialog, as the other ContentDialogs (D-297)."""
+
+    dialog.widget.set_titlebar(Gtk.WindowHandle(child=Gtk.Box(height_request=16)))
+
+    for css_class in ("dialog", "messagedialog", "sd-content-dialog"):
+        add_css_class(dialog.widget, css_class)
+
+
 class MessageDialog(Window):
 
     if GTK_API_VERSION == 3:

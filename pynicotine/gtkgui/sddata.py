@@ -8,6 +8,8 @@ from gi.repository import Gtk
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdcopy import copy_with_button
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import human_size
@@ -82,14 +84,16 @@ class DeleteDataDialog(Dialog):
         cancel_button = Gtk.Button(label=_("Cancel"))
         cancel_button.connect("clicked", lambda *_args: self.close())
 
+        # D-188: the main button first, «Cancel» on the right, in the band at the bottom (was in the title bar)
         super().__init__(
             application=application,
-            content_box=box,
-            buttons_start=(cancel_button,),
-            buttons_end=(delete_button,),
+            content_box=sd_content_dialog_box(_("Delete my data"), box, (delete_button, cancel_button)),
+            default_button=cancel_button,
             title=_("Delete my data"),
-            width=600
+            width=600,
+            resizable=False
         )
+        sd_content_dialog_finish(self)
 
     def on_delete(self, *_args):
 
@@ -171,13 +175,14 @@ class ReportErrorDialog(Dialog):
 
         super().__init__(
             application=application,
-            content_box=box,
-            buttons_start=(cancel_button,),
-            buttons_end=(copy_button, open_button),
+            content_box=sd_content_dialog_box(_("Report an error"), box, (open_button, copy_button, cancel_button)),
+            default_button=open_button,
             show_callback=self.update_preview,
             title=_("Report an error"),
-            width=640
+            width=640,
+            resizable=False
         )
+        sd_content_dialog_finish(self)
 
     def get_report(self):
 

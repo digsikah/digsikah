@@ -16,6 +16,8 @@ from gi.repository import Gtk
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.filechooser import FileChooser
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -97,15 +99,18 @@ class ImportDialog(Dialog):
         add_css_class(self.continue_button, "suggested-action")
         self.continue_button.connect("clicked", lambda *_args: self.close())
 
+        # D-188: the main button first and «Cancel» on the right, in the band at the bottom; «Back» apart, on the
+        # left of the band (they were in the title bar)
         super().__init__(
             application=application,
-            content_box=content,
-            buttons_start=(self.cancel_button, self.back_button),
-            buttons_end=(self.bring_button, self.continue_button),
+            content_box=sd_content_dialog_box(
+                _("Import your data"), content, (self.bring_button, self.continue_button, self.cancel_button),
+                start_buttons=(self.back_button,)),
             title=_("Import your data"),
             width=640,
             height=600
         )
+        sd_content_dialog_finish(self)
         self.set_page("source")
 
     # Step 1: where from #
