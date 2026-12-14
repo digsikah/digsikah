@@ -16193,6 +16193,10 @@ msgstr[1] "«%(word)s» duten %(num)s karpeta dituzu"
 msgid "Country flags"
 msgstr "Herrialdeen banderak"
 
+#: pynicotine/sdlegal.py
+msgid "Country flags in emojis"
+msgstr "Herrialdeen banderak emojietan"
+
 #: pynicotine/gtkgui/sdlegaldialog.py
 msgid "Third-party licenses"
 msgstr "Hirugarrenen lizentziak"

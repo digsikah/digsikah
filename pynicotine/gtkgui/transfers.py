@@ -524,7 +524,7 @@ class Transfers:
 
             return escape_markup(view.get_row_value(row, "quality") or "", quote=False)
 
-        # D-644 (Víctor, card 14-12): every row says its quality, also when it's the same as its album's; an
+        # D-652 (Víctor, card 14-12): every row says its quality, also when it's the same as its album's; an
         # empty cell next to a song on its own looked like missing data (undoes 13-12, Uploads b)
         return format_quality(transfer.virtual_path.rpartition("\\")[2], transfer.file_attributes, markup=True)
 

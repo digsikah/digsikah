@@ -74,7 +74,7 @@ class ActivityTest(TestCase):
         self.assertEqual(core.activity.count_unseen(), 0)
 
     def test_leecher_notices_come_together(self):
-        """D-643 (notification grouping): the first one at once, the next ones in one notice."""
+        """D-651 (notification grouping): the first one at once, the next ones in one notice."""
 
         shown = []
 

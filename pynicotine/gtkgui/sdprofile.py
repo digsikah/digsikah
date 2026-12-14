@@ -28,6 +28,7 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import UserStatus
@@ -1025,6 +1026,7 @@ class OwnProfileView:
         country = core.network_filter.COUNTRIES.get(country_code) \
             if country_code and core.network_filter is not None else None
         place = ", ".join(part for part in (get_city(), country) if part)
+        place = format_country(country_code, place) if country else place  # D-652: «🇪🇸 Barcelona, Spain»
 
         if place:
             status_text = f"{place} · {status_text}"

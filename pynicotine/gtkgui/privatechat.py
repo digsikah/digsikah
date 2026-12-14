@@ -27,6 +27,7 @@ from pynicotine.gtkgui.widgets.textentry import TextSearchBar
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import MentionType
 from pynicotine.slskmessages import MessageType
@@ -501,6 +502,7 @@ class PrivateChat:
         # D-520: «Online now · Spain», the country from their address (D-507)
         country_code = core.users.countries.get(self.username)
         country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
+        country = format_country(country_code, country)  # D-652: «🇸🇦 Saudi Arabia»
 
         if country and core.users.login_status != UserStatus.OFFLINE:
             text = f"{text} · {country}"

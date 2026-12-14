@@ -708,7 +708,7 @@ class Downloads(Transfers):
 
     def _file_downloaded_actions(self, username: str, file_path: str, notify: bool = True) -> None:
 
-        # Souldigger (D-643, notification grouping): a file of a folder doesn't get a notice of its own; the
+        # Souldigger (D-651, notification grouping): a file of a folder doesn't get a notice of its own; the
         # folder gets one when it's whole. An album of 12 songs was 13 notices in a row
         if notify and config.sections["notifications"]["notification_popup_file"]:
             core.notifications.show_download_notification(

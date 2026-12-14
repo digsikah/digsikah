@@ -488,12 +488,54 @@ def set_use_header_bar(enabled):
     GTK_SETTINGS.props.gtk_dialogs_use_header = enabled
 
 
+# D-651: the emoji font of Windows (Segoe UI Emoji) has no country flags: 🇸🇦 shows the letters «SA». This small
+# font has only the flags (Twemoji art), and goes in the list of fonts right after Segoe UI, before the emoji font
+# Windows falls back to, so the rest of the emojis keep the look of Windows
+FLAGS_FONT_FAMILY = "Twemoji Country Flags"
+FLAGS_FONT_PATH = os.path.join(GTK_GUI_FOLDER_PATH, "fonts", "TwemojiCountryFlags.ttf")
+
+
+def get_country_flag_emoji(country_code):
+    """🇸🇦 for «SA»: two regional indicator letters, drawn as a flag by the font above (D-652)."""
+
+    if not country_code or len(country_code) != 2 or not country_code.isascii() or not country_code.isalpha():
+        return ""
+
+    return "".join(chr(0x1F1E6 + ord(letter) - ord("A")) for letter in country_code.upper())
+
+
+def format_country(country_code, country_name):
+    """«🇸🇦 Saudi Arabia», where the name of the country is written in full (header of a conversation, profiles;
+    D-652). The lists keep the grey code of 2 letters (D-135). A no-break space keeps the flag with the name."""
+
+    if not country_name:
+        return country_name
+
+    flag = get_country_flag_emoji(country_code)
+    return f"{flag}\u00a0{country_name}" if flag else country_name
+
+
+def load_bundled_fonts():
+    """Makes the fonts that travel with Souldigger available to the program alone (nothing is installed)."""
+
+    try:
+        from gi.repository import PangoCairo  # pylint: disable=import-outside-toplevel
+        PangoCairo.FontMap.get_default().add_font_file(FLAGS_FONT_PATH)  # Pango 1.56+
+        return True
+
+    except (AttributeError, ImportError, GLib.Error) as error:
+        log.add_debug("Could not load the font of the flags: %s", error)
+        return False
+
+
 def set_default_font():
+
+    load_bundled_fonts()
 
     if sys.platform == "win32":
         # Using larger font size than the default to match modern Windows apps
         # D-439: and the text size of Windows › Accessibility
-        GTK_SETTINGS.props.gtk_font_name = f"Segoe UI {round(10 * get_text_scale(), 1):g}"
+        GTK_SETTINGS.props.gtk_font_name = f"Segoe UI,{FLAGS_FONT_FAMILY} {round(10 * get_text_scale(), 1):g}"
 
     elif sys.platform == "darwin":
         # Using Helvetica Neue instead of the default font due to rendering
@@ -900,7 +942,7 @@ def _get_custom_font_css():
             css += (
                 f"""
                 {css_selector} {{
-                    font-family: '{font_description.get_family()}';
+                    font-family: '{font_description.get_family()}', '{FLAGS_FONT_FAMILY}';
                     font-size: {font_description.get_size() // 1024}pt;
                     font-style: {PANGO_STYLES.get(font_description.get_style(), "normal")};
                     font-weight: {PANGO_WEIGHTS.get(font_description.get_weight(), "normal")};

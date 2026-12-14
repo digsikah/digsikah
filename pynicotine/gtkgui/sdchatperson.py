@@ -15,6 +15,7 @@ from pynicotine.gtkgui.sdprofile import _get_database
 from pynicotine.gtkgui.sdprofile import _label
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
@@ -270,7 +271,7 @@ class ChatPersonPane:
         texts.append(_label(username, css_classes=("sd-chat-intro-name",)))
 
         country_code = core.users.countries.get(username)
-        country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
+        country = format_country(country_code, core.network_filter.COUNTRIES.get(country_code) if country_code else None)
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
         parts = [part for part in (country, describe_person_status(status, self.window)) if part]
 

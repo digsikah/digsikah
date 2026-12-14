@@ -780,7 +780,7 @@ class Application:
                 open_uri(argument)
 
         elif place == "activity":
-            # A summary of several notices (D-643): the bell's list, where they are one by one
+            # A summary of several notices (D-651): the bell's list, where they are one by one
             if window.sd_chrome is not None:
                 window.sd_chrome.bell.popover.popup()
 

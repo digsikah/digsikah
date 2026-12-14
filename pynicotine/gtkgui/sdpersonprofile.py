@@ -36,6 +36,7 @@ from pynicotine.gtkgui.sdprofile import long_text
 from pynicotine.gtkgui.sdprofile import get_own_top_artists
 from pynicotine.gtkgui.sdprofile import history_grid
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.search import SearchMode
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
@@ -318,6 +319,7 @@ class PersonProfileView:
         country_code = core.users.countries.get(username)
         country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
         place = ", ".join(part for part in (city, country) if part)
+        place = format_country(country_code, place) if country else place  # D-652: «🇪🇸 Barcelona, Spain»
 
         if place:
             status_text = f"{place} · {status_text}"

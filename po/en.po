@@ -15119,3 +15119,7 @@ msgid "%(num)s person who doesn't share: uploads denied"
 msgid_plural "%(num)s people who don't share: uploads denied"
 msgstr[0] ""
 msgstr[1] ""
+
+#: pynicotine/sdlegal.py
+msgid "Country flags in emojis"
+msgstr ""
