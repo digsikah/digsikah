@@ -2360,8 +2360,10 @@ class Search:  # pylint: disable=too-many-public-methods
         if len(sources) < 2:
             return None
 
-        if any(source != user_folder_path and source in self.folders for source in sources):
-            # The first user's folder is already on its own in the list: put them together a moment later
+        earlier_sources = [source for source in sources if source != user_folder_path and source in self.folders]
+
+        if earlier_sources and self.sd_holding:
+            # The list doesn't move while you look at it (D-063): together with «Show new results»
             self._sd_schedule_regroup()
             return None
 
@@ -2377,7 +2379,34 @@ class Search:  # pylint: disable=too-many-public-methods
         self.row_id -= 1
         album_iterator.sd_album_user = username
         self.sd_album_rows[key] = album_iterator
+
+        for source in earlier_sources:
+            # The first users' folders were already on their own in the list: they move into the album row
+            # here and now. Building the whole list again a moment later (the old way) made the results vanish
+            # and come back right after they first showed up (Víctor, 14-12)
+            self._sd_move_folder_into_album(source)
+
         return album_iterator
+
+    def _sd_move_folder_into_album(self, user_folder_path):
+
+        folder_iterator, child_iterators = self.folders.pop(user_folder_path)
+        username = self.tree_view.get_row_value(folder_iterator, "user")
+        user_data = self.users.get(username)
+
+        if user_data is not None:
+            try:
+                user_data[1].remove(folder_iterator)
+            except ValueError:
+                pass
+
+        self.num_results_visible -= len(child_iterators)
+        self.tree_view.remove_row(folder_iterator)
+
+        for row in self.all_data:
+            if (row[0] == username and row[18].path.rpartition("\\")[0] == user_folder_path[len(username):]
+                    and self.check_filter(row)):
+                self.add_row_to_model(row)
 
     def _sd_add_album_source(self, album_iterator, user_folder_path, folder_iterator):
         """A user more for this album: the album row shows the best quality and who gives it first."""
