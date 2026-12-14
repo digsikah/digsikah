@@ -19273,3 +19273,12 @@ msgstr "I FLAC che scarichi non verranno più controllati. Puoi reinstallarlo qu
 #, python-format
 msgid "%s is installed."
 msgstr "%s è installato."
+
+msgid "Theme, accent color, text size and the tabs"
+msgstr "Tema, colore principale, dimensione del testo e schede"
+
+msgid "Who can contact you"
+msgstr "Chi può contattarti"
+
+msgid "What Souldigger sends, who can contact you and what others see"
+msgstr "Cosa invia Souldigger, chi può contattarti e cosa vedono gli altri"

@@ -18774,3 +18774,12 @@ msgstr "Los FLAC que descargues ya no se comprobarán. Puedes volver a instalarl
 #, python-format
 msgid "%s is installed."
 msgstr "%s ya está instalado."
+
+msgid "Theme, accent color, text size and the tabs"
+msgstr "Tema, color de énfasis, tamaño de la letra y pestañas"
+
+msgid "Who can contact you"
+msgstr "Quién puede contactarte"
+
+msgid "What Souldigger sends, who can contact you and what others see"
+msgstr "Qué envía Souldigger, quién puede contactarte y qué ven los demás"

@@ -7186,13 +7186,11 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1497 pynicotine/gtkgui/sdsettings.py:1236
 msgid "Move Up"
-msgstr ""
+msgstr "Move up"
 
 #: pynicotine/gtkgui/sdprofile.py:1497 pynicotine/gtkgui/sdsettings.py:1237
-#, fuzzy
-#| msgid "Remove Row"
 msgid "Move Down"
-msgstr "Remove row"
+msgstr "Move down"
 
 #: pynicotine/gtkgui/sdprofile.py:1574 pynicotine/gtkgui/wishes.py:826
 #, python-format
@@ -7964,6 +7962,8 @@ msgid ""
 "The maximum speed. To lower it at certain times, in full screen or on "
 "battery, see “Throttle Uploads” below"
 msgstr ""
+"The maximum speed. To lower it at certain times, in full screen or on "
+"battery, see “Throttle uploads” below"
 
 #: pynicotine/gtkgui/sdsettings.py:570
 #, fuzzy
@@ -8008,10 +8008,8 @@ msgid "First come, first served"
 msgstr "First in, first out"
 
 #: pynicotine/gtkgui/sdsettings.py:580
-#, fuzzy
-#| msgid "Completed Uploads"
 msgid "Throttle Uploads"
-msgstr "Completed uploads"
+msgstr "Throttle uploads"
 
 #: pynicotine/gtkgui/sdsettings.py:581
 msgid "On a schedule"

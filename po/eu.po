@@ -16894,3 +16894,12 @@ msgstr "Deskargatzen dituzun FLAC fitxategiak ez dira gehiago egiaztatuko. Nahi 
 #, python-format
 msgid "%s is installed."
 msgstr "%s instalatuta dago."
+
+msgid "Theme, accent color, text size and the tabs"
+msgstr "Gaia, nabarmentze-kolorea, letra-tamaina eta fitxak"
+
+msgid "Who can contact you"
+msgstr "Nork jar dezakeen zurekin harremanetan"
+
+msgid "What Souldigger sends, who can contact you and what others see"
+msgstr "Zer bidaltzen duen Souldigger-ek, nork jar dezakeen zurekin harremanetan eta zer ikusten duten besteek"

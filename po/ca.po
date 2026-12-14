@@ -18450,3 +18450,12 @@ msgstr "Els FLAC que baixis ja no es comprovaran. El pots tornar a instal·lar q
 #, python-format
 msgid "%s is installed."
 msgstr "%s ja està instal·lat."
+
+msgid "Theme, accent color, text size and the tabs"
+msgstr "Tema, color d'èmfasi, mida de la lletra i pestanyes"
+
+msgid "Who can contact you"
+msgstr "Qui et pot contactar"
+
+msgid "What Souldigger sends, who can contact you and what others see"
+msgstr "Què envia Souldigger, qui et pot contactar i què veuen els altres"
