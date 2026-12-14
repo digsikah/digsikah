@@ -107,10 +107,11 @@ def is_inside_shares(folder_path):
     return False
 
 
-def add_recommended(selected):
+def add_recommended(selected, folders=None):
     """Adds the folder chosen in the folder chooser to «Albums I recommend» (D-490). selected is the list the
-    chooser gives (D-600). Returns «added», «not_shared», «already» (already there or the list is full) or
-    «nothing»."""
+    chooser gives (D-600). folders is the list to add it to: the one in the settings, or the one «Edit profile»
+    keeps until you save (D-602). Returns «added», «not_shared», «already» (already there or the list is full)
+    or «nothing»."""
 
     if isinstance(selected, (str, bytes, os.PathLike)):
         selected = [selected]
@@ -125,7 +126,8 @@ def add_recommended(selected):
     if not is_inside_shares(folder_path):
         return "not_shared"
 
-    folders = config.sections["souldigger"]["profile_recommended"]
+    if folders is None:
+        folders = config.sections["souldigger"]["profile_recommended"]
 
     if folder_path in folders or len(folders) >= MAX_RECOMMENDED:
         return "already"
@@ -264,8 +266,8 @@ def _get_block_titles(kind):
 
 def split_profile_text(text):
     """Someone else's profile text, read back: («the rest of the text», {kind: [items]}). Finds the blocks
-    that Souldigger writes: a title and a «· item» per line («rules», «recommended», «wishes»), and
-    «Where I live: …» («city», one item)."""
+    that Souldigger writes: a title and a «· item» per line («rules», «recommended», «wishes»),
+    «Where I live: …» («city», one item) and the last «Title: text» lines («sections», [(title, text)])."""
 
     found = {}
     rest = []
@@ -293,7 +295,38 @@ def split_profile_text(text):
 
         rest.append(block)
 
+    # «More about me» (D-602): Souldigger writes it last, one «Title: text» per line. Only as the last block
+    # after something else, so a whole profile of one paragraph («Hi: I'm Pau») is never taken for it
+    if len(rest) > 1 or (rest and found):
+        sections = _read_sections(rest[-1])
+
+        if sections:
+            found["sections"] = sections
+            rest.pop()
+
     return "\n\n".join(rest).strip(), found
+
+
+MAX_SECTION_TITLE = 30
+
+
+def _read_sections(block):
+
+    sections = []
+
+    for line in block.strip().split("\n"):
+        title, separator, text = line.strip().partition(":")
+        title = title.strip()
+        text = text.strip()
+
+        if (not separator or not title or not text or len(title) > MAX_SECTION_TITLE
+                or text.startswith("//") or title.startswith("·")):
+            # A link («https://…») or a line without a title: it's ordinary text
+            return []
+
+        sections.append((title, text))
+
+    return sections
 
 
 def split_rules(text):

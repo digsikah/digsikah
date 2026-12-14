@@ -16788,3 +16788,14 @@ msgstr "Bildu album bera"
 
 msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
 msgstr "Hainbat erabiltzaileren album bera errenkada bakar batean doa, lehenago nork emango dizun adierazita. Edizio desberdin bat, edo pista kopuru desberdina, aparte geratzen da"
+
+msgid "Edit profile"
+msgstr "Editatu profila"
+
+#, python-format
+msgid "You can still add: %s"
+msgstr "Oraindik gehi ditzakezu: %s"
+
+#, python-format
+msgid "%(num)s of %(total)s"
+msgstr "%(num)s / %(total)s"

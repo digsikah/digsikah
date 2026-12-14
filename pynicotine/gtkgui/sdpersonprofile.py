@@ -28,6 +28,10 @@ from pynicotine.gtkgui.sdprofile import _clear
 from pynicotine.gtkgui.sdprofile import _get_database
 from pynicotine.gtkgui.sdprofile import _label
 from pynicotine.gtkgui.sdprofile import _section
+from pynicotine.gtkgui.sdprofile import chips
+from pynicotine.gtkgui.sdprofile import numbers_grid
+from pynicotine.gtkgui.sdprofile import section_header
+from pynicotine.gtkgui.sdprofile import sections_grid
 from pynicotine.gtkgui.sdprofile import long_text
 from pynicotine.gtkgui.sdprofile import get_own_top_artists
 from pynicotine.gtkgui.sdprofile import history_grid
@@ -220,27 +224,37 @@ class PersonProfileView:
         folders = get_browsed_folders(username, self.users_view)
 
         # D-529: what they wrote goes in their card, under their picture, as in your own profile; the right column
-        # is what's between you two
-        left.append(Gtk.Separator(margin_top=4))
+        # is what's between you two. D-602: in the order of a profile sheet, the same as yours: what they say
+        # (no title), «More about me» in two columns, their rules, albums and Wishes, and the numbers at the end
         left.append(self._build_about(username, description))
+
+        if blocks.get("sections"):
+            left.append(sections_grid(blocks["sections"]))
+
+        if blocks.get("rules") or blocks.get("recommended") or blocks.get("wishes"):
+            left.append(Gtk.Separator())
+
+        if blocks.get("rules"):
+            rules_section = _section()
+            rules_section.append(section_header(_("Their rules")))
+
+            for rule in blocks["rules"]:
+                rules_section.append(_label(rule, css_classes=("sd-profile-rule",), wrap=True))
+
+            left.append(rules_section)
 
         if blocks.get("recommended"):
             left.append(self._build_recommended(blocks["recommended"], folders))
 
         if blocks.get("wishes"):
             # Their «Looking for» (W-Perfils): maybe you have it
-            wishes_section = _section(_("They're looking for"))
-            wishes_section.append(_label(" · ".join(blocks["wishes"]), wrap=True))
-            wishes_section.append(_label(_("From their Wishes"), css_classes=("sd-t2", "sd-small")))
+            wishes_section = _section()
+            wishes_section.append(section_header(_("They're looking for"), _("From their Wishes")))
+            wishes_section.append(chips(blocks["wishes"]))
             left.append(wishes_section)
 
-        if blocks.get("rules"):
-            rules_section = _section(_("Their rules"))
-
-            for rule in blocks["rules"]:
-                rules_section.append(_label(rule, css_classes=("sd-profile-rule",), wrap=True))
-
-            left.append(rules_section)
+        left.append(Gtk.Separator())
+        left.append(self._build_numbers(username))
 
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
         right.append(self._build_only_for_you(username, person, database))
@@ -321,8 +335,12 @@ class PersonProfileView:
             row.append(_label(_("Uses Souldigger"), wrap=True))
             left.append(row)
 
-        left.append(Gtk.Separator())
+        left.append(self._build_buttons(username))
+        return left
 
+    def _build_numbers(self, username):
+
+        users_view = self.users_view
         num_files = users_view._get_num_files(username)  # pylint: disable=protected-access
         watched_user = core.users.watched.get(username)
         speed = watched_user.stats.upload_speed if watched_user is not None else 0
@@ -346,19 +364,8 @@ class PersonProfileView:
             rows.append((_("Upload slots"), None))
             rows.append((_("In Queue"), None))
 
-        for title, value in rows:
-            row = Gtk.Box(spacing=8)
-            row.append(_label(title, css_classes=("sd-t2",), hexpand=True))
-
-            if value is None:
-                row.append(_skeleton_value())
-            else:
-                row.append(_label(value, css_classes=("sd-profile-value",), ellipsize=False))
-
-            left.append(row)
-
-        left.append(self._build_buttons(username))
-        return left
+        # D-602: two by two, at the end of the card; a grey bar while it arrives (D-596)
+        return numbers_grid([(title, _skeleton_value() if value is None else value) for title, value in rows])
 
     def _build_picture(self, username):
 
@@ -420,7 +427,7 @@ class PersonProfileView:
 
     def _build_about(self, username, description):
 
-        card = _section(_("About me"))
+        card = _section()
 
         if description:
             card.append(long_text(description, selectable=True))
@@ -600,11 +607,14 @@ class PersonProfileView:
     def _build_recommended(self, titles, folders):
         """D-490: the folders they recommend. With their list browsed, each one opens in Folders."""
 
-        card = _section(_("Albums they recommend"))
+        card = _section()
+        card.append(section_header(_("Albums they recommend")))
 
         for title in titles:
             line = Gtk.Box(spacing=8)
-            line.append(Gtk.Image(icon_name="sd-folder-symbolic", valign=Gtk.Align.CENTER))
+            icon = Gtk.Image(icon_name="sd-fl-album-symbolic", valign=Gtk.Align.CENTER)
+            add_css_class(icon, "sd-accent")  # D-602: the same icon as in your own profile
+            line.append(icon)
             folder_path = find_folder_by_title(folders, title) if folders else None
             button = Gtk.Button(label=title, hexpand=True,
                                 tooltip_text=folder_path or _("Open their Folders to find it"))

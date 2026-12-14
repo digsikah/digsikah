@@ -19316,3 +19316,14 @@ msgstr "Regrouper le même album"
 
 msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
 msgstr "Le même album de plusieurs utilisateurs apparaît sur une seule ligne, avec celui qui vous le donne en premier. Une autre édition, ou un autre nombre de pistes, reste à part"
+
+msgid "Edit profile"
+msgstr "Modifier le profil"
+
+#, python-format
+msgid "You can still add: %s"
+msgstr "Vous pouvez encore ajouter : %s"
+
+#, python-format
+msgid "%(num)s of %(total)s"
+msgstr "%(num)s sur %(total)s"

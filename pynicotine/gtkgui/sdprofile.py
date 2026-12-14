@@ -168,6 +168,128 @@ def long_text(text, selectable=False):
     return box
 
 
+# The profile as a sheet (D-602): the same pieces in your profile and in someone else's #
+
+def section_header(title, note=None):
+    """A section title and, at the right, a grey word (who sees it, «3 of 5»)."""
+
+    header = Gtk.Box(spacing=8)
+    header.append(_label(title, css_classes=("sd-profile-card-title",), hexpand=True, ellipsize=False, wrap=True))
+
+    if note:
+        header.append(_label(note, css_classes=("sd-t2", "sd-small"), ellipsize=False))
+
+    return header
+
+
+def sections_grid(sections):
+    """«More about me» as name and value in two columns (key–value, as RateYourMusic and Last.fm)."""
+
+    grid = Gtk.Grid(column_spacing=12, row_spacing=4)
+    add_css_class(grid, "sd-profile-sheet")
+
+    for row, (title, text) in enumerate(sections):
+        if title:
+            title_label = _label(title, css_classes=("sd-t2",), ellipsize=False, wrap=True)
+            title_label.set_valign(Gtk.Align.START)
+            title_label.set_max_width_chars(14)
+            grid.attach(title_label, 0, row, 1, 1)
+            grid.attach(_label(text, wrap=True, hexpand=True), 1, row, 1, 1)
+        else:
+            grid.attach(_label(text, wrap=True, hexpand=True), 0, row, 2, 1)
+
+    return grid
+
+
+def chips(items):
+    """«Looking for»: one chip per Wish, side by side as long as they fit."""
+
+    flow_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=6, row_spacing=6,
+                           max_children_per_line=12, halign=Gtk.Align.START, valign=Gtk.Align.START)
+
+    for item in items:
+        chip = Gtk.Label(label=item, tooltip_text=item, halign=Gtk.Align.START)
+        chip.set_ellipsize(Pango.EllipsizeMode.END)
+        chip.set_max_width_chars(28)
+        add_css_class(chip, "sd-chip")
+        flow_box.append(Gtk.FlowBoxChild(child=chip, focusable=False, halign=Gtk.Align.START))
+
+    return flow_box
+
+
+def album_row(title, tooltip=None):
+    """An album you recommend: the album icon in accent colour and its name."""
+
+    row = Gtk.Box(spacing=10)
+    icon = Gtk.Image(icon_name="sd-fl-album-symbolic", valign=Gtk.Align.CENTER)
+    add_css_class(icon, "sd-accent")
+    row.append(icon)
+    row.append(_label(title, hexpand=True))
+
+    if tooltip:
+        row.set_tooltip_text(tooltip)
+
+    return row
+
+
+def numbers_grid(rows):
+    """The numbers of a profile, two by two, at the end of the card (D-602). A value None is a grey bar while it
+    arrives (D-596)."""
+
+    grid = Gtk.Grid(column_spacing=12, row_spacing=10, column_homogeneous=True)
+
+    for index, (title, value) in enumerate(rows):
+        cell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        cell.append(_label(title, css_classes=("sd-t2", "sd-small"), wrap=True))
+
+        if isinstance(value, Gtk.Widget):
+            cell.append(value)
+        else:
+            cell.append(_label(value, css_classes=("sd-profile-value",), wrap=True))
+
+        grid.attach(cell, index % 2, index // 2, 1, 1)
+
+    return grid
+
+
+def parse_city(text):
+    return " ".join(text.split())[:60]
+
+
+def parse_rules(text):
+
+    lines = [line.strip().lstrip("·-• ").strip() for line in text.splitlines()]
+    return [line for line in lines if line]
+
+
+def parse_sections(text):
+    """«More about me»: one «Title: text» per line."""
+
+    sections = []
+
+    for line in text.splitlines():
+        title, separator, value = line.partition(":")
+
+        if not separator:
+            title, value = "", title
+
+        if title.strip() or value.strip():
+            sections.append([title.strip(), value.strip()])
+
+    return sections
+
+
+def show_not_shared(application):
+
+    from pynicotine.gtkgui.widgets.dialogs import MessageDialog  # pylint: disable=import-outside-toplevel
+
+    MessageDialog(
+        application=application,
+        title=_("This folder isn't shared"),
+        message=_("Choose a folder inside your shared folders: others can only open what you share.")
+    ).present()
+
+
 def _bar(fraction, css_class=None):
     """A thin bar, as in the mockups (3 px, rounded), filled up to a fraction."""
 
@@ -897,18 +1019,38 @@ class OwnProfileView:
         picture_overlay.add_overlay(picture_button)
         left.append(picture_overlay)
 
+        # D-602: the name, and next to it the only button that edits what others read (as GitHub's «Edit
+        # profile»): one dialog with every field and who sees it, instead of a pencil and a globe per section
         name_row = Gtk.Box(spacing=8)
-        name_row.append(_label(username, css_classes=("sd-user-card-name",)))
+        name_label = _label(username, css_classes=("sd-user-card-name",))
+        name_label.set_hexpand(False)
+        name_row.append(name_label)
         status = core.users.login_status if core.users is not None else UserStatus.OFFLINE
         dot = Gtk.Box(valign=Gtk.Align.CENTER)
         add_css_class(dot, "sd-status-dot")
         add_css_class(dot, {UserStatus.ONLINE: "sd-status-online", UserStatus.AWAY: "sd-status-away"}.get(
             status, "sd-status-offline"))
         name_row.append(dot)
+        name_row.append(Gtk.Box(hexpand=True))
+        edit_button = Gtk.Button(child=self._icon_and_label("sd-edit-symbolic", _("Edit profile")),
+                                 valign=Gtk.Align.CENTER)
+        edit_button.connect("clicked", self.on_edit_profile)
+        name_row.append(edit_button)
         left.append(name_row)
 
-        # The city isn't repeated here: «Where I live» is a few lines below, in the same card (D-529)
+        # D-602: «Barcelona, Spain · Online now», the same line as in someone else's profile (D-507); the city is
+        # no longer a section of its own
+        from pynicotine.sdprofiletext import get_city  # pylint: disable=import-outside-toplevel
+
         status_text = {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
+        country_code = core.users.countries.get(username) if core.users is not None else None
+        country = core.network_filter.COUNTRIES.get(country_code) \
+            if country_code and core.network_filter is not None else None
+        place = ", ".join(part for part in (get_city(), country) if part)
+
+        if place:
+            status_text = f"{place} · {status_text}"
+
         left.append(_label(status_text, css_classes=("sd-t2",), wrap=True))
 
         database = _get_database()
@@ -921,8 +1063,26 @@ class OwnProfileView:
             since_row.append(_label(_("Souldigger user since %s") % month, wrap=True))
             left.append(since_row)
 
-        left.append(Gtk.Separator())
+        # D-602: what you say, right under your name, without a title (as GitHub's bio)
+        description = unescape(config.sections["userinfo"]["descr"] or "").strip()
 
+        if description:
+            left.append(long_text(description))
+
+        else:
+            # D-508: say what others read while there's nothing written (what someone you don't follow gets)
+            from pynicotine.sdprofiletext import build_profile_text  # pylint: disable=import-outside-toplevel
+            from pynicotine.sdprofiletext import get_default_line  # pylint: disable=import-outside-toplevel
+
+            if build_profile_text("", followed=False) == get_default_line():
+                left.append(_label(_("While your profile is empty, others read: “%s” You can turn it off in "
+                                     "Settings › Privacy.") % get_default_line(), css_classes=("sd-t2",),
+                                   wrap=True))
+
+        self._build_text_blocks(left, bool(description))
+
+        # D-602: your numbers at the end, two by two: they're about the program, not about you
+        left.append(Gtk.Separator())
         num_files = core.shares.get_num_shared_files() if core.shares is not None else 0
         own_stats = core.users.watched.get(username) if core.users is not None else None
         upload_speed = own_stats.stats.upload_speed if own_stats is not None else 0
@@ -932,41 +1092,13 @@ class OwnProfileView:
         free_slots = max(0, slots - num_active)
         database_up = database.count_all_finished("up") if database is not None else 0
 
-        for title, value in (
+        left.append(numbers_grid((
             (_("You share"), ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}),
             (_("Upload speed"), human_speed(upload_speed) if upload_speed else "—"),
             (_("Upload slots"), _("%(free)s free of %(total)s") % {"free": free_slots, "total": slots}),
             (_("Uploaded (total)"),
              ngettext("%(num)s file", "%(num)s files", database_up) % {"num": humanize(database_up)})
-        ):
-            row = Gtk.Box(spacing=8)
-            row.append(_label(title, css_classes=("sd-t2",), hexpand=True))
-            row.append(_label(value, css_classes=("sd-profile-value",), ellipsize=False))
-            left.append(row)
-
-        # D-529: everything others read about you goes in the same card, under your picture, as in someone
-        # else's profile; the right column is only your activity, so the page fits without scrolling
-        left.append(Gtk.Separator())
-
-        description = unescape(config.sections["userinfo"]["descr"] or "").strip()
-        about = self._text_block_card(_("About me"), None, self.on_edit_about, is_empty=not description,
-                                      example=_("Others see this text in your profile, in any program."))
-
-        if description:
-            about.append(long_text(description))
-
-        else:
-            # D-508: say what others read while there's nothing written (what someone you don't follow gets)
-            from pynicotine.sdprofiletext import build_profile_text  # pylint: disable=import-outside-toplevel
-            from pynicotine.sdprofiletext import get_default_line  # pylint: disable=import-outside-toplevel
-
-            if build_profile_text("", followed=False) == get_default_line():
-                about.append(_label(_("While your profile is empty, others read: “%s” You can turn it off in "
-                                      "Settings › Privacy.") % get_default_line(), css_classes=("sd-t2",),
-                                    wrap=True))
-
-        left.append(about)
-        self._build_text_blocks(left)
+        )))
         self.profile_box.append(FixedColumn(left))
 
         # Right: your activity, which changes every day (D-509), and the artists you share most
@@ -1137,273 +1269,115 @@ class OwnProfileView:
 
         return genres, sum(genres.values()) + untagged
 
-    def _build_text_blocks(self, box):
+    def _build_text_blocks(self, box, has_about):
+        """D-602: the rest of what others read, as a profile sheet: «More about me» in two columns, then the
+        rules, the albums and what you're looking for. A section with nothing doesn't show; one grey line says
+        what you can still add, with «Edit profile»."""
 
-        # «My Rules» and other sections travel inside the same text, each with who sees it (D-341)
-        from pynicotine.sdprofiletext import get_city, get_rules, get_sections
+        from pynicotine.sdprofiletext import get_city, get_profile_wishes, get_recommended, get_rules, get_sections
+        from pynicotine.sdprofiletext import MAX_RECOMMENDED  # pylint: disable=import-outside-toplevel
 
-        # D-507: where you live, empty by default; the country isn't written, others see it from your address
-        city = get_city()
-        city_card = self._text_block_card(
-            _("Where I live"), "profile_city_visible", self.on_edit_city, is_empty=not city,
-            example=_("Your city, if you want others to know it. Your country is shown anyway, from your "
-                      "address."))
+        options = config.sections["souldigger"]
+        sections = get_sections()
 
-        if city:
-            city_card.append(_label(city, wrap=True))
+        if sections:
+            box.append(sections_grid(sections))
+            note = self._visibility_note(options.get("profile_sections_visible"))
 
-        box.append(city_card)
+            if note:
+                box.append(_label(_("Who sees it: %s") % note, css_classes=("sd-t2", "sd-small"), wrap=True))
 
         rules = get_rules()
-        rules_card = self._text_block_card(
-            _("My rules"), "profile_rules_visible", self.on_edit_rules, is_empty=not rules,
-            example=_("For example: “Ask before downloading a whole discography.”"))
-
-        for rule in rules:
-            # A line of accent colour before each rule, as in W-Perfils
-            rules_card.append(_label(rule, css_classes=("sd-profile-rule",), wrap=True))
-
-        box.append(rules_card)
-        box.append(self._build_recommended())
-        box.append(self._build_wishes())
-
-        sections = get_sections()
-        sections_card = self._text_block_card(
-            _("More about me"), "profile_sections_visible", self.on_edit_sections, is_empty=not sections,
-            example=_("Short lines such as “Looking for: Japanese jazz from the 70s” or “Favorite labels: Warp, "
-                      "Ninja Tune”."))
-
-        for title, text in sections:
-            # The title above its text: the card is too narrow to have them side by side (D-529)
-            line = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            if title:
-                line.append(_label(title, css_classes=("sd-t2",), ellipsize=False, wrap=True))
-            line.append(_label(text, wrap=True, hexpand=True))
-            sections_card.append(line)
-
-        box.append(sections_card)
-
-    def _build_recommended(self):
-        """D-490: up to five of your folders, the way Bandcamp fans pick records."""
-
-        from pynicotine.sdprofiletext import MAX_RECOMMENDED, get_recommended  # pylint: disable=import-outside-toplevel
-
         recommended = get_recommended()
-        card = self._text_block_card(
-            _("Albums I recommend"), "profile_recommended_visible", self.on_add_recommended, is_empty=True,
-            example=_("Up to five of your shared folders, to show others where to start."),
-            show_button=len(recommended) < MAX_RECOMMENDED)
-
-        for folder_path, title in recommended:
-            row = Gtk.Box(spacing=8)
-            row.append(Gtk.Image(icon_name="sd-folder-symbolic"))
-            row.append(_label(title, hexpand=True))
-            row.set_tooltip_text(folder_path)
-            remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Remove from the profile"),
-                                       valign=Gtk.Align.CENTER)
-            add_css_class(remove_button, "flat")
-            add_css_class(remove_button, "sd-icon-button")
-            remove_button.connect("clicked", self.on_remove_recommended, folder_path)
-            row.append(remove_button)
-            card.append(row)
-
-        add_button = getattr(card, "add_button", None)
-
-        if add_button is not None:
-            # «Add…» after the albums already chosen
-            card.reorder_child_after(add_button, card.get_last_child())
-
-        return card
-
-    def _build_wishes(self):
-        """«Looking for» (D-100, W-Perfils): your open Wishes. Only you see it, unless you say otherwise."""
-
-        from pynicotine.sdprofiletext import get_profile_wishes  # pylint: disable=import-outside-toplevel
-
         wishes = get_profile_wishes()
-        card = self._text_block_card(
-            _("Looking for"), "profile_wishes_visible", self.on_open_wishes, is_empty=not wishes,
-            example=_("Your Wishes show up here, so others know what you're after."),
-            button=(_("Open Wishes"), "sd-star-symbolic"))
+
+        if rules or recommended or wishes:
+            box.append(Gtk.Separator())
+
+        if rules:
+            section = _section()
+            section.append(section_header(_("My rules"), self._visibility_note(options.get("profile_rules_visible"))))
+
+            for rule in rules:
+                # A line of accent colour before each rule, as in W-Perfils
+                section.append(_label(rule, css_classes=("sd-profile-rule",), wrap=True))
+
+            box.append(section)
+
+        if recommended:
+            section = _section()
+            count = _("%(num)s of %(total)s") % {"num": len(recommended), "total": MAX_RECOMMENDED}
+            note = self._visibility_note(options.get("profile_recommended_visible"))
+            section.append(section_header(_("Albums I recommend"), " · ".join(part for part in (note, count) if part)))
+
+            for folder_path, title in recommended:
+                section.append(album_row(title, folder_path))
+
+            box.append(section)
 
         if wishes:
-            card.append(_label(" · ".join(wishes), wrap=True))
-            card.append(_label(_("From your Wishes"), css_classes=("sd-t2", "sd-small")))
+            # By default «Looking for» is yours alone (D-100): then it says «Only me», as any other section
+            section = _section()
+            note = self._visibility_note(options.get("profile_wishes_visible", "nobody"))
+            section.append(section_header(_("Looking for"), note or _("From your Wishes")))
+            section.append(chips(wishes))
+            box.append(section)
 
-        return card
+        missing = [title for title, is_empty in (
+            (_("About me"), not has_about),
+            (_("Where I live"), not get_city()),
+            (_("My rules"), not rules),
+            (_("Albums I recommend"), not recommended),
+            (_("More about me"), not sections)
+        ) if is_empty]
 
-    VISIBILITY_CHOICES = (
-        ("everyone", "sd-globe-symbolic"),
-        ("following", "sd-person-symbolic"),
-        ("nobody", "sd-eye-off-symbolic")
-    )
+        if missing:
+            box.append(_label(_("You can still add: %s") % ", ".join(missing), css_classes=("sd-t2", "sd-small"),
+                              wrap=True))
 
     @staticmethod
-    def _visibility_text(value):
-        return {"everyone": _("Everyone"), "following": _("People I follow"), "nobody": _("Only me")}[value]
+    def _visibility_note(value):
+        """Next to a title, only when it isn't «Everyone» (D-602)."""
+        return {"following": _("People I follow"), "nobody": _("Only me")}.get(value)
 
-    def _text_block_card(self, title, visibility_key, edit_callback, is_empty=False, example=None,
-                         show_button=True, button=None):
-        """A block of the profile text. Empty, it's a single line with «Add…» (D-346); who sees it is a small
-        icon that only says it in words when it isn't «Everyone»."""
+    def on_edit_profile(self, *_args):
 
-        # D-529: a section of the card on the left, narrow, so the buttons are icons with their name as a tooltip;
-        # only «Add…» keeps its word, because an empty section has nothing else to say
-        card = _section(spacing=6)
-        header = Gtk.Box(spacing=4)
-        header.append(_label(title, css_classes=("sd-profile-card-title",), hexpand=True, ellipsize=False,
-                             wrap=True))
+        from pynicotine.gtkgui.sdprofileedit import EditProfileDialog  # pylint: disable=import-outside-toplevel
+        EditProfileDialog(self).present()
 
-        if visibility_key is not None:
-            header.append(self._visibility_button(visibility_key))
+    def save_profile(self, about, city, rules, sections, recommended, visibility):
+        """What «Edit profile» saves, all at once (D-602)."""
 
-        if not show_button:
-            card.append(header)
-            return card
+        config.sections["userinfo"]["descr"] = repr(about.strip())
+        options = config.sections["souldigger"]
+        options["profile_city"] = parse_city(city)
+        options["profile_rules"] = parse_rules(rules)
+        options["profile_sections"] = parse_sections(sections)
+        options["profile_recommended"] = list(recommended)
 
-        if button is not None:
-            label, icon_name = button
-            button = Gtk.Button(icon_name=icon_name, tooltip_text=label, valign=Gtk.Align.CENTER)
-            add_css_class(button, "sd-icon-button")
-        elif is_empty:
-            # Under the title, where the text will go: next to the title and the globe it didn't fit in the narrow
-            # card at 125 % and was cut to «Afeg…» (PC test of D-529)
-            button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("Add…")), tooltip_text=example,
-                                halign=Gtk.Align.START)
-            add_css_class(button, "flat")
-            add_css_class(button, "sd-profile-add")
-            button.connect("clicked", edit_callback)
-            card.append(header)
-            card.append(button)
-            card.add_button = button
-            return card
-        else:
-            button = Gtk.Button(icon_name="sd-edit-symbolic", tooltip_text=_("Edit"), valign=Gtk.Align.CENTER)
-            add_css_class(button, "sd-icon-button")
+        for key, value in visibility.items():
+            options[key] = value
 
-        add_css_class(button, "flat")
-        button.connect("clicked", edit_callback)
-        header.append(button)
-        card.append(header)
-        return card
-
-    def _visibility_button(self, visibility_key):
-
-        current = config.sections["souldigger"].get(visibility_key, "everyone")
-        icons = dict(self.VISIBILITY_CHOICES)
-
-        if current not in icons:
-            current = "everyone"
-
-        # Only the icon (D-529): the card is narrow; the tooltip and the menu say it in words
-        button = Gtk.MenuButton(child=Gtk.Image(icon_name=icons[current]), valign=Gtk.Align.CENTER,
-                                has_frame=False, tooltip_text=_("Who sees it: %s") % self._visibility_text(current))
-        add_css_class(button, "sd-icon-button")
-
-        menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        popover = Gtk.Popover(child=menu, has_arrow=False)
-        add_css_class(popover, "menu")
-
-        for value, icon_name in self.VISIBILITY_CHOICES:
-            item = Gtk.Button(child=self._icon_and_label(icon_name, self._visibility_text(value)))
-            add_css_class(item, "sd-menuitem")
-            add_css_class(item, "flat")
-            item.connect("clicked", self.on_visibility_chosen, popover, visibility_key, value)
-            menu.append(item)
-
-        button.set_popover(popover)
-        return button
-
-    def on_visibility_chosen(self, _button, popover, visibility_key, value):
-
-        popover.popdown()
-        config.sections["souldigger"][visibility_key] = value
         config.write_configuration()
-        GLib.idle_add(self.refresh)
-
-    def _edit_lines(self, title, message, current, callback):
-
-        from pynicotine.gtkgui.widgets.dialogs import EntryDialog
-
-        EntryDialog(
-            application=self.users_view.window.application,
-            title=title,
-            message=message,
-            default=current,
-            multiline=True,
-            action_button_label=_("_Save"),
-            callback=callback
-        ).present()
-
-    def on_edit_rules(self, *_args):
-
-        from pynicotine.sdprofiletext import get_rules
-        self._edit_lines(_("My rules"), _("One rule per line. Others read them in your profile."),
-                         "\n".join(get_rules()), self.on_rules_saved)
+        self.refresh()
 
     def on_rules_saved(self, dialog, *_args):
 
-        lines = [line.strip().lstrip("·-• ").strip() for line in dialog.get_entry_value().splitlines()]
-        config.sections["souldigger"]["profile_rules"] = [line for line in lines if line]
+        config.sections["souldigger"]["profile_rules"] = parse_rules(dialog.get_entry_value())
         config.write_configuration()
         self.refresh()
-
-    def on_edit_sections(self, *_args):
-
-        from pynicotine.sdprofiletext import get_sections
-        current = "\n".join(f"{title}: {text}" if title and text else (title or text)
-                            for title, text in get_sections())
-        self._edit_lines(_("More about me"), _("One per line, as “Title: text”."), current, self.on_sections_saved)
 
     def on_sections_saved(self, dialog, *_args):
 
-        sections = []
-
-        for line in dialog.get_entry_value().splitlines():
-            title, separator, text = line.partition(":")
-
-            if not separator:
-                title, text = "", title
-
-            if title.strip() or text.strip():
-                sections.append([title.strip(), text.strip()])
-
-        config.sections["souldigger"]["profile_sections"] = sections
+        config.sections["souldigger"]["profile_sections"] = parse_sections(dialog.get_entry_value())
         config.write_configuration()
         self.refresh()
-
-    def on_edit_city(self, *_args):
-
-        from pynicotine.gtkgui.widgets.dialogs import EntryDialog  # pylint: disable=import-outside-toplevel
-        from pynicotine.sdprofiletext import get_city  # pylint: disable=import-outside-toplevel
-
-        EntryDialog(
-            application=self.users_view.window.application,
-            title=_("Where I live"),
-            message=_("Others see it under your name. Leave it empty to show only your country."),
-            default=get_city(),
-            action_button_label=_("_Save"),
-            callback=self.on_city_saved
-        ).present()
 
     def on_city_saved(self, dialog, *_args):
 
-        config.sections["souldigger"]["profile_city"] = " ".join(dialog.get_entry_value().split())[:60]
+        config.sections["souldigger"]["profile_city"] = parse_city(dialog.get_entry_value())
         config.write_configuration()
         self.refresh()
-
-    def on_add_recommended(self, *_args):
-
-        from pynicotine.gtkgui.widgets.filechooser import FolderChooser  # pylint: disable=import-outside-toplevel
-        from pynicotine.sdprofiletext import get_shared_folder_roots  # pylint: disable=import-outside-toplevel
-
-        roots = get_shared_folder_roots()
-        FolderChooser(
-            application=self.users_view.window.application,
-            title=_("Albums I recommend"),
-            initial_folder=roots[0] if roots else None,
-            callback=self.on_recommended_folder_selected
-        ).present()
 
     def on_recommended_folder_selected(self, selected, _data):
 
@@ -1413,26 +1387,10 @@ class OwnProfileView:
         result = add_recommended(selected)
 
         if result == "not_shared":
-            from pynicotine.gtkgui.widgets.dialogs import MessageDialog  # pylint: disable=import-outside-toplevel
-
-            MessageDialog(
-                application=self.users_view.window.application,
-                title=_("This folder isn't shared"),
-                message=_("Choose a folder inside your shared folders: others can only open what you share.")
-            ).present()
+            show_not_shared(self.users_view.window.application)
             return
 
         if result == "added":
-            config.write_configuration()
-
-        self.refresh()
-
-    def on_remove_recommended(self, _button, folder_path):
-
-        folders = config.sections["souldigger"]["profile_recommended"]
-
-        if folder_path in folders:
-            folders.remove(folder_path)
             config.write_configuration()
 
         self.refresh()
@@ -1462,21 +1420,6 @@ class OwnProfileView:
         # D-406: the editor cuts a small copy to the shape of the profile
         from pynicotine.gtkgui.sdpicturedialog import edit_profile_picture  # pylint: disable=import-outside-toplevel
         edit_profile_picture(self.users_view.window.application, self.refresh)
-
-    def on_edit_about(self, *_args):
-
-        from pynicotine.gtkgui.widgets.dialogs import EntryDialog
-
-        current = unescape(config.sections["userinfo"]["descr"] or "")
-        EntryDialog(
-            application=self.users_view.window.application,
-            title=_("About me"),
-            message=_("Others see this text in your profile, in any Soulseek program."),
-            default=current,
-            multiline=True,
-            action_button_label=_("_Save"),
-            callback=self.on_about_saved
-        ).present()
 
     def on_about_saved(self, dialog, *_args):
 
