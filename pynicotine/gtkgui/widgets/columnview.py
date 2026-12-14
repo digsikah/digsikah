@@ -527,7 +527,7 @@ class ColumnTreeView:
             # last columns out of the window. The lines between titles are dragged with _add_resize_grips()
             column.set_resizable(False)
 
-            # D-656 (Víctor, 14-12): Size always holds the same short text («999,9 MB»), so it has a fixed width;
+            # D-657 (Víctor, 14-12): Size always holds the same short text («999,9 MB»), so it has a fixed width;
             # dragging its line moved its figures with it and it felt glued to Quality
             is_fixed_size = (column_id == "size" and column_type == "number")
 
