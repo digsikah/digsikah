@@ -9,7 +9,6 @@ the first bubble of a group; only the feed of all public rooms keeps its rows (C
 
 It answers to what PrivateChat asks of a ChatView, so the rest of the private chat doesn't change."""
 
-import re
 import time
 import urllib.parse
 
@@ -47,32 +46,6 @@ AVATAR_WIDTH = 32
 
 # The oldest bubbles go away beyond this, so a long conversation doesn't slow the window down
 MAX_MESSAGES = 1500
-
-_leecher_patterns = {"message": None, "patterns": []}
-
-
-def get_automatic_event(message):
-    """D-562: what the program sent by itself (the message to someone who doesn't share, an automatic reply)
-    is not a bubble of yours: it's a grey line in the middle that says so. None for a message you wrote."""
-
-    if message.startswith(AUTOMATIC_MESSAGE_PREFIX):
-        return _("Automatic message: %s") % message[len(AUTOMATIC_MESSAGE_PREFIX):]
-
-    leecher_message = config.sections["souldigger"].get("leecher_message") or ""
-
-    if _leecher_patterns["message"] != leecher_message:
-        # Each line goes out as a message of its own, with the number of files in place of %files%
-        _leecher_patterns["message"] = leecher_message
-        _leecher_patterns["patterns"] = [
-            re.compile(re.escape(line.strip()).replace(re.escape("%files%"), r"\d+"))
-            for line in leecher_message.splitlines() if line.strip()]
-
-    text = message.strip()
-
-    if any(pattern.fullmatch(text) for pattern in _leecher_patterns["patterns"]):
-        return _("Automatic message, because they don't share enough: %s") % text
-
-    return None
 
 
 class _BubbleList(Gtk.Box):
@@ -160,24 +133,35 @@ class BubbleChatView:
         self.sd_arrows = ChatArrows(self)
 
     def _align_with_entry(self, *_args):
+        """Their bubbles start where the box you write in starts, and yours end where it ends (Víctor, 14-12)."""
 
-        entry = getattr(self.message_entry, "widget", self.message_entry)
+        entry = getattr(self.message_entry, "sd_field", None) or getattr(self.message_entry, "widget",
+                                                                          self.message_entry)
         scrollable = self.scrollable
-        right_margin = self._base_right_margin
+        left_margin = right_margin = self._base_right_margin
 
         if entry is not None and entry.get_mapped() and scrollable.get_mapped():
             found, bounds = entry.compute_bounds(scrollable)
 
             if found:
-                entry_end = bounds.get_x() + bounds.get_width()
+                entry_start = bounds.get_x()
+                entry_end = entry_start + bounds.get_width()
                 gap = scrollable.get_width() - entry_end
 
                 # Only when the box is below this conversation (it moves from one conversation to the other)
                 if 0 <= gap < scrollable.get_width() // 3:
                     right_margin = max(right_margin, round(gap))
 
+                if 0 <= entry_start < scrollable.get_width() // 3:
+                    # In a room, the pictures go before the bubbles, in the room of the buttons under them
+                    avatar_room = round((AVATAR_WIDTH + 8) * get_ui_scale()) if self.show_names else 0
+                    left_margin = max(left_margin, round(entry_start) - avatar_room)
+
         if right_margin != self.widget.get_margin_end():
             self.widget.set_right_margin(right_margin)
+
+        if left_margin != self.widget.get_margin_start():
+            self.widget.set_left_margin(left_margin)
 
         return True
 
@@ -385,18 +369,6 @@ class BubbleChatView:
             self.widget.append(self._create_transfer_card(moment, username, *message))
             self.group = (None, 0, day)
             return None
-
-        automatic_event = get_automatic_event(message) if (
-            kind == "message" and username and self._is_own(username, message_type)) else None
-
-        if automatic_event is not None:
-            label = self._create_label(automatic_event, wrap=True)
-            label.set_halign(Gtk.Align.CENTER)
-            label.set_justify(Gtk.Justification.CENTER)
-            add_css_class(label, "sd-bubble-event")
-            self.widget.append(label)
-            self.group = (None, 0, day)
-            return label
 
         if message_type in (MessageType.ACTION, MessageType.COMMAND) or not username:
             # «* name does something», and what the program says: a line of its own, in the middle

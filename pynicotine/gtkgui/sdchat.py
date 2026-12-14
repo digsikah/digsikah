@@ -25,7 +25,6 @@ from pynicotine.gtkgui.sdlayout import add_header_line
 from pynicotine.gtkgui.sdlayout import add_header_reference
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
-from pynicotine.gtkgui.widgets.sdbubbles import get_automatic_event
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -1086,16 +1085,13 @@ class ChatSidebar:
             return
 
         moment, username, message, _message_type = last_message
-        is_own = bool(username) and username == core.users.login_username
-        # D-562: what the program sent by itself says so, as the grey line in the conversation
-        automatic_event = get_automatic_event(message) if is_own else None
-        message = " ".join((automatic_event or message).replace(AUTOMATIC_MESSAGE_PREFIX, "").split())
+        message = " ".join(message.replace(AUTOMATIC_MESSAGE_PREFIX, "").split())
 
         if message.startswith("> "):
             # A reply: the answer, not the quote
             message = message.partition(" ")[2] if "\n" not in message else message
 
-        if is_own and automatic_event is None:
+        if username and username == core.users.login_username:
             message = _("You: %s") % message
 
         row.sd_preview_label.set_text(message)

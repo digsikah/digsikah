@@ -65,6 +65,7 @@ class MessageEntry:
         self.is_inserting_completion = False
         self.sd_reply = None
         self.sd_reply_bar = None
+        self.sd_field = None
         self.sd_reply_label = None
 
         self.set_tab_completion_enabled(enable_tab_completion)
@@ -94,7 +95,8 @@ class MessageEntry:
         self.set_spell_check_enabled(enable_spell_check)
 
     def _sd_arrange_composer(self, attach_callback):
-        """As in the mockup W-Xat: 📎 and 🙂 outside the field, a taller field and ➤ to send."""
+        """📎 and 🙂 inside the field, at its start, and ➤ to send after it (Víctor, 14-12: outside the field
+        they looked as if they floated). The bubbles of the conversation line up with the field's two edges."""
 
         self.attach_callback = attach_callback
         self.widget.props.primary_icon_name = None
@@ -117,9 +119,23 @@ class MessageEntry:
 
         add_css_class(send_button, "sd-composer-send")
 
+        # One box drawn as the field, with the buttons and the text inside (as the compose box of Teams)
+        self.sd_field = field = Gtk.Box(hexpand=True, valign=Gtk.Align.CENTER)
+        add_css_class(field, "sd-composer-field")
+        # The field is inside the combo box's own widget (for the completions): that one moves into the box
+        entry_holder = self.widget
+
+        while entry_holder.get_parent() is not self.container:
+            entry_holder = entry_holder.get_parent()
+
+        self.container.remove(entry_holder)
+        field.append(attach_button)
+        field.append(emoji_button)
+        entry_holder.set_hexpand(True)
+        field.append(entry_holder)
+
         self.container.set_spacing(4)
-        self.container.prepend(emoji_button)
-        self.container.prepend(attach_button)
+        self.container.prepend(field)
         self.container.append(send_button)
 
         # D-108: «Replying to laia_m: …  ✕» above the field. The row moves into a vertical box.

@@ -1343,15 +1343,26 @@ button.sd-chat-header-link:hover { background-color: var(--sd-hover); }
 button.sd-chat-header-link:hover .sd-chat-header-name { text-decoration: underline; }
 .sd-chat-header-info { font-size: var(--sd-fs-list); color: var(--sd-t2); }
 .sd-chat-card textview, .sd-chat-card textview > text { background-color: transparent; font-size: var(--sd-fs-list); }
-/* Barra d'escriure (W-Xat): 📎 🙂 fora del camp, camp de 34 px amb la línia d'accent, ➤ d'accent */
+/* Barra d'escriure (W-Xat; Víctor 14-12): 📎 🙂 DINS el camp, al començament, i ➤ d'accent fora. El camp és la
+   caixa que ho envolta tot, amb la línia d'accent quan hi escrius; el text de dins no porta fons ni vora */
 .sd-composer { padding: 8px 12px; }
-entry.sd-composer-entry {
-    min-height: 34px;
+.sd-composer-field {
+    min-height: 36px;
+    padding: 0 2px;
     background-color: var(--sd-win);
-    box-shadow: inset 0 0 0 1px var(--sd-l2), inset 0 -2px var(--sd-accent);
+    box-shadow: inset 0 0 0 1px var(--sd-l2), inset 0 -1px var(--sd-input-stroke);
     border-radius: 4px;
+}
+.sd-composer-field:focus-within { box-shadow: inset 0 0 0 1px var(--sd-l2), inset 0 -2px var(--sd-accent); }
+.sd-composer-field entry.sd-composer-entry, .sd-composer-field entry.sd-composer-entry:focus-within,
+.sd-composer-field entry.sd-composer-entry:hover {
+    min-height: 34px;
+    padding: 0 8px 0 4px;
+    background-color: transparent;
+    box-shadow: none;
     font-size: var(--sd-fs-list);
 }
+.sd-composer-field button.sd-composer-button { min-width: 30px; min-height: 30px; margin: 3px 0; border-radius: 4px; }
 button.sd-composer-button { min-width: 32px; min-height: 32px; padding: 0; color: var(--sd-t2); }
 button.sd-composer-send { color: var(--sd-accent); }
 .sd-chat-card.sd-chat-private { margin-right: 12px; }
