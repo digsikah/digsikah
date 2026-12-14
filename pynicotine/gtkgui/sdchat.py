@@ -1344,7 +1344,7 @@ class ChatSidebar:
             core.chatrooms.show_room(room_name, is_private=True)
 
 
-def create_chat_header(name, username=None):
+def create_chat_header(name, username=None, on_name_clicked=None):
     """«indie  7 people» at the top of a room or a conversation. In a conversation, the
     name is a link to the person's profile."""
 
@@ -1374,7 +1374,8 @@ def create_chat_header(name, username=None):
     name_button = Gtk.Button(child=name_label, has_frame=False, halign=Gtk.Align.START, visible=True,
                              tooltip_text=_("View profile"))
     add_css_class(name_button, "sd-chat-header-link")
-    name_button.connect("clicked", lambda *_args: core.userinfo.show_user(username))
+    name_button.connect("clicked", lambda *_args: (on_name_clicked() if on_name_clicked is not None
+                                                   else core.userinfo.show_user(username)))
     texts.append(name_button)
     texts.append(count_label)
     header.append(texts)
