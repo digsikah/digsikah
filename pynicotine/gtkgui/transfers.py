@@ -450,7 +450,7 @@ class Transfers:
 
         def on_response(_dialog, response_id, _data):
             if response_id == "find":
-                self.search_album(transfer.virtual_path.rpartition("\\")[0], [transfer])
+                self.switch_source([transfer])
 
             elif response_id == "retry":
                 core.downloads.retry_downloads(dict.fromkeys(transfers))
@@ -480,7 +480,7 @@ class Transfers:
         transfers = list(self.selected_transfers)
 
         if transfers:
-            self.search_album(transfers[0].virtual_path.rpartition("\\")[0], transfers)
+            self.switch_source(transfers)
 
     def _add_nicotine_popup_items(self):
 
@@ -1058,14 +1058,17 @@ class Transfers:
         self.popup_menu._callback(pos_x=pos_x, pos_y=pos_y)  # pylint: disable=protected-access
 
     def find_missing(self, transfers):
-        """«Find Missing» (D-081): search the album, with the same filters as
-        «Find Another Source». Only downloads have it."""
+        """«Find Missing» (D-081): who else has the album, as «Find another source» (D-592).
+        Only downloads have it."""
 
         if transfers:
-            self.search_album(transfers[0].virtual_path.rpartition("\\")[0], transfers)
+            self.switch_source(transfers)
 
     def search_album(self, folder_path, transfers):
         """Downloads search the album again; uploads don't."""
+
+    def switch_source(self, transfers):
+        """«Find another source»: downloads open «Switch source» (D-592); uploads don't."""
 
     def on_find_missing_clicked(self, _view, row):
 

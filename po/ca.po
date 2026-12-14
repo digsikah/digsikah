@@ -18277,3 +18277,39 @@ msgstr "%(num)s de les teves %(total)s carpetes de música no compten per als te
 
 msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
 msgstr "Totes les teves carpetes de música es reconeixen, però algunes podrien ser més clares per a qui les miri."
+
+msgid "When it starts"
+msgstr "Quan baixarà"
+
+msgid "Switch source"
+msgstr "Canvia de font"
+
+msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
+msgstr "%(album)s. %(reason)sAquests usuaris tenen la mateixa carpeta, amb els %(num)s fitxers i la mateixa qualitat o millor:"
+
+msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
+msgstr "En canviar, els fitxers que falten es demanen al nou usuari i es treuen de la llista i de la cua de %s. Res no canvia sol: tries tu."
+
+msgid "Do a full search"
+msgstr "Fes una cerca sencera"
+
+msgid "Connect to look for other sources."
+msgstr "Connecta't per buscar altres fonts."
+
+msgid "Looking for the same album…"
+msgstr "Buscant el mateix àlbum…"
+
+msgid "Nobody else has this folder right now"
+msgstr "Ara mateix ningú més no té aquesta carpeta"
+
+msgid "Try again later, or do a full search to look for other versions."
+msgstr "Torna-ho a provar més tard, o fes una cerca sencera per buscar altres versions."
+
+msgid "Now (free slot)"
+msgstr "Ara (lloc lliure)"
+
+msgid "Queue: %s ahead"
+msgstr "Cua: %s davant"
+
+msgid "Switch"
+msgstr "Canvia-hi"

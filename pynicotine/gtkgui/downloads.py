@@ -280,15 +280,22 @@ class Downloads(Transfers):
         self.check_stuck_queues()
 
     def on_find_another_source(self, *_args):
-        """Search the same album, with Free Slot and the same quality filters on.
-        The files stay in the queue: the user decides what to do with them."""
+        """Who else has the same album (D-592). The files stay in the queue until the user switches."""
 
         if self.stuck_album is None:
             return
 
-        (_username, folder_path), transfers = self.stuck_album
+        (_username, _folder_path), transfers = self.stuck_album
         self.on_keep_waiting()
-        self.search_album(folder_path, transfers)
+        self.switch_source(transfers)
+
+    def switch_source(self, transfers):
+        """D-592: who else has the same album, in one click; the full search is in its footer."""
+
+        from pynicotine.gtkgui.sdswitchsource import SwitchSourceDialog  # pylint: disable=import-outside-toplevel
+
+        if transfers:
+            SwitchSourceDialog(self, transfers).present()
 
     def search_album(self, folder_path, transfers):
         """Search the same album, with Free Slot and the same quality filters on."""

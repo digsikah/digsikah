@@ -16721,3 +16721,39 @@ msgstr "Zure %(total)s musika-karpetetatik %(num)s ez dira zure gustuetarako kon
 
 msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
 msgstr "Zure musika-karpeta guztiak ezagutzen dira, baina batzuk argiagoak izan litezke arakatzen dituenarentzat."
+
+msgid "When it starts"
+msgstr "Noiz hasiko den"
+
+msgid "Switch source"
+msgstr "Aldatu iturria"
+
+msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
+msgstr "%(album)s. %(reason)sErabiltzaile hauek karpeta bera dute, %(num)s fitxategiekin eta kalitate berarekin edo hobearekin:"
+
+msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
+msgstr "Aldatzean, falta diren fitxategiak erabiltzaile berriari eskatzen zaizkio eta zerrendatik eta %s erabiltzailearen ilaratik kentzen dira. Ezer ez da berez aldatzen: zuk aukeratzen duzu."
+
+msgid "Do a full search"
+msgstr "Egin bilaketa osoa"
+
+msgid "Connect to look for other sources."
+msgstr "Konektatu beste iturri batzuk bilatzeko."
+
+msgid "Looking for the same album…"
+msgstr "Album bera bilatzen…"
+
+msgid "Nobody else has this folder right now"
+msgstr "Oraintxe bertan beste inork ez du karpeta hau"
+
+msgid "Try again later, or do a full search to look for other versions."
+msgstr "Saiatu berriro geroago, edo egin bilaketa osoa beste bertsio batzuk bilatzeko."
+
+msgid "Now (free slot)"
+msgstr "Orain (leku librea)"
+
+msgid "Queue: %s ahead"
+msgstr "Ilara: %s aurretik"
+
+msgid "Switch"
+msgstr "Aldatu"

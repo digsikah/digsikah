@@ -19249,3 +19249,39 @@ msgstr "%(num)s de vos %(total)s dossiers de musique ne comptent pas pour vos go
 
 msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
 msgstr "Tous vos dossiers de musique sont reconnus, mais certains pourraient être plus clairs pour qui les parcourt."
+
+msgid "When it starts"
+msgstr "Quand ça commence"
+
+msgid "Switch source"
+msgstr "Changer de source"
+
+msgid "%(album)s. %(reason)sThese users have the same folder, with the %(num)s files and the same quality or better:"
+msgstr "%(album)s. %(reason)sCes utilisateurs ont le même dossier, avec les %(num)s fichiers et la même qualité ou mieux :"
+
+msgid "When you switch, the files that are missing are asked from the new user and taken off the list and %s's queue. Nothing changes on its own: you choose."
+msgstr "Quand vous changez, les fichiers manquants sont demandés au nouvel utilisateur et retirés de la liste et de la file d'attente de %s. Rien ne change tout seul : c'est vous qui choisissez."
+
+msgid "Do a full search"
+msgstr "Faire une recherche complète"
+
+msgid "Connect to look for other sources."
+msgstr "Connectez-vous pour chercher d'autres sources."
+
+msgid "Looking for the same album…"
+msgstr "Recherche du même album…"
+
+msgid "Nobody else has this folder right now"
+msgstr "Personne d'autre n'a ce dossier pour l'instant"
+
+msgid "Try again later, or do a full search to look for other versions."
+msgstr "Réessayez plus tard, ou faites une recherche complète pour trouver d'autres versions."
+
+msgid "Now (free slot)"
+msgstr "Maintenant (place libre)"
+
+msgid "Queue: %s ahead"
+msgstr "File d'attente : %s devant"
+
+msgid "Switch"
+msgstr "Changer"
