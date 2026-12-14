@@ -893,7 +893,7 @@ button.sd-view-tab:checked {
     font-size: 14px;
 }
 .sd-quote {
-    padding: 10px 12px;
+    padding: 12px;  /* D-624 */
     border-radius: 4px;
     background-color: var(--sd-row2);
     box-shadow: inset 3px 0 var(--sd-accent);
@@ -1468,7 +1468,7 @@ label.sd-user-card-name { font-size: var(--sd-fs-subtitle); font-weight: 600; co
 .sd-user-card-buttons button, .sd-user-card-buttons menubutton > button { min-height: 32px; padding: 0 8px; }
 .sd-user-card-buttons button.sd-user-bell:checked { color: var(--sd-accent); }
 .sd-stat-tile {
-    padding: 10px 12px;
+    padding: 12px;  /* D-624 */
     border-radius: 4px;
     background-color: var(--sd-row2);
     box-shadow: inset 0 0 0 1px var(--sd-l1);
@@ -1482,7 +1482,7 @@ entry.sd-note-entry { background: transparent; box-shadow: none; padding: 0; min
 .sd-relationship { padding: 0; }
 /* The same 16 px of air as the other cards of the profile and the cards of Settings */
 label.sd-relationship-title { padding: 16px 16px 12px 16px; }
-.sd-relationship-row { padding: 14px 16px; box-shadow: inset 0 1px var(--sd-l3);  /* visible line between rows, as in W-Usuaris */ }
+.sd-relationship-row { padding: 12px 16px;  /* D-624 */ box-shadow: inset 0 1px var(--sd-l3);  /* visible line between rows, as in W-Usuaris */ }
 button.sd-ban-button { color: var(--sd-red); background-color: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-red) 45%, transparent); }
 button.sd-ban-button:hover { background-color: color-mix(in srgb, var(--sd-red) 10%, transparent); }
 
@@ -1665,7 +1665,7 @@ notebook.sd-search-tabs > header > tabs > tab button:hover { background-color: v
 .sd-profile-card { padding: 16px; }
 label.sd-profile-card-title { font-weight: 600; color: var(--sd-t00); }
 label.sd-profile-value { font-weight: 600; color: var(--sd-t00); }
-.sd-profile-tile { padding: 12px 16px; }
+.sd-profile-tile { padding: 16px; }  /* D-624: the 16 px of every card (D-524), also on top */
 label.sd-profile-tile-value { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 label.sd-profile-tile-value.sd-profile-red { color: var(--sd-red); }
 .sd-profile-picture { border-radius: 4px; }
@@ -2416,12 +2416,15 @@ button.sd-me-item { padding: 6px 12px; border-radius: 4px; font-weight: normal; 
 /* D-516 (Víctor, 13-12, opció A): l'inici de Cerca, més amable. Columna centrada com Configuració, targetes
    suaus, xips arrodonits amb rellotge i ✕ suau que es marca en passar-hi, Desitjos amb estrella, el truc petit i gris */
 .sd-search-home { margin-top: 32px; }
+/* D-624: 4 px corners as everything inside a page (D-383) and the 16 px of air of every card (D-524): 8 + the 8 of
+   the rows inside; the title row only grows when «Clear» shows, so title → text is 8 px as in the other cards */
 .sd-search-home > .sd-search-home-card {
-    border-radius: 8px;
+    border-radius: 4px;
     background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent);
     box-shadow: inset 0 0 0 1px var(--sd-l1);
-    padding: 14px 12px 12px 12px;
+    padding: 16px 8px 12px 8px;
 }
+.sd-search-home > .sd-search-home-card > box:first-child { min-height: 0; }
 .sd-search-home-card > box:first-child > image { color: var(--sd-t2); margin-left: 0; }
 .sd-search-home .sd-search-home-chip {
     border-radius: 16px;
@@ -2493,7 +2496,7 @@ box.sd-search-home image.sd-search-home-star {
 
 /* D-546: the header of the list ends on the conversation's line (sdlayout.add_header_line), and the field
    keeps 12 px under it */
-.sd-chat-title-row { margin: 4px 12px 0 16px; }
+.sd-chat-title-row { margin: 4px 12px 0 12px; }  /* D-624: at 12 px, as the search field and the filters below */
 .sd-chat-sidebar .sd-chat-search-row { margin-top: 12px; }
 .sd-chat-title-row button.sd-chat-new-message { margin: 0; }
 label.sd-chat-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
@@ -2618,14 +2621,14 @@ label.sd-bubble-event {
 /* D-528: the room's card on top of the people in it */
 .sd-room-card {
     margin: 0 12px 12px 12px;
-    padding: 12px 14px;
-    border-radius: 6px;
+    padding: 12px 16px;  /* D-624: on the scale of spaces, 4 px corners inside a page (D-383) */
+    border-radius: 4px;
     background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent);
 }
 .sd-room-card-icon {
     min-width: 40px;
     min-height: 40px;
-    border-radius: 6px;
+    border-radius: 4px;
     background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }
@@ -2635,17 +2638,17 @@ label.sd-room-card-name { font-size: var(--sd-fs-body); font-weight: 600; color:
 .sd-room-views { margin: 0 12px 8px 12px; }
 .sd-room-resources { padding: 4px 12px 12px 12px; }
 .sd-room-resource {
-    padding: 10px 12px;
-    border-radius: 6px;
+    padding: 12px;  /* D-624 */
+    border-radius: 4px;
     background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent);
 }
-button.sd-room-resource-button { padding: 0; border-radius: 6px; }
+button.sd-room-resource-button { padding: 0; border-radius: 4px; }
 button.sd-room-resource-button:hover .sd-room-resource { background-color: var(--sd-hover); }
 .sd-room-member-bar { margin: 0 16px 4px 8px; }
 .sd-room-member > stack { margin: 0 0 4px 0; }
 
 /* D-538: the rooms while you're in none */
-.sd-room-directory { padding: 20px 24px 24px 24px; }
+.sd-room-directory { padding: 16px; }  /* D-624: the 16 px of every card (D-524) */
 flowboxchild.sd-room-tile-child { padding: 0; }
 flowboxchild.sd-room-tile-child:hover, flowboxchild.sd-room-tile-child:focus { background: none; }
 /* D-566: «›» at the end of a folder row of a table, as in Windows Settings: discreet, tertiary text colour */

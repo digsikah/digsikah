@@ -104,7 +104,7 @@ class SearchHome:
         add_css_class(self.wishes_card, "sd-search-home-card")
         wishes_row = Gtk.Box(spacing=16)
         add_css_class(wishes_row, "sd-search-home-wishes")
-        wishes_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True,
+        wishes_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True,
                                valign=Gtk.Align.CENTER)
         # D-548: a small star on the title's row, as the clock of «Recent searches» (no circle)
         wishes_title_row = Gtk.Box(spacing=8)
