@@ -2579,3 +2579,5 @@ columnview > listview > row:not(:hover):not(:selected) button.sd-row-more { opac
 .sd-hero button.sd-scope-button, .sd-hero menubutton > button { min-height: 44px; }
 /* D-550: Discover without tastes, the box that asks for a few (16 px inside, as the cards of the profile) */
 .sd-discover-call { padding: 14px 16px; }
+/* D-554: teaching tip, as WinUI's (title, text and ✕; 12 px inside, 16 at the start) */
+popover.sd-teaching-tip > contents { padding: 12px 8px 14px 16px; }

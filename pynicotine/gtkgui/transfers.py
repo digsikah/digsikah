@@ -601,7 +601,11 @@ class Transfers:
             if is_bulk:
                 content.append(Gtk.Label(label=label, use_underline=True))
 
-            button = Gtk.Button(child=content, tooltip_text=None if is_bulk else label.replace("_", ""))
+            # D-554 (2): the tooltip teaches the key, as in Windows («Remove (Del)»)
+            shortcut = {self.on_retry_transfer: "Ctrl+S", self.on_abort_transfer: "Ctrl+T",
+                        self.on_remove_transfer: _("Del")}.get(callback)
+            button = Gtk.Button(child=content, tooltip_text=None if is_bulk else sdlayout.with_shortcut(
+                label.replace("_", ""), shortcut))
             add_css_class(button, "flat")
             add_css_class(button, "sd-toolbar-button")
             button.connect("clicked", callback)

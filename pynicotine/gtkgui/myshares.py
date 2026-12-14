@@ -38,6 +38,7 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.sdrequestlib import RequestLibrary
+from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sddb import Access
@@ -506,17 +507,10 @@ class MyShares:
         self.folder_search_entry.connect("changed", lambda entry: search_hint.set_visible(not entry.get_text()))
         Accelerator("<Primary>f", self.container, self.on_folder_search_accelerator)
 
-        # «ⓘ Com funcionen els candaus?» (D-502): the explanation is a tooltip, on hover and on keyboard focus;
-        # no «Show me» button any more
+        # D-554: no «ⓘ How do locks work?» line always there (D-502): a teaching tip explains it the first time
+        # the lock bar shows, and the same words stay as the tooltip of «Hidden»
         help_text = _("Locked: everyone can see it and ask you for access. Hidden: only people with access "
                       "can see it.")
-        help_box = Gtk.Box(spacing=8, margin_start=12, margin_end=8, margin_bottom=8, focusable=True,
-                           tooltip_text=help_text, halign=Gtk.Align.START)
-        help_box.add_css_class("sd-help-line")
-        help_box.update_property([Gtk.AccessibleProperty.DESCRIPTION], [help_text])
-        help_box.append(Gtk.Image(icon_name="sd-info-symbolic"))
-        help_question = _label(_("How do locks work?"), ellipsize=False)
-        help_box.append(help_question)
 
         left_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
                            visible=config.sections["souldigger"].get("myshares_show_tree", True))
@@ -527,8 +521,6 @@ class MyShares:
         # D-546: the field of the tree ends on the same line as the path bar beside it
         sdlayout.add_header_line(left_box, folder_search, min_space=4)
         left_box.append(folder_scroll)
-        left_box.append(Gtk.Separator(margin_start=12, margin_end=12))
-        left_box.append(help_box)
         paned.set_start_child(left_box)
         paned.set_shrink_start_child(False)
 
@@ -584,6 +576,7 @@ class MyShares:
         self.permission_button = Gtk.Button(child=self._icon_and_label("sd-lock-symbolic",
                                                                        _("On request")))
         self.permission_button.connect("clicked", self.on_lock_with_permission)
+        TeachingTip("locks", self.permission_button, _("How do locks work?"), help_text).show_when_mapped()
 
         self.group_button = Gtk.MenuButton(child=self._icon_and_label("sd-users-symbolic", _("A group…")))
         self.group_popover = Gtk.Popover()
@@ -598,7 +591,8 @@ class MyShares:
         self.revoke_all_button.connect("clicked", self.on_revoke_all_access)
 
         invisible_label = _label(_("Hidden"), ellipsize=False)
-        self.invisible_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
+        invisible_label.set_tooltip_text(help_text)
+        self.invisible_switch = Gtk.Switch(valign=Gtk.Align.CENTER, tooltip_text=help_text)
         self.invisible_handler = self.invisible_switch.connect("notify::active", self.on_invisible_toggled)
 
         self.note_button = Gtk.Button(

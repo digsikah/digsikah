@@ -17921,3 +17921,7 @@ msgstr "Missatge automàtic: %s"
 #, python-format
 msgid "Automatic message, because they don't share enough: %s"
 msgstr "Missatge automàtic, perquè no comparteix prou: %s"
+
+#: souldigger
+msgid "More options"
+msgstr "Més opcions"
