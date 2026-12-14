@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the guided tour of 8 stops (D-153, D-192, D-286; mockup W-Visita).
+"""Souldigger: the guided tour of 9 stops (D-153, D-192, D-286, D-617; mockup W-Visita).
 
 A small bubble per area of the screen, with «Skip the Tour», «Back» and
 «Next». The area it talks about gets an outline in the accent color.
@@ -24,27 +24,38 @@ class GuidedTour:
         self.targets = []
         self._moving = False
 
+        # D-617: brought up to date with the structure frozen at D-595 (Discover and the profiles in Users,
+        # back and forward, the account menu, the add-on for fake FLACs, the status bar of D-553)
         self.stops = (
             (self._main_tabs, None, _("The main tabs"),
-             _("Here are the sections of the program. Each tab remembers where you left off.")),
+             _("Here are the sections of the program. Each tab remembers where you left off. To go back to where "
+               "you were, press Esc or Alt+←, or the back button of your mouse.")),
             (self._search_tab, "search", _("Search"),
-             _("Search for music on the whole network. Your Wishes are inside too.")),
+             _("Search for music on the whole network. If several users have the same album, it shows up in a "
+               "single row. Your Wishes are inside too, next to the results.")),
             (self._transfers_tab, "downloads", _("Your Downloads"),
-             _("Downloads are grouped by album. When an album is complete, we check that the files are fine: no fake "
-               "FLACs or cut-off files.")),
+             _("Downloads are grouped by album. If one doesn't start, right-click it: “Why isn't it "
+               "downloading?” tells you the reason, and “Find another source” looks for other users who have the "
+               "same album.")),
             (self._people_tabs, None, _("Chat and Users"),
-             _("Talk to people in the rooms, look at the music someone shares and follow them. If you trust them, "
-               "give them access to your locked items: just that person or a whole group.")),
+             _("Talk in the rooms or in private. In Users, each person opens with their profile and their "
+               "folders. Follow the ones you like to see what's new, and find people with your tastes in "
+               "Discover.")),
             (self._myshares_tab, None, _("My shares"),
-             _("The most important one: here you lock your gems and see who has access to them.")),
+             _("The most important one: what you share, the locks for your gems and who has access to them. "
+               "Access requests arrive here too.")),
+            (self._account, None, _("Your profile"),
+             _("Your picture and your status. From here you open your profile, which is what others see of you, "
+               "and you switch between connected and away.")),
             (self._bell, None, _("Activity"),
              _("Access requests, wishes found and finished albums. Everything stays here for 30 days.")),
             (self._settings, None, _("Settings"),
              _("Everything can be changed. The most technical options are at the end of each section, under "
                "“Advanced options”, so they don't get in your way.")),
             (self._status_bar, None, _("The status bar"),
-             _("On the left, your status: click it to change it. Next to it, how many files you share and the "
-               "minimum you ask for. You can take this tour again from Help (F1)."))
+             _("On the left, your status: click it to change it. Next to it, how many files you share and how "
+               "many are locked. On the right, the download and upload speeds. You can take this tour again from "
+               "Help (F1)."))
         )
 
         self._create_popover()
@@ -124,6 +135,9 @@ class GuidedTour:
 
     def _myshares_tab(self):
         return [self.chrome.group_buttons["myshares"]]
+
+    def _account(self):
+        return [self.chrome.me_button] if self.chrome.me_button is not None else []
 
     def _bell(self):
         return [self.chrome.bell.button]

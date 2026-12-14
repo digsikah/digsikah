@@ -234,8 +234,8 @@ class SouldiggerWizard(Dialog):
         add_css_class(self.import_card, "sd-wizard-note")
         import_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
         import_text.append(_label(_("Coming from Nicotine+?"), "sd-wizard-field-title"))
-        import_text.append(_label(_("We found it on this computer. We can import the people you follow, bans, "
-                                    "folders and wishes.")))
+        import_text.append(_label(_("We found it on this computer. We can import your account, the people you "
+                                    "follow, bans, folders, pending downloads and wishes.")))
         import_button = Gtk.Button(label=_("Import…"), valign=Gtk.Align.CENTER)
         add_css_class(import_button, "suggested-action")
         import_button.connect("clicked", self.on_import)
@@ -551,11 +551,11 @@ class SouldiggerWizard(Dialog):
 
         if minimum:
             text = _("By default, people who share fewer than %(min)s files can't download anything from you. You "
-                     "can change it in Settings (with 0, it works like Soulseek).") % {
+                     "can change it in Settings › Shared folders (with 0, it works like Soulseek).") % {
                 "min": humanize(minimum)}
         else:
             text = _("Anyone can download from you, as in Soulseek. You can ask for a minimum of shared files "
-                     "in Settings.")
+                     "in Settings › Shared folders.")
 
         self.minimum_note_label.set_label(text)
 
