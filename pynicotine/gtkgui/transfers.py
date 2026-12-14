@@ -668,6 +668,7 @@ class Transfers:
 
         actions = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
         add_css_class(actions, "sd-toolbar-actions")
+        self.sd_state_buttons = []
         buttons = [
             ("sd-resume-symbolic", self.retry_label, self.on_retry_transfer),
             ("sd-pause-symbolic", self.abort_label, self.on_abort_transfer)
@@ -733,6 +734,9 @@ class Transfers:
 
             if not is_bulk:
                 self.sd_selection_buttons.append(button)
+
+            if callback in (self.on_retry_transfer, self.on_abort_transfer):
+                self.sd_state_buttons.append((button, callback))
 
         self.toolbar_end_content.append(actions)  # pylint: disable=no-member
         self.sd_toolbar_actions = actions
@@ -1136,7 +1140,25 @@ class Transfers:
 
     def _on_sd_selection_changed(self, *_args):
 
-        self.sd_contextual.update(self.tree_view.get_num_selected_rows())
+        num_selected = self.tree_view.get_num_selected_rows()
+        self.sd_contextual.update(num_selected)
+
+        if not num_selected or not getattr(self, "sd_state_buttons", None):
+            return
+
+        # 14-12 (PC review): as in the menu (D-297), Resume, Pause and Try again are greyed out when they would
+        # do nothing, for example on a finished file
+        self.select_transfers()
+        statuses = {transfer.status for transfer in self.selected_transfers}
+        finished = {TransferStatus.FINISHED, TransferStatus.FILTERED}
+        running = {TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED, TransferStatus.QUEUED_PRIVILEGED,
+                   TransferStatus.GETTING_STATUS, TransferStatus.TRANSFERRING}
+
+        for button, callback in self.sd_state_buttons:
+            if callback == self.on_abort_transfer:  # pylint: disable=comparison-with-callable
+                button.set_sensitive(bool(statuses & running))
+            else:
+                button.set_sensitive(bool(statuses - running - finished))
 
     def update_album_summary(self):
 

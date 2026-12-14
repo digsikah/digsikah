@@ -18857,7 +18857,7 @@ msgstr "Limpiarlo todo…"
 
 #: souldigger D-635-639
 msgid "Show in their folders"
-msgstr "Mostrarla en sus carpetas"
+msgstr "Mostrarlo en sus carpetas"
 
 #: souldigger D-635-639
 msgid "Download list"

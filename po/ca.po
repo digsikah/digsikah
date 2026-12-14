@@ -18534,7 +18534,7 @@ msgstr "Neteja-ho tot…"
 
 #: souldigger D-635-639
 msgid "Show in their folders"
-msgstr "Mostra-la a les seves carpetes"
+msgstr "Mostra-ho a les seves carpetes"
 
 #: souldigger D-635-639
 msgid "Download list"

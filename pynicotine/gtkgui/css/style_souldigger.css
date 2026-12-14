@@ -1994,6 +1994,10 @@ columnview > listview > row > cell.sd-group-row {
 columnview > listview > row:hover > cell.sd-group-row {
     background-color: color-mix(in srgb, var(--sd-t00) 10%, var(--sd-card));
 }
+/* 14-12 (PC review): a selected album keeps its accent tint and pill under the mouse; the hover grey of the
+   cells covered them */
+columnview > listview > row:selected > cell.sd-group-row,
+columnview > listview > row:selected:hover > cell.sd-group-row { background-color: transparent; }
 columnview > listview > row > cell.sd-group-row:first-child label { font-weight: 600; }
 
 /* D-404: esperes i errors iguals a tot arreu (widgets/sdstate.py). L'anell de progrés de Windows, en accent,
