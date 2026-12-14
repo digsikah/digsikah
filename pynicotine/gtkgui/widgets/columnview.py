@@ -212,6 +212,10 @@ class _Cell:
         children = row.children
         is_group = view.has_tree and children is not None and children.get_n_items() > 0
 
+        if is_group and view.flatten_single_child_groups and children.get_n_items() == 1:
+            # D-646: a folder with only one file is shown as that file, in one row
+            is_group = False
+
         if self.expander is not None:
             self.expander.set_hide_expander(not is_group)
 
@@ -310,6 +314,7 @@ class ColumnTreeView:
         self._activate_row_callback = activate_row_callback
         self._select_row_callback = select_row_callback
         self.group_row_class = None
+        self.flatten_single_child_groups = False  # D-646: a group of one row is shown as that row
         self.default_sort_callback = None
         self._search_entry = search_entry  # type-to-search is not supported yet
         self._column_menu = None
@@ -1519,6 +1524,9 @@ class ColumnTreeView:
         if iterator.children is None or iterator.children.get_n_items() <= 0:
             return False
 
+        if self.flatten_single_child_groups and iterator.children.get_n_items() == 1:
+            return False
+
         tree_row = self._get_row_tree_list_row(iterator)
 
         if tree_row is None or not tree_row.is_expandable() or tree_row.get_expanded():
@@ -1545,6 +1553,9 @@ class ColumnTreeView:
                 tree_row = tree_rows(index)
 
                 if tree_row is None or row.children is None or row.children.get_n_items() <= 0:
+                    continue
+
+                if expanded and self.flatten_single_child_groups and row.children.get_n_items() == 1:
                     continue
 
                 if max_depth is None or depth < max_depth:

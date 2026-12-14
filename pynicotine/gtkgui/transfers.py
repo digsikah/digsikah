@@ -295,6 +295,8 @@ class Transfers:
 
         if self.sd_albums:
             self.tree_view.group_row_class = "sd-group-row"
+            # D-646 (Víctor, 14-12): a folder with only one song is one row, the song, not an album with one file
+            self.tree_view.flatten_single_child_groups = True
             self.tree_view.default_sort_callback = self._compare_album_files
 
         Accelerator("<Primary>t", self.tree_view.widget, self.on_abort_transfers_accelerator)
@@ -1523,6 +1525,17 @@ class Transfers:
                 # and 4.2 in dark under the mouse; now 5.2 or more in both
                 f"    <span alpha='70%'>{escape_markup(details, quote=False)}</span>")
 
+    @staticmethod
+    def get_single_file_markup(username_text, folder_path, file_transfer):
+        """D-646: a folder with one song: the song's name, then the user and the folder it comes from in grey."""
+
+        basename = file_transfer.virtual_path.rpartition("\\")[-1]
+        folder_name = next((part for part in reversed(folder_path.split("\\")) if part), "")
+        details = "   ·   ".join(part for part in (
+            username_text, _("from the folder %s") % folder_name if folder_name else None) if part)
+        return (f"{escape_markup(basename, quote=False)}"
+                f"    <span alpha='70%'>{escape_markup(details, quote=False)}</span>")
+
     def get_album_status(self, child_transfers, speed, total_size, current_byte_offset):
         """Album row status, as in the mockup: "2 of 18 · 19 % · about 9 min left"."""
 
@@ -1717,10 +1730,17 @@ class Transfers:
             ))
 
         if self.sd_albums and user_folder_path:
-            # D-645 (Víctor, 14-12): a folded album says how many files it has, «for X · 7 files»
-            album_title = self.get_album_markup(
-                _("for %s") % transfer.username if self.type == "upload" else transfer.username,
-                transfer.folder_path, None, len(child_transfers))
+            username_text = _("for %s") % transfer.username if self.type == "upload" else transfer.username
+
+            if len(child_transfers) == 1:
+                # D-646: one song alone is shown as the song, with the user and its folder in grey. If it was an
+                # open album that lost its other files, it closes, so the song isn't shown twice
+                self.tree_view.collapse_row(iterator)
+                album_title = self.get_single_file_markup(username_text, transfer.folder_path, child_transfers[0])
+            else:
+                # D-645 (Víctor, 14-12): a folded album says how many files it has, «for X · 7 files»
+                album_title = self.get_album_markup(
+                    username_text, transfer.folder_path, None, len(child_transfers))
 
             if self.tree_view.get_row_value(iterator, "filename") != album_title:
                 column_ids.append("filename")
@@ -1936,6 +1956,13 @@ class Transfers:
                 user_folder_path_iterator, user_folder_path_child_transfers = self.paths[user_folder_path]
                 parent_iterator = user_folder_path_iterator
                 user_folder_path_child_transfers.append(transfer)
+
+                if self.sd_albums and len(user_folder_path_child_transfers) == 2:
+                    # D-646: a single song couldn't open; with its second file it becomes an album, which opens
+                    # as a new one would
+                    expand_folder = (expand_allowed and self.expand_mode != "none"
+                                     and not (self.type == "upload" and status == TransferStatus.FINISHED)
+                                     and user_folder_path not in self.sd_collapsed_albums)
 
                 if select_parent and (user_iterator is None or expand_user
                                       or self.tree_view.is_row_expanded(user_iterator)):

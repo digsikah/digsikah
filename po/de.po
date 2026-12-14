@@ -20004,3 +20004,8 @@ msgid "%(num)s person who doesn't share: uploads denied"
 msgid_plural "%(num)s people who don't share: uploads denied"
 msgstr[0] "%(num)s Benutzer, der nichts teilt: Uploads verweigert"
 msgstr[1] "%(num)s Benutzer, die nichts teilen: Uploads verweigert"
+
+#: souldigger D-646
+#, python-format
+msgid "from the folder %s"
+msgstr "aus dem Ordner %s"

@@ -17055,3 +17055,8 @@ msgid "%(num)s person who doesn't share: uploads denied"
 msgid_plural "%(num)s people who don't share: uploads denied"
 msgstr[0] "Partekatzen ez duen erabiltzaile %(num)s: igoerak ukatuta"
 msgstr[1] "Partekatzen ez duten %(num)s erabiltzaile: igoerak ukatuta"
+
+#: souldigger D-646
+#, python-format
+msgid "from the folder %s"
+msgstr "%s karpetatik"

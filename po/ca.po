@@ -18615,3 +18615,8 @@ msgid "%(num)s person who doesn't share: uploads denied"
 msgid_plural "%(num)s people who don't share: uploads denied"
 msgstr[0] "%(num)s usuari que no comparteix: pujades denegades"
 msgstr[1] "%(num)s usuaris que no comparteixen: pujades denegades"
+
+#: souldigger D-646
+#, python-format
+msgid "from the folder %s"
+msgstr "de la carpeta %s"
