@@ -586,12 +586,8 @@ class PrivateChat:
         strut.set_size_request(READING_WIDTH, 0)
         self.sd_conversation.append(shrinkable(strut))
 
-        self.sd_pane_button = Gtk.ToggleButton(icon_name="sd-fl-contact-card-symbolic", valign=Gtk.Align.CENTER,
-                                               tooltip_text=_("Show the person's details"))
-        add_css_class(self.sd_pane_button, "flat")
-        add_css_class(self.sd_pane_button, "sd-icon-button")
-        self.sd_pane_button.connect("toggled", self.on_sd_pane_toggled)
-        header.append(self.sd_pane_button)
+        # D-657: the card is always there (no button to hide it: without it the conversation got too wide).
+        # Only a window too narrow for both hides it (D-572)
 
         if hasattr(self.chat_view, "link_callback"):
             self.chat_view.link_callback = self.on_sd_link
@@ -602,10 +598,7 @@ class PrivateChat:
 
     def sd_sync_person_pane(self):
 
-        chosen = config.sections["ui"].get("sd_chat_details", True)
-
-        if self.sd_pane_button.get_active() != chosen:
-            self.sd_pane_button.set_active(chosen)
+        chosen = True  # D-657
 
         # D-572 (replaces the 1008 px of D-401, which the card itself kept the window from reaching): it hides
         # by itself when the conversation would be too narrow beside it, and comes back when there's room
@@ -639,7 +632,8 @@ class PrivateChat:
         owner, path = split_soulseek_url(url)
         pane = getattr(self, "sd_person_pane", None)
 
-        if owner != self.username or pane is None or not pane.widget.get_visible():
+        if (owner != self.username or pane is None or not pane.widget.get_visible()
+                or self.sd_person_holder.sd_hidden_by_width):
             return False
 
         pane.show_mode("folders", path=path)
@@ -650,7 +644,7 @@ class PrivateChat:
 
         pane = getattr(self, "sd_person_pane", None)
 
-        if pane is not None and pane.widget.get_visible():
+        if pane is not None and pane.widget.get_visible() and not self.sd_person_holder.sd_hidden_by_width:
             pane.show_mode(mode)
             return
 
@@ -659,18 +653,8 @@ class PrivateChat:
         else:
             core.userbrowse.browse_user(self.username)
 
-    def on_sd_pane_toggled(self, button):
-
-        visible = button.get_active()
-
-        if config.sections["ui"].get("sd_chat_details", True) != visible:
-            config.sections["ui"]["sd_chat_details"] = visible
-            config.write_configuration()
-
-        self.sd_sync_person_pane()
-
     def _sd_add_header_actions(self, header):
-        """··· on the right of the header (and the button of the card, D-528). D-653: no Profile and Folders
+        """··· on the right of the header. D-653: no Profile and Folders
         buttons here: with the card open they repeated its selector. The name and ··· › Profile / Folders open
         them, in the card when it's open, in Users when it isn't."""
 
