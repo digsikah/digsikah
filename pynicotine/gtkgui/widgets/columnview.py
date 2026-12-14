@@ -56,7 +56,7 @@ class _Cell:
     """The widgets of one cell while it's bound to a row."""
 
     __slots__ = ("view", "column_id", "column_data", "widget", "label", "expander", "row", "list_item",
-                 "start_image", "end_image", "tag_label", "button_image", "button_label")
+                 "start_image", "end_image", "tag_image", "tag_label", "button_image", "button_label")
 
     def __init__(self, view, column_id, column_data):
 
@@ -70,6 +70,7 @@ class _Cell:
         self.list_item = None
         self.start_image = None
         self.end_image = None
+        self.tag_image = None
         self.tag_label = None
         self.button_image = None
         self.button_label = None
@@ -165,8 +166,13 @@ class _Cell:
 
             if self.tag_label is not None:
                 # Bordered pill after the text, e.g. «you have it» in search results
-                tag_text, tag_class = column_data["tag_callback"](view, row)
+                tag_text, tag_class, *tag_icon = column_data["tag_callback"](view, row)
+                tag_icon_name = tag_icon[0] if tag_icon and tag_text else None
                 self.tag_label.set_visible(bool(tag_text))
+
+                if self.tag_image is not None:
+                    self.tag_image.set_visible(bool(tag_icon_name))
+                    self.tag_image.set_from_icon_name(tag_icon_name)
 
                 if tag_text and self.tag_label.get_label() != tag_text:
                     self.tag_label.set_label(tag_text)
@@ -1005,6 +1011,10 @@ class ColumnTreeView:
                     box.append(cell.end_image)
 
                 if column_data.get("tag_callback"):
+                    # D-649: a small icon and a grey text after the name, without a border
+                    cell.tag_image = Gtk.Image(visible=False, valign=Gtk.Align.CENTER)
+                    add_css_class(cell.tag_image, "sd-cell-tag-icon")
+                    box.append(cell.tag_image)
                     cell.tag_label = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
                     add_css_class(cell.tag_label, "sd-cell-tag")
                     box.append(cell.tag_label)

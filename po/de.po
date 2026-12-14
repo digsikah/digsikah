@@ -20009,3 +20009,11 @@ msgstr[1] "%(num)s Benutzer, die nichts teilen: Uploads verweigert"
 #, python-format
 msgid "from the folder %s"
 msgstr "aus dem Ordner %s"
+
+#: souldigger D-650
+msgid "One row for a song alone"
+msgstr "Eine Zeile für einen einzelnen Song"
+
+#: souldigger D-650
+msgid "When only one song of a folder is in the list, it's shown in a single row instead of the folder with the song under it. Also in Uploads"
+msgstr "Wenn von einem Ordner nur ein Song in der Liste ist, wird er in einer einzigen Zeile gezeigt statt des Ordners mit dem Song darunter. Auch bei Uploads"

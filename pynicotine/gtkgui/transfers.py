@@ -296,7 +296,8 @@ class Transfers:
         if self.sd_albums:
             self.tree_view.group_row_class = "sd-group-row"
             # D-646 (Víctor, 14-12): a folder with only one song is one row, the song, not an album with one file
-            self.tree_view.flatten_single_child_groups = True
+            # D-650: only if you turn it on (Settings › Downloads); by default the folder and its song, as Soulseek
+            self.tree_view.flatten_single_child_groups = config.sections["souldigger"]["transfers_single_file_row"]
             self.tree_view.default_sort_callback = self._compare_album_files
 
         Accelerator("<Primary>t", self.tree_view.widget, self.on_abort_transfers_accelerator)
@@ -1722,7 +1723,7 @@ class Transfers:
         if self.sd_albums and user_folder_path:
             username_text = _("for %s") % transfer.username if self.type == "upload" else transfer.username
 
-            if len(child_transfers) == 1:
+            if len(child_transfers) == 1 and self.tree_view.flatten_single_child_groups:
                 # D-646: one song alone is shown as the song, with the user and its folder in grey. If it was an
                 # open album that lost its other files, it closes, so the song isn't shown twice
                 self.tree_view.collapse_row(iterator)
@@ -1947,7 +1948,8 @@ class Transfers:
                 parent_iterator = user_folder_path_iterator
                 user_folder_path_child_transfers.append(transfer)
 
-                if self.sd_albums and len(user_folder_path_child_transfers) == 2:
+                if (self.sd_albums and self.tree_view.flatten_single_child_groups
+                        and len(user_folder_path_child_transfers) == 2):
                     # D-646: a single song couldn't open; with its second file it becomes an album, which opens
                     # as a new one would
                     expand_folder = (expand_allowed and self.expand_mode != "none"

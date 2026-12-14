@@ -18943,3 +18943,11 @@ msgstr[1] "%(num)s usuarios que no comparten: subidas denegadas"
 #, python-format
 msgid "from the folder %s"
 msgstr "de la carpeta %s"
+
+#: souldigger D-650
+msgid "One row for a song alone"
+msgstr "Una sola fila para una canción sola"
+
+#: souldigger D-650
+msgid "When only one song of a folder is in the list, it's shown in a single row instead of the folder with the song under it. Also in Uploads"
+msgstr "Cuando de una carpeta solo hay una canción en la lista, se muestra en una sola fila en lugar de la carpeta con la canción debajo. También en Subidas"

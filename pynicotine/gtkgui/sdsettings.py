@@ -752,6 +752,11 @@ class SouldiggerSettings:
             Row("switch", _("Search field in the list"),
                 _("To find a download quickly when you have a lot of them. Ctrl+F takes you to it"), "souldigger",
                 "transfers_search_field", apply=self._update_transfers_search),
+            # D-650 (Víctor, 14-12): off by default, as in Soulseek and Nicotine+
+            Row("switch", _("One row for a song alone"),
+                _("When only one song of a folder is in the list, it's shown in a single row instead of the folder "
+                  "with the song under it. Also in Uploads"), "souldigger",
+                "transfers_single_file_row", apply=self._update_transfers_single_row),
             group(_("Folders")),
             # D-614: empty = «.incomplete» inside the download folder; the row shows the real folder
             Row("folder", _("Folder for files being downloaded"),
@@ -2372,6 +2377,16 @@ class SouldiggerSettings:
 
         if downloads is not None and getattr(downloads, "sd_summary_label", None) is not None:
             downloads.update_album_summary()
+
+    def _update_transfers_single_row(self):
+
+        for page_name in ("downloads", "uploads"):
+            page = getattr(self.application.window, page_name, None)
+
+            if page is not None and getattr(page, "sd_albums", False):
+                page.tree_view.flatten_single_child_groups = config.sections["souldigger"]["transfers_single_file_row"]
+                page.clear_model()
+                page.update_model()
 
     def _update_counts(self):
 

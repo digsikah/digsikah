@@ -290,6 +290,7 @@ class Config:
                 "profile_default_line": True,
                 "transfers_tab_count": True,
                 "transfers_search_field": False,  # 14-12 (Víctor): off by default
+                "transfers_single_file_row": False,  # D-650: a song alone in one row, off as in Soulseek
                 "taskbar_flash": "mentions",
                 "muted_rooms": [],
                 "chat_side": "chatrooms",

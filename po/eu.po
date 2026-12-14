@@ -17060,3 +17060,11 @@ msgstr[1] "Partekatzen ez duten %(num)s erabiltzaile: igoerak ukatuta"
 #, python-format
 msgid "from the folder %s"
 msgstr "%s karpetatik"
+
+#: souldigger D-650
+msgid "One row for a song alone"
+msgstr "Errenkada bakarra abesti bakar baterako"
+
+#: souldigger D-650
+msgid "When only one song of a folder is in the list, it's shown in a single row instead of the folder with the song under it. Also in Uploads"
+msgstr "Karpeta bateko abesti bakarra dagoenean zerrendan, errenkada bakarrean erakusten da, karpeta eta azpian abestia erakutsi beharrean. Igoeretan ere bai"

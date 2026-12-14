@@ -19443,3 +19443,11 @@ msgstr[1] "%(num)s utenti che non condividono: upload negati"
 #, python-format
 msgid "from the folder %s"
 msgstr "dalla cartella %s"
+
+#: souldigger D-650
+msgid "One row for a song alone"
+msgstr "Una sola riga per un brano da solo"
+
+#: souldigger D-650
+msgid "When only one song of a folder is in the list, it's shown in a single row instead of the folder with the song under it. Also in Uploads"
+msgstr "Quando di una cartella c’è un solo brano nell’elenco, viene mostrato in una sola riga invece della cartella con il brano sotto. Anche in Upload"

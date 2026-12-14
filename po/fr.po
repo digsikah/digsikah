@@ -19588,3 +19588,11 @@ msgstr[1] "%(num)s utilisateurs qui ne partagent rien : envois refusés"
 #, python-format
 msgid "from the folder %s"
 msgstr "du dossier %s"
+
+#: souldigger D-650
+msgid "One row for a song alone"
+msgstr "Une seule ligne pour un morceau seul"
+
+#: souldigger D-650
+msgid "When only one song of a folder is in the list, it's shown in a single row instead of the folder with the song under it. Also in Uploads"
+msgstr "Quand un seul morceau d’un dossier est dans la liste, il s’affiche sur une seule ligne au lieu du dossier avec le morceau en dessous. Aussi dans Envois"

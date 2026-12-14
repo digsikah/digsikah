@@ -3042,7 +3042,7 @@ class Search:  # pylint: disable=too-many-public-methods
             tree_view.get_row_value(row, "file_data"), tree_view.get_row_value(row, "size_data"))
 
         if owned_state == OWNED:
-            return _("you have it"), None
+            return _("you have it"), None, "sd-checkmark-symbolic"
 
         if owned_state == BETTER:
             return _("↑ better quality"), "sd-cell-tag-accent"

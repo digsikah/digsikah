@@ -2566,7 +2566,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         """«you have it» as a bordered pill after the name (mockup W-Navega)."""
 
         if self.username != config.sections["server"]["login"] and self._get_sd_owned_state(tree_view, row) == OWNED:
-            return _("you have it"), None
+            return _("you have it"), None, "sd-checkmark-symbolic"
 
         return "", None
 
