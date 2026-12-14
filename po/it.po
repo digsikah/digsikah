@@ -19061,3 +19061,42 @@ msgstr "%s ha detto di no"
 
 msgid "Their program answered: “%s”."
 msgstr "Il suo programma ha risposto: «%s»."
+
+msgid "Folders we don't recognize"
+msgstr "Cartelle che non riconosciamo"
+
+msgid "Folders without artist tags"
+msgstr "Cartelle senza tag dell'artista"
+
+msgid "Folders with a confusing name"
+msgstr "Cartelle con un nome confuso"
+
+msgid "The health of your collection"
+msgstr "La salute della tua collezione"
+
+msgid "Not recognized"
+msgstr "Non riconosciute"
+
+msgid "Without artist tags, and the name isn't “Artist - Album”. They don't count for your tastes."
+msgstr "Senza tag dell'artista, e il nome non è «Artista - Album». Non contano per i tuoi gusti."
+
+msgid "No artist tags"
+msgstr "Senza tag dell'artista"
+
+msgid "The files have no artist or album artist tags"
+msgstr "I file non hanno il tag dell'artista né quello dell'artista dell'album"
+
+msgid "Confusing names"
+msgstr "Nomi confusi"
+
+msgid "“New folder”, “Untitled (2)”, “01”: nobody can tell what's inside"
+msgstr "«Nuova cartella», «Senza titolo (2)», «01»: nessuno sa cosa c'è dentro"
+
+msgid "Hide until something changes"
+msgstr "Nascondi finché non cambia qualcosa"
+
+msgid "%(num)s of your %(total)s music folders don't count for your tastes in Discover and your profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, fixes it."
+msgstr "%(num)s delle tue %(total)s cartelle di musica non contano per i tuoi gusti in Scopri e nel tuo profilo: non sappiamo di quale artista siano. Si risolve aggiungendo i tag o chiamandole «Artista - Album»."
+
+msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
+msgstr "Tutte le tue cartelle di musica sono riconosciute, ma alcune potrebbero essere più chiare per chi le sfoglia."

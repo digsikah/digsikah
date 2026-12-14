@@ -16682,3 +16682,42 @@ msgstr "%s erabiltzaileak ezetz esan du"
 
 msgid "Their program answered: “%s”."
 msgstr "Bere programak erantzun du: «%s»."
+
+msgid "Folders we don't recognize"
+msgstr "Ezagutzen ez ditugun karpetak"
+
+msgid "Folders without artist tags"
+msgstr "Artista-etiketarik gabeko karpetak"
+
+msgid "Folders with a confusing name"
+msgstr "Izen nahasgarria duten karpetak"
+
+msgid "The health of your collection"
+msgstr "Zure bildumaren osasuna"
+
+msgid "Not recognized"
+msgstr "Ezagutu gabeak"
+
+msgid "Without artist tags, and the name isn't “Artist - Album”. They don't count for your tastes."
+msgstr "Artista-etiketarik gabe, eta izena ez da «Artista - Albuma». Ez dira zure gustuetarako kontuan hartzen."
+
+msgid "No artist tags"
+msgstr "Artista-etiketarik gabe"
+
+msgid "The files have no artist or album artist tags"
+msgstr "Fitxategiek ez dute ez artista-etiketarik ez albumeko artista-etiketarik"
+
+msgid "Confusing names"
+msgstr "Izen nahasgarriak"
+
+msgid "“New folder”, “Untitled (2)”, “01”: nobody can tell what's inside"
+msgstr "«Karpeta berria», «Izengabea (2)», «01»: inork ez daki zer dagoen barruan"
+
+msgid "Hide until something changes"
+msgstr "Ezkutatu zerbait aldatu arte"
+
+msgid "%(num)s of your %(total)s music folders don't count for your tastes in Discover and your profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, fixes it."
+msgstr "Zure %(total)s musika-karpetetatik %(num)s ez dira zure gustuetarako kontuan hartzen Aurkitu atalean eta zure profilean: ez dakigu zein artistarenak diren. Etiketak jarriz edo «Artista - Albuma» izena emanez konpontzen da."
+
+msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
+msgstr "Zure musika-karpeta guztiak ezagutzen dira, baina batzuk argiagoak izan litezke arakatzen dituenarentzat."

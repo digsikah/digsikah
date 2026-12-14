@@ -18238,3 +18238,42 @@ msgstr "%s ha dit que no"
 
 msgid "Their program answered: “%s”."
 msgstr "El seu programa ha respost: «%s»."
+
+msgid "Folders we don't recognize"
+msgstr "Carpetes que no reconeixem"
+
+msgid "Folders without artist tags"
+msgstr "Carpetes sense etiquetes d'artista"
+
+msgid "Folders with a confusing name"
+msgstr "Carpetes amb un nom confús"
+
+msgid "The health of your collection"
+msgstr "La salut de la teva col·lecció"
+
+msgid "Not recognized"
+msgstr "No reconegudes"
+
+msgid "Without artist tags, and the name isn't “Artist - Album”. They don't count for your tastes."
+msgstr "Sense etiquetes d'artista, i el nom no és «Artista - Àlbum». No compten per als teus gustos."
+
+msgid "No artist tags"
+msgstr "Sense etiquetes d'artista"
+
+msgid "The files have no artist or album artist tags"
+msgstr "Els fitxers no tenen l'etiqueta d'artista ni la d'artista de l'àlbum"
+
+msgid "Confusing names"
+msgstr "Noms confusos"
+
+msgid "“New folder”, “Untitled (2)”, “01”: nobody can tell what's inside"
+msgstr "«Nova carpeta», «Sense títol (2)», «01»: ningú no sap què hi ha a dins"
+
+msgid "Hide until something changes"
+msgstr "Amaga-ho fins que canviï alguna cosa"
+
+msgid "%(num)s of your %(total)s music folders don't count for your tastes in Discover and your profile: we can't tell which artist they are. Adding tags, or naming them “Artist - Album”, fixes it."
+msgstr "%(num)s de les teves %(total)s carpetes de música no compten per als teus gustos a Descobreix i al teu perfil: no sabem de quin artista són. S'arregla posant-hi etiquetes o anomenant-les «Artista - Àlbum»."
+
+msgid "All your music folders are recognized, but some could be clearer for whoever browses them."
+msgstr "Totes les teves carpetes de música es reconeixen, però algunes podrien ser més clares per a qui les miri."

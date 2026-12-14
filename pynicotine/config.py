@@ -297,6 +297,7 @@ class Config:
                 "chat_requests": [],
                 "room_joins": "followed",
                 "myshares_tree": "folded",
+                "collection_health_hidden": "",  # D-555: the counts when the card was closed with ✕
                 "myshares_show_tree": True,  # D-379: the folder tree next to the folders and files
                 "myshares_expanded": [],
                 "tab_order": ["transfers", "chat", "search", "users", "myshares"],

@@ -937,6 +937,8 @@ menubutton.suggested-action > button {
     box-shadow: inset 0 0 0 1px var(--sd-l2), inset 3px 0 var(--sd-accent);
 }
 .sd-own-minimum > image { color: var(--sd-accent); }
+/* D-555: the health of your collection, in Shared folders: the page already has its 12 px edges */
+.sd-own-minimum.sd-health { margin: 0; }
 /* U-1: not connected, a discreet grey strip at the top of every section (W-Estats) */
 .sd-offline-banner {
     padding: 8px 8px 8px 16px;

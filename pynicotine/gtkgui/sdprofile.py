@@ -17,6 +17,8 @@ from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.sdcollection import album_folder_name
+from pynicotine.sdcollection import is_confusing_folder_name
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import shrinkable
@@ -330,6 +332,7 @@ def describe_result(row):
 
 
 _FOLDER_ARTISTS = {}     # shared folder (real path): artist from the tags, or None
+_FOLDERS_NOT_READ = set()  # past the first 5000 folders: their tags weren't read, so nothing is said about them
 _ARTIST_READING = {"thread": None, "callbacks": [], "pending": False}
 
 
@@ -384,6 +387,44 @@ def get_own_top_artists(limit, on_read=None):
     return counts.most_common(limit)
 
 
+def get_collection_health(on_read=None):
+    """D-555: of the folders with music in your shares, the ones without artist tags, the ones we don't
+    recognise (no tags and no «Artist - Album» in the name, so they don't count for your tastes, D-550) and
+    the ones with a name that says nothing. None while the tags are still being read (on_read is called when
+    they are) or when nothing is shared."""
+
+    get_own_top_artists(0, on_read=on_read)
+
+    if own_artists_pending():
+        return None
+
+    file_paths = getattr(core.shares, "file_path_index", None) if core.shares is not None else None
+
+    if not file_paths:
+        return None
+
+    music_folders = {os.path.dirname(file_path) for file_path in file_paths
+                     if file_path.rpartition(".")[2].lower() in AUDIO_EXTENSIONS}
+    health = {"total": len(music_folders), "untagged": [], "unrecognized": [], "confusing": []}
+
+    for folder_path in sorted(music_folders):
+        name = album_folder_name(folder_path)
+
+        if is_confusing_folder_name(name):
+            health["confusing"].append(folder_path)
+
+        if folder_path in _FOLDERS_NOT_READ or folder_path not in _FOLDER_ARTISTS:
+            continue
+
+        if _FOLDER_ARTISTS[folder_path] is None:
+            health["untagged"].append(folder_path)
+
+            if not _artist_from_folder_name(name):
+                health["unrecognized"].append(folder_path)
+
+    return health
+
+
 def _read_folder_artists(missing, on_read):
 
     if on_read is not None and on_read not in _ARTIST_READING["callbacks"]:
@@ -398,7 +439,11 @@ def _read_folder_artists(missing, on_read):
         found = {}
 
         for index, (folder_path, audio_file) in enumerate(missing.items()):
-            found[folder_path] = read_folder_artist(audio_file) if index < 5000 else None
+            if index < 5000:
+                found[folder_path] = read_folder_artist(audio_file)
+            else:
+                found[folder_path] = None
+                _FOLDERS_NOT_READ.add(folder_path)
 
         GLib.idle_add(_folder_artists_read, found)
 
