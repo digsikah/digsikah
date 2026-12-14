@@ -19028,9 +19028,6 @@ msgstr "Añadir un disco…"
 msgid "Change the picture…"
 msgstr "Cambiar la foto…"
 
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Choose a city from the list, or leave it empty."
-msgstr "Elige una ciudad de la lista o déjalo vacío."
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Every Soulseek program shows it, so it can't be hidden"
@@ -19040,9 +19037,6 @@ msgstr "Todos los programas de Soulseek lo muestran, por eso no se puede ocultar
 msgid "For example: Ask before taking a whole discography"
 msgstr "Por ejemplo: Pide antes de descargar una discografía entera"
 
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "No city with this name. Write it as in a map, or leave it empty."
-msgstr "No hay ninguna ciudad con este nombre. Escríbela como en un mapa o déjalo vacío."
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Others read it in your profile, in any Soulseek program."
@@ -19052,9 +19046,6 @@ msgstr "Los demás lo leen en tu perfil, con cualquier programa de Soulseek."
 msgid "Picture"
 msgstr "Foto"
 
-#: pynicotine/gtkgui/sdprofileedit.py
-msgid "Search for your city"
-msgstr "Busca tu ciudad"
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "The picture others see next to your text. It's cut to 3:2, as in your profile."
@@ -19087,3 +19078,7 @@ msgstr "Tu música"
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Your open Wishes, the newest first."
 msgstr "Tus deseos abiertos, primero los más nuevos."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "For example: Barcelona"
+msgstr "Por ejemplo: Barcelona"

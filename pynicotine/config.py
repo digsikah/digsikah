@@ -286,7 +286,6 @@ class Config:
                 "profile_recommended": [],
                 "profile_recommended_visible": "everyone",
                 "profile_city": "",
-                "profile_city_country": "",
                 "profile_city_visible": "everyone",
                 "profile_default_line": True,
                 "transfers_tab_count": True,

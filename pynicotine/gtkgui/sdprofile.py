@@ -1337,18 +1337,12 @@ class OwnProfileView:
         EditProfileDialog(self).present()
 
     def save_profile(self, about, city, rules, sections, recommended, visibility):
-        """What «Edit profile» saves, all at once (D-602). The city is (name, country code) from the list (D-659);
-        the rules and «More about me» come as lists, row by row (an old text is still read line by line)."""
+        """What «Edit profile» saves, all at once (D-602). The rules and «More about me» come as lists, row by row
+        (D-660); an old text is still read line by line."""
 
         config.sections["userinfo"]["descr"] = repr(about.strip())
         options = config.sections["souldigger"]
-
-        if isinstance(city, (list, tuple)):
-            options["profile_city"] = parse_city(city[0])
-            options["profile_city_country"] = city[1] if city[0] else ""
-        else:
-            options["profile_city"] = parse_city(city)
-
+        options["profile_city"] = parse_city(city)
         options["profile_rules"] = parse_rules(rules if isinstance(rules, str) else "\n".join(rules))
         options["profile_sections"] = parse_sections(sections) if isinstance(sections, str) else [
             [title, text] for title, text in sections if title and text]

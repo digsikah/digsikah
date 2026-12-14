@@ -1,12 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""«Edit profile» (D-602, D-659): every field of what others read in one dialog, each with who sees it, as GitHub's
+"""«Edit profile» (D-602, D-660): every field of what others read in one dialog, each with who sees it, as GitHub's
 «Edit profile». Nothing changes until you save, except the picture, which has its own editor (D-406)."""
 
 import os
 
-from gi.repository import Gdk
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -48,164 +47,8 @@ def _visibility_text(value):
     return {"everyone": _("Everyone"), "following": _("People I follow"), "nobody": _("Only me")}[value]
 
 
-def _country_name(country_code):
-
-    from pynicotine.core import core  # pylint: disable=import-outside-toplevel
-
-    if core.network_filter is not None:
-        return core.network_filter.COUNTRIES.get(country_code, country_code)
-
-    return country_code
-
-
-class CityEntry:
-    """«Where I live» (D-659): a search box that offers the cities of the list while you type, as the search box
-    of Windows 11's Weather or Clock. Only a city of the list can be saved; a nickname as «BCN» finds Barcelona."""
-
-    def __init__(self, city, country_code, on_changed):
-
-        from pynicotine import sdcities  # pylint: disable=import-outside-toplevel
-
-        self.on_changed = on_changed
-        self.chosen = None
-        self._set_text_value = None
-
-        if city:
-            self.chosen = sdcities.find(city, country_code or None) or sdcities.find(city)
-
-        self.entry = Gtk.SearchEntry(hexpand=True, placeholder_text=_("Search for your city"))
-        add_css_class(self.entry, "sd-city-entry")
-
-        if self.chosen is not None:
-            self._set_text(self._city_text(self.chosen))
-        elif city:
-            self._set_text(city)
-
-        self.list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=True)
-        add_css_class(self.list_box, "sd-city-list")
-        self.list_box.connect("row-activated", self.on_row_activated)
-        self.popover = Gtk.Popover(child=self.list_box, autohide=False, has_arrow=False, can_focus=False,
-                                   position=Gtk.PositionType.BOTTOM, halign=Gtk.Align.START)
-        add_css_class(self.popover, "sd-city-popover")
-        self.popover.set_parent(self.entry)
-
-        self.entry.connect("search-changed", self.on_search_changed)
-        self.entry.connect("activate", self.on_activate)
-        self.entry.connect("stop-search", lambda *_args: self.popover.popdown())
-        self.entry.connect("destroy", lambda *_args: self.popover.unparent())
-
-        key_controller = Gtk.EventControllerKey()
-        key_controller.connect("key-pressed", self.on_key_pressed)
-        self.entry.add_controller(key_controller)
-
-        focus_controller = Gtk.EventControllerFocus()
-        focus_controller.connect("leave", lambda *_args: self.popover.popdown())
-        self.entry.add_controller(focus_controller)
-
-    @staticmethod
-    def _city_text(city):
-        return f"{city[0]}, {_country_name(city[1])}"
-
-    def _set_text(self, text):
-
-        # GtkSearchEntry tells «search-changed» a moment later: remember what we wrote, not to search it
-        self._set_text_value = text
-        self.entry.set_text(text)
-        self.entry.set_position(-1)
-
-    def is_valid(self):
-        return not self.entry.get_text().strip() or self.chosen is not None
-
-    def get_value(self):
-        """(city, country code) to save; both empty if the box is empty."""
-
-        if not self.entry.get_text().strip() or self.chosen is None:
-            return "", ""
-
-        return self.chosen[0], self.chosen[1]
-
-    def show_results(self, results):
-
-        child = self.list_box.get_first_child()
-
-        while child is not None:
-            next_child = child.get_next_sibling()
-            self.list_box.remove(child)
-            child = next_child
-
-        for city in results:
-            row_box = Gtk.Box(spacing=12, margin_top=4, margin_bottom=4, margin_start=4, margin_end=4)
-            row_box.append(Gtk.Image(icon_name="sd-globe-symbolic"))
-            row_box.append(_label(city[0], hexpand=True))
-            row_box.append(_label(_country_name(city[1]), css_classes=("sd-t2",)))
-            row = Gtk.ListBoxRow(child=row_box)
-            row.city = city
-            self.list_box.append(row)
-
-        if not results:
-            self.list_box.append(Gtk.ListBoxRow(child=_label(
-                _("No city with this name. Write it as in a map, or leave it empty."),
-                css_classes=("sd-t2",), wrap=True), activatable=False, selectable=False))
-
-        width = self.entry.get_width()
-        self.list_box.set_size_request(max(width - 12, 240), -1)
-        self.popover.popup()
-
-    def on_search_changed(self, *_args):
-
-        from pynicotine import sdcities  # pylint: disable=import-outside-toplevel
-
-        if self.entry.get_text() == self._set_text_value:
-            return
-
-        self._set_text_value = None
-
-        self.chosen = None
-        text = self.entry.get_text().strip()
-
-        if text:
-            self.show_results(sdcities.search(text))
-        else:
-            self.popover.popdown()
-
-        self.on_changed()
-
-    def choose(self, city):
-
-        self.chosen = city
-        self._set_text(self._city_text(city))
-        self.popover.popdown()
-        self.on_changed()
-
-    def on_row_activated(self, _list_box, row):
-        if getattr(row, "city", None):
-            self.choose(row.city)
-
-    def on_activate(self, *_args):
-
-        row = self.list_box.get_selected_row() or self.list_box.get_row_at_index(0)
-
-        if self.popover.get_visible() and row is not None and getattr(row, "city", None):
-            self.choose(row.city)
-
-    def on_key_pressed(self, _controller, keyval, _keycode, _state):
-
-        if not self.popover.get_visible() or keyval not in (Gdk.KEY_Down, Gdk.KEY_Up):
-            return False
-
-        selected = self.list_box.get_selected_row()
-        index = selected.get_index() if selected is not None else -1
-        index += 1 if keyval == Gdk.KEY_Down else -1
-        row = self.list_box.get_row_at_index(max(index, 0))
-
-        if row is not None:
-            self.list_box.select_row(row)
-
-        return True
-
-
 class RowsEditor:
-    """A list you edit row by row (D-659): «My rules» (one box) and «More about me» (title and text), with ✕ on
+    """A list you edit row by row (D-660): «My rules» (one box) and «More about me» (title and text), with ✕ on
     each row and «Add» at the end, as the lists of Windows 11's Settings, instead of a text with a hidden format."""
 
     def __init__(self, rows, add_text, max_rows, placeholders, on_changed, title_width=None):
@@ -362,10 +205,11 @@ class ProfileForm:
         self.about_view.get_buffer().connect("changed", self._on_about_changed)
         self._on_about_changed(notify=False)
 
-        self.city = CityEntry(options["profile_city"], options.get("profile_city_country", ""), self._changed)
-        self.city_error = _label(_("Choose a city from the list, or leave it empty."), css_classes=("error",),
-                                 wrap=True)
-        self.city_error.set_visible(False)
+        from pynicotine.sdprofiletext import get_city  # pylint: disable=import-outside-toplevel
+
+        self.city_entry = Gtk.Entry(text=get_city(), max_length=60, hexpand=True,
+                                    placeholder_text=_("For example: Barcelona"))
+        self.city_entry.connect("changed", self._changed)
 
         self.sections = RowsEditor(
             [[title, text] for title, text in get_sections()], _("Add a line"), MAX_SECTIONS,
@@ -510,7 +354,7 @@ class ProfileForm:
         buffer = self.about_view.get_buffer()
         return {
             "about": buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False).strip(),
-            "city": self.city.get_value() if self.city.is_valid() else ("?", self.city.entry.get_text()),
+            "city": " ".join(self.city_entry.get_text().split()),
             "sections": self.sections.get_values(),
             "rules": [values[0] for values in self.rules.get_values()],
             "recommended": [os.path.normpath(path) for path in self.recommended],
@@ -522,20 +366,11 @@ class ProfileForm:
         return self.get_values() != self.initial
 
     def validate(self):
-
-        city_valid = self.city.is_valid()
-        self.city_error.set_visible(not city_valid)
-        sections_valid = self.sections.is_valid()
-
-        if not city_valid:
-            self.city.entry.grab_focus()
-
-        return city_valid and sections_valid
+        return self.sections.is_valid()
 
     # Events #
 
     def _changed(self, *_args):
-        self.city_error.set_visible(False)
         self.on_changed()
 
     def _on_about_changed(self, *_args, notify=True):
@@ -642,9 +477,8 @@ class EditProfileDialog(Dialog):
         box.append(field(_("Picture"), form.picture_box, side=form.everyone_badge()))
         box.append(field(_("About me"), form.about, side=form.everyone_badge(),
                          hint=_("Others read it in your profile, in any Soulseek program.")))
-        box.append(field(_("Where I live"), form.city.entry, side=form.visibility_dropdown("profile_city_visible"),
-                         hint=_("Under your name, before the country. Empty, only the country shows."),
-                         error=form.city_error))
+        box.append(field(_("Where I live"), form.city_entry, side=form.visibility_dropdown("profile_city_visible"),
+                         hint=_("Under your name, before the country. Empty, only the country shows.")))
 
         box.append(Gtk.Separator())
         box.append(group_title(_("About you")))
