@@ -1125,6 +1125,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.all_data = []
         self.grouping_mode = None
         self.row_id = 0
+        self.sd_moved_row_id = -1
         self.filters = {}
         self.filters_undo = self.FILTERS_EMPTY
         self.populating_filters = False
@@ -2403,10 +2404,21 @@ class Search:  # pylint: disable=too-many-public-methods
         self.num_results_visible -= len(child_iterators)
         self.tree_view.remove_row(folder_iterator)
 
-        for row in self.all_data:
-            if (row[0] == username and row[18].path.rpartition("\\")[0] == user_folder_path[len(username):]
-                    and self.check_filter(row)):
-                self.add_row_to_model(row)
+        folder_path = user_folder_path[len(username):]
+        rows = [row for row in self.all_data
+                if row[0] == username and row[18].path.rpartition("\\")[0] == folder_path and self.check_filter(row)]
+
+        # Their own ids, below zero: the ids of this batch of results are counted out beforehand
+        # (add_result_list), and taking more from them made two rows share an id, which closed Souldigger
+        # (PC, 14-12). Added last to first, as add_result_list does, so the tracks keep their order.
+        batch_row_id = self.row_id
+        self.row_id = self.sd_moved_row_id
+
+        for row in reversed(rows):
+            self.add_row_to_model(row)
+
+        self.sd_moved_row_id = self.row_id
+        self.row_id = batch_row_id
 
     def _sd_add_album_source(self, album_iterator, user_folder_path, folder_iterator):
         """A user more for this album: the album row shows the best quality and who gives it first."""
@@ -3095,6 +3107,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_key_sources.clear()
         self.tree_view.clear()
         self.row_id = 0
+        self.sd_moved_row_id = -1
         self.num_results_visible = 0
 
     def update_model(self):
