@@ -46,6 +46,7 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
+from pynicotine.gtkgui.widgets.theme import is_dark_mode
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
@@ -970,8 +971,10 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                 page.update_wish_button()
 
 
-# Locked results (D-412, D-484): everything in the row a bit dimmed
-LOCKED_ALPHA = "55%"
+# Locked results (D-412, D-484): everything in the row a bit dimmed. Light-mode review (D-570): 55 % was 5.4:1 in
+# dark but 3.8 in light (dark text fades faster on a light card); 64 % in light gives 5.1, the same step back
+def get_locked_alpha():
+    return "55%" if is_dark_mode() else "64%"
 
 
 def get_locked_file_tooltip(tree_view, row):
@@ -1653,7 +1656,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 return f"<span alpha='45%'>{text}</span>"
 
             if not tree_view.get_row_value(row, "public_data"):
-                return f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+                return f"<span alpha='{get_locked_alpha()}'>{text}</span>"
 
             return text
 
@@ -1667,11 +1670,13 @@ class Search:  # pylint: disable=too-many-public-methods
         country_code = (tree_view.get_row_value(row, "country") or "").rpartition("-")[2].upper()
         details = "   ".join(part for part in (country_code if country_code != "XX" else "", folder_path) if part)
         text = (f"<span weight='600'>{escape_markup(username, quote=False)}</span>"
-                f"    <span alpha='60%'>{escape_markup(details, quote=False)}</span>")
+                # Light-mode review (D-570): 70 %, not 60 %: on the grey album row it was 4.3:1 in light
+                # and 4.2 in dark under the mouse; now 5.2 or more in both
+                f"    <span alpha='70%'>{escape_markup(details, quote=False)}</span>")
 
         if not is_banned and not tree_view.get_row_value(row, "public_data"):
             # Only locked files in this folder: dimmed like its files, and at the end of the list
-            text = f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+            text = f"<span alpha='{get_locked_alpha()}'>{text}</span>"
 
         if is_banned:
             # Outside the f-string: inside one, the text didn't reach the translations and stayed in English
@@ -1730,7 +1735,7 @@ class Search:  # pylint: disable=too-many-public-methods
         text = format_quality(filename, file_data.attributes, markup=True)
 
         if text and not tree_view.get_row_value(row, "public_data"):
-            text = f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+            text = f"<span alpha='{get_locked_alpha()}'>{text}</span>"
 
         return text
 
@@ -1741,7 +1746,7 @@ class Search:  # pylint: disable=too-many-public-methods
         text = escape_markup(tree_view.get_row_value(row, "size") or "", quote=False)
 
         if text and tree_view.get_row_value(row, "filename") and not tree_view.get_row_value(row, "public_data"):
-            text = f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+            text = f"<span alpha='{get_locked_alpha()}'>{text}</span>"
 
         return text
 
@@ -1767,7 +1772,7 @@ class Search:  # pylint: disable=too-many-public-methods
         text = escape_markup(" · ".join(part for part in (queue_text, speed) if part), quote=False)
 
         if not tree_view.get_row_value(row, "public_data"):
-            text = f"<span alpha='{LOCKED_ALPHA}'>{text}</span>"
+            text = f"<span alpha='{get_locked_alpha()}'>{text}</span>"
 
         return text
 
