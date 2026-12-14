@@ -495,6 +495,10 @@ FLAGS_FONT_FAMILY = "Twemoji Country Flags"
 FLAGS_FONT_PATH = os.path.join(GTK_GUI_FOLDER_PATH, "fonts", "TwemojiCountryFlags.ttf")
 
 
+# 15-12 (Víctor): off for now, until the flags show on Windows; then «SA» showed instead (D-655)
+SHOW_COUNTRY_FLAG = False
+
+
 def get_country_flag_emoji(country_code):
     """🇸🇦 for «SA»: two regional indicator letters, drawn as a flag by the font above (D-655)."""
 
@@ -508,7 +512,7 @@ def format_country(country_code, country_name):
     """«🇸🇦 Saudi Arabia», where the name of the country is written in full (header of a conversation, profiles;
     D-655). The lists keep the grey code of 2 letters (D-135). A no-break space keeps the flag with the name."""
 
-    if not country_name:
+    if not country_name or not SHOW_COUNTRY_FLAG:
         return country_name
 
     flag = get_country_flag_emoji(country_code)
