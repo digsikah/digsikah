@@ -217,6 +217,7 @@ class WishesPage:
             note_box.append(note)
 
         list_side.append(note_box)
+        self.note_box = note_box
 
         paned.set_start_child(list_side)
 
@@ -274,9 +275,96 @@ class WishesPage:
         detail_scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, margin_start=0,
                                              margin_end=12, margin_bottom=12)
         add_css_class(detail_scrolled, "sd-wish-card")
-        detail_scrolled.set_child(self.detail)
+        # D-634: when no wish is chosen (or there are none), the same box has ideas for wishes
+        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        side.append(self.detail)
+        side.append(self._create_ideas())
+        detail_scrolled.set_child(side)
         paned.set_end_child(detail_scrolled)
         self.detail_scrolled = detail_scrolled
+
+    def _create_ideas(self):
+
+        box = self.ideas = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, width_request=336,
+                                   margin_start=12, margin_end=12, margin_top=12, margin_bottom=12)
+        title = Gtk.Label(label=_("Ideas for wishes"), xalign=0)
+        add_css_class(title, "sd-wish-detail-title")
+        box.append(title)
+        subtitle = Gtk.Label(label=_("What you looked for and couldn't get. Make it a wish and we'll keep "
+                                     "looking for you."), xalign=0, wrap=True, max_width_chars=40, margin_bottom=8)
+        add_css_class(subtitle, "sd-t2")
+        box.append(subtitle)
+
+        self.ideas_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        add_css_class(self.ideas_list, "sd-wish-ideas")
+        box.append(self.ideas_list)
+
+        self.ideas_empty = Gtk.Label(
+            label=_("Nothing yet. When a search finds nothing, or a download doesn't finish, you'll see it here."),
+            xalign=0, wrap=True, max_width_chars=40)
+        add_css_class(self.ideas_empty, "sd-t2")
+        box.append(self.ideas_empty)
+        return box
+
+    def update_ideas(self, wishes):
+
+        from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdbell import time_ago as bell_time_ago  # pylint: disable=import-outside-toplevel
+
+        while (child := self.ideas_list.get_row_at_index(0)) is not None:
+            self.ideas_list.remove(child)
+
+        ideas = sdwishideas.get_ideas(self.get_database(), wishes)
+
+        for kind, query, detail, timestamp in ideas:
+            row = Gtk.Box(spacing=12)
+            add_css_class(row, "sd-wish-idea")
+            icon = Gtk.Image(icon_name="sd-search-symbolic" if kind == "search" else "sd-arrow-download-symbolic",
+                             valign=Gtk.Align.CENTER)
+            add_css_class(icon, "sd-t2")
+            row.append(icon)
+
+            texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+            name = Gtk.Label(label=query, xalign=0, ellipsize=3, tooltip_text=query)
+            texts.append(name)
+
+            if kind == "search":
+                why = (_("Search with no results") if not detail else
+                       ngettext("Search with %(num)s result", "Search with %(num)s results", detail)
+                       % {"num": humanize(detail)})
+            else:
+                why = _("Unfinished download from %s") % detail
+
+            why_label = Gtk.Label(label=f"{why} · {bell_time_ago(timestamp)}", xalign=0, ellipsize=3)
+            add_css_class(why_label, "sd-t2")
+            add_css_class(why_label, "sd-caption")
+            texts.append(why_label)
+            row.append(texts)
+
+            # An icon with its name in the tooltip: in a 360 px column the name of the record needs the room
+            add_button = Gtk.Button(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER,
+                                    tooltip_text=_("Wish for it"))
+            add_button.connect("clicked", self.on_idea_add, query)
+            row.append(add_button)
+
+            close_button = Gtk.Button(icon_name="sd-caption-close-symbolic", valign=Gtk.Align.CENTER,
+                                      tooltip_text=_("Don't suggest it again"))
+            add_css_class(close_button, "flat")
+            close_button.connect("clicked", self.on_idea_dismiss, query)
+            row.append(close_button)
+            self.ideas_list.append(row)
+
+        self.ideas_list.set_visible(bool(ideas))
+        self.ideas_empty.set_visible(not ideas)
+
+    def on_idea_add(self, _button, query):
+        self.selected_query = query
+        core.wishes.add(query)
+
+    def on_idea_dismiss(self, _button, query):
+        from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
+        sdwishideas.dismiss(query)
+        self.update_list()
 
     def _create_empty_state(self):
 
@@ -459,6 +547,8 @@ class WishesPage:
 
         for filter_id, chip in self.filter_chips.items():
             text = f"{labels[filter_id]}  {humanize(counts[filter_id])}"
+            # D-634: a view with nothing in it isn't offered (D-553), unless it's the one you're looking at
+            chip.set_visible(filter_id == "active" or counts[filter_id] > 0 or filter_id == self.show_filter)
 
             if chip.get_label() != text:
                 chip.set_label(text)
@@ -502,6 +592,11 @@ class WishesPage:
             self.selected_query = None
 
         self.update_detail()
+        self.ideas.set_visible(not self.detail.get_visible())
+
+        if self.ideas.get_visible():
+            self.update_ideas(wishes)
+
         return False
 
     def update_empty_state(self, wishes, search_text):
@@ -522,11 +617,12 @@ class WishesPage:
             self.empty_text.set_label(_("When a wish is downloaded, it moves to the archive automatically."))
             self.empty_button.set_visible(False)
 
-        self.detail_scrolled.set_visible(bool(wishes))
-        # Alone, the list keeps the same 12 px from the right edge as every section's box (it was 6 + nothing)
-        # D-519: 12 px between the list and the wish, as between the boxes of every section (the line of the
-        # paned is that space); with no wishes, the list goes to the edge
-        self.list_side.set_margin_end(0 if wishes else 12)
+        # D-634: the box on the right is always there (the wish, or ideas for wishes); with no wishes, the
+        # chips, the field to look in them and the note at the bottom go: the empty state says it all
+        self.detail_scrolled.set_visible(True)
+        self.list_side.set_margin_end(0)
+        self.card_toolbar.set_visible(bool(wishes))
+        self.note_box.set_visible(bool(wishes))
 
     def update_tab_label(self, num_found):
 

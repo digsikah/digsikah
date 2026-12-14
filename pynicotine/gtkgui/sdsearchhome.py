@@ -13,7 +13,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 
 MAX_RECENT = 16
-CONTENT_WIDTH = 1000  # as Settings' cards (D-516)
+CONTENT_WIDTH = 720  # D-631: a search is short; 1000 px made the field too long to read (measure)
 MAX_FOUND = 5
 
 

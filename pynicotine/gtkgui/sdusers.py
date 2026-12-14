@@ -197,6 +197,8 @@ class UsersView:
     NARROW_HIDDEN_COLUMNS = (1,)
     SPARSE_MAXIMUM = 8      # D-549: under this many people followed, «You might want to follow» shows
     SUGGESTIONS_MAXIMUM = 6
+    SIDE_PANE_WIDTH = 360   # D-633: as the people of a room and a person's card in a chat
+    LIST_MIN_WIDTH = 560    # under this, the side pane hides (D-572)
 
     def __init__(self, window):
 
@@ -228,10 +230,17 @@ class UsersView:
         self.people_widget.append(self._build_toolbar())
 
         # D-512: one list (following or banned) and Discover
-        people_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
-        people_box.append(self._build_news_card())
+        # D-633: the list on the left and, beside it, a side pane with what happens around you: the news of
+        # the people you follow (D-381) and «You might want to follow» (D-549). Not a card of the chosen person
+        # (D-380 took it out: it repeated the profile); a click still opens their tab
+        people_box = Gtk.Box(spacing=12, hexpand=True, vexpand=True)
         people_box.append(self._build_list_card())
-        people_box.append(self._build_suggestions_card())
+        self.side_pane = side_pane = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, vexpand=True)
+        side_pane.set_size_request(self.SIDE_PANE_WIDTH, -1)
+        add_css_class(side_pane, "sd-users-side-pane")
+        side_pane.append(self._build_news_card())
+        side_pane.append(self._build_suggestions_card())
+        people_box.append(sdlayout.side_column(side_pane, self.LIST_MIN_WIDTH))
         self.view_stack = Gtk.Stack(hexpand=True, vexpand=True)
         self.view_stack.add_named(people_box, "people")
         self.people_widget.append(self.view_stack)
@@ -466,9 +475,10 @@ class UsersView:
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         add_css_class(card, "sd-card")
         add_css_class(card, "sd-users-news")
+        add_css_class(card, "sd-users-side-card")
 
         header = Gtk.Box(spacing=8)
-        self.news_title = _label(css_classes=("sd-users-news-title",), hexpand=True)
+        self.news_title = _label(css_classes=("sd-body-strong",), hexpand=True)
         header.append(self.news_title)
         self.news_fold_button = Gtk.Button(valign=Gtk.Align.CENTER)
         add_css_class(self.news_fold_button, "flat")
@@ -477,7 +487,7 @@ class UsersView:
         header.append(self.news_fold_button)
         card.append(header)
 
-        self.news_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=4,
+        self.news_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=1,
                                     min_children_per_line=1, column_spacing=8, row_spacing=4)
         add_css_class(self.news_box, "sd-users-news-list")
         card.append(self.news_box)
@@ -508,15 +518,15 @@ class UsersView:
         self._news_counts = follow_news.count_news()
         rows = follow_news.get_news(limit=8)
 
-        # D-486: the card is only there when there's something new
-        self.news_card.set_visible(bool(rows))
+        # D-633: in the side pane it's always there, with what will show in it when there's nothing yet
+        self.news_card.set_visible(True)
         is_folded = config.sections["souldigger"].get("users_news_folded", False)
         num_news = sum(self._news_counts.values())
 
-        self.news_title.set_label(
-            _("News from people you follow") if not num_news else
-            ngettext("News from people you follow · %(num)s new folder",
-                     "News from people you follow · %(num)s new folders", num_news) % {"num": humanize(num_news)})
+        self.news_title.set_label(_("News from people you follow"))
+        self.news_title.set_tooltip_text(
+            ngettext("%(num)s new folder in the last 30 days", "%(num)s new folders in the last 30 days", num_news)
+            % {"num": humanize(num_news)} if num_news else None)
         self.news_fold_button.set_icon_name("sd-chevron-down-symbolic" if is_folded else "sd-chevron-up-symbolic")
         self.news_fold_button.set_tooltip_text(_("Expand") if is_folded else _("Collapse"))
 
@@ -530,6 +540,7 @@ class UsersView:
         self.news_empty.set_visible(not rows and not is_folded)
         self.news_empty.set_label(_("Nothing new yet. Once a day, while they're online, we check the list of each "
                                     "person you follow and show the folders they add here."))
+        self.news_fold_button.set_visible(bool(rows))
 
     def _build_news_item(self, row):
         """A new folder: its name, who and when. A click opens it in Browse."""
@@ -644,6 +655,7 @@ class UsersView:
                                                visible=False)
         add_css_class(card, "sd-card")
         add_css_class(card, "sd-users-suggestions")
+        add_css_class(card, "sd-users-side-card")
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         add_css_class(content, "sd-room-directory")
@@ -651,29 +663,33 @@ class UsersView:
         top = Gtk.Box(spacing=12)
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
         titles.append(_label(_("You might want to follow"), css_classes=("sd-body-strong",)))
-        titles.append(_label(_("Users you downloaded music from and don't follow yet"), css_classes=("sd-t2",)))
+        titles.append(_label(_("Users you downloaded music from and don't follow yet"), css_classes=("sd-t2",),
+                             wrap=True))
         top.append(titles)
+        content.append(top)
 
         discover_content = Gtk.Box(spacing=8)
         discover_content.append(Gtk.Label(label=_("New people with your tastes, in Discover")))
         discover_content.append(Gtk.Image(icon_name="sd-chevron-right-symbolic"))
-        discover_button = Gtk.Button(child=discover_content, valign=Gtk.Align.CENTER)
+        discover_button = Gtk.Button(child=discover_content, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
         add_css_class(discover_button, "flat")
         discover_button.connect("clicked", lambda *_args: self.show_discover())
-        top.append(discover_button)
-        content.append(top)
 
         self.suggestions_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True,
-                                           min_children_per_line=1, max_children_per_line=3, column_spacing=12,
-                                           row_spacing=12, valign=Gtk.Align.START)
+                                           min_children_per_line=1, max_children_per_line=1, column_spacing=12,
+                                           row_spacing=8, valign=Gtk.Align.START)
         content.append(self.suggestions_box)
+        self.suggestions_empty = _label(_("When you download music from someone you don't follow, you'll see them "
+                                          "here."), css_classes=("sd-t2",), wrap=True)
+        content.append(self.suggestions_empty)
+        content.append(discover_button)
 
         card.append(Gtk.ScrolledWindow(child=content, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
         return card
 
     def _get_suggestions(self, following, database):
 
-        if database is None or self.view_id != "following" or len(following) >= self.SPARSE_MAXIMUM:
+        if database is None or self.view_id != "following":
             return []
 
         own_username = core.users.login_username or config.sections["server"]["login"]
@@ -697,7 +713,6 @@ class UsersView:
         status = self._get_status(username)
         tile = Gtk.Box(spacing=12)
         add_css_class(tile, "sd-room-resource")
-        tile.set_size_request(self.suggestions_tile_width, -1)
 
         avatar = PersonAvatar(username, status=status).widget
         avatar.set_valign(Gtk.Align.CENTER)
@@ -779,12 +794,10 @@ class UsersView:
             flow_child.set_focusable(False)
             add_css_class(flow_child, "sd-room-tile-child")
 
-        self.suggestions_card.set_visible(is_sparse)
-        self.list_card.set_vexpand(not is_sparse)
-        self.list_scroll.set_vexpand(not is_sparse)
-        self.list_scroll.set_propagate_natural_height(is_sparse)
-        self.list_content.set_vexpand(not is_sparse)
-        self.empty_box.set_vexpand(not is_sparse)
+        # D-633: in the side pane, always (with a line when there's nobody); the list keeps its whole height
+        self.suggestions_card.set_visible(True)
+        self.suggestions_empty.set_visible(not is_sparse)
+        self.side_pane.set_visible(self.view_id == "following")
 
     def on_view_toggled(self, button, view_id):
 

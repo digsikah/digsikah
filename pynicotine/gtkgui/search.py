@@ -1122,6 +1122,12 @@ class Search:  # pylint: disable=too-many-public-methods
         self.num_results_found = 0
         self.num_results_visible = 0
 
+        # D-634: a minute after a search to Everyone, one that found (almost) nothing becomes an idea for a wish
+        self.sd_idea_timer_id = None
+
+        if mode == SearchMode.GLOBAL:
+            self.sd_idea_timer_id = GLib.timeout_add_seconds(60, self._sd_note_wish_idea)
+
         # Use dict instead of list for faster membership checks
         self.selected_users = {}
         self.selected_results = {}
@@ -1907,7 +1913,18 @@ class Search:  # pylint: disable=too-many-public-methods
 
         return text
 
+    def _sd_note_wish_idea(self):
+
+        self.sd_idea_timer_id = None
+        from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
+        sdwishideas.note_search(self.text, self.num_results_found)
+        return False
+
     def destroy(self):
+
+        if getattr(self, "sd_idea_timer_id", None) is not None:
+            GLib.source_remove(self.sd_idea_timer_id)
+            self.sd_idea_timer_id = None
 
         if self.sd_hold_timer_id is not None:
             GLib.source_remove(self.sd_hold_timer_id)

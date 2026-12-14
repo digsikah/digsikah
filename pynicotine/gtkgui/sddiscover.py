@@ -226,6 +226,14 @@ class DiscoverPage:
         add_css_class(tastes_label, "sd-t2")
         tastes_row.append(tastes_label)
 
+        # D-632: said once, in the open, so nobody thinks they have to type their tastes in
+        self.tastes_hint = Gtk.Label(
+            label=_("They come by themselves from the folders you share. Add genres, or what you like and don't "
+                    "share."), xalign=0, wrap=True, max_width_chars=30)
+        add_css_class(self.tastes_hint, "sd-caption")
+        add_css_class(self.tastes_hint, "sd-t2")
+        tastes_row.append(self.tastes_hint)
+
         self.likes_box = _create_wrap_box()
 
         if hasattr(self.likes_box, "set_natural_line_length"):
@@ -443,6 +451,7 @@ class DiscoverPage:
         # D-550: no «Your tastes:» row with nothing in it, and nothing to look for again without tastes
         has_likes = bool(config.sections["interests"]["likes"])
         self.tastes_label.set_visible(has_likes)
+        self.tastes_hint.set_visible(has_likes)
         self.refresh_button.set_sensitive(has_likes)
         self.refresh_button.set_tooltip_text(
             _("Ask Soulseek again for people with your tastes") if has_likes
@@ -455,6 +464,16 @@ class DiscoverPage:
             chip = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
             add_css_class(chip, "sd-chip")
             add_css_class(chip, "sd-chip-removable")  # 24 px high with air inside, as a Fluent token (13-12)
+            # D-632: the ones that come by themselves from your folders carry a small folder, so it's clear you
+            # don't have to type them; the ones you added have nothing
+            if item in config.sections["souldigger"]["likes_auto"]:
+                folder = Gtk.Image(icon_name="sd-folder-symbolic", pixel_size=12)
+                add_css_class(folder, "sd-chip-origin")
+                chip.append(folder)
+                chip.set_tooltip_text(_("From your folders: it's one of the artists you share most"))
+            else:
+                chip.set_tooltip_text(_("Added by you"))
+
             # Not among your artists either: at least each word with a capital («chase & status»)
             chip.append(Gtk.Label(label=names.get(item) or _capitalize(item)))
             remove_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Remove"))
