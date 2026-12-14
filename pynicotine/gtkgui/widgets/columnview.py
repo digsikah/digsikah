@@ -547,6 +547,9 @@ class ColumnTreeView:
 
         self._add_resize_grips()
 
+        if any(column_data.get("column_type") == "number" for column_data in self._columns.values()):
+            self.widget.connect("map", self._on_map_align_number_titles)
+
     # Column widths, as in Windows: drag the line between two titles #
 
     RESIZE_GRIP_WIDTH = 6   # On each side of the line. GTK's own zone is 4 px each side: too thin (PC, 12-12)
@@ -813,6 +816,40 @@ class ColumnTreeView:
 
         if self._resize_column is None:
             self._set_header_cursor(controller.get_widget(), None)
+
+    def _on_map_align_number_titles(self, *_args):
+        GLib.idle_add(self._align_number_titles)
+
+    def _align_number_titles(self):
+        """The title of a column of numbers (Size) goes on the right, as its figures, as in the File Explorer:
+        the column reads as one block (Víctor, 14-12: «it looks aligned to the right, unlike the rest»). GTK has
+        no API for it, so it goes on the title GTK makes; each column keeps its own title when moved."""
+
+        header = self._get_header()
+        title = header.get_first_child() if header is not None else None
+
+        for column in self.widget.get_columns():
+            if title is None:
+                break
+
+            column_data = self._columns.get(column.get_id()) or {}
+
+            if column_data.get("column_type") == "number":
+                content = title.get_first_child()
+
+                if content is not None:
+                    content.set_halign(Gtk.Align.END)
+                    content.set_hexpand(True)
+                    label = content.get_first_child()
+                    indicator = label.get_next_sibling() if label is not None else None
+
+                    if isinstance(content, Gtk.Box) and isinstance(label, Gtk.Label) and indicator is not None:
+                        # The sort arrow goes before the title, so the title ends where the figures end
+                        content.reorder_child_after(label, indicator)
+
+            title = title.get_next_sibling()
+
+        return False
 
     def _on_map_add_header_infos(self, *_args):
         GLib.idle_add(self._add_header_infos)
