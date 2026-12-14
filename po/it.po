@@ -18642,3 +18642,23 @@ msgstr "%s con lucchetto: lo scaricano solo gli utenti con accesso"
 #, python-format
 msgid "Minimum to download from you: %s files"
 msgstr "Minimo per scaricare da te: %s file"
+
+#: souldigger
+msgid "With a lock"
+msgstr "Con lucchetto"
+
+#: souldigger
+msgid "Everything you've locked, in one list"
+msgstr "Tutto ciò che ha il lucchetto, in un'unica lista"
+
+#: souldigger
+msgid "Everything with a lock"
+msgstr "Tutto ciò che ha il lucchetto"
+
+#: souldigger
+msgid "Lock something…"
+msgstr "Metti un lucchetto…"
+
+#: souldigger
+msgid "Create a group…"
+msgstr "Crea un gruppo…"

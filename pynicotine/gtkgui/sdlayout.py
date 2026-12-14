@@ -227,13 +227,45 @@ def add_header_reference(widget):
                    if widget in _HEADER_REFERENCES else None)
 
 
-def _shown_reference(root):
+def _ancestors(widget):
+
+    ancestors = []
+
+    while widget is not None:
+        ancestors.append(widget)
+        widget = widget.get_parent()
+
+    return ancestors
+
+
+def _shown_reference(line):
+    """The shown reference closest to the line in the window: the one that shares the deepest container
+    with it (in Chat, the folders of a person borrowed into the card have their own path bar)."""
+
+    root = line.get_root()
+    box = line.get_parent()
+    line_ancestors = _ancestors(line)
+    depths = {id(widget): len(line_ancestors) - index for index, widget in enumerate(line_ancestors)}
+    best, best_key = None, None
 
     for widget in _HEADER_REFERENCES:
-        if widget.get_mapped() and widget.get_root() is root:
-            return widget
+        if not widget.get_mapped() or widget.get_root() is not root:
+            continue
 
-    return None
+        widget_ancestors = _ancestors(widget)
+
+        if box in widget_ancestors:
+            # A header further down in the same block (Folders shown in the chat card) doesn't count
+            continue
+
+        depth = next((depths[id(ancestor)] for ancestor in widget_ancestors if id(ancestor) in depths), -1)
+        found, bounds = widget.compute_bounds(root)
+        key = (depth, -(bounds.get_y() if found else 0))
+
+        if best_key is None or key > best_key:
+            best, best_key = widget, key
+
+    return best
 
 
 def add_header_line(box, after_widget, min_space=0):
@@ -252,13 +284,18 @@ def add_header_line(box, after_widget, min_space=0):
     box.insert_child_after(line, spacer)
     set_size_request_unscaled(spacer, -1, min_space)
 
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+
+    timer = {"id": None}
+
     def align(*_args):
 
         if not line.get_mapped():
-            return True
+            timer["id"] = None
+            return False
 
         root = line.get_root()
-        reference = _shown_reference(root)
+        reference = _shown_reference(line)
         space = spacer.get_height()
 
         if reference is None:
@@ -279,5 +316,43 @@ def add_header_line(box, after_widget, min_space=0):
 
         return True
 
-    line.add_tick_callback(align)
+    def on_map(*_args):
+        # Not a tick callback: that would keep the frame clock (and the processor) busy all the time. A few
+        # checks a second follow a resized window or a header that changes
+        if timer["id"] is None:
+            align()
+            timer["id"] = GLib.timeout_add(150, align)
+
+    def on_unmap(*_args):
+        if timer["id"] is not None:
+            GLib.source_remove(timer["id"])
+            timer["id"] = None
+
+    line.connect("map", on_map)
+    line.connect("unmap", on_unmap)
     return line
+
+
+class ContextualCommands:
+    """D-553 (3): a contextual command bar, as Windows 11's (File Explorer, Photos). The commands that act on
+    what you select only show while something is selected; with nothing selected, the bar only says what
+    there is («11 folders»), and with a selection, how much is chosen («2 selected»). Shared by Transfers and
+    Shared folders."""
+
+    def __init__(self, commands, label=None):
+
+        self.commands = list(commands)
+        self.label = label
+
+    def update(self, num_selected, idle_text="", selected_text=None):
+
+        has_selection = num_selected > 0
+
+        for widget in self.commands:
+            widget.set_visible(has_selection)
+            widget.set_sensitive(has_selection)
+
+        if self.label is not None:
+            text = (selected_text or "") if has_selection else idle_text
+            self.label.set_text(text)
+            self.label.set_visible(bool(text))

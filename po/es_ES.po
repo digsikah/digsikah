@@ -18138,3 +18138,23 @@ msgstr "%s con candado: solo lo descargan los usuarios con acceso"
 #, python-format
 msgid "Minimum to download from you: %s files"
 msgstr "Mínimo para descargarte: %s archivos"
+
+#: souldigger
+msgid "With a lock"
+msgstr "Con candado"
+
+#: souldigger
+msgid "Everything you've locked, in one list"
+msgstr "Todo lo que tiene candado, en una sola lista"
+
+#: souldigger
+msgid "Everything with a lock"
+msgstr "Todo lo que tiene candado"
+
+#: souldigger
+msgid "Lock something…"
+msgstr "Poner un candado…"
+
+#: souldigger
+msgid "Create a group…"
+msgstr "Crear un grupo…"

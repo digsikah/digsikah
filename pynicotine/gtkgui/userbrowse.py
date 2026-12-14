@@ -1194,6 +1194,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         add_css_class(left_card, "sd-card")
         # D-514: in a side panel the field stays open (alone in its row, the 🔍 of D-503 looked lost)
         left_card.append(search_box)
+        # D-546: the field of the tree ends on the same line as the path bar beside it
+        sdlayout.add_header_line(left_card, search_box, min_space=4)
         left_card.append(self.folder_tree_container)
         self.sd_left_card = left_card
 
@@ -1201,6 +1203,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.path_bar_container.set_valign(Gtk.Align.CENTER)
         path_header = Gtk.Box(spacing=8)
         add_css_class(path_header, "sd-breadcrumb-bar")
+        sdlayout.add_header_reference(path_header)
 
         # As File Explorer (D-379): show or hide the folder tree, ← back and ↑ to the folder above
         nav_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
@@ -2344,7 +2347,12 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             "row_action": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
                            "position": 1001, "width": 110, "default_visible": not is_own_list,
                            "label_callback": self._get_sd_row_action, "click_callback": self._on_sd_row_action,
-                           "css_classes": ("sd-row-download",)}
+                           "css_classes": ("sd-row-download",)},
+            # D-566: a discreet «›» at the end of a folder row: you can go into it (double click)
+            "sd_chevron": {"virtual": True, "column_type": "icon", "title": "", "hide_header": True,
+                           "position": 1002, "width": 36, "css_classes": ("sd-row-chevron",),
+                           "icon_callback": lambda view, row: "sd-chevron-right-symbolic"
+                           if self._is_sd_folder_row(view, row) else None}
         }
 
     def _get_sd_sort_group(self, row):

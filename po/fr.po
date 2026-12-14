@@ -18763,3 +18763,23 @@ msgstr "%s avec cadenas : seuls les utilisateurs ayant accès peuvent le téléc
 #, python-format
 msgid "Minimum to download from you: %s files"
 msgstr "Minimum pour télécharger chez vous : %s fichiers"
+
+#: souldigger
+msgid "With a lock"
+msgstr "Verrouillés"
+
+#: souldigger
+msgid "Everything you've locked, in one list"
+msgstr "Tout ce que vous avez verrouillé, dans une seule liste"
+
+#: souldigger
+msgid "Everything with a lock"
+msgstr "Tout ce qui est verrouillé"
+
+#: souldigger
+msgid "Lock something…"
+msgstr "Verrouiller quelque chose…"
+
+#: souldigger
+msgid "Create a group…"
+msgstr "Créer un groupe…"

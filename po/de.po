@@ -19200,3 +19200,23 @@ msgstr "%s mit Schloss: nur Nutzer mit Zugriff können es herunterladen"
 #, python-format
 msgid "Minimum to download from you: %s files"
 msgstr "Mindestens, um bei dir herunterzuladen: %s Dateien"
+
+#: souldigger
+msgid "With a lock"
+msgstr "Verschlossen"
+
+#: souldigger
+msgid "Everything you've locked, in one list"
+msgstr "Alles, was du abgeschlossen hast, in einer Liste"
+
+#: souldigger
+msgid "Everything with a lock"
+msgstr "Alles Verschlossene"
+
+#: souldigger
+msgid "Lock something…"
+msgstr "Etwas abschließen…"
+
+#: souldigger
+msgid "Create a group…"
+msgstr "Gruppe erstellen…"

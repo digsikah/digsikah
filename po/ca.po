@@ -17816,3 +17816,23 @@ msgstr "%s amb candau: només el baixen els usuaris amb accés"
 #, python-format
 msgid "Minimum to download from you: %s files"
 msgstr "Mínim per baixar-te: %s fitxers"
+
+#: souldigger
+msgid "With a lock"
+msgstr "Amb candau"
+
+#: souldigger
+msgid "Everything you've locked, in one list"
+msgstr "Tot el que té candau, en una sola llista"
+
+#: souldigger
+msgid "Everything with a lock"
+msgstr "Tot el que té candau"
+
+#: souldigger
+msgid "Lock something…"
+msgstr "Posa un candau…"
+
+#: souldigger
+msgid "Create a group…"
+msgstr "Crea un grup…"

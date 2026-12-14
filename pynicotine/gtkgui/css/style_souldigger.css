@@ -2560,3 +2560,5 @@ button.sd-room-resource-button:hover .sd-room-resource { background-color: var(-
 .sd-room-directory { padding: 20px 24px 24px 24px; }
 flowboxchild.sd-room-tile-child { padding: 0; }
 flowboxchild.sd-room-tile-child:hover, flowboxchild.sd-room-tile-child:focus { background: none; }
+/* D-566: «›» at the end of a folder row of a table, as in Windows Settings: discreet, tertiary text colour */
+image.sd-row-chevron { color: var(--sd-t3); -gtk-icon-size: 12px; }
