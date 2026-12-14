@@ -42,12 +42,18 @@ def is_do_not_disturb():
 
 
 class Activity:
-    __slots__ = ("_pm_items", "_leech_days")
+    __slots__ = ("_pm_items", "_leech_days", "_leech_held", "_leech_timer_id")
+
+    # D-643 (notification grouping): after a «Leecher blocked» notice, the next ones wait this long and come
+    # together as one. They arrive minutes apart, so a short wait wouldn't join them
+    LEECH_NOTICE_WINDOW = 30 * 60
 
     def __init__(self):
 
         self._pm_items = {}
         self._leech_days = set()
+        self._leech_held = []
+        self._leech_timer_id = None
 
         for event_name, callback in (
             ("access-request-added", self._access_request_added),
@@ -120,6 +126,24 @@ class Activity:
             db.mark_activity_seen()
             self._pm_items.clear()
             events.emit("souldigger-activity-seen")
+
+    def mark_seen(self, item_ids):
+        """D-561: opening one notification puts out its dot, and the bell's when none is left."""
+
+        db = self.db
+        item_ids = set(item_ids)
+
+        if db is None or not item_ids:
+            return
+
+        db.mark_activity_items_seen(item_ids)
+
+        # Later messages from that person start a new line, as after «Mark all as read»
+        for username, (item_id, _count, _first) in list(self._pm_items.items()):
+            if item_id in item_ids:
+                del self._pm_items[username]
+
+        events.emit("souldigger-activity-seen")
 
     # What goes to the bell #
 
@@ -199,8 +223,38 @@ class Activity:
         self._leech_days.add(key)
         self.add("leech", user=username, files=num_files, minimum=minimum)
 
-        if is_kind_enabled("leech") and not is_do_not_disturb():
-            # A denied upload isn't in Uploads: their card, where you can let them through or ban them
+        if not is_kind_enabled("leech") or is_do_not_disturb():
+            return
+
+        if self._leech_timer_id is not None:
+            # One shown a moment ago: this one waits and goes with the others in one notice
+            self._leech_held.append((username, num_files))
+            return
+
+        # A denied upload isn't in Uploads: their card, where you can let them through or ban them
+        core.notifications.show_notification(
+            _("%(user)s only shares %(num)s files: uploads denied") % {"user": username, "num": num_files},
+            title=_("Leecher blocked"), target=make_target("person", username))
+        self._leech_timer_id = events.schedule(delay=self.LEECH_NOTICE_WINDOW, callback=self._show_held_leechers)
+
+    def _show_held_leechers(self):
+
+        self._leech_timer_id = None
+        held, self._leech_held = self._leech_held, []
+
+        if not held or not is_kind_enabled("leech") or is_do_not_disturb():
+            return
+
+        if len(held) == 1:
+            username, num_files = held[0]
             core.notifications.show_notification(
                 _("%(user)s only shares %(num)s files: uploads denied") % {"user": username, "num": num_files},
                 title=_("Leecher blocked"), target=make_target("person", username))
+        else:
+            core.notifications.show_notification(
+                ngettext("%(num)s person who doesn't share: uploads denied",
+                         "%(num)s people who don't share: uploads denied", len(held)) % {"num": len(held)},
+                title=_("Leechers blocked"), target=make_target("activity"))
+
+        # The next one waits again, so they never come one after another
+        self._leech_timer_id = events.schedule(delay=self.LEECH_NOTICE_WINDOW, callback=self._show_held_leechers)

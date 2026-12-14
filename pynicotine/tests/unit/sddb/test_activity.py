@@ -57,6 +57,51 @@ class ActivityTest(TestCase):
         core.activity.leecher_blocked("xavi_lp", 3, 10)
         self.assertEqual([item["kind"] for item in core.activity.get_items()], ["leech"])
 
+    def test_opening_one_puts_out_only_its_dot(self):
+        """D-561: what you open is read; the bell's dot goes out when nothing is left."""
+
+        core.activity.leecher_blocked("xavi_lp", 3, 10)
+        core.activity.leecher_blocked("osizmmif", 0, 10)
+        first, second = core.activity.get_items()
+        self.assertEqual(core.activity.count_unseen(), 2)
+
+        core.activity.mark_seen([first["id"]])
+        self.assertEqual(core.activity.count_unseen(), 1)
+        self.assertEqual({item["id"]: item["seen"] for item in core.activity.get_items()},
+                         {first["id"]: True, second["id"]: False})
+
+        core.activity.mark_seen([second["id"]])
+        self.assertEqual(core.activity.count_unseen(), 0)
+
+    def test_leecher_notices_come_together(self):
+        """D-643 (notification grouping): the first one at once, the next ones in one notice."""
+
+        shown = []
+
+        def on_notification(message, title=None, target=None):
+            shown.append((message, title, target))
+
+        events.connect("show-notification", on_notification)
+        config.sections["notifications"]["sd_kinds"] = {"leech": True}
+
+        try:
+            for username in ("nuttydreadben", "rdrivel", "jenilamonda", "razvanpopa"):
+                core.activity.leecher_blocked(username, 0, 10)
+
+            self.assertEqual(len(shown), 1)
+            self.assertEqual(shown[0][2], "person:nuttydreadben")
+
+            core.activity._show_held_leechers()  # pylint: disable=protected-access
+            self.assertEqual(len(shown), 2)
+            self.assertIn("3", shown[1][0])
+            self.assertEqual(shown[1][2], "activity:")
+
+            # The bell still keeps each one
+            self.assertEqual(len(core.activity.get_items()), 4)
+
+        finally:
+            events.disconnect("show-notification", on_notification)
+
     def test_default_kinds(self):
 
         self.assertTrue(is_kind_enabled("request"))

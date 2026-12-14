@@ -56,6 +56,7 @@ class SouldiggerChrome:
         self.snap_layouts = None
         self.group_buttons = {}
         self.group_badges = {}
+        self.group_dots = {}
         self.group_labels = {}
         self.is_compact = None
         self.group_of_page = {}
@@ -895,6 +896,12 @@ class SouldiggerChrome:
             badge = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
             add_css_class(badge, "sd-badge")
             content.append(badge)
+
+            # D-560: a room that mentions you puts a small dot on the tab, instead of painting its name
+            dot = Gtk.Box(visible=False, valign=Gtk.Align.CENTER)
+            add_css_class(dot, "sd-unseen-dot")
+            content.append(dot)
+            self.group_dots[group_id] = dot
 
             button = Gtk.ToggleButton(child=content)
             add_css_class(button, "sd-maintab")
@@ -1756,7 +1763,13 @@ class SouldiggerChrome:
             else:
                 badge.set_visible(False)
 
-            if has_news:
+            if group_id == "chat":
+                # D-560: rooms only reach this tab when they mention you (chatrooms.py), and then with a dot;
+                # the number of private conversations already says there's something to read
+                self.group_dots[group_id].set_visible(has_news and not num_unread_chats)
+                remove_css_class(button, "sd-has-news")
+
+            elif has_news:
                 add_css_class(button, "sd-has-news")
             else:
                 remove_css_class(button, "sd-has-news")

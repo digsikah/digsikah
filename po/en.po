@@ -15095,3 +15095,27 @@ msgstr ""
 #, python-format
 msgid "Your profile picture is now %(width)s × %(height)s pixels, the size others see. You can reframe it in Your profile."
 msgstr ""
+
+#: souldigger D-561/D-567/D-643
+msgid "Show who"
+msgstr ""
+
+#: souldigger D-561/D-567/D-643
+msgid "Leechers blocked"
+msgstr ""
+
+#: souldigger D-561/D-567/D-643
+msgid "Show the people you follow"
+msgstr ""
+
+#: souldigger D-561/D-567/D-643
+#, python-format
+msgid "%(names)s and %(num)s more"
+msgstr ""
+
+#: souldigger D-561/D-643
+#, python-format
+msgid "%(num)s person who doesn't share: uploads denied"
+msgid_plural "%(num)s people who don't share: uploads denied"
+msgstr[0] ""
+msgstr[1] ""

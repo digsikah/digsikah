@@ -973,8 +973,10 @@ class ChatRoom:
             # D-316: a muted room only tells you when someone writes your name
             return
 
+        # D-560: the ordinary traffic of a room doesn't reach the Chat tab up top (the room's own row still shows
+        # it's unread); a mention does, with a dot
         self.chatrooms.request_tab_changed(
-            self.container, is_important=mention_type != MentionType.NONE, is_quiet=self.is_global)
+            self.container, is_important=mention_type != MentionType.NONE, is_quiet=True)
 
         if self.is_global and room_name in core.chatrooms.joined_rooms:
             # Don't show notifications about the Public feed that's duplicated in an open tab

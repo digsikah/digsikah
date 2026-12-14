@@ -28,6 +28,10 @@ def time_ago(timestamp):
     return _("%s ago") % human_duration_approx(seconds)
 
 
+def _bold(text):
+    return f"<b>{escape(str(text))}</b>"
+
+
 def get_day_label(timestamp):
 
     day = time.localtime(timestamp)
@@ -55,11 +59,13 @@ class ActivityBell:
         "pm": "mail-unread-symbolic",
         "leech": "action-unavailable-symbolic"
     }
+    GROUPED_KINDS = {"leech"}
 
     def __init__(self, window):
 
         self.window = window
         self.update_timer_id = None
+        self.expanded_groups = set()
 
         self.dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START, visible=False)
         add_css_class(self.dot, "sd-bell-dot")
@@ -163,14 +169,7 @@ class ActivityBell:
 
         current_day = None
 
-        for item in items:
-            text = self.get_item_text(item)
-
-            if text is None:
-                continue
-
-            day = get_day_label(item["time"])
-
+        for day, group in self.group_items(items):
             if day != current_day:
                 current_day = day
                 day_label = Gtk.Label(label=day, xalign=0, margin_start=12, margin_top=8, margin_bottom=2)
@@ -178,14 +177,103 @@ class ActivityBell:
                 add_css_class(day_label, "sd-small")
                 self.list_box.append(day_label)
 
-            self.list_box.append(self._create_item(item, *text))
+            if len(group) > 1:
+                self.list_box.append(self._create_group(group))
+                continue
 
-    def _create_item(self, item, markup, detail, action):
+            item = group[0]
+            self.list_box.append(self._create_item(item, *self.get_item_text(item)))
+
+    def group_items(self, items):
+        """D-561 (notification grouping, as Windows 11 and Android): the same kind of notice, one after another on
+        the same day, is one line with a summary that unfolds. Today only «uploads denied», the one that piles up:
+        once a day for each person, but many people. Returns [(day, [items])], a person only once in each group."""
+
+        groups = []
+
+        for item in items:
+            if self.get_item_text(item) is None:
+                continue
+
+            day = get_day_label(item["time"])
+            last = groups[-1] if groups else None
+
+            if (item["kind"] in self.GROUPED_KINDS and last is not None and last[0] == day
+                    and last[1][0]["kind"] == item["kind"]):
+                users = {other["data"].get("user") for other in last[1]}
+
+                if item["data"].get("user") in users:
+                    # The same person twice: one name, and its dot goes out with the line
+                    last[1][0].setdefault("also_ids", []).append(item["id"])
+                else:
+                    last[1].append(item)
+                continue
+
+            groups.append((day, [item]))
+
+        return groups
+
+    def _create_group(self, group):
+
+        first = group[0]
+        num_users = len(group)
+        item_ids = [item["id"] for item in group]
+
+        for item in group:
+            item_ids.extend(item.get("also_ids", ()))
+
+        markup = ngettext("%(num)s person who doesn't share: uploads denied",
+                          "%(num)s people who don't share: uploads denied", num_users) % {
+            "num": _bold(humanize(num_users))}
+        names = ", ".join(item["data"].get("user", "") for item in group[:3])
+
+        if num_users > 3:
+            names = _("%(names)s and %(num)s more") % {"names": names, "num": humanize(num_users - 3)}
+
+        detail = "%s · %s" % (time_ago(first["time"]), names)
+        summary = {"id": first["id"], "kind": first["kind"], "seen": all(item["seen"] for item in group),
+                   "data": first["data"]}
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        button = self._create_item(summary, markup, detail, None, item_ids=item_ids)
+
+        chevron = Gtk.Image(icon_name="sd-chevron-down-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(chevron, "sd-t2")
+        button.get_child().append(chevron)
+        button.set_tooltip_text(_("Show who"))
+        box.append(button)
+
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=24)
+        revealer = Gtk.Revealer(child=inner, reveal_child=False)
+        box.append(revealer)
+
+        for item in group:
+            inner.append(self._create_item(item, *self.get_item_text(item), show_dot=False))
+
+        def show_revealed(revealed):
+            revealer.set_reveal_child(revealed)
+            chevron.set_from_icon_name("sd-chevron-up-symbolic" if revealed else "sd-chevron-down-symbolic")
+            button.set_tooltip_text(_("Hide") if revealed else _("Show who"))
+
+        def on_toggle(*_args):
+            # Kept across the rebuild that marking it as read brings
+            if first["id"] in self.expanded_groups:
+                self.expanded_groups.discard(first["id"])
+            else:
+                self.expanded_groups.add(first["id"])
+
+            show_revealed(first["id"] in self.expanded_groups)
+
+        show_revealed(first["id"] in self.expanded_groups)
+        button.connect("clicked", on_toggle)
+        return box
+
+    def _create_item(self, item, markup, detail, action, item_ids=None, show_dot=True):
 
         row = Gtk.Box(spacing=12, margin_start=4, margin_end=4)
 
         unseen = Gtk.Box(valign=Gtk.Align.CENTER)
-        add_css_class(unseen, "sd-unseen-dot" if not item["seen"] else "sd-seen-dot")
+        add_css_class(unseen, "sd-unseen-dot" if not item["seen"] and show_dot else "sd-seen-dot")
         row.append(unseen)
 
         icon = Gtk.Image(icon_name=self.ICONS.get(item["kind"], "dialog-information-symbolic"), valign=Gtk.Align.START,
@@ -207,15 +295,23 @@ class ActivityBell:
         button = Gtk.Button(child=row)
         add_css_class(button, "flat")
         add_css_class(button, "sd-activity-item")
-        button.connect("clicked", self.on_item_clicked, action)
+        button.connect("clicked", self.on_item_clicked, action, item_ids or [item["id"]], unseen)
         return button
 
-    def on_item_clicked(self, _button, action):
+    def on_item_clicked(self, _button, action, item_ids, unseen_dot):
+
+        # D-561: what you open is read; the bell's dot goes out when nothing is left
+        if core.activity is not None:
+            unseen_dot.remove_css_class("sd-unseen-dot")
+            add_css_class(unseen_dot, "sd-seen-dot")
+            core.activity.mark_seen(item_ids)
+
+        if action is None:
+            # A group: it only unfolds
+            return
 
         self.popover.popdown()
-
-        if action is not None:
-            action()
+        action()
 
     # What each thing says, and where it takes you #
 

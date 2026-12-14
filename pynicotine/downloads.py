@@ -421,7 +421,7 @@ class Downloads(Transfers):
                 # So that Transfers still finds it (D-429)
                 sdrename.remember(username, virtual_path, final_file_path)
 
-            self._file_downloaded_actions(username, final_file_path)
+            self._file_downloaded_actions(username, final_file_path, notify=False)
             core.pluginhandler.download_finished_notification(username, virtual_path, final_file_path)
             events.emit("souldigger-download-finished", username, virtual_path, final_file_path, size)
 
@@ -706,9 +706,11 @@ class Downloads(Transfers):
 
         return True
 
-    def _file_downloaded_actions(self, username: str, file_path: str) -> None:
+    def _file_downloaded_actions(self, username: str, file_path: str, notify: bool = True) -> None:
 
-        if config.sections["notifications"]["notification_popup_file"]:
+        # Souldigger (D-643, notification grouping): a file of a folder doesn't get a notice of its own; the
+        # folder gets one when it's whole. An album of 12 songs was 13 notices in a row
+        if notify and config.sections["notifications"]["notification_popup_file"]:
             core.notifications.show_download_notification(
                 _("%(file)s downloaded from %(user)s") % {
                     "user": username,
@@ -825,7 +827,7 @@ class Downloads(Transfers):
             download_file_path = self._rename_loose_file(username, virtual_path, download_file_path)
 
         # Attempt to show notification and execute commands
-        self._file_downloaded_actions(username, download_file_path)
+        self._file_downloaded_actions(username, download_file_path, notify=not self._is_album_download(transfer))
 
         if self._is_album_download(transfer):
             # The last file of the album: the rest comes along
