@@ -505,7 +505,10 @@ class ColumnTreeView:
                 # by an earlier version pushed the last columns out of the window for good
                 saved_width = properties.get("width")
 
-                if isinstance(saved_width, int) and saved_width > 0:
+                if isinstance(saved_width, int) and saved_width > 0 and not (
+                        isinstance(width, int) and width > 0 and saved_width > width * 4):
+                    # A width four times the usual one is a leftover of an earlier version, where narrowing File
+                    # gave all its space to the next column (14-12): that column goes back to its usual width
                     width = saved_width
 
                     if title and not column_data.get("hide_header"):
@@ -663,21 +666,23 @@ class ColumnTreeView:
 
         return widths
 
-    def _find_resize_payer(self, resized_column):
-        """The line follows the pointer, as in Windows: the column on its left grows, and the first column on its
-        right that can change size gives the same space (or takes it, when you drag to the left). So the list
-        never gets wider than the view (D-430) and the columns further right don't move (13-12: the elastic
-        File column used to pay, so the line stayed still and the column grew on the wrong side)."""
+    def _get_resizable_columns_after(self, resized_column):
 
         columns = [column for column, _title in self._get_visible_titles()]
         index = columns.index(resized_column)
 
-        for column in columns[index + 1:]:
-            # Not the columns of a button or an icon (···, no title): they keep their size
-            if column.get_id() in self._resizable_column_ids and column.get_title():
-                return column
+        # Not the columns of a button or an icon (···, no title): they keep their size
+        return [column for column in columns[index + 1:]
+                if column.get_id() in self._resizable_column_ids and column.get_title()]
 
-        return None
+    def _find_resize_payer(self, resized_column):
+        """The line follows the pointer, as in Windows: the column on its left grows or shrinks, the columns on its
+        right move with the line, and the LAST column gives or takes the space, as the empty space at the end of a
+        Windows list. So the list never gets wider than the view (D-430). 14-12 (Víctor, PC): the next column used
+        to pay, so narrowing File gave all its space to Size (1,250 px), and widening Size squeezed Quality."""
+
+        columns_after = self._get_resizable_columns_after(resized_column)
+        return columns_after[-1] if columns_after else None
 
     def on_resize_begin(self, gesture, start_x, _start_y):
 
@@ -764,7 +769,8 @@ class ColumnTreeView:
 
         if column.get_expand():
             # The File column has no width of its own: the line belongs to the column on its right
-            column = self._find_resize_payer(column)
+            columns_after = self._get_resizable_columns_after(column)
+            column = columns_after[0] if columns_after else None
 
         if column is not None:
             self._reset_column_widths((column,))
