@@ -17806,3 +17806,49 @@ msgid "You have %(num)s folder with “%(word)s”"
 msgid_plural "You have %(num)s folders with “%(word)s”"
 msgstr[0] "Tens %(num)s carpeta amb «%(word)s»"
 msgstr[1] "Tens %(num)s carpetes amb «%(word)s»"
+
+#, python-format
+msgid "%s isn't connected"
+msgstr "%s no està connectat"
+
+msgid "Try again when they're back: their dot turns green when they connect."
+msgstr "Torna-ho a provar quan torni: el seu punt es posa verd quan es connecta."
+
+#, python-format
+msgid "%s isn't answering"
+msgstr "%s no respon"
+
+msgid "Their port may be closed, or they may have just left. Try again in a while."
+msgstr "Potser té el port tancat o acaba de marxar. Torna-ho a provar d'aquí a una estona."
+
+msgid "Their folders will be asked for as soon as you're connected."
+msgstr "Les seves carpetes es demanaran quan et connectis."
+
+msgid "You were removed from this private room, or it was closed. You can close its tab."
+msgstr "T'han tret d'aquesta sala privada, o s'ha tancat. Pots tancar-ne la pestanya."
+
+msgid "You're no longer a member"
+msgstr "Ja no n'ets membre"
+
+msgid "You'll be back in the room as soon as you're connected."
+msgstr "Tornaràs a ser a la sala quan et connectis."
+
+msgid "Joining the room…"
+msgstr "Entrant a la sala…"
+
+msgid "You're no longer a member of this private room"
+msgstr "Ja no ets membre d'aquesta sala privada"
+
+#, python-format
+msgid "Disconnected at %s: what's said meanwhile won't reach you"
+msgstr "Desconnectat a les %s: el que es digui mentrestant no t'arribarà"
+
+#, python-format
+msgid "Back in the room at %s"
+msgstr "De nou a la sala a les %s"
+
+msgid "The rooms open now show up when you're connected. You can already pick one of yours: you'll be in as soon as you connect."
+msgstr "Les sales obertes ara surten quan estàs connectat. Ja pots triar una de les teves: hi seràs quan et connectis."
+
+msgid "The rooms open now show up when you're connected."
+msgstr "Les sales obertes ara surten quan estàs connectat."

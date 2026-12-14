@@ -18753,3 +18753,49 @@ msgid "You have %(num)s folder with “%(word)s”"
 msgid_plural "You have %(num)s folders with “%(word)s”"
 msgstr[0] "Vous avez %(num)s dossier avec « %(word)s »"
 msgstr[1] "Vous avez %(num)s dossiers avec « %(word)s »"
+
+#, python-format
+msgid "%s isn't connected"
+msgstr "%s n'est pas connecté"
+
+msgid "Try again when they're back: their dot turns green when they connect."
+msgstr "Réessayez quand il sera de retour : son point devient vert quand il se connecte."
+
+#, python-format
+msgid "%s isn't answering"
+msgstr "%s ne répond pas"
+
+msgid "Their port may be closed, or they may have just left. Try again in a while."
+msgstr "Son port est peut-être fermé, ou il vient de partir. Réessayez dans un moment."
+
+msgid "Their folders will be asked for as soon as you're connected."
+msgstr "Ses dossiers seront demandés dès que vous serez connecté."
+
+msgid "You were removed from this private room, or it was closed. You can close its tab."
+msgstr "Vous avez été retiré de ce salon privé, ou il a été fermé. Vous pouvez fermer son onglet."
+
+msgid "You're no longer a member"
+msgstr "Vous n'êtes plus membre"
+
+msgid "You'll be back in the room as soon as you're connected."
+msgstr "Vous reviendrez dans le salon dès que vous serez connecté."
+
+msgid "Joining the room…"
+msgstr "Entrée dans le salon…"
+
+msgid "You're no longer a member of this private room"
+msgstr "Vous n'êtes plus membre de ce salon privé"
+
+#, python-format
+msgid "Disconnected at %s: what's said meanwhile won't reach you"
+msgstr "Déconnecté à %s : ce qui se dit entre-temps ne vous parviendra pas"
+
+#, python-format
+msgid "Back in the room at %s"
+msgstr "De retour dans le salon à %s"
+
+msgid "The rooms open now show up when you're connected. You can already pick one of yours: you'll be in as soon as you connect."
+msgstr "Les salons ouverts maintenant s'affichent quand vous êtes connecté. Vous pouvez déjà choisir l'un des vôtres : vous y serez dès votre connexion."
+
+msgid "The rooms open now show up when you're connected."
+msgstr "Les salons ouverts maintenant s'affichent quand vous êtes connecté."

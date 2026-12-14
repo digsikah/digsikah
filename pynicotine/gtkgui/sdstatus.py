@@ -28,6 +28,28 @@ def describe_connection(window=None):
     return _("Connected as %s") % core.users.login_username
 
 
+def describe_person_status(status, window=None):
+    """«Online now», «Away» or «Offline» for someone; while you're not connected nobody's status is known,
+    so it says what your connection is doing instead, as Telegram's «Waiting for network…»."""
+
+    if core.users is None or core.users.login_status == UserStatus.OFFLINE:
+        return describe_connection(window)
+
+    return {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
+
+
+def describe_unreachable(username, is_offline=False):
+    """Why we couldn't ask someone for something, as a title and a line in plain words. Shared by their Folders
+    and, later, by «Why isn't it downloading?» (D-556), so both say the same."""
+
+    if is_offline:
+        return (_("%s isn't connected") % username,
+                _("Try again when they're back: their dot turns green when they connect."))
+
+    return (_("%s isn't answering") % username,
+            _("Their port may be closed, or they may have just left. Try again in a while."))
+
+
 def _get_waiting_statuses():
 
     from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel

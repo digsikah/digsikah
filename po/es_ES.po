@@ -18128,3 +18128,49 @@ msgid "You have %(num)s folder with “%(word)s”"
 msgid_plural "You have %(num)s folders with “%(word)s”"
 msgstr[0] "Tienes %(num)s carpeta con «%(word)s»"
 msgstr[1] "Tienes %(num)s carpetas con «%(word)s»"
+
+#, python-format
+msgid "%s isn't connected"
+msgstr "%s no está conectado"
+
+msgid "Try again when they're back: their dot turns green when they connect."
+msgstr "Vuelve a intentarlo cuando vuelva: su punto se pone verde cuando se conecta."
+
+#, python-format
+msgid "%s isn't answering"
+msgstr "%s no responde"
+
+msgid "Their port may be closed, or they may have just left. Try again in a while."
+msgstr "Puede que tenga el puerto cerrado o que acabe de irse. Vuelve a intentarlo dentro de un rato."
+
+msgid "Their folders will be asked for as soon as you're connected."
+msgstr "Sus carpetas se pedirán en cuanto te conectes."
+
+msgid "You were removed from this private room, or it was closed. You can close its tab."
+msgstr "Te han quitado de esta sala privada, o se ha cerrado. Puedes cerrar su pestaña."
+
+msgid "You're no longer a member"
+msgstr "Ya no eres miembro"
+
+msgid "You'll be back in the room as soon as you're connected."
+msgstr "Volverás a la sala en cuanto te conectes."
+
+msgid "Joining the room…"
+msgstr "Entrando en la sala…"
+
+msgid "You're no longer a member of this private room"
+msgstr "Ya no eres miembro de esta sala privada"
+
+#, python-format
+msgid "Disconnected at %s: what's said meanwhile won't reach you"
+msgstr "Desconectado a las %s: lo que se diga mientras tanto no te llegará"
+
+#, python-format
+msgid "Back in the room at %s"
+msgstr "De nuevo en la sala a las %s"
+
+msgid "The rooms open now show up when you're connected. You can already pick one of yours: you'll be in as soon as you connect."
+msgstr "Las salas abiertas ahora aparecen cuando estás conectado. Ya puedes elegir una de las tuyas: entrarás en cuanto te conectes."
+
+msgid "The rooms open now show up when you're connected."
+msgstr "Las salas abiertas ahora aparecen cuando estás conectado."

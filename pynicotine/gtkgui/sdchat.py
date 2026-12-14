@@ -395,7 +395,13 @@ class ChatSidebar:
         self._fill_suggestions()
 
     def on_server_disconnect(self, *_args):
+
         self._room_list_requested = 0
+
+        # The list says «open now»: it isn't known while you're not connected, and comes again when you are
+        self.server_rooms = []
+        self._fill_directory()
+        self._fill_suggestions()
 
     def _fill_directory(self):
 
@@ -449,7 +455,8 @@ class ChatSidebar:
 
         while row is not None:
             if hasattr(row, "sd_joined_tag"):
-                row.sd_joined_tag.set_visible(row.sd_room[0] in joined)
+                row.sd_joined_tag.set_visible(row.sd_room[0] in joined
+                                              and row.sd_room[0] not in core.chatrooms.sd_revoked_rooms)
 
             row = row.get_next_sibling()
 
@@ -577,7 +584,14 @@ class ChatSidebar:
         header.append(subtitle)
         content.append(header)
 
-        if not public_rooms:
+        if core.users.login_status == UserStatus.OFFLINE:
+            # The list on the left is empty until you connect: don't send people there
+            if config.sections["souldigger"].get("room_history"):
+                subtitle.set_text(_("The rooms open now show up when you're connected. You can already pick one "
+                                    "of yours: you'll be in as soon as you connect."))
+            else:
+                subtitle.set_text(_("The rooms open now show up when you're connected."))
+        elif not public_rooms:
             subtitle.set_text(_("Pick one from the list on the left, or create your own with “New private room”."))
         else:
             subtitle.set_text(ngettext("%s room open now", "%s rooms open now", len(self.server_rooms))
@@ -1454,6 +1468,7 @@ class RoomIntro:
         self.widget.append(note)
 
         buttons = Gtk.Box(spacing=8, homogeneous=True)
+        self.buttons = buttons
 
         for label, callback in ((_("Wall"), self.on_wall), (_("Say hello"), self.on_say_hello)):
             button = Gtk.Button(label=label)
@@ -1548,7 +1563,10 @@ class RoomIntro:
         if num_files:
             parts.append(ngettext("Sharing %s file", "Sharing %s files", num_files) % humanize(num_files))
 
-        self.summary_label.set_text(" · ".join(parts))
+        # Not «0 users · 0 online» while you aren't in it: why you aren't, and nothing to press
+        absence = self.room_page.sd_absence_text(long=True)
+        self.summary_label.set_text(absence or " · ".join(parts))
+        self.buttons.set_sensitive(absence is None)
 
         columns = self.columns
 

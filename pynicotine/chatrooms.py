@@ -73,7 +73,7 @@ class PrivateRoom:
 
 
 class ChatRooms:
-    __slots__ = ("completions", "server_rooms", "joined_rooms", "private_rooms")
+    __slots__ = ("completions", "server_rooms", "joined_rooms", "private_rooms", "sd_revoked_rooms")
 
     # Trailing spaces to avoid conflict with regular rooms
     GLOBAL_ROOM_NAME = "Public "
@@ -84,6 +84,9 @@ class ChatRooms:
         self.completions: set[str] = set()
         self.server_rooms: set[str] = set()
         self.joined_rooms: dict[str, JoinedRoom] = {}
+        # Private rooms you were removed from (or that were closed) while their tab was open: they aren't joined
+        # again when you connect, or the server would make a public room with their name
+        self.sd_revoked_rooms: set[str] = set()
         self.private_rooms: dict[str, PrivateRoom] = {}
 
         for event_name, callback in (
@@ -140,6 +143,9 @@ class ChatRooms:
         self.request_enable_room_invitations(config.sections["server"]["private_chatrooms"])
 
         for room_name in self.joined_rooms:
+            if room_name in self.sd_revoked_rooms:
+                continue
+
             if room_name == self.GLOBAL_ROOM_NAME:
                 core.send_message_to_server(JoinGlobalRoom())
             else:
@@ -169,6 +175,9 @@ class ChatRooms:
                     config.sections["server"]["autojoin"].insert(0, room_name)
                 else:
                     config.sections["server"]["autojoin"].append(room_name)
+
+        # Opening it again on purpose asks to join it again
+        self.sd_revoked_rooms.discard(room_name)
 
         if not room.users:
             if room_name == self.GLOBAL_ROOM_NAME:
@@ -215,6 +224,7 @@ class ChatRooms:
             self.sd_remember_room(room_name)
 
         room = self.joined_rooms.pop(room_name)
+        self.sd_revoked_rooms.discard(room_name)
 
         for username in room.users:
             core.users.unwatch_user(username, context=f"chatrooms_{room_name}")
@@ -481,6 +491,12 @@ class ChatRooms:
 
         self.server_rooms.discard(room_name)
         del self.private_rooms[room_name]
+
+        if room_name in self.joined_rooms:
+            self.sd_revoked_rooms.add(room_name)
+
+            if room_name in config.sections["server"]["autojoin"]:
+                config.sections["server"]["autojoin"].remove(room_name)
 
         log.add(_("You have been removed from private room %(room)s"), {"room": room_name})
 

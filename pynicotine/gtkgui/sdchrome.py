@@ -222,8 +222,23 @@ class SouldiggerChrome:
             # The status bar says the same as the strip: «Reconnecting…» while it tries, not «Disconnected»
             self.window.user_status_label.set_text(_("Reconnecting…") if connecting else _("Disconnected"))
 
+        # Who's online isn't known while you're not connected: the chats say what the strip says
+        self._update_connection_texts()
+
         # The first row of the section keeps 12 px under the strip, and 20 px under the tabs without it
         self.window.notebook.widget.set_margin_top(0 if is_offline else NOTEBOOK_MARGIN)
+
+    def _update_connection_texts(self):
+
+        private_chats = getattr(self.window, "privatechat", None)
+        chatrooms = getattr(self.window, "chatrooms", None)
+
+        for page in getattr(private_chats, "pages", {}).values():
+            page.update_sd_status()
+
+        for page in getattr(chatrooms, "pages", {}).values():
+            if hasattr(page, "update_user_count"):
+                page.update_user_count()
 
     def destroy(self):
 

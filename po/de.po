@@ -19190,3 +19190,49 @@ msgid "You have %(num)s folder with “%(word)s”"
 msgid_plural "You have %(num)s folders with “%(word)s”"
 msgstr[0] "Du hast %(num)s Ordner mit „%(word)s“"
 msgstr[1] "Du hast %(num)s Ordner mit „%(word)s“"
+
+#, python-format
+msgid "%s isn't connected"
+msgstr "%s ist nicht verbunden"
+
+msgid "Try again when they're back: their dot turns green when they connect."
+msgstr "Versuch es erneut, wenn der Benutzer zurück ist: Sein Punkt wird grün, sobald er sich verbindet."
+
+#, python-format
+msgid "%s isn't answering"
+msgstr "%s antwortet nicht"
+
+msgid "Their port may be closed, or they may have just left. Try again in a while."
+msgstr "Vielleicht ist der Port geschlossen oder der Benutzer ist gerade gegangen. Versuch es später noch einmal."
+
+msgid "Their folders will be asked for as soon as you're connected."
+msgstr "Die Ordner werden angefragt, sobald du verbunden bist."
+
+msgid "You were removed from this private room, or it was closed. You can close its tab."
+msgstr "Du wurdest aus diesem privaten Raum entfernt, oder er wurde geschlossen. Du kannst seinen Tab schließen."
+
+msgid "You're no longer a member"
+msgstr "Du bist kein Mitglied mehr"
+
+msgid "You'll be back in the room as soon as you're connected."
+msgstr "Du bist wieder im Raum, sobald du verbunden bist."
+
+msgid "Joining the room…"
+msgstr "Raum wird betreten…"
+
+msgid "You're no longer a member of this private room"
+msgstr "Du bist kein Mitglied dieses privaten Raums mehr"
+
+#, python-format
+msgid "Disconnected at %s: what's said meanwhile won't reach you"
+msgstr "Getrennt um %s: Was in der Zwischenzeit gesagt wird, erreicht dich nicht"
+
+#, python-format
+msgid "Back in the room at %s"
+msgstr "Wieder im Raum um %s"
+
+msgid "The rooms open now show up when you're connected. You can already pick one of yours: you'll be in as soon as you connect."
+msgstr "Die gerade offenen Räume erscheinen, wenn du verbunden bist. Du kannst schon einen deiner Räume wählen: Du bist drin, sobald du dich verbindest."
+
+msgid "The rooms open now show up when you're connected."
+msgstr "Die gerade offenen Räume erscheinen, wenn du verbunden bist."

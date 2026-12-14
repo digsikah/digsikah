@@ -7,6 +7,8 @@
 # SPDX-FileCopyrightText: 2003-2004 Hyriand <hyriand@thegraveyard.org>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import time
+
 from gi.repository import Gdk
 from gi.repository import GLib
 from gi.repository import GObject
@@ -450,7 +452,12 @@ class ChatRooms(IconNotebook):
             page.add_room_member(msg)
 
     def room_membership_revoked(self, msg):
+
         self.join_room_combobox.remove_id(msg.room_name)
+        page = self.pages.get(msg.room_name)
+
+        if page is not None:
+            page.sd_set_revoked()
 
     def room_operatorship_revoked(self, msg):
 
@@ -1662,8 +1669,10 @@ class ChatRoom:
             self.users_description_label.set_label(_("In the room · %s") % humanize(user_count))
 
         if self.sd_header_count is not None and not self.is_global:
+            # Not «0 users» while you aren't in it: why you aren't
             self.sd_header_count.set_text(
-                ngettext("%(num)s user", "%(num)s users", user_count) % {"num": humanize(user_count)})
+                self.sd_absence_text()
+                or ngettext("%(num)s user", "%(num)s users", user_count) % {"num": humanize(user_count)})
 
         self._sd_queue_filter_choices()
 
@@ -1845,13 +1854,50 @@ class ChatRoom:
 
         self.populate_room_users(msg.users)
 
+        if getattr(self, "sd_missed_from", False) and not self.is_global:
+            self.sd_missed_from = False
+            self.chat_view.add_event(_("Back in the room at %s") % time.strftime("%H:%M"))
+
         self.activity_view.add_line(
             _("%s joined the room") % core.users.login_username,
             timestamp_format=config.sections["logging"]["rooms_timestamp"]
         )
 
+    def sd_absence_text(self, long=False):
+        """None while you're in the room. Otherwise why you aren't, in the header (short) and on the room's
+        card (long): you were removed, you aren't connected, or you're on your way in."""
+
+        joined_room = core.chatrooms.joined_rooms.get(self.room_name)
+
+        if joined_room is not None and joined_room.users:
+            return None
+
+        if self.room_name in core.chatrooms.sd_revoked_rooms:
+            return (_("You were removed from this private room, or it was closed. You can close its tab.") if long
+                    else _("You're no longer a member"))
+
+        if core.users.login_status == UserStatus.OFFLINE:
+            from pynicotine.gtkgui.sdstatus import describe_connection  # pylint: disable=import-outside-toplevel
+
+            return (_("You'll be back in the room as soon as you're connected.") if long
+                    else describe_connection(self.window))
+
+        return _("Joining the room…")
+
+    def sd_set_revoked(self):
+        """You were removed from this private room (or its owner closed it): say it where you're looking."""
+
+        if not self.is_global:
+            self.chat_view.add_event(_("You're no longer a member of this private room"))
+
+        if self.chatrooms.get_current_page() == self.container:
+            self.chatrooms.message_entry.set_sensitive(False)
+
+        self.update_user_count()
+
     def leave_room(self):
 
+        was_in = bool(self.users_list_view.iterators)
         self.users_list_view.clear()
         self.update_user_count()
         self.add_room_member_button.set_visible(False)
@@ -1868,6 +1914,12 @@ class ChatRoom:
 
         self.activity_view.add_line(
             leave_message, timestamp_format=config.sections["logging"]["rooms_timestamp"])
+
+        if was_in and not self.is_global and core.users.login_status == UserStatus.OFFLINE:
+            # Soulseek doesn't keep what's said in a room: mark the gap in the conversation
+            self.chat_view.add_event(_("Disconnected at %s: what's said meanwhile won't reach you")
+                                     % time.strftime("%H:%M"))
+            self.sd_missed_from = True
 
     def on_focus(self, *_args):
 

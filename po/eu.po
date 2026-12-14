@@ -16253,3 +16253,49 @@ msgid "You have %(num)s folder with “%(word)s”"
 msgid_plural "You have %(num)s folders with “%(word)s”"
 msgstr[0] "«%(word)s» duen karpeta %(num)s duzu"
 msgstr[1] "«%(word)s» duten %(num)s karpeta dituzu"
+
+#, python-format
+msgid "%s isn't connected"
+msgstr "%s ez dago konektatuta"
+
+msgid "Try again when they're back: their dot turns green when they connect."
+msgstr "Saiatu berriro itzultzen denean: bere puntua berde jartzen da konektatzean."
+
+#, python-format
+msgid "%s isn't answering"
+msgstr "%s ez du erantzuten"
+
+msgid "Their port may be closed, or they may have just left. Try again in a while."
+msgstr "Agian ataka itxita du, edo oraintxe joan da. Saiatu berriro geroxeago."
+
+msgid "Their folders will be asked for as soon as you're connected."
+msgstr "Bere karpetak konektatu bezain laster eskatuko dira."
+
+msgid "You were removed from this private room, or it was closed. You can close its tab."
+msgstr "Gela pribatu honetatik kendu zaituzte, edo itxi egin da. Bere fitxa itxi dezakezu."
+
+msgid "You're no longer a member"
+msgstr "Jada ez zara kidea"
+
+msgid "You'll be back in the room as soon as you're connected."
+msgstr "Konektatu bezain laster itzuliko zara gelara."
+
+msgid "Joining the room…"
+msgstr "Gelan sartzen…"
+
+msgid "You're no longer a member of this private room"
+msgstr "Jada ez zara gela pribatu honetako kidea"
+
+#, python-format
+msgid "Disconnected at %s: what's said meanwhile won't reach you"
+msgstr "%s(e)tan deskonektatuta: bitartean esaten dena ez zaizu iritsiko"
+
+#, python-format
+msgid "Back in the room at %s"
+msgstr "Berriro gelan %s(e)tan"
+
+msgid "The rooms open now show up when you're connected. You can already pick one of yours: you'll be in as soon as you connect."
+msgstr "Orain irekita dauden gelak konektatuta zaudenean agertzen dira. Zure geletako bat aukera dezakezu jada: konektatu bezain laster sartuko zara."
+
+msgid "The rooms open now show up when you're connected."
+msgstr "Orain irekita dauden gelak konektatuta zaudenean agertzen dira."
