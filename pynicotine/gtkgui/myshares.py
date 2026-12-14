@@ -218,6 +218,7 @@ class MyShares:
         self.health_view = None       # D-555: "untagged", "unrecognized" or "confusing": those folders, in one list
         self.health = None
         self.health_buttons = {}
+        self.access_tools_holder = None
         self.root_paths = []
         self.preview_as = None        # None: your own view; "": anyone; or a username
         self.preview_people = []
@@ -281,7 +282,8 @@ class MyShares:
         # The folder tools only do something in «Files and Locks»
         self.files_tools = files_tools = Gtk.Box(spacing=12, hexpand=True)
         # D-401: the tools don't set the window's minimum width (Snap, half a screen)
-        top_bar.append(sdlayout.shrinkable(files_tools))
+        self.files_tools_holder = sdlayout.shrinkable(files_tools)
+        top_bar.append(self.files_tools_holder)
         files_tools.append(_bar_separator())
 
         # W-Comparticions (D-301): the shared folder you're in, and «Add Folder». The folder button opens
@@ -374,7 +376,9 @@ class MyShares:
         # No shared folders yet: an empty page with «Add Folder» instead of two empty cards (D-332)
         self.files_stack = Gtk.Stack(vexpand=True)
         files_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        files_page.append(self._build_health_banner())
+        # D-622 (D-500): the health of your collection is a strip at the top of the folder's box (under its
+        # path), so the boxes start at the same height as in every section
+        self._build_health_banner()
         files_page.append(self._build_files_view())
         self.files_stack.add_named(files_page, "files")
         add_button = Gtk.Button(child=self._icon_and_label("sd-folder-add-symbolic", _("Add folder")))
@@ -408,6 +412,10 @@ class MyShares:
 
         self.stack.set_visible_child_name(page_id)
         self.files_tools.set_visible(page_id == "files")
+        self.files_tools_holder.set_visible(page_id == "files")
+
+        if self.access_tools_holder is not None:
+            self.access_tools_holder.set_visible(page_id == "access")
 
     def sd_get_place_state(self):
         """D-517: back comes to the same view (Files and locks, or Access and its list)."""
@@ -684,6 +692,7 @@ class MyShares:
         right_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         add_css_class(right_box, "sd-card")
         right_box.append(path_box)
+        right_box.append(self.health_banner)
         right_box.append(self.preview_bar)
         # A folder with nothing inside: a short explanation instead of an empty table (D-360)
         self.file_list_stack = Gtk.Stack(vexpand=True)
@@ -1649,6 +1658,7 @@ class MyShares:
         self.health_banner = Gtk.Box(spacing=12, visible=False)
         self.health_banner.add_css_class("sd-own-minimum")
         self.health_banner.add_css_class("sd-health")
+        self.health_banner.add_css_class("sd-notice-strip")
 
         icon = Gtk.Image(icon_name="dialog-information-symbolic", valign=Gtk.Align.START)
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True, valign=Gtk.Align.CENTER)
@@ -2221,8 +2231,18 @@ class MyShares:
         self.new_group_button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("New group…")),
                                            hexpand=True, halign=Gtk.Align.END, visible=False)
         self.new_group_button.connect("clicked", self.groups_list.on_new_group)
+        self.new_group_button.set_valign(Gtk.Align.CENTER)
         filter_bar.append(self.new_group_button)
-        outer.append(filter_bar)
+
+        # D-622 (D-500): People · Groups · Answers · Automatic rules go in the first row, after «Files and locks |
+        # Access», as «Add folder» does in Files and locks; so the box starts at the same height as everywhere
+        access_tools = Gtk.Box(spacing=12, hexpand=True)
+        access_tools.append(_bar_separator())
+        filter_bar.set_hexpand(True)
+        access_tools.append(filter_bar)
+        self.access_tools_holder = sdlayout.shrinkable(access_tools)
+        self.access_tools_holder.set_visible(False)
+        self.top_bar.append(self.access_tools_holder)
 
         self.access_stack = Gtk.Stack(vexpand=True, transition_type=Gtk.StackTransitionType.CROSSFADE)
         outer.append(self.access_stack)
@@ -2519,9 +2539,20 @@ class MyShares:
             "sd-lock-symbolic", _("No pending requests"),
             _("When someone asks for one of your locked files, the request will show up here.")))
         self.request_list.connect("row-selected", self.on_request_selected)
-        request_list_card = Gtk.ScrolledWindow(child=self.request_list, vexpand=True, width_request=260,
-                                               hscrollbar_policy=Gtk.PolicyType.NEVER)
+        # D-622 (D-500): «Pending requests N» is the title inside the list's box, as «People with similar tastes»
+        # in Discover, so the box starts at the same height as in every section
+        request_list_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, width_request=260)
         add_css_class(request_list_card, "sd-card")
+        pending_title = Gtk.Box(spacing=8, margin_start=12, margin_end=12, margin_top=12, margin_bottom=8)
+        pending_title_label = _label(_("Pending requests"), ellipsize=False)
+        add_css_class(pending_title_label, "sd-profile-card-title")
+        pending_title.append(pending_title_label)
+        self.pending_badge = Gtk.Label(valign=Gtk.Align.CENTER)
+        self.pending_badge.add_css_class("sd-subtab-count")
+        pending_title.append(self.pending_badge)
+        request_list_card.append(pending_title)
+        request_list_card.append(Gtk.ScrolledWindow(child=self.request_list, vexpand=True,
+                                                    hscrollbar_policy=Gtk.PolicyType.NEVER))
         pending_box.append(request_list_card)
 
         self.request_detail = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=16,
@@ -2561,12 +2592,6 @@ class MyShares:
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
         self.pending_section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=False)
-        pending_title = Gtk.Box(spacing=8)
-        pending_title.append(_label(_("Pending requests"), css_classes=("heading",), ellipsize=False))
-        self.pending_badge = Gtk.Label(valign=Gtk.Align.CENTER)
-        self.pending_badge.add_css_class("sd-subtab-count")
-        pending_title.append(self.pending_badge)
-        self.pending_section.append(pending_title)
         self.pending_box.set_vexpand(False)
         self.pending_box.set_size_request(-1, 300)
 

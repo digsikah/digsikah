@@ -26,6 +26,7 @@ from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdtastes import plan_auto_likes
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
@@ -177,51 +178,64 @@ class DiscoverPage:
 
     def _create_toolbar(self):
 
-        # As «Wishes»: the field to add on its own row (with «Searches | Wishes | Discover» on its left),
-        # your tastes below it
-        # D-394: in the same place as the first row of «Searches» (the bar of the section)
-        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=12, margin_end=12,
-                       margin_top=0, margin_bottom=12)
-        self.add_row = Gtk.Box(spacing=8)
-        rows.append(self.add_row)
+        # D-622 (D-500): your tastes go inside the box of «People with similar tastes», at its top, so the box starts
+        # at the same height as in every section. «+ Add» is the last chip: it opens a flyout with the field
+        self.tastes_area = rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=12,
+                                          margin_end=12, margin_top=0, margin_bottom=12)
 
         self.add_entry = Gtk.Entry(placeholder_text=_("Add an artist or a genre you like"), hexpand=True,
                                    primary_icon_name="sd-heart-symbolic", valign=Gtk.Align.CENTER)
         self.add_entry.connect("activate", self.on_add_like)
-        self.add_row.append(self.add_entry)
-        sdlayout.cap_field(self.add_entry)  # D-462
 
         add_content = Gtk.Box(spacing=8)
         add_content.append(Gtk.Image(icon_name="sd-add-symbolic"))
         add_content.append(Gtk.Label(label=_("Add")))
         add_button = Gtk.Button(child=add_content, valign=Gtk.Align.CENTER)
-        # D-400: the section's main action in the accent colour, right after the field, as in every bar
+        # D-400: the main action in the accent colour, right after the field
         add_css_class(add_button, "suggested-action")
         add_button.connect("clicked", self.on_add_like)
+
+        self.add_row = Gtk.Box(spacing=8, margin_start=4, margin_end=4, margin_top=4, margin_bottom=4)
+        self.add_row.append(self.add_entry)
+        sdlayout.cap_field(self.add_entry)  # D-462
         self.add_row.append(add_button)
+        add_popover = Gtk.Popover(child=self.add_row)
+        add_popover.connect("map", lambda *_args: self.add_entry.grab_focus())
 
-        refresh_content = Gtk.Box(spacing=8)
-        refresh_content.append(Gtk.Image(icon_name="sd-retry-symbolic"))
-        refresh_content.append(Gtk.Label(label=_("Look again")))
-        self.refresh_button = Gtk.Button(child=refresh_content, valign=Gtk.Align.CENTER,
+        add_chip_content = Gtk.Box(spacing=4)
+        add_chip_content.append(Gtk.Image(icon_name="sd-add-symbolic"))
+        add_chip_content.append(Gtk.Label(label=_("Add")))
+        self.add_chip = Gtk.MenuButton(child=add_chip_content, popover=add_popover, valign=Gtk.Align.CENTER,
+                                       halign=Gtk.Align.START, always_show_arrow=False,
+                                       tooltip_text=_("Add an artist or a genre you like"))
+        # The chip's look on the button inside, or the flyout button draws a frame around the chip
+        add_css_class(self.add_chip, "sd-chip-menu")
+        add_css_class(self.add_chip.get_first_child(), "sd-chip")
+
+        self.refresh_button = Gtk.Button(icon_name="sd-retry-symbolic", valign=Gtk.Align.CENTER,
                                          tooltip_text=_("Ask Soulseek again for people with your tastes"))
+        add_css_class(self.refresh_button, "flat")
         self.refresh_button.connect("clicked", self.on_refresh)
-        self.add_row.append(self.refresh_button)
 
-        tastes_row = self.tastes_row = Gtk.Box(spacing=8)
-        tastes_label = Gtk.Label(label=_("Your tastes:"), valign=Gtk.Align.START, margin_top=4, margin_end=4,
-                                 tooltip_text=_("Your Soulseek “Likes”. They're the artists you share most, and the "
-                                                "list updates by itself when your folders change; add or remove "
-                                                "whatever you want. What you remove doesn't come back on its own."))
+        tastes_row = self.tastes_row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.tastes_label = tastes_label = Gtk.Label(
+            label=_("Your tastes:"), xalign=0,
+            tooltip_text=_("Your Soulseek “Likes”. They're the artists you share most, and the list updates by "
+                           "itself when your folders change; add or remove whatever you want. What you remove "
+                           "doesn't come back on its own."))
         add_css_class(tastes_label, "sd-t2")
         tastes_row.append(tastes_label)
 
         self.likes_box = _create_wrap_box()
-        tastes_row.append(self.likes_box)
-        rows.append(tastes_row)
-        rows.append(self._create_call_to_action())
 
-        self.content.append(rows)
+        if hasattr(self.likes_box, "set_natural_line_length"):
+            # The chips wrap inside the box (340 px less its 12 px inside), instead of widening it
+            self.likes_box.set_natural_line_length(int(316 * get_ui_scale()))
+
+        tastes_row.append(self.likes_box)
+        rows.append(self._create_call_to_action())
+        rows.append(tastes_row)
+
         self._update_likes()
 
     def _create_call_to_action(self):
@@ -229,7 +243,6 @@ class DiscoverPage:
         share most as chips one click away. It goes away once you have tastes."""
 
         card = self.call_to_action = Gtk.Box(spacing=16, visible=False)
-        add_css_class(card, "sd-card")
         add_css_class(card, "sd-discover-call")
 
         icon = Gtk.Image(icon_name="sd-heart-symbolic", pixel_size=24, valign=Gtk.Align.START)
@@ -240,7 +253,7 @@ class DiscoverPage:
         title = Gtk.Label(label=_("Tell us what you like"), xalign=0)
         add_css_class(title, "sd-body-strong")
         texts.append(title)
-        self.call_to_action_text = Gtk.Label(xalign=0, wrap=True)
+        self.call_to_action_text = Gtk.Label(xalign=0, wrap=True, max_width_chars=30)
         add_css_class(self.call_to_action_text, "sd-t2")
         texts.append(self.call_to_action_text)
         self.call_to_action_chips = _create_wrap_box()
@@ -302,7 +315,11 @@ class DiscoverPage:
                            "their folders."))
         add_css_class(info, "dim-label")
         title_row.append(info)
+        title_row.append(Gtk.Box(hexpand=True))
+        title_row.append(self.refresh_button)
         left.append(title_row)
+        left.append(self.tastes_area)
+        left.append(Gtk.Separator())
 
         self.people_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         add_css_class(self.people_list, "sd-discover-people")
@@ -425,7 +442,7 @@ class DiscoverPage:
 
         # D-550: no «Your tastes:» row with nothing in it, and nothing to look for again without tastes
         has_likes = bool(config.sections["interests"]["likes"])
-        self.tastes_row.set_visible(has_likes)
+        self.tastes_label.set_visible(has_likes)
         self.refresh_button.set_sensitive(has_likes)
         self.refresh_button.set_tooltip_text(
             _("Ask Soulseek again for people with your tastes") if has_likes
@@ -446,6 +463,8 @@ class DiscoverPage:
             remove_button.connect("clicked", self.on_remove_like, item)
             chip.append(remove_button)
             self.likes_box.append(chip)
+
+        self.likes_box.append(self.add_chip)
 
     @staticmethod
     def add_like(name):

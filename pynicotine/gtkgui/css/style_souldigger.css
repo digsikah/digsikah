@@ -953,6 +953,22 @@ menubutton.suggested-action > button {
     box-shadow: inset 0 0 0 1px var(--sd-red);
 }
 .sd-own-minimum.sd-blocked > image { color: var(--sd-red); }
+/* D-622 (D-500): a notice goes INSIDE the main box, as its top strip (an InfoBar on top of its content), so
+   the box starts at the same height in every section, with or without notices. The box keeps the edges;
+   what was a card inside it loses its own */
+.sd-notice-host .sd-list-card, .sd-notice-host .sd-empty-card {
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+.sd-notice-host > .sd-own-minimum, .sd-own-minimum.sd-notice-strip {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: inset 3px 0 var(--sd-accent), inset 0 -1px var(--sd-l2);
+}
+.sd-notice-host > .sd-own-minimum.sd-stuck { box-shadow: inset 3px 0 var(--sd-warn), inset 0 -1px var(--sd-l2); }
+.sd-notice-host > .sd-own-minimum.sd-blocked { box-shadow: inset 3px 0 var(--sd-red), inset 0 -1px var(--sd-l2); }
 
 /* Botons de la finestra com els de Windows 11 (prova al PC, S-020): rectangles de
  * 46 × 32 sense cercle, glifs prims; tancar es posa vermell en passar-hi per sobre. */
@@ -2641,6 +2657,8 @@ columnview > listview > row:not(:hover):not(:selected) button.sd-row-more { opac
 .sd-hero entry, .sd-hero > box > entry, box.sd-hero entry { min-height: 44px; font-size: var(--sd-fs-body); }
 .sd-hero button.sd-scope-button, .sd-hero menubutton > button { min-height: 44px; }
 /* D-550: Discover without tastes, the box that asks for a few (16 px inside, as the cards of the profile) */
-.sd-discover-call { padding: 14px 16px; }
+.sd-discover-call { padding: 4px 0 0 0; }
+/* D-622: «+ Add» among your tastes is a chip that opens a flyout: only the button inside looks like a chip */
+menubutton.sd-chip-menu { padding: 0; background: none; box-shadow: none; border: none; min-height: 0; }
 /* D-554: teaching tip, as WinUI's (title, text and ✕; 12 px inside, 16 at the start) */
 popover.sd-teaching-tip > contents { padding: 12px 8px 14px 16px; }

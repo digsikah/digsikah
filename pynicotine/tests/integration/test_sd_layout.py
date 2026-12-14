@@ -54,6 +54,19 @@ class LayoutTest(TestCase):
     def tearDownClass(cls):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
 
+    def test_every_box_starts_at_the_same_height(self):
+        """D-622 (D-500, Víctor's rule): the main box of every section and view starts at the same height, also
+        with notices, filters or titles. They go inside the box or in the first row, never between the two."""
+
+        for scale, results in self.results.items():
+            reference = results["transfers"]["box_top"] - results["transfers"]["tab_row"][3]
+
+            for section, result in results.items():
+                with self.subTest(scale=scale, section=section):
+                    self.assertIsNotNone(result["box_top"], msg="no box found")
+                    self.assertAlmostEqual(result["box_top"] - result["tab_row"][3], reference, delta=0.5,
+                                           msg="the box starts lower or higher than in Transfers")
+
     def test_every_section_has_the_same_air(self):
 
         for scale, results in self.results.items():

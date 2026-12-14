@@ -812,14 +812,12 @@ class UsersView:
             self.discover_page = DiscoverPage(self.window.search)
             self.discover_page.content.set_visible(True)
 
-            # The section already has its margins
+            # The section already has its margins. D-519: the same air under the boxes as in every section.
+            # D-622: your tastes are inside the left box now, so the boxes are the page's only row
             for child in self.discover_page.content:
                 child.set_margin_start(0)
                 child.set_margin_end(0)
-                # D-519: the same air under the boxes as in every section (it had 12 px more). Only under the
-                # boxes: the row of your tastes keeps its 12 px, or it was glued to the boxes (13-12)
-                if child is not self.discover_page.content.get_first_child():
-                    child.set_margin_bottom(0)
+                child.set_margin_bottom(0)
 
             self.view_stack.add_named(self.discover_page.container, "discover")
 

@@ -26,6 +26,7 @@ from pynicotine.gtkgui.transfers import Transfers
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
+from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.transfers import TransferStatus
 from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
@@ -74,6 +75,7 @@ class Downloads(Transfers):
 
         self._create_own_minimum_banner()
         self._create_stuck_banner()
+        self._put_notices_in_card()
 
         self.popup_menu_clear.add_items(
             ("#" + _("Finished / Filtered"), self.on_clear_finished_filtered),
@@ -142,6 +144,30 @@ class Downloads(Transfers):
 
         # Under the toolbar, so that it's also seen when the list is empty
         self.toolbar.get_parent().insert_child_after(self.own_minimum_banner, self.toolbar)
+
+    def _put_notices_in_card(self):
+        """D-622 (D-500): the notices go inside the list's box, as its top strip, so the box starts at the
+        same height as in every section, with or without a notice (as an InfoBar on top of its content)."""
+
+        if GTK_API_VERSION < 4 or self.own_minimum_banner is None:
+            return
+
+        page_box = self.toolbar.get_parent()
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+        add_css_class(card, "sd-list-card")
+        add_css_class(card, "sd-notice-host")
+        children = []
+        child = self.toolbar.get_next_sibling()
+
+        while child is not None:
+            children.append(child)
+            child = child.get_next_sibling()
+
+        page_box.insert_child_after(card, self.toolbar)
+
+        for child in children:
+            page_box.remove(child)
+            card.append(child)
 
     # Stuck queue (D-082): after 6 h without moving, a notice and the user decides #
 

@@ -20,8 +20,8 @@ def main():
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
-    box_classes = {"sd-card", "sd-empty-card", "sd-home-page", "sd-segmented", "sd-selector-bar",
-                   "sd-chat-sidebar"}
+    box_classes = {"sd-card", "card", "sd-list-card", "sd-wish-card", "sd-chat-card", "sd-empty-card", "sd-home-page",
+                   "sd-segmented", "sd-selector-bar", "sd-chat-sidebar"}
     row_classes = {"sd-segmented", "sd-selector-bar"}
     row_types = (Gtk.Button, Gtk.Entry, Gtk.MenuButton, Gtk.ColumnView, Gtk.DropDown)
     results = {}
@@ -183,6 +183,21 @@ def main():
         banner = next((bounds(widget, window.widget) for widget in walk(window.widget)
                        if widget.has_css_class("sd-offline-banner")), None)
 
+        # D-622 (D-500): where the section's main box starts. Notices, filters and titles go inside it or in the
+        # first row, so this line is the same in every section
+        box_top = None
+
+        for widget in walk(window.notebook.widget):
+            classes = set(widget.get_css_classes())
+
+            if not ((box_classes | {"card"}) & classes) or row_classes & classes:
+                continue
+
+            rect = bounds(widget, window.widget)
+
+            if rect and rect[2] - rect[0] > 20 and rect[3] - rect[1] > 20:
+                box_top = rect[1] if box_top is None else min(box_top, rect[1])
+
         leftmost = min(edges, key=lambda edge: edge[0])
         topmost = min(edges, key=lambda edge: edge[1])
 
@@ -194,7 +209,7 @@ def main():
             "min_width": window.notebook.get_current_page().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
             if window.notebook.get_current_page() is not None else 0,
             "fractional": sorted({value for edge in edges for value in edge if value != int(value)}),
-            "tab_row": tab_row, "status_bar": status_bar, "gaps": sorted(set(gaps)),
+            "tab_row": tab_row, "status_bar": status_bar, "box_top": box_top, "gaps": sorted(set(gaps)),
             "window": [window.widget.get_width(), window.widget.get_height()],
             "notebook": notebook,
             "left": min(edge[0] for edge in edges), "right": max(edge[2] for edge in edges),
@@ -211,7 +226,17 @@ def main():
                  ("myshares", self.myshares_ui.page),
                  # D-519: the views with a list on the left and a box on the right, as the others
                  ("discover", self.userbrowse_page,
-                  lambda: self.sd_users.view_buttons["discover"].set_active(True))]
+                  lambda: self.sd_users.view_buttons["discover"].set_active(True)),
+                 # D-622: with every notice that can show between the first row and the box
+                 ("transfers-notices", self.downloads_page, lambda: [
+                     banner.set_visible(True) for banner in (self.downloads.own_minimum_banner,
+                                                             self.downloads.stuck_banner) if banner is not None]),
+                 ("wishes", self.search_page, self.search.show_wishes),
+                 ("myshares-health", self.myshares_ui.page, lambda: self.myshares.health_banner.set_visible(True)),
+                 ("access", self.myshares_ui.page, lambda: self.myshares.view_buttons["access"].set_active(True)),
+                 ("access-pending", self.myshares_ui.page, lambda: self.myshares.pending_section.set_visible(True)),
+                 ("banned", self.userbrowse_page,
+                  lambda: self.sd_users.view_buttons["banned"].set_active(True))]
         state = {"index": 0}
 
         def step():
