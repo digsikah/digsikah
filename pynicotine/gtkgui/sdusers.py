@@ -928,17 +928,20 @@ class UsersView:
             return
 
         icon_name = "sd-users-symbolic"
+        button_label = callback = None
 
         if has_people and query:
             icon_name = "sd-search-symbolic"
             title = _("Nobody matches “%s”.") % self.get_query()
-            text = ""
+            # D-553 (4): what you can do
+            text = _("Press Enter to open their profile.")
 
         elif self.view_id == "following":
             # W-Buides: nobody followed yet
             title = _("You don't follow anyone yet")
             text = _("You can follow someone from the chat, from search results or from their profile. Discover "
                      "shows users with tastes like yours, and who downloads a lot from you.")
+            button_label, callback = _("Discover"), self.show_discover
 
         else:
             icon_name = "sd-prohibited-symbolic"
@@ -946,7 +949,7 @@ class UsersView:
             text = _("Someone you ban can't download from you or browse your folders. You can ban "
                      "someone from their profile or from the right-click menu.")
 
-        self.state_view.show_empty(title, text, icon_name=icon_name)
+        self.state_view.show_empty(title, text, icon_name=icon_name, button_label=button_label, callback=callback)
 
     def _get_status(self, username):
         return core.users.statuses.get(username, UserStatus.OFFLINE)

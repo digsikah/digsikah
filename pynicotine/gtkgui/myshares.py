@@ -2141,13 +2141,13 @@ class MyShares:
 
     @staticmethod
     def _avatar(username, large=False, valign=Gtk.Align.CENTER):
+        """D-553 (5): the same picture as in the chat, in the person's colour and with their status."""
 
-        avatar = Gtk.Label(label=username[:1].upper(), valign=valign)
-        avatar.add_css_class("sd-avatar")
+        from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar  # pylint: disable=import-outside-toplevel
 
-        if large:
-            avatar.add_css_class("large")
-
+        avatar = PersonAvatar(username, size="normal" if large else "small",
+                              status=core.users.statuses.get(username)).widget
+        avatar.set_valign(valign)
         return avatar
 
     @staticmethod

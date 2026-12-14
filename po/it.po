@@ -18751,3 +18751,19 @@ msgstr "Messaggio automatico, perché non condivide abbastanza: %s"
 #: souldigger
 msgid "More options"
 msgstr "Altre opzioni"
+
+#: souldigger
+msgid "Send them a message"
+msgstr "Mandagli un messaggio"
+
+#: souldigger
+msgid "Press Enter to open their profile."
+msgstr "Premi Invio per aprire il suo profilo."
+
+#: souldigger
+msgid "It has no files or folders inside."
+msgstr "Non contiene file né cartelle."
+
+#: souldigger
+msgid "Searches go to the other users, so they need a connection. This one goes out when you connect."
+msgstr "Le ricerche vanno agli altri utenti, quindi serve la connessione. Questa partirà quando ti connetti."

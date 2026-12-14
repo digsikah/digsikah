@@ -17925,3 +17925,19 @@ msgstr "Missatge automàtic, perquè no comparteix prou: %s"
 #: souldigger
 msgid "More options"
 msgstr "Més opcions"
+
+#: souldigger
+msgid "Send them a message"
+msgstr "Envia-li un missatge"
+
+#: souldigger
+msgid "Press Enter to open their profile."
+msgstr "Prem Retorn per obrir el seu perfil."
+
+#: souldigger
+msgid "It has no files or folders inside."
+msgstr "No té fitxers ni carpetes a dins."
+
+#: souldigger
+msgid "Searches go to the other users, so they need a connection. This one goes out when you connect."
+msgstr "Les cerques van als altres usuaris, i per això cal connexió. Aquesta sortirà quan et connectis."

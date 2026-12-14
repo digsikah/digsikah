@@ -1281,7 +1281,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         # instead of an empty list (PC review of 2f251d1, R8)
         # Now that the folders inside show up too (D-379), only a really empty folder gets here (D-404)
         empty_state = StateView("sd-folder-symbolic")
-        empty_state.show_empty(_("This folder is empty"))
+        empty_state.show_empty(_("This folder is empty"), _("It has no files or folders inside."))
         empty = empty_state.widget
 
         self.sd_files_stack = Gtk.Stack(vexpand=True)
@@ -1500,9 +1500,12 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_page_stack.set_visible_child_name("state" if is_empty else "list")
 
             if is_empty:
+                # D-553 (4): what you can do about it, too
                 self.sd_state.show_empty(
                     _("Their list is empty"),
-                    _("Either they aren't sharing anything, or they share it only with some people."))
+                    _("Either they aren't sharing anything, or they share it only with some people."),
+                    button_label=_("Send them a message"),
+                    callback=lambda: core.privatechat.show_user(self.username))
 
         if msg.sd_saved_time is not None and not is_empty:
             # They can't be reached: this is the list we kept (D-114)

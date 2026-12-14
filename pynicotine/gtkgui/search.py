@@ -2176,8 +2176,11 @@ class Search:  # pylint: disable=too-many-public-methods
                                  icon_name="sd-filter-symbolic", button_label=_("Clear Filters"),
                                  callback=self.on_clear_undo_filters)
             elif core.users.login_status == UserStatus.OFFLINE:
-                # The bar above says why; no ring turning for nothing
-                state.show_empty(_("You're not connected"))
+                # The bar above says why; no ring turning for nothing. D-553 (4): what it is, why and what to do
+                state.show_empty(_("You're not connected"), _("Searches go to the other users, so they need a "
+                                                              "connection. This one goes out when you connect."),
+                                 button_label=_("Connect"),
+                                 callback=lambda: self.window.application.lookup_action("connect").activate())
             elif self.sd_quiet:
                 state.show_empty(_("No results"),
                                  _("Try other words. Or add it to your wishes and we'll keep looking for you."),

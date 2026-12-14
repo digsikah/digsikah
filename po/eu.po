@@ -16372,3 +16372,19 @@ msgstr "Mezu automatikoa, behar adina partekatzen ez duelako: %s"
 #: souldigger
 msgid "More options"
 msgstr "Aukera gehiago"
+
+#: souldigger
+msgid "Send them a message"
+msgstr "Bidali mezu bat"
+
+#: souldigger
+msgid "Press Enter to open their profile."
+msgstr "Sakatu Sartu bere profila irekitzeko."
+
+#: souldigger
+msgid "It has no files or folders inside."
+msgstr "Ez dauka fitxategirik ez karpetarik barruan."
+
+#: souldigger
+msgid "Searches go to the other users, so they need a connection. This one goes out when you connect."
+msgstr "Bilaketak beste erabiltzaileengana doaz, eta horregatik konexioa behar dute. Hau konektatzen zarenean bidaliko da."
