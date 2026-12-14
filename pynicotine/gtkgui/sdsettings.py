@@ -722,6 +722,10 @@ class SouldiggerSettings:
             Row("switch", _("Also share what you download"),
                 _("Recommended: this way the network works better for everyone"), "transfers",
                 "sd_share_downloads", set=core.shares.set_share_downloads),
+            # D-606: the «clear finished» everyone uses in SoulseekQt
+            Row("switch", _("Remove finished ones automatically"),
+                _("Finished downloads disappear from the list. The files are never touched"), "transfers",
+                "autoclear_downloads"),
             ADVANCED,
             group(_("Folders")),
             Row("folder", _("Folder for files being downloaded"),
@@ -747,9 +751,6 @@ class SouldiggerSettings:
                   "downloaded"), "transfers", "enablefilters",
                 apply=core.downloads.update_download_filters),
             group(_("When a download finishes")),
-            Row("switch", _("Remove finished ones automatically"),
-                _("Finished downloads disappear from the list. The files are never touched"), "transfers",
-                "autoclear_downloads"),
             Row("switch", _("Check the files when they finish"),
                 _("Tells you if a FLAC looks like a converted MP3 or if a file is cut short or can't be opened. It "
                   "never deletes anything on its own"), "transfers", "sd_check_files"),
