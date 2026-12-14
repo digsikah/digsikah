@@ -256,19 +256,8 @@ class Plugin(BasePlugin):
                 "disable": ["cli"],
                 "group": _CommandGroup.SEARCH_FILES,
                 "parameters": ["<user>", "<query>"]
-            },
-            "plugin": {
-                "callback": self.plugin_command,
-                "description": _("Manage plugin"),
-                "parameters": ["<toggle|reload|info>", "<plugin name>"],
-                "group": _CommandGroup.PLUGINS
-            },
-            "plugins": {
-                "aliases": ["lp"],
-                "callback": self.list_plugins_command,
-                "description": _("List installed plugins"),
-                "group": _CommandGroup.PLUGINS
             }
+            # Souldigger (D-367): no /plugin or /plugins, there are no Nicotine+ plugins to manage
         }
 
     # Application Commands #

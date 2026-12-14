@@ -11,6 +11,11 @@ keeps for each package are copied too. The result goes to the «licenses» folde
 where Settings › About › Third-party licenses finds it (pynicotine/sdlegal.py).
 
     python3 build-aux/windows/third_party_notices.py [frozen folder]
+
+With --addon, the same for an add-on's folder (build-aux/windows/addon.py): its own header, and without
+Python and cx_Freeze, which come with the program.
+
+    python3 build-aux/windows/third_party_notices.py --addon <add-on folder>
 """
 
 import os
@@ -105,14 +110,20 @@ def format_entry(package, info, prefix):
 
 def main():
 
-    package_path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_PACKAGE_PATH
+    arguments = sys.argv[1:]
+    is_addon = "--addon" in arguments
+    arguments = [argument for argument in arguments if argument != "--addon"]
+    package_path = arguments[0] if arguments else DEFAULT_PACKAGE_PATH
     msystem_prefix = os.environ.get("MINGW_PACKAGE_PREFIX", "mingw-w64-ucrt-x86_64") + "-"
     licenses_path = os.path.join(package_path, "licenses")
     os.makedirs(licenses_path, exist_ok=True)
 
     owners = parse_file_list(run(["pacman", "-Ql"]))
     packages = {owners[name] for name in find_libraries(package_path) if name in owners}
-    packages.update(msystem_prefix + name for name in ALWAYS_INCLUDED)
+
+    if not is_addon:
+        packages.update(msystem_prefix + name for name in ALWAYS_INCLUDED)
+
     entries = []
 
     for package in sorted(packages):
@@ -145,6 +156,16 @@ def main():
         "The icons, flags, tag reader and country data inside Souldigger are listed in\n"
         "Settings › About › Third-party licenses.\n"
     )
+
+    if is_addon:
+        header = (
+            "Souldigger add-on: third-party libraries\n"
+            "========================================\n\n"
+            "This add-on of Souldigger contains the Python modules in «site-packages», each with its license in\n"
+            "its .dist-info folder, and the libraries below, from MSYS2, each under its own license. The texts of\n"
+            "the licenses are in this folder and in «packages». The source code of each one is at the address\n"
+            "given.\n"
+        )
 
     with open(os.path.join(licenses_path, "THIRD-PARTY-NOTICES.txt"), "w", encoding="utf-8", newline="\r\n") as file:
         file.write(header + "\n" + "\n\n".join(entries) + "\n")
