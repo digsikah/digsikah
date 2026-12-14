@@ -586,7 +586,7 @@ class PrivateChat:
         strut.set_size_request(READING_WIDTH, 0)
         self.sd_conversation.append(shrinkable(strut))
 
-        # D-657: the card is always there (no button to hide it: without it the conversation got too wide).
+        # D-658: the card is always there (no button to hide it: without it the conversation got too wide).
         # Only a window too narrow for both hides it (D-572)
 
         if hasattr(self.chat_view, "link_callback"):
@@ -598,7 +598,7 @@ class PrivateChat:
 
     def sd_sync_person_pane(self):
 
-        chosen = True  # D-657
+        chosen = True  # D-658
 
         # D-572 (replaces the 1008 px of D-401, which the card itself kept the window from reaching): it hides
         # by itself when the conversation would be too narrow beside it, and comes back when there's room
