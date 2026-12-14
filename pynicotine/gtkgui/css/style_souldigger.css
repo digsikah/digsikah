@@ -1138,7 +1138,7 @@ menubutton.sd-icon-button > button:hover { background-color: var(--sd-hover); }
 /* «Clear finished» with its ⌄ (Windows 11 SplitButton, 14-12): one standard button in two parts with a thin line */
 .sd-split-button > button.sd-toolbar-button { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .sd-split-button > menubutton > button {
-    min-height: 28px; min-width: 0; padding: 0 6px; margin-left: 1px;
+    min-height: 28px; min-width: 0; padding: 0 4px; margin-left: 1px;
     border-top-left-radius: 0; border-bottom-left-radius: 0;
 }
 .sd-split-button > menubutton > button image { -gtk-icon-size: 12px; }

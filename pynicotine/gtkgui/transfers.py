@@ -1471,9 +1471,9 @@ class Transfers:
         return format_quality(transfer.virtual_path.rpartition("\\")[2], transfer.file_attributes)
 
     @staticmethod
-    def get_album_markup(username, folder_path, quality):
-        """Album row: "Artist — Album" (normal weight, as in the mockup; PC test M8), then the user
-        and the quality in grey."""
+    def get_album_markup(username, folder_path, quality, num_files=None):
+        """Album row: "Artist — Album" (normal weight, as in the mockup; PC test M8), then the user,
+        the number of files (D-645: a folded album says how many it has) and the quality in grey."""
 
         from pynicotine.gtkgui.sdprofile import LEADING_YEAR_PATTERN  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdprofile import is_artist_name  # pylint: disable=import-outside-toplevel
@@ -1493,7 +1493,9 @@ class Transfers:
         album = LEADING_YEAR_PATTERN.sub("", album).strip() or album
         title = f"{LEADING_YEAR_PATTERN.sub('', artist).strip()} — {album}" if artist else album
 
-        details = "   ·   ".join(part for part in (username, quality) if part)
+        num_files_text = (ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
+                          if num_files else None)
+        details = "   ·   ".join(part for part in (username, num_files_text, quality) if part)
         return (f"{escape_markup(title, quote=False)}"
                 # Light-mode review (D-570): 70 %, not 60 %: on the grey album row it was 4.3:1 in light
                 # and 4.2 in dark under the mouse; now 5.2 or more in both
@@ -1691,6 +1693,16 @@ class Transfers:
                 human_size(total_size) if self.sd_albums
                 else self.get_hsize(current_byte_offset, total_size)
             ))
+
+        if self.sd_albums and user_folder_path:
+            # D-645 (Víctor, 14-12): a folded album says how many files it has, «for X · 7 files»
+            album_title = self.get_album_markup(
+                _("for %s") % transfer.username if self.type == "upload" else transfer.username,
+                transfer.folder_path, None, len(child_transfers))
+
+            if self.tree_view.get_row_value(iterator, "filename") != album_title:
+                column_ids.append("filename")
+                column_values.append(album_title)
 
         if column_ids:
             self.tree_view.set_row_values(iterator, column_ids, column_values)
