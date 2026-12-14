@@ -563,7 +563,7 @@ class TextSearchBar:
 
         container = Gtk.Box(spacing=6, visible=True)
         self.entry = Gtk.SearchEntry(
-            max_width_chars=75, placeholder_text=placeholder_text, width_chars=24, visible=True
+            max_width_chars=75, placeholder_text=placeholder_text, width_chars=12, visible=True
         )
         self.previous_button = Gtk.Button(tooltip_text=_("Find Previous Match"), visible=True)
         self.next_button = Gtk.Button(tooltip_text=_("Find Next Match"), visible=True)

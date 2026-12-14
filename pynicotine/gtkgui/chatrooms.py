@@ -17,6 +17,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui.application import GTK_API_VERSION
+from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.popovers.commandhelp import CommandHelp
 from pynicotine.gtkgui.popovers.roomwall import RoomWall
 from pynicotine.gtkgui.widgets import ui
@@ -47,6 +48,7 @@ from pynicotine.utils import human_speed
 
 # D-530: the column on the right while it shows someone's Profile or Folders
 MEMBER_VIEW_WIDTH = 820
+ROOM_CONVERSATION_MIN_WIDTH = 440
 
 
 class ChatRooms(IconNotebook):
@@ -1250,6 +1252,16 @@ class ChatRoom:
             widget.set_visible(False)
 
         self.users_container.set_visible(True)
+
+        # D-572: the people in the room don't set the window's minimum width: the column hides by itself when
+        # the conversation would be left narrower than ROOM_CONVERSATION_MIN_WIDTH, and comes back with room
+        from pynicotine.gtkgui.sdlayout import side_column  # pylint: disable=import-outside-toplevel
+
+        users_parent = self.users_container.get_parent()
+        users_before = self.users_container.get_prev_sibling()
+        users_parent.remove(self.users_container)
+        self.sd_users_holder = side_column(self.users_container, ROOM_CONVERSATION_MIN_WIDTH)
+        users_parent.insert_child_after(self.sd_users_holder, users_before)
         add_css_class(self.chat_container, "sd-chat-card")
         add_css_class(self.users_container, "sd-chat-card")
         add_css_class(self.users_container, "sd-chat-people")
@@ -1407,6 +1419,9 @@ class ChatRoom:
         self.users_container.append(self.sd_resources.widget)
         self.sd_member_view = RoomMemberView(self)
         self.users_container.append(self.sd_member_view.widget)
+        self.sd_member_strut = shrinkable(Gtk.Box(width_request=MEMBER_VIEW_WIDTH, height_request=0))
+        self.sd_member_strut.set_visible(False)
+        self.users_container.append(self.sd_member_strut)
 
         if hasattr(self.chat_view, "link_callback"):
             self.chat_view.link_callback = self.on_sd_link
@@ -1434,8 +1449,9 @@ class ChatRoom:
 
         self.sd_resources.widget.set_visible(not is_member and chosen == "resources")
         self.sd_member_view.widget.set_visible(is_member)
-        # Their folders need room: the column widens while they're shown, and the conversation narrows
-        self.users_container.set_size_request(MEMBER_VIEW_WIDTH if is_member else -1, -1)
+        # Their folders need room: the column widens while they're shown, and the conversation narrows. D-572:
+        # it's the width it asks for, not a minimum, so the window can still be made narrow
+        self.sd_member_strut.set_visible(is_member)
 
     def sd_show_member(self, username, mode="profile", path=None):
 

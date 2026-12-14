@@ -22,6 +22,8 @@ from pynicotine.utils import humanize
 # The conversation's natural width beside the card: about 70 characters a line, as Telegram's wide layout
 READING_WIDTH = 860
 PANE_MIN_WIDTH = 300
+# D-572: beside the card, the conversation is never narrower than this; with less room the card hides by itself
+CONVERSATION_MIN_WIDTH = 440
 MAX_WISHES = 3
 MAX_TRANSFERS = 5
 MAX_NEW_FOLDERS = 5
@@ -152,7 +154,8 @@ class ChatPersonPane:
         self.profile_holder = self.person_views.profile_holder
         self.folders_holder = self.person_views.folders_holder
 
-        self.stack = Gtk.Stack(hexpand=True, vexpand=True)
+        # D-572: each view asks for its own width, not the widest one's
+        self.stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=False)
         self.stack.add_named(Gtk.ScrolledWindow(child=self.content, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                                 vexpand=True), "card")
         self.stack.add_named(self.profile_holder, "profile")

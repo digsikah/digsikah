@@ -57,6 +57,9 @@ from pynicotine.utils import open_file_path
 from pynicotine.utils import open_folder_path
 from pynicotine.utils import natural_sort_key
 
+# D-572: the files are never narrower than this beside the folder tree; with less room the tree hides
+FILES_MIN_WIDTH = 360
+
 
 class UserBrowses(IconNotebook):
 
@@ -1090,6 +1093,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_subpage_stack.remove(folders)
         holder.append(folders)
         self.sd_folders_lent_to = holder
+        # D-572: beside a chat there's little room: the buttons over the files keep only their icon
+        self._set_sd_compact_breadcrumb(True)
 
     def sd_return_folders(self):
 
@@ -1260,10 +1265,12 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             add_css_class(hide_owned_button, "sd-wish-button")
             hide_owned_button.connect("toggled", self._on_sd_hide_owned_toggled)
             path_header.append(hide_owned_button)
+            self.sd_hide_owned_button = hide_owned_button
 
             download_content = Gtk.Box(spacing=8)
             download_content.append(Gtk.Image(icon_name="sd-arrow-download-symbolic"))
-            download_content.append(Gtk.Label(label=_("Download the folder")))
+            self.sd_download_folder_label = Gtk.Label(label=_("Download the folder"))
+            download_content.append(self.sd_download_folder_label)
             self.sd_download_folder_button = Gtk.Button(child=download_content, valign=Gtk.Align.CENTER,
                                                         sensitive=False)
             add_css_class(self.sd_download_folder_button, "suggested-action")
@@ -1271,10 +1278,15 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             path_header.append(self.sd_download_folder_button)
 
         self.file_list_container.set_vexpand(True)
+        # The .ui asked for 450 px, more than half a small window (D-572)
+        self.file_list_container.set_size_request(-1, -1)
 
         right_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(right_card, "sd-card")
         add_css_class(right_card, "sd-browse-files")
+        # D-572: in a narrow box the two buttons keep only their icon, as a CommandBar
+        self.sd_compact_breadcrumb = False
+        right_card.add_tick_callback(self._on_sd_files_card_tick)
         right_card.append(path_header)
 
         # A folder without files of its own (the top of someone's list, most of the time): say so
@@ -1292,7 +1304,11 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL, position=int(256 * get_ui_scale()),
                           wide_handle=True, vexpand=True, margin_start=12, margin_end=12, margin_bottom=12)
         add_css_class(paned, "sd-myshares-paned")
-        paned.set_start_child(left_card)
+        # D-572: the tree is a side column: it hides by itself when the files would be left narrower than
+        # FILES_MIN_WIDTH (a narrow window, or the folders in the card beside a private chat), as the
+        # navigation pane of File Explorer
+        self.sd_tree_holder = sdlayout.side_column(left_card, FILES_MIN_WIDTH, on_change=self._on_sd_tree_fits)
+        paned.set_start_child(self.sd_tree_holder)
         paned.set_shrink_start_child(False)
         paned.set_end_child(right_card)
         paned.set_shrink_end_child(False)
@@ -1999,6 +2015,42 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self._sd_open_folder(parent_path)
 
         return True
+
+    COMPACT_FILES_WIDTH = 560
+
+    def _on_sd_files_card_tick(self, card, _clock):
+
+        if not hasattr(self, "sd_hide_owned_button"):
+            return False
+
+        is_compact = (self.sd_folders_lent_to is not None
+                      or 0 < card.get_width() < round(self.COMPACT_FILES_WIDTH * get_ui_scale()))
+
+        self._set_sd_compact_breadcrumb(is_compact)
+        return True
+
+    def _set_sd_compact_breadcrumb(self, is_compact):
+
+        if not hasattr(self, "sd_hide_owned_button"):
+            return
+
+        if is_compact != self.sd_compact_breadcrumb:
+            self.sd_compact_breadcrumb = is_compact
+            hide_label = _("Hide what I have")
+
+            if is_compact:
+                self.sd_hide_owned_button.set_icon_name("sd-eye-off-symbolic")
+            else:
+                self.sd_hide_owned_button.set_label(hide_label)
+
+            self.sd_hide_owned_button.set_tooltip_text(hide_label if is_compact else None)
+            self.sd_download_folder_label.set_visible(not is_compact)
+            self.sd_download_folder_button.set_tooltip_text(_("Download the folder") if is_compact else None)
+
+    def _on_sd_tree_fits(self, is_hidden):
+        """D-572: while the tree doesn't fit, its button can't show it."""
+
+        self.sd_tree_button.set_sensitive(not is_hidden)
 
     def _on_sd_tree_toggled(self, button):
 

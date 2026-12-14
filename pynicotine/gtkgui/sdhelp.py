@@ -422,7 +422,10 @@ class HelpDialog:
         content.append(nav)
         content.append(self.stack)
 
-        self.widget = content
+        # D-580: in a narrow window the topics go behind a «☰» button over the page, as in Settings
+        from pynicotine.gtkgui.sdnavmenu import NavMenu  # pylint: disable=import-outside-toplevel
+        self.nav_menu = NavMenu(content, nav, self.sidebar)
+        self.widget = self.nav_menu.widget
         Accelerator("Escape", content, self.on_escape)
 
     def present(self):
@@ -538,7 +541,8 @@ class HelpDialog:
 
         footer = Gtk.Box(spacing=8, margin_top=24)
         add_css_class(footer, "sd-help-footer")
-        footer.append(_label(_("Something missing or wrong in this page?"), "sd-t2", wrap=False))
+        # D-572: the question breaks into lines in a narrow window, instead of making it wider
+        footer.append(_label(_("Something missing or wrong in this page?"), "sd-t2", wrap=True))
 
         for label, callback in ((_("Suggest a change"), self.on_suggest),
                                 (_("Report an error"), self.on_report_error)):
