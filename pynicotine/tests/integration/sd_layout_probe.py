@@ -39,14 +39,23 @@ def main():
         ancestor = widget.get_parent()
 
         while ancestor is not None and ancestor is not root:
-            if (isinstance(ancestor, Gtk.ScrolledWindow)
-                    and ancestor.get_policy()[0] == Gtk.PolicyType.EXTERNAL):
+            if isinstance(ancestor, Gtk.ScrolledWindow):
                 is_clip_ok, clip = ancestor.compute_bounds(root)
 
-                if is_clip_ok:
+                if is_clip_ok and ancestor.get_policy()[0] == Gtk.PolicyType.EXTERNAL:
                     right = min(right, clip.get_x() + clip.get_width())
 
                     if right - left <= 0:
+                        return None
+
+                if is_clip_ok:
+                    # What is scrolled out of sight isn't on screen either: in a short window (1366×768 at
+                    # 175 %, or 150 %) the home of Search scrolls inside its box, and the buttons further
+                    # down are under the status bar, but hidden
+                    top = max(top, clip.get_y())
+                    bottom = min(bottom, clip.get_y() + clip.get_height())
+
+                    if bottom - top <= 0:
                         return None
 
             ancestor = ancestor.get_parent()
