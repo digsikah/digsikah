@@ -1096,13 +1096,14 @@ class SouldiggerSettings:
         return [
             ("general", _("General"), "sd-config-general-symbolic", general),
             ("appearance", _("Appearance"), "sd-config-appearance-symbolic", appearance),
+            # D-605: it concerns the whole program, as in Windows (System › Notifications)
+            ("notifications", _("Notifications"), "sd-config-notifications-symbolic", notifications),
             ("shares", _("Shared Folders"), "sd-shared-folder-symbolic", shares),
             ("downloads", _("Downloads"), "sd-config-downloads-symbolic", downloads),
             ("uploads", _("Uploads"), "sd-config-uploads-symbolic", uploads),
             ("search", _("Search"), "sd-config-search-symbolic", search),
             ("chat", _("Chat"), "sd-config-chat-symbolic", chat),
             ("privacy", _("Privacy"), "sd-config-privacy-symbolic", privacy),
-            ("notifications", _("Notifications"), "sd-config-notifications-symbolic", notifications),
             ("connection", _("Connection"), "sd-config-connection-symbolic", connection),
             ("tools", _("Tools"), "sd-config-tools-symbolic", tools),
             ("about", _("About"), "sd-config-about-symbolic", about)
