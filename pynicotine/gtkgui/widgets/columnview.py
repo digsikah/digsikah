@@ -184,6 +184,18 @@ class _Cell:
             if target.get_fraction() != fraction:
                 target.set_fraction(fraction)
 
+            class_callback = column_data.get("progress_class_callback")
+
+            if class_callback is not None:
+                # The colour of the bar says the state, e.g. soft green when finished (Transfers)
+                wanted = class_callback(view, row)
+
+                for css_class in ("sd-done", "sd-paused", "sd-error"):
+                    if css_class == wanted:
+                        target.add_css_class(css_class)
+                    else:
+                        target.remove_css_class(css_class)
+
         elif column_type == "icon":
             target.set_from_icon_name(value or None)
 

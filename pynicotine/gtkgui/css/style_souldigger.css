@@ -688,6 +688,8 @@ progressbar > trough > progress {
 }
 progressbar.sd-paused > trough > progress { background-color: var(--sd-away); }
 progressbar.sd-error  > trough > progress { background-color: var(--sd-red); }
+/* 13-12 (Transfers): a finished download keeps its bar, in a soft green */
+progressbar.sd-done   > trough > progress { background-color: color-mix(in srgb, var(--sd-ok) 60%, transparent); }
 
 /* Lliscador (reproductor, volum), com la maqueta: carril de 4 px i bola de 16 px
    (vora del color dels menús + punt d'accent de 8 px; el punt creix en passar i s'encongeix en prémer, com WinUI) */
@@ -2562,3 +2564,6 @@ flowboxchild.sd-room-tile-child { padding: 0; }
 flowboxchild.sd-room-tile-child:hover, flowboxchild.sd-room-tile-child:focus { background: none; }
 /* D-566: «›» at the end of a folder row of a table, as in Windows Settings: discreet, tertiary text colour */
 image.sd-row-chevron { color: var(--sd-t3); -gtk-icon-size: 12px; }
+/* 13-12 (Transfers, 5): the «···» of a row shows when the pointer is over the row, right after the status, as
+   the download button of Browse */
+columnview > listview > row:not(:hover):not(:selected) button.sd-row-more { opacity: 0; }

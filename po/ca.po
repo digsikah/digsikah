@@ -17836,3 +17836,8 @@ msgstr "Posa un candau…"
 #: souldigger
 msgid "Create a group…"
 msgstr "Crea un grup…"
+
+#: souldigger
+#, python-format
+msgid "for %s"
+msgstr "per a %s"

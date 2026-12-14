@@ -19220,3 +19220,8 @@ msgstr "Etwas abschließen…"
 #: souldigger
 msgid "Create a group…"
 msgstr "Gruppe erstellen…"
+
+#: souldigger
+#, python-format
+msgid "for %s"
+msgstr "für %s"

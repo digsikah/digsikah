@@ -16283,3 +16283,8 @@ msgstr "Jarri giltzarrapo bat…"
 #: souldigger
 msgid "Create a group…"
 msgstr "Sortu talde bat…"
+
+#: souldigger
+#, python-format
+msgid "for %s"
+msgstr "%s erabiltzailearentzat"

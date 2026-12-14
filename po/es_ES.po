@@ -18158,3 +18158,8 @@ msgstr "Poner un candado…"
 #: souldigger
 msgid "Create a group…"
 msgstr "Crear un grupo…"
+
+#: souldigger
+#, python-format
+msgid "for %s"
+msgstr "para %s"

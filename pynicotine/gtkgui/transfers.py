@@ -48,7 +48,19 @@ from pynicotine.utils import human_length
 from pynicotine.utils import human_size
 from pynicotine.utils import natural_sort_key
 from pynicotine.utils import human_speed
+from pynicotine.utils import human_duration_approx
 from pynicotine.utils import humanize
+
+
+def _time_ago(timestamp):
+    """«just now», «5 minutes ago»: when a transfer finished (13-12, Transfers 3)."""
+
+    seconds = max(time.time() - timestamp, 0)
+
+    if seconds < 60:
+        return _("just now")
+
+    return _("%s ago") % human_duration_approx(seconds)
 
 
 @dataclass(slots=True, eq=False)
@@ -276,6 +288,9 @@ class Transfers:
         self.sd_incomplete = frozenset()
         self.sd_num_albums = 0
         self.sd_find_missing_visible = None
+        self._finished_cache = None
+        self._finished_cache_time = 0
+        self.sd_collapsed_albums = set()
 
         if self.sd_albums:
             self.tree_view.group_row_class = "sd-group-row"
@@ -414,8 +429,7 @@ class Transfers:
             (">" + _("User Actions"), self.popup_menu_users)
         )
 
-    @staticmethod
-    def get_quality_markup(view, row):
+    def get_quality_markup(self, view, row):
         """Quality column with "24 bits" in the accent colour (D-186)."""
 
         transfer = view.get_row_value(row, "transfer_data")
@@ -423,7 +437,65 @@ class Transfers:
         if not isinstance(transfer, Transfer):
             return escape_markup(view.get_row_value(row, "quality") or "", quote=False)
 
+        # 13-12 (Uploads b): a file of the same quality as its album leaves it empty; the album row says it
+        album = self.paths.get(transfer.username + self.get_transfer_folder_path(transfer)) if self.sd_albums else None
+
+        if album and album[1] and self.get_quality_text(album[1][0]) == self.get_quality_text(transfer):
+            return ""
+
         return format_quality(transfer.virtual_path.rpartition("\\")[2], transfer.file_attributes, markup=True)
+
+    @staticmethod
+    def _get_progress_class(view, row):
+        """13-12 (2): the bar stays on a finished download or album, in a soft green."""
+
+        transfer = view.get_row_value(row, "transfer_data")
+        status = getattr(transfer, "status", None)
+
+        if status == TransferStatus.FINISHED:
+            return "sd-done"
+
+        if status == TransferStatus.PAUSED:
+            return "sd-paused"
+
+        return None
+
+    def _get_speed_text(self, view, row):
+
+        transfer = view.get_row_value(row, "transfer_data")
+        status = getattr(transfer, "status", None)
+
+        if status != TransferStatus.FINISHED:
+            return view.get_row_value(row, "speed") or ""
+
+        if isinstance(transfer, Transfer):
+            finished_at = self._get_finished_at(transfer)
+        else:
+            finished_at = max((self._get_finished_at(child) or 0 for child in self.get_album_transfers(row)),
+                              default=0)
+
+        return _time_ago(finished_at) if finished_at else ""
+
+    def _get_finished_at(self, transfer):
+        """When a file finished: this session's own count, or the history kept in the database."""
+
+        if transfer.start_time and transfer.time_elapsed and transfer.status == TransferStatus.FINISHED:
+            return transfer.start_time + transfer.time_elapsed
+
+        now = time.monotonic()
+
+        if self._finished_cache is None or now - self._finished_cache_time > 30:
+            self._finished_cache = {}
+            self._finished_cache_time = now
+            database = self.get_database()
+
+            if database is not None:
+                for history_row in database.get_transfers(direction=self.type[:-4], limit=5000):
+                    if history_row["result"] == "done":
+                        key = (history_row["username"], history_row["virtual_path"])
+                        self._finished_cache.setdefault(key, history_row["finished_at"])
+
+        return self._finished_cache.get((transfer.username, transfer.virtual_path))
 
     def _compare_album_files(self, row_a, row_b):
         """The files of an album by name, as in the folder (they came in the order they were sent,
@@ -451,17 +523,20 @@ class Transfers:
             "size": {"position": 1, "width": 90},
             "quality": {"position": 2, "use_markup": True, "text_callback": self.get_quality_markup},
             "status": {"position": 3, "width": 170, "use_markup": True, "text_callback": self.get_status_markup},
-            "percent": {"title": _("Progress"), "position": 4, "width": 100},
-            "speed": {"position": 5, "width": 80},
+            # 13-12 (5): the «···» right after the status, shown when the pointer is over the row
+            "sd_more": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
+                        "position": 4, "width": 40, "label_callback": self._get_sd_more_button,
+                        "click_callback": self._on_sd_more_clicked, "pass_widget": True,
+                        "css_classes": ("sd-row-more",)},
+            "percent": {"title": _("Progress"), "position": 5, "width": 100,
+                        "progress_class_callback": self._get_progress_class},
+            # 13-12 (3): a finished one says when it finished («5 min ago») instead of an empty speed
+            "speed": {"position": 6, "width": 100, "text_callback": self._get_speed_text},
             **({"find_missing": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
-                                 "position": 6, "width": 170, "label_callback": self.get_find_missing_button,
+                                 "position": 7, "width": 170, "label_callback": self.get_find_missing_button,
                                  "click_callback": self.on_find_missing_clicked,
                                  "css_classes": ("sd-row-neutral",)}}
                if self.type == "download" else {}),
-            "sd_more": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
-                        "position": 7, "width": 40, "label_callback": self._get_sd_more_button,
-                        "click_callback": self._on_sd_more_clicked, "pass_widget": True,
-                        "css_classes": ("sd-row-more",)},
             "user": hidden,
             "path": hidden,
             "file_type": hidden,
@@ -512,6 +587,7 @@ class Transfers:
                 separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
                 add_css_class(separator, "sd-bar-sep")
                 actions.append(separator)
+                self.sd_selection_buttons.append(separator)
                 continue
 
             # As in the File Explorer command bar: the actions on what you select are icons with a
@@ -536,6 +612,8 @@ class Transfers:
 
         self.toolbar_end_content.append(actions)  # pylint: disable=no-member
         self.sd_toolbar_actions = actions
+        # 13-12 (1), D-553 (3): the icons that act on a selection only show while something is selected
+        self.sd_contextual = sdlayout.ContextualCommands(self.sd_selection_buttons)
         self.tree_view.selection.connect("selection-changed", self._on_sd_selection_changed)
         self._on_sd_selection_changed()
 
@@ -847,6 +925,10 @@ class Transfers:
             if chip.get_label() != text:
                 chip.set_label(text)
 
+            if show_id == "incomplete":
+                # 13-12 (4), D-553 (2): no «Incomplete albums 0»; it stays while it's the view you chose
+                chip.set_visible(bool(counts[show_id]) or chip.get_active())
+
     def on_show_chip_toggled(self, chip, show_id):
 
         if not chip.get_active():
@@ -919,10 +1001,7 @@ class Transfers:
 
     def _on_sd_selection_changed(self, *_args):
 
-        has_selection = self.tree_view.get_num_selected_rows() > 0
-
-        for button in self.sd_selection_buttons:
-            button.set_sensitive(has_selection)
+        self.sd_contextual.update(self.tree_view.get_num_selected_rows())
 
     def update_album_summary(self):
 
@@ -1278,6 +1357,10 @@ class Transfers:
         num_finished = sum(1 for transfer in child_transfers if transfer.status == TransferStatus.FINISHED)
         num_missing = self._count_missing(child_transfers) if self.type == "download" else 0
 
+        if num_finished == num_files:
+            # 13-12 (2): «1 of 1 · 100 %» repeated «Finished»
+            return self.translate_status(TransferStatus.FINISHED)
+
         if num_missing:
             # «9 of 11 · 2 missing» and the «Find Missing» button (D-081)
             return _("%(finished)s of %(total)s · %(missing)s missing") % {
@@ -1455,11 +1538,19 @@ class Transfers:
             column_ids.extend(("percent", "size"))
             column_values.extend((
                 self.get_percent(current_byte_offset, total_size),
-                "" if self.sd_albums else self.get_hsize(current_byte_offset, total_size)
+                # 13-12 (Uploads c): the album row says its total size
+                human_size(total_size) if self.sd_albums
+                else self.get_hsize(current_byte_offset, total_size)
             ))
 
         if column_ids:
             self.tree_view.set_row_values(iterator, column_ids, column_values)
+
+        if (self.sd_albums and self.type == "upload" and user_folder_path
+                and parent_status == TransferStatus.FINISHED and user_folder_path not in self.sd_collapsed_albums):
+            # 13-12 (Uploads a): a finished album folds itself once; you can open it again
+            self.sd_collapsed_albums.add(user_folder_path)
+            self.tree_view.collapse_row(iterator)
 
     def update_specific(self, transfer, select_parent=False, use_reverse_file_path=True):
 
@@ -1615,7 +1706,10 @@ class Transfers:
 
                     if self.sd_albums:
                         album_quality = self.get_quality_text(transfer)
-                        album_title = self.get_album_markup(username, original_folder_path, album_quality)
+                        album_title = self.get_album_markup(
+                            # 13-12 (Uploads e): in Uploads the user is the one who downloads it from you
+                            _("for %s") % username if self.type == "upload" else username,
+                            original_folder_path, album_quality)
 
                     iterator = self.tree_view.add_row(
                         [
@@ -1646,7 +1740,9 @@ class Transfers:
                     user_child_transfers.append(path_transfer)
 
                     if self.sd_albums:
-                        expand_folder = expand_allowed and self.expand_mode != "none"
+                        # 13-12 (Uploads a): an upload that has already finished doesn't open its album
+                        expand_folder = (expand_allowed and self.expand_mode != "none"
+                                         and not (self.type == "upload" and status == TransferStatus.FINISHED))
                     else:
                         expand_folder = expand_allowed and self.expand_mode == "all"
                     self.row_id += 1
@@ -1884,6 +1980,13 @@ class Transfers:
         icon_args = (Gtk.IconSize.BUTTON,) if GTK_API_VERSION == 3 else ()  # pylint: disable=no-member
         self.expand_icon.set_from_icon_name(icon_name, *icon_args)
         self.expand_button.set_tooltip_text(tooltip_text)
+
+        if self.sd_albums and self.type == "upload":
+            # 13-12 (Uploads a): the finished albums stay folded
+            for user_folder_path, (iterator, child_transfers) in self.paths.items():
+                if child_transfers and all(child.status == TransferStatus.FINISHED for child in child_transfers):
+                    self.sd_collapsed_albums.add(user_folder_path)
+                    self.tree_view.collapse_row(iterator)
 
         self.expanding = False
 

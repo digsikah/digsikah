@@ -1645,10 +1645,15 @@ class SouldiggerChrome:
 
         self.update_shares_summary()
 
-        # Downloads 7 | Uploads 6
+        # Downloads 7 | Uploads 6. D-568: only what is on its way (downloading, waiting or in the queue), as a
+        # browser's download manager; finished, failed, denied or paused ones don't count
+        on_their_way = {TransferStatus.TRANSFERRING, TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED,
+                        TransferStatus.QUEUED_PRIVILEGED, TransferStatus.GETTING_STATUS}
         counts = {
-            "downloads": len(window.downloads.transfer_list),
-            "uploads": len(window.uploads.transfer_list)
+            "downloads": sum(1 for transfer in window.downloads.transfer_list
+                             if transfer.status in on_their_way),
+            "uploads": sum(1 for transfer in window.uploads.transfer_list
+                           if transfer.status in on_their_way)
         }
 
         for buttons in self.sub_buttons.values():

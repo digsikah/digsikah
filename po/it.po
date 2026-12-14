@@ -18662,3 +18662,8 @@ msgstr "Metti un lucchetto…"
 #: souldigger
 msgid "Create a group…"
 msgstr "Crea un gruppo…"
+
+#: souldigger
+#, python-format
+msgid "for %s"
+msgstr "per %s"

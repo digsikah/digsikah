@@ -18783,3 +18783,8 @@ msgstr "Verrouiller quelque chose…"
 #: souldigger
 msgid "Create a group…"
 msgstr "Créer un groupe…"
+
+#: souldigger
+#, python-format
+msgid "for %s"
+msgstr "pour %s"
