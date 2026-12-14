@@ -192,6 +192,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self._sd_set_up_tab_row()
             self._sd_set_up_mode_switchers()
 
+        self.sd_offline_tokens = set()
+
         for event_name, callback in (
             ("add-search", self.add_search),
             ("add-wish", self.add_wish),
@@ -202,6 +204,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             ("remove-wish", self.remove_wish),
             ("rename-wish", self.rename_wish),
             ("search-failed", self.search_failed),
+            ("server-login", self._sd_send_offline_searches),
             ("show-search", self.show_search),
             ("update-wish-filters", self.update_wish_filters)
         ):
@@ -891,8 +894,23 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         page = self.pages.get(token)
 
+        if is_offline:
+            # The empty page promises «This one goes out when you connect» (D-553): keep that promise (D-588)
+            self.sd_offline_tokens.add(token)
+
         if page is not None:
             page.search_failed(is_offline)
+
+    def _sd_send_offline_searches(self, msg):
+
+        if not msg.success:
+            return
+
+        tokens, self.sd_offline_tokens = self.sd_offline_tokens, set()
+
+        for token in sorted(tokens):
+            if token in core.search.searches:
+                core.search.send_search_request(token)
 
     def clear_search_history(self):
 
@@ -1907,7 +1925,9 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def search_failed(self, is_offline=False):
         if is_offline:
-            self.info_bar.show_error_message(_("Cannot search for files shared by other users, since you are offline"))
+            # D-588: no red error bar as well: the strip at the top and the empty page already say it, with
+            # «Connect», and the search goes out by itself when you connect
+            self._update_state_view()
 
     def add_result_list(self, result_list, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
                         h_num_queued_uploads, is_private=False):

@@ -330,6 +330,8 @@ class ColumnTreeView:
                 self._default_sort_column = index
                 self._default_sort_descending = (default_sort_type == "descending")
 
+        self._pending_removals = {}
+        self._removal_idle_id = None
         self.root_store = Gio.ListStore(item_type=Row)
         self.tree_model = Gtk.TreeListModel.new(
             self.root_store, passthrough=False, autoexpand=False, create_func=self._create_child_model)
@@ -416,6 +418,12 @@ class ColumnTreeView:
         self._restore_sort()
 
     def destroy(self):
+
+        if self._removal_idle_id is not None:
+            GLib.source_remove(self._removal_idle_id)
+            self._removal_idle_id = None
+
+        self._pending_removals.clear()
 
         if self._resort_timer_id is not None:
             GLib.source_remove(self._resort_timer_id)
@@ -1280,6 +1288,9 @@ class ColumnTreeView:
     def _get_row_position(self, row):
         """Position of a row in the sorted list, or None if it's not shown."""
 
+        if self._pending_removals:
+            self._flush_removals()
+
         for position in range(self.view_model.get_n_items()):
             if self.view_model.get_item(position).get_item() is row:
                 return position
@@ -1368,16 +1379,57 @@ class ColumnTreeView:
         if store is None:
             return
 
-        found, position = store.find(iterator)
+        # General review 14-12 (D-587): each removal on its own makes the sorted, filtered tree work out the
+        # whole list again (~1.5 ms with 3000 rows), so «Clear all» with 3000 transfers froze Souldigger for
+        # 10 s. Removals wait until the end of this round of the main loop and go out store by store.
+        pending = self._pending_removals.get(store)
 
-        if found:
-            store.remove(position)
+        if pending is None:
+            pending = self._pending_removals[store] = (parent, [])
 
-        if parent is not None and store.get_n_items() <= 0:
-            for cell in parent.cells:
-                cell.update()
+        pending[1].append(iterator)
+
+        if self._removal_idle_id is None:
+            self._removal_idle_id = GLib.idle_add(self._flush_removals, priority=GLib.PRIORITY_HIGH)
+
+    BULK_REMOVAL = 50
+
+    def _flush_removals(self):
+
+        if self._removal_idle_id is not None:
+            GLib.source_remove(self._removal_idle_id)
+            self._removal_idle_id = None
+
+        pending_removals, self._pending_removals = self._pending_removals, {}
+
+        for store, (parent, rows) in pending_removals.items():
+            if len(rows) < self.BULK_REMOVAL:
+                # A few: one by one, so the selection and the scroll stay where they were
+                for row in rows:
+                    found, position = store.find(row)
+
+                    if found:
+                        store.remove(position)
+            else:
+                # Many: the rows that stay, in one go
+                removed = set(rows)
+                kept = [store.get_item(index) for index in range(store.get_n_items())
+                        if store.get_item(index) not in removed]
+                store.splice(0, store.get_n_items(), kept)
+
+            if parent is not None and store.get_n_items() <= 0:
+                for cell in parent.cells:
+                    cell.update()
+
+        return False
 
     def clear(self):
+        self._pending_removals.clear()
+
+        if self._removal_idle_id is not None:
+            GLib.source_remove(self._removal_idle_id)
+            self._removal_idle_id = None
+
         self.root_store.remove_all()
         self.iterators.clear()
         self.hidden_rows.clear()
@@ -1385,6 +1437,9 @@ class ColumnTreeView:
     # Selection #
 
     def get_selected_rows(self):
+
+        if self._pending_removals:
+            self._flush_removals()
 
         bitset = self.selection.get_selection()
         valid, iterator, position = Gtk.BitsetIter.init_first(bitset)
@@ -1404,6 +1459,9 @@ class ColumnTreeView:
         return next(self.get_selected_rows(), None)
 
     def select_row(self, iterator=None, expand_rows=True, should_scroll=True):
+
+        if self._pending_removals:
+            self._flush_removals()
 
         if iterator is None:
             position = 0 if self.view_model.get_n_items() else None
