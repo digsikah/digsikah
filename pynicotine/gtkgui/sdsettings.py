@@ -525,7 +525,7 @@ class SouldiggerSettings:
         container.append(self.stack)
 
         for section_id, title, icon_name, rows in self.sections:
-            label_box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=8)
+            label_box = Gtk.Box(spacing=12, margin_start=8)  # D-626: the row is 36 px (CSS)
             label_box.append(Gtk.Image(icon_name=icon_name))
             label_box.append(Gtk.Label(label=title, xalign=0))
 

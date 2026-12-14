@@ -65,3 +65,25 @@ class SpaceScaleTest(TestCase):
 
         self.assertEqual(loose, [], "Use a space of the scale (4 · 8 · 12 · 16 · 24 · 32 · 48; D-201, D-623): "
                                     "the same job gets the same space everywhere")
+
+    def test_lists_of_one_line_have_rows_of_36_px(self):
+        """D-626 (Víctor's card): the rows of every list of one line are 36 px, as Windows 11's standard
+        density; the tables of files keep their 24 px (D-200)."""
+
+        with open(CSS_PATH, encoding="utf-8") as file_handle:
+            css = re.sub(r"/\*.*?\*/", "", file_handle.read(), flags=re.S)
+
+        heights = {}
+
+        for match in re.finditer(r"([^{}]+)\{([^{}]*)\}", css):
+            selector = " ".join(match.group(1).split())
+
+            for value in re.findall(r"(?<![a-z-])min-height\s*:\s*(\d+)px", match.group(2)):
+                heights[selector] = int(value)  # the last rule wins, as in CSS
+
+        for selector in ("list.sd-chat-list > row", "listview.sd-folder-tree > row",
+                         "columnview.sd-browse-tree > listview > row", "list.sd-settings-sidebar > row",
+                         "list.sd-users-list > row", "list.sd-order-list > row", "list.sd-browse-home-list > row",
+                         "list.sd-nav > row"):
+            with self.subTest(selector=selector):
+                self.assertEqual(heights.get(selector), 36, "a list of one line has rows of 36 px (D-626)")

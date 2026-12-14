@@ -526,7 +526,7 @@ class HelpDialog:
 
         for topic_id, title, intro, sections in get_topics():
             # The same rows as the sidebar of Settings: icon and title
-            label_box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=8)
+            label_box = Gtk.Box(spacing=12, margin_start=8)  # D-626: the row is 36 px (CSS)
             label_box.append(Gtk.Image(icon_name=TOPIC_ICONS.get(topic_id, "sd-info-symbolic")))
             label_box.append(_label(title, wrap=False))
             row = Gtk.ListBoxRow(child=label_box)
