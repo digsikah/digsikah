@@ -47,7 +47,6 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
-from pynicotine.gtkgui.widgets.theme import is_dark_mode
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
@@ -1023,7 +1022,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 # Locked results (D-412, D-484): everything in the row a bit dimmed. Light-mode review (D-570): 55 % was 5.4:1 in
 # dark but 3.8 in light (dark text fades faster on a light card); 64 % in light gives 5.1, the same step back
 def get_locked_alpha():
-    return "55%" if is_dark_mode() else "64%"
+    # D-652 (Víctor, 14-12): the lock and «Request access» already say it; the text keeps its normal colour
+    return "100%"
 
 
 def get_locked_file_tooltip(tree_view, row):
@@ -1126,6 +1126,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.grouping_mode = None
         self.row_id = 0
         self.sd_moved_row_id = -1
+        self.sd_albums_to_open = set()
         self.filters = {}
         self.filters_undo = self.FILTERS_EMPTY
         self.populating_filters = False
@@ -2749,8 +2750,12 @@ class Search:  # pylint: disable=too-many-public-methods
                     if album_iterator is not None:
                         self._sd_add_album_source(album_iterator, user_folder_path, iterator)
 
-                        # Inside an album row: the folders of each user stay closed (D-593)
-                        expand_folder = False
+                        # D-651 (Víctor, 14-12: «you must see the files straight away, as in Soulseek»): inside an album
+                        # row too, each user's folder and the album row itself are open (D-593 kept them closed)
+                        expand_folder = expand_allowed and self.expand_mode != "none"
+
+                        if expand_folder:
+                            self.sd_albums_to_open.add(album_iterator)
                     elif self.sd_albums:
                         expand_folder = expand_allowed and self.expand_mode != "none"
                     else:
@@ -2800,6 +2805,13 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if expand_user and user_iterator is not None:
             self.tree_view.expand_row(user_iterator)
+
+        if self.sd_albums_to_open:
+            # The album row first: a folder inside a closed row can't be opened
+            for album_iterator in self.sd_albums_to_open:
+                self.tree_view.expand_row(album_iterator)
+
+            self.sd_albums_to_open.clear()
 
         if expand_folder:
             self.tree_view.expand_row(user_folder_iterator)
@@ -3703,7 +3715,12 @@ class Search:  # pylint: disable=too-many-public-methods
 
             self.expand_button.set_active(True)
             self.tree_view.collapse_all_rows()
-            self.tree_view.expand_root_rows()
+
+            if self.sd_albums:
+                # D-651: the files show straight away, also inside the rows of the same album from several users
+                self.tree_view.expand_all_rows()
+            else:
+                self.tree_view.expand_root_rows()
 
 
         else:
