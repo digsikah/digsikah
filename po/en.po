@@ -14942,6 +14942,27 @@ msgstr "_Refresh profile"
 msgid "Shares not updated"
 msgstr "Shared folders not updated"
 
+#: pynicotine/gtkgui/sdchrome.py:251
+#, python-format
+msgid "Another program (such as SoulseekQt or Nicotine+) is using port %(port)s, so Souldigger connected through port %(new_port)s."
+msgstr ""
+
+#: pynicotine/gtkgui/sdchrome.py:251
+#, python-format
+msgid "Another program (such as SoulseekQt or Nicotine+) is using port %s. Close it and connect, or choose another port in Settings › Connection."
+msgstr ""
+
+#: pynicotine/gtkgui/sdsettings.py:872
+msgid "If you don't use the computer for this long, or as soon as you lock it"
+msgstr ""
+
+#: pynicotine/gtkgui/sdwizard.py:372
+#, python-format
+msgid "Add Music (%s file)"
+msgid_plural "Add Music (%s files)"
+msgstr[0] ""
+msgstr[1] ""
+
 #, fuzzy
 #~| msgid "Browse Folder"
 #~ msgid "Browse someone's folders"

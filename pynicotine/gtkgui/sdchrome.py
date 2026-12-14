@@ -171,9 +171,34 @@ class SouldiggerChrome:
         for event_name in ("server-login", "server-disconnect", "server-reconnect"):
             events.connect(event_name, self.update_offline_banner)
 
+        # D-612: the strip also says when another program uses the port
+        events.connect("sd-listen-port", self.on_listen_port)
+        self.port_notice_dismissed = None
+
+        self.update_offline_banner()
+
+    def on_listen_port(self, wanted_port, actual_port):
+
+        from pynicotine import sdport  # pylint: disable=import-outside-toplevel
+
+        sdport.on_listen_port(wanted_port, actual_port)
+
+        if actual_port is None:
+            # It won't connect by itself: «Connect» instead of «Reconnecting…» forever
+            self.offline_connecting = False
+
         self.update_offline_banner()
 
     def on_offline_connect(self, *_args):
+
+        from pynicotine import sdport  # pylint: disable=import-outside-toplevel
+        from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
+
+        if core.users is not None and core.users.login_status != UserStatus.OFFLINE:
+            # Connected: the button only closes the note about the port
+            self.port_notice_dismissed = sdport.get_problem()
+            self.update_offline_banner()
+            return
 
         self.offline_connecting = True
         self.update_offline_banner()
@@ -206,17 +231,37 @@ class SouldiggerChrome:
         elif isinstance(msg, ServerReconnect):
             self.offline_connecting = True
 
+        from pynicotine import sdport  # pylint: disable=import-outside-toplevel
+
         is_offline = core.users is None or core.users.login_status == UserStatus.OFFLINE
         connecting = is_offline and self.offline_connecting
+        port_problem = sdport.get_problem()
+        show_port_note = (not is_offline and port_problem is not None and port_problem[0] == "moved"
+                          and port_problem != self.port_notice_dismissed)
 
-        self.offline_banner.set_visible(is_offline)
+        self.offline_banner.set_visible(is_offline or show_port_note)
         self.offline_icon.set_visible(not connecting)
         self.offline_spinner.set_visible(connecting)
         self.offline_spinner.set_spinning(connecting)
         self.offline_button.set_visible(not connecting)
-        self.offline_label.set_text(
-            _("Reconnecting…") if connecting else
-            _("You're not connected. Searches, chats and transfers will continue when you connect."))
+        self.offline_button.set_label(_("Got it") if show_port_note else _("Connect"))
+
+        if show_port_note:
+            self.offline_label.set_text(
+                _("Another program (such as SoulseekQt or Nicotine+) is using port %(port)s, so Souldigger "
+                  "connected through port %(new_port)s.") % {"port": port_problem[1], "new_port": port_problem[2]})
+
+        elif connecting:
+            self.offline_label.set_text(_("Reconnecting…"))
+
+        elif port_problem is not None and port_problem[0] == "busy":
+            self.offline_label.set_text(
+                _("Another program (such as SoulseekQt or Nicotine+) is using port %s. Close it and connect, "
+                  "or choose another port in Settings › Connection.") % port_problem[1])
+
+        else:
+            self.offline_label.set_text(
+                _("You're not connected. Searches, chats and transfers will continue when you connect."))
 
         if is_offline:
             # The status bar says the same as the strip: «Reconnecting…» while it tries, not «Disconnected»
@@ -226,7 +271,7 @@ class SouldiggerChrome:
         self._update_connection_texts()
 
         # The first row of the section keeps 12 px under the strip, and 20 px under the tabs without it
-        self.window.notebook.widget.set_margin_top(0 if is_offline else NOTEBOOK_MARGIN)
+        self.window.notebook.widget.set_margin_top(0 if self.offline_banner.get_visible() else NOTEBOOK_MARGIN)
 
     def _update_connection_texts(self):
 

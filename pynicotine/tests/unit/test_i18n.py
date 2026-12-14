@@ -114,7 +114,8 @@ class I18nTest(TestCase):
         from pynicotine.i18n import OFFERED_LANGUAGES
 
         allowed_sources = (
-            "pynicotine/gtkgui/sdimportdialog.py", "pynicotine/gtkgui/sdsettings.py", "pynicotine/gtkgui/sdwizard.py"
+            "pynicotine/gtkgui/sdimportdialog.py", "pynicotine/gtkgui/sdsettings.py", "pynicotine/gtkgui/sdwizard.py",
+            "pynicotine/gtkgui/sdchrome.py"  # D-612: names the other program that uses the port
         )
         offending = []
 
@@ -167,7 +168,8 @@ class I18nTest(TestCase):
         # straight in the code, such as the version line «0.1.0b1 · Nicotine+ 3.4.0» of
         # Settings › Updates, is shown as is and is caught.
         gettext_only_files = {
-            "pynicotine/gtkgui/sdsettings.py"
+            "pynicotine/gtkgui/sdsettings.py",
+            "pynicotine/gtkgui/sdchrome.py"  # D-612: «Another program (such as SoulseekQt or Nicotine+)…»
         }
         offending = []
 

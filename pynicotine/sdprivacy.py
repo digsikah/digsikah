@@ -313,6 +313,14 @@ def _is_protected(path, protected_paths):
     if path in (os.path.abspath(os.sep), os.path.expanduser("~")):
         return True
 
+    # D-614: the «.incomplete» folder inside the download folder only holds half-downloaded files
+    if not config.sections["transfers"]["incompletedir"]:
+        incomplete = os.path.normpath(os.path.abspath(os.path.join(
+            _expand(config.sections["transfers"]["downloaddir"]), ".incomplete")))
+
+        if path == incomplete or path.startswith(incomplete + os.sep):
+            return False
+
     for protected in protected_paths:
         protected = os.path.normpath(os.path.abspath(protected))
 
@@ -347,8 +355,10 @@ def get_data_items():
     logging = config.sections["logging"]
     log_paths = [_expand(logging[key]) for key in ("privatelogsdir", "roomlogsdir", "transferslogsdir",
                                                    "debuglogsdir")]
-    incomplete_path = _expand(config.sections["transfers"]["incompletedir"] or
-                              os.path.join(config.data_folder_path, "incomplete"))
+    # D-614: empty means «.incomplete» inside the download folder
+    incomplete_path = (core.downloads.get_incomplete_download_folder() if core.downloads is not None else
+                       _expand(config.sections["transfers"]["incompletedir"] or
+                               os.path.join(config.data_folder_path, "incomplete")))
     items = []
 
     for item_id, paths, checked in (

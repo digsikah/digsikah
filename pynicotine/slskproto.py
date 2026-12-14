@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import errno
 import struct
 import sys
 import time
@@ -403,6 +404,11 @@ class NetworkThread(Thread):
 
         MAX_SOCKETS = 512
 
+    # Souldigger (D-612): how many ports to try, from the chosen one, when it is in use
+    SD_PORT_ATTEMPTS = 20
+    SD_PORT_IN_USE_ERRORS = {errno.EADDRINUSE, errno.EACCES, getattr(errno, "WSAEADDRINUSE", 10048),
+                             getattr(errno, "WSAEACCES", 10013)}
+
     def __init__(self, portmapper: PortMapper | None):
 
         super().__init__(name="NetworkThread")
@@ -565,18 +571,56 @@ class NetworkThread(Thread):
             log.add(_("Specified network interface '%s' is not available"), self._interface_name)
             return False
 
-        try:
-            ip_address = self._interface_address or self._find_local_ip_address()
+        ip_address = self._interface_address or self._find_local_ip_address()
+        wanted_port = self._listen_port
 
-            self._listen_socket.bind((ip_address, self._listen_port))
-            self._listen_socket.listen(self.CONNECTION_BACKLOG_LENGTH)
+        # Souldigger (D-612): if another program (SoulseekQt, Nicotine+…) already uses the port, it used
+        # to stay disconnected without saying why (only in the hidden log). Now it tries the next free
+        # ports; UPnP opens the one it gets, and the strip at the top says what happened.
+        bound_port = None
+        interface_gone = False
 
-        except OSError as error:
+        for port in range(wanted_port, min(wanted_port + self.SD_PORT_ATTEMPTS, 65536)):
+            try:
+                self._listen_socket.bind((ip_address, port))
+                self._listen_socket.listen(self.CONNECTION_BACKLOG_LENGTH)
+                bound_port = port
+                break
+
+            except OSError as error:
+                log.add(_("Cannot listen on port %(port)s. Ensure no other application uses it, or choose a "
+                          "different port. Error: %(error)s"), {"port": port, "error": error})
+
+                if port == wanted_port and getattr(error, "errno", None) not in self.SD_PORT_IN_USE_ERRORS:
+                    # Not «in use» (e.g. the address is gone): another port won't help
+                    self._set_server_timer(use_fixed_timeout=True)
+                    self._listen_port = None
+                    return False
+
+                # On Windows, a socket that failed to bind can't be bound again
+                self._listen_socket.close()
+                self._listen_socket = socket(AF_INET, SOCK_STREAM)
+                self._listen_socket.setblocking(False)
+
+                if sys.platform != "win32":
+                    self._listen_socket.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
+
+                if not self._bind_socket_interface(self._listen_socket):
+                    interface_gone = True
+                    break
+
+        if bound_port is None:
             self._set_server_timer(use_fixed_timeout=True)
-            log.add(_("Cannot listen on port %(port)s. Ensure no other application uses it, or choose a "
-                      "different port. Error: %(error)s"), {"port": self._listen_port, "error": error})
             self._listen_port = None
+
+            if not interface_gone:
+                # Every port tried is in use
+                events.emit_main_thread("sd-listen-port", wanted_port, None)
+
             return False
+
+        self._listen_port = port = bound_port
+        events.emit_main_thread("sd-listen-port", wanted_port, port)
 
         self._local_ip_address = ip_address
 

@@ -19,6 +19,7 @@ from gi.repository import Gtk
 
 import pynicotine
 
+from pynicotine import sdport
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdimportdialog import last_import_text
@@ -734,9 +735,10 @@ class SouldiggerSettings:
                 "autoclear_downloads"),
             ADVANCED,
             group(_("Folders")),
+            # D-614: empty = «.incomplete» inside the download folder; the row shows the real folder
             Row("folder", _("Folder for files being downloaded"),
                 _("When they finish, they're moved to the download folder automatically"), "transfers",
-                "incompletedir"),
+                "incompletedir", get=lambda: core.downloads.get_incomplete_download_folder()),
             Row("folder", _("Folder for files you're sent"),
                 _("Where the folders that others send you are saved"), "transfers", "uploaddir"),
             group(_("While downloading")),
@@ -869,7 +871,7 @@ class SouldiggerSettings:
         chat = [
             group(_("Away")),
             Row("choice", _("Set me as away automatically"),
-                _("If you don't use the computer for this long"), "server", "autoaway",
+                _("If you don't use the computer for this long, or as soon as you lock it"), "server", "autoaway",
                 options=[(0, _("Never"))] + [(value, _("After %s min") % value) for value in (5, 10, 15, 30, 60)]),
             Row("text", _("Automatic reply when you're away"), _("Empty: no reply"), "server", "autoreply",
                 placeholder=_("I'm not around right now, I'll answer you later")),
@@ -2461,7 +2463,7 @@ class SouldiggerSettings:
     def on_check_port(self):
 
         if core.port_checker is not None:
-            core.port_checker.check_status(_get_port())
+            core.port_checker.check_status(sdport.get_port())  # D-612: the port it really listens on
 
     @staticmethod
     def _get_last_backup_text():

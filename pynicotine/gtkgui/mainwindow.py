@@ -20,6 +20,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 
 import pynicotine
+from pynicotine import sdidle
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
@@ -78,6 +79,7 @@ class MainWindow(Window):
             sdkeyboard.install()
         self.auto_away = False
         self.away_timer_id = None
+        self.sd_idle_timer_id = None
         self.away_cooldown_time = 0
         self.gesture_click = None
         self.window_active_handler = None
@@ -1246,6 +1248,11 @@ class MainWindow(Window):
 
     def create_away_timer(self):
 
+        if sdidle.AVAILABLE:
+            # D-609: on Windows, the idle time of the whole computer decides (see _sd_check_idle)
+            self._sd_start_idle_check()
+            return
+
         if core.users.login_status != UserStatus.ONLINE:
             return
 
@@ -1256,6 +1263,34 @@ class MainWindow(Window):
 
     def remove_away_timer(self):
         events.cancel_scheduled(self.away_timer_id)
+
+    def _sd_start_idle_check(self):
+        """D-609: every 5 s, look at the idle time of the whole computer and whether Windows is locked.
+        Nicotine+ only counted clicks and keys inside this window, so from the tray you always went away."""
+
+        if self.sd_idle_timer_id is None:
+            self.sd_idle_timer_id = events.schedule(delay=5, callback=self._sd_check_idle, repeat=True)
+
+    def _sd_check_idle(self):
+
+        status = core.users.login_status
+
+        if status == UserStatus.OFFLINE:
+            return
+
+        action = sdidle.decide(
+            is_online=(status == UserStatus.ONLINE),
+            # «Away» chosen by hand (saved in the config) is never undone by the computer
+            is_auto_away=(self.auto_away and not config.sections["server"]["away"]),
+            away_minutes=config.sections["server"]["autoaway"],
+            idle_seconds=sdidle.get_idle_seconds(), locked=sdidle.is_session_locked()
+        )
+
+        if action == "away":
+            self.set_auto_away(True)
+
+        elif action == "back":
+            self.set_auto_away(False)
 
     def on_cancel_auto_away(self, *_args):
 

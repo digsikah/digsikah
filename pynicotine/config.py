@@ -192,7 +192,9 @@ class Config:
                 "private_chatrooms": False
             },
             "transfers": {
-                "incompletedir": os.path.join(data_home_env, "incomplete"),
+                # Souldigger (D-614): empty = a hidden «.incomplete» folder inside the download folder,
+                # on the same disk, so a finished file is only moved and never copied across disks
+                "incompletedir": "",
                 "downloaddir": download_folder_path,
                 "uploaddir": received_folder_path,
                 "usernamesubfolders": False,
@@ -792,6 +794,24 @@ class Config:
                 mode = "user_grouping"
 
             self.sections[section][option] = mode
+
+        # Souldigger (D-614): files being downloaded used to go to the data folder (disk C:). If it's still
+        # that one and nothing is half-downloaded there, they now go inside the download folder. With files
+        # there, it waits: they continue where they are, and it moves on at a later start
+        old_incomplete_folder = os.path.join("${NICOTINE_DATA_HOME}", "incomplete")
+
+        if self.sections["transfers"].get("incompletedir") == old_incomplete_folder:
+            old_folder_path = os.path.join(self.data_folder_path or "", "incomplete")
+
+            try:
+                with os.scandir(old_folder_path) as entries:
+                    has_files = any(entry.is_file() for entry in entries)
+
+            except OSError:
+                has_files = False
+
+            if not has_files:
+                self.sections["transfers"]["incompletedir"] = ""
 
         # Convert special download folder share to regular share
         if self.sections["transfers"].get("sharedownloaddir", False):

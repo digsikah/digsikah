@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import re
 import shutil
 import time
@@ -239,6 +240,9 @@ class Downloads(Transfers):
 
             if not os.path.isdir(incomplete_folder_path_encoded):
                 os.makedirs(incomplete_folder_path_encoded)
+
+                if not config.sections["transfers"]["incompletedir"]:
+                    self._hide_folder(incomplete_folder_path_encoded)
 
             incomplete_file_path = self.get_incomplete_download_file_path(username, virtual_path)
             transfer.file_handle = open(encode_path(incomplete_file_path), "ab+")  # pylint: disable=consider-using-with
@@ -996,8 +1000,38 @@ class Downloads(Transfers):
 
         return download_folder_path
 
+    INCOMPLETE_FOLDER_NAME = ".incomplete"
+
     def get_incomplete_download_folder(self):
-        return os.path.normpath(os.path.expandvars(config.sections["transfers"]["incompletedir"]))
+
+        folder_path = config.sections["transfers"]["incompletedir"]
+
+        if not folder_path:
+            # Souldigger (D-614): on the same disk as the downloads; a folder starting with a dot is
+            # never shared (share filter «.*\\») and it's hidden in the Explorer
+            download_folder_path = os.path.expandvars(config.sections["transfers"]["downloaddir"])
+            folder_path = os.path.join(download_folder_path, self.INCOMPLETE_FOLDER_NAME)
+
+        return os.path.normpath(os.path.expandvars(folder_path))
+
+    @staticmethod
+    def _hide_folder(folder_path_encoded):
+        """Souldigger (D-614): the «.incomplete» folder doesn't show in the Explorer (as Windows does with
+        its own hidden folders). Only on Windows; elsewhere the dot already hides it."""
+
+        if sys.platform != "win32":
+            return
+
+        try:
+            import ctypes  # pylint: disable=import-outside-toplevel
+
+            file_attribute_hidden = 0x2
+            path = folder_path_encoded.decode("utf-8") if isinstance(folder_path_encoded, bytes) \
+                else folder_path_encoded
+            ctypes.windll.kernel32.SetFileAttributesW(path, file_attribute_hidden)
+
+        except (ImportError, OSError, AttributeError, UnicodeDecodeError):
+            pass
 
     def get_basename_byte_limit(self, folder_path: str):
 
