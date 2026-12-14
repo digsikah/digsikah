@@ -904,6 +904,12 @@ class SouldiggerSettings:
                 _("Separated by commas. A message containing one of them is highlighted and notifies you, just "
                   "like when someone mentions you with @"), get=_get_watched_words, set=_set_watched_words,
                 placeholder="Stereolab, Broadcast"),
+            # D-656
+            Row("choice", _("Archive unanswered automatic messages"),
+                _("When the only thing in a conversation is your automatic message to someone who doesn't share, "
+                  "and they don't answer. It comes back if they write to you"), "souldigger",
+                "chat_auto_archive_days",
+                options=[(0, _("Never"))] + [(value, _("After %s days") % value) for value in (7, 30, 90)]),
             # D-320
             Row("choice", _("Show who joins and leaves rooms"),
                 _("The list on the right always says who's in the room"), "souldigger", "room_joins",

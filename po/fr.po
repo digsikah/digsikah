@@ -19600,3 +19600,55 @@ msgstr "Une seule ligne pour un morceau seul"
 #: souldigger D-650
 msgid "When only one song of a folder is in the list, it's shown in a single row instead of the folder with the song under it. Also in Uploads"
 msgstr "Quand un seul morceau d’un dossier est dans la liste, il s’affiche sur une seule ligne au lieu du dossier avec le morceau en dessous. Aussi dans Envois"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "After %s days"
+msgstr "Après %s jours"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Archive conversation"
+msgstr "Archiver la conversation"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Archive unanswered automatic messages"
+msgstr "Archiver les messages automatiques sans réponse"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Archived"
+msgstr "Archivées"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to your conversations"
+msgstr "Revenir à vos conversations"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Conversations you archived. One comes back by itself when that person writes to you"
+msgstr "Conversations que vous avez archivées. Une conversation revient d'elle-même quand cette personne vous écrit"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "In messages"
+msgstr "Dans les messages"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No archived conversation with that name."
+msgstr "Aucune conversation archivée avec ce nom."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No archived conversations."
+msgstr "Aucune conversation archivée."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pin to top"
+msgstr "Épingler en haut"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pinned"
+msgstr "Épinglées"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Unpin"
+msgstr "Désépingler"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
+msgstr "Quand une conversation ne contient que votre message automatique à quelqu'un qui ne partage rien, et qu'il ne répond pas. Elle revient s'il vous écrit"

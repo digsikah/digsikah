@@ -30,6 +30,7 @@ from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.logfacility import log
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 
@@ -64,6 +65,11 @@ class ChatSidebar:
         self._summaries = {"private": "", "chatrooms": ""}
         self._requests_expanded = False
         self._request_names = set()
+        self._archive_view = False     # D-656: the list shows the archived conversations
+        self._found_text = None        # D-656: what the search found inside the conversations, for this text
+        self._found = []
+        self._text_search_timer_id = None
+        self._auto_archive_checked = 0
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         add_css_class(self.widget, "sd-chat-sidebar")
@@ -72,6 +78,7 @@ class ChatSidebar:
         actions = Gio.SimpleActionGroup()
         for action_name, callback in (("leave-room", self.on_leave_room_action),
                                       ("close-chat", self.on_close_chat_action),
+                                      ("toggle-pin", self.on_toggle_pin_action),
                                       ("toggle-mute", self.on_toggle_mute_action)):
             action = Gio.SimpleAction(name=action_name, parameter_type=GLib.VariantType("s"))
             action.connect("activate", callback)
@@ -97,13 +104,8 @@ class ChatSidebar:
         titles.append(self.summary_label)
         title_row.append(titles)
 
-        # D-496: «Closed conversations», not «History»: Souldigger has one History, the avatar's
-        self.history_button = Gtk.Button(icon_name="sd-history-symbolic", valign=Gtk.Align.CENTER, visible=True,
-                                         action_name="app.chat-history",
-                                         tooltip_text=_("Open a conversation you closed"))
-        add_css_class(self.history_button, "flat")
-        add_css_class(self.history_button, "sd-icon-button")
-        title_row.append(self.history_button)
+        # D-656 (replaces the button of D-496): the conversations you archived are in the row «Archived» at the
+        # end of the list, not behind a clock
 
         # D-416 (U-12): ✎ «New message», next to the title on the Messages side
         self.new_message_button = Gtk.Button(icon_name="sd-edit-symbolic", valign=Gtk.Align.CENTER,
@@ -365,8 +367,11 @@ class ChatSidebar:
         self.search_entry.set_placeholder_text(_("Search or start a conversation") if page_id == "private" else _("Search rooms"))
         is_private = (page_id == "private")
 
-        for widget in (self.new_message_button, self.history_button, self.filter_row):
+        for widget in (self.new_message_button, self.filter_row):
             widget.set_visible(is_private)
+
+        if not is_private and self._archive_view:
+            self._archive_view = False
 
         # D-520: the inbox is wider than the list of rooms (it shows who wrote and what). D-562 (1): no big
         # «Messages» title, the selector above already says it; «3 conversations» stays
@@ -851,8 +856,12 @@ class ChatSidebar:
         num_unread_users = 0
         num_conversations = 0
         list_filter = self.list_filter
+        pinned_chats = config.sections["souldigger"]["pinned_chats"]
         users = []
         requests = []
+        open_names = set(window.privatechat.pages)
+        self._auto_archive()
+
         for username, page in window.privatechat.pages.items():
             if core.privatechat.is_chat_request(username):
                 # D-319: in their own row, in grey, without counts
@@ -873,8 +882,9 @@ class ChatSidebar:
 
             users.append(("user", username, unread, page))
 
-        # D-520: as an inbox, the conversations that wait for you first, and then the newest on top
-        users.sort(key=lambda item: (not item[2], -self._get_last_moment(item[3])))
+        # D-656 (replaces the order «unread first» of D-520): Pinned on top, then every conversation by its last
+        # message, the newest first; the unread ones stand out in bold with their number, in their place
+        users.sort(key=lambda item: (item[1] not in pinned_chats, -self._get_last_moment(item[3])))
 
         if requests:
             users.insert(0, ("requests", "", len(requests), None))
@@ -882,21 +892,52 @@ class ChatSidebar:
             if self._requests_expanded:
                 users[1:1] = requests
 
+        archived = self._get_archived(open_names)
+
+        if self._archive_view:
+            # D-656: the archived conversations, newest first; one opens and comes back to the list
+            users = [("archive-back", "", len(archived), None)] + [
+                ("archived", name, value, None) for name, value in archived
+                if not filter_text or filter_text in name.lower()]
+            requests = []
+
+        elif filter_text:
+            # Looking for someone: the archived ones with that name show too, under their own title
+            users += [("archived", name, value, None) for name, value in archived if filter_text in name.lower()]
+
+            if self._found_text == filter_text:
+                # D-656: and the messages that say it, in every conversation (also the archived ones)
+                users += [("found", name, value, None) for name, value in self._found]
+
+        elif archived and list_filter == "all":
+            users.append(("archived-row", "", len(archived), None))
+
         self._fill(self.rooms_list, ("room",), rooms, current)
-        self._fill(self.private_list, ("user", "requests"), users, current)
+        self._fill(self.private_list, ("user", "requests", "archived-row", "archive-back", "archived", "found"),
+                   users, current)
         self._request_names = {name for _kind, name, _value, _page in requests}
         request_names = {name for _kind, name, _value, _page in requests}
 
         groups = set()
 
-        for kind, name, unread, _page in users:
+        for kind, name, _unread, _page in users:
             row = self._rows[(kind, name)][0]
-            row.sd_group = None if kind == "requests" or name in request_names else (
-                "unread" if unread else "read")
+
+            if kind == "archived":
+                row.sd_group = "archived" if not self._archive_view else None
+            elif kind == "found":
+                row.sd_group = "found"
+            elif kind != "user" or name in request_names:
+                row.sd_group = None
+            else:
+                row.sd_group = "pinned" if name in pinned_chats else "other"
+
             groups.add(row.sd_group)
 
-        # D-562: «Unread» and «Read» only when there are both; one group alone needs no title
-        self._show_group_headers = {"unread", "read"} <= groups
+        # D-656: «Pinned» and «Conversations» only when something is pinned; «Archived» over the archived ones
+        # found by name
+        self._show_group_headers = "pinned" in groups
+        self._show_archived_header = "archived" in groups or "found" in groups
 
         self.private_list.invalidate_headers()
         self.room_tabs.update(rooms, current)
@@ -916,7 +957,10 @@ class ChatSidebar:
         count_label.set_text(humanize(num_unread_users))
         count_label.set_visible(bool(num_unread_users))
 
-        if users:
+        if self._archive_view:
+            hint = "" if len(users) > 1 else (_("No archived conversation with that name.") if filter_text
+                                               else _("No archived conversations."))
+        elif users:
             hint = ""
         elif filter_text:
             hint = _("No conversation with that name. Press Enter to write to “%s”.") % (
@@ -954,9 +998,17 @@ class ChatSidebar:
         self.summary_label.set_visible(bool(text))
 
     def _private_list_header(self, row, before):
-        """«Unread» and «Read» above each group of the inbox (D-520, D-562)."""
+        """«Pinned» and «Conversations» (D-656, replace «Unread» and «Already read» of D-520/D-562), and
+        «Archived» over the archived conversations found by name."""
 
-        group = getattr(row, "sd_group", None) if getattr(self, "_show_group_headers", False) else None
+        group = getattr(row, "sd_group", None)
+
+        if group in {"pinned", "other"} and not getattr(self, "_show_group_headers", False):
+            group = None
+
+        if group in {"archived", "found"} and not getattr(self, "_show_archived_header", False):
+            group = None
+
         before_group = getattr(before, "sd_group", None) if before is not None else None
 
         if group is None or group == before_group:
@@ -969,8 +1021,9 @@ class ChatSidebar:
         if header is not None and getattr(header, "sd_group", None) == group:
             return
 
-        # D-562: «Earlier» meant «already read», not a time: it showed above conversations of today
-        header = Gtk.Label(label=_("Unread") if group == "unread" else _("Already read"), xalign=0, visible=True)
+        label = {"pinned": _("Pinned"), "other": _("Conversations"), "archived": _("Archived"),
+                 "found": _("In messages")}[group]
+        header = Gtk.Label(label=label, xalign=0, visible=True)
         header.sd_group = group
         add_css_class(header, "sd-chat-group")
         row.set_header(header)
@@ -1005,6 +1058,20 @@ class ChatSidebar:
                 dot.set_from_icon_name("sd-chevron-down-symbolic" if self._requests_expanded
                                        else "sd-chevron-right-symbolic")
 
+            elif kind in {"archived-row", "archive-back"}:
+                count_label.set_text(humanize(value))
+                count_label.sd_shown = bool(value)
+
+            elif kind == "archived":
+                count_label.sd_shown = False
+                timestamp, message = value
+                self._set_preview(row, timestamp, message, name)
+
+            elif kind == "found":
+                count_label.sd_shown = False
+                moment, username, message = value
+                self._set_preview(row, moment, message, None, username=username)
+
             elif kind == "room":
                 num_users, (is_muted, is_unread, is_mentioned) = value
                 text = humanize(num_users) if num_users else ""
@@ -1022,6 +1089,7 @@ class ChatSidebar:
             else:
                 count_label.sd_shown = bool(value)
                 self._update_preview(row, page)
+                row.sd_pin_icon.set_visible(name in config.sections["souldigger"]["pinned_chats"])
 
                 if value:
                     add_css_class(row, "sd-unread")
@@ -1037,7 +1105,7 @@ class ChatSidebar:
 
             count_label.set_visible(count_label.sd_shown and not count_label.sd_hovered)
 
-            if kind == "user":
+            if kind in {"user", "archived", "found"}:
                 status = core.users.statuses.get(name, UserStatus.OFFLINE)
 
                 for css_class, css_status in (("sd-online", UserStatus.ONLINE), ("sd-absent", UserStatus.AWAY),
@@ -1058,6 +1126,24 @@ class ChatSidebar:
         row.sd_key = (kind, name)
         box = Gtk.Box(spacing=8, visible=True)
         row.set_child(box)
+
+        if kind in {"archived-row", "archive-back"}:
+            # D-656: «Archived · 4» at the end of the list opens them in its place; «← Archived» goes back
+            icon = Gtk.Image(icon_name="sd-fl-archive-symbolic" if kind == "archived-row" else "sd-arrow-left-symbolic",
+                             visible=True)
+            box.append(icon)
+            box.append(Gtk.Label(label=_("Archived"), xalign=0, hexpand=True, ellipsize=3, visible=True))
+            count_label = Gtk.Label(visible=True)
+            add_css_class(count_label, "sd-chat-count")
+            box.append(count_label)
+            add_css_class(row, "sd-muted")
+            add_css_class(row, "sd-archive-row")
+            row.set_tooltip_text(_("Conversations you archived. One comes back by itself when that person writes "
+                                   "to you") if kind == "archived-row" else _("Back to your conversations"))
+            count_label.sd_shown = True
+            count_label.sd_hovered = False
+            list_box.append(row)
+            return row, (count_label, icon)
 
         if kind == "requests":
             # «Message Requests · 3» (D-319): opens and closes the list of requests below it
@@ -1109,6 +1195,10 @@ class ChatSidebar:
             name_label = Gtk.Label(label=name, xalign=0, hexpand=True, ellipsize=3, visible=True)
             add_css_class(name_label, "sd-inbox-name")
             top.append(name_label)
+            # D-656: a pinned conversation says it beside the hour, as in WhatsApp
+            row.sd_pin_icon = Gtk.Image(icon_name="sd-fl-pin-symbolic", visible=False, tooltip_text=_("Pinned"))
+            add_css_class(row.sd_pin_icon, "sd-pin-icon")
+            top.append(row.sd_pin_icon)
             row.sd_time_label = Gtk.Label(visible=True)
             add_css_class(row.sd_time_label, "sd-inbox-time")
             add_css_class(row.sd_time_label, "sd-t2")
@@ -1132,21 +1222,28 @@ class ChatSidebar:
         add_css_class(close_button, "flat")
         add_css_class(close_button, "sd-row-close")
 
+        if kind in {"archived", "found"}:
+            # Already archived, or a message found: nothing to close
+            close_button.set_sensitive(False)
+
         if kind == "room":
             close_button.set_tooltip_text(_("Leave room"))
             close_button.set_action_name("sdchat.leave-room")
         else:
-            close_button.set_tooltip_text(_("Close conversation"))
+            # D-656: «Close» becomes «Archive»: it was the same thing (it comes back when they write)
+            close_button.set_icon_name("sd-fl-archive-symbolic")
+            close_button.set_tooltip_text(_("Archive conversation"))
             close_button.set_action_name("sdchat.close-chat")
 
         close_button.set_action_target_value(GLib.Variant("s", name))
         box.append(close_button)
 
         # The ✕ takes the place of the count while the pointer is over the row
-        motion = Gtk.EventControllerMotion()
-        motion.connect("enter", self.on_row_enter, count_label, close_button)
-        motion.connect("leave", self.on_row_leave, count_label, close_button)
-        row.add_controller(motion)
+        if kind not in {"archived", "found"}:
+            motion = Gtk.EventControllerMotion()
+            motion.connect("enter", self.on_row_enter, count_label, close_button)
+            motion.connect("leave", self.on_row_leave, count_label, close_button)
+            row.add_controller(motion)
 
         right_click = Gtk.GestureClick(button=3)
         right_click.connect("pressed", self.on_row_right_click, row)
@@ -1166,7 +1263,22 @@ class ChatSidebar:
             return
 
         moment, username, message, _message_type = last_message
-        message = " ".join(message.replace(AUTOMATIC_MESSAGE_PREFIX, "").split())
+        ChatSidebar._set_preview(row, moment, message, None, username=username)
+
+    @staticmethod
+    def _set_preview(row, moment, message, name, username=None):
+        """The preview of a row; for an archived one (D-656), from the line of its log
+        («2026-12-14 20:38:01 [name] text»)."""
+
+        if name is not None and message:
+            start = message.find(" [")
+            end = message.find("] ", start + 2) if start >= 0 else -1
+
+            if start >= 0 and end > start:
+                username = message[start + 2:end]
+                message = message[end + 2:]
+
+        message = " ".join((message or "").replace(AUTOMATIC_MESSAGE_PREFIX, "").split())
 
         if message.startswith("> "):
             # A reply: the answer, not the quote
@@ -1205,6 +1317,10 @@ class ChatSidebar:
 
         gesture.set_state(Gtk.EventSequenceState.CLAIMED)
         kind, name = row.sd_key
+
+        if kind not in {"room", "user", "archived", "found"}:
+            return
+
         if kind == "room":
             menu = create_room_menu(name)
         else:
@@ -1219,11 +1335,18 @@ class ChatSidebar:
 
             menu = Gio.Menu()
             menu.append_section(None, self.person_menu.model)
-            close_section = Gio.Menu()
-            item = Gio.MenuItem.new(_("Close conversation"), None)
-            item.set_action_and_target_value("sdchat.close-chat", GLib.Variant("s", name))
-            close_section.append_item(item)
-            menu.append_section(None, close_section)
+
+            if kind == "user":
+                # D-656: Pin to top and Archive, as in WhatsApp
+                close_section = Gio.Menu()
+                is_pinned = name in config.sections["souldigger"]["pinned_chats"]
+                item = Gio.MenuItem.new(_("Unpin") if is_pinned else _("Pin to top"), None)
+                item.set_action_and_target_value("sdchat.toggle-pin", GLib.Variant("s", name))
+                close_section.append_item(item)
+                item = Gio.MenuItem.new(_("Archive conversation"), None)
+                item.set_action_and_target_value("sdchat.close-chat", GLib.Variant("s", name))
+                close_section.append_item(item)
+                menu.append_section(None, close_section)
 
         popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=False, halign=Gtk.Align.START)
         popover.set_parent(row)
@@ -1243,7 +1366,90 @@ class ChatSidebar:
 
     @staticmethod
     def on_close_chat_action(_action, parameter):
-        core.privatechat.remove_user(parameter.get_string())
+        """D-656: archive a conversation (it was «Close»: the same thing). It's not deleted: it's under
+        «Archived», and comes back by itself when that person writes to you."""
+
+        username = parameter.get_string()
+        pinned_chats = config.sections["souldigger"]["pinned_chats"]
+
+        if username in pinned_chats:
+            pinned_chats.remove(username)
+
+        core.privatechat.remove_user(username)
+
+    def on_toggle_pin_action(self, _action, parameter):
+        """D-656: pinned conversations stay on top, in the order you pinned them is not kept: by last message."""
+
+        username = parameter.get_string()
+        pinned_chats = config.sections["souldigger"]["pinned_chats"]
+
+        if username in pinned_chats:
+            pinned_chats.remove(username)
+        else:
+            pinned_chats.append(username)
+
+        config.write_configuration()
+        self.refresh()
+
+    def _get_archived(self, open_names):
+        """D-656: the conversations with a saved log that aren't in the list: [(name, (time, last line))],
+        newest first. They come from the same place as the old «Closed conversations» window."""
+
+        chat_history = getattr(self.window.application, "chat_history", None)
+        list_view = getattr(chat_history, "list_view", None)
+
+        if list_view is None:
+            return []
+
+        archived = []
+
+        for username, iterator in list_view.iterators.items():
+            if username in open_names:
+                continue
+
+            message = list_view.get_row_value(iterator, "latest_message")
+            timestamp = list_view.get_row_value(iterator, "timestamp_data")
+            archived.append((username, (timestamp, message)))
+
+        archived.sort(key=lambda item: -(item[1][0] or 0))
+        return archived
+
+    def _auto_archive(self):
+        """D-656: a conversation where there's only your automatic message to someone who doesn't share
+        (D-042), and no answer for «chat_auto_archive_days» days, archives itself. Checked every 10 minutes."""
+
+        now = time.time()
+
+        if now - self._auto_archive_checked < 600:
+            return
+
+        self._auto_archive_checked = now
+        days = config.sections["souldigger"]["chat_auto_archive_days"]
+
+        if not days or core.users.login_username is None:
+            return
+
+        messaged_leechers = config.sections["souldigger"]["messaged_leechers"]
+        pinned_chats = config.sections["souldigger"]["pinned_chats"]
+        login_username = core.users.login_username
+
+        for username, page in list(self.window.privatechat.pages.items()):
+            if username not in messaged_leechers or username in pinned_chats:
+                continue
+
+            if page.container in self.window.privatechat.unread_pages:
+                continue
+
+            entries = [entry for entry in getattr(page.chat_view, "entries", ()) if entry[0] == "message"]
+
+            if not entries or any(entry[2] != login_username for entry in entries):
+                # They answered (or something else is there): it stays
+                continue
+
+            last_moment = self._get_last_moment(page)
+
+            if last_moment and now - last_moment > days * 86400:
+                core.privatechat.remove_user(username)
 
     def on_toggle_mute_action(self, _action, parameter):
         """D-316: you stay in a muted room, but it only tells you when someone writes your name."""
@@ -1272,6 +1478,18 @@ class ChatSidebar:
             self.refresh()
             return
 
+        if kind in {"archived-row", "archive-back"}:
+            self._archive_view = (kind == "archived-row")
+            self.filter_row.set_visible(not self._archive_view)
+            self.search_entry.set_text("")
+            self.refresh()
+            return
+
+        if kind == "archived" and self._archive_view:
+            # Opening one brings it back to your conversations
+            self._archive_view = False
+            self.filter_row.set_visible(True)
+
         if kind == "room":
             core.chatrooms.show_room(name)
         else:
@@ -1286,6 +1504,46 @@ class ChatSidebar:
         self._filter_text = entry.get_text().strip().lower()
         self.refresh()
         self._update_directory_state()
+
+        if self._text_search_timer_id is not None:
+            GLib.source_remove(self._text_search_timer_id)
+            self._text_search_timer_id = None
+
+        if len(self._filter_text) >= 3 and self.side_stack.get_visible_child_name() != "chatrooms":
+            # D-656: inside the messages too, once you stop typing for a moment
+            self._text_search_timer_id = GLib.timeout_add(350, self._search_messages)
+
+    MAX_FOUND = 20
+    SEARCH_LINES = 5000
+
+    def _search_messages(self):
+        """D-656: the newest message that says the text, in each conversation with a saved log (also the archived
+        ones), newest first; at most MAX_FOUND conversations and the last SEARCH_LINES lines of each."""
+
+        self._text_search_timer_id = None
+        text = self._filter_text
+        login_username = config.sections["server"]["login"]
+        chat_history = getattr(self.window.application, "chat_history", None)
+        list_view = getattr(chat_history, "list_view", None)
+        names = set(list_view.iterators) if list_view is not None else set()
+        names.update(self.window.privatechat.pages)
+        found = []
+
+        for username in names:
+            lines = log.read_log(log.private_chat_folder_path, username, self.SEARCH_LINES) or []
+
+            for timestamp_string, line_username, message, _message_type in ChatView.decode_log_lines(
+                    reversed(lines), login_username=login_username):
+                if message and text in message.lower():
+                    moment = ChatView._sd_get_time(None, timestamp_string)  # pylint: disable=protected-access
+                    found.append((username, (moment, line_username, message)))
+                    break
+
+        found.sort(key=lambda item: -(item[1][0] or 0))
+        self._found = found[:self.MAX_FOUND]
+        self._found_text = text
+        self.refresh()
+        return False
 
     def on_search_activate(self, entry):
         """Opens a conversation, or enters a room, with the name in the field."""
