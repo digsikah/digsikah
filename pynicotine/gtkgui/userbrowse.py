@@ -1417,9 +1417,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
     def rebuild_model(self):
 
         self.clear_model()
-        browsed_user = core.userbrowse.users[self.username]
+        browsed_user = core.userbrowse.users.get(self.username)
 
-        if browsed_user.num_folders is None or browsed_user.shared_size is None:
+        if browsed_user is None or browsed_user.num_folders is None or browsed_user.shared_size is None:
             return
 
         if self.sd_layout:
@@ -1550,6 +1550,12 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.file_list_view.grab_focus()
 
     def shared_file_list(self, msg):
+
+        if self.username not in core.userbrowse.users:
+            # D-601: a list asked for in the background (Discover, the news of people you follow, the minimum to
+            # download) while only their profile is open: this page didn't ask for it. It closed the program
+            # (PC, 13-12 20:29)
+            return
 
         is_empty = (not msg.public_folders and not msg.private_folders)
         self.local_permission_level = msg.permission_level
@@ -2631,7 +2637,11 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
     def on_download_files(self, *_args, download_folder_path=None, include_folders=True):
 
         folder_path = self.active_folder_path
-        browsed_user = core.userbrowse.users[self.username]
+        browsed_user = core.userbrowse.users.get(self.username)
+
+        if browsed_user is None:
+            return
+
         selected_folders = self._get_selected_sd_folders() if include_folders else []
 
         if selected_folders:
