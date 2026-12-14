@@ -17841,3 +17841,65 @@ msgstr "Crea un grup…"
 #, python-format
 msgid "for %s"
 msgstr "per a %s"
+
+#: souldigger
+#, python-format
+msgid "According to their list saved %s"
+msgstr "Segons la seva llista desada %s"
+
+#: souldigger
+msgid "You might want to follow"
+msgstr "Potser vols seguir"
+
+#: souldigger
+msgid "Users you downloaded music from and don't follow yet"
+msgstr "Usuaris de qui has baixat música i que encara no segueixes"
+
+#: souldigger
+msgid "New people with your tastes, in Discover"
+msgstr "Gent nova amb els teus gustos, a Descobreix"
+
+#: souldigger
+msgid "Add them to the users you follow"
+msgstr "Afegeix-lo als usuaris que segueixes"
+
+#: souldigger
+#, python-format
+msgid "You downloaded %(num)s folder from them"
+msgid_plural "You downloaded %(num)s folders from them"
+msgstr[0] "Li has baixat %(num)s carpeta"
+msgstr[1] "Li has baixat %(num)s carpetes"
+
+#: souldigger
+#, python-format
+msgid "You downloaded %(num)s file from them"
+msgid_plural "You downloaded %(num)s files from them"
+msgstr[0] "Li has baixat %(num)s fitxer"
+msgstr[1] "Li has baixat %(num)s fitxers"
+
+#: souldigger
+#, python-format
+msgid "They share %(num)s file"
+msgid_plural "They share %(num)s files"
+msgstr[0] "Comparteix %(num)s fitxer"
+msgstr[1] "Comparteix %(num)s fitxers"
+
+#: souldigger
+msgid "Add to your tastes"
+msgstr "Afegeix als teus gustos"
+
+#: souldigger
+msgid "Add 3 artists or genres and we'll find users with similar tastes. Some of the ones you share most:"
+msgstr "Afegeix 3 artistes o gèneres i et trobarem usuaris amb gustos semblants. Alguns dels que més comparteixes:"
+
+#: souldigger
+msgid "Add 3 artists or genres and we'll find users with similar tastes."
+msgstr "Afegeix 3 artistes o gèneres i et trobarem usuaris amb gustos semblants."
+
+#: souldigger
+msgid "They download music from you"
+msgstr "Et baixen música"
+
+#: souldigger
+msgid "Add some tastes to be able to look"
+msgstr "Afegeix algun gust per poder buscar"

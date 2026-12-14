@@ -2567,6 +2567,8 @@ image.sd-row-chevron { color: var(--sd-t3); -gtk-icon-size: 12px; }
 /* 13-12 (Transfers, 5): the «···» of a row shows when the pointer is over the row, right after the status, as
    the download button of Browse */
 columnview > listview > row:not(:hover):not(:selected) button.sd-row-more { opacity: 0; }
-/* D-548: hero search, the field big under the title of the start page of Search (44 px, text 15 px) */
-.sd-hero entry, .sd-hero > box > entry, box.sd-hero entry { min-height: 44px; font-size: 15px; }
+/* D-548: hero search, the field big under the title of the start page of Search (44 px, Body text of the ramp) */
+.sd-hero entry, .sd-hero > box > entry, box.sd-hero entry { min-height: 44px; font-size: var(--sd-fs-body); }
 .sd-hero button.sd-scope-button, .sd-hero menubutton > button { min-height: 44px; }
+/* D-550: Discover without tastes, the box that asks for a few (16 px inside, as the cards of the profile) */
+.sd-discover-call { padding: 14px 16px; }

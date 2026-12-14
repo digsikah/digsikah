@@ -18,17 +18,21 @@ from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine import sdbrowsecache
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets import clipboard
+from pynicotine.gtkgui.sdbell import time_ago
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
+from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
@@ -75,15 +79,16 @@ def unfollow(username):
 
 
 class _Column(Gtk.Widget):
-    """A column of the list that grows with the window. Its natural width is the same in every row (the
-    width asked for, or what its content can't do without), so the rows stay aligned when the room left
-    is shared between several columns (PC review V6: the columns ended halfway)."""
+    """A column of the list with the same width in every row and in the header, so they stay aligned (PC
+    review V6). D-549: the columns don't grow with the window any more; in a narrow one they give up width
+    down to what their content can't do without."""
 
     __gtype_name__ = "SouldiggerUsersColumn"
 
     def __init__(self, child, width):
 
-        super().__init__(hexpand=True, width_request=width)
+        super().__init__(hexpand=False)
+        self.width = width
         self.child = child
         child.set_parent(self)
 
@@ -92,7 +97,9 @@ class _Column(Gtk.Widget):
         minimum, natural, minimum_baseline, natural_baseline = self.child.measure(orientation, for_size)
 
         if orientation == Gtk.Orientation.HORIZONTAL:
-            return minimum, minimum, -1, -1
+            # The Windows scale, as width_request has (install_px_scaling)
+            width = int(self.width * get_ui_scale() + 0.5)
+            return min(minimum, width), width, -1, -1
 
         return minimum, natural, minimum_baseline, natural_baseline
 
@@ -153,11 +160,13 @@ class UsersView:
 
     VIEWS = ("following", "banned")
 
-    # Width of the columns after «Person», the same in the header and in every row (D-380)
-    # D-486: Person · They share · Relationship; what you downloaded from each other is in their profile
-    COLUMN_WIDTHS = (96, 220, 112)
+    # D-486: Person · They share · Relationship; what you downloaded from each other is in their profile.
+    # D-549 (an exception to D-519): usernames are short, so the columns go right after the name and the room
+    # left stays empty at the end, with the row's actions right after the last column
+    COLUMN_WIDTHS = (300, 110, 280)
     NARROW_HIDDEN_COLUMNS = (1,)
-    GROWING_COLUMNS = {0: 200, 2: 220}  # column: the width it starts from
+    SPARSE_MAXIMUM = 8      # D-549: under this many people followed, «You might want to follow» shows
+    SUGGESTIONS_MAXIMUM = 6
 
     def __init__(self, window):
 
@@ -174,6 +183,7 @@ class UsersView:
         self._group_names = {}      # username: [names of your groups they're in]
         self._access = {}           # username: (has access, expiry or None)
         self._news_counts = {}      # username: new folders in the last 30 days (D-381)
+        self._suggested = set()     # usernames in «You might want to follow» (D-549)
         self.is_compact = False     # window under 1008 px (D-401)
         self.number_columns = []
 
@@ -191,6 +201,7 @@ class UsersView:
         people_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         people_box.append(self._build_news_card())
         people_box.append(self._build_list_card())
+        people_box.append(self._build_suggestions_card())
         self.view_stack = Gtk.Stack(hexpand=True, vexpand=True)
         self.view_stack.add_named(people_box, "people")
         self.people_widget.append(self.view_stack)
@@ -380,7 +391,6 @@ class UsersView:
 
         # D-486: one field for the whole section, «Username» above the tabs: it filters this list while you
         # write, and Enter opens the person. Here only what's rarely used, in ···
-        toolbar.append(Gtk.Box(hexpand=True))
         more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER)
         add_css_class(more_button, "sd-icon-button")
         self.home_menu = PopupMenu(self.window.application)
@@ -524,17 +534,18 @@ class UsersView:
     # The list #
 
     def _put(self, row_box, index, widget):
-        """Column «index» of a row or of the header: the first one takes the room left."""
+        """Column «index» of a row or of the header. The last one (the row's actions) takes the room left."""
 
-        if index in self.GROWING_COLUMNS:
-            # The person and the relationship share the room left, so the list fills the whole width
-            widget.set_hexpand(True)
-            row_box.append(_Column(widget, self.GROWING_COLUMNS[index]))
+        if index >= len(self.COLUMN_WIDTHS):
+            column = Gtk.Box(hexpand=True)
+            widget.set_hexpand(False)
+            widget.set_halign(Gtk.Align.START)
+            column.append(widget)
+            row_box.append(column)
             return
 
-        column = Gtk.Box(width_request=self.COLUMN_WIDTHS[index - 1], hexpand=False)
         widget.set_hexpand(True)
-        column.append(widget)
+        column = _Column(widget, self.COLUMN_WIDTHS[index])
         row_box.append(column)
 
         if index in self.NARROW_HIDDEN_COLUMNS:
@@ -578,13 +589,172 @@ class UsersView:
         self.state_view = StateView("sd-users-symbolic")
         self.empty_box = self.state_view.widget
 
-        list_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
+        list_content = self.list_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
         list_content.append(self.list_box)
         list_content.append(self.empty_box)
 
-        scroll = Gtk.ScrolledWindow(child=list_content, hscrollbar_policy=Gtk.PolicyType.EXTERNAL, vexpand=True)
+        scroll = self.list_scroll = Gtk.ScrolledWindow(child=list_content, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
+                                                       vexpand=True)
         card.append(scroll)
+        self.list_card = card
         return card
+
+    # D-549: «You might want to follow», under a short list #
+
+    def _build_suggestions_card(self):
+        """Sparse state: when you follow few people, the list is as tall as what it has and, under it, the people
+        you downloaded from and don't follow yet, in tiles as «Find a room» (D-538). Only people you dealt
+        with: new people with your tastes, and who downloads from you, are in Discover."""
+
+        from pynicotine.gtkgui.sdchat import ROOM_TILE_WIDTH  # pylint: disable=import-outside-toplevel
+
+        self.suggestions_tile_width = ROOM_TILE_WIDTH
+
+        card = self.suggestions_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True,
+                                               visible=False)
+        add_css_class(card, "sd-card")
+        add_css_class(card, "sd-users-suggestions")
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        add_css_class(content, "sd-room-directory")
+
+        top = Gtk.Box(spacing=12)
+        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+        titles.append(_label(_("You might want to follow"), css_classes=("sd-body-strong",)))
+        titles.append(_label(_("Users you downloaded music from and don't follow yet"), css_classes=("sd-t2",)))
+        top.append(titles)
+
+        discover_content = Gtk.Box(spacing=8)
+        discover_content.append(Gtk.Label(label=_("New people with your tastes, in Discover")))
+        discover_content.append(Gtk.Image(icon_name="sd-chevron-right-symbolic"))
+        discover_button = Gtk.Button(child=discover_content, valign=Gtk.Align.CENTER)
+        add_css_class(discover_button, "flat")
+        discover_button.connect("clicked", lambda *_args: self.show_discover())
+        top.append(discover_button)
+        content.append(top)
+
+        self.suggestions_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True,
+                                           min_children_per_line=1, max_children_per_line=3, column_spacing=12,
+                                           row_spacing=12, valign=Gtk.Align.START)
+        content.append(self.suggestions_box)
+
+        card.append(Gtk.ScrolledWindow(child=content, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
+        return card
+
+    def _get_suggestions(self, following, database):
+
+        if database is None or self.view_id != "following" or len(following) >= self.SPARSE_MAXIMUM:
+            return []
+
+        own_username = core.users.login_username or config.sections["server"]["login"]
+        following = set(following)
+        banned = set(self._get_banned())
+        suggestions = []
+
+        for username, num_folders, num_files, last_at in database.get_download_sources():
+            if username in following or username in banned or username == own_username:
+                continue
+
+            suggestions.append((username, num_folders, num_files, last_at))
+
+            if len(suggestions) >= self.SUGGESTIONS_MAXIMUM:
+                break
+
+        return suggestions
+
+    def _suggestion_tile(self, username, num_folders, num_files, last_at):
+
+        status = self._get_status(username)
+        tile = Gtk.Box(spacing=12)
+        add_css_class(tile, "sd-room-resource")
+        tile.set_size_request(self.suggestions_tile_width, -1)
+
+        avatar = PersonAvatar(username, status=status).widget
+        avatar.set_valign(Gtk.Align.CENTER)
+        tile.append(avatar)
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+        name_row = Gtk.Box(spacing=6)
+        name_label = _label(username)
+        add_css_class(name_label, "sd-bubble-transfer-title")
+        name_row.append(name_label)
+
+        if status == UserStatus.AWAY:
+            name_row.append(_label(_("away"), css_classes=("sd-t2",)))
+
+        elif status == UserStatus.OFFLINE:
+            name_row.append(_label(_("offline"), css_classes=("sd-t2",)))
+
+        texts.append(name_row)
+
+        if num_folders > 1 or num_files == 1:
+            downloaded = ngettext("You downloaded %(num)s folder from them", "You downloaded %(num)s folders from them",
+                                  num_folders) % {"num": humanize(num_folders)}
+        else:
+            downloaded = ngettext("You downloaded %(num)s file from them", "You downloaded %(num)s files from them",
+                                  num_files) % {"num": humanize(num_files)}
+
+        if last_at:
+            downloaded = f"{downloaded} · {time_ago(last_at)}"
+
+        downloaded_label = _label(downloaded, css_classes=("sd-t2",))
+        downloaded_label.set_tooltip_text(downloaded)
+        texts.append(downloaded_label)
+
+        shared_files = self._get_num_files(username) or sdbrowsecache.get_saved_num_files(username)
+
+        if shared_files:
+            texts.append(_label(ngettext("They share %(num)s file", "They share %(num)s files", shared_files)
+                                % {"num": humanize(shared_files)}, css_classes=("sd-t2",)))
+
+        tile.append(texts)
+
+        button = with_icon(Gtk.Button(label=_("Follow"), valign=Gtk.Align.CENTER,
+                                      tooltip_text=_("Add them to the users you follow")), "sd-person-add-symbolic")
+        button.connect("clicked", self.on_follow, username)
+        tile.append(button)
+
+        # Their name and the rest of the tile open their profile, as a row of the list
+        click = Gtk.GestureClick()
+        click.connect("released", lambda *_args: self.on_suggestion_clicked(username))
+        name_label.add_controller(click)
+        return tile
+
+    def on_suggestion_clicked(self, username):
+        self.show_person(username)
+        self.show_person_profile(username)
+
+    def _refresh_suggestions(self, following, database, query):
+        """The list shrinks to what it has, with the tiles under it, only when there's someone to suggest."""
+
+        suggestions = [] if query else self._get_suggestions(following, database)
+        is_sparse = bool(suggestions)
+
+        child = self.suggestions_box.get_first_child()
+
+        while child is not None:
+            next_child = child.get_next_sibling()
+            self.suggestions_box.remove(child)
+            child = next_child
+
+        self._suggested = set()
+
+        for username, num_folders, num_files, last_at in suggestions:
+            core.users.watch_user(username, context="sdusers")
+            self.suggestions_box.append(self._suggestion_tile(username, num_folders, num_files, last_at))
+            self._suggested.add(username)
+
+            # Tiles aren't chosen as rows: only their button does something
+            flow_child = self.suggestions_box.get_last_child()
+            flow_child.set_focusable(False)
+            add_css_class(flow_child, "sd-room-tile-child")
+
+        self.suggestions_card.set_visible(is_sparse)
+        self.list_card.set_vexpand(not is_sparse)
+        self.list_scroll.set_vexpand(not is_sparse)
+        self.list_scroll.set_propagate_natural_height(is_sparse)
+        self.list_content.set_vexpand(not is_sparse)
+        self.empty_box.set_vexpand(not is_sparse)
 
     def on_view_toggled(self, button, view_id):
 
@@ -746,6 +916,7 @@ class UsersView:
 
         self._mark_selected_row()
         self._update_empty_state(bool(usernames), query)
+        self._refresh_suggestions(usernames, database, query)
 
     def _update_empty_state(self, has_people, query):
 
@@ -845,13 +1016,12 @@ class UsersView:
         row.sd_username = username
         content = Gtk.Box(spacing=12)
 
-        # Person: status dot, name, Souldigger mark, bell and «away»/«offline»
+        # Person: avatar with the status dot (D-549, as in the chat), name, Souldigger mark, bell and «away»/«offline»
         person_box = Gtk.Box(spacing=8)
         status = self._get_status(username)
-        dot = Gtk.Box(valign=Gtk.Align.CENTER)
-        add_css_class(dot, "sd-dot")
-        add_css_class(dot, {UserStatus.ONLINE: "sd-online", UserStatus.AWAY: "sd-absent"}.get(status, "sd-offline"))
-        person_box.append(dot)
+        avatar = PersonAvatar(username, size="small", status=status).widget
+        avatar.set_valign(Gtk.Align.CENTER)
+        person_box.append(avatar)
 
         name_label = _label(username)
         add_css_class(name_label, "sd-users-name")
@@ -896,8 +1066,19 @@ class UsersView:
         num_files = self._get_num_files(username)
         relationship, tooltip = self._relationship_text(username, database)
 
-        text = humanize(num_files) if num_files else "—"
-        self._put(content, 1, _label(text, css_classes=("numeric",) if text != "—" else ("dim-label",)))
+        if num_files:
+            files_label = _label(humanize(num_files), css_classes=("numeric",))
+        else:
+            # D-549: while they're away, the number of their saved list (30 days), in grey
+            saved_num_files = sdbrowsecache.get_saved_num_files(username)
+            files_label = _label(humanize(saved_num_files) if saved_num_files else "—", css_classes=("dim-label",))
+
+            if saved_num_files:
+                add_css_class(files_label, "numeric")
+                files_label.set_tooltip_text(_("According to their list saved %s")
+                                             % time_ago(sdbrowsecache.get_saved_time(username)))
+
+        self._put(content, 1, files_label)
 
         relationship_label = _label(relationship, css_classes=("dim-label",) if relationship == "—" else ())
         relationship_label.set_tooltip_text(tooltip or None)
@@ -997,7 +1178,7 @@ class UsersView:
 
     def on_user_status(self, msg):
 
-        if msg.username in self.rows or msg.username == self.selected_username:
+        if msg.username in self.rows or msg.username in self._suggested or msg.username == self.selected_username:
             self.queue_refresh()
 
     def on_user_country(self, username, _country_code):
@@ -1008,7 +1189,7 @@ class UsersView:
 
     def on_user_stats(self, msg):
 
-        if msg.username in self.rows or msg.username == self.selected_username:
+        if msg.username in self.rows or msg.username in self._suggested or msg.username == self.selected_username:
             self.queue_refresh()
 
     def on_user_info_response(self, msg):

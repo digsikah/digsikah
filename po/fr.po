@@ -18788,3 +18788,65 @@ msgstr "Créer un groupe…"
 #, python-format
 msgid "for %s"
 msgstr "pour %s"
+
+#: souldigger
+#, python-format
+msgid "According to their list saved %s"
+msgstr "D'après sa liste enregistrée %s"
+
+#: souldigger
+msgid "You might want to follow"
+msgstr "Vous aimeriez peut-être suivre"
+
+#: souldigger
+msgid "Users you downloaded music from and don't follow yet"
+msgstr "Des utilisateurs dont vous avez téléchargé de la musique et que vous ne suivez pas encore"
+
+#: souldigger
+msgid "New people with your tastes, in Discover"
+msgstr "De nouvelles personnes qui ont vos goûts, dans Découvrir"
+
+#: souldigger
+msgid "Add them to the users you follow"
+msgstr "L'ajouter aux utilisateurs que vous suivez"
+
+#: souldigger
+#, python-format
+msgid "You downloaded %(num)s folder from them"
+msgid_plural "You downloaded %(num)s folders from them"
+msgstr[0] "Vous lui avez téléchargé %(num)s dossier"
+msgstr[1] "Vous lui avez téléchargé %(num)s dossiers"
+
+#: souldigger
+#, python-format
+msgid "You downloaded %(num)s file from them"
+msgid_plural "You downloaded %(num)s files from them"
+msgstr[0] "Vous lui avez téléchargé %(num)s fichier"
+msgstr[1] "Vous lui avez téléchargé %(num)s fichiers"
+
+#: souldigger
+#, python-format
+msgid "They share %(num)s file"
+msgid_plural "They share %(num)s files"
+msgstr[0] "Partage %(num)s fichier"
+msgstr[1] "Partage %(num)s fichiers"
+
+#: souldigger
+msgid "Add to your tastes"
+msgstr "Ajouter à vos goûts"
+
+#: souldigger
+msgid "Add 3 artists or genres and we'll find users with similar tastes. Some of the ones you share most:"
+msgstr "Ajoutez 3 artistes ou genres et nous vous trouverons des utilisateurs aux goûts proches. Quelques-uns de ceux que vous partagez le plus :"
+
+#: souldigger
+msgid "Add 3 artists or genres and we'll find users with similar tastes."
+msgstr "Ajoutez 3 artistes ou genres et nous vous trouverons des utilisateurs aux goûts proches."
+
+#: souldigger
+msgid "They download music from you"
+msgstr "Ils téléchargent votre musique"
+
+#: souldigger
+msgid "Add some tastes to be able to look"
+msgstr "Ajoutez quelques goûts pour pouvoir chercher"

@@ -89,6 +89,7 @@ class UserBrowses(IconNotebook):
         self.sd_home_page = None
         self.sd_tab_bar_holder = None
         self.sd_selector_holder = None
+        self.sd_after_field_holder = None
 
         if SOULDIGGER_THEME_ENABLED and GTK_API_VERSION >= 4:
             self._sd_arrange_toolbar()
@@ -290,6 +291,14 @@ class UserBrowses(IconNotebook):
         self.sd_selector_holder = Gtk.Box(valign=Gtk.Align.CENTER)
         toolbar_box.prepend(self.sd_selector_holder)
 
+        # D-549: the ··· of «Your users» goes right beside the field it belongs with, not alone at the far end
+        self.sd_after_field_holder = Gtk.Box(valign=Gtk.Align.CENTER, margin_start=4)
+        toolbar_box.insert_child_after(self.sd_after_field_holder, window.userbrowse_title)
+
+        # D-549: «Your users» alone is not a tab, as «New search ×» in Search
+        self.widget.connect("page-added", self._sd_update_home_tab)
+        self.widget.connect("page-removed", self._sd_update_home_tab)
+
         # D-401: in a narrow window, what doesn't fit is cut at the end instead of widening the window
         toolbar_parent = toolbar_box.get_parent()
         toolbar_parent.remove(toolbar_box)
@@ -325,7 +334,23 @@ class UserBrowses(IconNotebook):
                     break
 
         self._sd_put_in_holder(self.sd_selector_holder, selector)
-        self._sd_put_in_holder(holder, bar)
+
+        if page_container is not None and page_container is self.sd_home_page:
+            self._sd_put_in_holder(holder, None)
+            self._sd_put_in_holder(self.sd_after_field_holder, bar)
+        else:
+            self._sd_put_in_holder(self.sd_after_field_holder, None)
+            self._sd_put_in_holder(holder, bar)
+
+    def _sd_update_home_tab(self, *_args):
+
+        if self.sd_home_page is None:
+            return
+
+        tab_widget = self.tab_labels[self.sd_home_page].container.get_parent()
+
+        if tab_widget is not None:
+            tab_widget.set_visible(self.widget.get_n_pages() > 1)
 
     @staticmethod
     def _sd_put_in_holder(holder, widget):
@@ -364,6 +389,7 @@ class UserBrowses(IconNotebook):
         self.tab_labels[page].set_close_button_visibility(False)
         self.sd_home_page = page
         self.set_current_page(page)
+        self._sd_update_home_tab()
         GLib.idle_add(self._sd_show_tab_bar)  # «Your users» is ready once Users has been built
 
     def sd_show_home(self):

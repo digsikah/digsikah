@@ -22,6 +22,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -205,7 +206,7 @@ class DiscoverPage:
         self.refresh_button.connect("clicked", self.on_refresh)
         self.add_row.append(self.refresh_button)
 
-        tastes_row = Gtk.Box(spacing=8)
+        tastes_row = self.tastes_row = Gtk.Box(spacing=8)
         tastes_label = Gtk.Label(label=_("Your tastes:"), valign=Gtk.Align.START, margin_top=4, margin_end=4,
                                  tooltip_text=_("Your Soulseek “Likes”. At first, they're the artists you share "
                                                 "most; add or remove whatever you want."))
@@ -215,9 +216,68 @@ class DiscoverPage:
         self.likes_box = _create_wrap_box()
         tastes_row.append(self.likes_box)
         rows.append(tastes_row)
+        rows.append(self._create_call_to_action())
 
         self.content.append(rows)
         self._update_likes()
+
+    def _create_call_to_action(self):
+        """D-550: without tastes, Soulseek finds nobody like you: a box asks for a few, with the artists you
+        share most as chips one click away. It goes away once you have tastes."""
+
+        card = self.call_to_action = Gtk.Box(spacing=16, visible=False)
+        add_css_class(card, "sd-card")
+        add_css_class(card, "sd-discover-call")
+
+        icon = Gtk.Image(icon_name="sd-heart-symbolic", pixel_size=24, valign=Gtk.Align.START)
+        add_css_class(icon, "accent")
+        card.append(icon)
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, hexpand=True)
+        title = Gtk.Label(label=_("Tell us what you like"), xalign=0)
+        add_css_class(title, "sd-body-strong")
+        texts.append(title)
+        self.call_to_action_text = Gtk.Label(xalign=0, wrap=True)
+        add_css_class(self.call_to_action_text, "sd-t2")
+        texts.append(self.call_to_action_text)
+        self.call_to_action_chips = _create_wrap_box()
+        self.call_to_action_chips.set_margin_top(4)
+        texts.append(self.call_to_action_chips)
+        card.append(texts)
+        return card
+
+    def _update_call_to_action(self, *_args):
+
+        has_likes = bool(config.sections["interests"]["likes"])
+        self.call_to_action.set_visible(not has_likes)
+
+        if has_likes:
+            return
+
+        from pynicotine.gtkgui.sdprofile import get_own_top_artists  # pylint: disable=import-outside-toplevel
+
+        while (child := self.call_to_action_chips.get_first_child()) is not None:
+            self.call_to_action_chips.remove(child)
+
+        # When the tags are still being read, this runs again when they are
+        artists = [artist for artist, _count in get_own_top_artists(SEEDED_LIKES, self._update_call_to_action)]
+
+        for artist in artists[:6]:
+            button = with_icon(Gtk.Button(label=artist, tooltip_text=_("Add to your tastes")), "sd-add-symbolic")
+            add_css_class(button, "sd-chip")
+            button.connect("clicked", self.on_call_to_action_chip, artist)
+            self.call_to_action_chips.append(button)
+
+        self.call_to_action_chips.set_visible(bool(artists))
+        self.call_to_action_text.set_text(
+            _("Add 3 artists or genres and we'll find users with similar tastes. Some of the ones you share most:")
+            if artists else _("Add 3 artists or genres and we'll find users with similar tastes."))
+
+    def on_call_to_action_chip(self, button, artist):
+
+        button.set_sensitive(False)
+        self.add_like(artist)
+        self.on_refresh()
 
     def _create_body(self):
 
@@ -227,10 +287,19 @@ class DiscoverPage:
         # Left: similar people
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=340, hexpand=False)
         add_css_class(left, "sd-card")
-        title = Gtk.Label(label=_("People with similar tastes"), xalign=0, margin_start=12, margin_end=12,
-                          margin_top=12, margin_bottom=8)
-        add_css_class(title, "sd-profile-card-title")
-        left.append(title)
+        # D-550: the title says what the list really has; the long explanation goes to an ⓘ beside it
+        title_row = Gtk.Box(spacing=6, margin_start=12, margin_end=12, margin_top=12, margin_bottom=8)
+        self.people_title = Gtk.Label(label=_("People with similar tastes"), xalign=0)
+        add_css_class(self.people_title, "sd-profile-card-title")
+        title_row.append(self.people_title)
+        info = Gtk.Image(
+            icon_name="sd-info-symbolic", valign=Gtk.Align.CENTER,
+            tooltip_text=_("You don't need to follow anyone: click someone to see what they have. When you pick "
+                           "someone, we ask for their list and compare it with yours, just like when you browse "
+                           "their folders."))
+        add_css_class(info, "dim-label")
+        title_row.append(info)
+        left.append(title_row)
 
         self.people_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         add_css_class(self.people_list, "sd-discover-people")
@@ -239,15 +308,6 @@ class DiscoverPage:
         self.people_list.set_placeholder(self.people_empty)
         scrolled = Gtk.ScrolledWindow(child=self.people_list, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         left.append(scrolled)
-
-        note = Gtk.Label(
-            label=_("You don't need to follow anyone: click someone to see what they have. When you pick someone, we "
-                    "ask for their list and compare it with yours, just like when you browse their folders."),
-            wrap=True, max_width_chars=40, xalign=0, margin_start=12, margin_end=12, margin_top=8,
-            margin_bottom=12)
-        add_css_class(note, "sd-t2")
-        left.append(Gtk.Separator())
-        left.append(note)
         body.append(left)
 
         # Right: the chosen person
@@ -357,6 +417,17 @@ class DiscoverPage:
                 if key != artist and key in config.sections["interests"]["likes"]:
                     names[key] = " ".join(artist.split())
 
+        # D-550: no «Your tastes:» row with nothing in it, and nothing to look for again without tastes
+        has_likes = bool(config.sections["interests"]["likes"])
+        self.tastes_row.set_visible(has_likes)
+        self.refresh_button.set_sensitive(has_likes)
+        self.refresh_button.set_tooltip_text(
+            _("Ask Soulseek again for people with your tastes") if has_likes
+            else _("Add some tastes to be able to look"))
+
+        if hasattr(self, "call_to_action"):
+            self._update_call_to_action()
+
         for item in config.sections["interests"]["likes"]:
             chip = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
             add_css_class(chip, "sd-chip")
@@ -449,6 +520,11 @@ class DiscoverPage:
             self.on_refresh()
 
         self._update_people_empty()
+
+        first_row = self.people_list.get_row_at_index(0)
+
+        if self.selected_username is None and first_row is not None:
+            self.people_list.select_row(first_row)
 
     def on_server_login(self, msg):
 
@@ -684,6 +760,15 @@ class DiscoverPage:
         people = sorted(self.similar_users, key=lambda user: (
             -len(self.comparisons.get(user[0], {}).get("common_artists", ())), -user[1]))
 
+        # D-550: without tastes, the list only has who downloads from you: the title says so, and the same
+        # accent badge on every row says nothing
+        only_downloaders = bool(people) and all(
+            username in self.downloaders and not self.artist_matches.get(username)
+            and not self.comparisons.get(username, {}).get("common_artists")
+            and username not in self._item_counts for username, _rating in people)
+        self.people_title.set_text(_("They download music from you") if only_downloaders
+                                    else _("People with similar tastes"))
+
         for username, _rating in people:
             row = Gtk.ListBoxRow()
             row.sd_username = username
@@ -726,12 +811,22 @@ class DiscoverPage:
                 badge.set_text(_("By “Likes”"))
                 reason = _("Likes some of the same things as you")
 
+            badge.set_visible(not only_downloaders)
             top.append(badge)
             box.append(top)
             reason_label = Gtk.Label(label=reason, xalign=0, ellipsize=Pango.EllipsizeMode.END)
             add_css_class(reason_label, "sd-t2")
             box.append(reason_label)
-            row.set_child(box)
+
+            # D-550: the avatar of the chat, with their status when we know it
+            box.set_margin_start(0)
+            box.set_hexpand(True)
+            row_content = Gtk.Box(spacing=10, margin_start=12)
+            avatar = PersonAvatar(username, size="small", status=core.users.statuses.get(username)).widget
+            avatar.set_valign(Gtk.Align.CENTER)
+            row_content.append(avatar)
+            row_content.append(box)
+            row.set_child(row_content)
             self.people_list.append(row)
 
             if username == selected:
@@ -739,6 +834,10 @@ class DiscoverPage:
 
         self._filling_people = False
         self._update_people_empty()
+
+        # D-550: the first one opens by itself on the right, so the page is never half empty
+        if self.selected_username is None and people and self.container.get_mapped():
+            self.people_list.select_row(self.people_list.get_row_at_index(0))
 
     def on_person_selected(self, _list_box, row):
 

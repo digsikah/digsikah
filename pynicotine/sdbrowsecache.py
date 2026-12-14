@@ -38,6 +38,40 @@ def get_saved_time(username):
     return saved_time
 
 
+def _get_count_path(username):
+    # Beside the lists, in a folder of their own, so a username can't clash with them
+    return safe_path_join(os.path.join(get_folder(), "counts"), username)
+
+
+def save_num_files(username, num_files):
+    """D-549: how many files their saved list had, for «They share» while they're offline."""
+
+    file_path_encoded = encode_path(_get_count_path(username))
+
+    try:
+        os.makedirs(os.path.dirname(file_path_encoded), exist_ok=True)
+
+        with open(file_path_encoded, "w", encoding="utf-8") as file_handle:
+            file_handle.write(str(int(num_files)))
+
+    except OSError as error:
+        log.add_debug("Cannot keep the number of shared files of %s: %s", (username, error))
+
+
+def get_saved_num_files(username):
+    """The number of files of their saved list, or None if there's no list from the last 30 days."""
+
+    if get_saved_time(username) is None:
+        return None
+
+    try:
+        with open(encode_path(_get_count_path(username)), encoding="utf-8") as file_handle:
+            return int(file_handle.read().strip()) or None
+
+    except (OSError, ValueError):
+        return None
+
+
 def prune():
     """Forgets the lists older than 30 days."""
 
@@ -45,10 +79,14 @@ def prune():
     oldest_time = time.time() - KEEP_DAYS * 86400
 
     try:
-        with os.scandir(folder_path_encoded) as entries:
-            for entry in entries:
-                if entry.is_file() and entry.stat().st_mtime < oldest_time:
-                    os.remove(entry.path)
+        for path_encoded in (folder_path_encoded, os.path.join(folder_path_encoded, b"counts")):
+            if not os.path.isdir(path_encoded):
+                continue
+
+            with os.scandir(path_encoded) as entries:
+                for entry in entries:
+                    if entry.is_file() and entry.stat().st_mtime < oldest_time:
+                        os.remove(entry.path)
 
     except OSError as error:
         if not isinstance(error, FileNotFoundError):

@@ -71,3 +71,15 @@ class FollowNewsTest(TestCase):
         self.db.add_transfer("up", "laia_m", "@@b\\y.flac", "done")
 
         self.assertEqual(self.db.summarize_people(), {"vinil_bcn": (2, 1), "laia_m": (0, 1)})
+
+    def test_download_sources(self):
+        """D-549: who you downloaded from, for «You might want to follow»: folders, files and when, newest first."""
+
+        for path, when in (("A\\Album 1\\01.flac", 100), ("A\\Album 1\\02.flac", 110), ("A\\Album 2\\01.flac", 120)):
+            self.db.add_transfer("down", "dubvault", path, "done", finished_at=when)
+
+        self.db.add_transfer("down", "marta_lp", "M\\Single.mp3", "done", finished_at=500)
+        self.db.add_transfer("down", "failed_one", "X\\a.mp3", "failed", finished_at=900)
+        self.db.add_transfer("up", "uploader", "Y\\a.mp3", "done", finished_at=900)
+
+        self.assertEqual(self.db.get_download_sources(), [("marta_lp", 1, 1, 500), ("dubvault", 2, 3, 120)])

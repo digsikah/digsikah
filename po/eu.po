@@ -16288,3 +16288,65 @@ msgstr "Sortu talde bat…"
 #, python-format
 msgid "for %s"
 msgstr "%s erabiltzailearentzat"
+
+#: souldigger
+#, python-format
+msgid "According to their list saved %s"
+msgstr "Gordetako zerrendaren arabera (%s)"
+
+#: souldigger
+msgid "You might want to follow"
+msgstr "Agian jarraitu nahi duzu"
+
+#: souldigger
+msgid "Users you downloaded music from and don't follow yet"
+msgstr "Musika deskargatu diezun eta oraindik jarraitzen ez dituzun erabiltzaileak"
+
+#: souldigger
+msgid "New people with your tastes, in Discover"
+msgstr "Zure gustuko jende berria, Aurkitu atalean"
+
+#: souldigger
+msgid "Add them to the users you follow"
+msgstr "Gehitu jarraitzen dituzun erabiltzaileei"
+
+#: souldigger
+#, python-format
+msgid "You downloaded %(num)s folder from them"
+msgid_plural "You downloaded %(num)s folders from them"
+msgstr[0] "%(num)s karpeta deskargatu diozu"
+msgstr[1] "%(num)s karpeta deskargatu dizkiozu"
+
+#: souldigger
+#, python-format
+msgid "You downloaded %(num)s file from them"
+msgid_plural "You downloaded %(num)s files from them"
+msgstr[0] "%(num)s fitxategi deskargatu diozu"
+msgstr[1] "%(num)s fitxategi deskargatu dizkiozu"
+
+#: souldigger
+#, python-format
+msgid "They share %(num)s file"
+msgid_plural "They share %(num)s files"
+msgstr[0] "%(num)s fitxategi partekatzen du"
+msgstr[1] "%(num)s fitxategi partekatzen ditu"
+
+#: souldigger
+msgid "Add to your tastes"
+msgstr "Gehitu zure gustuetara"
+
+#: souldigger
+msgid "Add 3 artists or genres and we'll find users with similar tastes. Some of the ones you share most:"
+msgstr "Gehitu 3 artista edo genero, eta antzeko gustuak dituzten erabiltzaileak aurkituko dizkizugu. Gehien partekatzen dituzunetako batzuk:"
+
+#: souldigger
+msgid "Add 3 artists or genres and we'll find users with similar tastes."
+msgstr "Gehitu 3 artista edo genero, eta antzeko gustuak dituzten erabiltzaileak aurkituko dizkizugu."
+
+#: souldigger
+msgid "They download music from you"
+msgstr "Zure musika deskargatzen dute"
+
+#: souldigger
+msgid "Add some tastes to be able to look"
+msgstr "Gehitu gusturen bat bilatu ahal izateko"

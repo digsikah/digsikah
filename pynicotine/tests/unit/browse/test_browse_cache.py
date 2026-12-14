@@ -55,3 +55,21 @@ class BrowseCacheTest(TestCase):
 
     def test_prune_without_folder(self):
         sdbrowsecache.prune()
+
+    def test_number_of_files_of_the_saved_list(self):
+        """D-549: «They share» shows it in grey while they're away."""
+
+        # pylint: disable=protected-access
+        UserBrowse._run_task_save_disk(sdbrowsecache.get_path("laia_m"), {"music\\Album": []}, {})
+        sdbrowsecache.save_num_files("laia_m", 1240)
+        self.assertEqual(sdbrowsecache.get_saved_num_files("laia_m"), 1240)
+
+        # Without a list from the last 30 days, the number isn't shown either
+        sdbrowsecache.save_num_files("nobody", 12)
+        self.assertIsNone(sdbrowsecache.get_saved_num_files("nobody"))
+
+        count_path = sdbrowsecache._get_count_path("laia_m")
+        old_time = time.time() - (sdbrowsecache.KEEP_DAYS + 1) * 86400
+        os.utime(count_path, (old_time, old_time))
+        sdbrowsecache.prune()
+        self.assertFalse(os.path.exists(count_path))

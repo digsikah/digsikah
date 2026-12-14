@@ -588,6 +588,7 @@ class UserBrowse:
                 log.add_debug("Cannot keep list of shared files for %s: %s", (username, error))
 
         sdbrowsecache.prune()
+        sdbrowsecache.save_num_files(username, browsed_user.num_files)
         pool = self._create_task_pool(TaskType.THREAD)
         future = pool.submit(
             self._run_task_save_disk, sdbrowsecache.get_path(username),
