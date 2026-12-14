@@ -704,10 +704,6 @@ class SouldiggerSettings:
                 # xgettext:no-python-format
                 _("In English, so everyone can understand it. %item% is what you unlocked"), "souldigger",
                 "unlock_message"),
-            group(_("Souldigger Users")),
-            Row("switch", _("Let other Souldigger users find me"),
-                _("Adds the public interest “souldigger”. Without it, only the invisible mark is used"), "souldigger",
-                "public_interest", set=core.souldigger.set_public_interest)
         ]
 
         from pynicotine.gtkgui.sdrenameview import RenamePatterns  # pylint: disable=import-outside-toplevel
@@ -733,11 +729,6 @@ class SouldiggerSettings:
                 "incompletedir"),
             Row("folder", _("Folder for files you're sent"),
                 _("Where the folders that others send you are saved"), "transfers", "uploaddir"),
-            Row("choice", _("Who can send you folders"),
-                _("When someone sends you something you didn't ask for. Never people you've banned"),
-                get=_get_who_sends, set=_set_who_sends,
-                options=[("nobody", _("Nobody")), ("following", _("People I follow")),
-                         ("groups", _("People in my groups")), ("everyone", _("Everyone"))]),
             group(_("While downloading")),
             Row("choice", _("Download limit"),
                 _("To keep part of your connection free. Without a limit, downloads go as fast as they can"),
@@ -879,10 +870,6 @@ class SouldiggerSettings:
                 _("Separated by commas. A message containing one of them is highlighted and notifies you, just "
                   "like when someone mentions you with @"), get=_get_watched_words, set=_set_watched_words,
                 placeholder="Stereolab, Broadcast"),
-            # D-319
-            Row("switch", _("Separate messages from strangers"),
-                _("Messages from people you don't follow and who aren't in your groups wait in “Message requests”, "
-                  "without notifications, until you reply"), "souldigger", "separate_strangers"),
             # D-320
             Row("choice", _("Show who joins and leaves rooms"),
                 _("The list on the right always says who's in the room"), "souldigger", "room_joins",
@@ -899,9 +886,6 @@ class SouldiggerSettings:
             Row("switch", _("Send pasted text line by line"),
                 _("A text with several lines goes out as several messages (up to 4 in a room and 8 in private), "
                   "instead of one long line"), "souldigger", "split_lines"),
-            Row("switch", _("Accept invitations to private rooms"), "", "server", "private_chatrooms",
-                apply=lambda: self.application.room_list.toggle_room_invitations(
-                    config.sections["server"]["private_chatrooms"])),
             # D-219, D-315: only here, off by default
             Row("switch", _("Read all public rooms at once"),
                 _("Adds “All public rooms” to your rooms: the messages of every room, as they're written. You can "
@@ -915,7 +899,13 @@ class SouldiggerSettings:
                           "server and other users can see your username, your IP address and what you share.")),
             Row("button", _("How it works"), _("Explained in Help, along with what the server and others can see"),
                 button=_("Read it"), callback=self.on_privacy_help, link="page"),
-            group(_("Your profile")),
+            # D-604: who can reach you and what others see, together, as in Windows › Privacy
+            group(_("Who can contact you")),
+            # D-319
+            Row("switch", _("Separate messages from strangers"),
+                _("Messages from people you don't follow and who aren't in your groups wait in “Message requests”, "
+                  "without notifications, until you reply"), "souldigger", "separate_strangers"),
+            group(_("What others see")),
             # What others read about you, and who sees your rules and sections (D-341), is edited there
             Row("button", _("About me, my rules and who sees them"),
                 _("In My Profile, where you also see your history and statistics"),
@@ -929,7 +919,19 @@ class SouldiggerSettings:
                 "souldigger", "profile_default_line"),
             # D-577: Nicotine+ answers the CTCP «VERSION» question; it was on with no way to turn it off
             Row("switch", _("Tell others which program I use"),
-                _("When someone asks, they get “Souldigger” and its version"), "ctcp", "enable")
+                _("When someone asks, they get “Souldigger” and its version"), "ctcp", "enable"),
+            Row("switch", _("Let other Souldigger users find me"),
+                _("Adds the public interest “souldigger”. Without it, only the invisible mark is used"), "souldigger",
+                "public_interest", set=core.souldigger.set_public_interest),
+            ADVANCED,
+            Row("choice", _("Who can send you folders"),
+                _("When someone sends you something you didn't ask for. Never people you've banned"),
+                get=_get_who_sends, set=_set_who_sends,
+                options=[("nobody", _("Nobody")), ("following", _("People I follow")),
+                         ("groups", _("People in my groups")), ("everyone", _("Everyone"))]),
+            Row("switch", _("Accept invitations to private rooms"), "", "server", "private_chatrooms",
+                apply=lambda: self.application.room_list.toggle_room_invitations(
+                    config.sections["server"]["private_chatrooms"]))
         ]
 
         notifications = [
@@ -1283,7 +1285,7 @@ class SouldiggerSettings:
             "uploads": (_("Your upload limit, who goes first in the queue and when to throttle uploads"), "manners"),
             "search": (_("Your search history and how results are shown"), "search"),
             "chat": (_("Away status, messages and rooms"), "manners"),
-            "privacy": (_("What Souldigger sends and what others can see in your profile"), "privacy"),
+            "privacy": (_("What Souldigger sends, who can contact you and what others see"), "privacy"),
             "notifications": (_("What Souldigger tells you about, and how"), None),
             "connection": (_("Your Soulseek account and how others connect to you"), "ports"),
             "tools": (_("Backups, logs, your data and plugins"), None)
