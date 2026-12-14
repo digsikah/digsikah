@@ -53,7 +53,7 @@ def get_state_labels():
 
 
 def build_idea_row(kind, query, detail, timestamp, on_add, on_dismiss):
-    """D-634: one idea for a wish: what, why and when, ☆ to wish for it and ✕ to stop suggesting it."""
+    """D-632: one idea for a wish: what, why and when, ☆ to wish for it and ✕ to stop suggesting it."""
 
     from pynicotine.gtkgui.sdbell import time_ago as bell_time_ago  # pylint: disable=import-outside-toplevel
 
@@ -316,7 +316,7 @@ class WishesPage:
         detail_scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, margin_start=0,
                                              margin_end=12, margin_bottom=12)
         add_css_class(detail_scrolled, "sd-wish-card")
-        # D-634: when no wish is chosen (or there are none), the same box has ideas for wishes
+        # D-632: when no wish is chosen (or there are none), the same box has ideas for wishes
         side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         side.append(self.detail)
         side.append(self._create_ideas())
@@ -552,7 +552,7 @@ class WishesPage:
 
         for filter_id, chip in self.filter_chips.items():
             text = f"{labels[filter_id]}  {humanize(counts[filter_id])}"
-            # D-634: a view with nothing in it isn't offered (D-553), unless it's the one you're looking at
+            # D-632: a view with nothing in it isn't offered (D-553), unless it's the one you're looking at
             chip.set_visible(filter_id == "active" or counts[filter_id] > 0 or filter_id == self.show_filter)
 
             if chip.get_label() != text:
@@ -622,7 +622,7 @@ class WishesPage:
             self.empty_text.set_label(_("When a wish is downloaded, it moves to the archive automatically."))
             self.empty_button.set_visible(False)
 
-        # D-634: the box on the right is always there (the wish, or ideas for wishes); with no wishes, the
+        # D-632: the box on the right is always there (the wish, or ideas for wishes); with no wishes, the
         # chips, the field to look in them and the note at the bottom go: the empty state says it all
         self.detail_scrolled.set_visible(True)
         self.list_side.set_margin_end(0)

@@ -129,8 +129,8 @@ class SearchHome:
         self.found_list.connect("row-activated", self.on_found_activated)
         self.wishes_card.append(self.found_list)
         content.append(self.wishes_card)
-        # D-635 (version to compare): the wishes go to their own pane beside the start of Search
-        self.wishes_card.set_visible(not config.sections["souldigger"].get("search_home_side_wishes", False))
+        # D-632: the wishes go to their own pane beside the start of Search
+        self.wishes_card.set_visible(not config.sections["souldigger"].get("search_home_side_wishes", True))
 
         # How to search, in one line, as the ⓘ of the field
         # D-516: small and grey, a hint and not a block
@@ -291,11 +291,11 @@ class SearchHome:
 
 
 class WishesSidePanel:
-    """D-635 (version to compare): your wishes beside the start of Search, always in view, instead of a card
+    """D-632: your wishes beside the start of Search, always in view, instead of a card
     under the field. A wish is a search that keeps looking: the field on the left and your wishes on the right.
     The whole list, with its filters, still opens from «Open all»."""
 
-    WIDTH = 360  # as the side panes of Users and Wishes (D-633, D-634)
+    WIDTH = 360  # as the side panes of Users and Wishes (D-632, D-633)
 
     def __init__(self, searches):
 

@@ -2702,10 +2702,10 @@ menubutton.sd-chip-menu { padding: 0; background: none; box-shadow: none; border
 /* D-554: teaching tip, as WinUI's (title, text and ✕; 12 px inside, 16 at the start) */
 popover.sd-teaching-tip > contents { padding: 12px 8px 16px 16px; }
 
-/* D-632: the small folder on the tastes that come from your folders */
+/* D-634: the small folder on the tastes that come from your folders */
 box.sd-chip.sd-chip-removable image.sd-chip-origin { color: var(--sd-t2); margin-right: 2px; }
 
-/* D-634: ideas for wishes, in the box on the right of Wishes */
+/* D-632: ideas for wishes, in the box on the right of Wishes */
 list.sd-wish-ideas { background: transparent; }
 list.sd-wish-ideas > row { padding: 0; }
 box.sd-wish-idea { min-height: 48px; padding: 4px 0; }
@@ -2715,7 +2715,7 @@ box.sd-wish-idea { min-height: 48px; padding: 4px 0; }
 .sd-users-side-card .sd-room-directory { padding: 16px; }
 .sd-users-side-card button.sd-users-news-item { padding: 8px; margin: 0 -8px; }
 
-/* D-635 (version to compare): the start of Search and, 12 px to its right, the pane with your wishes */
+/* D-632: the start of Search and, 12 px to its right, the pane with your wishes */
 .sd-empty-card.sd-empty-card-with-side { margin-right: 0; }
 scrolledwindow.sd-search-side-holder { margin: 0 12px 12px 12px; }
 .sd-search-side-wishes { padding: 16px; }

@@ -226,7 +226,7 @@ class DiscoverPage:
         add_css_class(tastes_label, "sd-t2")
         tastes_row.append(tastes_label)
 
-        # D-632: said once, in the open, so nobody thinks they have to type their tastes in
+        # D-634: said once, in the open, so nobody thinks they have to type their tastes in
         self.tastes_hint = Gtk.Label(
             label=_("They come by themselves from the folders you share. Add genres, or what you like and don't "
                     "share."), xalign=0, wrap=True, max_width_chars=30)
@@ -464,7 +464,7 @@ class DiscoverPage:
             chip = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
             add_css_class(chip, "sd-chip")
             add_css_class(chip, "sd-chip-removable")  # 24 px high with air inside, as a Fluent token (13-12)
-            # D-632: the ones that come by themselves from your folders carry a small folder, so it's clear you
+            # D-634: the ones that come by themselves from your folders carry a small folder, so it's clear you
             # don't have to type them; the ones you added have nothing
             if item in config.sections["souldigger"]["likes_auto"]:
                 folder = Gtk.Image(icon_name="sd-folder-symbolic", pixel_size=12)

@@ -503,8 +503,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_search_home = SearchHome(self)
             content.append(self.sd_search_home.widget)
 
-            # D-635 (version to compare): your wishes in a pane of their own beside the start of Search
-            if config.sections["souldigger"].get("search_home_side_wishes", False):
+            # D-632: your wishes in a pane of their own beside the start of Search
+            if config.sections["souldigger"].get("search_home_side_wishes", True):
                 from pynicotine.gtkgui.sdsearchhome import WishesSidePanel
                 from pynicotine.gtkgui import sdlayout
                 add_css_class(content, "sd-empty-card-with-side")
@@ -1130,7 +1130,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.num_results_found = 0
         self.num_results_visible = 0
 
-        # D-634: a minute after a search to Everyone, one that found (almost) nothing becomes an idea for a wish
+        # D-632: a minute after a search to Everyone, one that found (almost) nothing becomes an idea for a wish
         self.sd_idea_timer_id = None
 
         if mode == SearchMode.GLOBAL:
