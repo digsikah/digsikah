@@ -18,13 +18,16 @@ import pynicotine
 LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 THIRD_PARTY_NOTICES_FILE = "THIRD-PARTY-NOTICES.txt"
 SOURCE_CODE_FILE = "SOURCE-CODE.txt"  # written by build-aux/windows/third_party_notices.py
-LICENSE_NAMES = {"GPL-3.0-or-later": "GPL 3.0+", "MIT": "MIT", "CC-BY-SA-4.0": "CC BY-SA 4.0"}
+LICENSE_NAMES = {
+    "GPL-3.0-or-later": "GPL 3.0+", "MIT": "MIT", "CC-BY-4.0": "CC BY 4.0", "CC-BY-SA-4.0": "CC BY-SA 4.0"
+}
 
 # The license files, by SPDX identifier: their name in the «licenses» folder of the Windows version
 # and in the repository (COPYING for the GPL, the rest in LICENSES/)
 LICENSE_FILES = {
     "GPL-3.0-or-later": ("COPYING.txt", "COPYING"),
     "MIT": ("MIT.txt", os.path.join("LICENSES", "MIT.txt")),
+    "CC-BY-4.0": ("CC-BY-4.0.txt", os.path.join("LICENSES", "CC-BY-4.0.txt")),
     "CC-BY-SA-4.0": ("CC-BY-SA-4.0.txt", os.path.join("LICENSES", "CC-BY-SA-4.0.txt"))
 }
 
@@ -41,6 +44,11 @@ def get_third_party():
         ("Fluent UI System Icons", _("Icons"), "MIT", "© 2020 Microsoft Corporation",
          "https://github.com/microsoft/fluentui-system-icons"),
         ("FlagKit", _("Country flags"), "MIT", "© 2016 Bowtie AB", "https://github.com/madebybowtie/FlagKit"),
+        # D-651: the emoji font of Windows has no country flags. The flags are Twemoji art (CC BY 4.0); the font
+        # that holds them, by TalkJS, is MIT, and we renamed it and gave each flag an outline (no change in the art)
+        ("Twemoji Country Flags", _("Country flags in emojis"), "CC-BY-4.0",
+         "© Twitter, Inc and other contributors (art), © 2022 TalkJS (font)",
+         "https://github.com/talkjs/country-flag-emoji-polyfill"),
         ("tinytag", _("Reads the tags of audio files"), "MIT",
          "© 2014–2026 Tom Wallroth, Mat (mathiascode) et al.", "https://github.com/tinytag/tinytag"),
         # CC BY-SA 4.0 §3: creator, copyright, license, link, and that it was adapted. IP2Location asks for

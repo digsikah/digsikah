@@ -17753,6 +17753,10 @@ msgstr[1] "Tens %(num)s carpetes amb «%(word)s»"
 msgid "Country flags"
 msgstr "Banderes dels països"
 
+#: pynicotine/sdlegal.py
+msgid "Country flags in emojis"
+msgstr "Banderes dels països als emojis"
+
 #: pynicotine/gtkgui/sdlegaldialog.py
 msgid "Third-party licenses"
 msgstr "Llicències de tercers"

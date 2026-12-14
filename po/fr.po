@@ -18711,6 +18711,10 @@ msgstr[1] "Vous avez %(num)s dossiers avec « %(word)s »"
 msgid "Country flags"
 msgstr "Drapeaux des pays"
 
+#: pynicotine/sdlegal.py
+msgid "Country flags in emojis"
+msgstr "Drapeaux des pays dans les emojis"
+
 #: pynicotine/gtkgui/sdlegaldialog.py
 msgid "Third-party licenses"
 msgstr "Licences de tiers"

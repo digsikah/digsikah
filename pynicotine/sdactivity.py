@@ -44,7 +44,7 @@ def is_do_not_disturb():
 class Activity:
     __slots__ = ("_pm_items", "_leech_days", "_leech_held", "_leech_timer_id")
 
-    # D-643 (notification grouping): after a «Leecher blocked» notice, the next ones wait this long and come
+    # D-651 (notification grouping): after a «Leecher blocked» notice, the next ones wait this long and come
     # together as one. They arrive minutes apart, so a short wait wouldn't join them
     LEECH_NOTICE_WINDOW = 30 * 60
 
