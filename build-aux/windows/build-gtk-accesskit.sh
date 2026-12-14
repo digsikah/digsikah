@@ -16,6 +16,9 @@ OUT_DIR=$(realpath -m "${1:-gtk-accesskit}")
 WORK_DIR=$(mktemp -d)
 mkdir -p "$OUT_DIR"
 
+# The MSYS2 of the workflow doesn't come with git (nor with the tools to build packages)
+pacman --noconfirm -S --needed base-devel git
+
 git clone --quiet --depth 1 --filter=blob:none --sparse https://github.com/msys2/MINGW-packages "$WORK_DIR/repo"
 git -C "$WORK_DIR/repo" sparse-checkout set mingw-w64-gtk4
 cd "$WORK_DIR/repo/mingw-w64-gtk4"
@@ -31,7 +34,7 @@ if [ -z "$PACKAGE" ]; then
   grep -q -- "-Daccesskit=enabled" PKGBUILD || { echo "The PKGBUILD of gtk4 changed: -Daccesskit not added"; exit 1; }
   grep -q -- "-accesskit-c\"" PKGBUILD || { echo "The PKGBUILD of gtk4 changed: accesskit-c not added"; exit 1; }
 
-  pacman --noconfirm -S --needed base-devel git "${MINGW_PACKAGE_PREFIX}-accesskit-c"
+  pacman --noconfirm -S --needed "${MINGW_PACKAGE_PREFIX}-accesskit-c"
   MINGW_ARCH="${MSYSTEM,,}" makepkg-mingw --syncdeps --noconfirm --nocheck --skippgpcheck
 
   rm -f "$OUT_DIR"/*.pkg.tar.zst
