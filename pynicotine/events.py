@@ -17,6 +17,7 @@ from typing import Any, TypeAlias
 EVENT_NAMES = {
     # General
     "check-port-status",
+    "sd-listen-port",  # Souldigger (D-612): (port you chose, port it listens on, or None)
     "confirm-quit",
     "enable-message-queue",
     "log-message",

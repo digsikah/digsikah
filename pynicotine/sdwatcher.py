@@ -38,6 +38,11 @@ def take_snapshot(root_paths) -> dict[str, float]:
 
             with os.scandir(encode_path(folder_path, prefix=False)) as entries:
                 for entry in entries:
+                    # D-614: files being downloaded live in «.incomplete» inside the download folder; they
+                    # are never shared, and every new one would mean a rescan
+                    if entry.name == b".incomplete":
+                        continue
+
                     if entry.is_dir(follow_symlinks=False):
                         folder_paths.append(os.path.join(folder_path, entry.name.decode("utf-8", "replace")))
 

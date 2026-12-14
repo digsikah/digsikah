@@ -15856,6 +15856,27 @@ msgstr "_Privilegien verschenken…"
 msgid "_Refresh Profile"
 msgstr "Profil _aktualisieren"
 
+#: pynicotine/gtkgui/sdchrome.py:251
+#, python-format
+msgid "Another program (such as SoulseekQt or Nicotine+) is using port %(port)s, so Souldigger connected through port %(new_port)s."
+msgstr "Ein anderes Programm (z. B. SoulseekQt oder Nicotine+) verwendet Port %(port)s, deshalb hat sich Souldigger über Port %(new_port)s verbunden."
+
+#: pynicotine/gtkgui/sdchrome.py:251
+#, python-format
+msgid "Another program (such as SoulseekQt or Nicotine+) is using port %s. Close it and connect, or choose another port in Settings › Connection."
+msgstr "Ein anderes Programm (z. B. SoulseekQt oder Nicotine+) verwendet Port %s. Schließe es und verbinde dich, oder wähle unter Einstellungen › Verbindung einen anderen Port."
+
+#: pynicotine/gtkgui/sdsettings.py:872
+msgid "If you don't use the computer for this long, or as soon as you lock it"
+msgstr "Wenn du den Computer so lange nicht anrührst oder sobald du ihn sperrst"
+
+#: pynicotine/gtkgui/sdwizard.py:372
+#, python-format
+msgid "Add Music (%s file)"
+msgid_plural "Add Music (%s files)"
+msgstr[0] "Musik hinzufügen (%s Datei)"
+msgstr[1] "Musik hinzufügen (%s Dateien)"
+
 #~ msgid "Chat History"
 #~ msgstr "Chat-Verlauf"
 
@@ -19206,7 +19227,7 @@ msgstr "Länderflaggen"
 msgid "Third-party licenses"
 msgstr "Lizenzen Dritter"
 
-#: pynicotine/gtkgui/sdsettings.py
+#: pynicotine/gtkgui/sdsettings.py:872
 msgid ""
 "Icons, flags, country data and the libraries that Souldigger carries, each "
 "with its license"
@@ -19214,15 +19235,15 @@ msgstr ""
 "Symbole, Flaggen, Länderdaten und die Bibliotheken, die Souldigger enthält, "
 "jeweils mit ihrer Lizenz"
 
-#: pynicotine/gtkgui/sdsettings.py
+#: pynicotine/gtkgui/sdsettings.py:872
 msgid "Show"
 msgstr "Anzeigen"
 
-#: pynicotine/gtkgui/sdsettings.py
+#: pynicotine/gtkgui/sdsettings.py:872
 msgid "Tell others which program I use"
 msgstr "Anderen sagen, welches Programm ich nutze"
 
-#: pynicotine/gtkgui/sdsettings.py
+#: pynicotine/gtkgui/sdsettings.py:872
 msgid "When someone asks, they get “Souldigger” and its version"
 msgstr "Wenn jemand fragt, erhält er „Souldigger“ und seine Version"
 

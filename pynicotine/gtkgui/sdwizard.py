@@ -14,6 +14,9 @@ import threading
 from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine import sdport
+from pynicotine.sdmusicfolder import find_suggestion
+from pynicotine.sdmusicfolder import is_already_shared
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
@@ -69,6 +72,7 @@ class SouldiggerWizard(Dialog):
         self.wants_tour = False
         self._updating = False
         self._port_timer_id = None
+        self.music_suggestion = None   # D-613: (Music folder, local music files) or None
 
         content = Gtk.Box(vexpand=True, hexpand=True)
         add_css_class(content, "sd-wizard")
@@ -358,6 +362,17 @@ class SouldiggerWizard(Dialog):
             empty.append(choose_button)
             self.shares_box.append(empty)
 
+        # D-613: the Music folder of Windows, as a suggestion you press (never shared by itself)
+        suggestion = self.music_suggestion
+
+        if suggestion is not None and not is_already_shared(suggestion[0], [path for _name, path in shares]):
+            num_music = suggestion[1]
+            suggest_button = Gtk.Button(halign=Gtk.Align.START, tooltip_text=suggestion[0])
+            suggest_button.set_child(Gtk.Label(label=ngettext(
+                "Add Music (%s file)", "Add Music (%s files)", num_music) % humanize(num_music)))
+            suggest_button.connect("clicked", self.on_add_music_folder)
+            self.shares_box.append(suggest_button)
+
         for virtual_name, folder_path in shares:
             row = Gtk.Box(spacing=8)
             text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
@@ -432,6 +447,30 @@ class SouldiggerWizard(Dialog):
                      "it.")
 
         self.sharing_label.set_label(text)
+
+    def _start_music_suggestion(self):
+
+        shared_paths = [folder_path for _name, folder_path in self._get_own_shares()]
+
+        def find():
+            suggestion = find_suggestion(shared_paths)
+            GLib.idle_add(self._music_suggestion_found, suggestion)
+
+        threading.Thread(target=find, name="SouldiggerMusicFolder", daemon=True).start()
+
+    def _music_suggestion_found(self, suggestion):
+
+        self.music_suggestion = suggestion
+
+        if suggestion is not None and self.widget.get_visible():
+            self.update_shares()
+
+        return False
+
+    def on_add_music_folder(self, *_args):
+
+        if self.music_suggestion is not None:
+            self.on_add_share_selected([self.music_suggestion[0]], None)
 
     def on_add_share_selected(self, selected, _data):
 
@@ -747,7 +786,7 @@ class SouldiggerWizard(Dialog):
         self.update_port_text()
         self._cancel_port_timer()
         self._port_timer_id = GLib.timeout_add_seconds(20, self._port_check_timed_out)
-        core.port_checker.check_status(config.sections["server"]["portrange"][0])
+        core.port_checker.check_status(sdport.get_port())  # D-612
 
     def _cancel_port_timer(self):
 
@@ -903,6 +942,8 @@ class SouldiggerWizard(Dialog):
                                      and find_nicotine(config.defaults) is not None)
         self.locks_switch.set_active(False)
         self.port_result = None
+        self.music_suggestion = None
+        self._start_music_suggestion()
 
         if self.invalid_password:
             self.account_error_label.set_label(

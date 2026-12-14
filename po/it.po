@@ -15687,6 +15687,27 @@ msgstr "Re_gala privilegi…"
 msgid "_Refresh Profile"
 msgstr "_Aggiorna profilo"
 
+#: pynicotine/gtkgui/sdchrome.py:251
+#, python-format
+msgid "Another program (such as SoulseekQt or Nicotine+) is using port %(port)s, so Souldigger connected through port %(new_port)s."
+msgstr "Un altro programma (come SoulseekQt o Nicotine+) usa la porta %(port)s, quindi Souldigger si è connesso dalla porta %(new_port)s."
+
+#: pynicotine/gtkgui/sdchrome.py:251
+#, python-format
+msgid "Another program (such as SoulseekQt or Nicotine+) is using port %s. Close it and connect, or choose another port in Settings › Connection."
+msgstr "Un altro programma (come SoulseekQt o Nicotine+) usa la porta %s. Chiudilo e connettiti, oppure scegli un'altra porta in Impostazioni › Connessione."
+
+#: pynicotine/gtkgui/sdsettings.py:872
+msgid "If you don't use the computer for this long, or as soon as you lock it"
+msgstr "Se non tocchi il computer per questo tempo, o appena lo blocchi"
+
+#: pynicotine/gtkgui/sdwizard.py:372
+#, python-format
+msgid "Add Music (%s file)"
+msgid_plural "Add Music (%s files)"
+msgstr[0] "Aggiungi Musica (%s file)"
+msgstr[1] "Aggiungi Musica (%s file)"
+
 #~ msgid "Chat History"
 #~ msgstr "Cronologia Chat"
 
@@ -18644,7 +18665,7 @@ msgstr "Bandiere dei paesi"
 msgid "Third-party licenses"
 msgstr "Licenze di terze parti"
 
-#: pynicotine/gtkgui/sdsettings.py
+#: pynicotine/gtkgui/sdsettings.py:872
 msgid ""
 "Icons, flags, country data and the libraries that Souldigger carries, each "
 "with its license"
@@ -18652,15 +18673,15 @@ msgstr ""
 "Icone, bandiere, dati dei paesi e le librerie che contiene Souldigger, ognuno"
 " con la sua licenza"
 
-#: pynicotine/gtkgui/sdsettings.py
+#: pynicotine/gtkgui/sdsettings.py:872
 msgid "Show"
 msgstr "Mostrale"
 
-#: pynicotine/gtkgui/sdsettings.py
+#: pynicotine/gtkgui/sdsettings.py:872
 msgid "Tell others which program I use"
 msgstr "Dì agli altri quale programma uso"
 
-#: pynicotine/gtkgui/sdsettings.py
+#: pynicotine/gtkgui/sdsettings.py:872
 msgid "When someone asks, they get “Souldigger” and its version"
 msgstr "Se qualcuno lo chiede, riceve «Souldigger» e la sua versione"
 
