@@ -3267,7 +3267,7 @@ msgstr "Add interests"
 #: pynicotine/gtkgui/mainwindow.py:858 pynicotine/gtkgui/sdchrome.py:53
 #: pynicotine/gtkgui/sdtour.py:38 pynicotine/gtkgui/ui/mainwindow.ui:1500
 msgid "My shares"
-msgstr ""
+msgstr "Shared folders"
 
 #: pynicotine/gtkgui/mainwindow.py:1111 pynicotine/gtkgui/sdchrome.py:465
 #, fuzzy
@@ -5393,6 +5393,8 @@ msgid ""
 "In My shares › Who has access you see all the permissions you've given and "
 "you can take them away whenever you want."
 msgstr ""
+"In Shared folders › Who has access you see all the permissions you've given "
+"and you can take them away whenever you want."
 
 #: pynicotine/gtkgui/sdhelp.py:141
 msgid "If you say no"
@@ -6326,6 +6328,8 @@ msgid ""
 "%s doesn't exist on this computer, so it stays out. When you find it, share "
 "it in My Shares"
 msgstr ""
+"%s doesn't exist on this computer, so it stays out. When you find it, share "
+"it in Shared folders"
 
 #: pynicotine/gtkgui/sdimportdialog.py:268
 #, fuzzy
@@ -6528,6 +6532,8 @@ msgid ""
 "%s doesn't exist on this computer, so we didn't share it. If it's on a disk "
 "that isn't connected, connect it and share it in My Shares."
 msgstr ""
+"%s doesn't exist on this computer, so we didn't share it. If it's on a disk "
+"that isn't connected, connect it and share it in Shared folders."
 
 #: pynicotine/gtkgui/sdimportdialog.py:463
 msgid ""
@@ -7624,7 +7630,7 @@ msgstr "Shared folders"
 
 #: pynicotine/gtkgui/sdsettings.py:463
 msgid "You can add more and put locks on them in My Shares"
-msgstr ""
+msgstr "You can add more and put locks on them in Shared folders"
 
 #: pynicotine/gtkgui/sdsettings.py:463
 msgid "Go there"
@@ -9359,7 +9365,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py:502
 msgid "We'll open My Shares for you when you finish."
-msgstr ""
+msgstr "We'll open Shared folders for you when you finish."
 
 #: pynicotine/gtkgui/sdwizard.py:514
 #, python-format
@@ -10639,7 +10645,7 @@ msgstr "Add as operator of %s"
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:740
 msgid "You can only send folders you share. Add it in My Shares first."
-msgstr ""
+msgstr "You can only send folders you share. Add it in Shared folders first."
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:743
 #, python-format
@@ -10647,6 +10653,8 @@ msgid ""
 "Everything in this folder is locked, and %s has no access to it. Give them "
 "access first in My Shares."
 msgstr ""
+"Everything in this folder is locked, and %s has no access to it. Give them "
+"access first in Shared folders."
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:747
 #, python-format
