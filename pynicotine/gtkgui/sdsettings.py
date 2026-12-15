@@ -115,7 +115,9 @@ OPTION_ICONS = {
     'Shared folders': "sd-fl-folder-people-symbolic",
     'Minimum files to download from you': "sd-fl-document-multiple-symbolic",
     'Grace period to get started': "sd-fl-hourglass-half-symbolic",
-    'Automatic rules': "sd-fl-gavel-symbolic",
+    'Automatically accept people in your groups': "sd-fl-people-team-symbolic",
+    'Accept people who already downloaded from you without problems': "sd-fl-person-available-symbolic",
+    'Ignore repeated requests from the same user for 24 h': "sd-fl-person-clock-symbolic",
     'Rescan shares every day': "sd-fl-folder-sync-symbolic",
     'Folder tree when opening': "sd-fl-text-bullet-list-tree-symbolic",
     'Slow down anyone who downloads a lot without sharing anything': "sd-prohibited-symbolic",
@@ -711,10 +713,16 @@ class SouldiggerSettings:
                   "the minimum. It only affects you"), "souldigger", "own_minimum_grace_days",
                 options=[(0, _("None"))] + [(value, _("%s days") % value) for value in (7, 14, 30, 60)]),
             group(_("Access requests")),
-            # One place for the rules, where the requests are (D-338); here, the way there
-            Row("button", _("Automatic rules"),
-                _("Who is accepted without asking you and which repeated requests are ignored"),
-                callback=self.on_show_request_rules, link="page"),
+            # D-708: the rules are settings, so they live here (they were a view of Access, D-338); Access ›
+            # Requests has the way here
+            Row("switch", _("Automatically accept people in your groups"),
+                _("Anyone in a group can download what you opened to that group without asking. Following someone "
+                  "doesn't give them access."), "souldigger", "requests_accept_groups"),
+            Row("switch", _("Accept people who already downloaded from you without problems"),
+                _("Useful for trusted people who aren't in any group yet."), "souldigger",
+                "requests_accept_downloaded"),
+            Row("switch", _("Ignore repeated requests from the same user for 24 h"),
+                _("So nobody can pester you."), "souldigger", "requests_ignore_repeats"),
             ADVANCED,
             Row("switch", _("Rescan shares every day"),
                 _("Changes are also detected while the program is open"), "transfers", "rescan_shares_daily",
@@ -2508,11 +2516,6 @@ class SouldiggerSettings:
 
         for page in self.application.window.search.pages.values():
             page.update_quick_filter_chips()
-
-    def on_show_request_rules(self):
-
-        self.on_show_my_shares()
-        self.application.window.myshares.show_requests("rules")
 
     def on_show_my_profile(self):
         self.close()

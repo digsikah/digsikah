@@ -134,7 +134,7 @@ def main():
                 (back, None)]),
             ("shares-access-search", [
                 (lambda: by_tab(window.myshares_ui.page), None),
-                (lambda: window.myshares.show_requests("rules"), None),
+                (lambda: window.myshares.show_requests(), None),
                 (lambda: window.change_main_page(window.search_page), None),
                 (back, None)]),
             ("bell-from-settings", [

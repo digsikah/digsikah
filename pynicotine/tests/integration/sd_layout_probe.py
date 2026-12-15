@@ -263,7 +263,8 @@ def main():
                  ("wishes", self.search_page, self.search.show_wishes),
                  ("myshares-health", self.myshares_ui.page, lambda: self.myshares.health_banner.set_visible(True)),
                  ("access", self.myshares_ui.page, lambda: self.myshares.view_buttons["access"].set_active(True)),
-                 ("access-pending", self.myshares_ui.page, lambda: self.myshares.pending_section.set_visible(True)),
+                 ("access-requests", self.myshares_ui.page,
+                  lambda: self.myshares.access_filter_buttons["requests"][0].set_active(True)),
                  ("banned", self.userbrowse_page,
                   lambda: self.sd_users.view_buttons["banned"].set_active(True))]
         state = {"index": 0}

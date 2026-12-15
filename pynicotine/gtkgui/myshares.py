@@ -223,6 +223,8 @@ class MyShares:
         self.preview_as = None        # None: your own view; "": anyone; or a username
         self.preview_people = []
         self.current_request_id = None
+        self.num_pending_requests = 0
+        self.access_button_column = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
         self.request_item_switches = {}
         self.reply_view = None
         self.give_button = None
@@ -417,6 +419,10 @@ class MyShares:
         if self.access_tools_holder is not None:
             self.access_tools_holder.set_visible(page_id == "access")
 
+        # D-708: with requests waiting for an answer, Access opens on them
+        if page_id == "access" and self.num_pending_requests:
+            self.access_filter_buttons["requests"][0].set_active(True)
+
     def sd_get_place_state(self):
         """D-517: back comes to the same view (Files and locks, or Access and its list)."""
 
@@ -437,11 +443,13 @@ class MyShares:
 
     def show_requests(self, request_page=None):
 
-        self.view_buttons["access"].set_active(True)
+        if request_page == "rules":
+            # D-708: the automatic rules are in Settings › Shared folders
+            self.on_show_rules()
+            return
 
-        # The pending requests are always on top of «Access»; answers and rules are views of its list
-        if request_page in ("answered", "rules"):
-            self.access_filter_buttons[request_page][0].set_active(True)
+        self.view_buttons["access"].set_active(True)
+        self.access_filter_buttons["requests"][0].set_active(True)
 
     def on_focus(self, *_args):
 
@@ -2216,11 +2224,12 @@ class MyShares:
         self.access_filter_buttons = {}
         group_button = None
 
-        for filter_id, title in (("people", _("People")), ("groups", _("Groups")), ("answered", _("Answers")),
-                                 ("rules", _("Automatic rules"))):
+        # D-708 (Víctor, 15-12): one level of navigation. «Requests» is a view of its own, with the answers under
+        # the pending ones; the automatic rules are settings, so they live in Settings › Shared folders
+        for filter_id, title in (("requests", _("Requests")), ("people", _("People")), ("groups", _("Groups"))):
             chip_box = Gtk.Box(spacing=6)
             chip_box.append(Gtk.Label(label=title))
-            count_label = Gtk.Label(visible=filter_id in ("people", "groups"))
+            count_label = Gtk.Label(visible=False)
             chip_box.append(count_label)
             button = Gtk.ToggleButton(child=chip_box, group=group_button, valign=Gtk.Align.CENTER)
             button.add_css_class("sd-chip")
@@ -2235,6 +2244,14 @@ class MyShares:
         self.new_group_button.connect("clicked", self.groups_list.on_new_group)
         self.new_group_button.set_valign(Gtk.Align.CENTER)
         filter_bar.append(self.new_group_button)
+
+        # D-708: the rules are in Settings; from Requests, the way there (as «Go there» does the other way round)
+        self.rules_button = Gtk.Button(child=self._icon_and_label("sd-fl-gavel-symbolic", _("Automatic rules")),
+                                       hexpand=True, halign=Gtk.Align.END, valign=Gtk.Align.CENTER, visible=False,
+                                       tooltip_text=_("Who is accepted without asking you and which repeated "
+                                                      "requests are ignored"))
+        self.rules_button.connect("clicked", self.on_show_rules)
+        filter_bar.append(self.rules_button)
 
         # D-622 (D-500): People · Groups · Answers · Automatic rules go in the first row, after «Files and locks |
         # Access», as «Add folder» does in Files and locks; so the box starts at the same height as everywhere
@@ -2251,14 +2268,13 @@ class MyShares:
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         box.add_css_class("card")
+        self.access_stack.add_named(self.pending_box, "requests")
         self.access_stack.add_named(box, "people")
 
         groups_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         groups_card.add_css_class("card")
         groups_card.append(self.groups_list.widget)
         self.access_stack.add_named(groups_card, "groups")
-        self.access_stack.add_named(self.answered_card, "answered")
-        self.access_stack.add_named(self.rules_box, "rules")
         self.access_filter_buttons["people"][0].set_active(True)
 
         summary_box = Gtk.Box(spacing=6, margin_start=12, margin_end=12, margin_top=8, margin_bottom=8)
@@ -2316,6 +2332,10 @@ class MyShares:
 
         self.access_stack.set_visible_child_name(filter_id)
         self.new_group_button.set_visible(filter_id == "groups")
+        self.rules_button.set_visible(filter_id == "requests")
+
+    def on_show_rules(self, *_args):
+        self.window.application.on_preferences(page_id="shares")
 
     def show_groups(self):
         """«Change…» in a person's card, in Users, comes here (D-331)."""
@@ -2339,11 +2359,13 @@ class MyShares:
         for widget in (person, items, how, expiry):
             row_box.append(widget)
 
-        end = Gtk.Box(halign=Gtk.Align.END)
-        end.set_size_request(120, -1)
+        # The buttons' column has the width of the widest button, also on the header row (without it, the
+        # header's «What they can access» grew wider than the rows' and «How» and «Expiry» weren't over
+        # their values)
+        end = Gtk.Box(halign=Gtk.Align.END, hexpand=False)
+        self.access_button_column.add_widget(end)
 
         if button is not None:
-            button.set_hexpand(True)
             button.set_halign(Gtk.Align.END)
             end.append(button)
 
@@ -2492,12 +2514,12 @@ class MyShares:
 
             if row["group_id"] is not None:
                 button = Gtk.Button(label=_("Remove from group"))
-                with_icon(button, "sd-remove-symbolic")  # D-521
+                with_icon(button, "sd-person-remove-symbolic")  # D-521
                 button.connect("clicked", self.on_remove_from_group, row["group_id"], row["username"])
                 how_icon = "system-users-symbolic"
             else:
                 button = Gtk.Button(label=_("Remove access"))
-                with_icon(button, "sd-lock-symbolic")  # D-521
+                with_icon(button, "sd-person-remove-symbolic")  # D-521; not the closed lock
                 button.connect("clicked", self.on_remove_access, row["grant_ids"])
                 how_icon = "avatar-default-symbolic"
 
@@ -2553,7 +2575,20 @@ class MyShares:
         self.pending_badge.add_css_class("sd-subtab-count")
         pending_title.append(self.pending_badge)
         request_list_card.append(pending_title)
-        request_list_card.append(Gtk.ScrolledWindow(child=self.request_list, vexpand=True,
+
+        # D-708: the answers under the pending requests, in grey, as the read mail under the unread
+        self.answered_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        self.answered_list.add_css_class("sd-request-list")
+        self.answered_list.add_css_class("sd-answered-list")
+        self.answered_title = _label(_("Answers"), css_classes=("sd-t2",), ellipsize=False)
+        self.answered_title.set_margin_start(12)
+        self.answered_title.set_margin_top(16)
+        self.answered_title.set_margin_bottom(4)
+        list_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        list_content.append(self.request_list)
+        list_content.append(self.answered_title)
+        list_content.append(self.answered_list)
+        request_list_card.append(Gtk.ScrolledWindow(child=list_content, vexpand=True,
                                                     hscrollbar_policy=Gtk.PolicyType.NEVER))
         pending_box.append(request_list_card)
 
@@ -2571,82 +2606,15 @@ class MyShares:
         pending_box.append(self.request_library.widget)
         self.pending_box = pending_box
 
-        # Answered
-        self.answered_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        self.answered_list.add_css_class("sd-access-list")
-        self.answered_list.set_placeholder(self._create_empty_state(
-            "sd-history-symbolic", _("You haven't answered any request yet"),
-            _("Your answers stay here, so you can see who you gave access to and who you said no to.")))
-        answered_card = Gtk.ScrolledWindow(child=self.answered_list, vexpand=True,
-                                           hscrollbar_policy=Gtk.PolicyType.NEVER)
-        add_css_class(answered_card, "sd-card")
-        self.answered_card = answered_card
-
-        # Automatic rules
-        self.rules_box = self._build_rules()
-
     def _build_access_page(self):
-        """D-513: «Access»: the pending requests on top (they wait for an answer, so they aren't hidden behind
-        a tab), and below them who has access, your answers and the automatic rules."""
+        """D-708 (substitutes the layout of D-513): «Access» has one row of views, Requests · People · Groups.
+        Requests opens by itself when some are waiting for an answer."""
 
         self._build_requests_view()
 
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-
-        self.pending_section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=False)
-        # It shares the height with the lists below (each one scrolls), and asks for little: with a fixed 300 px
-        # a short window at 175 % (1366 × 768, 1600 × 900) couldn't hold the page and grew past the screen
+        # D-708: «Requests» is one of the views of Access and gets the whole box
         self.pending_box.set_vexpand(True)
-        self.pending_box.set_size_request(-1, 200)
-
-        self.pending_section.append(self.pending_box)
-        page.append(self.pending_section)
-        page.append(self._build_access_view())
-        return page
-
-    def _build_rules(self):
-
-        # Each rule in its own card, as in Settings: 16 px inside, the switch away from the edge
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        options = config.sections["souldigger"]
-
-        for key, title, description in (
-            ("requests_accept_groups", _("Automatically accept people in your groups"),
-             _("Anyone in a group can download what you opened to that group without asking. Following someone "
-               "doesn't give them access.")),
-            ("requests_accept_downloaded", _("Accept people who already downloaded from you without problems"),
-             _("Useful for trusted people who aren't in any group yet.")),
-            ("requests_ignore_repeats", _("Ignore repeated requests from the same user for 24 h"),
-             _("So nobody can pester you."))
-        ):
-            row = Gtk.Box(spacing=16, margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
-            text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True,
-                               valign=Gtk.Align.CENTER)
-            text_box.append(_label(title, css_classes=("sd-settings-row-title",), wrap=True))
-            text_box.append(_label(description, css_classes=("sd-t2", "sd-small"), wrap=True))
-            switch = Gtk.Switch(active=options[key], valign=Gtk.Align.CENTER)
-            switch.connect("notify::active", self.on_rule_toggled, key)
-            row.append(text_box)
-            row.append(switch)
-
-            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-            add_css_class(card, "sd-card")
-            add_css_class(card, "sd-settings-card")
-            card.append(row)
-            box.append(card)
-
-        note = _label(_("Rules automatically answer the requests that match them. The rest wait for you in Pending, "
-                        "including those that arrive while you're away."),
-                      css_classes=("sd-t2", "sd-small"), wrap=True)
-        note.set_margin_top(8)
-        note.set_margin_start(16)
-        box.append(note)
-        return Gtk.ScrolledWindow(child=box, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
-
-    @staticmethod
-    def on_rule_toggled(switch, _param, key):
-        config.sections["souldigger"][key] = switch.get_active()
-        config.write_configuration()
+        return self._build_access_view()
 
     def refresh_requests(self):
 
@@ -2697,33 +2665,40 @@ class MyShares:
             self.current_request_id = None
             self._show_request_detail(None)
 
-        # Answers
+        # Answers (D-708): under the pending ones, in grey, newest first
         _clear(self.answered_list)
+        num_answered = 0
 
         for request in database.get_access_requests("answered")[:200] if database is not None else []:
             for item in database.get_access_request_items(request["id"]):
-                row_box = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
-                user_label = _label(request["username"], css_classes=("heading",))
-                user_label.set_size_request(160, -1)
-                add_person_menu(row_box, self.window.application, lambda username=request["username"]: username)
-                item_label = _label(item["name"] or _real_name(item["path"]))
-                item_label.set_hexpand(True)
                 result = _("Access given") if item["result"] == "granted" else _("Denied")
-                row_box.append(user_label)
-                row_box.append(item_label)
-                row_box.append(_label(result, css_classes=("dim-label",)))
-                row_box.append(_label(_format_when(request["answered_at"]), css_classes=("dim-label",)))
-                self.answered_list.append(row_box)
+                text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+                top = Gtk.Box(spacing=6)
+                top.append(_label(request["username"], css_classes=("sd-request-name",)))
+                top.append(Gtk.Box(hexpand=True))
+                top.append(_label(_format_when(request["answered_at"]), css_classes=("dim-label",)))
+                text_box.append(top)
+                text_box.append(_label(f"{result} · {item['name'] or _real_name(item['path'])}",
+                                       css_classes=("dim-label",)))
 
-        # With nothing pending, the empty page takes the whole width (D-332)
+                row_box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
+                row_box.append(self._avatar(request["username"], valign=Gtk.Align.START))
+                row_box.append(text_box)
+                add_person_menu(row_box, self.window.application, lambda username=request["username"]: username)
+                self.answered_list.append(row_box)
+                num_answered += 1
+
+        self.answered_title.set_visible(bool(num_answered))
+        self.answered_list.set_visible(bool(num_answered))
+
+        # With nothing pending, the list takes the whole width (D-332)
         self.request_list_card.set_hexpand(not pending)
         self.request_detail_card.set_visible(bool(pending))
         self.request_library.widget.set_visible(bool(pending))
-        # D-513: the block of pending requests only while there are some
-        self.pending_section.set_visible(bool(pending))
+        self.num_pending_requests = len(pending)
 
-        # Number of pending requests on the buttons
-        for badge in (self.requests_badge, self.pending_badge):
+        # Number of pending requests on the segment, the chip and the list's title
+        for badge in (self.requests_badge, self.pending_badge, self.access_filter_buttons["requests"][1]):
             badge.set_text(str(len(pending)))
             badge.set_visible(bool(pending))
 
