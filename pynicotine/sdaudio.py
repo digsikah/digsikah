@@ -82,6 +82,7 @@ class _MediaFoundationPlayer:
         self._failed = False
         self._volume = 0.7
         self._opened_at = 0
+        self.last_times = {}  # index: (HRESULT, vt, raw value), to write in the log what Windows answers
 
     def _call(self, index, *args, argtypes=()):
 
@@ -172,9 +173,14 @@ class _MediaFoundationPlayer:
 
         value = self._PropVariant()
 
-        if self._player is None or self._call(
-                index, self._ctypes.byref(self._position_type), self._ctypes.byref(value),
-                argtypes=(self._ctypes.c_void_p, self._ctypes.c_void_p)) < 0:
+        if self._player is None:
+            return None
+
+        result = self._call(index, self._ctypes.byref(self._position_type), self._ctypes.byref(value),
+                            argtypes=(self._ctypes.c_void_p, self._ctypes.c_void_p))
+        self.last_times[index] = (result & 0xFFFFFFFF, value.vt, value.value)
+
+        if result < 0:
             return None
 
         if value.vt not in {self._VT_I8, self._VT_UI8}:
@@ -187,6 +193,13 @@ class _MediaFoundationPlayer:
 
     def get_duration(self):
         return self._get_time(self._GET_DURATION)
+
+    def describe_times(self):
+        """What Windows answered last for the position and the length, for the log."""
+        return ", ".join(
+            f"{name}: hr=0x{result:08X} vt={vt} raw={raw}"
+            for name, index in (("position", self._GET_POSITION), ("duration", self._GET_DURATION))
+            for result, vt, raw in [self.last_times.get(index, (0, 0, 0))])
 
     def seek(self, seconds):
 

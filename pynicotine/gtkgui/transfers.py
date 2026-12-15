@@ -744,13 +744,20 @@ class Transfers:
             if callback in (self.on_retry_transfer, self.on_abort_transfer):
                 self.sd_state_buttons.append((button, callback))
 
-        # 15-12 (Víctor): one button to fold or open all the albums at once, before «Clear finished». It says what
+        # 15-12 (Víctor): one button to fold or open all the albums at once. It says what
         # it will do: «Collapse all» while an album is open, «Expand all» when they're all folded
-        self.sd_fold_button = Gtk.Button(icon_name="sd-collapse-all-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(self.sd_fold_button, "flat")
+        # 15-12 (Víctor, PC): it was flat and right next to «Clear finished», and he didn't see it. Now it's the
+        # first of the bar, a standard button as Clear, with room after it
+        # and it carries its text, as «Clear finished», so it reads at a glance
+        self.sd_fold_image = Gtk.Image(icon_name="sd-collapse-all-symbolic")
+        self.sd_fold_label = Gtk.Label()
+        fold_content = Gtk.Box(spacing=6)
+        fold_content.append(self.sd_fold_image)
+        fold_content.append(self.sd_fold_label)
+        self.sd_fold_button = Gtk.Button(child=fold_content, valign=Gtk.Align.CENTER, margin_end=8)
         add_css_class(self.sd_fold_button, "sd-toolbar-button")
         self.sd_fold_button.connect("clicked", self.on_sd_fold_all)
-        actions.insert_child_after(self.sd_fold_button, actions.get_last_child().get_prev_sibling())
+        actions.prepend(self.sd_fold_button)
         self.update_sd_fold_button()
 
         self.toolbar_end_content.append(actions)  # pylint: disable=no-member
@@ -1165,13 +1172,13 @@ class Transfers:
 
         is_open = self._is_any_album_open()
         icon_name = "sd-collapse-all-symbolic" if is_open else "sd-expand-all-symbolic"
+        label = _("Collapse all") if is_open else _("Expand all")
 
-        if button.get_icon_name() != icon_name:
-            button.set_icon_name(icon_name)
-            button.set_tooltip_text(_("Collapse all") if is_open else _("Expand all"))
+        if self.sd_fold_image.get_icon_name() != icon_name:
+            self.sd_fold_image.set_from_icon_name(icon_name)
 
-        if button.get_tooltip_text() is None:
-            button.set_tooltip_text(_("Collapse all") if is_open else _("Expand all"))
+        if self.sd_fold_label.get_label() != label:
+            self.sd_fold_label.set_label(label)
 
     def on_sd_fold_all(self, *_args):
 

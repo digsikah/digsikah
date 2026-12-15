@@ -6704,6 +6704,14 @@ msgstr ""
 msgid "Volume"
 msgstr ""
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Mute"
+msgstr ""
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Unmute"
+msgstr ""
+
 #: pynicotine/gtkgui/sdplayer.py:170
 msgid "Open with the Windows player"
 msgstr ""

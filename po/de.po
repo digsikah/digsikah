@@ -7178,6 +7178,14 @@ msgstr "Position"
 msgid "Volume"
 msgstr "Lautstärke"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Mute"
+msgstr "Stummschalten"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Unmute"
+msgstr "Stummschaltung aufheben"
+
 #: pynicotine/gtkgui/sdplayer.py:170
 msgid "Open with the Windows player"
 msgstr "Mit dem Windows-Player öffnen"

@@ -132,6 +132,7 @@ class MiniPlayer:
         self._updating = False
         self._last_state = None
         self._tag_duration = None
+        self._times_logged = False
         self._seek_id = None
         self._seek_value = None
         self._seek_hold_until = 0
@@ -166,8 +167,13 @@ class MiniPlayer:
         self.position_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Position")])
         self.position_scale.connect("change-value", self.on_seek)
 
-        volume_icon = Gtk.Image(icon_name="sd-speaker-symbolic", margin_start=8, tooltip_text=_("Volume"))
-        add_css_class(volume_icon, "sd-player-volume-icon")
+        # Click the speaker to mute, and again to get the sound back as it was (as in Windows' volume control)
+        self.muted = False
+        self.volume_button = Gtk.Button(icon_name="sd-speaker-symbolic", margin_start=8, valign=Gtk.Align.CENTER)
+        add_css_class(self.volume_button, "sd-icon-button")
+        add_css_class(self.volume_button, "sd-player-volume-icon")
+        self.volume_button.connect("clicked", self.on_mute_clicked)
+        self._update_mute_button()
         self.volume_scale = Gtk.Scale(width_request=76, valign=Gtk.Align.CENTER, draw_value=False,
                                       adjustment=Gtk.Adjustment(lower=0, upper=100, step_increment=5,
                                                                 page_increment=10))
@@ -196,7 +202,7 @@ class MiniPlayer:
             add_css_class(button, "sd-icon-button")
 
         for widget in (self.play_button, text_box, self.position_label, self.position_scale, self.duration_label,
-                       volume_icon, self.volume_scale, separator, self.open_button, self.close_button):
+                       self.volume_button, self.volume_scale, separator, self.open_button, self.close_button):
             self.player_bar.append(widget)
 
         parent = status_bar.get_parent()
@@ -240,6 +246,7 @@ class MiniPlayer:
 
         self.file_path = file_path
         self._cancel_seek()
+        self._times_logged = False
         title, details, self._tag_duration = describe_file(file_path)
         self.title_label.set_text(title)
         self.title_label.set_tooltip_text(title)
@@ -251,7 +258,7 @@ class MiniPlayer:
         self._last_state = None
 
         if backend.open(file_path):
-            backend.set_volume(self.volume_scale.get_value() / 100)
+            backend.set_volume(self._get_volume())
             backend.play()
 
         self._set_bar_visible(True)
@@ -360,8 +367,9 @@ class MiniPlayer:
             return True
 
         self.details_label.remove_css_class("sd-player-error")
-        duration = backend.get_duration() or self._tag_duration
         position = backend.get_position()
+        duration = self._get_known_duration(backend, position)
+        self._log_times(backend, state, position, duration)
 
         if self._seek_value is not None and (self._seek_id is not None or time.monotonic() < self._seek_hold_until):
             # The bar was just moved: keep the chosen point until the player gets there
@@ -410,8 +418,48 @@ class MiniPlayer:
     def on_play_file_action(self, _action, parameter):
         self.play_file(parameter.get_string())
 
-    def _get_known_duration(self, backend):
-        return backend.get_duration() or self._tag_duration
+    def _get_known_duration(self, backend, position=None):
+        """The length of the song: from the tags first (they're read from the file and are reliable), and what
+        the player says only without them, and only if it makes sense (at least 1 s and not less than where
+        the song is). A wrong length made the bar go from 0 to 1 s, so every click went back to the start."""
+
+        if self._tag_duration:
+            return self._tag_duration
+
+        duration = backend.get_duration()
+
+        if not duration or duration < 1 or (position and duration < position):
+            return None
+
+        return duration
+
+    def _log_times(self, backend, state, position, duration):
+        """Once per song, when it's playing: what the player answers for the times, in the log for errors.
+        To find out why the length doesn't arrive on some computers (Víctor, 15-12)."""
+
+        if self._times_logged or state != sdaudio.PLAYING or not position or position < 3:
+            return
+
+        self._times_logged = True
+        describe = getattr(backend, "describe_times", None)
+        text = (f"Player: {os.path.splitext(self.file_path)[1].lower()} position={position} "
+                f"player_duration={backend.get_duration()} tag_duration={self._tag_duration} used={duration}")
+
+        if describe is not None:
+            text += " | " + describe()
+
+        self._write_log(text)
+
+    @staticmethod
+    def _write_log(text):
+
+        log.add_debug(text)
+
+        try:
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+            core.privacy.error_log.write(time.strftime("[%Y-%m-%d %H:%M:%S] ") + text)
+        except Exception:  # pylint: disable=broad-except
+            pass
 
     def on_seek(self, _scale, _scroll, value):
 
@@ -446,6 +494,8 @@ class MiniPlayer:
             return False
 
         state = backend.get_state()
+        self._write_log(f"Player: seek to {self._seek_value:.1f} s (state {state}, "
+                        f"position before {backend.get_position()})")
         backend.seek(self._seek_value)
         self._seek_hold_until = time.monotonic() + SEEK_HOLD
 
@@ -463,12 +513,38 @@ class MiniPlayer:
         self._seek_value = None
         self._seek_hold_until = 0
 
+    def _get_volume(self):
+        return 0.0 if self.muted else self.volume_scale.get_value() / 100
+
+    def _update_mute_button(self):
+
+        label = _("Unmute") if self.muted else _("Mute")
+        self.volume_button.set_icon_name("sd-speaker-mute-symbolic" if self.muted else "sd-speaker-symbolic")
+        self.volume_button.set_tooltip_text(label)
+        self.volume_button.update_property([Gtk.AccessibleProperty.LABEL], [label])
+
+    def set_muted(self, muted):
+
+        self.muted = muted
+        self._update_mute_button()
+        backend = sdaudio.get_backend()
+
+        if backend is not None and self.file_path is not None:
+            backend.set_volume(self._get_volume())
+
+    def on_mute_clicked(self, *_args):
+        self.set_muted(not self.muted)
+
     def on_volume_changed(self, scale):
+
+        if self.muted:
+            # Moving the volume brings the sound back, as in Windows
+            self.set_muted(False)
 
         backend = sdaudio.get_backend()
 
         if backend is not None and self.file_path is not None:
-            backend.set_volume(scale.get_value() / 100)
+            backend.set_volume(self._get_volume())
 
         config.sections["souldigger"]["player_volume"] = int(scale.get_value())
 
