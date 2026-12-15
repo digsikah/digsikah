@@ -244,3 +244,22 @@ class RecordWishesTest(WishesTestBase):
 
         core.wishes.set_unlocked_only(query, False)
         self.assertEqual(self.db.get_wish(query)["state"], FOUND)
+
+    def test_only_tells_once(self):
+        """Every search finds the same people again: we only tell you the first time it's found (D-688)."""
+
+        found = []
+        events.connect("souldigger-wish-found", found.append)
+
+        try:
+            query = core.wishes.add_record("Pram", "Sargasso Sea", kind=KIND_ALBUM, unlocked_only=True,
+                                           search_now=False)
+
+            for username, private in (("locked_one", True), ("free_one", False), ("free_one", False),
+                                      ("other_one", False)):
+                core.wishes._file_search_response(  # pylint: disable=protected-access
+                    make_response(self.token(query), username, "Pram\\Sargasso Sea", private=private))
+        finally:
+            events.disconnect("souldigger-wish-found", found.append)
+
+        self.assertEqual(found, [query])
