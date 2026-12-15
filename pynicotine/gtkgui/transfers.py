@@ -313,8 +313,14 @@ class Transfers:
             self.tree_view.flatten_single_child_groups = config.sections["souldigger"]["transfers_single_file_row"]
             self.tree_view.default_sort_callback = self._compare_album_files
 
-        Accelerator("<Primary>t", self.tree_view.widget, self.on_abort_transfers_accelerator)
-        Accelerator("<Primary>s", self.tree_view.widget, self.on_retry_transfers_accelerator)
+        if SOULDIGGER_THEME_ENABLED:
+            # D-694 (Víctor): Ctrl+T is a new search everywhere, as in Search and Help (it paused here, from
+            # Nicotine+), and Ctrl+S, «Save» in Windows, no longer retries. Pause and resume: right-click
+            # and the command palette
+            Accelerator("<Primary>t", self.container, self.on_sd_new_search_accelerator)
+        else:
+            Accelerator("<Primary>t", self.tree_view.widget, self.on_abort_transfers_accelerator)
+            Accelerator("<Primary>s", self.tree_view.widget, self.on_retry_transfers_accelerator)
         Accelerator("<Alt>Return", self.tree_view.widget, self.on_file_properties_accelerator)
 
         self.expanding = False
@@ -701,7 +707,7 @@ class Transfers:
         add_css_class(actions, "sd-toolbar-actions")
         self.sd_state_buttons = []
         # 15-12 (Víctor, D-671): no Resume, Pause and Try again in the bar; they looked like the controls of
-        # the small player below. They stay in the right-click menu and on Ctrl+S / Ctrl+T
+        # the small player below. They stay in the right-click menu (D-694: no Ctrl+S / Ctrl+T any more)
         buttons = []
 
         if not self.window.application.isolated_mode:
@@ -742,8 +748,7 @@ class Transfers:
                 content.append(Gtk.Label(label=label, use_underline=True))
 
             # D-554 (2): the tooltip teaches the key, as in Windows («Remove (Del)»)
-            shortcut = {self.on_retry_transfer: "Ctrl+S", self.on_abort_transfer: "Ctrl+T",
-                        self.on_remove_transfer: _("Del")}.get(callback)
+            shortcut = {self.on_remove_transfer: _("Del")}.get(callback)
             button = Gtk.Button(child=content, tooltip_text=None if is_bulk else sdlayout.with_shortcut(
                 label.replace("_", ""), shortcut))
             if not is_bulk:
@@ -2509,6 +2514,12 @@ class Transfers:
 
             for i_transfer in user_folder_path_child_transfers:
                 self.tree_view.select_row(i_transfer.iterator, should_scroll=False)
+
+    def on_sd_new_search_accelerator(self, *_args):
+        """Ctrl+T: Search, with a new search (D-694)."""
+
+        self.window.change_main_page(self.window.search_page)
+        return self.window.search.on_new_search_tab()
 
     def on_abort_transfers_accelerator(self, *_args):
         """T - abort transfer."""

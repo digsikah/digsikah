@@ -285,8 +285,9 @@ class Application:
             ("accel.save", ["<Primary>s"]),
             ("accel.download-to", ["<Primary>Return"]),
             ("accel.file-properties", ["<Alt>Return"]),
-            ("accel.retry-transfer", ["<Primary>s"]),
-            ("accel.abort-transfer", ["<Primary>t"])
+            # D-694: no Ctrl+S / Ctrl+T beside Pause and Try again in Transfers' menu
+            ("accel.retry-transfer", []),
+            ("accel.abort-transfer", [])
         ):
             self._set_accels_for_action(action_name, accelerators)
 
