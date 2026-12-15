@@ -203,6 +203,7 @@ class Addons:
         self.hashes_folder_path = hashes_folder_path   # None: beside Souldigger.exe (tests give another one)
         self._working = set()
         self._activated = set()
+        self._dll_directories = {}
         self._last_error = {}
 
         events.connect("start", self._start)
@@ -313,15 +314,24 @@ class Addons:
                 # soundfile looks for its library by name in PATH
                 os.environ["PATH"] = os.pathsep.join([bin_path] + paths)
 
-            if hasattr(os, "add_dll_directory"):
+            if hasattr(os, "add_dll_directory") and addon_id not in self._dll_directories:
                 try:
-                    os.add_dll_directory(bin_path)
+                    # Kept, to give the folder back at removal: while it's open Windows can't delete it
+                    self._dll_directories[addon_id] = os.add_dll_directory(bin_path)
                 except OSError:
                     pass
 
         import importlib  # pylint: disable=import-outside-toplevel
         importlib.invalidate_caches()
         self._activated.add(addon_id)
+
+    def _release_dll_directory(self, addon_id):
+        """Windows keeps the «bin» folder open while it's a DLL folder, and then it can't be moved or deleted."""
+
+        dll_directory = self._dll_directories.pop(addon_id, None)
+
+        if dll_directory is not None:
+            dll_directory.close()
 
     # Install and remove #
 
@@ -370,6 +380,7 @@ class Addons:
         old_path = None
 
         if os.path.isdir(addon_path):
+            self._release_dll_directory(addon_id)
             old_path = addon_path + ".old"
             shutil.rmtree(old_path, ignore_errors=True)
 
@@ -395,6 +406,7 @@ class Addons:
     def remove(self, addon_id):
 
         addon_path = self.get_addon_path(addon_id)
+        self._release_dll_directory(addon_id)
 
         try:
             shutil.rmtree(encode_path(addon_path))

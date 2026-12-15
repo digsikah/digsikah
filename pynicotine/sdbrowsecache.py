@@ -93,7 +93,9 @@ def prune():
 
             with os.scandir(path_encoded) as entries:
                 for entry in entries:
-                    if entry.is_file() and entry.stat().st_mtime < oldest_time:
+                    # os.stat, not entry.stat(): on Windows the latter is the folder's copy of the date,
+                    # which NTFS may not have updated yet
+                    if entry.is_file() and os.stat(entry.path).st_mtime < oldest_time:
                         os.remove(entry.path)
 
     except OSError as error:

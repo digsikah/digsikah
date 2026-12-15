@@ -307,6 +307,15 @@ def add_licenses() -> None:
             add_file(file_path=os.path.join(PROJECT_PATH, "LICENSES", file_name),
                      output_path=os.path.join("licenses", file_name))
 
+    # LGPL, PSF and Apache cover no file of the repository, so REUSE wants them out of LICENSES/; they live
+    # in build-aux/windows/licenses/ as «LICENSE.<name>.txt» (a name REUSE leaves alone) and keep their name
+    licenses_path = os.path.join(PROJECT_PATH, "build-aux", "windows", "licenses")
+
+    for file_name in sorted(os.listdir(licenses_path)):
+        if file_name.startswith("LICENSE.") and file_name.endswith(".txt"):
+            add_file(file_path=os.path.join(licenses_path, file_name),
+                     output_path=os.path.join("licenses", file_name.removeprefix("LICENSE.")))
+
 
 # GTK
 add_gtk()
