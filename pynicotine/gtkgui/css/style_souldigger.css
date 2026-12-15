@@ -2772,7 +2772,9 @@ window.sd-mica {
 window.csd.sd-mica, window.csd.sd-mica:backdrop { box-shadow: none; }
 /* Lists already sit inside a card: with a veil of their own the veil would be doubled */
 window.sd-mica columnview, window.sd-mica columnview > listview,
-window.sd-mica .sd-list-card treeview.view, window.sd-mica .sd-card treeview.view { background-color: transparent; }
+window.sd-mica .sd-list-card treeview.view, window.sd-mica .sd-card treeview.view,
+window.sd-mica .sd-list-card .sd-list-card, window.sd-mica .sd-list-card .sd-card,
+window.sd-mica .sd-card .sd-list-card, window.sd-mica .sd-card .sd-card { background-color: transparent; }
 /* Popovers and menus belong to the window in CSS but are opaque windows of their own: what's inside them keeps the
    solid colours */
 window.sd-mica popover { --sd-win: var(--sd-fly); --sd-card: var(--sd-fly); --sd-row2: var(--sd-fly); }
