@@ -17257,3 +17257,11 @@ msgstr "Tolestu dena"
 #: souldigger fold all
 msgid "Expand all"
 msgstr "Zabaldu dena"
+
+#: pynicotine/sdexperimental.py
+msgid "Mica background"
+msgstr "Mica atzeko planoa"
+
+#: pynicotine/sdexperimental.py
+msgid "The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"
+msgstr "Leihoak mahaigaineko pantaila-atzealdearen kolore leun bat hartzen du, Windows 11ren beraren aplikazioek bezala"

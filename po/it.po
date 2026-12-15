@@ -19640,3 +19640,11 @@ msgstr "Comprimi tutto"
 #: souldigger fold all
 msgid "Expand all"
 msgstr "Espandi tutto"
+
+#: pynicotine/sdexperimental.py
+msgid "Mica background"
+msgstr "Sfondo Mica"
+
+#: pynicotine/sdexperimental.py
+msgid "The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"
+msgstr "La finestra prende una leggera tinta dallo sfondo del desktop, come le app di Windows 11"

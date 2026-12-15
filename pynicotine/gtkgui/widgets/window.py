@@ -19,6 +19,7 @@ class Window:
     DWMWA_USE_IMMERSIVE_DARK_MODE = 20
 
     active_dialogs = []  # Class variable keeping dialog objects alive
+    sd_backdrop = False  # Souldigger: Mica can be put behind this window (only the main window, D-132)
     activation_token = None
 
     def __init__(self, widget):
@@ -129,6 +130,11 @@ class Window:
         if LIBADWAITA_API_VERSION:
             from gi.repository import Adw  # pylint: disable=no-name-in-module
             self._on_dark_mode_win32(Adw.StyleManager.get_default())
+
+        if SOULDIGGER_THEME_ENABLED and self.sd_backdrop:
+            from pynicotine.gtkgui.widgets import sdmica  # pylint: disable=import-outside-toplevel
+            if sdmica.is_supported():
+                sdmica.register(self)
 
     def _on_show_win32(self, *_args):
         self._raise_to_foreground()

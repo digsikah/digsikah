@@ -2734,3 +2734,36 @@ list.sd-inbox-list image.sd-pin-icon { -gtk-icon-size: 12px; color: var(--sd-t2)
 .sd-profile-edit-album { min-height: 32px; }
 .sd-profile-edit-card entry.error { box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-red); }
 
+
+/* ===== MICA (D-132, D-669, experimental feature «mica»; widgets/sdmica.py) =====
+   Windows paints Mica behind the main window; here the window only has to be see-through. As in WinUI, the
+   window and its bars have no colour of their own and the cards are a thin white veil over Mica
+   (CardBackgroundFillColorDefault). The variables are given again here because libadwaita's (--window-bg-color…)
+   were worked out at :root. Popovers are windows of their own, opaque: they keep their colours. */
+window.sd-mica {
+    --sd-win: transparent;
+    --sd-card: rgba(255, 255, 255, 0.70);
+    --sd-row2: rgba(255, 255, 255, 0.50);
+    --window-bg-color: transparent;
+    --headerbar-bg-color: transparent;
+    --sidebar-bg-color: transparent;
+    --view-bg-color: var(--sd-card);
+    --card-bg-color: var(--sd-card);
+    background-color: transparent;
+    /* Windows draws the edge, the round corners and the shadow (DWMWA_WINDOW_CORNER_PREFERENCE) */
+    box-shadow: none;
+    outline: none;
+}
+@media (prefers-color-scheme: dark) {
+    window.sd-mica {
+        --sd-card: rgba(255, 255, 255, 0.0512);
+        --sd-row2: rgba(255, 255, 255, 0.0326);
+    }
+}
+window.csd.sd-mica, window.csd.sd-mica:backdrop { box-shadow: none; }
+/* Lists already sit inside a card: with a veil of their own the veil would be doubled */
+window.sd-mica columnview, window.sd-mica columnview > listview,
+window.sd-mica .sd-list-card treeview.view, window.sd-mica .sd-card treeview.view { background-color: transparent; }
+/* Popovers and menus belong to the window in CSS but are opaque windows of their own: what's inside them keeps the
+   solid colours */
+window.sd-mica popover { --sd-win: var(--sd-fly); --sd-card: var(--sd-fly); --sd-row2: var(--sd-fly); }

@@ -18817,3 +18817,11 @@ msgstr "Plega-ho tot"
 #: souldigger fold all
 msgid "Expand all"
 msgstr "Desplega-ho tot"
+
+#: pynicotine/sdexperimental.py
+msgid "Mica background"
+msgstr "Fons Mica"
+
+#: pynicotine/sdexperimental.py
+msgid "The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"
+msgstr "La finestra agafa un to suau del fons de pantalla de l'escriptori, com els programes del mateix Windows 11"

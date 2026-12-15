@@ -14836,3 +14836,11 @@ msgstr ""
 #: pynicotine/gtkgui/ui/userinfo.ui:737
 msgid "_Refresh Profile"
 msgstr ""
+
+#: pynicotine/sdexperimental.py
+msgid "Mica background"
+msgstr ""
+
+#: pynicotine/sdexperimental.py
+msgid "The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"
+msgstr ""

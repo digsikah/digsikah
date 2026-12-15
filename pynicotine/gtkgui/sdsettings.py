@@ -2478,9 +2478,17 @@ class SouldiggerSettings:
         return [
             Row("switch", title, description,
                 get=lambda feature_id=feature_id: sdexperimental.is_enabled(feature_id),
-                set=lambda value, feature_id=feature_id: sdexperimental.set_enabled(feature_id, value))
+                set=lambda value, feature_id=feature_id: sdexperimental.set_enabled(feature_id, value),
+                apply=SouldiggerSettings._apply_experimental)
             for feature_id, title, description in features
         ]
+
+    @staticmethod
+    def _apply_experimental(*_args):
+        """Features that change something already on screen apply it at once (D-132: Mica)."""
+
+        from pynicotine.gtkgui.widgets import sdmica  # pylint: disable=import-outside-toplevel
+        sdmica.refresh()
 
     def on_whats_new(self, *_args):
         from pynicotine.gtkgui.sdnews import WhatsNewDialog  # pylint: disable=import-outside-toplevel
