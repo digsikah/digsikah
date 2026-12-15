@@ -2587,8 +2587,6 @@ button.sd-room-tab-close { min-width: 22px; min-height: 22px; padding: 0; border
 button.sd-room-tab-close image { -gtk-icon-size: 12px; }
 .sd-room-tab.sd-current button.sd-room-tab-close { background-color: color-mix(in srgb, var(--sd-t00) 6%, transparent); }
 button.sd-room-tab-close:hover { background-color: var(--sd-hover); }
-button.sd-room-tab-add { margin: 0 0 0 4px; }
-label.sd-room-tabs-count { margin: 0 4px 0 12px; }
 
 .sd-room-people-filter { margin: 0 12px 8px 12px; }
 

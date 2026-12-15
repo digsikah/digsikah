@@ -132,6 +132,7 @@ class MiniPlayer:
         self._updating = False
         self._last_state = None
         self._tag_duration = None
+        self._times_logged = False
         self._seek_id = None
         self._seek_value = None
         self._seek_hold_until = 0
@@ -240,6 +241,7 @@ class MiniPlayer:
 
         self.file_path = file_path
         self._cancel_seek()
+        self._times_logged = False
         title, details, self._tag_duration = describe_file(file_path)
         self.title_label.set_text(title)
         self.title_label.set_tooltip_text(title)
@@ -360,8 +362,9 @@ class MiniPlayer:
             return True
 
         self.details_label.remove_css_class("sd-player-error")
-        duration = backend.get_duration() or self._tag_duration
         position = backend.get_position()
+        duration = self._get_known_duration(backend, position)
+        self._log_times(backend, state, position, duration)
 
         if self._seek_value is not None and (self._seek_id is not None or time.monotonic() < self._seek_hold_until):
             # The bar was just moved: keep the chosen point until the player gets there
@@ -410,8 +413,48 @@ class MiniPlayer:
     def on_play_file_action(self, _action, parameter):
         self.play_file(parameter.get_string())
 
-    def _get_known_duration(self, backend):
-        return backend.get_duration() or self._tag_duration
+    def _get_known_duration(self, backend, position=None):
+        """The length of the song: from the tags first (they're read from the file and are reliable), and what
+        the player says only without them, and only if it makes sense (at least 1 s and not less than where
+        the song is). A wrong length made the bar go from 0 to 1 s, so every click went back to the start."""
+
+        if self._tag_duration:
+            return self._tag_duration
+
+        duration = backend.get_duration()
+
+        if not duration or duration < 1 or (position and duration < position):
+            return None
+
+        return duration
+
+    def _log_times(self, backend, state, position, duration):
+        """Once per song, when it's playing: what the player answers for the times, in the log for errors.
+        To find out why the length doesn't arrive on some computers (Víctor, 15-12)."""
+
+        if self._times_logged or state != sdaudio.PLAYING or not position or position < 3:
+            return
+
+        self._times_logged = True
+        describe = getattr(backend, "describe_times", None)
+        text = (f"Player: {os.path.splitext(self.file_path)[1].lower()} position={position} "
+                f"player_duration={backend.get_duration()} tag_duration={self._tag_duration} used={duration}")
+
+        if describe is not None:
+            text += " | " + describe()
+
+        self._write_log(text)
+
+    @staticmethod
+    def _write_log(text):
+
+        log.add_debug(text)
+
+        try:
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+            core.privacy.error_log.write(time.strftime("[%Y-%m-%d %H:%M:%S] ") + text)
+        except Exception:  # pylint: disable=broad-except
+            pass
 
     def on_seek(self, _scale, _scroll, value):
 
@@ -446,6 +489,8 @@ class MiniPlayer:
             return False
 
         state = backend.get_state()
+        self._write_log(f"Player: seek to {self._seek_value:.1f} s (state {state}, "
+                        f"position before {backend.get_position()})")
         backend.seek(self._seek_value)
         self._seek_hold_until = time.monotonic() + SEEK_HOLD
 

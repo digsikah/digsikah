@@ -122,7 +122,11 @@ class ChatRooms:
 
     def _start(self) -> None:
 
-        for room_name in config.sections["server"]["autojoin"]:
+        # D-668: the rooms you pinned, even if you left them, are joined again too
+        autojoin = config.sections["server"]["autojoin"]
+        pinned_rooms = config.sections.get("souldigger", {}).get("pinned_rooms") or []
+
+        for room_name in list(autojoin) + [name for name in pinned_rooms if name not in autojoin]:
             if isinstance(room_name, str):
                 self.show_room(
                     room_name, is_private=(room_name in self.private_rooms), switch_page=False, remembered=True)
