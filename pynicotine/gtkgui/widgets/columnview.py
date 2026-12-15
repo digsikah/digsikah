@@ -1668,6 +1668,17 @@ class ColumnTreeView:
     def expand_root_rows(self):
         self._set_all_expanded(True, max_depth=1)
 
+    def is_any_root_row_expanded(self):
+        """D-687: whether a group at the top (an album, a user, a folder) is open."""
+
+        for index in range(self.root_store.get_n_items()):
+            tree_row = self.tree_model.get_child_row(index)
+
+            if tree_row is not None and tree_row.get_expanded():
+                return True
+
+        return False
+
     def is_row_expanded(self, iterator):
         tree_row = self._get_row_tree_list_row(iterator)
         return tree_row is not None and tree_row.get_expanded()

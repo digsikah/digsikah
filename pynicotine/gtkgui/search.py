@@ -1368,6 +1368,20 @@ class Search:  # pylint: disable=too-many-public-methods
                 orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
             add_css_class(summary_separator, "sd-summary-sep")
             self.add_wish_button.get_parent().insert_child_after(summary_separator, summary_box)
+
+            # D-687 (Víctor, 15-12): the same button as in Transfers to fold or open all the albums at once, right
+            # after the count. Its tooltip says what it will do and shows above it (D-681)
+            self.sd_fold_button = Gtk.Button(icon_name="sd-collapse-all-symbolic", valign=Gtk.Align.CENTER)
+            add_css_class(self.sd_fold_button, "flat")
+            add_css_class(self.sd_fold_button, "sd-toolbar-button")
+            add_css_class(self.sd_fold_button, "sd-fold-all")
+            self.sd_fold_button.connect("clicked", self.on_sd_fold_all)
+            fold_motion = Gtk.EventControllerMotion()
+            fold_motion.connect("enter", lambda *_args: self.update_sd_fold_button())
+            self.sd_fold_button.add_controller(fold_motion)
+            summary_box.append(self.sd_fold_button)
+            self.update_sd_fold_button()
+            sdlayout.tooltip_above(self.sd_fold_button)
             self._create_filter_chips()
             self._create_new_results_pill()
             self._create_state_view()
@@ -2519,6 +2533,32 @@ class Search:  # pylint: disable=too-many-public-methods
 
             self.tree_view.collapse_row(album_iterator)
 
+    def update_sd_fold_button(self):
+
+        button = getattr(self, "sd_fold_button", None)
+
+        if button is None:
+            return
+
+        is_open = self.tree_view.is_any_root_row_expanded()
+        icon_name = "sd-collapse-all-symbolic" if is_open else "sd-expand-all-symbolic"
+        label = _("Collapse all") if is_open else _("Expand all")
+
+        if button.get_icon_name() != icon_name:
+            button.set_icon_name(icon_name)
+
+        if button.get_tooltip_text() != label:
+            button.set_tooltip_text(label)
+
+    def on_sd_fold_all(self, *_args):
+
+        if self.tree_view.is_any_root_row_expanded():
+            self.tree_view.collapse_all_rows()
+        else:
+            self.tree_view.expand_all_rows()
+
+        self.update_sd_fold_button()
+
     @staticmethod
     def is_album_row(tree_view, row):
         return isinstance(tree_view.get_row_value(row, "file_data"), SdAlbumGroup)
@@ -3402,6 +3442,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.results_label.set_text(humanize(self.num_results_visible) + str_plus)
         self._update_state_view()
+        self.update_sd_fold_button()
 
         if self.sd_albums:
             self.searches.update_search_tab_count(self)
