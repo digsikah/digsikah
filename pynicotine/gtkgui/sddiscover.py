@@ -27,6 +27,7 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.sdowned import OWNED
 from pynicotine.sdtastes import plan_auto_likes
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
@@ -35,6 +36,7 @@ from pynicotine.utils import humanize
 
 AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "aif", "aiff", "wma", "ape", "wv", "mpc"}
 MAX_FOLDERS = 200
+LEFT_WIDTH = 360        # px at 100 %: the box of people (D-690)
 FOLDER_NAME_WIDTH = 420  # px at 100 %: the name column of their folders (D-519)
 SEEDED_LIKES = 10
 # D-379: who downloads most from you, and who shares your artists (background searches, one at a time)
@@ -141,6 +143,8 @@ class DiscoverPage:
         self._filling_people = False
         self._wait_timer_id = None
         self._item_counts = {}          # username: how many of your likes they share (from ItemSimilarUsers)
+        self._item_likes = {}           # username: which of your likes, to say it (D-690)
+        self._collapsed_groups = set()  # D-690: the groups of «Only X has it» you folded
         self._nobody_found = False
         self.downloaders = {}           # username: files they downloaded from you (D-379)
         self.artist_matches = {}        # username: {like: files of it they share} (D-379)
@@ -199,31 +203,19 @@ class DiscoverPage:
         self.add_row.append(self.add_entry)
         sdlayout.cap_field(self.add_entry)  # D-462
         self.add_row.append(add_button)
-        add_popover = Gtk.Popover(child=self.add_row)
-        add_popover.connect("map", lambda *_args: self.add_entry.grab_focus())
-
-        add_chip_content = Gtk.Box(spacing=4)
-        add_chip_content.append(Gtk.Image(icon_name="sd-add-symbolic"))
-        add_chip_content.append(Gtk.Label(label=_("Add")))
-        self.add_chip = Gtk.MenuButton(child=add_chip_content, popover=add_popover, valign=Gtk.Align.CENTER,
-                                       halign=Gtk.Align.START, always_show_arrow=False,
-                                       tooltip_text=_("Add an artist or a genre you like"))
-        # The chip's look on the button inside, or the flyout button draws a frame around the chip
-        add_css_class(self.add_chip, "sd-chip-menu")
-        add_css_class(self.add_chip.get_first_child(), "sd-chip")
-
         self.refresh_button = Gtk.Button(icon_name="sd-retry-symbolic", valign=Gtk.Align.CENTER,
                                          tooltip_text=_("Ask Soulseek again for people with your tastes"))
         add_css_class(self.refresh_button, "flat")
         self.refresh_button.connect("clicked", self.on_refresh)
 
-        tastes_row = self.tastes_row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        # D-690: your tastes fold into a button on the box's header, so the people get the whole height; the
+        # flyout has what the box had (D-634), and the field to add one right at its foot
+        tastes_row = self.tastes_row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=4,
+                                               margin_end=4, margin_top=4, margin_bottom=4,
+                                               width_request=LEFT_WIDTH)
         self.tastes_label = tastes_label = Gtk.Label(
-            label=_("Your tastes:"), xalign=0,
-            tooltip_text=_("Your Soulseek “Likes”. They're the artists you share most, and the list updates by "
-                           "itself when your folders change; add or remove whatever you want. What you remove "
-                           "doesn't come back on its own."))
-        add_css_class(tastes_label, "sd-t2")
+            label=_("Your tastes:"), xalign=0)
+        add_css_class(tastes_label, "sd-body-strong")
         tastes_row.append(tastes_label)
 
         # D-634: said once, in the open, so nobody thinks they have to type their tastes in
@@ -237,12 +229,30 @@ class DiscoverPage:
         self.likes_box = _create_wrap_box()
 
         if hasattr(self.likes_box, "set_natural_line_length"):
-            # The chips wrap inside the box (340 px less its 12 px inside), instead of widening it
-            self.likes_box.set_natural_line_length(int(316 * get_ui_scale()))
+            # The chips wrap inside the flyout, instead of widening it
+            self.likes_box.set_natural_line_length(int((LEFT_WIDTH - 8) * get_ui_scale()))
 
         tastes_row.append(self.likes_box)
+        self.add_row.set_margin_start(0)
+        self.add_row.set_margin_end(0)
+        self.add_row.set_margin_top(4)
+        tastes_row.append(self.add_row)
         rows.append(self._create_call_to_action())
-        rows.append(tastes_row)
+
+        # A heart and how many: with a word too, the title of the box didn't fit
+        tastes_content = Gtk.Box(spacing=6)
+        tastes_content.append(Gtk.Image(icon_name="sd-heart-symbolic"))
+        self.tastes_count = Gtk.Label(valign=Gtk.Align.CENTER)
+        add_css_class(self.tastes_count, "sd-subtab-count")
+        tastes_content.append(self.tastes_count)
+        tastes_popover = Gtk.Popover(child=tastes_row)
+        tastes_popover.connect("map", lambda *_args: self.add_entry.grab_focus())
+        self.tastes_button = Gtk.MenuButton(
+            child=tastes_content, popover=tastes_popover, valign=Gtk.Align.CENTER,
+            tooltip_text=_("Your Soulseek “Likes”. They're the artists you share most, and the list updates by "
+                           "itself when your folders change; add or remove whatever you want. What you remove "
+                           "doesn't come back on its own."))
+        self.tastes_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Tastes")])
 
         self._update_likes()
 
@@ -309,21 +319,21 @@ class DiscoverPage:
         self.content.append(body)
 
         # Left: similar people
-        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=340, hexpand=False)
+        # D-690: 360 px, as the side boxes of Following (D-633), so the title, your tastes and «Look again» fit
+        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=LEFT_WIDTH, hexpand=False)
         add_css_class(left, "sd-card")
-        # D-550: the title says what the list really has; the long explanation goes to an ⓘ beside it
+        # D-550: the title says what the list really has; the long explanation is its tooltip (D-690: the ⓘ
+        # beside it left no room for the button of your tastes)
         title_row = Gtk.Box(spacing=6, margin_start=12, margin_end=12, margin_top=12, margin_bottom=8)
-        self.people_title = Gtk.Label(label=_("People with similar tastes"), xalign=0)
-        add_css_class(self.people_title, "sd-box-title")
-        title_row.append(self.people_title)
-        info = Gtk.Image(
-            icon_name="sd-info-symbolic", valign=Gtk.Align.CENTER,
+        self.people_title = sdlayout.full_text_when_cut(Gtk.Label(
+            label=_("People with similar tastes"), xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
+            hexpand=True,
             tooltip_text=_("You don't need to follow anyone: click someone to see what they have. When you pick "
                            "someone, we ask for their list and compare it with yours, just like when you browse "
-                           "their folders."))
-        add_css_class(info, "dim-label")
-        title_row.append(info)
-        title_row.append(Gtk.Box(hexpand=True))
+                           "their folders.")))
+        add_css_class(self.people_title, "sd-box-title")
+        title_row.append(self.people_title)
+        title_row.append(self.tastes_button)
         title_row.append(self.refresh_button)
         left.append(title_row)
         left.append(self.tastes_area)
@@ -452,6 +462,10 @@ class DiscoverPage:
         has_likes = bool(config.sections["interests"]["likes"])
         self.tastes_label.set_visible(has_likes)
         self.tastes_hint.set_visible(has_likes)
+        self.tastes_count.set_text(humanize(len(config.sections["interests"]["likes"])))
+        self.tastes_count.set_visible(has_likes)
+        # Without tastes the box itself asks for some (D-550): nothing above the line of people otherwise
+        self.tastes_area.set_visible(not has_likes)
         self.refresh_button.set_sensitive(has_likes)
         self.refresh_button.set_tooltip_text(
             _("Ask Soulseek again for people with your tastes") if has_likes
@@ -482,8 +496,6 @@ class DiscoverPage:
             remove_button.connect("clicked", self.on_remove_like, item)
             chip.append(remove_button)
             self.likes_box.append(chip)
-
-        self.likes_box.append(self.add_chip)
 
     @staticmethod
     def add_like(name):
@@ -630,6 +642,7 @@ class DiscoverPage:
 
         self._wait_timer_id = None
         self._item_counts = {}
+        self._item_likes = {}
 
         for item in config.sections["interests"]["likes"][:10]:
             core.interests.request_item_similar_users(item)
@@ -655,6 +668,10 @@ class DiscoverPage:
         for user in msg.users:
             if user.username != core.users.login_username:
                 self._item_counts[user.username] = self._item_counts.get(user.username, 0) + 1
+                items = self._item_likes.setdefault(user.username, [])
+
+                if msg.item not in items:
+                    items.append(msg.item)
 
         self._merge_people()
 
@@ -856,19 +873,26 @@ class DiscoverPage:
             add_css_class(badge, "accent")
 
             matches = self.artist_matches.get(username)
+            item_likes = self._item_likes.get(username)
             num_downloads = self.downloaders.get(username, 0)
+            names = config.sections["souldigger"]["likes_names"]
 
             if comparison is not None and comparison["common_artists"]:
                 badge.set_text(_("%s in common") % humanize(len(comparison["common_artists"])))
                 reason = _("You both have %s") % ", ".join(comparison["common_artists"][:4])
 
             elif matches:
-                names = config.sections["souldigger"]["likes_names"]
                 badge.set_text(ngettext("%s of your artists", "%s of your artists", len(matches))
                                % humanize(len(matches)))
                 # «Parov Stelar» as on the chips, not «parov stelar» (PC review T7)
                 reason = _("Shares %s") % ", ".join(
                     names.get(like) or _capitalize(like) for like in list(matches)[:4])
+
+            elif item_likes:
+                # D-690: Soulseek said which of your likes they share: say it, not just «By “Likes”»
+                liked = [names.get(item) or _capitalize(item) for item in item_likes]
+                badge.set_text(_("Likes %s") % liked[0])
+                reason = _("Also likes: %s") % ", ".join(liked[:4])
 
             elif num_downloads:
                 badge.set_text(_("Downloads from you"))
@@ -1007,7 +1031,9 @@ class DiscoverPage:
                 item = {"folder": folder_path, "files": files, "audio_files": audio_files, "artist": artist,
                         "album": album, "locked": is_locked}
 
-                if album_key in own_albums or album_name_key in own_albums:
+                # D-690: «you have it» as in Search and Browse (title and length, also what you downloaded),
+                # not only a folder with the same name among your shares
+                if album_key in own_albums or album_name_key in own_albums or self._is_owned(audio_files):
                     common.append(item)
 
                     if artist:
@@ -1031,6 +1057,16 @@ class DiscoverPage:
         common.sort(key=lambda item: item["album"].casefold())
 
         return {"only": only, "common": common, "common_artists": list(common_artists.values())}
+
+    @staticmethod
+    def _is_owned(audio_files):
+        """Every song of the record is yours, as Browse says «you have it» on a folder (D-061)."""
+
+        if core.ownedfiles is None:
+            return False
+
+        return all(core.ownedfiles.check(file_data.path.rpartition("\\")[2], file_data.size,
+                                         file_data.attributes) == OWNED for file_data in audio_files)
 
     def _fill_folders(self):
 
@@ -1083,8 +1119,59 @@ class DiscoverPage:
                 self._set_empty(self.folders_empty, _("Nothing in common"),
                                 _("You don't have any of the same records."))
 
-        for item in items[:MAX_FOLDERS]:
-            self.folder_list.append(self._create_folder_row(username, item))
+        if self.view == "common":
+            for item in items[:MAX_FOLDERS]:
+                self.folder_list.append(self._create_folder_row(username, item))
+            return
+
+        # D-690: grouped by why we show them, with a header you can fold, instead of «Why:» on every row
+        shown = 0
+
+        for order, group_title in ((0, _("Artists you like")), (1, _("Artists you also share")),
+                                   (2, _("New to you"))):
+            group = [item for item in items if item["order"] == order]
+
+            if not group:
+                continue
+
+            self.folder_list.append(self._create_group_row(order, group_title, len(group)))
+
+            if order in self._collapsed_groups:
+                continue
+
+            for item in group[:max(MAX_FOLDERS - shown, 0)]:
+                self.folder_list.append(self._create_folder_row(username, item))
+                shown += 1
+
+    def _create_group_row(self, order, title, count):
+
+        is_open = order not in self._collapsed_groups
+        content = Gtk.Box(spacing=8)
+        content.append(Gtk.Image(icon_name="pan-down-symbolic" if is_open else "pan-end-symbolic"))
+        label = Gtk.Label(label=title, xalign=0)
+        add_css_class(label, "sd-body-strong")
+        content.append(label)
+        number = Gtk.Label(label=ngettext("%s record", "%s records", count) % humanize(count), xalign=0)
+        add_css_class(number, "sd-t2")
+        content.append(number)
+        button = Gtk.Button(child=content, halign=Gtk.Align.START, margin_start=4, margin_top=8)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-discover-group")
+        button.update_property([Gtk.AccessibleProperty.LABEL], [f"{title}, {number.get_text()}"])
+        button.update_state([Gtk.AccessibleState.EXPANDED], [is_open])
+        button.connect("clicked", self.on_group_clicked, order)
+        row = Gtk.ListBoxRow(child=button, activatable=False, selectable=False)
+        add_css_class(row, "sd-discover-group-row")
+        return row
+
+    def on_group_clicked(self, _button, order):
+
+        if order in self._collapsed_groups:
+            self._collapsed_groups.remove(order)
+        else:
+            self._collapsed_groups.add(order)
+
+        self._fill_folders()
 
     def _create_folder_row(self, username, item):
 
@@ -1102,16 +1189,20 @@ class DiscoverPage:
         # max_width_chars=1 keeps the labels' natural width small, so the box doesn't grow with the text
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, width_request=FOLDER_NAME_WIDTH,
                         hexpand=False)
-        title = Gtk.Label(label=item["album"], xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
+        album = item["album"]
+
+        if item["artist"] and _normalize(item["artist"]) not in _normalize(album):
+            # D-690: «Thelonious Monk — Brilliant Corners», when the artist is the folder above
+            album = f"{item['artist']} — {album}"
+
+        title = Gtk.Label(label=album, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
                           tooltip_text=item["folder"])
         add_css_class(title, "sd-folder-name")
         texts.append(title)
 
         if item.get("reason"):
-            reason = sdlayout.full_text_when_cut(Gtk.Label(label=_("Why: %s") % item["reason"], xalign=0,
-                                                           ellipsize=Pango.EllipsizeMode.END, max_width_chars=1))
-            add_css_class(reason, "sd-t2")
-            texts.append(reason)
+            # D-690: the group header says why; the reason stays under the pointer
+            title.set_tooltip_text(f"{item['folder']}\n{item['reason']}")
 
         row.append(texts)
 

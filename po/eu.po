@@ -17401,3 +17401,33 @@ msgid "Found unlocked · %s user"
 msgid_plural "Found unlocked · %s users"
 msgstr[0] "Giltzarrapo gabe aurkitua · erabiltzaile %s"
 msgstr[1] "Giltzarrapo gabe aurkitua · %s erabiltzaile"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Tastes"
+msgstr "Gustuak"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Likes %s"
+msgstr "%s gustatzen zaio"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Also likes: %s"
+msgstr "Hau ere gustatzen zaio: %s"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Artists you like"
+msgstr "Gustuko dituzun artistak"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Artists you also share"
+msgstr "Zuk ere partekatzen dituzun artistak"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "New to you"
+msgstr "Berriak zuretzat"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "%s record"
+msgid_plural "%s records"
+msgstr[0] "disko %s"
+msgstr[1] "%s disko"
