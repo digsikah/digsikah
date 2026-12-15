@@ -471,8 +471,18 @@ def _set_notification_kind(kind, value):
         notifications["notification_popup_private_message"] = value
         notifications["notification_popup_private_mention"] = value
 
+    elif kind == "room" and value:
+        # D-702: the old option of Nicotine+ has to let it through too
+        notifications["notification_popup_chatroom_mention"] = True
+
+    elif kind == "upload" and value:
+        # D-699: the old option of Nicotine+ has to let it through too
+        notifications["notification_popup_queued_upload"] = True
+
     elif kind == "done":
+        # A song downloaded on its own too: before, it kept notifying with the switch off
         notifications["notification_popup_folder"] = value
+        notifications["notification_popup_file"] = value
 
     kinds = dict(notifications.get("sd_kinds") or {})
     kinds[kind] = value
@@ -996,7 +1006,7 @@ class SouldiggerSettings:
             group(_("In general")),
             Row("switch", _("Do not disturb"),
                 _("Silences all notifications until you turn it off. They'll be waiting in the bell"), "notifications",
-                "sd_dnd"),
+                "sd_dnd", apply=self._update_bell),
             # D-137, D-427: Windows' own sound, our retro ones, or none
             Row("choice", _("Sounds"), _("For notifications and messages"), get=sdsounds.get_pack,
                 set=sdsounds.set_pack, apply=sdsounds.play_sample,
@@ -1015,6 +1025,10 @@ class SouldiggerSettings:
             ("request", _("Access requests"), _("When someone asks you for access to locked files"), False),
             ("wish", _("Wishes found"), _("When something from your wishlist shows up"), False),
             ("pm", _("Private messages"), _("When someone writes to you"), False),
+            ("room", _("Mentions in rooms"),
+             _("When someone writes your name in a room, also in a muted one"), False),
+            ("upload", _("Someone downloads from you"),
+             _("When someone starts downloading your files. You can always see it in Uploads"), False),
             ("done", _("Finished albums"), _("When an album finishes downloading"), True),
             ("version", _("New versions"),
              _("When there's a new version of Digsikah. It never installs on its own"), True),
@@ -2163,6 +2177,14 @@ class SouldiggerSettings:
         text = self._get_folder_text(row)
         row.widget.set_label(text)
         row.widget.set_tooltip_text(text)
+
+    def _update_bell(self):
+        """D-700: the bell is crossed out with «Do not disturb», and its switch shows the same."""
+
+        chrome = getattr(self.application.window, "sd_chrome", None)
+
+        if chrome is not None:
+            chrome.bell.update()
 
     def update_values(self):
         """What changed elsewhere (the theme button, the share downloads switch…)."""

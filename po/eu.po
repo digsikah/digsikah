@@ -9105,6 +9105,22 @@ msgstr "Mezu pribatuak"
 msgid "When someone writes to you"
 msgstr "Norbaitek idazten dizunean"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Mentions in rooms"
+msgstr "Aipamenak geletan"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When someone writes your name in a room, also in a muted one"
+msgstr "Norbaitek zure izena gela batean idazten duenean, isilarazita badago ere"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Someone downloads from you"
+msgstr "Norbaitek zuregandik deskargatzen du"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When someone starts downloading your files. You can always see it in Uploads"
+msgstr "Norbait zure fitxategiak deskargatzen hasten denean. Igoeretan ikus dezakezu beti"
+
 #: pynicotine/gtkgui/sdsettings.py:898
 msgid "Finished albums"
 msgstr "Amaitutako albumak"

@@ -36,6 +36,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.events import StopEventPropagation
 from pynicotine.logfacility import log
+from pynicotine.notifications import make_target
 from pynicotine.slskmessages import (
     AddAllowedResponse,
     ConnectionType,
@@ -752,12 +753,14 @@ class Downloads(Transfers):
         events.emit("folder-download-finished", folder_path)
 
         if config.sections["notifications"]["notification_popup_folder"]:
-            core.notifications.show_download_notification(
+            # Souldigger: the folder's name, not its whole path (it was cut off), and a click selects the album
+            # in Downloads, as the bell's «Album finished» line does (D-692)
+            core.notifications.show_notification(
                 _("%(folder)s downloaded from %(user)s") % {
                     "user": username,
-                    "folder": folder_path
+                    "folder": os.path.basename(folder_path.rstrip("\\/")) or folder_path
                 },
-                title=_("Folder Downloaded")
+                title=_("Folder Downloaded"), target=make_target("downloads", folder_path)
             )
 
         command = config.sections["transfers"]["afterfolder"]

@@ -22,6 +22,8 @@ KIND_DEFAULTS = {
     "request": True,      # Access requests
     "wish": True,         # Wishes found
     "pm": True,           # Private messages
+    "room": True,         # Someone writes your name in a room (D-702)
+    "upload": False,      # Someone starts downloading from you (D-699: it's in Uploads anyway)
     "done": True,         # Albums finished
     "big": False,         # Someone downloads a lot from you at once
     "send": True,         # Someone wants to send you a folder

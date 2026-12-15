@@ -9168,6 +9168,22 @@ msgstr "Messages privés"
 msgid "When someone writes to you"
 msgstr "Quand quelqu'un vous écrit"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Mentions in rooms"
+msgstr "Mentions dans les salons"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When someone writes your name in a room, also in a muted one"
+msgstr "Quand quelqu’un écrit votre nom dans un salon, même s’il est en sourdine"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Someone downloads from you"
+msgstr "Quelqu’un télécharge chez vous"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When someone starts downloading your files. You can always see it in Uploads"
+msgstr "Quand quelqu’un commence à télécharger vos fichiers. Vous pouvez toujours le voir dans Envois"
+
 #: pynicotine/gtkgui/sdsettings.py:898
 msgid "Finished albums"
 msgstr "Albums terminés"

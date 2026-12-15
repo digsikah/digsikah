@@ -534,6 +534,10 @@ class MainWindow(Window):
         surface = self.get_surface()
         is_active = self.is_active()
 
+        if config.sections["notifications"].get("sd_dnd"):
+            # Souldigger: «Do not disturb» silences everything, the flashing taskbar icon too
+            enabled = False
+
         try:
             surface.set_urgency_hint(enabled and not is_active)
 
