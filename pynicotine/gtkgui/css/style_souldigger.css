@@ -1120,6 +1120,9 @@ headerbar.sd-titlebar {
     box-shadow: none;
     border: none;
 }
+/* D-685: libadwaita's tweak (style_libadwaita.css, «window:not(…):not(…):not(…) headerbar.titlebar») wipes the
+   background of title bars and is more specific: this selector outweighs it, so the frame reaches the title bar */
+window.sd-main:not(.sd-x):not(.sd-y):not(.sd-z) headerbar.titlebar.sd-titlebar { background-color: var(--sd-frame); }
 headerbar.sd-titlebar windowcontrols > button { min-height: 40px; }
 /* The default theme adds 6 px above and below: 52 px instead of 40 (PC test M2) */
 headerbar.sd-titlebar > windowhandle > box { padding: 0; margin: 0; min-height: 40px; }
