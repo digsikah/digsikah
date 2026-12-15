@@ -19652,3 +19652,13 @@ msgstr "Désépingler"
 #: pynicotine/gtkgui/sdchat.py
 msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
 msgstr "Quand une conversation ne contient que votre message automatique à quelqu'un qui ne partage rien, et qu'il ne répond pas. Elle revient s'il vous écrit"
+
+#: souldigger player log
+#, python-format
+msgid "Player: Windows can't play %(file)s (error 0x%(code)08X)"
+msgstr "Lecteur : Windows ne peut pas lire %(file)s (erreur 0x%(code)08X)"
+
+#: souldigger player log
+#, python-format
+msgid "Player: it can't start on this computer: %s"
+msgstr "Lecteur : il ne peut pas démarrer sur cet ordinateur : %s"

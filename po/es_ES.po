@@ -19007,3 +19007,13 @@ msgstr "Dejar de fijar"
 #: pynicotine/gtkgui/sdchat.py
 msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
 msgstr "Cuando en una conversación solo está tu mensaje automático a alguien que no comparte, y no contesta. Vuelve si te escribe"
+
+#: souldigger player log
+#, python-format
+msgid "Player: Windows can't play %(file)s (error 0x%(code)08X)"
+msgstr "Reproductor: Windows no puede reproducir %(file)s (error 0x%(code)08X)"
+
+#: souldigger player log
+#, python-format
+msgid "Player: it can't start on this computer: %s"
+msgstr "Reproductor: no puede arrancar en este equipo: %s"

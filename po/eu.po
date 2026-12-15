@@ -17124,3 +17124,13 @@ msgstr "Kendu aingura"
 #: pynicotine/gtkgui/sdchat.py
 msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
 msgstr "Elkarrizketa batean partekatzen ez duen norbaiti bidalitako zure mezu automatikoa bakarrik dagoenean, eta ez duenean erantzuten. Idazten badizu, itzultzen da"
+
+#: souldigger player log
+#, python-format
+msgid "Player: Windows can't play %(file)s (error 0x%(code)08X)"
+msgstr "Erreproduzigailua: Windows-ek ezin du %(file)s erreproduzitu (0x%(code)08X errorea)"
+
+#: souldigger player log
+#, python-format
+msgid "Player: it can't start on this computer: %s"
+msgstr "Erreproduzigailua: ezin da ordenagailu honetan abiarazi: %s"
