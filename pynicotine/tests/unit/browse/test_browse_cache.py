@@ -71,5 +71,10 @@ class BrowseCacheTest(TestCase):
         count_path = sdbrowsecache._get_count_path("laia_m")
         old_time = time.time() - (sdbrowsecache.KEEP_DAYS + 1) * 86400
         os.utime(count_path, (old_time, old_time))
+        # TEMP diagnostic for Windows
+        import sys
+        from pynicotine.logfacility import log
+        log.add_debug = lambda msg, args=None: print("PRUNE-DEBUG", msg % args if args else msg, file=sys.stderr)
+        print("PRUNE-DEBUG", count_path, os.stat(count_path).st_mtime, time.time(), os.listdir(os.path.dirname(count_path)), file=sys.stderr)
         sdbrowsecache.prune()
         self.assertFalse(os.path.exists(count_path))

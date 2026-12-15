@@ -195,7 +195,7 @@ class _Stack:
 
 
 class Addons:
-    __slots__ = ("folder_path", "hashes_folder_path", "_working", "_activated", "_last_error")
+    __slots__ = ("folder_path", "hashes_folder_path", "_working", "_activated", "_dll_directories", "_last_error")
 
     def __init__(self, folder_path=None, hashes_folder_path=None):
 
