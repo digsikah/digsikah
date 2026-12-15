@@ -824,7 +824,6 @@ toast button { color: var(--sd-accent); background: transparent; box-shadow: non
 /* Barres fixes de la finestra */
 .sd-titlebar  { min-height: 40px; padding-left: 16px; font-size: var(--sd-fs-list); }
 .sd-main      { font-size: var(--sd-fs-list); }   /* finestra principal: 12 px, com la maqueta */
-.sd-player    { min-height: 46px; padding: 0 12px; background-color: var(--sd-card); box-shadow: inset 0 1px var(--sd-l1); }
 .sd-statusbar { min-height: 26px; padding: 0 16px; font-size: var(--sd-fs-list); color: var(--sd-t3); background-color: transparent; box-shadow: inset 0 1px var(--sd-status); }
 
 /* ===== 12. MOVIMENT (D-208): «reduir el moviment» ho para tot ===== */
@@ -1343,7 +1342,7 @@ label.sd-empty-hint { color: var(--sd-t2); font-size: var(--sd-fs-body); margin:
 .sd-chat-sidebar {
     min-width: 240px;
     margin: 0 0 12px 12px;  /* the page already starts 12 px under the tabs (PC review M1) */
-    padding: 12px 0 12px 0;
+    padding: 0 0 12px 0;  /* the header row starts at the top, as in the other boxes */
     border-radius: 8px;
     background-color: var(--sd-card);
     box-shadow: inset 0 0 0 1px var(--sd-l1);
@@ -1627,6 +1626,8 @@ button.sd-text-preview:hover { background-color: var(--sd-hover); }
 .sd-main .border-start, .sd-main .border-end, .sd-main .border-start-dim, .sd-main .border-end-dim { box-shadow: none; }
 /* …and the cards clip what's inside, so a long room list ends at the rounded bottom with a margin */
 .sd-chat-card.sd-chat-people { padding-bottom: 8px; }
+/* «In the room · 39»: centred in a 48 px header, as the room's tabs and the list of rooms beside it */
+.sd-chat-people > box.sd-box-header { min-height: 48px; }
 /* PC review M2: the search fields of the panels (Chat, Users, Shared Folders) are 24 px with a 12 px icon */
 searchentry.sd-panel-search { min-height: 24px; padding-top: 0; padding-bottom: 0; }
 searchentry.sd-panel-search > image { -gtk-icon-size: 12px; }
@@ -1645,7 +1646,8 @@ list.sd-chat-list > row.sd-unread label { font-weight: 600; }
 list.sd-chat-list > row.sd-muted label, list.sd-chat-list > row.sd-muted image { color: var(--sd-t3); }
 list.sd-chat-list image.sd-mute-icon { -gtk-icon-size: 12px; }
 label.sd-chat-hint { margin: 0 16px 8px 16px; color: var(--sd-t2); font-size: var(--sd-fs-list); }
-box.sd-chat-notice { margin: 0 16px 8px 16px; padding: 8px 12px; border-radius: 4px; background-color: var(--sd-hover); }
+box.sd-chat-notice { margin: 12px 16px 8px 16px;  /* never touching the header line above */
+    padding: 8px 12px; border-radius: 4px; background-color: var(--sd-hover); }
 box.sd-chat-notice label { font-size: var(--sd-fs-list); color: var(--sd-t0); }
 box.sd-chat-notice image { color: var(--sd-accent); margin-top: 2px; }
 box.sd-chat-notice button { min-height: 24px; padding: 0 12px; }
@@ -2043,13 +2045,17 @@ button.sd-swatch:hover { box-shadow: 0 0 0 1px var(--sd-l3); }
 button.sd-swatch:checked,
 button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0 0 3px var(--sd-t0); }
 
-/* Reproductor petit (D-092, D-420; B-Win11 i W-Comparticions): barra de 46 px sobre la barra d'estat.
-   Els costats, 20 px com la barra d'estat i les pàgines (D-375) */
+/* Reproductor petit (D-092, D-420; B-Win11 i W-Comparticions): una caixa més sota la de la secció, alineada amb
+   ella (en Víctor, 15-12: «retallar pels costats i alinear-ho al box gran»). Els 20 px de la vora de la finestra
+   als costats i a sota (D-375), 12 px amb la caixa de dalt (els posa sdplayer.py), 16 px dins com les targetes
+   (D-624), 48 px d'alt com les capçaleres de caixa (D-625) */
 .sd-player {
-    min-height: 46px;
-    padding: 0 20px;
+    min-height: 48px;
+    margin: 0 20px 20px 20px;
+    padding: 0 16px;
     background-color: var(--sd-card);
-    box-shadow: inset 0 1px var(--sd-l1);
+    border: 1px solid var(--sd-card-stroke);
+    border-radius: 4px;
 }
 .sd-player button.sd-player-play {
     min-width: 32px;
@@ -2514,11 +2520,12 @@ box.sd-search-home image.sd-search-home-star {
 
 /* D-546: the header of the list ends on the conversation's line (sdlayout.add_header_line), and the field
    keeps 12 px under it */
-.sd-chat-title-row { margin: 4px 12px 0 12px; min-height: 32px; }  /* D-624: at 12 px, as the search field and the filters below */
+.sd-chat-title-row { margin: 0 12px; min-height: 48px; }  /* D-624 12 px sides; the title centred in the 48 px header, as the tabs and «In the room» beside it */
 .sd-chat-sidebar .sd-chat-search-row { margin-top: 12px; }
 .sd-chat-title-row button.sd-chat-new-message { margin: 0; }
 label.sd-chat-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
-label.sd-chat-summary { font-size: var(--sd-fs-small); color: var(--sd-t2); }
+/* D-663: the title of the left box, as «In the room · 149» on the right (Box title, as sd-box-title) */
+label.sd-chat-summary { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 .sd-chat-filters { margin: 0 12px 8px 12px; }
 label.sd-chat-group { margin: 12px 16px 4px 16px; font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t2); }
 list.sd-inbox-list > row { min-height: 60px; padding: 8px 12px; }
@@ -2544,23 +2551,35 @@ list.sd-chat-list label.sd-chat-tag {
 
 /* Les sales on ets, en pestanyes a dalt de la conversa (la × surt de la sala) */
 .sd-room-tabs {
-    padding: 8px 12px 0 12px;
+    /* D-663: one row of 49 px, as the header of a conversation; the tabs sit on its line */
+    min-height: 49px;
+    padding: 0 12px;
     background-color: color-mix(in srgb, var(--sd-t00) 3%, transparent);
     box-shadow: inset 0 -1px var(--sd-l1);
 }
 .sd-room-tab {
     min-height: 24px;
     padding: 4px 4px 4px 12px;
-    border-radius: 6px 6px 0 0;
+    border-radius: 6px;  /* centred in the header, like the other headers: the line under it stays whole */
     color: var(--sd-t2);
     font-size: var(--sd-fs-list);
 }
 .sd-room-tab image { color: var(--sd-t2); }
+/* D-663: a short divider between tabs, as the TabView of Windows 11 (Terminal, Explorer, Edge); not beside
+   the tab that is chosen or under the pointer */
+.sd-room-tab + .sd-room-tab {
+    background-image: linear-gradient(var(--sd-l2), var(--sd-l2));
+    background-size: 1px 16px;
+    background-position: left center;
+    background-repeat: no-repeat;
+}
+.sd-room-tab.sd-current, .sd-room-tab.sd-current + .sd-room-tab,
+.sd-room-tab:hover, .sd-room-tab:hover + .sd-room-tab { background-image: none; }
 .sd-room-tab:hover { background-color: var(--sd-hover); }
 .sd-room-tab.sd-current {
     background-color: var(--sd-card);
     color: var(--sd-t00);
-    box-shadow: inset 1px 0 var(--sd-l1), inset -1px 0 var(--sd-l1), inset 0 1px var(--sd-l1);
+    box-shadow: inset 0 0 0 1px var(--sd-l1);
 }
 .sd-room-tab.sd-unread label.sd-room-tab-name { font-weight: 600; color: var(--sd-t00); }
 .sd-room-tab.sd-muted label { color: var(--sd-t3); }
@@ -2568,7 +2587,8 @@ button.sd-room-tab-close { min-width: 22px; min-height: 22px; padding: 0; border
 button.sd-room-tab-close image { -gtk-icon-size: 12px; }
 .sd-room-tab.sd-current button.sd-room-tab-close { background-color: color-mix(in srgb, var(--sd-t00) 6%, transparent); }
 button.sd-room-tab-close:hover { background-color: var(--sd-hover); }
-button.sd-room-tab-add { margin: 0 0 4px 4px; }
+button.sd-room-tab-add { margin: 0 0 0 4px; }
+label.sd-room-tabs-count { margin: 0 4px 0 12px; }
 
 .sd-room-people-filter { margin: 0 12px 8px 12px; }
 
@@ -2640,7 +2660,7 @@ label.sd-bubble-event {
 
 /* D-528: the room's card on top of the people in it */
 .sd-room-card {
-    margin: 0 12px 12px 12px;
+    margin: 12px;  /* not touching the header line above */
     padding: 12px 16px;  /* D-624: on the scale of spaces, 4 px corners inside a page (D-383) */
     border-radius: 4px;
     background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent);
@@ -2705,3 +2725,14 @@ box.sd-wish-idea { min-height: 48px; padding: 4px 0; }
 
 /* D-656: the pin beside the hour of a pinned conversation, small and grey as the hour */
 list.sd-inbox-list image.sd-pin-icon { -gtk-icon-size: 12px; color: var(--sd-t2); }
+
+/* «Edit profile» (D-660): a page of cards in three groups, «Everyone» with a lock where a field can't be hidden,
+   the picture small and 3:2, lists edited row by row and a red line on what's missing */
+/* As Windows 11's Settings: the group title in Body Strong */
+.sd-profile-edit-group { font-weight: 600; color: var(--sd-t00); }
+.sd-profile-everyone { padding: 0 12px; }
+.sd-profile-everyone image { -gtk-icon-size: 12px; }
+.sd-profile-edit-picture { border-radius: 6px; background-color: var(--sd-ctl); box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke); }
+.sd-profile-edit-album { min-height: 32px; }
+.sd-profile-edit-card entry.error { box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-red); }
+

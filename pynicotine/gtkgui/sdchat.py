@@ -9,6 +9,7 @@ itself (the room's people on the right), from Nicotine+'s own pages with their t
 The same list is moved between the «Private Messages» and «Rooms» pages, so both look like
 one screen."""
 
+import random
 import time
 
 from gi.repository import Gdk
@@ -228,10 +229,10 @@ class ChatSidebar:
         new_room = Gtk.Button(visible=True)
         new_room_content = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, visible=True)
         new_room_content.append(Gtk.Image(icon_name="sd-add-symbolic", visible=True))
-        new_room_content.append(Gtk.Label(label=_("New private room"), visible=True))
+        new_room_content.append(Gtk.Label(label=_("New room"), visible=True))  # D-661
         new_room.set_child(new_room_content)
         add_css_class(new_room, "sd-chat-new-room")
-        new_room.connect("clicked", self.on_new_private_room)
+        new_room.connect("clicked", self.on_new_room)
         rooms_side.append(new_room)
         self.side_stack.add_named(rooms_side, "chatrooms")
 
@@ -711,7 +712,7 @@ class ChatSidebar:
                 subtitle.set_text(_("The rooms open now show up when you're connected."))
             subtitle.set_visible(True)
         else:
-            subtitle.set_text(_("Pick one from the list on the left, or create your own with “New private room”."))
+            subtitle.set_text(_("Pick one from the list on the left, or create your own with “New room”."))
             subtitle.set_visible(not public_rooms)
 
         def users_text(room_name):
@@ -1561,16 +1562,20 @@ class ChatSidebar:
 
         entry.set_text("")
 
-    def on_new_private_room(self, *_args):
+    def on_new_room(self, *_args):
+        """D-661: public or private, as SoulseekQt. A public room exists as soon as someone enters it, so
+        anyone can find it in the list; a private one, only the people you add."""
 
         from pynicotine.gtkgui.widgets.dialogs import EntryDialog
 
         EntryDialog(
             application=self.window.application,
-            title=_("New private room"),
-            message=_("Only the people you add can enter a private room. Give it a name:"),
+            title=_("New room"),
+            message=_("Give it a name:"),
+            option_label=_("Private: only the people you add can enter"),
+            option_value=False,
             action_button_label=_("_Create"),
-            callback=self.on_new_private_room_response
+            callback=self.on_new_room_response
         ).present()
 
     def on_new_message(self, *_args):
@@ -1594,12 +1599,13 @@ class ChatSidebar:
         if username:
             core.privatechat.show_user(username)
 
-    def on_new_private_room_response(self, dialog, *_args):
+    @staticmethod
+    def on_new_room_response(dialog, *_args):
 
         room_name = dialog.get_entry_value().strip()
 
         if room_name:
-            core.chatrooms.show_room(room_name, is_private=True)
+            core.chatrooms.show_room(room_name, is_private=bool(dialog.get_option_value()))
 
 
 def create_chat_header(name, username=None, on_name_clicked=None):
@@ -1696,10 +1702,27 @@ class RoomTabs:
         add_css_class(self.widget, "sd-room-tabs")
 
         self.tabs_box = Gtk.Box(spacing=2, visible=True)
-        scrolled = Gtk.ScrolledWindow(child=self.tabs_box, hexpand=True, visible=True,
+        scrolled = Gtk.ScrolledWindow(child=self.tabs_box, hexpand=True, valign=Gtk.Align.CENTER, visible=True,
                                       hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
                                       vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True)
         self.widget.append(scrolled)
+
+        # D-663: the tabs ARE the header of the room (one row, as the header of a conversation): the room's
+        # own row with its name again under the tabs is hidden, and its number of people and ··· come here
+        self.count_label = Gtk.Label(valign=Gtk.Align.CENTER, visible=True)
+        add_css_class(self.count_label, "sd-chat-header-info")
+        add_css_class(self.count_label, "sd-room-tabs-count")
+        self.widget.append(self.count_label)
+
+        self.more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
+                                          valign=Gtk.Align.CENTER, has_frame=False, visible=True)
+        add_css_class(self.more_button, "sd-chat-more")
+        self.more_button.set_create_popup_func(
+            lambda button: button.set_menu_model(create_room_menu(self._current_name)) if self._current_name
+            else None)
+        self.widget.append(self.more_button)
+        self._current_name = None
+        add_header_reference(self.widget)
 
         add_button = Gtk.Button(icon_name="sd-add-symbolic", tooltip_text=_("Join another room"),
                                 valign=Gtk.Align.CENTER, visible=True)
@@ -1731,9 +1754,15 @@ class RoomTabs:
 
         current_page = None
 
-        for _kind, name, (_num_users, (is_muted, is_unread, is_mentioned)), page in rooms:
+        current_name = None
+        current_users = 0
+
+        for _kind, name, (num_users, (is_muted, is_unread, is_mentioned)), page in rooms:
             tab = self._tabs[name]
             is_current = (current == ("room", name))
+
+            if is_current:
+                current_name, current_users = name, num_users
 
             for css_class, enabled in (("sd-current", is_current), ("sd-unread", is_unread and not is_muted),
                                        ("sd-muted", is_muted)):
@@ -1746,6 +1775,21 @@ class RoomTabs:
 
             if is_current:
                 current_page = page
+
+        self._current_name = current_name
+        is_global = (current_name == core.chatrooms.GLOBAL_ROOM_NAME)
+        # The same text the room's own header had: «149 users», or why you aren't in it
+        count_label = getattr(current_page, "sd_header_count", None)
+        text = count_label.get_text() if count_label is not None and not is_global else ""
+
+        if not text and current_name and not is_global and current_users:
+            text = ngettext("%(num)s user", "%(num)s users", current_users) % {"num": humanize(current_users)}
+
+        if self.count_label.get_text() != text:
+            self.count_label.set_text(text)
+
+        self.count_label.set_visible(bool(text))
+        self.more_button.set_visible(current_name is not None)
 
         if current_page is not None:
             self.place(current_page)
@@ -1814,6 +1858,15 @@ class RoomTabs:
                 return
 
             core.chatrooms.show_room(name)
+
+
+ROOM_GREETINGS = (
+    "Hi everyone! 👋",
+    "Hey all, what are you listening to today?",
+    "Hello! Happy to be here 👋",
+    "Hi all! Any recommendations lately?",
+    "Hey everyone, nice to meet you! 🎶"
+)
 
 
 class RoomIntro:
@@ -2007,7 +2060,9 @@ class RoomIntro:
     def on_say_hello(self, *_args):
 
         message_entry = self.room_page.chatrooms.message_entry
-        message_entry.set_text(_("Hi everyone! 👋"))
+        # D-662: in English, as the message to leechers (D-042): a room gathers people of any language. One of
+        # a few, so it doesn't read as a bot; it stays in the field to change it before sending
+        message_entry.set_text(random.choice(ROOM_GREETINGS))
         message_entry.grab_focus()
         message_entry.set_position(-1)
 

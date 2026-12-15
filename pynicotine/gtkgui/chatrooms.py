@@ -1238,6 +1238,8 @@ class ChatRoom:
         is_global = (self.room_name == core.chatrooms.GLOBAL_ROOM_NAME)
         header, self.sd_header_count = create_chat_header(_("All public rooms") if is_global else self.room_name)
         self.chat_container.prepend(header)
+        # D-663: the tabs above are the header (name, people and ···); this row repeated the name under them
+        header.set_visible(False)
 
         # D-315: ··· with the same as the right click on the room in the left column
         more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER,
@@ -1389,6 +1391,15 @@ class ChatRoom:
         self.users_description_label.get_parent().insert_child_after(files_label, self.users_description_label)
         # Box title, as the room's name in the header beside it (repàs de jerarquia, 14-12)
         add_css_class(self.users_description_label, "sd-box-title")
+
+        users_header = self.users_description_label.get_parent()
+
+        while users_header.get_parent() is not None and users_header.get_parent() is not self.users_container:
+            users_header = users_header.get_parent()
+
+        add_css_class(users_header, "sd-box-header")
+        users_header.set_margin_top(0)
+        users_header.set_margin_bottom(0)
 
         if not self.is_global:
             self._sd_add_people_filter()
@@ -1559,6 +1570,10 @@ class ChatRoom:
         return len(usernames), num_followed, counts
 
     def _sd_update_filter_choices(self):
+
+        if not self.__dict__:
+            # Tab was closed while the update was waiting
+            return False
 
         self.sd_filter_queued = False
 
