@@ -774,8 +774,12 @@ class Application:
             window.myshares.show_requests()
 
         elif place == "wishes":
-            window.change_main_page(window.search_page)
-            window.search.show_wishes()
+            if argument:
+                # A wish found: its results, as the bell's line does
+                window.search.open_wish(argument)
+            else:
+                window.change_main_page(window.search_page)
+                window.search.show_wishes()
 
         elif place == "url":
             if argument.startswith("https://github.com/"):

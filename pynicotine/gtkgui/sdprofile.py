@@ -1973,12 +1973,12 @@ class OwnProfileView:
 
     @staticmethod
     def _item_menu(term, users=(), is_up=False):
-        """Search, add to Wishes, and see who it came from or went to (D-355)."""
+        """Search, and see who it came from or went to (D-355). No «Add to Wishes» (D-692): these are records
+        you already have, downloaded or shared, and a wish is a record you want (D-688)."""
 
         menu = Gio.Menu()
         menu.append(_("Search for “%s”") % term,
                     Gio.Action.print_detailed_name("sdstats.search", GLib.Variant("s", term)))
-        menu.append(_("Add to Wishes"), Gio.Action.print_detailed_name("sdstats.wish", GLib.Variant("s", term)))
 
         for username in list(users)[:3]:
             label = (_("View %s's profile") if is_up else _("View %s's folders")) % username
@@ -2038,7 +2038,7 @@ class OwnProfileView:
         group = Gio.SimpleActionGroup()
 
         for name, callback, parameter_type in (
-            ("search", self.on_stats_search, "s"), ("wish", self.on_stats_wish, "s"),
+            ("search", self.on_stats_search, "s"),
             ("browse", self.on_stats_browse, "s"), ("profile", self.on_stats_profile, "s"),
             ("discover", self.on_stats_discover, "s"), ("export", self.on_stats_export, None)
         ):
@@ -2053,10 +2053,6 @@ class OwnProfileView:
 
         from pynicotine.search import SearchMode  # pylint: disable=import-outside-toplevel
         core.search.do_search(parameter.get_string(), SearchMode.GLOBAL)
-
-    @staticmethod
-    def on_stats_wish(_action, parameter):
-        core.wishes.add(parameter.get_string())
 
     @staticmethod
     def on_stats_browse(_action, parameter):

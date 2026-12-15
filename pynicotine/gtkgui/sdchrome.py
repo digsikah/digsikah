@@ -1431,6 +1431,12 @@ class SouldiggerChrome:
         self.shares_summary_label.append(self.shares_locked_box)
         self.status_bar.insert_child_after(self.shares_summary_label, status_button)
 
+        # A click takes you to Shared folders, where those files and locks are (B-Win11, D-692)
+        shares_click = Gtk.GestureClick()
+        shares_click.connect("released", lambda *_args: window.change_main_page(window.myshares.page))
+        self.shares_summary_label.add_controller(shares_click)
+        self.shares_summary_label.set_cursor_from_name("pointer")
+
         # What the current page sums up, e.g. «9 albums» in Transfers (D-334)
         self.page_summary_label = Gtk.Label(xalign=1, visible=False, margin_end=12)
         add_css_class(self.page_summary_label, "sd-shares-summary")

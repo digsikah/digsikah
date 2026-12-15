@@ -1407,7 +1407,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 ("#" + "download_folders", self.on_download_folders),
                 ("#" + "download_files_to", self.on_download_files_to),
                 ("", None),
-                ("#" + _("Browse their folders"), self.on_browse_folder),
+                ("#" + _("Show in their folders"), self.on_browse_folder),  # The same words as in Transfers
                 ("#" + _("Copy Link"), self.on_copy_file_url),
                 ("", None),
                 # D-688: a wish is a record you want; from a locked file, «tell me when someone has it unlocked»

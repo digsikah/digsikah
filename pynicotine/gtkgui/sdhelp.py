@@ -406,7 +406,8 @@ def get_topics():
                           "download it.")),
             (_("Share"), _("The folders you let others download.")),
             (_("Queue"), _("The waiting list to download from someone.")),
-            (_("Wishes"), _("Searches Souldigger repeats automatically until it finds what you want.")),
+            (_("Wishes"), _("A record or a song you want. Souldigger keeps searching for it on its own and tells you "
+                           "when someone has it as you asked.")),  # D-688: a record, not a text
             (_("Spectrogram"), _("A drawing of the frequencies of a sound. It helps spot fake FLACs.")),
             (_("Tags"), _("Data inside the file: artist, album, year…")),
             (_("Fake FLAC"), _("A lossy file converted to FLAC.")),

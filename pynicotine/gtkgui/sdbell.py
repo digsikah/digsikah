@@ -366,7 +366,7 @@ class ActivityBell:
 
         if kind == "wish_done":
             return (
-                _("Wish downloaded: %s") % bold(data.get("query", "")),
+                _("Wish downloaded: %s") % bold(data.get("label") or data.get("query", "")),
                 _("%s · open Downloads") % when,
                 lambda: window.change_main_page(window.downloads_page)
             )
@@ -375,7 +375,7 @@ class ActivityBell:
             return (
                 _("Album finished: %s") % bold(data.get("folder", "")),
                 _("%s · open Downloads") % when,
-                lambda: window.change_main_page(window.downloads_page)
+                lambda path=data.get("path", ""): self.show_download_folder(path)
             )
 
         if kind == "check":
@@ -411,8 +411,9 @@ class ActivityBell:
             return (
                 _("%(user)s shares %(num)s files: uploads denied") % {
                     "user": bold(data.get("user", "")), "num": humanize(data.get("files", 0))},
-                # A denied upload isn't in Uploads: their card, where you can let them through or ban them
-                _("%s · open their card") % when,
+                # A denied upload isn't in Uploads: their profile, where you can let them through or ban them.
+                # «Card» (fitxa) is the pane beside a private chat, not this
+                _("%s · open their profile") % when,
                 lambda: self.show_person(data.get("user", ""))
             )
 
@@ -422,6 +423,24 @@ class ActivityBell:
 
         if username and self.window.sd_users is not None:
             self.window.sd_users.show_user(username)
+
+    def show_download_folder(self, folder_path):
+        """Downloads, with the album selected and in sight, as a notice about an upload does with that
+        person's rows (D-388). If it was cleared from the list, just Downloads."""
+
+        window = self.window
+        window.change_main_page(window.downloads_page)
+
+        if not folder_path:
+            return
+
+        tree_view = window.downloads.tree_view
+
+        for iterator in list(tree_view.iterators.values()):
+            if getattr(tree_view.get_row_value(iterator, "transfer_data"), "folder_path", None) == folder_path:
+                tree_view.unselect_all_rows()
+                tree_view.select_row(iterator)
+                break
 
     def show_access_requests(self):
         self.window.change_main_page(self.window.myshares.page)

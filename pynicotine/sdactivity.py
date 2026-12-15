@@ -177,14 +177,20 @@ class Activity:
         self.add("wish", query=query, label=label, users=num_users)
 
         if is_kind_enabled("wish") and not is_do_not_disturb():
-            core.notifications.show_notification(label, title=_("Wish found"), target=make_target("wishes"))
+            # The same place as the bell's line: the wish's results, where you download it from
+            core.notifications.show_notification(label, title=_("Wish found"), target=make_target("wishes", query))
 
     def _wish_downloaded(self, query):
 
-        self.add("wish_done", query=query)
+        from pynicotine.sdwishes import get_label  # pylint: disable=import-outside-toplevel
+
+        # D-688: «Artist — Album», as «Wish found» says it, not the text we search with
+        row = self.db.get_wish(query) if self.db is not None else None
+        label = get_label(row) if row is not None else query
+        self.add("wish_done", query=query, label=label)
 
         if is_kind_enabled("done") and not is_do_not_disturb():
-            core.notifications.show_download_notification(query, title=_("Wish downloaded"))
+            core.notifications.show_download_notification(label, title=_("Wish downloaded"))
 
     def _folder_download_finished(self, folder_path):
         self.add("done", folder=os.path.basename(folder_path.rstrip("\\/")) or folder_path, path=folder_path)

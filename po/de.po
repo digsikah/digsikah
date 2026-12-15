@@ -20380,3 +20380,11 @@ msgid "%s record"
 msgid_plural "%s records"
 msgstr[0] "%s Platte"
 msgstr[1] "%s Platten"
+
+#: souldigger D-692
+msgid "%s · open their profile"
+msgstr "%s · Profil öffnen"
+
+#: souldigger D-692
+msgid "A record or a song you want. Souldigger keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Ein Album oder ein Lied, das du willst. Souldigger sucht es selbst und sagt dir Bescheid, wenn es jemand so hat, wie du es willst."
