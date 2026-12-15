@@ -83,29 +83,65 @@ def register(window):
 
     if window not in _windows:
         _windows.append(window)
+        handlers = []  # (object, handler id), disconnected when the window goes away
 
         surface = window.get_surface()
 
         if surface is not None:
-            surface.connect("layout", lambda *_args: _update_clip(window))
-            surface.connect("notify::state", lambda *_args: _update_clip(window))
+            handlers.append((surface, surface.connect("layout", _guarded(window, _update_clip))))
+            handlers.append((surface, surface.connect("notify::state", _guarded(window, _update_clip))))
 
         # Seen on the PC (D-672): set only at «realize», Mica didn't show until the switch was turned off and on
         # again. Windows may not take it before the window is on screen, so it's set again once it's shown
-        window.widget.connect("map", lambda *_args: _apply_soon(window))
+        window.widget.connect("map", _guarded(window, _apply_soon))
 
-        window.widget.connect("notify::maximized", lambda *_args: _update_clip(window))
-        window.widget.connect("notify::fullscreened", lambda *_args: _update_clip(window))
+        window.widget.connect("notify::maximized", _guarded(window, _update_clip))
+        window.widget.connect("notify::fullscreened", _guarded(window, _update_clip))
         # The edge follows light and dark
         try:
             from gi.repository import Adw  # pylint: disable=import-outside-toplevel,no-name-in-module
-            Adw.StyleManager.get_default().connect("notify::dark", lambda *_args: apply(window))
+            style_manager = Adw.StyleManager.get_default()
+            handlers.append((style_manager, style_manager.connect("notify::dark", _guarded(window, apply))))
         except (ImportError, ValueError):
             pass
 
-        window.widget.connect("unrealize", lambda *_args: _windows.remove(window) if window in _windows else None)
+        def forget(*_args):
+            # Seen on the PC (D-684): the X didn't close the program. On quit, the surface still sent
+            # «notify::state» after Window.destroy() had emptied the window, the handler failed and the error
+            # dialog held the quit. Nothing of ours may run once the window is gone
+            if window in _windows:
+                _windows.remove(window)
+
+            for obj, handler_id in handlers:
+                try:
+                    obj.disconnect(handler_id)
+                except (TypeError, ValueError):
+                    pass
+
+            handlers.clear()
+
+        window.widget.connect("unrealize", forget)
+        window.widget.connect("destroy", forget)
 
     apply(window)
+
+
+def _guarded(window, function):
+    """Signal handler that only runs while the window is alive, and never lets an error out: Mica is only about
+    looks, it must never get in the way of the program (an error here opens the critical error dialog)."""
+
+    def handler(*_args):
+
+        if window not in _windows:
+            return
+
+        try:
+            function(window)
+
+        except Exception as error:  # pylint: disable=broad-except
+            print(f"Souldigger: Mica: {error!r}")
+
+    return handler
 
 
 def _apply_soon(window):
@@ -114,7 +150,10 @@ def _apply_soon(window):
 
     def apply_once():
         if window in _windows:
-            apply(window)
+            try:
+                apply(window)
+            except Exception as error:  # pylint: disable=broad-except
+                print(f"Souldigger: Mica: {error!r}")
         return False
 
     apply(window)

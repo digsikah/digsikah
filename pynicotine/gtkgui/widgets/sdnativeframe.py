@@ -47,7 +47,8 @@ SWP_FRAMECHANGED = 0x0020
 DWMWA_NCRENDERING_POLICY = 2
 DWMNCRP_DISABLED = 1
 
-_hooks = {}  # hwnd → (window procedure kept alive, GDK's window procedure)
+_hooks = {}  # hwnd → GDK's window procedure, while ours is in front of it
+_keep_alive = []  # our window procedures: never freed, Windows may still call one while it's being taken away
 
 
 def get_variant():
@@ -93,6 +94,8 @@ def register(window):
 
     try:
         _install(hwnd, variant)
+        # Give GDK its window procedure back before the window goes away (on quit too)
+        window.widget.connect("unrealize", lambda *_args: _uninstall(hwnd))
 
     except Exception as error:  # pylint: disable=broad-except
         print(f"Souldigger: native window animation not available ({error})")
@@ -142,10 +145,7 @@ def _install(hwnd, variant):
                     change.styleNew |= styles
 
             elif msg == WM_NCDESTROY:
-                user32.SetWindowLongPtrW(h_wnd, GWLP_WNDPROC, old_proc)
-                result = user32.CallWindowProcW(old_proc, h_wnd, msg, wparam, lparam)
-                _hooks.pop(hwnd, None)
-                return result
+                _uninstall(hwnd)
 
         except Exception:  # pylint: disable=broad-except
             pass
@@ -158,7 +158,8 @@ def _install(hwnd, variant):
     if not old_proc:
         raise OSError("SetWindowLongPtrW failed")
 
-    _hooks[hwnd] = (callback, old_proc)
+    _keep_alive.append(callback)
+    _hooks[hwnd] = old_proc
 
     style = user32.GetWindowLongPtrW(hwnd, GWL_STYLE)
 
@@ -171,3 +172,20 @@ def _install(hwnd, variant):
 
     user32.SetWindowPos(hwnd, None, 0, 0, 0, 0,
                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED)
+
+
+def _uninstall(hwnd):
+
+    old_proc = _hooks.pop(hwnd, None)
+
+    if old_proc is None:
+        return
+
+    try:
+        from ctypes import c_int, c_void_p, windll  # pylint: disable=import-outside-toplevel
+        windll.user32.SetWindowLongPtrW.restype = c_void_p
+        windll.user32.SetWindowLongPtrW.argtypes = [c_void_p, c_int, c_void_p]
+        windll.user32.SetWindowLongPtrW(hwnd, GWLP_WNDPROC, old_proc)
+
+    except Exception:  # pylint: disable=broad-except
+        pass
