@@ -67,7 +67,6 @@ class ChatSidebar:
         self._summaries = {"private": "", "chatrooms": ""}
         self._requests_expanded = False
         self._request_names = set()
-        self._archive_view = False     # D-656: the list shows the archived conversations
         self._found_text = None        # D-656: what the search found inside the conversations, for this text
         self._found = []
         self._text_search_timer_id = None
@@ -144,8 +143,9 @@ class ChatSidebar:
         self.filter_buttons = {}
         group = None
 
+        # D-673 (replaces the row «Archived» at the end of the list, D-656): Archived is one more of them
         for filter_id, label in (("all", _("All conversations")), ("unread", _("Unread")),
-                                 ("following", _("Following"))):
+                                 ("following", _("Following")), ("archived", _("Archived"))):
             content = Gtk.Box(spacing=6, visible=True)
             content.append(Gtk.Label(label=label, visible=True))
             count_label = Gtk.Label(visible=False)
@@ -161,6 +161,11 @@ class ChatSidebar:
             add_css_class(button, "sd-chip")
             add_css_class(button, "sd-view-chip")
             button.connect("toggled", self.on_filter_toggled, filter_id)
+
+            if filter_id == "archived":
+                button.set_tooltip_text(_("Conversations you archived. One comes back by itself when that person "
+                                          "writes to you"))
+
             self.filter_row.append(button)
             self.filter_buttons[filter_id] = (button, count_label)
 
@@ -380,8 +385,6 @@ class ChatSidebar:
         for widget in (self.new_message_button, self.filter_row):
             widget.set_visible(is_private)
 
-        if not is_private and self._archive_view:
-            self._archive_view = False
 
         # D-520: the inbox is wider than the list of rooms (it shows who wrote and what). D-562 (1): no big
         # «Messages» title, the selector above already says it; «3 conversations» stays
@@ -943,6 +946,7 @@ class ChatSidebar:
         num_unread_users = 0
         num_conversations = 0
         list_filter = self.list_filter
+        archive_view = (list_filter == "archived")
         pinned_chats = config.sections["souldigger"]["pinned_chats"]
         users = []
         requests = []
@@ -981,11 +985,10 @@ class ChatSidebar:
 
         archived = self._get_archived(open_names)
 
-        if self._archive_view:
-            # D-656: the archived conversations, newest first; one opens and comes back to the list
-            users = [("archive-back", "", len(archived), None)] + [
-                ("archived", name, value, None) for name, value in archived
-                if not filter_text or filter_text in name.lower()]
+        if archive_view:
+            # D-656, D-673: the archived conversations, newest first; one opens and comes back to the list
+            users = [("archived", name, value, None) for name, value in archived
+                     if not filter_text or filter_text in name.lower()]
             requests = []
 
         elif filter_text:
@@ -996,11 +999,9 @@ class ChatSidebar:
                 # D-656: and the messages that say it, in every conversation (also the archived ones)
                 users += [("found", name, value, None) for name, value in self._found]
 
-        elif archived and list_filter == "all":
-            users.append(("archived-row", "", len(archived), None))
 
         self._fill(self.rooms_list, ("room",), rooms, current)
-        self._fill(self.private_list, ("user", "requests", "archived-row", "archive-back", "archived", "found"),
+        self._fill(self.private_list, ("user", "requests", "archived", "found"),
                    users, current)
         self._request_names = {name for _kind, name, _value, _page in requests}
         request_names = {name for _kind, name, _value, _page in requests}
@@ -1011,7 +1012,7 @@ class ChatSidebar:
             row = self._rows[(kind, name)][0]
 
             if kind == "archived":
-                row.sd_group = "archived" if not self._archive_view else None
+                row.sd_group = "archived" if not archive_view else None
             elif kind == "found":
                 row.sd_group = "found"
             elif kind != "user" or name in request_names:
@@ -1044,8 +1045,8 @@ class ChatSidebar:
         count_label.set_text(humanize(num_unread_users))
         count_label.set_visible(bool(num_unread_users))
 
-        if self._archive_view:
-            hint = "" if len(users) > 1 else (_("No archived conversation with that name.") if filter_text
+        if archive_view:
+            hint = "" if users else (_("No archived conversation with that name.") if filter_text
                                                else _("No archived conversations."))
         elif users:
             hint = ""
@@ -1145,10 +1146,6 @@ class ChatSidebar:
                 dot.set_from_icon_name("sd-chevron-down-symbolic" if self._requests_expanded
                                        else "sd-chevron-right-symbolic")
 
-            elif kind in {"archived-row", "archive-back"}:
-                count_label.set_text(humanize(value))
-                count_label.sd_shown = bool(value)
-
             elif kind == "archived":
                 count_label.sd_shown = False
                 timestamp, message = value
@@ -1213,24 +1210,6 @@ class ChatSidebar:
         row.sd_key = (kind, name)
         box = Gtk.Box(spacing=8, visible=True)
         row.set_child(box)
-
-        if kind in {"archived-row", "archive-back"}:
-            # D-656: «Archived · 4» at the end of the list opens them in its place; «← Archived» goes back
-            icon = Gtk.Image(icon_name="sd-fl-archive-symbolic" if kind == "archived-row" else "sd-arrow-left-symbolic",
-                             visible=True)
-            box.append(icon)
-            box.append(Gtk.Label(label=_("Archived"), xalign=0, hexpand=True, ellipsize=3, visible=True))
-            count_label = Gtk.Label(visible=True)
-            add_css_class(count_label, "sd-chat-count")
-            box.append(count_label)
-            add_css_class(row, "sd-muted")
-            add_css_class(row, "sd-archive-row")
-            row.set_tooltip_text(_("Conversations you archived. One comes back by itself when that person writes "
-                                   "to you") if kind == "archived-row" else _("Back to your conversations"))
-            count_label.sd_shown = True
-            count_label.sd_hovered = False
-            list_box.append(row)
-            return row, (count_label, icon)
 
         if kind == "requests":
             # «Message Requests · 3» (D-319): opens and closes the list of requests below it
@@ -1565,17 +1544,9 @@ class ChatSidebar:
             self.refresh()
             return
 
-        if kind in {"archived-row", "archive-back"}:
-            self._archive_view = (kind == "archived-row")
-            self.filter_row.set_visible(not self._archive_view)
-            self.search_entry.set_text("")
-            self.refresh()
-            return
-
-        if kind == "archived" and self._archive_view:
+        if kind == "archived" and self.list_filter == "archived":
             # Opening one brings it back to your conversations
-            self._archive_view = False
-            self.filter_row.set_visible(True)
+            self.filter_buttons["all"][0].set_active(True)
 
         if kind == "room":
             core.chatrooms.show_room(name)
