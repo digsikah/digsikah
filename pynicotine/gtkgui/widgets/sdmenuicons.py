@@ -15,10 +15,10 @@ item's «icon» attribute and drawn by CSS."""
 MENU_ICONS_BY_ID = {
     "open_file": "sd-open-external-symbolic",
     "download_files": "sd-arrow-download-symbolic",
-    "download_folder": "sd-arrow-download-symbolic",
-    "download_folders": "sd-arrow-download-symbolic",
+    "download_folder": "sd-folder-arrow-down-symbolic",
+    "download_folders": "sd-folder-arrow-down-symbolic",
     "upload_files": "sd-arrow-upload-symbolic",
-    "upload_folder": "sd-arrow-upload-symbolic"
+    "upload_folder": "sd-folder-arrow-up-symbolic"
 }
 
 # The other items: by the English text, as written in the code (with its _ for the access key)
@@ -34,7 +34,7 @@ MENU_ICONS = {
     "Abort": "sd-dismiss-symbolic",
     "Try again": "sd-retry-symbolic",
     "Retry": "sd-retry-symbolic",
-    "Search _Again": "sd-retry-symbolic",
+    "Search _Again": "sd-search-symbolic",
     "Find another source": "sd-search-symbolic",
 
     # Remove
