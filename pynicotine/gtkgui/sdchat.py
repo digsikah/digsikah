@@ -9,6 +9,7 @@ itself (the room's people on the right), from Nicotine+'s own pages with their t
 The same list is moved between the «Private Messages» and «Rooms» pages, so both look like
 one screen."""
 
+import random
 import time
 
 from gi.repository import Gdk
@@ -1821,6 +1822,15 @@ class RoomTabs:
             core.chatrooms.show_room(name)
 
 
+ROOM_GREETINGS = (
+    "Hi everyone! 👋",
+    "Hey all, what are you listening to today?",
+    "Hello! Happy to be here 👋",
+    "Hi all! Any recommendations lately?",
+    "Hey everyone, nice to meet you! 🎶"
+)
+
+
 class RoomIntro:
     """D-528 (replaces the card on top of the conversation of D-526): the room's card on top of the people in it,
     in the column on the right: who's there, «Wall» and «Say hello», whom you know among them and its wall.
@@ -2012,7 +2022,9 @@ class RoomIntro:
     def on_say_hello(self, *_args):
 
         message_entry = self.room_page.chatrooms.message_entry
-        message_entry.set_text(_("Hi everyone! 👋"))
+        # D-660: in English, as the message to leechers (D-042): a room gathers people of any language. One of
+        # a few, so it doesn't read as a bot; it stays in the field to change it before sending
+        message_entry.set_text(random.choice(ROOM_GREETINGS))
         message_entry.grab_focus()
         message_entry.set_position(-1)
 
