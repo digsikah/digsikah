@@ -69,7 +69,7 @@ class Access(str, Enum):
 # Each entry upgrades the database by one version. Never change an entry that
 # has been released: add a new one at the end.
 SCHEMA_MIGRATIONS = (
-    # Version 1: the schema of fitxa-dades.md (proves/dades/souldigger.sql)
+    # Version 1: the schema of fitxa-dades.md
     """
     CREATE TABLE meta (
         key   TEXT PRIMARY KEY,

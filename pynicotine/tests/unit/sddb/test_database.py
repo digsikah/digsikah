@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Digsikah's own database (D-152). The access cases are the ones checked
-by hand in fitxa-dades.md (proves/dades/prova.py)."""
+by hand in fitxa-dades.md."""
 
 import os
 import shutil
