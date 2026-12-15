@@ -2909,3 +2909,8 @@ popover.sd-wishes-flyout list.sd-wish-ideas > row { border-radius: 4px; padding:
 list.sd-settings-sidebar > row, list.sd-nav > row, list.sd-chat-list > row, list.sd-users-list > row,
 list.sd-wishes-list > row, listview.sd-folder-tree > row, columnview.sd-browse-tree > listview > row,
 list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; margin-bottom: 2px; }
+/* D-723: the same 4 px in the lists that pop up (dropdown menus, command palette, wish ideas): there too the
+   row picked with the keyboard and the one under the mouse are two pills side by side (WinUI menu and
+   combo items keep a margin around each pill as well) */
+dropdown popover listview > row, .sd-palette-list > row.sd-palette-row,
+popover.sd-wishes-flyout list.sd-wish-ideas > row { margin-top: 2px; margin-bottom: 2px; }
