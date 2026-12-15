@@ -309,7 +309,7 @@ class ColumnTreeView:
         self._resize_column = None
         self._resize_start_width = 0
         self._resize_min_width = 0
-        self._resize_payer = None       # (column, start width, minimum width): the column that gives or takes the space
+        self._resize_payers = []        # [(column, start width, minimum width)]: the columns that give or take the space
         self._last_resize_press = (None, 0)
         self._resizable_column_ids = set()
         self._default_widths = {}       # Width of each column before any drag, to go back to it (D-430)
@@ -541,15 +541,12 @@ class ColumnTreeView:
             # last columns out of the window. The lines between titles are dragged with _add_resize_grips()
             column.set_resizable(False)
 
-            # D-657 (Víctor, 14-12): Size always holds the same short text («999,9 MB»), so it has a fixed width;
-            # dragging its line moved its figures with it and it felt glued to Quality
-            is_fixed_size = (column_id == "size" and column_type == "number")
-
-            if is_fixed_size and isinstance(self._default_widths.get(column_id), int):
-                column.set_fixed_width(self._default_widths[column_id])
-
-            if column_type != "icon" and not is_fixed_size:
+            # D-712 (Víctor, 15-12: «they act as one block»): every column with a title can be resized from the line
+            # on its right, Size included (D-657 had fixed it). The columns without a title (the ··· and row buttons)
+            # go with the column before them and have no line of their own
+            if title and not column_data.get("hide_header"):
                 self._resizable_column_ids.add(column_id)
+
             column.set_expand(bool(column_data.get("expand_column")))
             column.set_visible(bool(properties.get("visible", column_data.get("default_visible", True))))
             column.set_id(column_id)
@@ -576,6 +573,11 @@ class ColumnTreeView:
             self.widget.connect("map", self._on_map_add_header_infos)
 
         self._add_resize_grips()
+        self.widget.connect("map", self._on_columns_changed)
+        self.widget.get_columns().connect("items-changed", self._on_columns_changed)
+
+        for column in self._view_columns.values():
+            column.connect("notify::visible", self._on_columns_changed)
 
         if any(column_data.get("column_type") == "number" for column_data in self._columns.values()):
             self.widget.connect("map", self._on_map_align_number_titles)
@@ -628,22 +630,44 @@ class ColumnTreeView:
         visible_columns = [column for column in self.widget.get_columns() if column.get_visible()]
         return list(zip(visible_columns, titles))
 
+    def _get_line_owner(self, titles, index):
+        """The column resized by the line on the left of the title at index, or None if that line isn't drawn: the
+        nearest column with a title before it. A column without a title (···, a row button) has no line on its
+        left, and the line on its right belongs to the column with a title before it, as if it were part of it
+        (D-712: every line drawn can be dragged, and every column with a title has one)."""
+
+        if index <= 0 or not titles[index][0].get_title():
+            return None
+
+        # Something on its right must give the room (the last column with a title, D-430), or the line would push
+        # the last columns out of the view. The title on the right of the line is always one
+        if not any(column.get_id() in self._resizable_column_ids for column, _title in titles[index:]):
+            return None
+
+        for column, _title in reversed(titles[:index]):
+            if column.get_title():
+                return column if column.get_id() in self._resizable_column_ids else None
+
+        return None
+
     def _find_resize_column(self, pos_x):
         """The resizable column whose right line is under the pointer, or None."""
 
         header = self._get_header()
         titles = self._get_visible_titles()
 
-        for (column, title), (_next_column, next_title) in zip(titles, titles[1:]):
-            success, bounds = title.compute_bounds(header)
-            next_success, next_bounds = next_title.compute_bounds(header)
+        for index in range(1, len(titles)):
+            column = self._get_line_owner(titles, index)
 
-            if (not success or not next_success or column.get_id() not in self._resizable_column_ids
-                    or not column.get_title()):
+            if column is None:
                 continue
 
-            if self._find_resize_payer(column) is None:
-                # Nothing on its right can give room: the line would push the last columns out of the view
+            _previous_column, previous_title = titles[index - 1]
+            _next_column, next_title = titles[index]
+            success, bounds = previous_title.compute_bounds(header)
+            next_success, next_bounds = next_title.compute_bounds(header)
+
+            if not success or not next_success:
                 continue
 
             # The line is drawn between two titles, which have margins: measure from the line itself, not
@@ -653,10 +677,37 @@ class ColumnTreeView:
             line_x = (right_edge + next_bounds.get_x()) / 2
 
             if abs(pos_x - line_x) <= self.RESIZE_GRIP_WIDTH:
-                # The width of the column counts the margins of its title
-                return column, round(bounds.get_width() + next_bounds.get_x() - right_edge)
+                return column, round(next_bounds.get_x() - right_edge + bounds.get_width())
 
         return None
+
+    def _on_columns_changed(self, *_args):
+        GLib.idle_add(self._update_title_lines)
+
+    def _update_title_lines(self):
+        """Only the lines that can be dragged are drawn: every line drawn is a handle (D-676, D-712)."""
+
+        # By visibility alone: right after the list is shown its titles may have no width yet
+        header = self._get_header()
+        title = header.get_first_child() if header is not None else None
+        titles = []
+
+        for column in self.widget.get_columns():
+            if title is None:
+                break
+
+            if column.get_visible():
+                titles.append((column, title))
+
+            title = title.get_next_sibling()
+
+        for index, (_column, title) in enumerate(titles):
+            if self._get_line_owner(titles, index) is not None:
+                title.remove_css_class("sd-no-line")
+            else:
+                add_css_class(title, "sd-no-line")
+
+        return False
 
     def _get_title_min_width(self, title):
         """Never narrower than its title (D-396): the text, the header's padding and room for the sort arrow."""
@@ -669,7 +720,14 @@ class ColumnTreeView:
         if not column.get_title():
             return max(self._default_widths.get(column.get_id()) or 0, round(32 * get_ui_scale()))
 
-        return self._get_title_min_width(column.get_title())
+        min_width = self._get_title_min_width(column.get_title())
+
+        if (self._columns.get(column.get_id()) or {}).get("column_type") == "number":
+            # Size: never narrower than its longest figure («999,9 MB»), with its padding and the room after it
+            figure_width, _figure_height = self.widget.create_pango_layout("999,9 MB").get_pixel_size()
+            min_width = max(min_width, figure_width + round(28 * get_ui_scale()))
+
+        return min_width
 
     def _get_allocated_widths(self):
         """{column: width} of the visible columns, counting the margins of each title (the space up to the
@@ -689,6 +747,11 @@ class ColumnTreeView:
                 if success and next_success:
                     width = round(next_bounds.get_x() - bounds.get_x())
 
+            elif column.get_fixed_width() > 0:
+                # The last title: its own width leaves out its margins, so it seemed to have less than its
+                # minimum and could give nothing (Size couldn't grow in Transfers, D-712)
+                width = max(width, column.get_fixed_width())
+
             widths[column] = width
 
         return widths
@@ -701,15 +764,6 @@ class ColumnTreeView:
         # Not the columns of a button or an icon (···, no title): they keep their size
         return [column for column in columns[index + 1:]
                 if column.get_id() in self._resizable_column_ids and column.get_title()]
-
-    def _find_resize_payer(self, resized_column):
-        """The line follows the pointer, as in Windows: the column on its left grows or shrinks, the columns on its
-        right move with the line, and the LAST column gives or takes the space, as the empty space at the end of a
-        Windows list. So the list never gets wider than the view (D-430). 14-12 (Víctor, PC): the next column used
-        to pay, so narrowing File gave all its space to Size (1,250 px), and widening Size squeezed Quality."""
-
-        columns_after = self._get_resizable_columns_after(resized_column)
-        return columns_after[-1] if columns_after else None
 
     def on_resize_begin(self, gesture, start_x, _start_y):
 
@@ -727,7 +781,6 @@ class ColumnTreeView:
             self._reset_column_from_line(resized_column)
             return
 
-        payer = self._find_resize_payer(resized_column)
         widths = self._get_allocated_widths()
 
         # The elastic columns keep exactly the width they have now, so what one column gains, the other loses
@@ -738,7 +791,15 @@ class ColumnTreeView:
         self._resize_column = resized_column
         self._resize_start_width = widths[resized_column]
         self._resize_min_width = self._get_column_min_width(resized_column)
-        self._resize_payer = (payer, widths[payer], self._get_column_min_width(payer)) if payer else None
+        # The line follows the pointer, as in Windows: the column on its left grows or shrinks, the columns on its
+        # right move with the line, and the LAST column gives or takes the space, as the empty space at the end of a
+        # Windows list. So the list never gets wider than the view (D-430). 14-12 (Víctor, PC): the next column used
+        # to pay, so narrowing File gave all its space to Size (1,250 px), and widening Size squeezed Quality.
+        # The last column gives or takes the space first; when it's at its minimum, the one before it gives, and so
+        # on up to the line, so the line keeps following the pointer (D-712: Size couldn't grow when Speed, the
+        # last one, was narrow)
+        self._resize_payers = [(column, widths[column], self._get_column_min_width(column))
+                               for column in reversed(self._get_resizable_columns_after(resized_column))]
         resized_column.set_fixed_width(self._resize_start_width)
 
     def on_resize_update(self, _gesture, offset_x, _offset_y):
@@ -749,11 +810,21 @@ class ColumnTreeView:
         # Never narrower than its minimum
         offset = max(round(offset_x), self._resize_min_width - self._resize_start_width)
 
-        if self._resize_payer is not None:
-            # No wider than what the other column can give
-            payer_column, payer_start_width, payer_min_width = self._resize_payer
-            offset = min(offset, payer_start_width - payer_min_width)
-            payer_column.set_fixed_width(payer_start_width - offset)
+        if self._resize_payers:
+            # No wider than what the columns on its right can give
+            offset = min(offset, sum(max(start_width - min_width, 0)
+                                     for _column, start_width, min_width in self._resize_payers))
+            remaining = offset
+
+            for position, (payer_column, payer_start_width, payer_min_width) in enumerate(self._resize_payers):
+                if remaining < 0:
+                    # Narrower: the last column takes all the room
+                    given = remaining if position == 0 else 0
+                else:
+                    given = min(remaining, max(payer_start_width - payer_min_width, 0))
+
+                payer_column.set_fixed_width(payer_start_width - given)
+                remaining -= given
 
         self._resize_column.set_fixed_width(self._resize_start_width + offset)
 
@@ -772,7 +843,7 @@ class ColumnTreeView:
         if self._resize_column is not None:
             # D-411: the widths are kept for the next time (they were only kept while the window was open)
             self._resize_column = None
-            self._resize_payer = None
+            self._resize_payers = []
             self._restore_elastic_widths()
             self.save_columns()
 
@@ -861,23 +932,11 @@ class ColumnTreeView:
         header = self._get_header()
         title = header.get_first_child() if header is not None else None
 
-        previous_is_fixed = False
-
         for column in self.widget.get_columns():
             if title is None:
                 break
 
             column_data = self._columns.get(column.get_id()) or {}
-
-            # 15-12 (Víctor: «the ↔ doesn't show on this line»): Size has a fixed width (D-657), so the line after
-            # it can't be dragged; a line that doesn't move isn't drawn, as every line drawn is a handle
-            if previous_is_fixed:
-                add_css_class(title, "sd-no-line")
-            else:
-                title.remove_css_class("sd-no-line")
-
-            if column.get_visible():
-                previous_is_fixed = (column.get_id() == "size" and column_data.get("column_type") == "number")
 
             if column_data.get("column_type") == "number":
                 content = title.get_first_child()

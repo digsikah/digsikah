@@ -215,6 +215,17 @@ class TreeView:
                 self.widget.set_expander_column(column)
                 break
 
+        if GTK_API_VERSION >= 4:
+            # D-712: a line is only drawn on the right of a column that can be resized from it (every line drawn
+            # is a handle with the ↔ cursor): not after an icon, nor at the end of the list
+            for column in columns:
+                button = column.get_button()
+
+                if column.get_resizable():
+                    button.remove_css_class("sd-no-line")
+                else:
+                    button.add_css_class("sd-no-line")
+
     def _initialise_column_ids(self, columns):
 
         self._data_types = []
