@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from gi.repository import Graphene
@@ -12,7 +12,7 @@ class Clamp(Gtk.Widget):
     Windows 11 Settings does. Lists and tables use the whole width.
     Without it, on a big screen the controls ended up far away from their text."""
 
-    __gtype_name__ = "SouldiggerClamp"
+    __gtype_name__ = "DigsikahClamp"
 
     def __init__(self, child, maximum, start=False):
 
@@ -67,7 +67,7 @@ class FieldWidth(Gtk.Widget):
     to a readable width and then stops, and the buttons stay right after it. It used to stretch from edge
     to edge on a big screen (Víctor, 12-12, Browse at 2560 px). In a narrow window it shrinks as before."""
 
-    __gtype_name__ = "SouldiggerFieldWidth"
+    __gtype_name__ = "DigsikahFieldWidth"
 
     def __init__(self, child, maximum):
 
@@ -120,7 +120,7 @@ class FixedColumn(Gtk.Widget):
     columns measures each one's width for the page's height, and a column with long wrapped text then grew
     wider to be shorter (D-529, the card on the left of the profiles)."""
 
-    __gtype_name__ = "SouldiggerFixedColumn"
+    __gtype_name__ = "DigsikahFixedColumn"
 
     def __init__(self, child):
 

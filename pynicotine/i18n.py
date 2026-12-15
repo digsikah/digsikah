@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -39,7 +39,7 @@ LANGUAGES: tuple[tuple[str, str], ...] = (
     ("zh_CN", "汉语")
 )
 
-# Souldigger (D-294, D-296): only complete languages are offered, never a mix with English.
+# Digsikah (D-294, D-296): only complete languages are offered, never a mix with English.
 # Add a language here when its .po has every text translated (test_i18n checks it).
 OFFERED_LANGUAGES: tuple[tuple[str, str], ...] = (
     ("ca", "Català"),

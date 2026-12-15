@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Add the cover of an album when it finishes downloading and has none (D-433, I-081), from MusicBrainz and its
@@ -30,7 +30,7 @@ AUDIO_EXTENSIONS = {".flac", ".mp3", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".
                     ".ape", ".wv", ".alac"}
 SEARCH_URL = "https://musicbrainz.org/ws/2/release/?query=%s&fmt=json&limit=5"
 COVER_URL = "https://coverartarchive.org/release/%s/front-500"
-USER_AGENT = f"Souldigger/{__version__} ( https://github.com/kenjii91/nicotine-plus )"
+USER_AGENT = f"Digsikah/{__version__} ( https://github.com/kenjii91/nicotine-plus )"
 MIN_SCORE = 90
 REQUEST_INTERVAL = 1.1
 TIMEOUT = 15

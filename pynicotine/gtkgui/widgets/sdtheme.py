@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Parts del tema de Souldigger que depenen del que tria la persona (Configuració › Aspecte).
+"""Parts del tema de Digsikah que depenen del que tria la persona (Configuració › Aspecte).
 
 - Accent (D-125): 12 colors apagats + Personalitzat. Cada accent s'ajusta sol fins a 4,5:1:
   en fosc s'aclareix (text #111 a sobre) i en clar s'enfosqueix (text blanc a sobre).

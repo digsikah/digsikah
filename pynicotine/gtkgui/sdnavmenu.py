@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """D-580: Settings and Help in a narrow window, as Windows' NavigationView in «LeftMinimal» mode (the Settings

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Where the data comes from: a Nicotine+ folder or backup, and SoulseekQt (W-Importa, D-245)."""

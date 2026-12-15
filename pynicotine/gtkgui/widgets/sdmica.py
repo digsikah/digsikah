@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Mica, the background of Windows 11 apps (D-132, D-669, D-672).
@@ -6,7 +6,7 @@ Settings › Appearance › «Mica background», off by default.
 
 Windows paints Mica itself behind the window (DwmSetWindowAttribute with DWMWA_SYSTEMBACKDROP_TYPE): it takes a
 faint tint from the desktop wallpaper, and turns into a plain colour when the window isn't active, when
-«Transparency effects» is off in Windows or on battery saver. Souldigger only has to leave the background of the
+«Transparency effects» is off in Windows or on battery saver. Digsikah only has to leave the background of the
 window transparent, so it shows through (CSS class «sd-mica» on the main window).
 
 GTK 4 on Windows already lets DWM see the alpha of each pixel (gdksurface-win32.c calls DwmEnableBlurBehindWindow
@@ -141,7 +141,7 @@ def _guarded(window, function):
             function(window)
 
         except Exception as error:  # pylint: disable=broad-except
-            print(f"Souldigger: Mica: {error!r}")
+            print(f"Digsikah: Mica: {error!r}")
 
     return handler
 
@@ -155,7 +155,7 @@ def _apply_soon(window):
             try:
                 apply(window)
             except Exception as error:  # pylint: disable=broad-except
-                print(f"Souldigger: Mica: {error!r}")
+                print(f"Digsikah: Mica: {error!r}")
         return False
 
     apply(window)
@@ -210,7 +210,7 @@ def apply(window):
         window.widget.remove_css_class(CSS_CLASS)
 
     if wanted and not active:
-        print(f"Souldigger: Mica is not available (DwmSetWindowAttribute returned {result & 0xFFFFFFFF:#x})")
+        print(f"Digsikah: Mica is not available (DwmSetWindowAttribute returned {result & 0xFFFFFFFF:#x})")
 
     _update_clip(window)
 

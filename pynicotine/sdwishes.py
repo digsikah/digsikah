@@ -1,10 +1,10 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: wishes (D-068).
+"""Digsikah: wishes (D-068).
 
 The wishlist of Nicotine+ keeps doing the searches. This component keeps the
-state of each wish in Souldigger's database (Pending, Found, Downloaded,
+state of each wish in Digsikah's database (Pending, Found, Downloaded,
 Discarded), remembers who has it, downloads it automatically when the wish
 says so, and searches wishes that we haven't found in 3 months once a day.
 
@@ -227,7 +227,7 @@ def quality_for_file(file_path, attributes=None):
 
 
 def parse_wishes_text(text: str) -> list[str]:
-    """«Artist - Album» lines, a Discogs CSV export or a Souldigger CSV export."""
+    """«Artist - Album» lines, a Discogs CSV export or a Digsikah CSV export."""
 
     lines = text.lstrip("﻿").splitlines()
 
@@ -258,7 +258,7 @@ def parse_wishes_text(text: str) -> list[str]:
                 wishes.append(wish)
 
     elif header and header[0] == "wish":
-        # Souldigger: wish, minimum quality, download automatically, state
+        # Digsikah: wish, minimum quality, download automatically, state
         for row in csv.reader(io.StringIO("\n".join(lines[1:]))):
             if row and row[0].strip():
                 wishes.append(row[0].strip())

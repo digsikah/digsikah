@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -317,7 +317,7 @@ class NetworkFilter:
 
         self.sync_bans_with_database()
 
-    # Souldigger: bans live in the database, with a duration, a note and two
+    # Digsikah: bans live in the database, with a duration, a note and two
     # switches (D-019, D-022). The ban and ignore lists of the config file are
     # kept as a copy, for the screens that still read them. #
 

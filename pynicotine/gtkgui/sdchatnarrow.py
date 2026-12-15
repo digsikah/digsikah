@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """D-579: the Chat in a narrow window (half a laptop screen), as Windows' ListDetailsView (Mail, WhatsApp):

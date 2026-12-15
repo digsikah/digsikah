@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: protection against what other users send on purpose to do harm (security review 14-12, D-619).
+"""Digsikah: protection against what other users send on purpose to do harm (security review 14-12, D-619).
 
 What Nicotine+ already protects (checked in the code): download paths can't leave the download folder
 (utils.safe_path_join), messages have a maximum size and compressed lists can't grow without limit
@@ -13,7 +13,7 @@ What is added here:
   «song[U+202E]3pm.exe» can't look like «songexe.mp3»; the names Windows keeps for devices
   (CON, NUL, COM1…) get a «_» in front (utils.clean_file).
 - Programs: is_program() tells the files that Windows would run when they're opened (.exe, .scr, .bat,
-  .lnk…). Souldigger doesn't open them itself: it shows them in their folder.
+  .lnk…). Digsikah doesn't open them itself: it shows them in their folder.
 - The mark of the web: on Windows every download is marked as coming from the internet, as browsers do, so
   that Windows warns (SmartScreen) before it runs a program from Soulseek, and Office opens documents in
   Protected View.

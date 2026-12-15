@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Souldigger and does what closed it on Víctor's PC (D-600, D-601): adds an album to «Albums I recommend»
+"""Starts Digsikah and does what closed it on Víctor's PC (D-600, D-601): adds an album to «Albums I recommend»
 as the folder chooser gives it, writes a long profile, and gets someone's list in the background while only
 their profile is open. Writes, as JSON, the errors and the heights. Run by test_sd_profile.py."""
 

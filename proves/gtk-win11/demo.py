@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """PROVA: què es pot fer amb GTK 4.24 + libadwaita de l'aspecte «B amb toc Windows 11».
@@ -221,7 +221,7 @@ def main():
     Gtk.StyleContext.add_provider_for_display(
         Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
-    window = Gtk.Window(title="Souldigger · prova GTK", default_width=1100, default_height=640)
+    window = Gtk.Window(title="Digsikah · prova GTK", default_width=1100, default_height=640)
     root = Gtk.Box()
     root.append(build_sidebar(window))
 

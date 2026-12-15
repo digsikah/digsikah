@@ -1,8 +1,8 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2011 quinox <quinox@users.sf.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the rules for people who don't share (fase 3 del pla-v1).
+"""Digsikah: the rules for people who don't share (fase 3 del pla-v1).
 
 - Minimum of shared files to download from you, 10 by default; 0 = like the
   original Soulseek (D-041). It's lifted by itself when they reach it.

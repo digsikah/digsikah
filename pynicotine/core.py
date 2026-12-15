@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -42,7 +42,7 @@ if TYPE_CHECKING:
     from pynicotine.slskproto import NetworkThread
     from pynicotine.transfers import Statistics
     from pynicotine.accessrequests import AccessRequests
-    from pynicotine.sddb import Souldigger
+    from pynicotine.sddb import Digsikah
     from pynicotine.sdleech import LeechRules
     from pynicotine.sdslowdown import UploadSlowdown
     from pynicotine.sdcheck import FileChecker
@@ -91,7 +91,7 @@ class Core:
         self.notifications: Notifications | None = None
         self.port_checker: PortChecker | None = None
         self.accessrequests: AccessRequests | None = None
-        self.souldigger: Souldigger | None = None
+        self.souldigger: Digsikah | None = None
         self.leechrules: LeechRules | None = None
         self.slowdown: UploadSlowdown | None = None
         self.filechecker: FileChecker | None = None
@@ -154,32 +154,32 @@ class Core:
             events.connect("schedule-quit", self._schedule_quit)
 
         if "souldigger" in enabled_components:
-            # Souldigger's own database (D-152). Before the other components,
+            # Digsikah's own database (D-152). Before the other components,
             # so that its data is ready when they start.
-            from pynicotine.sddb import Souldigger
-            self.souldigger = Souldigger()
+            from pynicotine.sddb import Digsikah
+            self.souldigger = Digsikah()
 
         if "leechrules" in enabled_components:
-            # Souldigger's rules for people who don't share (D-041, D-042, D-176, D-177)
+            # Digsikah's rules for people who don't share (D-041, D-042, D-176, D-177)
             from pynicotine.sdleech import LeechRules
             self.leechrules = LeechRules()
 
         if "slowdown" in enabled_components:
-            # Souldigger: «Frena les pujades» (D-051, D-053, D-054, D-179)
+            # Digsikah: «Frena les pujades» (D-051, D-053, D-054, D-179)
             from pynicotine.sdslowdown import UploadSlowdown
             self.slowdown = UploadSlowdown()
 
         if "filechecker" in enabled_components:
-            # Souldigger: check the files when they finish (D-083, D-084, D-187)
+            # Digsikah: check the files when they finish (D-083, D-084, D-187)
             from pynicotine.sdcheck import FileChecker
             self.filechecker = FileChecker()
 
-            # Souldigger: the cover of an album that finishes without one, from MusicBrainz (D-433)
+            # Digsikah: the cover of an album that finishes without one, from MusicBrainz (D-433)
             from pynicotine.sdcovers import Covers
             self.covers = Covers()
 
         if "ownedfiles" in enabled_components:
-            # Souldigger: «you already have it» in search results (D-061)
+            # Digsikah: «you already have it» in search results (D-061)
             from pynicotine.sdowned import OwnedFiles
             self.ownedfiles = OwnedFiles()
 
@@ -258,28 +258,28 @@ class Core:
             self.accessrequests = AccessRequests()
 
         if "wishes" in enabled_components and "search" in enabled_components:
-            # Souldigger: wishes with states and automatic download (D-068).
+            # Digsikah: wishes with states and automatic download (D-068).
             # After "search", to only get the results it accepts.
             from pynicotine.sdwishes import Wishes
             self.wishes = Wishes()
 
         if "activity" in enabled_components:
-            # Souldigger: the activity center, the bell (D-150)
+            # Digsikah: the activity center, the bell (D-150)
             from pynicotine.sdactivity import Activity
             self.activity = Activity()
 
         if "follownews" in enabled_components and "userbrowse" in enabled_components:
-            # Souldigger: the new folders of the people you follow, once a day (D-381, D-387)
+            # Digsikah: the new folders of the people you follow, once a day (D-381, D-387)
             from pynicotine.sdfollownews import FollowNews
             self.follownews = FollowNews()
 
         if "privacy" in enabled_components:
-            # Souldigger: the log for errors and new versions on GitHub (D-269, D-273)
+            # Digsikah: the log for errors and new versions on GitHub (D-269, D-273)
             from pynicotine.sdprivacy import Privacy
             self.privacy = Privacy()
 
         if "addons" in enabled_components:
-            # Souldigger: our own add-ons, such as FLAC Detective (D-366, D-367, D-399)
+            # Digsikah: our own add-ons, such as FLAC Detective (D-366, D-367, D-399)
             from pynicotine.sdaddons import Addons
             self.addons = Addons()
 

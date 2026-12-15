@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the first-run assistant in 4 steps (D-153; mockup W-Assistent).
+"""Digsikah: the first-run assistant in 4 steps (D-153; mockup W-Assistent).
 
 Your account, your folders, locks (optional) and how it looks, then «All set!»
 with a summary, the port check and the offer of the guided tour (D-192, D-286).
@@ -107,7 +107,7 @@ class SouldiggerWizard(Dialog):
             content_box=content,
             show_callback=self.on_show,
             close_callback=self.on_close,
-            title=_("Welcome to Souldigger"),
+            title=_("Welcome to Digsikah"),
             width=860,
             height=600,
             resizable=False,
@@ -139,7 +139,7 @@ class SouldiggerWizard(Dialog):
 
         brand = Gtk.Box(spacing=8, margin_bottom=16)
         brand.append(Gtk.Image(icon_name="sd-logo-symbolic"))
-        brand.append(_label("Souldigger", "sd-brand", wrap=False))
+        brand.append(_label("Digsikah", "sd-brand", wrap=False))
         sidebar.append(brand)
 
         self.step_rows = []
@@ -207,7 +207,7 @@ class SouldiggerWizard(Dialog):
         self.language_dropdown.set_halign(Gtk.Align.START)
         self.language_dropdown.connect("notify::selected", self.on_language_changed)
         language_field = self._field(_("Language"), self.language_dropdown,
-                                     _("Souldigger restarts to apply it"))
+                                     _("Digsikah restarts to apply it"))
         language_field.set_visible(len(self.languages) > 1)
         page.append(language_field)
 
@@ -419,7 +419,7 @@ class SouldiggerWizard(Dialog):
             counts = _count_files(os.path.expandvars(folder_path))
             GLib.idle_add(self._counted, folder_path, counts)
 
-        threading.Thread(target=count, name="SouldiggerCountFiles", daemon=True).start()
+        threading.Thread(target=count, name="DigsikahCountFiles", daemon=True).start()
 
     def _counted(self, folder_path, counts):
 
@@ -456,7 +456,7 @@ class SouldiggerWizard(Dialog):
             suggestion = find_suggestion(shared_paths)
             GLib.idle_add(self._music_suggestion_found, suggestion)
 
-        threading.Thread(target=find, name="SouldiggerMusicFolder", daemon=True).start()
+        threading.Thread(target=find, name="DigsikahMusicFolder", daemon=True).start()
 
     def _music_suggestion_found(self, suggestion):
 
@@ -528,7 +528,7 @@ class SouldiggerWizard(Dialog):
         mark = Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START)
         add_css_class(mark, "sd-souldigger-mark")
         mark_row.append(mark)
-        mark_row.append(_label(_("This mark next to a name means the other person uses Souldigger too: you'll "
+        mark_row.append(_label(_("This mark next to a name means the other person uses Digsikah too: you'll "
                                  "be able to ask them for access with a message and trade gems."), hexpand=True))
         page.append(mark_row)
 

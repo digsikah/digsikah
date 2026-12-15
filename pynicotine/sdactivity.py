@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the activity center, the bell (D-150, W-Avisos).
+"""Digsikah: the activity center, the bell (D-150, W-Avisos).
 
 Everything worth knowing goes to the bell, and stays there 30 days. The
 switches of Settings › Notifications only decide what also pops up in

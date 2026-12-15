@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2009-2011 quinox <quinox@users.sf.net>
 # SPDX-FileCopyrightText: 2007-2009 daelstorm <daelstorm@gmail.com>
@@ -60,11 +60,12 @@ UINT64_PACK: Callable[[int], bytes] = Struct("<Q").pack
 SERVER_USERNAME = "server"
 ZLIB_COMPRESSION_LEVEL = 4
 
-# Souldigger prototype: value of the obsolete "unknown" field (always 0 in other
-# clients) in shared file list and search responses, to tell other Souldigger
-# clients that we use Souldigger. Other clients ignore the field. It can be faked,
+# Digsikah prototype: value of the obsolete "unknown" field (always 0 in other
+# clients) in shared file list and search responses, to tell other Digsikah
+# clients that we use Digsikah. Other clients ignore the field. It can be faked,
 # so it must never give access to anything, only enable convenience features.
-SOULDIGGER_MARKER = 0x534C4447  # "SLDG"
+SOULDIGGER_MARKER = 0x4447534B  # "DGSK", Digsikah's mark (D-701)
+OLD_SOULDIGGER_MARKER = 0x534C4447  # "SLDG", the test versions called Souldigger: still recognised
 
 
 def initial_token() -> int:
@@ -402,7 +403,7 @@ class SetUploadLimit(InternalMessage):
 
 @dataclass(slots=True, eq=False, repr=False)
 class SetSlowedUsers(InternalMessage):
-    """Souldigger: upload speed limit for some users only, in KB/s (D-041, «Frena
+    """Digsikah: upload speed limit for some users only, in KB/s (D-041, «Frena
     qui baixa molt»). An empty set removes it."""
 
     usernames: frozenset
@@ -3308,8 +3309,8 @@ class SharedFileListRequest(PeerMessage):
 
 
 def is_souldigger_message(msg) -> bool:
-    """Return True if a shared file list or search response was sent by Souldigger."""
-    return getattr(msg, "unknown", None) == SOULDIGGER_MARKER
+    """Return True if a shared file list or search response was sent by Digsikah."""
+    return getattr(msg, "unknown", None) in {SOULDIGGER_MARKER, OLD_SOULDIGGER_MARKER}
 
 
 @dataclass(slots=True, eq=False, repr=False)
@@ -3334,7 +3335,7 @@ class SharedFileListResponse(PeerMessage):
     public_shares: Database | None = field(default=None, repr=False)
     buddy_shares: Database | None = field(default=None, repr=False)
     trusted_shares: Database | None = field(default=None, repr=False)
-    # Souldigger: loaded from a file, and when a kept list was saved (D-114)
+    # Digsikah: loaded from a file, and when a kept list was saved (D-114)
     sd_from_disk: bool = field(default=False, repr=False)
     sd_saved_time: float | None = field(default=None, repr=False)
 
@@ -3386,7 +3387,7 @@ class SharedFileListResponse(PeerMessage):
         private_folders = self.merge_share_groups(private_share_groups)
 
         if public_folders and private_folders:
-            # Souldigger: a folder with both unlocked and locked files would appear
+            # Digsikah: a folder with both unlocked and locked files would appear
             # twice with the same path, and other clients only show one copy of it.
             # Send the locked files in a "[locked]" sibling folder instead.
             from pynicotine.shares import LOCKED_FOLDER_SUFFIX

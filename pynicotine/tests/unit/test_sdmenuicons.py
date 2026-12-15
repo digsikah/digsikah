@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the icons of the right-click menus (D-679) exist, have their CSS, and belong to real menu items."""
+"""Digsikah: the icons of the right-click menus (D-679) exist, have their CSS, and belong to real menu items."""
 
 import os
 import re

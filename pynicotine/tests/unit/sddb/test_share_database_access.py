@@ -1,8 +1,8 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The scanned shares are Database objects, not dicts: they have no items(). Selecting a folder in Shared
-Folders closed Souldigger (AttributeError, PC test of 45d9feb)."""
+Folders closed Digsikah (AttributeError, PC test of 45d9feb)."""
 
 import os
 import tempfile

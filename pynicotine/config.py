@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
 # SPDX-FileCopyrightText: 2016-2018 Mutnick <mutnick@techie.com>
@@ -27,6 +27,8 @@ from pynicotine.utils import (
     load_file,
     write_file_and_backup
 )
+
+OLD_NAME = "Souldigger"  # D-701: the name before Digsikah, only to bring its folder over
 
 
 class Config:
@@ -58,6 +60,42 @@ class Config:
         self._parser = None
 
     @staticmethod
+    def move_old_folder(old_folder_path: str, new_folder_path: str) -> bool:
+        """D-701: the program was called Souldigger before Digsikah. The first time
+        Digsikah opens, the old data folder is renamed, so that nothing is lost
+        (settings, database, logs…). If the new folder already exists, or the old
+        one can't be moved (open in another program…), nothing is touched."""
+
+        try:
+            if not os.path.isdir(old_folder_path) or os.path.exists(new_folder_path):
+                return False
+
+            os.rename(old_folder_path, new_folder_path)
+
+        except OSError:
+            return False
+
+        # A path saved in full (a folder you chose inside the old one) points to the new one
+        for file_path in (os.path.join(new_folder_path, "config"), os.path.join(new_folder_path, "config", "config")):
+            try:
+                if not os.path.isfile(file_path):
+                    continue
+
+                with open(file_path, "rb") as file_handle:
+                    content = file_handle.read()
+
+                updated = content.replace(os.fsencode(old_folder_path), os.fsencode(new_folder_path))
+
+                if updated != content:
+                    with open(file_path, "wb") as file_handle:
+                        file_handle.write(updated)
+
+            except OSError:
+                pass
+
+        return True
+
+    @staticmethod
     def get_user_folders() -> tuple[str, str]:
         """Returns a tuple:
 
@@ -78,17 +116,20 @@ class Config:
 
         if sys.platform == "win32":
             appdata_folder_path = os.environ.get("APPDATA", os.path.join(home, "AppData", "Roaming"))
-            # Souldigger: its own folder, not Nicotine+'s (D-241). Data from Nicotine+ is
+            # Digsikah: its own folder, not Nicotine+'s (D-241). Data from Nicotine+ is
             # brought in with «Bring Your Data» (D-224)
-            data_folder_path = os.path.join(os.path.normpath(appdata_folder_path), "Souldigger")
+            data_folder_path = os.path.join(os.path.normpath(appdata_folder_path), "Digsikah")
+            Config.move_old_folder(os.path.join(os.path.normpath(appdata_folder_path), OLD_NAME), data_folder_path)
             config_folder_path = os.path.join(data_folder_path, "config")
             return config_folder_path, data_folder_path
 
         def xdg_path(xdg: str, default: str) -> str:
             path = os.environ.get(xdg)
             path = path.split(":")[0] if path else default
+            new_path = os.path.join(path, "digsikah")
 
-            return os.path.join(path, "souldigger")
+            Config.move_old_folder(os.path.join(path, OLD_NAME.lower()), new_path)
+            return new_path
 
         config_folder_path = xdg_path("XDG_CONFIG_HOME", os.path.join(home, ".config"))
         data_folder_path = xdg_path("XDG_DATA_HOME", os.path.join(home, ".local", "share"))
@@ -152,7 +193,7 @@ class Config:
         data_home_env = "${NICOTINE_DATA_HOME}"
         log_folder_path = os.path.join(data_home_env, "logs")
 
-        # Souldigger (D-271): music goes outside the data folder, so that deleting your
+        # Digsikah (D-271): music goes outside the data folder, so that deleting your
         # data never touches it. The portable version keeps everything in its folder.
         is_portable = os.path.basename(os.path.dirname(self.data_folder_path or "")) == "portable"
 
@@ -160,7 +201,7 @@ class Config:
             download_folder_path = os.path.join(data_home_env, "downloads")
             received_folder_path = os.path.join(data_home_env, "received")
         else:
-            download_folder_path = os.path.join(os.path.expanduser("~"), "Downloads", "Souldigger")
+            download_folder_path = os.path.join(os.path.expanduser("~"), "Downloads", "Digsikah")
             received_folder_path = os.path.join(download_folder_path, "Received")
 
         # Resume/retry (6) action in isolated_mode mode, open in file manager (2) action otherwise
@@ -192,7 +233,7 @@ class Config:
                 "private_chatrooms": False
             },
             "transfers": {
-                # Souldigger (D-614): empty = a hidden «.incomplete» folder inside the download folder,
+                # Digsikah (D-614): empty = a hidden «.incomplete» folder inside the download folder,
                 # on the same disk, so a finished file is only moved and never copied across disks
                 "incompletedir": "",
                 "downloaddir": download_folder_path,
@@ -202,12 +243,12 @@ class Config:
                 "buddyshared": [],
                 "trustedshared": [],
                 "locked_paths": {},
-                "sd_share_downloads": True,  # Souldigger (D-085): share what you download
+                "sd_share_downloads": True,  # Digsikah (D-085): share what you download
                 "sd_share_downloads_done": False,
-                "sd_check_files": True,  # Souldigger (D-187): check the files when they finish
-                "sd_stuck_queue_hours": 6,  # Souldigger (D-082): notice when the queue doesn't move; 0 = never
+                "sd_check_files": True,  # Digsikah (D-187): check the files when they finish
+                "sd_stuck_queue_hours": 6,  # Digsikah (D-082): notice when the queue doesn't move; 0 = never
                 "sd_download_layout": "origin",  # D-565: "origin" (as SoulseekQt), "flat" or "user"
-                "sd_large_folder_files": 1000,  # Souldigger (D-088): ask before downloading more; 0 = never ask
+                "sd_large_folder_files": 1000,  # Digsikah (D-088): ask before downloading more; 0 = never ask
                 "share_filters": [
                     ".*",
                     ".*\\",
@@ -266,14 +307,14 @@ class Config:
             },
             "userbrowse": {
                 "expand_folders": True,
-                "sd_recent": [],  # Souldigger (D-357): [[username, timestamp], …] for Browse with no list open
-                "sd_show_tree": True  # Souldigger (D-379): the folder tree next to the folders and files
+                "sd_recent": [],  # Digsikah (D-357): [[username, timestamp], …] for Browse with no list open
+                "sd_show_tree": True  # Digsikah (D-379): the folder tree next to the folders and files
             },
             "userinfo": {
                 "descr": "''",
                 "pic": "",
-                "pic_source": "",  # Souldigger (D-406): the file you chose; "pic" is the copy others get
-                "pic_crop": [],  # Souldigger (D-406): [zoom, centre x, centre y] (0-1) of the last cut
+                "pic_source": "",  # Digsikah (D-406): the file you chose; "pic" is the copy others get
+                "pic_crop": [],  # Digsikah (D-406): [zoom, centre x, centre y] (0-1) of the last cut
                 "picture_visible": True
             },
             "souldigger": {
@@ -324,7 +365,7 @@ class Config:
                 "likes_auto": [],  # D-608: likes that came by themselves from your shares (they follow them)
                 "likes_removed": [],  # D-608: artists you removed from your likes: they don't come back by themselves
                 "likes_auto_migrated": False,
-                "start_page": "transfers",  # Souldigger: the screen at start (a top tab group, or "last")
+                "start_page": "transfers",  # Digsikah: the screen at start (a top tab group, or "last")
                 "nicotine_room_removed": False,
                 "stats_curious_hidden": False,
                 "likes_names": {},  # «Parov Stelar» for «parov stelar»: the server keeps likes in lower case
@@ -349,7 +390,7 @@ class Config:
                 "whats_new_enabled": True,  # D-448
                 "whats_new_seen": 0,
                 "experimental": {},  # D-460: features being tried, by id → on/off (sdexperimental)
-                "check_updates": True,  # D-150, D-269: once a day, on Souldigger's GitHub releases
+                "check_updates": True,  # D-150, D-269: once a day, on Digsikah's GitHub releases
                 "beta_updates": False,  # D-280: only offered to who already has a test version
                 "notified_version": "",
                 "last_import": "",  # «When|From what» of the last «Bring Your Data» (W-Importa)
@@ -405,7 +446,7 @@ class Config:
             "logging": {
                 "debug": False,
                 "debugmodes": [],
-                "sd_error_log": True,  # Souldigger (D-273): the log for errors, 7 days, only here
+                "sd_error_log": True,  # Digsikah (D-273): the log for errors, 7 days, only here
                 "debuglogsdir": os.path.join(log_folder_path, "debug"),
                 "logcollapsed": True,
                 "transferslogsdir": os.path.join(log_folder_path, "transfers"),
@@ -451,9 +492,9 @@ class Config:
                 "enablefilters": False,
                 "filters_visible": False,
                 "defilter": [],
-                "sd_quick_filters": [],  # Souldigger (D-060): «Save as Quick Filter»
-                "sd_mark_owned": True,  # Souldigger (D-061): «You have it» and «Better quality» in the results
-                "sd_group_same_album": True,  # Souldigger (D-593): the same album from several users in one row
+                "sd_quick_filters": [],  # Digsikah (D-060): «Save as Quick Filter»
+                "sd_mark_owned": True,  # Digsikah (D-061): «You have it» and «Better quality» in the results
+                "sd_group_same_album": True,  # Digsikah (D-593): the same album from several users in one row
                 "filtercc": [],
                 "filterin": [],
                 "filterout": [],
@@ -464,7 +505,7 @@ class Config:
                 "search_results": True,
                 "max_displayed_results": 2500,
                 "min_search_chars": 3,
-                "private_search_results": True  # Souldigger: W-Cerca shows locked results with "Request Access"
+                "private_search_results": True  # Digsikah: W-Cerca shows locked results with "Request Access"
             },
             "ui": {
                 "language": "",  # D-389: the first time, the language of Windows if offered, else English
@@ -472,8 +513,8 @@ class Config:
                 "sd_accent": "turquesa",
                 "sd_font_size": "normal",
                 "sd_mica": False,  # D-669, D-672: Mica behind the main window (Windows 11 22H2+ only), off
-                "sd_theme": "system",  # Souldigger: light, dark or the same as Windows
-                "sd_theme_button": True,  # Souldigger: the sun and moon button in the top bar
+                "sd_theme": "system",  # Digsikah: light, dark or the same as Windows
+                "sd_theme_button": True,  # Digsikah: the sun and moon button in the top bar
                 "sd_chat_details": True,  # D-397/D-525; D-658: no longer read, the card is always shown
                 "header_bar": True,
                 "icontheme": "",
@@ -576,8 +617,8 @@ class Config:
                 "notification_popup_chatroom": False,
                 "notification_popup_chatroom_mention": True,
                 "notification_popup_wish": True,
-                "sd_kinds": {},  # Souldigger (W-Avisos): what pops up in Windows; empty = the defaults
-                "sd_dnd": False  # Souldigger: «Do Not Disturb», everything waits in the bell
+                "sd_kinds": {},  # Digsikah (W-Avisos): what pops up in Windows; empty = the defaults
+                "sd_dnd": False  # Digsikah: «Do Not Disturb», everything waits in the bell
             },
             "plugins": {
                 "enable": True,
@@ -743,7 +784,7 @@ class Config:
         # Update config values from file
         self._set_config()
 
-        # Souldigger (D-353): Nicotine+ used to join its own room «nicotine» at start. Taken out once from
+        # Digsikah (D-353): Nicotine+ used to join its own room «nicotine» at start. Taken out once from
         # configs that still have it; joining it by hand afterwards is up to you
         if not self.sections["souldigger"]["nicotine_room_removed"]:
             self.sections["souldigger"]["nicotine_room_removed"] = True
@@ -808,7 +849,7 @@ class Config:
 
             self.sections[section][option] = mode
 
-        # Souldigger (D-614): files being downloaded used to go to the data folder (disk C:). If it's still
+        # Digsikah (D-614): files being downloaded used to go to the data folder (disk C:). If it's still
         # that one and nothing is half-downloaded there, they now go inside the download folder. With files
         # there, it waits: they continue where they are, and it moves on at a later start
         old_incomplete_folder = os.path.join("${NICOTINE_DATA_HOME}", "incomplete")
@@ -859,7 +900,7 @@ class Config:
             self.sections["transfers"]["trustedshared"] = buddy_shares[:]
             buddy_shares.clear()
 
-        # Souldigger (D-260): who can send you files is "No one" or "People in your groups".
+        # Digsikah (D-260): who can send you files is "No one" or "People in your groups".
         # "Everyone" was always rejected; "Buddies" now means your groups, like "Trusted".
         upload_allowed = self.sections["transfers"].get("uploadallowed")
 

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2025 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -71,7 +71,7 @@ class BaseImplementation:
         self.show_hide_item = self._create_item("placeholder", self.application.on_window_hide_unhide)
 
         # D-495: short, as PowerToys. The sections open from Quick access (left click, D-452) and the window;
-        # the old Nicotine+ entries («Private Chat», «Chat Rooms», «Preferences»…) had names Souldigger doesn't use
+        # the old Nicotine+ entries («Private Chat», «Chat Rooms», «Preferences»…) had names Digsikah doesn't use
         self._create_item()
 
         self.away_item = self._create_item(_("Away"), self.application.on_away, check=True)
@@ -81,14 +81,14 @@ class BaseImplementation:
         self._create_item()
 
         self._create_item(_("Settings"), self.application.on_preferences)
-        self._create_item(_("Quit Souldigger"), self.application.on_quit_request)
+        self._create_item(_("Quit Digsikah"), self.application.on_quit_request)
 
     def _update_window_visibility(self):
 
         if self.application.window is None:
             return
 
-        label = _("Hide Souldigger") if self.application.window.is_visible() else _("Show Souldigger")
+        label = _("Hide Digsikah") if self.application.window.is_visible() else _("Show Digsikah")
 
         if self.show_hide_item.get("text") != label:
             self._set_item_text(self.show_hide_item, label)
@@ -918,7 +918,7 @@ class Win32Implementation(BaseImplementation):
         from pynicotine import sdsounds  # pylint: disable=import-outside-toplevel
 
         if sdsounds.get_pack() == sdsounds.DISCREET:
-            # Windows' own sound; the retro ones are played by Souldigger (D-427)
+            # Windows' own sound; the retro ones are played by Digsikah (D-427)
             self._notify_id.dw_info_flags &= ~self.NIIF_NOSOUND
         else:
             self._notify_id.dw_info_flags |= self.NIIF_NOSOUND
@@ -933,7 +933,7 @@ class Win32Implementation(BaseImplementation):
         self._notify_id.sz_info = truncate_string_byte(message, byte_limit=255, ellipsize=True)
 
         if title or message:
-            # Souldigger (D-388): only a new notification changes what a click does. Updating the icon or the
+            # Digsikah (D-388): only a new notification changes what a click does. Updating the icon or the
             # tooltip (status, transfers) used to forget it, so a click on «X is downloading» did nothing
             self._click_action = click_action.replace("app.", "") if click_action else None
             self._click_action_target = (
@@ -1041,7 +1041,7 @@ class Win32Implementation(BaseImplementation):
                 self._show_menu()
 
             elif l_param == self.WM_LBUTTONUP:
-                # Icon pressed. Souldigger (D-452): the quick access, as PowerToys; the menu stays on the right click
+                # Icon pressed. Digsikah (D-452): the quick access, as PowerToys; the menu stays on the right click
                 self.application.on_quick_access()
 
             elif l_param in {self.NIN_BALLOONHIDE, self.NIN_BALLOONTIMEOUT, self.NIN_BALLOONUSERCLICK}:
@@ -1051,7 +1051,7 @@ class Win32Implementation(BaseImplementation):
                     self._click_action = self._click_action_target = None
 
                 elif l_param == self.NIN_BALLOONUSERCLICK:
-                    # Souldigger (D-388): a click never goes nowhere, at least the window comes up
+                    # Digsikah (D-388): a click never goes nowhere, at least the window comes up
                     self.activate_callback()
 
                 if not config.sections["ui"]["trayicon"]:

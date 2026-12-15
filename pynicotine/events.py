@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2022-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -17,7 +17,7 @@ from typing import Any, TypeAlias
 EVENT_NAMES = {
     # General
     "check-port-status",
-    "sd-listen-port",  # Souldigger (D-612): (port you chose, port it listens on, or None)
+    "sd-listen-port",  # Digsikah (D-612): (port you chose, port it listens on, or None)
     "confirm-quit",
     "enable-message-queue",
     "log-message",

@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the new folders of the people you follow (D-381, D-387).
+"""Digsikah: the new folders of the people you follow (D-381, D-387).
 
 Soulseek never says when someone adds folders. Once a day, while they're connected, we ask for the
 list of each person you follow, one at a time and spaced out, and compare it with the last one we

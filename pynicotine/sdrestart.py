@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Close Souldigger and open it again, e.g. after changing the language (D-389). The new copy starts
+"""Close Digsikah and open it again, e.g. after changing the language (D-389). The new copy starts
 once the old one has saved everything (transfers, settings) and is gone."""
 
 import subprocess
@@ -43,7 +43,7 @@ def relaunch():
         subprocess.Popen(get_command(), close_fds=True, creationflags=creation_flags)
 
     except OSError as error:
-        print(f"Cannot restart Souldigger: {error}")
+        print(f"Cannot restart Digsikah: {error}")
         return False
 
     return True

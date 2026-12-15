@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: «Profile picture», the editor of the picture others see in your profile (D-406).
+"""Digsikah: «Profile picture», the editor of the picture others see in your profile (D-406).
 Like «Your info › Choose a file» in Windows 11 Settings: the picture under a frame with the shape of the
 profile, to move and zoom, and a copy of at most 600 × 400 pixels is saved."""
 
@@ -59,7 +59,7 @@ class PictureFrame(Gtk.Widget):
     """The place of the picture in a profile: always 3:2, as wide as the column, so the editor's frame
     and the profile show exactly the same part."""
 
-    __gtype_name__ = "SouldiggerPictureFrame"
+    __gtype_name__ = "DigsikahPictureFrame"
 
     def __init__(self, child):
 
@@ -95,7 +95,7 @@ class CropArea(Gtk.Widget):
     """The picture behind a fixed 3:2 frame; the outside is darkened. Made of widgets (no cairo on
     Windows): the picture, four shades and the frame, placed in do_size_allocate."""
 
-    __gtype_name__ = "SouldiggerCropArea"
+    __gtype_name__ = "DigsikahCropArea"
 
     def __init__(self, on_changed):
 
@@ -404,7 +404,7 @@ class PictureDialog(Dialog):
         _x, _y, crop_width, crop_height = self.crop_area.get_crop()
         width, height = sdprofilepicture.output_size(crop_width, crop_height)
         self.size_label.set_label(
-            _("Souldigger saves a copy of %(width)s × %(height)s pixels, so it reaches others quickly. "
+            _("Digsikah saves a copy of %(width)s × %(height)s pixels, so it reaches others quickly. "
               "Your file isn't changed.") % {"width": width, "height": height})
         self.small_label.set_visible(crop_width < sdprofilepicture.SMALL_WIDTH)
 
@@ -508,8 +508,8 @@ def save_copy(pixbuf, crop, source_path, last_crop):
 
 
 def make_own_copy_if_needed():
-    """A picture that isn't Souldigger's copy (brought from Nicotine+, or set before D-406) was sent just as it
-    is: a camera photo of 6000 × 4000 and several MB, which other Souldiggers don't show (D-619). It's made the
+    """A picture that isn't Digsikah's copy (brought from Nicotine+, or set before D-406) was sent just as it
+    is: a camera photo of 6000 × 4000 and several MB, which other Digsikah users don't show (D-619). It's made the
     copy of the editor on its own, centred, and the original is kept to cut it again (D-621)."""
 
     picture_path = sdprofilepicture.get_picture_to_convert()
@@ -538,7 +538,7 @@ def show_cannot_open(application):
 
     MessageDialog(
         application=application,
-        title=_("Souldigger can't open this picture"),
+        title=_("Digsikah can't open this picture"),
         message=_("Try a JPG or PNG file.")
     ).present()
 

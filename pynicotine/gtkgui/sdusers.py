@@ -1,14 +1,14 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: Users (W-Usuaris, D-303; the whole width since D-380).
+"""Digsikah: Users (W-Usuaris, D-303; the whole width since D-380).
 
 The first tab of Users (D-472, D-486): «Following / Discover / Banned / Browsed lately» and ···, filtered
-by the section's «Username» field. Below, the list the whole width: status, name, Souldigger mark, bell,
+by the section's «Username» field. Below, the list the whole width: status, name, Digsikah mark, bell,
 your private note, what they share and your relationship (groups and access, or the ban), with Browse,
 Message and ··· on the row. A click opens their tab, on Profile.
 
-It takes the place of Nicotine+'s buddy list and profile pages. Following is the Souldigger
+It takes the place of Nicotine+'s buddy list and profile pages. Following is the Digsikah
 database's list (D-258), kept in step with Nicotine+'s buddy list, which still sends the connection
 alerts."""
 
@@ -141,7 +141,7 @@ class _Column(Gtk.Widget):
     review V6). D-549: the columns don't grow with the window any more; in a narrow one they give up width
     down to what their content can't do without."""
 
-    __gtype_name__ = "SouldiggerUsersColumn"
+    __gtype_name__ = "DigsikahUsersColumn"
 
     def __init__(self, child, width):
 
@@ -1095,7 +1095,7 @@ class UsersView:
         row.sd_username = username
         content = Gtk.Box(spacing=12)
 
-        # Person: avatar with the status dot (D-549, as in the chat), name, Souldigger mark, bell and «away»/«offline»
+        # Person: avatar with the status dot (D-549, as in the chat), name, Digsikah mark, bell and «away»/«offline»
         person_box = Gtk.Box(spacing=8)
         status = self._get_status(username)
         avatar = PersonAvatar(username, size="small", status=status).widget
@@ -1107,7 +1107,7 @@ class UsersView:
         person_box.append(name_label)
 
         if core.souldigger is not None and core.souldigger.uses_souldigger(username):
-            mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Souldigger"))
+            mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"))
             add_css_class(mark, "sd-users-mark")
             person_box.append(mark)
 

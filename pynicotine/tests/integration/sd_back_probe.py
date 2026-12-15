@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Souldigger, walks through the jumps from one place to another (a profile from the chat, your profile
+"""Starts Digsikah, walks through the jumps from one place to another (a profile from the chat, your profile
 from Settings › Privacy, Shared folders from Settings…) and goes back, writing, as JSON, where each step ends
 (D-517). Run by test_sd_back.py; also useful by hand: python3 sd_back_probe.py out.json [args]."""
 

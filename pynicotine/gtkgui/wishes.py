@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: «Wishes», a fixed tab inside Search (D-068, mockup W-Desitjos)."""
+"""Digsikah: «Wishes», a fixed tab inside Search (D-068, mockup W-Desitjos)."""
 
 import os
 import time

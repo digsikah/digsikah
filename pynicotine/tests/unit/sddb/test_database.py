@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger's own database (D-152). The access cases are the ones checked
+"""Digsikah's own database (D-152). The access cases are the ones checked
 by hand in fitxa-dades.md (proves/dades/prova.py)."""
 
 import os

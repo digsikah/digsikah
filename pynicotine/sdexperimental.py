@@ -1,9 +1,9 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Experimental features (D-460), as the ExperimentalFeaturesPage of Dev Home: new features that still need
 testing come here first, turned off, and anyone can turn them on in Settings › General to try them (with friends,
-D-274). When a feature is good, it leaves the list and is simply part of Souldigger.
+D-274). When a feature is good, it leaves the list and is simply part of Digsikah.
 
 Only the new ones that come from now on go here (Víctor, 12-12): the list starts empty."""
 

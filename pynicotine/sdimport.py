@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Bring data from Nicotine+ into Souldigger's database (D-224, D-225).
+"""Bring data from Nicotine+ into Digsikah's database (D-224, D-225).
 
 Only adds what's missing: something that already exists in the database is
 never overwritten. The program the data comes from is never touched: this
@@ -237,7 +237,7 @@ def import_nicotine(db: SouldiggerDatabase, sections: dict, wishlist_terms: list
             convert_friend_folders(db, entries, buddies, result=result, folder_exists=folder_exists)
 
         # "Buddies first in the queue" and "No queue limits for buddies" (D-256): with
-        # Souldigger, groups go first (D-045), so buddies go to the "Friends" group
+        # Digsikah, groups go first (D-045), so buddies go to the "Friends" group
         if "following" in keys and (transfers.get("preferfriends") or transfers.get("friendsnolimits")):
             for username, *_unused in buddies:
                 if db.add_group_member(group_id("buddies"), username):
@@ -263,7 +263,7 @@ def import_nicotine(db: SouldiggerDatabase, sections: dict, wishlist_terms: list
 # Where the data comes from (W-Importa) #
 
 NICOTINE_OPTIONS = {
-    # Options that mean the same in Souldigger. The rest stay out (D-224)
+    # Options that mean the same in Digsikah. The rest stay out (D-224)
     "server": ("portrange", "upnp", "autoaway", "autoreply", "interface"),
     "transfers": ("usernamesubfolders", "share_filters", "uploadbandwidth", "use_upload_speed_limit",
                   "uploadlimit", "uploadlimitalt", "use_download_speed_limit", "downloadlimit",
@@ -485,7 +485,7 @@ def pending_download_rows(data_folder: str | None) -> list:
 
 
 def nicotine_options(sections: dict, defaults: dict) -> dict:
-    """{(section, key): value} of the options that exist in Souldigger with the same kind of value,
+    """{(section, key): value} of the options that exist in Digsikah with the same kind of value,
     and that aren't the default."""
 
     options = {}
@@ -585,7 +585,7 @@ def get_wishlist_terms(source: NicotineSource) -> list[str]:
 
 def apply_nicotine_config(target: dict, source: NicotineSource, keys: set[str], defaults: dict,
                           folder_exists=os.path.isdir) -> dict:
-    """Writes into Souldigger's config (target = config.sections) the chosen items that live
+    """Writes into Digsikah's config (target = config.sections) the chosen items that live
     there. Only adds what's missing; options and folders overwrite, because they were chosen.
     Shared folders that don't exist on this computer are left out: sharing them would stop
     every rescan with «Shares Not Available». The «Done!» page names them.

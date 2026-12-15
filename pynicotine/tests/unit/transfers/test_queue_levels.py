@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: upload queue levels (D-045, D-046, D-180)."""
+"""Digsikah: upload queue levels (D-045, D-046, D-180)."""
 
 import os
 import shutil

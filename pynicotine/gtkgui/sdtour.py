@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the guided tour of 9 stops (D-153, D-192, D-286, D-617; mockup W-Visita).
+"""Digsikah: the guided tour of 9 stops (D-153, D-192, D-286, D-617; mockup W-Visita).
 
 A small bubble per area of the screen, with «Skip the Tour», «Back» and
 «Next». The area it talks about gets an outline in the accent color.

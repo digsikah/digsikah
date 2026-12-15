@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2003-2026 Nicotine+ Translators
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -463,8 +463,8 @@ msgid "Improve T_ranslations"
 msgstr "Übersetzungen _verbessern"
 
 #: pynicotine/gtkgui/application.py:424
-msgid "_About Souldigger"
-msgstr "_Über Souldigger"
+msgid "_About Digsikah"
+msgstr "_Über Digsikah"
 
 #: pynicotine/gtkgui/application.py:435
 msgid "_File"
@@ -518,8 +518,8 @@ msgstr "Im _Infobereich bleiben"
 #: pynicotine/gtkgui/sdchrome.py:688 pynicotine/gtkgui/sdhelp.py:368
 #: pynicotine/gtkgui/widgets/trayicon.py:83
 #: pynicotine/plugins/core_commands/__init__.py:51
-msgid "Quit Souldigger"
-msgstr "Souldigger beenden"
+msgid "Quit Digsikah"
+msgstr "Digsikah beenden"
 
 #: pynicotine/gtkgui/application.py:639
 msgid "Shares Not Available"
@@ -611,21 +611,21 @@ msgid "Select a Saved Shares List File"
 msgstr "Wähle eine gespeicherte Freigabeliste-Datei aus"
 
 #: pynicotine/gtkgui/application.py:1184
-msgid "Souldigger has to close"
-msgstr "Souldigger muss beendet werden"
+msgid "Digsikah has to close"
+msgstr "Digsikah muss beendet werden"
 
 #: pynicotine/gtkgui/application.py:1185
 msgid ""
-"Something went wrong and Souldigger needs to close. If you tell us about it, "
+"Something went wrong and Digsikah needs to close. If you tell us about it, "
 "we can fix it: “Report the Error” shows you exactly what would be sent."
 msgstr ""
-"Etwas ist schiefgelaufen und Souldigger muss beendet werden. Wenn du es uns "
+"Etwas ist schiefgelaufen und Digsikah muss beendet werden. Wenn du es uns "
 "sagst, können wir es beheben: „Fehler melden“ zeigt dir genau, was gesendet "
 "würde."
 
 #: pynicotine/gtkgui/application.py:1189
-msgid "_Close Souldigger"
-msgstr "Souldigger _beenden"
+msgid "_Close Digsikah"
+msgstr "Digsikah _beenden"
 
 #: pynicotine/gtkgui/application.py:1190
 msgid "_Report the error…"
@@ -637,15 +637,15 @@ msgstr "Kritischer Fehler"
 
 #: pynicotine/gtkgui/application.py:1200
 msgid ""
-"Souldigger has encountered a critical error and needs to exit. Please copy "
+"Digsikah has encountered a critical error and needs to exit. Please copy "
 "the following message and include it in a bug report:"
 msgstr ""
-"Souldigger ist auf einen kritischen Fehler gestoßen und muss beendet werden. "
+"Digsikah ist auf einen kritischen Fehler gestoßen und muss beendet werden. "
 "Bitte kopiere die folgende Meldung und füge sie einem Fehlerbericht hinzu:"
 
 #: pynicotine/gtkgui/application.py:1204
-msgid "_Quit Souldigger"
-msgstr "Souldigger _beenden"
+msgid "_Quit Digsikah"
+msgstr "Digsikah _beenden"
 
 #: pynicotine/gtkgui/application.py:1205
 msgid "_Copy & Report Bug"
@@ -2276,10 +2276,10 @@ msgstr "Kein Plugin ausgewählt"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3606
 msgid ""
-"Plugin is not provided by Souldigger, and is not guaranteed to be safe. Only "
+"Plugin is not provided by Digsikah, and is not guaranteed to be safe. Only "
 "enable plugins you trust."
 msgstr ""
-"Dieses Plugin wird nicht von Souldigger bereitgestellt und seine Sicherheit "
+"Dieses Plugin wird nicht von Digsikah bereitgestellt und seine Sicherheit "
 "ist nicht garantiert. Aktiviere nur Plugins, denen du vertraust."
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3682
@@ -3032,10 +3032,10 @@ msgstr ""
 #, python-format
 msgid ""
 "You share %(num)s now. You can download anyway until %(date)s; after that, "
-"Souldigger asks you for the same minimum you ask of others."
+"Digsikah asks you for the same minimum you ask of others."
 msgstr ""
 "Du teilst jetzt %(num)s. Bis zum %(date)s kannst du trotzdem herunterladen; "
-"danach verlangt Souldigger von dir dasselbe Minimum, das du von anderen "
+"danach verlangt Digsikah von dir dasselbe Minimum, das du von anderen "
 "verlangst."
 
 #: pynicotine/gtkgui/downloads.py:349
@@ -3510,8 +3510,8 @@ msgid "Public note…"
 msgstr "Öffentliche Notiz…"
 
 #: pynicotine/gtkgui/myshares.py:570
-msgid "Only people who use Souldigger can see it"
-msgstr "Nur wer Souldigger nutzt, sieht es"
+msgid "Only people who use Digsikah can see it"
+msgstr "Nur wer Digsikah nutzt, sieht es"
 
 #: pynicotine/gtkgui/myshares.py:575 pynicotine/gtkgui/myshares.py:1002
 msgid "Remove lock"
@@ -3670,10 +3670,10 @@ msgstr "Öffentliche Notiz zu „%(item)s“"
 #: pynicotine/gtkgui/myshares.py:1445
 msgid ""
 "Shown next to the name to people who browse your folders. Only people who use"
-" Souldigger see it. Up to 80 characters."
+" Digsikah see it. Up to 80 characters."
 msgstr ""
 "Wird neben dem Namen angezeigt, wenn jemand deine Ordner durchsucht. Nur wer "
-"Souldigger nutzt, sieht es. Bis zu 80 Zeichen."
+"Digsikah nutzt, sieht es. Bis zu 80 Zeichen."
 
 #: pynicotine/gtkgui/myshares.py:1451
 msgid "Remove note"
@@ -3879,8 +3879,8 @@ msgid "You don't follow them"
 msgstr "Du folgst der Person nicht"
 
 #: pynicotine/gtkgui/myshares.py:2194
-msgid "uses Souldigger"
-msgstr "Nutzt Souldigger"
+msgid "uses Digsikah"
+msgstr "Nutzt Digsikah"
 
 #: pynicotine/gtkgui/myshares.py:2213 pynicotine/gtkgui/sddiscover.py:268
 #: pynicotine/gtkgui/userbrowse.py:970
@@ -3956,8 +3956,8 @@ msgstr "Deine Bewertung"
 #: pynicotine/gtkgui/sddiscover.py:695 pynicotine/gtkgui/sdpersonprofile.py:257
 #: pynicotine/gtkgui/sdpersonprofile.py:298 pynicotine/gtkgui/sdusers.py:835
 #: pynicotine/gtkgui/userbrowse.py:446
-msgid "Uses Souldigger"
-msgstr "Nutzt Souldigger"
+msgid "Uses Digsikah"
+msgstr "Nutzt Digsikah"
 
 #: pynicotine/gtkgui/myshares.py:2368
 msgid "Not rated"
@@ -4466,8 +4466,8 @@ msgid "Help and shortcuts"
 msgstr "Hilfe und Tastenkürzel"
 
 #: pynicotine/gtkgui/sdchrome.py:687 pynicotine/gtkgui/sdpalette.py:116
-msgid "About Souldigger"
-msgstr "Über Souldigger"
+msgid "About Digsikah"
+msgstr "Über Digsikah"
 
 #: pynicotine/gtkgui/sdchrome.py:698 pynicotine/gtkgui/sdpalette.py:98
 msgid "Open the downloads folder"
@@ -4658,11 +4658,11 @@ msgstr ""
 #: pynicotine/gtkgui/sddata.py:75
 msgid ""
 "Your Soulseek account isn't deleted: it belongs to the Soulseek server and "
-"Souldigger can't remove it. Afterwards, Souldigger closes. If you open it "
+"Digsikah can't remove it. Afterwards, Digsikah closes. If you open it "
 "again, it starts from scratch, with the setup assistant."
 msgstr ""
 "Dein Soulseek-Konto wird nicht gelöscht: Es gehört dem Soulseek-Server, und "
-"Souldigger kann es nicht entfernen. Danach wird Souldigger beendet. Wenn du "
+"Digsikah kann es nicht entfernen. Danach wird Digsikah beendet. Wenn du "
 "es wieder öffnest, beginnt es von vorn, mit dem Assistenten."
 
 #: pynicotine/gtkgui/sddata.py:79
@@ -5069,11 +5069,11 @@ msgstr "Entf"
 #: pynicotine/gtkgui/sdhelp.py:82
 #, python-format
 msgid ""
-"By default, Souldigger asks people to share at least %s files before they can"
+"By default, Digsikah asks people to share at least %s files before they can"
 " download from you, and you can change this. It's Soulseek's original idea: "
 "everyone contributes something."
 msgstr ""
-"Standardmäßig verlangt Souldigger, dass man mindestens %s Dateien teilt, um "
+"Standardmäßig verlangt Digsikah, dass man mindestens %s Dateien teilt, um "
 "bei dir herunterzuladen, und du kannst es ändern. Das ist die ursprüngliche "
 "Idee von Soulseek: Alle tragen etwas bei."
 
@@ -5138,8 +5138,8 @@ msgstr ""
 " du ein VPN nutzen (Einstellungen › Verbindung)."
 
 #: pynicotine/gtkgui/sdhelp.py:102
-msgid "Only between Souldigger users"
-msgstr "Nur zwischen Souldigger-Benutzern"
+msgid "Only between Digsikah users"
+msgstr "Nur zwischen Digsikah-Benutzern"
 
 #: pynicotine/gtkgui/sdhelp.py:103
 msgid "The mark"
@@ -5147,11 +5147,11 @@ msgstr "Die Markierung"
 
 #: pynicotine/gtkgui/sdhelp.py:104
 msgid ""
-"An invisible mark tells other Souldigger users that you use Souldigger, so a "
+"An invisible mark tells other Digsikah users that you use Digsikah, so a "
 "small icon shows up next to your name. The mark never gives access to "
 "anything."
 msgstr ""
-"Eine versteckte Markierung zeigt anderen Souldiggern, dass du Souldigger "
+"Eine versteckte Markierung zeigt anderen Digsikah-Nutzern, dass du Digsikah "
 "nutzt, sodass ein kleines Symbol neben deinem Namen erscheint. Die Markierung"
 " gibt nie Zugriff auf irgendetwas."
 
@@ -5166,10 +5166,10 @@ msgstr "Neue Versionen"
 #: pynicotine/gtkgui/sdhelp.py:109
 msgid ""
 "Once a day, we ask GitHub for the latest version. GitHub sees your IP address"
-" and that you use Souldigger. You can turn it off in Settings › General."
+" and that you use Digsikah. You can turn it off in Settings › General."
 msgstr ""
 "Einmal am Tag fragen wir GitHub nach der neuesten Version. GitHub sieht deine"
-" IP-Adresse und dass du Souldigger nutzt. Du kannst es unter Einstellungen › "
+" IP-Adresse und dass du Digsikah nutzt. Du kannst es unter Einstellungen › "
 "Allgemein ausschalten."
 
 #: pynicotine/gtkgui/sdhelp.py:111 pynicotine/gtkgui/sdsettings.py:931
@@ -5269,12 +5269,12 @@ msgstr "Warteschlangen sind normal"
 #: pynicotine/gtkgui/sdhelp.py:138
 msgid ""
 "Each person has their own upload queue. People with Soulseek privileges go "
-"first. In Souldigger, the people in your groups go next, followed by everyone"
+"first. In Digsikah, the people in your groups go next, followed by everyone"
 " else. Within each level, it takes turns: one file from each person (you can "
 "change this in Settings)."
 msgstr ""
 "Jeder Benutzer hat seine eigene Upload-Warteschlange. Wer Soulseek-"
-"Privilegien hat, kommt zuerst. In Souldigger folgen dann die Benutzer aus "
+"Privilegien hat, kommt zuerst. In Digsikah folgen dann die Benutzer aus "
 "deinen Gruppen und am Ende alle anderen. Innerhalb jeder Stufe geht es "
 "abwechselnd, eine Datei pro Benutzer (änderbar in den Einstellungen)."
 
@@ -5397,10 +5397,10 @@ msgstr "Lass es offen"
 #: pynicotine/gtkgui/sdhelp.py:167
 msgid ""
 "If you close the program, anyone downloading from you is left with unfinished"
-" downloads. That's why Souldigger stays in the tray."
+" downloads. That's why Digsikah stays in the tray."
 msgstr ""
 "Wenn du das Programm schließt, bleibt, wer gerade bei dir herunterlädt, auf "
-"halbem Weg stecken. Deshalb bleibt Souldigger im Infobereich."
+"halbem Weg stecken. Deshalb bleibt Digsikah im Infobereich."
 
 #: pynicotine/gtkgui/sdhelp.py:171
 msgid ""
@@ -5518,12 +5518,12 @@ msgstr "Man kann sie kombinieren"
 #: pynicotine/gtkgui/sdhelp.py:200
 msgid ""
 "For example: \"tender buttons\" -live. The Soulseek network only understands "
-"separate words and the hyphen; Souldigger does the exact phrase by filtering "
+"separate words and the hyphen; Digsikah does the exact phrase by filtering "
 "the results."
 msgstr ""
 "Zum Beispiel: \"tender buttons\" -live. Das Soulseek-Netz versteht nur "
 "einzelne Wörter und den Bindestrich; die genaue Wortgruppe erledigt "
-"Souldigger, indem es die Ergebnisse filtert."
+"Digsikah, indem es die Ergebnisse filtert."
 
 #: pynicotine/gtkgui/sdhelp.py:203
 msgid "Audio formats"
@@ -5829,11 +5829,11 @@ msgstr "Ein Abschnitt heißt nicht immer falsch"
 #: pynicotine/gtkgui/sdhelp.py:277
 msgid ""
 "Many old recordings, from tape or vinyl, and some masterings, don't really "
-"have high frequencies. That's why Souldigger says “suspicious” and not "
+"have high frequencies. That's why Digsikah says “suspicious” and not "
 "“fake”, and the decision is yours."
 msgstr ""
 "Viele alte Aufnahmen von Band oder Vinyl und manche Masterings haben "
-"tatsächlich keine Höhen. Deshalb sagt Souldigger „verdächtig“ und nicht "
+"tatsächlich keine Höhen. Deshalb sagt Digsikah „verdächtig“ und nicht "
 "„falsch“, und die Entscheidung liegt bei dir."
 
 #: pynicotine/gtkgui/sdhelp.py:279
@@ -5883,8 +5883,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py:289 pynicotine/gtkgui/sdsettings.py:567
 #: pynicotine/gtkgui/sdsettings.py:985
-msgid "Souldigger"
-msgstr "Souldigger"
+msgid "Digsikah"
+msgstr "Digsikah"
 
 #: pynicotine/gtkgui/sdhelp.py:294
 msgid "Tags and covers"
@@ -6011,10 +6011,10 @@ msgstr "UPnP: automatisch"
 
 #: pynicotine/gtkgui/sdhelp.py:325
 msgid ""
-"Souldigger asks the router to open the port automatically. It works with most"
+"Digsikah asks the router to open the port automatically. It works with most"
 " home routers and it's on by default."
 msgstr ""
-"Souldigger bittet den Router, den Port automatisch zu öffnen. Das klappt mit "
+"Digsikah bittet den Router, den Port automatisch zu öffnen. Das klappt mit "
 "den meisten Heimroutern und ist standardmäßig eingeschaltet."
 
 #: pynicotine/gtkgui/sdhelp.py:327
@@ -6037,11 +6037,11 @@ msgstr "Datenschutz und Daten"
 
 #: pynicotine/gtkgui/sdhelp.py:332
 msgid ""
-"Souldigger doesn't collect anything about you: no usage statistics, no ads, "
+"Digsikah doesn't collect anything about you: no usage statistics, no ads, "
 "no account with us. What leaves your computer is what Soulseek needs to work,"
 " or what you ask for."
 msgstr ""
-"Souldigger sammelt nichts über dich: keine Nutzungsstatistiken, keine "
+"Digsikah sammelt nichts über dich: keine Nutzungsstatistiken, keine "
 "Werbung, kein Konto bei uns. Was deinen Computer verlässt, ist das, was "
 "Soulseek zum Funktionieren braucht, oder das, worum du bittest."
 
@@ -6217,9 +6217,9 @@ msgid "The waiting list to download from someone."
 msgstr "Die Warteliste, um bei jemandem herunterzuladen."
 
 #: pynicotine/gtkgui/sdhelp.py:376
-msgid "Searches Souldigger repeats automatically until it finds what you want."
+msgid "Searches Digsikah repeats automatically until it finds what you want."
 msgstr ""
-"Suchen, die Souldigger von selbst wiederholt, bis es findet, was du willst."
+"Suchen, die Digsikah von selbst wiederholt, bis es findet, was du willst."
 
 #: pynicotine/gtkgui/sdhelp.py:377
 msgid "Spectrogram"
@@ -6307,8 +6307,8 @@ msgstr ""
 "nichts bei dir herunterladen, oder beides. Sie kann ein Enddatum haben."
 
 #: pynicotine/gtkgui/sdhelp.py:486
-msgid "New to Souldigger?"
-msgstr "Neu bei Souldigger?"
+msgid "New to Digsikah?"
+msgstr "Neu bei Digsikah?"
 
 #: pynicotine/gtkgui/sdhelp.py:486
 msgid "A short tour shows you where everything is, in two minutes."
@@ -6334,27 +6334,27 @@ msgstr "Soulseek unterstützen"
 msgid ""
 "Soulseek is free and runs on donations. If you donate, you get “privileges” "
 "for a while: you go first in everyone's queues. It's done on the official "
-"website, and Souldigger gets nothing from it."
+"website, and Digsikah gets nothing from it."
 msgstr ""
 "Soulseek ist kostenlos und lebt von Spenden. Wenn du spendest, bekommst du "
 "eine Zeit lang „Privilegien“: Du kommst in allen Warteschlangen zuerst dran. "
-"Das geht über die offizielle Website, und Souldigger bekommt davon nichts."
+"Das geht über die offizielle Website, und Digsikah bekommt davon nichts."
 
 #: pynicotine/gtkgui/sdhelp.py:556 pynicotine/gtkgui/sdsettings.py:1012
 msgid "Open slsknet.org"
 msgstr "slsknet.org öffnen"
 
 #: pynicotine/gtkgui/sdhelp.py:562 pynicotine/gtkgui/sdsettings.py:1015
-msgid "Support Souldigger"
-msgstr "Souldigger unterstützen"
+msgid "Support Digsikah"
+msgstr "Digsikah unterstützen"
 
 #: pynicotine/gtkgui/sdhelp.py:563
 msgid ""
-"Souldigger is free and open source. If it's useful to you, you can make a "
+"Digsikah is free and open source. If it's useful to you, you can make a "
 "donation. It doesn't put you ahead in any queue: it's just a way of saying "
 "thank you."
 msgstr ""
-"Souldigger ist kostenlos und quelloffen. Wenn es dir nützt, kannst du "
+"Digsikah ist kostenlos und quelloffen. Wenn es dir nützt, kannst du "
 "spenden. Das bringt dich in keiner Warteschlange nach vorn: Es ist nur eine "
 "Art, Danke zu sagen."
 
@@ -6381,10 +6381,10 @@ msgstr "Deine Daten übernehmen"
 
 #: pynicotine/gtkgui/sdimportdialog.py:118
 msgid ""
-"We copy your data to Souldigger. The other program isn't touched: you can "
+"We copy your data to Digsikah. The other program isn't touched: you can "
 "keep using it."
 msgstr ""
-"Wir kopieren deine Daten in Souldigger. Das andere Programm wird nicht "
+"Wir kopieren deine Daten in Digsikah. Das andere Programm wird nicht "
 "angerührt: Du kannst es weiter nutzen."
 
 #: pynicotine/gtkgui/sdimportdialog.py:122 pynicotine/gtkgui/sdtour.py:98
@@ -6610,9 +6610,9 @@ msgstr "Optionen"
 
 #: pynicotine/gtkgui/sdimportdialog.py:289
 msgid ""
-"Speed limits, port, queue… Those that don't exist in Souldigger are left out"
+"Speed limits, port, queue… Those that don't exist in Digsikah are left out"
 msgstr ""
-"Geschwindigkeitsgrenzen, Port, Warteschlange… Was es in Souldigger nicht "
+"Geschwindigkeitsgrenzen, Port, Warteschlange… Was es in Digsikah nicht "
 "gibt, bleibt draußen"
 
 #: pynicotine/gtkgui/sdimportdialog.py:314
@@ -6622,10 +6622,10 @@ msgstr "Was du aus %s übernimmst"
 
 #: pynicotine/gtkgui/sdimportdialog.py:318
 msgid ""
-"You already have data in Souldigger. We only add what's missing: nothing is "
+"You already have data in Digsikah. We only add what's missing: nothing is "
 "deleted and what you have doesn't change."
 msgstr ""
-"Du hast schon Daten in Souldigger. Wir fügen nur hinzu, was fehlt: Nichts "
+"Du hast schon Daten in Digsikah. Wir fügen nur hinzu, was fehlt: Nichts "
 "wird gelöscht, und was du hast, bleibt gleich."
 
 #: pynicotine/gtkgui/sdimportdialog.py:321
@@ -6691,8 +6691,8 @@ msgstr "Fertig!"
 
 #: pynicotine/gtkgui/sdimportdialog.py:427
 #, python-format
-msgid "Souldigger now has what you used in %s."
-msgstr "Du hast jetzt in Souldigger, was du in %s genutzt hast."
+msgid "Digsikah now has what you used in %s."
+msgstr "Du hast jetzt in Digsikah, was du in %s genutzt hast."
 
 #: pynicotine/gtkgui/sdimportdialog.py:435
 #, python-format
@@ -6820,10 +6820,10 @@ msgstr "Mini-Player"
 
 #: pynicotine/gtkgui/sdnews.py:29
 msgid ""
-"Listen to what you download without leaving Souldigger. Turn it on in "
+"Listen to what you download without leaving Digsikah. Turn it on in "
 "Settings › General."
 msgstr ""
-"Hör dir an, was du herunterlädst, ohne Souldigger zu verlassen. Schalte ihn "
+"Hör dir an, was du herunterlädst, ohne Digsikah zu verlassen. Schalte ihn "
 "unter Einstellungen › Allgemein ein."
 
 #: pynicotine/gtkgui/sdnews.py:30 pynicotine/gtkgui/sdsettings.py:881
@@ -6856,11 +6856,11 @@ msgstr "Saubere Namen und Cover"
 
 #: pynicotine/gtkgui/sdnews.py:36
 msgid ""
-"Souldigger can give tidy names to what you download, from its tags, and add "
+"Digsikah can give tidy names to what you download, from its tags, and add "
 "the cover of an album if it's missing. Both are off: see Settings › "
 "Downloads."
 msgstr ""
-"Souldigger kann dem, was du herunterlädst, anhand der Tags saubere Namen "
+"Digsikah kann dem, was du herunterlädst, anhand der Tags saubere Namen "
 "geben und das Cover eines Albums hinzufügen, wenn es fehlt. Beides ist aus: "
 "siehe Einstellungen › Downloads."
 
@@ -6889,8 +6889,8 @@ msgstr ""
 "den neuesten Nachrichten, mit „@“, wenn dich jemand erwähnt."
 
 #: pynicotine/gtkgui/sdnews.py:98 pynicotine/gtkgui/sdnews.py:141
-msgid "What's new in Souldigger"
-msgstr "Neu in Souldigger"
+msgid "What's new in Digsikah"
+msgstr "Neu in Digsikah"
 
 #: pynicotine/gtkgui/sdnews.py:113 pynicotine/gtkgui/sdsettings.py:571
 msgid "Show what's new after an update"
@@ -7143,10 +7143,10 @@ msgstr "Bild entfernen"
 #: pynicotine/gtkgui/sdpicturedialog.py:396
 #, python-format
 msgid ""
-"Souldigger saves a copy of %(width)s × %(height)s pixels, so it reaches "
+"Digsikah saves a copy of %(width)s × %(height)s pixels, so it reaches "
 "others quickly. Your file isn't changed."
 msgstr ""
-"Souldigger speichert eine Kopie mit %(width)s × %(height)s Pixeln, damit sie "
+"Digsikah speichert eine Kopie mit %(width)s × %(height)s Pixeln, damit sie "
 "schnell bei anderen ankommt. Deine Datei bleibt unverändert."
 
 #: pynicotine/gtkgui/sdpicturedialog.py:476
@@ -7159,8 +7159,8 @@ msgstr ""
 "Prüfe, ob auf dem Datenträger genug Platz frei ist, und versuche es erneut."
 
 #: pynicotine/gtkgui/sdpicturedialog.py:491
-msgid "Souldigger can't open this picture"
-msgstr "Souldigger kann dieses Bild nicht öffnen"
+msgid "Digsikah can't open this picture"
+msgstr "Digsikah kann dieses Bild nicht öffnen"
 
 #: pynicotine/gtkgui/sdpicturedialog.py:492
 msgid "Try a JPG or PNG file."
@@ -7207,9 +7207,9 @@ msgid "Close the player"
 msgstr "Player schließen"
 
 #: pynicotine/gtkgui/sdplayer.py:330
-msgid "Souldigger can't play this file. Try your usual player."
+msgid "Digsikah can't play this file. Try your usual player."
 msgstr ""
-"Souldigger kann diese Datei nicht abspielen. Versuche es mit deinem üblichen "
+"Digsikah kann diese Datei nicht abspielen. Versuche es mit deinem üblichen "
 "Player."
 
 #: pynicotine/gtkgui/sdprofile.py:240
@@ -7333,8 +7333,8 @@ msgstr "Wähle das Bild, das andere in deinem Profil sehen"
 
 #: pynicotine/gtkgui/sdprofile.py:818
 #, python-format
-msgid "Souldigger user since %s"
-msgstr "Souldigger-Benutzer seit %s"
+msgid "Digsikah user since %s"
+msgstr "Digsikah-Benutzer seit %s"
 
 #: pynicotine/gtkgui/sdprofile.py:833
 msgid "You share"
@@ -7820,8 +7820,8 @@ msgstr "Download-Ordner"
 
 #: pynicotine/gtkgui/sdquickaccess.py:100
 #: pynicotine/gtkgui/widgets/trayicon.py:90
-msgid "Show Souldigger"
-msgstr "Souldigger anzeigen"
+msgid "Show Digsikah"
+msgstr "Digsikah anzeigen"
 
 #: pynicotine/gtkgui/sdrenameview.py:41
 msgid "Folder name pattern"
@@ -8046,15 +8046,15 @@ msgid "Slate"
 msgstr "Schiefer"
 
 #: pynicotine/gtkgui/sdsettings.py:80
-msgid "Restart Souldigger?"
-msgstr "Souldigger neu starten?"
+msgid "Restart Digsikah?"
+msgstr "Digsikah neu starten?"
 
 #: pynicotine/gtkgui/sdsettings.py:81
 msgid ""
-"Souldigger needs to restart to use the new language. Your downloads and "
+"Digsikah needs to restart to use the new language. Your downloads and "
 "uploads will continue where they left off."
 msgstr ""
-"Souldigger muss neu starten, um die neue Sprache zu verwenden. Deine "
+"Digsikah muss neu starten, um die neue Sprache zu verwenden. Deine "
 "Downloads und Uploads gehen dort weiter, wo sie waren."
 
 #: pynicotine/gtkgui/sdsettings.py:83
@@ -8091,10 +8091,10 @@ msgstr "Mit Windows starten"
 
 #: pynicotine/gtkgui/sdsettings.py:540
 msgid ""
-"Souldigger opens automatically when you turn on the computer. With “Open "
+"Digsikah opens automatically when you turn on the computer. With “Open "
 "hidden in the tray”, it starts sharing without showing the window"
 msgstr ""
-"Souldigger öffnet sich von selbst, wenn du den Computer einschaltest. Mit "
+"Digsikah öffnet sich von selbst, wenn du den Computer einschaltest. Mit "
 "„Versteckt im Infobereich starten“ beginnt es zu teilen, ohne das Fenster zu "
 "zeigen"
 
@@ -8103,8 +8103,8 @@ msgid "Start screen"
 msgstr "Startbildschirm"
 
 #: pynicotine/gtkgui/sdsettings.py:543
-msgid "What you see when you open Souldigger"
-msgstr "Was du beim Öffnen von Souldigger siehst"
+msgid "What you see when you open Digsikah"
+msgstr "Was du beim Öffnen von Digsikah siehst"
 
 #: pynicotine/gtkgui/sdsettings.py:545
 msgid "When you close the window, stay in the tray"
@@ -8132,8 +8132,8 @@ msgid "Language"
 msgstr "Sprache"
 
 #: pynicotine/gtkgui/sdsettings.py:552 pynicotine/gtkgui/sdwizard.py:206
-msgid "Souldigger restarts to apply it"
-msgstr "Souldigger startet dafür neu"
+msgid "Digsikah restarts to apply it"
+msgstr "Digsikah startet dafür neu"
 
 #: pynicotine/gtkgui/sdsettings.py:556
 msgid ""
@@ -8186,8 +8186,8 @@ msgstr ""
 "installiert nichts, wenn du es nicht sagst"
 
 #: pynicotine/gtkgui/sdsettings.py:572
-msgid "Once, the first time Souldigger opens after an update"
-msgstr "Einmal, beim ersten Öffnen von Souldigger nach einem Update"
+msgid "Once, the first time Digsikah opens after an update"
+msgstr "Einmal, beim ersten Öffnen von Digsikah nach einem Update"
 
 #: pynicotine/gtkgui/sdsettings.py:573
 msgid "What's new"
@@ -8334,10 +8334,10 @@ msgstr "Schonfrist zum Start"
 
 #: pynicotine/gtkgui/sdsettings.py:614
 msgid ""
-"For the first few days after installing Souldigger, you can download even if "
+"For the first few days after installing Digsikah, you can download even if "
 "you share less than the minimum. It only affects you"
 msgstr ""
-"In den ersten Tagen nach der Installation von Souldigger kannst du "
+"In den ersten Tagen nach der Installation von Digsikah kannst du "
 "herunterladen, auch wenn du weniger als das Minimum teilst. Das betrifft nur "
 "dich"
 
@@ -8462,19 +8462,19 @@ msgstr ""
 "geöffnet hast"
 
 #: pynicotine/gtkgui/sdsettings.py:653
-msgid "Souldigger Users"
-msgstr "Souldigger-Benutzer"
+msgid "Digsikah Users"
+msgstr "Digsikah-Benutzer"
 
 #: pynicotine/gtkgui/sdsettings.py:654
-msgid "Let other Souldigger users find me"
-msgstr "Andere Souldigger-Benutzer mich finden lassen"
+msgid "Let other Digsikah users find me"
+msgstr "Andere Digsikah-Benutzer mich finden lassen"
 
 #: pynicotine/gtkgui/sdsettings.py:655
 msgid ""
-"Adds the public interest “souldigger”. Without it, only the invisible mark is"
+"Adds the public interest “digsikah”. Without it, only the invisible mark is"
 " used"
 msgstr ""
-"Fügt das öffentliche Interesse „souldigger“ hinzu. Ohne das nur die "
+"Fügt das öffentliche Interesse „digsikah“ hinzu. Ohne das nur die "
 "versteckte Markierung"
 
 #: pynicotine/gtkgui/sdsettings.py:670
@@ -8997,8 +8997,8 @@ msgstr ""
 "Räume, während sie geschrieben werden. Sie können nur gelesen werden"
 
 #: pynicotine/gtkgui/sdsettings.py:856
-msgid "What Souldigger sends"
-msgstr "Was Souldigger sendet"
+msgid "What Digsikah sends"
+msgstr "Was Digsikah sendet"
 
 #: pynicotine/gtkgui/sdsettings.py:857
 msgid ""
@@ -9041,15 +9041,15 @@ msgid "Soulseek shows it to everyone, in any program"
 msgstr "Soulseek zeigt es allen, in jedem Programm"
 
 #: pynicotine/gtkgui/sdsettings.py:870
-msgid "Say that I use Souldigger when my profile is empty"
-msgstr "Sagen, dass ich Souldigger nutze, wenn mein Profil leer ist"
+msgid "Say that I use Digsikah when my profile is empty"
+msgstr "Sagen, dass ich Digsikah nutze, wenn mein Profil leer ist"
 
 #: pynicotine/gtkgui/sdsettings.py:871
 msgid ""
-"Others read “I use Souldigger, a client for the Soulseek network.” Only if "
+"Others read “I use Digsikah, a client for the Soulseek network.” Only if "
 "you haven't written anything"
 msgstr ""
-"Andere lesen „Ich nutze Souldigger, einen Client für das Soulseek-Netzwerk.“ "
+"Andere lesen „Ich nutze Digsikah, einen Client für das Soulseek-Netzwerk.“ "
 "Nur wenn du nichts geschrieben hast"
 
 #: pynicotine/gtkgui/sdsettings.py:876
@@ -9138,9 +9138,9 @@ msgid "When an album finishes downloading"
 msgstr "Wenn der Download eines Albums vollständig ist"
 
 #: pynicotine/gtkgui/sdsettings.py:900
-msgid "When there's a new version of Souldigger. It never installs on its own"
+msgid "When there's a new version of Digsikah. It never installs on its own"
 msgstr ""
-"Wenn es eine neue Version von Souldigger gibt. Sie installiert sich nie von "
+"Wenn es eine neue Version von Digsikah gibt. Sie installiert sich nie von "
 "selbst"
 
 #: pynicotine/gtkgui/sdsettings.py:901
@@ -9149,9 +9149,9 @@ msgstr "Blockierte Leecher"
 
 #: pynicotine/gtkgui/sdsettings.py:902
 msgid ""
-"When Souldigger blocks someone who shares less than the minimum you chose"
+"When Digsikah blocks someone who shares less than the minimum you chose"
 msgstr ""
-"Wenn Souldigger jemanden blockiert, der weniger als dein gewähltes Minimum "
+"Wenn Digsikah jemanden blockiert, der weniger als dein gewähltes Minimum "
 "teilt"
 
 #: pynicotine/gtkgui/sdsettings.py:907
@@ -9219,9 +9219,9 @@ msgid "Open the port automatically (UPnP)"
 msgstr "Port automatisch öffnen (UPnP)"
 
 #: pynicotine/gtkgui/sdsettings.py:933
-msgid "Souldigger asks the router to open the port. It works in most homes"
+msgid "Digsikah asks the router to open the port. It works in most homes"
 msgstr ""
-"Souldigger bittet den Router, den Port zu öffnen. Das klappt in den meisten "
+"Digsikah bittet den Router, den Port zu öffnen. Das klappt in den meisten "
 "Haushalten"
 
 #: pynicotine/gtkgui/sdsettings.py:936
@@ -9230,11 +9230,11 @@ msgstr "Nur verbinden über"
 
 #: pynicotine/gtkgui/sdsettings.py:937
 msgid ""
-"A network interface or a VPN, by name. If it goes down, Souldigger "
+"A network interface or a VPN, by name. If it goes down, Digsikah "
 "disconnects instead of continuing without it. Empty: any"
 msgstr ""
 "Eine Netzwerkschnittstelle oder ein VPN, nach Namen. Fällt es aus, trennt "
-"Souldigger die Verbindung, statt ohne weiterzumachen. Leer: beliebig"
+"Digsikah die Verbindung, statt ohne weiterzumachen. Leer: beliebig"
 
 #: pynicotine/gtkgui/sdsettings.py:939
 msgid "Port"
@@ -9385,11 +9385,11 @@ msgstr "Linux und Mac"
 
 #: pynicotine/gtkgui/sdsettings.py:989
 msgid ""
-"For now, Souldigger is only for Windows. We'd like to make it for Linux and "
+"For now, Digsikah is only for Windows. We'd like to make it for Linux and "
 "Mac too, but we don't know when yet. If you want to help, with code, testing "
 "or ideas, you're very welcome"
 msgstr ""
-"Im Moment gibt es Souldigger für Windows. Wir möchten es auch für Linux und "
+"Im Moment gibt es Digsikah für Windows. Wir möchten es auch für Linux und "
 "Mac machen, wissen aber noch nicht, wann. Wenn du mithelfen willst, mit Code,"
 " Tests oder Ideen, bist du willkommen"
 
@@ -9403,15 +9403,15 @@ msgstr "Mitwirkende"
 
 #: pynicotine/gtkgui/sdsettings.py:993
 msgid ""
-"Souldigger wouldn't exist without the work of the people who made Nicotine+, "
+"Digsikah wouldn't exist without the work of the people who made Nicotine+, "
 "and before it Nicotine and PySoulSeek, since 2002. The network was created by"
-" Nir Arbel in 2001. Souldigger is an independent fork of Nicotine+, not "
+" Nir Arbel in 2001. Digsikah is an independent fork of Nicotine+, not "
 "related to the Nicotine+ team or to Soulseek, and neither of them endorses "
 "it."
 msgstr ""
-"Souldigger gäbe es nicht ohne die Arbeit der Leute, die Nicotine+ gemacht "
+"Digsikah gäbe es nicht ohne die Arbeit der Leute, die Nicotine+ gemacht "
 "haben, und davor Nicotine und PySoulSeek, seit 2002. Das Netzwerk hat Nir "
-"Arbel 2001 geschaffen. Souldigger ist ein unabhängiger Fork von Nicotine+, "
+"Arbel 2001 geschaffen. Digsikah ist ein unabhängiger Fork von Nicotine+, "
 "ohne Verbindung zum Nicotine+-Team oder zu Soulseek, und keiner von beiden "
 "unterstützt es offiziell."
 
@@ -9425,11 +9425,11 @@ msgstr "Freie Software · GPL 3.0 oder neuer"
 
 #: pynicotine/gtkgui/sdsettings.py:999
 msgid ""
-"Souldigger is a modified version of Nicotine+. You can use it, study it, "
+"Digsikah is a modified version of Nicotine+. You can use it, study it, "
 "change it and share it under this license. It comes as is, without any "
 "warranty"
 msgstr ""
-"Souldigger ist eine veränderte Version von Nicotine+. Du darfst es unter "
+"Digsikah ist eine veränderte Version von Nicotine+. Du darfst es unter "
 "dieser Lizenz nutzen, untersuchen, ändern und weitergeben. Es wird so "
 "bereitgestellt, wie es ist, ohne jede Gewährleistung"
 
@@ -9466,11 +9466,11 @@ msgstr "Privilegiert werden"
 msgid ""
 "The Soulseek network runs on donations. If you donate, you get “privileges” "
 "for a while: you go first in everyone's queues. It's done on the official "
-"Soulseek website, and Souldigger gets nothing from it"
+"Soulseek website, and Digsikah gets nothing from it"
 msgstr ""
 "Das Soulseek-Netzwerk lebt von Spenden. Wenn du spendest, bekommst du für "
 "eine Weile „Privilegien“: Du kommst in allen Warteschlangen zuerst dran. Das "
-"geht über die offizielle Soulseek-Website, und Souldigger bekommt nichts "
+"geht über die offizielle Soulseek-Website, und Digsikah bekommt nichts "
 "davon"
 
 #: pynicotine/gtkgui/sdsettings.py:1016
@@ -9479,10 +9479,10 @@ msgstr "Spenden"
 
 #: pynicotine/gtkgui/sdsettings.py:1017
 msgid ""
-"Souldigger is free and open source. A donation doesn't put you ahead in any "
+"Digsikah is free and open source. A donation doesn't put you ahead in any "
 "queue: it's just a way of saying thank you"
 msgstr ""
-"Souldigger ist frei und quelloffen. Eine Spende bringt dich in keiner "
+"Digsikah ist frei und quelloffen. Eine Spende bringt dich in keiner "
 "Warteschlange nach vorn: Sie ist nur ein Dankeschön"
 
 #: pynicotine/gtkgui/sdsettings.py:1020
@@ -9559,9 +9559,9 @@ msgstr "Diesen Abschnitt zurücksetzen"
 
 #: pynicotine/gtkgui/sdsettings.py:1170
 msgid ""
-"How Souldigger starts and closes, its language, the small player and updates"
+"How Digsikah starts and closes, its language, the small player and updates"
 msgstr ""
-"Wie Souldigger startet und schließt, die Sprache, der Mini-Player und Updates"
+"Wie Digsikah startet und schließt, die Sprache, der Mini-Player und Updates"
 
 #: pynicotine/gtkgui/sdsettings.py:1171
 msgid "Theme, accent color, text size and the order of the tabs"
@@ -9597,12 +9597,12 @@ msgid "Away status, messages and rooms"
 msgstr "Abwesenheitsstatus, Nachrichten und Räume"
 
 #: pynicotine/gtkgui/sdsettings.py:1178
-msgid "What Souldigger sends and what others can see in your profile"
-msgstr "Was Souldigger sendet und was andere in deinem Profil sehen können"
+msgid "What Digsikah sends and what others can see in your profile"
+msgstr "Was Digsikah sendet und was andere in deinem Profil sehen können"
 
 #: pynicotine/gtkgui/sdsettings.py:1179
-msgid "What Souldigger tells you about, and how"
-msgstr "Worüber Souldigger dich informiert, und wie"
+msgid "What Digsikah tells you about, and how"
+msgstr "Worüber Digsikah dich informiert, und wie"
 
 #: pynicotine/gtkgui/sdsettings.py:1180
 msgid "Your Soulseek account and how others connect to you"
@@ -9696,11 +9696,11 @@ msgstr ""
 #: pynicotine/gtkgui/sdsettings.py:2191
 msgid ""
 "Nothing to try right now. New features that still need testing will appear "
-"here, turned off, so you can try them before they're part of Souldigger."
+"here, turned off, so you can try them before they're part of Digsikah."
 msgstr ""
 "Gerade gibt es nichts auszuprobieren. Neue Funktionen, die noch getestet "
 "werden müssen, erscheinen hier ausgeschaltet, damit du sie ausprobieren "
-"kannst, bevor sie Teil von Souldigger werden."
+"kannst, bevor sie Teil von Digsikah werden."
 
 #: pynicotine/gtkgui/sdsettings.py:2217
 msgid "Enter a new password for your Soulseek account:"
@@ -9724,10 +9724,10 @@ msgstr ""
 #: pynicotine/gtkgui/sdsettings.py:2284
 #, python-format
 msgid ""
-"Souldigger %s is out. It doesn't install on its own: you'll find the download"
+"Digsikah %s is out. It doesn't install on its own: you'll find the download"
 " page in the bell."
 msgstr ""
-"Souldigger %s ist erschienen. Es installiert sich nicht von selbst: Die "
+"Digsikah %s ist erschienen. Es installiert sich nicht von selbst: Die "
 "Download-Seite findest du unter der Glocke."
 
 #: pynicotine/gtkgui/sdsettings.py:2287
@@ -10048,8 +10048,8 @@ msgid "Ban…"
 msgstr "Sperren…"
 
 #: pynicotine/gtkgui/sdwizard.py:106
-msgid "Welcome to Souldigger"
-msgstr "Willkommen bei Souldigger"
+msgid "Welcome to Digsikah"
+msgstr "Willkommen bei Digsikah"
 
 #: pynicotine/gtkgui/sdwizard.py:142 pynicotine/gtkgui/sdwizard.py:293
 msgid "Your folders"
@@ -10164,11 +10164,11 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py:492
 msgid ""
-"This mark next to a name means the other person uses Souldigger too: you'll "
+"This mark next to a name means the other person uses Digsikah too: you'll "
 "be able to ask them for access with a message and trade gems."
 msgstr ""
 "Dieses Zeichen neben einem Namen bedeutet, dass der andere Benutzer auch "
-"Souldigger verwendet: Du kannst ihn mit einer Nachricht um Zugriff bitten und"
+"Digsikah verwendet: Du kannst ihn mit einer Nachricht um Zugriff bitten und"
 " Perlen tauschen."
 
 #: pynicotine/gtkgui/sdwizard.py:501
@@ -10461,11 +10461,11 @@ msgstr "Rechtsklick zum Entfernen"
 #: pynicotine/gtkgui/search.py:1547
 msgid ""
 "What the other person's program says about the file. A FLAC can be an MP3 in "
-"disguise: when the download finishes, Souldigger can check it and mark it "
+"disguise: when the download finishes, Digsikah can check it and mark it "
 "“FLAC checked” or “Suspicious FLAC”."
 msgstr ""
 "Was das Programm des anderen Benutzers über die Datei sagt. Ein FLAC kann ein"
-" verkleidetes MP3 sein: Wenn der Download fertig ist, kann Souldigger es "
+" verkleidetes MP3 sein: Wenn der Download fertig ist, kann Digsikah es "
 "prüfen und als „FLAC geprüft“ oder „Verdächtiges FLAC“ markieren."
 
 #: pynicotine/gtkgui/search.py:1550
@@ -11403,10 +11403,10 @@ msgstr ""
 #, python-format
 msgid ""
 "%(num)s files are in %(user)s's queue. They'll get them if their program lets"
-" you send them files: in Souldigger, if you're in one of their groups."
+" you send them files: in Digsikah, if you're in one of their groups."
 msgstr ""
 "%(num)s Dateien sind in der Warteschlange von %(user)s. Die Person bekommt "
-"sie, wenn ihr Programm dich Dateien senden lässt: in Souldigger, wenn du in "
+"sie, wenn ihr Programm dich Dateien senden lässt: in Digsikah, wenn du in "
 "einer ihrer Gruppen bist."
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:752
@@ -11617,8 +11617,8 @@ msgid "Error loading custom icon %(path)s: %(error)s"
 msgstr "Fehler beim Laden des benutzerdefinierten Symbols %(path)s: %(error)s"
 
 #: pynicotine/gtkgui/widgets/trayicon.py:90
-msgid "Hide Souldigger"
-msgstr "Souldigger ausblenden"
+msgid "Hide Digsikah"
+msgstr "Digsikah ausblenden"
 
 #: pynicotine/gtkgui/widgets/treeview.py:912
 msgid "Sorted Column"
@@ -13671,9 +13671,9 @@ msgstr "Cover von %(album)s von MusicBrainz hinzugefügt"
 
 #: pynicotine/sddb.py:1535
 #, python-format
-msgid "Cannot open the Souldigger database %(path)s: %(error)s"
+msgid "Cannot open the Digsikah database %(path)s: %(error)s"
 msgstr ""
-"Die Souldigger-Datenbank %(path)s kann nicht geöffnet werden: %(error)s"
+"Die Digsikah-Datenbank %(path)s kann nicht geöffnet werden: %(error)s"
 
 #: pynicotine/sddb.py:1656
 #, python-format
@@ -13740,8 +13740,8 @@ msgstr "[IP]"
 
 #: pynicotine/sdprivacy.py:514
 #, python-format
-msgid "Souldigger %s is out. It doesn't install on its own."
-msgstr "Souldigger %s ist erschienen. Es installiert sich nicht von selbst."
+msgid "Digsikah %s is out. It doesn't install on its own."
+msgstr "Digsikah %s ist erschienen. Es installiert sich nicht von selbst."
 
 #: pynicotine/sdprivacy.py:514
 msgid "New version"
@@ -13749,8 +13749,8 @@ msgstr "Neue Version"
 
 #: pynicotine/sdprofiletext.py:198
 #: pynicotine/tests/unit/sddb/test_profiletext.py:157
-msgid "I use Souldigger, a client for the Soulseek network."
-msgstr "Ich nutze Souldigger, einen Client für das Soulseek-Netzwerk."
+msgid "I use Digsikah, a client for the Soulseek network."
+msgstr "Ich nutze Digsikah, einen Client für das Soulseek-Netzwerk."
 
 #: pynicotine/sdrename.py:46
 msgid "artist"
@@ -13893,9 +13893,9 @@ msgid "Error while scanning metadata for file %(path)s: %(error)s"
 msgstr "Fehler beim Scannen der Metadaten für die Datei %(path)s: %(error)s"
 
 #: pynicotine/shares.py:1473
-msgid "Cannot change locks: the Souldigger database is not available"
+msgid "Cannot change locks: the Digsikah database is not available"
 msgstr ""
-"Schlösser können nicht geändert werden: Die Souldigger-Datenbank ist nicht "
+"Schlösser können nicht geändert werden: Die Digsikah-Datenbank ist nicht "
 "verfügbar"
 
 #: pynicotine/shares.py:1583
@@ -15786,8 +15786,8 @@ msgstr "Profil _aktualisieren"
 
 #: pynicotine/gtkgui/sdchrome.py:251
 #, python-format
-msgid "Another program (such as SoulseekQt or Nicotine+) is using port %(port)s, so Souldigger connected through port %(new_port)s."
-msgstr "Ein anderes Programm (z. B. SoulseekQt oder Nicotine+) verwendet Port %(port)s, deshalb hat sich Souldigger über Port %(new_port)s verbunden."
+msgid "Another program (such as SoulseekQt or Nicotine+) is using port %(port)s, so Digsikah connected through port %(new_port)s."
+msgstr "Ein anderes Programm (z. B. SoulseekQt oder Nicotine+) verwendet Port %(port)s, deshalb hat sich Digsikah über Port %(new_port)s verbunden."
 
 #: pynicotine/gtkgui/sdchrome.py:251
 #, python-format
@@ -15821,10 +15821,10 @@ msgstr[1] "Musik hinzufügen (%s Dateien)"
 #~ msgstr "Auf abwesend setzen"
 
 #~ msgid ""
-#~ "Once, the first time Souldigger opens after an update. You can see it again "
+#~ "Once, the first time Digsikah opens after an update. You can see it again "
 #~ "in About"
 #~ msgstr ""
-#~ "Einmal, beim ersten Start von Souldigger nach einem Update. Du kannst sie "
+#~ "Einmal, beim ersten Start von Digsikah nach einem Update. Du kannst sie "
 #~ "unter Über erneut ansehen"
 
 #~ msgid ""
@@ -16059,8 +16059,8 @@ msgstr[1] "Musik hinzufügen (%s Dateien)"
 #~ msgid "You need to restart the program"
 #~ msgstr "Du musst das Programm neu starten"
 
-#~ msgid "It changes the next time you open Souldigger"
-#~ msgstr "Wird beim nächsten Start von Souldigger übernommen"
+#~ msgid "It changes the next time you open Digsikah"
+#~ msgstr "Wird beim nächsten Start von Digsikah übernommen"
 
 #~ msgid "No files in this folder"
 #~ msgstr "Dieser Ordner enthält keine Dateien"
@@ -19158,10 +19158,10 @@ msgstr "Lizenzen Dritter"
 
 #: pynicotine/gtkgui/sdsettings.py:872
 msgid ""
-"Icons, flags, country data and the libraries that Souldigger carries, each "
+"Icons, flags, country data and the libraries that Digsikah carries, each "
 "with its license"
 msgstr ""
-"Symbole, Flaggen, Länderdaten und die Bibliotheken, die Souldigger enthält, "
+"Symbole, Flaggen, Länderdaten und die Bibliotheken, die Digsikah enthält, "
 "jeweils mit ihrer Lizenz"
 
 #: pynicotine/gtkgui/sdsettings.py:872
@@ -19173,8 +19173,8 @@ msgid "Tell others which program I use"
 msgstr "Anderen sagen, welches Programm ich nutze"
 
 #: pynicotine/gtkgui/sdsettings.py:872
-msgid "When someone asks, they get “Souldigger” and its version"
-msgstr "Wenn jemand fragt, erhält er „Souldigger“ und seine Version"
+msgid "When someone asks, they get “Digsikah” and its version"
+msgstr "Wenn jemand fragt, erhält er „Digsikah“ und seine Version"
 
 #: pynicotine/sdprivacy.py
 msgid "[room-%s]"
@@ -19190,12 +19190,12 @@ msgstr "Welches Programm du nutzt"
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid ""
-"If someone asks, they get “Souldigger” and its version. If your profile is "
-"empty, others read “I use Souldigger, a client for the Soulseek network.” You"
+"If someone asks, they get “Digsikah” and its version. If your profile is "
+"empty, others read “I use Digsikah, a client for the Soulseek network.” You"
 " can turn off both in Settings › Privacy."
 msgstr ""
-"Wenn jemand fragt, erhält er „Souldigger“ und seine Version. Wenn dein Profil"
-" leer ist, lesen andere „Ich nutze Souldigger, einen Client für das Soulseek-"
+"Wenn jemand fragt, erhält er „Digsikah“ und seine Version. Wenn dein Profil"
+" leer ist, lesen andere „Ich nutze Digsikah, einen Client für das Soulseek-"
 "Netzwerk.“ Du kannst beides unter Einstellungen › Datenschutz ausschalten."
 
 #: pynicotine/gtkgui/sdhelp.py
@@ -19235,10 +19235,10 @@ msgstr ""
 
 #: pynicotine/sdlegal.py
 msgid ""
-"Souldigger uses the IP2Location LITE database for IP geolocation: the country"
+"Digsikah uses the IP2Location LITE database for IP geolocation: the country"
 " of each user. Adapted to another format"
 msgstr ""
-"Souldigger nutzt die Datenbank IP2Location LITE für die IP-Geolokalisierung: "
+"Digsikah nutzt die Datenbank IP2Location LITE für die IP-Geolokalisierung: "
 "das Land jedes Benutzers. In ein anderes Format umgewandelt"
 
 #: pynicotine/gtkgui/sdlegaldialog.py
@@ -19254,10 +19254,10 @@ msgstr "Im Browser öffnen"
 
 #: pynicotine/gtkgui/sdlegaldialog.py
 msgid ""
-"Souldigger carries work made by other people, each under its own free "
+"Digsikah carries work made by other people, each under its own free "
 "license. Thank you to all of them."
 msgstr ""
-"Souldigger enthält Arbeit anderer Menschen, jede unter ihrer eigenen freien "
+"Digsikah enthält Arbeit anderer Menschen, jede unter ihrer eigenen freien "
 "Lizenz. Danke an alle."
 
 #: pynicotine/gtkgui/sdlegaldialog.py
@@ -19268,12 +19268,12 @@ msgstr "Bibliotheken der Windows-Version"
 msgid ""
 "GTK, libadwaita, GLib, Pango and PyGObject (LGPL 2.1 or later), Python (PSF),"
 " and others. The full list, with each version, its license and where to get "
-"its source code, is in the “licenses” folder next to Souldigger."
+"its source code, is in the “licenses” folder next to Digsikah."
 msgstr ""
 "GTK, libadwaita, GLib, Pango und PyGObject (LGPL 2.1 oder neuer), Python "
 "(PSF) und weitere. Die vollständige Liste, mit der Version jeder Bibliothek, "
 "ihrer Lizenz und wo es ihren Quellcode gibt, liegt im Ordner „licenses“ neben"
-" Souldigger."
+" Digsikah."
 
 #: pynicotine/gtkgui/sdlegaldialog.py
 msgid "Open the list"
@@ -19687,101 +19687,101 @@ msgstr "Du kannst noch hinzufügen: %s"
 msgid "%(num)s of %(total)s"
 msgstr "%(num)s von %(total)s"
 
-#: Souldigger add-ons (D-367, D-399)
-msgid "This file is not a Souldigger add-on"
-msgstr "Diese Datei ist keine Souldigger-Erweiterung"
+#: Digsikah add-ons (D-367, D-399)
+msgid "This file is not a Digsikah add-on"
+msgstr "Diese Datei ist keine Digsikah-Erweiterung"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 #, python-format
-msgid "Souldigger was updated: downloading the add-on %s again"
-msgstr "Souldigger wurde aktualisiert: Die Erweiterung %s wird erneut heruntergeladen"
+msgid "Digsikah was updated: downloading the add-on %s again"
+msgstr "Digsikah wurde aktualisiert: Die Erweiterung %s wird erneut heruntergeladen"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "This add-on is for another system"
 msgstr "Diese Erweiterung ist für ein anderes System"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 #, python-format
-msgid "This add-on is for another version of Souldigger. Download the one for version %s"
-msgstr "Diese Erweiterung ist für eine andere Version von Souldigger. Lade die für Version %s herunter"
+msgid "This add-on is for another version of Digsikah. Download the one for version %s"
+msgstr "Diese Erweiterung ist für eine andere Version von Digsikah. Lade die für Version %s herunter"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 #, python-format
 msgid "Add-on installed: %s"
 msgstr "Erweiterung installiert: %s"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 #, python-format
-msgid "There's no published version of Souldigger %s with this add-on yet. You can install it from a file"
-msgstr "Es gibt noch keine veröffentlichte Version von Souldigger %s mit dieser Erweiterung. Du kannst sie aus einer Datei installieren"
+msgid "There's no published version of Digsikah %s with this add-on yet. You can install it from a file"
+msgstr "Es gibt noch keine veröffentlichte Version von Digsikah %s mit dieser Erweiterung. Du kannst sie aus einer Datei installieren"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "We couldn't download it. Check your connection and try again later."
 msgstr "Wir konnten sie nicht herunterladen. Prüfe deine Verbindung und versuche es später erneut."
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "We couldn't install it. Try again later."
 msgstr "Wir konnten sie nicht installieren. Versuche es später erneut."
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 #, python-format
 msgid "Couldn't install the add-on %(name)s: %(error)s"
 msgstr "Die Erweiterung %(name)s konnte nicht installiert werden: %(error)s"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "Add-ons"
 msgstr "Erweiterungen"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "Install an add-on from a file"
 msgstr "Erweiterung aus einer Datei installieren"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "For tests, before it's published: the add-on's .zip, also as GitHub Actions gives it to you"
 msgstr "Für Tests, bevor sie veröffentlicht ist: die .zip-Datei der Erweiterung, auch so, wie GitHub Actions sie dir gibt"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "Choose file…"
 msgstr "Datei auswählen…"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "Checks whether the FLACs you download are real or come from an MP3 or another lossy file. It takes up about 50 MB and is downloaded from GitHub"
 msgstr "Prüft, ob die FLAC-Dateien, die du herunterlädst, echt sind oder aus einer MP3 oder einer anderen verlustbehafteten Datei stammen. Sie belegt etwa 50 MB und wird von GitHub heruntergeladen"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "Downloading and installing…"
 msgstr "Wird heruntergeladen und installiert…"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "Already installed in Python on this computer"
 msgstr "Bereits im Python dieses Computers installiert"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "Installed"
 msgstr "Installiert"
 
-#: Souldigger add-ons (D-367, D-399)
-msgid "Made for another version of Souldigger"
-msgstr "Für eine andere Version von Souldigger"
+#: Digsikah add-ons (D-367, D-399)
+msgid "Made for another version of Digsikah"
+msgstr "Für eine andere Version von Digsikah"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "Update"
 msgstr "Aktualisieren"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "Install"
 msgstr "Installieren"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 #, python-format
 msgid "Uninstall %s"
 msgstr "%s deinstallieren"
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 msgid "The FLACs you download won't be checked any more. You can install it again whenever you want."
 msgstr "Die FLAC-Dateien, die du herunterlädst, werden nicht mehr geprüft. Du kannst die Erweiterung jederzeit wieder installieren."
 
-#: Souldigger add-ons (D-367, D-399)
+#: Digsikah add-ons (D-367, D-399)
 #, python-format
 msgid "%s is installed."
 msgstr "%s ist installiert."
@@ -19792,8 +19792,8 @@ msgstr "Design, Akzentfarbe, Schriftgröße und Tabs"
 msgid "Who can contact you"
 msgstr "Wer dich kontaktieren kann"
 
-msgid "What Souldigger sends, who can contact you and what others see"
-msgstr "Was Souldigger sendet, wer dich kontaktieren kann und was andere sehen"
+msgid "What Digsikah sends, who can contact you and what others see"
+msgstr "Was Digsikah sendet, wer dich kontaktieren kann und was andere sehen"
 
 msgid "Here are the sections of the program. Each tab remembers where you left off. To go back to where you were, press Esc or Alt+←, or the back button of your mouse."
 msgstr "Hier sind die Bereiche des Programms. Jeder Tab merkt sich, wo du aufgehört hast. Um dorthin zurückzukehren, wo du warst, drücke Esc oder Alt+← oder die Zurück-Taste deiner Maus."
@@ -19837,8 +19837,8 @@ msgstr "Mit der Erweiterung FLAC Detective (Einstellungen › Werkzeuge › Erwe
 msgid "If another program is using the port"
 msgstr "Wenn ein anderes Programm den Port benutzt"
 
-msgid "If another Soulseek program is open with the same port, Souldigger tells you in the strip at the top and connects through the next free port."
-msgstr "Wenn ein anderes Soulseek-Programm mit demselben Port geöffnet ist, sagt Souldigger es dir im Streifen oben und verbindet sich über den nächsten freien Port."
+msgid "If another Soulseek program is open with the same port, Digsikah tells you in the strip at the top and connects through the next free port."
+msgstr "Wenn ein anderes Soulseek-Programm mit demselben Port geöffnet ist, sagt Digsikah es dir im Streifen oben und verbindet sich über den nächsten freien Port."
 
 msgid "Keeping a user in your list to find them easily and see their new folders (and, if you want, when they connect). It gives them access to nothing, and nobody knows who you follow."
 msgstr "Einen Benutzer in deiner Liste behalten, um ihn leicht zu finden und seine neuen Ordner zu sehen (und, wenn du willst, wann er sich verbindet). Es gibt ihm Zugriff auf nichts, und niemand weiß, wem du folgst."
@@ -19852,8 +19852,8 @@ msgstr "Eine Liste von Benutzern, denen du gemeinsam Zugriff gibst. Die Benutzer
 msgid "Add-on"
 msgstr "Erweiterung"
 
-msgid "An extra part of Souldigger that you install with one click from Settings › Tools, like FLAC Detective."
-msgstr "Ein zusätzlicher Teil von Souldigger, den du mit einem Klick unter Einstellungen › Werkzeuge installierst, wie FLAC Detective."
+msgid "An extra part of Digsikah that you install with one click from Settings › Tools, like FLAC Detective."
+msgstr "Ein zusätzlicher Teil von Digsikah, den du mit einem Klick unter Einstellungen › Werkzeuge installierst, wie FLAC Detective."
 
 msgid "We found it on this computer. We can import your account, the people you follow, bans, folders, pending downloads and wishes."
 msgstr "Wir haben es auf diesem Computer gefunden. Wir können dein Konto, die Benutzer, denen du folgst, die Sperren, die Ordner, die ausstehenden Downloads und die Wünsche übernehmen."
@@ -19864,22 +19864,22 @@ msgstr "Standardmäßig kann bei dir nichts herunterladen, wer weniger als %(min
 msgid "Anyone can download from you, as in Soulseek. You can ask for a minimum of shared files in Settings › Shared folders."
 msgstr "Jeder kann bei dir herunterladen, wie bei Soulseek. Unter Einstellungen › Freigegebene Ordner kannst du ein Minimum an geteilten Dateien verlangen."
 
-#: Souldigger security review (D-619)
+#: Digsikah security review (D-619)
 #, python-format
-msgid "Souldigger only opens web, email and slsk:// links: %s"
-msgstr "Souldigger öffnet nur Web-, E-Mail- und slsk://-Links: %s"
+msgid "Digsikah only opens web, email and slsk:// links: %s"
+msgstr "Digsikah öffnet nur Web-, E-Mail- und slsk://-Links: %s"
 
-msgid "Souldigger doesn't open programs"
-msgstr "Souldigger öffnet keine Programme"
+msgid "Digsikah doesn't open programs"
+msgstr "Digsikah öffnet keine Programme"
 
 #, python-format
-msgid "“%(file)s” is a program (.%(extension)s), not music. Programs shared on Soulseek can carry viruses, so Souldigger doesn't run them. If you trust it, open it from its folder."
-msgstr "„%(file)s“ ist ein Programm (.%(extension)s), keine Musik. Auf Soulseek geteilte Programme können Viren enthalten, deshalb startet Souldigger sie nicht. Wenn du ihm vertraust, öffne es aus seinem Ordner."
+msgid "“%(file)s” is a program (.%(extension)s), not music. Programs shared on Soulseek can carry viruses, so Digsikah doesn't run them. If you trust it, open it from its folder."
+msgstr "„%(file)s“ ist ein Programm (.%(extension)s), keine Musik. Auf Soulseek geteilte Programme können Viren enthalten, deshalb startet Digsikah sie nicht. Wenn du ihm vertraust, öffne es aus seinem Ordner."
 
-msgid "This add-on wasn't made with this version of Souldigger, or it was changed on the way. Install it from Settings › Tools › Add-ons"
-msgstr "Diese Erweiterung wurde nicht mit dieser Version von Souldigger erstellt oder unterwegs verändert. Installiere sie über Einstellungen › Werkzeuge › Erweiterungen"
+msgid "This add-on wasn't made with this version of Digsikah, or it was changed on the way. Install it from Settings › Tools › Add-ons"
+msgstr "Diese Erweiterung wurde nicht mit dieser Version von Digsikah erstellt oder unterwegs verändert. Installiere sie über Einstellungen › Werkzeuge › Erweiterungen"
 
-#: Souldigger profile picture (D-621)
+#: Digsikah profile picture (D-621)
 #, python-format
 msgid "Your profile picture is now %(width)s × %(height)s pixels, the size others see. You can reframe it in Your profile."
 msgstr "Dein Profilbild ist jetzt %(width)s × %(height)s Pixel groß, so wie andere es sehen. Du kannst den Ausschnitt in Dein Profil neu wählen."
@@ -19962,8 +19962,8 @@ msgid "How do you want to open this song?"
 msgstr "Wie möchtest du diesen Song öffnen?"
 
 #: souldigger D-635-639
-msgid "In the small player of Souldigger or in the program Windows uses for music. You can change it later in Settings › General › Player."
-msgstr "Im kleinen Player von Souldigger oder in dem Programm, das Windows für Musik nutzt. Du kannst es später unter Einstellungen › Allgemein › Player ändern."
+msgid "In the small player of Digsikah or in the program Windows uses for music. You can change it later in Settings › General › Player."
+msgstr "Im kleinen Player von Digsikah oder in dem Programm, das Windows für Musik nutzt. Du kannst es später unter Einstellungen › Allgemein › Player ändern."
 
 #: souldigger D-635-639
 msgid "Remember my choice"
@@ -20286,7 +20286,7 @@ msgstr "Benachrichtige mich, wenn die Person online kommt"
 msgid "Stop alerting me when they come online"
 msgstr "Nicht mehr benachrichtigen, wenn die Person online kommt"
 
-# Souldigger D-688: a wish is a record you want
+# Digsikah D-688: a wish is a record you want
 msgid "Wish for this album"
 msgstr "Dieses Album wünschen"
 
@@ -20386,8 +20386,8 @@ msgid "%s · open their profile"
 msgstr "%s · Profil öffnen"
 
 #: souldigger D-692
-msgid "A record or a song you want. Souldigger keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr "Ein Album oder ein Lied, das du willst. Souldigger sucht es selbst und sagt dir Bescheid, wenn es jemand so hat, wie du es willst."
+msgid "A record or a song you want. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Ein Album oder ein Lied, das du willst. Digsikah sucht es selbst und sagt dir Bescheid, wenn es jemand so hat, wie du es willst."
 
 #: souldigger D-692
 msgid "Resume downloads"

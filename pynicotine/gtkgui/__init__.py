@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2021-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -80,7 +80,7 @@ def check_gtk_version(gtk_api_version, is_fallback=False):
     from gi.repository import Gtk  # pylint:disable=unused-import
 
     if (Gtk.get_major_version(), Gtk.get_minor_version()) < (4, 20):
-        # Souldigger's look needs GTK 4.20 (CSS variables and @media); Nicotine+'s classic look is gone (D-532)
+        # Digsikah's look needs GTK 4.20 (CSS variables and @media); Nicotine+'s classic look is gone (D-532)
         return _("Cannot find %s, please install it") % "GTK >=4.20"
 
     if getattr(sys, "frozen", False):

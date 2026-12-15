@@ -1,10 +1,10 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the picture in your profile (D-406).
+"""Digsikah: the picture in your profile (D-406).
 
 Soulseek sends the picture file just as it is to everyone who opens your profile, so a photo straight
-from a camera travels with all its megabytes and pixels. Souldigger keeps its own copy instead: cut to
+from a camera travels with all its megabytes and pixels. Digsikah keeps its own copy instead: cut to
 the shape of the profile (3:2) and at most 600 × 400 pixels. The file you chose is never touched, and
 is remembered so you can cut it again."""
 
@@ -62,7 +62,7 @@ def get_source_path():
 
 
 def get_picture_to_convert():
-    """The picture others get, if it isn't Souldigger's own copy yet (D-621), or None."""
+    """The picture others get, if it isn't Digsikah's own copy yet (D-621), or None."""
 
     path = config.sections["userinfo"].get("pic")
 
@@ -115,7 +115,7 @@ def set_picture(saved_path, source_path, crop=None):
 
 
 def remove_picture():
-    """Others stop seeing a picture. Only Souldigger's copy goes; your own file stays."""
+    """Others stop seeing a picture. Only Digsikah's copy goes; your own file stays."""
 
     remove_old_copies()
     config.sections["userinfo"]["pic"] = ""

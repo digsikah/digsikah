@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger (D-575): THIRD-PARTY-NOTICES.txt for the Windows build.
+"""Digsikah (D-575): THIRD-PARTY-NOTICES.txt for the Windows build.
 
 Runs in the MSYS2 shell after setup.py has frozen the program. It looks at every library (.dll, .pyd, .exe)
 inside the frozen folder, asks pacman which MSYS2 package it comes from, and writes, for each package, its
 version, license, website and where its source code is (the LGPL asks for it). The license files that MSYS2
-keeps for each package are copied too. The result goes to the «licenses» folder next to Souldigger.exe,
+keeps for each package are copied too. The result goes to the «licenses» folder next to Digsikah.exe,
 where Settings › About › Third-party licenses finds it (pynicotine/sdlegal.py).
 
     python3 build-aux/windows/third_party_notices.py [frozen folder]
@@ -24,10 +24,10 @@ import subprocess
 import sys
 
 CURRENT_PATH = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_PACKAGE_PATH = os.path.join(CURRENT_PATH, "build", "package", "Souldigger")
+DEFAULT_PACKAGE_PATH = os.path.join(CURRENT_PATH, "build", "package", "Digsikah")
 LIBRARY_EXTENSIONS = (".dll", ".pyd", ".exe")
 # Inside the program although no file of theirs is a library of their own: Python's code is zipped, and
-# Souldigger.exe itself is cx_Freeze's starter
+# Digsikah.exe itself is cx_Freeze's starter
 ALWAYS_INCLUDED = ("python", "python-gobject", "python-cx-freeze")
 SOURCES_URL = "https://repo.msys2.org/mingw/sources/"
 PACKAGE_URL = "https://packages.msys2.org/base/"
@@ -35,9 +35,9 @@ SOURCE_CODE_FILE = "SOURCE-CODE.txt"  # the same as in pynicotine/sdlegal.py
 # Packages that the build makes itself instead of taking them as MSYS2 publishes them. The LGPL asks to say
 # what was changed and how to build it again
 CHANGED_PACKAGES = {
-    "gtk4": ("built by Souldigger from this same source with AccessKit turned on (-Daccesskit=enabled), so "
+    "gtk4": ("built by Digsikah from this same source with AccessKit turned on (-Daccesskit=enabled), so "
              "that screen readers can read the program. How: build-aux/windows/build-gtk-accesskit.sh, in "
-             "Souldigger's source code")
+             "Digsikah's source code")
 }
 
 
@@ -188,31 +188,31 @@ def main():
         return 1
 
     header = (
-        "Souldigger for Windows: third-party libraries\n"
+        "Digsikah for Windows: third-party libraries\n"
         "=============================================\n\n"
-        "Souldigger is free software under the GNU GPL 3.0 or later (COPYING.txt). This build also contains\n"
+        "Digsikah is free software under the GNU GPL 3.0 or later (COPYING.txt). This build also contains\n"
         "the libraries below, from MSYS2, each under its own license. The texts of the licenses are in this\n"
         "folder and in «packages». The libraries under the LGPL are separate files in the «lib» folder, which\n"
         "you can replace with your own build. The source code of each one is at the address given.\n\n"
-        "The icons, flags, tag reader and country data inside Souldigger are listed in\n"
+        "The icons, flags, tag reader and country data inside Digsikah are listed in\n"
         "Settings › About › Third-party licenses.\n"
     )
 
     if source_url:
-        header += f"\nThe source code of this build of Souldigger: {source_url}\n"
+        header += f"\nThe source code of this build of Digsikah: {source_url}\n"
 
     if is_addon:
         header = (
-            "Souldigger add-on: third-party libraries\n"
+            "Digsikah add-on: third-party libraries\n"
             "========================================\n\n"
-            "This add-on of Souldigger contains the Python modules in «site-packages», each with its license in\n"
+            "This add-on of Digsikah contains the Python modules in «site-packages», each with its license in\n"
             "its .dist-info folder, and the libraries below, from MSYS2, each under its own license. The texts of\n"
             "the licenses are in this folder and in «packages». The source code of each one is at the address\n"
             "given.\n"
         )
 
         if source_url:
-            header += f"\nHow this add-on is made, in the source code of Souldigger: {source_url}\n"
+            header += f"\nHow this add-on is made, in the source code of Digsikah: {source_url}\n"
 
     with open(os.path.join(licenses_path, "THIRD-PARTY-NOTICES.txt"), "w", encoding="utf-8", newline="\r\n") as file:
         file.write(header + "\n" + "\n\n".join(entries) + "\n")

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import json
@@ -40,7 +40,7 @@ class LayoutTest(TestCase):
             file_handle.write("[server]\nlogin = 'layouttest'\npassw = 'x'\nauto_connect_startup = False\n"
                               "[ui]\nwidth = 1280\nheight = 800\n")
 
-        # At 100 % and at 125 % of Windows (GTK draws at 100 % there, and Souldigger scales the px itself)
+        # At 100 % and at 125 % of Windows (GTK draws at 100 % there, and Digsikah scales the px itself)
         cls.results = {}
 
         for scale in SCALES:

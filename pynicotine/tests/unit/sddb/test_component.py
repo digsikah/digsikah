@@ -47,7 +47,7 @@ class SouldiggerComponentTest(TestCase):
         self.assertTrue(core.souldigger.is_backup_due(now=time.time() + 7 * DAY))
 
     def test_people_i_follow_search(self):
-        """«People I Follow» (D-064) searches Souldigger's follows."""
+        """«People I Follow» (D-064) searches Digsikah's follows."""
 
         from pynicotine.search import Search  # pylint: disable=import-outside-toplevel
 
@@ -60,11 +60,12 @@ class SouldiggerComponentTest(TestCase):
         self.assertTrue(os.path.isfile(file_path))
 
     def test_public_interest_and_marker(self):
-        """D-172, D-173: the public interest is off by default; who uses Souldigger is
+        """D-172, D-173: the public interest is off by default; who uses Digsikah is
         remembered."""
 
         from types import SimpleNamespace
         from pynicotine.slskmessages import AddThingILike
+        from pynicotine.slskmessages import RemoveThingILike
 
         sent = []
         events.connect("queue-network-message", sent.append)
@@ -77,10 +78,13 @@ class SouldiggerComponentTest(TestCase):
         config.sections["souldigger"]["public_interest"] = True
         events.emit("server-login", login)
         self.assertIsInstance(sent[0], AddThingILike)
-        self.assertEqual(sent[0].item, "souldigger")
+        self.assertEqual(sent[0].item, "digsikah")
+        # D-701: the interest of the test versions called Souldigger goes away
+        self.assertIsInstance(sent[1], RemoveThingILike)
+        self.assertEqual(sent[1].item, "souldigger")
 
         core.souldigger.set_public_interest(False)  # Offline: nothing to send
-        self.assertEqual(len(sent), 1)
+        self.assertEqual(len(sent), 2)
         self.assertFalse(config.sections["souldigger"]["public_interest"])
 
         core.souldigger.user_seen_with_marker("laia_m")

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2018 Mutnick <mutnick@techie.com>
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
@@ -173,7 +173,7 @@ class Transfers:
 
         list_view_class = get_list_view_class()
 
-        # Souldigger: one row per album (folder), with the user in it, as in the mockup
+        # Digsikah: one row per album (folder), with the user in it, as in the mockup
         self.sd_albums = list_view_class is ColumnTreeView
 
         self.tree_view = list_view_class(
@@ -868,7 +868,7 @@ class Transfers:
 
     def clear_with_undo(self, transfers=None, statuses=None):
         """Clear transfers (all, of some statuses, or the given ones). They disappear
-        from the list at once, and stay in Souldigger for a few seconds, for «Undo»."""
+        from the list at once, and stay in Digsikah for a few seconds, for «Undo»."""
 
         if transfers is None:
             transfers = self._get_core_transfers().values()
@@ -2268,7 +2268,7 @@ class Transfers:
         if not self.selected_users:
             return
 
-        # Multiple users, create submenus for some of them. In Souldigger, one person too: the file's
+        # Multiple users, create submenus for some of them. In Digsikah, one person too: the file's
         # actions above, and the person's in «name ›» (Víctor, 12-12, on D-332)
         if len(self.selected_users) > 1 or SOULDIGGER_THEME_ENABLED:
             for username in islice(self.selected_users, 20):
@@ -2359,7 +2359,7 @@ class Transfers:
         mode = state.get_string()
 
         if self.sd_albums:
-            # Souldigger always groups by album; the grouping menu is hidden
+            # Digsikah always groups by album; the grouping menu is hidden
             mode = "folder_grouping"
             self.grouping_button.set_visible(False)
 

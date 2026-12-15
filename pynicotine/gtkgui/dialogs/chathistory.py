@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2022-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -39,7 +39,7 @@ class ChatHistory(Dialog):
             application=application,
             content_box=self.container,
             show_callback=self.on_show,
-            title=_("Closed conversations"),  # D-496: one «History» in Souldigger, the avatar's
+            title=_("Closed conversations"),  # D-496: one «History» in Digsikah, the avatar's
             width=960,
             height=700
         )

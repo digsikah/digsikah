@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
 # SPDX-FileCopyrightText: 2008-2010 quinox <quinox@users.sf.net>
@@ -126,7 +126,7 @@ class UserInfos(IconNotebook):
         sd_users = getattr(self.window, "sd_users", None)
 
         if sd_users is not None:
-            # Souldigger: profiles are the card in Users (W-Usuaris, D-303)
+            # Digsikah: profiles are the card in Users (W-Usuaris, D-303)
             if switch_page:
                 sd_users.show_user(username)
             return

@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: «you already have it» and «better quality» in search results (D-061).
+"""Digsikah: «you already have it» and «better quality» in search results (D-061).
 
 What you have = your shares (all of them, also locked and invisible) and the
 downloads that finished. A result is yours when a file with the same title has

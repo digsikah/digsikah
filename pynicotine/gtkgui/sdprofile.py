@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Your own profile, with the history and the statistics of uploads and downloads (D-336,
@@ -549,7 +549,7 @@ def _read_folder_artists(missing, on_read):
 
         GLib.idle_add(_folder_artists_read, found)
 
-    thread = _ARTIST_READING["thread"] = threading.Thread(target=read, name="SouldiggerArtists", daemon=True)
+    thread = _ARTIST_READING["thread"] = threading.Thread(target=read, name="DigsikahArtists", daemon=True)
     thread.start()
 
 
@@ -588,9 +588,9 @@ def get_peak_hours(hours):
 
 class ProportionalStrip(Gtk.Widget):
     """The bar of formats: one coloured piece per format, as wide as its share. Made of widgets, not drawn
-    with cairo: the Windows build has no cairo for Python, and drawing made Souldigger close (PC review)."""
+    with cairo: the Windows build has no cairo for Python, and drawing made Digsikah close (PC review)."""
 
-    __gtype_name__ = "SouldiggerProportionalStrip"
+    __gtype_name__ = "DigsikahProportionalStrip"
 
     def __init__(self, fractions):
 
@@ -1118,7 +1118,7 @@ class OwnProfileView:
             add_css_class(since_row, "sd-t2")  # D-675: a fact, grey as the line above; your own words stay white
             since_row.append(Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START))
             month = time.strftime("%m/%Y", time.localtime(int(float(first_start))))
-            since_row.append(_label(_("Souldigger user since %s") % month, css_classes=("sd-t2",), wrap=True))
+            since_row.append(_label(_("Digsikah user since %s") % month, css_classes=("sd-t2",), wrap=True))
             left.append(since_row)
 
         # D-602: what you say, right under your name, without a title (as GitHub's bio)
@@ -2145,7 +2145,7 @@ class OwnProfileView:
             application=self.users_view.window.application,
             title=_("Export as CSV…"),
             callback=self.on_stats_export_file_selected,
-            initial_file=f"souldigger-{'uploads' if self.direction == 'up' else 'downloads'}.csv"
+            initial_file=f"digsikah-{'uploads' if self.direction == 'up' else 'downloads'}.csv"
         ).present()
 
     def on_stats_export_file_selected(self, selected_file_paths, _data):
@@ -2308,7 +2308,7 @@ class OwnProfileView:
 
             GLib.idle_add(self._tags_read, found)
 
-        self._tag_thread = threading.Thread(target=read, name="SouldiggerTags", daemon=True)
+        self._tag_thread = threading.Thread(target=read, name="DigsikahTags", daemon=True)
         self._tag_thread.start()
 
     def _tags_read(self, found):

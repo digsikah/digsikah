@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: makes the FLAC Detective add-on (D-366, D-367, D-399).
+"""Digsikah: makes the FLAC Detective add-on (D-366, D-367, D-399).
 
 Runs in MSYS2 (ucrt64) AFTER the program is frozen, so that none of this goes
-into the program itself. The result, build/Souldigger-FLAC-Detective-<version>-x86_64.zip,
+into the program itself. The result, build/Digsikah-FLAC-Detective-<version>-x86_64.zip,
 has what pynicotine/sdaddons.py expects:
 
 - addon.json
@@ -38,7 +38,7 @@ PREFIX_BIN_PATH = os.path.join(sys.prefix, "bin")
 
 FLAC_DETECTIVE_VERSION = "2.6.1"
 ADDON_ID = "flac_detective"
-ASSET_NAME = "Souldigger-FLAC-Detective-{version}-x86_64.zip"  # the same as in pynicotine/sdaddons.py
+ASSET_NAME = "Digsikah-FLAC-Detective-{version}-x86_64.zip"  # the same as in pynicotine/sdaddons.py
 EXTRA_DLLS = ["libsndfile-1.dll"]
 
 
@@ -247,7 +247,7 @@ def main():
 
     print(f"Add-on: {zip_path} ({os.path.getsize(zip_path) // (1024 * 1024)} MB)")
 
-    # Security review (D-619): its SHA-256 goes beside Souldigger.exe (before the installer and the portable
+    # Security review (D-619): its SHA-256 goes beside Digsikah.exe (before the installer and the portable
     # zip are made), and the program only installs this same zip (HASHES_FILE_NAME in pynicotine/sdaddons.py)
     with open(zip_path, "rb") as zip_file:
         zip_hash = hashlib.sha256(zip_file.read()).hexdigest()

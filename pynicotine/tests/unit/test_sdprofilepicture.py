@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger (D-406): the copy of your profile picture is 3:2, inside the picture, and never bigger
+"""Digsikah (D-406): the copy of your profile picture is 3:2, inside the picture, and never bigger
 than 600 × 400 pixels."""
 
 from unittest import TestCase
@@ -37,7 +37,7 @@ class ProfilePictureTest(TestCase):
 
 
 class PictureToConvertTest(TestCase):
-    """D-621: a picture that isn't Souldigger's own copy (brought from Nicotine+) is made one on its own."""
+    """D-621: a picture that isn't Digsikah's own copy (brought from Nicotine+) is made one on its own."""
 
     def setUp(self):
 

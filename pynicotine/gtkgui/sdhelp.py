@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the help, F1 (D-153, D-160, D-272; mockup W-Estats › Ajuda).
+"""Digsikah: the help, F1 (D-153, D-160, D-272; mockup W-Estats › Ajuda).
 
 The topics of the mockup, brought up to date with the structure frozen at
 D-595 (D-617).
@@ -79,7 +79,7 @@ def get_topics():
 
     minimum = _get_minimum()
     minimum_text = (
-        _("By default, Souldigger asks people to share at least %s files before they can download from you, and you "
+        _("By default, Digsikah asks people to share at least %s files before they can download from you, and you "
           "can change this. It's Soulseek's original idea: everyone contributes something.") % humanize(minimum)
         if minimum else
         _("Anyone can download from you, as in Soulseek. You can ask for a minimum of shared files in Settings. It's "
@@ -99,16 +99,16 @@ def get_topics():
                "example) could see what you send, including your password and messages. Use a password you don't use "
                "anywhere else. If you want to hide your IP address, you can use a VPN (Settings › Connection)."))
         ]),
-        (_("Only between Souldigger users"), [
+        (_("Only between Digsikah users"), [
             (_("The mark"),
-             _("An invisible mark tells other Souldigger users that you use Souldigger, so a small icon shows up "
+             _("An invisible mark tells other Digsikah users that you use Digsikah, so a small icon shows up "
                "next to your name. The mark never gives access to anything."))
         ]),
         # D-577: what goes out without you doing anything, said out loud
         (_("Done on its own, so you know"), [
             (_("Which program you use"),
-             _("If someone asks, they get “Souldigger” and its version. If your profile is empty, others read “I use "
-               "Souldigger, a client for the Soulseek network.” You can turn off both in Settings › Privacy.")),
+             _("If someone asks, they get “Digsikah” and its version. If your profile is empty, others read “I use "
+               "Digsikah, a client for the Soulseek network.” You can turn off both in Settings › Privacy.")),
             (_("News from people you follow"),
              _("Once a day, we look at the folders of each user you follow, to show you what's new. They may see "
                "that you looked, as when you open their folders yourself.")),
@@ -120,7 +120,7 @@ def get_topics():
         (_("Other connections: few, and out in the open"), [
             (_("New versions"),
              _("Once a day, we ask GitHub for the latest version. GitHub sees your IP address and that you use "
-               "Souldigger. You can turn it off in Settings › General.")),
+               "Digsikah. You can turn it off in Settings › General.")),
             (_("Check the connection"),
              _("The Soulseek website (slsknet.org) checks if your port is open: in the setup assistant and when you "
                "click the button. UPnP only talks to your router.")),
@@ -154,7 +154,7 @@ def get_topics():
                "disconnects, the download stops until they come back.")),
             (_("To download, you have to share"), minimum_text),
             (_("Queues are normal"),
-             _("Each person has their own upload queue. People with Soulseek privileges go first. In Souldigger, the "
+             _("Each person has their own upload queue. People with Soulseek privileges go first. In Digsikah, the "
                "people in your groups go next, followed by everyone else. Within each level, it takes turns: one "
                "file from each person (you can change this in Settings).")),
             (_("Be kind"),
@@ -188,7 +188,7 @@ def get_topics():
                 "start of a good trade.")),
              (_("Leave it running"),
               _("If you close the program, anyone downloading from you is left with unfinished downloads. That's why "
-                "Souldigger stays in the tray."))
+                "Digsikah stays in the tray."))
          ])]),
         ("locks", _("Locks and trades"),
          _("With locks, you can share everything but keep your gems for whoever you choose."), [(None, [
@@ -224,7 +224,7 @@ def get_topics():
                 "the row to choose a user. You can turn it off in Settings › Search.")),
              (_("They can be combined"),
               _('For example: "tender buttons" -live. The Soulseek network only understands separate words '
-                "and the hyphen; Souldigger does the exact phrase by filtering the results."))
+                "and the hyphen; Digsikah does the exact phrase by filtering the results."))
          ])]),
         ("formats", _("Audio formats"),
          _("“Lossy” means the format throws away part of the sound to take less space; it can't be recovered. "
@@ -301,7 +301,7 @@ def get_topics():
                     "320 one at about 20 kHz. A FLAC taken from a CD usually reaches about 22 kHz.")),
                  (_("A cut doesn't always mean fake"),
                   _("Many old recordings, from tape or vinyl, and some masterings, don't really have high "
-                    "frequencies. That's why Souldigger says “suspicious” and not “fake”, and the decision is yours.")),
+                    "frequencies. That's why Digsikah says “suspicious” and not “fake”, and the decision is yours.")),
                  (_("Look at the whole album"),
                   _("If all the tracks are cut at exactly the same frequency, like a wall, it's more suspicious "
                     "than if it changes from song to song."))
@@ -312,7 +312,7 @@ def get_topics():
                     "spectrogram.")),
                  (_("Audacity"), _("The free audio editor also has a spectrogram view.")),
                  (_("Fakin' The Funk?"), _("Paid. It analyzes whole folders and marks the suspicious files.")),
-                 (_("Souldigger"),
+                 (_("Digsikah"),
                   _("With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically "
                     "when each download finishes, if “Check the files when they finish” is on in Settings › "
                     "Downloads. Without the add-on, it only checks that no file is cut off."))
@@ -349,17 +349,17 @@ def get_topics():
               _("You can still download from people who have it open, but you can't connect with people who also "
                 "have it closed. It's better for the network if it's open.")),
              (_("UPnP: automatic"),
-              _("Souldigger asks the router to open the port automatically. It works with most home routers "
+              _("Digsikah asks the router to open the port automatically. It works with most home routers "
                 "and it's on by default.")),
              (_("If it doesn't work"),
               _("You have to open the port manually in the router settings (“port forwarding”). The number is in "
                 "Settings › Connection. There you can also check if it's open.")),
              (_("If another program is using the port"),
-              _("If another Soulseek program is open with the same port, Souldigger tells you in the strip at the "
+              _("If another Soulseek program is open with the same port, Digsikah tells you in the strip at the "
                 "top and connects through the next free port."))
          ])]),  # noqa: E122
         ("privacy", _("Privacy and data"),
-         _("Souldigger doesn't collect anything about you: no usage statistics, no ads, no account with us. "
+         _("Digsikah doesn't collect anything about you: no usage statistics, no ads, no account with us. "
            "What leaves your computer is what Soulseek needs to work, or what you ask for."), privacy_sections),
         ("artists", _("Support the artists"),
          _("Sharing files is the heart of Soulseek, and we celebrate it. But artists make a living from music, and "
@@ -398,7 +398,7 @@ def get_topics():
             ("Ctrl+Space", _("Play or pause (if you have the small player on)")),
             ("Ctrl+Shift+A", _("Switch between away and online")),
             ("Ctrl+Shift+R", _("Rescan your shares now (it usually happens automatically)")),
-            ("Ctrl+Q", _("Quit Souldigger"))
+            ("Ctrl+Q", _("Quit Digsikah"))
         ])]),
         ("glossary", _("Glossary"), None, [(None, [
             (_("Bitrate"), _("Data per second of an audio file, in kbps.")),
@@ -406,7 +406,7 @@ def get_topics():
                           "download it.")),
             (_("Share"), _("The folders you let others download.")),
             (_("Queue"), _("The waiting list to download from someone.")),
-            (_("Wishes"), _("A record or a song you want. Souldigger keeps searching for it on its own and tells you "
+            (_("Wishes"), _("A record or a song you want. Digsikah keeps searching for it on its own and tells you "
                            "when someone has it as you asked.")),  # D-688: a record, not a text
             (_("Spectrogram"), _("A drawing of the frequencies of a sound. It helps spot fake FLACs.")),
             (_("Tags"), _("Data inside the file: artist, album, year…")),
@@ -426,7 +426,7 @@ def get_topics():
                             "follow.")),
             (_("Group"), _("A list of users you give access to together. The people in your groups also go ahead "
                            "in your upload queue.")),
-            (_("Add-on"), _("An extra part of Souldigger that you install with one click from Settings › Tools, "
+            (_("Add-on"), _("An extra part of Digsikah that you install with one click from Settings › Tools, "
                             "like FLAC Detective."))
         ])])
     ]
@@ -547,7 +547,7 @@ class HelpDialog:
             if topic_id == "soulseek":
                 # The guided tour goes inside the page, not in a bar at the top (U-20)
                 page.append(self._support_box(
-                    _("New to Souldigger?"), _("A short tour shows you where everything is, in two minutes."),
+                    _("New to Digsikah?"), _("A short tour shows you where everything is, in two minutes."),
                     _("Take the guided tour"), self.on_tour))
 
             for heading, items in sections:
@@ -618,15 +618,15 @@ class HelpDialog:
         boxes.append(self._support_box(
             _("Support Soulseek"),
             _("Soulseek is free and runs on donations. If you donate, you get “privileges” for a while: you go first "
-              "in everyone's queues. It's done on the official website, and Souldigger gets nothing from it."),
+              "in everyone's queues. It's done on the official website, and Digsikah gets nothing from it."),
             _("Open slsknet.org"),
             lambda *_args: core.users.request_check_privileges(should_open_url=True)))
 
         # D-264: only when there's a donation link
         if DONATION_URL:
             boxes.append(self._support_box(
-                _("Support Souldigger"),
-                _("Souldigger is free and open source. If it's useful to you, you can make a donation. It doesn't "
+                _("Support Digsikah"),
+                _("Digsikah is free and open source. If it's useful to you, you can make a donation. It doesn't "
                   "put you ahead in any queue: it's just a way of saying thank you."),
                 _("Open GitHub Sponsors"),
                 lambda *_args: open_uri(DONATION_URL)))

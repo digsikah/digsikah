@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2025 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -543,7 +543,7 @@ class UPnP(BaseImplementation):
             public_port=self.port,
             private_ip=self.local_ip_address,
             private_port=self.port,
-            mapping_description="Souldigger",
+            mapping_description="Digsikah",
             lease_duration=lease_duration
         )
 

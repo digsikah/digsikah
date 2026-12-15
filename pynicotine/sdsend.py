@@ -1,11 +1,11 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: «Send Them a Folder» (D-093, in the v1 by D-286).
+"""Digsikah: «Send Them a Folder» (D-093, in the v1 by D-286).
 
 Built on Nicotine+'s «Upload Folder To User»: you choose one of the folders you
 share and its files go to that person's queue. Locked files only go if they
-already have access. The other person decides: Souldigger only accepts files
+already have access. The other person decides: Digsikah only accepts files
 from the people in your groups (D-260); other programs have their own option.
 """
 
@@ -48,7 +48,7 @@ def get_folder_sizes(folder_path):
         files = core.shares.share_dbs.get(destination) or {}
 
         # A Database of the scan, not a dict: no items(). Only the paths are read, and the sizes of the
-        # ones inside (PC test of 45d9feb: selecting a folder closed Souldigger)
+        # ones inside (PC test of 45d9feb: selecting a folder closed Digsikah)
         for file_path in files:
             if not file_path.startswith(prefix):
                 continue

@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger (D-294, PC review R6): Snap Layouts on Windows 11.
+"""Digsikah (D-294, PC review R6): Snap Layouts on Windows 11.
 
 Our title bar is drawn by GTK, so Windows doesn't know where the maximize button is and doesn't
 show the Snap Layouts menu when you hover it. As Microsoft explains for apps with their own title

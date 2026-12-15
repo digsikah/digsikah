@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
 # SPDX-FileCopyrightText: 2013 SeeSchloss <see@seos.fr>
@@ -116,7 +116,7 @@ class UserBrowses(IconNotebook):
         ):
             events.connect(event_name, callback)
 
-    # Souldigger: top bar of the mockup (W-Navega) #
+    # Digsikah: top bar of the mockup (W-Navega) #
 
     def _sd_arrange_toolbar(self):
         """«[👤 vinil_bcn ◉] [Navega] [🕘]  12.480 files · 38 locked   Profile  Follow  Message | You downloaded
@@ -519,12 +519,12 @@ class UserBrowses(IconNotebook):
             entry.set_text(username)
             entry.set_position(-1)
 
-        # ◉ after the name: they use Souldigger
+        # ◉ after the name: they use Digsikah
         uses_souldigger = core.souldigger is not None and core.souldigger.uses_souldigger(username)
         entry.set_icon_from_icon_name(Gtk.EntryIconPosition.SECONDARY,
                                       "sd-logo-symbolic" if uses_souldigger else None)
         entry.set_icon_tooltip_text(Gtk.EntryIconPosition.SECONDARY,
-                                    _("Uses Souldigger") if uses_souldigger else None)
+                                    _("Uses Digsikah") if uses_souldigger else None)
 
         # «12.480 files · 38 locked»
         browsed_user = core.userbrowse.users.get(username)
@@ -838,7 +838,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.info_bar = InfoBar(parent=self.info_bar_container, button=self.retry_button)
         self.path_bar_container.get_hadjustment().connect("changed", self.on_path_bar_scroll)
 
-        # Souldigger: lists of the mockup (W-Navega), with Gtk.ColumnView
+        # Digsikah: lists of the mockup (W-Navega), with Gtk.ColumnView
         list_view_class = get_list_view_class()
         self.sd_layout = list_view_class is ColumnTreeView
         self.sd_hide_owned = False
@@ -962,7 +962,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 "length_data": {"data_type": GObject.TYPE_UINT},
                 "file_attributes_data": {"data_type": GObject.TYPE_PYOBJECT},
 
-                # Souldigger (D-379): a folder among the files: its icon, its whole path and its lock
+                # Digsikah (D-379): a folder among the files: its icon, its whole path and its lock
                 "sd_icon_data": {"data_type": GObject.TYPE_STRING},
                 "sd_folder_data": {"data_type": GObject.TYPE_STRING},
                 "sd_lock_data": {"data_type": GObject.TYPE_STRING}
@@ -1858,7 +1858,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.path_bar.append(button)  # pylint: disable=no-member
 
     def _get_folder_files(self, browsed_user, folder_path):
-        """Files of a folder. In Souldigger, a folder with locked and unlocked files arrives
+        """Files of a folder. In Digsikah, a folder with locked and unlocked files arrives
         as two (the locked ones in a «[locked]» sibling) and is shown as one."""
 
         files = browsed_user.public_folders.get(folder_path)
@@ -2505,7 +2505,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     # Callbacks (file_list_view) #
 
-    # Souldigger: file list of the mockup (W-Navega) #
+    # Digsikah: file list of the mockup (W-Navega) #
 
     def _get_sd_file_column_overrides(self):
         """Columns of the mockup: File, Size, Quality, Duration, and «↓ Download» on hover."""
@@ -2725,7 +2725,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         lock_popup_menu = PopupMenu(self.window.application)
         lock_popup_menu.add_items(
-            # Souldigger (D-010, D-020): the buddy level holds locked files, and the
+            # Digsikah (D-010, D-020): the buddy level holds locked files, and the
             # trusted level invisible files. Access is given per person or group.
             ("#" + _("_Everyone"), callback, PermissionLevel.PUBLIC),
             ("#" + _("_Locked"), callback, PermissionLevel.BUDDY),

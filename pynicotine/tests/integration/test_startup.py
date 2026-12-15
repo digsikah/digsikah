@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -96,4 +96,4 @@ class StartupTest(TestCase):
         self.assertIn(b" 0 ", output)
 
         output = subprocess.check_output([sys.executable, "-m", "pynicotine", "--version"], timeout=3)
-        self.assertIn(b"Souldigger", output)
+        self.assertIn(b"Digsikah", output)

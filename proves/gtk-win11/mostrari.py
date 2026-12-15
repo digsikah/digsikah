@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""PROVA: mostrari del tema de Souldigger fet amb GTK 4 de veritat.
+"""PROVA: mostrari del tema de Digsikah fet amb GTK 4 de veritat.
 
 Part 1: la «Fitxa d'estats dels components» (W-Components): 15 peces × 6 estats.
         Els estats es forcen amb set_state_flags(), que és el mateix que fa GTK quan
@@ -237,7 +237,7 @@ def part1(light):
                     margin_start=24, margin_end=24)
     outer.append(label("Fitxa d'estats dels components · GTK 4 de veritat", "sd-title"))
     outer.append(label("Les mateixes 15 peces i 6 estats que la fitxa de les maquetes, pintades pel tema "
-                       "de Souldigger (style_souldigger.css).", "sd-t2"))
+                       "de Digsikah (style_souldigger.css).", "sd-t2"))
 
     panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
     panel.add_css_class("panel")
@@ -414,7 +414,7 @@ def main():
     provider.props.prefers_color_scheme = Gtk.InterfaceColorScheme.LIGHT if light else Gtk.InterfaceColorScheme.DARK
     Gtk.StyleContext.add_provider_for_display(display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
-    window = Gtk.Window(title="Souldigger · mostrari", decorated=False)
+    window = Gtk.Window(title="Digsikah · mostrari", decorated=False)
     window.add_css_class("mostrari")
     window.set_child(part2(light, accent) if "--part2" in sys.argv else part1(light))
     window.present()

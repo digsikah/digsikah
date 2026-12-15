@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger (D-613): the Windows Music folder, to suggest it in the welcome wizard.
+"""Digsikah (D-613): the Windows Music folder, to suggest it in the welcome wizard.
 
 It is never shared by itself: the wizard shows a button «Add Music (N files)» that you press. It is
 only suggested if it has music on this disk. Files that OneDrive keeps only in the cloud don't count

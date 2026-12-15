@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2021-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -87,7 +87,7 @@ class UserInfo:
             except Exception:
                 picture = None
 
-            # Souldigger: «About Me», then the rules and sections this person may see (D-341)
+            # Digsikah: «About Me», then the rules and sections this person may see (D-341)
             from pynicotine.sdprofiletext import build_profile_text
             description = build_profile_text(requesting_username)
 
@@ -214,7 +214,7 @@ class UserInfo:
     def _user_info_response(self, msg: UserInfoResponse) -> None:
         core.send_message_to_network_thread(RemoveAllowedResponse(UserInfoResponse, msg.username))
 
-        # Souldigger (security review, D-619): a profile can be up to 448 MB. Before the screens see it, a text
+        # Digsikah (security review, D-619): a profile can be up to 448 MB. Before the screens see it, a text
         # that is too long is cut, and a picture that could hang or close the program is left out
         from pynicotine import sdsafety  # pylint: disable=import-outside-toplevel
 

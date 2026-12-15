@@ -1,13 +1,13 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the legal notices (D-573, D-575; documentacio/legal/1-llicencies.md).
+"""Digsikah: the legal notices (D-573, D-575; documentacio/legal/1-llicencies.md).
 
 The GPL (sections 0 and 5d) asks a program with windows to show «Appropriate Legal Notices»: the copyright,
 that there is no warranty, that it can be shared under the GPL, and how to read the license. Settings › About
-shows them, with the licenses of the work of other people that travels with Souldigger. The texts of the
+shows them, with the licenses of the work of other people that travels with Digsikah. The texts of the
 licenses are read from disk, so they can be read without Internet: from the «licenses» folder next to
-Souldigger.exe (setup.py puts them there), or from the repository when running from the source code.
+Digsikah.exe (setup.py puts them there), or from the repository when running from the source code.
 """
 
 import os
@@ -33,12 +33,12 @@ LICENSE_FILES = {
 
 
 def get_copyright_lines():
-    """The copyright of Souldigger and of the projects it comes from, as pynicotine/__init__.py says it."""
+    """The copyright of Digsikah and of the projects it comes from, as pynicotine/__init__.py says it."""
     return pynicotine.__copyright__.splitlines()
 
 
 def get_third_party():
-    """What other people made and Souldigger carries inside: (name, what it's for, license, copyright, URL)."""
+    """What other people made and Digsikah carries inside: (name, what it's for, license, copyright, URL)."""
 
     return [
         ("Fluent UI System Icons", _("Icons"), "MIT", "© 2020 Microsoft Corporation",
@@ -54,7 +54,7 @@ def get_third_party():
         # CC BY-SA 4.0 §3: creator, copyright, license, link, and that it was adapted. IP2Location asks for
         # the sentence «… uses the IP2Location LITE database for IP geolocation»
         ("IP2Location LITE",
-         _("Souldigger uses the IP2Location LITE database for IP geolocation: the country of each user. "
+         _("Digsikah uses the IP2Location LITE database for IP geolocation: the country of each user. "
            "Adapted to another format"),
          "CC-BY-SA-4.0", "© 2001–2025 Hexasoft Development Sdn. Bhd.", "https://lite.ip2location.com")
     ]

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Browse's lists (D-357): the people you browsed lately and your saved lists. One click opens their
@@ -136,7 +136,7 @@ class BrowseHome:
         content.append(_label(username))
 
         if core.souldigger is not None and core.souldigger.uses_souldigger(username):
-            mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Souldigger"))
+            mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"))
             add_css_class(mark, "sd-users-mark")
             content.append(mark)
 

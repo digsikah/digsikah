@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Keyboard and screen readers, the way Windows 11 does them (D-545).
@@ -115,7 +115,7 @@ class ReadingArea(Gtk.Box):
     couldn't be scrolled without a mouse. GTK only stops at a box when nothing inside it can have the
     focus, so it has its own way of moving the focus."""
 
-    __gtype_name__ = "SouldiggerReadingArea"
+    __gtype_name__ = "DigsikahReadingArea"
 
     def __init__(self, **kwargs):
         super().__init__(focusable=True, **kwargs)
@@ -209,7 +209,7 @@ def _on_realize(widget, *_args):
             widget.set_tab_behavior(Gtk.ListTabBehavior.ITEM)
 
     elif isinstance(widget, Gtk.Notebook):
-        # Pages without the row of tabs (Search, Users: Souldigger draws its own): the notebook itself
+        # Pages without the row of tabs (Search, Users: Digsikah draws its own): the notebook itself
         # got the focus, with nothing drawn
         _follow_tabs(widget)
         widget.connect("notify::show-tabs", _follow_tabs)

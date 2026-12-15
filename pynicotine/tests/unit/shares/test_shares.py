@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2025 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -156,7 +156,7 @@ class SharesTest(TestCase):
         )
 
     def test_share_downloads_by_default(self):
-        """Souldigger (D-085): the download folder is shared once, by default.
+        """Digsikah (D-085): the download folder is shared once, by default.
         If you take it out, it stays out; the switch puts it back."""
 
         transfers_config = config.sections["transfers"]

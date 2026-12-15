@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
 # SPDX-FileCopyrightText: 2016-2018 Mutnick <mutnick@techie.com>
@@ -114,7 +114,7 @@ class Downloads(Transfers):
         self.init_transfers(core.downloads.transfers.values())
         self.update_own_minimum_banner()
 
-    # Souldigger: the minimum of shared files also applies to you (W-Leecher, D-176, D-177) #
+    # Digsikah: the minimum of shared files also applies to you (W-Leecher, D-176, D-177) #
 
     def _create_own_minimum_banner(self):
 
@@ -378,7 +378,7 @@ class Downloads(Transfers):
                 _("You have %(days)s days left to share at least %(minimum)s files") % {
                     "days": days_left, "minimum": minimum})
             self.own_minimum_text.set_text(
-                _("You share %(num)s now. You can download anyway until %(date)s; after that, Souldigger asks you "
+                _("You share %(num)s now. You can download anyway until %(date)s; after that, Digsikah asks you "
                   "for the same minimum you ask of others.") % {"num": num_files, "date": end_date})
         else:
             self.own_minimum_banner.add_css_class("sd-blocked")
@@ -595,7 +595,7 @@ class Downloads(Transfers):
         OptionDialog(
             application=self.window.application,
             title=_("How do you want to open this song?"),
-            message=_("In the small player of Souldigger or in the program Windows uses for music. You can change "
+            message=_("In the small player of Digsikah or in the program Windows uses for music. You can change "
                       "it later in Settings › General › Player."),
             option_label=_("Remember my choice"),
             buttons=[
@@ -637,9 +637,9 @@ class Downloads(Transfers):
 
         MessageDialog(
             application=self.window.application,
-            title=_("Souldigger doesn't open programs"),
+            title=_("Digsikah doesn't open programs"),
             message=_("“%(file)s” is a program (.%(extension)s), not music. Programs shared on Soulseek can "
-                      "carry viruses, so Souldigger doesn't run them. If you trust it, open it from its "
+                      "carry viruses, so Digsikah doesn't run them. If you trust it, open it from its "
                       "folder.") % {"file": basename, "extension": sdsafety.get_extension(basename)},
             buttons=[("cancel", _("Close")), ("folder", _("Open folder"))],
             callback=on_response

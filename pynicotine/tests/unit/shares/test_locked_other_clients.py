@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger prototype: what does a user of another client (SoulseekQt,
+"""Digsikah prototype: what does a user of another client (SoulseekQt,
 Nicotine+) see and get when one big shared folder has some locked albums and
 some locked single files inside it?"""
 
@@ -371,3 +371,18 @@ class SouldiggerMarkerTest(TestCase):
 
         self.assertEqual(received.unknown, 0)
         self.assertFalse(is_souldigger_message(received))
+
+    def test_old_marker_still_recognised(self):
+        """D-701: the test versions called Souldigger send «SLDG»; Digsikah sends «DGSK»."""
+
+        from pynicotine.slskmessages import OLD_SOULDIGGER_MARKER
+        from pynicotine.slskmessages import SOULDIGGER_MARKER
+        from pynicotine.slskmessages import is_souldigger_message
+
+        self.assertEqual(SOULDIGGER_MARKER.to_bytes(4, "big"), b"DGSK")
+
+        sent = SharedFileListResponse(public_shares={}, permission_level=PermissionLevel.PUBLIC,
+                                      unknown=OLD_SOULDIGGER_MARKER)
+        received = SharedFileListResponse.unpack(MessageParser(memoryview(sent.pack())))
+
+        self.assertTrue(is_souldigger_message(received))

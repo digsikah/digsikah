@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2008-2012 quinox <quinox@users.sf.net>
 # SPDX-FileCopyrightText: 2007-2009 daelstorm <daelstorm@gmail.com>
@@ -404,7 +404,7 @@ class NetworkThread(Thread):
 
         MAX_SOCKETS = 512
 
-    # Souldigger (D-612): how many ports to try, from the chosen one, when it is in use
+    # Digsikah (D-612): how many ports to try, from the chosen one, when it is in use
     SD_PORT_ATTEMPTS = 20
     SD_PORT_IN_USE_ERRORS = {errno.EADDRINUSE, errno.EACCES, getattr(errno, "WSAEADDRINUSE", 10048),
                              getattr(errno, "WSAEACCES", 10013)}
@@ -574,7 +574,7 @@ class NetworkThread(Thread):
         ip_address = self._interface_address or self._find_local_ip_address()
         wanted_port = self._listen_port
 
-        # Souldigger (D-612): if another program (SoulseekQt, Nicotine+…) already uses the port, it used
+        # Digsikah (D-612): if another program (SoulseekQt, Nicotine+…) already uses the port, it used
         # to stay disconnected without saying why (only in the hidden log). Now it tries the next free
         # ports; UPnP opens the one it gets, and the strip at the top says what happened.
         bound_port = None
@@ -1411,7 +1411,7 @@ class NetworkThread(Thread):
 
                 # Soulseek client major version
                 # NS and SoulseekQt use 157, Soulseek.NET and slskd use 170
-                # 160 is reserved for Nicotine+, so Souldigger uses 177, the
+                # 160 is reserved for Nicotine+, so Digsikah uses 177, the
                 # number for experimental clients, until it gets its own (D-576)
                 major_version=177,
 
@@ -2101,7 +2101,7 @@ class NetworkThread(Thread):
         self._upload_limit_split = int(limit)
 
     def _get_upload_limit(self, conn) -> int:
-        """Bytes per second for this upload connection, 0 = no limit. Souldigger:
+        """Bytes per second for this upload connection, 0 = no limit. Digsikah:
         slowed users get their own lower limit."""
 
         limit = self._upload_limit_split

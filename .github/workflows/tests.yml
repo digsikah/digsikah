@@ -1,16 +1,16 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 name: Tests
-# Souldigger: only Windows, the system it is made for (Nicotine+ tested ~30 systems here)
+# Digsikah: only Windows, the system it is made for (Nicotine+ tested ~30 systems here)
 on: [push, pull_request]
 permissions: {}
 
 env:
   NICOTINE_NETWORK_TESTS: 1
 
-# Souldigger: a new push cancels the runs of the same branch still waiting or running
+# Digsikah: a new push cancels the runs of the same branch still waiting or running
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

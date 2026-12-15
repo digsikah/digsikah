@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger's own database (decision D-152).
+"""Digsikah's own database (decision D-152).
 
 One SQLite file, souldigger.db, in the data folder. It keeps the data that
 grows and that relates to each other: people, groups, locks per path,
@@ -394,7 +394,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
     def _check_open(self) -> sqlite3.Connection:
 
         if self._connection is None:
-            raise DatabaseError("The Souldigger database is not open")
+            raise DatabaseError("The Digsikah database is not open")
 
         return self._connection
 
@@ -408,7 +408,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
         if version > SCHEMA_VERSION:
             raise DatabaseError(
-                f"The database is from a newer version of Souldigger (schema {version}, "
+                f"The database is from a newer version of Digsikah (schema {version}, "
                 f"this version knows up to {SCHEMA_VERSION})")
 
         for new_version in range(version + 1, SCHEMA_VERSION + 1):
@@ -420,7 +420,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
                 connection.execute(f"PRAGMA user_version = {new_version:d}")
 
-            log.add_debug("Souldigger database upgraded to schema version %s", new_version)
+            log.add_debug("Digsikah database upgraded to schema version %s", new_version)
 
     @staticmethod
     def _split_statements(script: str) -> list[str]:
@@ -1403,13 +1403,13 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                 version = source.execute("PRAGMA user_version").fetchone()[0]
 
             except sqlite3.DatabaseError as error:
-                raise DatabaseError(f"This file is not a Souldigger backup: {error}") from error
+                raise DatabaseError(f"This file is not a Digsikah backup: {error}") from error
 
             if "people" not in tables or "path_rules" not in tables or version < 1:
-                raise DatabaseError("This file is not a Souldigger backup")
+                raise DatabaseError("This file is not a Digsikah backup")
 
             if version > SCHEMA_VERSION:
-                raise DatabaseError("This backup is from a newer version of Souldigger")
+                raise DatabaseError("This backup is from a newer version of Digsikah")
 
             with self._lock:
                 source.backup(self._check_open())
@@ -1421,7 +1421,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         self._migrate()
 
 
-class Souldigger:
+class Digsikah:
     """Core component: opens the database at start, closes it at quit, and
     does the hourly maintenance and the weekly backup."""
 
@@ -1459,9 +1459,10 @@ class Souldigger:
         ):
             events.connect(event_name, callback)
 
-    # Being found by other Souldigger users (D-172, D-173) #
+    # Being found by other Digsikah users (D-172, D-173) #
 
-    PUBLIC_INTEREST = "souldigger"
+    PUBLIC_INTEREST = "digsikah"
+    OLD_PUBLIC_INTEREST = "souldigger"  # D-701: the test versions added it; it goes away at login
 
     def _server_login(self, msg) -> None:
 
@@ -1470,6 +1471,10 @@ class Souldigger:
 
         if msg.success and config.sections["souldigger"]["public_interest"]:
             core.send_message_to_server(AddThingILike(self.PUBLIC_INTEREST))
+
+            if self.OLD_PUBLIC_INTEREST not in config.sections["interests"]["likes"]:
+                # Only those who had it on got the old one; unless the person also likes it on their own
+                core.send_message_to_server(RemoveThingILike(self.OLD_PUBLIC_INTEREST))
 
     # One list of people you follow #
 
@@ -1562,7 +1567,7 @@ class Souldigger:
         return person["last_seen_at"] if person is not None else None
 
     def set_public_interest(self, enabled: bool) -> None:
-        """The public interest «souldigger», to find other users of Souldigger. Off by
+        """The public interest «souldigger», to find other users of Digsikah. Off by
         default (D-173): by default there is only the hidden marker."""
 
         config.sections["souldigger"]["public_interest"] = enabled
@@ -1579,7 +1584,7 @@ class Souldigger:
             core.send_message_to_server(RemoveThingILike(self.PUBLIC_INTEREST))
 
     def user_seen_with_marker(self, username: str) -> None:
-        """Remember who uses Souldigger. The marker can be faked: it never gives
+        """Remember who uses Digsikah. The marker can be faked: it never gives
         access to anything (D-172)."""
 
         if self.db is not None and self.db.is_open:
@@ -1601,7 +1606,7 @@ class Souldigger:
 
     @staticmethod
     def get_default_backup_folder() -> str:
-        """Documents/Souldigger/Backups, or next to the data in the portable version."""
+        """Documents/Digsikah/Backups, or next to the data in the portable version."""
 
         if os.path.basename(os.path.dirname(config.data_folder_path)) == "portable":
             # Relative to the data folder, as the other folders, so moving the portable folder keeps it working
@@ -1613,7 +1618,7 @@ class Souldigger:
         if sys.platform not in {"win32", "darwin"}:
             documents_path = os.environ.get("XDG_DOCUMENTS_DIR", documents_path)
 
-        return os.path.join(documents_path, "Souldigger", _("Backups"))
+        return os.path.join(documents_path, "Digsikah", _("Backups"))
 
     def get_backup_folder(self) -> str:
         """The folder name is translated, so it's saved the first time: changing
@@ -1639,7 +1644,7 @@ class Souldigger:
             self.db.open()
 
         except (sqlite3.Error, DatabaseError, OSError) as error:
-            log.add(_("Cannot open the Souldigger database %(path)s: %(error)s"),
+            log.add(_("Cannot open the Digsikah database %(path)s: %(error)s"),
                     {"path": file_path, "error": error})
             self.db = None
             return
@@ -1720,7 +1725,7 @@ class Souldigger:
             removed = self.db.clean_up()
 
         except sqlite3.Error as error:
-            log.add_debug("Souldigger database cleaning failed: %s", error)
+            log.add_debug("Digsikah database cleaning failed: %s", error)
             removed = {}
 
         if removed.get("bans") and core.network_filter is not None:
@@ -1763,5 +1768,5 @@ class Souldigger:
             log.add(_("Cannot make a backup in %(path)s: %(error)s"), {"path": folder_path, "error": error})
             return None
 
-        log.add_debug("Souldigger backup saved to %s", file_path)
+        log.add_debug("Digsikah backup saved to %s", file_path)
         return file_path

@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger (D-612): the port Souldigger really listens on.
+"""Digsikah (D-612): the port Digsikah really listens on.
 
 If another program (SoulseekQt, Nicotine+…) already uses the chosen port, the network thread tries
 the next free ones (slskproto._bind_listen_port) and tells us with the «sd-listen-port» event, from

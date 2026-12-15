@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
 # SPDX-FileCopyrightText: 2016 Mutnick <muhing@yahoo.com>
@@ -57,7 +57,7 @@ class TransferStatus(StrEnum):
     CONNECTION_TIMEOUT = "Connection timeout"
     DOWNLOAD_FOLDER_ERROR = "Download folder error"
     LOCAL_FILE_ERROR = "Local file error"
-    NOT_ENOUGH_SHARED_FILES = "Not enough shared files"  # Souldigger (D-176)
+    NOT_ENOUGH_SHARED_FILES = "Not enough shared files"  # Digsikah (D-176)
 
 
 @dataclass(slots=True, eq=False)

@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: add-ons (D-366, D-367, D-399).
+"""Digsikah: add-ons (D-366, D-367, D-399).
 
 Only our own add-ons, checked and translated: none of the plugins of Nicotine+,
 and nothing made by others. The first one is FLAC Detective, the checker of fake
@@ -11,7 +11,7 @@ optional.
 An add-on is a .zip made by the same build as the program
 (build-aux/windows/addon.py), with:
 
-- addon.json: {"id": ..., "version": <Souldigger version>, "python": "3.12", "platform": "win32"}
+- addon.json: {"id": ..., "version": <Digsikah version>, "python": "3.12", "platform": "win32"}
 - site-packages/: the Python modules
 - bin/: the libraries (DLLs) they need
 
@@ -19,8 +19,8 @@ It's installed in <data folder>/addons/<id>/. When the program starts, the
 folders are added to sys.path and to the places where Windows looks for DLLs.
 
 Where it comes from (D-399): one click downloads it from the release of the same
-version of Souldigger on GitHub, because its compiled parts only work with that
-version. When Souldigger is updated, it's downloaded again on its own. It can
+version of Digsikah on GitHub, because its compiled parts only work with that
+version. When Digsikah is updated, it's downloaded again on its own. It can
 also be installed from a file (for tests, before there are releases).
 """
 
@@ -43,14 +43,14 @@ REPOSITORY = "kenjii91/nicotine-plus"
 MAX_DOWNLOAD_SIZE = 200 * 1024 * 1024
 MAX_UNCOMPRESSED_SIZE = 600 * 1024 * 1024
 
-# Security review (D-619): the build writes, beside Souldigger.exe, the SHA-256 of each add-on it makes
+# Security review (D-619): the build writes, beside Digsikah.exe, the SHA-256 of each add-on it makes
 # (build-aux/windows/addon.py). An add-on runs inside the program, so only the one made with this same
 # build is installed: one that was changed on the way, or a zip someone sent you in a chat, is refused
 HASHES_FILE_NAME = "addons.sha256.json"
 
 STATE_NOT_INSTALLED = "not_installed"
 STATE_INSTALLED = "installed"
-STATE_OUTDATED = "outdated"      # made for another version of Souldigger: it's downloaded again
+STATE_OUTDATED = "outdated"      # made for another version of Digsikah: it's downloaded again
 STATE_SYSTEM = "system"          # running from the source code, with the module installed in Python
 STATE_WORKING = "working"        # downloading or installing
 
@@ -80,7 +80,7 @@ class Addon:
 
 ADDONS = {
     "flac_detective": Addon("flac_detective", name="FLAC Detective", module="flac_detective",
-                            asset_name="Souldigger-FLAC-Detective-{version}-x86_64.zip")
+                            asset_name="Digsikah-FLAC-Detective-{version}-x86_64.zip")
 }
 
 
@@ -106,10 +106,10 @@ def _read_info(zip_file):
             info = json.loads(info_file.read().decode("utf-8"))
 
     except (KeyError, ValueError) as error:
-        raise AddonError(_("This file is not a Souldigger add-on")) from error
+        raise AddonError(_("This file is not a Digsikah add-on")) from error
 
     if not isinstance(info, dict) or info.get("id") not in ADDONS:
-        raise AddonError(_("This file is not a Souldigger add-on"))
+        raise AddonError(_("This file is not a Digsikah add-on"))
 
     return info
 
@@ -173,7 +173,7 @@ def _open_addon_zip(file_path, stack):
         if "addon.json" in inner_zip.namelist():
             return inner_zip, inner_hash
 
-    raise AddonError(_("This file is not a Souldigger add-on"))
+    raise AddonError(_("This file is not a Digsikah add-on"))
 
 
 class _Stack:
@@ -200,7 +200,7 @@ class Addons:
     def __init__(self, folder_path=None, hashes_folder_path=None):
 
         self.folder_path = folder_path or os.path.join(config.data_folder_path, "addons")
-        self.hashes_folder_path = hashes_folder_path   # None: beside Souldigger.exe (tests give another one)
+        self.hashes_folder_path = hashes_folder_path   # None: beside Digsikah.exe (tests give another one)
         self._working = set()
         self._activated = set()
         self._dll_directories = {}
@@ -274,8 +274,8 @@ class Addons:
                 self.activate(addon_id)
 
             if info.get("version") != pynicotine.__version__:
-                # Souldigger was updated: the add-on of the new version, on its own (D-399)
-                log.add(_("Souldigger was updated: downloading the add-on %s again"), ADDONS[addon_id].name)
+                # Digsikah was updated: the add-on of the new version, on its own (D-399)
+                log.add(_("Digsikah was updated: downloading the add-on %s again"), ADDONS[addon_id].name)
                 self.download(addon_id)
 
     def _clean_up(self):
@@ -348,14 +348,14 @@ class Addons:
 
             if expected_hash and file_hash != expected_hash:
                 log.add_debug("Add-on %s refused: SHA-256 %s, expected %s", (addon_id, file_hash, expected_hash))
-                raise AddonError(_("This add-on wasn't made with this version of Souldigger, or it was changed "
+                raise AddonError(_("This add-on wasn't made with this version of Digsikah, or it was changed "
                                    "on the way. Install it from Settings › Tools › Add-ons"))
 
             if info.get("platform") and info["platform"] != sys.platform:
                 raise AddonError(_("This add-on is for another system"))
 
             if info.get("python") != python_version():
-                raise AddonError(_("This add-on is for another version of Souldigger. Download the one for "
+                raise AddonError(_("This add-on is for another version of Digsikah. Download the one for "
                                    "version %s") % pynicotine.__version__)
 
             total_size = 0
@@ -364,14 +364,14 @@ class Addons:
                 total_size += member.file_size
 
                 if total_size > MAX_UNCOMPRESSED_SIZE or not _is_safe_member(member.filename):
-                    raise AddonError(_("This file is not a Souldigger add-on"))
+                    raise AddonError(_("This file is not a Digsikah add-on"))
 
             os.makedirs(encode_path(self.folder_path), exist_ok=True)
             new_path = tempfile.mkdtemp(prefix=f".{addon_id}-", dir=self.folder_path)
             zip_file.extractall(new_path)
 
         except (OSError, zipfile.BadZipFile) as error:
-            raise AddonError(_("This file is not a Souldigger add-on")) from error
+            raise AddonError(_("This file is not a Digsikah add-on")) from error
 
         finally:
             stack.close()
@@ -440,7 +440,7 @@ class Addons:
         events.emit("souldigger-addon-changed", addon_id)
 
         url = url or ADDONS[addon_id].get_download_url()
-        threading.Thread(target=self._download, args=(addon_id, url), name="SouldiggerAddonDownload",
+        threading.Thread(target=self._download, args=(addon_id, url), name="DigsikahAddonDownload",
                          daemon=True).start()
 
     def _download(self, addon_id, url):
@@ -453,7 +453,7 @@ class Addons:
         temp_path = None
 
         try:
-            with urlopen(Request(url, headers={"User-Agent": "Souldigger"}), timeout=30) as response:
+            with urlopen(Request(url, headers={"User-Agent": "Digsikah"}), timeout=30) as response:
                 with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as temp_file:
                     temp_path = temp_file.name
                     size = 0
@@ -467,13 +467,13 @@ class Addons:
                         size += len(chunk)
 
                         if size > MAX_DOWNLOAD_SIZE:
-                            raise AddonError(_("This file is not a Souldigger add-on"))
+                            raise AddonError(_("This file is not a Digsikah add-on"))
 
                         temp_file.write(chunk)
 
         except HTTPError as http_error:
             if http_error.code == 404:
-                error = _("There's no published version of Souldigger %s with this add-on yet. You can install it "
+                error = _("There's no published version of Digsikah %s with this add-on yet. You can install it "
                           "from a file") % pynicotine.__version__
             else:
                 error = _("We couldn't download it. Check your connection and try again later.")

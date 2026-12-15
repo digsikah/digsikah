@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Quick access from the tray (D-452), as PowerToys' Quick Access: a left click on the tray icon opens a small
@@ -73,7 +73,7 @@ class QuickAccess:
 
         header = Gtk.Box(spacing=8)
         logo = Gtk.Image(icon_name="sd-logo-symbolic")
-        title = Gtk.Label(label="Souldigger", xalign=0, hexpand=True)
+        title = Gtk.Label(label="Digsikah", xalign=0, hexpand=True)
         add_css_class(logo, "sd-logo")
         add_css_class(title, "sd-settings-row-title")
         header.append(logo)
@@ -97,7 +97,7 @@ class QuickAccess:
         for index, button in enumerate((self.away_button, self.pause_button, folder_button, settings_button)):
             grid.attach(button, index % 2, index // 2, 1, 1)
 
-        open_button = Gtk.Button(label=_("Show Souldigger"))
+        open_button = Gtk.Button(label=_("Show Digsikah"))
         add_css_class(open_button, "suggested-action")
         open_button.connect("clicked", self.on_open)
 

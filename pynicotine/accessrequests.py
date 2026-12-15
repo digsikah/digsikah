@@ -1,15 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: access requests for locked files (D-011, D-017, D-023 to D-025, D-031).
+"""Digsikah: access requests for locked files (D-011, D-017, D-023 to D-025, D-031).
 
 Any Soulseek client (SoulseekQt, Nicotine+, slskd...) can see locked files
 when browsing, and tries to download them like any other file. We deny the
 download, and treat the attempt itself as an access request, so it also works
-for people who don't use Souldigger. The person is told once a day by private
+for people who don't use Digsikah. The person is told once a day by private
 message, and again when access is given (D-222).
 
-Requests are kept in Souldigger's database (pynicotine/sddb.py).
+Requests are kept in Digsikah's database (pynicotine/sddb.py).
 """
 
 import time

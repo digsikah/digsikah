@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Souldigger, visits every section and writes, as JSON, where the big boxes of each one start and
+"""Starts Digsikah, visits every section and writes, as JSON, where the big boxes of each one start and
 end (D-373). Run by test_sd_layout.py; also useful by hand: python3 sd_layout_probe.py out.json [args]."""
 
 import json

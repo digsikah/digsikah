@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
 # SPDX-FileCopyrightText: 2008-2009 quinox <quinox@users.sf.net>
@@ -121,7 +121,7 @@ class TreeView:
         add_css_class(self.widget, "treeview-spacing")
 
         if GTK_API_VERSION >= 4:
-            # PROVA Souldigger: GTK no admet :has(), així que marquem el contenidor de la llista
+            # PROVA Digsikah: GTK no admet :has(), així que marquem el contenidor de la llista
             add_css_class(parent, "sd-list-card")
 
     def destroy(self):

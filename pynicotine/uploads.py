@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
 # SPDX-FileCopyrightText: 2016 Mutnick <muhing@yahoo.com>
@@ -164,7 +164,7 @@ class Uploads(Transfers):
 
     # Privileges #
 
-    # Souldigger: the queue has three levels (D-045): Soulseek's privileged users,
+    # Digsikah: the queue has three levels (D-045): Soulseek's privileged users,
     # then people in your groups, then the rest. «Com Soulseek»: only the first and
     # the last. Inside each level, by turns (D-046) or in order of arrival.
     LEVEL_PRIVILEGED = 0
@@ -258,7 +258,7 @@ class Uploads(Transfers):
         return bool(self.active_users or self.queued_users)
 
     def queue_limits_apply(self, username: str) -> bool:
-        """Souldigger (D-180): optionally, no queue limits for your groups."""
+        """Digsikah (D-180): optionally, no queue limits for your groups."""
         return not (config.sections["souldigger"]["groups_no_limits"] and self.is_in_my_groups(username))
 
     def is_queue_limit_reached(self, username: str):
@@ -526,7 +526,7 @@ class Uploads(Transfers):
             if reject_reason:
                 reject_message += f" ({reject_reason})"
 
-            # Souldigger: in the history of uploads (D-336)
+            # Digsikah: in the history of uploads (D-336)
             events.emit("souldigger-upload-refused", username, virtual_path, None, None, "banned", "banned")
             return False, reject_message, real_path, size
 
@@ -555,7 +555,7 @@ class Uploads(Transfers):
         # Do we actually share that file with the world?
         if not is_file_shared:
             if core.shares.file_is_locked(username, real_path):
-                # Souldigger: the file is locked for this user. Treat the download
+                # Digsikah: the file is locked for this user. Treat the download
                 # attempt as an access request, since any client can send it.
                 events.emit("locked-file-requested", username, virtual_path, real_path)
                 events.emit("souldigger-upload-refused", username, virtual_path, real_path, None, "denied", "locked")

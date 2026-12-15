@@ -27,7 +27,7 @@ class AnonymizeTest(TestCase):
         text = anonymize(
             "Connected as victor91\n"
             "Download stopped: laia_m closed the connection 83.45.12.9:2234 "
-            r"D:\Baixades\Souldigger\Stereolab - Dots\05 Cybele.flac"
+            r"D:\Baixades\Digsikah\Stereolab - Dots\05 Cybele.flac"
             "\nlaia_m again, and pere.k, C:\\Users\\Victor\\AppData\\x.db /home/victor/Música/a.mp3",
             own_username="victor91", usernames=["laia_m", "pere.k"], windows_username="Victor")
 
@@ -62,7 +62,7 @@ class AnonymizeTest(TestCase):
         report = build_report("Downloads stop", ["[2026-12-12 01:00:00] Connected as victor91"],
                               own_username="victor91")
         self.assertIn("Downloads stop", report)
-        self.assertIn("Souldigger ", report)
+        self.assertIn("Digsikah ", report)
         self.assertNotIn("victor91", report)
 
 

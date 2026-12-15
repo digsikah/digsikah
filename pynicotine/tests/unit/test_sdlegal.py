@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the legal notices stay where the GPL asks for them (D-573) and our files say who made them
+"""Digsikah: the legal notices stay where the GPL asks for them (D-573) and our files say who made them
 (D-574). From the legal audit, documentacio/legal/1-llicencies.md."""
 
 import ast
@@ -26,7 +26,7 @@ class LegalNoticesTest(TestCase):
 
         text = "\n".join(sdlegal.get_copyright_lines())
 
-        for holder in ("Souldigger Contributors", "Nicotine+ Contributors", "Nicotine Contributors",
+        for holder in ("Digsikah Contributors", "Nicotine+ Contributors", "Nicotine Contributors",
                        "PySoulSeek Contributors"):
             self.assertIn(holder, text)
 
@@ -64,7 +64,7 @@ class LegalNoticesTest(TestCase):
             self.assertTrue(url.startswith("https://"), name)
 
     def test_the_windows_build_carries_the_licenses(self):
-        """D-575: setup.py copies the license texts next to Souldigger.exe, with the names sdlegal looks for."""
+        """D-575: setup.py copies the license texts next to Digsikah.exe, with the names sdlegal looks for."""
 
         with open(os.path.join(BASE_PATH, "build-aux", "windows", "setup.py"), encoding="utf-8") as file_handle:
             source = file_handle.read()
@@ -83,7 +83,7 @@ class AttributionTest(TestCase):
             return "".join(file_handle.readline() for _line in range(8))
 
     def test_our_files_say_who_made_them(self):
-        """D-574: a file Souldigger created (sd*.py, sd-*.svg) is by «Souldigger Contributors»."""
+        """D-574: a file Digsikah created (sd*.py, sd-*.svg) is by «Digsikah Contributors»."""
 
         offending = []
 
@@ -100,13 +100,13 @@ class AttributionTest(TestCase):
                     # Fluent icons keep their own copyright
                     continue
 
-                if "Souldigger Contributors" not in header:
+                if "Digsikah Contributors" not in header:
                     offending.append(os.path.relpath(file_path, BASE_PATH))
 
         self.assertFalse(offending, offending)
 
     def test_files_we_changed_say_so(self):
-        """D-574, GPL 5a: a file of Nicotine+ that Souldigger changed carries a «Souldigger Contributors» line.
+        """D-574, GPL 5a: a file of Nicotine+ that Digsikah changed carries a «Digsikah Contributors» line.
         It needs the history of the repository; with a shallow copy (CI) it is skipped."""
 
         try:
@@ -130,7 +130,7 @@ class AttributionTest(TestCase):
             if "SPDX-FileCopyrightText" not in header and os.path.isfile(file_path + ".license"):
                 header = self._header(file_path + ".license")
 
-            if "Souldigger Contributors" not in header:
+            if "Digsikah Contributors" not in header:
                 offending.append(relative_path)
 
         self.assertFalse(offending, offending)
@@ -223,7 +223,7 @@ class SourceCodeLinkTest(TestCase):
         with tempfile.TemporaryDirectory() as folder_path:
             licenses_path = os.path.join(folder_path, "licenses")
             os.makedirs(licenses_path)
-            executable = os.path.join(folder_path, "Souldigger.exe")
+            executable = os.path.join(folder_path, "Digsikah.exe")
 
             with mock.patch.object(sys, "frozen", True, create=True), \
                     mock.patch.object(sys, "executable", executable):

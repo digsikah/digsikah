@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the bell, the activity center (D-150, mockup B-Win11)."""
+"""Digsikah: the bell, the activity center (D-150, mockup B-Win11)."""
 
 import time
 
@@ -402,7 +402,7 @@ class ActivityBell:
             from pynicotine.utils import open_uri
             url = data.get("url", "")
             return (
-                _("New version: %s") % bold("Souldigger " + data.get("version", "")),
+                _("New version: %s") % bold("Digsikah " + data.get("version", "")),
                 _("%s · open the download page") % when,
                 lambda: open_uri(url) if url.startswith("https://github.com/") else None
             )

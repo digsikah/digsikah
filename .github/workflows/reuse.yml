@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2025-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -6,7 +6,7 @@ name: REUSE Compliance
 on: [push, pull_request]
 permissions: {}
 
-# Souldigger: a new push cancels the runs of the same branch still waiting or running
+# Digsikah: a new push cancels the runs of the same branch still waiting or running
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

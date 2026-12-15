@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: places per person, small files, stuck uploads, full queues and
+"""Digsikah: places per person, small files, stuck uploads, full queues and
 «Frena les pujades» (D-049, D-050, D-178, D-179)."""
 
 import os

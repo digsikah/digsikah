@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2018 Mutnick <mutnick@techie.com>
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
@@ -94,8 +94,8 @@ class SdAlbumGroup:
 
 
 def _shows_locked_results():
-    """Souldigger always shows locked results, with «Request access» (W-Cerca, D-484). There's no option for it in
-    Souldigger's settings, so a value left in the config (False is Nicotine+'s default) mustn't hide them (PC test
+    """Digsikah always shows locked results, with «Request access» (W-Cerca, D-484). There's no option for it in
+    Digsikah's settings, so a value left in the config (False is Nicotine+'s default) mustn't hide them (PC test
     of 6f7a125: Víctor never saw a locked result)."""
     return SOULDIGGER_THEME_ENABLED or config.sections["searches"]["private_search_results"]
 
@@ -162,7 +162,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.file_properties = None
 
         if get_list_view_class() is ColumnTreeView:
-            # Souldigger: searches as chips, as in the mockup
+            # Digsikah: searches as chips, as in the mockup
             add_css_class(self.widget, "sd-search-tabs")
 
             # W-Cerca: «Filters 2» between the field and «Search». Each search has its own filters,
@@ -191,7 +191,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.sd_num_found_wishes = 0
 
         if get_list_view_class() is ColumnTreeView:
-            # Souldigger: «Wishes», a fixed tab before the searches (D-068)
+            # Digsikah: «Wishes», a fixed tab before the searches (D-068)
             from pynicotine.gtkgui.wishes import WishesPage
 
             self.wishes_page = WishesPage(self)
@@ -200,7 +200,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.tab_labels[self.wishes_page.container].set_close_button_visibility(False)
             self.wishes_page.content.set_visible(True)
 
-            # Souldigger: «Discover» is in Users now, next to the users you follow (D-491)
+            # Digsikah: «Discover» is in Users now, next to the users you follow (D-491)
 
             # The old «Wishlist» button: «Searches | Wishes» replaces it
             self.window.search_end.get_first_child().set_visible(False)
@@ -1004,7 +1004,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                 return
 
             if self.wishes_page is not None:
-                # Souldigger: wish results go to «Wishes», not to a tab of their own (D-068)
+                # Digsikah: wish results go to «Wishes», not to a tab of their own (D-068)
                 return
 
             search_term = search_item.term
@@ -1204,7 +1204,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         list_view_class = get_list_view_class()
 
-        # Souldigger: one row per user and folder, as in the mockup
+        # Digsikah: one row per user and folder, as in the mockup
         self.sd_albums = list_view_class is ColumnTreeView
 
         self.tree_view = list_view_class(
@@ -1516,7 +1516,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def _create_filter_chips(self):
         """One-click filters of the mockup (D-060). Most fill in the result filters
-        of Nicotine+; «FLAC 24 bits» and «Hide What I Have» are Souldigger's own."""
+        of Nicotine+; «FLAC 24 bits» and «Hide What I Have» are Digsikah's own."""
 
         self.sd_chips_box = chips_box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
         add_css_class(chips_box, "sd-filter-chips")
@@ -1748,7 +1748,7 @@ class Search:  # pylint: disable=too-many-public-methods
             "quality": {"column_type": "text", "position": 2, "width": 170, "use_markup": True,
                         "text_callback": self.get_quality_text, "sensitive_column": None,
                         "header_info": _("What the other person's program says about the file. A FLAC can be an MP3 "
-                                         "in disguise: when the download finishes, Souldigger can check it and mark "
+                                         "in disguise: when the download finishes, Digsikah can check it and mark "
                                          "it “FLAC checked” or “Suspicious FLAC”.")},
             "speed": {"column_type": "text", "title": _("Queue · Speed"), "position": 3, "width": 170,
                       "use_markup": True, "text_callback": self.get_queue_speed_text, "sensitive_column": None},
@@ -1797,7 +1797,7 @@ class Search:  # pylint: disable=too-many-public-methods
         folder_path = file_data.path if file_data is not None else ""
 
         if folder_path.startswith("@@"):
-            # Nicotine+ and Souldigger send «@@shareid\folder»: the id means nothing to people (PC test)
+            # Nicotine+ and Digsikah send «@@shareid\folder»: the id means nothing to people (PC test)
             folder_path = folder_path.partition("\\")[2]
 
         country_code = (tree_view.get_row_value(row, "country") or "").rpartition("-")[2].upper()
@@ -2458,7 +2458,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 if row[0] == username and row[18].path.rpartition("\\")[0] == folder_path and self.check_filter(row)]
 
         # Their own ids, below zero: the ids of this batch of results are counted out beforehand
-        # (add_result_list), and taking more from them made two rows share an id, which closed Souldigger
+        # (add_result_list), and taking more from them made two rows share an id, which closed Digsikah
         # (PC, 14-12). Added last to first, as add_result_list does, so the tracks keep their order.
         batch_row_id = self.row_id
         self.row_id = self.sd_moved_row_id
@@ -2863,7 +2863,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 row[5] = ""  # Folder not visible for file row if "group by folder" is enabled
 
                 if not self.sd_albums:
-                    # Souldigger keeps the lock on each file too, after its name (D-412)
+                    # Digsikah keeps the lock on each file too, after its name (D-412)
                     row[4] = ""
 
                 user_folder_iterator, user_folder_child_iterators = self.folders[user_folder_path]
@@ -3358,7 +3358,7 @@ class Search:  # pylint: disable=too-many-public-methods
         if not self.selected_users:
             return
 
-        # Multiple users, create submenus for some of them. In Souldigger, one person too: the file's
+        # Multiple users, create submenus for some of them. In Digsikah, one person too: the file's
         # actions above, and the person's in «name ›» (Víctor, 12-12, on D-332)
         if len(self.selected_users) > 1 or SOULDIGGER_THEME_ENABLED:
             for username in islice(self.selected_users, 20):
@@ -3846,7 +3846,7 @@ class Search:  # pylint: disable=too-many-public-methods
         mode = state.get_string()
 
         if self.sd_albums:
-            # Souldigger always groups by user and folder; the grouping menu is hidden
+            # Digsikah always groups by user and folder; the grouping menu is hidden
             mode = "folder_grouping"
             self.grouping_button.set_visible(False)
 

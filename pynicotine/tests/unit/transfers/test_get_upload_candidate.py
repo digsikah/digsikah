@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2022-2025 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -37,7 +37,7 @@ class GetUploadCandidateTest(TestCase):
         core.uploads.transfers.clear()
 
         # These cases are about one file per person at a time, as in Nicotine+.
-        # Souldigger's default of 2 (D-050) is tested in test_queue_levels.
+        # Digsikah's default of 2 (D-050) is tested in test_queue_levels.
         config.sections["souldigger"]["upload_slots_per_user"] = 1
 
     def tearDown(self):

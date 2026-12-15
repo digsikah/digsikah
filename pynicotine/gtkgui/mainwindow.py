@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
 # SPDX-FileCopyrightText: 2016-2018 Mutnick <mutnick@techie.com>
@@ -334,7 +334,7 @@ class MainWindow(Window):
         self.connect_tab_signals()
 
         if GTK_API_VERSION >= 4 and SOULDIGGER_THEME_ENABLED:
-            # Souldigger: title bar, top tabs and toolbars as in the mockup (fase 4)
+            # Digsikah: title bar, top tabs and toolbars as in the mockup (fase 4)
             from pynicotine.gtkgui.sdchrome import SouldiggerChrome
 
             if self.current_page_id:
@@ -492,7 +492,7 @@ class MainWindow(Window):
             else:
                 notification_text = _("Private Message from %(user)s") % {"user": username}
 
-            # Souldigger (D-314): the taskbar icon flashes for private messages, unless it never should
+            # Digsikah (D-314): the taskbar icon flashes for private messages, unless it never should
             self.set_urgency_hint(config.sections["souldigger"].get("taskbar_flash", "mentions") != "never")
 
         elif self.chatrooms.highlighted_rooms:
@@ -515,7 +515,7 @@ class MainWindow(Window):
                     "room": room_name
                 }
 
-            # Souldigger (D-314): in a busy room the icon flashed all the time. Only when someone writes
+            # Digsikah (D-314): in a busy room the icon flashed all the time. Only when someone writes
             # your name, unless you chose otherwise
             flash = config.sections["souldigger"].get("taskbar_flash", "mentions")
             self.set_urgency_hint(flash == "all" or (flash == "mentions" and mention_type == MentionType.SELF))
@@ -636,7 +636,7 @@ class MainWindow(Window):
     # Primary Menus #
 
     def set_up_menu(self):
-        # Souldigger: no hamburger menu of Nicotine+; the title bar is SouldiggerChrome's (D-532)
+        # Digsikah: no hamburger menu of Nicotine+; the title bar is SouldiggerChrome's (D-532)
         return
 
     def on_menu(self, *_args):
@@ -763,7 +763,7 @@ class MainWindow(Window):
     def set_use_header_bar(self, enabled):
 
         if self.sd_chrome is not None:
-            # Souldigger always has its own title bar
+            # Digsikah always has its own title bar
             return
 
         if enabled == (not self.widget.get_show_menubar()):
@@ -865,7 +865,7 @@ class MainWindow(Window):
 
             tab_label = self.notebook.get_tab_label(tab.page)
             tab_label.set_start_icon_name(tab_icon_name)
-            # Souldigger (D-324): the order is changed in Settings › Appearance, not by dragging
+            # Digsikah (D-324): the order is changed in Settings › Appearance, not by dragging
             self.notebook.set_tab_reorderable(tab.page, not SOULDIGGER_THEME_ENABLED)
             self.set_tab_expand(tab.page)
 
@@ -938,7 +938,7 @@ class MainWindow(Window):
         current_page_num = notebook.get_current_page_num()
 
         if self.sd_chrome is not None:
-            # Souldigger (U-5, D-418): only the tabs you can see (the searches, not «Wishes» or «Discover»),
+            # Digsikah (U-5, D-418): only the tabs you can see (the searches, not «Wishes» or «Discover»),
             # and from the last one back to the first, as in a web browser
             shown_pages = []
 
@@ -979,7 +979,7 @@ class MainWindow(Window):
         """Alt+1-9 or Ctrl+1-9 - change main tab."""
 
         if self.sd_chrome is not None:
-            # Souldigger (D-298): Ctrl+1…6 are the 6 tabs of the mockup, not Nicotine+'s views
+            # Digsikah (D-298): Ctrl+1…6 are the 6 tabs of the mockup, not Nicotine+'s views
             return self.sd_chrome.select_group_num(tab_num)
 
         visible_pages = []
@@ -1065,7 +1065,7 @@ class MainWindow(Window):
         start_page = config.sections["souldigger"].get("start_page", "last")
 
         if start_page != "last":
-            # Souldigger: the start screen chosen in Settings › General (the Chat on the side seen last, D-317)
+            # Digsikah: the start screen chosen in Settings › General (the Chat on the side seen last, D-317)
             start_pages = {"search": "search", "transfers": "downloads", "downloads": "downloads",
                            "browse": "userbrowse", "users": "userbrowse", "myshares": "myshares",
                            "chat": config.sections["souldigger"].get("chat_side") or "private"}
@@ -1476,7 +1476,7 @@ class MainWindow(Window):
         self.scan_progress_button.set_tooltip_text(_("Retry"))
 
         if self.sd_chrome is not None:
-            # Souldigger (U-9): one state, told in one place. The status bar says it and takes you to Shared
+            # Digsikah (U-9): one state, told in one place. The status bar says it and takes you to Shared
             # folders, where the dot turns red with the reason and «Try again»
             self.scan_progress_label.set_label(_("Shares not updated"))
             self.scan_progress_container.set_tooltip_text(_("Click to see why, in Shared folders"))

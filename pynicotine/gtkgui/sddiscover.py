@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: «Discover», a view of Users › Your users (W-Descobreix, D-069, D-344, D-349, D-491).
+"""Digsikah: «Discover», a view of Users › Your users (W-Descobreix, D-069, D-344, D-349, D-491).
 
 People with similar tastes come from two places:
 - Soulseek's «Likes» list: the server's similar users, for everyone.
@@ -870,7 +870,7 @@ class DiscoverPage:
             top.append(name)
 
             if username in core.users.souldigger_users:
-                top.append(Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Souldigger")))
+                top.append(Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah")))
 
             top.append(Gtk.Box(hexpand=True))
             comparison = self.comparisons.get(username)

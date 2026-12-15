@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -56,7 +56,7 @@ class Users:
     USERNAME_MAX_LENGTH = 30
 
     def check_souldigger_marker(self, username: str, msg) -> None:
-        """Souldigger prototype: remember users whose responses carry the Souldigger
+        """Digsikah prototype: remember users whose responses carry the Digsikah
         marker. Only for convenience features, never for access, since it can be faked."""
 
         from pynicotine.slskmessages import is_souldigger_message
@@ -65,7 +65,7 @@ class Users:
             return
 
         self.souldigger_users.add(username)
-        log.add_debug("%s uses Souldigger", username)
+        log.add_debug("%s uses Digsikah", username)
 
         if core.souldigger is not None:
             core.souldigger.user_seen_with_marker(username)
@@ -84,7 +84,7 @@ class Users:
         self.addresses: dict[str, Address] = {}
         self.countries = {}
         self.statuses = {}
-        self.souldigger_users = set()  # Souldigger prototype: users seen with the Souldigger marker
+        self.souldigger_users = set()  # Digsikah prototype: users seen with the Digsikah marker
         self.watched = {}
         self.privileged = set()
         self._ip_requested = {}

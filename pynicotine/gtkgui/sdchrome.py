@@ -1,9 +1,9 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the frame of the main window, as in the mockup (B-Win11, fase 4).
+"""Digsikah: the frame of the main window, as in the mockup (B-Win11, fase 4).
 
-- Title bar: logo, «Souldigger», «BETA» and the window buttons.
+- Title bar: logo, «Digsikah», «BETA» and the window buttons.
 - A row of top tabs that group Nicotine+'s pages (D-154):
   Search · Transfers (Downloads + Uploads) · Chat (Private + Rooms) · Browse ·
   Users (Following + Profiles) · My Shares. Interests is Discover, which is for v2.
@@ -251,7 +251,7 @@ class SouldiggerChrome:
 
         if show_port_note:
             self.offline_label.set_text(
-                _("Another program (such as SoulseekQt or Nicotine+) is using port %(port)s, so Souldigger "
+                _("Another program (such as SoulseekQt or Nicotine+) is using port %(port)s, so Digsikah "
                   "connected through port %(new_port)s.") % {"port": port_problem[1], "new_port": port_problem[2]})
 
         elif connecting:
@@ -322,7 +322,7 @@ class SouldiggerChrome:
         brand = Gtk.Box(spacing=12, valign=Gtk.Align.CENTER)
         logo = Gtk.Image(icon_name="sd-logo-symbolic")
         add_css_class(logo, "sd-logo")
-        name_label = Gtk.Label(label="Souldigger")
+        name_label = Gtk.Label(label="Digsikah")
         add_css_class(name_label, "sd-brand")
         beta_label = Gtk.Label(label="BETA", valign=Gtk.Align.CENTER)
         add_css_class(beta_label, "sd-beta")

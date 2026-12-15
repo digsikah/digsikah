@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: Chat in three columns, as in the mockup W-Xat (D-295).
+"""Digsikah: Chat in three columns, as in the mockup W-Xat (D-295).
 
 Left: one list with the rooms and the private conversations, a field to find or open
 either, every room of the server below yours (D-356) and «New Private Room». Middle and right: the room or conversation
@@ -698,7 +698,7 @@ class ChatSidebar:
 
     def on_toggle_room_pin_action(self, _action, parameter):
         """D-668: a pinned room stays on top of the list of rooms, and you're in it again when you open
-        Souldigger, even if you left it."""
+        Digsikah, even if you left it."""
 
         room_name = parameter.get_string()
         pinned_rooms = config.sections["souldigger"]["pinned_rooms"]

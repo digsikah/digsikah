@@ -1,17 +1,17 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__ import annotations
 
-# Souldigger: its own name, identity and data folder, so that it can live next to
+# Digsikah: its own name, identity and data folder, so that it can live next to
 # Nicotine+ on the same computer (D-241, D-272)
-__application_name__ = "Souldigger"
-__application_id__ = "org.souldigger.Souldigger"
+__application_name__ = "Digsikah"
+__application_id__ = "org.digsikah.Digsikah"
 __version__ = "0.1.0b1"
-__nicotine_version__ = "3.4.0.dev2"  # The Nicotine+ version Souldigger comes from
-__author__ = "Souldigger Contributors"
-__copyright__ = """© 2026 Souldigger Contributors
+__nicotine_version__ = "3.4.0.dev2"  # The Nicotine+ version Digsikah comes from
+__author__ = "Digsikah Contributors"
+__copyright__ = """© 2026 Digsikah Contributors
 © 2004–2026 Nicotine+ Contributors
 © 2003–2004 Nicotine Contributors
 © 2001–2003 PySoulSeek Contributors"""
@@ -212,7 +212,7 @@ def run():
         exit_code = application.run(gui_argv, hidden, ci_mode, isolated_mode, multi_instance)
 
         if exit_code is not None:
-            # Souldigger (D-389): «Restart Now», once everything is saved and the window is gone
+            # Digsikah (D-389): «Restart Now», once everything is saved and the window is gone
             from pynicotine import sdrestart
             sdrestart.relaunch()
             return exit_code

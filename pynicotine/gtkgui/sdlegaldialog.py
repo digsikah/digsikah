@@ -1,10 +1,10 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the license and the licenses of others, inside the program (D-267, D-573).
+"""Digsikah: the license and the licenses of others, inside the program (D-267, D-573).
 
 «Read the license» shows the GPL without Internet. «Third-party licenses» lists the work of other people that
-travels with Souldigger, each with its license, and the full list of the libraries of the Windows version."""
+travels with Digsikah, each with its license, and the full list of the libraries of the Windows version."""
 
 from gi.repository import Gtk
 
@@ -68,14 +68,14 @@ class LicenseTextDialog(Dialog):
 
 
 class ThirdPartyDialog(Dialog):
-    """Each piece of work by others that Souldigger carries, and the list of the Windows libraries."""
+    """Each piece of work by others that Digsikah carries, and the list of the Windows libraries."""
 
     def __init__(self, application):
 
         self.application_ref = application
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_bottom=16,
                       margin_start=24, margin_end=24)
-        box.append(_label(_("Souldigger carries work made by other people, each under its own free license. "
+        box.append(_label(_("Digsikah carries work made by other people, each under its own free license. "
                             "Thank you to all of them."), "dim-label"))
 
         for name, purpose, license_id, copyright_text, url in sdlegal.get_third_party():
@@ -87,7 +87,7 @@ class ThirdPartyDialog(Dialog):
         card.append(_label(_("Libraries of the Windows version"), "sd-wizard-field-title"))
         card.append(_label(_("GTK, libadwaita, GLib, Pango and PyGObject (LGPL 2.1 or later), Python (PSF), and "
                              "others. The full list, with each version, its license and where to get its source "
-                             "code, is in the “licenses” folder next to Souldigger."), "dim-label"))
+                             "code, is in the “licenses” folder next to Digsikah."), "dim-label"))
 
         if notices_path is not None:
             open_button = Gtk.Button(label=_("Open the list"), halign=Gtk.Align.START)

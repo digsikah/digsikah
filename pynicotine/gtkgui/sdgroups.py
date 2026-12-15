@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the groups of «Who Has Access» (D-331).
+"""Digsikah: the groups of «Who Has Access» (D-331).
 
 Groups are only for locks (D-012) and for who can send you files without asking
 (D-260), so they live next to the locks: Shared Folders › Who Has Access › Groups.

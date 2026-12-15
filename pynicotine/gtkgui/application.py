@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -333,11 +333,11 @@ class Application:
                            target=None):
 
         if target and not action:
-            # Souldigger (D-388): every notification takes you somewhere when clicked
+            # Digsikah (D-388): every notification takes you somewhere when clicked
             action, action_target = "app.sd-notification-activated", target
 
         if config.sections["notifications"].get("sd_dnd"):
-            # Souldigger: «Do Not Disturb», it waits in the bell (W-Avisos)
+            # Digsikah: «Do Not Disturb», it waits in the bell (W-Avisos)
             return
 
         if title is None:
@@ -480,7 +480,7 @@ class Application:
 
         OptionDialog(
             application=self,
-            title=_("Quit Souldigger"),
+            title=_("Quit Digsikah"),
             message=message,
             buttons=buttons,
             option_label=option_label,
@@ -628,7 +628,7 @@ class Application:
         self.start_tour()
 
     def on_sd_my_profile(self, *_args):
-        """Souldigger: your own profile, history and statistics (D-336)."""
+        """Digsikah: your own profile, history and statistics (D-336)."""
 
         users_view = getattr(self.window, "sd_users", None)
 
@@ -636,7 +636,7 @@ class Application:
             users_view.show_own_profile()
 
     def start_tour(self):
-        """Souldigger: the guided tour of 8 stops (D-192, D-286)."""
+        """Digsikah: the guided tour of 8 stops (D-192, D-286)."""
 
         chrome = getattr(self.window, "sd_chrome", None)
 
@@ -650,7 +650,7 @@ class Application:
         self.sd_tour.start()
 
     def show_help(self, topic_id=None):
-        """Souldigger: the basic help, F1 (D-153)."""
+        """Digsikah: the basic help, F1 (D-153)."""
 
         if self.sd_help is None:
             from pynicotine.gtkgui.sdhelp import HelpDialog
@@ -664,19 +664,19 @@ class Application:
         self.sd_help.present()
 
     def show_report_error(self, extra=None):
-        """Souldigger: «Report an Error» (D-273)."""
+        """Digsikah: «Report an Error» (D-273)."""
 
         from pynicotine.gtkgui.sddata import ReportErrorDialog
         ReportErrorDialog(self, extra=extra).present()
 
     def show_import(self, done_callback=None):
-        """Souldigger: «Bring Your Data» from Nicotine+ or SoulseekQt (W-Importa)."""
+        """Digsikah: «Bring Your Data» from Nicotine+ or SoulseekQt (W-Importa)."""
 
         from pynicotine.gtkgui.sdimportdialog import ImportDialog
         ImportDialog(self, done_callback=done_callback).present()
 
     def show_delete_data(self):
-        """Souldigger: «Delete My Data» (D-271)."""
+        """Digsikah: «Delete My Data» (D-271)."""
 
         from pynicotine.gtkgui.sddata import DeleteDataDialog
         DeleteDataDialog(self).present()
@@ -745,7 +745,7 @@ class Application:
         self._open_notification_target(target_variant.get_string())
 
     def _open_notification_target(self, target):
-        """Souldigger (D-388): the place each kind of notification leads to."""
+        """Digsikah (D-388): the place each kind of notification leads to."""
 
         place, argument = parse_target(target)
         window = self.window
@@ -940,7 +940,7 @@ class Application:
         loop, error = data
 
         if response_id == "sd_report":
-            # Souldigger (D-273): the same dialog as «Report an Error», with the error in it
+            # Digsikah (D-273): the same dialog as «Report an Error», with the error in it
             from pynicotine.gtkgui.sddata import ReportErrorDialog
 
             report_dialog = ReportErrorDialog(self, extra=error)
@@ -967,12 +967,12 @@ class Application:
         if SOULDIGGER_THEME_ENABLED:
             OptionDialog(
                 application=self,
-                title=_("Souldigger has to close"),
-                message=_("Something went wrong and Souldigger needs to close. If you tell us about it, we can fix "
+                title=_("Digsikah has to close"),
+                message=_("Something went wrong and Digsikah needs to close. If you tell us about it, we can fix "
                           "it: “Report the Error” shows you exactly what would be sent."),
                 long_message=error,
                 buttons=[
-                    ("quit", _("_Close Souldigger")),
+                    ("quit", _("_Close Digsikah")),
                     ("sd_report", _("_Report the error…"))
                 ],
                 callback=self._show_critical_error_dialog_response,
@@ -983,11 +983,11 @@ class Application:
         OptionDialog(
             application=self,
             title=_("Critical Error"),
-            message=_("Souldigger has encountered a critical error and needs to exit. "
+            message=_("Digsikah has encountered a critical error and needs to exit. "
                       "Please copy the following message and include it in a bug report:"),
             long_message=error,
             buttons=[
-                ("quit", _("_Quit Souldigger")),
+                ("quit", _("_Quit Digsikah")),
                 ("copy_report_bug", _("_Copy & Report Bug"))
             ],
             callback=self._show_critical_error_dialog_response,

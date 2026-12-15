@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2025 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -325,7 +325,7 @@ class MessageEntry:
 
     def set_completion_popup_enabled(self, enabled, min_length):
 
-        # Souldigger: always, but only for «@name» and «/command» (D-107, D-184)
+        # Digsikah: always, but only for «@name» and «/command» (D-107, D-184)
         enabled = enabled or self.combobox.sd_prefix_only
         self.enable_completion_popup = enabled
         self.min_completion_key_length = min_length

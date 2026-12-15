@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: privacy and data (D-269, D-271 to D-273, D-280).
+"""Digsikah: privacy and data (D-269, D-271 to D-273, D-280).
 
 * The log for errors: what the program does (never chats, messages or
   searches), one file per day, kept 7 days, only on this computer.
@@ -9,7 +9,7 @@
   sees it. Nothing is sent by itself.
 * «Delete My Data»: what can be deleted, where it is and how much it takes.
   Your music is never touched.
-* New versions: asks Souldigger's GitHub releases, not Nicotine+'s PyPI.
+* New versions: asks Digsikah's GitHub releases, not Nicotine+'s PyPI.
 """
 
 import atexit
@@ -165,7 +165,7 @@ def get_system_line():
     gtk_version = f"GTK {gtk.get_major_version()}.{gtk.get_minor_version()}" if gtk is not None else "GTK ?"
 
     system = f"{platform.system()} {platform.release()}"
-    return f"Souldigger {SOULDIGGER_VERSION} · {system} · Python {sys.version.split()[0]} · {gtk_version}"
+    return f"Digsikah {SOULDIGGER_VERSION} · {system} · Python {sys.version.split()[0]} · {gtk_version}"
 
 
 def build_report(description, log_lines=None, own_username=None, usernames=(), extra=None, rooms=()):
@@ -481,7 +481,7 @@ class UpdateChecker:
             return
 
         self.last_check = time.time()
-        self._thread = Thread(target=self._check, args=(force,), name="SouldiggerUpdateChecker", daemon=True)
+        self._thread = Thread(target=self._check, args=(force,), name="DigsikahUpdateChecker", daemon=True)
         self._thread.start()
 
     def _check(self, force):
@@ -492,7 +492,7 @@ class UpdateChecker:
 
         try:
             request = Request(RELEASES_API_URL, headers={"Accept": "application/vnd.github+json",
-                                                         "User-Agent": "Souldigger"})
+                                                         "User-Agent": "Digsikah"})
 
             with urlopen(request, timeout=10) as response:
                 releases = json.loads(response.read().decode("utf-8", "replace"))
@@ -559,5 +559,5 @@ class Privacy:
 
         if is_kind_enabled("version") and not is_do_not_disturb() and core.notifications is not None:
             core.notifications.show_notification(
-                _("Souldigger %s is out. It doesn't install on its own.") % tag_name, title=_("New version"),
+                _("Digsikah %s is out. It doesn't install on its own.") % tag_name, title=_("New version"),
                 target=make_target("url", url))

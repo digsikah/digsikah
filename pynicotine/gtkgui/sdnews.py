@@ -1,11 +1,11 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""What's new after an update (D-448), as PowerToys: once, the first time Souldigger opens after an update, a
+"""What's new after an update (D-448), as PowerToys: once, the first time Digsikah opens after an update, a
 short page with what changed. It can be turned off (Settings › General › Updates) and opened again from
 Settings › About.
 
-Each entry has a number. Souldigger remembers the last one you've seen; a new install has seen them all."""
+Each entry has a number. Digsikah remembers the last one you've seen; a new install has seen them all."""
 
 from gi.repository import Gtk
 
@@ -26,14 +26,14 @@ def get_news():
         ]),
         (1, [
             (_("Small player"),
-             _("Listen to what you download without leaving Souldigger. Turn it on in Settings › General.")),
+             _("Listen to what you download without leaving Digsikah. Turn it on in Settings › General.")),
             (_("Sounds"),
              _("Choose discreet (your Windows sound), retro or none, in Settings › Notifications.")),
             (_("Drag and drop"),
              _("Drag a folder from File Explorer to Shared folders to share it, or search results to Transfers "
                "to download them.")),
             (_("Tidy names and covers"),
-             _("Souldigger can give tidy names to what you download, from its tags, and add the cover of an album "
+             _("Digsikah can give tidy names to what you download, from its tags, and add the cover of an album "
                "if it's missing. Both are off: see Settings › Downloads.")),
             (_("Lists of offline users"),
              _("A person's Folders show the last list you saw while they're offline, for 30 days.")),
@@ -80,7 +80,7 @@ def show_if_updated(application):
 
     WhatsNewDialog(application, [item for items in unseen for item in items]).present()
     mark_seen()
-    config.write_configuration()  # Seen even if Souldigger doesn't close normally
+    config.write_configuration()  # Seen even if Digsikah doesn't close normally
 
 
 class WhatsNewDialog(Dialog):
@@ -95,7 +95,7 @@ class WhatsNewDialog(Dialog):
         # 24 px from the top as a ContentDialog: 16 of the strip to move it and 8 here
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_top=8, margin_bottom=24,
                       margin_start=24, margin_end=24)
-        title_label = Gtk.Label(label=_("What's new in Souldigger"), xalign=0, wrap=True)
+        title_label = Gtk.Label(label=_("What's new in Digsikah"), xalign=0, wrap=True)
         add_css_class(title_label, "sd-dialog-title")
         box.append(title_label)
 
@@ -139,7 +139,7 @@ class WhatsNewDialog(Dialog):
             application=application,
             content_box=content,
             default_button=ok_button,
-            title=_("What's new in Souldigger"),
+            title=_("What's new in Digsikah"),
             width=560,
             resizable=False
         )

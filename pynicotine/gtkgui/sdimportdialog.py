@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: «Bring Your Data» from Nicotine+ or SoulseekQt (D-224, D-241 to D-246;
+"""Digsikah: «Bring Your Data» from Nicotine+ or SoulseekQt (D-224, D-241 to D-246;
 mockup W-Importa).
 
 Three steps: where from, what you bring, done. The other program is never
@@ -133,7 +133,7 @@ class ImportDialog(Dialog):
         from pynicotine.sdimport import find_nicotine
 
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        page.append(_label(_("We copy your data to Souldigger. The other program isn't touched: you can keep "
+        page.append(_label(_("We copy your data to Digsikah. The other program isn't touched: you can keep "
                              "using it.")))
 
         found = find_nicotine(config.defaults)
@@ -304,7 +304,7 @@ class ImportDialog(Dialog):
         if key == "profile":
             return (_("Profile and interests"), _("The text, the picture and what you like or dislike"), "")
 
-        return (_("Options"), _("Speed limits, port, queue… Those that don't exist in Souldigger are left out"),
+        return (_("Options"), _("Speed limits, port, queue… Those that don't exist in Digsikah are left out"),
                 str(item.total))
 
     def show_items(self):
@@ -333,7 +333,7 @@ class ImportDialog(Dialog):
 
         if self.has_data:
             self.items_box.append(_card(_label(
-                _("You already have data in Souldigger. We only add what's missing: nothing is deleted and what "
+                _("You already have data in Digsikah. We only add what's missing: nothing is deleted and what "
                   "you have doesn't change."))))
         else:
             self.items_box.append(_label(_("We can import all this. Uncheck what you don't want.")))
@@ -442,7 +442,7 @@ class ImportDialog(Dialog):
             self.done_box.remove(child)
 
         self.done_box.append(_label(_("Done!"), "sd-wizard-title"))
-        self.done_box.append(_label(_("Souldigger now has what you used in %s.") % self.source_name))
+        self.done_box.append(_label(_("Digsikah now has what you used in %s.") % self.source_name))
 
         lines = []
 

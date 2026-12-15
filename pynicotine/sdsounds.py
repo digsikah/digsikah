@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Notification sounds (D-137, D-427).
@@ -147,7 +147,7 @@ def _play_file(file_path):
 
 
 def play(kind=NOTICE):
-    """Plays the retro sound of a notification. Returns False if Souldigger itself doesn't make the sound
+    """Plays the retro sound of a notification. Returns False if Digsikah itself doesn't make the sound
     (Discreet: Windows' notification does it; None: silence)."""
 
     if get_pack() != RETRO or windows_is_busy():

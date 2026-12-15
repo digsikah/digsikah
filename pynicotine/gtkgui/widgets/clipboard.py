@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2021-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -22,7 +22,7 @@ _copy_listeners = []
 
 
 def add_copy_listener(callback):
-    """Souldigger (D-450): told after each copy, to say «Copied»."""
+    """Digsikah (D-450): told after each copy, to say «Copied»."""
     _copy_listeners.append(callback)
 
 

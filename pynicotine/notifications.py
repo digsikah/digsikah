@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2025 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -7,7 +7,7 @@ from __future__ import annotations
 from pynicotine.events import events
 
 
-# Souldigger (D-388): where a click on a notification takes you. A target is «place:argument»
+# Digsikah (D-388): where a click on a notification takes you. A target is «place:argument»
 NOTIFICATION_PLACES = ("uploads", "downloads", "person", "requests", "wishes", "url", "activity")
 
 

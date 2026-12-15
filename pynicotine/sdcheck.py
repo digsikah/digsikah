@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: check the files when they finish downloading (D-083, D-084, D-187).
+"""Digsikah: check the files when they finish downloading (D-083, D-084, D-187).
 
 Two checks, in a thread of their own so that the window never waits:
 
@@ -116,7 +116,7 @@ def check_flac(file_path):
     except ImportError:
         return None
 
-    # It talks a lot; Souldigger's log only needs the result
+    # It talks a lot; Digsikah's log only needs the result
     logging.getLogger("flac_detective").setLevel(logging.CRITICAL)
 
     try:

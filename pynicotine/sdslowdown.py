@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: «Frena les pujades» (D-051, D-053, D-054, D-179).
+"""Digsikah: «Frena les pujades» (D-051, D-053, D-054, D-179).
 
 Three cases in which uploads go slower. Downloads are never touched.
 

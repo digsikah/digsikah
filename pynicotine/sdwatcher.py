@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: folder watcher for the shared folders (D-151), and locks that
+"""Digsikah: folder watcher for the shared folders (D-151), and locks that
 follow a folder when it's moved or renamed (D-030).
 
 There's no «Reescaneja» button: a watcher notices changes and rescans, and the
@@ -166,7 +166,7 @@ class FolderWatcher:
 
         # A fresh picture after every scan
         root_paths = self._get_root_paths()
-        threading.Thread(target=self._set_snapshot, args=(root_paths,), name="SouldiggerWatcher",
+        threading.Thread(target=self._set_snapshot, args=(root_paths,), name="DigsikahWatcher",
                          daemon=True).start()
 
     def _set_snapshot(self, root_paths) -> None:
@@ -184,7 +184,7 @@ class FolderWatcher:
 
         self._is_checking = True
         threading.Thread(target=self._check_thread, args=(self._get_root_paths(), self._snapshot),
-                         name="SouldiggerWatcher", daemon=True).start()
+                         name="DigsikahWatcher", daemon=True).start()
 
     def _check_thread(self, root_paths, old_snapshot) -> None:
 

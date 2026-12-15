@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
 # SPDX-FileCopyrightText: 2008-2009 quinox <quinox@users.sf.net>
@@ -225,7 +225,7 @@ class PopupMenu:
     def _add_item_to_section(self, item):
 
         if item[0] == "@":
-            # Souldigger: another menu's items straight in this one, as a section, instead of a
+            # Digsikah: another menu's items straight in this one, as a section, instead of a
             # submenu such as «User Actions ›» (D-332)
             self.model.append_item(Gio.MenuItem.new_section(label=None, section=item[1].model))
             self.submenus.append(item[1])
@@ -302,7 +302,7 @@ class PopupMenu:
         self.menu_section = None
 
     def _hide_tooltip_under_menu(self, pos_x, pos_y, menu):
-        """Souldigger (PC review E3): the row's tooltip (a path in two lines) stayed over the first item
+        """Digsikah (PC review E3): the row's tooltip (a path in two lines) stayed over the first item
         of the menu. Off while the menu is open."""
 
         widget = self.parent.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT) if self.parent is not None else None
@@ -529,7 +529,7 @@ class FilePopupMenu(PopupMenu):
 
 
 def user_actions_item(user_menu, username=None):
-    """«User Actions ›» in Nicotine+. In Souldigger, in a menu about files, «name ›» with the person's
+    """«User Actions ›» in Nicotine+. In Digsikah, in a menu about files, «name ›» with the person's
     items (Víctor, 12-12, on D-332); where the menu is already about the person, straight in it."""
 
     if SOULDIGGER_THEME_ENABLED:
@@ -581,7 +581,7 @@ class UserPopupMenu(PopupMenu):
         if self.tab_name != "userbrowse":
             self.add_items(("#" + _("_Browse Files"), self.on_browse_user))
 
-        # Souldigger (D-093, D-286)
+        # Digsikah (D-093, D-286)
         self.add_items(
             ("#" + _("Send them a _folder…"), self.on_send_folder),
             ("#" + _("_Gift privilege days…"), self.on_gift_privileges)
@@ -810,7 +810,7 @@ class UserPopupMenu(PopupMenu):
 
             else:
                 message = _("%(num)s files are in %(user)s's queue. They'll get them if their program lets you "
-                            "send them files: in Souldigger, if you're in one of their groups.") % {
+                            "send them files: in Digsikah, if you're in one of their groups.") % {
                     "num": humanize(num_sent), "user": username}
 
                 if num_locked:
@@ -929,7 +929,7 @@ class UserPopupMenu(PopupMenu):
 
         if state.get_boolean():
             if GTK_API_VERSION >= 4:
-                # Souldigger: the ban dialog asks for how long and what to block. The
+                # Digsikah: the ban dialog asks for how long and what to block. The
                 # menu item shows the real state next time it opens.
                 from pynicotine.gtkgui.dialogs.ban import show_ban_dialog  # pylint: disable=import-outside-toplevel
                 show_ban_dialog(self.application, self.username)

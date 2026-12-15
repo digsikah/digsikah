@@ -1,4 +1,4 @@
-# Prova: aspecte Windows 11 amb GTK (Souldigger)
+# Prova: aspecte Windows 11 amb GTK (Digsikah)
 
 Branca de proves. No és per fusionar tal com està.
 

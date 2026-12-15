@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """PROVA: la pantalla de Cerca de la maqueta (W-Cerca), copiada peça per peça amb GTK 4.
@@ -318,7 +318,7 @@ def main():
     provider.props.prefers_color_scheme = Gtk.InterfaceColorScheme.LIGHT if light else Gtk.InterfaceColorScheme.DARK
     Gtk.StyleContext.add_provider_for_display(display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
-    window = Gtk.Window(title="Souldigger", default_width=1100, default_height=660, decorated=False)
+    window = Gtk.Window(title="Digsikah", default_width=1100, default_height=660, decorated=False)
     root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     root.add_css_class("sd-main")
     root.append(tr.titlebar())

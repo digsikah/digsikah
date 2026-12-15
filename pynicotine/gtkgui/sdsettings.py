@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: Settings in 12 sections (D-126, D-190, D-191; mockup B-Config).
+"""Digsikah: Settings in 12 sections (D-126, D-190, D-191; mockup B-Config).
 
 Each section shows the basic options first and, at the bottom, a block of
 «Advanced Options» that doesn't hide. Every change applies at once, as in
@@ -83,8 +83,8 @@ def ask_to_restart(application):
 
     OptionDialog(
         application=application,
-        title=_("Restart Souldigger?"),
-        message=_("Souldigger needs to restart to use the new language. Your downloads and uploads will continue "
+        title=_("Restart Digsikah?"),
+        message=_("Digsikah needs to restart to use the new language. Your downloads and uploads will continue "
                   "where they left off."),
         buttons=[("cancel", _("_Later")), ("restart", _("_Restart now"))],
         callback=on_response
@@ -124,7 +124,7 @@ OPTION_ICONS = {
     "Message for people who don't share": "sd-fl-chat-warning-symbolic",
     'Message when someone tries to download something locked': "sd-lock-symbolic",
     'Message when you give access': "sd-lock-open-symbolic",
-    'Let other Souldigger users find me': "sd-fl-people-search-symbolic",
+    'Let other Digsikah users find me': "sd-fl-people-search-symbolic",
     'Download folder': "sd-folder-symbolic",
     'Also share what you download': "sd-fl-share-symbolic",
     'Number on the Transfers tab': "sd-fl-badge-symbolic",
@@ -168,7 +168,7 @@ OPTION_ICONS = {
     'How it works': "sd-fl-shield-question-symbolic",
     'About me, my rules and who sees them': "sd-fl-contact-card-symbolic",
     'Show my picture': "sd-fl-image-circle-symbolic",
-    'Say that I use Souldigger when my profile is empty': "sd-fl-person-tag-symbolic",
+    'Say that I use Digsikah when my profile is empty': "sd-fl-person-tag-symbolic",
     'Do not disturb': "sd-alert-off-symbolic",
     'Sounds': "sd-speaker-symbolic",
     'Flash the icon on the taskbar': "sd-fl-flash-symbolic",
@@ -212,7 +212,7 @@ OPTION_ICONS = {
     "Something doesn't work?": "sd-fl-bug-symbolic"
 }
 # The same title in two sections
-SECTION_OPTION_ICONS = {("general", "Souldigger"): "sd-fl-arrow-sync-circle-symbolic", ("about", "Souldigger"): "sd-logo-symbolic"}
+SECTION_OPTION_ICONS = {("general", "Digsikah"): "sd-fl-arrow-sync-circle-symbolic", ("about", "Digsikah"): "sd-logo-symbolic"}
 
 
 # D-585: wider than this, a choice of two or three is a drop-down list instead of buttons side by side.
@@ -242,7 +242,7 @@ class Row:
         self.button = button
         self.callback = callback
         self.sensitive = sensitive
-        self.link = link  # "page": goes to another place in Souldigger (›); "web": opens the browser (↗)
+        self.link = link  # "page": goes to another place in Digsikah (›); "web": opens the browser (↗)
         self.placeholder = placeholder  # U-19: the grey hint of a field is an example, or nothing
         self.widget = None
 
@@ -392,7 +392,7 @@ def _apply_css():
 
 def _get_version():
 
-    # D-552: only Souldigger's version (D-353); the fork of Nicotine+ is told in About
+    # D-552: only Digsikah's version (D-353); the fork of Nicotine+ is told in About
     return pynicotine.__version__
 
 
@@ -609,10 +609,10 @@ class SouldiggerSettings:
         general = [
             group(_("Start and window")),
             *([Row("switch", _("Start with Windows"),
-                   _("Souldigger opens automatically when you turn on the computer. With “Open hidden in the tray”, "
+                   _("Digsikah opens automatically when you turn on the computer. With “Open hidden in the tray”, "
                      "it starts sharing without showing the window"),
                    get=sdautostart.is_enabled, set=sdautostart.set_enabled)] if sdautostart.is_available() else []),
-            Row("choice", _("Start screen"), _("What you see when you open Souldigger"), "souldigger",
+            Row("choice", _("Start screen"), _("What you see when you open Digsikah"), "souldigger",
                 "start_page", options=start_pages),
             Row("switch", _("When you close the window, stay in the tray"),
                 _("Keeps sharing and downloading with the window closed"), "ui", "trayicon",
@@ -621,7 +621,7 @@ class SouldiggerSettings:
                 _("Connects and shares without opening the window. If you open it yourself, it shows as usual"),
                 "ui", "startup_hidden"),
             *([group(_("Language")),
-               Row("choice", _("Language"), _("Souldigger restarts to apply it"), "ui", "language",
+               Row("choice", _("Language"), _("Digsikah restarts to apply it"), "ui", "language",
                    options=languages, apply=lambda: ask_to_restart(self.application))] if len(languages) > 1 else []),
             *([group(_("Player")),
                Row("switch", _("Small player"),
@@ -641,15 +641,15 @@ class SouldiggerSettings:
               if sdaudio.is_available() else []),
             # D-498: everything about updates in one place, as PowerToys › General (it was split with About)
             group(_("Updates")),
-            Row("button", _("Souldigger"), _get_version(), button=_("Check now"), callback=self.on_check_updates),
+            Row("button", _("Digsikah"), _get_version(), button=_("Check now"), callback=self.on_check_updates),
             Row("switch", _("Check for new versions"),
                 _("Once a day, on GitHub. It only lets you know: it doesn't download or install anything unless you "
                   "say so"), "souldigger", "check_updates"),
             Row("switch", _("Show what's new after an update"),
-                _("Once, the first time Souldigger opens after an update"), "souldigger", "whats_new_enabled"),
+                _("Once, the first time Digsikah opens after an update"), "souldigger", "whats_new_enabled"),
             Row("button", _("What's new"), _("What changed in the latest versions"), button=_("See what's new"),
                 callback=self.on_whats_new),
-            # D-460: new features to try, turned off, before they're part of Souldigger (in General since D-498,
+            # D-460: new features to try, turned off, before they're part of Digsikah (in General since D-498,
             # as PowerToys)
             group(_("Experimental features")),
             *self._get_experimental_rows(),
@@ -697,7 +697,7 @@ class SouldiggerSettings:
                   "(after the grace period). With 0, there's no minimum, as in Soulseek"),
                 "souldigger", "min_shared_files", options=[(value, str(value)) for value in (0, 5, 10, 20, 50, 100)]),
             Row("choice", _("Grace period to get started"),
-                _("For the first few days after installing Souldigger, you can download even if you share less than "
+                _("For the first few days after installing Digsikah, you can download even if you share less than "
                   "the minimum. It only affects you"), "souldigger", "own_minimum_grace_days",
                 options=[(0, _("None"))] + [(value, _("%s days") % value) for value in (7, 14, 30, 60)]),
             group(_("Access requests")),
@@ -952,7 +952,7 @@ class SouldiggerSettings:
         ]
 
         privacy = [
-            group(_("What Souldigger sends")),
+            group(_("What Digsikah sends")),
             Row("note", _("We don't collect anything about you. No usage statistics, no ads. What leaves your "
                           "computer is what Soulseek needs, or what you ask for. Soulseek is not encrypted: the "
                           "server and other users can see your username, your IP address and what you share.")),
@@ -972,15 +972,15 @@ class SouldiggerSettings:
             Row("switch", _("Show my picture"), _("Soulseek shows it to everyone, in any program"), "userinfo",
                 "picture_visible"),
             # D-508
-            Row("switch", _("Say that I use Souldigger when my profile is empty"),
-                _("Others read “I use Souldigger, a client for the Soulseek network.” Only if you haven't written "
+            Row("switch", _("Say that I use Digsikah when my profile is empty"),
+                _("Others read “I use Digsikah, a client for the Soulseek network.” Only if you haven't written "
                   "anything"),
                 "souldigger", "profile_default_line"),
             # D-577: Nicotine+ answers the CTCP «VERSION» question; it was on with no way to turn it off
             Row("switch", _("Tell others which program I use"),
-                _("When someone asks, they get “Souldigger” and its version"), "ctcp", "enable"),
-            Row("switch", _("Let other Souldigger users find me"),
-                _("Adds the public interest “souldigger”. Without it, only the invisible mark is used"), "souldigger",
+                _("When someone asks, they get “Digsikah” and its version"), "ctcp", "enable"),
+            Row("switch", _("Let other Digsikah users find me"),
+                _("Adds the public interest “digsikah”. Without it, only the invisible mark is used"), "souldigger",
                 "public_interest", set=core.souldigger.set_public_interest),
             ADVANCED,
             Row("choice", _("Who can send you folders"),
@@ -1017,9 +1017,9 @@ class SouldiggerSettings:
             ("pm", _("Private messages"), _("When someone writes to you"), False),
             ("done", _("Finished albums"), _("When an album finishes downloading"), True),
             ("version", _("New versions"),
-             _("When there's a new version of Souldigger. It never installs on its own"), True),
+             _("When there's a new version of Digsikah. It never installs on its own"), True),
             ("leech", _("Blocked leechers"),
-             _("When Souldigger blocks someone who shares less than the minimum you chose"), True)
+             _("When Digsikah blocks someone who shares less than the minimum you chose"), True)
         ):
             if is_advanced and ADVANCED not in notifications:
                 # D-381, D-387; here since D-497 (it was in Search, but what it finds shows up in Users)
@@ -1050,11 +1050,11 @@ class SouldiggerSettings:
             Row("button", _("Can others connect to you?"), _("We check that your port is open"),
                 button=_("Check the connection"), callback=self.on_check_port),
             Row("switch", _("Open the port automatically (UPnP)"),
-                _("Souldigger asks the router to open the port. It works in most homes"), "server", "upnp",
+                _("Digsikah asks the router to open the port. It works in most homes"), "server", "upnp",
                 apply=_apply_upnp),
             ADVANCED,
             Row("text", _("Connect only through"),
-                _("A network interface or a VPN, by name. If it goes down, Souldigger disconnects instead of "
+                _("A network interface or a VPN, by name. If it goes down, Digsikah disconnects instead of "
                   "continuing without it. Empty: any"), "server", "interface", apply=_reconnect),
             Row("number", _("Port"), _("Change it only if your router or your provider blocks it"),
                 get=_get_port, set=_set_port, minimum=1024, maximum=65535, apply=_reconnect)
@@ -1105,28 +1105,28 @@ class SouldiggerSettings:
 
         about = [
             group(_("Version")),
-            Row("label", _("Souldigger"), _("A client for the Soulseek network, to discover music"),
+            Row("label", _("Digsikah"), _("A client for the Soulseek network, to discover music"),
                 get=_get_version),
             # D-347: Linux and Mac, some day, and help welcome
             Row("button", _("Linux and Mac"),
-                _("For now, Souldigger is only for Windows. We'd like to make it for Linux and Mac too, but we don't "
+                _("For now, Digsikah is only for Windows. We'd like to make it for Linux and Mac too, but we don't "
                   "know when yet. If you want to help, with code, testing or ideas, you're very welcome"),
                 button=_("Help on GitHub"), callback=lambda *_args: open_uri(SOURCE_URL), link="web"),
             group(_("Credits")),
-            Row("note", _("Souldigger wouldn't exist without the work of the people who made Nicotine+, and "
+            Row("note", _("Digsikah wouldn't exist without the work of the people who made Nicotine+, and "
                           "before it Nicotine and PySoulSeek, since 2002. The network was created by Nir Arbel in "
-                          "2001. Souldigger is an independent fork of Nicotine+, not related to the Nicotine+ "
+                          "2001. Digsikah is an independent fork of Nicotine+, not related to the Nicotine+ "
                           "team or to Soulseek, and neither of them endorses it.")),
             group(_("License and source code")),
             # D-573: the «Appropriate Legal Notices» of the GPL (sections 0 and 5d): copyright, no warranty, that
             # it can be shared, and the license itself, readable without Internet
             Row("button", _("Free software · GPL 3.0 or later"),
-                _("Souldigger is a modified version of Nicotine+. You can use it, study it, change it and share it "
+                _("Digsikah is a modified version of Nicotine+. You can use it, study it, change it and share it "
                   "under this license. It comes as is, without any warranty"), button=_("Read the license"),
                 callback=self.on_read_license),
             Row("note", "\n".join(get_copyright_lines())),
             Row("button", _("Third-party licenses"),
-                _("Icons, flags, country data and the libraries that Souldigger carries, each with its license"),
+                _("Icons, flags, country data and the libraries that Digsikah carries, each with its license"),
                 button=_("Show"), callback=self.on_third_party),
             # GPL section 6: the source code of this very version (its commit), when the build knows it
             Row("button", _("Source code"), SOURCE_URL.replace("https://", ""), button=_("Open on GitHub"),
@@ -1138,13 +1138,13 @@ class SouldiggerSettings:
                 _("You can gift some to someone from their menu: Gift Privilege Days"), get=_get_privilege_days),
             Row("button", _("Become privileged"),
                 _("The Soulseek network runs on donations. If you donate, you get “privileges” for a while: you go "
-                  "first in everyone's queues. It's done on the official Soulseek website, and Souldigger gets "
+                  "first in everyone's queues. It's done on the official Soulseek website, and Digsikah gets "
                   "nothing from it"), button=_("Open slsknet.org"),
                 callback=lambda *_args: core.users.request_check_privileges(should_open_url=True), link="web"),
             # D-261 to D-264: only when there's a donation link
-            *([group(_("Support Souldigger")),
+            *([group(_("Support Digsikah")),
                Row("button", _("Make a donation"),
-                   _("Souldigger is free and open source. A donation doesn't put you ahead in any queue: it's just "
+                   _("Digsikah is free and open source. A donation doesn't put you ahead in any queue: it's just "
                      "a way of saying thank you"), button=_("Open GitHub Sponsors"),
                    callback=lambda *_args: open_uri(DONATION_URL), link="web")] if DONATION_URL else []),
             group(_("Help and suggestions")),
@@ -1374,7 +1374,7 @@ class SouldiggerSettings:
         PowerToys' settings (SettingsPageControl: a sentence and «Learn more» links)."""
 
         return {
-            "general": (_("How Souldigger starts and closes, its language, the small player and updates"), None),
+            "general": (_("How Digsikah starts and closes, its language, the small player and updates"), None),
             "appearance": (_("Theme, accent color, text size and the tabs"), None),
             "shares": (_("What you share, who can download it, locks and people who don't share"), "locks"),
             "downloads": (_("Where your downloads go, what happens while they download and when they finish"),
@@ -1382,8 +1382,8 @@ class SouldiggerSettings:
             "uploads": (_("Your upload limit, who goes first in the queue and when to throttle uploads"), "manners"),
             "search": (_("Your search history and how results are shown"), "search"),
             "chat": (_("Away status, messages and rooms"), "manners"),
-            "privacy": (_("What Souldigger sends, who can contact you and what others see"), "privacy"),
-            "notifications": (_("What Souldigger tells you about, and how"), None),
+            "privacy": (_("What Digsikah sends, who can contact you and what others see"), "privacy"),
+            "notifications": (_("What Digsikah tells you about, and how"), None),
             "connection": (_("Your Soulseek account and how others connect to you"), "ports"),
             "tools": (_("Backups, logs, your data and add-ons"), None)
         }
@@ -2129,7 +2129,7 @@ class SouldiggerSettings:
             return description, _("Installed"), _("Uninstall")
 
         if state == sdaddons.STATE_OUTDATED:
-            return description, error or _("Made for another version of Souldigger"), _("Update")
+            return description, error or _("Made for another version of Digsikah"), _("Update")
 
         return description, error, _("Install")
 
@@ -2527,7 +2527,7 @@ class SouldiggerSettings:
 
         if not features:
             return [Row("note", _("Nothing to try right now. New features that still need testing will appear "
-                                  "here, turned off, so you can try them before they're part of Souldigger."))]
+                                  "here, turned off, so you can try them before they're part of Digsikah."))]
 
         return [
             Row("switch", title, description,
@@ -2674,7 +2674,7 @@ class SouldiggerSettings:
             if error:
                 message = _("We couldn't ask GitHub. Check your connection and try again later.")
             elif new_version:
-                message = _("Souldigger %s is out. It doesn't install on its own: you'll find the download page in "
+                message = _("Digsikah %s is out. It doesn't install on its own: you'll find the download page in "
                             "the bell.") % new_version[0]
             else:
                 message = _("You have the latest version.")

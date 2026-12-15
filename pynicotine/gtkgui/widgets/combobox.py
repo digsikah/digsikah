@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2023-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -76,7 +76,7 @@ class ComboBox:
         if self._focus_controller is not None:
             self.widget.remove_controller(self._focus_controller)
 
-        # The entry can still tell that its text or selection changed while it goes away (e.g. when Souldigger quits),
+        # The entry can still tell that its text or selection changed while it goes away (e.g. when Digsikah quits),
         # after this object has been emptied: that ended in the crash dialog
         for obj, handler_id in self._entry_handlers:
             obj.disconnect(handler_id)
@@ -588,7 +588,7 @@ class ComboBox:
                     else:
                         split_key = text
 
-                    # Souldigger (D-107, D-184): the list only opens for «@name» and «/command», not for
+                    # Digsikah (D-107, D-184): the list only opens for «@name» and «/command», not for
                     # every word you type; «@vin» completes «vinil_bcn» too, keeping the @
                     if self.sd_prefix_only and not split_key.startswith(("@", "/")):
                         break

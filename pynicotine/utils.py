@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2020 Lene Preuss <lene.preuss@gmail.com>
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
@@ -24,7 +24,7 @@ P = ParamSpec("P")
 
 UINT32_LIMIT = 4294967295
 UINT64_LIMIT = 18446744073709551615
-# Souldigger (D-295): «4,1 MB» and «310 kB/s» as in the mockup and in Windows (still 1024-based)
+# Digsikah (D-295): «4,1 MB» and «310 kB/s» as in the mockup and in Windows (still 1024-based)
 FILE_SIZE_SUFFIXES = ["B", "kB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"]
 DECIMAL_COMMA_LANGUAGES = {
     "ca", "cs", "da", "de", "es", "eu", "fi", "fr", "gl", "hu", "it", "lt", "lv", "nb", "nl", "pl", "pt", "ro",
@@ -152,7 +152,7 @@ TRANSLATE_PUNCTUATION = str.maketrans(dict.fromkeys(PUNCTUATION, " "))
 def clean_file(part: str) -> str:
     """Sanitizes a file path component."""
 
-    # Souldigger (security review, D-619): no characters that hide the real extension
+    # Digsikah (security review, D-619): no characters that hide the real extension
     # («song[U+202E]3pm.exe» looks like «songexe.mp3»)
     part = strip_bidi_controls(part)
 
@@ -167,7 +167,7 @@ def clean_file(part: str) -> str:
     if not part_stripped:
         part_stripped = REPLACEMENTCHAR * len(part)
 
-    # Souldigger (security review, D-619): no names Windows keeps for devices
+    # Digsikah (security review, D-619): no names Windows keeps for devices
     if is_reserved_name(part_stripped):
         part_stripped = REPLACEMENTCHAR + part_stripped
 
@@ -258,7 +258,7 @@ def _human_speed_or_size(number: int, unit: Literal["B"] | None = None) -> str:
             elif number > 999:
                 text = f"{number:.4g}"
             else:
-                # Souldigger: three digits always, as the Windows Explorer («29,0 MB» next to «14,1 MB»;
+                # Digsikah: three digits always, as the Windows Explorer («29,0 MB» next to «14,1 MB»;
                 # it was «29 MB», PC review of 2f251d1, R6)
                 text = f"{number:#.3g}".rstrip(".")
 
@@ -286,7 +286,7 @@ def human_size(filesize: int, unit: Literal["B"] | None = None) -> str:
 
 
 def natural_sort_key(name: str) -> list:
-    """«2.» before «10.», as the Windows Explorer sorts (Souldigger, PC review of 2f251d1)."""
+    """«2.» before «10.», as the Windows Explorer sorts (Digsikah, PC review of 2f251d1)."""
     return [(0, int(part), "") if part.isdigit() else (1, 0, part.casefold())
             for part in re.split(r"(\d+)", name)]
 
@@ -418,7 +418,7 @@ def replace_text(text: str, replacements: dict[str, str]) -> str:
 
 
 def split_message_lines(message: str, max_lines: int) -> list[str]:
-    """Souldigger (D-371): a pasted text with line breaks goes out as one message per line, as the server
+    """Digsikah (D-371): a pasted text with line breaks goes out as one message per line, as the server
     doesn't accept line breaks. The quote of a reply («> name: …», D-108) stays with the line under it, and
     what doesn't fit in max_lines goes together in the last message."""
 
@@ -434,7 +434,7 @@ def split_message_lines(message: str, max_lines: int) -> list[str]:
 
 
 def is_room_spam(message: str) -> bool:
-    """Souldigger (D-371): drawings made of letters and endless texts in rooms (the limits of the Spamfilter
+    """Digsikah (D-371): drawings made of letters and endless texts in rooms (the limits of the Spamfilter
     plugin of Nicotine+)."""
 
     if len(message) >= 200 and len(set(message)) < 10:
@@ -593,7 +593,7 @@ def _try_open_uri(uri: str) -> None:
 
 
 def _open_path_windows(path: str, is_folder: bool) -> None:
-    """Souldigger (PC test): a folder that was already open in Explorer didn't come to the front, so the
+    """Digsikah (PC test): a folder that was already open in Explorer didn't come to the front, so the
     button seemed to do nothing. Let the new window come to the front, and open folders with «explore»,
     which always shows an Explorer window."""
 
@@ -734,13 +734,13 @@ def open_uri(uri: str) -> bool:
                 core.userbrowse.open_soulseek_url(uri.strip())
                 return True
 
-        # Souldigger (security review, D-619): only web, e-mail and slsk:// links. A «file://» link said in a
+        # Digsikah (security review, D-619): only web, e-mail and slsk:// links. A «file://» link said in a
         # chat could run a program, or send your Windows password hash to another computer
         from pynicotine.sdsafety import is_safe_link
 
         if not is_safe_link(uri):
             from pynicotine.logfacility import log
-            log.add(_("Souldigger only opens web, email and slsk:// links: %s"), uri)
+            log.add(_("Digsikah only opens web, email and slsk:// links: %s"), uri)
             return False
 
         # Situation 2, user did not define a way of handling the protocol

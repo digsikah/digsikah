@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The small player (D-092, D-420), as in the B-Win11 and W-Comparticions mockups.
@@ -371,7 +371,7 @@ class MiniPlayer:
         self.position_scale.set_sensitive(state != sdaudio.FAILED)
 
         if state == sdaudio.FAILED:
-            self.details_label.set_text(_("Souldigger can't play this file. Try your usual player."))
+            self.details_label.set_text(_("Digsikah can't play this file. Try your usual player."))
             add_css_class(self.details_label, "sd-player-error")
             return True
 

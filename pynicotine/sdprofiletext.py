@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The text others read in your profile (D-341). Soulseek only sends a text and a picture, so
@@ -224,12 +224,12 @@ def build_profile_text(requesting_username=None, followed=None):
 
 def get_default_line():
     """What others read when your profile is empty (D-508). No link until there's a public page."""
-    return _("I use Souldigger, a client for the Soulseek network.")
+    return _("I use Digsikah, a client for the Soulseek network.")
 
 
 # Reading someone else's text back #
 
-# The blocks Souldigger writes, by kind, with the msgid of their title
+# The blocks Digsikah writes, by kind, with the msgid of their title
 BLOCK_TITLES = {
     "rules": "My rules",
     "recommended": "Albums I recommend",
@@ -241,7 +241,7 @@ _titles_cache = {}
 
 def _get_block_titles(kind):
     """The title in English, in our language and in every offered language: the person who wrote it may
-    use Souldigger in another language."""
+    use Digsikah in another language."""
 
     titles = _titles_cache.get(kind)
 
@@ -266,7 +266,7 @@ def _get_block_titles(kind):
 
 def split_profile_text(text):
     """Someone else's profile text, read back: («the rest of the text», {kind: [items]}). Finds the blocks
-    that Souldigger writes: a title and a «· item» per line («rules», «recommended», «wishes»),
+    that Digsikah writes: a title and a «· item» per line («rules», «recommended», «wishes»),
     «Where I live: …» («city», one item) and the last «Title: text» lines («sections», [(title, text)])."""
 
     found = {}
@@ -295,7 +295,7 @@ def split_profile_text(text):
 
         rest.append(block)
 
-    # «More about me» (D-602): Souldigger writes it last, one «Title: text» per line. Only as the last block
+    # «More about me» (D-602): Digsikah writes it last, one «Title: text» per line. Only as the last block
     # after something else, so a whole profile of one paragraph («Hi: I'm Pau») is never taken for it
     if len(rest) > 1 or (rest and found):
         sections = _read_sections(rest[-1])

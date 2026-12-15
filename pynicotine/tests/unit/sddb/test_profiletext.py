@@ -83,7 +83,7 @@ class ProfileTextTest(TestCase):
         self.assertEqual(split_rules("Hi!\n\nNo rules here:\nreally"), ("Hi!\n\nNo rules here:\nreally", []))
 
     def test_city_wishes_and_recommended_go_in_the_text(self):
-        """D-507, D-100 and D-490: each block with who sees it, and read back by another Souldigger."""
+        """D-507, D-100 and D-490: each block with who sees it, and read back by another Digsikah."""
 
         from pynicotine.sdprofiletext import split_profile_text
 
@@ -167,10 +167,10 @@ class ProfileTextTest(TestCase):
         config.sections["souldigger"]["profile_rules"] = []
         config.sections["souldigger"]["profile_sections"] = []
         config.sections["souldigger"]["profile_default_line"] = True
-        self.assertEqual(build_profile_text("stranger"), _("I use Souldigger, a client for the Soulseek network."))
+        self.assertEqual(build_profile_text("stranger"), _("I use Digsikah, a client for the Soulseek network."))
 
         config.sections["souldigger"]["profile_city"] = "Barcelona"
-        self.assertNotIn("Souldigger", build_profile_text("stranger"))
+        self.assertNotIn("Digsikah", build_profile_text("stranger"))
 
     def test_add_recommended_from_the_folder_chooser(self):
         """D-600: the folder chooser gives a list of paths; a single path made the program close (13-12)."""

@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: «Delete My Data» and «Report an Error» (D-271, D-273; mockup W-Dades)."""
+"""Digsikah: «Delete My Data» and «Report an Error» (D-271, D-273; mockup W-Dades)."""
 
 from gi.repository import Gtk
 from gi.repository import Pango
@@ -79,8 +79,8 @@ class DeleteDataDialog(Dialog):
         note.append(_label(_("Your music is never touched. Finished downloads and the folders you share stay "
                              "where they are.")))
         box.append(note)
-        box.append(_label(_("Your Soulseek account isn't deleted: it belongs to the Soulseek server and Souldigger "
-                            "can't remove it. Afterwards, Souldigger closes. If you open it again, it starts from "
+        box.append(_label(_("Your Soulseek account isn't deleted: it belongs to the Soulseek server and Digsikah "
+                            "can't remove it. Afterwards, Digsikah closes. If you open it again, it starts from "
                             "scratch, with the setup assistant."), "dim-label"))
 
         delete_button = Gtk.Button(label=_("Delete and close"))

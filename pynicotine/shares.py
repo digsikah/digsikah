@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
 # SPDX-FileCopyrightText: 2016 Mutnick <muhing@yahoo.com>
@@ -97,13 +97,13 @@ class FileTypes:
     }
 
 
-# Souldigger: locked files that live in a folder that also has unlocked files are
+# Digsikah: locked files that live in a folder that also has unlocked files are
 # sent to strangers in a sibling folder with this suffix. Other clients
 # (e.g. Nicotine+) only show one copy of a folder path, and would otherwise hide
 # the locked files of mixed folders.
 LOCKED_FOLDER_SUFFIX = " [locked]"
 
-# Souldigger (D-010, D-020): locked files ("buddy" database) are shown to everyone as
+# Digsikah (D-010, D-020): locked files ("buddy" database) are shown to everyone as
 # private folders, and invisible files ("trusted" database) are never shown to people
 # without access. These replace the "reveal" options of Nicotine+.
 REVEAL_LOCKED_FILES = True
@@ -307,7 +307,7 @@ class Scanner:
         self.reveal_trusted_shares = reveal_trusted_shares
         self.num_previous_folders = num_previous_folders
         self.share_filters = share_filters
-        # Souldigger: path_levels come from the rules of the database (D-015), already
+        # Digsikah: path_levels come from the rules of the database (D-015), already
         # normalized. On Windows, paths are compared without case (casefold_paths).
         self.casefold_paths = casefold_paths
         self.path_levels = {
@@ -925,7 +925,7 @@ class Shares:
 
         self.share_dbs = {}
         self.initialized = False
-        self.last_scan_error = ""  # Souldigger (U-9): why the last rescan failed, shown in Shared folders
+        self.last_scan_error = ""  # Digsikah (U-9): why the last rescan failed, shown in Shared folders
         self.compressed_shares = {
             PermissionLevel.PUBLIC: SharedFileListResponse(permission_level=PermissionLevel.PUBLIC),
             PermissionLevel.BUDDY: SharedFileListResponse(permission_level=PermissionLevel.BUDDY),
@@ -981,7 +981,7 @@ class Shares:
     DOWNLOADS_SHARE_NAME = "Downloads"
 
     def _share_downloads_by_default(self) -> None:
-        """Souldigger (D-085): what you download is shared, unless you say no.
+        """Digsikah (D-085): what you download is shared, unless you say no.
         Done once: if you take the folder out of your shares, it stays out."""
 
         transfers_config = config.sections["transfers"]
@@ -1167,11 +1167,11 @@ class Shares:
             cls.close_shares(share_dbs)
             raise exception
 
-    # Souldigger access (D-015): who can download what #
+    # Digsikah access (D-015): who can download what #
 
     @staticmethod
     def _get_database():
-        """Souldigger's database, or None if it's not available."""
+        """Digsikah's database, or None if it's not available."""
 
         if core.souldigger is not None and core.souldigger.db is not None and core.souldigger.db.is_open:
             return core.souldigger.db
@@ -1335,7 +1335,7 @@ class Shares:
         return core.uploads is not None and (username + virtual_path) in core.uploads.transfers
 
     def check_user_permission(self, username: str, ip_address: str | None = None):
-        """Check if this user is banned or geoip-blocked. In Souldigger, following
+        """Check if this user is banned or geoip-blocked. In Digsikah, following
         someone doesn't give access to anything: access is given per path
         (get_granted_paths)."""
 
@@ -1471,7 +1471,7 @@ class Shares:
         database = self._get_database()
 
         if database is None:
-            log.add(_("Cannot change locks: the Souldigger database is not available"))
+            log.add(_("Cannot change locks: the Digsikah database is not available"))
             return
 
         with database.transaction():
@@ -1818,7 +1818,7 @@ class Shares:
         granted_paths = self.get_granted_paths(username) if permission_level != PermissionLevel.BANNED else []
 
         if granted_paths:
-            # Souldigger: this person has access to some locked or invisible files
+            # Digsikah: this person has access to some locked or invisible files
             shares_list = self.create_shares_message_for(granted_paths)
         else:
             shares_list = self.compressed_shares.get(permission_level)

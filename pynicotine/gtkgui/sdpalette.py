@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Command palette (D-454), as the CommandPalette of Windows Terminal and PowerToys Run: Ctrl+Shift+P opens a
@@ -123,7 +123,7 @@ class CommandPalette:
             (_("Help and shortcuts"), "sd-help-symbolic", "F1", "",
              lambda: application.lookup_action("keyboard-shortcuts").activate()),
             (_("See what's new"), "sd-sparkle-symbolic", None, "", self._show_whats_new),
-            (_("About Souldigger"), "sd-info-symbolic", None, "", application.on_about)
+            (_("About Digsikah"), "sd-info-symbolic", None, "", application.on_about)
         ]
         return commands
 

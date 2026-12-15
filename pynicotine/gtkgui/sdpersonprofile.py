@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Someone else's profile, the whole page wide, as W-Perfils (D-372).
@@ -289,7 +289,7 @@ class PersonProfileView:
         uses_souldigger = core.souldigger is not None and core.souldigger.uses_souldigger(username)
 
         if uses_souldigger:
-            mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Souldigger"),
+            mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"),
                              valign=Gtk.Align.CENTER)
             add_css_class(mark, "sd-users-mark")
             name_row.append(mark)
@@ -335,7 +335,7 @@ class PersonProfileView:
             row = Gtk.Box(spacing=8)
             add_css_class(row, "sd-t2")  # D-675: a fact, grey as the line above (as in your own profile)
             row.append(Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START))
-            row.append(_label(_("Uses Souldigger"), css_classes=("sd-t2",), wrap=True))
+            row.append(_label(_("Uses Digsikah"), css_classes=("sd-t2",), wrap=True))
             left.append(row)
 
         left.append(self._build_buttons(username))

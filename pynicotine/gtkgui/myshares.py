@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: «Les meves comparticions» (W-Comparticions, W-Peticions).
+"""Digsikah: «Les meves comparticions» (W-Comparticions, W-Peticions).
 
 Three views:
 - Files and locks: your shared folders, and who can download each thing (D-010,
@@ -10,7 +10,7 @@ Three views:
 - Access requests: pending, answered, and automatic rules (D-011, D-017, D-023
   to D-025, D-031, D-227).
 
-The look follows the Souldigger theme; the lists will move to the new list
+The look follows the Digsikah theme; the lists will move to the new list
 widgets of phase 4.
 """
 
@@ -642,7 +642,7 @@ class MyShares:
 
         self.note_button = Gtk.Button(
             child=Gtk.Image(icon_name="sd-edit-symbolic"), css_classes=["flat"],
-            tooltip_text=_("Public note…") + "\n" + _("Only people who use Souldigger can see it"))
+            tooltip_text=_("Public note…") + "\n" + _("Only people who use Digsikah can see it"))
         self.note_button.connect("clicked", self.on_note_clicked)
         self.note_popover = Gtk.Popover(position=Gtk.PositionType.TOP)
         self.note_popover.set_parent(self.note_button)
@@ -1549,7 +1549,7 @@ class MyShares:
 
         self._update_locked_chip(database)
 
-        # D-551 (3): «Origin» only says something for what you downloaded with Souldigger; when nothing in the
+        # D-551 (3): «Origin» only says something for what you downloaded with Digsikah; when nothing in the
         # folder has one, the column goes
         self.file_columns["origin"].set_visible(any(row["origin"] != "—" for row in self.file_rows))
 
@@ -1948,7 +1948,7 @@ class MyShares:
         entry = Gtk.Entry(text=note or "", max_length=80, activates_default=True)
         box.append(entry)
         note_help = _label(_("Shown next to the name to people who browse your folders. Only people who use "
-                             "Souldigger see it. Up to 80 characters."), css_classes=("dim-label",), wrap=True)
+                             "Digsikah see it. Up to 80 characters."), css_classes=("dim-label",), wrap=True)
         note_help.set_max_width_chars(48)
         box.append(note_help)
 
@@ -2755,7 +2755,7 @@ class MyShares:
         relation = [_("You follow them")] if is_following else []  # D-189: no «You don't follow them» label
 
         if core.souldigger.uses_souldigger(username):
-            relation.append(_("uses Souldigger") if relation else _("Uses Souldigger"))
+            relation.append(_("uses Digsikah") if relation else _("Uses Digsikah"))
 
         self.request_library.show_user(username)
 
@@ -2923,7 +2923,7 @@ class MyShares:
     @staticmethod
     def _souldigger_mark():
 
-        mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Souldigger"))
+        mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"))
         add_css_class(mark, "sd-accent-icon")
         return mark
 

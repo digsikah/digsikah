@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2022-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -49,7 +49,7 @@ class Plugin(BasePlugin):
             "quit": {
                 "aliases": ["q", "exit"],
                 "callback": self.quit_command,
-                "description": _("Quit Souldigger"),
+                "description": _("Quit Digsikah"),
                 "parameters": ["[force]"]
             },
             "clear": {
@@ -257,7 +257,7 @@ class Plugin(BasePlugin):
                 "group": _CommandGroup.SEARCH_FILES,
                 "parameters": ["<user>", "<query>"]
             }
-            # Souldigger (D-367): no /plugin or /plugins, there are no Nicotine+ plugins to manage
+            # Digsikah (D-367): no /plugin or /plugins, there are no Nicotine+ plugins to manage
         }
 
     # Application Commands #

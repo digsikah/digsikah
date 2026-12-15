@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -13,11 +13,11 @@ CURRENT_PATH = os.path.dirname(os.path.abspath(__file__))
 
 if sys.platform == "win32":
     EXECUTABLE_PATH = os.path.join(
-        CURRENT_PATH, "build", "package", "Souldigger", "Souldigger-debug.exe"
+        CURRENT_PATH, "build", "package", "Digsikah", "Digsikah-debug.exe"
     )
 elif sys.platform == "darwin":
     EXECUTABLE_PATH = os.path.join(
-        CURRENT_PATH, "build", "dist", "Souldigger.app", "Contents", "MacOS", "Souldigger-debug"
+        CURRENT_PATH, "build", "dist", "Digsikah.app", "Contents", "MacOS", "Digsikah-debug"
     )
 else:
     EXECUTABLE_PATH = next(glob.iglob(os.path.join(CURRENT_PATH, "build", "*.AppImage")))

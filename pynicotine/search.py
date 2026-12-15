@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2018 Mutnick <mutnick@techie.com>
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
@@ -416,7 +416,7 @@ class Search:
             self._send_peer_search_request(search)
 
     def do_hidden_search(self, search_term: str) -> int | None:
-        """Souldigger: a search with no tab and no history, for Discover (D-379). Its results come as the
+        """Digsikah: a search with no tab and no history, for Discover (D-379). Its results come as the
         «hidden-search-response» event, until remove_hidden_search() is called."""
 
         if core.users.login_status == UserStatus.OFFLINE:
@@ -763,7 +763,7 @@ class Search:
 
     @staticmethod
     def get_followed_users() -> list[str]:
-        """«People I Follow» (D-064): Souldigger's follows, and Nicotine+ buddies."""
+        """«People I Follow» (D-064): Digsikah's follows, and Nicotine+ buddies."""
 
         usernames = dict.fromkeys(core.buddies.users if core.buddies is not None else ())
         souldigger = getattr(core, "souldigger", None)
@@ -806,7 +806,7 @@ class Search:
         core.send_message_to_server(WishlistSearch(token=search.token, search_term=search_term))
 
     def search_wish_now(self, search: WishSearchRequest) -> None:
-        """Souldigger: «Search Now» for one wish (D-068)."""
+        """Digsikah: «Search Now» for one wish (D-068)."""
 
         search.is_ignored = False
         self._do_wishlist_search(search)
@@ -826,7 +826,7 @@ class Search:
             self.wishlist[term] = candidate
             nth_search += 1
 
-            # Souldigger: wishes we haven't found in 3 months, once a day (D-068)
+            # Digsikah: wishes we haven't found in 3 months, once a day (D-068)
             if candidate.auto_search and (core.wishes is None or core.wishes.should_search(term)):
                 search = candidate
                 break
@@ -955,7 +955,7 @@ class Search:
     ) -> tuple[int, list[FileInfo], list[FileInfo]]:
         """Given a list of file indices, retrieve the file information for each index.
 
-        Souldigger: locked files are sent as private results, unless the person has
+        Digsikah: locked files are sent as private results, unless the person has
         access to them. Invisible files are only sent to people with access."""
 
         from pynicotine.shares import REVEAL_INVISIBLE_FILES, REVEAL_LOCKED_FILES

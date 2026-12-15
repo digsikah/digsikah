@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: the «Veta» dialog (W-Dialegs, D-022, D-175).
+"""Digsikah: the «Veta» dialog (W-Dialegs, D-022, D-175).
 
 Choose what to block (messages, downloads or both), for how long, and a note that
 only you see. Optionally, the IP address too.

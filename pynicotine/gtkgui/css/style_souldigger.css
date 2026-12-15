@@ -1,10 +1,10 @@
 /*
- * SPDX-FileCopyrightText: 2026 Souldigger Contributors
+ * SPDX-FileCopyrightText: 2026 Digsikah Contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 /*
- * Tema de Souldigger: «B amb toc Windows 11».
+ * Tema de Digsikah: «B amb toc Windows 11».
  * Font: documentacio/design-system.md i la fitxa d'estats W-Components del llenç de maquetes.
  * Necessita GTK 4.20+ (variables CSS i @media) i libadwaita 1.6+.
  *
@@ -190,7 +190,7 @@ popover {
 popover.sd-tour-popover { font-size: var(--sd-fs-body); }
 
 /* Rampa de tipus (D-533). Els noms són els de la rampa de Windows 11 (Fluent «Type ramp»), més la mida
-   densa «Llista» de Souldigger. Per a text nou, fes servir aquestes classes o una de les variables
+   densa «Llista» de Digsikah. Per a text nou, fes servir aquestes classes o una de les variables
    --sd-fs-*: mai px solts (test_sd_type_ramp ho comprova), perquè la mida que triïs a Configuració ›
    Aspecte ho ha de moure tot alhora. Pesos: 400 i 600 (semibold), mai 700.
      Caption       12  400   .sd-caption (= .sd-small)    comptadors, dates, camins, text secundari

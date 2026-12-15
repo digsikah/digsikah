@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2021-2025 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -31,7 +31,7 @@ class I18nTest(TestCase):
         self.assertTrue(po_file_found)
 
     def test_complete_languages(self):
-        """Souldigger (D-296): a language we offer must never mix in English. Every text in the
+        """Digsikah (D-296): a language we offer must never mix in English. Every text in the
         .po of each offered language has to be translated and checked (no empty or fuzzy entries)."""
 
         from pynicotine.i18n import OFFERED_LANGUAGES
@@ -49,7 +49,7 @@ class I18nTest(TestCase):
             self.assertNotIn("fuzzy", output, f"{language}.po: {output}")
 
     def test_only_complete_languages_are_used(self):
-        """Souldigger (D-296, D-312): the program never runs in a half-translated language. «Same as
+        """Digsikah (D-296, D-312): the program never runs in a half-translated language. «Same as
         the system» (""), English or a language that isn't complete becomes the default one."""
 
         from pynicotine.i18n import DEFAULT_LANGUAGE
@@ -65,7 +65,7 @@ class I18nTest(TestCase):
         self.assertEqual(DEFAULT_LANGUAGE, "en")
 
     def test_first_language_follows_the_system(self):
-        """Souldigger (D-389): the first time, the language of Windows if we offer it, otherwise English."""
+        """Digsikah (D-389): the first time, the language of Windows if we offer it, otherwise English."""
 
         from pynicotine.i18n import match_offered_language
 
@@ -77,7 +77,7 @@ class I18nTest(TestCase):
             self.assertEqual(match_offered_language(system_language), expected, system_language)
 
     def test_language_lists_only_offer_complete_languages(self):
-        """Souldigger (D-296): no language list shows the ~20 languages inherited from Nicotine+.
+        """Digsikah (D-296): no language list shows the ~20 languages inherited from Nicotine+.
         Only i18n.py may use LANGUAGES (all the .po files); the rest uses OFFERED_LANGUAGES."""
 
         import ast
@@ -105,7 +105,7 @@ class I18nTest(TestCase):
         self.assertFalse(offending, offending)
 
     def test_no_nicotine_name_in_translations(self):
-        """Souldigger (D-294): the program never calls itself Nicotine+, in any language we offer.
+        """Digsikah (D-294): the program never calls itself Nicotine+, in any language we offer.
         The name may only appear in a text that talks about Nicotine+ itself (its English text names
         it too) and comes from one of these places: bringing your data over from it, the credits,
         the first-run assistant. Entries left in the .po files by files that no longer exist (the
@@ -147,7 +147,7 @@ class I18nTest(TestCase):
         self.assertFalse(offending, offending)
 
     def test_no_nicotine_name_in_code(self):
-        """Souldigger (D-294): texts that aren't translated, written straight in the code (.py) or
+        """Digsikah (D-294): texts that aren't translated, written straight in the code (.py) or
         in the windows (.ui), never say «Nicotine» either. Comments and docstrings don't count.
         Allowed: the credits and the licence, bringing your data over from Nicotine+, and internal
         names nobody sees."""
@@ -219,8 +219,65 @@ class I18nTest(TestCase):
 
         self.assertFalse(offending, offending)
 
+    def test_no_old_name(self):
+        """D-701: the program is called Digsikah. The old name, Souldigger, is never shown: not in
+        any language we offer, not in a text written straight in the code or in the windows, not in
+        the installer. Only the code that brings the old data folder over knows it (config.py)."""
+
+        import ast
+        import re
+        from xml.etree import ElementTree
+        from pynicotine.i18n import OFFERED_LANGUAGES
+
+        old_name = re.compile(r"souldigger", re.IGNORECASE)
+        offending = []
+
+        english = {msgid: msgstr for _sources, msgid, msgstr in self._read_po_entries(
+            os.path.join(BASE_PATH, "po", "en.po")) if msgstr}
+
+        for language, _name in OFFERED_LANGUAGES:
+            po_language = "ca" if language == "en" else language
+
+            for sources, msgid, msgstr in self._read_po_entries(os.path.join(BASE_PATH, "po", f"{po_language}.po")):
+                if language == "en":
+                    msgstr = english.get(msgid, msgid)
+
+                if old_name.search(msgstr):
+                    offending.append((language, sources, msgstr))
+
+        for folder_path, _folders, file_names in os.walk(os.path.join(BASE_PATH, "pynicotine")):
+            for file_name in file_names:
+                file_path = os.path.join(folder_path, file_name)
+                relative_path = os.path.relpath(file_path, BASE_PATH).replace(os.sep, "/")
+
+                if relative_path.startswith("pynicotine/tests/") or relative_path == "pynicotine/config.py":
+                    continue
+
+                if file_name.endswith(".py"):
+                    with open(file_path, encoding="utf-8") as file_handle:
+                        tree = ast.parse(file_handle.read())
+
+                    for node in ast.walk(tree):
+                        # Lower case «souldigger» is an internal name (settings section, events): not shown
+                        if isinstance(node, ast.Constant) and isinstance(node.value, str) and "Souldigger" in node.value:
+                            offending.append((relative_path, node.lineno, node.value))
+
+                elif file_name.endswith(".ui"):
+                    for element in ElementTree.parse(file_path).iter():
+                        if any(old_name.search(text) for text in [element.text or "", *element.attrib.values()]):
+                            offending.append((relative_path, element.tag))
+
+        for relative_path in ("build-aux/windows/digsikah.iss", "build-aux/windows/setup.py",
+                              ".github/workflows/digsikah-windows.yml"):
+            with open(os.path.join(BASE_PATH, relative_path), encoding="utf-8") as file_handle:
+                for line_number, line in enumerate(file_handle, start=1):
+                    if old_name.search(line):
+                        offending.append((relative_path, line_number, line.strip()))
+
+        self.assertFalse(offending, offending)
+
     def test_english_sentence_case(self):
-        """Souldigger (D-392): English is written as Windows 11 writes it, with sentence-style
+        """Digsikah (D-392): English is written as Windows 11 writes it, with sentence-style
         capitalization: «Add folder», not «Add Folder». A text in title case has to be either rewritten
         in the code (our own texts) or adapted in po/en.po (texts inherited from Nicotine+)."""
 
@@ -254,9 +311,9 @@ class I18nTest(TestCase):
 
         self.assertFalse(offending, offending)
 
-    # Words that keep their capital letter inside a text: names, and the main sections of Souldigger
+    # Words that keep their capital letter inside a text: names, and the main sections of Digsikah
     KEEP_CAPITALIZED = {
-        "Souldigger", "Soulseek", "Soulseek's", "SoulseekQt", "Nicotine", "Nicotine+", "GitHub", "Windows",
+        "Digsikah", "Soulseek", "Soulseek's", "SoulseekQt", "Nicotine", "Nicotine+", "GitHub", "Windows",
         "Mac", "Linux", "Apple", "Microsoft", "Google", "Drive", "OneDrive", "Dropbox", "Discogs", "Bandcamp",
         "Sponsors", "English", "I", "I'll", "Wi", "Fi", "Ctrl", "Alt", "Shift", "Enter", "Esc", "Up", "Left",
         "Right", "Down", "Search", "Transfers", "Downloads", "Uploads", "Chat", "Browse", "Users", "Wishes",

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
 # SPDX-FileCopyrightText: 2016 Mutnick <muhing@yahoo.com>
@@ -279,7 +279,7 @@ class Downloads(Transfers):
 
     # Albums arrive whole (D-081, D-266) #
 
-    ALBUM_STAGING_FOLDER = "Souldigger albums"
+    ALBUM_STAGING_FOLDER = "Digsikah albums"
     ALBUM_STAGING_INFO = "souldigger-album.json"
 
     def _is_album_download(self, transfer: Transfer) -> bool:
@@ -622,7 +622,7 @@ class Downloads(Transfers):
             return False
 
         if core.leechrules is not None and core.leechrules.own_downloads_blocked():
-            # Souldigger (D-176): you share less than your own minimum. It starts by
+            # Digsikah (D-176): you share less than your own minimum. It starts by
             # itself when you reach it.
             self._abort_transfer(transfer, status=TransferStatus.NOT_ENOUGH_SHARED_FILES)
             return False
@@ -708,7 +708,7 @@ class Downloads(Transfers):
 
     def _file_downloaded_actions(self, username: str, file_path: str, notify: bool = True) -> None:
 
-        # Souldigger (D-651, notification grouping): a file of a folder doesn't get a notice of its own; the
+        # Digsikah (D-651, notification grouping): a file of a folder doesn't get a notice of its own; the
         # folder gets one when it's whole. An album of 12 songs was 13 notices in a row
         if notify and config.sections["notifications"]["notification_popup_file"]:
             core.notifications.show_download_notification(
@@ -977,7 +977,7 @@ class Downloads(Transfers):
             return False
 
         if transfers["uploadallowed"] in {2, 3}:
-            # Souldigger (D-260): the people in your groups. Following someone doesn't
+            # Digsikah (D-260): the people in your groups. Following someone doesn't
             # allow it (the old "Buddies" and "Trusted buddies" options mean this too)
             return core.uploads.is_in_my_groups(username)
 
@@ -998,7 +998,7 @@ class Downloads(Transfers):
         return safe_path_join(download_folder_path, *target_folders)
 
     def get_loose_file_folder(self, transfer):
-        """Souldigger (D-565): a file downloaded on its own (a song picked in Search) goes inside a folder with
+        """Digsikah (D-565): a file downloaded on its own (a song picked in Search) goes inside a folder with
         the name of the folder it comes from, as in SoulseekQt; more songs of the same folder go to the same one.
         «Everything in the same folder» and «A folder for each user» keep Nicotine+'s way."""
 
@@ -1028,7 +1028,7 @@ class Downloads(Transfers):
         folder_path = config.sections["transfers"]["incompletedir"]
 
         if not folder_path:
-            # Souldigger (D-614): on the same disk as the downloads; a folder starting with a dot is
+            # Digsikah (D-614): on the same disk as the downloads; a folder starting with a dot is
             # never shared (share filter «.*\\») and it's hidden in the Explorer
             download_folder_path = os.path.expandvars(config.sections["transfers"]["downloaddir"])
             folder_path = os.path.join(download_folder_path, self.INCOMPLETE_FOLDER_NAME)
@@ -1037,7 +1037,7 @@ class Downloads(Transfers):
 
     @staticmethod
     def _hide_folder(folder_path_encoded):
-        """Souldigger (D-614): the «.incomplete» folder doesn't show in the Explorer (as Windows does with
+        """Digsikah (D-614): the «.incomplete» folder doesn't show in the Explorer (as Windows does with
         its own hidden folders). Only on Windows; elsewhere the dot already hides it."""
 
         if sys.platform != "win32":

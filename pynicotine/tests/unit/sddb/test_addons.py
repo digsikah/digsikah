@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Add-ons (D-366, D-367, D-399): only ours, installed from GitHub or from a file."""
@@ -67,7 +67,7 @@ class AddonsTest(TestCase):
 
         url = sdaddons.ADDONS["flac_detective"].get_download_url("0.2.0")
         self.assertEqual(url, "https://github.com/kenjii91/nicotine-plus/releases/download/v0.2.0/"
-                              "Souldigger-FLAC-Detective-0.2.0-x86_64.zip")
+                              "Digsikah-FLAC-Detective-0.2.0-x86_64.zip")
 
     def test_build_script_makes_the_file_the_program_downloads(self):
 
@@ -97,7 +97,7 @@ class AddonsTest(TestCase):
         make_addon_zip(inner)
 
         with zipfile.ZipFile(self.zip_path, "w") as zip_file:
-            zip_file.writestr("Souldigger-FLAC-Detective-0.1.0b1-x86_64.zip", inner.getvalue())
+            zip_file.writestr("Digsikah-FLAC-Detective-0.1.0b1-x86_64.zip", inner.getvalue())
 
         core.addons.install_from_file(self.zip_path)
         self.assertEqual(core.addons.get_state("flac_detective"), sdaddons.STATE_INSTALLED)
@@ -264,7 +264,7 @@ class AddonHashTest(TestCase):
         outer_path = os.path.join(self.temp_path, "artifact.zip")
 
         with zipfile.ZipFile(outer_path, "w") as outer_zip:
-            outer_zip.write(self.zip_path, "Souldigger-FLAC-Detective.zip")
+            outer_zip.write(self.zip_path, "Digsikah-FLAC-Detective.zip")
 
         addons = sdaddons.Addons(os.path.join(self.temp_path, "addons"), hashes_folder_path=self.temp_path)
         self.assertEqual(addons.install_from_file(outer_path), "flac_detective")

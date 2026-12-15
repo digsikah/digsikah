@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Souldigger: a list built on Gtk.ColumnView with the same interface as TreeView (D-211).
+"""Digsikah: a list built on Gtk.ColumnView with the same interface as TreeView (D-211).
 
 GtkTreeView can't do the selection pill, the 1 + 3 px progress, rows with buttons
 inside or screen readers, and it's deprecated since GTK 4.10. This class keeps
@@ -1492,7 +1492,7 @@ class ColumnTreeView:
             return
 
         # General review 14-12 (D-587): each removal on its own makes the sorted, filtered tree work out the
-        # whole list again (~1.5 ms with 3000 rows), so «Clear all» with 3000 transfers froze Souldigger for
+        # whole list again (~1.5 ms with 3000 rows), so «Clear all» with 3000 transfers froze Digsikah for
         # 10 s. Removals wait until the end of this round of the main loop and go out store by store.
         pending = self._pending_removals.get(store)
 
@@ -1947,7 +1947,7 @@ def format_quality(basename, attributes, markup=False):
 
 
 def get_list_view_class():
-    """ColumnTreeView with Souldigger's theme in GTK 4, otherwise Nicotine+'s TreeView.
+    """ColumnTreeView with Digsikah's theme in GTK 4, otherwise Nicotine+'s TreeView.
     SOULDIGGER_COLUMNVIEW=0 goes back to TreeView, to compare."""
 
     import os

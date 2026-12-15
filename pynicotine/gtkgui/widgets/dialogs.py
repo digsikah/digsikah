@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -325,7 +325,7 @@ class Dialog(Window):
 
 
 def sd_content_dialog_box(title, body, buttons, start_buttons=()):
-    """Souldigger (D-188, D-297, D-343): the content of a dialog as the Windows 11 ContentDialog. Title of
+    """Digsikah (D-188, D-297, D-343): the content of a dialog as the Windows 11 ContentDialog. Title of
     20 px in the dialog, the text, and a footer band with the buttons on the right, each as wide as the widest:
     the main one first (accent), «Cancel» last. start_buttons (as «Back» in a step-by-step dialog) go apart, at
     the left of the band. After creating the Dialog, call sd_content_dialog_finish()."""
@@ -540,7 +540,7 @@ class MessageDialog(Window):
         return widget
 
     def _sd_arrange_content_dialog(self, widget, title_label, action_box, buttons):
-        """Souldigger (D-297): dialogs look like the Windows 11 ContentDialog. Title and text
+        """Digsikah (D-297): dialogs look like the Windows 11 ContentDialog. Title and text
         aligned to the left, buttons in a footer band, the main answer first and in the accent
         color, «cancel» last."""
 

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-FileCopyrightText: 2016-2017 Michael Labouebe <gfarmerfr@free.fr>
 # SPDX-FileCopyrightText: 2016 Mutnick <muhing@yahoo.com>
@@ -444,7 +444,7 @@ class PluginHandler:
         log.add(_("Loading plugin system"))
         self.enable_plugin("core_commands")
 
-        # Souldigger (D-367): none of the plugins of Nicotine+ and nothing made by others. Only the chat
+        # Digsikah (D-367): none of the plugins of Nicotine+ and nothing made by others. Only the chat
         # commands, built in. Our own add-ons are in sdaddons.py
 
     def _quit(self) -> None:

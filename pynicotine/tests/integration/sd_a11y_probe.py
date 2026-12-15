@@ -1,7 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Souldigger, visits every section, Settings and Help, and writes, as JSON, what a keyboard or a
+"""Starts Digsikah, visits every section, Settings and Help, and writes, as JSON, what a keyboard or a
 screen reader finds there (D-545): controls without a name, and every stop of Tab, in order, with
 whether it can be seen. Run by test_sd_a11y.py; also by hand: python3 sd_a11y_probe.py out.json [args]."""
 

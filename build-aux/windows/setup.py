@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2021-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -39,7 +39,7 @@ if sys.platform == "win32":
         "fcntl", "grp", "posix", "pwd", "readline", "resource", "syslog", "termios"
     ]
     ZIP_INCLUDE_PACKAGES = ["*"]
-    ICON_NAME = "souldigger.ico"  # Souldigger: provisional icon, until there's a logo
+    ICON_NAME = "digsikah.ico"  # Digsikah: provisional icon, until there's a logo
 
 elif sys.platform == "darwin":
     SYS_BASE_PATH = sys.prefix
@@ -63,7 +63,7 @@ sys.path.insert(0, PROJECT_PATH)
 
 import pynicotine  # noqa: E402  # pylint: disable=import-error,wrong-import-position
 
-PACKAGE_NAME = "souldigger"
+PACKAGE_NAME = "digsikah"
 SCRIPT_NAME = "nicotine"
 MODULE_NAME = "pynicotine"
 FULL_NAME = f"{pynicotine.__application_name__}-{pynicotine.__version__}-{platform.machine().lower()}"
@@ -290,7 +290,7 @@ def add_translations() -> None:
 
 
 def add_licenses() -> None:
-    """Souldigger (D-575): the texts of the licenses next to Souldigger.exe, so that Settings › About can show
+    """Digsikah (D-575): the texts of the licenses next to Digsikah.exe, so that Settings › About can show
     them without Internet (pynicotine/sdlegal.py looks for these names). THIRD-PARTY-NOTICES.txt, with the
     libraries of this build, is added afterwards by third_party_notices.py."""
 
@@ -372,7 +372,7 @@ setup(
                     )
                 ]
             },
-            "upgrade_code": "{5d0f3c1e-2b6a-4a7e-9c41-7e3a5b2d9f60}"  # Souldigger's own, not Nicotine+'s
+            "upgrade_code": "{5d0f3c1e-2b6a-4a7e-9c41-7e3a5b2d9f60}"  # Digsikah's own, not Nicotine+'s
         },
         "bdist_mac": {
             "bundle_name": pynicotine.__application_name__,

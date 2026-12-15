@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -351,7 +351,7 @@ def _is_dark():
 
 
 def is_dark_mode():
-    """True when Souldigger is drawn dark right now (for the few colours made in code)."""
+    """True when Digsikah is drawn dark right now (for the few colours made in code)."""
     return _is_dark()
 
 
@@ -403,7 +403,7 @@ if LIBADWAITA_API_VERSION:
 
     if (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20):
         def on_dark_mode_media_query(style_manager, *_args):
-            # PROVA Souldigger: fa que «@media (prefers-color-scheme: dark)» del nostre CSS
+            # PROVA Digsikah: fa que «@media (prefers-color-scheme: dark)» del nostre CSS
             # segueixi el mode fosc de libadwaita (el triat a Aspecte o el del sistema)
             color_scheme = (
                 Gtk.InterfaceColorScheme.DARK if style_manager.get_dark() else Gtk.InterfaceColorScheme.LIGHT
@@ -436,7 +436,7 @@ def _check_windows_dark_mode():
 
 def set_dark_mode(enabled):
 
-    # Souldigger: «Light» stays light even if Windows is dark
+    # Digsikah: «Light» stays light even if Windows is dark
     force_light = not enabled and config.sections["ui"].get("sd_theme") == "light"
 
     if not enabled and not force_light:
@@ -520,7 +520,7 @@ def format_country(country_code, country_name):
 
 
 def load_bundled_fonts():
-    """Makes the fonts that travel with Souldigger available to the program alone (nothing is installed)."""
+    """Makes the fonts that travel with Digsikah available to the program alone (nothing is installed)."""
 
     if sys.platform == "win32":
         # PC check of 657f358: with DirectWrite alone the flags still showed «SA». Pango on Windows also
@@ -631,7 +631,7 @@ def set_global_css():
         if SOULDIGGER_THEME_ENABLED:
             install_px_scaling()
 
-            # Tema de Souldigger (necessita variables CSS i @media, GTK 4.20+).
+            # Tema de Digsikah (necessita variables CSS i @media, GTK 4.20+).
             # L'accent i la mida de lletra van en un proveïdor a part (update_souldigger_css)
             with open(encode_path(os.path.join(css_folder_path, "style_souldigger.css")), "rb") as file_handle:
                 css += scale_css_px(file_handle.read().decode()).encode()
@@ -982,7 +982,7 @@ def _get_custom_color_css():
     away_color = config.sections["ui"]["useraway"]
     offline_color = config.sections["ui"]["useroffline"]
 
-    # Souldigger: the colours Nicotine+ saved by default (#16BB5C, #C9AE13, #E04F5E) count as none, so the
+    # Digsikah: the colours Nicotine+ saved by default (#16BB5C, #C9AE13, #E04F5E) count as none, so the
     # dots follow D-203/D-358 (green, amber, grey offline) from style_souldigger.css, as everywhere else
     old_status_colors = ("#16BB5C", "#C9AE13", "#E04F5E")
 
@@ -1001,7 +1001,7 @@ def _get_custom_color_css():
     # Text colors
     treeview_text_color = config.sections["ui"]["search"]
 
-    # Souldigger: tabs with news use the accent (S-020). The old blue default of
+    # Digsikah: tabs with news use the accent (S-020). The old blue default of
     # Nicotine+ is still saved in existing configs, so it counts as no color.
     old_tab_color = "#497EC2"
     tab_changed_color = config.sections["ui"]["tab_changed"]
