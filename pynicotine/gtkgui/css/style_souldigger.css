@@ -824,7 +824,6 @@ toast button { color: var(--sd-accent); background: transparent; box-shadow: non
 /* Barres fixes de la finestra */
 .sd-titlebar  { min-height: 40px; padding-left: 16px; font-size: var(--sd-fs-list); }
 .sd-main      { font-size: var(--sd-fs-list); }   /* finestra principal: 12 px, com la maqueta */
-.sd-player    { min-height: 46px; padding: 0 12px; background-color: var(--sd-card); box-shadow: inset 0 1px var(--sd-l1); }
 .sd-statusbar { min-height: 26px; padding: 0 16px; font-size: var(--sd-fs-list); color: var(--sd-t3); background-color: transparent; box-shadow: inset 0 1px var(--sd-status); }
 
 /* ===== 12. MOVIMENT (D-208): «reduir el moviment» ho para tot ===== */
@@ -2046,13 +2045,17 @@ button.sd-swatch:hover { box-shadow: 0 0 0 1px var(--sd-l3); }
 button.sd-swatch:checked,
 button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0 0 3px var(--sd-t0); }
 
-/* Reproductor petit (D-092, D-420; B-Win11 i W-Comparticions): barra de 46 px sobre la barra d'estat.
-   Els costats, 20 px com la barra d'estat i les pàgines (D-375) */
+/* Reproductor petit (D-092, D-420; B-Win11 i W-Comparticions): una caixa més sota la de la secció, alineada amb
+   ella (en Víctor, 15-12: «retallar pels costats i alinear-ho al box gran»). Els 20 px de la vora de la finestra
+   als costats i a sota (D-375), 12 px amb la caixa de dalt (els posa sdplayer.py), 16 px dins com les targetes
+   (D-624), 48 px d'alt com les capçaleres de caixa (D-625) */
 .sd-player {
-    min-height: 46px;
-    padding: 0 20px;
+    min-height: 48px;
+    margin: 0 20px 20px 20px;
+    padding: 0 16px;
     background-color: var(--sd-card);
-    box-shadow: inset 0 1px var(--sd-l1);
+    border: 1px solid var(--sd-card-stroke);
+    border-radius: 4px;
 }
 .sd-player button.sd-player-play {
     min-width: 32px;

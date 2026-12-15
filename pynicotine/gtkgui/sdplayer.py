@@ -23,7 +23,7 @@ from pynicotine.logfacility import log
 from pynicotine.utils import open_file_path
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
-BAR_HEIGHT = 46
+BAR_HEIGHT = 48  # as the box headers (D-625)
 TICK_MS = 500
 SEEK_DELAY_MS = 120  # while the bar is dragged, seek only when it rests a moment
 SEEK_HOLD = 1.5      # seconds the bar keeps the chosen point while the player gets there
@@ -254,11 +254,24 @@ class MiniPlayer:
             backend.set_volume(self.volume_scale.get_value() / 100)
             backend.play()
 
-        self.player_bar.set_visible(True)
+        self._set_bar_visible(True)
         self._update()
 
         if self._timer_id is None:
             self._timer_id = GLib.timeout_add(TICK_MS, self._update)
+
+    def _set_bar_visible(self, visible):
+        """The player is one more box under the section's box, aligned with it (Víctor, 15-12): the 20 px of the
+        window's edge on both sides and under it (D-375), and the 12 px between boxes above it."""
+
+        from pynicotine.gtkgui.sdlayout import NOTEBOOK_MARGIN, PAGE_MARGIN, GAP  # pylint: disable=import-outside-toplevel
+
+        self.player_bar.set_visible(visible)
+        notebook = getattr(self.window, "notebook", None)
+
+        if notebook is not None:
+            # The pages keep their own 12 px at the bottom, which are the gap between the two boxes
+            notebook.widget.set_margin_bottom(max(0, GAP - PAGE_MARGIN) if visible else NOTEBOOK_MARGIN)
 
     def toggle(self):
 
@@ -293,7 +306,7 @@ class MiniPlayer:
 
         self._cancel_seek()
         self.file_path = None
-        self.player_bar.set_visible(False)
+        self._set_bar_visible(False)
 
         if self._timer_id is not None:
             GLib.source_remove(self._timer_id)
