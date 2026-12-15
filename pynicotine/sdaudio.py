@@ -48,7 +48,7 @@ class _MediaFoundationPlayer:
 
     # MFP_MEDIAPLAYER_STATE
     _STATE_EMPTY, _STATE_STOPPED, _STATE_PLAYING, _STATE_PAUSED = 0, 1, 2, 3
-    _VT_I8 = 20
+    _VT_I8, _VT_UI8 = 20, 21  # GetPosition gives VT_I8, GetDuration gives VT_UI8
     _UNITS_PER_SECOND = 10_000_000  # 100 ns
     _OPEN_TIMEOUT = 8  # seconds
 
@@ -177,10 +177,10 @@ class _MediaFoundationPlayer:
                 argtypes=(self._ctypes.c_void_p, self._ctypes.c_void_p)) < 0:
             return None
 
-        if value.vt != self._VT_I8:
+        if value.vt not in {self._VT_I8, self._VT_UI8}:
             return None
 
-        return value.value / self._UNITS_PER_SECOND
+        return max(0, value.value) / self._UNITS_PER_SECOND
 
     def get_position(self):
         return self._get_time(self._GET_POSITION)

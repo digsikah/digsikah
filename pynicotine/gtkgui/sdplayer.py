@@ -10,6 +10,7 @@ Off by default (Settings › General › Player).
 
 import os
 import sys
+import time
 
 from gi.repository import Gdk
 from gi.repository import Gio
@@ -24,6 +25,8 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 
 BAR_HEIGHT = 46
 TICK_MS = 500
+SEEK_DELAY_MS = 120  # while the bar is dragged, seek only when it rests a moment
+SEEK_HOLD = 1.5      # seconds the bar keeps the chosen point while the player gets there
 
 
 def is_enabled():
@@ -46,17 +49,19 @@ def format_time(seconds):
 
 
 def describe_file(file_path):
-    """«Title» and «Artist · Album · FLAC» (or «MP3 320»), from the tags; the file name if there are none."""
+    """«Title» and «Artist · Album · FLAC» (or «MP3 320»), from the tags; the file name if there are none.
+    Also the length of the song from the file, in case the player can't tell it."""
 
     title = artist = album = None
-    bitrate = None
+    bitrate = duration = None
 
     try:
         from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
         from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
 
-        tag = TinyTag.get(encode_path(file_path), tags=True, duration=False, image=False)
+        tag = TinyTag.get(encode_path(file_path), tags=True, duration=True, image=False)
         title, artist, album, bitrate = tag.title, tag.artist, tag.album, tag.bitrate
+        duration = tag.duration
 
     except Exception as error:  # pylint: disable=broad-except
         log.add_debug("Player: no tags in %s: %s", (file_path, error))
@@ -68,7 +73,7 @@ def describe_file(file_path):
         file_format = f"{file_format} {int(round(bitrate))}"
 
     details = " · ".join(part for part in (artist, album, file_format) if part)
-    return (title or base_name).strip(), details
+    return (title or base_name).strip(), details, (duration if duration and duration > 0 else None)
 
 
 def get_playable_download(selected_transfers, even_if_off=False):
@@ -126,6 +131,10 @@ class MiniPlayer:
         self._save_id = None
         self._updating = False
         self._last_state = None
+        self._tag_duration = None
+        self._seek_id = None
+        self._seek_value = None
+        self._seek_hold_until = 0
         self._accel_label = Gtk.accelerator_get_label(Gdk.KEY_space, Gdk.ModifierType.CONTROL_MASK)
 
         self.player_bar = Gtk.Box(accessible_role=Gtk.AccessibleRole.GROUP, spacing=12, visible=False,
@@ -230,14 +239,15 @@ class MiniPlayer:
             return
 
         self.file_path = file_path
-        title, details = describe_file(file_path)
+        self._cancel_seek()
+        title, details, self._tag_duration = describe_file(file_path)
         self.title_label.set_text(title)
         self.title_label.set_tooltip_text(title)
         self.details_label.set_text(details)
         self.details_label.set_tooltip_text(file_path)
         self.position_label.set_text(format_time(0))
-        self.duration_label.set_text(format_time(None))
-        self._set_position(0, 1)
+        self.duration_label.set_text(format_time(self._tag_duration))
+        self._set_position(0, self._tag_duration or 1)
         self._last_state = None
 
         if backend.open(file_path):
@@ -281,6 +291,7 @@ class MiniPlayer:
         if backend is not None:
             backend.close()
 
+        self._cancel_seek()
         self.file_path = None
         self.player_bar.set_visible(False)
 
@@ -336,10 +347,14 @@ class MiniPlayer:
             return True
 
         self.details_label.remove_css_class("sd-player-error")
-        duration = backend.get_duration()
+        duration = backend.get_duration() or self._tag_duration
         position = backend.get_position()
 
-        if state == sdaudio.ENDED and duration:
+        if self._seek_value is not None and (self._seek_id is not None or time.monotonic() < self._seek_hold_until):
+            # The bar was just moved: keep the chosen point until the player gets there
+            position = self._seek_value
+
+        elif state == sdaudio.ENDED and duration:
             position = duration
 
         if duration:
@@ -382,6 +397,9 @@ class MiniPlayer:
     def on_play_file_action(self, _action, parameter):
         self.play_file(parameter.get_string())
 
+    def _get_known_duration(self, backend):
+        return backend.get_duration() or self._tag_duration
+
     def on_seek(self, _scale, _scroll, value):
 
         backend = sdaudio.get_backend()
@@ -389,14 +407,48 @@ class MiniPlayer:
         if self._updating or backend is None or self.file_path is None:
             return False
 
+        duration = self._get_known_duration(backend)
+
+        if not duration:
+            # Without knowing how long the song is, the bar doesn't mean a point in it: don't jump to the start
+            return True
+
+        value = max(0, min(value, duration))
+        self._seek_value = value
+        self.position_label.set_text(format_time(value))
+
+        # While dragging, GTK sends many values: seek once the bar rests a moment
+        if self._seek_id is not None:
+            GLib.source_remove(self._seek_id)
+
+        self._seek_id = GLib.timeout_add(SEEK_DELAY_MS, self._apply_seek)
+        return False
+
+    def _apply_seek(self):
+
+        self._seek_id = None
+        backend = sdaudio.get_backend()
+
+        if backend is None or self.file_path is None or self._seek_value is None:
+            return False
+
         state = backend.get_state()
-        backend.seek(value)
+        backend.seek(self._seek_value)
+        self._seek_hold_until = time.monotonic() + SEEK_HOLD
 
         if state == sdaudio.ENDED:
             backend.play()
 
-        self.position_label.set_text(format_time(value))
         return False
+
+    def _cancel_seek(self):
+
+        if self._seek_id is not None:
+            GLib.source_remove(self._seek_id)
+            self._seek_id = None
+
+        self._seek_value = None
+        self._seek_hold_until = 0
 
     def on_volume_changed(self, scale):
 
