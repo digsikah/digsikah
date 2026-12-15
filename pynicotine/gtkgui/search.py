@@ -1699,7 +1699,7 @@ class Search:  # pylint: disable=too-many-public-methods
                          "text_callback": self.get_album_title_text, "sensitive_column": None,
                          "end_icon_column": "private", "tooltip_callback": get_locked_file_tooltip,
                          "tag_callback": self._get_owned_tag, "tag_classes": ("sd-cell-tag-accent",)},
-            "size": {"position": 1, "width": 90, "sensitive_column": None, "use_markup": True,
+            "size": {"position": 1, "width": 100, "sensitive_column": None, "use_markup": True,
                      "text_callback": self.get_size_text},
             "quality": {"column_type": "text", "position": 2, "width": 170, "use_markup": True,
                         "text_callback": self.get_quality_text, "sensitive_column": None,

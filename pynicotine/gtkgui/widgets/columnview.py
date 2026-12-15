@@ -847,16 +847,29 @@ class ColumnTreeView:
         header = self._get_header()
         title = header.get_first_child() if header is not None else None
 
+        previous_is_fixed = False
+
         for column in self.widget.get_columns():
             if title is None:
                 break
 
             column_data = self._columns.get(column.get_id()) or {}
 
+            # 15-12 (Víctor: «the ↔ doesn't show on this line»): Size has a fixed width (D-657), so the line after
+            # it can't be dragged; a line that doesn't move isn't drawn, as every line drawn is a handle
+            if previous_is_fixed:
+                add_css_class(title, "sd-no-line")
+            else:
+                title.remove_css_class("sd-no-line")
+
+            if column.get_visible():
+                previous_is_fixed = (column.get_id() == "size" and column_data.get("column_type") == "number")
+
             if column_data.get("column_type") == "number":
                 content = title.get_first_child()
 
                 if content is not None:
+                    add_css_class(content, "sd-number-title")
                     content.set_halign(Gtk.Align.END)
                     content.set_hexpand(True)
                     label = content.get_first_child()
@@ -991,6 +1004,11 @@ class ColumnTreeView:
 
             if column_type == "number" or column_data.get("tabular"):
                 add_css_class(label, "numeric")
+
+            if column_type == "number":
+                # 15-12 (Víctor: «Size and Quality look glued»): a right-aligned figure needs more room before
+                # the next column, which starts on the left, as the File Explorer leaves after Size
+                add_css_class(label, "sd-number-cell")
 
             cell.label = cell.widget = label
 
