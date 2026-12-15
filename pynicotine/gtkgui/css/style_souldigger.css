@@ -795,9 +795,22 @@ popover > contents, popover > arrow {
     box-shadow: var(--sd-e1);
 }
 
+/* A tooltip that shows above its button (sdlayout.tooltip_above): the same look as a tooltip */
+popover.sd-tooltip-above > contents {
+    padding: 4px 8px;
+    border-radius: 4px;
+    background-color: var(--sd-fly);
+    color: var(--sd-t0);
+    border: 1px solid var(--sd-l2);
+    /* No shadow: its margin would make the popover's window cover the button, and the pointer would leave it */
+    box-shadow: none;
+    font-size: var(--sd-fs-small);
+}
+popover.sd-tooltip-above { margin: 0; padding: 0; box-shadow: none; }
 tooltip {
     border-radius: 4px;
-    background-color: var(--sd-card);
+    /* Opaque everywhere, also over Mica, where --sd-card is see-through (15-12) */
+    background-color: var(--sd-fly);
     color: var(--sd-t0);
     border: 1px solid var(--sd-l2);
     box-shadow: var(--sd-e1);
@@ -1188,6 +1201,8 @@ menubutton.sd-icon-button > button:hover { background-color: var(--sd-hover); }
 }
 .sd-split-button > menubutton > button image { -gtk-icon-size: 12px; }
 .sd-toolbar-actions separator.sd-bar-sep { margin: 0 6px; }
+/* «Collapse all» isn't glued to the «Clear finished» button: 8 px, as between standard buttons (15-12) */
+.sd-toolbar-actions button.sd-fold-all { margin-right: 8px; }
 button.sd-search-button { min-height: 32px; padding: 0 16px; }
 
 /* Pestanyes de cerques en forma de xip, com B-Win11 (D-255) */
@@ -2822,6 +2837,7 @@ window.sd-mica .sd-card .sd-list-card, window.sd-mica .sd-card .sd-card { backgr
 /* Popovers and menus belong to the window in CSS but are opaque windows of their own: what's inside them keeps the
    solid colours */
 window.sd-mica popover { --sd-win: var(--sd-fly); --sd-card: var(--sd-fly); --sd-row2: var(--sd-fly); }
+window.sd-mica tooltip { --sd-card: var(--sd-fly); background-color: var(--sd-fly); }
 
 /* D-674 (discreet version): «★ Wishes N» at the end of the row of searches and its flyout, as the downloads
    flyout of Edge; a recent search that found little has a dashed edge and a small ☆ */

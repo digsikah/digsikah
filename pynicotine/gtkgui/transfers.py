@@ -694,6 +694,7 @@ class Transfers:
         self.sd_fold_button = Gtk.Button(icon_name="sd-collapse-all-symbolic")
         add_css_class(self.sd_fold_button, "flat")
         add_css_class(self.sd_fold_button, "sd-toolbar-button")
+        add_css_class(self.sd_fold_button, "sd-fold-all")
         self.sd_fold_button.connect("clicked", self.on_sd_fold_all)
 
         for button_data in buttons:
@@ -751,6 +752,19 @@ class Transfers:
                 self.sd_state_buttons.append((button, callback))
 
         self.update_sd_fold_button()
+
+        # 15-12 (Víctor): the tooltips of this bar show above the buttons, not over the column titles
+        for widget in (self.sd_fold_button, *self.sd_selection_buttons):
+            if isinstance(widget, Gtk.Button):
+                sdlayout.tooltip_above(widget)
+
+        if getattr(self, "sd_popup_menu_more_clear", None) is not None:
+            menu_button = self.sd_popup_menu_more_clear.menu_button if hasattr(
+                self.sd_popup_menu_more_clear, "menu_button") else None
+
+            if menu_button is not None:
+                sdlayout.tooltip_above(menu_button)
+
         self.toolbar_end_content.append(actions)  # pylint: disable=no-member
         self.sd_toolbar_actions = actions
         # 13-12 (1), D-553 (3): the icons that act on a selection only show while something is selected
