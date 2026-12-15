@@ -3,6 +3,7 @@
 
 """Digsikah: the bell, the activity center (D-150, mockup B-Win11)."""
 
+import os
 import time
 
 from html import escape
@@ -18,6 +19,8 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.utils import human_duration_approx
 from pynicotine.utils import humanize
+from pynicotine.utils import encode_path
+from pynicotine.utils import open_folder_path
 
 
 def time_ago(timestamp):
@@ -412,10 +415,21 @@ class ActivityBell:
             )
 
         if kind == "done":
+            folder_path = data.get("path", "")
+
+            if folder_path and not self._is_album_in_downloads(folder_path) and os.path.isdir(encode_path(folder_path)):
+                # PC test of b858993: cleared from the list, a click opened Downloads and said nothing. The album
+                # is on the disk: the line says so and opens its folder
+                return (
+                    _("Album finished: %s") % bold(data.get("folder", "")),
+                    _("%s · open the folder") % when,
+                    lambda path=folder_path: open_folder_path(path)
+                )
+
             return (
                 _("Album finished: %s") % bold(data.get("folder", "")),
                 _("%s · open Downloads") % when,
-                lambda path=data.get("path", ""): self.show_download_folder(path)
+                lambda path=folder_path: self.show_download_folder(path)
             )
 
         if kind == "check":
@@ -471,6 +485,10 @@ class ActivityBell:
 
         if username:
             window.application.select_upload_rows(username)
+
+    @staticmethod
+    def _is_album_in_downloads(folder_path):
+        return any(transfer.folder_path == folder_path for transfer in core.downloads.transfers.values())
 
     def show_download_folder(self, folder_path):
         """Downloads, with the album selected and in sight, as a notice about an upload does with that

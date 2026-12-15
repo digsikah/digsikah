@@ -1900,8 +1900,10 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if not filename:
             # D-593: an album row shows its best quality, and each user's folder inside it, its own
+            # PC test of b858993: a folder of one user alone, at the top of the list, too (only folder rows carry
+            # sd_quality), so a folded list tells the same about every row
             quality = (file_data.best_quality if isinstance(file_data, SdAlbumGroup)
-                       else getattr(row, "sd_quality", None) if row.parent is not None else None)
+                       else getattr(row, "sd_quality", None))
 
             if quality is None:
                 return ""
@@ -1929,6 +1931,13 @@ class Search:  # pylint: disable=too-many-public-methods
             num_users = len(file_data.sources)
             return escape_markup(ngettext("%(num)s user", "%(num)s users", num_users) % {
                 "num": humanize(num_users)}, quote=False)
+
+        if not tree_view.get_row_value(row, "filename"):
+            # Folder rows (PC test of b858993): what their files add up to, so a folded folder says its size as an
+            # album row says its users
+            folder_size = getattr(row, "sd_size", 0)
+            return escape_markup(human_size(folder_size, config.sections["ui"]["file_size_unit"]),
+                                 quote=False) if folder_size else ""
 
         text = escape_markup(tree_view.get_row_value(row, "size") or "", quote=False)
 
@@ -2887,6 +2896,12 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if user_folder_child_iterators is not None:
             user_folder_child_iterators.appendleft(iterator)
+            # Its folder row shows what its files add up to (PC test of b858993); only its visible cells redraw
+            parent_iterator.sd_size = getattr(parent_iterator, "sd_size", 0) + (row[14] or 0)
+
+            for cell in parent_iterator.cells:
+                if cell.column_id == "size":
+                    cell.update()
 
             if not is_public and self.sd_albums and not getattr(parent_iterator, "sd_has_locked", False):
                 # The folder gets its «Request access» (D-493), also when it has free files too

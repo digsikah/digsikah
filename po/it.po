@@ -19848,3 +19848,7 @@ msgid "%s artist in common"
 msgid_plural "%s artists in common"
 msgstr[0] "%s artista in comune"
 msgstr[1] "%s artisti in comune"
+
+#: pynicotine/gtkgui/sdbell.py:424
+msgid "%s · open the folder"
+msgstr "%s · apri la cartella"
