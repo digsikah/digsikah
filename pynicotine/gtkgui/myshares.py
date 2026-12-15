@@ -2594,11 +2594,10 @@ class MyShares:
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
 
         self.pending_section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=False)
-        self.pending_box.set_vexpand(False)
-        self.pending_box.set_size_request(-1, 300)
-
-        for card in (self.request_list_card, self.request_detail_card):
-            card.set_vexpand(False)
+        # It shares the height with the lists below (each one scrolls), and asks for little: with a fixed 300 px
+        # a short window at 175 % (1366 × 768, 1600 × 900) couldn't hold the page and grew past the screen
+        self.pending_box.set_vexpand(True)
+        self.pending_box.set_size_request(-1, 200)
 
         self.pending_section.append(self.pending_box)
         page.append(self.pending_section)
