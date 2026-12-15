@@ -19352,3 +19352,109 @@ msgstr[1] "%s artistas en común"
 #: pynicotine/gtkgui/sdbell.py:424
 msgid "%s · open the folder"
 msgstr "%s · abrir la carpeta"
+
+#: pynicotine/gtkgui/sdbell.py:402
+msgid "%(user)s unlocked %(folder)s for you"
+msgstr "%(user)s te ha abierto %(folder)s"
+
+#: pynicotine/sdactivity.py:180
+msgid "%s unlocked it for you"
+msgstr "%s te lo ha abierto"
+
+#: pynicotine/gtkgui/sdbell.py:404
+msgid "%s · download it now"
+msgstr "%s · descárgalo ahora"
+
+#: pynicotine/gtkgui/sdusers.py:1438
+msgid "Access you asked for"
+msgstr "Acceso que le has pedido"
+
+#: pynicotine/gtkgui/myshares.py:2140
+msgid "Anyone can see it and download it"
+msgstr "Todo el mundo lo puede ver y descargar"
+
+#: pynicotine/gtkgui/sdusers.py:1429
+msgid "Download it now"
+msgstr "Descárgalo ahora"
+
+#: pynicotine/gtkgui/myshares.py:2141
+msgid "Everyone sees it; to download it, they ask you"
+msgstr "Todo el mundo lo ve; para descargarlo, te lo tienen que pedir"
+
+#: pynicotine/gtkgui/myshares.py:2265
+msgid "Give access"
+msgstr "Dar acceso"
+
+#: pynicotine/gtkgui/sdhelp.py:211
+msgid "In My shares › Access you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "En Carpetas compartidas › Acceso están las peticiones, todos los que tienen acceso y tus grupos, y puedes quitar el acceso cuando quieras. Las reglas automáticas están en Configuración › Carpetas compartidas."
+
+#: pynicotine/gtkgui/myshares.py:2215
+msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
+msgstr "Está abierto a todo el mundo. Si añades a alguien, se le pone el candado «Con permiso»."
+
+#: pynicotine/gtkgui/myshares.py:2142
+msgid "Only people with access see it"
+msgstr "Solo lo ve quien tiene acceso"
+
+#: pynicotine/gtkgui/myshares.py:1206 pynicotine/gtkgui/myshares.py:2140
+msgid "Open to everyone"
+msgstr "Abierto a todos"
+
+#: pynicotine/gtkgui/myshares.py:2763
+msgid "Show it in “Files and locks”"
+msgstr "Mostrarlo en «Archivos y candados»"
+
+#: pynicotine/gtkgui/sdusers.py:1434
+msgid "Their folders"
+msgstr "Sus carpetas"
+
+#: pynicotine/gtkgui/sdhelp.py:199
+msgid "Three degrees of lock"
+msgstr "Tres grados de candado"
+
+#: pynicotine/gtkgui/myshares.py:2242
+msgid "Through “%(folder)s”"
+msgstr "Por «%(folder)s»"
+
+#: pynicotine/gtkgui/myshares.py:2264
+msgid "Username or group"
+msgstr "Nombre de usuario o grupo"
+
+#: pynicotine/gtkgui/sdsettings.py:1035
+msgid "When someone asks you for access to locked files, or unlocks something you asked for"
+msgstr "Cuando alguien te pide acceso a archivos con candado, o te abre algo que le has pedido"
+
+#: pynicotine/gtkgui/myshares.py:642 pynicotine/gtkgui/myshares.py:909
+msgid "Who has access…"
+msgstr "Quién tiene acceso…"
+
+#: pynicotine/sdactivity.py:179
+msgid "You can download “%s” now"
+msgstr "Ya puedes descargar «%s»"
+
+#: pynicotine/gtkgui/myshares.py:2288
+msgid "Your groups"
+msgstr "Tus grupos"
+
+#: pynicotine/gtkgui/sdusers.py:1425
+msgid "“%(item)s”: asked %(when)s"
+msgstr "«%(item)s»: pedido %(when)s"
+
+#: pynicotine/gtkgui/sdusers.py:1423
+msgid "“%s”: no answer · you can try again"
+msgstr "«%s»: sin respuesta · puedes volver a intentarlo"
+
+#: pynicotine/gtkgui/sdusers.py:1420
+msgid "“%s”: they unlocked it for you"
+msgstr "«%s»: te lo ha abierto"
+
+#: pynicotine/gtkgui/sdhelp.py:200
+msgid "“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. “Hidden”: only people with access see it, not even in searches. Then, in “Who has access…”, add people or one of your groups: they download it without asking."
+msgstr "«Abierto a todos»: como siempre en Soulseek. «Con permiso»: todo el mundo lo ve y te lo pide. «Invisible»: solo lo ve quien tiene acceso, ni siquiera en las búsquedas. Después, en «Quién tiene acceso…», añades usuarios o uno de tus grupos: lo descargan sin pedirlo."
+
+#: pynicotine/gtkgui/myshares.py:2233
+msgid "Group · %(num)s user"
+msgid_plural "Group · %(num)s users"
+msgstr[0] "Grupo · %(num)s usuario"
+msgstr[1] "Grupo · %(num)s usuarios"

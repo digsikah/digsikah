@@ -2205,8 +2205,7 @@ class MyShares:
         if len(selected_paths) == 1:
             subject = _real_name(selected_paths[0])
         else:
-            subject = ngettext("%(num)s selected", "%(num)s selected", len(selected_paths)) % {
-                "num": len(selected_paths)}
+            subject = _("%(num)s selected") % {"num": len(selected_paths)}
 
         title = _label(_("Who has access"), css_classes=("sd-group-title",), ellipsize=False)
         box.append(title)
@@ -2231,7 +2230,7 @@ class MyShares:
                 members = database.get_group_members(grant["group_id"])
                 image = Gtk.Image(icon_name="sd-fl-people-team-symbolic", pixel_size=24)
                 name = grant["group_name"]
-                detail = ngettext("Group · %(num)s person", "Group · %(num)s people", len(members)) % {
+                detail = ngettext("Group · %(num)s user", "Group · %(num)s users", len(members)) % {
                     "num": len(members)}
             else:
                 image = self._avatar(grant["username"])
@@ -2281,7 +2280,7 @@ class MyShares:
             for group in groups:
                 chip = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", group["name"]))
                 chip.add_css_class("sd-chip")
-                chip.set_tooltip_text(ngettext("%(num)s person", "%(num)s people", group["num_members"]) % {
+                chip.set_tooltip_text(ngettext("%(num)s user", "%(num)s users", group["num_members"]) % {
                     "num": group["num_members"]})
                 chip.connect("clicked", lambda _button, group_id=group["id"]: self._give_access(group_id=group_id))
                 chips.append(chip)
@@ -2986,6 +2985,8 @@ class MyShares:
                 num_answered += 1
 
         self.answered_title.set_visible(bool(num_answered))
+        # The answers right under the pending ones; with none pending, the empty page fills the space above them
+        self.request_list.set_vexpand(not pending)
         self.answered_list.set_visible(bool(num_answered))
 
         # With nothing pending, the list takes the whole width (D-332)

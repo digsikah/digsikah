@@ -19852,3 +19852,109 @@ msgstr[1] "%s artisti in comune"
 #: pynicotine/gtkgui/sdbell.py:424
 msgid "%s · open the folder"
 msgstr "%s · apri la cartella"
+
+#: pynicotine/gtkgui/sdbell.py:402
+msgid "%(user)s unlocked %(folder)s for you"
+msgstr "%(user)s ti ha aperto %(folder)s"
+
+#: pynicotine/sdactivity.py:180
+msgid "%s unlocked it for you"
+msgstr "%s te l'ha aperto"
+
+#: pynicotine/gtkgui/sdbell.py:404
+msgid "%s · download it now"
+msgstr "%s · scaricalo ora"
+
+#: pynicotine/gtkgui/sdusers.py:1438
+msgid "Access you asked for"
+msgstr "Accesso che hai chiesto"
+
+#: pynicotine/gtkgui/myshares.py:2140
+msgid "Anyone can see it and download it"
+msgstr "Tutti possono vederlo e scaricarlo"
+
+#: pynicotine/gtkgui/sdusers.py:1429
+msgid "Download it now"
+msgstr "Scaricalo ora"
+
+#: pynicotine/gtkgui/myshares.py:2141
+msgid "Everyone sees it; to download it, they ask you"
+msgstr "Tutti lo vedono; per scaricarlo, devono chiedertelo"
+
+#: pynicotine/gtkgui/myshares.py:2265
+msgid "Give access"
+msgstr "Dai l'accesso"
+
+#: pynicotine/gtkgui/sdhelp.py:211
+msgid "In My shares › Access you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "In Cartelle condivise › Accesso vedi le richieste, tutti quelli che hanno accesso e i tuoi gruppi, e puoi togliere l'accesso quando vuoi. Le regole automatiche sono in Impostazioni › Cartelle condivise."
+
+#: pynicotine/gtkgui/myshares.py:2215
+msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
+msgstr "È aperto a tutti. Se aggiungi qualcuno, gli si mette il lucchetto «Su richiesta»."
+
+#: pynicotine/gtkgui/myshares.py:2142
+msgid "Only people with access see it"
+msgstr "Lo vede solo chi ha accesso"
+
+#: pynicotine/gtkgui/myshares.py:1206 pynicotine/gtkgui/myshares.py:2140
+msgid "Open to everyone"
+msgstr "Aperto a tutti"
+
+#: pynicotine/gtkgui/myshares.py:2763
+msgid "Show it in “Files and locks”"
+msgstr "Mostralo in «File e lucchetti»"
+
+#: pynicotine/gtkgui/sdusers.py:1434
+msgid "Their folders"
+msgstr "Le sue cartelle"
+
+#: pynicotine/gtkgui/sdhelp.py:199
+msgid "Three degrees of lock"
+msgstr "Tre gradi di lucchetto"
+
+#: pynicotine/gtkgui/myshares.py:2242
+msgid "Through “%(folder)s”"
+msgstr "Tramite «%(folder)s»"
+
+#: pynicotine/gtkgui/myshares.py:2264
+msgid "Username or group"
+msgstr "Nome utente o gruppo"
+
+#: pynicotine/gtkgui/sdsettings.py:1035
+msgid "When someone asks you for access to locked files, or unlocks something you asked for"
+msgstr "Quando qualcuno ti chiede l'accesso a file con lucchetto, o ti apre qualcosa che gli hai chiesto"
+
+#: pynicotine/gtkgui/myshares.py:642 pynicotine/gtkgui/myshares.py:909
+msgid "Who has access…"
+msgstr "Chi ha accesso…"
+
+#: pynicotine/sdactivity.py:179
+msgid "You can download “%s” now"
+msgstr "Ora puoi scaricare «%s»"
+
+#: pynicotine/gtkgui/myshares.py:2288
+msgid "Your groups"
+msgstr "I tuoi gruppi"
+
+#: pynicotine/gtkgui/sdusers.py:1425
+msgid "“%(item)s”: asked %(when)s"
+msgstr "«%(item)s»: chiesto %(when)s"
+
+#: pynicotine/gtkgui/sdusers.py:1423
+msgid "“%s”: no answer · you can try again"
+msgstr "«%s»: nessuna risposta · puoi riprovare"
+
+#: pynicotine/gtkgui/sdusers.py:1420
+msgid "“%s”: they unlocked it for you"
+msgstr "«%s»: te l'ha aperto"
+
+#: pynicotine/gtkgui/sdhelp.py:200
+msgid "“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. “Hidden”: only people with access see it, not even in searches. Then, in “Who has access…”, add people or one of your groups: they download it without asking."
+msgstr "«Aperto a tutti»: come sempre su Soulseek. «Su richiesta»: tutti lo vedono e te lo chiedono. «Nascosto»: lo vede solo chi ha accesso, nemmeno nelle ricerche. Poi, in «Chi ha accesso…», aggiungi utenti o uno dei tuoi gruppi: lo scaricano senza chiedere."
+
+#: pynicotine/gtkgui/myshares.py:2233
+msgid "Group · %(num)s user"
+msgid_plural "Group · %(num)s users"
+msgstr[0] "Gruppo · %(num)s utente"
+msgstr[1] "Gruppo · %(num)s utenti"
