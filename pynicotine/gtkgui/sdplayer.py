@@ -162,6 +162,14 @@ class MiniPlayer:
         for label in (self.position_label, self.duration_label):
             add_css_class(label, "sd-player-time")
 
+        # The number on the right: the whole length, or (clicked) the time left counting down to 0, and back
+        # (Víctor, 15-12; as in Windows' Media Player). The choice is remembered
+        self.duration_button = Gtk.Button(child=self.duration_label, valign=Gtk.Align.CENTER)
+        add_css_class(self.duration_button, "sd-player-time-button")
+        self.duration_button.connect("clicked", self.on_duration_clicked)
+        self._duration = self._position = None
+        self._update_duration_button()
+
         self.position_scale = Gtk.Scale(hexpand=True, valign=Gtk.Align.CENTER, draw_value=False,
                                         adjustment=Gtk.Adjustment(lower=0, upper=1, step_increment=5))
         self.position_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Position")])
@@ -201,7 +209,7 @@ class MiniPlayer:
         for button in (self.open_button, self.close_button):
             add_css_class(button, "sd-icon-button")
 
-        for widget in (self.play_button, text_box, self.position_label, self.position_scale, self.duration_label,
+        for widget in (self.play_button, text_box, self.position_label, self.position_scale, self.duration_button,
                        self.volume_button, self.volume_scale, separator, self.open_button, self.close_button):
             self.player_bar.append(widget)
 
@@ -253,7 +261,8 @@ class MiniPlayer:
         self.details_label.set_text(details)
         self.details_label.set_tooltip_text(file_path)
         self.position_label.set_text(format_time(0))
-        self.duration_label.set_text(format_time(self._tag_duration))
+        self._duration, self._position = self._tag_duration, 0
+        self._show_duration()
         self._set_position(0, self._tag_duration or 1)
         self._last_state = None
 
@@ -379,7 +388,8 @@ class MiniPlayer:
             position = duration
 
         if duration:
-            self.duration_label.set_text(format_time(duration))
+            self._duration, self._position = duration, position
+            self._show_duration()
             self._set_position(position or 0, duration)
 
         self.position_label.set_text(format_time(position))
@@ -512,6 +522,33 @@ class MiniPlayer:
 
         self._seek_value = None
         self._seek_hold_until = 0
+
+    @staticmethod
+    def _is_time_left():
+        return bool(config.sections["souldigger"].get("player_time_left"))
+
+    def _show_duration(self):
+
+        if self._duration and self._is_time_left():
+            time_left = max(0, self._duration - min(self._position or 0, self._duration))
+            self.duration_label.set_text("\u2212" + format_time(time_left))
+        else:
+            self.duration_label.set_text(format_time(self._duration))
+
+    def _update_duration_button(self):
+
+        label = _("Show the whole length") if self._is_time_left() else _("Show the time left")
+        self.duration_button.set_tooltip_text(label)
+        self.duration_button.update_property([Gtk.AccessibleProperty.LABEL], [label])
+
+    def on_duration_clicked(self, *_args):
+
+        config.sections["souldigger"]["player_time_left"] = not self._is_time_left()
+        self._update_duration_button()
+        self._show_duration()
+
+        if self._save_id is None:
+            self._save_id = GLib.timeout_add_seconds(2, self._save_volume)
 
     def _get_volume(self):
         return 0.0 if self.muted else self.volume_scale.get_value() / 100

@@ -2072,6 +2072,15 @@ button.sd-swatch-custom.sd-swatch-on { box-shadow: 0 0 0 2px var(--sd-card), 0 0
 .sd-player-title { font-weight: 600; color: var(--sd-t00); }
 .sd-player-details, .sd-player-time { font-size: var(--sd-fs-list); color: var(--sd-t2); }
 .sd-player-time { font-feature-settings: "tnum"; }
+/* The length on the right is a button: total ↔ time left (15-12). Flat, as the icon buttons */
+.sd-player button.sd-player-time-button {
+    min-height: 24px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: none;
+    box-shadow: none;
+}
+.sd-player button.sd-player-time-button:hover { background-color: var(--sd-hover); }
 .sd-player-volume-icon { color: var(--sd-t0); -gtk-icon-size: 16px; }
 .sd-player-separator { min-width: 1px; }
 .sd-player-details.sd-player-error { color: var(--sd-t0); }
