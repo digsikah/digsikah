@@ -294,6 +294,7 @@ class Config:
                 "taskbar_flash": "mentions",
                 "muted_rooms": [],
                 "pinned_chats": [],  # D-656
+                "pinned_rooms": [],  # D-668: on top of the list of rooms, and joined at startup
                 "chat_auto_archive_days": 30,  # D-656: 0 = never
                 "chat_side": "chatrooms",
                 "room_hint_seen": False,
