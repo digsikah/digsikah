@@ -71,6 +71,7 @@ class ChatSidebar:
         self._found = []
         self._text_search_timer_id = None
         self._auto_archive_checked = 0
+        self.is_compact = False     # D-697: the list as a strip of pictures, so the user's card fits beside
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         add_css_class(self.widget, "sd-chat-sidebar")
@@ -105,6 +106,7 @@ class ChatSidebar:
         add_css_class(self.summary_label, "sd-chat-summary")
         titles.append(self.summary_label)
         title_row.append(titles)
+        self.titles_box = titles
 
         # D-656 (replaces the button of D-496): the conversations you archived are in the row «Archived» at the
         # end of the list, not behind a clock
@@ -118,6 +120,15 @@ class ChatSidebar:
         add_css_class(self.new_message_button, "sd-icon-button")
         self.new_message_button.connect("clicked", self.on_new_message)
         title_row.append(self.new_message_button)
+
+        # D-697: on the Rooms side as a strip, the list of rooms comes back from here
+        self.explore_button = Gtk.Button(icon_name="sd-search-symbolic", valign=Gtk.Align.CENTER, hexpand=True,
+                                         halign=Gtk.Align.CENTER, tooltip_text=_("Explore rooms"), visible=False)
+        add_css_class(self.explore_button, "flat")
+        add_css_class(self.explore_button, "sd-icon-button")
+        add_css_class(self.explore_button, "sd-chat-new-message")
+        self.explore_button.connect("clicked", self.on_explore_clicked)
+        title_row.append(self.explore_button)
         self.widget.append(title_row)
 
         # D-546: the list's header ends on the same line as the conversation's header beside it
@@ -135,6 +146,7 @@ class ChatSidebar:
         self.search_entry.set_hexpand(True)
         search_row.append(self.search_entry)
         self.widget.append(search_row)
+        self.search_row = search_row
 
         # D-520: All · Unread · Following, on the Messages side
         self.list_filter = "all"
@@ -176,7 +188,8 @@ class ChatSidebar:
                                                 vscrollbar_policy=Gtk.PolicyType.NEVER, visible=True)
         self.widget.append(self.filter_scroll)
 
-        self.side_stack = Gtk.Stack(vexpand=True, visible=True)
+        # D-697: only the side on screen sets the width (the strip of pictures is narrower than the rooms)
+        self.side_stack = Gtk.Stack(vexpand=True, visible=True, hhomogeneous=False)
         self.widget.append(self.side_stack)
 
         # D-520: the inbox is 380 px wide and the list of rooms 280 when there's room, but neither sets the
@@ -242,13 +255,16 @@ class ChatSidebar:
         lists.append(self.directory_retry)
 
         rooms_side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
-        rooms_side.append(Gtk.ScrolledWindow(child=lists, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
-                                             visible=True))
+        self.rooms_scrolled = Gtk.ScrolledWindow(child=lists, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
+                                                 visible=True)
+        rooms_side.append(self.rooms_scrolled)
 
         new_room = Gtk.Button(visible=True)
         new_room_content = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, visible=True)
         new_room_content.append(Gtk.Image(icon_name="sd-add-symbolic", visible=True))
-        new_room_content.append(Gtk.Label(label=_("New room"), visible=True))  # D-661
+        self.new_room_label = Gtk.Label(label=_("New room"), visible=True)  # D-661
+        new_room_content.append(self.new_room_label)
+        self.new_room_button = new_room
         new_room.set_child(new_room_content)
         add_css_class(new_room, "sd-chat-new-room")
         new_room.connect("clicked", self.on_new_room)
@@ -309,6 +325,11 @@ class ChatSidebar:
         # D-579: in a narrow window the list and the conversation take turns
         from pynicotine.gtkgui.sdchatnarrow import ChatNarrow  # pylint: disable=import-outside-toplevel
         self.narrow = ChatNarrow(self)
+
+        # D-697: on a small screen (1280×720 or 1366×768 at 125 %) the list becomes a strip of pictures, so the
+        # user's card stays beside the conversation
+        from pynicotine.gtkgui.sdchatcompact import ChatCompact  # pylint: disable=import-outside-toplevel
+        self.compact = ChatCompact(self)
 
         self.widget.connect("map", self.on_map)
         events.connect("room-list", self.on_room_list)
@@ -390,13 +411,16 @@ class ChatSidebar:
         for widget in (self.new_message_button, self.filter_scroll):
             widget.set_visible(is_private)
 
+        self.filter_scroll.set_visible(is_private and not self.is_compact)
+        self.explore_button.set_visible(not is_private and self.is_compact)
+
 
         # D-520: the inbox is wider than the list of rooms (it shows who wrote and what). D-562 (1): no big
         # «Messages» title, the selector above already says it; «3 conversations» stays
         # D-625: no big «Explore rooms» either: the 48 px header says «959 rooms open now», as «3 conversations»
         self.title_label.set_text(_("Explore rooms"))
         self.title_label.set_visible(False)
-        self.width_strut.set_size_request(self.INBOX_WIDTH if is_private else self.EXPLORE_WIDTH, -1)
+        self.width_strut.set_size_request(self._get_list_width(is_private), -1)
 
         for css_class, enabled in (("sd-chat-inbox", is_private), ("sd-chat-explore", not is_private)):
             if enabled:
@@ -413,6 +437,71 @@ class ChatSidebar:
         config.sections["souldigger"]["chat_side"] = page_id
         self.refresh()
         self.narrow.apply()
+
+    # A strip of pictures on a small screen (D-697) #
+
+    def _get_list_width(self, is_private):
+
+        if self.is_compact:
+            # The same strip on both sides (D-623)
+            from pynicotine.gtkgui.sdchatcompact import ChatCompact  # pylint: disable=import-outside-toplevel
+            return ChatCompact.RAIL_WIDTH
+
+        return self.INBOX_WIDTH if is_private else self.EXPLORE_WIDTH
+
+    def _set_row_compact(self, row, name):
+
+        texts = getattr(row, "sd_texts", None)
+
+        if texts is None:
+            return
+
+        texts.set_visible(not self.is_compact)
+        # Without the name beside the picture, it says who it is when the pointer is over it
+        row.set_tooltip_text(name if self.is_compact else None)
+
+    def on_explore_clicked(self, *_args):
+        """D-697: the whole list of rooms, until you choose one (or there's room for it anyway)."""
+
+        self.compact.keep_expanded()
+        self.set_compact(False)
+
+    def set_compact(self, is_compact):
+        """D-697: the list of conversations as a strip of their pictures (with the unread count), as Windows'
+        NavigationView in «compact» mode: the search, the filters and the names go, and come back with room. On
+        the Rooms side, the list of all rooms goes behind a 🔍, so the people in the room fit beside it."""
+
+        if is_compact == self.is_compact:
+            return
+
+        self.is_compact = is_compact
+        is_private = (self.get_active_page_id() == "private")
+
+        if is_compact:
+            add_css_class(self.widget, "sd-chat-compact")
+        else:
+            remove_css_class(self.widget, "sd-chat-compact")
+
+        for widget in (self.titles_box, self.search_row):
+            widget.set_visible(not is_compact)
+
+        # ✎ «New message» stays, centred over the pictures
+        self.new_message_button.set_hexpand(is_compact)
+        self.new_message_button.set_halign(Gtk.Align.CENTER if is_compact else Gtk.Align.FILL)
+
+        self.filter_scroll.set_visible(is_private and not is_compact)
+        self.width_strut.set_size_request(self._get_list_width(is_private), -1)
+
+        # Rooms: the list of all rooms goes (🔍 brings it back) and «New room» keeps only its ＋
+        self.explore_button.set_visible(not is_private and is_compact)
+        self.rooms_scrolled.set_visible(not is_compact)
+        self.new_room_label.set_visible(not is_compact)
+        self.new_room_button.set_vexpand(is_compact)  # still at the bottom, where it was
+        self.new_room_button.set_valign(Gtk.Align.END if is_compact else Gtk.Align.FILL)
+        self.new_room_button.set_tooltip_text(_("New room") if is_compact else None)
+
+        for (_kind, name), (row, _labels) in self._rows.items():
+            self._set_row_compact(row, name)
 
     # For the narrow window (D-579) #
 
@@ -1220,7 +1309,9 @@ class ChatSidebar:
             # «Message Requests · 3» (D-319): opens and closes the list of requests below it
             dot = Gtk.Image(icon_name="sd-chevron-right-symbolic", visible=True)
             box.append(dot)
-            box.append(Gtk.Label(label=_("Message requests"), xalign=0, hexpand=True, ellipsize=3, visible=True))
+            row.sd_texts = Gtk.Label(label=_("Message requests"), xalign=0, hexpand=True, ellipsize=3, visible=True)
+            box.append(row.sd_texts)
+            self._set_row_compact(row, _("Message requests"))
             count_label = Gtk.Label(visible=True)
             add_css_class(count_label, "sd-chat-count")
             box.append(count_label)
@@ -1282,6 +1373,8 @@ class ChatSidebar:
             add_css_class(row.sd_preview_label, "sd-small")
             texts.append(row.sd_preview_label)
             box.append(texts)
+            row.sd_texts = texts
+            self._set_row_compact(row, name)
             count_label = Gtk.Label(label="1", visible=False, valign=Gtk.Align.CENTER)
             add_css_class(count_label, "sd-badge")
             box.append(count_label)
@@ -1372,8 +1465,12 @@ class ChatSidebar:
 
         row.sd_time_label.set_text(when)
 
-    @staticmethod
-    def on_row_enter(_controller, _x, _y, count_label, close_button):
+    def on_row_enter(self, _controller, _x, _y, count_label, close_button):
+
+        if self.is_compact:
+            # A strip of pictures: no room for «Archive», the right click has it
+            return
+
         count_label.sd_hovered = True
         count_label.set_visible(False)
         close_button.set_visible(True)

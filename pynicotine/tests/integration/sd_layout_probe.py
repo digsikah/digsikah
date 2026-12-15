@@ -101,11 +101,13 @@ def main():
         gaps = []
 
         for box in outer:
-            for other in outer:
-                if other[0] >= box[2] and other[1] < box[3] and other[3] > box[1]:
-                    gaps.append(other[0] - box[2])
-                elif other[1] >= box[3] and other[0] < box[2] and other[2] > box[0]:
-                    gaps.append(other[1] - box[3])
+            # Only the nearest neighbour on the right and below: with three boxes in a row (the Chat with its
+            # list, the conversation and the user's card), the first and the third aren't neighbours
+            right = [other[0] - box[2] for other in outer
+                     if other[0] >= box[2] and other[1] < box[3] and other[3] > box[1]]
+            below = [other[1] - box[3] for other in outer
+                     if other[1] >= box[3] and other[0] < box[2] and other[2] > box[0]]
+            gaps.extend(min(spaces) for spaces in (right, below) if spaces)
 
         notebook = bounds(window.notebook.widget, window.widget)
         tab_row = status_bar = logo = first_tab = None
