@@ -1200,6 +1200,12 @@ class Transfers:
         if button is None:
             return
 
+        # Nothing to fold while the list is empty (searching, no results): greyed out, in its place
+        has_rows = self.tree_view.root_store.get_n_items() > 0
+
+        if button.get_sensitive() != has_rows:
+            button.set_sensitive(has_rows)
+
         is_open = self._is_any_album_open()
         icon_name = "sd-collapse-all-symbolic" if is_open else "sd-expand-all-symbolic"
         label = _("Collapse all") if is_open else _("Expand all")

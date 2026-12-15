@@ -93,10 +93,11 @@ def register(window):
 
         # Seen on the PC (D-672): set only at «realize», Mica didn't show until the switch was turned off and on
         # again. Windows may not take it before the window is on screen, so it's set again once it's shown
-        window.widget.connect("map", _guarded(window, _apply_soon))
+        widget = window.widget
+        handlers.append((widget, widget.connect("map", _guarded(window, _apply_soon))))
 
-        window.widget.connect("notify::maximized", _guarded(window, _update_clip))
-        window.widget.connect("notify::fullscreened", _guarded(window, _update_clip))
+        handlers.append((widget, widget.connect("notify::maximized", _guarded(window, _update_clip))))
+        handlers.append((widget, widget.connect("notify::fullscreened", _guarded(window, _update_clip))))
         # The edge follows light and dark
         try:
             from gi.repository import Adw  # pylint: disable=import-outside-toplevel,no-name-in-module
@@ -120,8 +121,9 @@ def register(window):
 
             handlers.clear()
 
-        window.widget.connect("unrealize", forget)
-        window.widget.connect("destroy", forget)
+        # All of them go, ours on the window too: if it's realized again, register() connects them anew
+        handlers.append((widget, widget.connect("unrealize", forget)))
+        handlers.append((widget, widget.connect("destroy", forget)))
 
     apply(window)
 
