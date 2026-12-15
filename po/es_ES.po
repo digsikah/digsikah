@@ -19168,3 +19168,47 @@ msgstr "La ventana toma un tono suave del fondo de pantalla del escritorio, como
 #: pynicotine/gtkgui/application.py
 msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Dejarás de compartir y no recibirás mensajes hasta que vuelvas a abrirlo."
+
+#: pynicotine/gtkgui/search.py
+msgid "%s · see the results"
+msgstr "%s · ver los resultados"
+
+#: pynicotine/gtkgui/search.py
+msgid "Ideas · what you didn't find"
+msgstr "Ideas · lo que no has encontrado"
+
+#: pynicotine/gtkgui/search.py
+msgid "No results yet"
+msgstr "Aún sin resultados"
+
+#: pynicotine/gtkgui/search.py
+msgid "Open its results"
+msgstr "Abrir sus resultados"
+
+#: pynicotine/gtkgui/search.py
+msgid "Searching every few minutes"
+msgstr "Buscando cada pocos minutos"
+
+#: pynicotine/gtkgui/search.py
+msgid "When it shows up, download it without asking"
+msgstr "Cuando aparezca, descárgalo sin preguntar"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. What you can't find, save it as a wish: we keep searching for it, and “Wishes” shows them all."
+msgstr "Busca música en toda la red. Si varios usuarios tienen el mismo álbum, sale en una sola fila. Lo que no encuentres, guárdalo como deseo: lo seguimos buscando, y en «Deseos» los ves todos."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "What we keep searching for you"
+msgstr "Lo que seguimos buscando por ti"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "When a search doesn't find what you want, press “Save as wish” and we'll keep searching for it every few minutes."
+msgstr "Cuando una búsqueda no encuentre lo que quieres, pulsa «Guardar como deseo» y lo seguiremos buscando cada pocos minutos."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "no results"
+msgstr "ningún resultado"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Save as wish: we'll keep searching for it"
+msgstr "Guárdalo como deseo: lo seguiremos buscando"

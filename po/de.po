@@ -20234,3 +20234,47 @@ msgstr "Das Fenster übernimmt einen leichten Farbton vom Desktophintergrund, wi
 #: pynicotine/gtkgui/application.py
 msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Du teilst dann nichts mehr und erhältst keine Nachrichten, bis du es wieder öffnest."
+
+#: pynicotine/gtkgui/search.py
+msgid "%s · see the results"
+msgstr "%s · Ergebnisse ansehen"
+
+#: pynicotine/gtkgui/search.py
+msgid "Ideas · what you didn't find"
+msgstr "Ideen · was du nicht gefunden hast"
+
+#: pynicotine/gtkgui/search.py
+msgid "No results yet"
+msgstr "Noch keine Ergebnisse"
+
+#: pynicotine/gtkgui/search.py
+msgid "Open its results"
+msgstr "Ergebnisse öffnen"
+
+#: pynicotine/gtkgui/search.py
+msgid "Searching every few minutes"
+msgstr "Sucht alle paar Minuten"
+
+#: pynicotine/gtkgui/search.py
+msgid "When it shows up, download it without asking"
+msgstr "Wenn es auftaucht, ohne Nachfrage herunterladen"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. What you can't find, save it as a wish: we keep searching for it, and “Wishes” shows them all."
+msgstr "Suche Musik im ganzen Netzwerk. Wenn mehrere Benutzer dasselbe Album haben, erscheint es in einer einzigen Zeile. Was du nicht findest, speichere es als Wunsch: Wir suchen weiter danach, und „Wünsche“ zeigt sie alle."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "What we keep searching for you"
+msgstr "Was wir weiter für dich suchen"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "When a search doesn't find what you want, press “Save as wish” and we'll keep searching for it every few minutes."
+msgstr "Wenn eine Suche nicht findet, was du willst, drück auf „Als Wunsch speichern“, und wir suchen alle paar Minuten weiter danach."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "no results"
+msgstr "keine Ergebnisse"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Save as wish: we'll keep searching for it"
+msgstr "Als Wunsch speichern: Wir suchen weiter danach"
