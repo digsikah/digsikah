@@ -20223,6 +20223,14 @@ msgstr "Alle zuklappen"
 msgid "Expand all"
 msgstr "Alle aufklappen"
 
+#: pynicotine/sdexperimental.py
+msgid "Mica background"
+msgstr "Mica-Hintergrund"
+
+#: pynicotine/sdexperimental.py
+msgid "The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"
+msgstr "Das Fenster übernimmt einen leichten Farbton vom Desktophintergrund, wie die Apps von Windows 11 selbst"
+
 #: pynicotine/gtkgui/application.py
 msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Du teilst dann nichts mehr und erhältst keine Nachrichten, bis du es wieder öffnest."

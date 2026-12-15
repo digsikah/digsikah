@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Experimental features (D-460), as the ExperimentalFeaturesPage of Dev Home: new features that still need
-testing come here first, turned off, and anyone can turn them on in Settings › About to try them (with friends,
+testing come here first, turned off, and anyone can turn them on in Settings › General to try them (with friends,
 D-274). When a feature is good, it leaves the list and is simply part of Souldigger.
 
 Only the new ones that come from now on go here (Víctor, 12-12): the list starts empty."""
@@ -15,6 +15,21 @@ def get_features():
     when they're asked for, so they follow the language."""
 
     return []
+
+
+def is_mica_supported():
+    # D-669: Mica was tried here and is now in Settings › Appearance; the check stays here, without GTK
+    """DWMWA_SYSTEMBACKDROP_TYPE exists from Windows 11 22H2 (build 22621)."""
+
+    import sys  # pylint: disable=import-outside-toplevel
+
+    if sys.platform != "win32":
+        return False
+
+    try:
+        return sys.getwindowsversion().build >= 22621
+    except Exception:  # pylint: disable=broad-except
+        return False
 
 
 def is_enabled(feature_id):

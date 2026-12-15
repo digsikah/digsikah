@@ -333,8 +333,9 @@ class PersonProfileView:
 
         if uses_souldigger:
             row = Gtk.Box(spacing=8)
+            add_css_class(row, "sd-t2")  # D-675: a fact, grey as the line above (as in your own profile)
             row.append(Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START))
-            row.append(_label(_("Uses Souldigger"), wrap=True))
+            row.append(_label(_("Uses Souldigger"), css_classes=("sd-t2",), wrap=True))
             left.append(row)
 
         left.append(self._build_buttons(username))

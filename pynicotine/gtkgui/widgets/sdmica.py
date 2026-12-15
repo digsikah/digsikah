@@ -1,0 +1,194 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Mica, the background of Windows 11 apps (D-132, D-669, D-672; Settings › Appearance › «Mica background», off by default).
+
+Windows paints Mica itself behind the window (DwmSetWindowAttribute with DWMWA_SYSTEMBACKDROP_TYPE): it takes a
+faint tint from the desktop wallpaper, and turns into a plain colour when the window isn't active, when
+«Transparency effects» is off in Windows or on battery saver. Souldigger only has to leave the background of the
+window transparent, so it shows through (CSS class «sd-mica» on the main window).
+
+GTK 4 on Windows already lets DWM see the alpha of each pixel (gdksurface-win32.c calls DwmEnableBlurBehindWindow
+with an empty region on every window), so no change in GTK is needed.
+
+The catch: GTK draws its own shadow around the window, so the Windows window is 12 px or more bigger than what you
+see, and Windows paints Mica over that band too. Two ways to try on the PC (SOULDIGGER_MICA_CLIP):
+  0 (default): the GTK shadow is taken away; the band may show around the window when it isn't maximized.
+  1: the Windows window is cut to the size you see, with round corners (SetWindowRgn): no band, but no shadow
+     and the edges can't be grabbed from outside to resize.
+SOULDIGGER_BACKDROP=2/3/4 tries Mica / Acrylic / Mica Alt (DWM_SYSTEMBACKDROP_TYPE) without changing the code."""
+
+import os
+
+DWMWA_WINDOW_CORNER_PREFERENCE = 33
+DWMWA_BORDER_COLOR = 34
+DWMWA_COLOR_DEFAULT = 0xFFFFFFFF
+DWMWA_SYSTEMBACKDROP_TYPE = 38
+DWMSBT_NONE = 1
+DWMSBT_MAINWINDOW = 2   # Mica
+DWMWCP_DEFAULT = 0
+DWMWCP_ROUND = 2
+
+CSS_CLASS = "sd-mica"
+CORNER_RADIUS = 8        # Windows 11 top-level windows
+RESIZE_HANDLE_SIZE = 12  # gtkwindow.c: GTK keeps at least this much around a window that isn't maximized
+
+_windows = []
+
+
+def is_supported():
+    from pynicotine import sdexperimental  # pylint: disable=import-outside-toplevel
+    return sdexperimental.is_mica_supported()
+
+
+def is_wanted():
+
+    if not is_supported() or os.environ.get("SOULDIGGER_MICA") == "0":
+        return False
+
+    if os.environ.get("SOULDIGGER_MICA") == "1":
+        return True
+
+    from pynicotine.config import config  # pylint: disable=import-outside-toplevel
+    return bool(config.sections["ui"].get("sd_mica", False))
+
+
+def _backdrop_type():
+
+    try:
+        value = int(os.environ.get("SOULDIGGER_BACKDROP", DWMSBT_MAINWINDOW))
+    except ValueError:
+        value = DWMSBT_MAINWINDOW
+
+    return value if 2 <= value <= 4 else DWMSBT_MAINWINDOW
+
+
+def _border_colour():
+    """--sd-l2 of the theme in use, as a COLORREF (0x00BBGGRR)."""
+
+    from pynicotine.gtkgui.widgets import theme  # pylint: disable=import-outside-toplevel
+    red, green, blue = (0x3a, 0x3a, 0x3a) if theme.is_dark_mode() else (0xd9, 0xd9, 0xd9)
+    return (blue << 16) | (green << 8) | red
+
+
+def _clip_wanted():
+    return os.environ.get("SOULDIGGER_MICA_CLIP") == "1"
+
+
+def register(window):
+    """Called by Window when the main window is realized. Applies Mica now and whenever the setting changes."""
+
+    if window not in _windows:
+        _windows.append(window)
+
+        surface = window.get_surface()
+
+        if surface is not None:
+            surface.connect("layout", lambda *_args: _update_clip(window))
+
+        window.widget.connect("notify::maximized", lambda *_args: _update_clip(window))
+        window.widget.connect("notify::fullscreened", lambda *_args: _update_clip(window))
+        # The edge follows light and dark
+        try:
+            from gi.repository import Adw  # pylint: disable=import-outside-toplevel,no-name-in-module
+            Adw.StyleManager.get_default().connect("notify::dark", lambda *_args: apply(window))
+        except (ImportError, ValueError):
+            pass
+
+        window.widget.connect("unrealize", lambda *_args: _windows.remove(window) if window in _windows else None)
+
+    apply(window)
+
+
+def refresh():
+    """Settings › Appearance: the switch changed."""
+
+    for window in list(_windows):
+        apply(window)
+
+
+def _get_hwnd(window):
+
+    surface = window.get_surface()
+
+    if surface is None:
+        return None
+
+    return surface.get_handle()
+
+
+def apply(window):
+
+    hwnd = _get_hwnd(window)
+
+    if not hwnd:
+        return
+
+    from ctypes import byref, c_int, c_uint, c_void_p, sizeof, windll  # pylint: disable=import-outside-toplevel
+    from ctypes import Structure  # pylint: disable=import-outside-toplevel
+
+    class MARGINS(Structure):  # pylint: disable=too-few-public-methods
+        _fields_ = [("cxLeftWidth", c_int), ("cxRightWidth", c_int),
+                    ("cyTopHeight", c_int), ("cyBottomHeight", c_int)]
+
+    dwmapi = windll.dwmapi
+    wanted = is_wanted()
+
+    value = c_int(_backdrop_type() if wanted else DWMSBT_NONE)
+    result = dwmapi.DwmSetWindowAttribute(c_void_p(hwnd), DWMWA_SYSTEMBACKDROP_TYPE, byref(value), sizeof(value))
+    active = wanted and result == 0
+
+    # Mica is painted where the frame is; GTK has no frame, so it's spread over the whole window
+    extent = -1 if active else 0
+    dwmapi.DwmExtendFrameIntoClientArea(c_void_p(hwnd), byref(MARGINS(extent, extent, extent, extent)))
+
+    corners = c_int(DWMWCP_ROUND if active else DWMWCP_DEFAULT)
+    dwmapi.DwmSetWindowAttribute(c_void_p(hwnd), DWMWA_WINDOW_CORNER_PREFERENCE, byref(corners), sizeof(corners))
+
+    # With the frame spread over the window, Windows' 1 px edge lets the desktop through (seen on the PC:
+    # a line that didn't look straight at the left and top). An edge of our own colour (--sd-l2) closes it
+    border = c_uint(_border_colour() if active else DWMWA_COLOR_DEFAULT)
+    dwmapi.DwmSetWindowAttribute(c_void_p(hwnd), DWMWA_BORDER_COLOR, byref(border), sizeof(border))
+
+    if active:
+        window.widget.add_css_class(CSS_CLASS)
+    else:
+        window.widget.remove_css_class(CSS_CLASS)
+
+    if wanted and not active:
+        print(f"Souldigger: Mica is not available (DwmSetWindowAttribute returned {result & 0xFFFFFFFF:#x})")
+
+    _update_clip(window)
+
+
+def _update_clip(window):
+
+    hwnd = _get_hwnd(window)
+
+    if not hwnd:
+        return
+
+    from ctypes import c_void_p, windll  # pylint: disable=import-outside-toplevel
+
+    user32 = windll.user32
+    widget = window.widget
+    clip = (_clip_wanted() and widget.has_css_class(CSS_CLASS)
+            and not widget.is_maximized() and not widget.is_fullscreen())
+
+    if not clip:
+        user32.SetWindowRgn(c_void_p(hwnd), None, True)
+        return
+
+    surface = window.get_surface()
+    scale = surface.get_scale() if hasattr(surface, "get_scale") else surface.get_scale_factor()
+    width = round(surface.get_width() * scale)
+    height = round(surface.get_height() * scale)
+    margin = round(RESIZE_HANDLE_SIZE * scale)
+    radius = round(CORNER_RADIUS * 2 * scale)
+
+    windll.gdi32.CreateRoundRectRgn.restype = c_void_p
+    region = windll.gdi32.CreateRoundRectRgn(margin, margin, width - margin + 1, height - margin + 1, radius, radius)
+
+    if region:
+        # Windows owns the region from now on: it isn't deleted here
+        user32.SetWindowRgn(c_void_p(hwnd), c_void_p(region), True)

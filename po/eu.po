@@ -17274,6 +17274,14 @@ msgstr "Tolestu dena"
 msgid "Expand all"
 msgstr "Zabaldu dena"
 
+#: pynicotine/sdexperimental.py
+msgid "Mica background"
+msgstr "Mica atzeko planoa"
+
+#: pynicotine/sdexperimental.py
+msgid "The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"
+msgstr "Leihoak mahaigaineko pantaila-atzealdearen kolore leun bat hartzen du, Windows 11ren beraren aplikazioek bezala"
+
 #: pynicotine/gtkgui/application.py
 msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Partekatzeari utziko diozu eta ez duzu mezurik jasoko berriro ireki arte."

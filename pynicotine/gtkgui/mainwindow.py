@@ -64,6 +64,8 @@ from pynicotine.utils import open_folder_path
 
 class MainWindow(Window):
 
+    sd_backdrop = True  # D-132: Mica, if turned on in the experimental features
+
     def __init__(self, application):
 
         self.application = application

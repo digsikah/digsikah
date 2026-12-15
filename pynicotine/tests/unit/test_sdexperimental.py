@@ -8,6 +8,7 @@ import shutil
 import tempfile
 
 from unittest import TestCase
+from unittest import mock
 
 from pynicotine import sdexperimental
 from pynicotine.config import config
@@ -44,3 +45,19 @@ class ExperimentalTest(TestCase):
 
         feature_ids = [feature_id for feature_id, _title, _description in sdexperimental.get_features()]
         self.assertEqual(len(feature_ids), len(set(feature_ids)))
+
+    def test_mica_only_on_windows_11(self):
+        """D-669: Mica (Settings › Appearance) is offered only where Windows can paint it (Windows 11 22H2,
+        build 22621, or later)."""
+
+        with mock.patch("sys.platform", "linux"):
+            self.assertFalse(sdexperimental.is_mica_supported())
+
+        with mock.patch("sys.platform", "win32"):
+            with mock.patch("sys.getwindowsversion", create=True, return_value=mock.Mock(build=19045)):
+                self.assertFalse(sdexperimental.is_mica_supported())
+
+            with mock.patch("sys.getwindowsversion", create=True, return_value=mock.Mock(build=26100)):
+                self.assertTrue(sdexperimental.is_mica_supported())
+
+        self.assertFalse(config.sections["ui"]["sd_mica"])

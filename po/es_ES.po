@@ -19157,6 +19157,14 @@ msgstr "Contraer todo"
 msgid "Expand all"
 msgstr "Expandir todo"
 
+#: pynicotine/sdexperimental.py
+msgid "Mica background"
+msgstr "Fondo Mica"
+
+#: pynicotine/sdexperimental.py
+msgid "The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"
+msgstr "La ventana toma un tono suave del fondo de pantalla del escritorio, como los programas del propio Windows 11"
+
 #: pynicotine/gtkgui/application.py
 msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Dejarás de compartir y no recibirás mensajes hasta que vuelvas a abrirlo."

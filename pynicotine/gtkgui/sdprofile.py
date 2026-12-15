@@ -999,12 +999,17 @@ class OwnProfileView:
         left = self._build_profile_card(username)
         self.profile_box.append(FixedColumn(left))
 
-        # Right: your activity, which changes every day (D-509), and the artists you share most
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
+        # Right: your activity, which changes every day (D-509), and the artists you share most. D-675: two
+        # groups, each with its title over its cards (Body Strong, as Windows Settings), and more space between
+        # groups (24) than between the cards of a group (12), so the artists aren't read as last 30 days
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, hexpand=True)
         right.append(self._build_activity())
 
         artists = self._get_own_top_artists()
-        artists_card = _card(_("The artists I share most"))
+        artists_group = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        artists_group.append(_label(_("The artists I share most"), css_classes=("sd-group-title",)))
+        artists_card = _card()
+        artists_group.append(artists_card)
 
         if artists:
             maximum = artists[0][1]
@@ -1028,7 +1033,7 @@ class OwnProfileView:
             artists_card.append(_label(_("When you share folders, the artists with the most files show up here."),
                                        css_classes=("sd-t2",), wrap=True))
 
-        right.append(artists_card)
+        right.append(artists_group)
         self.profile_box.append(right)
 
     def _build_profile_card(self, username, preview=False):
@@ -1109,9 +1114,10 @@ class OwnProfileView:
 
         if first_start:
             since_row = Gtk.Box(spacing=8)
+            add_css_class(since_row, "sd-t2")  # D-675: a fact, grey as the line above; your own words stay white
             since_row.append(Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START))
             month = time.strftime("%m/%Y", time.localtime(int(float(first_start))))
-            since_row.append(_label(_("Souldigger user since %s") % month, wrap=True))
+            since_row.append(_label(_("Souldigger user since %s") % month, css_classes=("sd-t2",), wrap=True))
             left.append(since_row)
 
         # D-602: what you say, right under your name, without a title (as GitHub's bio)
@@ -1154,6 +1160,7 @@ class OwnProfileView:
             halign=Gtk.Align.START, tooltip_text=_("Show the people you follow"))
         add_css_class(following_button, "flat")
         add_css_class(following_button, "sd-link")
+        add_css_class(following_button, "sd-profile-value-link")  # D-675: lined up and as bold as the others
         following_button.connect("clicked", lambda *_args: self.users_view.show_following())
 
         left.append(numbers_grid((
@@ -1214,22 +1221,18 @@ class OwnProfileView:
         num_people = len({row["username"] for row in up_data.rows} | {row["username"] for row in down_data.rows})
 
         # The same tiles as History, in both directions; the size under the number of files
-        for title, value, detail, is_red in (
-            (_("Files uploaded"), humanize(up_data.num_files), human_size(up_data.num_bytes), False),
-            (_("Files downloaded"), humanize(down_data.num_files), human_size(down_data.num_bytes), False),
-            (_("Different Users"), humanize(num_people), "", False),
-            (_("Denied requests"), humanize(up_data.num_refused), "", bool(up_data.num_refused))
+        # D-675: «Denied requests» in the normal colour: denying is what the locks are for, not an error
+        for title, value, detail in (
+            (_("Files uploaded"), humanize(up_data.num_files), human_size(up_data.num_bytes)),
+            (_("Files downloaded"), humanize(down_data.num_files), human_size(down_data.num_bytes)),
+            (_("Different Users"), humanize(num_people), ""),
+            (_("Denied requests"), humanize(up_data.num_refused), "")
         ):
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             add_css_class(tile, "sd-card")
             add_css_class(tile, "sd-profile-tile")
             tile.append(_label(title, css_classes=("sd-t2",)))
-            value_label = _label(value, css_classes=("sd-profile-tile-value",))
-
-            if is_red:
-                add_css_class(value_label, "sd-profile-red")
-
-            tile.append(value_label)
+            tile.append(_label(value, css_classes=("sd-profile-tile-value",)))
             tile.append(_label(detail, css_classes=("sd-t2", "sd-small")))
             tiles.append(tile)
 
@@ -1276,6 +1279,9 @@ class OwnProfileView:
             maximum = (top[0][1] if top else 0) or 1
             halves.append(_bar_table(_("What they download"), [
                 (None, genre, count / maximum, f"{round(100 * count / total)} %") for genre, count in top]))
+
+        for child in _children(halves):
+            child.set_focusable(False)  # D-675: nothing to choose there, Tab goes to the names
 
         card.append(halves)
         return card
@@ -1610,7 +1616,7 @@ class OwnProfileView:
             (_("Files uploaded") if is_up else _("Files downloaded"), humanize(data.num_files), None),
             (_("Data sent") if is_up else _("Data received"), human_size(data.num_bytes), None),
             (_("Different people"), humanize(data.num_people), None),
-            (refused_title, refused_value, "sd-profile-red" if is_up and data.num_refused else None)
+            (refused_title, refused_value, None)  # D-675: not red
         ):
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             add_css_class(tile, "sd-card")
