@@ -19785,3 +19785,7 @@ msgstr "Tout réduire"
 #: souldigger fold all
 msgid "Expand all"
 msgstr "Tout développer"
+
+#: pynicotine/gtkgui/application.py
+msgid "You'll stop sharing and won't receive messages until you open it again."
+msgstr "Vous cesserez de partager et ne recevrez plus de messages jusqu'à ce que vous le rouvriez."

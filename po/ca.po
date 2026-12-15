@@ -18817,3 +18817,7 @@ msgstr "Plega-ho tot"
 #: souldigger fold all
 msgid "Expand all"
 msgstr "Desplega-ho tot"
+
+#: pynicotine/gtkgui/application.py
+msgid "You'll stop sharing and won't receive messages until you open it again."
+msgstr "Deixaràs de compartir i no rebràs missatges fins que el tornis a obrir."

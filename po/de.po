@@ -20206,3 +20206,7 @@ msgstr "Alle zuklappen"
 #: souldigger fold all
 msgid "Expand all"
 msgstr "Alle aufklappen"
+
+#: pynicotine/gtkgui/application.py
+msgid "You'll stop sharing and won't receive messages until you open it again."
+msgstr "Du teilst dann nichts mehr und erhältst keine Nachrichten, bis du es wieder öffnest."
