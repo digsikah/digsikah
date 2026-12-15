@@ -63,7 +63,7 @@ class MenuIconsTest(TestCase):
             "sd-open-external-symbolic", "sd-folder-open-symbolic", "sd-retry-symbolic", "sd-search-symbolic",
             "sd-remove-symbolic", "sd-fl-document-copy-symbolic", "sd-chat-symbolic", "sd-person-symbolic",
             "sd-send-symbolic", "sd-fl-gift-symbolic", "sd-clear-symbolic", "sd-arrow-download-symbolic",
-            "sd-arrow-upload-symbolic"
+            "sd-arrow-upload-symbolic", "sd-folder-arrow-down-symbolic"
         }
         counts = {}
 
@@ -73,3 +73,7 @@ class MenuIconsTest(TestCase):
         for icon_name, count in counts.items():
             if count > 1:
                 self.assertIn(icon_name, shared, icon_name)
+
+        # A file and a folder are not the same download (Víctor, 15-12)
+        self.assertNotEqual(MENU_ICONS_BY_ID["download_files"], MENU_ICONS_BY_ID["download_folder"])
+        self.assertNotEqual(MENU_ICONS_BY_ID["upload_files"], MENU_ICONS_BY_ID["upload_folder"])
