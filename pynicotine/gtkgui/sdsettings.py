@@ -472,7 +472,9 @@ def _set_notification_kind(kind, value):
         notifications["notification_popup_private_mention"] = value
 
     elif kind == "done":
+        # A song downloaded on its own too: before, it kept notifying with the switch off
         notifications["notification_popup_folder"] = value
+        notifications["notification_popup_file"] = value
 
     kinds = dict(notifications.get("sd_kinds") or {})
     kinds[kind] = value

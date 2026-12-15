@@ -754,17 +754,14 @@ class Application:
             window.change_main_page(window.uploads_page)
 
             if argument:
-                # Their first row, selected and in sight
-                tree_view = window.uploads.tree_view
-
-                for iterator in list(tree_view.iterators.values()):
-                    if getattr(tree_view.get_row_value(iterator, "transfer_data"), "username", None) == argument:
-                        tree_view.unselect_all_rows()
-                        tree_view.select_row(iterator)
-                        break
+                self.select_upload_rows(argument)
 
         elif place == "downloads":
-            window.change_main_page(window.downloads_page)
+            if argument and window.sd_chrome is not None:
+                # A finished album: selected and in sight, as the bell's line does (D-692)
+                window.sd_chrome.bell.show_download_folder(argument)
+            else:
+                window.change_main_page(window.downloads_page)
 
         elif place == "person":
             if argument and window.sd_users is not None:
@@ -792,6 +789,17 @@ class Application:
                 window.sd_chrome.bell.popover.popup()
 
         return place
+
+    def select_upload_rows(self, username):
+        """Their first row in Uploads, selected and in sight (D-388). Also for the bell's lines about uploads."""
+
+        tree_view = self.window.uploads.tree_view
+
+        for iterator in list(tree_view.iterators.values()):
+            if getattr(tree_view.get_row_value(iterator, "transfer_data"), "username", None) == username:
+                tree_view.unselect_all_rows()
+                tree_view.select_row(iterator)
+                break
 
     def on_downloads(self, *_args):
         self.activate()

@@ -349,7 +349,8 @@ class ActivityBell:
                 _("%(user)s downloaded %(folder)s · locked") % {
                     "user": bold(data.get("user", "")), "folder": quoted(data.get("folder", ""))},
                 _("%s · open Uploads") % when,
-                lambda: window.change_main_page(window.uploads_page)
+                # Their rows selected, as the Windows notice about an upload does (D-388)
+                lambda username=data.get("user", ""): self.show_uploads_of(username)
             )
 
         if kind == "wish":
@@ -423,6 +424,14 @@ class ActivityBell:
 
         if username and self.window.sd_users is not None:
             self.window.sd_users.show_user(username)
+
+    def show_uploads_of(self, username):
+
+        window = self.window
+        window.change_main_page(window.uploads_page)
+
+        if username:
+            window.application.select_upload_rows(username)
 
     def show_download_folder(self, folder_path):
         """Downloads, with the album selected and in sight, as a notice about an upload does with that
