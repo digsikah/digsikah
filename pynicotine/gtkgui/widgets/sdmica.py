@@ -21,6 +21,8 @@ SOULDIGGER_BACKDROP=2/3/4 tries Mica / Acrylic / Mica Alt (DWM_SYSTEMBACKDROP_TY
 import os
 
 DWMWA_WINDOW_CORNER_PREFERENCE = 33
+DWMWA_BORDER_COLOR = 34
+DWMWA_COLOR_DEFAULT = 0xFFFFFFFF
 DWMWA_SYSTEMBACKDROP_TYPE = 38
 DWMSBT_NONE = 1
 DWMSBT_MAINWINDOW = 2   # Mica
@@ -62,6 +64,14 @@ def _backdrop_type():
     return value if 2 <= value <= 4 else DWMSBT_MAINWINDOW
 
 
+def _border_colour():
+    """--sd-l2 of the theme in use, as a COLORREF (0x00BBGGRR)."""
+
+    from pynicotine.gtkgui.widgets import theme  # pylint: disable=import-outside-toplevel
+    red, green, blue = (0x3a, 0x3a, 0x3a) if theme.is_dark_mode() else (0xd9, 0xd9, 0xd9)
+    return (blue << 16) | (green << 8) | red
+
+
 def _clip_wanted():
     return os.environ.get("SOULDIGGER_MICA_CLIP") == "1"
 
@@ -79,6 +89,13 @@ def register(window):
 
         window.widget.connect("notify::maximized", lambda *_args: _update_clip(window))
         window.widget.connect("notify::fullscreened", lambda *_args: _update_clip(window))
+        # The edge follows light and dark
+        try:
+            from gi.repository import Adw  # pylint: disable=import-outside-toplevel,no-name-in-module
+            Adw.StyleManager.get_default().connect("notify::dark", lambda *_args: apply(window))
+        except (ImportError, ValueError):
+            pass
+
         window.widget.connect("unrealize", lambda *_args: _windows.remove(window) if window in _windows else None)
 
     apply(window)
@@ -108,7 +125,8 @@ def apply(window):
     if not hwnd:
         return
 
-    from ctypes import byref, c_int, c_void_p, sizeof, windll, Structure  # pylint: disable=import-outside-toplevel
+    from ctypes import byref, c_int, c_uint, c_void_p, sizeof, windll  # pylint: disable=import-outside-toplevel
+    from ctypes import Structure  # pylint: disable=import-outside-toplevel
 
     class MARGINS(Structure):  # pylint: disable=too-few-public-methods
         _fields_ = [("cxLeftWidth", c_int), ("cxRightWidth", c_int),
@@ -127,6 +145,11 @@ def apply(window):
 
     corners = c_int(DWMWCP_ROUND if active else DWMWCP_DEFAULT)
     dwmapi.DwmSetWindowAttribute(c_void_p(hwnd), DWMWA_WINDOW_CORNER_PREFERENCE, byref(corners), sizeof(corners))
+
+    # With the frame spread over the window, Windows' 1 px edge lets the desktop through (seen on the PC:
+    # a line that didn't look straight at the left and top). An edge of our own colour (--sd-l2) closes it
+    border = c_uint(_border_colour() if active else DWMWA_COLOR_DEFAULT)
+    dwmapi.DwmSetWindowAttribute(c_void_p(hwnd), DWMWA_BORDER_COLOR, byref(border), sizeof(border))
 
     if active:
         window.widget.add_css_class(CSS_CLASS)
