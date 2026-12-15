@@ -675,14 +675,9 @@ class Transfers:
         actions = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
         add_css_class(actions, "sd-toolbar-actions")
         self.sd_state_buttons = []
-        buttons = [
-            ("sd-resume-symbolic", self.retry_label, self.on_retry_transfer),
-            ("sd-pause-symbolic", self.abort_label, self.on_abort_transfer)
-        ]
-
-        if type(self).__name__ == "Downloads":
-            # As in the mockup, also for failed downloads (Resume is for paused ones)
-            buttons.append(("sd-retry-symbolic", _("_Try again"), self.on_retry_transfer))
+        # 15-12 (Víctor, D-671): no Resume, Pause and Try again in the bar; they looked like the controls of
+        # the small player below. They stay in the right-click menu and on Ctrl+S / Ctrl+T
+        buttons = []
 
         if not self.window.application.isolated_mode:
             buttons.append(("sd-folder-open-symbolic", _("_Open folder"), self.on_open_file_manager))
