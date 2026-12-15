@@ -195,9 +195,11 @@ def get_topics():
              (_("What others see"),
               _("Locked files can be seen, but they can't be downloaded without permission. Next to them is the "
                 "“Request access” button.")),
-             (_("Two ways to lock"),
-              _("“On request”: you decide on each request. “A group”: anyone in the group can download it. And "
-                "“Hidden”: anyone without access doesn't even see it in searches.")),
+             # D-709: the lock has three degrees, and access is given in «Who has access…»
+             (_("Three degrees of lock"),
+              _("“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. "
+                "“Hidden”: only people with access see it, not even in searches. Then, in “Who has access…”, add "
+                "people or one of your groups: they download it without asking.")),
              (_("When someone asks you for access"),
               _("They can leave you a message. With one click, you give them access for the same time as last time "
                 "(7 days by default). Use the small arrow to change it: once, 7 days, 30 days or forever.")),
@@ -206,8 +208,8 @@ def get_topics():
                 "parts of your profile you show to “People I follow”. Giving access opens the locks to a person or "
                 "a group. Banning means someone sees nothing of yours. Nobody knows who you follow.")),
              (_("Who has access"),
-              _("In My shares › Who has access you see all the permissions you've given and you can take them away "
-                "whenever you want.")),
+              _("In My shares › Access you see the requests, everyone who has access and your groups, and you can "
+                "take access away whenever you want. The automatic rules are in Settings › Shared folders.")),
              (_("If you say no"),
               _("You can give access to only part of what they ask for. What you deny can't be asked for "
                 "again for 7 days."))
