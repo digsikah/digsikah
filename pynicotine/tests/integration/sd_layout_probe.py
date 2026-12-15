@@ -21,8 +21,9 @@ def main():
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
     box_classes = {"sd-card", "card", "sd-list-card", "sd-wish-card", "sd-chat-card", "sd-empty-card", "sd-home-page",
-                   "sd-segmented", "sd-selector-bar", "sd-chat-sidebar"}
-    row_classes = {"sd-segmented", "sd-selector-bar"}
+                   "sd-segmented", "sd-selector-bar", "sd-chat-sidebar", "sd-wishes-bar"}
+    # D-674: «★ Wishes» at the end of Search's first row is sized as a selector (a 2 px capsule around the button)
+    row_classes = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar"}
     row_types = (Gtk.Button, Gtk.Entry, Gtk.MenuButton, Gtk.ColumnView, Gtk.DropDown)
     results = {}
 

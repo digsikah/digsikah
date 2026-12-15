@@ -38,17 +38,17 @@ EXPECTED = {
         ["main", "userbrowse", "someone", "profile", 0], ["main", "userbrowse", "someone", "profile", 0],
         ["own-profile", "history", "someone", 1], ["main", "userbrowse", "someone", "profile", 0]],
     "your-profile-wishes": [
-        ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["main", "search", "wishes", 2],
+        ["main", "downloads", 0], ["own-profile", "stats", "", 1], ["main", "search", "searches", 2],
         ["own-profile", "stats", "", 1], ["own-profile", "profile", "", 1]],
     "someones-folders-chat": [
         ["main", "userbrowse", "someone", "profile", 0], ["main", "userbrowse", "someone", "folders", 0],
         ["main", "private", 1], ["main", "userbrowse", "someone", "folders", 0]],
     "shares-access-search": [
         ["main", "myshares", "files", "people", 0], ["main", "myshares", "access", "rules", 0],
-        ["main", "search", "wishes", 1], ["main", "myshares", "access", "rules", 0]],
+        ["main", "search", "searches", 1], ["main", "myshares", "access", "rules", 0]],
     "bell-from-settings": [
-        ["main", "search", "wishes", 0], ["settings", "notifications", 1], ["main", "downloads", 2],
-        ["settings", "notifications", 1], ["main", "search", "wishes", 0]],
+        ["main", "search", "searches", 0], ["settings", "notifications", 1], ["main", "downloads", 2],
+        ["settings", "notifications", 1], ["main", "search", "searches", 0]],
     "help-from-your-profile": [
         ["main", "chatrooms", 0], ["own-profile", "profile", "", 1], ["help", "privacy", 2],
         ["own-profile", "profile", "", 1], ["main", "chatrooms", 0]],
@@ -61,8 +61,8 @@ EXPECTED = {
         ["main", "userbrowse", "someone", "profile", 1], ["main", "userbrowse", "other", "profile", 2],
         ["main", "userbrowse", "other", "profile", 2], ["main", "userbrowse", "home", "following", 0]],
     "search-folders-mouse-back": [
-        ["main", "search", "wishes", 0], ["main", "userbrowse", "third", "folders", 1],
-        ["main", "search", "wishes", 0]],
+        ["main", "search", "searches", 0], ["main", "userbrowse", "third", "folders", 1],
+        ["main", "search", "searches", 0]],
     "forward": [
         ["main", "downloads", 0], ["settings", "privacy", 1], ["own-profile", "profile", "", 2],
         ["settings", "privacy", 1], ["main", "downloads", 0],

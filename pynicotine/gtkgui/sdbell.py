@@ -359,7 +359,10 @@ class ActivityBell:
             if num_users:
                 text += ", " + escape(ngettext("%s user has it", "%s users have it", num_users) % humanize(num_users))
 
-            return (text, _("%s · open Wishes") % when, window.search.show_wishes)
+            # D-674: straight to the wish's results, which is where you download it from
+            return (text, _("%s · see the results") % when,
+                    lambda query=data.get("query", ""): window.search.open_wish(query) if query
+                    else window.search.show_wishes())
 
         if kind == "wish_done":
             return (

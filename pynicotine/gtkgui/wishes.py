@@ -952,3 +952,128 @@ class WishesPage:
 
         except OSError as error:
             log.add(_("Cannot write %(path)s: %(error)s"), {"path": file_path, "error": error})
+
+
+class WishBar:
+    """D-674: the bar on top of a tab of results whose search is a wish. What the list and the pane of the old
+    «Wishes» page showed of one wish (its state, minimum quality, «Download by itself», search now, remove) is
+    here, next to what it found."""
+
+    def __init__(self, page):
+
+        self.page = page
+        self.query = None
+        self.updating = False
+
+        self.widget = Gtk.Box(spacing=12, visible=False)
+        add_css_class(self.widget, "sd-card-toolbar")
+        add_css_class(self.widget, "sd-wish-bar")
+
+        star = Gtk.Image(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(star, "accent")
+        self.widget.append(star)
+        title = Gtk.Label(label=_("Wish"), valign=Gtk.Align.CENTER)
+        add_css_class(title, "accent")
+        self.widget.append(title)
+        self.status = Gtk.Label(xalign=0, ellipsize=3, valign=Gtk.Align.CENTER)  # Pango.EllipsizeMode.END
+        add_css_class(self.status, "sd-t2")
+        self.widget.append(self.status)
+
+        quality_labels = get_quality_labels()
+        self.quality = Gtk.DropDown.new_from_strings(
+            [_("Minimum quality: %s") % quality_labels[key] for key in QUALITIES])
+        self.quality.set_valign(Gtk.Align.CENTER)
+        self.quality.set_margin_start(12)
+        self.quality.connect("notify::selected", self.on_quality_changed)
+        self.widget.append(self.quality)
+
+        auto_box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
+        auto_label = Gtk.Label(label=_("Download automatically"))
+        auto_box.append(auto_label)
+        self.auto_switch = Gtk.Switch(valign=Gtk.Align.CENTER,
+                                      tooltip_text=_("When it shows up, download it without asking"))
+        self.auto_switch.connect("notify::active", self.on_auto_toggled)
+        auto_box.append(self.auto_switch)
+        self.widget.append(auto_box)
+
+        spacer = Gtk.Box(hexpand=True)
+        self.widget.append(spacer)
+
+        menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("More"))
+        menu = PopupMenu(page.window.application)
+        menu.add_items(
+            ("#" + _("Search now"), self.on_search_now),
+            ("", None),
+            ("#" + _("Remove wish"), self.on_remove)
+        )
+        menu.update_model()
+        menu.set_menu_button(menu_button)
+        self.widget.append(menu_button)
+
+        events.connect("souldigger-wishes-changed", self.on_wishes_changed)
+
+    def destroy(self):
+        events.disconnect("souldigger-wishes-changed", self.on_wishes_changed)
+
+    def get_row(self):
+
+        wishes = getattr(core, "wishes", None)
+        database = wishes.db if wishes is not None else None
+
+        if database is None:
+            return None
+
+        row = database.get_wish(self.page.text)
+
+        if row is None or row["state"] not in ACTIVE_STATES or not core.search.is_wish(self.page.text):
+            return None
+
+        return row
+
+    def update(self):
+
+        row = self.get_row()
+        self.widget.set_visible(row is not None)
+
+        if row is None:
+            return False
+
+        self.query = row["query"]
+        wishes_page = self.page.searches.wishes_page
+        self.status.set_label("· " + (wishes_page.get_status_text(row) if wishes_page is not None
+                                      else _("Searching every few minutes")))
+
+        self.updating = True
+        try:
+            quality = row["min_quality"] if row["min_quality"] in QUALITIES else QUALITY_ANY
+            self.quality.set_selected(QUALITIES.index(quality))
+            self.auto_switch.set_active(bool(row["auto_download"]))
+        finally:
+            self.updating = False
+
+        return True
+
+    def on_wishes_changed(self, query=None, *_args):
+
+        if query is None or query == self.page.text:
+            self.page.update_wish_button()
+
+    def on_quality_changed(self, dropdown, _param):
+
+        if not self.updating and self.query:
+            core.wishes.set_min_quality(self.query, QUALITIES[dropdown.get_selected()])
+
+    def on_auto_toggled(self, switch, _param):
+
+        if not self.updating and self.query:
+            core.wishes.set_auto_download(self.query, switch.get_active())
+
+    def on_search_now(self, *_args):
+
+        if self.query:
+            core.wishes.search_now(self.query)
+
+    def on_remove(self, *_args):
+
+        if self.query:
+            core.wishes.remove(self.query)

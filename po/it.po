@@ -19669,6 +19669,49 @@ msgstr "La finestra prende una leggera tinta dallo sfondo del desktop, come le a
 msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Smetterai di condividere e non riceverai messaggi finché non lo riaprirai."
 
+#: pynicotine/gtkgui/search.py
+msgid "%s · see the results"
+msgstr "%s · vedi i risultati"
+
+#: pynicotine/gtkgui/search.py
+msgid "Ideas · what you didn't find"
+msgstr "Idee · quello che non hai trovato"
+
+#: pynicotine/gtkgui/search.py
+msgid "No results yet"
+msgstr "Ancora nessun risultato"
+
+#: pynicotine/gtkgui/search.py
+msgid "Open its results"
+msgstr "Apri i suoi risultati"
+
+#: pynicotine/gtkgui/search.py
+msgid "Searching every few minutes"
+msgstr "Ricerca ogni pochi minuti"
+
+#: pynicotine/gtkgui/search.py
+msgid "When it shows up, download it without asking"
+msgstr "Quando compare, scaricalo senza chiedere"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. What you can't find, save it as a wish: we keep searching for it, and “Wishes” shows them all."
+msgstr "Cerca musica in tutta la rete. Se più utenti hanno lo stesso album, compare in una sola riga. Quello che non trovi, salvalo come desiderio: continuiamo a cercarlo, e in «Desideri» li vedi tutti."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "What we keep searching for you"
+msgstr "Quello che continuiamo a cercare per te"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "When a search doesn't find what you want, press “Save as wish” and we'll keep searching for it every few minutes."
+msgstr "Quando una ricerca non trova quello che vuoi, premi «Salva come desiderio» e continueremo a cercarlo ogni pochi minuti."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "no results"
+msgstr "nessun risultato"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Save as wish: we'll keep searching for it"
+msgstr "Salva come desiderio: continueremo a cercarlo"
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
 msgstr "Avvisami quando si connette"
