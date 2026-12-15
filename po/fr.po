@@ -19864,3 +19864,68 @@ msgstr "M'alerter quand l'utilisateur se connecte"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "Stop alerting me when they come online"
 msgstr "Ne plus m'alerter quand l'utilisateur se connecte"
+
+# Souldigger D-688: a wish is a record you want
+msgid "Wish for this album"
+msgstr "Souhaiter cet album"
+
+msgid "Wish for this song"
+msgstr "Souhaiter ce morceau"
+
+msgid "New wish"
+msgstr "Nouveau souhait"
+
+msgid "Song"
+msgstr "Morceau"
+
+msgid "Album or song"
+msgstr "Album ou morceau"
+
+msgid "Only if it's unlocked"
+msgstr "Seulement s’il n’est pas verrouillé"
+
+msgid "Someone who has it locked doesn't count: we keep searching until someone has it without a lock"
+msgstr "Si quelqu’un l’a verrouillé, ça ne compte pas : nous continuons à chercher jusqu’à ce que quelqu’un l’ait sans verrou"
+
+msgid "Download it when it shows up"
+msgstr "Le télécharger tout seul quand il apparaît"
+
+msgid "We search for it on our own, taking turns with your other wishes (now about every %s). We'll tell you when someone has it as you asked."
+msgstr "Nous le cherchons tout seuls, à tour de rôle avec vos autres souhaits (en ce moment, environ toutes les %s). Nous vous préviendrons quand quelqu’un l’aura comme vous le demandez."
+
+msgid "Save wish"
+msgstr "Enregistrer le souhait"
+
+msgid "We search for one wish every %s."
+msgstr "Nous cherchons un souhait toutes les %s."
+
+msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each one about every %(each)s."
+msgstr "Nous cherchons un souhait toutes les %(every)s, à tour de rôle : avec %(num)s, chacun environ toutes les %(each)s."
+
+msgid "Tell me when it's unlocked"
+msgstr "Me prévenir quand il n’est plus verrouillé"
+
+msgid "Wish for this album…"
+msgstr "Souhaiter cet album…"
+
+msgid "Records and songs you want"
+msgstr "Les albums et morceaux que vous voulez"
+
+msgid "New"
+msgstr "Nouveau"
+
+msgid "A wish is a record or a song you want. Right-click a result and choose “Wish for this album…”, or press “New”, and we'll keep searching for it."
+msgstr "Un souhait, c’est un album ou un morceau que vous voulez. Faites un clic droit sur un résultat et choisissez « Souhaiter cet album… », ou appuyez sur « Nouveau », et nous continuerons à le chercher."
+
+msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
+msgstr "Essayez d’autres mots. Ou enregistrez-le comme souhait : nous continuerons à le chercher et vous préviendrons quand quelqu’un l’aura."
+
+msgid "Only locked (%s user) · we keep searching"
+msgid_plural "Only locked (%s users) · we keep searching"
+msgstr[0] "Seulement verrouillé (%s utilisateur) · nous continuons à chercher"
+msgstr[1] "Seulement verrouillé (%s utilisateurs) · nous continuons à chercher"
+
+msgid "Found unlocked · %s user"
+msgid_plural "Found unlocked · %s users"
+msgstr[0] "Trouvé sans verrou · %s utilisateur"
+msgstr[1] "Trouvé sans verrou · %s utilisateurs"

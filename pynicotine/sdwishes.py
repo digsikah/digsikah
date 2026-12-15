@@ -7,11 +7,17 @@ The wishlist of Nicotine+ keeps doing the searches. This component keeps the
 state of each wish in Souldigger's database (Pending, Found, Downloaded,
 Discarded), remembers who has it, downloads it automatically when the wish
 says so, and searches wishes that we haven't found in 3 months once a day.
+
+D-688: a wish is a record you want (an album or a song, with its artist), not a search text. It is found when a
+folder (or a file) is that record, in the quality you asked for and, if you want, without a lock. Old wishes and
+imported lists stay as a search text, as in Soulseek.
 """
 
 import csv
 import io
+import re
 import time
+import unicodedata
 
 from dataclasses import dataclass
 from dataclasses import field
@@ -35,6 +41,142 @@ QUALITY_FLAC = "flac"
 QUALITIES = (QUALITY_ANY, QUALITY_MP3_320, QUALITY_FLAC)
 
 AUDIO_EXTENSIONS = LOSSLESS_EXTENSIONS | {"mp3", "ogg", "opus", "m4a", "aac", "wma", "mpc"}
+
+# What a wish is (D-688). Old wishes are a search text; new ones are a record you want.
+KIND_TEXT = "text"    # Any folder with all its words (as Soulseek)
+KIND_ALBUM = "album"  # A folder whose name has the title, with the artist somewhere in the path
+KIND_TRACK = "track"  # A file whose name has the title, with the artist somewhere in the path
+KIND_ANY = "any"      # Written by hand («album or song»): either
+KINDS = (KIND_TEXT, KIND_ALBUM, KIND_TRACK, KIND_ANY)
+
+_NOT_WORD = re.compile(r"[\W_]+")
+_BRACKETS = re.compile(r"[\(\[\{][^\)\]\}]*[\)\]\}]")
+_TRACK_NUMBER = re.compile(r"^\s*(?:[a-d]?\d{1,3})(?:\s*[.\-_)]\s*|\s+)")
+_YEAR = re.compile(r"^\s*(?:19|20)\d\d\s*$")
+
+
+def _plain(text):
+    """Without case or accents: «Björk» and «bjork» are the same."""
+
+    text = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(char for char in text if not unicodedata.combining(char))
+
+
+def record_words(text):
+    """The words that must be there, without what's in brackets («(1970)», «[FLAC]»)."""
+    return frozenset(word for word in _NOT_WORD.split(_plain(_BRACKETS.sub(" ", text))) if word)
+
+
+def _path_words(text):
+    return frozenset(word for word in _NOT_WORD.split(_plain(text)) if word)
+
+
+def _clean_name(name):
+    return " ".join(_BRACKETS.sub(" ", name).split()).strip(" -_.")
+
+
+def _folder_parts(folder_path):
+
+    from pynicotine.sdcollection import DISC_FOLDER_PATTERN  # pylint: disable=import-outside-toplevel
+
+    parts = [part for part in folder_path.replace("/", "\\").split("\\") if part and not part.startswith("@@")]
+
+    if len(parts) >= 2 and DISC_FOLDER_PATTERN.match(parts[-1]):
+        # «Album\\CD1»: the album is the folder above
+        return parts[:-1], parts[-1]
+
+    return parts, None
+
+
+def guess_record(folder_path):
+    """(artist, album) from a folder: «Miles Davis - Bitches Brew (1970)» or «Miles Davis\\Bitches Brew»."""
+
+    parts, _disc = _folder_parts(folder_path)
+
+    if not parts:
+        return "", ""
+
+    name = _clean_name(parts[-1])
+    parent = _clean_name(parts[-2]) if len(parts) >= 2 else ""
+    artist, separator, title = name.partition(" - ")
+
+    if separator and artist and not _YEAR.match(artist):
+        # «Artist - 1970 - Album»
+        year, separator, rest = title.partition(" - ")
+
+        if separator and _YEAR.match(year):
+            title = rest
+
+        return artist.strip(), title.strip()
+
+    if separator:
+        # «1970 - Album»
+        name = title.strip()
+
+    return parent, name
+
+
+def guess_track(virtual_path):
+    """(artist, song) from a file: «01 - So What.flac» in «Miles Davis - Kind of Blue», or «Artist - Song.mp3»."""
+
+    folder_path, _separator, basename = virtual_path.replace("/", "\\").rpartition("\\")
+    name = basename.rpartition(".")[0] or basename
+    name = _clean_name(_TRACK_NUMBER.sub("", name, count=1))
+    artist, separator, title = name.partition(" - ")
+
+    if separator and artist and not artist.isdigit():
+        return artist.strip(), _clean_name(_TRACK_NUMBER.sub("", title, count=1))
+
+    return guess_record(folder_path)[0], name
+
+
+def record_query(artist, title):
+    """What is searched for a record: its words, without brackets, in its own case."""
+
+    words = []
+
+    for word in _NOT_WORD.split(_BRACKETS.sub(" ", f"{artist} {title}")):
+        if word and word.lower() not in (existing.lower() for existing in words):
+            words.append(word)
+
+    return " ".join(words)
+
+
+def split_text(text):
+    """A search text as (artist, title), for a wish written by hand: «Artist - Album», or all of it as the title."""
+
+    artist, separator, title = text.strip().partition(" - ")
+
+    if separator and artist.strip() and title.strip():
+        return artist.strip(), title.strip()
+
+    return "", " ".join(text.split())
+
+
+def record_label(artist, title):
+    return f"{artist} — {title}" if artist and title else (title or artist)
+
+
+def folder_matches(folder_path, artist, title):
+    """An album: its title in the album folder's name, its artist anywhere in the path."""
+
+    parts, _disc = _folder_parts(folder_path)
+
+    if not parts:
+        return False
+
+    title_words = record_words(title)
+    return bool(title_words) and title_words <= _path_words(parts[-1]) \
+        and record_words(artist) <= _path_words(folder_path)
+
+
+def file_matches(file_path, artist, title):
+    """A song: its title in the file's name, its artist anywhere in the path."""
+
+    folder_path, _separator, basename = file_path.replace("/", "\\").rpartition("\\")
+    title_words = record_words(title)
+    return bool(title_words) and title_words <= _path_words(basename.rpartition(".")[0] or basename) \
+        and record_words(artist) <= _path_words(file_path)
 
 
 @dataclass(slots=True)
@@ -65,6 +207,23 @@ def meets_quality(source: WishSource, min_quality: str) -> bool:
         return source.rank >= 320
 
     return True
+
+
+def quality_for_file(file_path, attributes=None):
+    """The minimum quality that keeps what a file is: FLAC from a lossless file, 320 from a 320 MP3."""
+
+    basename = file_path.rpartition("\\")[2]
+    rank = get_quality_rank(
+        basename, bitrate=attributes.bitrate if attributes else None,
+        bit_depth=attributes.bit_depth if attributes else None,
+        sample_rate=attributes.sample_rate if attributes else None)
+    probe = WishSource(username="", folder_path="", rank=rank)
+
+    for quality in (QUALITY_FLAC, QUALITY_MP3_320):
+        if meets_quality(probe, quality):
+            return quality
+
+    return QUALITY_ANY
 
 
 def parse_wishes_text(text: str) -> list[str]:
@@ -116,6 +275,37 @@ def parse_wishes_text(text: str) -> list[str]:
 
     # Without repeated ones, keeping the order
     return list(dict.fromkeys(wishes))
+
+
+def get_kind(row):
+    """Rows from before D-688 (or without the columns) are a search text."""
+
+    if row is None:
+        return KIND_TEXT
+
+    try:
+        kind = row["kind"]
+    except (IndexError, KeyError):
+        return KIND_TEXT
+
+    return kind if kind in KINDS and row["title"] else KIND_TEXT
+
+
+def is_unlocked_only(row):
+
+    try:
+        return bool(row["unlocked_only"])
+    except (IndexError, KeyError, TypeError):
+        return False
+
+
+def get_label(row):
+    """How a wish is called on screen: «Miles Davis — Bitches Brew», or its text."""
+
+    if get_kind(row) == KIND_TEXT:
+        return row["query"]
+
+    return record_label(row["artist"], row["title"])
 
 
 class Wishes:
@@ -228,7 +418,30 @@ class Wishes:
     # What the screen does #
 
     def add(self, query, auto_download=False, min_quality=QUALITY_ANY, search_now=True):
-        """Returns False if it was already a wish."""
+        """A search text as a wish (as Soulseek; old wishes and imports). Returns False if it was already one."""
+        return self._add(query, auto_download, min_quality, search_now)
+
+    def add_record(self, artist, title, kind=KIND_ANY, min_quality=QUALITY_ANY, unlocked_only=False,
+                   auto_download=False, search_now=True, search_text=None):
+        """D-688: a record you want (an album or a song). Returns its query, or None. search_text: the search it
+        comes from, kept as what is searched if it has every word of the record (so its tab becomes the wish's)."""
+
+        artist = " ".join(artist.split())
+        title = " ".join(title.split())
+        query = record_query(artist, title)
+
+        if not query or not title or kind not in KINDS:
+            return None
+
+        if search_text and search_text.strip() and \
+                (record_words(artist) | record_words(title)) <= _path_words(search_text):
+            query = search_text.strip()
+
+        self._add(query, auto_download, min_quality, search_now,
+                  record=(artist, title, kind, unlocked_only))
+        return query
+
+    def _add(self, query, auto_download, min_quality, search_now, record=None):
 
         query = query.strip()
         db = self.db
@@ -242,6 +455,15 @@ class Wishes:
         if row is None:
             db.add_wish(query, auto_download=auto_download)
             db.set_wish_min_quality(query, min_quality)
+
+        elif record is not None:
+            # Wished again with its conditions: the new ones count
+            db.set_wish_min_quality(query, min_quality)
+            db.set_wish_auto_download(query, auto_download)
+
+        if record is not None:
+            db.set_wish_record(query, *record)
+            self.sources.pop(query, None)
 
         core.search.add_wish(query)
 
@@ -323,6 +545,34 @@ class Wishes:
         db.set_wish_min_quality(query, min_quality)
         self._emit_changed(query)
 
+    def set_unlocked_only(self, query, unlocked_only):
+
+        db = self.db
+
+        if db is None:
+            return
+
+        db.set_wish_unlocked_only(query, unlocked_only)
+        row = db.get_wish(query)
+
+        if row is not None and row["state"] == PENDING and self.get_sources(query, row["min_quality"],
+                                                                             usable_for=row):
+            db.set_wish_state(query, FOUND)
+
+        self._emit_changed(query)
+
+    def get_status(self, row):
+        """D-688: (users who have it as asked, users who only have it with a lock)."""
+
+        sources = self.get_sources(row["query"], row["min_quality"])
+        users = {source.username for source in sources if not source.locked}
+        locked_users = {source.username for source in sources if source.locked} - users
+
+        if not is_unlocked_only(row):
+            return len(users | locked_users), 0
+
+        return len(users), len(locked_users)
+
     def search_now(self, query):
 
         search = core.search.wishlist.get(query)
@@ -332,12 +582,16 @@ class Wishes:
 
         core.search.search_wish_now(search)
 
-    def get_sources(self, query, min_quality=None):
+    def get_sources(self, query, min_quality=None, usable_for=None):
+        """usable_for: a wish's row, to leave out locked ones when it only wants it without a lock."""
 
         sources = self.sources.get(query, {}).values()
 
         if min_quality:
             sources = [source for source in sources if meets_quality(source, min_quality)]
+
+        if usable_for is not None and is_unlocked_only(usable_for):
+            sources = [source for source in sources if not source.locked]
 
         return sorted(sources, key=WishSource.sort_key)
 
@@ -443,10 +697,11 @@ class Wishes:
             return
 
         sources = self.sources.setdefault(query, {})
-        added = False
+        added = usable = False
+        unlocked_only = is_unlocked_only(row)
 
         for files, locked in ((msg.public_files, False), (msg.private_files, True)):
-            for source in self._get_folders(msg, search, files, locked):
+            for source in self._get_folders(msg, search, files, locked, row=row):
                 if not meets_quality(source, row["min_quality"]):
                     continue
 
@@ -455,8 +710,14 @@ class Wishes:
 
                 sources[source.username, source.folder_path] = source
                 added = True
+                usable = usable or not (unlocked_only and locked)
 
         if not added:
+            return
+
+        if not usable:
+            # D-688: only with a lock, and it was wanted without one: we keep searching, and say who has it
+            self._emit_changed(query)
             return
 
         if row["state"] == PENDING:
@@ -469,9 +730,13 @@ class Wishes:
         self._emit_changed(query)
 
     @staticmethod
-    def _get_folders(msg, search, files, locked):
+    def _get_folders(msg, search, files, locked, row=None):
 
         folders = {}
+        kind = get_kind(row)
+        artist = row["artist"] if kind != KIND_TEXT else ""
+        title = row["title"] if kind != KIND_TEXT else ""
+        matching_folders = {}
 
         for file_data in files:
             file_path = file_data.path
@@ -480,10 +745,21 @@ class Wishes:
             if any(word in file_path_lower for word in search.excluded_words):
                 continue
 
-            if not all(word in file_path_lower for word in search.included_words):
-                continue
-
             folder_path, _separator, basename = file_path.rpartition("\\")
+
+            if kind == KIND_TEXT:
+                if not all(word in file_path_lower for word in search.included_words):
+                    continue
+
+            else:
+                # D-688: the record itself, not any folder with its words («pink floyd» isn't «The Wall»)
+                if folder_path not in matching_folders:
+                    matching_folders[folder_path] = kind != KIND_TRACK and folder_matches(folder_path, artist, title)
+
+                if not matching_folders[folder_path]:
+                    if kind == KIND_ALBUM or not file_matches(file_path, artist, title):
+                        continue
+
             extension = basename.rpartition(".")[2].lower()
             source = folders.get(folder_path)
 

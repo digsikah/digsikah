@@ -17336,3 +17336,68 @@ msgstr "Abisatu iezadazu konektatzen denean"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "Stop alerting me when they come online"
 msgstr "Ez abisatu gehiago konektatzen denean"
+
+# Souldigger D-688: a wish is a record you want
+msgid "Wish for this album"
+msgstr "Nahi dut disko hau"
+
+msgid "Wish for this song"
+msgstr "Nahi dut abesti hau"
+
+msgid "New wish"
+msgstr "Nahi berria"
+
+msgid "Song"
+msgstr "Abestia"
+
+msgid "Album or song"
+msgstr "Diskoa edo abestia"
+
+msgid "Only if it's unlocked"
+msgstr "Giltzarrapo gabe badago bakarrik"
+
+msgid "Someone who has it locked doesn't count: we keep searching until someone has it without a lock"
+msgstr "Norbaitek giltzarrapoarekin badu, ez du balio: bilatzen jarraituko dugu norbaitek giltzarrapo gabe izan arte"
+
+msgid "Download it when it shows up"
+msgstr "Deskargatu berez agertzen denean"
+
+msgid "We search for it on our own, taking turns with your other wishes (now about every %s). We'll tell you when someone has it as you asked."
+msgstr "Guk bilatuko dugu, txandaka zure beste nahiekin (orain, gutxi gorabehera %s behin). Abisatuko dizugu norbaitek eskatu bezala duenean."
+
+msgid "Save wish"
+msgstr "Gorde nahia"
+
+msgid "We search for one wish every %s."
+msgstr "Nahi bat bilatzen dugu %s behin."
+
+msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each one about every %(each)s."
+msgstr "Nahi bat bilatzen dugu %(every)s behin, txandaka: %(num)s izanda, bakoitza gutxi gorabehera %(each)s behin."
+
+msgid "Tell me when it's unlocked"
+msgstr "Abisatu giltzarrapo gabe dagoenean"
+
+msgid "Wish for this album…"
+msgstr "Nahi dut disko hau…"
+
+msgid "Records and songs you want"
+msgstr "Nahi dituzun diskoak eta abestiak"
+
+msgid "New"
+msgstr "Berria"
+
+msgid "A wish is a record or a song you want. Right-click a result and choose “Wish for this album…”, or press “New”, and we'll keep searching for it."
+msgstr "Nahi bat nahi duzun disko edo abesti bat da. Egin eskuineko klik emaitza batean eta aukeratu «Nahi dut disko hau…», edo sakatu «Berria», eta bilatzen jarraituko dugu."
+
+msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
+msgstr "Saiatu beste hitz batzuekin. Edo gorde nahi gisa: bilatzen jarraituko dugu eta norbaitek duenean abisatuko dizugu."
+
+msgid "Only locked (%s user) · we keep searching"
+msgid_plural "Only locked (%s users) · we keep searching"
+msgstr[0] "Giltzarrapoarekin bakarrik (erabiltzaile %s) · bilatzen jarraitzen dugu"
+msgstr[1] "Giltzarrapoarekin bakarrik (%s erabiltzaile) · bilatzen jarraitzen dugu"
+
+msgid "Found unlocked · %s user"
+msgid_plural "Found unlocked · %s users"
+msgstr[0] "Giltzarrapo gabe aurkitua · erabiltzaile %s"
+msgstr[1] "Giltzarrapo gabe aurkitua · %s erabiltzaile"

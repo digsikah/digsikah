@@ -508,6 +508,7 @@ popover.menu modelbutton.sd-mi-remove { background-image: -gtk-icontheme("sd-rem
 popover.menu modelbutton.sd-mi-retry { background-image: -gtk-icontheme("sd-retry-symbolic"); }
 popover.menu modelbutton.sd-mi-search { background-image: -gtk-icontheme("sd-search-symbolic"); }
 popover.menu modelbutton.sd-mi-send { background-image: -gtk-icontheme("sd-send-symbolic"); }
+popover.menu modelbutton.sd-mi-star { background-image: -gtk-icontheme("sd-star-symbolic"); }
 
 /* ===== 6. LLISTES (D-196, D-198, D-200, D-211) ===== */
 

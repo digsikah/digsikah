@@ -167,12 +167,17 @@ class Activity:
 
     def _wish_found(self, query):
 
-        sources = core.wishes.get_sources(query) if core.wishes is not None else []
+        from pynicotine.sdwishes import get_label  # pylint: disable=import-outside-toplevel
+
+        row = self.db.get_wish(query) if self.db is not None else None
+        # D-688: who has it as you asked (without a lock, if you asked for that)
+        sources = core.wishes.get_sources(query, usable_for=row) if core.wishes is not None else []
         num_users = len({source.username for source in sources})
-        self.add("wish", query=query, users=num_users)
+        label = get_label(row) if row is not None else query
+        self.add("wish", query=query, label=label, users=num_users)
 
         if is_kind_enabled("wish") and not is_do_not_disturb():
-            core.notifications.show_notification(query, title=_("Wish found"), target=make_target("wishes"))
+            core.notifications.show_notification(label, title=_("Wish found"), target=make_target("wishes"))
 
     def _wish_downloaded(self, query):
 

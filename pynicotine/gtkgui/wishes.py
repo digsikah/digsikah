@@ -30,6 +30,10 @@ from pynicotine.sdwishes import FOUND
 from pynicotine.sdwishes import PENDING
 from pynicotine.sdwishes import QUALITIES
 from pynicotine.sdwishes import QUALITY_ANY
+from pynicotine.sdwishes import KIND_TEXT
+from pynicotine.sdwishes import get_kind
+from pynicotine.sdwishes import get_label
+from pynicotine.sdwishes import is_unlocked_only
 from pynicotine.sdwishes import parse_wishes_text
 from pynicotine.utils import human_duration_approx
 from pynicotine.utils import humanize
@@ -449,6 +453,14 @@ class WishesPage:
         state = row["state"]
 
         if state == PENDING:
+            if is_unlocked_only(row):
+                _num_users, num_locked = core.wishes.get_status(row)
+
+                if num_locked:
+                    # D-688: somebody has it, but only with a lock, and you want it without one
+                    return ngettext("Only locked (%s user) · we keep searching",
+                                    "Only locked (%s users) · we keep searching", num_locked) % humanize(num_locked)
+
             if core.wishes.is_slow(row):
                 return _("Slow · once a day")
 
@@ -471,6 +483,13 @@ class WishesPage:
             if not sources:
                 # Not «Found» again next to the «Found» pill (D-322)
                 return _("Search again to see who has it")
+
+            if is_unlocked_only(row):
+                num_users, _num_locked = core.wishes.get_status(row)
+
+                if num_users:
+                    return ngettext("Found unlocked · %s user", "Found unlocked · %s users",
+                                    num_users) % humanize(num_users)
 
             if all(source.locked for source in sources):
                 return _("Locked")
@@ -996,6 +1015,11 @@ class WishBar:
         auto_box.append(self.auto_switch)
         self.widget.append(auto_box)
 
+        # D-688: it only comes true when someone has it without a lock
+        self.unlocked_check = Gtk.CheckButton(label=_("Only if it's unlocked"), valign=Gtk.Align.CENTER)
+        self.unlocked_check.connect("notify::active", self.on_unlocked_toggled)
+        self.widget.append(self.unlocked_check)
+
         spacer = Gtk.Box(hexpand=True)
         self.widget.append(spacer)
 
@@ -1040,14 +1064,16 @@ class WishBar:
 
         self.query = row["query"]
         wishes_page = self.page.searches.wishes_page
-        self.status.set_label("· " + (wishes_page.get_status_text(row) if wishes_page is not None
-                                      else _("Searching every few minutes")))
+        record = get_label(row) if get_kind(row) != KIND_TEXT else ""
+        status = wishes_page.get_status_text(row) if wishes_page is not None else _("Searching every few minutes")
+        self.status.set_label("· " + (f"{record} · " if record else "") + status)
 
         self.updating = True
         try:
             quality = row["min_quality"] if row["min_quality"] in QUALITIES else QUALITY_ANY
             self.quality.set_selected(QUALITIES.index(quality))
             self.auto_switch.set_active(bool(row["auto_download"]))
+            self.unlocked_check.set_active(is_unlocked_only(row))
         finally:
             self.updating = False
 
@@ -1067,6 +1093,11 @@ class WishBar:
 
         if not self.updating and self.query:
             core.wishes.set_auto_download(self.query, switch.get_active())
+
+    def on_unlocked_toggled(self, check, _param):
+
+        if not self.updating and self.query:
+            core.wishes.set_unlocked_only(self.query, check.get_active())
 
     def on_search_now(self, *_args):
 

@@ -287,8 +287,9 @@ class SearchHome:
                 if kind == "search"}
 
     def on_wish_term(self, _button, term):
-        core_wishes().add(term)
-        self._refresh_recent()
+        # D-688: the window of the wish, to say what record it is
+        from pynicotine.gtkgui.sdwishdialog import open_for_text  # pylint: disable=import-outside-toplevel
+        open_for_text(self.searches.window, term, search_text=term)
 
     def on_remove_term(self, _button, term):
 
@@ -309,12 +310,8 @@ class SearchHome:
         self.searches.show_wishes()
 
     def on_add_wish(self, *_args):
-
-        self.searches.show_wishes()
-        wishes_page = self.searches.wishes_page
-
-        if wishes_page is not None:
-            wishes_page.add_entry.grab_focus()
+        from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
+        WishDialog(self.searches.window).present()
 
     def on_found_activated(self, _list_box, list_row):
 
@@ -372,7 +369,17 @@ class WishesFlyout:
 
         header = Gtk.Box(spacing=8)
         header.append(_label(_("Wishes"), css_classes=("sd-body-strong",)))
-        header.append(_label(_("What we keep searching for you"), css_classes=("sd-t2",), hexpand=True))
+        header.append(_label(_("Records and songs you want"), css_classes=("sd-t2",), hexpand=True))
+
+        # D-688: a wish by hand (artist and album or song)
+        new_button = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=_("New wish"))
+        new_content = Gtk.Box(spacing=6)
+        new_content.append(Gtk.Image(icon_name="sd-add-symbolic"))
+        new_content.append(Gtk.Label(label=_("New")))
+        new_button.set_child(new_content)
+        add_css_class(new_button, "flat")
+        new_button.connect("clicked", self.on_new_wish)
+        header.append(new_button)
 
         # «···» with Import and Export, as the old page of Wishes had
         from pynicotine.gtkgui.widgets.popupmenu import PopupMenu  # pylint: disable=import-outside-toplevel
@@ -397,8 +404,9 @@ class WishesFlyout:
         add_css_class(self.wishes_list, "sd-wish-ideas")
         self.wishes_list.connect("row-activated", self.on_wish_activated)
         box.append(self.wishes_list)
-        self.wishes_empty = _label(_("When a search doesn't find what you want, press “Save as wish” and we'll keep "
-                                     "searching for it every few minutes."), css_classes=("sd-t2",), wrap=True)
+        self.wishes_empty = _label(_("A wish is a record or a song you want. Right-click a result and choose “Wish "
+                                     "for this album…”, or press “New”, and we'll keep searching for it."),
+                                   css_classes=("sd-t2",), wrap=True)
         self.wishes_empty.set_max_width_chars(44)
         box.append(self.wishes_empty)
 
@@ -409,6 +417,11 @@ class WishesFlyout:
         add_css_class(self.ideas_list, "sd-wish-ideas")
         self.ideas_box.append(self.ideas_list)
         box.append(self.ideas_box)
+
+        # How often each one is searched: the server sets the pace, and it's better to say it (D-688)
+        self.turns_label = _label(css_classes=("sd-t2", "sd-caption"), wrap=True)
+        self.turns_label.set_max_width_chars(48)
+        box.append(self.turns_label)
 
         scrolled = Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                       propagate_natural_height=True, max_content_height=self.MAX_HEIGHT)
@@ -484,7 +497,9 @@ class WishesFlyout:
 
         from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.wishes import build_idea_row  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdwishdialog import get_turns_text  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import FOUND  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import get_label  # pylint: disable=import-outside-toplevel
 
         wishes_page = self.searches.wishes_page
         wishes, active = self._get_wishes()
@@ -492,7 +507,8 @@ class WishesFlyout:
 
         self.filter_entry.set_visible(len(active) > self.FILTER_FROM or bool(self.filter_entry.get_text()))
         filter_text = self.filter_entry.get_text().strip().lower()
-        shown = [row for row in active if filter_text in row["query"].lower()] if filter_text else active
+        shown = [row for row in active if filter_text in get_label(row).lower()
+                 or filter_text in row["query"].lower()] if filter_text else active
 
         while (child := self.wishes_list.get_row_at_index(0)) is not None:
             self.wishes_list.remove(child)
@@ -506,7 +522,7 @@ class WishesFlyout:
             add_css_class(icon, "accent" if row["state"] == FOUND else "sd-t2")
             line.append(icon)
             texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-            texts.append(_label(row["query"]))
+            texts.append(_label(get_label(row)))
             status = _label(wishes_page.get_status_text(row), css_classes=("sd-caption",))
             add_css_class(status, "accent" if row["state"] == FOUND else "sd-t2")
             texts.append(status)
@@ -516,6 +532,8 @@ class WishesFlyout:
 
         self.wishes_list.set_visible(bool(shown))
         self.wishes_empty.set_visible(not active)
+        self.turns_label.set_label(get_turns_text(len(active)))
+        self.turns_label.set_visible(bool(active))
 
         while (child := self.ideas_list.get_row_at_index(0)) is not None:
             self.ideas_list.remove(child)
@@ -532,8 +550,14 @@ class WishesFlyout:
         self.ideas_box.set_visible(bool(ideas))
 
     def on_idea_add(self, _button, query):
-        core_wishes().add(query)
-        self.refresh()
+        from pynicotine.gtkgui.sdwishdialog import open_for_text  # pylint: disable=import-outside-toplevel
+        self.popover.popdown()
+        open_for_text(self.searches.window, query)
+
+    def on_new_wish(self, *_args):
+        from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
+        self.popover.popdown()
+        WishDialog(self.searches.window).present()
 
     def on_idea_dismiss(self, _button, query):
         from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
@@ -543,8 +567,3 @@ class WishesFlyout:
     def on_wish_activated(self, _list_box, list_row):
         self.popover.popdown()
         self.searches.open_wish(list_row.sd_query)
-
-
-def core_wishes():
-    from pynicotine.core import core  # pylint: disable=import-outside-toplevel
-    return core.wishes

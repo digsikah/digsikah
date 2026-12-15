@@ -19219,3 +19219,68 @@ msgstr "Avísame cuando se conecte"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "Stop alerting me when they come online"
 msgstr "Deja de avisarme cuando se conecte"
+
+# Souldigger D-688: a wish is a record you want
+msgid "Wish for this album"
+msgstr "Desear este disco"
+
+msgid "Wish for this song"
+msgstr "Desear esta canción"
+
+msgid "New wish"
+msgstr "Deseo nuevo"
+
+msgid "Song"
+msgstr "Canción"
+
+msgid "Album or song"
+msgstr "Disco o canción"
+
+msgid "Only if it's unlocked"
+msgstr "Solo si está sin candado"
+
+msgid "Someone who has it locked doesn't count: we keep searching until someone has it without a lock"
+msgstr "Si alguien lo tiene con candado, no cuenta: seguimos buscando hasta que alguien lo tenga sin candado"
+
+msgid "Download it when it shows up"
+msgstr "Descargarlo solo cuando aparezca"
+
+msgid "We search for it on our own, taking turns with your other wishes (now about every %s). We'll tell you when someone has it as you asked."
+msgstr "Lo buscaremos solos, por turnos con tus otros deseos (ahora, cada unos %s). Te avisaremos cuando alguien lo tenga como pides."
+
+msgid "Save wish"
+msgstr "Guardar el deseo"
+
+msgid "We search for one wish every %s."
+msgstr "Buscamos un deseo cada %s."
+
+msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each one about every %(each)s."
+msgstr "Buscamos un deseo cada %(every)s, por turnos: con %(num)s, cada uno cada unos %(each)s."
+
+msgid "Tell me when it's unlocked"
+msgstr "Avísame cuando esté sin candado"
+
+msgid "Wish for this album…"
+msgstr "Desear este disco…"
+
+msgid "Records and songs you want"
+msgstr "Discos y canciones que quieres"
+
+msgid "New"
+msgstr "Nuevo"
+
+msgid "A wish is a record or a song you want. Right-click a result and choose “Wish for this album…”, or press “New”, and we'll keep searching for it."
+msgstr "Un deseo es un disco o una canción que quieres. Haz clic derecho en un resultado y elige «Desear este disco…», o pulsa «Nuevo», y lo seguiremos buscando."
+
+msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
+msgstr "Prueba otras palabras. O guárdalo como deseo: lo seguiremos buscando y te avisaremos cuando alguien lo tenga."
+
+msgid "Only locked (%s user) · we keep searching"
+msgid_plural "Only locked (%s users) · we keep searching"
+msgstr[0] "Solo con candado (%s usuario) · seguimos buscando"
+msgstr[1] "Solo con candado (%s usuarios) · seguimos buscando"
+
+msgid "Found unlocked · %s user"
+msgid_plural "Found unlocked · %s users"
+msgstr[0] "Encontrado sin candado · %s usuario"
+msgstr[1] "Encontrado sin candado · %s usuarios"

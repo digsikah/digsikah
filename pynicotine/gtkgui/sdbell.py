@@ -354,7 +354,7 @@ class ActivityBell:
 
         if kind == "wish":
             num_users = data.get("users", 0)
-            text = _("Wish found: %s") % bold(data.get("query", ""))
+            text = _("Wish found: %s") % bold(data.get("label") or data.get("query", ""))
 
             if num_users:
                 text += ", " + escape(ngettext("%s user has it", "%s users have it", num_users) % humanize(num_users))

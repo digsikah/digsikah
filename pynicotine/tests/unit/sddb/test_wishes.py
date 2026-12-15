@@ -19,6 +19,13 @@ from pynicotine.sdwishes import DOWNLOADED
 from pynicotine.sdwishes import FOUND
 from pynicotine.sdwishes import PENDING
 from pynicotine.sdwishes import QUALITY_FLAC
+from pynicotine.sdwishes import KIND_ALBUM
+from pynicotine.sdwishes import KIND_TRACK
+from pynicotine.sdwishes import file_matches
+from pynicotine.sdwishes import folder_matches
+from pynicotine.sdwishes import get_label
+from pynicotine.sdwishes import guess_record
+from pynicotine.sdwishes import guess_track
 from pynicotine.sdwishes import parse_wishes_text
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import SharedFile
@@ -39,7 +46,7 @@ def make_response(token, username, folder, extension="flac", private=False, slot
         public_files=[] if private else files, private_files=files if private else [])
 
 
-class WishesTest(TestCase):
+class WishesTestBase(TestCase):
 
     def setUp(self):
 
@@ -59,11 +66,19 @@ class WishesTest(TestCase):
         self.db = core.souldigger.db
 
     def tearDown(self):
+
+        # The wishlist is shared with the other tests: leave it as it was
+        for query in list(core.search.wishlist):
+            core.search.remove_wish(query)
+
         core.quit()
         shutil.rmtree(self.temp_path)
 
     def token(self, query):
         return core.search.wishlist[query].token
+
+
+class WishesTest(WishesTestBase):
 
     def test_add_keeps_both_lists_together(self):
 
@@ -153,3 +168,79 @@ class WishesTest(TestCase):
         exported = core.wishes.export_wishes()
         self.assertEqual(sorted(parse_wishes_text(exported)),
                          ["Broadcast The Noise Made by People", "Pram Sargasso Sea"])
+
+
+class RecordWishesTest(WishesTestBase):
+    """D-688: a wish is a record you want (an album or a song), not a search text."""
+
+    def test_guessing_the_record(self):
+
+        self.assertEqual(guess_record("@@m\\Music\\Miles Davis - Bitches Brew (1970) [FLAC]"),
+                         ("Miles Davis", "Bitches Brew"))
+        self.assertEqual(guess_record("@@m\\Miles Davis\\Bitches Brew (1970)\\CD1"), ("Miles Davis", "Bitches Brew"))
+        self.assertEqual(guess_record("@@m\\Jazz\\Miles Davis - 1970 - Bitches Brew"), ("Miles Davis", "Bitches Brew"))
+        self.assertEqual(guess_track("@@m\\Miles Davis - Kind of Blue\\01 - So What.flac"), ("Miles Davis", "So What"))
+        self.assertEqual(guess_track("@@m\\misc\\Björk - 03 - Hyperballad.mp3"), ("Björk", "Hyperballad"))
+
+    def test_matching(self):
+
+        self.assertTrue(folder_matches("@@m\\miles_davis-bitches_brew-1970", "Miles Davis", "Bitches Brew"))
+        self.assertTrue(folder_matches("@@m\\Miles Davis\\Bitches Brew\\CD2", "Miles Davis", "Bitches Brew"))
+        # The artist alone is not the album: this is what made «pink floyd» found at once
+        self.assertFalse(folder_matches("@@m\\Pink Floyd\\Live at Pompeii", "Pink Floyd", "The Wall"))
+        self.assertTrue(file_matches("@@m\\bjork\\Post\\05 Hyperballad.flac", "Björk", "Hyperballad"))
+        self.assertFalse(file_matches("@@m\\Hyperballad fans\\01.flac", "Björk", "Hyperballad"))
+
+    def test_an_album_is_its_folder(self):
+
+        query = core.wishes.add_record("Can", "Tago Mago (1971)", kind=KIND_ALBUM, search_now=False)
+        self.assertEqual(query, "Can Tago Mago")
+        self.assertEqual(get_label(self.db.get_wish(query)), "Can — Tago Mago (1971)")
+
+        # Another album of the same artist with the same words in a file name: not the wish
+        core.wishes._file_search_response(  # pylint: disable=protected-access
+            make_response(self.token(query), "kraut_box", "Music\\Can\\Ege Bamyasi"))
+        self.assertEqual(self.db.get_wish(query)["state"], PENDING)
+
+        core.wishes._file_search_response(  # pylint: disable=protected-access
+            make_response(self.token(query), "kraut_box", "Music\\Can - Tago Mago [1971]"))
+        self.assertEqual(self.db.get_wish(query)["state"], FOUND)
+        self.assertEqual(len(core.wishes.get_sources(query)[0].files), 3)
+
+    def test_a_song_is_only_its_file(self):
+
+        query = core.wishes.add_record("Cluster", "Song 2", kind=KIND_TRACK, search_now=False)
+        core.wishes._file_search_response(  # pylint: disable=protected-access
+            make_response(self.token(query), "dubwise", "Cluster\\Zuckerzeit"))
+
+        sources = core.wishes.get_sources(query)
+        self.assertEqual([path.rpartition("\\")[2] for path, *_rest in sources[0].files], ["02 - Song 2.flac"])
+
+    def test_only_without_a_lock(self):
+
+        query = core.wishes.add_record("Pram", "Sargasso Sea", kind=KIND_ALBUM, min_quality=QUALITY_FLAC,
+                                       unlocked_only=True, search_now=False)
+        core.wishes._file_search_response(  # pylint: disable=protected-access
+            make_response(self.token(query), "locked_one", "Pram\\Sargasso Sea", private=True))
+
+        # Somebody has it, but only with a lock: we say so, and keep searching
+        row = self.db.get_wish(query)
+        self.assertEqual(row["state"], PENDING)
+        self.assertEqual(core.wishes.get_status(row), (0, 1))
+
+        core.wishes._file_search_response(  # pylint: disable=protected-access
+            make_response(self.token(query), "free_one", "Pram\\Sargasso Sea"))
+        row = self.db.get_wish(query)
+        self.assertEqual(row["state"], FOUND)
+        self.assertEqual(core.wishes.get_status(row), (1, 1))
+
+    def test_unlocked_only_changed_later(self):
+
+        query = core.wishes.add_record("Pram", "Sargasso Sea", kind=KIND_ALBUM, unlocked_only=True,
+                                       search_now=False)
+        core.wishes._file_search_response(  # pylint: disable=protected-access
+            make_response(self.token(query), "locked_one", "Pram\\Sargasso Sea", private=True))
+        self.assertEqual(self.db.get_wish(query)["state"], PENDING)
+
+        core.wishes.set_unlocked_only(query, False)
+        self.assertEqual(self.db.get_wish(query)["state"], FOUND)

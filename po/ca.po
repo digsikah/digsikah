@@ -18896,3 +18896,68 @@ msgstr "Avisa'm quan es connecti"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "Stop alerting me when they come online"
 msgstr "Deixa d'avisar-me quan es connecti"
+
+# Souldigger D-688: a wish is a record you want
+msgid "Wish for this album"
+msgstr "Desitja aquest disc"
+
+msgid "Wish for this song"
+msgstr "Desitja aquesta cançó"
+
+msgid "New wish"
+msgstr "Desig nou"
+
+msgid "Song"
+msgstr "Cançó"
+
+msgid "Album or song"
+msgstr "Disc o cançó"
+
+msgid "Only if it's unlocked"
+msgstr "Només si és sense candau"
+
+msgid "Someone who has it locked doesn't count: we keep searching until someone has it without a lock"
+msgstr "Si algú el té amb candau, no compta: continuem buscant fins que algú el tingui sense candau"
+
+msgid "Download it when it shows up"
+msgstr "Baixa'l sol quan aparegui"
+
+msgid "We search for it on our own, taking turns with your other wishes (now about every %s). We'll tell you when someone has it as you asked."
+msgstr "El buscarem sol, per torns amb els altres desitjos (ara, cada uns %s). T'avisarem quan algú el tingui com demanes."
+
+msgid "Save wish"
+msgstr "Desa el desig"
+
+msgid "We search for one wish every %s."
+msgstr "Busquem un desig cada %s."
+
+msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each one about every %(each)s."
+msgstr "Busquem un desig cada %(every)s, per torns: amb %(num)s, cadascun cada uns %(each)s."
+
+msgid "Tell me when it's unlocked"
+msgstr "Avisa'm quan estigui sense candau"
+
+msgid "Wish for this album…"
+msgstr "Desitja aquest disc…"
+
+msgid "Records and songs you want"
+msgstr "Discos i cançons que vols"
+
+msgid "New"
+msgstr "Nou"
+
+msgid "A wish is a record or a song you want. Right-click a result and choose “Wish for this album…”, or press “New”, and we'll keep searching for it."
+msgstr "Un desig és un disc o una cançó que vols. Fes clic dret en un resultat i tria «Desitja aquest disc…», o prem «Nou», i el continuarem buscant."
+
+msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
+msgstr "Prova altres paraules. O desa-ho com a desig: ho continuarem buscant i t'avisarem quan algú ho tingui."
+
+msgid "Only locked (%s user) · we keep searching"
+msgid_plural "Only locked (%s users) · we keep searching"
+msgstr[0] "Només amb candau (%s usuari) · continuem buscant"
+msgstr[1] "Només amb candau (%s usuaris) · continuem buscant"
+
+msgid "Found unlocked · %s user"
+msgid_plural "Found unlocked · %s users"
+msgstr[0] "Trobat sense candau · %s usuari"
+msgstr[1] "Trobat sense candau · %s usuaris"

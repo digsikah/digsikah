@@ -63,7 +63,9 @@ class MenuIconsTest(TestCase):
             "sd-open-external-symbolic", "sd-folder-open-symbolic", "sd-retry-symbolic", "sd-search-symbolic",
             "sd-remove-symbolic", "sd-fl-document-copy-symbolic", "sd-chat-symbolic", "sd-person-symbolic",
             "sd-send-symbolic", "sd-fl-gift-symbolic", "sd-clear-symbolic", "sd-arrow-download-symbolic",
-            "sd-arrow-upload-symbolic", "sd-folder-arrow-down-symbolic"
+            "sd-arrow-upload-symbolic", "sd-folder-arrow-down-symbolic",
+            # Both make a wish (D-688): of the album, or of a locked song that comes true when unlocked
+            "sd-star-symbolic"
         }
         counts = {}
 

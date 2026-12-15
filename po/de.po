@@ -20285,3 +20285,68 @@ msgstr "Benachrichtige mich, wenn die Person online kommt"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "Stop alerting me when they come online"
 msgstr "Nicht mehr benachrichtigen, wenn die Person online kommt"
+
+# Souldigger D-688: a wish is a record you want
+msgid "Wish for this album"
+msgstr "Dieses Album wünschen"
+
+msgid "Wish for this song"
+msgstr "Diesen Song wünschen"
+
+msgid "New wish"
+msgstr "Neuer Wunsch"
+
+msgid "Song"
+msgstr "Song"
+
+msgid "Album or song"
+msgstr "Album oder Song"
+
+msgid "Only if it's unlocked"
+msgstr "Nur wenn es nicht verschlossen ist"
+
+msgid "Someone who has it locked doesn't count: we keep searching until someone has it without a lock"
+msgstr "Wer es verschlossen hat, zählt nicht: Wir suchen weiter, bis es jemand ohne Schloss hat"
+
+msgid "Download it when it shows up"
+msgstr "Automatisch herunterladen, sobald es auftaucht"
+
+msgid "We search for it on our own, taking turns with your other wishes (now about every %s). We'll tell you when someone has it as you asked."
+msgstr "Wir suchen es selbst, abwechselnd mit deinen anderen Wünschen (gerade etwa alle %s). Wir sagen dir Bescheid, wenn es jemand so hat, wie du es willst."
+
+msgid "Save wish"
+msgstr "Wunsch speichern"
+
+msgid "We search for one wish every %s."
+msgstr "Wir suchen alle %s einen Wunsch."
+
+msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each one about every %(each)s."
+msgstr "Wir suchen alle %(every)s einen Wunsch, abwechselnd: bei %(num)s kommt jeder etwa alle %(each)s dran."
+
+msgid "Tell me when it's unlocked"
+msgstr "Sag mir Bescheid, wenn es nicht mehr verschlossen ist"
+
+msgid "Wish for this album…"
+msgstr "Dieses Album wünschen …"
+
+msgid "Records and songs you want"
+msgstr "Alben und Songs, die du willst"
+
+msgid "New"
+msgstr "Neu"
+
+msgid "A wish is a record or a song you want. Right-click a result and choose “Wish for this album…”, or press “New”, and we'll keep searching for it."
+msgstr "Ein Wunsch ist ein Album oder ein Song, den du willst. Klick mit der rechten Maustaste auf ein Ergebnis und wähl „Dieses Album wünschen …“ oder drück „Neu“, dann suchen wir weiter danach."
+
+msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
+msgstr "Versuch es mit anderen Wörtern. Oder speichere es als Wunsch: Wir suchen weiter und sagen dir Bescheid, wenn es jemand hat."
+
+msgid "Only locked (%s user) · we keep searching"
+msgid_plural "Only locked (%s users) · we keep searching"
+msgstr[0] "Nur verschlossen (%s Benutzer) · wir suchen weiter"
+msgstr[1] "Nur verschlossen (%s Benutzer) · wir suchen weiter"
+
+msgid "Found unlocked · %s user"
+msgid_plural "Found unlocked · %s users"
+msgstr[0] "Ohne Schloss gefunden · %s Benutzer"
+msgstr[1] "Ohne Schloss gefunden · %s Benutzer"

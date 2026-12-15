@@ -1409,6 +1409,10 @@ class Search:  # pylint: disable=too-many-public-methods
                 ("", None),
                 ("#" + _("Browse their folders"), self.on_browse_folder),
                 ("#" + _("Copy Link"), self.on_copy_file_url),
+                ("", None),
+                # D-688: a wish is a record you want; from a locked file, «tell me when someone has it unlocked»
+                ("=" + _("Tell me when it's unlocked"), self.on_wish_unlocked),
+                ("#" + _("Wish for this album…"), self.on_wish_album),
                 # The person's menu, the same everywhere (D-332), in «name ›» (see populate_popup_menu_users)
                 ("@", self.popup_menu_users)
             )
@@ -2642,9 +2646,13 @@ class Search:  # pylint: disable=too-many-public-methods
                                  _("Nobody online has it right now. We'll keep trying and let you know when it "
                                    "shows up."))
             elif self.sd_quiet:
+                # D-689 (Víctor, card 15-12): nothing found is when a wish helps. We ask, never add it on our own
+                # (a typo would become a wish, and each wish makes the others be searched less often)
                 state.show_empty(_("No results"),
-                                 _("Try other words. Or add it to your wishes and we'll keep looking for you."),
-                                 button_label=_("Add to Wishes"), callback=self.on_add_wish)
+                                 _("Try other words. Or save it as a wish: we'll keep searching for it and let you "
+                                   "know when someone has it."),
+                                 icon_name="sd-star-symbolic", button_label=_("Save as wish"),
+                                 callback=self.on_add_wish, primary=True)
             else:
                 state.show_waiting(_("Searching…"), _("Results usually arrive within a few seconds."),
                                    skeleton=True)
@@ -3280,8 +3288,18 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if core.search.is_wish(self.text):
             core.search.remove_wish(self.text)
-        else:
+            return
+
+        if not SOULDIGGER_THEME_ENABLED or getattr(core, "wishes", None) is None:
             core.search.add_wish(self.text)
+            return
+
+        # D-688: a wish is a record you want; its window shows what will count as found before saving it
+        from pynicotine.gtkgui.sdwishdialog import open_for_text  # pylint: disable=import-outside-toplevel
+
+        records = [self.tree_view.get_row_value(iterator, "file_data").path
+                   for iterator in getattr(self, "sd_album_rows", {}).values()]
+        open_for_text(self.window, self.text, search_text=self.text, records=records)
 
     def on_store_filters(self, *_args):
 
@@ -3538,6 +3556,62 @@ class Search:  # pylint: disable=too-many-public-methods
         )
 
         self.populate_popup_menu_users()
+
+        if SOULDIGGER_THEME_ENABLED:
+            unlocked_action = self.popup_menu.actions.get(_("Tell me when it's unlocked"))
+
+            if unlocked_action is not None:
+                unlocked_action.set_enabled(self._sd_get_locked_file() is not None)
+
+    def _sd_get_locked_file(self):
+        """The file of «Tell me when it's unlocked»: one locked file, right-clicked alone."""
+
+        rows = list(self.tree_view.get_selected_rows())
+
+        if len(rows) != 1:
+            return None
+
+        iterator = rows[0]
+
+        if not self.tree_view.get_row_value(iterator, "filename") \
+                or self.tree_view.get_row_value(iterator, "public_data"):
+            return None
+
+        return self.tree_view.get_row_value(iterator, "file_data")
+
+    def on_wish_album(self, *_args):
+        """D-688: the album of what you right-clicked, with its artist and title guessed from its folder."""
+
+        from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import KIND_ALBUM  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import guess_record  # pylint: disable=import-outside-toplevel
+
+        iterator = next(iter(self.selected_results.values()), None)
+
+        if iterator is None:
+            return
+
+        folder_path = self.tree_view.get_row_value(iterator, "file_data").path.rpartition("\\")[0]
+        artist, title = guess_record(folder_path)
+        WishDialog(self.window, kind=KIND_ALBUM, artist=artist, title=title).present()
+
+    def on_wish_unlocked(self, *_args):
+        """D-688 (Víctor's case): a FLAC you can only see locked, as a wish that comes true when someone has it
+        unlocked. The song, in its quality or better."""
+
+        from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import KIND_TRACK  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import guess_track  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdwishes import quality_for_file  # pylint: disable=import-outside-toplevel
+
+        file_data = self._sd_get_locked_file()
+
+        if file_data is None:
+            return
+
+        artist, title = guess_track(file_data.path)
+        WishDialog(self.window, kind=KIND_TRACK, artist=artist, title=title, unlocked_only=True,
+                   min_quality=quality_for_file(file_data.path, file_data.attributes)).present()
 
     def on_browse_folder(self, *_args):
 

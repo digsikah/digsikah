@@ -76,6 +76,10 @@ MENU_ICONS = {
     "Clear Activity View": "sd-clear-symbolic",
     "Clear Log View": "sd-clear-symbolic",
 
+    # Wishes (D-688)
+    "Wish for this album…": "sd-star-symbolic",
+    "Tell me when it's unlocked": "sd-star-symbolic",
+
     # Others
     "Edit…": "sd-edit-symbolic",
     "_Rename…": "sd-fl-rename-symbolic",

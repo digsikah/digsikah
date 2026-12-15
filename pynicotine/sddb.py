@@ -273,6 +273,17 @@ SCHEMA_MIGRATIONS = (
     """
     ALTER TABLE people ADD COLUMN last_seen_at INTEGER;
     """,
+
+    # Version 8: a wish is a record (an album or a song) that you want, not a search text (D-688). The query is
+    # still the key and what is searched. kind: 'text' (old wishes, any folder with its words), 'album' (a folder
+    # whose name has the title), 'track' (a file whose name has the title) or 'any' (either). unlocked_only: it
+    # only counts as found when someone has it without a lock.
+    """
+    ALTER TABLE wishes ADD COLUMN artist TEXT NOT NULL DEFAULT '';
+    ALTER TABLE wishes ADD COLUMN title TEXT NOT NULL DEFAULT '';
+    ALTER TABLE wishes ADD COLUMN kind TEXT NOT NULL DEFAULT 'text';
+    ALTER TABLE wishes ADD COLUMN unlocked_only INTEGER NOT NULL DEFAULT 0;
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -1208,6 +1219,18 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                    done_at = CASE WHEN ? IN ('downloaded', 'discarded') THEN ? ELSE done_at END
                    WHERE query = ?""",
                 (state, state, now, state, now, query))
+
+    def set_wish_record(self, query: str, artist: str, title: str, kind: str, unlocked_only: bool) -> None:
+        """What the wish is (D-688): its artist, its album or song, and whether it must come without a lock."""
+
+        with self.transaction() as connection:
+            connection.execute(
+                "UPDATE wishes SET artist = ?, title = ?, kind = ?, unlocked_only = ? WHERE query = ?",
+                (artist, title, kind, int(unlocked_only), query))
+
+    def set_wish_unlocked_only(self, query: str, unlocked_only: bool) -> None:
+        with self.transaction() as connection:
+            connection.execute("UPDATE wishes SET unlocked_only = ? WHERE query = ?", (int(unlocked_only), query))
 
     def set_wish_auto_download(self, query: str, auto_download: bool) -> None:
         with self.transaction() as connection:
