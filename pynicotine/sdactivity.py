@@ -167,6 +167,18 @@ class Activity:
             _("Wants “%s”") % ", ".join(names) if names else "",
             title=_("%s asks you for access") % request["username"], target=make_target("requests"))
 
+    def access_granted(self, username, virtual_path, folder):
+        """D-710: someone opened what you asked for. In the bell and, with «Access requests» on, a pop-up."""
+
+        self.add("access_granted", user=username, path=virtual_path, folder=folder)
+
+        if not is_kind_enabled("request") or is_do_not_disturb():
+            return
+
+        core.notifications.show_notification(
+            _("You can download “%s” now") % folder,
+            title=_("%s unlocked it for you") % username, target=make_target("person", username))
+
     def _wish_found(self, query):
 
         from pynicotine.sdwishes import get_label  # pylint: disable=import-outside-toplevel

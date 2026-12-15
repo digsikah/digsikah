@@ -1314,6 +1314,10 @@ class DiscoverPage:
         destination = core.downloads.get_folder_destination(username, item["folder"])
 
         for file_data in item["files"]:
+            if item["locked"] and core.accessrequests is not None:
+                # D-710: a request you sent
+                core.accessrequests.mark_locked_download(username, "\\".join([item["folder"], file_data.path]))
+
             core.downloads.enqueue_download(
                 username, virtual_path="\\".join([item["folder"], file_data.path]), folder_path=destination,
                 size=file_data.size, file_attributes=file_data.attributes)

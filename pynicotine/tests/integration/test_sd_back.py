@@ -44,8 +44,8 @@ EXPECTED = {
         ["main", "userbrowse", "someone", "profile", 0], ["main", "userbrowse", "someone", "folders", 0],
         ["main", "private", 1], ["main", "userbrowse", "someone", "folders", 0]],
     "shares-access-search": [
-        ["main", "myshares", "files", "people", 0], ["main", "myshares", "access", "rules", 0],
-        ["main", "search", "searches", 1], ["main", "myshares", "access", "rules", 0]],
+        ["main", "myshares", "files", "people", 0], ["main", "myshares", "access", "requests", 0],
+        ["main", "search", "searches", 1], ["main", "myshares", "access", "requests", 0]],
     "bell-from-settings": [
         ["main", "search", "searches", 0], ["settings", "notifications", 1], ["main", "downloads", 2],
         ["settings", "notifications", 1], ["main", "search", "searches", 0]],

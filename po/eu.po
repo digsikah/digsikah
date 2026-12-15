@@ -17469,3 +17469,109 @@ msgstr[1] "%s artista komunean"
 #: pynicotine/gtkgui/sdbell.py:424
 msgid "%s · open the folder"
 msgstr "%s · ireki karpeta"
+
+#: pynicotine/gtkgui/sdbell.py:402
+msgid "%(user)s unlocked %(folder)s for you"
+msgstr "%(user)s erabiltzaileak %(folder)s ireki dizu"
+
+#: pynicotine/sdactivity.py:180
+msgid "%s unlocked it for you"
+msgstr "%s erabiltzaileak ireki dizu"
+
+#: pynicotine/gtkgui/sdbell.py:404
+msgid "%s · download it now"
+msgstr "%s · deskargatu orain"
+
+#: pynicotine/gtkgui/sdusers.py:1438
+msgid "Access you asked for"
+msgstr "Eskatu duzun sarbidea"
+
+#: pynicotine/gtkgui/myshares.py:2140
+msgid "Anyone can see it and download it"
+msgstr "Edonork ikus eta deskarga dezake"
+
+#: pynicotine/gtkgui/sdusers.py:1429
+msgid "Download it now"
+msgstr "Deskargatu orain"
+
+#: pynicotine/gtkgui/myshares.py:2141
+msgid "Everyone sees it; to download it, they ask you"
+msgstr "Denek ikusten dute; deskargatzeko, eskatu egin behar dizute"
+
+#: pynicotine/gtkgui/myshares.py:2265
+msgid "Give access"
+msgstr "Eman sarbidea"
+
+#: pynicotine/gtkgui/sdhelp.py:211
+msgid "In My shares › Access you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "Partekatutako karpetak › Sarbidea atalean eskaerak, sarbidea duten guztiak eta zure taldeak ikusten dituzu, eta nahi duzunean ken dezakezu sarbidea. Arau automatikoak Ezarpenak › Partekatutako karpetak atalean daude."
+
+#: pynicotine/gtkgui/myshares.py:2215
+msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
+msgstr "Denentzat irekita dago. Norbait gehitzen baduzu, «Eskaera bidez» giltzarrapoa jartzen zaio."
+
+#: pynicotine/gtkgui/myshares.py:2142
+msgid "Only people with access see it"
+msgstr "Sarbidea dutenek bakarrik ikusten dute"
+
+#: pynicotine/gtkgui/myshares.py:1206 pynicotine/gtkgui/myshares.py:2140
+msgid "Open to everyone"
+msgstr "Denentzat irekita"
+
+#: pynicotine/gtkgui/myshares.py:2763
+msgid "Show it in “Files and locks”"
+msgstr "Erakutsi «Fitxategiak eta giltzarrapoak» atalean"
+
+#: pynicotine/gtkgui/sdusers.py:1434
+msgid "Their folders"
+msgstr "Bere karpetak"
+
+#: pynicotine/gtkgui/sdhelp.py:199
+msgid "Three degrees of lock"
+msgstr "Giltzarrapoaren hiru maila"
+
+#: pynicotine/gtkgui/myshares.py:2242
+msgid "Through “%(folder)s”"
+msgstr "«%(folder)s» bidez"
+
+#: pynicotine/gtkgui/myshares.py:2264
+msgid "Username or group"
+msgstr "Erabiltzaile-izena edo taldea"
+
+#: pynicotine/gtkgui/sdsettings.py:1035
+msgid "When someone asks you for access to locked files, or unlocks something you asked for"
+msgstr "Norbaitek giltzarrapodun fitxategietarako sarbidea eskatzen dizunean, edo eskatu diozun zerbait irekitzen dizunean"
+
+#: pynicotine/gtkgui/myshares.py:642 pynicotine/gtkgui/myshares.py:909
+msgid "Who has access…"
+msgstr "Nork du sarbidea…"
+
+#: pynicotine/sdactivity.py:179
+msgid "You can download “%s” now"
+msgstr "Orain «%s» deskarga dezakezu"
+
+#: pynicotine/gtkgui/myshares.py:2288
+msgid "Your groups"
+msgstr "Zure taldeak"
+
+#: pynicotine/gtkgui/sdusers.py:1425
+msgid "“%(item)s”: asked %(when)s"
+msgstr "«%(item)s»: eskatuta, %(when)s"
+
+#: pynicotine/gtkgui/sdusers.py:1423
+msgid "“%s”: no answer · you can try again"
+msgstr "«%s»: erantzunik ez · berriro saia zaitezke"
+
+#: pynicotine/gtkgui/sdusers.py:1420
+msgid "“%s”: they unlocked it for you"
+msgstr "«%s»: ireki dizu"
+
+#: pynicotine/gtkgui/sdhelp.py:200
+msgid "“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. “Hidden”: only people with access see it, not even in searches. Then, in “Who has access…”, add people or one of your groups: they download it without asking."
+msgstr "«Denentzat irekita»: Soulseek-en beti bezala. «Eskaera bidez»: denek ikusten dute eta eskatu egiten dizute. «Ezkutuan»: sarbidea dutenek bakarrik ikusten dute, ezta bilaketetan ere. Gero, «Nork du sarbidea…» atalean, erabiltzaileak edo zure talde bat gehitzen dituzu: eskatu gabe deskargatzen dute."
+
+#: pynicotine/gtkgui/myshares.py:2233
+msgid "Group · %(num)s user"
+msgid_plural "Group · %(num)s users"
+msgstr[0] "Taldea · %(num)s erabiltzaile"
+msgstr[1] "Taldea · %(num)s erabiltzaile"

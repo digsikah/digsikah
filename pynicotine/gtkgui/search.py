@@ -3717,6 +3717,10 @@ class Search:  # pylint: disable=too-many-public-methods
             file_path = file_data.path
             size = self.tree_view.get_row_value(iterator, "size_data")
 
+            if not self.tree_view.get_row_value(iterator, "public_data") and core.accessrequests is not None:
+                # D-710: downloading something locked asks for it; remember it as a request you sent
+                core.accessrequests.mark_locked_download(username, file_path)
+
             core.downloads.enqueue_download(
                 username, file_path, folder_path=download_folder_path, size=size,
                 file_attributes=file_data.attributes)

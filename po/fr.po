@@ -19997,3 +19997,109 @@ msgstr[1] "%s artistes en commun"
 #: pynicotine/gtkgui/sdbell.py:424
 msgid "%s · open the folder"
 msgstr "%s · ouvrir le dossier"
+
+#: pynicotine/gtkgui/sdbell.py:402
+msgid "%(user)s unlocked %(folder)s for you"
+msgstr "%(user)s vous a ouvert %(folder)s"
+
+#: pynicotine/sdactivity.py:180
+msgid "%s unlocked it for you"
+msgstr "%s vous l'a ouvert"
+
+#: pynicotine/gtkgui/sdbell.py:404
+msgid "%s · download it now"
+msgstr "%s · téléchargez-le maintenant"
+
+#: pynicotine/gtkgui/sdusers.py:1438
+msgid "Access you asked for"
+msgstr "Accès que vous avez demandé"
+
+#: pynicotine/gtkgui/myshares.py:2140
+msgid "Anyone can see it and download it"
+msgstr "Tout le monde peut le voir et le télécharger"
+
+#: pynicotine/gtkgui/sdusers.py:1429
+msgid "Download it now"
+msgstr "Télécharger maintenant"
+
+#: pynicotine/gtkgui/myshares.py:2141
+msgid "Everyone sees it; to download it, they ask you"
+msgstr "Tout le monde le voit ; pour le télécharger, il faut vous le demander"
+
+#: pynicotine/gtkgui/myshares.py:2265
+msgid "Give access"
+msgstr "Donner l'accès"
+
+#: pynicotine/gtkgui/sdhelp.py:211
+msgid "In My shares › Access you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "Dans Dossiers partagés › Accès, vous voyez les demandes, tous ceux qui ont accès et vos groupes, et vous pouvez retirer l'accès quand vous voulez. Les règles automatiques sont dans Paramètres › Dossiers partagés."
+
+#: pynicotine/gtkgui/myshares.py:2215
+msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
+msgstr "C'est ouvert à tous. Si vous ajoutez quelqu'un, il reçoit le verrou « Sur demande »."
+
+#: pynicotine/gtkgui/myshares.py:2142
+msgid "Only people with access see it"
+msgstr "Seuls ceux qui y ont accès le voient"
+
+#: pynicotine/gtkgui/myshares.py:1206 pynicotine/gtkgui/myshares.py:2140
+msgid "Open to everyone"
+msgstr "Ouvert à tous"
+
+#: pynicotine/gtkgui/myshares.py:2763
+msgid "Show it in “Files and locks”"
+msgstr "L'afficher dans « Fichiers et verrous »"
+
+#: pynicotine/gtkgui/sdusers.py:1434
+msgid "Their folders"
+msgstr "Ses dossiers"
+
+#: pynicotine/gtkgui/sdhelp.py:199
+msgid "Three degrees of lock"
+msgstr "Trois degrés de verrou"
+
+#: pynicotine/gtkgui/myshares.py:2242
+msgid "Through “%(folder)s”"
+msgstr "Par « %(folder)s »"
+
+#: pynicotine/gtkgui/myshares.py:2264
+msgid "Username or group"
+msgstr "Nom d'utilisateur ou groupe"
+
+#: pynicotine/gtkgui/sdsettings.py:1035
+msgid "When someone asks you for access to locked files, or unlocks something you asked for"
+msgstr "Quand quelqu'un vous demande l'accès à des fichiers verrouillés, ou vous ouvre quelque chose que vous avez demandé"
+
+#: pynicotine/gtkgui/myshares.py:642 pynicotine/gtkgui/myshares.py:909
+msgid "Who has access…"
+msgstr "Qui a accès…"
+
+#: pynicotine/sdactivity.py:179
+msgid "You can download “%s” now"
+msgstr "Vous pouvez maintenant télécharger « %s »"
+
+#: pynicotine/gtkgui/myshares.py:2288
+msgid "Your groups"
+msgstr "Vos groupes"
+
+#: pynicotine/gtkgui/sdusers.py:1425
+msgid "“%(item)s”: asked %(when)s"
+msgstr "« %(item)s » : demandé %(when)s"
+
+#: pynicotine/gtkgui/sdusers.py:1423
+msgid "“%s”: no answer · you can try again"
+msgstr "« %s » : pas de réponse · vous pouvez réessayer"
+
+#: pynicotine/gtkgui/sdusers.py:1420
+msgid "“%s”: they unlocked it for you"
+msgstr "« %s » : on vous l'a ouvert"
+
+#: pynicotine/gtkgui/sdhelp.py:200
+msgid "“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. “Hidden”: only people with access see it, not even in searches. Then, in “Who has access…”, add people or one of your groups: they download it without asking."
+msgstr "« Ouvert à tous » : comme toujours sur Soulseek. « Sur demande » : tout le monde le voit et vous le demande. « Masqué » : seuls ceux qui y ont accès le voient, même pas dans les recherches. Ensuite, dans « Qui a accès… », ajoutez des utilisateurs ou un de vos groupes : ils le téléchargent sans demander."
+
+#: pynicotine/gtkgui/myshares.py:2233
+msgid "Group · %(num)s user"
+msgid_plural "Group · %(num)s users"
+msgstr[0] "Groupe · %(num)s utilisateur"
+msgstr[1] "Groupe · %(num)s utilisateurs"

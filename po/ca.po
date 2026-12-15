@@ -19029,3 +19029,109 @@ msgstr[1] "%s artistes en comú"
 #: pynicotine/gtkgui/sdbell.py:424
 msgid "%s · open the folder"
 msgstr "%s · obre la carpeta"
+
+#: pynicotine/gtkgui/sdbell.py:402
+msgid "%(user)s unlocked %(folder)s for you"
+msgstr "%(user)s t'ha obert %(folder)s"
+
+#: pynicotine/sdactivity.py:180
+msgid "%s unlocked it for you"
+msgstr "%s t'ho ha obert"
+
+#: pynicotine/gtkgui/sdbell.py:404
+msgid "%s · download it now"
+msgstr "%s · baixa-ho ara"
+
+#: pynicotine/gtkgui/sdusers.py:1438
+msgid "Access you asked for"
+msgstr "Accés que li has demanat"
+
+#: pynicotine/gtkgui/myshares.py:2140
+msgid "Anyone can see it and download it"
+msgstr "Tothom ho pot veure i baixar"
+
+#: pynicotine/gtkgui/sdusers.py:1429
+msgid "Download it now"
+msgstr "Baixa-ho ara"
+
+#: pynicotine/gtkgui/myshares.py:2141
+msgid "Everyone sees it; to download it, they ask you"
+msgstr "Tothom ho veu; per baixar-ho, t'ho han de demanar"
+
+#: pynicotine/gtkgui/myshares.py:2265
+msgid "Give access"
+msgstr "Dona accés"
+
+#: pynicotine/gtkgui/sdhelp.py:211
+msgid "In My shares › Access you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "A Carpetes compartides › Accés hi ha les peticions, tothom qui hi té accés i els teus grups, i pots treure l'accés quan vulguis. Les regles automàtiques són a Configuració › Carpetes compartides."
+
+#: pynicotine/gtkgui/myshares.py:2215
+msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
+msgstr "És obert a tothom. Si hi afegeixes algú, se li posa el candau «Amb permís»."
+
+#: pynicotine/gtkgui/myshares.py:2142
+msgid "Only people with access see it"
+msgstr "Només ho veu qui hi té accés"
+
+#: pynicotine/gtkgui/myshares.py:1206 pynicotine/gtkgui/myshares.py:2140
+msgid "Open to everyone"
+msgstr "Obert a tothom"
+
+#: pynicotine/gtkgui/myshares.py:2763
+msgid "Show it in “Files and locks”"
+msgstr "Mostra-ho a «Fitxers i candaus»"
+
+#: pynicotine/gtkgui/sdusers.py:1434
+msgid "Their folders"
+msgstr "Les seves carpetes"
+
+#: pynicotine/gtkgui/sdhelp.py:199
+msgid "Three degrees of lock"
+msgstr "Tres graus de candau"
+
+#: pynicotine/gtkgui/myshares.py:2242
+msgid "Through “%(folder)s”"
+msgstr "Per «%(folder)s»"
+
+#: pynicotine/gtkgui/myshares.py:2264
+msgid "Username or group"
+msgstr "Nom d'usuari o grup"
+
+#: pynicotine/gtkgui/sdsettings.py:1035
+msgid "When someone asks you for access to locked files, or unlocks something you asked for"
+msgstr "Quan algú et demana accés a fitxers amb candau, o t'obre una cosa que li has demanat"
+
+#: pynicotine/gtkgui/myshares.py:642 pynicotine/gtkgui/myshares.py:909
+msgid "Who has access…"
+msgstr "Qui hi té accés…"
+
+#: pynicotine/sdactivity.py:179
+msgid "You can download “%s” now"
+msgstr "Ja pots baixar «%s»"
+
+#: pynicotine/gtkgui/myshares.py:2288
+msgid "Your groups"
+msgstr "Els teus grups"
+
+#: pynicotine/gtkgui/sdusers.py:1425
+msgid "“%(item)s”: asked %(when)s"
+msgstr "«%(item)s»: demanat %(when)s"
+
+#: pynicotine/gtkgui/sdusers.py:1423
+msgid "“%s”: no answer · you can try again"
+msgstr "«%s»: sense resposta · pots tornar-hi"
+
+#: pynicotine/gtkgui/sdusers.py:1420
+msgid "“%s”: they unlocked it for you"
+msgstr "«%s»: t'ho ha obert"
+
+#: pynicotine/gtkgui/sdhelp.py:200
+msgid "“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. “Hidden”: only people with access see it, not even in searches. Then, in “Who has access…”, add people or one of your groups: they download it without asking."
+msgstr "«Obert a tothom»: com sempre a Soulseek. «Amb permís»: tothom ho veu i t'ho demana. «Invisible»: només ho veu qui hi té accés, ni tan sols a les cerques. Després, a «Qui hi té accés…», hi afegeixes usuaris o un dels teus grups: ho baixen sense demanar-ho."
+
+#: pynicotine/gtkgui/myshares.py:2233
+msgid "Group · %(num)s user"
+msgid_plural "Group · %(num)s users"
+msgstr[0] "Grup · %(num)s usuari"
+msgstr[1] "Grup · %(num)s usuaris"
