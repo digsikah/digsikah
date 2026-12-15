@@ -1712,7 +1712,8 @@ label.sd-profile-card-title { font-weight: 600; color: var(--sd-t00); }
 label.sd-profile-value { font-weight: 600; color: var(--sd-t00); }
 .sd-profile-tile { padding: 16px; }  /* D-624: the 16 px of every card (D-524), also on top */
 label.sd-profile-tile-value { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
-label.sd-profile-tile-value.sd-profile-red { color: var(--sd-red); }
+/* D-675: «Following · 2 people» lined up with the other values (the link's 2 px) and as bold */
+button.sd-link.sd-profile-value-link { margin-left: -2px; font-weight: 600; }
 .sd-profile-picture { border-radius: 4px; }
 .sd-status-dot.sd-status-away { background-color: var(--sd-away); }
 .sd-status-dot.sd-status-offline { background-color: var(--sd-t3); }
@@ -1895,7 +1896,8 @@ label.sd-person-title { font-size: var(--sd-fs-title); font-weight: 600; color: 
 /* D-509: el títol del tauler i el primer pas de la ruta, a ras de les targetes de sota (sense ← al davant) */
 label.sd-person-title.sd-own-profile-title { margin-left: 0; }
 button.sd-person-crumb.sd-own-profile-crumb-first { margin-left: -8px; }
-flowbox.sd-dashboard-halves > flowboxchild { padding: 0; }
+flowbox.sd-dashboard-halves > flowboxchild { padding: 0; background: none; }  /* D-675: «inherit» painted the card twice (a lighter band) */
+flowbox.sd-dashboard-halves > flowboxchild:hover, flowbox.sd-dashboard-halves > flowboxchild:focus { background: none; }
 
 /* D-373: a la Cerca, les pestanyes de les cerques obertes són la primera fila: 12 px sota la barra de dalt
    (com la primera fila de totes les seccions) i 12 px sobre la targeta */
