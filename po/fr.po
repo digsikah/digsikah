@@ -19814,6 +19814,49 @@ msgstr "La fenêtre prend une légère teinte du fond d'écran du bureau, comme 
 msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Vous cesserez de partager et ne recevrez plus de messages jusqu'à ce que vous le rouvriez."
 
+#: pynicotine/gtkgui/search.py
+msgid "%s · see the results"
+msgstr "%s · voir les résultats"
+
+#: pynicotine/gtkgui/search.py
+msgid "Ideas · what you didn't find"
+msgstr "Idées · ce que vous n’avez pas trouvé"
+
+#: pynicotine/gtkgui/search.py
+msgid "No results yet"
+msgstr "Pas encore de résultats"
+
+#: pynicotine/gtkgui/search.py
+msgid "Open its results"
+msgstr "Ouvrir ses résultats"
+
+#: pynicotine/gtkgui/search.py
+msgid "Searching every few minutes"
+msgstr "Recherche toutes les quelques minutes"
+
+#: pynicotine/gtkgui/search.py
+msgid "When it shows up, download it without asking"
+msgstr "Quand il apparaît, le télécharger sans demander"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. What you can't find, save it as a wish: we keep searching for it, and “Wishes” shows them all."
+msgstr "Cherchez de la musique sur tout le réseau. Si plusieurs utilisateurs ont le même album, il apparaît sur une seule ligne. Ce que vous ne trouvez pas, enregistrez-le comme souhait : nous continuons à le chercher, et « Souhaits » les montre tous."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "What we keep searching for you"
+msgstr "Ce que nous continuons à chercher pour vous"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "When a search doesn't find what you want, press “Save as wish” and we'll keep searching for it every few minutes."
+msgstr "Quand une recherche ne trouve pas ce que vous voulez, appuyez sur « Enregistrer comme souhait » et nous continuerons à le chercher toutes les quelques minutes."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "no results"
+msgstr "aucun résultat"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Save as wish: we'll keep searching for it"
+msgstr "Enregistrer comme souhait : nous continuerons à le chercher"
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
 msgstr "M'alerter quand l'utilisateur se connecte"

@@ -18846,6 +18846,49 @@ msgstr "La finestra agafa un to suau del fons de pantalla de l'escriptori, com e
 msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Deixaràs de compartir i no rebràs missatges fins que el tornis a obrir."
 
+#: pynicotine/gtkgui/search.py
+msgid "%s · see the results"
+msgstr "%s · mira'n els resultats"
+
+#: pynicotine/gtkgui/search.py
+msgid "Ideas · what you didn't find"
+msgstr "Idees · el que no has trobat"
+
+#: pynicotine/gtkgui/search.py
+msgid "No results yet"
+msgstr "Encara sense resultats"
+
+#: pynicotine/gtkgui/search.py
+msgid "Open its results"
+msgstr "Obre'n els resultats"
+
+#: pynicotine/gtkgui/search.py
+msgid "Searching every few minutes"
+msgstr "Buscant cada pocs minuts"
+
+#: pynicotine/gtkgui/search.py
+msgid "When it shows up, download it without asking"
+msgstr "Quan aparegui, baixa-ho sense preguntar"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. What you can't find, save it as a wish: we keep searching for it, and “Wishes” shows them all."
+msgstr "Busca música a tota la xarxa. Si diversos usuaris tenen el mateix àlbum, surt en una sola fila. El que no trobis, desa-ho com a desig: el continuem buscant, i a «Desitjos» els veus tots."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "What we keep searching for you"
+msgstr "El que continuem buscant per tu"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "When a search doesn't find what you want, press “Save as wish” and we'll keep searching for it every few minutes."
+msgstr "Quan una cerca no trobi el que vols, prem «Desa com a desig» i ho continuarem buscant cada pocs minuts."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "no results"
+msgstr "cap resultat"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Save as wish: we'll keep searching for it"
+msgstr "Desa-ho com a desig: ho continuarem buscant"
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
 msgstr "Avisa'm quan es connecti"

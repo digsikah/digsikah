@@ -17286,6 +17286,49 @@ msgstr "Leihoak mahaigaineko pantaila-atzealdearen kolore leun bat hartzen du, W
 msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Partekatzeari utziko diozu eta ez duzu mezurik jasoko berriro ireki arte."
 
+#: pynicotine/gtkgui/search.py
+msgid "%s · see the results"
+msgstr "%s · ikusi emaitzak"
+
+#: pynicotine/gtkgui/search.py
+msgid "Ideas · what you didn't find"
+msgstr "Ideiak · aurkitu ez duzuna"
+
+#: pynicotine/gtkgui/search.py
+msgid "No results yet"
+msgstr "Oraindik ez dago emaitzarik"
+
+#: pynicotine/gtkgui/search.py
+msgid "Open its results"
+msgstr "Ireki bere emaitzak"
+
+#: pynicotine/gtkgui/search.py
+msgid "Searching every few minutes"
+msgstr "Minutu gutxiro bilatzen"
+
+#: pynicotine/gtkgui/search.py
+msgid "When it shows up, download it without asking"
+msgstr "Agertzen denean, deskargatu galdetu gabe"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. What you can't find, save it as a wish: we keep searching for it, and “Wishes” shows them all."
+msgstr "Bilatu musika sare osoan. Erabiltzaile batzuek album bera badute, errenkada bakarrean agertzen da. Aurkitzen ez duzuna, gorde nahi gisa: bilatzen jarraitzen dugu, eta «Nahiak» atalean denak ikusten dituzu."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "What we keep searching for you"
+msgstr "Zuretzat bilatzen jarraitzen duguna"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "When a search doesn't find what you want, press “Save as wish” and we'll keep searching for it every few minutes."
+msgstr "Bilaketa batek nahi duzuna aurkitzen ez duenean, sakatu «Gorde nahi gisa» eta minutu gutxiro bilatzen jarraituko dugu."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "no results"
+msgstr "emaitzarik ez"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Save as wish: we'll keep searching for it"
+msgstr "Gorde nahi gisa: bilatzen jarraituko dugu"
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
 msgstr "Abisatu iezadazu konektatzen denean"

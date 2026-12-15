@@ -181,6 +181,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_filters_tab = None
             self.window.search_title.append(self.sd_filters_button)
 
+
             # Víctor, 12-12: the scope, the field, «Filters» and «Search» the same height and 8 px apart
             self.window.search_title.set_spacing(8)
             self._sd_arrange_search_field()
@@ -262,13 +263,36 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         core.search.remove_all_searches()
 
     def show_wishes(self):
+        """D-674: your wishes are in the flyout of «★ Wishes», at the end of the row of searches."""
 
         if self.wishes_page is None:
             return False
 
-        self.set_current_page(self.wishes_page.container)
         self.window.change_main_page(self.window.search_page)
+        GLib.idle_add(self._sd_popup_wishes_idle)
         return True
+
+    def _sd_popup_wishes_idle(self):
+
+        flyout = getattr(self, "sd_wishes_flyout", None)
+
+        if flyout is not None:
+            flyout.popup()
+
+        return False
+
+    def open_wish(self, query):
+        """D-674: a wish is a search that keeps looking, so it opens as a tab of results, with its own bar."""
+
+        for tab in self.pages.values():
+            if (tab.text == query and tab.mode == SearchMode.GLOBAL and tab.container is not None
+                    and self.widget.page_num(tab.container) >= 0):
+                self.set_current_page(tab.container)
+                self.window.change_main_page(self.window.search_page)
+                return
+
+        self.window.change_main_page(self.window.search_page)
+        core.search.do_search(query, SearchMode.GLOBAL)
 
     def show_discover(self):
         """Discover is in Users › Your users (D-491)."""
@@ -321,6 +345,16 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         overlay.add_overlay(add_button)
         self.sd_add_overlay = overlay
         overlay.add_tick_callback(self._sd_place_add_button)
+
+        # D-674: your wishes, discreet, at the end of the row (on the start page that row is otherwise empty)
+        from pynicotine.gtkgui.sdsearchhome import WishesFlyout  # pylint: disable=import-outside-toplevel
+        self.sd_wishes_flyout = WishesFlyout(self)
+        # Its own place at the end of the row: the box of the ˅ with all the tabs hides when there are few
+        end_box = Gtk.Box(spacing=0, valign=Gtk.Align.CENTER, visible=True)
+        end_box.set_margin_end(PAGE_MARGIN - 4)  # as the bar at the start: the header of the tabs already leaves 4 px
+        self.widget.set_action_widget(end_box, Gtk.PackType.END)
+        end_box.append(self.pages_button_container)
+        end_box.append(self.sd_wishes_flyout.button)
 
         self.widget.connect("page-removed", self._sd_on_page_removed)
         self.on_new_search_tab()
@@ -407,10 +441,11 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             if tab_widget is not None:
                 tab_widget.set_visible(False)
 
-        search_bar = self.window.search_toolbar.get_first_child()
-        search_bar.prepend(self._sd_create_mode_switcher())
-        self.wishes_page.add_row.prepend(self._sd_create_mode_switcher())
-        self.sd_update_mode_switchers()
+
+        # D-674 (discreet version): no «Results | Wishes» any more. Search is only search; your wishes are behind a
+        # small «★ Wishes N» button at the end of the row of searches, and a wish opens as a tab of results. The
+        # page of Wishes stays, hidden, for its data and its import and export
+        self.widget.set_show_tabs(True)
 
     def _sd_create_mode_switcher(self):
 
@@ -502,16 +537,6 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_search_home = SearchHome(self)
             content.append(self.sd_search_home.widget)
 
-            # D-632: your wishes in a pane of their own beside the start of Search
-            if config.sections["souldigger"].get("search_home_side_wishes", True):
-                from pynicotine.gtkgui.sdsearchhome import WishesSidePanel
-                from pynicotine.gtkgui import sdlayout
-                add_css_class(content, "sd-empty-card-with-side")
-                self.sd_wishes_side = WishesSidePanel(self)
-                # Hidden in a narrow window: the search card goes back to the window's edge
-                page.append(sdlayout.side_column(
-                    self.sd_wishes_side.widget, 560,
-                    on_change=lambda is_hidden, card=content: card.set_margin_end(12 if is_hidden else 0)))
             self.append_page(page, _("New Search"), close_callback=self.on_close_new_search_tab)
             self.sd_new_search_page = page
 
@@ -694,8 +719,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             return False
 
         if not self.window.search_title.get_mapped():
-            # On Wishes: back to the searches, where the field is
-            self.on_sd_mode_clicked(None, "searches")
+            self.on_new_search_tab()
 
         self.window.search_entry.grab_focus()
         return True
@@ -1940,6 +1964,10 @@ class Search:  # pylint: disable=too-many-public-methods
             GLib.source_remove(self.sd_idea_timer_id)
             self.sd_idea_timer_id = None
 
+        if getattr(self, "sd_wish_bar", None) is not None:
+            self.sd_wish_bar.destroy()
+            self.sd_wish_bar = None
+
         if self.sd_hold_timer_id is not None:
             GLib.source_remove(self.sd_hold_timer_id)
             self.sd_hold_timer_id = None
@@ -2523,6 +2551,11 @@ class Search:  # pylint: disable=too-many-public-methods
             widget.get_parent().remove(widget)
             card.append(widget)
 
+        # D-674: a search that is a wish has the wish's bar on top of the results
+        from pynicotine.gtkgui.wishes import WishBar  # pylint: disable=import-outside-toplevel
+        self.sd_wish_bar = WishBar(self)
+        card.prepend(self.sd_wish_bar.widget)
+
         for margin_setter in (toolbar.set_margin_start, toolbar.set_margin_end, toolbar.set_margin_top,
                               toolbar.set_margin_bottom):
             margin_setter(0)
@@ -2563,6 +2596,11 @@ class Search:  # pylint: disable=too-many-public-methods
                                                               "connection. This one goes out when you connect."),
                                  button_label=_("Connect"),
                                  callback=lambda: self.window.application.lookup_action("connect").activate())
+            elif self.sd_quiet and core.search.is_wish(self.text):
+                # D-674: a wish with nothing yet. The bar on top says it keeps looking
+                state.show_empty(_("No results yet"),
+                                 _("Nobody online has it right now. We'll keep trying and let you know when it "
+                                   "shows up."))
             elif self.sd_quiet:
                 state.show_empty(_("No results"),
                                  _("Try other words. Or add it to your wishes and we'll keep looking for you."),
@@ -3185,6 +3223,12 @@ class Search:  # pylint: disable=too-many-public-methods
                 add_css_class(self.add_wish_button, "sd-on")
             else:
                 remove_css_class(self.add_wish_button, "sd-on")
+
+            # D-674: a wish has its own bar on top (with «Remove wish» in its ···), so the button would say it
+            # twice
+            wish_bar = getattr(self, "sd_wish_bar", None)
+            has_bar = wish_bar is not None and wish_bar.update()
+            self.add_wish_button.set_visible(not has_bar)
 
         icon_args = (Gtk.IconSize.BUTTON,) if GTK_API_VERSION == 3 else ()  # pylint: disable=no-member
         self.add_wish_icon.set_from_icon_name(icon_name, *icon_args)

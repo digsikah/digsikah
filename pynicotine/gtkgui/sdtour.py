@@ -32,7 +32,7 @@ class GuidedTour:
                "you were, press Esc or Alt+←, or the back button of your mouse.")),
             (self._search_tab, "search", _("Search"),
              _("Search for music on the whole network. If several users have the same album, it shows up in a "
-               "single row. Your Wishes are inside too, next to the results.")),
+               "single row. What you can't find, save it as a wish: we keep searching for it, and “Wishes” shows them all.")),
             (self._transfers_tab, "downloads", _("Your Downloads"),
              _("Downloads are grouped by album. If one doesn't start, right-click it: “Why isn't it "
                "downloading?” tells you the reason, and “Find another source” looks for other users who have the "

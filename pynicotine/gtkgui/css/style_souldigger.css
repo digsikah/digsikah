@@ -2822,3 +2822,31 @@ window.sd-mica .sd-card .sd-list-card, window.sd-mica .sd-card .sd-card { backgr
 /* Popovers and menus belong to the window in CSS but are opaque windows of their own: what's inside them keeps the
    solid colours */
 window.sd-mica popover { --sd-win: var(--sd-fly); --sd-card: var(--sd-fly); --sd-row2: var(--sd-fly); }
+
+/* D-674 (discreet version): «★ Wishes N» at the end of the row of searches and its flyout, as the downloads
+   flyout of Edge; a recent search that found little has a dashed edge and a small ☆ */
+/* As the capsule of the selectors (2 px around 28 px buttons), so the row keeps their height at every scale */
+.sd-wishes-bar { padding: 2px; }
+.sd-wishes-bar > button.sd-view-tab,
+.sd-wishes-bar > button.sd-view-tab:checked {
+    min-height: 28px;
+    padding: 0 12px;
+    border-radius: 4px;
+    font-size: var(--sd-fs-body);
+    font-weight: normal;
+    color: var(--sd-t2);
+    background-color: transparent;
+    background-image: none;
+}
+.sd-wishes-bar > button.sd-view-tab:hover,
+.sd-wishes-bar > button.sd-view-tab:checked { color: var(--sd-t0); background-color: var(--sd-hover); }
+.sd-wishes-bar image { -gtk-icon-size: 16px; }
+popover.sd-wishes-flyout { font-size: var(--sd-fs-body); }
+popover.sd-wishes-flyout > contents { padding: 16px 16px 8px 16px; }
+popover.sd-wishes-flyout list.sd-wish-ideas > row { border-radius: 4px; padding: 0 8px; }
+.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea {
+    background-color: transparent;
+    border: 1px dashed color-mix(in srgb, var(--sd-t00) 28%, transparent);
+}
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish { padding: 0; min-width: 24px; min-height: 24px; border-radius: 12px; }
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish image { color: var(--sd-accent); }
