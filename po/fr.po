@@ -19777,3 +19777,11 @@ msgstr "Si vous ne les enregistrez pas, elles seront perdues."
 #: pynicotine/gtkgui/sdprofile.py
 msgid "_Don't save"
 msgstr "_Ne pas enregistrer"
+
+#: souldigger fold all
+msgid "Collapse all"
+msgstr "Tout réduire"
+
+#: souldigger fold all
+msgid "Expand all"
+msgstr "Tout développer"

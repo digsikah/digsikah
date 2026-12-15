@@ -17249,3 +17249,11 @@ msgstr "Gordetzen ez badituzu, galdu egingo dira."
 #: pynicotine/gtkgui/sdprofile.py
 msgid "_Don't save"
 msgstr "_Ez gorde"
+
+#: souldigger fold all
+msgid "Collapse all"
+msgstr "Tolestu dena"
+
+#: souldigger fold all
+msgid "Expand all"
+msgstr "Zabaldu dena"

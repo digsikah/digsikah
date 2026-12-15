@@ -744,6 +744,15 @@ class Transfers:
             if callback in (self.on_retry_transfer, self.on_abort_transfer):
                 self.sd_state_buttons.append((button, callback))
 
+        # 15-12 (Víctor): one button to fold or open all the albums at once, before «Clear finished». It says what
+        # it will do: «Collapse all» while an album is open, «Expand all» when they're all folded
+        self.sd_fold_button = Gtk.Button(icon_name="sd-collapse-all-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(self.sd_fold_button, "flat")
+        add_css_class(self.sd_fold_button, "sd-toolbar-button")
+        self.sd_fold_button.connect("clicked", self.on_sd_fold_all)
+        actions.insert_child_after(self.sd_fold_button, actions.get_last_child().get_prev_sibling())
+        self.update_sd_fold_button()
+
         self.toolbar_end_content.append(actions)  # pylint: disable=no-member
         self.sd_toolbar_actions = actions
         # 13-12 (1), D-553 (3): the icons that act on a selection only show while something is selected
@@ -1144,6 +1153,35 @@ class Transfers:
         if self._count_missing(transfers):
             self.find_missing(transfers)
 
+    def _is_any_album_open(self):
+        return any(self.tree_view.is_row_expanded(iterator) for iterator, _children in self.paths.values())
+
+    def update_sd_fold_button(self):
+
+        button = getattr(self, "sd_fold_button", None)
+
+        if button is None:
+            return
+
+        is_open = self._is_any_album_open()
+        icon_name = "sd-collapse-all-symbolic" if is_open else "sd-expand-all-symbolic"
+
+        if button.get_icon_name() != icon_name:
+            button.set_icon_name(icon_name)
+            button.set_tooltip_text(_("Collapse all") if is_open else _("Expand all"))
+
+        if button.get_tooltip_text() is None:
+            button.set_tooltip_text(_("Collapse all") if is_open else _("Expand all"))
+
+    def on_sd_fold_all(self, *_args):
+
+        if self._is_any_album_open():
+            self.tree_view.collapse_all_rows()
+        else:
+            self.tree_view.expand_all_rows()
+
+        self.update_sd_fold_button()
+
     def _on_sd_selection_changed(self, *_args):
 
         num_selected = self.tree_view.get_num_selected_rows()
@@ -1193,6 +1231,8 @@ class Transfers:
 
         if self.sd_summary_label.get_text() != text:
             self.sd_summary_label.set_text(text)
+
+        self.update_sd_fold_button()
 
         sd_chrome = getattr(self.window, "sd_chrome", None)
 

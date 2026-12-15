@@ -20198,3 +20198,11 @@ msgstr "Wenn du sie nicht speicherst, gehen sie verloren."
 #: pynicotine/gtkgui/sdprofile.py
 msgid "_Don't save"
 msgstr "_Nicht speichern"
+
+#: souldigger fold all
+msgid "Collapse all"
+msgstr "Alle zuklappen"
+
+#: souldigger fold all
+msgid "Expand all"
+msgstr "Alle aufklappen"

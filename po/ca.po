@@ -18809,3 +18809,11 @@ msgstr "Si no els deses, es perden."
 #: pynicotine/gtkgui/sdprofile.py
 msgid "_Don't save"
 msgstr "_No desis"
+
+#: souldigger fold all
+msgid "Collapse all"
+msgstr "Plega-ho tot"
+
+#: souldigger fold all
+msgid "Expand all"
+msgstr "Desplega-ho tot"
