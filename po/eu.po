@@ -7151,6 +7151,14 @@ msgstr "Posizioa"
 msgid "Volume"
 msgstr "Bolumena"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Mute"
+msgstr "Isilarazi"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Unmute"
+msgstr "Aktibatu soinua"
+
 #: pynicotine/gtkgui/sdplayer.py:170
 msgid "Open with the Windows player"
 msgstr "Ireki Windows-en erreproduzitzailearekin"
