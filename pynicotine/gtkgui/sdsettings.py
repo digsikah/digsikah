@@ -472,7 +472,7 @@ def _set_notification_kind(kind, value):
         notifications["notification_popup_private_mention"] = value
 
     elif kind == "room" and value:
-        # D-701: the old option of Nicotine+ has to let it through too
+        # D-702: the old option of Nicotine+ has to let it through too
         notifications["notification_popup_chatroom_mention"] = True
 
     elif kind == "upload" and value:

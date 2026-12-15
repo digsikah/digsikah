@@ -1015,7 +1015,7 @@ class ChatRoom:
 
         from pynicotine.sdactivity import is_kind_enabled  # pylint: disable=import-outside-toplevel
 
-        # Souldigger (D-701): its own switch in Settings › Notifications, on by default
+        # Souldigger (D-702): its own switch in Settings › Notifications, on by default
         if config.sections["notifications"]["notification_popup_chatroom_mention"] and is_kind_enabled("room"):
             if mention_type == MentionType.SELF:
                 core.notifications.show_chatroom_notification(
