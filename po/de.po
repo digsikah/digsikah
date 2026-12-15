@@ -20234,3 +20234,11 @@ msgstr "Das Fenster übernimmt einen leichten Farbton vom Desktophintergrund, wi
 #: pynicotine/gtkgui/application.py
 msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Du teilst dann nichts mehr und erhältst keine Nachrichten, bis du es wieder öffnest."
+
+#: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
+msgid "Alert me when they come online"
+msgstr "Benachrichtige mich, wenn die Person online kommt"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Stop alerting me when they come online"
+msgstr "Nicht mehr benachrichtigen, wenn die Person online kommt"

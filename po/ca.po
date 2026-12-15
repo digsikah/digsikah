@@ -18845,3 +18845,11 @@ msgstr "La finestra agafa un to suau del fons de pantalla de l'escriptori, com e
 #: pynicotine/gtkgui/application.py
 msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Deixaràs de compartir i no rebràs missatges fins que el tornis a obrir."
+
+#: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
+msgid "Alert me when they come online"
+msgstr "Avisa'm quan es connecti"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Stop alerting me when they come online"
+msgstr "Deixa d'avisar-me quan es connecti"

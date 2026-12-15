@@ -78,6 +78,34 @@ def unfollow(username):
         core.buddies.remove_buddy(username)
 
 
+def is_alerting(username):
+    """If you get an alert when they come online, go away or go offline (D-677)."""
+
+    database = _get_database()
+    person = database.get_person(username) if database is not None else None
+
+    if person is not None and person["notify_status"]:
+        return True
+
+    return username in core.buddies.users and core.buddies.users[username].notify_status
+
+
+def set_alert(username, notify):
+    """Turn on or off the alert when they come online (D-677). Turning it on follows them, if you don't yet:
+    the server only tells us about the people in the buddy list."""
+
+    database = _get_database()
+
+    if notify and not is_following(username):
+        follow(username)
+
+    if database is not None and is_following(username):
+        database.follow(username, notify_status=notify)
+
+    if username in core.buddies.users:
+        core.buddies.set_buddy_notify(username, notify)
+
+
 def toggle_follow(username):
     """The «Follow» / «Following» button does the same everywhere: follow, or stop following."""
 
@@ -272,6 +300,7 @@ class UsersView:
 
         for event_name, callback in (
             ("add-buddy", self.queue_refresh),
+            ("buddy-notify", self.queue_refresh),
             ("ban-user", self.queue_refresh),
             ("remove-buddy", self.queue_refresh),
             ("server-disconnect", self.queue_refresh),
@@ -1082,8 +1111,7 @@ class UsersView:
             add_css_class(mark, "sd-users-mark")
             person_box.append(mark)
 
-        if person is not None and person["notify_status"] or (
-                username in core.buddies.users and core.buddies.users[username].notify_status):
+        if is_alerting(username):
             bell = Gtk.Image(icon_name="sd-activity-symbolic", tooltip_text=_("Alert when they come online"))
             add_css_class(bell, "sd-users-bell")
             person_box.append(bell)
@@ -1394,19 +1422,7 @@ class UsersView:
         core.privatechat.show_user(username)
 
     def on_bell_toggled(self, button, username):
-
-        notify = button.get_active()
-        database = _get_database()
-
-        if notify and not is_following(username):
-            follow(username)
-
-        if database is not None:
-            database.follow(username, notify_status=notify)
-
-        if username in core.buddies.users:
-            core.buddies.set_buddy_notify(username, notify)
-
+        set_alert(username, button.get_active())
         self.queue_refresh()
 
     @staticmethod

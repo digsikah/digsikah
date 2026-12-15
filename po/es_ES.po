@@ -19168,3 +19168,11 @@ msgstr "La ventana toma un tono suave del fondo de pantalla del escritorio, como
 #: pynicotine/gtkgui/application.py
 msgid "You'll stop sharing and won't receive messages until you open it again."
 msgstr "Dejarás de compartir y no recibirás mensajes hasta que vuelvas a abrirlo."
+
+#: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
+msgid "Alert me when they come online"
+msgstr "Avísame cuando se conecte"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Stop alerting me when they come online"
+msgstr "Deja de avisarme cuando se conecte"

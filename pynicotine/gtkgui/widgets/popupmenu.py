@@ -597,6 +597,10 @@ class UserPopupMenu(PopupMenu):
 
         self.add_items(("#" + _("Follow"), self.on_toggle_follow))
 
+        if self.tab_name == "userlist":
+            # D-677: in the ··· of each person in Users, beside Follow
+            self.add_items(("$" + _("Alert me when they come online"), self.on_toggle_alert))
+
         if self.leading_items:
             self.add_items(("", None), *self.leading_items)
 
@@ -612,6 +616,12 @@ class UserPopupMenu(PopupMenu):
 
         if _("Follow") in self.items:
             self.update_item_label(_("Follow"), _("Stop following") if is_following(self.username) else _("Follow"))
+
+        alert = _("Alert me when they come online")
+
+        if alert in self.actions:
+            from pynicotine.gtkgui.sdusers import is_alerting  # pylint: disable=import-outside-toplevel
+            self.actions[alert].set_state(GLib.Variant.new_boolean(is_alerting(self.username)))
 
         self.popup_menu_private_rooms.populate_private_rooms()
         self.popup_menu_private_rooms.update_model()
@@ -630,6 +640,16 @@ class UserPopupMenu(PopupMenu):
             unfollow(self.username)
         else:
             follow(self.username)
+
+    def on_toggle_alert(self, action, state):
+
+        if self.editing:
+            return
+
+        from pynicotine.gtkgui.sdusers import set_alert  # pylint: disable=import-outside-toplevel
+
+        set_alert(self.username, state.get_boolean())
+        action.set_state(state)
 
     def on_sd_ban(self, *_args):
 
