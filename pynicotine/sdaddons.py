@@ -409,7 +409,8 @@ class Addons:
         self._release_dll_directory(addon_id)
 
         try:
-            shutil.rmtree(encode_path(addon_path))
+            # Without the long-path prefix: rmtree joins names with os.sep, which is «/» in MSYS2's Python
+            shutil.rmtree(encode_path(addon_path, prefix=False))
 
         except FileNotFoundError:
             pass
