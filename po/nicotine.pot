@@ -6712,6 +6712,14 @@ msgstr ""
 msgid "Unmute"
 msgstr ""
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show the time left"
+msgstr ""
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show the whole length"
+msgstr ""
+
 #: pynicotine/gtkgui/sdplayer.py:170
 msgid "Open with the Windows player"
 msgstr ""

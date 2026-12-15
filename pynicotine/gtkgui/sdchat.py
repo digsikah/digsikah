@@ -15,6 +15,7 @@ import time
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
+from gi.repository import Graphene
 from gi.repository import Gtk
 
 from pynicotine.config import config
@@ -586,10 +587,14 @@ class ChatSidebar:
         item.set_action_and_target_value("sdchat.toggle-room-pin", GLib.Variant("s", room_name))
         menu.append_item(item)
 
+        # On the row, not on the list: a list box only takes rows, and emptying it (_fill_directory) would loop
+        # for ever on a popover in it
         popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=False, halign=Gtk.Align.START)
-        popover.set_parent(self.directory_list)
+        popover.set_parent(row)
+        point = self.directory_list.compute_point(row, Graphene.Point().init(x, y))
+        row_x, row_y = (point[1].x, point[1].y) if point and point[0] else (x, 0)
         rectangle = Gdk.Rectangle()
-        rectangle.x, rectangle.y, rectangle.width, rectangle.height = int(x), int(y), 1, 1
+        rectangle.x, rectangle.y, rectangle.width, rectangle.height = int(row_x), int(row_y), 1, 1
         popover.set_pointing_to(rectangle)
         popover.connect("closed", self.on_row_menu_closed)
         popover.popup()
@@ -607,7 +612,12 @@ class ChatSidebar:
             pinned_rooms.append(room_name)
 
         config.write_configuration()
+        # After the menu it came from has closed and let go of its row
+        GLib.idle_add(self._fill_directory_idle)
+
+    def _fill_directory_idle(self):
         self._fill_directory()
+        return False
 
     def _directory_filter(self, row):
 

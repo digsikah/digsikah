@@ -466,11 +466,13 @@ class Application:
             message = _("You are still uploading files. Do you really want to exit?")
             option_label = _("Wait for uploads to finish")
         else:
-            message = _("Do you really want to exit?")
+            # 15-12 (Víctor): the text doesn't repeat the title; it says what quitting means,
+            # which is also what sets it apart from staying in the tray
+            message = _("You'll stop sharing and won't receive messages until you open it again.")
             option_label = None
 
         buttons = [
-            ("cancel", _("_No")),
+            ("cancel", _("_Cancel")),
             ("quit", _("_Quit")),
             ("run_background", _("_Stay in the tray"))
         ]

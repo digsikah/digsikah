@@ -7159,6 +7159,14 @@ msgstr "Isilarazi"
 msgid "Unmute"
 msgstr "Aktibatu soinua"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show the time left"
+msgstr "Erakutsi falta den denbora"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show the whole length"
+msgstr "Erakutsi iraupen osoa"
+
 #: pynicotine/gtkgui/sdplayer.py:170
 msgid "Open with the Windows player"
 msgstr "Ireki Windows-en erreproduzitzailearekin"
@@ -17273,3 +17281,7 @@ msgstr "Mica atzeko planoa"
 #: pynicotine/sdexperimental.py
 msgid "The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"
 msgstr "Leihoak mahaigaineko pantaila-atzealdearen kolore leun bat hartzen du, Windows 11ren beraren aplikazioek bezala"
+
+#: pynicotine/gtkgui/application.py
+msgid "You'll stop sharing and won't receive messages until you open it again."
+msgstr "Partekatzeari utziko diozu eta ez duzu mezurik jasoko berriro ireki arte."
