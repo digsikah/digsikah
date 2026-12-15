@@ -2706,15 +2706,13 @@ box.sd-wish-idea { min-height: 48px; padding: 4px 0; }
 /* D-656: the pin beside the hour of a pinned conversation, small and grey as the hour */
 list.sd-inbox-list image.sd-pin-icon { -gtk-icon-size: 12px; color: var(--sd-t2); }
 
-/* «Edit profile» (D-659): three groups as a Settings page, «Everyone» with a lock where a field can't be hidden,
+/* «Edit profile» (D-660): a page of cards in three groups, «Everyone» with a lock where a field can't be hidden,
    the picture small and 3:2, lists edited row by row and a red line on what's missing */
-/* As Windows 11's Settings: the group in Body Strong, each field in Body under it */
+/* As Windows 11's Settings: the group title in Body Strong */
 .sd-profile-edit-group { font-weight: 600; color: var(--sd-t00); }
-.sd-profile-edit-field { font-weight: 400; }
 .sd-profile-everyone { padding: 0 12px; }
 .sd-profile-everyone image { -gtk-icon-size: 12px; }
 .sd-profile-edit-picture { border-radius: 6px; background-color: var(--sd-ctl); box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke); }
-.sd-content-dialog button.sd-profile-add { margin-left: -11px; }
 .sd-profile-edit-album { min-height: 32px; }
-.sd-content-dialog entry.error, .sd-content-dialog text.error { box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-red); }
-.sd-content-dialog label.error { color: var(--sd-red); }
+.sd-profile-edit-card entry.error { box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-red); }
+

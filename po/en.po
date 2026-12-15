@@ -15250,3 +15250,27 @@ msgstr ""
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "For example: Barcelona"
 msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "How your profile looks"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "It changes while you write. Nothing is saved until you press Save."
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "One per row. Others read them before downloading from you."
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Save the changes to your profile?"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "If you don't save them, they're lost."
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "_Don't save"
+msgstr ""

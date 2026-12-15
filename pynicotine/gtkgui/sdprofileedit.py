@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""«Edit profile» (D-602, D-660): every field of what others read in one dialog, each with who sees it, as GitHub's
-«Edit profile». Nothing changes until you save, except the picture, which has its own editor (D-406)."""
+"""«Edit profile» (D-602, D-660): every field of what others read, each with who sees it, as a page of cards
+(Windows 11's Settings, PowerToys) inside your profile, with the card others see beside it, kept up to date while
+you write. Nothing changes until you save, except the picture, which has its own editor (D-406)."""
 
 import os
 
@@ -10,7 +11,6 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.config import config
-from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import unescape
@@ -429,134 +429,87 @@ class ProfileForm:
         self.own_profile.on_open_wishes()
 
 
-def field(title, control, side=None, hint=None, error=None):
-    """A title, at its right who sees it (or a count), the control, the red error and a grey hint under it."""
-
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-    header = Gtk.Box(spacing=8)
-    header.append(_label(title, css_classes=("sd-profile-edit-field",), hexpand=True))
-
-    if side is not None:
-        header.append(side)
-
-    box.append(header)
-    box.append(control)
-
-    if error is not None:
-        box.append(error)
-
-    if hint:
-        box.append(_label(hint, css_classes=("sd-t2", "sd-small"), wrap=True))
-
-    return box
-
-
 def group_title(text):
 
     label = _label(text, css_classes=("sd-profile-edit-group",))
-    label.set_margin_top(8)
+    label.set_margin_top(16)
+    label.set_margin_bottom(4)
     return label
 
 
-class EditProfileDialog(Dialog):
+def settings_card(icon_name, title, description=None, side=None, body=None):
+    """A card as Windows 11's Settings and PowerToys (SettingsCard): icon, title and a grey line at the left,
+    the control at the right and, when it needs room, the control under it."""
 
-    WIDTH = 600
+    card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    add_css_class(card, "sd-card")
+    add_css_class(card, "sd-profile-card")
+    add_css_class(card, "sd-profile-edit-card")
 
-    def __init__(self, own_profile):
+    header = Gtk.Box(spacing=16)
+    icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER)
+    add_css_class(icon, "sd-profile-edit-icon")
+    header.append(icon)
 
-        self.own_profile = own_profile
-        self.application = own_profile.users_view.window.application
-        self.save_button = None
-        self.form = form = ProfileForm(own_profile, self.on_form_changed)
+    text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+    text_box.append(_label(title, css_classes=("sd-profile-card-title",)))
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20, margin_start=24, margin_end=24,
-                      margin_bottom=24)
+    if description:
+        text_box.append(_label(description, css_classes=("sd-t2", "sd-small"), wrap=True))
 
-        # Three groups, as the groups of a Settings page: who you are, about you, your music
-        box.append(group_title(_("Who you are")))
-        box.append(field(_("Picture"), form.picture_box, side=form.everyone_badge()))
-        box.append(field(_("About me"), form.about, side=form.everyone_badge(),
-                         hint=_("Others read it in your profile, in any Soulseek program.")))
-        box.append(field(_("Where I live"), form.city_entry, side=form.visibility_dropdown("profile_city_visible"),
-                         hint=_("Under your name, before the country. Empty, only the country shows.")))
+    header.append(text_box)
 
-        box.append(Gtk.Separator())
-        box.append(group_title(_("About you")))
-        box.append(field(_("More about me"), form.sections.widget,
-                         side=form.visibility_dropdown("profile_sections_visible"),
-                         hint=_("Two columns in your profile: favourite labels, gear, what you play…")))
-        box.append(field(_("My rules"), form.rules.widget, side=form.visibility_dropdown("profile_rules_visible")))
+    if side is not None:
+        side.set_valign(Gtk.Align.CENTER)
+        header.append(side)
 
-        box.append(Gtk.Separator())
-        box.append(group_title(_("Your music")))
-        recommended_side = Gtk.Box(spacing=12)
-        recommended_side.append(form.recommended_count)
-        recommended_side.append(form.visibility_dropdown("profile_recommended_visible"))
-        box.append(field(_("Albums I recommend"), form.recommended_content, side=recommended_side,
-                         hint=_("Up to five of your shared folders, to show others where to start.")))
-        box.append(field(_("Looking for"), form.wishes_content, side=form.visibility_dropdown("profile_wishes_visible"),
-                         hint=_("Your open Wishes, the newest first.")))
+    card.append(header)
 
-        form.initial = form.get_values()
-        form.on_open_wishes = self.on_open_wishes
+    if body is not None:
+        card.append(body)
 
-        scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
-                                      max_content_height=600, child=box)
+    return card
 
-        self.save_button = save_button = Gtk.Button(label=_("_Save"), use_underline=True, sensitive=False)
-        add_css_class(save_button, "suggested-action")
-        save_button.connect("clicked", self.on_save)
-        cancel_button = Gtk.Button(label=_("_Cancel"), use_underline=True)
-        cancel_button.connect("clicked", lambda *_args: self.close())
 
-        footer = Gtk.Box()
-        add_css_class(footer, "dialog-action-box")
-        add_css_class(footer, "sd-dialog-footer")
-        action_area = Gtk.Box(spacing=8, hexpand=True, homogeneous=True)
-        add_css_class(action_area, "dialog-action-area")
-        action_area.append(save_button)
-        action_area.append(cancel_button)
-        footer.append(action_area)
+def build_edit_cards(form):
+    """«Edit profile» (D-660): every field as a card, in three groups, as a page of Settings."""
 
-        title_label = Gtk.Label(label=_("Edit profile"), xalign=0)
-        add_css_class(title_label, "sd-dialog-title")
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        title_box = Gtk.Box(margin_start=24, margin_end=24, margin_bottom=4)
-        title_box.append(title_label)
-        content.append(title_box)
-        content.append(scrolled)
-        content.append(footer)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
 
-        super().__init__(
-            application=self.application,
-            content_box=content,
-            default_button=save_button,
-            title=_("Edit profile"),
-            width=self.WIDTH,
-            resizable=False
-        )
+    box.append(group_title(_("Who you are")))
+    box.append(settings_card("sd-fl-image-symbolic", _("Picture"), side=form.everyone_badge(),
+                             body=form.picture_box))
+    box.append(settings_card("sd-fl-contact-card-symbolic", _("About me"),
+                             _("Others read it in your profile, in any Soulseek program."),
+                             side=form.everyone_badge(), body=form.about))
 
-        # As the other ContentDialogs (D-297): no title bar, only a strip to move it
-        self.widget.set_titlebar(Gtk.WindowHandle(child=Gtk.Box(height_request=16)))
+    city_side = Gtk.Box(spacing=8)
+    form.city_entry.set_hexpand(False)
+    form.city_entry.set_width_chars(22)
+    city_side.append(form.city_entry)
+    city_side.append(form.visibility_dropdown("profile_city_visible"))
+    box.append(settings_card("sd-globe-symbolic", _("Where I live"),
+                             _("Under your name, before the country. Empty, only the country shows."),
+                             side=city_side))
 
-        for css_class in ("dialog", "messagedialog", "sd-content-dialog"):
-            add_css_class(self.widget, css_class)
+    box.append(group_title(_("About you")))
+    box.append(settings_card("sd-fl-person-tag-symbolic", _("More about me"),
+                             _("Two columns in your profile: favourite labels, gear, what you play…"),
+                             side=form.visibility_dropdown("profile_sections_visible"), body=form.sections.widget))
+    box.append(settings_card("sd-fl-gavel-symbolic", _("My rules"),
+                             _("One per row. Others read them before downloading from you."),
+                             side=form.visibility_dropdown("profile_rules_visible"), body=form.rules.widget))
 
-    def on_form_changed(self, *_args):
+    box.append(group_title(_("Your music")))
+    recommended_side = Gtk.Box(spacing=12)
+    form.recommended_count.set_valign(Gtk.Align.CENTER)
+    recommended_side.append(form.recommended_count)
+    recommended_side.append(form.visibility_dropdown("profile_recommended_visible"))
+    box.append(settings_card("sd-fl-album-symbolic", _("Albums I recommend"),
+                             _("Up to five of your shared folders, to show others where to start."),
+                             side=recommended_side, body=form.recommended_content))
+    box.append(settings_card("sd-star-symbolic", _("Looking for"), _("Your open Wishes, the newest first."),
+                             side=form.visibility_dropdown("profile_wishes_visible"), body=form.wishes_content))
 
-        # «Save» only when something changed (as Windows 11's dialogs)
-        if self.save_button is not None:
-            self.save_button.set_sensitive(self.form.has_changes())
-
-    def on_open_wishes(self, *_args):
-        self.close()
-        self.own_profile.on_open_wishes()
-
-    def on_save(self, *_args):
-
-        if not self.form.validate():
-            return
-
-        values = self.form.get_values()
-        self.own_profile.save_profile(**values)
-        self.close()
+    form.initial = form.get_values()
+    return box

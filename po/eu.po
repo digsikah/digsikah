@@ -17199,3 +17199,27 @@ msgstr "Zure nahi irekiak, berrienak lehenengo."
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "For example: Barcelona"
 msgstr "Adibidez: Bartzelona"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "How your profile looks"
+msgstr "Zure profilaren itxura"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "It changes while you write. Nothing is saved until you press Save."
+msgstr "Idazten duzun bitartean aldatzen da. Ez da ezer gordetzen Gorde sakatu arte."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "One per row. Others read them before downloading from you."
+msgstr "Bat lerro bakoitzeko. Besteek irakurtzen dituzte zuri ezer jaitsi aurretik."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Save the changes to your profile?"
+msgstr "Profilaren aldaketak gorde nahi dituzu?"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "If you don't save them, they're lost."
+msgstr "Gordetzen ez badituzu, galdu egingo dira."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "_Don't save"
+msgstr "_Ez gorde"

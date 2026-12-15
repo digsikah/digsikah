@@ -24,6 +24,7 @@ from pynicotine.sdtastes import is_artist_name
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import shrinkable
+from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
@@ -731,6 +732,8 @@ class OwnProfileView:
         self._setting_toggle = False
         self.opened_from_person = False
         self._before_person = (self.direction, self.period)
+        self.edit_form = None
+        self._preview_timer = None
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=12, margin_end=12,
                               margin_bottom=12, hexpand=True, vexpand=True)
@@ -753,6 +756,7 @@ class OwnProfileView:
         self.stack.add_named(Gtk.ScrolledWindow(child=Clamp(self.profile_box, self.CONTENT_WIDTH),
                                                 hscrollbar_policy=Gtk.PolicyType.NEVER), "profile")
         self.stack.add_named(Clamp(self.history_box, self.WIDE_CONTENT_WIDTH), "history")
+        self.stack.add_named(self._build_edit_page(), "edit")
         self.stack.add_named(Gtk.ScrolledWindow(child=Clamp(self.stats_box, self.WIDE_CONTENT_WIDTH),
                                                 hscrollbar_policy=Gtk.PolicyType.NEVER), "stats")
         self.widget.append(self.stack)
@@ -805,6 +809,18 @@ class OwnProfileView:
         toolbar.append(self.period_box)
         toolbar.append(self.customize_button)
         toolbar.append(self.stats_menu_button)
+
+        # D-660: «Edit profile» saves or not from the bar, always in sight however far down you are
+        self.edit_actions = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
+        self.edit_save_button = Gtk.Button(label=_("_Save"), use_underline=True, sensitive=False)
+        add_css_class(self.edit_save_button, "suggested-action")
+        self.edit_save_button.connect("clicked", self.on_edit_save)
+        edit_cancel_button = Gtk.Button(label=_("_Cancel"), use_underline=True)
+        edit_cancel_button.connect("clicked", lambda *_args: self.go_back())
+        for button in (self.edit_save_button, edit_cancel_button):
+            button.set_size_request(120, -1)
+            self.edit_actions.append(button)
+        toolbar.append(self.edit_actions)
         return toolbar
 
     @staticmethod
@@ -825,10 +841,12 @@ class OwnProfileView:
 
     def _update_toolbar(self):
 
-        is_profile = (self.page_id == "profile")
+        is_profile = self.page_id in {"profile", "edit"}
 
         for widget in (self.direction_box, self.period_label, self.period_box, self.stats_menu_button):
             widget.set_visible(not is_profile)
+
+        self.edit_actions.set_visible(self.page_id == "edit")
 
         self.customize_button.set_visible(self.page_id == "stats")
 
@@ -837,6 +855,9 @@ class OwnProfileView:
     def show(self, page_id=None, history_filter=None, direction=None):
 
         if page_id is not None:
+            if page_id == "edit" and self.page_id != "edit":
+                self.edit_form = None  # D-660: always start from what's saved
+
             self.page_id = page_id
 
         if history_filter is not None:
@@ -869,6 +890,10 @@ class OwnProfileView:
 
         if self.page_id == "profile":
             return False
+
+        if self.page_id == "edit" and self.edit_form is not None and self.edit_form.has_changes():
+            self._ask_discard(lambda: self.show("profile"))
+            return True
 
         self.show("profile")
         return True
@@ -911,13 +936,13 @@ class OwnProfileView:
         add_css_class(crumb, "flat")
         add_css_class(crumb, "sd-person-crumb")
         add_css_class(crumb, "sd-own-profile-crumb-first")
-        crumb.connect("clicked", lambda *_args: self.show("profile"))
+        crumb.connect("clicked", lambda *_args: self.go_back())
         self.crumb_box.append(crumb)
         separator = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(separator, "sd-crumb-sep")
         self.crumb_box.append(separator)
-        self.crumb_box.append(_label(_("History") if self.page_id == "history" else _("Statistics"),
-                                     css_classes=("sd-person-title",)))
+        page_title = {"history": _("History"), "edit": _("Edit profile")}.get(self.page_id, _("Statistics"))
+        self.crumb_box.append(_label(page_title, css_classes=("sd-person-title",)))
 
     def refresh(self):
 
@@ -926,6 +951,11 @@ class OwnProfileView:
 
         if self.page_id == "profile":
             self._fill_profile()
+        elif self.page_id == "edit":
+            if self.edit_form is None:
+                self._fill_edit()
+            else:
+                self._update_preview()
         else:
             self._load_data()
 
@@ -966,6 +996,45 @@ class OwnProfileView:
         _clear(self.profile_box)
         username = core.users.login_username or config.sections["server"]["login"] or "—"
 
+        left = self._build_profile_card(username)
+        self.profile_box.append(FixedColumn(left))
+
+        # Right: your activity, which changes every day (D-509), and the artists you share most
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
+        right.append(self._build_activity())
+
+        artists = self._get_own_top_artists()
+        artists_card = _card(_("The artists I share most"))
+
+        if artists:
+            maximum = artists[0][1]
+
+            for index, (artist, count) in enumerate(artists, start=1):
+                line = Gtk.Box(spacing=12)
+                position = _label(str(index), css_classes=("sd-t2",))
+                position.set_width_chars(2)
+                line.append(position)
+                # The bar starts right after the name, as in the mockup (it was halfway along the row)
+                name = _label(artist)
+                name.set_width_chars(18)
+                name.set_max_width_chars(18)
+                line.append(name)
+                line.append(_bar(count / maximum))
+                value = _label(humanize(count), xalign=1, css_classes=("sd-t2",))
+                value.set_width_chars(6)
+                line.append(value)
+                artists_card.append(line)
+        else:
+            artists_card.append(_label(_("When you share folders, the artists with the most files show up here."),
+                                       css_classes=("sd-t2",), wrap=True))
+
+        right.append(artists_card)
+        self.profile_box.append(right)
+
+    def _build_profile_card(self, username, preview=False):
+        """The card on the left of your profile: who you are and what others read (D-602). As preview (D-660,
+        «Edit profile»), without the buttons that edit it, the hint for an empty profile and the numbers."""
+
         # Left: who you are and your numbers
         left = _card(spacing=12)
         left.set_size_request(320, -1)
@@ -996,6 +1065,7 @@ class OwnProfileView:
         add_css_class(picture_button, "sd-profile-picture-button")
         picture_button.connect("clicked", self.on_choose_picture)
         picture_overlay.add_overlay(picture_button)
+        picture_button.set_visible(not preview)
         left.append(picture_overlay)
 
         # D-602: the name, and next to it the only button that edits what others read (as GitHub's «Edit
@@ -1014,6 +1084,7 @@ class OwnProfileView:
         edit_button = Gtk.Button(child=self._icon_and_label("sd-edit-symbolic", _("Edit profile")),
                                  valign=Gtk.Align.CENTER)
         edit_button.connect("clicked", self.on_edit_profile)
+        edit_button.set_visible(not preview)
         name_row.append(edit_button)
         left.append(name_row)
 
@@ -1054,12 +1125,15 @@ class OwnProfileView:
             from pynicotine.sdprofiletext import build_profile_text  # pylint: disable=import-outside-toplevel
             from pynicotine.sdprofiletext import get_default_line  # pylint: disable=import-outside-toplevel
 
-            if build_profile_text("", followed=False) == get_default_line():
+            if not preview and build_profile_text("", followed=False) == get_default_line():
                 left.append(_label(_("While your profile is empty, others read: “%s” You can turn it off in "
                                      "Settings › Privacy.") % get_default_line(), css_classes=("sd-t2",),
                                    wrap=True))
 
-        self._build_text_blocks(left, bool(description))
+        self._build_text_blocks(left, bool(description), preview=preview)
+
+        if preview:
+            return left
 
         # D-602: your numbers at the end, two by two: they're about the program, not about you
         left.append(Gtk.Separator())
@@ -1090,39 +1164,7 @@ class OwnProfileView:
              ngettext("%(num)s file", "%(num)s files", database_up) % {"num": humanize(database_up)}),
             (_("Following"), following_button)
         )))
-        self.profile_box.append(FixedColumn(left))
-
-        # Right: your activity, which changes every day (D-509), and the artists you share most
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
-        right.append(self._build_activity())
-
-        artists = self._get_own_top_artists()
-        artists_card = _card(_("The artists I share most"))
-
-        if artists:
-            maximum = artists[0][1]
-
-            for index, (artist, count) in enumerate(artists, start=1):
-                line = Gtk.Box(spacing=12)
-                position = _label(str(index), css_classes=("sd-t2",))
-                position.set_width_chars(2)
-                line.append(position)
-                # The bar starts right after the name, as in the mockup (it was halfway along the row)
-                name = _label(artist)
-                name.set_width_chars(18)
-                name.set_max_width_chars(18)
-                line.append(name)
-                line.append(_bar(count / maximum))
-                value = _label(humanize(count), xalign=1, css_classes=("sd-t2",))
-                value.set_width_chars(6)
-                line.append(value)
-                artists_card.append(line)
-        else:
-            artists_card.append(_label(_("When you share folders, the artists with the most files show up here."),
-                                       css_classes=("sd-t2",), wrap=True))
-
-        right.append(artists_card)
-        self.profile_box.append(right)
+        return left
 
     # Dashboard (D-509) #
 
@@ -1260,7 +1302,7 @@ class OwnProfileView:
 
         return genres, sum(genres.values()) + untagged
 
-    def _build_text_blocks(self, box, has_about):
+    def _build_text_blocks(self, box, has_about, preview=False):
         """D-602: the rest of what others read, as a profile sheet: «More about me» in two columns, then the
         rules, the albums and what you're looking for. A section with nothing doesn't show; one grey line says
         what you can still add, with «Edit profile»."""
@@ -1322,7 +1364,7 @@ class OwnProfileView:
             (_("More about me"), not sections)
         ) if is_empty]
 
-        if missing:
+        if missing and not preview:
             box.append(_label(_("You can still add: %s") % ", ".join(missing), css_classes=("sd-t2", "sd-small"),
                               wrap=True))
 
@@ -1332,9 +1374,140 @@ class OwnProfileView:
         return {"following": _("People I follow"), "nobody": _("Only me")}.get(value)
 
     def on_edit_profile(self, *_args):
+        self.show("edit")
 
-        from pynicotine.gtkgui.sdprofileedit import EditProfileDialog  # pylint: disable=import-outside-toplevel
-        EditProfileDialog(self).present()
+    # Edit profile (D-660) #
+
+    PREVIEW_WIDTH = 320
+
+    def _build_edit_page(self):
+        """At the left the cards to edit, at the right the card others see, as Discord's profile editor."""
+
+        self.edit_cards_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+        cards_scrolled = Gtk.ScrolledWindow(child=self.edit_cards_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                            hexpand=True, vexpand=True)
+
+        preview_column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        preview_header = Gtk.Box(spacing=8)
+        preview_header.append(Gtk.Image(icon_name="sd-eye-symbolic"))
+        preview_header.append(_label(_("How your profile looks"), css_classes=("sd-profile-edit-group",)))
+        preview_header.set_margin_top(16)
+        preview_column.append(preview_header)
+        preview_column.append(_label(_("It changes while you write. Nothing is saved until you press Save."),
+                                     css_classes=("sd-t2", "sd-small"), wrap=True))
+        self.edit_preview_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=8)
+        preview_column.append(self.edit_preview_box)
+        preview_scrolled = Gtk.ScrolledWindow(child=preview_column, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                              vexpand=True)
+        preview_scrolled.set_size_request(self.PREVIEW_WIDTH, -1)
+
+        page = Gtk.Box(spacing=24, hexpand=True, vexpand=True)
+        page.append(cards_scrolled)
+        page.append(preview_scrolled)
+        return Clamp(page, self.CONTENT_WIDTH)
+
+    def _fill_edit(self):
+
+        from pynicotine.gtkgui.sdprofileedit import ProfileForm  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdprofileedit import build_edit_cards  # pylint: disable=import-outside-toplevel
+
+        _clear(self.edit_cards_box)
+        self.edit_form = ProfileForm(self, self.on_edit_changed)
+        self.edit_form.on_open_wishes = self.on_edit_open_wishes
+        cards = build_edit_cards(self.edit_form)
+        cards.set_margin_bottom(12)
+        self.edit_cards_box.append(cards)
+        self.edit_save_button.set_sensitive(False)
+        self._update_preview()
+
+    def on_edit_changed(self, *_args):
+
+        # «Save» only when something changed; the preview a moment after you stop typing
+        if self.edit_form is None:
+            return
+
+        self.edit_save_button.set_sensitive(self.edit_form.has_changes())
+
+        if self._preview_timer is not None:
+            GLib.source_remove(self._preview_timer)
+
+        self._preview_timer = GLib.timeout_add(250, self._update_preview)
+
+    PREVIEW_KEYS = ("profile_city", "profile_rules", "profile_sections", "profile_recommended",
+                    "profile_city_visible", "profile_sections_visible", "profile_rules_visible",
+                    "profile_recommended_visible", "profile_wishes_visible")
+
+    def _update_preview(self):
+        """The same card as your profile, built with what you're writing: the values are put in the settings
+        only while it's built, and the saved ones come back right after (nothing is written to disk)."""
+
+        self._preview_timer = None
+
+        if self.edit_form is None:
+            return False
+
+        values = self.edit_form.get_values()
+        options = config.sections["souldigger"]
+        saved = {key: options.get(key) for key in self.PREVIEW_KEYS}
+        saved_about = config.sections["userinfo"]["descr"]
+
+        try:
+            config.sections["userinfo"]["descr"] = repr(values["about"])
+            options["profile_city"] = parse_city(values["city"])
+            options["profile_rules"] = list(values["rules"])
+            options["profile_sections"] = [[title, text] for title, text in values["sections"] if title and text]
+            options["profile_recommended"] = list(values["recommended"])
+            options.update(values["visibility"])
+            username = core.users.login_username or config.sections["server"]["login"] or "—"
+            card = self._build_profile_card(username, preview=True)
+        finally:
+            options.update(saved)
+            config.sections["userinfo"]["descr"] = saved_about
+
+        _clear(self.edit_preview_box)
+        card.set_can_target(False)  # a picture of the card, not to be used
+        self.edit_preview_box.append(card)
+        return False
+
+    def on_edit_save(self, *_args):
+
+        if self.edit_form is None or not self.edit_form.validate():
+            return
+
+        self.save_profile(**self.edit_form.get_values())
+        self.edit_form = None
+        self.show("profile")
+
+    def on_edit_open_wishes(self, *_args):
+
+        if self.edit_form is not None and self.edit_form.has_changes():
+            self._ask_discard(self.on_open_wishes)
+            return
+
+        self.on_open_wishes()
+
+    def _ask_discard(self, then):
+        """Leaving «Edit profile» with changes: save them, leave them or keep editing (as Windows 11's apps)."""
+
+        def on_response(_dialog, response_id, _data):
+
+            if response_id == "save":
+                if self.edit_form is not None and self.edit_form.validate():
+                    self.save_profile(**self.edit_form.get_values())
+                    self.edit_form = None
+                    then()
+
+            elif response_id == "discard":
+                self.edit_form = None
+                then()
+
+        OptionDialog(
+            application=self.users_view.window.application,
+            title=_("Save the changes to your profile?"),
+            message=_("If you don't save them, they're lost."),
+            buttons=[("cancel", _("_Cancel")), ("save", _("_Save")), ("discard", _("_Don't save"))],
+            callback=on_response
+        ).present()
 
     def save_profile(self, about, city, rules, sections, recommended, visibility):
         """What «Edit profile» saves, all at once (D-602). The rules and «More about me» come as lists, row by row

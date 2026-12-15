@@ -19727,3 +19727,27 @@ msgstr "Vos souhaits ouverts, les plus récents d'abord."
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "For example: Barcelona"
 msgstr "Par exemple : Barcelone"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "How your profile looks"
+msgstr "Aperçu de votre profil"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "It changes while you write. Nothing is saved until you press Save."
+msgstr "Il change pendant que vous écrivez. Rien n'est enregistré avant d'appuyer sur Enregistrer."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "One per row. Others read them before downloading from you."
+msgstr "Une par ligne. Les autres les lisent avant de télécharger chez vous."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Save the changes to your profile?"
+msgstr "Enregistrer les modifications de votre profil ?"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "If you don't save them, they're lost."
+msgstr "Si vous ne les enregistrez pas, elles seront perdues."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "_Don't save"
+msgstr "_Ne pas enregistrer"
