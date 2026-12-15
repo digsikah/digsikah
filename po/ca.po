@@ -18694,3 +18694,102 @@ msgstr "Reproductor: el Windows no pot reproduir %(file)s (error 0x%(code)08X)"
 #, python-format
 msgid "Player: it can't start on this computer: %s"
 msgstr "Reproductor: no pot arrencar en aquest ordinador: %s"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "About you"
+msgstr "Sobre tu"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Add a line"
+msgstr "Afegeix una línia"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Add a rule"
+msgstr "Afegeix una norma"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Add an album…"
+msgstr "Afegeix un disc…"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Change the picture…"
+msgstr "Canvia la foto…"
+
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Every Soulseek program shows it, so it can't be hidden"
+msgstr "Tots els programes de Soulseek ho mostren, per això no es pot amagar"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "For example: Ask before taking a whole discography"
+msgstr "Per exemple: Demana abans de baixar una discografia sencera"
+
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Others read it in your profile, in any Soulseek program."
+msgstr "Els altres ho llegeixen al teu perfil, amb qualsevol programa de Soulseek."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Picture"
+msgstr "Foto"
+
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "The picture others see next to your text. It's cut to 3:2, as in your profile."
+msgstr "La foto que veuen els altres al costat del teu text. Es retalla a 3:2, com al teu perfil."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Two columns in your profile: favourite labels, gear, what you play…"
+msgstr "Dues columnes al teu perfil: segells preferits, equip, què toques…"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Under your name, before the country. Empty, only the country shows."
+msgstr "Sota el teu nom, abans del país. Si és buit, només surt el país."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Who you are"
+msgstr "Qui ets"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Who you are, what you share, what you like…"
+msgstr "Qui ets, què comparteixes, què t'agrada…"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "You have no Wishes yet."
+msgstr "Encara no tens cap desig."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Your music"
+msgstr "La teva música"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Your open Wishes, the newest first."
+msgstr "Els teus desitjos oberts, primer els més nous."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "For example: Barcelona"
+msgstr "Per exemple: Barcelona"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "How your profile looks"
+msgstr "Com es veu el teu perfil"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "It changes while you write. Nothing is saved until you press Save."
+msgstr "Canvia mentre escrius. No es desa res fins que prems Desa."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "One per row. Others read them before downloading from you."
+msgstr "Una per fila. Els altres les llegeixen abans de baixar-te res."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Save the changes to your profile?"
+msgstr "Vols desar els canvis del perfil?"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "If you don't save them, they're lost."
+msgstr "Si no els deses, es perden."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "_Don't save"
+msgstr "_No desis"
