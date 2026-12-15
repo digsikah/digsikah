@@ -71,10 +71,13 @@ def describe_file(file_path):
     return (title or base_name).strip(), details
 
 
-def get_playable_download(selected_transfers):
-    """The finished song selected in Downloads, or None."""
+def get_playable_download(selected_transfers, even_if_off=False):
+    """The finished song selected in Downloads, or None. With even_if_off, also when the small player is off but
+    could play it (D-638: the first double click asks, and choosing it turns it on)."""
 
-    if not is_enabled() or len(selected_transfers) != 1:
+    is_usable = sdaudio.is_available() if even_if_off else is_enabled()
+
+    if not is_usable or len(selected_transfers) != 1:
         return None
 
     from pynicotine.core import core  # pylint: disable=import-outside-toplevel
