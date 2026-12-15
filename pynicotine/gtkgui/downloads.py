@@ -553,7 +553,8 @@ class Downloads(Transfers):
             return False
 
         from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
-        file_path = sdplayer.get_playable_download(self.selected_transfers)
+        # 15-12 (Víctor): the first time it asks even if the small player is off; choosing it turns it on
+        file_path = sdplayer.get_playable_download(self.selected_transfers, even_if_off=True)
 
         if not file_path:
             return False
@@ -563,8 +564,21 @@ class Downloads(Transfers):
         if mode == "system":
             return False
 
-        if mode == "player":
+        def play_in_small_player():
+
+            if not config.sections["souldigger"]["player_enabled"]:
+                config.sections["souldigger"]["player_enabled"] = True
+                config.write_configuration()
+                self.window.sd_player.update_enabled()
+
             self.window.sd_player.play_file(file_path)
+
+        if mode == "player":
+            if not sdplayer.is_enabled():
+                # You remembered the small player, then turned it off in Settings: Windows opens it
+                return False
+
+            play_in_small_player()
             return True
 
         def on_response(dialog, response_id, _data):
@@ -574,7 +588,7 @@ class Downloads(Transfers):
                 config.write_configuration()
 
             if response_id == "player":
-                self.window.sd_player.play_file(file_path)
+                play_in_small_player()
             else:
                 open_file_path(file_path)
 

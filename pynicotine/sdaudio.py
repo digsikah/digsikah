@@ -111,7 +111,7 @@ class _MediaFoundationPlayer:
         result = self._mfplay.MFPCreateMediaPlayer(file_path, 1, 0, None, None, self._ctypes.byref(player))
 
         if result < 0 or not player.value:
-            log.add_debug("Player: Media Foundation can't open %s (0x%08X)", (file_path, result & 0xFFFFFFFF))
+            log.add(_("Player: Windows can't play %(file)s (error 0x%(code)08X)"), {"file": file_path, "code": result & 0xFFFFFFFF})
             self._failed = True
             return False
 
@@ -319,7 +319,7 @@ def get_backend():
             break
 
         except Exception as error:  # pylint: disable=broad-except
-            log.add_debug("Player: %s isn't available: %s", (backend.__name__, error))
+            log.add(_("Player: it can't start on this computer: %s"), error)
 
     return _BACKEND
 
