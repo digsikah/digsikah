@@ -14,18 +14,11 @@ def get_features():
     """(id, title, description) of each feature being tried, in the order shown. Texts are translated here,
     when they're asked for, so they follow the language."""
 
-    features = []
-
-    # D-132: only where Windows can paint it (Windows 11 22H2 or later)
-    if is_mica_supported():
-        features.append(
-            ("mica", _("Mica background"),
-             _("The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps")))
-
-    return features
+    return []
 
 
 def is_mica_supported():
+    # D-669: Mica was tried here and is now in Settings › Appearance; the check stays here, without GTK
     """DWMWA_SYSTEMBACKDROP_TYPE exists from Windows 11 22H2 (build 22621)."""
 
     import sys  # pylint: disable=import-outside-toplevel

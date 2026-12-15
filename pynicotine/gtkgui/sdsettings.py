@@ -374,6 +374,16 @@ def _apply_theme():
     set_dark_mode(config.sections["ui"]["dark_mode"])
 
 
+def _is_mica_supported():
+    from pynicotine import sdexperimental  # pylint: disable=import-outside-toplevel
+    return sdexperimental.is_mica_supported()
+
+
+def _apply_mica():
+    from pynicotine.gtkgui.widgets import sdmica  # pylint: disable=import-outside-toplevel
+    sdmica.refresh()
+
+
 def _apply_css():
 
     from pynicotine.gtkgui.widgets.theme import update_souldigger_css
@@ -659,6 +669,11 @@ class SouldiggerSettings:
             Row("choice", _("Font size"), _("Makes all the text in the program bigger or smaller"), "ui",
                 "sd_font_size", options=[("petita", _("Small")), ("normal", _("Normal")), ("gran", _("Large"))],
                 apply=_apply_css),
+            # D-669, D-672: only where Windows can paint it (Windows 11 22H2 or later)
+            *([Row("switch", _("Mica background"),
+                   _("The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"),
+                   "ui", "sd_mica", apply=_apply_mica)]
+              if _is_mica_supported() else []),
             # D-324: with arrows, the usual way on Windows and with the keyboard (no dragging)
             Row("order", _("Tab order"), _("The first one is on the left"), "souldigger", "tab_order"),
             # D-308; here since D-603: it's about how the tabs look, not about downloads
@@ -2478,17 +2493,9 @@ class SouldiggerSettings:
         return [
             Row("switch", title, description,
                 get=lambda feature_id=feature_id: sdexperimental.is_enabled(feature_id),
-                set=lambda value, feature_id=feature_id: sdexperimental.set_enabled(feature_id, value),
-                apply=SouldiggerSettings._apply_experimental)
+                set=lambda value, feature_id=feature_id: sdexperimental.set_enabled(feature_id, value))
             for feature_id, title, description in features
         ]
-
-    @staticmethod
-    def _apply_experimental(*_args):
-        """Features that change something already on screen apply it at once (D-132: Mica)."""
-
-        from pynicotine.gtkgui.widgets import sdmica  # pylint: disable=import-outside-toplevel
-        sdmica.refresh()
 
     def on_whats_new(self, *_args):
         from pynicotine.gtkgui.sdnews import WhatsNewDialog  # pylint: disable=import-outside-toplevel

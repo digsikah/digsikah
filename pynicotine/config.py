@@ -471,6 +471,7 @@ class Config:
                 "dark_mode": False,
                 "sd_accent": "turquesa",
                 "sd_font_size": "normal",
+                "sd_mica": True,  # D-669: Mica behind the main window (Windows 11 22H2+ only)
                 "sd_theme": "system",  # Souldigger: light, dark or the same as Windows
                 "sd_theme_button": True,  # Souldigger: the sun and moon button in the top bar
                 "sd_chat_details": True,  # D-397/D-525; D-658: no longer read, the card is always shown

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Mica, the background of Windows 11 apps (D-132, D-669, experimental feature «mica»).
+"""Mica, the background of Windows 11 apps (D-132, D-669, D-672; Settings › Appearance › «Mica background», on).
 
 Windows paints Mica itself behind the window (DwmSetWindowAttribute with DWMWA_SYSTEMBACKDROP_TYPE): it takes a
 faint tint from the desktop wallpaper, and turns into a plain colour when the window isn't active, when
@@ -29,7 +29,6 @@ DWMSBT_MAINWINDOW = 2   # Mica
 DWMWCP_DEFAULT = 0
 DWMWCP_ROUND = 2
 
-FEATURE_ID = "mica"
 CSS_CLASS = "sd-mica"
 CORNER_RADIUS = 8        # Windows 11 top-level windows
 RESIZE_HANDLE_SIZE = 12  # gtkwindow.c: GTK keeps at least this much around a window that isn't maximized
@@ -50,8 +49,8 @@ def is_wanted():
     if os.environ.get("SOULDIGGER_MICA") == "1":
         return True
 
-    from pynicotine import sdexperimental  # pylint: disable=import-outside-toplevel
-    return sdexperimental.is_enabled(FEATURE_ID)
+    from pynicotine.config import config  # pylint: disable=import-outside-toplevel
+    return bool(config.sections["ui"].get("sd_mica", True))
 
 
 def _backdrop_type():
@@ -102,7 +101,7 @@ def register(window):
 
 
 def refresh():
-    """Settings › General › Experimental features: the switch changed."""
+    """Settings › Appearance: the switch changed."""
 
     for window in list(_windows):
         apply(window)
