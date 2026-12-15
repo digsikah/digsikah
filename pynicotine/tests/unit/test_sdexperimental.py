@@ -60,4 +60,4 @@ class ExperimentalTest(TestCase):
             with mock.patch("sys.getwindowsversion", create=True, return_value=mock.Mock(build=26100)):
                 self.assertTrue(sdexperimental.is_mica_supported())
 
-        self.assertTrue(config.sections["ui"]["sd_mica"])
+        self.assertFalse(config.sections["ui"]["sd_mica"])

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Mica, the background of Windows 11 apps (D-132, D-669, D-672; Settings › Appearance › «Mica background», on).
+"""Mica, the background of Windows 11 apps (D-132, D-669, D-672; Settings › Appearance › «Mica background», off by default).
 
 Windows paints Mica itself behind the window (DwmSetWindowAttribute with DWMWA_SYSTEMBACKDROP_TYPE): it takes a
 faint tint from the desktop wallpaper, and turns into a plain colour when the window isn't active, when
@@ -50,7 +50,7 @@ def is_wanted():
         return True
 
     from pynicotine.config import config  # pylint: disable=import-outside-toplevel
-    return bool(config.sections["ui"].get("sd_mica", True))
+    return bool(config.sections["ui"].get("sd_mica", False))
 
 
 def _backdrop_type():
