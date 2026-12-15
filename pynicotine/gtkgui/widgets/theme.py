@@ -1211,7 +1211,89 @@ def _on_popover_show(popover, *_args):
     # Shortcuts in menus: Ctrl+Shift+D, as everywhere in Windows. GTK fills them in a moment later
     _fix_accelerators(popover)
     GLib.idle_add(_fix_accelerators, popover)
+
+    if isinstance(popover, Gtk.PopoverMenu):
+        decorate_menu_icons(popover)
+        GLib.idle_add(decorate_menu_icons, popover)
+
     return True
+
+
+def decorate_menu_icons(popover):
+    """D-679: GTK 4 doesn't draw the icon of a menu item that has text, so CSS draws it (class sd-mi-<icon>).
+    In a page of the menu where some item has an icon, every item gets the gap (sd-mi-pad), so all the texts
+    start in the same column, as in Windows. A submenu is a page of its own."""
+
+    from pynicotine.gtkgui.widgets.sdmenuicons import get_css_class  # pylint: disable=import-outside-toplevel
+
+    pages = []
+    page_indicators = set()
+    stack = [(popover, None)]
+
+    while stack:
+        widget, page = stack.pop()
+        css_name = widget.get_css_name()
+
+        if css_name == "modelbutton":
+            if page is not None:
+                page.append(widget)
+
+                if _has_menu_indicator(widget):
+                    # A check item: GTK leaves its column at the start of every item of the page
+                    page_indicators.add(id(page))
+            continue
+
+        if page is None and widget.get_parent() is not None and widget.get_parent().get_css_name() == "stack":
+            page = []
+            pages.append(page)
+
+        child = widget.get_first_child()
+
+        while child is not None:
+            stack.append((child, page))
+            child = child.get_next_sibling()
+
+    for buttons in pages:
+        has_icons = False
+
+        for button in buttons:
+            for css_class in button.get_css_classes():
+                if css_class.startswith("sd-mi-"):
+                    button.remove_css_class(css_class)
+
+            icon = button.get_property("icon")
+
+            if isinstance(icon, Gio.ThemedIcon) and icon.get_names()[0].startswith("sd-"):
+                button.add_css_class(get_css_class(icon.get_names()[0]))
+                has_icons = True
+
+        if has_icons:
+            # With a check item, the icons go in the column of the check (as in Windows), else a gap of their own
+            pad_class = "sd-mi-ind" if id(buttons) in page_indicators else "sd-mi-pad"
+
+            for button in buttons:
+                button.add_css_class(pad_class)
+
+    return False
+
+
+def _has_menu_indicator(button):
+
+    stack = [button.get_first_child()]
+
+    while stack:
+        widget = stack.pop()
+
+        if widget is None:
+            continue
+
+        if widget.get_css_name() in {"check", "radio"}:
+            return True
+
+        stack.append(widget.get_first_child())
+        stack.append(widget.get_next_sibling())
+
+    return False
 
 
 def _fix_accelerators(popover):

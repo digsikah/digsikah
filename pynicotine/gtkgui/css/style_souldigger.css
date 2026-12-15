@@ -453,6 +453,45 @@ button.sd-menuitem:checked {
 }
 popover.menu separator { margin: 4px 0; background-color: var(--sd-l2); }
 
+/* D-679: icones Fluent de 16 px a les ordres habituals dels menús (widgets/sdmenuicons.py). GTK 4 no dibuixa
+   la icona d'un element amb text: la posa aquest CSS. A la pàgina on n'hi ha alguna, totes les files deixen
+   el buit (sd-mi-pad) perquè el text comenci a la mateixa columna, com a Windows */
+popover.menu modelbutton.sd-mi-pad { padding-left: 40px; }
+popover.menu modelbutton.sd-mi-ind > box { margin-right: 6px; }  /* columna de la casella (22 px) + 6 = 28, com 16 + 12 */
+popover.menu modelbutton.sd-mi-pad,
+popover.menu modelbutton.sd-mi-ind {
+    background-repeat: no-repeat;
+    background-position: 12px center;
+    background-size: 16px 16px;
+}
+popover.menu modelbutton.sd-mi-arrow-download { background-image: -gtk-icontheme("sd-arrow-download-symbolic"); }
+popover.menu modelbutton.sd-mi-arrow-reply { background-image: -gtk-icontheme("sd-arrow-reply-symbolic"); }
+popover.menu modelbutton.sd-mi-arrow-upload { background-image: -gtk-icontheme("sd-arrow-upload-symbolic"); }
+popover.menu modelbutton.sd-mi-browse { background-image: -gtk-icontheme("sd-browse-symbolic"); }
+popover.menu modelbutton.sd-mi-chat { background-image: -gtk-icontheme("sd-chat-symbolic"); }
+popover.menu modelbutton.sd-mi-clear { background-image: -gtk-icontheme("sd-clear-symbolic"); }
+popover.menu modelbutton.sd-mi-dismiss { background-image: -gtk-icontheme("sd-dismiss-symbolic"); }
+popover.menu modelbutton.sd-mi-edit { background-image: -gtk-icontheme("sd-edit-symbolic"); }
+popover.menu modelbutton.sd-mi-eye-off { background-image: -gtk-icontheme("sd-eye-off-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-document-copy { background-image: -gtk-icontheme("sd-fl-document-copy-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-gift { background-image: -gtk-icontheme("sd-fl-gift-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-rename { background-image: -gtk-icontheme("sd-fl-rename-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-sign-out { background-image: -gtk-icontheme("sd-fl-sign-out-symbolic"); }
+popover.menu modelbutton.sd-mi-folder-open { background-image: -gtk-icontheme("sd-folder-open-symbolic"); }
+popover.menu modelbutton.sd-mi-headphones { background-image: -gtk-icontheme("sd-headphones-symbolic"); }
+popover.menu modelbutton.sd-mi-info { background-image: -gtk-icontheme("sd-info-symbolic"); }
+popover.menu modelbutton.sd-mi-link { background-image: -gtk-icontheme("sd-link-symbolic"); }
+popover.menu modelbutton.sd-mi-open-external { background-image: -gtk-icontheme("sd-open-external-symbolic"); }
+popover.menu modelbutton.sd-mi-pause { background-image: -gtk-icontheme("sd-pause-symbolic"); }
+popover.menu modelbutton.sd-mi-person-add { background-image: -gtk-icontheme("sd-person-add-symbolic"); }
+popover.menu modelbutton.sd-mi-person-remove { background-image: -gtk-icontheme("sd-person-remove-symbolic"); }
+popover.menu modelbutton.sd-mi-person { background-image: -gtk-icontheme("sd-person-symbolic"); }
+popover.menu modelbutton.sd-mi-prohibited { background-image: -gtk-icontheme("sd-prohibited-symbolic"); }
+popover.menu modelbutton.sd-mi-remove { background-image: -gtk-icontheme("sd-remove-symbolic"); }
+popover.menu modelbutton.sd-mi-retry { background-image: -gtk-icontheme("sd-retry-symbolic"); }
+popover.menu modelbutton.sd-mi-search { background-image: -gtk-icontheme("sd-search-symbolic"); }
+popover.menu modelbutton.sd-mi-send { background-image: -gtk-icontheme("sd-send-symbolic"); }
+
 /* ===== 6. LLISTES (D-196, D-198, D-200, D-211) ===== */
 
 .sd-card, .sd-list-card {

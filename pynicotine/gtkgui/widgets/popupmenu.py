@@ -21,6 +21,7 @@ from pynicotine.gtkgui.application import GTK_MINOR_VERSION
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
+from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.utils import TRANSLATE_PUNCTUATION
 from pynicotine.utils import humanize
@@ -173,6 +174,7 @@ class PopupMenu:
             action_id = f"{action_id}::{item[2]}"
 
         menuitem = Gio.MenuItem.new(label, action_id)
+        self._set_sd_icon(menuitem, label)
 
         if item_type in {"=", "%"}:
             menuitem.set_attribute_value("hidden-when", GLib.Variant.new_string("action-disabled"))
@@ -203,6 +205,22 @@ class PopupMenu:
             self.actions[label] = action
 
         return menuitem
+
+    @staticmethod
+    def _set_sd_icon(menuitem, *labels):
+        """D-679: the icon of a common command, drawn by theme.decorate_menu_icons."""
+
+        if not SOULDIGGER_THEME_ENABLED or GTK_API_VERSION < 4:
+            return
+
+        for label in labels:
+            icon_name = get_menu_icon(label)
+
+            if icon_name is not None:
+                menuitem.set_icon(Gio.ThemedIcon.new(icon_name))
+                return
+
+        menuitem.set_attribute_value(Gio.MENU_ATTRIBUTE_ICON, None)
 
     def _add_item_to_section(self, item):
 
@@ -242,6 +260,7 @@ class PopupMenu:
             for j in range(section.get_n_items()):
                 if section.get_item_attribute_value(j, Gio.MENU_ATTRIBUTE_LABEL, variant_type) == old_label:
                     item.set_label(label)
+                    self._set_sd_icon(item, label, item_id)
                     section.remove(j)
                     section.insert_item(j, item)
                     break

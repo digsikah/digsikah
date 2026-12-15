@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Souldigger: the icons of the right-click menus (D-679) exist, have their CSS, and belong to real menu items."""
+
+import os
+import re
+
+from unittest import TestCase
+
+import pynicotine
+
+from pynicotine.gtkgui.widgets.sdmenuicons import MENU_ICONS
+from pynicotine.gtkgui.widgets.sdmenuicons import MENU_ICONS_BY_ID
+from pynicotine.gtkgui.widgets.sdmenuicons import get_css_class
+
+GTKGUI_PATH = os.path.join(os.path.dirname(pynicotine.__file__), "gtkgui")
+ICONS_PATH = os.path.join(GTKGUI_PATH, "icons", "hicolor", "scalable", "actions")
+CSS_PATH = os.path.join(GTKGUI_PATH, "css", "style_souldigger.css")
+
+
+def _read_gtkgui_code():
+
+    texts = []
+
+    for folder, _folders, files in os.walk(GTKGUI_PATH):
+        for file_name in files:
+            if file_name.endswith(".py") and file_name != "sdmenuicons.py":
+                with open(os.path.join(folder, file_name), encoding="utf-8") as file_handle:
+                    texts.append(file_handle.read())
+
+    return "\n".join(texts)
+
+
+class MenuIconsTest(TestCase):
+
+    def test_every_icon_exists_and_has_its_css(self):
+
+        with open(CSS_PATH, encoding="utf-8") as file_handle:
+            css = file_handle.read()
+
+        for icon_name in set(MENU_ICONS.values()) | set(MENU_ICONS_BY_ID.values()):
+            self.assertTrue(os.path.isfile(os.path.join(ICONS_PATH, icon_name + ".svg")), icon_name)
+            self.assertIn(f'modelbutton.{get_css_class(icon_name)} {{ background-image: -gtk-icontheme("{icon_name}")',
+                          css)
+
+    def test_every_text_is_a_menu_item_of_the_code(self):
+        """A text with a typo would never get its icon."""
+
+        code = _read_gtkgui_code()
+
+        for text in MENU_ICONS:
+            self.assertIn(f'_("{text}")', code, text)
+
+        for item_id in MENU_ICONS_BY_ID:
+            self.assertTrue(re.search(r'"#" \+ "' + item_id + '"', code), item_id)
+
+    def test_one_icon_one_meaning(self):
+        """The same icon for commands that do different things would confuse (D-679). The icons that are shared
+        are listed here on purpose: they do the same thing in different places."""
+
+        shared = {
+            "sd-open-external-symbolic", "sd-folder-open-symbolic", "sd-retry-symbolic", "sd-search-symbolic",
+            "sd-remove-symbolic", "sd-fl-document-copy-symbolic", "sd-chat-symbolic", "sd-person-symbolic",
+            "sd-send-symbolic", "sd-fl-gift-symbolic", "sd-clear-symbolic", "sd-arrow-download-symbolic",
+            "sd-arrow-upload-symbolic"
+        }
+        counts = {}
+
+        for icon_name in list(MENU_ICONS.values()) + list(MENU_ICONS_BY_ID.values()):
+            counts[icon_name] = counts.get(icon_name, 0) + 1
+
+        for icon_name, count in counts.items():
+            if count > 1:
+                self.assertIn(icon_name, shared, icon_name)

@@ -27,7 +27,9 @@ CONTROLS = {
     "separator.sd-tabrow-separator", ".sd-chat-arrow-count", ".sd-composer-field button.sd-composer-button",
     "button.sd-me-item .sd-me-status-dot", "notebook.sd-search-tabs > header > tabs > tab",
     "notebook.sd-search-tabs > header > tabs > tab button", "list.sd-chat-list button.sd-row-close",
-    ".sd-profile-section button.sd-profile-add", "button.sd-users-me"
+    ".sd-profile-section button.sd-profile-add", "button.sd-users-me",
+    # A menu item with its icon column, as WinUI's MenuFlyoutItem: 12 + icon 16 + 12 (D-679)
+    "popover.menu modelbutton.sd-mi-pad", "popover.menu modelbutton.sd-mi-ind > box"
 }
 
 # The chat bubbles: their own measures, set with the bubbles (D-540)

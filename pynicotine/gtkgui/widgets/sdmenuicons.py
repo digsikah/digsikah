@@ -1,0 +1,110 @@
+# SPDX-FileCopyrightText: 2026 Souldigger Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""D-679: icons in the right-click menus, only on the common commands.
+
+As the Windows guide says (learn.microsoft.com › Menus › Icons): an icon only where it is standard or
+says what the command does, never a made-up one. A command keeps the same icon as its button elsewhere
+in the program, and one icon means one thing. The others go without an icon, with their text in the same
+column as the rest (theme.decorate_menu_icons, the CSS in «5. MENÚS»).
+
+GTK 4 doesn't draw the icon of a menu item that has text (GtkModelButton), so the icon is kept as the
+item's «icon» attribute and drawn by CSS."""
+
+# Items whose label changes with the selection: by their id in PopupMenu
+MENU_ICONS_BY_ID = {
+    "open_file": "sd-open-external-symbolic",
+    "download_files": "sd-arrow-download-symbolic",
+    "download_folder": "sd-arrow-download-symbolic",
+    "download_folders": "sd-arrow-download-symbolic",
+    "upload_files": "sd-arrow-upload-symbolic",
+    "upload_folder": "sd-arrow-upload-symbolic"
+}
+
+# The other items: by the English text, as written in the code (with its _ for the access key)
+MENU_ICONS = {
+    # Open
+    "_Open File": "sd-open-external-symbolic",
+    "Play": "sd-headphones-symbolic",
+    "Open folder": "sd-folder-open-symbolic",
+    "Open in File _Manager": "sd-folder-open-symbolic",
+
+    # Transfers
+    "Pause": "sd-pause-symbolic",
+    "Abort": "sd-dismiss-symbolic",
+    "Try again": "sd-retry-symbolic",
+    "Retry": "sd-retry-symbolic",
+    "Search _Again": "sd-retry-symbolic",
+    "Find another source": "sd-search-symbolic",
+
+    # Remove
+    "Remove from list": "sd-remove-symbolic",
+    "Remove": "sd-remove-symbolic",
+    "Remove Message": "sd-remove-symbolic",
+    "Delete Chat Log…": "sd-remove-symbolic",
+    "Delete Room Log…": "sd-remove-symbolic",
+    "Delete Private Room…": "sd-remove-symbolic",
+
+    # Copy
+    "Copy Link": "sd-link-symbolic",
+    "Copy": "sd-fl-document-copy-symbolic",
+    "_Copy": "sd-fl-document-copy-symbolic",
+    "Copy username": "sd-fl-document-copy-symbolic",
+    "Copy Search Term": "sd-fl-document-copy-symbolic",
+    "_Copy Picture": "sd-fl-document-copy-symbolic",
+
+    # A person (the same menu everywhere, D-332)
+    "Folders": "sd-browse-symbolic",
+    "Message": "sd-chat-symbolic",
+    "_Send Message": "sd-chat-symbolic",
+    "Profile": "sd-person-symbolic",
+    "View User _Profile": "sd-person-symbolic",
+    "Follow": "sd-person-add-symbolic",
+    "Stop following": "sd-person-remove-symbolic",
+    "Ban…": "sd-prohibited-symbolic",
+    "Send them a _folder…": "sd-send-symbolic",
+    "Send them a folder…": "sd-send-symbolic",
+    "_Gift privilege days…": "sd-fl-gift-symbolic",
+    "Gift privileges…": "sd-fl-gift-symbolic",
+
+    # Chat
+    "Reply": "sd-arrow-reply-symbolic",
+    "Find…": "sd-search-symbolic",
+    "_Find…": "sd-search-symbolic",
+    "_Leave Room": "sd-fl-sign-out-symbolic",
+    "Clear Message View": "sd-clear-symbolic",
+    "Clear Activity View": "sd-clear-symbolic",
+    "Clear Log View": "sd-clear-symbolic",
+
+    # Others
+    "Edit…": "sd-edit-symbolic",
+    "_Rename…": "sd-fl-rename-symbolic",
+    "F_ile Properties": "sd-info-symbolic",
+    "_Hide Picture": "sd-eye-off-symbolic",
+    "_Search for Item": "sd-search-symbolic"
+}
+
+_translated = {}
+
+
+def get_menu_icon(label):
+    """The icon name for a menu item, by its id or its translated text, or None."""
+
+    icon_name = MENU_ICONS_BY_ID.get(label)
+
+    if icon_name is not None:
+        return icon_name
+
+    language = _("Pause")  # The table is rebuilt if the language changes
+
+    if _translated.get(None) != language:
+        _translated.clear()
+        _translated[None] = language
+        _translated.update({_(text): icon for text, icon in MENU_ICONS.items()})
+
+    return _translated.get(label)
+
+
+def get_css_class(icon_name):
+    """sd-pause-symbolic → sd-mi-pause"""
+    return "sd-mi-" + icon_name.removeprefix("sd-").removesuffix("-symbolic")
