@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Souldigger Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Mica, the background of Windows 11 apps (D-132, D-669, D-672; Settings › Appearance › «Mica background», off by default).
+"""Mica, the background of Windows 11 apps (D-132, D-669, D-672).
+Settings › Appearance › «Mica background», off by default.
 
 Windows paints Mica itself behind the window (DwmSetWindowAttribute with DWMWA_SYSTEMBACKDROP_TYPE): it takes a
 faint tint from the desktop wallpaper, and turns into a plain colour when the window isn't active, when
@@ -86,6 +87,10 @@ def register(window):
         if surface is not None:
             surface.connect("layout", lambda *_args: _update_clip(window))
 
+        # Seen on the PC (D-672): set only at «realize», Mica didn't show until the switch was turned off and on
+        # again. Windows may not take it before the window is on screen, so it's set again once it's shown
+        window.widget.connect("map", lambda *_args: _apply_soon(window))
+
         window.widget.connect("notify::maximized", lambda *_args: _update_clip(window))
         window.widget.connect("notify::fullscreened", lambda *_args: _update_clip(window))
         # The edge follows light and dark
@@ -98,6 +103,19 @@ def register(window):
         window.widget.connect("unrealize", lambda *_args: _windows.remove(window) if window in _windows else None)
 
     apply(window)
+
+
+def _apply_soon(window):
+
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel,no-name-in-module
+
+    def apply_once():
+        if window in _windows:
+            apply(window)
+        return False
+
+    apply(window)
+    GLib.timeout_add(500, apply_once)
 
 
 def refresh():
