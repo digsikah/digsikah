@@ -10,8 +10,10 @@ from html import escape
 from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.sdactivity import is_do_not_disturb
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.utils import human_duration_approx
@@ -72,8 +74,8 @@ class ActivityBell:
 
         # The overlay as big as the icon, not the button: the dot sits on the bell's corner, as WinUI's
         # InfoBadge, instead of floating at the corner of the button (Víctor, 12-12)
-        overlay = Gtk.Overlay(child=Gtk.Image(icon_name="sd-activity-symbolic"), halign=Gtk.Align.CENTER,
-                              valign=Gtk.Align.CENTER)
+        self.bell_image = Gtk.Image(icon_name="sd-activity-symbolic")
+        overlay = Gtk.Overlay(child=self.bell_image, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
         overlay.add_overlay(self.dot)
 
         # Its right edge lines up with the bell, so it doesn't touch the edge of the window (Víctor, 12-12)
@@ -98,6 +100,17 @@ class ActivityBell:
         header.append(title)
         header.append(self.read_button)
         box.append(header)
+
+        # D-700: «Do not disturb» at hand, as in the Windows 11 notification center, so it isn't left on
+        # without noticing. The bell above is crossed out while it's on
+        dnd_row = Gtk.Box(spacing=12, margin_start=16, margin_end=16, margin_bottom=8)
+        dnd_label = Gtk.Label(label=_("Do not disturb"), xalign=0, hexpand=True)
+        self.dnd_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
+        self.dnd_switch.update_property([Gtk.AccessibleProperty.LABEL], [_("Do not disturb")])
+        self.dnd_switch.connect("notify::active", self.on_dnd_toggled)
+        dnd_row.append(dnd_label)
+        dnd_row.append(self.dnd_switch)
+        box.append(dnd_row)
 
         self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4)
         scrolled = Gtk.ScrolledWindow(child=self.list_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
@@ -124,15 +137,41 @@ class ActivityBell:
         self.update_timer_id = None
         num_unseen = core.activity.count_unseen() if core.activity is not None else 0
 
+        is_dnd = is_do_not_disturb()
+        tooltip = (ngettext("Activity: %s new", "Activity: %s new", num_unseen) % humanize(num_unseen)
+                   if num_unseen else _("Activity"))
+
+        if is_dnd:
+            tooltip += " · " + _("Do not disturb")
+
         self.dot.set_visible(num_unseen > 0)
-        self.button.set_tooltip_text(
-            ngettext("Activity: %s new", "Activity: %s new", num_unseen) % humanize(num_unseen)
-            if num_unseen else _("Activity"))
+        self.bell_image.set_from_icon_name("sd-alert-off-symbolic" if is_dnd else "sd-activity-symbolic")
+        self.button.set_tooltip_text(tooltip)
+
+        if self.dnd_switch.get_active() != is_dnd:
+            self.dnd_switch.set_active(is_dnd)
 
         if self.popover.get_visible():
             self.populate()
 
         return False
+
+    def on_dnd_toggled(self, *_args):
+
+        is_dnd = self.dnd_switch.get_active()
+
+        if is_dnd == is_do_not_disturb():
+            return
+
+        config.sections["notifications"]["sd_dnd"] = is_dnd
+        config.write_configuration()
+        self.update()
+
+        # Settings › Notifications shows the same switch
+        settings = getattr(self.window.application, "sd_settings", None)
+
+        if settings is not None:
+            settings.update_values()
 
     def on_popover_visible(self, *_args):
 

@@ -1002,7 +1002,7 @@ class SouldiggerSettings:
             group(_("In general")),
             Row("switch", _("Do not disturb"),
                 _("Silences all notifications until you turn it off. They'll be waiting in the bell"), "notifications",
-                "sd_dnd"),
+                "sd_dnd", apply=self._update_bell),
             # D-137, D-427: Windows' own sound, our retro ones, or none
             Row("choice", _("Sounds"), _("For notifications and messages"), get=sdsounds.get_pack,
                 set=sdsounds.set_pack, apply=sdsounds.play_sample,
@@ -2171,6 +2171,14 @@ class SouldiggerSettings:
         text = self._get_folder_text(row)
         row.widget.set_label(text)
         row.widget.set_tooltip_text(text)
+
+    def _update_bell(self):
+        """D-700: the bell is crossed out with «Do not disturb», and its switch shows the same."""
+
+        chrome = getattr(self.application.window, "sd_chrome", None)
+
+        if chrome is not None:
+            chrome.bell.update()
 
     def update_values(self):
         """What changed elsewhere (the theme button, the share downloads switch…)."""
