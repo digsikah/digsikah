@@ -95,6 +95,16 @@ class CommandPalette:
 
         commands += [
             (_("Pause downloads"), "sd-arrow-download-symbolic", None, _("Downloads"), self._pause_downloads),
+        ]
+
+        from pynicotine.gtkgui.sdstatus import has_paused_downloads  # pylint: disable=import-outside-toplevel
+
+        if has_paused_downloads():
+            # D-692: what you pause here, you can resume here
+            commands.append((_("Resume downloads"), "sd-arrow-download-symbolic", None, _("Downloads"),
+                             self._resume_downloads))
+
+        commands += [
             (_("Open the downloads folder"), "sd-folder-symbolic", None, "", chrome.on_open_downloads_folder),
             (_("Go to %s") % _("Wishes"), "sd-star-symbolic", "Ctrl+Shift+W", "", self.window.search.show_wishes),
             # D-498: your own pages, the same as the avatar's menu
@@ -132,6 +142,11 @@ class CommandPalette:
     def _pause_downloads():
         from pynicotine.gtkgui.sdstatus import pause_downloads  # pylint: disable=import-outside-toplevel
         pause_downloads()
+
+    @staticmethod
+    def _resume_downloads():
+        from pynicotine.gtkgui.sdstatus import resume_downloads  # pylint: disable=import-outside-toplevel
+        resume_downloads()
 
     def _show_whats_new(self):
         from pynicotine.gtkgui.sdnews import WhatsNewDialog  # pylint: disable=import-outside-toplevel

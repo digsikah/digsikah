@@ -17439,3 +17439,7 @@ msgstr "%s · ireki bere profila"
 #: souldigger D-692
 msgid "A record or a song you want. Souldigger keeps searching for it on its own and tells you when someone has it as you asked."
 msgstr "Nahi duzun disko edo abesti bat. Souldiggerrek berak bilatzen du eta abisatzen dizu norbaitek eskatu bezala duenean."
+
+#: souldigger D-692
+msgid "Resume downloads"
+msgstr "Jarraitu deskargekin"

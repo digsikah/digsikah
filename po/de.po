@@ -20388,3 +20388,7 @@ msgstr "%s · Profil öffnen"
 #: souldigger D-692
 msgid "A record or a song you want. Souldigger keeps searching for it on its own and tells you when someone has it as you asked."
 msgstr "Ein Album oder ein Lied, das du willst. Souldigger sucht es selbst und sagt dir Bescheid, wenn es jemand so hat, wie du es willst."
+
+#: souldigger D-692
+msgid "Resume downloads"
+msgstr "Downloads fortsetzen"

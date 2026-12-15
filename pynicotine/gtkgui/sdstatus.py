@@ -96,6 +96,22 @@ def pause_downloads():
     core.downloads.abort_downloads(downloads)
 
 
+def resume_downloads():
+    """The other half of «Pause downloads» in the command palette: the paused ones go on (D-692)."""
+
+    from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
+
+    downloads = {transfer: None for transfer in core.downloads.transfers.values()
+                 if transfer.status == TransferStatus.PAUSED}
+    core.downloads.retry_downloads(downloads)
+
+
+def has_paused_downloads():
+
+    from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
+    return any(transfer.status == TransferStatus.PAUSED for transfer in core.downloads.transfers.values())
+
+
 def explain_download(transfer):
     """«Why isn't it downloading?» (D-556): the cause in plain words, with what Soulseek already tells us,
     and what happens next. Returns (title, text, can_find_another_source, can_try_again), or None while it

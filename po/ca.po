@@ -18999,3 +18999,7 @@ msgstr "%s · obre el seu perfil"
 #: souldigger D-692
 msgid "A record or a song you want. Souldigger keeps searching for it on its own and tells you when someone has it as you asked."
 msgstr "Un disc o una cançó que vols. Souldigger el busca tot sol i t'avisa quan algú el té com demanaves."
+
+#: souldigger D-692
+msgid "Resume downloads"
+msgstr "Reprèn les baixades"
