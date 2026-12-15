@@ -7186,6 +7186,14 @@ msgstr "Stummschalten"
 msgid "Unmute"
 msgstr "Stummschaltung aufheben"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show the time left"
+msgstr "Restzeit anzeigen"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show the whole length"
+msgstr "Gesamtdauer anzeigen"
+
 #: pynicotine/gtkgui/sdplayer.py:170
 msgid "Open with the Windows player"
 msgstr "Mit dem Windows-Player öffnen"

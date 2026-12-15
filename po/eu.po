@@ -7159,6 +7159,14 @@ msgstr "Isilarazi"
 msgid "Unmute"
 msgstr "Aktibatu soinua"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show the time left"
+msgstr "Erakutsi falta den denbora"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show the whole length"
+msgstr "Erakutsi iraupen osoa"
+
 #: pynicotine/gtkgui/sdplayer.py:170
 msgid "Open with the Windows player"
 msgstr "Ireki Windows-en erreproduzitzailearekin"

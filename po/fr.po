@@ -7215,6 +7215,14 @@ msgstr "Couper le son"
 msgid "Unmute"
 msgstr "Rétablir le son"
 
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show the time left"
+msgstr "Afficher le temps restant"
+
+#: pynicotine/gtkgui/sdplayer.py
+msgid "Show the whole length"
+msgstr "Afficher la durée totale"
+
 #: pynicotine/gtkgui/sdplayer.py:170
 msgid "Open with the Windows player"
 msgstr "Ouvrir avec le lecteur de Windows"

@@ -343,6 +343,7 @@ class Config:
                 "player_enabled": False,  # D-092, D-420: the small player, off by default
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)
                 "player_volume": 70,
+                "player_time_left": False,  # The number on the right: the whole length or, clicked, the time left
                 # D-638: what «Open file» does with a song: "ask" the first time, "player" or "system"
                 "player_open": "ask",
                 "whats_new_enabled": True,  # D-448
