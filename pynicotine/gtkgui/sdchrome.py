@@ -63,6 +63,7 @@ class SouldiggerChrome:
         self.last_page_of_group = {}
         self.sub_buttons = {}   # page_id: {page_id: (button, count label)}
         self.current_page_id = None
+        self.speed_buttons = []  # ↓ and ↑ of the status bar (D-695)
         self._updating = False
         self.me_menu = self.me_button = self.me_initial = self.me_dot = None  # your profile icon (D-358)
         self.me_header = self.me_header_initial = self.me_header_name = None  # the account card (D-494)
@@ -520,10 +521,24 @@ class SouldiggerChrome:
         if self._is_settings_visible() and not self._going_back:
             self.hide_settings()
 
+    def _on_speed_button_clicked(self, button, page):
+        button.set_has_tooltip(False)
+        self.window.change_main_page(page)
+
+    def _hide_speed_tooltips(self):
+        """Going to another section hides their tooltip: on Windows it could stay on screen without the
+        pointer (PC test of f3f69df, «Uploads» stuck at the bottom right in Search)."""
+
+        for button in self.speed_buttons:
+            if button.get_has_tooltip():
+                button.set_has_tooltip(False)
+                button.set_has_tooltip(True)
+
     def on_main_page_switched(self, page):
 
         previous_page = self._current_main_page
         self._current_main_page = page
+        self._hide_speed_tooltips()
 
         if previous_page is None or previous_page is page:
             return
@@ -1493,7 +1508,13 @@ class SouldiggerChrome:
                 if css_class.startswith("sd-"):
                     add_css_class(button, css_class)
 
-            button.connect("clicked", lambda _button, page=page: window.change_main_page(page))
+            button.connect("clicked", self._on_speed_button_clicked, page)
+            # PC test of f3f69df: its tooltip stayed stuck at the bottom right after going to another section.
+            # Off from the click until the pointer leaves the button, as a menu does with its tooltip
+            leave = Gtk.EventControllerMotion()
+            leave.connect("leave", lambda controller: controller.get_widget().set_has_tooltip(True))
+            button.add_controller(leave)
+            self.speed_buttons.append(button)
             menu_button.get_parent().insert_child_after(button, menu_button)
             menu_button.set_visible(False)
 

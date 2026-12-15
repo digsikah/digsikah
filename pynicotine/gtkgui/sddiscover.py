@@ -153,6 +153,8 @@ class DiscoverPage:
         self._search_timer_id = None
         self._merge_timer_id = None
         self._search_users = {}         # token: usernames that answered
+        self._list_timers = {}          # username: timer that gives up waiting for their list
+        self._repeated_names = set()    # record names that show more than once in the list on the right
 
         # IconNotebook shows and hides the first child of a page
         self.container = Gtk.Box()
@@ -598,6 +600,9 @@ class DiscoverPage:
 
         first_row = self.people_list.get_row_at_index(0)
 
+        if self.selected_username is not None and self.people_list.get_selected_row() is None:
+            self._show_person(None)
+
         if self.selected_username is None and first_row is not None:
             self.people_list.select_row(first_row)
 
@@ -926,6 +931,11 @@ class DiscoverPage:
         self._filling_people = False
         self._update_people_empty()
 
+        if self.selected_username is not None and self.people_list.get_selected_row() is None:
+            # PC test of f3f69df: someone stayed open on the right who was no longer in the list (a new search
+            # of people found others). The right side always shows someone of the list, or nobody
+            self._show_person(None)
+
         # D-550: the first one opens by itself on the right, so the page is never half empty
         if self.selected_username is None and people and self.container.get_mapped():
             self.people_list.select_row(self.people_list.get_row_at_index(0))
@@ -965,8 +975,39 @@ class DiscoverPage:
         if username not in self.libraries and username not in self.requested:
             self.requested.add(username)
             core.userbrowse.request_user_shares(username)
+            self._start_list_timer(username)
 
         self._fill_folders()
+
+    LIST_TIMEOUT = 60  # seconds: «A long list can take a minute»
+
+    def _start_list_timer(self, username):
+        """PC test of f3f69df: «Asking for X's list…» stayed on when X never answered. After a minute it says
+        that they can't be reached, with «Try again»; if the list still comes later, it shows."""
+
+        self._stop_list_timer(username)
+        self._list_timers[username] = GLib.timeout_add_seconds(
+            self.LIST_TIMEOUT, self._on_list_timeout, username)
+
+    def _stop_list_timer(self, username):
+
+        timer_id = self._list_timers.pop(username, None)
+
+        if timer_id is not None:
+            GLib.source_remove(timer_id)
+
+    def _on_list_timeout(self, username):
+
+        self._list_timers.pop(username, None)
+
+        if username in self.requested and username not in self.libraries:
+            self.libraries[username] = None
+            self._failed_offline[username] = False
+
+            if username == self.selected_username:
+                self._fill_folders()
+
+        return False
 
     def _retry_person(self, username):
 
@@ -981,6 +1022,8 @@ class DiscoverPage:
 
         if username not in self.requested:
             return
+
+        self._stop_list_timer(username)
 
         self.libraries[username] = {
             "public": list(msg.public_folders),
@@ -997,6 +1040,7 @@ class DiscoverPage:
         if username not in self.requested:
             return
 
+        self._stop_list_timer(username)
         self.requested.discard(username)
         self.libraries[username] = None
         self._failed_offline[username] = bool(is_offline)
@@ -1112,6 +1156,11 @@ class DiscoverPage:
 
         items = comparison[self.view]
 
+        # PC test of f3f69df: «AFRO HOUSE» ten times in a row, folders of the same name in different places.
+        # When a name repeats, its row also says where it is
+        names = [_normalize(self._get_record_name(item)) for item in items]
+        self._repeated_names = {name for name in names if names.count(name) > 1}
+
         if not items:
             if self.view == "only":
                 self._set_empty(self.folders_empty, _("Nothing new"), _("You already have all their records."))
@@ -1158,7 +1207,8 @@ class DiscoverPage:
         add_css_class(button, "flat")
         add_css_class(button, "sd-discover-group")
         button.update_property([Gtk.AccessibleProperty.LABEL], [f"{title}, {number.get_text()}"])
-        button.update_state([Gtk.AccessibleState.EXPANDED], [is_open])
+        # An int: «boolean or undefined» goes as a number to GTK (a bool gave a GLib warning)
+        button.update_state([Gtk.AccessibleState.EXPANDED], [int(is_open)])
         button.connect("clicked", self.on_group_clicked, order)
         row = Gtk.ListBoxRow(child=button, activatable=False, selectable=False)
         add_css_class(row, "sd-discover-group-row")
@@ -1172,6 +1222,17 @@ class DiscoverPage:
             self._collapsed_groups.add(order)
 
         self._fill_folders()
+
+    @staticmethod
+    def _get_record_name(item):
+
+        album = item["album"]
+
+        if item["artist"] and _normalize(item["artist"]) not in _normalize(album):
+            # D-690: «Thelonious Monk — Brilliant Corners», when the artist is the folder above
+            album = f"{item['artist']} — {album}"
+
+        return album
 
     def _create_folder_row(self, username, item):
 
@@ -1189,16 +1250,21 @@ class DiscoverPage:
         # max_width_chars=1 keeps the labels' natural width small, so the box doesn't grow with the text
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, width_request=FOLDER_NAME_WIDTH,
                         hexpand=False)
-        album = item["album"]
-
-        if item["artist"] and _normalize(item["artist"]) not in _normalize(album):
-            # D-690: «Thelonious Monk — Brilliant Corners», when the artist is the folder above
-            album = f"{item['artist']} — {album}"
-
+        album = self._get_record_name(item)
         title = Gtk.Label(label=album, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
                           tooltip_text=item["folder"])
         add_css_class(title, "sd-folder-name")
         texts.append(title)
+
+        if _normalize(album) in self._repeated_names:
+            # Where it is, in grey: «Music › 2023», cut at the start if it's long, as File Explorer's paths
+            parents = [part for part in _split(item["folder"])[:-1] if not part.startswith("@@")]
+
+            if parents:
+                place = Gtk.Label(label=" › ".join(parents[-2:]), xalign=0, max_width_chars=1,
+                                  ellipsize=Pango.EllipsizeMode.START)
+                add_css_class(place, "sd-t2")
+                texts.append(place)
 
         if item.get("reason"):
             # D-690: the group header says why; the reason stays under the pointer

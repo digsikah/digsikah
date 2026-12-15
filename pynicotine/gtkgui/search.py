@@ -1151,6 +1151,8 @@ class Search:  # pylint: disable=too-many-public-methods
         self.row_id = 0
         self.sd_moved_row_id = -1
         self.sd_albums_to_open = set()
+        # «Collapse all» pressed (15-12, PC test): results that keep arriving stay folded until «Expand all»
+        self.sd_folded = False
         self.filters = {}
         self.filters_undo = self.FILTERS_EMPTY
         self.populating_filters = False
@@ -2563,8 +2565,10 @@ class Search:  # pylint: disable=too-many-public-methods
     def on_sd_fold_all(self, *_args):
 
         if self.tree_view.is_any_root_row_expanded():
+            self.sd_folded = True
             self.tree_view.collapse_all_rows()
         else:
+            self.sd_folded = False
             self.tree_view.expand_all_rows()
 
         self.update_sd_fold_button()
@@ -2895,6 +2899,11 @@ class Search:  # pylint: disable=too-many-public-methods
         else:
             user_child_iterators.appendleft(iterator)
 
+        if self.sd_folded:
+            # Folded with «Collapse all»: the new rows come folded too
+            expand_user = expand_folder = False
+            self.sd_albums_to_open.clear()
+
         if expand_user and user_iterator is not None:
             self.tree_view.expand_row(user_iterator)
 
@@ -3204,6 +3213,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self.num_results_found = 0
             self.sd_folder_keys.clear()
             self.sd_folder_qualities.clear()
+            self.sd_folded = False
 
         self.users.clear()
         self.folders.clear()
@@ -3242,6 +3252,10 @@ class Search:  # pylint: disable=too-many-public-methods
         self.tree_view.unfreeze()
         self.update_expand_state()
         self._sd_collapse_albums()
+
+        if self.sd_folded:
+            # A filter or a new grouping rebuilds the list: it stays as «Collapse all» left it
+            self.tree_view.collapse_all_rows()
 
         self.initialized = True
 
@@ -3283,6 +3297,10 @@ class Search:  # pylint: disable=too-many-public-methods
             wish_bar = getattr(self, "sd_wish_bar", None)
             has_bar = wish_bar is not None and wish_bar.update()
             self.add_wish_button.set_visible(not has_bar)
+
+            if getattr(self, "sd_state", None) is not None:
+                # Saved as a wish from «No results»: that screen no longer offers to save it (container test)
+                self._update_state_view()
 
         icon_args = (Gtk.IconSize.BUTTON,) if GTK_API_VERSION == 3 else ()  # pylint: disable=no-member
         self.add_wish_icon.set_from_icon_name(icon_name, *icon_args)
