@@ -9,6 +9,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
+import re
 import time
 
 from html import escape as escape_markup
@@ -62,6 +63,18 @@ def _time_ago(timestamp):
         return _("just now")
 
     return _("%s ago") % human_duration_approx(seconds)
+
+
+# A folder that only says which disc of a record it is: «CD2», «Disc 1», «Disk 3», «CD 01», «Vol. 2», «Part 1»,
+# «Side A»
+DISC_FOLDER_PATTERN = re.compile(
+    r"^\s*[\[(]?\s*(cd|disc|disk|disco|disque|vol(ume)?|part|side|lp|ep)\s*\.?\s*[-_]?\s*"
+    r"([0-9]{1,3}|[a-d]|[ivx]{1,4})\s*[\])]?\s*$",
+    re.IGNORECASE)
+
+
+# «01 », «01. », «01 - », «A1 » at the start of a song's name
+TRACK_NUMBER_PATTERN = re.compile(r"^\s*([a-d]?[0-9]{1,3})\s*[.\-_)]*\s+")
 
 
 @dataclass(slots=True, eq=False)
@@ -1486,7 +1499,7 @@ class Transfers:
         return format_quality(transfer.virtual_path.rpartition("\\")[2], transfer.file_attributes)
 
     @staticmethod
-    def get_album_markup(username, folder_path, quality, num_files=None):
+    def get_album_markup(username, folder_path, quality, num_files=None, single_file_path=None):
         """Album row: "Artist — Album" (normal weight, as in the mockup; PC test M8), then the user,
         the number of files (D-645: a folded album says how many it has) and the quality in grey."""
 
@@ -1494,6 +1507,12 @@ class Transfers:
         from pynicotine.gtkgui.sdprofile import is_artist_name  # pylint: disable=import-outside-toplevel
 
         parts = [part for part in folder_path.split("\\") if part]
+        disc = None
+
+        if len(parts) >= 2 and DISC_FOLDER_PATTERN.match(parts[-1]):
+            # 15-12 (Víctor): «CD2» alone doesn't say which record: the folder above names it
+            disc = parts.pop()
+
         album = parts[-1] if parts else folder_path
         artist = None
 
@@ -1508,6 +1527,21 @@ class Transfers:
         album = LEADING_YEAR_PATTERN.sub("", album).strip() or album
         title = f"{LEADING_YEAR_PATTERN.sub('', artist).strip()} — {album}" if artist else album
 
+        if single_file_path and not artist and not disc and is_artist_name(album):
+            # 15-12 (Víctor): one song taken from the top of an artist's folder («Dub Phizix»), not from an album:
+            # the row says the song, «Artist — Title», from its name
+            song = os.path.splitext(single_file_path.rpartition("\\")[2])[0]
+            song = TRACK_NUMBER_PATTERN.sub("", song).strip() or song
+
+            if " - " in song:
+                song_artist, _separator, song_title = song.partition(" - ")
+                title = f"{song_artist.strip()} — {song_title.strip()}"
+            else:
+                title = f"{album} — {song}"
+
+        if disc:
+            title = f"{title} · {disc}"
+
         num_files_text = (ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
                           if num_files else None)
         details = "   ·   ".join(part for part in (username, num_files_text, quality) if part)
@@ -1521,7 +1555,12 @@ class Transfers:
         """D-646: a folder with one song: the song's name, then the user and the folder it comes from in grey."""
 
         basename = file_transfer.virtual_path.rpartition("\\")[-1]
-        folder_name = next((part for part in reversed(folder_path.split("\\")) if part), "")
+        folder_parts = [part for part in folder_path.split("\\") if part]
+        folder_name = folder_parts[-1] if folder_parts else ""
+
+        if len(folder_parts) >= 2 and DISC_FOLDER_PATTERN.match(folder_name):
+            # «from the folder The Wall\CD2», not «CD2» alone
+            folder_name = "\\".join(folder_parts[-2:])
         details = "   ·   ".join(part for part in (
             username_text, _("from the folder %s") % folder_name if folder_name else None) if part)
         return (f"{escape_markup(basename, quote=False)}"
@@ -1731,7 +1770,8 @@ class Transfers:
             else:
                 # D-645 (Víctor, 14-12): a folded album says how many files it has, «for X · 7 files»
                 album_title = self.get_album_markup(
-                    username_text, transfer.folder_path, None, len(child_transfers))
+                    username_text, transfer.folder_path, None, len(child_transfers),
+                    single_file_path=child_transfers[0].virtual_path if len(child_transfers) == 1 else None)
 
             if self.tree_view.get_row_value(iterator, "filename") != album_title:
                 column_ids.append("filename")
