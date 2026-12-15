@@ -1562,6 +1562,10 @@ class ChatRoom:
 
     def _sd_update_filter_choices(self):
 
+        if not self.__dict__:
+            # Tab was closed while the update was waiting
+            return False
+
         self.sd_filter_queued = False
 
         if self.sd_filter_dropdown is None or not hasattr(self, "users_list_view"):
