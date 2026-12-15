@@ -713,6 +713,7 @@ dropdown popover listview > row:selected {
 entry, spinbutton {
     min-height: 32px;
     padding: 0 10px;
+    border: none;  /* the edge is the inset shadow; GTK's own theme (Windows, without libadwaita) adds 1 px more */
     border-radius: 4px;
     color: var(--sd-t0);
     background-color: var(--sd-ctl);

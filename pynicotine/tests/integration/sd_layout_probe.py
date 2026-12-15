@@ -67,7 +67,9 @@ def main():
         child = widget.get_first_child()
 
         while child is not None:
-            if child.get_mapped():
+            # A flyout (as Wishes in a small window) floats over the window, in a surface of its own: it isn't
+            # part of the page's layout
+            if child.get_mapped() and not isinstance(child, Gtk.Popover):
                 yield child
                 yield from walk(child)
 
