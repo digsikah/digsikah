@@ -1465,6 +1465,38 @@ class SouldiggerChrome:
             if icon is not None:
                 icon.set_from_icon_name(icon_name)
 
+        # D-695 (Víctor): ↓ opens Downloads and ↑ Uploads, instead of Nicotine+'s speed limit menu (KiB/s and an
+        # «alternative limit» found nowhere else). The limits are in Settings › Downloads and Uploads. The same
+        # icon and label move into a plain button; the menu button stays, hidden, for the code that updates it
+        for menu_button, page, tooltip in (
+                (window.download_status_button, window.downloads_page, _("Downloads")),
+                (window.upload_status_button, window.uploads_page, _("Uploads"))):
+            content = menu_button.get_child()
+
+            if content is None:
+                continue
+
+            menu_button.set_child(None)
+            child = content.get_first_child()
+
+            while child is not None:
+                # The icon's tooltip was bound to the menu button's («Downloading (Speed / Active Users)»)
+                child.set_tooltip_text(None)
+                child = child.get_next_sibling()
+
+            button = Gtk.Button(child=content, tooltip_text=tooltip, valign=Gtk.Align.CENTER)
+            add_css_class(button, "flat")
+            add_css_class(button, "tabular")
+            add_css_class(button, "sd-speed-button")
+
+            for css_class in menu_button.get_css_classes():
+                if css_class.startswith("sd-"):
+                    add_css_class(button, css_class)
+
+            button.connect("clicked", lambda _button, page=page: window.change_main_page(page))
+            menu_button.get_parent().insert_child_after(button, menu_button)
+            menu_button.set_visible(False)
+
     empty_text_labels = {}
     empty_title_labels = {}
     empty_buttons = {}

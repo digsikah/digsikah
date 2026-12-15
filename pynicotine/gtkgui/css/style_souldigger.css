@@ -1203,6 +1203,8 @@ menubutton.sd-icon-button > button:hover { background-color: var(--sd-hover); }
 .sd-statusbar button:hover, .sd-statusbar menubutton > button:hover { color: var(--sd-t0); background-color: var(--sd-hover); }
 .sd-statusbar button image, .sd-statusbar menubutton > button image { -gtk-icon-size: 12px; }
 .sd-statusbar menubutton > button > box { border-spacing: 4px; }
+/* D-695: ↓ / ↑ are plain buttons that open Downloads / Uploads, with the same spacing as before */
+.sd-statusbar button.sd-speed-button > box { border-spacing: 4px; }
 .sd-shares-summary { color: var(--sd-t3); }
 .sd-subtabs button.sd-view-tab { font-size: var(--sd-fs-list); min-height: 28px; padding: 0 12px; }
 
