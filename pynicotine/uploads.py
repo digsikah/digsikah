@@ -758,7 +758,7 @@ class Uploads(Transfers):
 
     @staticmethod
     def _notifies_uploads() -> bool:
-        """Souldigger (D-699): «Someone downloads from you» has its own switch, off by default. It was always
+        """Digsikah (D-699): «Someone downloads from you» has its own switch, off by default. It was always
         on, and for someone who shares a lot it was the most frequent notice, with nothing to do about it."""
 
         from pynicotine.sdactivity import is_kind_enabled  # pylint: disable=import-outside-toplevel

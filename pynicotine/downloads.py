@@ -753,7 +753,7 @@ class Downloads(Transfers):
         events.emit("folder-download-finished", folder_path)
 
         if config.sections["notifications"]["notification_popup_folder"]:
-            # Souldigger: the folder's name, not its whole path (it was cut off), and a click selects the album
+            # Digsikah: the folder's name, not its whole path (it was cut off), and a click selects the album
             # in Downloads, as the bell's «Album finished» line does (D-692)
             core.notifications.show_notification(
                 _("%(folder)s downloaded from %(user)s") % {

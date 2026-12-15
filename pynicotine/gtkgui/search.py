@@ -2253,7 +2253,7 @@ class Search:  # pylint: disable=too-many-public-methods
             if tab_changed and is_wish:
                 self.window.update_title()
 
-                # Souldigger: no pop-up here. «Wish found» (sdactivity) already tells you once, with its own switch
+                # Digsikah: no pop-up here. «Wish found» (sdactivity) already tells you once, with its own switch
                 # and the wish's results as the place to go; this one came on top of it, and again each time the
                 # page got new results while you weren't looking
 
