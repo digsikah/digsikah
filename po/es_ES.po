@@ -19284,3 +19284,33 @@ msgid "Found unlocked · %s user"
 msgid_plural "Found unlocked · %s users"
 msgstr[0] "Encontrado sin candado · %s usuario"
 msgstr[1] "Encontrado sin candado · %s usuarios"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Tastes"
+msgstr "Gustos"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Likes %s"
+msgstr "Le gusta %s"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Also likes: %s"
+msgstr "También le gusta: %s"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Artists you like"
+msgstr "Artistas que te gustan"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Artists you also share"
+msgstr "Artistas que también compartes"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "New to you"
+msgstr "Nuevos para ti"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "%s record"
+msgid_plural "%s records"
+msgstr[0] "%s disco"
+msgstr[1] "%s discos"
