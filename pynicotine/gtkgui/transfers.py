@@ -556,6 +556,30 @@ class Transfers:
 
         return None
 
+    # Statuses that are not a failure: waiting, moving, paused, done, cancelled by you, filtered, and the
+    # connection ones, that are tried again by themselves. Any other (File not shared, Banned, Too many files,
+    # folder or file errors, the reasons the other person's program gives...) is a failure (D-682)
+    NOT_FAILED_STATUSES = {
+        TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED, TransferStatus.QUEUED_PRIVILEGED,
+        TransferStatus.GETTING_STATUS, TransferStatus.TRANSFERRING, TransferStatus.PAUSED,
+        TransferStatus.CANCELLED, TransferStatus.FILTERED, TransferStatus.FINISHED,
+        TransferStatus.USER_LOGGED_OFF, TransferStatus.CONNECTION_CLOSED, TransferStatus.CONNECTION_TIMEOUT
+    }
+
+    @classmethod
+    def _is_failed_transfer(cls, transfer):
+        status = getattr(transfer, "status", None) if isinstance(transfer, Transfer) else None
+        return bool(status) and status not in cls.NOT_FAILED_STATUSES
+
+    def _get_status_icon(self, view, row):
+        """D-682 (Víctor, 15-12): a failure says so in red with the error icon, as Windows marks an error
+        (InfoBar «Error»). Only the status: not the whole row, nor the name. Yellow stays for warnings."""
+
+        if self._is_failed_transfer(view.get_row_value(row, "transfer_data")):
+            return "sd-error-circle-symbolic", "sd-red"
+
+        return None, None
+
     def _get_speed_text(self, view, row):
         """Only what is moving has a speed. When a finished one finished is said in Status (D-635)."""
 
@@ -632,6 +656,7 @@ class Transfers:
             "size": {"position": 1, "width": 100},
             "quality": {"position": 2, "use_markup": True, "text_callback": self.get_quality_markup},
             "status": {"position": 3, "width": 170, "use_markup": True, "text_callback": self.get_status_markup,
+                       "start_icon_callback": self._get_status_icon, "start_icon_classes": ("sd-red",),
                        **({"tooltip_callback": self._get_sd_status_tooltip} if self.type == "download" else {})},
             # 13-12 (5): the «···» right after the status, shown when the pointer is over the row
             "sd_more": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
@@ -1401,6 +1426,9 @@ class Transfers:
 
             if finished_ago:
                 text = f"{text} · {escape_markup(finished_ago, quote=False)}"
+
+        if self._is_failed_transfer(transfer):
+            return f"<span foreground='{get_souldigger_semantic_color('red')}'>{text}</span>"
 
         if not isinstance(transfer, Transfer) or core.filechecker is None:
             return text
