@@ -169,7 +169,12 @@ class ChatSidebar:
             self.filter_row.append(button)
             self.filter_buttons[filter_id] = (button, count_label)
 
-        self.widget.append(self.filter_row)
+        # D-673: four chips can be wider than the list in a narrow window: they scroll sideways there instead of
+        # making the window wider (test_sd_layout)
+        self.filter_scroll = Gtk.ScrolledWindow(child=self.filter_row, propagate_natural_width=True,
+                                                propagate_natural_height=True,
+                                                vscrollbar_policy=Gtk.PolicyType.NEVER, visible=True)
+        self.widget.append(self.filter_scroll)
 
         self.side_stack = Gtk.Stack(vexpand=True, visible=True)
         self.widget.append(self.side_stack)
@@ -382,7 +387,7 @@ class ChatSidebar:
         self.search_entry.set_placeholder_text(_("Search or start a conversation") if page_id == "private" else _("Search rooms"))
         is_private = (page_id == "private")
 
-        for widget in (self.new_message_button, self.filter_row):
+        for widget in (self.new_message_button, self.filter_scroll):
             widget.set_visible(is_private)
 
 
