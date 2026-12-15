@@ -229,7 +229,7 @@ class ChatSidebar:
         new_room = Gtk.Button(visible=True)
         new_room_content = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, visible=True)
         new_room_content.append(Gtk.Image(icon_name="sd-add-symbolic", visible=True))
-        new_room_content.append(Gtk.Label(label=_("New room"), visible=True))  # D-659
+        new_room_content.append(Gtk.Label(label=_("New room"), visible=True))  # D-661
         new_room.set_child(new_room_content)
         add_css_class(new_room, "sd-chat-new-room")
         new_room.connect("clicked", self.on_new_room)
@@ -1563,7 +1563,7 @@ class ChatSidebar:
         entry.set_text("")
 
     def on_new_room(self, *_args):
-        """D-659: public or private, as SoulseekQt. A public room exists as soon as someone enters it, so
+        """D-661: public or private, as SoulseekQt. A public room exists as soon as someone enters it, so
         anyone can find it in the list; a private one, only the people you add."""
 
         from pynicotine.gtkgui.widgets.dialogs import EntryDialog
@@ -2022,7 +2022,7 @@ class RoomIntro:
     def on_say_hello(self, *_args):
 
         message_entry = self.room_page.chatrooms.message_entry
-        # D-660: in English, as the message to leechers (D-042): a room gathers people of any language. One of
+        # D-662: in English, as the message to leechers (D-042): a room gathers people of any language. One of
         # a few, so it doesn't read as a bot; it stays in the field to change it before sending
         message_entry.set_text(random.choice(ROOM_GREETINGS))
         message_entry.grab_focus()
