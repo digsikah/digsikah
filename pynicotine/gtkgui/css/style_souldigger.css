@@ -27,8 +27,16 @@
 
     /* Superfícies */
     --sd-win: #f3f3f3;
-    --sd-card: #fbfbfb;
-    --sd-card-stroke: #ececec;             /* vora de les targetes (maqueta: --hov) */
+    --sd-card: #ffffff;
+    --sd-card-stroke: rgba(0, 0, 0, 0.09); /* vora de les targetes (D-685: més marcada en clar) */
+    /* D-685 (en Víctor, 15-12: «massa blanc i pla»): tres capes en clar, com l'Explorador de Windows 11.
+       Marc (títol, pestanyes, barra d'estat) un to més fosc → fons → targetes blanques elevades amb ombra */
+    --sd-frame: #ebebeb;
+    --sd-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.05);
+    --sd-colhead: #efefef;                 /* capçalera de columnes de les llistes */
+    --sd-group: color-mix(in srgb, var(--sd-accent) 8%, white);        /* files d'àlbum */
+    --sd-group-hover: color-mix(in srgb, var(--sd-accent) 13%, white);
+    --sd-group-line: color-mix(in srgb, var(--sd-accent) 18%, white);
     --sd-fly: rgb(249, 249, 249);   /* l'acrílic no es pot fer a GTK: opac, perquè no es llegeixi el de sota (D-212, R del 2f251d1) */
     --sd-row2: #fdfdfd;                    /* capçaleres d'àlbum (maqueta: --btn) */
     --sd-status: #ebebeb;                  /* ratlla de dalt de la barra d'estat (maqueta: --sel2) */
@@ -95,6 +103,13 @@
         --sd-win: #202020;
         --sd-card: #2b2b2b;
         --sd-card-stroke: #363636;
+        /* D-685: el fosc es queda com era */
+        --sd-frame: #202020;
+        --sd-card-shadow: none;
+        --sd-colhead: color-mix(in srgb, var(--sd-t00) 3.5%, var(--sd-card));
+        --sd-group: color-mix(in srgb, var(--sd-t00) 6%, var(--sd-card));
+        --sd-group-hover: color-mix(in srgb, var(--sd-t00) 10%, var(--sd-card));
+        --sd-group-line: var(--sd-l3);
         --sd-fly: rgb(44, 44, 44);
         --sd-row2: #323232;
         --sd-status: #2e2e2e;
@@ -500,14 +515,17 @@ popover.menu modelbutton.sd-mi-send { background-image: -gtk-icontheme("sd-send-
     background-color: var(--sd-card);
     border: 1px solid var(--sd-card-stroke);
     border-radius: 4px;
+    box-shadow: var(--sd-card-shadow);
 }
+/* D-685: only the outer box is lifted; a card inside another one doesn't cast its own shadow */
+.sd-card .sd-card, .sd-card .sd-list-card, .sd-list-card .sd-card, .sd-list-card .sd-list-card { box-shadow: none; }
 .sd-list-card { margin: 0 12px 12px 12px; }
 
 columnview, columnview > listview { background-color: var(--sd-card); font-size: var(--sd-fs-list); }
 
 columnview > header {
-    background-color: color-mix(in srgb, var(--sd-t00) 3.5%, transparent);
-    box-shadow: inset 0 -1px var(--sd-l2);
+    background-color: var(--sd-colhead);
+    box-shadow: inset 0 -1px var(--sd-l3);
 }
 /* Capçalera de columna com la maqueta: 12 px, gris, sense negreta, lletres una mica separades,
    i un separador d'1×16 px a l'esquerra de cada columna (no de la primera) */
@@ -1096,7 +1114,7 @@ windowcontrols > button:backdrop { color: var(--sd-t3); }
 headerbar.sd-titlebar {
     min-height: 40px;
     padding: 0 0 0 16px;
-    background-color: var(--sd-win);
+    background-color: var(--sd-frame);
     box-shadow: none;
     border: none;
 }
@@ -1118,7 +1136,7 @@ headerbar.sd-titlebar > windowhandle > box { padding: 0; margin: 0; min-height: 
 .sd-tabrow {
     padding: 2px 12px 0 12px;
     margin-bottom: 12px;
-    background-color: var(--sd-win);
+    background-color: var(--sd-frame);
     box-shadow: inset 0 1px var(--sd-l2), inset 0 -1px var(--sd-l2);
 }
 button.sd-maintab {
@@ -1175,7 +1193,7 @@ menubutton.sd-icon-button > button:hover { background-color: var(--sd-hover); }
 
 /* Barra d'estat (B-Win11): estat a l'esquerra, què comparteixes, velocitats a la dreta */
 /* B-Win11 (D-298): 26 px, text --t3 de 12 px, botons sense caixa que passen a --t0 amb el ratolí */
-.sd-statusbar { min-height: 26px; padding: 0 12px; font-size: var(--sd-fs-list); color: var(--sd-t3); box-shadow: inset 0 1px var(--sd-l2); border-spacing: 8px; }
+.sd-statusbar { min-height: 26px; padding: 0 12px; font-size: var(--sd-fs-list); color: var(--sd-t3); background-color: var(--sd-frame); box-shadow: inset 0 1px var(--sd-l2); border-spacing: 8px; }
 .sd-statusbar button, .sd-statusbar menubutton > button {
     min-height: 22px; padding: 0 4px; font-size: var(--sd-fs-list); font-weight: 400;
     color: inherit; background: transparent; box-shadow: none; border-radius: 4px;
@@ -2053,11 +2071,11 @@ headerbar.sd-titlebar > windowhandle > box { padding-left: 1px; }
    Navega) amb un fons gris suau que les separa de les files, en clar i en fosc, i el títol en semibold */
 columnview > listview > header,
 columnview > listview > row > cell.sd-group-row {
-    background-color: color-mix(in srgb, var(--sd-t00) 6%, var(--sd-card));
-    box-shadow: inset 0 1px var(--sd-l3);
+    background-color: var(--sd-group);
+    box-shadow: inset 0 1px var(--sd-group-line);
 }
 columnview > listview > row:hover > cell.sd-group-row {
-    background-color: color-mix(in srgb, var(--sd-t00) 10%, var(--sd-card));
+    background-color: var(--sd-group-hover);
 }
 /* 14-12 (PC review): a selected album keeps its accent tint and pill under the mouse; the hover grey of the
    cells covered them */
@@ -2815,8 +2833,9 @@ list.sd-inbox-list image.sd-pin-icon { -gtk-icon-size: 12px; color: var(--sd-t2)
    were worked out at :root. Popovers are windows of their own, opaque: they keep their colours. */
 window.sd-mica {
     --sd-win: transparent;
-    --sd-card: rgba(255, 255, 255, 0.70);
+    --sd-card: rgba(255, 255, 255, 0.92);  /* D-685: almost opaque, so the box stands out from Mica */
     --sd-row2: rgba(255, 255, 255, 0.50);
+    --sd-frame: rgba(0, 0, 0, 0.055);      /* D-685: the frame a shade darker than Mica */
     --window-bg-color: transparent;
     --headerbar-bg-color: transparent;
     --sidebar-bg-color: transparent;
@@ -2831,6 +2850,7 @@ window.sd-mica {
     window.sd-mica {
         --sd-card: rgba(255, 255, 255, 0.0512);
         --sd-row2: rgba(255, 255, 255, 0.0326);
+        --sd-frame: transparent;
     }
 }
 window.csd.sd-mica, window.csd.sd-mica:backdrop { box-shadow: none; }
