@@ -133,6 +133,7 @@ class WhatsNewDialog(Dialog):
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         content.append(scrolled)
         content.append(footer)
+        content.sd_body_scrolled = scrolled  # never taller than the window, on a short screen (Dialog._sd_fit_body)
 
         super().__init__(
             application=application,

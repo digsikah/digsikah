@@ -526,7 +526,11 @@ class SouldiggerSettings:
         self.sidebar = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         add_css_class(self.sidebar, "sd-settings-sidebar")
         self.sidebar.connect("row-selected", self.on_section_selected)
-        sidebar.append(self.sidebar)
+
+        # Small screens (1280×720 or 1366×768 at 125 %): the 12 sections scroll instead of making the window
+        # taller than the screen; with room, the list is as tall as it needs, also in the «☰» flyout
+        sidebar.append(Gtk.ScrolledWindow(child=self.sidebar, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
+                                          propagate_natural_height=True))
         container.append(sidebar)
 
         # Only the section on screen sets how narrow the window can be, not the widest of all (D-585)

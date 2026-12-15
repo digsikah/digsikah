@@ -799,9 +799,10 @@ class OwnProfileView:
             (("up", _("Uploads")), ("down", _("Downloads"))), self.direction, self.on_direction_toggled)
         toolbar.append(self.direction_box)
 
-        self.period_label = _label(_("Period:"), css_classes=("sd-t2",), ellipsize=False)
-        self.period_label.set_margin_start(8)
-        toolbar.append(self.period_label)
+        # No «Period:» before the choice: «7 days · 30 days · 1 year · All time» already says it, and with it the
+        # title of Statistics was cut to «Estadísti…» in the 1,000 px of the page, on every screen
+        self.period_box_spacer = Gtk.Box(width_request=8)
+        toolbar.append(self.period_box_spacer)
 
         self.period_box = self._segmented(
             (("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("All time"))),
@@ -843,7 +844,7 @@ class OwnProfileView:
 
         is_profile = self.page_id in {"profile", "edit"}
 
-        for widget in (self.direction_box, self.period_label, self.period_box, self.stats_menu_button):
+        for widget in (self.direction_box, self.period_box_spacer, self.period_box, self.stats_menu_button):
             widget.set_visible(not is_profile)
 
         self.edit_actions.set_visible(self.page_id == "edit")

@@ -457,7 +457,8 @@ class HelpDialog:
         self.sidebar = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         add_css_class(self.sidebar, "sd-settings-sidebar")
         self.sidebar.connect("row-selected", self.on_topic_selected)
-        nav.append(Gtk.ScrolledWindow(child=self.sidebar, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
+        nav.append(Gtk.ScrolledWindow(child=self.sidebar, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
+                                      propagate_natural_height=True))
         self.stack = Gtk.Stack(hexpand=True, vexpand=True)
 
         content.append(nav)

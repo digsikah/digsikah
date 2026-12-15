@@ -36,6 +36,10 @@ class Dialog(Window):
         self.show_callback = show_callback
         self.close_callback = close_callback
 
+        # The part of a ContentDialog that scrolls when the screen is too short for it (small screens, 125 %)
+        self.sd_body_scrolled = getattr(content_box, "sd_body_scrolled", None)
+        self.sd_body_max_height = None
+
         container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, visible=True)
         widget = Gtk.Window(
             destroy_with_parent=True,
@@ -204,6 +208,8 @@ class Dialog(Window):
         if self.widget.get_visible():
             return
 
+        self._sd_fit_body()
+
         dialog_width = self.default_width
         dialog_height = self.default_height
 
@@ -220,6 +226,40 @@ class Dialog(Window):
             dialog_height = main_window_height - 30
 
         self.widget.set_default_size(dialog_width, dialog_height)
+
+    def _sd_fit_body(self):
+        """Small screens (1280×720 or 1366×768, above all at 125 %): a dialog is never taller than the window it
+        belongs to. Its title and its band of buttons stay in sight and only the content in between scrolls, as
+        a Windows 11 ContentDialog does. With room, nothing changes."""
+
+        scrolled = self.sd_body_scrolled
+
+        if scrolled is None or self.parent is None:
+            return
+
+        parent_height = self.parent.get_height()
+
+        if parent_height <= 0:
+            return
+
+        if self.sd_body_max_height is None:
+            self.sd_body_max_height = scrolled.get_max_content_height()
+
+        scrolled.set_max_content_height(-1)
+        container = self.widget.get_child()
+        width = self.widget.get_width() or self.default_width or -1
+        total_height = container.measure(Gtk.Orientation.VERTICAL, width)[1]
+        body_height = scrolled.measure(Gtk.Orientation.VERTICAL, width)[1]
+        titlebar = self.widget.get_titlebar()
+        titlebar_height = titlebar.measure(Gtk.Orientation.VERTICAL, -1)[1] if titlebar is not None else 0
+
+        # The same 30 px of air as _resize_dialog, and never so short that nothing can be read
+        limit = max(parent_height - 30 - titlebar_height - (total_height - body_height), 120)
+
+        if self.sd_body_max_height > 0:
+            limit = min(limit, self.sd_body_max_height)
+
+        scrolled.set_max_content_height(limit)
 
     def _focus_default_button(self):
 
@@ -314,10 +354,15 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=()):
 
     footer.append(action_area)
 
+    # On a short screen only the text scrolls: the title and the buttons stay in sight (Dialog._sd_fit_body)
+    scrolled = Gtk.ScrolledWindow(child=body, hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
+                                  vexpand=True)
+
     content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     content.append(title_label)
-    content.append(body)
+    content.append(scrolled)
     content.append(footer)
+    content.sd_body_scrolled = scrolled
     return content
 
 

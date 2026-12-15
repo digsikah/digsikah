@@ -96,7 +96,7 @@ class ImportDialog(Dialog):
         self.stack.add_named(self._create_source_page(), "source")
         self.items_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.stack.add_named(Gtk.ScrolledWindow(child=self.items_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                                min_content_height=420), "items")
+                                                min_content_height=200), "items")
         self.done_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.stack.add_named(self.done_box, "done")
         content.append(self.stack)
