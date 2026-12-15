@@ -333,8 +333,9 @@ class PersonProfileView:
 
         if uses_souldigger:
             row = Gtk.Box(spacing=8)
+            add_css_class(row, "sd-t2")  # D-675: a fact, grey as the line above (as in your own profile)
             row.append(Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START))
-            row.append(_label(_("Uses Souldigger"), wrap=True))
+            row.append(_label(_("Uses Souldigger"), css_classes=("sd-t2",), wrap=True))
             left.append(row)
 
         left.append(self._build_buttons(username))
@@ -412,7 +413,21 @@ class PersonProfileView:
             follow_button = Gtk.Button(child=icon_and_label("sd-person-add-symbolic", _("Follow")))
             follow_button.connect("clicked", self.on_follow, username)
 
-        grid.attach(follow_button, 1, 0, 1, 1)
+        # D-677: the bell beside «Following», to get an alert when they come online, go away or go offline
+        from pynicotine.gtkgui.sdusers import is_alerting  # pylint: disable=import-outside-toplevel
+
+        follow_button.set_hexpand(True)
+        alerting = is_alerting(username)
+        bell_button = Gtk.ToggleButton(icon_name="sd-activity-symbolic", active=alerting,
+                                       tooltip_text=(_("Stop alerting me when they come online") if alerting
+                                                     else _("Alert me when they come online")))
+        bell_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Alert me when they come online")])
+        bell_button.connect("toggled", self.on_bell_toggled, username)
+
+        follow_box = Gtk.Box(spacing=8)
+        follow_box.append(follow_button)
+        follow_box.append(bell_button)
+        grid.attach(follow_box, 1, 0, 1, 1)
 
         message_button = Gtk.Button(
             child=users_view._icon_and_label("sd-chat-symbolic", _("Message")))  # pylint: disable=protected-access
@@ -715,6 +730,12 @@ class PersonProfileView:
 
         from pynicotine.gtkgui.sdusers import unfollow  # pylint: disable=import-outside-toplevel
         unfollow(username)
+        self.users_view.queue_refresh()
+
+    def on_bell_toggled(self, button, username):
+
+        from pynicotine.gtkgui.sdusers import set_alert  # pylint: disable=import-outside-toplevel
+        set_alert(username, button.get_active())
         self.users_view.queue_refresh()
 
     def on_star_clicked(self, button, username, number):

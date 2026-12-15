@@ -492,6 +492,7 @@ columnview > header > button:not(:first-child) {
     background-position: 0 center;
     background-repeat: no-repeat;
 }
+columnview > header > button.sd-no-line { background-image: none; }
 columnview > header > button:hover { background-color: var(--sd-hover); }
 columnview > header > button:hover label { color: var(--sd-t0); }
 /* On the line between two titles only the ↔ cursor says something: the title doesn't light up as a button
@@ -502,6 +503,8 @@ columnview > header.sd-on-resize-line > button:hover label { color: inherit; }
 /* Files de 24 px (D-200) */
 columnview > listview > row { min-height: 24px; padding: 0; border-radius: 0; color: var(--sd-t0); border-top: 1px solid var(--sd-l1); }
 columnview > listview > row > cell { padding: 0 8px; }
+/* Figures on the right (Size) leave 12 px more before the next column, and so does their title (15-12) */
+columnview label.sd-number-cell, columnview > header > button .sd-number-title { margin-right: 12px; }
 columnview > listview > row:hover    { background-color: var(--sd-hover); }
 columnview > listview > row:active   { background-color: var(--sd-press); }
 columnview > listview > row:disabled { color: var(--sd-td); }
@@ -1712,7 +1715,8 @@ label.sd-profile-card-title { font-weight: 600; color: var(--sd-t00); }
 label.sd-profile-value { font-weight: 600; color: var(--sd-t00); }
 .sd-profile-tile { padding: 16px; }  /* D-624: the 16 px of every card (D-524), also on top */
 label.sd-profile-tile-value { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
-label.sd-profile-tile-value.sd-profile-red { color: var(--sd-red); }
+/* D-675: «Following · 2 people» lined up with the other values (the link's 2 px) and as bold */
+button.sd-link.sd-profile-value-link { margin-left: -2px; font-weight: 600; }
 .sd-profile-picture { border-radius: 4px; }
 .sd-status-dot.sd-status-away { background-color: var(--sd-away); }
 .sd-status-dot.sd-status-offline { background-color: var(--sd-t3); }
@@ -1895,7 +1899,8 @@ label.sd-person-title { font-size: var(--sd-fs-title); font-weight: 600; color: 
 /* D-509: el títol del tauler i el primer pas de la ruta, a ras de les targetes de sota (sense ← al davant) */
 label.sd-person-title.sd-own-profile-title { margin-left: 0; }
 button.sd-person-crumb.sd-own-profile-crumb-first { margin-left: -8px; }
-flowbox.sd-dashboard-halves > flowboxchild { padding: 0; }
+flowbox.sd-dashboard-halves > flowboxchild { padding: 0; background: none; }  /* D-675: «inherit» painted the card twice (a lighter band) */
+flowbox.sd-dashboard-halves > flowboxchild:hover, flowbox.sd-dashboard-halves > flowboxchild:focus { background: none; }
 
 /* D-373: a la Cerca, les pestanyes de les cerques obertes són la primera fila: 12 px sota la barra de dalt
    (com la primera fila de totes les seccions) i 12 px sobre la targeta */

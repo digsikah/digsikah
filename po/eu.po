@@ -17329,3 +17329,10 @@ msgstr "emaitzarik ez"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Save as wish: we'll keep searching for it"
 msgstr "Gorde nahi gisa: bilatzen jarraituko dugu"
+#: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
+msgid "Alert me when they come online"
+msgstr "Abisatu iezadazu konektatzen denean"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Stop alerting me when they come online"
+msgstr "Ez abisatu gehiago konektatzen denean"

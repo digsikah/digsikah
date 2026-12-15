@@ -19212,3 +19212,10 @@ msgstr "ningún resultado"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Save as wish: we'll keep searching for it"
 msgstr "Guárdalo como deseo: lo seguiremos buscando"
+#: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
+msgid "Alert me when they come online"
+msgstr "Avísame cuando se conecte"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Stop alerting me when they come online"
+msgstr "Deja de avisarme cuando se conecte"

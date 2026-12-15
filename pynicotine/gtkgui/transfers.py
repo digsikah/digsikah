@@ -629,7 +629,7 @@ class Transfers:
         hidden = {"default_visible": False}
         return {
             "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0},
-            "size": {"position": 1, "width": 90},
+            "size": {"position": 1, "width": 100},
             "quality": {"position": 2, "use_markup": True, "text_callback": self.get_quality_markup},
             "status": {"position": 3, "width": 170, "use_markup": True, "text_callback": self.get_status_markup,
                        **({"tooltip_callback": self._get_sd_status_tooltip} if self.type == "download" else {})},
