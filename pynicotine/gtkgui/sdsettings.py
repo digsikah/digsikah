@@ -1196,8 +1196,14 @@ class SouldiggerSettings:
         card = None
         last_card = None
         advanced_box = None
+        group_cards = []
 
         for row in rows:
+            if row is ADVANCED or row.kind == "group":
+                # D-683: the controls of a group end on the same column, with or without a ˅ or ›
+                self._align_trailing(group_cards)
+                group_cards = []
+
             if row is ADVANCED:
                 advanced_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=24)
                 separator = Gtk.Separator(margin_bottom=12)
@@ -1263,9 +1269,12 @@ class SouldiggerSettings:
             card.append(row_widget)
             self.all_rows.append((section_id, row))
             last_card = card
+            group_cards.append(card)
 
             # Each option in its own card, the advanced ones too, as in Windows 11 Settings (D-338)
             card = None
+
+        self._align_trailing(group_cards)
 
         if section_id not in {"about", "privacy"}:
             restore = Gtk.Button(label=_("Restore this section"), halign=Gtk.Align.START, margin_top=24)
@@ -1279,6 +1288,30 @@ class SouldiggerSettings:
         return scrolled
 
     @staticmethod
+    def _align_trailing(cards):
+        """D-683: in a group where a card ends with ˅ (SettingsExpander) or › (a link), the other cards keep
+        that slot empty, so every switch and button of the group ends on the same column, as Víctor asked"""
+
+        def row_box(card):
+            child = card.get_first_child()
+            return child.get_child() if isinstance(child, Gtk.Button) and child.has_css_class(
+                "sd-settings-link") else child
+
+        boxes = [row_box(card) for card in cards]
+        boxes = [box for box in boxes if isinstance(box, Gtk.Box)]
+
+        def has_slot(box):
+            last = box.get_last_child()
+            return last is not None and last.has_css_class("sd-settings-trailing")
+
+        if not any(has_slot(box) for box in boxes):
+            return
+
+        for box in boxes:
+            if not has_slot(box):
+                box.append(Gtk.Box(css_classes=["sd-settings-trailing"], can_target=False))
+
+    @staticmethod
     def _add_expander(card):
         """The ˅ at the end of an option's card that shows the options that depend on it (SettingsExpander)."""
 
@@ -1287,6 +1320,7 @@ class SouldiggerSettings:
         add_css_class(button, "flat")
         add_css_class(button, "sd-icon-button")
         add_css_class(button, "sd-settings-expander")
+        add_css_class(button, "sd-settings-trailing")
         button.update_property([Gtk.AccessibleProperty.LABEL], [_("More options")])
 
         def on_toggled(button):
@@ -1452,6 +1486,7 @@ class SouldiggerSettings:
             icon = Gtk.Image(icon_name="sd-chevron-right-symbolic" if row.link == "page" else "external-link-symbolic",
                              valign=Gtk.Align.CENTER)
             add_css_class(icon, "sd-t2")
+            add_css_class(icon, "sd-settings-trailing")  # D-683: the column of the ˅
             box.append(icon)
             link_button = Gtk.Button(child=box, tooltip_text=row.button if row.link == "web" else None)
             add_css_class(link_button, "sd-settings-link")

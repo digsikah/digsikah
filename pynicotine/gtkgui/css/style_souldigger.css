@@ -1757,6 +1757,8 @@ button.sd-settings-link { padding: 0; margin: 0; border: none; box-shadow: none;
 button.sd-settings-link:hover { background-color: var(--sd-hover); }
 button.sd-settings-link:active { background-color: var(--sd-ctl-press); }
 button.sd-settings-link image { -gtk-icon-size: 16px; }
+/* D-683: the ˅ of an expander, the › of a link and the empty slot of the other cards of the group are one column */
+.sd-settings-trailing { min-width: 32px; }
 .sd-settings-nav > entry, .sd-settings-nav > searchentry { min-height: 32px;  /* D-626: as every field (D-200) */ border-radius: 4px; }
 list.sd-settings-sidebar > row { min-height: 36px; }  /* D-626: as every list of one line (was 38) */
 list.sd-settings-sidebar > row image { -gtk-icon-size: 18px; }
