@@ -30,7 +30,7 @@ AUDIO_EXTENSIONS = {".flac", ".mp3", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".
                     ".ape", ".wv", ".alac"}
 SEARCH_URL = "https://musicbrainz.org/ws/2/release/?query=%s&fmt=json&limit=5"
 COVER_URL = "https://coverartarchive.org/release/%s/front-500"
-USER_AGENT = f"Digsikah/{__version__} ( https://github.com/kenjii91/nicotine-plus )"
+USER_AGENT = f"Digsikah/{__version__} ( https://github.com/kenjii91/digsikah )"
 MIN_SCORE = 90
 REQUEST_INTERVAL = 1.1
 TIMEOUT = 15

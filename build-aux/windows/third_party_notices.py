@@ -143,7 +143,7 @@ def get_source_url(environ=None, run_git=None):
 
     server = environ.get("GITHUB_SERVER_URL") or "https://github.com"
     # The same repository as __website_url__ in pynicotine/__init__.py
-    repository = environ.get("GITHUB_REPOSITORY") or "kenjii91/nicotine-plus"
+    repository = environ.get("GITHUB_REPOSITORY") or "kenjii91/digsikah"
     return f"{server}/{repository}/tree/{commit}"
 
 

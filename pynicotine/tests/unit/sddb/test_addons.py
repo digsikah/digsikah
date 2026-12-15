@@ -66,7 +66,7 @@ class AddonsTest(TestCase):
     def test_download_url_is_the_release_of_the_same_version(self):
 
         url = sdaddons.ADDONS["flac_detective"].get_download_url("0.2.0")
-        self.assertEqual(url, "https://github.com/kenjii91/nicotine-plus/releases/download/v0.2.0/"
+        self.assertEqual(url, "https://github.com/kenjii91/digsikah/releases/download/v0.2.0/"
                               "Digsikah-FLAC-Detective-0.2.0-x86_64.zip")
 
     def test_build_script_makes_the_file_the_program_downloads(self):
