@@ -1030,7 +1030,9 @@ class SouldiggerSettings:
         ]
 
         for kind, title, subtitle, is_advanced in (
-            ("request", _("Access requests"), _("When someone asks you for access to locked files"), False),
+            ("request", _("Access requests"),
+             # D-710: also when someone opens something you asked for
+             _("When someone asks you for access to locked files, or unlocks something you asked for"), False),
             ("wish", _("Wishes found"), _("When something from your wishlist shows up"), False),
             ("pm", _("Private messages"), _("When someone writes to you"), False),
             ("room", _("Mentions in rooms"),

@@ -20,6 +20,8 @@ from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.sddb import DAY
 from pynicotine.sddb import PathMode
+from pynicotine.shares import LOCKED_FOLDER_SUFFIX
+from pynicotine.transfers import TransferStatus
 
 # D-222. In English, since people of any client receive them.
 REQUEST_RECEIVED_MESSAGE = ("Hey! The files you tried to download are locked. I've received your access "
@@ -51,12 +53,18 @@ class GrantDuration:
 
 
 class AccessRequests:
-    __slots__ = ("_last_message_times",)
+    __slots__ = ("_last_message_times", "_locked_downloads")
+
+    # D-710: after this, a request you sent with no answer says «No answer · you can try again»
+    SENT_NO_ANSWER_DAYS = 7
 
     def __init__(self):
 
         self._last_message_times: dict[str, float] = {}
+        self._locked_downloads: set[tuple[str, str]] = set()
         events.connect("locked-file-requested", self._locked_file_requested)
+        events.connect("download-not-shared", self._download_not_shared)
+        events.connect("message-user", self._message_user)
 
     @staticmethod
     def _get_database():
@@ -186,6 +194,118 @@ class AccessRequests:
                 core.privatechat.send_automatic_message(username, message.replace("%item%", item))
 
         events.emit("access-request-removed", request_id)
+
+    # Requests you send (D-710) #
+
+    def mark_locked_download(self, username: str, virtual_path: str) -> None:
+        """The screens that know a file is locked (search results, Discover) say so before downloading it."""
+        self._locked_downloads.add((username, virtual_path))
+
+    @staticmethod
+    def _is_browsed_locked(username: str, virtual_path: str) -> bool:
+
+        browsed_user = core.userbrowse.users.get(username) if core.userbrowse is not None else None
+
+        if browsed_user is None:
+            return False
+
+        folder_path = virtual_path.rpartition("\\")[0]
+        return any(folder_path in (locked_folder, locked_folder.removesuffix(LOCKED_FOLDER_SUFFIX))
+                   for locked_folder in browsed_user.private_folders)
+
+    @staticmethod
+    def get_parts(virtual_path: str) -> list[str]:
+        """The folders and the file of a path you asked for, without the «[locked]» of Digsikah's lists."""
+        return [part.removesuffix(LOCKED_FOLDER_SUFFIX) for part in virtual_path.split("\\")[1:] if part]
+
+    def _download_not_shared(self, username: str, virtual_path: str) -> None:
+        """Downloading something locked is what asks for it (D-031). The answer of who shares it is the same
+        «File not shared» as for something they don't share, so it's a request only if we knew it was locked."""
+
+        key = (username, virtual_path)
+
+        if key not in self._locked_downloads and not self._is_browsed_locked(username, virtual_path):
+            return
+
+        self._locked_downloads.discard(key)
+        database = self._get_database()
+
+        if database is None:
+            return
+
+        folder_path = virtual_path.rpartition("\\")[0]
+
+        for request in database.get_sent_requests():
+            # One request per folder: the files of an album are asked for together
+            if (request["username"] == username and request["state"] == "pending"
+                    and request["path"].rpartition("\\")[0] == folder_path):
+                return
+
+        database.add_sent_request(username, virtual_path)
+        events.emit("sent-request-changed", username)
+
+    def _message_user(self, msg, queued_message: bool = False) -> None:  # pylint: disable=unused-argument
+        """«Hey! I've unlocked «…» for you» (D-562: an automatic message) says a request you sent was accepted.
+        Only what it names counts: the message can be changed, and a denial sends nothing."""
+
+        if msg.message_id is None or core.users is None or msg.username == core.users.login_username:
+            return
+
+        database = self._get_database()
+
+        if database is None:
+            return
+
+        text = msg.message.casefold()
+        # What goes between «», as «%item%» in the message of who unlocked it
+        quoted = {chunk.split("»")[0].strip() for chunk in text.split("«")[1:]}
+
+        for request in database.get_sent_requests():
+            if request["username"] != msg.username or request["state"] != "pending":
+                continue
+
+            parts = [part.casefold() for part in self.get_parts(request["path"])]
+
+            if quoted:
+                unlocked = any(part in quoted for part in parts)
+            else:
+                unlocked = any(len(part) >= 4 and part in text for part in parts)
+
+            if not unlocked:
+                continue
+
+            database.set_sent_request_state(request["id"], "granted")
+            folder_parts = self.get_parts(request["path"])[:-1]
+
+            if core.activity is not None:
+                core.activity.access_granted(msg.username, request["path"],
+                                             folder_parts[-1] if folder_parts else request["path"])
+
+            events.emit("sent-request-changed", msg.username)
+
+    def get_sent_requests(self, username: str) -> list:
+
+        database = self._get_database()
+
+        if database is None:
+            return []
+
+        return [request for request in database.get_sent_requests() if request["username"] == username]
+
+    @staticmethod
+    def retry_sent_request(username: str, virtual_path: str) -> int:
+        """«Download it now»: the downloads of that folder that didn't happen, again."""
+
+        folder_path = virtual_path.rpartition("\\")[0]
+        downloads = {
+            transfer: None for transfer in core.downloads.transfers.values()
+            if transfer.username == username and transfer.virtual_path.rpartition("\\")[0] == folder_path
+            and transfer.status != TransferStatus.FINISHED}
+
+        if downloads:
+            core.downloads.retry_downloads(downloads)
+
+        return len(downloads)
 
     def deny(self, request_id: int, reply: str | None = None) -> None:
         """Deny everything in the request. The person has to wait 7 days to ask

@@ -57,6 +57,7 @@ class ActivityBell:
     ICONS = {
         "request": "changes-prevent-symbolic",
         "locked_download": "changes-prevent-symbolic",
+        "access_granted": "sd-lock-open-symbolic",
         "wish": "starred-symbolic",
         "wish_done": "starred-symbolic",
         "done": "folder-download-symbolic",
@@ -395,6 +396,15 @@ class ActivityBell:
                 lambda username=data.get("user", ""): self.show_uploads_of(username)
             )
 
+        if kind == "access_granted":
+            # D-710: a request you sent, accepted
+            return (
+                _("%(user)s unlocked %(folder)s for you") % {
+                    "user": bold(data.get("user", "")), "folder": quoted(data.get("folder", ""))},
+                _("%s · download it now") % when,
+                lambda username=data.get("user", ""), path=data.get("path", ""): self.download_unlocked(username, path)
+            )
+
         if kind == "wish":
             num_users = data.get("users", 0)
             text = _("Wish found: %s") % bold(data.get("label") or data.get("query", ""))
@@ -472,6 +482,16 @@ class ActivityBell:
             )
 
         return None
+
+    def download_unlocked(self, username, virtual_path):
+        """The downloads that didn't happen, again, in Downloads; if they were cleared, their folders."""
+
+        if core.accessrequests is not None and core.accessrequests.retry_sent_request(username, virtual_path):
+            self.window.change_main_page(self.window.downloads_page)
+            return
+
+        if username:
+            self.window.userbrowse.sd_open_person(username, "folders")
 
     def show_person(self, username):
 

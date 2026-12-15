@@ -12,6 +12,7 @@ It takes the place of Nicotine+'s buddy list and profile pages. Following is the
 database's list (D-258), kept in step with Nicotine+'s buddy list, which still sends the connection
 alerts."""
 
+import time
 
 from gi.repository import Gdk
 from gi.repository import GLib
@@ -1356,6 +1357,13 @@ class UsersView:
         box.append(self._relationship_row("sd-key-symbolic", _("Access to locked files"), access_text,
                                           change_button))
 
+        # D-710: what you asked them for, and how it went. A denial isn't sent in Soulseek: after a week
+        # without an answer it says so, and that you can try again
+        sent_row = self._build_sent_requests_row(username)
+
+        if sent_row is not None:
+            box.append(sent_row)
+
         # Ban
         ban = database.get_ban(username) if database is not None else None
 
@@ -1388,6 +1396,46 @@ class UsersView:
 
         box.append(self._relationship_row("action-unavailable-symbolic", title, ban_text, ban_button))
         return box
+
+    def _build_sent_requests_row(self, username):
+
+        if core.accessrequests is None:
+            return None
+
+        requests = [request for request in core.accessrequests.get_sent_requests(username)
+                    if request["state"] in {"pending", "granted", "expired"}][:3]
+
+        if not requests:
+            return None
+
+        lines = []
+        granted_path = None
+        no_answer_after = time.time() - core.accessrequests.SENT_NO_ANSWER_DAYS * 24 * 60 * 60
+
+        for request in requests:
+            parts = core.accessrequests.get_parts(request["path"])
+            name = parts[-2] if len(parts) > 1 else (parts[-1] if parts else request["path"])
+
+            if request["state"] == "granted":
+                lines.append(_("“%s”: they unlocked it for you") % name)
+                granted_path = granted_path or request["path"]
+            elif request["state"] == "expired" or request["created_at"] <= no_answer_after:
+                lines.append(_("“%s”: no answer · you can try again") % name)
+            else:
+                lines.append(_("“%(item)s”: asked %(when)s") % {
+                    "item": name, "when": time_ago(request["created_at"]).lower()})
+
+        if granted_path is not None:
+            button = Gtk.Button(label=_("Download it now"), valign=Gtk.Align.CENTER)
+            with_icon(button, "sd-arrow-download-symbolic")  # D-521
+            button.connect("clicked", lambda *_args: self.window.sd_chrome.bell.download_unlocked(
+                username, granted_path))
+        else:
+            button = Gtk.Button(label=_("Their folders"), valign=Gtk.Align.CENTER)
+            with_icon(button, "sd-folder-symbolic")  # D-521
+            button.connect("clicked", lambda *_args: self.window.userbrowse.sd_open_person(username, "folders"))
+
+        return self._relationship_row("sd-lock-symbolic", _("Access you asked for"), "\n".join(lines), button)
 
     @staticmethod
     def _relationship_row(icon_name, title, text, button):

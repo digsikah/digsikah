@@ -1666,6 +1666,10 @@ class Downloads(Transfers):
 
             return
 
+        if reason == TransferRejectReason.FILE_NOT_SHARED:
+            # Digsikah (D-710): if it was locked, this was an access request
+            events.emit("download-not-shared", username, virtual_path)
+
         if (reason in {TransferRejectReason.TOO_MANY_FILES, TransferRejectReason.TOO_MANY_MEGABYTES}
                 or reason.startswith("User limit of")):
             # Make limited downloads appear as queued, and automatically resume them later
