@@ -136,6 +136,9 @@ class Window:
             if sdmica.is_supported():
                 sdmica.register(self)
 
+            from pynicotine.gtkgui.widgets import sdnativeframe  # pylint: disable=import-outside-toplevel
+            sdnativeframe.register(self)
+
     def _on_show_win32(self, *_args):
         self._raise_to_foreground()
 
