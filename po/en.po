@@ -15175,3 +15175,19 @@ msgstr ""
 #: pynicotine/gtkgui/sdchat.py
 msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
 msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "New room"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Give it a name:"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Private: only the people you add can enter"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick one from the list on the left, or create your own with “New room”."
+msgstr ""

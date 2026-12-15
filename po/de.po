@@ -20073,3 +20073,19 @@ msgstr "Lösen"
 #: pynicotine/gtkgui/sdchat.py
 msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
 msgstr "Wenn in einer Unterhaltung nur deine automatische Nachricht an jemanden steht, der nichts teilt, und keine Antwort kommt. Sie kommt zurück, wenn die Person dir schreibt"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "New room"
+msgstr "Neuer Raum"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Give it a name:"
+msgstr "Gib ihm einen Namen:"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Private: only the people you add can enter"
+msgstr "Privat: Nur die Personen, die du hinzufügst, können beitreten"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick one from the list on the left, or create your own with “New room”."
+msgstr "Wähle einen aus der Liste links oder erstelle deinen eigenen mit „Neuer Raum“."

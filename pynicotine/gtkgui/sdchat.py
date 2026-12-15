@@ -228,10 +228,10 @@ class ChatSidebar:
         new_room = Gtk.Button(visible=True)
         new_room_content = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, visible=True)
         new_room_content.append(Gtk.Image(icon_name="sd-add-symbolic", visible=True))
-        new_room_content.append(Gtk.Label(label=_("New private room"), visible=True))
+        new_room_content.append(Gtk.Label(label=_("New room"), visible=True))  # D-659
         new_room.set_child(new_room_content)
         add_css_class(new_room, "sd-chat-new-room")
-        new_room.connect("clicked", self.on_new_private_room)
+        new_room.connect("clicked", self.on_new_room)
         rooms_side.append(new_room)
         self.side_stack.add_named(rooms_side, "chatrooms")
 
@@ -711,7 +711,7 @@ class ChatSidebar:
                 subtitle.set_text(_("The rooms open now show up when you're connected."))
             subtitle.set_visible(True)
         else:
-            subtitle.set_text(_("Pick one from the list on the left, or create your own with “New private room”."))
+            subtitle.set_text(_("Pick one from the list on the left, or create your own with “New room”."))
             subtitle.set_visible(not public_rooms)
 
         def users_text(room_name):
@@ -1561,16 +1561,20 @@ class ChatSidebar:
 
         entry.set_text("")
 
-    def on_new_private_room(self, *_args):
+    def on_new_room(self, *_args):
+        """D-659: public or private, as SoulseekQt. A public room exists as soon as someone enters it, so
+        anyone can find it in the list; a private one, only the people you add."""
 
         from pynicotine.gtkgui.widgets.dialogs import EntryDialog
 
         EntryDialog(
             application=self.window.application,
-            title=_("New private room"),
-            message=_("Only the people you add can enter a private room. Give it a name:"),
+            title=_("New room"),
+            message=_("Give it a name:"),
+            option_label=_("Private: only the people you add can enter"),
+            option_value=False,
             action_button_label=_("_Create"),
-            callback=self.on_new_private_room_response
+            callback=self.on_new_room_response
         ).present()
 
     def on_new_message(self, *_args):
@@ -1594,12 +1598,13 @@ class ChatSidebar:
         if username:
             core.privatechat.show_user(username)
 
-    def on_new_private_room_response(self, dialog, *_args):
+    @staticmethod
+    def on_new_room_response(dialog, *_args):
 
         room_name = dialog.get_entry_value().strip()
 
         if room_name:
-            core.chatrooms.show_room(room_name, is_private=True)
+            core.chatrooms.show_room(room_name, is_private=bool(dialog.get_option_value()))
 
 
 def create_chat_header(name, username=None, on_name_clicked=None):

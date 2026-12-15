@@ -19007,3 +19007,19 @@ msgstr "Dejar de fijar"
 #: pynicotine/gtkgui/sdchat.py
 msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
 msgstr "Cuando en una conversación solo está tu mensaje automático a alguien que no comparte, y no contesta. Vuelve si te escribe"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "New room"
+msgstr "Nueva sala"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Give it a name:"
+msgstr "Ponle un nombre:"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Private: only the people you add can enter"
+msgstr "Privada: solo entran los que añadas"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick one from the list on the left, or create your own with “New room”."
+msgstr "Elige una de la lista de la izquierda, o crea la tuya con «Nueva sala»."

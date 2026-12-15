@@ -19652,3 +19652,19 @@ msgstr "Désépingler"
 #: pynicotine/gtkgui/sdchat.py
 msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
 msgstr "Quand une conversation ne contient que votre message automatique à quelqu'un qui ne partage rien, et qu'il ne répond pas. Elle revient s'il vous écrit"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "New room"
+msgstr "Nouveau salon"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Give it a name:"
+msgstr "Donnez-lui un nom :"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Private: only the people you add can enter"
+msgstr "Privé : seules les personnes que vous ajoutez peuvent entrer"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick one from the list on the left, or create your own with “New room”."
+msgstr "Choisissez-en un dans la liste de gauche, ou créez le vôtre avec « Nouveau salon »."

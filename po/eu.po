@@ -17124,3 +17124,19 @@ msgstr "Kendu aingura"
 #: pynicotine/gtkgui/sdchat.py
 msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
 msgstr "Elkarrizketa batean partekatzen ez duen norbaiti bidalitako zure mezu automatikoa bakarrik dagoenean, eta ez duenean erantzuten. Idazten badizu, itzultzen da"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "New room"
+msgstr "Gela berria"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Give it a name:"
+msgstr "Jarri izen bat:"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Private: only the people you add can enter"
+msgstr "Pribatua: gehitzen dituzunak bakarrik sar daitezke"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick one from the list on the left, or create your own with “New room”."
+msgstr "Aukeratu bat ezkerreko zerrendatik, edo sortu zurea «Gela berria» erabiliz."
