@@ -424,7 +424,7 @@ list.sd-nav { background: transparent; padding: 4px; }
 list.sd-nav > row {
     min-height: 36px;
     padding: 0 12px;
-    margin: 1px 0;
+    margin: 2px 0;  /* D-711 */
     border-radius: 4px;
     color: var(--sd-t0);
     background-color: transparent;
@@ -1332,7 +1332,7 @@ button.sd-activity-item:hover { background-color: var(--sd-hover); }
 
 /* Settings in 12 sections (D-126, B-Config) */
 list.sd-settings-sidebar { background-color: transparent; }
-list.sd-settings-sidebar > row { border-radius: 4px; margin: 1px 0; min-height: 36px; }  /* D-626 (was 38) */
+list.sd-settings-sidebar > row { border-radius: 4px; margin: 2px 0; min-height: 36px; }  /* D-626 (was 38); D-711 */
 list.sd-settings-sidebar > row:selected { background-color: var(--sd-sel); color: inherit; }
 /* D-552: the mark of the chosen row is a rounded pill (WinUI NavigationView), not a square bar */
 list.sd-settings-sidebar > row .sd-pill { min-width: 3px; min-height: 16px; border-radius: 2px; }
@@ -1447,7 +1447,7 @@ list.sd-chat-list { background-color: transparent; }
 list.sd-chat-list > row {
     min-height: 36px;
     padding: 0 12px 0 16px;
-    margin: 0 4px;
+    margin: 2px 4px;  /* D-711 */
     border-radius: 4px;
     font-size: var(--sd-fs-list);
     color: var(--sd-t0);
@@ -1523,7 +1523,7 @@ image.large-icons, .large-icons image { -gtk-icon-size: 32px; }
 .sd-status-dot { min-width: 8px; min-height: 8px; border-radius: 4px; background-color: var(--sd-ok); }
 .sd-myshares-paned > separator { background: transparent; min-width: 12px; }
 listview.sd-folder-tree { background: transparent; padding: 4px 8px; }  /* the pills keep 8 px from the edges of the card */
-listview.sd-folder-tree > row { min-height: 36px;  /* D-626 */ padding: 0 8px; border-radius: 4px; margin: 0; }
+listview.sd-folder-tree > row { min-height: 36px;  /* D-626 */ padding: 0 8px; border-radius: 4px; margin: 2px 0;  /* D-711 */ }
 listview.sd-folder-tree > row:selected {
     background-color: var(--sd-sel);
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent));
@@ -2901,3 +2901,10 @@ popover.sd-wishes-flyout list.sd-wish-ideas > row { border-radius: 4px; padding:
 }
 .sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish { padding: 0; min-width: 24px; min-height: 24px; border-radius: 12px; }
 .sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish image { color: var(--sd-accent); }
+
+/* D-711: rows drawn as pills (hover, selected) keep 4 px between them, as Windows 11's NavigationView and
+   TreeView (WinUI: NavigationViewItemButtonMargin and TreeViewItemPresenterMargin «4,2», 2 px above and
+   below each pill): a selected row and the hovered one beside it never look glued. The row stays 36 px (D-626) */
+list.sd-settings-sidebar > row, list.sd-nav > row, list.sd-chat-list > row, list.sd-users-list > row,
+list.sd-wishes-list > row, listview.sd-folder-tree > row, columnview.sd-browse-tree > listview > row,
+list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; margin-bottom: 2px; }
