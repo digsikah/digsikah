@@ -9129,6 +9129,14 @@ msgstr "Private Nachrichten"
 msgid "When someone writes to you"
 msgstr "Wenn dir jemand schreibt"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Someone downloads from you"
+msgstr "Jemand lädt von dir herunter"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When someone starts downloading your files. You can always see it in Uploads"
+msgstr "Wenn jemand beginnt, deine Dateien herunterzuladen. Du siehst es immer unter Uploads"
+
 #: pynicotine/gtkgui/sdsettings.py:898
 msgid "Finished albums"
 msgstr "Fertige Alben"

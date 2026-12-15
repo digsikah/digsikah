@@ -9018,6 +9018,14 @@ msgstr "Missatges privats"
 msgid "When someone writes to you"
 msgstr "Quan algú t'escriu"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Someone downloads from you"
+msgstr "Algú et comença a baixar"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When someone starts downloading your files. You can always see it in Uploads"
+msgstr "Quan algú comença a baixar els teus fitxers. Sempre ho pots veure a Pujades"
+
 #: pynicotine/gtkgui/sdsettings.py:898
 msgid "Finished albums"
 msgstr "Àlbums acabats"

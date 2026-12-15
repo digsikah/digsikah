@@ -386,7 +386,7 @@ class Uploads(Transfers):
         self._queue_positions.clear()
         self._queue_position_users.pop(username, None)
 
-        if show_notification and config.sections["notifications"]["notification_popup_queued_upload"]:
+        if show_notification and self._notifies_uploads():
             self._queue_notification_users[username].append(transfer)
 
         return True
@@ -756,9 +756,17 @@ class Uploads(Transfers):
 
         self._update_transfer(final_upload_candidate)
 
+    @staticmethod
+    def _notifies_uploads() -> bool:
+        """Souldigger (D-699): «Someone downloads from you» has its own switch, off by default. It was always
+        on, and for someone who shares a lot it was the most frequent notice, with nothing to do about it."""
+
+        from pynicotine.sdactivity import is_kind_enabled  # pylint: disable=import-outside-toplevel
+        return config.sections["notifications"]["notification_popup_queued_upload"] and is_kind_enabled("upload")
+
     def _show_queued_upload_notifications(self) -> None:
 
-        if not config.sections["notifications"]["notification_popup_queued_upload"]:
+        if not self._notifies_uploads():
             self._queue_notification_users.clear()
             return
 

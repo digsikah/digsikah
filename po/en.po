@@ -8409,6 +8409,14 @@ msgstr "Private rooms"
 msgid "When someone writes to you"
 msgstr ""
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Someone downloads from you"
+msgstr ""
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When someone starts downloading your files. You can always see it in Uploads"
+msgstr ""
+
 #: pynicotine/gtkgui/sdsettings.py:725
 #, fuzzy
 #| msgid "Finished / Cancelled"

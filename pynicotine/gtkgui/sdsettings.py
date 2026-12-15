@@ -471,6 +471,10 @@ def _set_notification_kind(kind, value):
         notifications["notification_popup_private_message"] = value
         notifications["notification_popup_private_mention"] = value
 
+    elif kind == "upload" and value:
+        # D-699: the old option of Nicotine+ has to let it through too
+        notifications["notification_popup_queued_upload"] = True
+
     elif kind == "done":
         # A song downloaded on its own too: before, it kept notifying with the switch off
         notifications["notification_popup_folder"] = value
@@ -1017,6 +1021,8 @@ class SouldiggerSettings:
             ("request", _("Access requests"), _("When someone asks you for access to locked files"), False),
             ("wish", _("Wishes found"), _("When something from your wishlist shows up"), False),
             ("pm", _("Private messages"), _("When someone writes to you"), False),
+            ("upload", _("Someone downloads from you"),
+             _("When someone starts downloading your files. You can always see it in Uploads"), False),
             ("done", _("Finished albums"), _("When an album finishes downloading"), True),
             ("version", _("New versions"),
              _("When there's a new version of Souldigger. It never installs on its own"), True),

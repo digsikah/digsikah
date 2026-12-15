@@ -9048,6 +9048,14 @@ msgstr "Mensajes privados"
 msgid "When someone writes to you"
 msgstr "Cuando alguien te escribe"
 
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Someone downloads from you"
+msgstr "Alguien empieza a descargarte"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When someone starts downloading your files. You can always see it in Uploads"
+msgstr "Cuando alguien empieza a descargar tus archivos. Siempre puedes verlo en Subidas"
+
 #: pynicotine/gtkgui/sdsettings.py:898
 msgid "Finished albums"
 msgstr "Álbumes terminados"
