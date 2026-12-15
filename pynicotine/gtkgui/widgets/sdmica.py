@@ -24,10 +24,12 @@ import os
 DWMWA_WINDOW_CORNER_PREFERENCE = 33
 DWMWA_BORDER_COLOR = 34
 DWMWA_COLOR_DEFAULT = 0xFFFFFFFF
+DWMWA_COLOR_NONE = 0xFFFFFFFE
 DWMWA_SYSTEMBACKDROP_TYPE = 38
 DWMSBT_NONE = 1
 DWMSBT_MAINWINDOW = 2   # Mica
 DWMWCP_DEFAULT = 0
+DWMWCP_DONOTROUND = 1
 DWMWCP_ROUND = 2
 
 CSS_CLASS = "sd-mica"
@@ -86,6 +88,7 @@ def register(window):
 
         if surface is not None:
             surface.connect("layout", lambda *_args: _update_clip(window))
+            surface.connect("notify::state", lambda *_args: _update_clip(window))
 
         # Seen on the PC (D-672): set only at «realize», Mica didn't show until the switch was turned off and on
         # again. Windows may not take it before the window is on screen, so it's set again once it's shown
@@ -142,7 +145,7 @@ def apply(window):
     if not hwnd:
         return
 
-    from ctypes import byref, c_int, c_uint, c_void_p, sizeof, windll  # pylint: disable=import-outside-toplevel
+    from ctypes import byref, c_int, c_void_p, sizeof, windll  # pylint: disable=import-outside-toplevel
     from ctypes import Structure  # pylint: disable=import-outside-toplevel
 
     class MARGINS(Structure):  # pylint: disable=too-few-public-methods
@@ -160,14 +163,6 @@ def apply(window):
     extent = -1 if active else 0
     dwmapi.DwmExtendFrameIntoClientArea(c_void_p(hwnd), byref(MARGINS(extent, extent, extent, extent)))
 
-    corners = c_int(DWMWCP_ROUND if active else DWMWCP_DEFAULT)
-    dwmapi.DwmSetWindowAttribute(c_void_p(hwnd), DWMWA_WINDOW_CORNER_PREFERENCE, byref(corners), sizeof(corners))
-
-    # With the frame spread over the window, Windows' 1 px edge lets the desktop through (seen on the PC:
-    # a line that didn't look straight at the left and top). An edge of our own colour (--sd-l2) closes it
-    border = c_uint(_border_colour() if active else DWMWA_COLOR_DEFAULT)
-    dwmapi.DwmSetWindowAttribute(c_void_p(hwnd), DWMWA_BORDER_COLOR, byref(border), sizeof(border))
-
     if active:
         window.widget.add_css_class(CSS_CLASS)
     else:
@@ -179,6 +174,56 @@ def apply(window):
     _update_clip(window)
 
 
+def _is_docked(window):
+    """Maximized, full screen or snapped to a side: Windows 11 draws these with square corners and no edge."""
+
+    widget = window.widget
+
+    if widget.is_maximized() or widget.is_fullscreen():
+        return True
+
+    surface = window.get_surface()
+
+    try:
+        from gi.repository import Gdk  # pylint: disable=import-outside-toplevel,no-name-in-module
+        tiled = (Gdk.ToplevelState.TILED | Gdk.ToplevelState.TOP_TILED | Gdk.ToplevelState.BOTTOM_TILED
+                 | Gdk.ToplevelState.LEFT_TILED | Gdk.ToplevelState.RIGHT_TILED)
+        return bool(surface is not None and surface.get_state() & tiled)
+    except (AttributeError, TypeError, ImportError):
+        return False
+
+
+def _update_edges(window):
+    """Corners and the 1 px edge, as Windows 11 does: round with an edge when the window floats; square and
+    without an edge when it's maximized or snapped (seen on the PC, D-672: the maximized window had round
+    corners, because we asked Windows for them and GTK maximizes the window itself)."""
+
+    hwnd = _get_hwnd(window)
+
+    if not hwnd:
+        return
+
+    from ctypes import byref, c_int, c_uint, c_void_p, sizeof, windll  # pylint: disable=import-outside-toplevel
+
+    dwmapi = windll.dwmapi
+    active = window.widget.has_css_class(CSS_CLASS)
+    docked = _is_docked(window)
+
+    if not active:
+        corners, border = DWMWCP_DEFAULT, DWMWA_COLOR_DEFAULT
+    elif docked:
+        corners, border = DWMWCP_DONOTROUND, DWMWA_COLOR_NONE
+    else:
+        # With the frame spread over the window, Windows' 1 px edge lets the desktop through (seen on the PC:
+        # a line that didn't look straight at the left and top). An edge of our own colour (--sd-l2) closes it
+        corners, border = DWMWCP_ROUND, _border_colour()
+
+    value = c_int(corners)
+    dwmapi.DwmSetWindowAttribute(c_void_p(hwnd), DWMWA_WINDOW_CORNER_PREFERENCE, byref(value), sizeof(value))
+    colour = c_uint(border)
+    dwmapi.DwmSetWindowAttribute(c_void_p(hwnd), DWMWA_BORDER_COLOR, byref(colour), sizeof(colour))
+
+
 def _update_clip(window):
 
     hwnd = _get_hwnd(window)
@@ -187,6 +232,8 @@ def _update_clip(window):
         return
 
     from ctypes import c_void_p, windll  # pylint: disable=import-outside-toplevel
+
+    _update_edges(window)
 
     user32 = windll.user32
     widget = window.widget

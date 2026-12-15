@@ -440,6 +440,66 @@ def add_header_line(box, after_widget, min_space=0):
     return line
 
 
+
+def tooltip_above(widget):
+    """15-12 (Víctor): the tooltip of a button in a bar over a list shows ABOVE it, so it doesn't cover the
+    column titles. GTK always puts its own tooltip below, so this is a small popover without arrow that
+    takes the widget's tooltip text (and follows it when it changes), with the usual half second of wait."""
+
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    label = Gtk.Label()
+    # can_target must stay on: a popover that can't be targeted is never mapped
+    popover = Gtk.Popover(child=label, position=Gtk.PositionType.TOP, has_arrow=False, autohide=False,
+                          can_focus=False)
+    popover.add_css_class("sd-tooltip-above")
+    popover.set_parent(widget)
+    state = {"timer": None, "text": None}
+
+    def take_text(*_args):
+        text = widget.get_tooltip_text()
+
+        if text:
+            state["text"] = text
+            label.set_label(text)
+            widget.set_has_tooltip(False)
+
+    def stop_timer():
+        if state["timer"] is not None:
+            GLib.source_remove(state["timer"])
+            state["timer"] = None
+
+    def show():
+        state["timer"] = None
+
+        if state["text"] and widget.get_mapped() and widget.is_sensitive():
+            popover.popup()
+
+        return False
+
+    def on_enter(*_args):
+        stop_timer()
+        state["timer"] = GLib.timeout_add(500, show)
+
+    def on_leave(*_args):
+        stop_timer()
+        popover.popdown()
+
+    motion = Gtk.EventControllerMotion()
+    motion.connect("enter", on_enter)
+    motion.connect("leave", on_leave)
+    widget.add_controller(motion)
+
+    click = Gtk.GestureClick()
+    click.connect("pressed", on_leave)
+    widget.add_controller(click)
+
+    widget.connect("notify::tooltip-text", take_text)
+    widget.connect("unmap", on_leave)
+    take_text()
+    return popover
+
 class ContextualCommands:
     """D-553 (3): a contextual command bar, as Windows 11's (File Explorer, Photos). The commands that act on
     what you select only show while something is selected; with nothing selected, the bar only says what
