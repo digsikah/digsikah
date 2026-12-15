@@ -2518,7 +2518,8 @@ box.sd-search-home image.sd-search-home-star {
 .sd-chat-sidebar .sd-chat-search-row { margin-top: 12px; }
 .sd-chat-title-row button.sd-chat-new-message { margin: 0; }
 label.sd-chat-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
-label.sd-chat-summary { font-size: var(--sd-fs-small); color: var(--sd-t2); }
+/* D-663: the title of the left box, as «In the room · 149» on the right (Box title, as sd-box-title) */
+label.sd-chat-summary { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 .sd-chat-filters { margin: 0 12px 8px 12px; }
 label.sd-chat-group { margin: 12px 16px 4px 16px; font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t2); }
 list.sd-inbox-list > row { min-height: 60px; padding: 8px 12px; }
@@ -2544,7 +2545,9 @@ list.sd-chat-list label.sd-chat-tag {
 
 /* Les sales on ets, en pestanyes a dalt de la conversa (la × surt de la sala) */
 .sd-room-tabs {
-    padding: 8px 12px 0 12px;
+    /* D-663: one row of 49 px, as the header of a conversation; the tabs sit on its line */
+    min-height: 49px;
+    padding: 0 12px;
     background-color: color-mix(in srgb, var(--sd-t00) 3%, transparent);
     box-shadow: inset 0 -1px var(--sd-l1);
 }
@@ -2556,6 +2559,16 @@ list.sd-chat-list label.sd-chat-tag {
     font-size: var(--sd-fs-list);
 }
 .sd-room-tab image { color: var(--sd-t2); }
+/* D-663: a short divider between tabs, as the TabView of Windows 11 (Terminal, Explorer, Edge); not beside
+   the tab that is chosen or under the pointer */
+.sd-room-tab + .sd-room-tab {
+    background-image: linear-gradient(var(--sd-l2), var(--sd-l2));
+    background-size: 1px 16px;
+    background-position: left center;
+    background-repeat: no-repeat;
+}
+.sd-room-tab.sd-current, .sd-room-tab.sd-current + .sd-room-tab,
+.sd-room-tab:hover, .sd-room-tab:hover + .sd-room-tab { background-image: none; }
 .sd-room-tab:hover { background-color: var(--sd-hover); }
 .sd-room-tab.sd-current {
     background-color: var(--sd-card);
@@ -2568,7 +2581,8 @@ button.sd-room-tab-close { min-width: 22px; min-height: 22px; padding: 0; border
 button.sd-room-tab-close image { -gtk-icon-size: 12px; }
 .sd-room-tab.sd-current button.sd-room-tab-close { background-color: color-mix(in srgb, var(--sd-t00) 6%, transparent); }
 button.sd-room-tab-close:hover { background-color: var(--sd-hover); }
-button.sd-room-tab-add { margin: 0 0 4px 4px; }
+button.sd-room-tab-add { margin: 0 0 0 4px; }
+label.sd-room-tabs-count { margin: 0 4px 0 12px; }
 
 .sd-room-people-filter { margin: 0 12px 8px 12px; }
 

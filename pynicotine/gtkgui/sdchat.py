@@ -1702,10 +1702,27 @@ class RoomTabs:
         add_css_class(self.widget, "sd-room-tabs")
 
         self.tabs_box = Gtk.Box(spacing=2, visible=True)
-        scrolled = Gtk.ScrolledWindow(child=self.tabs_box, hexpand=True, visible=True,
+        scrolled = Gtk.ScrolledWindow(child=self.tabs_box, hexpand=True, valign=Gtk.Align.END, visible=True,
                                       hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
                                       vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True)
         self.widget.append(scrolled)
+
+        # D-663: the tabs ARE the header of the room (one row, as the header of a conversation): the room's
+        # own row with its name again under the tabs is hidden, and its number of people and ··· come here
+        self.count_label = Gtk.Label(valign=Gtk.Align.CENTER, visible=True)
+        add_css_class(self.count_label, "sd-chat-header-info")
+        add_css_class(self.count_label, "sd-room-tabs-count")
+        self.widget.append(self.count_label)
+
+        self.more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
+                                          valign=Gtk.Align.CENTER, has_frame=False, visible=True)
+        add_css_class(self.more_button, "sd-chat-more")
+        self.more_button.set_create_popup_func(
+            lambda button: button.set_menu_model(create_room_menu(self._current_name)) if self._current_name
+            else None)
+        self.widget.append(self.more_button)
+        self._current_name = None
+        add_header_reference(self.widget)
 
         add_button = Gtk.Button(icon_name="sd-add-symbolic", tooltip_text=_("Join another room"),
                                 valign=Gtk.Align.CENTER, visible=True)
@@ -1737,9 +1754,15 @@ class RoomTabs:
 
         current_page = None
 
-        for _kind, name, (_num_users, (is_muted, is_unread, is_mentioned)), page in rooms:
+        current_name = None
+        current_users = 0
+
+        for _kind, name, (num_users, (is_muted, is_unread, is_mentioned)), page in rooms:
             tab = self._tabs[name]
             is_current = (current == ("room", name))
+
+            if is_current:
+                current_name, current_users = name, num_users
 
             for css_class, enabled in (("sd-current", is_current), ("sd-unread", is_unread and not is_muted),
                                        ("sd-muted", is_muted)):
@@ -1752,6 +1775,21 @@ class RoomTabs:
 
             if is_current:
                 current_page = page
+
+        self._current_name = current_name
+        is_global = (current_name == core.chatrooms.GLOBAL_ROOM_NAME)
+        # The same text the room's own header had: «149 users», or why you aren't in it
+        count_label = getattr(current_page, "sd_header_count", None)
+        text = count_label.get_text() if count_label is not None and not is_global else ""
+
+        if not text and current_name and not is_global and current_users:
+            text = ngettext("%(num)s user", "%(num)s users", current_users) % {"num": humanize(current_users)}
+
+        if self.count_label.get_text() != text:
+            self.count_label.set_text(text)
+
+        self.count_label.set_visible(bool(text))
+        self.more_button.set_visible(current_name is not None)
 
         if current_page is not None:
             self.place(current_page)

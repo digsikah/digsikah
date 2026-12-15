@@ -1238,6 +1238,8 @@ class ChatRoom:
         is_global = (self.room_name == core.chatrooms.GLOBAL_ROOM_NAME)
         header, self.sd_header_count = create_chat_header(_("All public rooms") if is_global else self.room_name)
         self.chat_container.prepend(header)
+        # D-663: the tabs above are the header (name, people and ···); this row repeated the name under them
+        header.set_visible(False)
 
         # D-315: ··· with the same as the right click on the room in the left column
         more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER,
