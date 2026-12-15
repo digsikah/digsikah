@@ -154,9 +154,23 @@ class _Cell:
 
             if self.start_image is not None:
                 # Icon before the text that changes with the row, e.g. a folder among files (D-379)
-                start_icon_name = row.values[view.column_index[column_data["start_icon_column"]]]
+                start_icon_class = None
+
+                if column_data.get("start_icon_callback"):
+                    # (icon, CSS class) or (None, None), e.g. the error icon of a failed transfer (D-682)
+                    start_icon_name, start_icon_class = column_data["start_icon_callback"](view, row)
+                else:
+                    start_icon_name = row.values[view.column_index[column_data["start_icon_column"]]]
+
                 self.start_image.set_visible(bool(start_icon_name))
                 self.start_image.set_from_icon_name(start_icon_name or None)
+
+                for other_class in column_data.get("start_icon_classes", ()):
+                    if other_class != start_icon_class:
+                        self.start_image.remove_css_class(other_class)
+
+                if start_icon_class:
+                    self.start_image.add_css_class(start_icon_class)
 
             if self.end_image is not None:
                 # Small icon after the text, e.g. the lock of a locked folder
@@ -1013,6 +1027,7 @@ class ColumnTreeView:
             cell.label = cell.widget = label
 
             if (column_data.get("start_icon") or column_data.get("start_icon_column")
+                    or column_data.get("start_icon_callback")
                     or column_data.get("end_icon_column") or column_data.get("tag_callback")):
                 # «🗀 Name 🔒», as in the folder trees of the mockups
                 box = Gtk.Box(spacing=8)
@@ -1022,7 +1037,7 @@ class ColumnTreeView:
                     add_css_class(start_image, "sd-cell-start-icon")
                     box.append(start_image)
 
-                elif column_data.get("start_icon_column"):
+                elif column_data.get("start_icon_column") or column_data.get("start_icon_callback"):
                     cell.start_image = Gtk.Image(visible=False)
                     add_css_class(cell.start_image, "sd-cell-start-icon")
                     box.append(cell.start_image)
