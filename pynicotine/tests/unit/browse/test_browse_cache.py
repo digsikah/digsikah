@@ -74,7 +74,10 @@ class BrowseCacheTest(TestCase):
         # TEMP diagnostic for Windows
         import sys
         from pynicotine.logfacility import log
-        log.add_debug = lambda msg, args=None: print("PRUNE-DEBUG", msg % args if args else msg, file=sys.stderr)
+        from unittest.mock import patch
+        patcher = patch.object(type(log), "add_debug", lambda _s, msg, args=None: print("PRUNE-DEBUG", msg % args if args else msg, file=sys.stderr))
+        patcher.start()
+        self.addCleanup(patcher.stop)
         print("PRUNE-DEBUG", count_path, os.stat(count_path).st_mtime, time.time(), os.listdir(os.path.dirname(count_path)), file=sys.stderr)
         sdbrowsecache.prune()
         self.assertFalse(os.path.exists(count_path))
