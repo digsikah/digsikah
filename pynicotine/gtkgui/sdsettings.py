@@ -471,6 +471,10 @@ def _set_notification_kind(kind, value):
         notifications["notification_popup_private_message"] = value
         notifications["notification_popup_private_mention"] = value
 
+    elif kind == "room" and value:
+        # D-701: the old option of Nicotine+ has to let it through too
+        notifications["notification_popup_chatroom_mention"] = True
+
     elif kind == "upload" and value:
         # D-699: the old option of Nicotine+ has to let it through too
         notifications["notification_popup_queued_upload"] = True
@@ -1021,6 +1025,8 @@ class SouldiggerSettings:
             ("request", _("Access requests"), _("When someone asks you for access to locked files"), False),
             ("wish", _("Wishes found"), _("When something from your wishlist shows up"), False),
             ("pm", _("Private messages"), _("When someone writes to you"), False),
+            ("room", _("Mentions in rooms"),
+             _("When someone writes your name in a room, also in a muted one"), False),
             ("upload", _("Someone downloads from you"),
              _("When someone starts downloading your files. You can always see it in Uploads"), False),
             ("done", _("Finished albums"), _("When an album finishes downloading"), True),

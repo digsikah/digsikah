@@ -9039,6 +9039,14 @@ msgid "When someone writes to you"
 msgstr "Quando qualcuno ti scrive"
 
 #: pynicotine/gtkgui/sdsettings.py
+msgid "Mentions in rooms"
+msgstr "Menzioni nei canali"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When someone writes your name in a room, also in a muted one"
+msgstr "Quando qualcuno scrive il tuo nome in un canale, anche se silenziato"
+
+#: pynicotine/gtkgui/sdsettings.py
 msgid "Someone downloads from you"
 msgstr "Qualcuno scarica da te"
 

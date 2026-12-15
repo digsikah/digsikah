@@ -9019,6 +9019,14 @@ msgid "When someone writes to you"
 msgstr "Quan algú t'escriu"
 
 #: pynicotine/gtkgui/sdsettings.py
+msgid "Mentions in rooms"
+msgstr "Mencions a les sales"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When someone writes your name in a room, also in a muted one"
+msgstr "Quan algú escriu el teu nom en una sala, també si està silenciada"
+
+#: pynicotine/gtkgui/sdsettings.py
 msgid "Someone downloads from you"
 msgstr "Algú et comença a baixar"
 
