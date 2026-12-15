@@ -83,19 +83,19 @@ def get_saved_num_files(username):
 def prune():
     """Forgets the lists older than 30 days."""
 
-    folder_path_encoded = encode_path(get_folder())
+    folder_path = get_folder()
     oldest_time = time.time() - KEEP_DAYS * 86400
 
-    try:
-        for path_encoded in (folder_path_encoded, os.path.join(folder_path_encoded, b"counts")):
-            if not os.path.isdir(path_encoded):
-                continue
-
-            with os.scandir(path_encoded) as entries:
+    for path in (folder_path, os.path.join(folder_path, "counts")):
+        try:
+            with os.scandir(encode_path(path)) as entries:
                 for entry in entries:
-                    if entry.is_file() and entry.stat().st_mtime < oldest_time:
+                    # os.stat, not entry.stat(): on Windows the latter is the folder's copy of the date
+                    if entry.is_file() and os.stat(entry.path).st_mtime < oldest_time:
                         os.remove(entry.path)
 
-    except OSError as error:
-        if not isinstance(error, FileNotFoundError):
+        except FileNotFoundError:
+            continue
+
+        except OSError as error:
             log.add_debug("Cannot clean up saved lists of shared files: %s", (error,))
