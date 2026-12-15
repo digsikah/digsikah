@@ -551,6 +551,9 @@ class UserPopupMenu(PopupMenu):
         self.leading_items = leading_items
         self.tab_name = tab_name
         self.popup_menu_private_rooms = None
+        # D-693: in the chat, Profile and Folders open beside the conversation or the room, as a click does
+        # (D-530), instead of taking you to Users. Called with (username, "profile" or "folders")
+        self.sd_show_in_chat = None
 
         if tab_name != "private_rooms":
             self.popup_menu_private_rooms = UserPopupMenu(self.application, username=username, tab_name="private_rooms")
@@ -775,9 +778,19 @@ class UserPopupMenu(PopupMenu):
         core.users.request_ip_address(self.username, notify=True)
 
     def on_user_profile(self, *_args):
+
+        if self.sd_show_in_chat is not None:
+            self.sd_show_in_chat(self.username, "profile")
+            return
+
         core.userinfo.show_user(self.username)
 
     def on_browse_user(self, *_args):
+
+        if self.sd_show_in_chat is not None:
+            self.sd_show_in_chat(self.username, "folders")
+            return
+
         core.userbrowse.browse_user(self.username)
 
     def on_send_folder_selected(self, selected, username):

@@ -1384,6 +1384,16 @@ class ChatSidebar:
         close_button.set_visible(False)
         count_label.set_visible(count_label.sd_shown)
 
+    def _show_person_in_chat(self, username, mode):
+        """D-693: right-click › Profile or Folders on a conversation opens it, with that in the card beside it
+        (D-530), instead of taking you to Users. Without room for the card, sd_show_person goes to Users."""
+
+        core.privatechat.show_user(username)
+        page = self.window.privatechat.pages.get(username)
+
+        if page is not None:
+            GLib.idle_add(lambda: page.sd_show_person(mode) and False)
+
     def on_row_right_click(self, gesture, _num_press, x, y, row):
 
         gesture.set_state(Gtk.EventSequenceState.CLAIMED)
@@ -1399,6 +1409,7 @@ class ChatSidebar:
             if self.person_menu is None:
                 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu  # pylint: disable=import-outside-toplevel
                 self.person_menu = UserPopupMenu(self.window.application, tab_name="privatechat")
+                self.person_menu.sd_show_in_chat = self._show_person_in_chat
 
             self.person_menu.update_model()
             self.person_menu.set_user(name)
