@@ -19019,3 +19019,9 @@ msgstr "Un disc o una cançó que vols. Digsikah el busca tot sol i t'avisa quan
 #: souldigger D-692
 msgid "Resume downloads"
 msgstr "Reprèn les baixades"
+
+#: pynicotine/gtkgui/sddiscover.py:888
+msgid "%s artist in common"
+msgid_plural "%s artists in common"
+msgstr[0] "%s artista en comú"
+msgstr[1] "%s artistes en comú"

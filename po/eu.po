@@ -17459,3 +17459,9 @@ msgstr "Nahi duzun disko edo abesti bat. Digsikah-ek berak bilatzen du eta abisa
 #: souldigger D-692
 msgid "Resume downloads"
 msgstr "Jarraitu deskargekin"
+
+#: pynicotine/gtkgui/sddiscover.py:888
+msgid "%s artist in common"
+msgid_plural "%s artists in common"
+msgstr[0] "%s artista komunean"
+msgstr[1] "%s artista komunean"

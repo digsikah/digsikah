@@ -51,13 +51,15 @@ class GroupsList:
         add_css_class(self.list_box, "sd-access-list")
         add_css_class(self.list_box, "sd-groups-list")
 
-        empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=48, margin_bottom=48,
-                        margin_start=24, margin_end=24, halign=Gtk.Align.CENTER)
-        empty.append(Gtk.Label(label=_("You don't have any groups yet"), css_classes=["heading"]))
-        empty.append(Gtk.Label(
-            label=_("A group opens your locked items to several people at once. Create one here, or when you lock "
-                    "something for a group."), wrap=True, max_width_chars=60, justify=2,
-            css_classes=["dim-label"]))
+        # PC test of b858993: as the other empty pages of Access (People, Answers), with its icon and in the
+        # middle, not a bare title at the top (D-404: the common StateView)
+        from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
+        empty = StateView("sd-users-symbolic")
+        empty.show_empty(
+            _("You don't have any groups yet"),
+            _("A group opens your locked items to several people at once. Create one here, or when you lock "
+              "something for a group."))
+        empty = empty.widget
         self.list_box.set_placeholder(empty)
 
         self.widget = Gtk.ScrolledWindow(child=self.list_box, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)

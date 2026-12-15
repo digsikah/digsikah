@@ -883,7 +883,11 @@ class DiscoverPage:
             names = config.sections["souldigger"]["likes_names"]
 
             if comparison is not None and comparison["common_artists"]:
-                badge.set_text(_("%s in common") % humanize(len(comparison["common_artists"])))
+                # PC test of b858993: «21 in common» next to the «In common 17» tab (records) read as the same
+                # thing with two numbers; the badge counts artists, so it says so
+                num_common = len(comparison["common_artists"])
+                badge.set_text(ngettext("%s artist in common", "%s artists in common", num_common)
+                               % humanize(num_common))
                 reason = _("You both have %s") % ", ".join(comparison["common_artists"][:4])
 
             elif matches:

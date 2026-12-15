@@ -19842,3 +19842,9 @@ msgstr "Un disco o una canzone che vuoi. Digsikah lo cerca da solo e ti avvisa q
 #: souldigger D-692
 msgid "Resume downloads"
 msgstr "Riprendi i download"
+
+#: pynicotine/gtkgui/sddiscover.py:888
+msgid "%s artist in common"
+msgid_plural "%s artists in common"
+msgstr[0] "%s artista in comune"
+msgstr[1] "%s artisti in comune"

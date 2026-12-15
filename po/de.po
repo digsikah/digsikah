@@ -20408,3 +20408,9 @@ msgstr "Ein Album oder ein Lied, das du willst. Digsikah sucht es selbst und sag
 #: souldigger D-692
 msgid "Resume downloads"
 msgstr "Downloads fortsetzen"
+
+#: pynicotine/gtkgui/sddiscover.py:888
+msgid "%s artist in common"
+msgid_plural "%s artists in common"
+msgstr[0] "%s gemeinsamer Künstler"
+msgstr[1] "%s gemeinsame Künstler"
