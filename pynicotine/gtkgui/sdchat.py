@@ -1702,7 +1702,7 @@ class RoomTabs:
         add_css_class(self.widget, "sd-room-tabs")
 
         self.tabs_box = Gtk.Box(spacing=2, visible=True)
-        scrolled = Gtk.ScrolledWindow(child=self.tabs_box, hexpand=True, valign=Gtk.Align.END, visible=True,
+        scrolled = Gtk.ScrolledWindow(child=self.tabs_box, hexpand=True, valign=Gtk.Align.CENTER, visible=True,
                                       hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
                                       vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True)
         self.widget.append(scrolled)

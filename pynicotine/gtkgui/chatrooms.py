@@ -1392,6 +1392,15 @@ class ChatRoom:
         # Box title, as the room's name in the header beside it (repàs de jerarquia, 14-12)
         add_css_class(self.users_description_label, "sd-box-title")
 
+        users_header = self.users_description_label.get_parent()
+
+        while users_header.get_parent() is not None and users_header.get_parent() is not self.users_container:
+            users_header = users_header.get_parent()
+
+        add_css_class(users_header, "sd-box-header")
+        users_header.set_margin_top(0)
+        users_header.set_margin_bottom(0)
+
         if not self.is_global:
             self._sd_add_people_filter()
             self._sd_add_room_views()
