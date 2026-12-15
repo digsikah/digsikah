@@ -80,6 +80,7 @@ class ChatSidebar:
         for action_name, callback in (("leave-room", self.on_leave_room_action),
                                       ("close-chat", self.on_close_chat_action),
                                       ("toggle-pin", self.on_toggle_pin_action),
+                                      ("toggle-room-pin", self.on_toggle_room_pin_action),
                                       ("toggle-mute", self.on_toggle_mute_action)):
             action = Gio.SimpleAction(name=action_name, parameter_type=GLib.VariantType("s"))
             action.connect("activate", callback)
@@ -202,6 +203,13 @@ class ChatSidebar:
         add_css_class(self.directory_list, "sd-chat-list")
         self.directory_list.set_filter_func(self._directory_filter)
         self.directory_list.connect("row-activated", self.on_directory_row_activated)
+        # D-668: «Pinned» and «All rooms» over the two groups, when you pinned any
+        self.directory_list.set_header_func(self._directory_header)
+
+        for gesture in (Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY), Gtk.GestureLongPress(touch_only=True)):
+            gesture.connect("pressed", self.on_directory_row_menu)
+            self.directory_list.add_controller(gesture)
+
         lists.append(self.directory_list)
 
         # The line under the list: why it's empty, and while it's on its way, the progress ring beside it (D-596)
@@ -512,9 +520,18 @@ class ChatSidebar:
         while (row := list_box.get_first_child()) is not None:
             list_box.remove(row)
 
-        for num_users, room_name, is_private in self.server_rooms:
+        # D-668: the rooms you pinned on top, in the order you pinned them, also while the server doesn't list
+        # them (nobody in it, or not connected)
+        pinned_rooms = config.sections["souldigger"]["pinned_rooms"]
+        listed = {room_name: (num_users, is_private) for num_users, room_name, is_private in self.server_rooms}
+        pinned = [(listed.get(name, (None, name in core.chatrooms.private_rooms))[0], name,
+                   listed.get(name, (None, name in core.chatrooms.private_rooms))[1]) for name in pinned_rooms]
+        others = [item for item in self.server_rooms if item[1] not in pinned_rooms]
+
+        for num_users, room_name, is_private in pinned + others:
             row = Gtk.ListBoxRow(visible=True)
             row.sd_room = (room_name, is_private)
+            row.sd_group = ("pinned" if room_name in pinned_rooms else "other") if pinned_rooms else None
             row.sd_search = room_name.lower()
             box = Gtk.Box(spacing=8, visible=True)
             box.append(Gtk.Image(icon_name="sd-myshares-symbolic" if is_private else "sd-chat-symbolic",
@@ -524,14 +541,73 @@ class ChatSidebar:
                                           visible=room_name in self.window.chatrooms.pages)
             add_css_class(row.sd_joined_tag, "sd-chat-tag")
             box.append(row.sd_joined_tag)
-            count_label = Gtk.Label(label=humanize(num_users), visible=True,
-                                    tooltip_text=_("%s people") % humanize(num_users))
+
+            if room_name in pinned_rooms:
+                pin_icon = Gtk.Image(icon_name="sd-fl-pin-symbolic", tooltip_text=_("Pinned"), visible=True)
+                add_css_class(pin_icon, "sd-pin-icon")
+                box.append(pin_icon)
+
+            count_label = Gtk.Label(label=humanize(num_users) if num_users is not None else "",
+                                    visible=num_users is not None,
+                                    tooltip_text=_("%s people") % humanize(num_users or 0))
             add_css_class(count_label, "sd-chat-count")
             box.append(count_label)
             row.set_child(box)
             list_box.append(row)
 
         self._update_directory_state()
+
+    @staticmethod
+    def _directory_header(row, before):
+
+        group = getattr(row, "sd_group", None)
+
+        if group is None or group == getattr(before, "sd_group", None):
+            if row.get_header() is not None:
+                row.set_header(None)
+            return
+
+        header = Gtk.Label(label=_("Pinned") if group == "pinned" else _("All Rooms"), xalign=0, visible=True)
+        add_css_class(header, "sd-chat-group")
+        row.set_header(header)
+
+    def on_directory_row_menu(self, controller, _num_press, x, y):
+
+        row = self.directory_list.get_row_at_y(int(y))
+
+        if row is None or not hasattr(row, "sd_room"):
+            return
+
+        controller.set_state(Gtk.EventSequenceState.CLAIMED)
+        room_name = row.sd_room[0]
+        menu = Gio.Menu()
+        is_pinned = room_name in config.sections["souldigger"]["pinned_rooms"]
+        item = Gio.MenuItem.new(_("Unpin") if is_pinned else _("Pin to top"), None)
+        item.set_action_and_target_value("sdchat.toggle-room-pin", GLib.Variant("s", room_name))
+        menu.append_item(item)
+
+        popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=False, halign=Gtk.Align.START)
+        popover.set_parent(self.directory_list)
+        rectangle = Gdk.Rectangle()
+        rectangle.x, rectangle.y, rectangle.width, rectangle.height = int(x), int(y), 1, 1
+        popover.set_pointing_to(rectangle)
+        popover.connect("closed", self.on_row_menu_closed)
+        popover.popup()
+
+    def on_toggle_room_pin_action(self, _action, parameter):
+        """D-668: a pinned room stays on top of the list of rooms, and you're in it again when you open
+        Souldigger, even if you left it."""
+
+        room_name = parameter.get_string()
+        pinned_rooms = config.sections["souldigger"]["pinned_rooms"]
+
+        if room_name in pinned_rooms:
+            pinned_rooms.remove(room_name)
+        else:
+            pinned_rooms.append(room_name)
+
+        config.write_configuration()
+        self._fill_directory()
 
     def _directory_filter(self, row):
 
@@ -1677,8 +1753,14 @@ def create_room_menu(room_name):
         item.set_action_and_target_value("sdchat.toggle-mute", target)
         menu.append_item(item)
 
-        # D-321: a check box. The action is made again for the room of each menu
-        if _ACTIONS:
+        # D-668: pinned rooms are on top of the list of rooms and always joined at startup
+        is_pinned = room_name in config.sections["souldigger"]["pinned_rooms"]
+        item = Gio.MenuItem.new(_("Unpin") if is_pinned else _("Pin to top"), None)
+        item.set_action_and_target_value("sdchat.toggle-room-pin", target)
+        menu.append_item(item)
+
+        # D-321: a check box. The action is made again for the room of each menu (a pinned room always is)
+        if _ACTIONS and not is_pinned:
             action = Gio.SimpleAction.new_stateful(
                 "rejoin", None, GLib.Variant("b", room_name in config.sections["server"]["autojoin"]))
             action.connect("change-state", _on_rejoin_changed, room_name)
