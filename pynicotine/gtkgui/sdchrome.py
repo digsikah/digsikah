@@ -67,6 +67,7 @@ class SouldiggerChrome:
         self._updating = False
         self.me_menu = self.me_button = self.me_initial = self.me_dot = None  # your profile icon (D-358)
         self.me_header = self.me_header_initial = self.me_header_name = None  # the account card (D-494)
+        self.me_header_avatar = None  # D-727: grows as the menu opens
         self.me_picture = self.me_header_picture = None  # D-713: your picture, round
         self.me_header_dot = self.me_header_status = None
 
@@ -1051,6 +1052,9 @@ class SouldiggerChrome:
         # The avatar's tooltip goes away while its menu is open (PC test of c633575: it stayed, cut by the menu)
         me_popover.connect("show", lambda *_args: self.me_button.set_has_tooltip(False))
         me_popover.connect("closed", lambda *_args: self.me_button.set_has_tooltip(True))
+        # D-727: the picture seems to go from the button to the account card, without two pictures at once
+        me_popover.connect("show", self._on_me_menu_shown)
+        me_popover.connect("closed", self._on_me_menu_closed)
 
         # D-494: the account card on top of the menu, as in Windows 11's Start menu and PowerToys. D-511: your
         # initial with the status dot, as the avatar, your name and «Show your profile», which says what a click
@@ -1059,7 +1063,8 @@ class SouldiggerChrome:
         add_css_class(self.me_header, "flat")
         add_css_class(self.me_header, "sd-me-header")
         header_box = Gtk.Box(spacing=12)
-        initial_overlay = Gtk.Overlay(valign=Gtk.Align.CENTER)
+        initial_overlay = self.me_header_avatar = Gtk.Overlay(valign=Gtk.Align.CENTER)
+        add_css_class(initial_overlay, "sd-me-header-avatar")
         self.me_header_initial = Gtk.Label(xalign=0.5, valign=Gtk.Align.CENTER)
         add_css_class(self.me_header_initial, "sd-me-header-initial")
         initial_overlay.set_child(self.me_header_initial)
@@ -1099,6 +1104,8 @@ class SouldiggerChrome:
             # A screen with another scale (or 100 % → 125 %) needs the picture shrunk again to its new pixels
             frame.connect("notify::scale-factor", lambda *_args: self._update_me_pictures())
         overlay.add_overlay(self.me_picture)
+        add_css_class(self.me_initial, "sd-me-avatar")
+        add_css_class(self.me_picture, "sd-me-avatar")
 
         self.me_dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.END)
         add_css_class(self.me_dot, "sd-me-dot")
@@ -1112,6 +1119,25 @@ class SouldiggerChrome:
 
         self.update_me_button()
         return self.me_button
+
+    def _on_me_menu_shown(self, *_args):
+        """D-727: as the menu opens, the picture of the button fades and shrinks while the one of the account card
+        grows from the same corner (167 ms, as Windows 11's flyouts); the status dot stays and grows a little.
+        The CSS transitions do it; with the animations of Windows off, GTK changes it at once."""
+
+        add_css_class(self.me_button, "sd-me-open")
+        remove_css_class(self.me_header_avatar, "sd-shown")
+
+        # A frame later, so the card is drawn small first and its picture grows from there
+        GLib.timeout_add(16, self._show_me_header_avatar)
+
+    def _show_me_header_avatar(self):
+        add_css_class(self.me_header_avatar, "sd-shown")
+        return False
+
+    def _on_me_menu_closed(self, *_args):
+        remove_css_class(self.me_button, "sd-me-open")
+        remove_css_class(self.me_header_avatar, "sd-shown")
 
     @staticmethod
     def _round_picture(size):
