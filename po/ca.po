@@ -19588,3 +19588,35 @@ msgstr "Social: Usuaris i Xat, junts"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
 msgstr "Les teves converses, les sales i els usuaris que segueixes ara són en una sola secció, Social, amb una sola llista a l'esquerra. Els usuaris que obres queden a «Oberts», amb Perfil i Carpetes. El teu perfil, l'historial i les estadístiques s'obren des de la teva foto, a dalt a la dreta."
+
+#: pynicotine/gtkgui/search.py
+msgid "Search for an artist, an album or a song"
+msgstr "Cerca un artista, un disc o una cançó"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Search for a user or a file"
+msgstr "Cerca un usuari o un fitxer"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search for a room"
+msgstr "Cerca una sala"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "You can follow someone from a conversation, from search results or from their profile. Discover shows users with tastes like yours, and who downloads a lot from you."
+msgstr "Pots seguir algú des d'una conversa, des dels resultats de cerca o des del seu perfil. A Descobreix hi surten usuaris amb gustos com els teus i qui et baixa molt."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Open someone's profile from a search result, a conversation or the users you follow."
+msgstr "Obre el perfil d'algú des d'un resultat de cerca, una conversa o els usuaris que segueixes."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "You can follow someone from a conversation, from search results or from their profile."
+msgstr "Pots seguir algú des d'una conversa, des dels resultats de cerca o des del seu perfil."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Join one from “Rooms” on the left, or create one with “New room”."
+msgstr "Entra en una des de «Sales», a l'esquerra, o crea'n una amb «Nova sala»."
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Once a day, while they're online, we check their list, one person at a time, and show what's new in Social › Following"
+msgstr "Un cop al dia, mentre estan connectats, mirem la seva llista, d'un usuari en un, i et mostrem les novetats a Social › Seguint"

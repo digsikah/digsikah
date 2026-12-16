@@ -20977,3 +20977,35 @@ msgstr "Social: Benutzer und Chat zusammen"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
 msgstr "Deine Unterhaltungen, die Räume und die Benutzer, denen du folgst, sind jetzt in einem Bereich, Social, mit einer einzigen Liste links. Die Benutzer, die du öffnest, bleiben unter „Geöffnet“, mit Profil und Ordnern. Dein Profil, der Verlauf und die Statistiken öffnen sich über dein Bild oben rechts."
+
+#: pynicotine/gtkgui/search.py
+msgid "Search for an artist, an album or a song"
+msgstr "Nach Künstler, Album oder Lied suchen"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Search for a user or a file"
+msgstr "Nach Benutzer oder Datei suchen"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search for a room"
+msgstr "Nach einem Raum suchen"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "You can follow someone from a conversation, from search results or from their profile. Discover shows users with tastes like yours, and who downloads a lot from you."
+msgstr "Du kannst jemandem in einer Unterhaltung, in den Suchergebnissen oder im Profil folgen. Entdecken zeigt Benutzer mit ähnlichem Geschmack und wer viel von dir herunterlädt."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Open someone's profile from a search result, a conversation or the users you follow."
+msgstr "Öffne das Profil von jemandem aus einem Suchergebnis, einer Unterhaltung oder den Benutzern, denen du folgst."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "You can follow someone from a conversation, from search results or from their profile."
+msgstr "Du kannst jemandem in einer Unterhaltung, in den Suchergebnissen oder im Profil folgen."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Join one from “Rooms” on the left, or create one with “New room”."
+msgstr "Tritt einem über „Räume“ links bei oder erstelle einen mit „Neuer Raum“."
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Once a day, while they're online, we check their list, one person at a time, and show what's new in Social › Following"
+msgstr "Einmal am Tag, solange sie verbunden sind, sehen wir uns ihre Liste an, einen Benutzer nach dem anderen, und zeigen das Neue unter Social › Folge ich"

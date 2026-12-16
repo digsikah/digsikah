@@ -57,7 +57,7 @@ from pynicotine.utils import open_folder_path
 # D-734: the details pane hides by itself when the list beside it would be narrower than this (D-572)
 FILES_MIN_WIDTH = 480
 DETAILS_PANE_WIDTH = 360  # as the side pane of Users and the people of a room (D-633)
-ACCESS_LIST_WIDTH = 380  # D-744: the list of Access, as the Chat's (D-520)
+ACCESS_LIST_WIDTH = 360  # D-744: the list of Access, as Social's; D-751: 360, as every side list
 ACCESS_LIST_WIDTH_COMPACT = 280
 ACCESS_FIELD_WIDTH = 320  # the field to add someone or something, as wide as in Settings
 ACCESS_HOW_WIDTH = 520  # «How access works», a reading width (D-519)
@@ -2798,7 +2798,9 @@ class MyShares:
 
         head = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         head.append(_label(_("You don't have any groups yet") if view_id == "groups"
-                           else _("Nobody has access to your locked files"), css_classes=("sd-subtitle",), wrap=True))
+                           else _("Nobody has access to your locked files"),
+                           # D-751: the title of an empty state is the same everywhere (14), also Requests' beside it
+                           css_classes=("sd-empty-title",), wrap=True))
         head.append(_label(_("This is where you decide who can download what you've locked."),
                            css_classes=("sd-t2",), wrap=True))
         outer.append(head)
@@ -2913,7 +2915,7 @@ class MyShares:
 
         page = Gtk.Box(spacing=12, vexpand=True)
 
-        # The list, 380 px as the Chat's: what there is as its title, the chips that choose the view under it
+        # The list, 360 px as Social's (D-751): what there is as its title, the chips that choose the view under it
         self.access_sidebar = sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, hexpand=False)
         sidebar.set_size_request(ACCESS_LIST_WIDTH, -1)
         add_css_class(sidebar, "sd-card")
@@ -3032,15 +3034,16 @@ class MyShares:
         num_people = len(self.access_people)
         num_groups = len(self.access_groups)
 
+        # D-751: with nothing, the number too («0 groups»): the big empty state beside it says what to do, and
+        # the same sentence twice on one screen («No groups yet» here and there) is out
         if view_id == "people":
             text = ngettext("%(num)s user has access", "%(num)s users have access", num_people) % {
-                "num": humanize(num_people)} if num_people else _("Nobody has access yet")
+                "num": humanize(num_people)}
         elif view_id == "groups":
-            text = ngettext("%(num)s group", "%(num)s groups", num_groups) % {
-                "num": humanize(num_groups)} if num_groups else _("No groups yet")
+            text = ngettext("%(num)s group", "%(num)s groups", num_groups) % {"num": humanize(num_groups)}
         else:
             text = ngettext("%(num)s pending request", "%(num)s pending requests", self.num_pending_requests) % {
-                "num": humanize(self.num_pending_requests)} if self.num_pending_requests else _("No pending requests")
+                "num": humanize(self.num_pending_requests)}
 
         self.access_title.set_text(text)
 

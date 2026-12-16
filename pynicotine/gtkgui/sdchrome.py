@@ -1689,16 +1689,16 @@ class SouldiggerChrome:
                   "you'll see who, what and when here.")),
             "userinfo": (
                 "sd-users-symbolic", _("No profile is open"),
-                _("Open someone's profile from a search result, the chat or the people you follow.")),
+                _("Open someone's profile from a search result, a conversation or the users you follow.")),
             "private": (
                 "sd-chat-symbolic", _("No private conversations"),
                 _("Start one from a search result, someone's profile or the people you follow.")),
             "userlist": (
                 "sd-users-symbolic", _("You don't follow anyone yet"),
-                _("You can follow someone from the chat, from search results or from their profile.")),
+                _("You can follow someone from a conversation, from search results or from their profile.")),
             "chatrooms": (
                 "sd-chat-symbolic", _("You're not in any room"),
-                _("Join one from “All rooms” on the left, or create a private room."))
+                _("Join one from “Rooms” on the left, or create one with “New room”."))
         }
 
         for page_id, (icon_name, title, text) in empty_states.items():

@@ -1029,8 +1029,9 @@ class UsersView:
         elif self.view_id == "following":
             # W-Buides: nobody followed yet
             title = _("You don't follow anyone yet")
-            text = _("You can follow someone from the chat, from search results or from their profile. Discover "
-                     "shows users with tastes like yours, and who downloads a lot from you.")
+            # D-751: no «chat» since Social (D-748)
+            text = _("You can follow someone from a conversation, from search results or from their profile. "
+                     "Discover shows users with tastes like yours, and who downloads a lot from you.")
             button_label, callback = _("Discover"), self.show_discover
 
         else:
@@ -1319,9 +1320,17 @@ class UsersView:
     def _build_relationship(self, username, database):
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        add_css_class(box, "sd-stat-tile")
+        # D-751: a box as the others beside it («Between you two», «Artists…»), not a darker inset tile
+        add_css_class(box, "sd-card")
         add_css_class(box, "sd-relationship")
-        box.append(_label(_("Your relationship"), css_classes=("sd-profile-card-title", "sd-relationship-title")))
+        # D-751: a header as the other boxes of the profile (D-625, D-713): icon, title and the line under it
+        header = Gtk.Box(spacing=12)
+        add_css_class(header, "sd-dash-header")
+        icon = Gtk.Image(icon_name="sd-fl-people-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(icon, "sd-dash-icon")
+        header.append(icon)
+        header.append(_label(_("Your relationship"), css_classes=("sd-box-title", "sd-dash-title"), hexpand=True))
+        box.append(header)
 
         # Access to locked files
         access_text = _("They have no access to your locked files.")

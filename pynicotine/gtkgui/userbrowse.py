@@ -1294,6 +1294,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         # Left card
         self.search_entry.set_placeholder_text(_("Search in %s's list") % self.username)
         self.search_entry.set_hexpand(True)
+        # D-751: as the field over your own folders' tree: the tree sets its width (256, as Shared folders), not
+        # the 24 characters of Nicotine+'s field (it made this tree 334 px wide)
+        self.search_entry.set_width_chars(-1)
+        self.search_entry.set_max_width_chars(-1)
 
         for margin_function in (self.search_entry.set_margin_start, self.search_entry.set_margin_end,
                                 self.search_entry.set_margin_bottom):

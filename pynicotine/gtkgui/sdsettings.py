@@ -1050,7 +1050,7 @@ class SouldiggerSettings:
                 notifications.append(Row(
                     "switch", _("Check for new folders from people you follow"),
                     _("Once a day, while they're online, we check their list, one person at a time, and show what's "
-                      "new at the top of Users"), "souldigger", "follow_news"))
+                      "new in Social › Following"), "souldigger", "follow_news"))
                 notifications.append(ADVANCED)
 
             notifications.append(Row(
@@ -1188,7 +1188,8 @@ class SouldiggerSettings:
             ("downloads", _("Downloads"), "sd-config-downloads-symbolic", downloads),
             ("uploads", _("Uploads"), "sd-config-uploads-symbolic", uploads),
             ("search", _("Search"), "sd-config-search-symbolic", search),
-            ("chat", _("Chat"), "sd-config-chat-symbolic", chat),
+            # D-751: «Social», as the tab (D-748)
+            ("chat", _("Social"), "sd-config-chat-symbolic", chat),
             ("privacy", _("Privacy"), "sd-config-privacy-symbolic", privacy),
             ("connection", _("Connection"), "sd-config-connection-symbolic", connection),
             ("tools", _("Tools"), "sd-config-tools-symbolic", tools),

@@ -20556,3 +20556,35 @@ msgstr "Social : Utilisateurs et Discussion, ensemble"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
 msgstr "Vos conversations, les salons et les utilisateurs que vous suivez sont maintenant dans une seule section, Social, avec une seule liste à gauche. Les utilisateurs que vous ouvrez restent dans « Ouverts », avec Profil et Dossiers. Votre profil, l'historique et les statistiques s'ouvrent depuis votre photo, en haut à droite."
+
+#: pynicotine/gtkgui/search.py
+msgid "Search for an artist, an album or a song"
+msgstr "Cherchez un artiste, un album ou une chanson"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Search for a user or a file"
+msgstr "Cherchez un utilisateur ou un fichier"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search for a room"
+msgstr "Cherchez un salon"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "You can follow someone from a conversation, from search results or from their profile. Discover shows users with tastes like yours, and who downloads a lot from you."
+msgstr "Vous pouvez suivre quelqu'un depuis une conversation, les résultats de recherche ou son profil. Découvrir montre des utilisateurs aux goûts proches des vôtres, et ceux qui téléchargent beaucoup chez vous."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Open someone's profile from a search result, a conversation or the users you follow."
+msgstr "Ouvrez le profil de quelqu'un depuis un résultat de recherche, une conversation ou les utilisateurs que vous suivez."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "You can follow someone from a conversation, from search results or from their profile."
+msgstr "Vous pouvez suivre quelqu'un depuis une conversation, les résultats de recherche ou son profil."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Join one from “Rooms” on the left, or create one with “New room”."
+msgstr "Rejoignez-en un depuis « Salons », à gauche, ou créez-en un avec « Nouveau salon »."
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Once a day, while they're online, we check their list, one person at a time, and show what's new in Social › Following"
+msgstr "Une fois par jour, pendant qu'ils sont connectés, nous regardons leur liste, un utilisateur à la fois, et affichons les nouveautés dans Social › Suivi"

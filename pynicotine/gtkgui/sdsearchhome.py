@@ -103,7 +103,7 @@ class SearchHome:
         # D-548: a small star on the title's row, as the clock of «Recent searches» (no circle)
         wishes_title_row = Gtk.Box(spacing=8)
         wishes_title_row.append(Gtk.Image(icon_name="sd-star-symbolic"))
-        wishes_title_row.append(_label(_("Wishes"), css_classes=("sd-profile-card-title",)))
+        wishes_title_row.append(_label(_("Wishes"), css_classes=("sd-box-title",)))
         wishes_texts.append(wishes_title_row)
         self.wishes_summary = _label(css_classes=("sd-t2",), wrap=True)
         wishes_texts.append(self.wishes_summary)
@@ -146,7 +146,7 @@ class SearchHome:
         add_css_class(card, "sd-search-home-card")
 
         title_row = Gtk.Box(spacing=8)
-        title_row.append(_label(title, css_classes=("sd-profile-card-title",), hexpand=True))
+        title_row.append(_label(title, css_classes=("sd-box-title",), hexpand=True))  # D-751
         card.append(title_row)
         return card, title_row
 

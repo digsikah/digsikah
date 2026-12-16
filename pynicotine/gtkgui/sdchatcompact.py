@@ -12,6 +12,10 @@ from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 
+# The pages of Social with a conversation and a column beside it (D-748: Social also holds «userbrowse»)
+CONVERSATION_PAGE_IDS = ("private", "chatrooms")
+
+
 class ChatCompact:
 
     # Effective px the strip of pictures takes, about: the picture and the air around it
@@ -61,8 +65,12 @@ class ChatCompact:
         if self.expanded_for is not None and current != self.expanded_for:
             self.expanded_for = None
 
-        if (sidebar.narrow.is_collapsed or page_id not in sidebar.PAGE_IDS
-                or sidebar.get_active_page_id() != page_id or self.expanded_for is not None):
+        # D-751: only a conversation or a room has a column beside it that needs the room. On Following, Discover,
+        # the rooms' directory or someone's page, the whole list comes back (it stayed a strip, PC review 16-12)
+        if (sidebar.narrow.is_collapsed or page_id not in CONVERSATION_PAGE_IDS
+                or sidebar.get_active_page_id() != page_id or self.expanded_for is not None
+                or self._get_card_holder() is None
+                or (page_id == "chatrooms" and getattr(sidebar, "rooms_directory_shown", False))):
             is_compact = False
 
         elif not is_compact:

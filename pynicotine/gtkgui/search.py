@@ -575,7 +575,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         entry = window.search_entry
         entry.set_tooltip_text(None)
-        entry.set_placeholder_text(_("Search term…"))  # the one in mainwindow.ui showed up in English
+        entry.set_placeholder_text(_("Search for an artist, an album or a song"))  # D-751: «Search…», as every field  # the one in mainwindow.ui showed up in English
         # D-466: no «Search» button right under the «Search» tab: an arrow inside the field, at the right, as the
         # query button of Windows' AutoSuggestBox. It does the same as Enter. The search tips stay under the
         # field on the start page and in Help (F1)

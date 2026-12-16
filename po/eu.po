@@ -18028,3 +18028,35 @@ msgstr "Soziala: Erabiltzaileak eta Txata, batera"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
 msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak atal bakarrean daude orain, Soziala, ezkerrean zerrenda bakar batekin. Irekitzen dituzun erabiltzaileak «Irekiak» atalean geratzen dira, Profila eta Karpetak dituztela. Zure profila, historia eta estatistikak goian eskuinean dagoen zure argazkitik irekitzen dira."
+
+#: pynicotine/gtkgui/search.py
+msgid "Search for an artist, an album or a song"
+msgstr "Bilatu artista, disko edo abesti bat"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Search for a user or a file"
+msgstr "Bilatu erabiltzaile edo fitxategi bat"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search for a room"
+msgstr "Bilatu gela bat"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "You can follow someone from a conversation, from search results or from their profile. Discover shows users with tastes like yours, and who downloads a lot from you."
+msgstr "Norbait jarrai dezakezu elkarrizketa batetik, bilaketa-emaitzetatik edo bere profiletik. Aurkitu atalean zure gustuko erabiltzaileak eta zuri asko deskargatzen dizutenak agertzen dira."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Open someone's profile from a search result, a conversation or the users you follow."
+msgstr "Ireki norbaiten profila bilaketa-emaitza batetik, elkarrizketa batetik edo jarraitzen dituzun erabiltzaileetatik."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "You can follow someone from a conversation, from search results or from their profile."
+msgstr "Norbait jarrai dezakezu elkarrizketa batetik, bilaketa-emaitzetatik edo bere profiletik."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Join one from “Rooms” on the left, or create one with “New room”."
+msgstr "Sartu bat ezkerreko «Gelak» atalean, edo sortu bat «Gela berria» erabiliz."
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Once a day, while they're online, we check their list, one person at a time, and show what's new in Social › Following"
+msgstr "Egunean behin, konektatuta dauden bitartean, haien zerrenda begiratzen dugu, erabiltzaile bat aldi bakoitzean, eta berritasunak Soziala › Jarraitzen atalean erakusten ditugu"

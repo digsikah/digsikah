@@ -2934,7 +2934,7 @@ window.sd-mica tooltip { --sd-card: var(--sd-fly); background-color: var(--sd-fl
     min-height: 28px;
     padding: 0 12px;
     border-radius: 4px;
-    font-size: var(--sd-fs-body);
+    font-size: var(--sd-fs-list);  /* D-751: 12, as every control of a first row (it was 14) */
     font-weight: normal;
     color: var(--sd-t2);
     background-color: transparent;
@@ -3151,3 +3151,6 @@ label.sd-rooms-all-title { margin: 0 16px; }
 /* D-748: Social's first row (field · New message · Profile|Folders) is as tall as the selector rows of the other
    sections, so the box starts at the same height (D-622) */
 box.sd-social-row-strut { min-height: 28px; padding: 2px 0; min-width: 0; }
+
+/* D-751: «Your relationship» has the header of the other boxes of the profile; its line is enough over the first row */
+.sd-relationship > box.sd-dash-header + .sd-relationship-row { box-shadow: none; }

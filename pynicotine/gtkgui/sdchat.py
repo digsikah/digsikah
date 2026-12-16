@@ -55,7 +55,7 @@ class ChatSidebar:
 
     # D-748: Social, one list on the left for the three pages of the section
     PAGE_IDS = ("private", "chatrooms", "userbrowse")
-    INBOX_WIDTH = 380
+    INBOX_WIDTH = 360  # D-751: a side list is 360 everywhere (Discover, Following, Locks), it was 380 (D-520)
     EXPLORE_WIDTH = 280
 
     def __init__(self, window):
@@ -236,7 +236,7 @@ class ChatSidebar:
         self.side_stack = Gtk.Stack(vexpand=True, visible=True, hhomogeneous=False)
         self.widget.append(self.side_stack)
 
-        # D-520: the inbox is 380 px wide and the list of rooms 280 when there's room, but neither sets the
+        # D-520, D-751: the inbox is 360 px wide and the list of rooms 280 when there's room, but neither sets the
         # window's minimum width (D-401: in a narrow window they get narrower)
         self.width_strut = Gtk.Box(visible=True)
         self.widget.append(shrinkable(self.width_strut))
@@ -1148,12 +1148,15 @@ class ChatSidebar:
         add_css_class(header, "sd-card-header")
         add_css_class(header, "sd-rooms-header")
         title = Gtk.Label(label=_("Rooms"), xalign=0, visible=True)
-        add_css_class(title, "sd-body-strong")
+        add_css_class(title, "sd-box-title")  # D-751: the title of a box, as everywhere
         header.append(title)
         self.rooms_header_count = Gtk.Label(xalign=0, hexpand=True, visible=True)
         add_css_class(self.rooms_header_count, "sd-t2")
         header.append(self.rooms_header_count)
-        self.rooms_search = Gtk.SearchEntry(placeholder_text=_("Find a room"), visible=True, width_chars=28)
+        # D-751: as the other fields inside a box: 240 × 32, centred in the 48 px header (it was 288 × 48)
+        self.rooms_search = Gtk.SearchEntry(placeholder_text=_("Search for a room"), visible=True,
+                                            valign=Gtk.Align.CENTER)
+        self.rooms_search.set_size_request(240, -1)
         add_css_class(self.rooms_search, "sd-panel-search")
         self.rooms_search.connect("search-changed", self.on_rooms_search_changed)
         self.rooms_search.connect("activate", self.on_rooms_search_activate)
@@ -1280,7 +1283,7 @@ class ChatSidebar:
 
             return ngettext("%(num)s user", "%(num)s users", users) % {"num": humanize(users)}
 
-        shown = set()
+        shown = set(core.chatrooms.joined_rooms)  # D-751: the rooms you are in are on the left, not here
 
         # Your rooms: most people go back to the same two or three
         history = config.sections["souldigger"].get("room_history") or {}
@@ -1289,6 +1292,11 @@ class ChatSidebar:
         for room_name, (moment, username, message) in sorted(history.items(), key=lambda item: -item[1][0]):
             if len(tiles) >= MAX_ROOM_TILES:
                 break
+
+            if room_name in core.chatrooms.joined_rooms:
+                # D-751: a room you're in is already on the left («Rooms you're in»), not here with «Join»
+                shown.add(room_name)
+                continue
 
             parts = [part for part in (users_text(room_name), _("You were there %s") % format_when(moment)) if part]
             detail = f"{username}: {message}" if username and message else None
@@ -2141,18 +2149,20 @@ class ChatSidebar:
         return False
 
     def on_search_activate(self, entry):
-        """Opens a conversation, or enters a room, with the name in the field."""
+        """Opens the conversation with the name in the field, or their profile (D-750)."""
 
         text = entry.get_text().strip()
 
         if not text:
             return
 
-        # D-748: Return opens the conversation with that name; on Following, their profile
-        if self.active_page_id == "userbrowse":
-            self.window.userbrowse.sd_open_person(text)
-        else:
+        # D-750: the field finds, «New message» writes. Return does the same wherever you are: the conversation
+        # with that user if you have one, otherwise their profile in «Opened» (no empty conversation only to
+        # look at someone). It used to open the conversation, or the profile on Following (a hidden mode)
+        if text in self.window.privatechat.pages:
             core.privatechat.show_user(text)
+        else:
+            self.window.userbrowse.sd_open_person(text)
 
         entry.set_text("")
 

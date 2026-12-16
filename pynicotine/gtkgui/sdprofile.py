@@ -96,7 +96,8 @@ def _card(title=None, spacing=8):
     add_css_class(card, "sd-profile-card")
 
     if title is not None:
-        card.append(_label(title, css_classes=("sd-profile-card-title",)))
+        # D-751: the title of a box is the same everywhere (14, semibold), as Discover, Locks and Access
+        card.append(_label(title, css_classes=("sd-box-title",)))
 
     return card
 
@@ -2324,7 +2325,8 @@ class OwnProfileView:
         header = Gtk.Box(spacing=12, margin_start=16, margin_end=12, margin_top=8, margin_bottom=8)
         header.append(_label(_("All Uploads") if is_up else _("All Downloads"),
                              css_classes=("sd-box-title",), hexpand=True))
-        search_entry = Gtk.SearchEntry(placeholder_text=_("Filter by user or file"), text=self.history_filter)
+        # D-751: «Search…» as every field of the program, 240 px as the other fields inside a box
+        search_entry = Gtk.SearchEntry(placeholder_text=_("Search for a user or a file"), text=self.history_filter)
         add_css_class(search_entry, "sd-panel-search")
         search_entry.set_size_request(240, -1)
 
@@ -2600,7 +2602,7 @@ class OwnProfileView:
             card.append(self._clickable(line, self._item_menu(artist)))
 
         if albums:
-            title = _label(_("Top albums"), css_classes=("sd-profile-card-title",))
+            title = _label(_("Top albums"), css_classes=("sd-box-title",))
             title.set_margin_top(12)
             card.append(title)
 

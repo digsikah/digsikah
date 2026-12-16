@@ -306,16 +306,19 @@ class PersonProfileView:
         left.append(Gtk.Separator())
         left.append(self._build_numbers(username))
 
+        # D-751: the same boxes as the card beside a chat (D-728), not boxes of their own: «Between you two» with
+        # your stars and note at its foot, what you're looking for, the artists they share most, and your relation
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
-        right.append(self._build_only_for_you(username, person, database))
-        right.append(self._build_between_you(username, database))
+        between_box = self._build_beside_between(username, database)
+        between_box.append(self._build_private_footer(username, person, database))
+        right.append(between_box)
 
-        wish_matches = self._build_wish_matches(folders)
+        wish_matches = self._build_wish_matches(folders, beside=True)
 
         if wish_matches is not None:
             right.append(wish_matches)
 
-        right.append(self._build_artists(username))
+        right.append(self._build_beside_artists(username))
         right.append(self.users_view._build_relationship(username, database))  # pylint: disable=protected-access
         self.page_box.append(right)
 
@@ -563,23 +566,22 @@ class PersonProfileView:
         page.append(self._build_beside_numbers(username))
 
         # Two columns: on the left what's between you two, on the right what's theirs
-        columns = Gtk.Grid(column_homogeneous=True, column_spacing=12)
+        # D-751: when the card is narrower than both columns need (a 1920 screen at 125 %), the right one goes under
+        # the left one, instead of the card asking for its two columns and the list of Social becoming a strip
+        columns = Gtk.FlowBox(homogeneous=True, min_children_per_line=1, max_children_per_line=2, column_spacing=12,
+                              row_spacing=12, selection_mode=Gtk.SelectionMode.NONE, valign=Gtk.Align.START)
+        add_css_class(columns, "sd-dashboard-halves")
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
-        columns.attach(left, 0, 0, 1, 1)
-        columns.attach(right, 1, 0, 1, 1)
+        columns.append(Gtk.FlowBoxChild(child=left, focusable=False))
+        columns.append(Gtk.FlowBoxChild(child=right, focusable=False))
 
         between_box = self._build_beside_between(username, database)
         left.append(between_box)
 
         # D-728 (Víctor): your stars and note, only for you, at the foot of «Between you two» (it's your relation),
         # under a line: the lock, the stars and a real field, small and grey, not a box of their own
-        footer = Gtk.Box(spacing=8)
-        add_css_class(footer, "sd-private-footer")
-        footer.append(Gtk.Image(icon_name="sd-lock-symbolic", tooltip_text=_("Only for you"),
-                                valign=Gtk.Align.CENTER))
-        self._build_only_for_you(username, person, database, card=footer, quiet=True)
-        between_box.append(footer)
+        between_box.append(self._build_private_footer(username, person, database))
 
         wish_matches = self._build_wish_matches(folders, beside=True)
 
@@ -612,6 +614,18 @@ class PersonProfileView:
         right.append(artists)
         page.append(columns)
 
+
+    def _build_private_footer(self, username, person, database):
+        """D-728 (Víctor): your stars and note, only for you, at the foot of «Between you two» (it's your
+        relation), under a line: the lock, the stars and a real field, small and grey, not a box of their own.
+        D-751: the same in the card beside a chat and on the whole page."""
+
+        footer = Gtk.Box(spacing=8)
+        add_css_class(footer, "sd-private-footer")
+        footer.append(Gtk.Image(icon_name="sd-lock-symbolic", tooltip_text=_("Only for you"),
+                                valign=Gtk.Align.CENTER))
+        self._build_only_for_you(username, person, database, card=footer, quiet=True)
+        return footer
 
     def _build_beside_buttons(self, username):
         """Folders (the main action), Follow, the bell and ···. No «Message»: you're already talking (D-728)."""
@@ -892,55 +906,6 @@ class PersonProfileView:
 
         return card
 
-    def _build_between_you(self, username, database):
-        """D-510: what you've exchanged, the last few files and «Show all in your history»."""
-
-        card = _card(spacing=8)
-        header = Gtk.Box(spacing=8)
-        header.append(_label(_("Between you two"), css_classes=("sd-profile-card-title",), hexpand=True))
-        card.append(header)
-
-        rows = database.get_transfers(username=username, limit=5000) if database is not None else []
-        done_up = [row for row in rows if row["direction"] == "up" and row["result"] == "done"]
-        done_down = [row for row in rows if row["direction"] == "down" and row["result"] == "done"]
-        num_albums = len({row["virtual_path"].rpartition("\\")[0] for row in done_down if row["virtual_path"]})
-
-        figures = Gtk.FlowBox(homogeneous=True, min_children_per_line=1, max_children_per_line=2,
-                              column_spacing=48, row_spacing=8, selection_mode=Gtk.SelectionMode.NONE)
-        add_css_class(figures, "sd-dashboard-halves")
-
-        for title, value in (
-            (_("They downloaded"),
-             ngettext("%(num)s file", "%(num)s files", len(done_up)) % {"num": humanize(len(done_up))}
-             + " · " + human_size(sum(row["size"] or 0 for row in done_up))),
-            (_("You downloaded"),
-             ngettext("%(num)s album", "%(num)s albums", num_albums) % {"num": humanize(num_albums)}
-             + " · " + human_size(sum(row["size"] or 0 for row in done_down)))
-        ):
-            figure = Gtk.Box(spacing=8)
-            figure.append(_label(title, css_classes=("sd-t2",), hexpand=True))
-            figure.append(_label(value, css_classes=("sd-profile-value",), ellipsize=False))
-            figures.append(figure)
-
-        card.append(figures)
-
-        if not rows:
-            card.append(_label(_("You haven't exchanged any files yet."), css_classes=("sd-t2",)))
-            return card
-
-        show_all = Gtk.Button(label=_("Show all in your history"), valign=Gtk.Align.CENTER)
-        add_css_class(show_all, "flat")
-        add_css_class(show_all, "sd-link")
-        show_all.connect("clicked", self.on_show_history, username, rows[0]["direction"])
-        header.append(show_all)
-
-        separator = Gtk.Separator(margin_top=4, margin_bottom=4)
-        card.append(separator)
-
-        card.append(history_grid(rows[:self.BETWEEN_YOU_ROWS], show_username=False, two_lines=True))
-
-        return card
-
     def on_show_history(self, _button, username, direction):
         self.users_view.own_profile.show_person_history(username, direction)
 
@@ -1011,57 +976,6 @@ class PersonProfileView:
             card.append(line)
 
         return card
-
-    def _build_artists(self, username):
-
-        card = _card(_("Artists they share most"))
-        counts = get_artist_counts(username, self.users_view)
-
-        if not counts:
-            # Only from their list: we don't ask for it without you knowing. No «Browse» button: «Folders» is the
-            # sub-tab right above (D-486)
-            card.append(_label(_("Open their Folders to see the artists they share most and the ones you have "
-                                 "in common."), css_classes=("sd-t2",), wrap=True, hexpand=True))
-            return card
-
-        top = counts.most_common(6)
-        maximum = top[0][1]
-
-        for index, (artist, count) in enumerate(top, start=1):
-            line = Gtk.Box(spacing=12)
-            position = _label(str(index), css_classes=("sd-t2",))
-            position.set_width_chars(2)
-            line.append(position)
-
-            name_button = Gtk.Button(label=artist, tooltip_text=_("Search their folders for this artist"))
-            add_css_class(name_button, "flat")
-            add_css_class(name_button, "sd-profile-name-button")
-            name_button.connect("clicked", self.on_artist_clicked, artist)
-            name_button.set_size_request(160, -1)
-            name_button.get_child().set_xalign(0)
-            name_button.get_child().set_ellipsize(Pango.EllipsizeMode.END)
-            line.append(name_button)
-            line.append(_bar(count / maximum))
-            value = _label(humanize(count), xalign=1, css_classes=("sd-t2",))
-            value.set_width_chars(6)
-            line.append(value)
-            card.append(line)
-
-        # «You have 23 artists in common: Stereolab, Broadcast…» (from your own shares)
-        own_artists = {artist.lower() for artist, _count in get_own_top_artists(100000)}
-        common = [artist for artist, _count in counts.most_common() if artist.lower() in own_artists]
-
-        if common:
-            card.append(Gtk.Separator())
-            names = ", ".join(common[:4]) + ("…" if len(common) > 4 else "")
-            card.append(_label(ngettext("You have %(num)s artist in common: %(names)s",
-                                        "You have %(num)s artists in common: %(names)s",
-                                        len(common)) % {"num": humanize(len(common)), "names": names},
-                               css_classes=("sd-t2",), wrap=True))
-
-        return card
-
-    # Events #
 
     def _server_numbers_known(self, username):
         """The server has sent their files and speed (when you watch them, or from a room you're both in)."""

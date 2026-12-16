@@ -108,7 +108,7 @@ class BrowseHome:
         add_css_class(card, "sd-browse-home-card")
 
         title_row = Gtk.Box(spacing=8)
-        title_row.append(_label(title, css_classes=("sd-profile-card-title",), hexpand=True))
+        title_row.append(_label(title, css_classes=("sd-box-title",), hexpand=True))  # D-751
         card.append(title_row)
 
         list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True)
