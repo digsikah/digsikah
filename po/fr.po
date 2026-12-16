@@ -20347,3 +20347,6 @@ msgstr "Le serveur la mesure quand quelqu'un télécharge chez cet utilisateur."
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Search for a user"
 msgstr "Chercher un utilisateur"
+
+msgid "Artists downloaded most from you"
+msgstr "Artistes les plus téléchargés chez vous"

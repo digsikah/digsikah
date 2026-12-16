@@ -1215,14 +1215,16 @@ class OwnProfileView:
             picture.set_can_shrink(True)
             picture.set_content_fit(Gtk.ContentFit.COVER)
             add_css_class(picture, "sd-profile-picture")
-            left.append(PictureFrame(picture))
+            frame = PictureFrame(picture)
+            frame.set_halign(Gtk.Align.CENTER)  # D-741: centred, with the name and the status line under it
+            left.append(frame)
         else:
             # The circle with your initial, and «Add a picture» under it
             left.append(self._build_no_picture(username, preview))
 
         # Name, where you are, since when and who you follow: one group, 4 px apart
         identity = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        name_row = Gtk.Box(spacing=8)
+        name_row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)  # D-741: centred under the picture
         name_label = _label(username, css_classes=("sd-user-card-name",))
         name_row.append(name_label)
         status = core.users.login_status if core.users is not None else UserStatus.OFFLINE
@@ -1246,7 +1248,9 @@ class OwnProfileView:
         if place:
             status_text = f"{place} · {status_text}"
 
-        identity.append(_label(status_text, css_classes=("sd-t2",), wrap=True))
+        status_label = _label(status_text, css_classes=("sd-t2",), wrap=True, xalign=0.5)
+        status_label.set_justify(Gtk.Justification.CENTER)
+        identity.append(status_label)
 
         database = _get_database()
         first_start = database.get_meta("first_start_at") if database is not None else None
@@ -1307,7 +1311,7 @@ class OwnProfileView:
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
 
         box, inner = no_picture(username, size=PictureFrame.SIZE)
-        box.set_halign(Gtk.Align.START)
+        box.set_halign(Gtk.Align.CENTER)  # D-741
 
         if not preview:
             add_button = Gtk.Button(label=_("Add a picture"), halign=Gtk.Align.CENTER)
@@ -1649,7 +1653,8 @@ class OwnProfileView:
         content.append(tiles)
 
         rankings = self._tiles(min_per_line=1, max_per_line=2)
-        self._add_tile(rankings, self._build_people_ranking(up_data))
+        # D-740 (Víctor): what they download from you, artists and genres; who, in «All statistics»
+        self._add_tile(rankings, self._build_artist_ranking(up_data))
         self._add_tile(rankings, self._build_genre_ranking(up_data))
         content.append(rankings)
         return box
@@ -1753,17 +1758,24 @@ class OwnProfileView:
         content.append(grid)
         return content
 
-    def _build_people_ranking(self, data):
+    def _build_artist_ranking(self, data):
+        """«Artists downloaded most from you»: from the artist tag of the files, as in «All statistics»."""
 
-        top_people = [(username, numbers) for username, numbers in data.top_people if numbers[0]]
-        top_people = top_people[:self.DASHBOARD_TOP]
-        maximum = (top_people[0][1][0] if top_people else 0) or 1
-        lines = [(username, num_files / maximum,
-                  ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}, True)
-                 for username, (num_files, _num_bytes) in top_people]
+        artists, _albums = self._get_tag_artists_and_albums(data)
+
+        if artists is None:
+            lines = []
+            empty_text = _("Reading the tags of the files…")
+        else:
+            top = artists[:self.DASHBOARD_TOP]
+            maximum = (top[0][1] if top else 0) or 1
+            lines = [(artist, count / maximum,
+                      ngettext("%(num)s file", "%(num)s files", count) % {"num": humanize(count)}, False)
+                     for artist, count in top]
+            empty_text = _("Nothing in this period.")
 
         return self._tile_button(
-            self._ranking_content(_("Users who download most from you"), lines, _("Nobody in this period.")),
+            self._ranking_content(_("Artists downloaded most from you"), lines, empty_text),
             lambda: self.show_from_dashboard("stats", "up"))
 
     def _build_genre_ranking(self, data):

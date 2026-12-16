@@ -17819,3 +17819,6 @@ msgstr "Zerbitzariak norbaitek erabiltzaile honi zerbait deskargatzen dionean ne
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Search for a user"
 msgstr "Bilatu erabiltzaile bat"
+
+msgid "Artists downloaded most from you"
+msgstr "Zuri gehien deskargatzen dizkizuten artistak"
