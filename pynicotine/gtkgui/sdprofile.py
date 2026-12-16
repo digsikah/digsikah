@@ -1216,7 +1216,7 @@ class OwnProfileView:
             picture.set_content_fit(Gtk.ContentFit.COVER)
             add_css_class(picture, "sd-profile-picture")
             frame = PictureFrame(picture)
-            frame.set_halign(Gtk.Align.CENTER)  # D-741: centred, with the name and the status line under it
+            frame.set_halign(Gtk.Align.CENTER)  # D-742: centred, with the name and the status line under it
             left.append(frame)
         else:
             # The circle with your initial, and «Add a picture» under it
@@ -1224,7 +1224,7 @@ class OwnProfileView:
 
         # Name, where you are, since when and who you follow: one group, 4 px apart
         identity = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        name_row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)  # D-741: centred under the picture
+        name_row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)  # D-742: centred under the picture
         name_label = _label(username, css_classes=("sd-user-card-name",))
         name_row.append(name_label)
         status = core.users.login_status if core.users is not None else UserStatus.OFFLINE
@@ -1256,17 +1256,23 @@ class OwnProfileView:
         first_start = database.get_meta("first_start_at") if database is not None else None
 
         if first_start:
-            identity.append(self._fact_row("sd-logo-symbolic", format_since(float(first_start))))
+            since_row = self._fact_row("sd-logo-symbolic", format_since(float(first_start)))
+            since_row.set_halign(Gtk.Align.CENTER)
+            identity.append(since_row)
 
         if not preview:
-            identity.append(self._build_following_row())
+            following_row = self._build_following_row()
+            following_row.set_halign(Gtk.Align.CENTER)
+            identity.append(following_row)
 
+        # D-742: everything above the first line is centred under the picture, as the account card of Windows
+        # Settings; the sections under the line start at the left
         left.append(identity)
 
         if not preview:
             # D-713: one button that edits everything, the picture too (no pencil on the picture)
             edit_button = Gtk.Button(child=self._icon_and_label("sd-edit-symbolic", _("Edit profile")),
-                                     halign=Gtk.Align.START)
+                                     halign=Gtk.Align.CENTER)
             edit_button.connect("clicked", self.on_edit_profile)
             left.append(edit_button)
 
@@ -1311,7 +1317,7 @@ class OwnProfileView:
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
 
         box, inner = no_picture(username, size=PictureFrame.SIZE)
-        box.set_halign(Gtk.Align.CENTER)  # D-741
+        box.set_halign(Gtk.Align.CENTER)  # D-742
 
         if not preview:
             add_button = Gtk.Button(label=_("Add a picture"), halign=Gtk.Align.CENTER)
@@ -1653,7 +1659,7 @@ class OwnProfileView:
         content.append(tiles)
 
         rankings = self._tiles(min_per_line=1, max_per_line=2)
-        # D-740 (Víctor): what they download from you, artists and genres; who, in «All statistics»
+        # D-741 (Víctor): what they download from you, artists and genres; who, in «All statistics»
         self._add_tile(rankings, self._build_artist_ranking(up_data))
         self._add_tile(rankings, self._build_genre_ranking(up_data))
         content.append(rankings)
@@ -1682,7 +1688,7 @@ class OwnProfileView:
             top = countries.most_common()
             # D-739: the flags as the pictures of the country lists (FlagKit), not as emojis: the emoji font of
             # Windows has no flags and showed the letters («GB», D-655)
-            extra = Gtk.Box(spacing=6, margin_top=4)
+            extra = Gtk.Box(spacing=6)  # 4 px under «from N countries», as every line of a tile (D-623)
             add_css_class(extra, "sd-dash-flags")
 
             for code, _count in top[:self.DASHBOARD_FLAGS]:
