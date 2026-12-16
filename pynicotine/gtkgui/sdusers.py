@@ -269,7 +269,8 @@ class UsersView:
         add_css_class(side_pane, "sd-users-side-pane")
         side_pane.append(self._build_news_card())
         side_pane.append(self._build_suggestions_card())
-        people_box.append(sdlayout.side_column(side_pane, self.LIST_MIN_WIDTH))
+        # D-746: 360 px, whatever the names in it; a long folder name in the news made it as wide as the name
+        people_box.append(sdlayout.side_column(side_pane, self.LIST_MIN_WIDTH, fixed_width=True))
         self.view_stack = Gtk.Stack(hexpand=True, vexpand=True)
         self.view_stack.add_named(people_box, "people")
         self.people_widget.append(self.view_stack)
