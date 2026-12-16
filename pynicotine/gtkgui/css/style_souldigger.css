@@ -3136,14 +3136,14 @@ button > .sd-anim-gear.sd-moving > image { transform: rotate(180deg); }
 
 /* D-748: Social, una sola llista a l'esquerra (Seguint · Descobreix · Sales · Peticions, Oberts, Converses,
    Sales on ets). Títols de grup com els del NavigationView de WinUI: 14 seminegreta (Body Strong) */
-box.sd-social-list { padding: 6px 0 8px 0; }
+box.sd-social-list { padding: 4px 0 8px 0; }
 list.sd-social-nav > row { min-height: 36px; padding: 0 12px 0 16px; }
 list.sd-social-nav > row > box { border-spacing: 12px; }
 box.sd-social-list label { font-size: var(--sd-fs-list); }
-box.sd-social-section { margin: 16px 12px 6px 16px; min-height: 24px; }
+box.sd-social-section { margin: 16px 12px 4px 16px; min-height: 24px; }
 box.sd-social-section > label { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 box.sd-social-section button.sd-chip { min-height: 24px; padding: 0 8px; }
-separator.sd-social-separator { margin: 8px 12px 0 12px; background-color: var(--sd-line); min-height: 1px; }
+separator.sd-social-separator { margin: 8px 12px 0 12px; background-color: var(--sd-l1); min-height: 1px; }
 box.sd-social-list button.sd-social-nav-button { min-height: 36px; padding: 0 12px; margin: 0 4px; border-radius: 4px; }
 box.sd-social-list button.sd-social-nav-button image { color: var(--sd-t2); }
 box.sd-rooms-header { min-height: 48px; padding: 0 12px 0 16px; }
