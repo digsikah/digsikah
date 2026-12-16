@@ -661,7 +661,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                    for tab in self.pages.values())
 
     def _sd_update_hero(self, page):
-        """D-733 (replaces the hero search of D-548): the field always stays in the first row of the section,
+        """D-736 (replaces the hero search of D-548): the field always stays in the first row of the section,
         before and after searching, so nothing jumps and the row is never empty on the left, as in every other
         section. While there are no searches, the lonely «New search ×» tab doesn't show (D-553) and the field
         gets the focus."""

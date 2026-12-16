@@ -73,7 +73,7 @@ class SearchHome:
         add_css_class(content, "sd-search-home")
         scrolled.set_child(Clamp(content, CONTENT_WIDTH))
 
-        # D-733: the field stays in the first row of the section (no hero search any more, D-548), so the start
+        # D-736: the field stays in the first row of the section (no hero search any more, D-548), so the start
         # page is what helps you search: your last searches and how to search
         # Last searches, as chips
         self.recent_card, recent_title_row = self._card(_("Recent searches"))
