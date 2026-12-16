@@ -20,6 +20,17 @@ STATUS_CLASSES = {
 }
 
 
+def get_initial(username):
+    """The letter on a picture with no photo: the first letter or digit of the name, so «"seb512"» shows «S»
+    and not a quote mark (PC test of e0f5d4a)."""
+
+    for character in username or "":
+        if character.isalnum():
+            return character.upper()
+
+    return (username or "?")[:1].upper()
+
+
 def get_colour_index(username):
     """The same colour for the same name, in every list and on every computer."""
     return zlib.crc32(username.lower().encode("utf-8", "replace")) % NUM_COLOURS
@@ -55,7 +66,7 @@ class PersonAvatar:
             remove_css_class(self.label, f"sd-person-colour-{get_colour_index(self.username)}")
 
         self.username = username
-        self.label.set_text(username.lstrip("_-. ")[:1].upper() or username[:1].upper() or "?")
+        self.label.set_text(get_initial(username))
         add_css_class(self.label, f"sd-person-colour-{get_colour_index(username)}")
 
     def set_status(self, status):

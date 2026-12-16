@@ -28,6 +28,7 @@ from pynicotine.core import core
 from pynicotine.transfers import TransferStatus
 from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
+from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_dark_mode
@@ -1198,7 +1199,7 @@ class SouldiggerChrome:
         username = (core.users.login_username if core.users is not None else None) or \
             config.sections["server"]["login"] or ""
 
-        self.me_initial.set_text(username[:1].upper() or "?")
+        self.me_initial.set_text(get_initial(username))
 
         for css_class in ("sd-online", "sd-absent", "sd-offline"):
             remove_css_class(self.me_dot, css_class)
@@ -1211,7 +1212,7 @@ class SouldiggerChrome:
 
         # Your account on top (it opens your profile), then your status and Disconnect (D-511). History and
         # Statistics are inside your profile now (D-509)
-        self.me_header_initial.set_text(username[:1].upper() or "?")
+        self.me_header_initial.set_text(get_initial(username))
         self.me_header_name.set_text(username or _("Your profile"))
         self._update_me_pictures()
 

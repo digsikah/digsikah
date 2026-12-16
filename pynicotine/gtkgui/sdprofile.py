@@ -26,6 +26,7 @@ from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -242,7 +243,7 @@ def no_picture(username, small=False):
     add_css_class(box, "sd-profile-no-picture")
     inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.CENTER,
                     valign=Gtk.Align.CENTER, vexpand=True)
-    initial = Gtk.Label(label=username[:1].upper(), halign=Gtk.Align.CENTER)
+    initial = Gtk.Label(label=get_initial(username), halign=Gtk.Align.CENTER)
     add_css_class(initial, "sd-profile-initial")
 
     if small:
