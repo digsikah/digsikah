@@ -863,6 +863,7 @@ class MyShares:
     def _setup_check_cell(self, _factory, list_item):
 
         check = Gtk.CheckButton(valign=Gtk.Align.CENTER)
+        check.add_css_class("sd-row-check")  # Víctor (16-12): 16 px, with air above and below in a 24 px row
         check.handler = check.connect("toggled", self.on_check_toggled, list_item)
         list_item.set_child(check)
 
@@ -2278,7 +2279,7 @@ class MyShares:
 
         normalized = {database.normalize_path(path) for path in selected_paths}
         grants = self._selected_grants(selected_paths)
-        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8 if in_details else 4)
 
         if not grants:
             rows.append(_label(_("Nobody yet"), css_classes=("dim-label",)))
@@ -2348,8 +2349,10 @@ class MyShares:
                 chip.connect("clicked", lambda _button, group_id=group["id"]: self._give_access(group_id=group_id))
                 chips.append(chip)
 
-            box.append(_label(_("Your groups"), css_classes=("dim-label",)))
-            box.append(chips)
+            groups_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8 if in_details else 4)
+            groups_box.append(_label(_("Your groups"), css_classes=("dim-label",)))
+            groups_box.append(chips)
+            box.append(groups_box)
 
         if not in_details:
             GLib.idle_add(entry.grab_focus)
@@ -2468,13 +2471,25 @@ class MyShares:
         card.append(header)
         sdlayout.add_header_line(card, header, min_space=8)
 
-        self.details_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16,
+        # Víctor (16-12, «no respira bé»): sections 24 px apart, each a title with its content 8 px under it,
+        # as the groups of Windows Settings; no separator lines
+        self.details_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, margin_start=16,
                                        margin_end=16, margin_top=16, margin_bottom=16)
         scroll = Gtk.ScrolledWindow(child=self.details_content, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                     vexpand=True)
         card.append(scroll)
         self.details_card = card
         return card
+
+    def _details_section(self, title=None):
+
+        section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+
+        if title:
+            section.append(_label(title, css_classes=("sd-body-strong",)))
+
+        self.details_content.append(section)
+        return section
 
     def _is_details_shown(self):
         card = getattr(self, "details_card", None)
@@ -2568,15 +2583,16 @@ class MyShares:
     def _fill_details_summary(self):
 
         database = _get_database()
-        content = self.details_content
         rows = self._locked_rows_inside(database) if database is not None else []
 
         self.details_icon.set_from_icon_name("sd-lock-symbolic")
         self.details_title.set_text(_("Locks"))
         self.details_count.set_text(humanize(len(rows)) if rows else "")
 
+        overview = self._details_section()
+
         if not rows:
-            content.append(_label(_("Nothing has a lock yet. Select a folder or a file and choose a lock in "
+            overview.append(_label(_("Nothing has a lock yet. Select a folder or a file and choose a lock in "
                                     "the bar below."), css_classes=("sd-t2",), wrap=True))
         else:
             tiles = Gtk.Box(spacing=8, homogeneous=True)
@@ -2589,13 +2605,13 @@ class MyShares:
                 tile.append(_label(self._mode_text(mode), css_classes=("sd-t2",)))
                 tiles.append(tile)
 
-            content.append(tiles)
+            overview.append(tiles)
 
             # The number of the status bar (files), next to the number of things you locked (D-734)
             num_files = len(core.shares.share_dbs.get("buddy_files", {})) if core.shares else 0
 
             if num_files:
-                content.append(_label(
+                overview.append(_label(
                     ngettext("%(num)s file in all can't be downloaded without permission",
                              "%(num)s files in all can't be downloaded without permission", num_files)
                     % {"num": humanize(num_files)}, css_classes=("sd-t2",), wrap=True))
@@ -2611,7 +2627,7 @@ class MyShares:
             requests_box.append(Gtk.Image(icon_name="sd-chevron-right-symbolic"))
             requests_button.set_child(requests_box)
             requests_button.connect("clicked", lambda *_args: self.view_buttons["access"].set_active(True))
-            content.append(requests_button)
+            overview.append(requests_button)
 
         if not rows:
             return
@@ -2620,27 +2636,25 @@ class MyShares:
             # The list on the left already is everything with a lock: the pane doesn't repeat it
             link = Gtk.Button(label=_("Back to the folder"), halign=Gtk.Align.START, css_classes=["flat", "sd-link"])
             link.connect("clicked", lambda *_args: self.locked_button.set_active(False))
-            content.append(link)
+            overview.append(link)
             return
 
-        content.append(Gtk.Separator())
-        content.append(_label(_("With a lock"), css_classes=("sd-body-strong",)))
+        section = self._details_section(_("With a lock"))
         list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
 
         for row in rows[:DETAILS_MAX_LOCKED_ROWS]:
             list_box.append(self._details_locked_row(row))
 
-        content.append(list_box)
+        section.append(list_box)
 
         link = Gtk.Button(label=_("Show it all in the list"), halign=Gtk.Align.START,
                           css_classes=["flat", "sd-link"])
         link.connect("clicked", lambda *_args: self.locked_button.set_active(True))
-        content.append(link)
+        section.append(link)
 
     def _fill_details_item(self, path):
 
         database = _get_database()
-        content = self.details_content
         is_folder = os.path.isdir(encode_path(path, prefix=False))
 
         self.details_icon.set_from_icon_name("sd-folder-symbolic" if is_folder else "sd-document-symbolic")
@@ -2694,31 +2708,29 @@ class MyShares:
             value_label.set_hexpand(True)
             grid.attach(value_label, 1, index, 1, 1)
 
-        content.append(grid)
+        self._details_section().append(grid)
 
         if database is None:
             return
 
-        content.append(Gtk.Separator())
-
         # Lock: the three degrees of D-709
-        content.append(_label(_("Lock"), css_classes=("sd-body-strong",)))
+        section = self._details_section(_("Lock"))
         modes = (PathMode.PUBLIC, PathMode.LOCKED, PathMode.INVISIBLE)
         dropdown = Gtk.DropDown.new_from_strings([_("Open to everyone"), _("On request"), _("Hidden")])
         current_mode = database.get_effective_rule(path)[1]
         dropdown.set_selected(modes.index(current_mode) if current_mode in modes else 0)
         dropdown.connect("notify::selected", self.on_details_lock_changed, modes)
         sdkeyboard.set_name(dropdown, _("Lock"))
-        content.append(dropdown)
+        section.append(dropdown)
 
         # Who has access
-        content.append(_label(_("Who has access"), css_classes=("sd-body-strong",)))
-        access_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        section = self._details_section(_("Who has access"))
+        access_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.details_access_entry = self._fill_access_box(access_box, [path], in_details=True)
-        content.append(access_box)
+        section.append(access_box)
 
         # Public note (D-032)
-        content.append(_label(_("Public note"), css_classes=("sd-body-strong",)))
+        section = self._details_section(_("Public note"))
         note_entry = Gtk.Entry(text=database.get_public_note(path) or "", max_length=80,
                                placeholder_text=_("Add a public note…"),
                                tooltip_text=_("Only people who use Digsikah can see it"))
@@ -2726,7 +2738,7 @@ class MyShares:
         focus = Gtk.EventControllerFocus()
         focus.connect("leave", lambda *_args: self.on_details_note_saved(note_entry, path))
         note_entry.add_controller(focus)
-        content.append(note_entry)
+        section.append(note_entry)
 
         if not is_folder:
             return
@@ -2734,14 +2746,13 @@ class MyShares:
         inside = self._locked_rows_inside(database, path)
 
         if inside:
-            content.append(Gtk.Separator())
-            content.append(_label(_("Inside, with a lock"), css_classes=("sd-body-strong",)))
+            section = self._details_section(_("Inside, with a lock"))
             list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
 
             for locked_row in inside[:DETAILS_MAX_LOCKED_ROWS]:
                 list_box.append(self._details_locked_row(locked_row, show_where=False))
 
-            content.append(list_box)
+            section.append(list_box)
 
     def on_details_lock_changed(self, dropdown, _param, modes):
 

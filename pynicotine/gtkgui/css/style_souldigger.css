@@ -3078,3 +3078,7 @@ box.sd-private-footer entry.sd-note-entry {
    a hover background, the icon on the first line */
 .sd-details-pane button.sd-details-row { padding: 4px 8px; min-height: 0; font-weight: normal; }
 .sd-details-pane button.sd-details-row > box { border-spacing: 12px; }
+/* Víctor (16-12): the 20 px box filled the 24 px file rows and touched the line above. 16 px, as the item
+   check boxes of File Explorer, leaves 4 px above and below */
+checkbutton.sd-row-check { padding: 0; min-height: 0; }
+checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; -gtk-icon-size: 12px; }
