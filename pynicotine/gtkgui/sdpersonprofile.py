@@ -126,7 +126,7 @@ def _skeleton_value(width=56):
 
 
 def _dash_box(icon_name, title, controls=()):
-    """D-724: a box with its 48 px header (D-625), the same as the boxes of your own profile (D-713)."""
+    """D-728: a box with its 48 px header (D-625), the same as the boxes of your own profile (D-713)."""
 
     from pynicotine.gtkgui.sdprofile import OwnProfileView  # pylint: disable=import-outside-toplevel
     return OwnProfileView._dash_box(None, icon_name, title, controls)  # pylint: disable=protected-access
@@ -260,7 +260,7 @@ class PersonProfileView:
         city = (blocks.get("city") or [""])[0]
 
         if getattr(self, "sd_borrowed_by", None) is not None:
-            # D-724: beside a chat, the profile of the chat's card, 16 px under the tabs as the folders
+            # D-728: beside a chat, the profile of the chat's card, 16 px under the tabs as the folders
             self.page_box.set_orientation(Gtk.Orientation.VERTICAL)
             self.page_box.set_margin_top(16)
             self._build_beside(username, description, blocks, city, person, database)
@@ -496,7 +496,7 @@ class PersonProfileView:
         grid.attach(more_button, 1, 1, 1, 1)
         return grid
 
-    # Beside a chat (D-724) #
+    # Beside a chat (D-728) #
 
     def _build_beside(self, username, description, blocks, city, person, database):
         """The profile in the card beside a private chat, as wide as their folders: who they are at the top,
@@ -597,7 +597,7 @@ class PersonProfileView:
             page.append(artists)
 
     def _build_beside_buttons(self, username):
-        """Folders (the main action), Follow, the bell and ···. No «Message»: you're already talking (D-724)."""
+        """Folders (the main action), Follow, the bell and ···. No «Message»: you're already talking (D-728)."""
 
         users_view = self.users_view
         icon_and_label = users_view._icon_and_label  # pylint: disable=protected-access

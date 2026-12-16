@@ -586,7 +586,7 @@ class PrivateChat:
         strut.set_size_request(READING_WIDTH, 0)
         self.sd_conversation.append(shrinkable(strut))
 
-        # D-724: the search field (hidden until Ctrl+F) asked for about 900 px and made the conversation wider
+        # D-728: the search field (hidden until Ctrl+F) asked for about 900 px and made the conversation wider
         # than READING_WIDTH; it takes the width it's given
         entry = getattr(self.search_bar, "entry", None)
 

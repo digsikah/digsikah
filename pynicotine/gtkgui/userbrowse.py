@@ -1157,7 +1157,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
     SD_BESIDE_HIDDEN_COLUMNS = ("quality", "length", "row_action")
 
     def _set_sd_files_beside(self, is_beside):
-        """D-724: beside a chat the files have two columns, Name and Size, and each row two lines: the name, and
+        """D-728: beside a chat the files have two columns, Name and Size, and each row two lines: the name, and
         under it in grey its quality and duration, as a list on a phone. Back in Users, the columns come back."""
 
         if not self.sd_layout or not hasattr(self.file_list_view, "set_compact_hidden"):
@@ -1869,7 +1869,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         first_part = 2 if num_parts > 2 and folder_path_split[0].endswith(":") else 1
 
         if getattr(self, "sd_compact_breadcrumb", False) and num_parts > first_part:
-            # D-724: beside the chat there's room only for the folder you're in (← and ↑ go out of it); a long
+            # D-728: beside the chat there's room only for the folder you're in (← and ↑ go out of it); a long
             # name ends in «…», as in File Explorer, instead of being cut at its start
             label = Gtk.Label(label=folder_path_split[-1], ellipsize=Pango.EllipsizeMode.END, xalign=0)
             button = Gtk.Button(child=label, valign=Gtk.Align.CENTER, tooltip_text=folder_path_split[-1])
@@ -2184,7 +2184,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_hide_owned_button.set_tooltip_text(hide_label if is_compact else None)
             self.sd_download_folder_label.set_visible(not is_compact)
             self.sd_download_folder_button.set_tooltip_text(_("Download the folder") if is_compact else None)
-            # D-724: alone, the icon says «folder» too: a folder with an arrow down
+            # D-728: alone, the icon says «folder» too: a folder with an arrow down
             self.sd_download_folder_icon.set_from_icon_name(
                 "sd-folder-arrow-down-symbolic" if is_compact else "sd-arrow-download-symbolic")
             self.sd_download_folder_button.update_property(

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """D-528 (replaces the card on top of D-525): in a private chat, the conversation keeps a comfortable width for
-reading and the user's card is on the right. D-724: the card has two tabs, «Profile · Folders» (the overview of
+reading and the user's card is on the right. D-728: the card has two tabs, «Profile · Folders» (the overview of
 D-530 repeated the profile, it's gone), and is as wide on both, the width their folders need: changing tab
 doesn't move the conversation. Like the details pane of Teams, wider."""
 
@@ -15,11 +15,11 @@ from pynicotine.gtkgui.sdprofile import _label
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 
-# The conversation's natural width beside the card. D-724 (was 860): narrower, as a chat on a phone, so the card
+# The conversation's natural width beside the card. D-728 (was 860): narrower, as a chat on a phone, so the card
 # has the room its folders need; lines of about 60-75 characters are also the most comfortable to read
 READING_WIDTH = 600
 PANE_MIN_WIDTH = 300
-# D-724: the card's natural width on both tabs, what their folders need (the tree and the files side by side); in
+# D-728: the card's natural width on both tabs, what their folders need (the tree and the files side by side); in
 # a narrower window it shrinks, and hides by itself when the conversation would be too narrow (D-572)
 PANE_WIDTH = 760
 # D-572: beside the card, the conversation is never narrower than this; with less room the card hides by itself
@@ -101,7 +101,7 @@ class PersonViews:
 
 
 class ChatPersonPane:
-    """D-528: the user's card on the right of a private chat: «Profile · Folders» (D-724)."""
+    """D-528: the user's card on the right of a private chat: «Profile · Folders» (D-728)."""
 
     def __init__(self, window, username):
 
@@ -115,7 +115,7 @@ class ChatPersonPane:
         self.widget.set_margin_end(GAP)
         self.widget.set_margin_bottom(GAP)
 
-        # D-530, D-724: «Profile · Folders» at the top: the same views as in Users, brought here, so you can look at
+        # D-530, D-728: «Profile · Folders» at the top: the same views as in Users, brought here, so you can look at
         # who they are, what they share and download while you talk
         self.mode = "profile"
         self.mode_buttons = {}
@@ -147,7 +147,7 @@ class ChatPersonPane:
         self.profile_holder = self.person_views.profile_holder
         self.folders_holder = self.person_views.folders_holder
 
-        # D-724 (replaces D-572 here): both tabs as wide, so the card doesn't change width when you change tab
+        # D-728 (replaces D-572 here): both tabs as wide, so the card doesn't change width when you change tab
         self.stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=True)
         self.stack.add_named(self.profile_holder, "profile")
         self.stack.add_named(self.folders_holder, "folders")
@@ -201,7 +201,7 @@ class ChatPersonPane:
     def show_mode(self, mode, path=None):
 
         if mode == "card":
-            # D-724: there's no overview any more: the profile is the first tab (Esc in it stays)
+            # D-728: there's no overview any more: the profile is the first tab (Esc in it stays)
             mode = "profile"
 
         button = self.mode_buttons[mode]
@@ -246,7 +246,7 @@ class ChatPersonPane:
         self._return_folders()
 
     def refresh(self, first_moment=None):
-        """New messages or a new status: the profile beside the chat shows them (D-724: «First message» is in its
+        """New messages or a new status: the profile beside the chat shows them (D-728: «First message» is in its
         header)."""
 
         self.first_moment = first_moment

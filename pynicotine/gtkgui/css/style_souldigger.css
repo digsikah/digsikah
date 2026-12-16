@@ -2970,7 +2970,7 @@ button.sd-history-refused:checked { color: var(--sd-accent); background-color: v
 dropdown popover listview > row, .sd-palette-list > row.sd-palette-row,
 popover.sd-wishes-flyout list.sd-wish-ideas > row { margin-top: 2px; margin-bottom: 2px; }
 
-/* D-724: the profile in the card beside a private chat, as wide as their folders. The square picture of 96 px
+/* D-728: the profile in the card beside a private chat, as wide as their folders. The square picture of 96 px
    (radius 4, as every picture of a profile, D-713), the tiles with a number that aren't buttons the same as the
    tiles of your own profile, and the artists as chips (in colour the ones you have too) */
 box.sd-chat-profile-picture { border-radius: 4px; background-color: var(--sd-row2); }
@@ -2997,6 +2997,6 @@ button.sd-chat-tag.sd-chat-tag-common {
     background-color: color-mix(in srgb, var(--sd-accent) 16%, transparent);
 }
 button.sd-chat-tag.sd-chat-tag-common:hover { background-color: color-mix(in srgb, var(--sd-accent) 24%, transparent); }
-/* D-724: the files beside a private chat, in two lines (the name, and under it in grey quality and duration) */
+/* D-728: the files beside a private chat, in two lines (the name, and under it in grey quality and duration) */
 label.sd-cell-subtitle { color: var(--sd-t2); }
 columnview.sd-files-two-lines > listview > row > cell { padding-top: 4px; padding-bottom: 4px; }

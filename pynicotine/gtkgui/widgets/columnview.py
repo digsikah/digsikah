@@ -1096,7 +1096,7 @@ class ColumnTreeView:
             label_holder = label
 
             if column_data.get("subtitle_callback"):
-                # D-724: a second, grey line under the text, as the two-line rows of a narrow list (the files
+                # D-728: a second, grey line under the text, as the two-line rows of a narrow list (the files
                 # beside a private chat: «FLAC · 16 bits · 6:08» under the name)
                 label_holder = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
                 label_holder.append(label)
