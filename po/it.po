@@ -20205,3 +20205,75 @@ msgstr "Cerca un utente"
 
 msgid "Artists downloaded most from you"
 msgstr "Artisti più scaricati da te"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show the details pane"
+msgstr "Mostra il riquadro dei dettagli"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Hide the details pane"
+msgstr "Nascondi il riquadro dei dettagli"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Locks"
+msgstr "Lucchetti"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
+msgstr "Non c'è ancora niente con il lucchetto. Scegli una cartella o un file e mettigli il lucchetto nella barra in basso."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Back to the folder"
+msgstr "Torna alla cartella"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show it all in the list"
+msgstr "Mostra tutto nell'elenco"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Contents"
+msgstr "Contenuto"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Location"
+msgstr "Posizione"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Public note"
+msgstr "Nota pubblica"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add a public note…"
+msgstr "Aggiungi una nota pubblica…"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Inside, with a lock"
+msgstr "All'interno, con lucchetto"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s file in all can't be downloaded without permission"
+msgid_plural "%(num)s files in all can't be downloaded without permission"
+msgstr[0] "%(num)s file in totale non si può scaricare senza permesso"
+msgstr[1] "%(num)s file in totale non si possono scaricare senza permesso"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s pending access request"
+msgid_plural "%(num)s pending access requests"
+msgstr[0] "%(num)s richiesta di accesso in sospeso"
+msgstr[1] "%(num)s richieste di accesso in sospeso"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Everyone · %(num)s with a lock inside"
+msgid_plural "Everyone · %(num)s with a lock inside"
+msgstr[0] "Tutti · %(num)s con lucchetto all'interno"
+msgstr[1] "Tutti · %(num)s con lucchetto all'interno"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s item selected"
+msgid_plural "%(num)s items selected"
+msgstr[0] "%(num)s elemento selezionato"
+msgstr[1] "%(num)s elementi selezionati"

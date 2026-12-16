@@ -15336,3 +15336,75 @@ msgstr "In Shared folders › Access you see the requests, everyone who has acce
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Search for a user"
 msgstr "Search for a user"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show the details pane"
+msgstr "Show the details pane"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Hide the details pane"
+msgstr "Hide the details pane"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Locks"
+msgstr "Locks"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
+msgstr "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Back to the folder"
+msgstr "Back to the folder"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show it all in the list"
+msgstr "Show it all in the list"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Contents"
+msgstr "Contents"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Location"
+msgstr "Location"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Public note"
+msgstr "Public note"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add a public note…"
+msgstr "Add a public note…"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Inside, with a lock"
+msgstr "Inside, with a lock"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s file in all can't be downloaded without permission"
+msgid_plural "%(num)s files in all can't be downloaded without permission"
+msgstr[0] "%(num)s file in all can't be downloaded without permission"
+msgstr[1] "%(num)s files in all can't be downloaded without permission"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s pending access request"
+msgid_plural "%(num)s pending access requests"
+msgstr[0] "%(num)s pending access request"
+msgstr[1] "%(num)s pending access requests"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Everyone · %(num)s with a lock inside"
+msgid_plural "Everyone · %(num)s with a lock inside"
+msgstr[0] "Everyone · %(num)s with a lock inside"
+msgstr[1] "Everyone · %(num)s with a lock inside"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s item selected"
+msgid_plural "%(num)s items selected"
+msgstr[0] "%(num)s item selected"
+msgstr[1] "%(num)s items selected"

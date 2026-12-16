@@ -19382,3 +19382,75 @@ msgstr "Cerca un usuari"
 
 msgid "Artists downloaded most from you"
 msgstr "Artistes que més et baixen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show the details pane"
+msgstr "Mostra el panell de detalls"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Hide the details pane"
+msgstr "Amaga el panell de detalls"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Locks"
+msgstr "Candaus"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
+msgstr "Encara no hi ha res amb candau. Tria una carpeta o un fitxer i posa-hi candau a la barra de sota."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Back to the folder"
+msgstr "Torna a la carpeta"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show it all in the list"
+msgstr "Mostra-ho tot a la llista"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Contents"
+msgstr "Contingut"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Location"
+msgstr "Lloc"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Public note"
+msgstr "Nota pública"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add a public note…"
+msgstr "Afegeix una nota pública…"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Inside, with a lock"
+msgstr "A dins, amb candau"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s file in all can't be downloaded without permission"
+msgid_plural "%(num)s files in all can't be downloaded without permission"
+msgstr[0] "%(num)s fitxer en total no es pot baixar sense permís"
+msgstr[1] "%(num)s fitxers en total no es poden baixar sense permís"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s pending access request"
+msgid_plural "%(num)s pending access requests"
+msgstr[0] "%(num)s petició d'accés pendent"
+msgstr[1] "%(num)s peticions d'accés pendents"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Everyone · %(num)s with a lock inside"
+msgid_plural "Everyone · %(num)s with a lock inside"
+msgstr[0] "Tothom · %(num)s amb candau a dins"
+msgstr[1] "Tothom · %(num)s amb candau a dins"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s item selected"
+msgid_plural "%(num)s items selected"
+msgstr[0] "%(num)s element seleccionat"
+msgstr[1] "%(num)s elements seleccionats"

@@ -17822,3 +17822,75 @@ msgstr "Bilatu erabiltzaile bat"
 
 msgid "Artists downloaded most from you"
 msgstr "Zuri gehien deskargatzen dizkizuten artistak"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show the details pane"
+msgstr "Erakutsi xehetasunen panela"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Hide the details pane"
+msgstr "Ezkutatu xehetasunen panela"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Locks"
+msgstr "Giltzarrapoak"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
+msgstr "Oraindik ez dago ezer giltzarrapoarekin. Aukeratu karpeta edo fitxategi bat eta jarri giltzarrapoa beheko barran."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Back to the folder"
+msgstr "Itzuli karpetara"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show it all in the list"
+msgstr "Erakutsi dena zerrendan"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Contents"
+msgstr "Edukia"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Location"
+msgstr "Kokapena"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Public note"
+msgstr "Ohar publikoa"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add a public note…"
+msgstr "Gehitu ohar publikoa…"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Inside, with a lock"
+msgstr "Barruan, giltzarrapoarekin"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s file in all can't be downloaded without permission"
+msgid_plural "%(num)s files in all can't be downloaded without permission"
+msgstr[0] "Guztira %(num)s fitxategi ezin da baimenik gabe deskargatu"
+msgstr[1] "Guztira %(num)s fitxategi ezin dira baimenik gabe deskargatu"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s pending access request"
+msgid_plural "%(num)s pending access requests"
+msgstr[0] "Sarbide-eskaera %(num)s zain"
+msgstr[1] "%(num)s sarbide-eskaera zain"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Everyone · %(num)s with a lock inside"
+msgid_plural "Everyone · %(num)s with a lock inside"
+msgstr[0] "Denek · %(num)s giltzarrapoarekin barruan"
+msgstr[1] "Denek · %(num)s giltzarrapoarekin barruan"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s item selected"
+msgid_plural "%(num)s items selected"
+msgstr[0] "Elementu %(num)s hautatuta"
+msgstr[1] "%(num)s elementu hautatuta"

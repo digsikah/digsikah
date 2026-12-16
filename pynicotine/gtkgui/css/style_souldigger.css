@@ -3073,3 +3073,13 @@ box.sd-private-footer entry.sd-note-entry {
     box-shadow: inset 0 0 0 1px var(--sd-card-stroke);
     font-size: var(--sd-fs-list);
 }
+
+/* D-734: the rows of the details pane of Shared folders (everything with a lock), as a list item of WinUI:
+   a hover background, the icon on the first line */
+/* The same as the news rows of the side pane of Users (D-633): 8 px inside, the icon on the line of the titles */
+.sd-details-pane button.sd-details-row { padding: 8px; margin: 0 -8px; min-height: 0; font-weight: normal; }
+.sd-details-pane button.sd-details-row > box { border-spacing: 12px; }
+/* Víctor (16-12): the 20 px box filled the 24 px file rows and touched the line above. 16 px, as the item
+   check boxes of File Explorer, leaves 4 px above and below */
+checkbutton.sd-row-check { padding: 0; min-height: 0; }
+checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; -gtk-icon-size: 12px; }
