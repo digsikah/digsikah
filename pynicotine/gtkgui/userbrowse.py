@@ -94,6 +94,7 @@ class UserBrowses(IconNotebook):
         self.sd_tab_bar_holder = None
         self.sd_selector_holder = None
         self.sd_after_field_holder = None
+        self.sd_field_width = None
 
         if SOULDIGGER_THEME_ENABLED and GTK_API_VERSION >= 4:
             self._sd_arrange_toolbar()
@@ -161,7 +162,7 @@ class UserBrowses(IconNotebook):
 
         from pynicotine.gtkgui.sdlayout import FIELD_MAX_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.sdclamp import cap_field_width  # pylint: disable=import-outside-toplevel
-        field_width = cap_field_width(self.userbrowse_combobox.widget, FIELD_MAX_WIDTH)
+        field_width = self.sd_field_width = cap_field_width(self.userbrowse_combobox.widget, FIELD_MAX_WIDTH)
 
         # D-500/D-401: the field shares its row with the tabs and the bar of the open tab, so in a narrow window
         # it gives up some width first
@@ -346,6 +347,24 @@ class UserBrowses(IconNotebook):
         else:
             self._sd_put_in_holder(self.sd_after_field_holder, None)
             self._sd_put_in_holder(holder, bar)
+
+        self.sd_update_field_visibility(page_container)
+
+    def sd_update_field_visibility(self, page_container=None):
+        """D-733: in Discover the field filtered nothing (it only opened a name with Enter), so it hides there.
+        To open someone by name, Following is one click away."""
+
+        if self.sd_field_width is None:
+            return
+
+        if page_container is None:
+            page_container = self.get_current_page()
+
+        users_view = getattr(self.window, "sd_users", None)
+        is_discover = (page_container is not None and page_container is self.sd_home_page
+                       and users_view is not None and users_view.view_id == "discover")
+
+        self.sd_field_width.set_visible(not is_discover)
 
     def _sd_update_home_tab(self, *_args):
 
@@ -646,7 +665,8 @@ class UserBrowses(IconNotebook):
         if self.get_n_pages():
             return True
 
-        if self.window.userbrowse_entry.is_sensitive():
+        if self.window.userbrowse_entry.is_sensitive() and (
+                self.sd_field_width is None or self.sd_field_width.get_visible()):
             self.window.userbrowse_entry.grab_focus()
             return True
 

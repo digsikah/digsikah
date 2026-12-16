@@ -842,6 +842,10 @@ class UsersView:
             return
 
         self.view_id = view_id
+        userbrowses = getattr(self.window, "userbrowse", None)
+
+        if userbrowses is not None:
+            userbrowses.sd_update_field_visibility()  # D-733
 
         if view_id == "discover":
             self._show_discover_view()
