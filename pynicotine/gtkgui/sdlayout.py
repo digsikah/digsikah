@@ -526,3 +526,35 @@ class ContextualCommands:
             text = (selected_text or "") if has_selection else idle_text
             self.label.set_text(text)
             self.label.set_visible(bool(text))
+
+
+def animated_icon(icon, kind, button=None):
+    """D-747: the icons of the top bar move by what they are, as WinUI's AnimatedIcon (folder, bell, gear).
+    The CSS does the movement; the box around the icon is what shrinks a little while the button is pressed,
+    so the two transforms don't fight. With the animations of Windows off, nothing moves (D-443)."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    box = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, can_target=False)
+    box.add_css_class("sd-anim-icon")
+    box.add_css_class(kind)
+    box.append(icon)
+
+    if button is not None:
+        # The class goes on and off from here, not with :hover in the CSS, so that with the animations off the icon
+        # doesn't jump to its moved shape either (GTK only makes the transitions instant)
+        motion = Gtk.EventControllerMotion()
+        motion.connect("enter", lambda *_args: animations_enabled() and box.add_css_class("sd-moving"))
+        motion.connect("leave", lambda *_args: box.remove_css_class("sd-moving"))
+        button.add_controller(motion)
+
+    return box
+
+
+def animations_enabled():
+    """False when «Animation effects» are off in Windows (D-443 sets gtk-enable-animations from it)."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    settings = Gtk.Settings.get_default()
+    return settings is None or settings.get_property("gtk-enable-animations")

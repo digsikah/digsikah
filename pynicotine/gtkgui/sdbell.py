@@ -16,6 +16,9 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.sdactivity import is_do_not_disturb
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.gtkgui.sdlayout import animated_icon
+from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.utils import human_duration_approx
 from pynicotine.utils import humanize
@@ -51,6 +54,9 @@ def get_day_label(timestamp):
     return time.strftime("%x", day)
 
 
+# D-747: how long the bell swings (the CSS animation sd-bell-ring lasts the same)
+RING_MS = 600
+
 class ActivityBell:
     """A bell with a dot when there's something new, and the list of the last 30 days."""
 
@@ -79,8 +85,10 @@ class ActivityBell:
         # The overlay as big as the icon, not the button: the dot sits on the bell's corner, as WinUI's
         # InfoBadge, instead of floating at the corner of the button (Víctor, 12-12)
         self.bell_image = Gtk.Image(icon_name="sd-activity-symbolic")
+        add_css_class(self.bell_image, "sd-anim-bell-shape")
         overlay = Gtk.Overlay(child=self.bell_image, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
         overlay.add_overlay(self.dot)
+        self.ring_timer_id = None
 
         # Its right edge lines up with the bell, so it doesn't touch the edge of the window (Víctor, 12-12)
         self.popover = Gtk.Popover(has_arrow=False, halign=Gtk.Align.END)
@@ -88,8 +96,15 @@ class ActivityBell:
         add_css_class(self.popover, "sd-activity-popover")
         self.popover.connect("notify::visible", self.on_popover_visible)
 
-        self.button = Gtk.MenuButton(child=overlay, tooltip_text=_("Activity"), popover=self.popover)
+        self.button = Gtk.MenuButton(child=animated_icon(overlay, "sd-anim-bell"), tooltip_text=_("Activity"),
+                                     popover=self.popover)
         add_css_class(self.button, "sd-icon-button")
+
+        # D-747: the bell swings once, less each time, when the pointer comes in (not while it stays). Only the
+        # bell moves; the dot of new things stays in its corner, as WinUI's InfoBadge
+        motion = Gtk.EventControllerMotion()
+        motion.connect("enter", self.on_bell_hovered)
+        self.button.add_controller(motion)
 
         # Narrower and taller, like the Windows 11 notification panel; 16 px inside on every side
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=340)
@@ -130,6 +145,20 @@ class ActivityBell:
             ("start", self.on_activity_changed)
         ):
             events.connect(event_name, callback)
+
+    def on_bell_hovered(self, *_args):
+
+        # Crossed out with «Do not disturb» it stays still: it's silenced
+        if self.ring_timer_id is not None or is_do_not_disturb() or not animations_enabled():
+            return
+
+        add_css_class(self.bell_image, "sd-ring")
+        self.ring_timer_id = GLib.timeout_add(RING_MS, self._stop_ring)
+
+    def _stop_ring(self):
+        remove_css_class(self.bell_image, "sd-ring")
+        self.ring_timer_id = None
+        return False
 
     def on_activity_changed(self, *_args):
 
