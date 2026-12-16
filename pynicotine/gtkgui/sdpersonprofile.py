@@ -559,7 +559,17 @@ class PersonProfileView:
         columns.attach(left, 0, 0, 1, 1)
         columns.attach(right, 1, 0, 1, 1)
 
-        left.append(self._build_beside_between(username, database))
+        between_box = self._build_beside_between(username, database)
+        left.append(between_box)
+
+        # D-728 (Víctor): your stars and note, only for you, at the foot of «Between you two» (it's your relation),
+        # under a line: the lock, the stars and a real field, small and grey, not a box of their own
+        footer = Gtk.Box(spacing=8)
+        add_css_class(footer, "sd-private-footer")
+        footer.append(Gtk.Image(icon_name="sd-lock-symbolic", tooltip_text=_("Only for you"),
+                                valign=Gtk.Align.CENTER))
+        self._build_only_for_you(username, person, database, card=footer, quiet=True)
+        between_box.append(footer)
 
         wish_matches = self._build_wish_matches(folders, beside=True)
 
@@ -584,7 +594,7 @@ class PersonProfileView:
             right.append(box)
 
         artists = self._build_beside_artists(username)
-        columns.set_vexpand(False)  # the spare height stays under the quiet line at the end, not inside boxes
+        columns.set_vexpand(False)  # the spare height stays at the end, not inside the boxes
         artists.set_vexpand(False)
 
         if right.get_first_child() is None:
@@ -595,13 +605,6 @@ class PersonProfileView:
             page.append(columns)
             page.append(artists)
 
-        # D-728 (Víctor): your stars and note are only for you, a quiet grey line at the end, not a box
-        quiet_row = Gtk.Box(spacing=8, margin_top=4)
-        add_css_class(quiet_row, "sd-private-quiet")
-        lock = Gtk.Image(icon_name="sd-lock-symbolic", tooltip_text=_("Only for you"), valign=Gtk.Align.CENTER)
-        quiet_row.append(lock)
-        self._build_only_for_you(username, person, database, card=quiet_row, quiet=True)
-        page.append(quiet_row)
 
     def _build_beside_buttons(self, username):
         """Folders (the main action), Follow, the bell and ···. No «Message»: you're already talking (D-728)."""
