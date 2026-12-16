@@ -1877,8 +1877,21 @@ class RoomTabs:
         self.widget = Gtk.Box(visible=True)
         add_css_class(self.widget, "sd-room-tabs")
 
-        self.tabs_box = Gtk.Box(spacing=2, visible=True)
-        scrolled = Gtk.ScrolledWindow(child=self.tabs_box, hexpand=True, valign=Gtk.Align.CENTER, visible=True,
+        # D-737: the tabs sit on the line again, as the TabView of Windows 11 (Terminal, Edge): the strip is a
+        # shade apart and the chosen tab opens into the conversation, with no line under it. The line and the
+        # shade are drawn by each piece of the strip (the start, the tabs that aren't chosen, the empty end and
+        # the ···), not by the whole bar, so the chosen tab can leave them out: with Mica the box is see-through
+        # and a tab painted on top couldn't hide them
+        lead = Gtk.Box(visible=True)
+        add_css_class(lead, "sd-room-tabs-fill")
+        add_css_class(lead, "sd-room-tabs-start")
+        self.widget.append(lead)
+
+        self.tabs_box = Gtk.Box(visible=True)
+        self.filler = Gtk.Box(hexpand=True, visible=True)
+        add_css_class(self.filler, "sd-room-tabs-fill")
+        self.tabs_box.append(self.filler)
+        scrolled = Gtk.ScrolledWindow(child=self.tabs_box, hexpand=True, visible=True,
                                       hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
                                       vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True)
         self.widget.append(scrolled)
@@ -1888,12 +1901,16 @@ class RoomTabs:
         # (it's in «In the room · 149» beside it, and why you aren't in it is on the room's card) and no «+»
         # (the list of rooms on the left is where you join one; in a narrow window, ← goes back to it)
         self.more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
-                                          valign=Gtk.Align.CENTER, has_frame=False, visible=True)
+                                          valign=Gtk.Align.START, has_frame=False, visible=True)
         add_css_class(self.more_button, "sd-chat-more")
         self.more_button.set_create_popup_func(
             lambda button: button.set_menu_model(create_room_menu(self._current_name)) if self._current_name
             else None)
-        self.widget.append(self.more_button)
+        end = Gtk.Box(visible=True)
+        add_css_class(end, "sd-room-tabs-fill")
+        add_css_class(end, "sd-room-tabs-end")
+        end.append(self.more_button)
+        self.widget.append(end)
         self._current_name = None
         add_header_reference(self.widget)
 
@@ -1914,6 +1931,8 @@ class RoomTabs:
                 tab = self._create_tab(name, page)
                 self._tabs[name] = tab
                 self.tabs_box.append(tab)
+
+            self.tabs_box.append(self.filler)
 
             self._order = names
 
