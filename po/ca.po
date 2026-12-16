@@ -19375,3 +19375,7 @@ msgstr "Encara no s'ha mesurat"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "The server measures it when someone downloads from them."
 msgstr "El servidor la mesura quan algú li baixa coses."
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "Search for a user"
+msgstr "Cerca un usuari"

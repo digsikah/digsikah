@@ -15332,3 +15332,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdhelp.py:211
 msgid "In My shares › Access you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
 msgstr "In Shared folders › Access you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "Search for a user"
+msgstr "Search for a user"

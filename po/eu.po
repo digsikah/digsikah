@@ -17815,3 +17815,7 @@ msgstr "Oraindik neurtu gabe"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "The server measures it when someone downloads from them."
 msgstr "Zerbitzariak norbaitek erabiltzaile honi zerbait deskargatzen dionean neurtzen du."
+
+#: pynicotine/gtkgui/userbrowse.py
+msgid "Search for a user"
+msgstr "Bilatu erabiltzaile bat"
