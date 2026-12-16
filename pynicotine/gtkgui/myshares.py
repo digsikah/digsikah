@@ -2598,7 +2598,7 @@ class MyShares:
             tiles = Gtk.Box(spacing=8, homogeneous=True)
 
             for mode in (PathMode.LOCKED, PathMode.INVISIBLE):
-                tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+                tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)  # as the tiles of a profile
                 add_css_class(tile, "sd-stat-tile")
                 tile.append(_label(humanize(sum(1 for row in rows if row["mode"] == mode)),
                                    css_classes=("sd-stat-value",)))
