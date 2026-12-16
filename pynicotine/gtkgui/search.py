@@ -1304,6 +1304,8 @@ class Search:  # pylint: disable=too-many-public-methods
         # D-593: the same album from several users in one row
         self.sd_folder_keys = {}      # user + folder: album key
         self.sd_folder_qualities = {}  # user + folder: (rank, file name, attributes) of its best audio file
+        # D-768: user + folder: [(file name, attributes, other formats)] when it mixes formats, most files first
+        self.sd_folder_formats = {}
         self.sd_key_sources = {}      # album key: {user + folder} that are (or go) in the list
         self.sd_album_rows = {}       # album key: its row
         self.sd_regroup_timer_id = None
@@ -1888,6 +1890,13 @@ class Search:  # pylint: disable=too-many-public-methods
             # sd_quality), so a folded list tells the same about every row
             quality = (file_data.best_quality if isinstance(file_data, SdAlbumGroup)
                        else getattr(row, "sd_quality", None))
+            formats = None if isinstance(file_data, SdAlbumGroup) else getattr(row, "sd_formats", None)
+
+            if formats is not None:
+                # D-768 (Víctor, card 16-12; recorregut 13): a folder that mixes formats says the one with most
+                # files first, then the others: «MP3 320 kbps · FLAC», not its best file alone («FLAC 16-bit»)
+                basename, attributes, others = formats
+                return " · ".join([format_quality(basename, attributes, markup=True), *others])
 
             if quality is None:
                 return ""
@@ -2357,16 +2366,27 @@ class Search:  # pylint: disable=too-many-public-methods
             folder_path, _separator, basename = file_path.rpartition("\\")
             extension = basename.rpartition(".")[2].lower()
             rank = sdsources.quality_rank(extension, file_data.attributes)
-            num_tracks, best = folders.get(folder_path, (0, None))
+            num_tracks, best, formats = folders.get(folder_path, (0, None, {}))
 
             if best is None or rank > best[0]:
                 best = (rank, basename, file_data.attributes)
 
-            folders[folder_path] = (num_tracks + 1, best)
+            # D-768: how many files of each format, and the first one of each, to say what the folder mostly is
+            num_format, first = formats.get(extension, (0, (basename, file_data.attributes)))
+            formats[extension] = (num_format + 1, first)
+            folders[folder_path] = (num_tracks + 1, best, formats)
 
-        for folder_path, (num_tracks, best) in folders.items():
+        for folder_path, (num_tracks, best, formats) in folders.items():
             user_folder_path = username + folder_path
             self.sd_folder_qualities[user_folder_path] = best
+
+            if len(formats) > 1:
+                ordered = sorted(formats.items(), key=lambda item: -item[1][0])
+                _num, (basename, attributes) = ordered[0][1]
+                self.sd_folder_formats[user_folder_path] = (
+                    basename, attributes, [extension.upper() for extension, _value in ordered[1:]])
+            else:
+                self.sd_folder_formats.pop(user_folder_path, None)
             key = sdsources.album_group_key(folder_path, num_tracks)
 
             if key is not None:
@@ -2840,6 +2860,7 @@ class Search:  # pylint: disable=too-many-public-methods
                     )
                     user_child_iterators.append(iterator)
                     iterator.sd_quality = self.sd_folder_qualities.get(user_folder_path)
+                    iterator.sd_formats = self.sd_folder_formats.get(user_folder_path)
 
                     if album_iterator is not None:
                         self._sd_add_album_source(album_iterator, user_folder_path, iterator)
@@ -3221,6 +3242,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self.num_results_found = 0
             self.sd_folder_keys.clear()
             self.sd_folder_qualities.clear()
+            self.sd_folder_formats.clear()
             self.sd_folded = False
 
         self.users.clear()
