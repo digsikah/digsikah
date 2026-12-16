@@ -57,6 +57,9 @@ class ChatSidebar:
     PAGE_IDS = ("private", "chatrooms", "userbrowse")
     INBOX_WIDTH = 360  # D-751: a side list is 360 everywhere (Discover, Following, Locks), it was 380 (D-520)
     EXPLORE_WIDTH = 280
+    # D-761: the narrowest window (effective px) where every page of Social fits beside a 360 px list (the widest,
+    # Following and someone's page, need about 1175)
+    ROOMY_WINDOW_WIDTH = 1200
 
     def __init__(self, window):
 
@@ -238,6 +241,8 @@ class ChatSidebar:
         # window's minimum width (D-401: in a narrow window they get narrower)
         self.width_strut = Gtk.Box(visible=True)
         self.widget.append(shrinkable(self.width_strut))
+        self._is_roomy = True
+        self.widget.add_tick_callback(self._on_width_tick)
 
         # Rooms you're in (D-315)
         lists = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
@@ -736,7 +741,30 @@ class ChatSidebar:
             from pynicotine.gtkgui.sdchatcompact import ChatCompact  # pylint: disable=import-outside-toplevel
             return ChatCompact.RAIL_WIDTH
 
+        if is_private and not self._is_roomy:
+            # D-761: one narrower width for every page of Social, not whatever each page leaves (it went 450,
+            # 423, 350 physical px between Following, Discover and someone's page at 125 % on 1366×768)
+            return self.EXPLORE_WIDTH
+
         return self.INBOX_WIDTH if is_private else self.EXPLORE_WIDTH
+
+    def _on_width_tick(self, widget, _clock):
+        """D-761: the list is 360 when the window has room for every page of Social beside it, 280 when not."""
+
+        root = widget.get_root()
+
+        if root is None or root.get_width() <= 0:
+            return True
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+        is_roomy = root.get_width() >= round(self.ROOMY_WINDOW_WIDTH * get_ui_scale())
+
+        if is_roomy != self._is_roomy:
+            self._is_roomy = is_roomy
+            self.width_strut.set_size_request(self._get_list_width(True), -1)
+            self.search_field_strut.set_size_request(self._get_list_width(True) - 2, -1)
+
+        return True
 
     def _set_row_compact(self, row, name):
 

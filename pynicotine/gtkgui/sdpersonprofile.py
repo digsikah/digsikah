@@ -219,6 +219,20 @@ class PersonProfileView:
         self.page_box = Gtk.Box(spacing=12, hexpand=True, vexpand=True)
         self.widget.append(Gtk.ScrolledWindow(child=Clamp(self.page_box, self.CONTENT_WIDTH, start=True),
                                               hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
+        # D-761: in a narrow window (Snap at half a screen, 175 % on a small screen) their card goes on top of the
+        # boxes instead of beside them, as the two columns of your Statistics (D-572); it asked for about 1000
+        # effective px with the list of Social, and the window got wider than the screen
+        self.sd_stacked = False
+        from pynicotine.gtkgui.sdlayout import wrap_when_squeezed  # pylint: disable=import-outside-toplevel
+        wrap_when_squeezed(self.page_box, self._on_page_squeezed)
+
+    def _on_page_squeezed(self, is_squeezed):
+
+        if getattr(self, "sd_borrowed_by", None) is not None:
+            return  # beside a chat it's already one column
+
+        self.sd_stacked = is_squeezed
+        self.page_box.set_orientation(Gtk.Orientation.VERTICAL if is_squeezed else Gtk.Orientation.HORIZONTAL)
 
     # Showing #
 
@@ -277,7 +291,7 @@ class PersonProfileView:
             self._build_beside(username, description, blocks, city, person, database)
             return
 
-        self.page_box.set_orientation(Gtk.Orientation.HORIZONTAL)
+        self.page_box.set_orientation(Gtk.Orientation.VERTICAL if self.sd_stacked else Gtk.Orientation.HORIZONTAL)
         self.page_box.set_margin_top(0)
         # D-753: both columns end at the foot of the page, as the list on the left of Social and every box beside
         # it; a taller column makes the page scroll
