@@ -966,6 +966,11 @@ class MyShares:
         elif key == "who":
             label.set_text(row["who"])
 
+            if row.get("locked_inside") and self.preview_as is None:
+                label.set_text(ngettext("Everyone · %(num)s with a lock inside",
+                                        "Everyone · %(num)s with a lock inside", row["locked_inside"])
+                               % {"num": humanize(row["locked_inside"])})
+
             if row["locked_look"]:
                 icon.set_from_icon_name("sd-lock-symbolic")
                 icon.set_visible(True)
@@ -1590,6 +1595,17 @@ class MyShares:
 
         self._update_nav_buttons()
 
+        # Víctor (16-12): a folder open to everyone said «Everyone» even with locked things inside. Now it says
+        # how many, as the details pane does (D-734)
+        if database is not None and self.current_folder and not self.locked_only and self.health_view is None:
+            locked_keys = [database.normalize_path(row["path"]) for row in self._get_locked_rows(database)]
+
+            for row in self.file_rows:
+                if row["is_folder"] and row["mode"] == PathMode.PUBLIC:
+                    folder_key = database.normalize_path(row["path"])
+                    row["locked_inside"] = sum(1 for key in locked_keys
+                                               if key != folder_key and database.is_inside(key, folder_key))
+
         if self.locked_only:
             self.file_rows = self._get_locked_rows(database)
             self._populate_locked_crumb()
@@ -2093,7 +2109,8 @@ class MyShares:
             idle_parts.append(ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)})
 
         self.contextual_commands.update(num_selected, " · ".join(idle_parts),
-                                        _("%(num)s selected") % {"num": num_selected})
+                                        ngettext("%(num)s item selected", "%(num)s items selected", num_selected)
+                                        % {"num": humanize(num_selected)})
 
         if num_selected:
             self.selection_label.add_css_class("heading")
@@ -2248,7 +2265,8 @@ class MyShares:
             if len(selected_paths) == 1:
                 subject = _real_name(selected_paths[0])
             else:
-                subject = _("%(num)s selected") % {"num": len(selected_paths)}
+                subject = ngettext("%(num)s item selected", "%(num)s items selected", len(selected_paths)) % {
+                    "num": humanize(len(selected_paths))}
 
             title = _label(_("Who has access"), css_classes=("sd-group-title",), ellipsize=False)
             box.append(title)

@@ -17877,3 +17877,17 @@ msgid "%(num)s pending access request"
 msgid_plural "%(num)s pending access requests"
 msgstr[0] "Sarbide-eskaera %(num)s zain"
 msgstr[1] "%(num)s sarbide-eskaera zain"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Everyone · %(num)s with a lock inside"
+msgid_plural "Everyone · %(num)s with a lock inside"
+msgstr[0] "Denek · %(num)s giltzarrapoarekin barruan"
+msgstr[1] "Denek · %(num)s giltzarrapoarekin barruan"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s item selected"
+msgid_plural "%(num)s items selected"
+msgstr[0] "Elementu %(num)s hautatuta"
+msgstr[1] "%(num)s elementu hautatuta"

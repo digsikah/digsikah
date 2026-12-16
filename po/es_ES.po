@@ -19760,3 +19760,17 @@ msgid "%(num)s pending access request"
 msgid_plural "%(num)s pending access requests"
 msgstr[0] "%(num)s solicitud de acceso pendiente"
 msgstr[1] "%(num)s solicitudes de acceso pendientes"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Everyone · %(num)s with a lock inside"
+msgid_plural "Everyone · %(num)s with a lock inside"
+msgstr[0] "Todos · %(num)s con candado dentro"
+msgstr[1] "Todos · %(num)s con candado dentro"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s item selected"
+msgid_plural "%(num)s items selected"
+msgstr[0] "%(num)s elemento seleccionado"
+msgstr[1] "%(num)s elementos seleccionados"

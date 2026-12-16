@@ -20405,3 +20405,17 @@ msgid "%(num)s pending access request"
 msgid_plural "%(num)s pending access requests"
 msgstr[0] "%(num)s demande d'accès en attente"
 msgstr[1] "%(num)s demandes d'accès en attente"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Everyone · %(num)s with a lock inside"
+msgid_plural "Everyone · %(num)s with a lock inside"
+msgstr[0] "Tout le monde · %(num)s verrouillé à l'intérieur"
+msgstr[1] "Tout le monde · %(num)s verrouillés à l'intérieur"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s item selected"
+msgid_plural "%(num)s items selected"
+msgstr[0] "%(num)s élément sélectionné"
+msgstr[1] "%(num)s éléments sélectionnés"
