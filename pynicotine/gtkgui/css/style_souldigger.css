@@ -3028,12 +3028,11 @@ button.sd-chat-tag.sd-chat-tag-common:hover { background-color: color-mix(in srg
 label.sd-cell-subtitle { color: var(--sd-t2); }
 columnview.sd-files-two-lines > listview > row > cell { padding-top: 4px; padding-bottom: 4px; }
 /* D-727: opening the account menu, the picture seems to go from the button to the card: the button's fades and
-   shrinks (the status dot stays, a little bigger) and the card's grows from the same corner. 167 ms, as the
-   flyouts of Windows 11; with the animations of Windows off GTK skips the transitions */
-menubutton.sd-me-button .sd-me-avatar { transition: opacity 167ms ease-out, transform 167ms ease-out; }
-menubutton.sd-me-button.sd-me-open .sd-me-avatar { opacity: 0; transform: scale(0.6); }
-menubutton.sd-me-button .sd-me-dot { transition: transform 167ms ease-out; }
-menubutton.sd-me-button.sd-me-open .sd-me-dot { transform: scale(1.5); }
+   shrinks and the card's grows from the same corner. 167 ms, as the flyouts of Windows 11; with the animations of
+   Windows off GTK skips the transitions. D-738: under the button's picture, your initial in its circle shows
+   again, with the status dot as always (the dot alone looked odd, Víctor) */
+menubutton.sd-me-button > button .sd-me-picture { transition: opacity 167ms ease-out, transform 167ms ease-out; }
+menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transform: scale(0.8); }
 .sd-me-header-avatar { opacity: 0; transform: translate(8px, -8px) scale(0.6); }
 .sd-me-header-avatar.sd-shown { opacity: 1; transform: none; transition: opacity 167ms ease-out, transform 200ms cubic-bezier(0, 0, 0, 1); }
 /* D-728: your stars and note beside a chat, at the foot of «Between you two» under a line: small, grey, a real
