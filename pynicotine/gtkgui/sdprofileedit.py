@@ -182,7 +182,7 @@ class ProfileForm:
         self.recommended = list(options["profile_recommended"])
         self.visibility_dropdowns = {}
 
-        # Picture: the same 3:2 as in the profile, small; it has its own editor (D-406)
+        # Picture: the same square as in the profile, small; it has its own editor (D-406, D-713)
         self.picture_box = Gtk.Box(spacing=16)
         self._fill_picture()
 
@@ -292,7 +292,7 @@ class ProfileForm:
 
         picture_path = config.sections["userinfo"]["pic"]
         frame = Gtk.Box(overflow=Gtk.Overflow.HIDDEN, valign=Gtk.Align.CENTER, hexpand=False)
-        frame.set_size_request(120, 80)
+        frame.set_size_request(80, 80)
         add_css_class(frame, "sd-profile-edit-picture")
 
         if picture_path and os.path.isfile(picture_path):
@@ -310,7 +310,7 @@ class ProfileForm:
         self.picture_box.append(frame)
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER)
-        text_box.append(_label(_("The picture others see next to your text. It's cut to 3:2, as in your profile."),
+        text_box.append(_label(_("The picture others see in your profile. It's cut square, and round at the top right."),
                                css_classes=("sd-t2",), wrap=True))
         change_button = Gtk.Button(child=_icon_and_label("sd-edit-symbolic", _("Change the picture…")),
                                    halign=Gtk.Align.START)
@@ -477,39 +477,51 @@ def build_edit_cards(form):
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
 
     box.append(group_title(_("Who you are")))
-    box.append(settings_card("sd-fl-image-symbolic", _("Picture"), side=form.everyone_badge(),
-                             body=form.picture_box))
-    box.append(settings_card("sd-fl-contact-card-symbolic", _("About me"),
-                             _("Others read it in your profile, in any Soulseek program."),
-                             side=form.everyone_badge(), body=form.about))
+    # D-713: the empty sections of your profile open this page right at their card
+    cards = form.cards = {}
+    cards["picture"] = settings_card("sd-fl-image-symbolic", _("Picture"), side=form.everyone_badge(),
+                                     body=form.picture_box)
+    box.append(cards["picture"])
+    cards["about"] = settings_card("sd-fl-contact-card-symbolic", _("About me"),
+                                   _("Others read it in your profile, in any Soulseek program."),
+                                   side=form.everyone_badge(), body=form.about)
+    box.append(cards["about"])
 
     city_side = Gtk.Box(spacing=8)
     form.city_entry.set_hexpand(False)
     form.city_entry.set_width_chars(22)
     city_side.append(form.city_entry)
     city_side.append(form.visibility_dropdown("profile_city_visible"))
-    box.append(settings_card("sd-globe-symbolic", _("Where I live"),
-                             _("Under your name, before the country. Empty, only the country shows."),
-                             side=city_side))
+    cards["city"] = settings_card("sd-globe-symbolic", _("Where I live"),
+                                  _("Under your name, before the country. Empty, only the country shows."),
+                                  side=city_side)
+    box.append(cards["city"])
 
     box.append(group_title(_("About you")))
-    box.append(settings_card("sd-fl-person-tag-symbolic", _("More about me"),
-                             _("Two columns in your profile: favourite labels, gear, what you play…"),
-                             side=form.visibility_dropdown("profile_sections_visible"), body=form.sections.widget))
-    box.append(settings_card("sd-fl-gavel-symbolic", _("My rules"),
-                             _("One per row. Others read them before downloading from you."),
-                             side=form.visibility_dropdown("profile_rules_visible"), body=form.rules.widget))
+    cards["sections"] = settings_card(
+        "sd-fl-person-tag-symbolic", _("More about me"),
+        _("Two columns in your profile: favourite labels, gear, what you play…"),
+        side=form.visibility_dropdown("profile_sections_visible"), body=form.sections.widget)
+    box.append(cards["sections"])
+    cards["rules"] = settings_card("sd-fl-gavel-symbolic", _("My rules"),
+                                   _("One per row. Others read them before downloading from you."),
+                                   side=form.visibility_dropdown("profile_rules_visible"), body=form.rules.widget)
+    box.append(cards["rules"])
 
     box.append(group_title(_("Your music")))
     recommended_side = Gtk.Box(spacing=12)
     form.recommended_count.set_valign(Gtk.Align.CENTER)
     recommended_side.append(form.recommended_count)
     recommended_side.append(form.visibility_dropdown("profile_recommended_visible"))
-    box.append(settings_card("sd-fl-album-symbolic", _("Albums I recommend"),
-                             _("Up to five of your shared folders, to show others where to start."),
-                             side=recommended_side, body=form.recommended_content))
-    box.append(settings_card("sd-star-symbolic", _("Looking for"), _("Your open Wishes, the newest first."),
-                             side=form.visibility_dropdown("profile_wishes_visible"), body=form.wishes_content))
+    cards["recommended"] = settings_card(
+        "sd-fl-album-symbolic", _("Albums I recommend"),
+        _("Up to five of your shared folders, to show others where to start."),
+        side=recommended_side, body=form.recommended_content)
+    box.append(cards["recommended"])
+    cards["wishes"] = settings_card(
+        "sd-star-symbolic", _("Looking for"), _("Your open Wishes, the newest first."),
+        side=form.visibility_dropdown("profile_wishes_visible"), body=form.wishes_content)
+    box.append(cards["wishes"])
 
     form.initial = form.get_values()
     return box

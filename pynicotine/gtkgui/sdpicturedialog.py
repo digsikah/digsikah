@@ -3,7 +3,7 @@
 
 """Digsikah: «Profile picture», the editor of the picture others see in your profile (D-406).
 Like «Your info › Choose a file» in Windows 11 Settings: the picture under a frame with the shape of the
-profile, to move and zoom, and a copy of at most 600 × 400 pixels is saved."""
+profile, to move and zoom, and a copy of at most 512 × 512 pixels is saved."""
 
 import os
 import sys
@@ -17,12 +17,13 @@ from gi.repository import Gsk
 from gi.repository import Gtk
 
 from pynicotine import sdprofilepicture
+from pynicotine.config import config
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.logfacility import log
 
-WORK_SIDE = 2400   # bigger photos are reduced first: enough for 600 px at the biggest zoom
+WORK_SIDE = 2400   # bigger photos are reduced first: enough for 512 px at the biggest zoom
 FRAME_MARGIN = 24
 
 
@@ -56,8 +57,8 @@ def _get_move_cursor(dragging=False):
     return Gdk.Cursor.new_from_name("grabbing" if dragging else "grab")
 
 class PictureFrame(Gtk.Widget):
-    """The place of the picture in a profile: always 3:2, as wide as the column, so the editor's frame
-    and the profile show exactly the same part."""
+    """The place of the picture in a profile: always square (D-713; it was 3:2), as wide as the column, so
+    the editor's frame and the profile show exactly the same part."""
 
     __gtype_name__ = "DigsikahPictureFrame"
 
@@ -69,7 +70,7 @@ class PictureFrame(Gtk.Widget):
 
     def do_measure(self, orientation, _for_size):
 
-        # The left column of both profiles is 320 px wide: 288 inside, so 288 × 192
+        # The left column of both profiles is 320 px wide: 288 inside, so 288 × 288
         from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
         if orientation == Gtk.Orientation.HORIZONTAL:
@@ -92,7 +93,7 @@ class PictureFrame(Gtk.Widget):
 
 
 class CropArea(Gtk.Widget):
-    """The picture behind a fixed 3:2 frame; the outside is darkened. Made of widgets (no cairo on
+    """The picture behind a fixed square frame; the outside is darkened. Made of widgets (no cairo on
     Windows): the picture, four shades and the frame, placed in do_size_allocate."""
 
     __gtype_name__ = "DigsikahCropArea"
@@ -462,7 +463,7 @@ class PictureDialog(Dialog):
 
 
 def save_copy(pixbuf, crop, source_path, last_crop):
-    """The copy others get: the part inside the frame, at most 600 × 400 (D-406). True if it was saved."""
+    """The copy others get: the part inside the frame, at most 512 × 512 (D-406, D-713). True if it was saved."""
 
     x, y, crop_width, crop_height = crop
     width, height = sdprofilepicture.output_size(crop_width, crop_height)
@@ -515,7 +516,7 @@ def make_own_copy_if_needed():
     picture_path = sdprofilepicture.get_picture_to_convert()
 
     if picture_path is None:
-        return False
+        return _make_copy_square()
 
     pixbuf = load_picture(picture_path)
 
@@ -532,6 +533,48 @@ def make_own_copy_if_needed():
               "reframe it in Your profile."), {
         "width": sdprofilepicture.MAX_WIDTH, "height": sdprofilepicture.MAX_HEIGHT})
     return True
+
+
+def _make_copy_square():
+    """D-713: the profile went from 3:2 to square. A copy cut before is cut again, from the file you chose if it's
+    still there, centred, so others get a square too."""
+
+    copy_path = sdprofilepicture.get_own_copy_path()
+
+    if copy_path is None:
+        return False
+
+    try:
+        _format, width, height = GdkPixbuf.Pixbuf.get_file_info(copy_path)
+    except (GLib.Error, TypeError):
+        return False
+
+    if not width or width == height:
+        return False
+
+    source_path = config.sections["userinfo"].get("pic_source") or ""
+    source_path = os.path.expandvars(source_path) if source_path else ""
+
+    if not source_path or not os.path.isfile(source_path):
+        source_path = copy_path
+
+    pixbuf = load_picture(source_path)
+
+    if pixbuf is None:
+        return False
+
+    width, height = pixbuf.get_width(), pixbuf.get_height()
+    crop = sdprofilepicture.crop_rectangle(width, height, 1.0, width / 2, height / 2)
+    return save_copy(pixbuf, crop, source_path, (1.0, 0.5, 0.5))
+
+
+def _update_account_button(application):
+
+    window = getattr(application, "window", None)
+    chrome = getattr(window, "sd_chrome", None) if window is not None else None
+
+    if chrome is not None:
+        chrome.update_me_button()
 
 
 def show_cannot_open(application):
@@ -555,7 +598,13 @@ def open_editor(application, source_path, on_done):
 
 
 def edit_profile_picture(application, on_done):
-    """The ✎ on your picture: the editor with your picture, or first choose one if you have none."""
+    """«Change the picture…»: the editor with your picture, or first choose one if you have none."""
+
+    callback = on_done
+
+    def on_done(*args):
+        _update_account_button(application)  # D-713: the round picture at the top right too
+        callback(*args)
 
     source_path = sdprofilepicture.get_source_path()
 

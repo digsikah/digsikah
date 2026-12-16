@@ -20103,3 +20103,231 @@ msgid "Group · %(num)s user"
 msgid_plural "Group · %(num)s users"
 msgstr[0] "Groupe · %(num)s utilisateur"
 msgstr[1] "Groupe · %(num)s utilisateurs"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since January %(year)s"
+msgstr "Sur Digsikah depuis janvier %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since February %(year)s"
+msgstr "Sur Digsikah depuis février %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since March %(year)s"
+msgstr "Sur Digsikah depuis mars %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since April %(year)s"
+msgstr "Sur Digsikah depuis avril %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since May %(year)s"
+msgstr "Sur Digsikah depuis mai %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since June %(year)s"
+msgstr "Sur Digsikah depuis juin %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since July %(year)s"
+msgstr "Sur Digsikah depuis juillet %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since August %(year)s"
+msgstr "Sur Digsikah depuis août %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since September %(year)s"
+msgstr "Sur Digsikah depuis septembre %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since October %(year)s"
+msgstr "Sur Digsikah depuis octobre %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since November %(year)s"
+msgstr "Sur Digsikah depuis novembre %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since December %(year)s"
+msgstr "Sur Digsikah depuis décembre %(year)s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Digsikah since today"
+msgstr "Sur Digsikah depuis aujourd'hui"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Period"
+msgstr "Période"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "All statistics"
+msgstr "Toutes les statistiques"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "All your collection"
+msgstr "Toute la collection"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your collection"
+msgstr "Votre collection"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Artists"
+msgstr "Artistes"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "All your history"
+msgstr "Tout l'historique"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last 7 days"
+msgstr "7 derniers jours"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Last year"
+msgstr "Dernière année"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Show the users you follow"
+msgstr "Afficher les utilisateurs que vous suivez"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No activity yet"
+msgstr "Pas encore d'activité"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "When someone downloads something from you or you download from others, the summary of the period shows up here: how much, who and what."
+msgstr "Quand quelqu'un télécharge quelque chose chez vous ou que vous téléchargez chez d'autres, le résumé de la période s'affiche ici : combien, qui et quoi."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Users who downloaded from you"
+msgstr "Utilisateurs qui ont téléchargé chez vous"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Users who download most from you"
+msgstr "Utilisateurs qui téléchargent le plus chez vous"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody in this period."
+msgstr "Personne sur cette période."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Genres downloaded most from you"
+msgstr "Genres les plus téléchargés chez vous"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "On Soulseek, those who share can download. Choose the folder of your music and you'll see here how many albums, artists and formats you have."
+msgstr "Sur Soulseek, qui partage peut télécharger. Choisissez le dossier de votre musique et vous verrez ici combien d'albums, d'artistes et de formats vous avez."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Reading the tags of your files…"
+msgstr "Lecture des étiquettes des fichiers…"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No artist recognised yet"
+msgstr "Aucun artiste reconnu pour l'instant"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "The artists you have most"
+msgstr "Les artistes que vous avez le plus"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Your music files by format"
+msgstr "Vos fichiers de musique par format"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No activity at all yet"
+msgstr "Aucune activité pour l'instant"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Downloads and uploads will show up here as they happen."
+msgstr "Les téléchargements et les envois s'afficheront ici au fur et à mesure."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Only denied"
+msgstr "Refusées seulement"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Add a picture"
+msgstr "Ajouter une photo"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Add a folder…"
+msgstr "Ajouter un dossier…"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "%s others"
+msgstr "%s autres"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Say who you are and what you like."
+msgstr "Dites qui vous êtes et ce que vous aimez."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Write it"
+msgstr "L'écrire"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "What you ask of those who download from you."
+msgstr "Ce que vous demandez à ceux qui téléchargent chez vous."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Add some"
+msgstr "En ajouter"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "None yet."
+msgstr "Aucun pour l'instant."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Counting your shared files…"
+msgstr "Comptage des fichiers partagés…"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "the one you have most: %s"
+msgstr "celui que vous avez le plus : %s"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No music files"
+msgstr "Aucun fichier de musique"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "The picture others see in your profile. It's cut square, and round at the top right."
+msgstr "La photo que les autres voient dans votre profil. Elle est recadrée en carré, et en rond en haut à droite."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You follow %(num)s user"
+msgid_plural "You follow %(num)s users"
+msgstr[0] "Vous suivez %(num)s utilisateur"
+msgstr[1] "Vous suivez %(num)s utilisateurs"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "from %(num)s country"
+msgid_plural "from %(num)s countries"
+msgstr[0] "de %(num)s pays"
+msgstr[1] "de %(num)s pays"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "%(num)s to a user who doesn't share"
+msgid_plural "%(num)s to users who don't share"
+msgstr[0] "%(num)s à un utilisateur qui ne partage pas"
+msgstr[1] "%(num)s à des utilisateurs qui ne partagent pas"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "%(num)s because of the lock"
+msgid_plural "%(num)s because of the lock"
+msgstr[0] "%(num)s à cause du verrou"
+msgstr[1] "%(num)s à cause du verrou"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "%(num)s for other reasons"
+msgid_plural "%(num)s for other reasons"
+msgstr[0] "%(num)s pour d'autres raisons"
+msgstr[1] "%(num)s pour d'autres raisons"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "in %(num)s folder"
+msgid_plural "in %(num)s folders"
+msgstr[0] "dans %(num)s dossier"
+msgstr[1] "dans %(num)s dossiers"

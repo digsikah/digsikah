@@ -1841,7 +1841,8 @@ button.sd-users-me { min-height: 32px; padding: 0 10px 0 6px; }
 notebook.sd-search-tabs > stack { background-color: transparent; }
 notebook.sd-search-tabs > header.top { border-bottom: none; box-shadow: none; background-color: transparent; }
 /* W-Perfils: each rule with a line of accent colour before it (D-341) */
-label.sd-profile-rule { padding: 2px 0 2px 12px; box-shadow: inset 3px 0 var(--sd-accent); }
+/* D-713: a ✓ before each rule (it was a bar of accent colour), the icon on the first line of the text */
+box.sd-profile-rule-row > image { margin-top: 1px; }
 .sd-profile-section button.sd-link { margin-left: -2px; }
 .sd-profile-section button.sd-profile-add { margin-left: -11px; }
 /* Nicotine+'s info bars (e.g. «you're offline» in Search): an inset band with rounded corners like
@@ -2481,6 +2482,8 @@ label.sd-me-header-initial {
     box-shadow: inset 0 0 0 1px var(--sd-l2);
 }
 label.sd-me-header-name { font-weight: 600; }
+/* D-713: your picture in the avatar and the account card, round, from the same square copy as your profile */
+box.sd-me-picture { border-radius: 9999px; background-color: var(--sd-l1); }
 /* D-511: «Mostra el perfil ›» sota el nom, en color d'accent com un enllaç; el punt d'estat sobre la inicial */
 .sd-me-header-link { color: var(--sd-accent); font-size: var(--sd-fs-small); }
 .sd-me-header-link > image { -gtk-icon-size: 10px; }
@@ -2909,3 +2912,55 @@ popover.sd-wishes-flyout list.sd-wish-ideas > row { border-radius: 4px; padding:
 list.sd-settings-sidebar > row, list.sd-nav > row, list.sd-chat-list > row, list.sd-users-list > row,
 list.sd-wishes-list > row, listview.sd-folder-tree > row, columnview.sd-browse-tree > listview > row,
 list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; margin-bottom: 2px; }
+
+/* ===== D-713: your profile — sheet on the left, three boxes with a 48 px header on the right ===== */
+.sd-profile-left > separator { margin: 0; }
+.sd-profile-no-picture { border-radius: 4px; background-color: var(--sd-l1); }
+label.sd-profile-initial {
+    min-width: 96px;
+    min-height: 96px;
+    border-radius: 48px;
+    font-size: var(--sd-fs-title);
+    font-weight: 600;
+    color: var(--sd-t0);
+    background-color: var(--sd-l2);
+}
+button.sd-profile-row-link { padding: 0; min-height: 0; margin: 0; background: none; box-shadow: none; font-weight: normal; }
+button.sd-profile-row-link:hover label { text-decoration: underline; }
+label.sd-accent { color: var(--sd-accent); }
+button.sd-link.sd-inline-link { padding: 0; min-height: 0; margin: 0; }
+flowbox.sd-profile-empty-section > flowboxchild { padding: 0; background: none; }
+grid.sd-profile-facts label.sd-profile-value { font-weight: 600; }
+
+.sd-dash-box { padding: 0; }
+/* The same 48 px and line under it as the chat and the rooms (D-625) */
+box.sd-dash-header { min-height: 49px; padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
+image.sd-dash-icon { -gtk-icon-size: 20px; color: var(--sd-t0); }
+label.sd-dash-title { margin-top: 2px; }  /* the title a little lower, its baseline near the bottom of the icon (D-717; 3 px is off the scale of D-623) */
+box.sd-dash-header dropdown > button { min-height: 32px; }
+button.sd-dash-link { padding: 0 4px; margin-right: -4px; min-height: 24px; font-weight: normal; }
+button.sd-dash-link label, button.sd-dash-link image { color: var(--sd-accent); }
+button.sd-dash-link image { -gtk-icon-size: 12px; }
+box.sd-dash-content { padding: 16px; }
+box.sd-dash-content.sd-dash-content-list { padding: 8px 16px 16px 16px; }
+
+/* A tile: a card inside the box that you can click (Fluent's SettingsCard as a button) */
+button.sd-dash-tile, menubutton.sd-dash-tile > button {
+    padding: 12px 16px;
+    min-height: 0;
+    border-radius: 4px;
+    border: 1px solid var(--sd-card-stroke);
+    background-color: var(--sd-ctl);
+    box-shadow: none;
+    font-weight: normal;
+}
+button.sd-dash-tile:hover, menubutton.sd-dash-tile > button:hover { background-color: var(--sd-ctl-hover); }
+button.sd-dash-tile:active, menubutton.sd-dash-tile > button:active,
+menubutton.sd-dash-tile > button:checked { background-color: var(--sd-ctl-press); }
+menubutton.sd-dash-tile > button > box { margin: 0; }
+.sd-main menubutton.sd-dash-tile.popup > button { padding: 12px 16px; }  /* over the 32 px of the menu buttons */
+button.sd-dash-tile label.sd-profile-tile-value, menubutton.sd-dash-tile label.sd-profile-tile-value { color: var(--sd-t00); }
+label.sd-dash-flags { font-family: "Twemoji Country Flags", "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+popover.sd-dash-flyout > contents { padding: 16px; min-width: 280px; }
+box.sd-dash-empty { margin: 16px 0; }
+button.sd-history-refused:checked { color: var(--sd-accent); background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px var(--sd-accent); }

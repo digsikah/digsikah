@@ -12,10 +12,10 @@ import os
 
 from pynicotine.config import config
 
-RATIO = 3 / 2
-MAX_WIDTH = 600
-MAX_HEIGHT = 400
-SMALL_WIDTH = 300   # under this, the picture looks blurry in the profile
+RATIO = 1          # D-713: square, as every other profile (it was 3:2, D-406)
+MAX_WIDTH = 512
+MAX_HEIGHT = 512
+SMALL_WIDTH = 256   # under this, the picture looks blurry in the profile
 MAX_ZOOM = 4.0
 FILE_NAME = "profile-picture"
 
@@ -39,7 +39,7 @@ def crop_rectangle(image_width, image_height, zoom, center_x, center_y):
 
 
 def output_size(crop_width, crop_height):
-    """Never bigger than 600 × 400, never enlarged."""
+    """Never bigger than 512 × 512, never enlarged."""
 
     scale = min(1.0, MAX_WIDTH / crop_width, MAX_HEIGHT / crop_height)
     return max(1, int(round(crop_width * scale))), max(1, int(round(crop_height * scale)))
@@ -57,6 +57,23 @@ def get_source_path():
 
         if path and os.path.isfile(os.path.expandvars(path)):
             return os.path.expandvars(path)
+
+    return None
+
+
+def get_own_copy_path():
+    """Digsikah's own copy, if that's the picture others get, or None."""
+
+    path = config.sections["userinfo"].get("pic")
+
+    if not path:
+        return None
+
+    path = os.path.expandvars(path)
+    own_paths = {os.path.normcase(os.path.abspath(get_saved_path(extension))) for extension in ("jpg", "png")}
+
+    if os.path.isfile(path) and os.path.normcase(os.path.abspath(path)) in own_paths:
+        return path
 
     return None
 
