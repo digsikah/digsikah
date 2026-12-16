@@ -64,6 +64,7 @@ from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import factorize
 from pynicotine.utils import humanize
+from pynicotine.utils import natural_sort_key
 from pynicotine.utils import human_size
 from pynicotine.utils import human_speed
 
@@ -1777,6 +1778,9 @@ class Search:  # pylint: disable=too-many-public-methods
             # D-593: «Miles Davis — Kind of Blue (1959)   5 files»; its users are inside
             num_files = ngettext("%(num)s file", "%(num)s files", file_data.num_tracks) % {
                 "num": humanize(file_data.num_tracks)}
+            num_users = len(file_data.sources)
+            # Recorregut dd554e3 (new 2): «15 files · 2 users» here, no longer in the Size column
+            num_files += " · " + ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
             return (f"<span weight='600'>{escape_markup(file_data.title, quote=False)}</span>"
                     f"   <span alpha='70%'>{escape_markup(num_files, quote=False)}</span>")
 
@@ -1921,9 +1925,13 @@ class Search:  # pylint: disable=too-many-public-methods
         file_data = tree_view.get_row_value(row, "file_data")
 
         if isinstance(file_data, SdAlbumGroup):
-            num_users = len(file_data.sources)
-            return escape_markup(ngettext("%(num)s user", "%(num)s users", num_users) % {
-                "num": humanize(num_users)}, quote=False)
+            # Recorregut dd554e3 (new 2): a size, as every row of the column («2 users» broke it): the size of
+            # the copy that «Download» takes, the one whose quality and queue the row shows. Its users are counted
+            # beside the title
+            best_row = file_data.sources.get(file_data.best_source[1]) if file_data.best_source else None
+            folder_size = getattr(best_row, "sd_size", 0)
+            return escape_markup(human_size(folder_size, config.sections["ui"]["file_size_unit"]),
+                                 quote=False) if folder_size else ""
 
         if not tree_view.get_row_value(row, "filename"):
             # Folder rows (PC test of b858993): what their files add up to, so a folded folder says its size as an
@@ -2316,7 +2324,7 @@ class Search:  # pylint: disable=too-many-public-methods
         """Folders of results: who will download sooner first (free slot, shorter
         queue, faster), private stars break ties, folders with only locked files after
         the rest, as in SoulseekQt, and banned people last (D-065, D-067, D-484).
-        Inside a folder, locked files go after the others; otherwise files keep their order."""
+        Inside a folder, locked files go after the others, and the files go by name, as in the folder."""
 
         view = self.tree_view
 
@@ -2331,7 +2339,21 @@ class Search:  # pylint: disable=too-many-public-methods
 
             locked_a = not view.get_row_value(row_a, "public_data")
             locked_b = not view.get_row_value(row_b, "public_data")
-            return int(locked_a) - int(locked_b)
+
+            if locked_a != locked_b:
+                return int(locked_a) - int(locked_b)
+
+            # Recorregut dd554e3 (new 1): «01, 02… 13» for everyone. They came in the order each person's client
+            # sends them, and some send them backwards (ShuuNii's went from 13 to 01, elmanetES's from 01 to 13)
+            name_a = view.get_row_value(row_a, "filename")
+            name_b = view.get_row_value(row_b, "filename")
+
+            if not name_a or not name_b:
+                return 0
+
+            key_a = natural_sort_key(name_a)
+            key_b = natural_sort_key(name_b)
+            return (key_a > key_b) - (key_a < key_b)
 
         keys = []
 

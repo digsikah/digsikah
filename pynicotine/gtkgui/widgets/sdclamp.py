@@ -14,15 +14,23 @@ class Clamp(Gtk.Widget):
 
     __gtype_name__ = "DigsikahClamp"
 
-    def __init__(self, child, maximum, start=False):
+    def __init__(self, child, maximum, start=False, maximum_callback=None):
 
         super().__init__(hexpand=True, vexpand=child.get_vexpand())
         self.child = child
         self.maximum = maximum
         self.start = start
+        # Recorregut dd554e3 (4): a width that follows another widget (in pixels, already scaled), or None
+        self.maximum_callback = maximum_callback
         child.set_parent(self)
 
     def _get_maximum(self):
+
+        if self.maximum_callback is not None:
+            maximum = self.maximum_callback()
+
+            if maximum:
+                return maximum
 
         from pynicotine.gtkgui.widgets.theme import get_ui_scale
         return int(self.maximum * get_ui_scale())
@@ -143,6 +151,48 @@ class FixedColumn(Gtk.Widget):
         width, _natural, _min_baseline, _nat_baseline = self.child.measure(Gtk.Orientation.HORIZONTAL, -1)
         minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, width)
         return minimum, max(minimum, natural), -1, -1
+
+    def do_size_allocate(self, width, height, baseline):
+        self.child.allocate(width, height, baseline, None)
+
+    def do_dispose(self):
+
+        if self.child is not None:
+            self.child.unparent()
+            self.child = None
+
+
+class ShrinkableWidth(Gtk.Widget):
+    """A column of a fixed width that can still shrink in a narrow window: its natural width is `width`, its
+    minimum `minimum`. All the rows of a list shrink the same, so they stay lined up (D-569); a fixed width
+    request made the window wider than a 1366 px screen (recorregut dd554e3, Discover with a list open)."""
+
+    __gtype_name__ = "DigsikahShrinkableWidth"
+
+    def __init__(self, child, width, minimum):
+
+        super().__init__(hexpand=False, valign=child.get_valign())
+        self.child = child
+        self.width = width
+        self.minimum = minimum
+        child.set_parent(self)
+
+    def _scaled(self, value):
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale
+        return int(value * get_ui_scale())
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
+
+    def do_measure(self, orientation, for_size):
+
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            child_minimum, _natural, _min_baseline, _nat_baseline = self.child.measure(orientation, for_size)
+            minimum = max(child_minimum, self._scaled(self.minimum))
+            return minimum, max(minimum, self._scaled(self.width)), -1, -1
+
+        return self.child.measure(orientation, for_size)
 
     def do_size_allocate(self, width, height, baseline):
         self.child.allocate(width, height, baseline, None)

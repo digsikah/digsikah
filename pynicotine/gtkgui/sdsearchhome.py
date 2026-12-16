@@ -73,7 +73,13 @@ class SearchHome:
         add_css_class(content, "sd-search-home")
         # Recorregut 16-12 (4): since the field went to the first row (D-736), the column starts on the left,
         # under «Everyone» and the field, where the results start too; centred, it floated away from the field
-        scrolled.set_child(Clamp(content, CONTENT_WIDTH, start=True))
+        # Recorregut dd554e3 (4): and it ends where the field ends, so the field and «Recent searches» read as
+        # one column (it went 190 px further). The left keeps the 16 px of every card inside the big box,
+        # which Víctor wanted around the start page too (12-12)
+        self.content = content
+        self.clamp = Clamp(content, CONTENT_WIDTH, start=True, maximum_callback=self._get_column_width)
+        scrolled.set_child(self.clamp)
+        self._column_width = None
 
         # D-736: the field stays in the first row of the section (no hero search any more, D-548), so the start
         # page is what helps you search: your last searches and how to search
@@ -139,6 +145,36 @@ class SearchHome:
         content.append(tips)
 
         scrolled.connect("map", self.refresh)
+
+    def _get_column_width(self):
+        """As wide as from the left of the box to the end of the search field, plus the card's own margin."""
+
+        field = getattr(self.searches, "sd_field_width", None)
+
+        if field is None or not field.get_mapped() or not self.clamp.get_mapped():
+            return None
+
+        found_field, field_bounds = field.compute_bounds(self.clamp)
+        found_card, card_bounds = self.recent_card.compute_bounds(self.clamp)
+
+        if not found_field or not found_card:
+            return None
+
+        # The card's margin on the left is the same as on the right (.sd-browse-home)
+        width = int(field_bounds.get_x() + field_bounds.get_width() + card_bounds.get_x())
+
+        if width != self._column_width:
+            # The bar can be laid out after the page: once more with the field where it really is
+            if self._column_width is not None:
+                GLib.idle_add(self._relayout_idle)
+
+            self._column_width = width
+
+        return width
+
+    def _relayout_idle(self):
+        self.clamp.queue_resize()
+        return False
 
     @staticmethod
     def _card(title):

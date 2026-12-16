@@ -18122,3 +18122,11 @@ msgstr "Hasi «Musika soilik» aktibatuta"
 #: pynicotine/gtkgui/search.py
 msgid "Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip shows them"
 msgstr "Audioa ez diren irudiak, bideoak eta beste fitxategiak emaitzetatik ezkutatzen dira. Txipean klik eginda berriro agertzen dira"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nobody has asked you for your locked files yet. This is where you decide who can download them."
+msgstr "Oraindik inork ez dizkizu eskatu giltzarrapodun fitxategiak. Hemen erabakitzen duzu nork deskarga ditzakeen."
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "You both have it"
+msgstr "Biek daukazue"

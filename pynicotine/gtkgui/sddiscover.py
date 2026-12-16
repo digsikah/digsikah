@@ -38,6 +38,7 @@ AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "a
 MAX_FOLDERS = 200
 LEFT_WIDTH = 360        # px at 100 %: the box of people (D-690)
 FOLDER_NAME_WIDTH = 420  # px at 100 %: the name column of their folders (D-519)
+FOLDER_NAME_MIN_WIDTH = 160  # how narrow it can get in a small window
 SEEDED_LIKES = 10
 # D-379: who downloads most from you, and who shares your artists (background searches, one at a time)
 TOP_DOWNLOADERS = 15
@@ -138,6 +139,11 @@ class DiscoverPage:
         self._failed_offline = {}        # username: whether they were offline when their list failed (D-596)
         self.comparisons = {}            # username: comparison
         self.selected_username = None
+        # Recorregut dd554e3 (6): whether you opened the one on the right yourself. If it opened by itself (the
+        # first of the list), entering Discover opens the first of the list again: the list is sorted again
+        # while you're away, and the one that opened by itself ended up far down (MadTiger972)
+        self._picked_by_you = False
+        self._picking_by_itself = False
         self.view = "only"
         self.own_library = None
         self._filling_people = False
@@ -635,12 +641,23 @@ class DiscoverPage:
         if self.selected_username is not None and self.people_list.get_selected_row() is None:
             self._show_person(None)
 
-        if self.selected_username is None and first_row is not None:
-            self.people_list.select_row(first_row)
+        if first_row is not None and (self.selected_username is None or not self._picked_by_you):
+            self._select_by_itself(first_row)
 
-        # Recorregut 16-12 (6): the one open on the right is always in sight in the list, also when the list was
+        # Recorregut 16-12 (6): the one you opened is always in sight in the list, also when the list was
         # sorted again while you were away (someone who downloads from you can end up far down)
+        self._scroll_tries = 0
         GLib.idle_add(self._scroll_to_selected)
+
+    def _select_by_itself(self, row):
+
+        self._picking_by_itself = True
+        self.people_list.select_row(row)
+        self._picking_by_itself = False
+
+        if self.selected_username != row.sd_username:
+            # Already selected in the list, but someone else on the right
+            self._show_person(row.sd_username)
 
     def _scroll_to_selected(self):
 
@@ -650,11 +667,17 @@ class DiscoverPage:
             return False
 
         found, bounds = row.compute_bounds(self.people_list)
+        adjustment = self.people_scrolled.get_vadjustment()
 
-        if not found:
+        if not found or adjustment.get_page_size() <= 0:
+            # Recorregut dd554e3 (6): right after entering, the list isn't laid out yet and this gave up
+            self._scroll_tries = getattr(self, "_scroll_tries", 0) + 1
+
+            if self._scroll_tries < 10:
+                GLib.timeout_add(100, self._scroll_to_selected)
+
             return False
 
-        adjustment = self.people_scrolled.get_vadjustment()
         top = bounds.get_y()
         bottom = top + bounds.get_height()
 
@@ -948,10 +971,10 @@ class DiscoverPage:
                 reason = _("You both have %s") % ", ".join(comparison["common_artists"][:4])
 
             elif matches:
-                # Recorregut 16-12 (5): the same words as above («14 artists in common»), not a second way
-                # of saying it: the artists of yours that they share are artists you have in common
-                badge.set_text(ngettext("%s artist in common", "%s artists in common", len(matches))
-                               % humanize(len(matches)))
+                # Recorregut dd554e3 (5): no number until we have their list. The search only finds your likes
+                # they share («1 artist in common»), and on opening them the comparison of both lists found 14:
+                # the same badge changed number with a click. The line under the name says what we know
+                badge.set_text("")
                 # «Parov Stelar» as on the chips, not «parov stelar» (PC review T7)
                 reason = _("Shares %s") % ", ".join(
                     names.get(like) or _capitalize(like) for like in list(matches)[:4])
@@ -970,7 +993,7 @@ class DiscoverPage:
                 badge.set_text(_("By “Likes”"))
                 reason = _("Likes some of the same things as you")
 
-            badge.set_visible(not only_downloaders)
+            badge.set_visible(not only_downloaders and bool(badge.get_text()))
             top.append(badge)
             box.append(top)
             reason_label = Gtk.Label(label=reason, xalign=0, ellipsize=Pango.EllipsizeMode.END)
@@ -1001,13 +1024,14 @@ class DiscoverPage:
 
         # D-550: the first one opens by itself on the right, so the page is never half empty
         if self.selected_username is None and people and self.container.get_mapped():
-            self.people_list.select_row(self.people_list.get_row_at_index(0))
+            self._select_by_itself(self.people_list.get_row_at_index(0))
 
     def on_person_selected(self, _list_box, row):
 
         if row is None or self._filling_people:
             return
 
+        self._picked_by_you = not self._picking_by_itself
         self._show_person(row.sd_username)
 
     # Their library #
@@ -1214,7 +1238,9 @@ class DiscoverPage:
             self.person_reason.set_text(_("You don't share any artists yet: a good place to discover something new."))
 
         for view, (_button, label, count) in self.view_buttons.items():
-            label.set_text(_("Only %s has it") % username if view == "only" else _("In common"))
+            # Recorregut dd554e3 (new 4): «You both have it 29» counts records; «In common 29» beside «14 artists in
+            # common» read as the same thing with two numbers
+            label.set_text(_("Only %s has it") % username if view == "only" else _("You both have it"))
             count.set_text(humanize(len(comparison[view])))
 
         items = comparison[self.view]
@@ -1311,8 +1337,7 @@ class DiscoverPage:
         # D-569: the name column is exactly FOLDER_NAME_WIDTH in every row: a longer name is cut with «…»
         # (all of it under the pointer) instead of pushing the format, the size and the button to the right.
         # max_width_chars=1 keeps the labels' natural width small, so the box doesn't grow with the text
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, width_request=FOLDER_NAME_WIDTH,
-                        hexpand=False)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False)
         album = self._get_record_name(item)
         title = Gtk.Label(label=album, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
                           tooltip_text=item["folder"])
@@ -1333,7 +1358,10 @@ class DiscoverPage:
             # D-690: the group header says why; the reason stays under the pointer
             title.set_tooltip_text(f"{item['folder']}\n{item['reason']}")
 
-        row.append(texts)
+        # Recorregut dd554e3: the same width in every row, but it can shrink in a narrow window (at 1366 px the
+        # window grew wider than the screen)
+        from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth  # pylint: disable=import-outside-toplevel
+        row.append(ShrinkableWidth(texts, FOLDER_NAME_WIDTH, FOLDER_NAME_MIN_WIDTH))
 
         first_audio = item["audio_files"][0]
         quality = sdlayout.full_text_when_cut(Gtk.Label(

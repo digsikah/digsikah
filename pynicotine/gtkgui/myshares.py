@@ -2804,15 +2804,24 @@ class MyShares:
                            else _("Nobody has access to your locked files"),
                            # D-751: the title of an empty state is the same everywhere (14), also Requests' beside it
                            css_classes=("sd-empty-title",), wrap=True))
-        head.append(_label(_("This is where you decide who can download what you've locked."),
+        # Recorregut dd554e3 (new 3): with locks already on, the first step isn't «Lock something» any more, nor
+        # the button: what's missing is that someone asks, or a group
+        database = _get_database()
+        has_locks = database is not None and any(
+            PathMode(rule["mode"]) != PathMode.PUBLIC for rule in database.get_path_rules())
+        head.append(_label(_("Nobody has asked you for your locked files yet. This is where you decide who can "
+                             "download them.") if has_locks
+                           else _("This is where you decide who can download what you've locked."),
                            css_classes=("sd-t2",), wrap=True))
         outer.append(head)
 
         steps = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        lock_step = () if has_locks else (
+            ("sd-lock-symbolic", _("Lock something"),
+             _("In “Files and locks”, choose a folder and give it a lock.")),)
 
         for icon_name, title, text in (
-            ("sd-lock-symbolic", _("Lock something"),
-             _("In “Files and locks”, choose a folder and give it a lock.")),
+            *lock_step,
             ("sd-person-add-symbolic", _("They ask, you decide"),
              # Víctor (16-12): trading locked things is how it's done on Soulseek
              _("Everyone sees what has a lock and can ask you for it in Requests. If they have locked things "
@@ -2838,8 +2847,11 @@ class MyShares:
         group_button = Gtk.Button(child=self._icon_and_label("sd-users-symbolic", _("Create a group…")))
         group_button.connect("clicked", lambda *_args: self.groups_list.on_new_group())
         # The page's main action in the accent colour (D-360): locking in People, the group in Groups
-        add_css_class(group_button if view_id == "groups" else lock_button, "suggested-action")
-        buttons.append(lock_button)
+        add_css_class(group_button if view_id == "groups" or has_locks else lock_button, "suggested-action")
+
+        if not has_locks:
+            buttons.append(lock_button)
+
         buttons.append(group_button)
         outer.append(buttons)
         return outer

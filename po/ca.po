@@ -19682,3 +19682,11 @@ msgstr "Comença amb «Només música» encès"
 #: pynicotine/gtkgui/search.py
 msgid "Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip shows them"
 msgstr "Les imatges, els vídeos i els altres fitxers que no són àudio s'amaguen dels resultats. Un clic a l'etiqueta els torna a ensenyar"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nobody has asked you for your locked files yet. This is where you decide who can download them."
+msgstr "Encara ningú no t'ha demanat els teus fitxers amb candau. Aquí decideixes qui els pot baixar."
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "You both have it"
+msgstr "Ho teniu tots dos"

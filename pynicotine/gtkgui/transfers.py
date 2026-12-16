@@ -687,6 +687,15 @@ class Transfers:
         """The files of an album by name, as in the folder (they came in the order they were sent,
         PC review of 2f251d1, R6). Albums and people keep their order."""
 
+        if row_a.parent is None and row_b.parent is None:
+            # Recorregut dd554e3 (10): the albums by when they finished, the oldest first and the newest at the
+            # bottom, where the new ones arrive; those not finished yet after them, in their order. By the order
+            # they were added, an album asked for two days ago and finished yesterday showed «1 day ago» among
+            # those of «2 days ago»
+            key_a = self._get_finished_sort_key(row_a)
+            key_b = self._get_finished_sort_key(row_b)
+            return (key_a > key_b) - (key_a < key_b)
+
         transfer_a = self.tree_view.get_row_value(row_a, "transfer_data")
         transfer_b = self.tree_view.get_row_value(row_b, "transfer_data")
 
@@ -699,6 +708,31 @@ class Transfers:
         key_a = natural_sort_key(transfer_a.virtual_path.rpartition("\\")[2])
         key_b = natural_sort_key(transfer_b.virtual_path.rpartition("\\")[2])
         return (key_a > key_b) - (key_a < key_b)
+
+    def _get_finished_sort_key(self, row):
+        """(0, when it finished) for a finished album or file, (1, 0) for the rest. Kept a few seconds on the
+        row: sorting asks it many times in a row."""
+
+        now = time.monotonic()
+        cached = getattr(row, "sd_finished_key", None)
+
+        if cached is not None and now - cached[0] < 5:
+            return cached[1]
+
+        transfer = self.tree_view.get_row_value(row, "transfer_data")
+        key = (1, 0)
+
+        if getattr(transfer, "status", None) == TransferStatus.FINISHED:
+            if isinstance(transfer, Transfer):
+                finished_at = self._get_finished_at(transfer)
+            else:
+                finished_at = max((self._get_finished_at(child) or 0 for child in self.get_album_transfers(row)),
+                                  default=0)
+
+            key = (0, finished_at or 0)
+
+        row.sd_finished_key = (now, key)
+        return key
 
     def get_album_column_overrides(self):
         """Columns of the mockup, in order: File, Size, Quality, Status, Progress, Speed."""

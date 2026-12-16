@@ -20505,3 +20505,11 @@ msgstr "Inizia con «Solo musica» attivo"
 #: pynicotine/gtkgui/search.py
 msgid "Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip shows them"
 msgstr "Immagini, video e altri file che non sono audio vengono nascosti nei risultati. Un clic sull'etichetta li mostra"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nobody has asked you for your locked files yet. This is where you decide who can download them."
+msgstr "Nessuno ti ha ancora chiesto i tuoi file con lucchetto. Qui decidi chi può scaricarli."
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "You both have it"
+msgstr "Ce l'avete entrambi"
