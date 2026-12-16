@@ -776,9 +776,7 @@ class ChatSidebar:
         for widget in (self.titles_box, self.search_row):
             widget.set_visible(not is_compact)
 
-        # ✎ «New message» stays, centred over the pictures
-        self.new_message_button.set_hexpand(is_compact)
-        self.new_message_button.set_halign(Gtk.Align.CENTER if is_compact else Gtk.Align.FILL)
+        # D-748: «New message» is in the first row now, after the field: it stays where it is
 
         self.filter_scroll.set_visible(is_private and not is_compact)
         self.width_strut.set_size_request(self._get_list_width(is_private), -1)

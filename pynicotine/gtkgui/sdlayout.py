@@ -108,6 +108,13 @@ def side_column(column, main_min, on_change=None, fixed_width=False):
             return True
 
         column_min = column.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+        min_width_func = getattr(column, "sd_min_width_func", None)
+
+        if min_width_func is not None:
+            # D-748: a column whose content sits in a frame that asks for nothing (so it doesn't change width
+            # between tabs) says itself what it needs, so it hides instead of being cut on the right
+            column_min = max(column_min, min_width_func())
+
         column_min += column.get_margin_start() + column.get_margin_end()
         if holder.sd_hidden_by_width:
             # What it needed when it hid: a column can need less once hidden (the chat's card gives Folders back

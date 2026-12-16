@@ -330,14 +330,22 @@ class PersonProfileView:
 
         # D-729: round, as everywhere; the editor's square frame gives the same circle
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
-        left.append(PictureFrame(self._build_picture(username, size=PictureFrame.SIZE)))
+        frame = PictureFrame(self._build_picture(username, size=PictureFrame.SIZE))
+        frame.set_halign(Gtk.Align.CENTER)  # D-749: as your own profile (D-742), centred over the name
+        left.append(frame)
 
         uses_souldigger = core.souldigger is not None and core.souldigger.uses_souldigger(username)
-        left.append(self._build_name_row(username))
-        left.append(self._build_status_label(username, city))
+        name_row = self._build_name_row(username)
+        name_row.set_halign(Gtk.Align.CENTER)
+        left.append(name_row)
+        status_label = self._build_status_label(username, city)
+        status_label.set_halign(Gtk.Align.CENTER)
+        status_label.set_xalign(0.5)
+        status_label.set_justify(Gtk.Justification.CENTER)
+        left.append(status_label)
 
         if uses_souldigger:
-            row = Gtk.Box(spacing=8)
+            row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
             add_css_class(row, "sd-t2")  # D-675: a fact, grey as the line above (as in your own profile)
             row.append(Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START))
             row.append(_label(_("Uses Digsikah"), css_classes=("sd-t2",), wrap=True))

@@ -167,6 +167,9 @@ class ChatPersonPane:
         # and the card asks for PANE_WIDTH (its natural width, not a minimum: in a narrow window it shrinks)
         self.widget.append(Gtk.ScrolledWindow(child=self.stack, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
                                               vscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True, vexpand=True))
+        # D-748 (PC at 1366): but the card hides when what the tabs need doesn't fit, instead of being cut on the
+        # right (the 4 tiles of Profile); in the Chat, the list becomes the strip of pictures first (D-697)
+        self.widget.sd_min_width_func = self._get_content_min_width
 
         from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
         strut = Gtk.Box()
@@ -177,6 +180,9 @@ class ChatPersonPane:
         # when it's shown. Their folders go back to Users while you're not looking at this chat
         self.widget.connect("map", self.on_map)
         self.widget.connect("unmap", self.on_unmap)
+
+    def _get_content_min_width(self):
+        return self.stack.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
 
     def align_with_header(self, header):
         """D-544: the bar stays in this card (it changes only this card), at the height of the conversation's

@@ -57,11 +57,11 @@ def _get_move_cursor(dragging=False):
     return Gdk.Cursor.new_from_name("grabbing" if dragging else "grab")
 
 class PictureFrame(Gtk.Widget):
-    """The place of the picture in a profile: a circle of 160 px (D-729, it was a square as wide as the column,
-    D-713), at the start of the column as the name under it. The editor's square frame gives the same part."""
+    """The place of the picture in a profile: a circle of 128 px (D-749: it was 160, D-729; 128 is Fluent's
+    biggest PersonPicture/Avatar), centred over the name (D-742). The editor's square frame gives the same part."""
 
     __gtype_name__ = "DigsikahPictureFrame"
-    SIZE = 160
+    SIZE = 128
 
     def __init__(self, child):
 

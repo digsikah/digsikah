@@ -251,7 +251,7 @@ def no_picture(username, small=False, size=None):
     initial.set_size_request(size, size)
     add_css_class(initial, "sd-profile-initial")
 
-    if size >= 144:
+    if size >= 128:
         add_css_class(initial, "sd-profile-initial-large")
 
     elif size < 96:
