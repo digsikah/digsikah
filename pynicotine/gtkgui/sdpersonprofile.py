@@ -263,14 +263,19 @@ class PersonProfileView:
             # D-728: beside a chat, the profile of the chat's card, 16 px under the tabs as the folders
             self.page_box.set_orientation(Gtk.Orientation.VERTICAL)
             self.page_box.set_margin_top(16)
+            self.page_box.set_valign(Gtk.Align.FILL)
             self._build_beside(username, description, blocks, city, person, database)
             return
 
         self.page_box.set_orientation(Gtk.Orientation.HORIZONTAL)
         self.page_box.set_margin_top(0)
+        # D-753: as your own profile (D-713), the row is as tall as its taller column, not the window
+        self.page_box.set_valign(Gtk.Align.START)
 
         left = self._build_left(username, city)
-        self.page_box.append(FixedColumn(left))
+        column = FixedColumn(left)
+        column.set_valign(Gtk.Align.FILL)  # D-753: the card ends where the boxes on the right end
+        self.page_box.append(column)
         folders = get_browsed_folders(username, self.users_view)
 
         # D-529: what they wrote goes in their card, under their picture, as in your own profile; the right column
@@ -319,7 +324,10 @@ class PersonProfileView:
             right.append(wish_matches)
 
         right.append(self._build_beside_artists(username))
-        right.append(self.users_view._build_relationship(username, database))  # pylint: disable=protected-access
+        relationship = self.users_view._build_relationship(username, database)  # pylint: disable=protected-access
+        # D-753: when the card on the left is taller, only the last box grows (its rows stay at the top), as D-713
+        relationship.set_vexpand(True)
+        right.append(relationship)
         self.page_box.append(right)
 
     # Left: who they are #
@@ -329,7 +337,7 @@ class PersonProfileView:
         left = _card(spacing=12)
         left.set_size_request(320, -1)
         left.set_hexpand(False)
-        left.set_valign(Gtk.Align.START)
+        left.set_valign(Gtk.Align.FILL)  # D-753
 
         # D-729: round, as everywhere; the editor's square frame gives the same circle
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
