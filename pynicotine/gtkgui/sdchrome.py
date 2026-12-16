@@ -67,6 +67,7 @@ class SouldiggerChrome:
         self._updating = False
         self.me_menu = self.me_button = self.me_initial = self.me_dot = None  # your profile icon (D-358)
         self.me_header = self.me_header_initial = self.me_header_name = None  # the account card (D-494)
+        self.me_picture = self.me_header_picture = None  # D-713: your picture, round
         self.me_header_dot = self.me_header_status = None
 
         for group_id, _label, _icon, page_ids, _sub_labels in self.GROUPS:
@@ -1062,6 +1063,9 @@ class SouldiggerChrome:
         self.me_header_initial = Gtk.Label(xalign=0.5, valign=Gtk.Align.CENTER)
         add_css_class(self.me_header_initial, "sd-me-header-initial")
         initial_overlay.set_child(self.me_header_initial)
+        # D-713: your picture, cut round from the same square copy as your profile, over the initial
+        self.me_header_picture = self._round_picture(32)
+        initial_overlay.add_overlay(self.me_header_picture)
         self.me_header_dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.END)
         add_css_class(self.me_header_dot, "sd-me-dot")
         initial_overlay.add_overlay(self.me_header_dot)
@@ -1089,6 +1093,8 @@ class SouldiggerChrome:
         self.me_initial = Gtk.Label(xalign=0.5, valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
         add_css_class(self.me_initial, "sd-me-initial")
         overlay.set_child(self.me_initial)
+        self.me_picture = self._round_picture(22)
+        overlay.add_overlay(self.me_picture)
 
         self.me_dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.END)
         add_css_class(self.me_dot, "sd-me-dot")
@@ -1102,6 +1108,34 @@ class SouldiggerChrome:
 
         self.update_me_button()
         return self.me_button
+
+    @staticmethod
+    def _round_picture(size):
+
+        frame = Gtk.Box(overflow=Gtk.Overflow.HIDDEN, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER,
+                        visible=False, can_target=False)
+        frame.set_size_request(size, size)
+        add_css_class(frame, "sd-me-picture")
+        picture = Gtk.Picture(can_shrink=True, content_fit=Gtk.ContentFit.COVER, hexpand=True, vexpand=True)
+        frame.append(picture)
+        frame.sd_picture = picture
+        return frame
+
+    def _update_me_pictures(self):
+
+        import os  # pylint: disable=import-outside-toplevel
+
+        picture_path = config.sections["userinfo"]["pic"]
+        picture_path = os.path.expandvars(picture_path) if picture_path else ""
+        has_picture = bool(picture_path) and os.path.isfile(picture_path)
+
+        for frame in (self.me_picture, self.me_header_picture):
+            if has_picture:
+                frame.sd_picture.set_filename(picture_path)
+            else:
+                frame.sd_picture.set_paintable(None)
+
+            frame.set_visible(has_picture)
 
     def update_me_button(self, *_args):
 
@@ -1126,6 +1160,7 @@ class SouldiggerChrome:
         # Statistics are inside your profile now (D-509)
         self.me_header_initial.set_text(username[:1].upper() or "?")
         self.me_header_name.set_text(username or _("Your profile"))
+        self._update_me_pictures()
 
         for css_class in ("sd-online", "sd-absent", "sd-offline"):
             remove_css_class(self.me_header_dot, css_class)

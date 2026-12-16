@@ -30,6 +30,7 @@ from pynicotine.gtkgui.sdprofile import _label
 from pynicotine.gtkgui.sdprofile import _section
 from pynicotine.gtkgui.sdprofile import chips
 from pynicotine.gtkgui.sdprofile import numbers_grid
+from pynicotine.gtkgui.sdprofile import rule_row
 from pynicotine.gtkgui.sdprofile import section_header
 from pynicotine.gtkgui.sdprofile import sections_grid
 from pynicotine.gtkgui.sdprofile import long_text
@@ -240,7 +241,7 @@ class PersonProfileView:
             rules_section.append(section_header(_("Their rules")))
 
             for rule in blocks["rules"]:
-                rules_section.append(_label(rule, css_classes=("sd-profile-rule",), wrap=True))
+                rules_section.append(rule_row(rule))  # D-713: a ✓ per rule, as in your profile
 
             left.append(rules_section)
 
@@ -280,7 +281,7 @@ class PersonProfileView:
         left.set_hexpand(False)
         left.set_valign(Gtk.Align.START)
 
-        # D-406: 3:2, the same frame as the picture editor
+        # D-406, D-713: square, the same frame as the picture editor
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
         left.append(PictureFrame(self._build_picture(username)))
 
