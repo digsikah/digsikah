@@ -1057,6 +1057,32 @@ class SouldiggerChrome:
         me_popover.connect("show", self._on_me_menu_shown)
         me_popover.connect("closed", self._on_me_menu_closed)
 
+        # D-738: a click outside the menu closes it, as any Windows flyout (PC test: it stayed open). The same
+        # workaround as Nicotine+'s own popovers (widgets/popover.py, GTK issue 4529): on Windows the popover can
+        # catch the clicks outside its card, so a click on the popover that did not land on its content closes it
+        self.me_clicked_content = False
+
+        def on_click_popover(*_args):
+            if not self.me_clicked_content:
+                me_popover.popdown()
+
+            self.me_clicked_content = False
+
+        def on_click_content(*_args):
+            self.me_clicked_content = True
+
+        for widget, callback in ((me_popover, on_click_popover), (self.me_stack.get_parent(), on_click_content)):
+            gesture_click = Gtk.GestureClick(button=0)
+            gesture_click.connect("pressed", callback)
+            if callback is on_click_content:
+                # Before the buttons of the menu take the click
+                gesture_click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+            widget.add_controller(gesture_click)
+
+        # Going to another program closes it too, as Windows menus do
+        self.window.widget.connect(
+            "notify::is-active", lambda window, *_args: window.is_active() or me_popover.popdown())
+
         # D-494: the account card on top of the menu, as in Windows 11's Start menu and PowerToys. D-511: your
         # initial with the status dot, as the avatar, your name and «Show your profile», which says what a click
         # does, as the account menus of Microsoft's apps
@@ -1123,8 +1149,9 @@ class SouldiggerChrome:
 
     def _on_me_menu_shown(self, *_args):
         """D-727: as the menu opens, the picture of the button fades and shrinks while the one of the account card
-        grows from the same corner (167 ms, as Windows 11's flyouts); the status dot stays and grows a little.
-        The CSS transitions do it; with the animations of Windows off, GTK changes it at once."""
+        grows from the same corner (167 ms, as Windows 11's flyouts). D-738: under it your initial in its circle
+        shows again, with the status dot. The CSS transitions do it; with the animations of Windows off, GTK
+        changes it at once."""
 
         add_css_class(self.me_button, "sd-me-open")
         remove_css_class(self.me_header_avatar, "sd-shown")
