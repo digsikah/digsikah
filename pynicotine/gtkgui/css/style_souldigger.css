@@ -3008,7 +3008,7 @@ menubutton.sd-dash-tile > button:checked { background-color: var(--sd-ctl-press)
 menubutton.sd-dash-tile > button > box { margin: 0; }
 .sd-main menubutton.sd-dash-tile.popup > button { padding: 12px 16px; }  /* over the 32 px of the menu buttons */
 button.sd-dash-tile label.sd-profile-tile-value, menubutton.sd-dash-tile label.sd-profile-tile-value { color: var(--sd-t00); }
-label.sd-dash-flags { font-family: "Twemoji Country Flags", "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+image.sd-dash-flag { -gtk-icon-size: 20px; }  /* D-739: the flags of the country lists, 20 × 14 */
 popover.sd-dash-flyout > contents { padding: 16px; min-width: 280px; }
 box.sd-dash-empty { margin: 16px 0; }
 button.sd-history-refused:checked { color: var(--sd-t00); background-color: var(--sd-tint);  /* D-722: accent text on the tint was 4.2:1; as a chosen segment */

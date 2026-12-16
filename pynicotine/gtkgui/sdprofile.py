@@ -31,7 +31,7 @@ from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
-from pynicotine.gtkgui.widgets.theme import get_country_flag_emoji
+from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import UserStatus
@@ -535,13 +535,14 @@ def describe_result(row):
         return _("Banned"), "red"
 
     if result == "denied":
+        # D-675/D-739: denying is the lock's job, not an error: grey, as the rest of the row
         if reason == "no_share":
-            return _("Denied · doesn't share"), "red"
+            return _("Denied · doesn't share"), "dim"
 
         if reason == "locked":
-            return _("Lock · denied"), "red"
+            return _("Lock · denied"), "dim"
 
-        return _("Denied"), "red"
+        return _("Denied"), "dim"
 
     if result == "cancelled":
         return _("Cancelled by the user"), "dim"
@@ -893,7 +894,9 @@ class OwnProfileView:
         self.widget.append(self.toolbar_clamp)
 
         self.stack = Gtk.Stack(hexpand=True, vexpand=True, transition_type=Gtk.StackTransitionType.CROSSFADE)
-        self.profile_box = Gtk.Box(spacing=12, hexpand=True, vexpand=True)
+        # D-739: the row as tall as its content (the taller of the two columns), at the top of the page; what the
+        # window has left over stays under it, not inside the tiles
+        self.profile_box = Gtk.Box(spacing=12, hexpand=True, valign=Gtk.Align.START)
         self.history_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         self.stats_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         # D-572: the two columns of Statistics go one under the other when the window is made as narrow as
@@ -1162,8 +1165,8 @@ class OwnProfileView:
 
     def _fill_profile(self):
         """D-713: on the left who you are, as a sheet; on the right three boxes with a 48 px header (D-625):
-        Statistics of a period you choose, your collection as it is now and your latest activity. Both columns
-        end at the same height."""
+        Statistics of a period you choose, your collection as it is now and your latest activity. Both
+        columns end at the same height, and what the window has left over stays under them."""
 
         _clear(self.profile_box)
         username = core.users.login_username or config.sections["server"]["login"] or "—"
@@ -1183,7 +1186,10 @@ class OwnProfileView:
         right.append(self._build_stats_box(up_data, down_data, database))
         right.append(self._build_collection_box())
         recent = self._build_recent_box(database)
-        recent.set_vexpand(True)  # the last box reaches the bottom of the card on the left
+        # D-713/D-739: when the card on the left is taller, only the last box grows to end at the same height
+        # (its rows stay at the top); the tiles never stretch
+        recent.set_vexpand(True)
+        recent.sd_dash_content.set_vexpand(True)
         right.append(recent)
         self.profile_box.append(right)
 
@@ -1494,9 +1500,12 @@ class OwnProfileView:
             header.append(control)
 
         box.append(header)
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, vexpand=True)
+        # D-739: as tall as what it holds (an empty state that expands mustn't stretch the box either)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, vexpand=False)
         add_css_class(content, "sd-dash-content")
         box.append(content)
+        box.set_vexpand(False)
+        box.sd_dash_content = content
         return box, content
 
     @staticmethod
@@ -1567,7 +1576,7 @@ class OwnProfileView:
 
     def _tile_button(self, content, callback, tooltip=None):
 
-        button = Gtk.Button(child=content, vexpand=True, tooltip_text=tooltip)
+        button = Gtk.Button(child=content, tooltip_text=tooltip)  # D-739: as tall as the tallest of its row
         add_css_class(button, "sd-dash-tile")
         button.connect("clicked", lambda *_args: callback())
         return button
@@ -1578,7 +1587,7 @@ class OwnProfileView:
 
         popover = Gtk.Popover(child=popover_content)
         add_css_class(popover, "sd-dash-flyout")
-        button = Gtk.MenuButton(child=content, popover=popover, always_show_arrow=False, vexpand=True)
+        button = Gtk.MenuButton(child=content, popover=popover, always_show_arrow=False)
         add_css_class(button, "sd-dash-tile")
         return button
 
@@ -1666,15 +1675,23 @@ class OwnProfileView:
             lines.append(ngettext("from %(num)s country", "from %(num)s countries", len(countries)) % {
                 "num": humanize(len(countries))})
             top = countries.most_common()
-            flags = " ".join(get_country_flag_emoji(code) or code for code, _count in top[:self.DASHBOARD_FLAGS])
+            # D-739: the flags as the pictures of the country lists (FlagKit), not as emojis: the emoji font of
+            # Windows has no flags and showed the letters («GB», D-655)
+            extra = Gtk.Box(spacing=6, margin_top=4)
+            add_css_class(extra, "sd-dash-flags")
+
+            for code, _count in top[:self.DASHBOARD_FLAGS]:
+                flag = Gtk.Image(icon_name=get_flag_icon_name(code), valign=Gtk.Align.CENTER)
+                add_css_class(flag, "sd-dash-flag")
+                extra.append(flag)
 
             if len(top) > self.DASHBOARD_FLAGS:
-                flags += f"  +{len(top) - self.DASHBOARD_FLAGS}"
+                extra.append(_label(f"+{len(top) - self.DASHBOARD_FLAGS}", css_classes=("sd-t2",),
+                                    ellipsize=False))
 
-            extra = _label(flags, css_classes=("sd-t2", "sd-dash-flags"))
             country_names = core.network_filter.COUNTRIES if core.network_filter is not None else {}
             tooltip = "\n".join(
-                f"{get_country_flag_emoji(code)} {country_names.get(code, code)} · " + ngettext(
+                f"{country_names.get(code, code)} · " + ngettext(
                     "%(num)s user", "%(num)s users", count) % {"num": humanize(count)}
                 for code, count in top[:4])
 
@@ -1941,6 +1958,7 @@ class OwnProfileView:
             return box
 
         grid = history_grid(rows, self.users_view.window.application, show_username=True)
+        grid.set_row_spacing(12)  # D-739: rows of 28 px, as in the final mockup (A10)
         grid.set_valign(Gtk.Align.START)
         content.append(grid)
         return box
