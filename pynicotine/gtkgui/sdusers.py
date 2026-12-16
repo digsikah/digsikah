@@ -128,13 +128,15 @@ def show_follow_state(button, username):
         return
 
     if is_following(username):
-        icon.set_from_icon_name("sd-person-symbolic")
+        # D-760: ✓, as the same button on their page and beside a chat (D-756: the person alone means «Profile»)
+        icon.set_from_icon_name("sd-checkmark-symbolic")
         label.set_text(_("Following"))
         button.set_tooltip_text(_("Click to stop following them"))
     else:
         icon.set_from_icon_name("sd-person-add-symbolic")
         label.set_text(_("Follow"))
-        button.set_tooltip_text(None)
+        # Only its icon when there's no room for the name (D-760): the name goes to the tooltip
+        button.set_tooltip_text(None if label.get_visible() else label.get_text())
 
 
 class _Column(Gtk.Widget):

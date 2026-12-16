@@ -42,7 +42,11 @@ def _create_skeleton():
 
             row.append(skel_bar)
 
-        box.append(row)
+        # D-760: the grey rows don't set the window's minimum width: they took 640 px at 125 %, and the window
+        # got wider than a 1366×768 screen while someone's list was on its way (Discover). In a narrow box the end
+        # of each row is cut instead
+        from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
+        box.append(shrinkable(row))
 
     return box
 

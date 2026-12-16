@@ -71,7 +71,7 @@ def shrinkable(widget):
                               propagate_natural_height=True, hexpand=widget.get_hexpand())
 
 
-def side_column(column, main_min, on_change=None, fixed_width=False):
+def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when_short=False):
     """D-572: a secondary column beside the main content (a person's card in a private chat, the people in a
     room) doesn't set the window's minimum width, as Windows' details panes: when the main content would be left
     with less than main_min px (effective px), the column hides by itself, and comes back when there's room.
@@ -80,14 +80,20 @@ def side_column(column, main_min, on_change=None, fixed_width=False):
     What is chosen (shown or not) stays the column's own visibility; the holder only says if it fits.
 
     fixed_width: the column is as wide as it asks (its size request), never as wide as its longest text: a long
-    name in it is cut with «…» instead of making it wider (D-746)."""
+    name in it is cut with «…» instead of making it wider (D-746).
+
+    scroll_when_short: on a short screen the column scrolls up and down instead of making the window taller than
+    the screen (D-760: the people in a room, with the room's card on top, asked for 867 px at 125 % on a
+    1366×768 screen, that leaves 708)."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled  # pylint: disable=import-outside-toplevel
 
     holder = Gtk.ScrolledWindow(child=column, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
-                                vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=not fixed_width,
+                                vscrollbar_policy=(Gtk.PolicyType.AUTOMATIC if scroll_when_short
+                                                   else Gtk.PolicyType.NEVER),
+                                propagate_natural_width=not fixed_width,
                                 propagate_natural_height=True, hexpand=column.get_hexpand(),
                                 vexpand=column.get_vexpand())
     holder.sd_hidden_by_width = False

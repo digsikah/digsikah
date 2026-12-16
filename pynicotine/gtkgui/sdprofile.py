@@ -23,6 +23,7 @@ from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import is_artist_name
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
@@ -886,8 +887,10 @@ class OwnProfileView:
         self.dashboard_period = "30"       # D-713: the period of «Statistics» on your profile
         self.history_only_refused = False  # D-713: «Denied requests» opens History with only those
 
-        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=12, margin_end=12,
-                              margin_bottom=12, hexpand=True, vexpand=True)
+        # D-760: the same EDGE from the window as the boxes of every section (D-622, D-623); it was 12, so on a
+        # small screen the cards were 12-15 px from the edge and 20-25 everywhere else
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=EDGE, margin_end=EDGE,
+                              margin_bottom=EDGE, hexpand=True, vexpand=True)
         add_css_class(self.widget, "sd-own-profile")
 
         # Reading pages: no wider than a readable column, centred (D-345), the tabs above lined up with it

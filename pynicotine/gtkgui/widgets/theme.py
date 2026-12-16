@@ -479,6 +479,13 @@ def set_dark_mode(enabled):
             GTK_SETTINGS.props.gtk_interface_color_scheme = Gtk.InterfaceColorScheme.LIGHT
         else:
             GTK_SETTINGS.reset_property("gtk_interface_color_scheme")
+
+        # D-760: without libadwaita our own CSS followed nothing: GTK's lists went dark and the rest of the window
+        # stayed light. Each provider has its own property (GTK 4.20+), as on_dark_mode_media_query does with it
+        provider_scheme = Gtk.InterfaceColorScheme.DARK if enabled else Gtk.InterfaceColorScheme.LIGHT
+
+        for css_provider in SOULDIGGER_CSS_PROVIDERS:
+            css_provider.props.prefers_color_scheme = provider_scheme
         return
 
     GTK_SETTINGS.props.gtk_application_prefer_dark_theme = enabled
@@ -660,6 +667,11 @@ def set_global_css():
     if LIBADWAITA_API_VERSION and (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20):
         # El proveïdor es crea després de triar el mode fosc: li apliquem ara
         on_dark_mode_media_query(Adw.StyleManager.get_default())
+
+    elif SOULDIGGER_THEME_ENABLED and (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20):
+        # D-760: the same without libadwaita
+        set_dark_mode(config.sections["ui"]["dark_mode"])
+
     add_provider_func(display, CUSTOM_CSS_PROVIDER, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
 

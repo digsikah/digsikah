@@ -1622,7 +1622,7 @@
                 <property name="selectable">True</property>
                 <property name="visible">True</property>
                 <style>
-                  <class name="caption"/>
+                  <class name="sd-caption"/>
                   <class name="normal"/>
                   <class name="tabular"/>
                 </style>

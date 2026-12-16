@@ -1281,7 +1281,8 @@ class ChatRoom:
         users_parent = self.users_container.get_parent()
         users_before = self.users_container.get_prev_sibling()
         users_parent.remove(self.users_container)
-        self.sd_users_holder = side_column(self.users_container, ROOM_CONVERSATION_MIN_WIDTH)
+        self.sd_users_holder = side_column(self.users_container, ROOM_CONVERSATION_MIN_WIDTH,
+                                           scroll_when_short=True)
         users_parent.insert_child_after(self.sd_users_holder, users_before)
         add_css_class(self.chat_container, "sd-chat-card")
         add_css_class(self.users_container, "sd-chat-card")

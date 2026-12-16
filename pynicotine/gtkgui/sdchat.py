@@ -746,6 +746,13 @@ class ChatSidebar:
             return
 
         texts.set_visible(not self.is_compact)
+        room_count = getattr(row, "sd_room_count", None)
+
+        if room_count is not None:
+            # D-760: in the strip a number beside a room's icon would read as unread messages, as the badge of a
+            # conversation; it's how many people are in it, so it goes with the name
+            room_count.set_visible(room_count.sd_shown and not room_count.sd_hovered and not self.is_compact)
+
         # Without the name beside the picture, it says who it is when the pointer is over it
         row.set_tooltip_text(name if self.is_compact else None)
 
@@ -1690,7 +1697,8 @@ class ChatSidebar:
                     remove_css_class(row, "sd-muted")
                     remove_css_class(row, "sd-request")
 
-            count_label.set_visible(count_label.sd_shown and not count_label.sd_hovered)
+            count_label.set_visible(count_label.sd_shown and not count_label.sd_hovered
+                                    and not (kind == "room" and self.is_compact))
 
             if kind in {"user", "archived", "found"}:
                 status = core.users.statuses.get(name, UserStatus.OFFLINE)
@@ -1741,7 +1749,9 @@ class ChatSidebar:
             else:
                 label = name
 
-            box.append(Gtk.Label(label=label, xalign=0, hexpand=True, ellipsize=3, visible=True))
+            # D-760: the name goes in the strip too (D-697), as the conversations' names: it was cut to «…»
+            row.sd_texts = Gtk.Label(label=label, xalign=0, hexpand=True, ellipsize=3, visible=True)
+            box.append(row.sd_texts)
             row.sd_mute_icon = Gtk.Image(icon_name="sd-alert-off-symbolic", visible=False,
                                          tooltip_text=_("Muted room"))
             add_css_class(row.sd_mute_icon, "sd-mute-icon")
@@ -1753,6 +1763,10 @@ class ChatSidebar:
             count_label = Gtk.Label(visible=True)
             add_css_class(count_label, "sd-chat-count")
             box.append(count_label)
+            row.sd_room_count = count_label
+            count_label.sd_shown = True
+            count_label.sd_hovered = False
+            self._set_row_compact(row, label)
         else:
             # As the conversations of Windows 11 chats (D-354): the name and the hour of the last message,
             # and below it, the last message
@@ -1884,11 +1898,14 @@ class ChatSidebar:
         count_label.set_visible(False)
         close_button.set_visible(True)
 
-    @staticmethod
-    def on_row_leave(_controller, count_label, close_button):
+    def on_row_leave(self, _controller, count_label, close_button):
         count_label.sd_hovered = False
         close_button.set_visible(False)
-        count_label.set_visible(count_label.sd_shown)
+        # D-760: a room's count stays hidden in the strip
+        count_label.set_visible(count_label.sd_shown and not (self.is_compact and count_label in self._room_counts()))
+
+    def _room_counts(self):
+        return {getattr(row, "sd_room_count", None) for row, _labels in self._rows.values()}
 
     def _show_person_in_chat(self, username, mode):
         """D-693: right-click › Profile or Folders on a conversation opens it, with that in the card beside it

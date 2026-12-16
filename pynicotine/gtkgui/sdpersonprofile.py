@@ -145,7 +145,14 @@ def _value_tile(title, value, detail=""):
 
     tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
     add_css_class(tile, "sd-dash-tile-static")
-    tile.append(_label(title, css_classes=("sd-t2",)))
+    # D-760: the title goes on two lines when the tile is narrow (four tiles in the card beside a chat, on a
+    # 1366×768 screen), instead of «Velocitat de…»; word by word, never in the middle of one
+    title_label = _label(title, css_classes=("sd-t2",), wrap=True)
+    title_label.set_wrap_mode(Pango.WrapMode.WORD)
+    # The figures of a row stay on one line when only some titles take two
+    title_label.set_vexpand(True)
+    title_label.set_yalign(0)
+    tile.append(title_label)
 
     if not isinstance(value, str):
         value.set_halign(Gtk.Align.START)

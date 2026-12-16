@@ -2671,6 +2671,17 @@ list.sd-inbox-list > row > box { border-spacing: 12px; }
 list.sd-inbox-list label.sd-inbox-name { font-size: var(--sd-fs-body); color: var(--sd-t00); }
 /* Mateixa peça, mateixa lletra: les files de persona de dues línies amb avatar (Descobreix) com les de Missatges */
 list.sd-discover-people label.sd-person-name { font-size: var(--sd-fs-body); color: var(--sd-t00); }
+/* D-760: and the same row as theirs: píndola with 4 px between rows (D-711) and, when chosen, the grey with the
+   accent pill of the current conversation. It was the theme's own selection: a block of accent with libadwaita,
+   GTK's blue without it, the only list of the program that looked like that */
+list.sd-discover-people { background-color: transparent; }
+list.sd-discover-people > row { margin: 2px 4px; border-radius: 4px; }
+list.sd-discover-people > row:hover { background-color: var(--sd-hover); }
+list.sd-discover-people > row:selected {
+    background-color: color-mix(in srgb, var(--sd-t0) 6%, transparent);
+    color: inherit;
+    background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat;
+}
 list.sd-inbox-list > row.sd-unread label { font-weight: normal; }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-name { font-weight: 600; }
 list.sd-inbox-list > row.sd-unread label.sd-inbox-preview { color: var(--sd-t0); }

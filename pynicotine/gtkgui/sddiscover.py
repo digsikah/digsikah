@@ -367,7 +367,7 @@ class DiscoverPage:
 
         header = Gtk.Box(spacing=8, margin_start=12, margin_end=12, margin_top=12)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-        self.person_name = Gtk.Label(xalign=0)
+        self.person_name = sdlayout.full_text_when_cut(Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END))
         add_css_class(self.person_name, "sd-box-title")
         self.person_reason = Gtk.Label(xalign=0, wrap=True)
         add_css_class(self.person_reason, "sd-t2")
@@ -385,8 +385,10 @@ class DiscoverPage:
         ):
             content = Gtk.Box(spacing=8)
             content.append(Gtk.Image(icon_name=icon_name))
-            content.append(Gtk.Label(label=label))
+            button_label = Gtk.Label(label=label)
+            content.append(button_label)
             button = Gtk.Button(child=content)
+            button.sd_label = button_label
             button.connect("clicked", callback)
             self.person_buttons.append(button)
 
@@ -395,6 +397,10 @@ class DiscoverPage:
 
         header.append(self.person_buttons)
         right.append(header)
+        # D-760: on a small screen (1366×768 at 125 %) the four buttons with their names made the window wider than
+        # the screen. When the box is as narrow as they allow, they keep only their icon, with the name as a tooltip,
+        # as the labels of a Windows CommandBar (D-401), and get it back with room
+        sdlayout.wrap_when_squeezed(header, self._on_buttons_squeezed)
 
         tabs = self.view_tabs = Gtk.Box(margin_start=12, margin_end=12, margin_top=8, halign=Gtk.Align.START)
         add_css_class(tabs, "sd-subtabs")
@@ -428,6 +434,20 @@ class DiscoverPage:
 
         self.view_buttons["only"][0].set_active(True)
         self._show_person(None)
+
+    def _on_buttons_squeezed(self, is_squeezed):
+
+        self._buttons_squeezed = is_squeezed
+        button = self.person_buttons.get_first_child()
+
+        while button is not None:
+            label = getattr(button, "sd_label", None)
+
+            if label is not None:
+                label.set_visible(not is_squeezed)
+                button.set_tooltip_text(label.get_text() if is_squeezed else None)
+
+            button = button.get_next_sibling()
 
     @staticmethod
     def _create_empty_state(icon_name, _title_text, _text):
