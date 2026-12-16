@@ -1423,7 +1423,33 @@ class Transfers:
             if result == "ok" and is_flac:
                 return _("Finished · FLAC checked")
 
+        if self.type == "upload" and status in {TransferStatus.QUEUED_PRIORITIZED, TransferStatus.QUEUED_PRIVILEGED}:
+            return self.translate_status(TransferStatus.QUEUED) + " · " + self.get_upload_priority_text(transfer)
+
         return self.translate_status(status)
+
+    @staticmethod
+    def get_upload_priority_text(transfer):
+        """D-048, D-765: why someone goes ahead in your queue, said inside Status (no column of its own, so
+        it isn't said twice): «Soulseek privileges» or «group vinyl friends»."""
+
+        if transfer.status == TransferStatus.QUEUED_PRIVILEGED or transfer.username in core.users.privileged:
+            return _("Soulseek privileges")
+
+        database = core.souldigger.db if core.souldigger is not None else None
+        group_names = []
+
+        if database is not None and database.is_open:
+            group_ids = set(database.get_user_groups(transfer.username))
+            group_names = [row["name"] for row in database.get_groups() if row["id"] in group_ids]
+
+        if not group_names:
+            return _("ahead in the queue")
+
+        if len(group_names) == 1:
+            return _("group %s") % group_names[0]
+
+        return _("groups %s") % ", ".join(group_names)
 
     def get_status_markup(self, view, row):
         """Status in colour when the check found something (D-083, D-084)."""
@@ -1682,6 +1708,14 @@ class Transfers:
         if speed > 0 and total_size > current_byte_offset:
             left = (total_size - current_byte_offset) / speed
             text += " · " + _("about %s left") % human_length(left)
+
+        elif self.type == "upload":
+            # D-765: a waiting album also says why it goes ahead in your queue
+            ahead = next((transfer for transfer in child_transfers if transfer.status in {
+                TransferStatus.QUEUED_PRIORITIZED, TransferStatus.QUEUED_PRIVILEGED}), None)
+
+            if ahead is not None:
+                text += " · " + self.get_upload_priority_text(ahead)
 
         return text
 

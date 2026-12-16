@@ -18084,3 +18084,21 @@ msgstr "Zutabe bat estuegi geratu bada edo leihoa pantailan sartzen ez bada, den
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Done: the window and all columns are back to their original size"
 msgstr "Eginda: leihoak eta zutabe guztiek hasierako tamaina dute berriro"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Soulseek privileges"
+msgstr "Soulseek-eko pribilegioak"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "ahead in the queue"
+msgstr "ilaran aurretik doa"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "group %s"
+msgstr "«%s» taldea"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "groups %s"
+msgstr "taldeak: %s"

@@ -20612,3 +20612,21 @@ msgstr "Si une colonne est devenue trop étroite ou si la fenêtre ne tient pas 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Done: the window and all columns are back to their original size"
 msgstr "C'est fait : la fenêtre et toutes les colonnes ont retrouvé leur taille d'origine"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Soulseek privileges"
+msgstr "privilèges Soulseek"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "ahead in the queue"
+msgstr "passe en priorité dans la file"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "group %s"
+msgstr "groupe « %s »"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "groups %s"
+msgstr "groupes %s"

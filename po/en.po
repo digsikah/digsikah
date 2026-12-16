@@ -15598,3 +15598,21 @@ msgstr ""
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Done: the window and all columns are back to their original size"
 msgstr ""
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Soulseek privileges"
+msgstr ""
+
+#: pynicotine/gtkgui/transfers.py
+msgid "ahead in the queue"
+msgstr ""
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "group %s"
+msgstr "group “%s”"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "groups %s"
+msgstr ""

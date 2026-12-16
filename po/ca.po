@@ -19644,3 +19644,21 @@ msgstr "Si una columna ha quedat massa estreta o la finestra no cap a la pantall
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Done: the window and all columns are back to their original size"
 msgstr "Fet: la finestra i totes les columnes han tornat a la mida inicial"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Soulseek privileges"
+msgstr "privilegis de Soulseek"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "ahead in the queue"
+msgstr "passa davant a la cua"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "group %s"
+msgstr "grup «%s»"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "groups %s"
+msgstr "grups %s"

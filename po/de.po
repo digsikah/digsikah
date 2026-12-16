@@ -21033,3 +21033,21 @@ msgstr "Wenn eine Spalte zu schmal geworden ist oder das Fenster nicht auf den B
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Done: the window and all columns are back to their original size"
 msgstr "Erledigt: Das Fenster und alle Spalten haben wieder ihre ursprüngliche Größe"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Soulseek privileges"
+msgstr "Soulseek-Privilegien"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "ahead in the queue"
+msgstr "in der Warteschlange vorgezogen"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "group %s"
+msgstr "Gruppe „%s“"
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "groups %s"
+msgstr "Gruppen %s"
