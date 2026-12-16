@@ -26,6 +26,7 @@ from gi.repository import Gtk
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.transfers import TransferStatus
+from pynicotine.gtkgui.sdlayout import animated_icon
 from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
@@ -942,8 +943,11 @@ class SouldiggerChrome:
         self.theme_button = Gtk.Button(icon_name="sd-theme-dark-symbolic")
         self.theme_button.connect("clicked", self.on_toggle_theme)
 
-        self.settings_button = settings_button = Gtk.Button(icon_name="sd-settings-symbolic",
-                                                            tooltip_text=with_shortcut(_("Settings"), "Ctrl+,"))
+        self.settings_button = settings_button = Gtk.Button(tooltip_text=with_shortcut(_("Settings"), "Ctrl+,"))
+        # D-747: the gear turns while the pointer is over it, as the Settings icon of Windows 11
+        settings_button.set_child(animated_icon(Gtk.Image(icon_name="sd-settings-symbolic"), "sd-anim-gear",
+                                                settings_button))
+        settings_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Settings")])
         settings_button.set_action_name("app.preferences")
 
         # D-470: light and dark mode at the top of the ··· menu (Víctor, card 12-12), not as a button in the
@@ -958,8 +962,16 @@ class SouldiggerChrome:
         # About › Help and keyboard shortcuts, and the command palette
 
         # The downloads folder in one click, as in SoulseekQt (D-311)
-        self.downloads_folder_button = Gtk.Button(icon_name="sd-folder-open-symbolic",
-                                                  tooltip_text=_("Open the downloads folder"))
+        self.downloads_folder_button = Gtk.Button(tooltip_text=_("Open the downloads folder"))
+        # D-747: the front of the folder opens a little more while the pointer is over it. Two pieces of the same
+        # Fluent icon, one on top of the other; at rest they look as sd-folder-open
+        folder_icon = Gtk.Overlay(child=Gtk.Image(icon_name="sd-folder-open-back-symbolic"))
+        folder_front = Gtk.Image(icon_name="sd-folder-open-front-symbolic")
+        add_css_class(folder_front, "sd-anim-folder-front")
+        folder_icon.add_overlay(folder_front)
+        folder_button = self.downloads_folder_button
+        folder_button.set_child(animated_icon(folder_icon, "sd-anim-folder", folder_button))
+        self.downloads_folder_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Open the downloads folder")])
         self.downloads_folder_button.connect("clicked", self.on_open_downloads_folder)
         add_css_class(self.downloads_folder_button, "sd-icon-button")
         end_box.append(self.downloads_folder_button)

@@ -3102,3 +3102,34 @@ menubutton.sd-tastes-source > button,
 .sd-access-row { min-height: 32px; }
 button.sd-access-link { padding: 0; margin: 0; }
 .sd-round-icon { border-radius: 999px; background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent); min-width: 32px; min-height: 32px; }
+
+/* D-747: les icones de la barra de dalt es mouen pel que representen, com l'AnimatedIcon de WinUI (la roda
+   de Configuració de Windows 11). Només en passar-hi el ratolí, amb els temps i les corbes de Windows (D-208),
+   sense rebots. En prémer, la icona s'encongeix al 90 % en 83 ms. Amb les animacions apagades, quietes. */
+.sd-anim-icon { transition: transform 83ms linear; }
+button:active > .sd-anim-icon,
+menubutton > button:active > .sd-anim-icon { transform: scale(0.9); }
+
+/* Carpeta: la tapa de davant s'obre una mica més (com si girés cap a fora des de baix: s'escurça i es decanta a la dreta) */
+.sd-anim-folder-front { transition: transform 250ms cubic-bezier(0, 0, 0, 1); }
+button > .sd-anim-folder.sd-moving .sd-anim-folder-front { transform: translate(1px, 1.2px) scale(1, 0.8); }
+
+/* Engranatge: mitja volta, i torna quan el ratolí surt (la corba «d'un punt a un altre» de Windows) */
+.sd-anim-gear > image { transition: transform 500ms cubic-bezier(0.55, 0.55, 0, 1); }
+button > .sd-anim-gear.sd-moving > image { transform: rotate(180deg); }
+
+/* Campana: es gronxa penjada de dalt, cada cop menys (només en entrar-hi el ratolí; ho posa sdbell.py) */
+.sd-anim-bell-shape.sd-ring { animation: sd-bell-ring 600ms ease-in-out; }
+@keyframes sd-bell-ring {
+    0%   { transform: translateY(-6px) rotate(0deg) translateY(6px); }
+    20%  { transform: translateY(-6px) rotate(14deg) translateY(6px); }
+    45%  { transform: translateY(-6px) rotate(-9deg) translateY(6px); }
+    70%  { transform: translateY(-6px) rotate(4deg) translateY(6px); }
+    88%  { transform: translateY(-6px) rotate(-1.5deg) translateY(6px); }
+    100% { transform: translateY(-6px) rotate(0deg) translateY(6px); }
+}
+
+/* Amb les animacions de Windows apagades no es posa ni sd-moving ni sd-ring (sdlayout.animations_enabled) */
+@media (prefers-reduced-motion: reduce) {
+    button:active > .sd-anim-icon, menubutton > button:active > .sd-anim-icon { transform: none; }
+}
