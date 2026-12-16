@@ -20205,3 +20205,7 @@ msgstr "Cerca un utente"
 
 msgid "Artists downloaded most from you"
 msgstr "Artisti più scaricati da te"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Based on your collection"
+msgstr "In base alla tua collezione"

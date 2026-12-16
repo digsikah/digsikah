@@ -241,16 +241,20 @@ class DiscoverPage:
         tastes_row.append(self.add_row)
         rows.append(self._create_call_to_action())
 
-        # A heart and how many: with a word too, the title of the box didn't fit
+        # D-745: the heart looked like likes you had to give. A grey line under the title says, in words, where your
+        # tastes come from, as the line under the name in the box beside it; the flyout is the same (D-634)
         tastes_content = Gtk.Box(spacing=6)
-        tastes_content.append(Gtk.Image(icon_name="sd-heart-symbolic"))
+        self.tastes_source = Gtk.Label(label=_("Based on your collection"), xalign=0)
+        add_css_class(self.tastes_source, "sd-t2")
+        tastes_content.append(self.tastes_source)
         self.tastes_count = Gtk.Label(valign=Gtk.Align.CENTER)
         add_css_class(self.tastes_count, "sd-subtab-count")
         tastes_content.append(self.tastes_count)
+        tastes_content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic", pixel_size=12))
         tastes_popover = Gtk.Popover(child=tastes_row)
         tastes_popover.connect("map", lambda *_args: self.add_entry.grab_focus())
         self.tastes_button = Gtk.MenuButton(
-            child=tastes_content, popover=tastes_popover, valign=Gtk.Align.CENTER,
+            child=tastes_content, popover=tastes_popover, has_frame=False, halign=Gtk.Align.START,
             tooltip_text=_("Your Soulseek “Likes”. They're the artists you share most, and the list updates by "
                            "itself when your folders change; add or remove whatever you want. What you remove "
                            "doesn't come back on its own."))
@@ -334,8 +338,14 @@ class DiscoverPage:
                            "someone, we ask for their list and compare it with yours, just like when you browse "
                            "their folders.")))
         add_css_class(self.people_title, "sd-box-title")
-        title_row.append(self.people_title)
-        title_row.append(self.tastes_button)
+        # D-745: title and, under it, the grey line of where your tastes come from, 2 px apart, as the name and the
+        # reason in the box beside it
+        title_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+        title_texts.append(self.people_title)
+        add_css_class(self.tastes_button, "sd-tastes-source")
+        title_texts.append(self.tastes_button)
+        title_row.append(title_texts)
+        self.refresh_button.set_valign(Gtk.Align.START)
         title_row.append(self.refresh_button)
         left.append(title_row)
         left.append(self.tastes_area)
@@ -466,6 +476,7 @@ class DiscoverPage:
         self.tastes_hint.set_visible(has_likes)
         self.tastes_count.set_text(humanize(len(config.sections["interests"]["likes"])))
         self.tastes_count.set_visible(has_likes)
+        self.tastes_source.set_text(_("Based on your collection") if has_likes else _("Tastes"))
         # Without tastes the box itself asks for some (D-550): nothing above the line of people otherwise
         self.tastes_area.set_visible(not has_likes)
         self.refresh_button.set_sensitive(has_likes)

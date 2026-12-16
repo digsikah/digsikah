@@ -19382,3 +19382,7 @@ msgstr "Cerca un usuari"
 
 msgid "Artists downloaded most from you"
 msgstr "Artistes que més et baixen"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Based on your collection"
+msgstr "Segons la teva col·lecció"

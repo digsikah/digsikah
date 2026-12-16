@@ -17822,3 +17822,7 @@ msgstr "Bilatu erabiltzaile bat"
 
 msgid "Artists downloaded most from you"
 msgstr "Zuri gehien deskargatzen dizkizuten artistak"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Based on your collection"
+msgstr "Zure bildumaren arabera"

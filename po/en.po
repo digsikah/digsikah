@@ -15336,3 +15336,7 @@ msgstr "In Shared folders › Access you see the requests, everyone who has acce
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Search for a user"
 msgstr "Search for a user"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Based on your collection"
+msgstr "Based on your collection"
