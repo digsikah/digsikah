@@ -10,7 +10,7 @@
 Please don't report security problems in public issues or discussions.
 
 Report them privately instead, with GitHub's
-[private vulnerability reporting](https://github.com/kenjii91/digsikah/security/advisories/new).
+[private vulnerability reporting](https://github.com/digsikah/digsikah/security/advisories/new).
 Only the maintainers of this repository can read your report.
 
 Include, if you can:
@@ -30,7 +30,7 @@ report it to them too, following their own security policy.
 
 If you think Digsikah uses your code, icons or text without following their
 license, or misuses a name, use the same
-[private report](https://github.com/kenjii91/digsikah/security/advisories/new).
+[private report](https://github.com/digsikah/digsikah/security/advisories/new).
 We'll look into it and fix what needs fixing.
 
 

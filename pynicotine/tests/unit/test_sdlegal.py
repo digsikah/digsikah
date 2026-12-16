@@ -200,14 +200,14 @@ class ThirdPartyNoticesTest(TestCase):
         script = self._load_script()
         commit = "64f6ba4" + "0" * 33
         url = script.get_source_url({"GITHUB_SERVER_URL": "https://github.com",
-                                     "GITHUB_REPOSITORY": "kenjii91/digsikah", "GITHUB_SHA": commit})
+                                     "GITHUB_REPOSITORY": "digsikah/digsikah", "GITHUB_SHA": commit})
 
-        self.assertEqual(url, f"https://github.com/kenjii91/digsikah/tree/{commit}")
+        self.assertEqual(url, f"https://github.com/digsikah/digsikah/tree/{commit}")
         self.assertTrue(url.startswith(pynicotine.__website_url__ + "/"))
         self.assertEqual(script.SOURCE_CODE_FILE, sdlegal.SOURCE_CODE_FILE)
         self.assertIsNone(script.get_source_url({}, run_git=lambda _arguments: ""))
         self.assertEqual(script.get_source_url({}, run_git=lambda _arguments: commit),
-                         f"https://github.com/kenjii91/digsikah/tree/{commit}")
+                         f"https://github.com/digsikah/digsikah/tree/{commit}")
 
 
 class SourceCodeLinkTest(TestCase):

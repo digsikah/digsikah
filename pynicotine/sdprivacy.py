@@ -31,7 +31,7 @@ from pynicotine.events import events
 from pynicotine.notifications import make_target
 
 SOULDIGGER_VERSION = pynicotine.__version__
-REPOSITORY = "kenjii91/digsikah"
+REPOSITORY = "digsikah/digsikah"
 ISSUES_URL = f"https://github.com/{REPOSITORY}/issues/new"
 DISCUSSIONS_URL = f"https://github.com/{REPOSITORY}/discussions"
 RELEASES_API_URL = f"https://api.github.com/repos/{REPOSITORY}/releases?per_page=20"

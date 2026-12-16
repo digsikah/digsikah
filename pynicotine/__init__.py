@@ -15,10 +15,10 @@ __copyright__ = """© 2026 Digsikah Contributors
 © 2004–2026 Nicotine+ Contributors
 © 2003–2004 Nicotine Contributors
 © 2001–2003 PySoulSeek Contributors"""
-__website_url__ = "https://github.com/kenjii91/digsikah"
+__website_url__ = "https://github.com/digsikah/digsikah"
 __privileges_url__ = "https://www.slsknet.org/qtlogin.php?username=%s"
 __port_checker_url__ = "https://www.slsknet.org/porttest.php?port=%s"
-__issue_tracker_url__ = "https://github.com/kenjii91/digsikah/issues"
+__issue_tracker_url__ = "https://github.com/digsikah/digsikah/issues"
 
 import sys
 

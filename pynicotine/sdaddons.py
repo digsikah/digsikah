@@ -39,7 +39,7 @@ from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.utils import encode_path
 
-REPOSITORY = "kenjii91/digsikah"
+REPOSITORY = "digsikah/digsikah"
 MAX_DOWNLOAD_SIZE = 200 * 1024 * 1024
 MAX_UNCOMPRESSED_SIZE = 600 * 1024 * 1024
 
