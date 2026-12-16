@@ -2680,20 +2680,39 @@ list.sd-chat-list label.sd-chat-tag {
 
 /* Les sales on ets, en pestanyes a dalt de la conversa (la × surt de la sala) */
 .sd-room-tabs {
-    /* D-663: one row of 49 px, as the header of a conversation; the tabs sit on its line */
+    /* D-663: one row of 49 px, as the header of a conversation. D-737: the tabs sit on its line again (as
+       before D-664), 4 px from the top: the shade of the strip on those 4 px is painted here, and below them
+       by each piece (see RoomTabs), so the chosen tab can open into the conversation */
     min-height: 49px;
-    padding: 0 12px;
-    background-color: color-mix(in srgb, var(--sd-t00) 3%, transparent);
-    box-shadow: inset 0 -1px var(--sd-l1);
+    padding-top: 4px;
+    background-image: linear-gradient(var(--sd-room-tabs-shade), var(--sd-room-tabs-shade));
+    background-size: 100% 4px;
+    background-position: top;
+    background-repeat: no-repeat;
 }
+.sd-room-tabs { --sd-room-tabs-shade: color-mix(in srgb, var(--sd-t00) 3%, transparent); }
+/* On the shade, --sd-l1 can't be seen (in dark #333 on #313131): the strip's line and the chosen tab's edge are
+   --sd-l2, as visible on the shade as --sd-l1 is on the box */
+.sd-room-tabs-fill, .sd-room-tab {
+    background-color: var(--sd-room-tabs-shade);
+    box-shadow: inset 0 -1px var(--sd-l2);
+}
+.sd-room-tabs-start { min-width: 12px; }
+.sd-room-tabs-end { padding: 0 12px 0 4px; }
+/* The ··· at the height of the titles of the other two boxes (D-664) */
+.sd-room-tabs-end > menubutton.sd-chat-more { margin-top: 4px; }
 .sd-room-tab {
     min-height: 24px;
-    padding: 4px 4px 4px 12px;
-    border-radius: 6px;  /* centred in the header, like the other headers: the line under it stays whole */
+    /* the name at the height of the titles of the other two boxes (D-664); the tab goes on down to the line */
+    padding: 4px 4px 16px 12px;
+    border-radius: 6px 6px 0 0;
     color: var(--sd-t2);
     font-size: var(--sd-fs-list);
 }
 .sd-room-tab image { color: var(--sd-t2); }
+/* The shade of a tab that isn't chosen has square corners, so it joins its neighbours without notches; only
+   under the pointer and the chosen one are rounded */
+.sd-room-tab:not(.sd-current):not(:hover) { border-radius: 0; }
 /* D-663: a short divider between tabs, as the TabView of Windows 11 (Terminal, Explorer, Edge); not beside
    the tab that is chosen or under the pointer */
 .sd-room-tab + .sd-room-tab {
@@ -2703,12 +2722,18 @@ list.sd-chat-list label.sd-chat-tag {
     background-repeat: no-repeat;
 }
 .sd-room-tab.sd-current, .sd-room-tab.sd-current + .sd-room-tab,
-.sd-room-tab:hover, .sd-room-tab:hover + .sd-room-tab { background-image: none; }
-.sd-room-tab:hover { background-color: var(--sd-hover); }
-.sd-room-tab.sd-current {
-    background-color: var(--sd-card);
+.sd-room-tab:hover + .sd-room-tab { background-image: none; }
+.sd-room-tab:hover {
+    background-image: linear-gradient(var(--sd-hover), var(--sd-hover));
+    background-size: auto;
+}
+/* The chosen tab: no shade and no line under it (it is the conversation's own colour, also with Mica), an
+   edge on top and at the sides */
+.sd-room-tab.sd-current, .sd-room-tab.sd-current:hover {
+    background-color: transparent;
+    background-image: none;
     color: var(--sd-t00);
-    box-shadow: inset 0 0 0 1px var(--sd-l1);
+    box-shadow: inset 1px 0 var(--sd-l2), inset -1px 0 var(--sd-l2), inset 0 1px var(--sd-l2);
 }
 .sd-room-tab.sd-unread label.sd-room-tab-name { font-weight: 600; color: var(--sd-t00); }
 .sd-room-tab.sd-muted label { color: var(--sd-t3); }
