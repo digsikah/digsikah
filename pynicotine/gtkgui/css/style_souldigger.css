@@ -39,6 +39,10 @@
     --sd-group-line: color-mix(in srgb, var(--sd-accent) 18%, white);
     --sd-fly: rgb(249, 249, 249);   /* l'acrílic no es pot fer a GTK: opac, perquè no es llegeixi el de sota (D-212, R del 2f251d1) */
     --sd-row2: #fdfdfd;                    /* capçaleres d'àlbum (maqueta: --btn) */
+    /* A block inside a card (quote, informative strip, stat tile, empty photo…). In dark it is --sd-row2, but in light
+       --sd-row2 (#fdfdfd) can't be seen on a white card: a 4 % black veil, as WinUI's SubtleFillColorSecondary,
+       is seen on the card, on the window and on Mica alike (D-722) */
+    --sd-inset: rgba(0, 0, 0, 0.04);
     --sd-status: #ebebeb;                  /* ratlla de dalt de la barra d'estat (maqueta: --sel2) */
 
     /* Text (D-202) */
@@ -112,6 +116,7 @@
         --sd-group-line: var(--sd-l3);
         --sd-fly: rgb(44, 44, 44);
         --sd-row2: #323232;
+        --sd-inset: #323232;
         --sd-status: #2e2e2e;
 
         --sd-t00: #ffffff;
@@ -172,6 +177,16 @@
     --error-color: var(--sd-red);
     --success-color: var(--sd-ok);
 }
+/* D-722: without libadwaita (Linux outside GNOME, or if it doesn't load) GTK's own theme paints with fixed colours:
+   window #f6f5f4, title bars with a gradient, and no .accent, .success, .warning or .numeric. The same rules as
+   libadwaita's, with our variables, so the program looks the same with it and without it */
+.background { color: var(--window-fg-color); background-color: var(--window-bg-color); }
+headerbar { background-image: none; background-color: var(--headerbar-bg-color); border-color: var(--sd-l1); }
+.accent { color: var(--accent-color); }
+.success { color: var(--success-color); }
+.warning { color: var(--warning-color); }
+.error, label.error { color: var(--error-color); }
+.numeric { font-feature-settings: "tnum"; }
 
 /* ===== 2. LLETRES (D-132, D-201) ===== */
 
@@ -524,7 +539,7 @@ popover.menu modelbutton.sd-mi-star { background-image: -gtk-icontheme("sd-star-
 
 columnview, columnview > listview { background-color: var(--sd-card); font-size: var(--sd-fs-list); }
 
-columnview > header {
+columnview > header, .sd-colhead-row {
     background-color: var(--sd-colhead);
     box-shadow: inset 0 -1px var(--sd-l3);
 }
@@ -680,9 +695,13 @@ switch {
     border-radius: 10px;
     border: 1px solid var(--sd-t2);
     background-color: var(--sd-ctl);
+    background-image: none;  /* D-722: GTK's own theme (without libadwaita) */
     box-shadow: none;
     transition: background-color var(--sd-fast) linear, border-color var(--sd-fast) linear;
 }
+/* D-722: without libadwaita, GTK's own theme paints the knob with a light gradient in every state: the knob of a switch
+   that was off was white on white */
+switch > slider, switch:hover > slider, switch:disabled > slider { background-image: none; border: none; box-shadow: none; }
 switch > slider {
     min-width: 12px;
     min-height: 12px;
@@ -888,7 +907,7 @@ toast button { color: var(--sd-accent); background: transparent; box-shadow: non
     padding: 0 12px;
     border-radius: 4px;
     font-size: var(--sd-fs-list);
-    background-color: var(--sd-row2);
+    background-color: var(--sd-inset);
     color: var(--sd-t0);
     box-shadow: inset 0 0 0 1px var(--sd-l2);
 }
@@ -920,7 +939,7 @@ treeview.view > header > button {
     border-radius: 0;
     font-size: var(--sd-fs-list);
     color: var(--sd-t2);
-    background: var(--sd-row2);
+    background: var(--sd-colhead);  /* as columnview > header (D-685); it was white in light mode (D-722) */
     box-shadow: inset 0 -1px var(--sd-l2), inset -1px 0 var(--sd-l2);
 }
 treeview.view > header > button.sd-no-line { box-shadow: inset 0 -1px var(--sd-l2); }
@@ -990,7 +1009,7 @@ button.sd-view-tab:checked {
 .sd-quote {
     padding: 12px;  /* D-624 */
     border-radius: 4px;
-    background-color: var(--sd-row2);
+    background-color: var(--sd-inset);
     box-shadow: inset 3px 0 var(--sd-accent);
 }
 textview.sd-reply {
@@ -1017,7 +1036,7 @@ menubutton.suggested-action > button {
 .sd-preview-bar {
     padding: 4px 12px;
     border-radius: 4px;
-    background-color: var(--sd-row2);
+    background-color: var(--sd-inset);
     box-shadow: inset 3px 0 var(--sd-accent);
 }
 .sd-preview-bar > image { color: var(--sd-accent); }
@@ -1515,6 +1534,9 @@ button.sd-composer-button { min-width: 32px; min-height: 32px; padding: 0; color
 button.sd-composer-send { color: var(--sd-accent); }
 .sd-chat-card.sd-chat-private { margin-right: 12px; }
 .sd-chat-card.sd-chat-people { min-width: 340px; margin-right: 12px; }
+/* D-722: the card's edge is an inset shadow, so the room's people list (opaque) painted over it: in light mode the
+   right and left edges were cut along the list. 1 px in from both sides, as a real border would leave it */
+.sd-chat-card.sd-chat-people scrolledwindow.user-status { margin-left: 1px; margin-right: 1px; }
 
 /* Mida de les icones: 16 px com la maqueta, també a l'escala de Windows (D-295). Les grosses, 32 */
 image { -gtk-icon-size: 16px; }
@@ -1593,7 +1615,7 @@ button.sd-users-follow { min-height: 32px; }
     border-radius: 4px;
     font-size: 20px;
     color: var(--sd-accent);
-    background-color: var(--sd-row2);
+    background-color: var(--sd-inset);
 }
 label.sd-user-card-name { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
 .sd-user-card-buttons button, .sd-user-card-buttons menubutton > button { min-height: 32px; padding: 0 8px; }
@@ -1601,7 +1623,7 @@ label.sd-user-card-name { font-size: var(--sd-fs-subtitle); font-weight: 600; co
 .sd-stat-tile {
     padding: 12px;  /* D-624 */
     border-radius: 4px;
-    background-color: var(--sd-row2);
+    background-color: var(--sd-inset);
     box-shadow: inset 0 0 0 1px var(--sd-l1);
 }
 label.sd-stat-value { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
@@ -1854,7 +1876,7 @@ box.sd-profile-rule-row > image { margin-top: 1px; }
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-red) 35%, transparent);
 }
 .sd-main infobar.info, .sd-main infobar.warning {
-    background-color: var(--sd-row2);
+    background-color: var(--sd-inset);
     color: var(--sd-t0);
     box-shadow: inset 0 0 0 1px var(--sd-l2);
 }
@@ -1968,13 +1990,13 @@ menubutton.sd-stat-row > button:active { background-color: var(--sd-press); }
 /* D-372: el perfil d'un altre, pantalla sencera com W-Perfils; el lloc de la foto, també sense foto */
 label.sd-profile-picture-empty {
     border-radius: 4px;
-    background-color: var(--sd-row2);
+    background-color: var(--sd-inset);
     color: var(--sd-accent);
     font-size: 64px;
     font-weight: 600;
 }
 /* D-406: editor de la foto del perfil (diàleg «Foto del perfil»). Marc 3:2 fix; fora del marc, enfosquit */
-.sd-crop-area { border-radius: 4px; background-color: var(--sd-row2); }
+.sd-crop-area { border-radius: 4px; background-color: var(--sd-inset); }
 .sd-crop-area:focus-visible { outline: 2px solid var(--sd-t0); outline-offset: -2px; }
 .sd-crop-shade { background-color: rgba(0, 0, 0, 0.55); }
 .sd-crop-frame { border: 2px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
@@ -2472,10 +2494,12 @@ menubutton.sd-stat-row > button,
 
 /* D-494: the account card on top of the avatar's menu, as in Windows 11 and PowerToys: not greyed out */
 button.sd-me-header { padding: 8px 12px; margin-bottom: 4px; border-radius: 4px; }
+/* D-726: 40 px, as tall as the name and «Show your profile» together (32 looked small beside them) */
 label.sd-me-header-initial {
-    min-width: 32px;
-    min-height: 32px;
-    border-radius: 16px;
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 20px;
+    font-size: var(--sd-fs-body);
     font-weight: 600;
     color: var(--sd-accent);
     background-color: var(--sd-l1);
@@ -2835,7 +2859,7 @@ list.sd-inbox-list image.sd-pin-icon { -gtk-icon-size: 12px; color: var(--sd-t2)
 .sd-profile-edit-group { font-weight: 600; color: var(--sd-t00); }
 .sd-profile-everyone { padding: 0 12px; }
 .sd-profile-everyone image { -gtk-icon-size: 12px; }
-.sd-profile-edit-picture { border-radius: 6px; background-color: var(--sd-ctl); box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke); }
+.sd-profile-edit-picture { border-radius: 4px; background-color: var(--sd-ctl); box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke); }
 .sd-profile-edit-album { min-height: 32px; }
 .sd-profile-edit-card entry.error { box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-red); }
 
@@ -2864,6 +2888,7 @@ window.sd-mica {
     window.sd-mica {
         --sd-card: rgba(255, 255, 255, 0.0512);
         --sd-row2: rgba(255, 255, 255, 0.0326);
+        --sd-inset: rgba(255, 255, 255, 0.0326);
         --sd-frame: transparent;
     }
 }
@@ -2915,7 +2940,7 @@ list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; marg
 
 /* ===== D-713: your profile — sheet on the left, three boxes with a 48 px header on the right ===== */
 .sd-profile-left > separator { margin: 0; }
-.sd-profile-no-picture { border-radius: 4px; background-color: var(--sd-l1); }
+.sd-profile-no-picture { border-radius: 4px; background-color: var(--sd-inset); }  /* D-722: on --sd-l1 «Add a photo» was 4:1 in light */
 label.sd-profile-initial {
     min-width: 96px;
     min-height: 96px;
@@ -2925,6 +2950,7 @@ label.sd-profile-initial {
     color: var(--sd-t0);
     background-color: var(--sd-l2);
 }
+label.sd-profile-initial.sd-profile-initial-small { min-width: 48px; min-height: 48px; border-radius: 24px; font-size: var(--sd-fs-subtitle); }
 button.sd-profile-row-link { padding: 0; min-height: 0; margin: 0; background: none; box-shadow: none; font-weight: normal; }
 button.sd-profile-row-link:hover label { text-decoration: underline; }
 label.sd-accent { color: var(--sd-accent); }
@@ -2963,7 +2989,8 @@ button.sd-dash-tile label.sd-profile-tile-value, menubutton.sd-dash-tile label.s
 label.sd-dash-flags { font-family: "Twemoji Country Flags", "Segoe UI Variable Text", "Segoe UI", sans-serif; }
 popover.sd-dash-flyout > contents { padding: 16px; min-width: 280px; }
 box.sd-dash-empty { margin: 16px 0; }
-button.sd-history-refused:checked { color: var(--sd-accent); background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px var(--sd-accent); }
+button.sd-history-refused:checked { color: var(--sd-t00); background-color: var(--sd-tint);  /* D-722: accent text on the tint was 4.2:1; as a chosen segment */
+    box-shadow: inset 0 0 0 1px var(--sd-accent); }
 /* D-723: the same 4 px in the lists that pop up (dropdown menus, command palette, wish ideas): there too the
    row picked with the keyboard and the one under the mouse are two pills side by side (WinUI menu and
    combo items keep a margin around each pill as well) */
@@ -3000,3 +3027,12 @@ button.sd-chat-tag.sd-chat-tag-common:hover { background-color: color-mix(in srg
 /* D-728: the files beside a private chat, in two lines (the name, and under it in grey quality and duration) */
 label.sd-cell-subtitle { color: var(--sd-t2); }
 columnview.sd-files-two-lines > listview > row > cell { padding-top: 4px; padding-bottom: 4px; }
+/* D-727: opening the account menu, the picture seems to go from the button to the card: the button's fades and
+   shrinks (the status dot stays, a little bigger) and the card's grows from the same corner. 167 ms, as the
+   flyouts of Windows 11; with the animations of Windows off GTK skips the transitions */
+menubutton.sd-me-button .sd-me-avatar { transition: opacity 167ms ease-out, transform 167ms ease-out; }
+menubutton.sd-me-button.sd-me-open .sd-me-avatar { opacity: 0; transform: scale(0.6); }
+menubutton.sd-me-button .sd-me-dot { transition: transform 167ms ease-out; }
+menubutton.sd-me-button.sd-me-open .sd-me-dot { transform: scale(1.5); }
+.sd-me-header-avatar { opacity: 0; transform: translate(8px, -8px) scale(0.6); }
+.sd-me-header-avatar.sd-shown { opacity: 1; transform: none; transition: opacity 167ms ease-out, transform 200ms cubic-bezier(0, 0, 0, 1); }
