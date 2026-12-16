@@ -20847,3 +20847,81 @@ msgstr[1] "%(num)s Elemente ausgewählt"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Based on your collection"
 msgstr "Basierend auf deiner Sammlung"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "This is where you decide who can download what you've locked."
+msgstr "Hier entscheidest du, wer herunterladen darf, was du gesperrt hast."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Lock something"
+msgstr "Sperre etwas"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "In “Files and locks”, choose a folder and give it a lock."
+msgstr "Wähle unter „Dateien und Sperren“ einen Ordner und gib ihm eine Sperre."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "They ask, you decide"
+msgstr "Sie fragen, du entscheidest"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone sees what has a lock and can ask you for it in Requests. If they have locked things too, you can trade."
+msgstr "Alle sehen, was gesperrt ist, und können dich unter Anfragen darum bitten. Wenn die andere Person auch Gesperrtes hat, könnt ihr tauschen."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Or open it to a group"
+msgstr "Oder öffne es für eine Gruppe"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "A group opens your locked items to several people at once, like your group of friends."
+msgstr "Eine Gruppe öffnet dein Gesperrtes für mehrere Personen auf einmal, etwa für deinen Freundeskreis."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "%(num)s user has access"
+msgid_plural "%(num)s users have access"
+msgstr[0] "%(num)s Benutzer hat Zugriff"
+msgstr[1] "%(num)s Benutzer haben Zugriff"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nobody has access yet"
+msgstr "Noch hat niemand Zugriff"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "%(num)s pending request"
+msgid_plural "%(num)s pending requests"
+msgstr[0] "%(num)s offene Anfrage"
+msgstr[1] "%(num)s offene Anfragen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "No groups yet"
+msgstr "Noch keine Gruppen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "opens %(num)s thing"
+msgid_plural "opens %(num)s things"
+msgstr[0] "öffnet %(num)s Element"
+msgstr[1] "öffnet %(num)s Elemente"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "opens nothing yet"
+msgstr "öffnet noch nichts"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Give access to something else"
+msgstr "Zugriff auf etwas anderes geben"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "They already have everything you've locked."
+msgstr "Diese Person hat schon Zugriff auf alles, was du gesperrt hast."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The group already opens everything you've locked."
+msgstr "Die Gruppe öffnet schon alles, was du gesperrt hast."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "One of your locked folders or files"
+msgstr "Einer deiner gesperrten Ordner oder Dateien"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Not in any of your groups"
+msgstr "In keiner deiner Gruppen"

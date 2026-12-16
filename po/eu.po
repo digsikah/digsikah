@@ -17898,3 +17898,81 @@ msgstr[1] "%(num)s elementu hautatuta"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Based on your collection"
 msgstr "Zure bildumaren arabera"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "This is where you decide who can download what you've locked."
+msgstr "Hemen erabakitzen duzu nork deskarga dezakeen giltzarrapoarekin duzuna."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Lock something"
+msgstr "Jarri giltzarrapo bat"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "In “Files and locks”, choose a folder and give it a lock."
+msgstr "«Fitxategiak eta giltzarrapoak» atalean, aukeratu karpeta bat eta jarri giltzarrapo bat."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "They ask, you decide"
+msgstr "Eskatzen dizute eta zuk erabakitzen duzu"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone sees what has a lock and can ask you for it in Requests. If they have locked things too, you can trade."
+msgstr "Denek ikusten dute giltzarrapoa duena eta Eskaerak atalean eska diezazukete. Besteak ere giltzarrapodun gauzak baditu, truke bat egin dezakezue."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Or open it to a group"
+msgstr "Edo ireki talde bati"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "A group opens your locked items to several people at once, like your group of friends."
+msgstr "Talde batek giltzarrapodun gauzak hainbat erabiltzaileri irekitzen dizkie aldi berean, zure lagun taldeari adibidez."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "%(num)s user has access"
+msgid_plural "%(num)s users have access"
+msgstr[0] "Erabiltzaile %(num)s-ek du sarbidea"
+msgstr[1] "%(num)s erabiltzailek dute sarbidea"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nobody has access yet"
+msgstr "Oraindik inork ez du sarbiderik"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "%(num)s pending request"
+msgid_plural "%(num)s pending requests"
+msgstr[0] "Eskaera %(num)s zain"
+msgstr[1] "%(num)s eskaera zain"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "No groups yet"
+msgstr "Oraindik ez duzu talderik"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "opens %(num)s thing"
+msgid_plural "opens %(num)s things"
+msgstr[0] "gauza %(num)s irekitzen du"
+msgstr[1] "%(num)s gauza irekitzen ditu"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "opens nothing yet"
+msgstr "oraindik ez du ezer irekitzen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Give access to something else"
+msgstr "Eman sarbidea beste zerbaiti"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "They already have everything you've locked."
+msgstr "Badu sarbidea giltzarrapoarekin duzun guztira."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The group already opens everything you've locked."
+msgstr "Taldeak dagoeneko irekitzen du giltzarrapoarekin duzun guztia."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "One of your locked folders or files"
+msgstr "Giltzarrapoa duen zure karpeta edo fitxategietako bat"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Not in any of your groups"
+msgstr "Ez dago zure taldeetako batean ere"

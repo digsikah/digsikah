@@ -15412,3 +15412,81 @@ msgstr[1] "%(num)s items selected"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Based on your collection"
 msgstr "Based on your collection"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "This is where you decide who can download what you've locked."
+msgstr "This is where you decide who can download what you've locked."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Lock something"
+msgstr "Lock something"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "In “Files and locks”, choose a folder and give it a lock."
+msgstr "In “Files and locks”, choose a folder and give it a lock."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "They ask, you decide"
+msgstr "They ask, you decide"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone sees what has a lock and can ask you for it in Requests. If they have locked things too, you can trade."
+msgstr "Everyone sees what has a lock and can ask you for it in Requests. If they have locked things too, you can trade."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Or open it to a group"
+msgstr "Or open it to a group"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "A group opens your locked items to several people at once, like your group of friends."
+msgstr "A group opens your locked items to several people at once, like your group of friends."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "%(num)s user has access"
+msgid_plural "%(num)s users have access"
+msgstr[0] "%(num)s user has access"
+msgstr[1] "%(num)s users have access"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nobody has access yet"
+msgstr "Nobody has access yet"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "%(num)s pending request"
+msgid_plural "%(num)s pending requests"
+msgstr[0] "%(num)s pending request"
+msgstr[1] "%(num)s pending requests"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "No groups yet"
+msgstr "No groups yet"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "opens %(num)s thing"
+msgid_plural "opens %(num)s things"
+msgstr[0] "opens %(num)s thing"
+msgstr[1] "opens %(num)s things"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "opens nothing yet"
+msgstr "opens nothing yet"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Give access to something else"
+msgstr "Give access to something else"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "They already have everything you've locked."
+msgstr "They already have everything you've locked."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The group already opens everything you've locked."
+msgstr "The group already opens everything you've locked."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "One of your locked folders or files"
+msgstr "One of your locked folders or files"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Not in any of your groups"
+msgstr "Not in any of your groups"

@@ -3092,3 +3092,13 @@ menubutton.sd-tastes-source > button,
     padding: 1px 4px;
     margin: -1px 0 -1px -4px;
 }
+
+/* D-744: Access as the Chat. The list (380 px) with what there is as its title on the 48 px header and the chips
+   under it, 12 px from the edges as the Chat's list (D-624); on the right, a box with its 48 px header on the
+   same line (D-546) and the content 16 px from the edges, as the details pane (D-734) */
+.sd-access-title-row { margin: 0 12px; min-height: 48px; }
+.sd-access-filters { margin: 12px 12px 8px 12px; }
+.sd-access-detail-header { margin: 0 16px; min-height: 48px; }
+.sd-access-row { min-height: 32px; }
+button.sd-access-link { padding: 0; margin: 0; }
+.sd-round-icon { border-radius: 999px; background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent); min-width: 32px; min-height: 32px; }
