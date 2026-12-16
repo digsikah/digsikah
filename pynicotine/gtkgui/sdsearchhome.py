@@ -73,16 +73,8 @@ class SearchHome:
         add_css_class(content, "sd-search-home")
         scrolled.set_child(Clamp(content, CONTENT_WIDTH))
 
-        # D-548: hero search. The search field, big, goes right under the title (search.py moves it here while
-        # there are no searches, and back to the bar on top when you search); no «Type what you're looking for
-        # above» any more
-        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP)
-        header.append(_label(_("Search for an artist, a record or a song"), css_classes=("sd-browse-home-title",)))
-        self.hero_slot = Gtk.Box()
-        add_css_class(self.hero_slot, "sd-hero-field")
-        header.append(self.hero_slot)
-        content.append(header)
-
+        # D-733: the field stays in the first row of the section (no hero search any more, D-548), so the start
+        # page is what helps you search: your last searches and how to search
         # Last searches, as chips
         self.recent_card, recent_title_row = self._card(_("Recent searches"))
         self.clear_button = _link(_("Clear"), self.on_clear_history)

@@ -661,53 +661,25 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                    for tab in self.pages.values())
 
     def _sd_update_hero(self, page):
-        """D-548: hero search. While there are no searches, the field goes big inside the start page, under its
-        title, and the «New search ×» tab doesn't show (D-553: a lonely tab isn't shown); when you search, it
-        goes back to the bar on top, as before."""
+        """D-733 (replaces the hero search of D-548): the field always stays in the first row of the section,
+        before and after searching, so nothing jumps and the row is never empty on the left, as in every other
+        section. While there are no searches, the lonely «New search ×» tab doesn't show (D-553) and the field
+        gets the focus."""
 
         home = self.sd_search_home
-        title_box = self.window.search_title
-        hero = (home is not None and page is not None and page is self.sd_new_search_page
-                and not self._sd_has_searches())
+        start = (home is not None and page is not None and page is self.sd_new_search_page
+                 and not self._sd_has_searches())
 
         if self.sd_new_search_page is not None:
             tab_widget = self.tab_labels[self.sd_new_search_page].container.get_parent()
 
             if tab_widget is not None:
-                tab_widget.set_visible(not hero)
+                tab_widget.set_visible(not start)
 
-        if hero == self.sd_hero:
-            return
-
-        if hero:
-            self.sd_bar_place = (title_box.get_parent(), title_box.get_prev_sibling())
-            title_box.get_parent().remove(title_box)
-            home.hero_slot.append(title_box)
-            title_box.set_hexpand(True)
-            self.sd_field_width.maximum = 100000
-            add_css_class(title_box, "sd-hero")
-        else:
-            parent, previous = self.sd_bar_place
-            child = parent.get_first_child()
-
-            while child is not None:
-                # Right after «Results | Wishes», which may have come after the field went into the page
-                if child.has_css_class("sd-search-modes"):
-                    previous = child
-
-                child = child.get_next_sibling()
-
-            title_box.get_parent().remove(title_box)
-            parent.insert_child_after(title_box, previous)
-            title_box.set_hexpand(False)
-            self.sd_field_width.maximum = sdlayout.FIELD_MAX_WIDTH
-            remove_css_class(title_box, "sd-hero")
-
-        self.sd_field_width.queue_resize()
-        self.sd_hero = hero
-
-        if hero:
+        if start and not self.sd_hero:
             GLib.idle_add(self._sd_focus_field_idle)
+
+        self.sd_hero = start
 
     def _sd_focus_field_idle(self):
         self.window.search_entry.grab_focus()
