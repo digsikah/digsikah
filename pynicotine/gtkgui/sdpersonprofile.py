@@ -717,7 +717,9 @@ class PersonProfileView:
             tiles.append((_("Upload slots"), value_or_wait(None)))
             tiles.append((_("In Queue"), value_or_wait(None)))
 
-        grid = Gtk.Grid(column_homogeneous=True, column_spacing=12)
+        # vexpand False: the titles' vexpand (D-760, figures on one line) must not reach the page, or the four
+        # tiles take all its spare height with the figure at their foot (Víctor, 16-12)
+        grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, vexpand=False, valign=Gtk.Align.START)
 
         for column, (title, (value, detail)) in enumerate(tiles):
             grid.attach(_value_tile(title, value, detail), column, 0, 1, 1)
@@ -746,7 +748,7 @@ class PersonProfileView:
         done_down = [row for row in rows if row["direction"] == "down" and row["result"] == "done"]
         num_albums = len({row["virtual_path"].rpartition("\\")[0] for row in done_down if row["virtual_path"]})
 
-        figures = Gtk.Grid(column_homogeneous=True, column_spacing=12)
+        figures = Gtk.Grid(column_homogeneous=True, column_spacing=12, vexpand=False)
         size_up = sum(row["size"] or 0 for row in done_up)
         size_down = sum(row["size"] or 0 for row in done_down)
         figures.attach(_value_tile(_("They downloaded"), humanize(len(done_up)),
