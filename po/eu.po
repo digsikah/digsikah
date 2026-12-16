@@ -18020,3 +18020,11 @@ msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak, zerrend
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
 msgstr "Social › Jarraitzen atalean aurkituko duzu, ··· menuan («Debekatutako erabiltzaileak…»). Debekuak amaiera-data badu, egun horretan automatikoki kentzen da."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Social: Users and Chat, together"
+msgstr "Soziala: Erabiltzaileak eta Txata, batera"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
+msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak atal bakarrean daude orain, Soziala, ezkerrean zerrenda bakar batekin. Irekitzen dituzun erabiltzaileak «Irekiak» atalean geratzen dira, Profila eta Karpetak dituztela. Zure profila, historia eta estatistikak goian eskuinean dagoen zure argazkitik irekitzen dira."

@@ -1375,7 +1375,11 @@ class ChatSidebar:
     def _current(self):
 
         window = self.window
-        page_id = window.current_page_id
+        # The page being shown: the window sets its current_page_id only after the chrome has moved this list
+        # into the new page and refreshed it, so in that refresh it still named the page before (PC, 16-12:
+        # «Following» stayed marked after opening a conversation from the list)
+        chrome = getattr(window, "sd_chrome", None)
+        page_id = getattr(chrome, "current_page_id", None) or window.current_page_id
 
         if page_id not in self.PAGE_IDS:
             return None

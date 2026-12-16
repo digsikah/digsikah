@@ -19580,3 +19580,11 @@ msgstr "Les teves converses, les sales i els usuaris que segueixes, en una sola 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
 msgstr "El trobaràs a Social › Seguint, al menú ··· («Usuaris vetats…»). Si el veto té data de final, s'aixeca automàticament aquell dia."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Social: Users and Chat, together"
+msgstr "Social: Usuaris i Xat, junts"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
+msgstr "Les teves converses, les sales i els usuaris que segueixes ara són en una sola secció, Social, amb una sola llista a l'esquerra. Els usuaris que obres queden a «Oberts», amb Perfil i Carpetes. El teu perfil, l'historial i les estadístiques s'obren des de la teva foto, a dalt a la dreta."

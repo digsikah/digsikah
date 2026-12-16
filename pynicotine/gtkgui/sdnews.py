@@ -18,11 +18,12 @@ def get_news():
     """[(number, [(title, text)])], the newest first. Add a new number at the top for each version."""
 
     return [
-        (2, [
-            (_("Users and Browse, together"),
-             _("Users is now about the people on Soulseek. Each person you open is a tab, as the searches, with "
-               "Profile and Folders. Your profile, history and statistics open from your initial at the top "
-               "right.")),
+        # D-748: replaces number 2 («Users and Browse, together»), whose sections are gone
+        (3, [
+            (_("Social: Users and Chat, together"),
+             _("Your conversations, the rooms and the people you follow are now in one section, Social, with one "
+               "list on the left. The people you open stay under “Opened”, with Profile and Folders. Your "
+               "profile, history and statistics open from your picture at the top right.")),
         ]),
         (1, [
             (_("Small player"),

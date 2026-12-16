@@ -15534,3 +15534,11 @@ msgstr ""
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
 msgstr ""
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Social: Users and Chat, together"
+msgstr ""
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
+msgstr ""

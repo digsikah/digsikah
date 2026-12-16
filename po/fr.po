@@ -20548,3 +20548,11 @@ msgstr "Vos conversations, les salons et les utilisateurs que vous suivez, dans 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
 msgstr "Vous le trouverez dans Social › Suivi, dans le menu ··· (« Utilisateurs bannis… »). Si le bannissement a une date, il est levé automatiquement le jour où il se termine."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Social: Users and Chat, together"
+msgstr "Social : Utilisateurs et Discussion, ensemble"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
+msgstr "Vos conversations, les salons et les utilisateurs que vous suivez sont maintenant dans une seule section, Social, avec une seule liste à gauche. Les utilisateurs que vous ouvrez restent dans « Ouverts », avec Profil et Dossiers. Votre profil, l'historique et les statistiques s'ouvrent depuis votre photo, en haut à droite."
