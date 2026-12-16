@@ -21079,3 +21079,31 @@ msgstr "Noch hat dich niemand nach deinen gesperrten Dateien gefragt. Hier entsc
 #: pynicotine/gtkgui/sddiscover.py
 msgid "You both have it"
 msgstr "Ihr habt es beide"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "This is the copy of their list from %s."
+msgstr "Das ist die Kopie der Liste vom %s."
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You haven't seen their folders yet"
+msgstr "Du hast die Ordner noch nicht gesehen"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "They're offline. You'll see them when they connect, and then we keep a copy for 30 days."
+msgstr "Offline. Du siehst sie, sobald die Person online ist; dann behalten wir 30 Tage lang eine Kopie."
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "They don't share any folder"
+msgstr "Teilt keine Ordner"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "Maybe they haven't set it up. You can tell them in the chat: on Soulseek, sharing is what makes it all work."
+msgstr "Vielleicht ist es nicht eingerichtet. Sag es im Chat: Bei Soulseek funktioniert alles nur durch Teilen."
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You haven't opened their list yet. Asking for it is a request to their connection."
+msgstr "Du hast die Liste noch nicht geöffnet. Sie anzufordern belastet die Verbindung der Person."
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "Show their folders"
+msgstr "Ordner anzeigen"

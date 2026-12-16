@@ -496,6 +496,9 @@ class UserBrowses(IconNotebook):
         if page is None:
             page = self._sd_create_page(username)
 
+        # D-771: opened by you now, so it goes under «Opened» in Social
+        page.sd_from_chat = False
+
         if switch_page:
             self._sd_remember_place(page.container)
             self.set_current_page(page.container)
@@ -715,7 +718,8 @@ class UserBrowses(IconNotebook):
             page.set_indeterminate_progress()
 
         if switch_page:
-            # «Browse files» from anywhere: their tab in Users, on «Folders» (D-472)
+            # «Browse files» from anywhere: their tab in Users, on «Folders» (D-472); opened by you (D-771)
+            page.sd_from_chat = False
             page.sd_select("folders")
 
         page.queued_path = path
@@ -1631,11 +1635,18 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                     callback=lambda: core.privatechat.show_user(self.username))
 
         if msg.sd_saved_time is not None and not is_empty:
-            # They can't be reached: this is the list we kept (D-114)
-            self.info_bar.show_info_message(
-                _("They can't be reached right now. This is their list from %s.")
-                % time.strftime("%x", time.localtime(msg.sd_saved_time))
-            )
+            saved_day = time.strftime("%x", time.localtime(msg.sd_saved_time))
+
+            if core.users.statuses.get(self.username, UserStatus.OFFLINE) != UserStatus.OFFLINE:
+                # D-771: shown without asking them (beside a chat): the copy we kept, and ⟳ asks for the new one
+                self.info_bar.show_info_message(_("This is the copy of their list from %s.") % saved_day)
+                self.retry_button.set_label(_("Refresh"))
+            else:
+                # They can't be reached: this is the list we kept (D-114)
+                self.info_bar.show_info_message(
+                    _("They can't be reached right now. This is their list from %s.") % saved_day)
+                self.retry_button.set_label(_("Retry"))
+
             self.retry_button.set_visible(True)
 
         if is_empty and self.sd_page_stack is None:

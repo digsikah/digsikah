@@ -161,6 +161,22 @@ class UserBrowse:
         for username in self.users.copy():
             self.remove_user(username)
 
+    def sd_show_saved(self, username: str) -> bool:
+        """D-771: their saved list (D-114), without asking them for it: the card beside a chat shows it as soon
+        as it opens. False if there's no list of theirs from the last 30 days."""
+
+        if sdbrowsecache.get_saved_time(username) is None:
+            return False
+
+        browsed_user = self.users.get(username)
+
+        if browsed_user is not None and (browsed_user.public_folders or browsed_user.private_folders):
+            return True
+
+        self._show_user(username, switch_page=False)
+        self._list_failed(username)
+        return True
+
     def request_user_shares(self, username: str) -> None:
 
         if core.users.login_status == UserStatus.OFFLINE:

@@ -15646,3 +15646,31 @@ msgstr ""
 #: pynicotine/gtkgui/sddiscover.py
 msgid "You both have it"
 msgstr ""
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "This is the copy of their list from %s."
+msgstr ""
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You haven't seen their folders yet"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "They're offline. You'll see them when they connect, and then we keep a copy for 30 days."
+msgstr ""
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "They don't share any folder"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "Maybe they haven't set it up. You can tell them in the chat: on Soulseek, sharing is what makes it all work."
+msgstr ""
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You haven't opened their list yet. Asking for it is a request to their connection."
+msgstr ""
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "Show their folders"
+msgstr ""

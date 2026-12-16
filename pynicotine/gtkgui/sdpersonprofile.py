@@ -38,6 +38,7 @@ from pynicotine.gtkgui.sdprofile import get_own_top_artists
 from pynicotine.gtkgui.sdprofile import history_grid
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
+from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.search import SearchMode
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
@@ -214,17 +215,34 @@ class PersonProfileView:
         toolbar.append(self.title_label)
         # D-753: inside Social it has a list on its left, so it keeps next to it (sdclamp's rule for pages with a
         # sidebar, as Settings and Help), not centred
-        self.widget.append(Clamp(toolbar, self.CONTENT_WIDTH, start=True))
+        self.sd_toolbar = Clamp(toolbar, self.CONTENT_WIDTH, start=True)
+        self.widget.append(self.sd_toolbar)
 
         self.page_box = Gtk.Box(spacing=12, hexpand=True, vexpand=True)
-        self.widget.append(Gtk.ScrolledWindow(child=Clamp(self.page_box, self.CONTENT_WIDTH, start=True),
-                                              hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
+        self.sd_page_scroll = Gtk.ScrolledWindow(child=Clamp(self.page_box, self.CONTENT_WIDTH, start=True),
+                                                 hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        self.widget.append(self.sd_page_scroll)
         # D-761: in a narrow window (Snap at half a screen, 175 % on a small screen) their card goes on top of the
         # boxes instead of beside them, as the two columns of your Statistics (D-572); it asked for about 1000
         # effective px with the list of Social, and the window got wider than the screen
         self.sd_stacked = False
         from pynicotine.gtkgui.sdlayout import wrap_when_squeezed  # pylint: disable=import-outside-toplevel
         wrap_when_squeezed(self.page_box, self._on_page_squeezed)
+
+    # D-771: beside a chat the folders go under the profile, in the same card: the profile takes the height it
+    # needs (a long text scrolls past BESIDE_MAX_HEIGHT) and the folders the rest
+    BESIDE_MAX_HEIGHT = 560
+
+    def _set_beside_layout(self, is_beside):
+
+        self.sd_toolbar.set_visible(not is_beside)
+        self.widget.set_vexpand(not is_beside)
+        self.widget.set_margin_bottom(0 if is_beside else 12)
+        self.page_box.set_vexpand(not is_beside)
+        scroll = self.sd_page_scroll
+        scroll.set_vexpand(not is_beside)
+        scroll.set_propagate_natural_height(is_beside)
+        scroll.set_max_content_height(self.BESIDE_MAX_HEIGHT if is_beside else -1)
 
     def _on_page_squeezed(self, is_squeezed):
 
@@ -283,11 +301,14 @@ class PersonProfileView:
         description, blocks = split_profile_text(description or "")
         city = (blocks.get("city") or [""])[0]
 
-        if getattr(self, "sd_borrowed_by", None) is not None:
-            # D-728: beside a chat, the profile of the chat's card, 16 px under the tabs as the folders
+        is_beside = getattr(self, "sd_borrowed_by", None) is not None
+        self._set_beside_layout(is_beside)
+
+        if is_beside:
+            # D-728: beside a chat, the profile of the chat's card, 16 px from its top
             self.page_box.set_orientation(Gtk.Orientation.VERTICAL)
             self.page_box.set_margin_top(16)
-            self.page_box.set_valign(Gtk.Align.FILL)
+            self.page_box.set_valign(Gtk.Align.START)
             self._build_beside(username, description, blocks, city, person, database)
             return
 
@@ -541,10 +562,10 @@ class PersonProfileView:
         top = Gtk.Box(spacing=16, vexpand=False)  # the spacer in it fills only the photo's height
         picture = self._build_picture(username)
         frame = Gtk.Box(overflow=Gtk.Overflow.HIDDEN, valign=Gtk.Align.START, hexpand=False)
-        frame.set_size_request(96, 96)
+        frame.set_size_request(72, 72)
         add_css_class(frame, "sd-chat-profile-picture")
         picture.set_hexpand(False)
-        picture.set_size_request(96, 96)
+        picture.set_size_request(72, 72)
         frame.append(picture)
         top.append(frame)
 
@@ -578,65 +599,32 @@ class PersonProfileView:
 
             page.append(rules_section)
 
-        page.append(self._build_beside_numbers(username))
-
-        # Two columns: on the left what's between you two, on the right what's theirs
-        # D-751: when the card is narrower than both columns need (a 1920 screen at 125 %), the right one goes under
-        # the left one, instead of the card asking for its two columns and the list of Social becoming a strip
-        columns = Gtk.FlowBox(homogeneous=True, min_children_per_line=1, max_children_per_line=2, column_spacing=12,
-                              row_spacing=12, selection_mode=Gtk.SelectionMode.NONE, valign=Gtk.Align.START)
-        add_css_class(columns, "sd-dashboard-halves")
-        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
-        columns.append(Gtk.FlowBoxChild(child=left, focusable=False))
-        columns.append(Gtk.FlowBoxChild(child=right, focusable=False))
-
-        between_box = self._build_beside_between(username, database)
-        left.append(between_box)
-
-        # D-728 (Víctor): your stars and note, only for you, at the foot of «Between you two» (it's your relation),
-        # under a line: the lock, the stars and a real field, small and grey, not a box of their own
-        between_box.append(self._build_private_footer(username, person, database))
-
-        wish_matches = self._build_wish_matches(folders, beside=True)
-
-        if wish_matches is not None:
-            right.append(wish_matches)
+        # D-771: one card with the folders under the profile, so the profile is short: their numbers on one
+        # line, what's between you two on another, your stars and note, and their artists as chips
+        page.append(self._build_beside_facts(username))
+        page.append(self._build_beside_between_line(username, database))
+        page.append(self._build_private_footer(username, person, database, quiet_line=True))
 
         if blocks.get("recommended"):
-            box, content = _dash_box("sd-fl-album-symbolic", _("Albums they recommend"))
-            content.set_spacing(4)
-            self._build_recommended(blocks["recommended"], folders, card=content)
-            right.append(box)
+            page.append(self._build_recommended(blocks["recommended"], folders))
 
-        new_folders = pane._get_new_folders() if pane is not None and hasattr(pane, "_get_new_folders") else []
+        wish_matches = self._build_wish_matches(folders, section=True)
 
-        if new_folders:  # pylint: disable=protected-access
-            box, content = _dash_box("sd-folder-add-symbolic", _("Their new folders"))
-            content.set_spacing(8)
+        if wish_matches is not None:
+            page.append(wish_matches)
 
-            for line in new_folders:
-                content.append(line)
+        artists = self._build_artist_chips(username)
 
-            right.append(box)
+        if artists is not None:
+            page.append(artists)
 
-        artists = self._build_beside_artists(username)
-        columns.set_vexpand(False)  # the spare height stays at the end, not inside the boxes
-        artists.set_vexpand(False)
-
-        # D-731: the artists are theirs too: always at the end of the right column, so both columns start on the
-        # same line and the box doesn't jump under the columns when they have new folders or recommended albums
-        right.append(artists)
-        page.append(columns)
-
-
-    def _build_private_footer(self, username, person, database):
+    def _build_private_footer(self, username, person, database, quiet_line=False):
         """D-728 (Víctor): your stars and note, only for you, at the foot of «Between you two» (it's your
         relation), under a line: the lock, the stars and a real field, small and grey, not a box of their own.
         D-751: the same in the card beside a chat and on the whole page."""
 
         footer = Gtk.Box(spacing=8)
-        add_css_class(footer, "sd-private-footer")
+        add_css_class(footer, "sd-private-line" if quiet_line else "sd-private-footer")
         footer.append(Gtk.Image(icon_name="sd-lock-symbolic", tooltip_text=_("Only for you"),
                                 valign=Gtk.Align.CENTER))
         self._build_only_for_you(username, person, database, card=footer, quiet=True)
@@ -677,8 +665,8 @@ class PersonProfileView:
         row.append(more_button)
         return row
 
-    def _build_beside_numbers(self, username):
-        """Their four numbers in tiles, as the tiles of your own profile: the number big, what it counts beside."""
+    def _beside_number_tiles(self, username):
+        """Their four numbers: [(title, (value, what it counts))]."""
 
         users_view = self.users_view
         num_files = users_view._get_num_files(username)  # pylint: disable=protected-access
@@ -717,6 +705,12 @@ class PersonProfileView:
             tiles.append((_("Upload slots"), value_or_wait(None)))
             tiles.append((_("In Queue"), value_or_wait(None)))
 
+        return tiles
+
+    def _build_beside_numbers(self, username):
+        """Their four numbers in tiles, as the tiles of your own profile: the number big, what it counts beside."""
+
+        tiles = self._beside_number_tiles(username)
         # vexpand False: the titles' vexpand (D-760, figures on one line) must not reach the page, or the four
         # tiles take all its spare height with the figure at their foot (Víctor, 16-12)
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, vexpand=False, valign=Gtk.Align.START)
@@ -725,6 +719,94 @@ class PersonProfileView:
             grid.attach(_value_tile(title, value, detail), column, 0, 1, 1)
 
         return grid
+
+    def _build_beside_facts(self, username):
+        """D-771: their four numbers as one line of text, «They share 18.240 files · Upload speed 4,9 MB/s…»:
+        the title grey, the number white, what it counts beside it grey (the same figures as the tiles)."""
+
+        from pynicotine.gtkgui.sddiscover import _create_wrap_box  # pylint: disable=import-outside-toplevel
+
+        line = _create_wrap_box()
+        line.set_size_request(-1, -1)
+        add_css_class(line, "sd-person-facts")
+
+        if hasattr(line, "set_child_spacing"):
+            line.set_child_spacing(16)
+        else:
+            line.set_column_spacing(16)
+
+        for title, (value, detail) in self._beside_number_tiles(username):
+            fact = Gtk.Box(spacing=4)
+            fact.append(_label(title, css_classes=("sd-t2",), ellipsize=False))
+
+            if isinstance(value, str):
+                fact.append(_label(value, css_classes=("sd-person-fact-value",), ellipsize=False))
+            else:
+                value.set_valign(Gtk.Align.CENTER)
+                remove_css_class(value, "sd-body")  # «Not measured yet»: grey and 12, as the rest of the line
+                fact.append(value)
+
+            if detail:
+                fact.append(_label(detail, css_classes=("sd-t2",), ellipsize=False))
+
+            line.append(fact)
+
+        return line
+
+    def _build_beside_between_line(self, username, database):
+        """D-771: «Between you two: they downloaded 8 · 215 MB  you downloaded 1 · 143 MB  History ›»."""
+
+        rows = database.get_transfers(username=username, limit=5000) if database is not None else []
+        done_up = [row for row in rows if row["direction"] == "up" and row["result"] == "done"]
+        done_down = [row for row in rows if row["direction"] == "down" and row["result"] == "done"]
+        num_albums = len({row["virtual_path"].rpartition("\\")[0] for row in done_down if row["virtual_path"]})
+
+        line = Gtk.Box(spacing=16)
+        add_css_class(line, "sd-person-between-line")
+        line.append(_label(_("Between you two"), css_classes=("sd-list-strong",), ellipsize=False))
+
+        for title, number, size in ((_("They downloaded"), len(done_up), sum(row["size"] or 0 for row in done_up)),
+                                    (_("You downloaded"), num_albums, sum(row["size"] or 0 for row in done_down))):
+            fact = Gtk.Box(spacing=4)
+            fact.append(_label(title, css_classes=("sd-t2",), ellipsize=False))
+            fact.append(_label(humanize(number), css_classes=("sd-person-fact-value",), ellipsize=False))
+
+            if size:
+                fact.append(_label(human_size(size), css_classes=("sd-t2",), ellipsize=False))
+
+            line.append(fact)
+
+        if rows:
+            link = Gtk.Button(valign=Gtk.Align.CENTER, halign=Gtk.Align.END, hexpand=True)
+            content = Gtk.Box(spacing=4)
+            content.append(Gtk.Label(label=_("History")))
+            content.append(Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER))
+            link.set_child(content)
+            add_css_class(link, "flat")
+            add_css_class(link, "sd-link")
+            add_css_class(link, "sd-dash-link")
+            link.connect("clicked", self.on_show_history, username, rows[0]["direction"])
+            line.append(link)
+
+        return line
+
+    def _build_artist_chips(self, username):
+        """D-771: the artists they share most as chips, without a box; nothing until something is known."""
+
+        box = self._build_beside_artists(username)
+
+        if not get_artist_counts(username, self.users_view) and not any(
+                like.strip() for like in self.interests.get(username, [])):
+            return None
+
+        # The content of the box, without the box: its header goes, its chips stay
+        content = box.get_last_child()
+        box.remove(content)
+        content.set_vexpand(False)
+        remove_css_class(content, "sd-dash-content")
+        add_css_class(content, "sd-person-chips")
+        content.set_spacing(4)
+        return content
 
     def _build_beside_between(self, username, database):
         """D-510 in a box: what each of you downloaded from the other, and the last files."""
@@ -931,7 +1013,7 @@ class PersonProfileView:
     def on_show_history(self, _button, username, direction):
         self.users_view.own_profile.show_person_history(username, direction)
 
-    def _build_wish_matches(self, folders, beside=False):
+    def _build_wish_matches(self, folders, beside=False, section=False):
         """D-487: «They have N things from your Wishes», once you've browsed their list. Nothing if not."""
 
         if not folders:
@@ -947,7 +1029,10 @@ class PersonProfileView:
         if not matches:
             return None
 
-        if beside:
+        if section:
+            box = card = _section()
+            card.append(section_header(_("Things you're looking for")))
+        elif beside:
             box, card = _dash_box("sd-sparkle-symbolic", _("Things you're looking for"))
         else:
             box = card = _card(_("Things you're looking for"))

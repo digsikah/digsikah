@@ -19690,3 +19690,31 @@ msgstr "Encara ningú no t'ha demanat els teus fitxers amb candau. Aquí decidei
 #: pynicotine/gtkgui/sddiscover.py
 msgid "You both have it"
 msgstr "Ho teniu tots dos"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "This is the copy of their list from %s."
+msgstr "Aquesta és la còpia de la seva llista del %s."
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You haven't seen their folders yet"
+msgstr "Encara no has vist les seves carpetes"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "They're offline. You'll see them when they connect, and then we keep a copy for 30 days."
+msgstr "Està desconnectat. Les veuràs quan es connecti, i llavors en guardem una còpia 30 dies."
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "They don't share any folder"
+msgstr "No comparteix cap carpeta"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "Maybe they haven't set it up. You can tell them in the chat: on Soulseek, sharing is what makes it all work."
+msgstr "Potser no ho té configurat. Li pots dir pel xat: a Soulseek, compartir és el que fa que tot funcioni."
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You haven't opened their list yet. Asking for it is a request to their connection."
+msgstr "Encara no has obert la seva llista. Demanar-la és una petició a la seva connexió."
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "Show their folders"
+msgstr "Mostra les seves carpetes"

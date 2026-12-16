@@ -693,6 +693,10 @@ class ChatSidebar:
 
         if userbrowses is not None and getattr(userbrowses, "widget", None) is not None:
             for username, page in userbrowses.pages.items():
+                if getattr(page, "sd_from_chat", False):
+                    # D-771: lent to the card beside a chat, not opened by you
+                    continue
+
                 names.append(username)
 
         existing = list(self._open_rows)

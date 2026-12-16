@@ -18130,3 +18130,31 @@ msgstr "Oraindik inork ez dizkizu eskatu giltzarrapodun fitxategiak. Hemen eraba
 #: pynicotine/gtkgui/sddiscover.py
 msgid "You both have it"
 msgstr "Biek daukazue"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "This is the copy of their list from %s."
+msgstr "Hau da bere zerrendaren kopia (%s)."
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You haven't seen their folders yet"
+msgstr "Oraindik ez dituzu bere karpetak ikusi"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "They're offline. You'll see them when they connect, and then we keep a copy for 30 days."
+msgstr "Deskonektatuta dago. Konektatzen denean ikusiko dituzu, eta orduan kopia bat gordeko dugu 30 egunez."
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "They don't share any folder"
+msgstr "Ez du karpetarik partekatzen"
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "Maybe they haven't set it up. You can tell them in the chat: on Soulseek, sharing is what makes it all work."
+msgstr "Agian ez du konfiguratuta. Txatean esan diezaiokezu: Soulseeken, partekatzea da dena dabilena."
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "You haven't opened their list yet. Asking for it is a request to their connection."
+msgstr "Oraindik ez duzu bere zerrenda ireki. Eskatzea bere konexioari eskaera bat egitea da."
+
+#: pynicotine/gtkgui/sdchatperson.py
+msgid "Show their folders"
+msgstr "Erakutsi bere karpetak"
