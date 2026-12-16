@@ -1094,6 +1094,10 @@ class SouldiggerChrome:
         add_css_class(self.me_initial, "sd-me-initial")
         overlay.set_child(self.me_initial)
         self.me_picture = self._round_picture(22)
+
+        for frame in (self.me_picture, self.me_header_picture):
+            # A screen with another scale (or 100 % → 125 %) needs the picture shrunk again to its new pixels
+            frame.connect("notify::scale-factor", lambda *_args: self._update_me_pictures())
         overlay.add_overlay(self.me_picture)
 
         self.me_dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.END)
@@ -1130,12 +1134,35 @@ class SouldiggerChrome:
         has_picture = bool(picture_path) and os.path.isfile(picture_path)
 
         for frame in (self.me_picture, self.me_header_picture):
-            if has_picture:
-                frame.sd_picture.set_filename(picture_path)
-            else:
-                frame.sd_picture.set_paintable(None)
+            texture = self._small_picture_texture(picture_path, frame) if has_picture else None
+            frame.sd_picture.set_paintable(texture)
+            frame.set_visible(texture is not None)
 
-            frame.set_visible(has_picture)
+    @staticmethod
+    def _small_picture_texture(picture_path, frame):
+        """D-725: the 512 px copy shrunk ONCE, with the best filter (HYPER: averages every pixel), to the exact pixels
+        the circle takes on the screen (its size × the screen's scale). Left to GTK, 512 → 22 px would be redrawn
+        at every frame with a plain linear filter, which skips pixels: grainy, with jagged edges."""
+
+        from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
+        from gi.repository import GdkPixbuf  # pylint: disable=import-outside-toplevel
+
+        width, _height = frame.get_size_request()
+        pixels = max(1, width * max(1, frame.get_scale_factor()))
+
+        try:
+            pixbuf = GdkPixbuf.Pixbuf.new_from_file(picture_path)
+            pixbuf = pixbuf.apply_embedded_orientation() or pixbuf
+            side = min(pixbuf.get_width(), pixbuf.get_height())
+            pixbuf = pixbuf.new_subpixbuf((pixbuf.get_width() - side) // 2, (pixbuf.get_height() - side) // 2,
+                                          side, side)
+            if side > pixels:
+                pixbuf = pixbuf.scale_simple(pixels, pixels, GdkPixbuf.InterpType.HYPER)
+
+            return Gdk.Texture.new_for_pixbuf(pixbuf)
+
+        except GLib.Error:
+            return None
 
     def update_me_button(self, *_args):
 
