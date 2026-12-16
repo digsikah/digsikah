@@ -17976,3 +17976,47 @@ msgstr "Giltzarrapoa duen zure karpeta edo fitxategietako bat"
 #: pynicotine/gtkgui/myshares.py
 msgid "Not in any of your groups"
 msgstr "Ez dago zure taldeetako batean ere"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Social"
+msgstr "Soziala"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search for a user, a conversation or a room"
+msgstr "Bilatu erabiltzaile, elkarrizketa edo gela bat"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Opened"
+msgstr "Irekiak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Show only the conversations with unread messages"
+msgstr "Erakutsi irakurri gabeko mezuak dituzten elkarrizketak soilik"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to the list"
+msgstr "Itzuli zerrendara"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick one from the list below, or create your own with “New room”."
+msgstr "Aukeratu bat beheko zerrendatik, edo sortu zurea «Gela berria» erabiliz."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Open at full width"
+msgstr "Ireki zabalera osoan"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to Social"
+msgstr "Itzuli Soziala atalera"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Next tab: searches, people in Social, conversations"
+msgstr "Hurrengo fitxa: bilaketak, irekitako erabiltzaileak, elkarrizketak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Your conversations, the rooms and the people you follow, in one list. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
+msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak, zerrenda bakarrean. Erabiltzaile bakoitza bere profilarekin eta karpetekin irekitzen da. Jarraitu gustuko dituzunei berritasunak ikusteko, eta aurkitu zure gustuak dituzten erabiltzaileak Aurkitu atalean."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
+msgstr "Social › Jarraitzen atalean aurkituko duzu, ··· menuan («Debekatutako erabiltzaileak…»). Debekuak amaiera-data badu, egun horretan automatikoki kentzen da."

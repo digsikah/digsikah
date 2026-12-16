@@ -20925,3 +20925,47 @@ msgstr "Einer deiner gesperrten Ordner oder Dateien"
 #: pynicotine/gtkgui/myshares.py
 msgid "Not in any of your groups"
 msgstr "In keiner deiner Gruppen"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Social"
+msgstr "Social"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search for a user, a conversation or a room"
+msgstr "Benutzer, Unterhaltung oder Raum suchen"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Opened"
+msgstr "Geöffnet"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Show only the conversations with unread messages"
+msgstr "Nur Unterhaltungen mit ungelesenen Nachrichten anzeigen"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to the list"
+msgstr "Zurück zur Liste"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick one from the list below, or create your own with “New room”."
+msgstr "Wähle einen aus der Liste unten oder erstelle deinen eigenen mit „Neuer Raum“."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Open at full width"
+msgstr "In voller Breite öffnen"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to Social"
+msgstr "Zurück zu Social"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Next tab: searches, people in Social, conversations"
+msgstr "Nächster Tab: Suchen, geöffnete Benutzer, Unterhaltungen"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Your conversations, the rooms and the people you follow, in one list. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
+msgstr "Deine Unterhaltungen, die Räume und die Benutzer, denen du folgst, in einer einzigen Liste. Jeder Benutzer öffnet sich mit seinem Profil und seinen Ordnern. Folge denen, die dir gefallen, um ihre Neuigkeiten zu sehen, und finde unter Entdecken Benutzer mit deinem Geschmack."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
+msgstr "Du findest die Person unter Social › Folge ich, im Menü ··· („Gesperrte Benutzer…“). Hat die Sperre ein Datum, wird sie an diesem Tag automatisch aufgehoben."

@@ -20359,3 +20359,47 @@ msgstr "Una delle tue cartelle o file con il lucchetto"
 #: pynicotine/gtkgui/myshares.py
 msgid "Not in any of your groups"
 msgstr "Non è in nessuno dei tuoi gruppi"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Social"
+msgstr "Social"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search for a user, a conversation or a room"
+msgstr "Cerca un utente, una conversazione o un canale"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Opened"
+msgstr "Aperti"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Show only the conversations with unread messages"
+msgstr "Mostra solo le conversazioni con messaggi non letti"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to the list"
+msgstr "Torna all'elenco"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick one from the list below, or create your own with “New room”."
+msgstr "Scegline uno dall'elenco qui sotto, o crea il tuo con «Nuovo canale»."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Open at full width"
+msgstr "Apri a tutta larghezza"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to Social"
+msgstr "Torna a Social"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Next tab: searches, people in Social, conversations"
+msgstr "Scheda successiva: ricerche, utenti aperti, conversazioni"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Your conversations, the rooms and the people you follow, in one list. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
+msgstr "Le tue conversazioni, i canali e gli utenti che segui, in un unico elenco. Ogni utente si apre con il suo profilo e le sue cartelle. Segui quelli che ti piacciono per vedere le novità, e trova utenti con i tuoi gusti in Scopri."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
+msgstr "Lo troverai in Social › Seguendo, nel menu ··· («Utenti bannati…»). Se il ban ha una data, si toglie in automatico il giorno in cui finisce."

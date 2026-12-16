@@ -37,10 +37,10 @@ class GuidedTour:
              _("Downloads are grouped by album. If one doesn't start, right-click it: “Why isn't it "
                "downloading?” tells you the reason, and “Find another source” looks for other users who have the "
                "same album.")),
-            (self._people_tabs, None, _("Chat and Users"),
-             _("Talk in the rooms or in private. In Users, each person opens with their profile and their "
-               "folders. Follow the ones you like to see what's new, and find people with your tastes in "
-               "Discover.")),
+            (self._people_tabs, None, _("Social"),
+             _("Your conversations, the rooms and the people you follow, in one list. Each person opens with "
+               "their profile and their folders. Follow the ones you like to see what's new, and find people "
+               "with your tastes in Discover.")),
             (self._myshares_tab, None, _("My shares"),
              _("The most important one: what you share, the locks for your gems and who has access to them. "
                "Access requests arrive here too.")),

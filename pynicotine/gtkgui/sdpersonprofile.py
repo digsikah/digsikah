@@ -187,14 +187,14 @@ class PersonProfileView:
         # ← and «Users › name», lined up with the page below, as in W-Perfils
         toolbar = Gtk.Box(spacing=8, margin_top=8)
         add_css_class(toolbar, "sd-own-profile-bar")
-        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back to Users"),
+        back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back to Social"),
                                  valign=Gtk.Align.CENTER)
         add_css_class(back_button, "flat")
         add_css_class(back_button, "sd-icon-button")
         back_button.connect("clicked", self.on_back)
         toolbar.append(back_button)
 
-        crumb = Gtk.Button(label=_("Users"), valign=Gtk.Align.CENTER)
+        crumb = Gtk.Button(label=_("Social"), valign=Gtk.Align.CENTER)
         add_css_class(crumb, "flat")
         add_css_class(crumb, "sd-person-crumb")
         crumb.connect("clicked", self.on_back)

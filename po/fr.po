@@ -20504,3 +20504,47 @@ msgstr "Un de tes dossiers ou fichiers verrouillés"
 #: pynicotine/gtkgui/myshares.py
 msgid "Not in any of your groups"
 msgstr "N'est dans aucun de tes groupes"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Social"
+msgstr "Social"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search for a user, a conversation or a room"
+msgstr "Chercher un utilisateur, une conversation ou un salon"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Opened"
+msgstr "Ouverts"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Show only the conversations with unread messages"
+msgstr "Afficher seulement les conversations avec des messages non lus"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to the list"
+msgstr "Retour à la liste"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick one from the list below, or create your own with “New room”."
+msgstr "Choisissez-en un dans la liste ci-dessous, ou créez le vôtre avec « Nouveau salon »."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Open at full width"
+msgstr "Ouvrir en pleine largeur"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to Social"
+msgstr "Retour à Social"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Next tab: searches, people in Social, conversations"
+msgstr "Onglet suivant : recherches, utilisateurs ouverts, conversations"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Your conversations, the rooms and the people you follow, in one list. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
+msgstr "Vos conversations, les salons et les utilisateurs que vous suivez, dans une seule liste. Chaque utilisateur s'ouvre avec son profil et ses dossiers. Suivez ceux qui vous plaisent pour voir leurs nouveautés, et trouvez des utilisateurs qui ont vos goûts dans Découvrir."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
+msgstr "Vous le trouverez dans Social › Suivi, dans le menu ··· (« Utilisateurs bannis… »). Si le bannissement a une date, il est levé automatiquement le jour où il se termine."

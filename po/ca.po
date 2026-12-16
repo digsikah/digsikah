@@ -19536,3 +19536,47 @@ msgstr "Una de les teves carpetes o fitxers amb candau"
 #: pynicotine/gtkgui/myshares.py
 msgid "Not in any of your groups"
 msgstr "No és a cap dels teus grups"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Social"
+msgstr "Social"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search for a user, a conversation or a room"
+msgstr "Cerca un usuari, una conversa o una sala"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Opened"
+msgstr "Oberts"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Show only the conversations with unread messages"
+msgstr "Mostra només les converses amb missatges sense llegir"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to the list"
+msgstr "Torna a la llista"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick one from the list below, or create your own with “New room”."
+msgstr "Tria'n una de la llista de sota, o crea la teva amb «Nova sala»."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Open at full width"
+msgstr "Obre a tot l'ample"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to Social"
+msgstr "Torna a Social"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Next tab: searches, people in Social, conversations"
+msgstr "Pestanya següent: cerques, usuaris oberts, converses"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Your conversations, the rooms and the people you follow, in one list. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
+msgstr "Les teves converses, les sales i els usuaris que segueixes, en una sola llista. Cada usuari s'obre amb el seu perfil i les seves carpetes. Segueix els que t'agradin per veure què hi ha de nou, i troba usuaris amb els teus gustos a Descobreix."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
+msgstr "El trobaràs a Social › Seguint, al menú ··· («Usuaris vetats…»). Si el veto té data de final, s'aixeca automàticament aquell dia."

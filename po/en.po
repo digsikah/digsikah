@@ -15490,3 +15490,47 @@ msgstr "One of your locked folders or files"
 #: pynicotine/gtkgui/myshares.py
 msgid "Not in any of your groups"
 msgstr "Not in any of your groups"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Social"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search for a user, a conversation or a room"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Opened"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Show only the conversations with unread messages"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to the list"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick one from the list below, or create your own with “New room”."
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Open at full width"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to Social"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Next tab: searches, people in Social, conversations"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Your conversations, the rooms and the people you follow, in one list. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
+msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
+msgstr ""

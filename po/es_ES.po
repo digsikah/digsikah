@@ -19859,3 +19859,47 @@ msgstr "Una de tus carpetas o archivos con candado"
 #: pynicotine/gtkgui/myshares.py
 msgid "Not in any of your groups"
 msgstr "No está en ninguno de tus grupos"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Social"
+msgstr "Social"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search for a user, a conversation or a room"
+msgstr "Busca un usuario, una conversación o una sala"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Opened"
+msgstr "Abiertos"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Show only the conversations with unread messages"
+msgstr "Muestra solo las conversaciones con mensajes sin leer"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to the list"
+msgstr "Volver a la lista"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick one from the list below, or create your own with “New room”."
+msgstr "Elige una de la lista de abajo, o crea la tuya con «Nueva sala»."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Open at full width"
+msgstr "Abrir a todo el ancho"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to Social"
+msgstr "Volver a Social"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Next tab: searches, people in Social, conversations"
+msgstr "Pestaña siguiente: búsquedas, usuarios abiertos, conversaciones"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Your conversations, the rooms and the people you follow, in one list. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
+msgstr "Tus conversaciones, las salas y los usuarios que sigues, en una sola lista. Cada usuario se abre con su perfil y sus carpetas. Sigue a los que te gusten para ver qué hay de nuevo, y encuentra usuarios con tus gustos en Descubrir."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
+msgstr "Lo encontrarás en Social › Siguiendo, en el menú ··· («Usuarios vetados…»). Si el veto tiene fecha, se levanta automáticamente el día que termina."
