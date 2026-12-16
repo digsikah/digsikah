@@ -46,7 +46,7 @@ from pynicotine.sdlegal import get_source_url
 from pynicotine.sdprivacy import DONATION_URL
 from pynicotine.utils import open_uri
 
-SOURCE_URL = "https://github.com/kenjii91/digsikah"
+SOURCE_URL = "https://github.com/digsikah/digsikah"
 NICOTINE_URL = "https://github.com/nicotine-plus/nicotine-plus"
 
 
