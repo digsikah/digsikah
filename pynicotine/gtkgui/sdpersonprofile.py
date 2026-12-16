@@ -481,55 +481,27 @@ class PersonProfileView:
         return placeholder
 
     def _build_buttons(self, username):
+        """D-758: «Message» (the main action) and, under it, Follow, the bell and ···, as the row beside a chat.
+        No «Folders»: the «Profile · Folders» selector on top already opens them."""
 
         users_view = self.users_view
-        grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True, margin_top=8)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8)
 
-        # Browse is the main action here (one accent button per page, D-360)
-        browse = users_view._icon_and_label("sd-browse-symbolic", _("Folders"))  # pylint: disable=protected-access
-        browse_button = Gtk.Button(child=browse)
-        add_css_class(browse_button, "suggested-action")
-        browse_button.connect("clicked", self.on_browse, username)
-        grid.attach(browse_button, 0, 0, 1, 1)
-
-        from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
-
-        icon_and_label = users_view._icon_and_label  # pylint: disable=protected-access
-
-        if is_following(username):
-            follow_button = Gtk.Button(child=icon_and_label("sd-checkmark-symbolic", _("Following")),
-                                       tooltip_text=_("Click to stop following them"))
-            follow_button.connect("clicked", self.on_unfollow, username)
-        else:
-            follow_button = Gtk.Button(child=icon_and_label("sd-person-add-symbolic", _("Follow")))
-            follow_button.connect("clicked", self.on_follow, username)
-
-        # D-677: the bell beside «Following», to get an alert when they come online, go away or go offline
-        from pynicotine.gtkgui.sdusers import is_alerting  # pylint: disable=import-outside-toplevel
-
-        follow_button.set_hexpand(True)
-        alerting = is_alerting(username)
-        bell_button = Gtk.ToggleButton(icon_name="sd-activity-symbolic", active=alerting,
-                                       tooltip_text=(_("Stop alerting me when they come online") if alerting
-                                                     else _("Alert me when they come online")))
-        bell_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Alert me when they come online")])
-        bell_button.connect("toggled", self.on_bell_toggled, username)
-
-        follow_box = Gtk.Box(spacing=8)
-        follow_box.append(follow_button)
-        follow_box.append(bell_button)
-        grid.attach(follow_box, 1, 0, 1, 1)
-
+        # One accent button per page (D-360)
         message_button = Gtk.Button(
             child=users_view._icon_and_label("sd-chat-symbolic", _("Message")))  # pylint: disable=protected-access
+        add_css_class(message_button, "suggested-action")
         message_button.connect("clicked", users_view.on_message, username)
-        grid.attach(message_button, 0, 1, 1, 1)
+        box.append(message_button)
 
-        more_button = Gtk.MenuButton(
-            child=users_view._icon_and_label("sd-more-symbolic", _("More")))  # pylint: disable=protected-access
-        users_view.more_menu.set_menu_button(more_button)
-        grid.attach(more_button, 1, 1, 1, 1)
-        return grid
+        row = self._build_beside_buttons(username)
+        child = row.get_first_child()
+        child.set_hexpand(True)  # «Follow» takes the width the others leave; the bell and ··· stay square
+
+        while (child := child.get_next_sibling()) is not None:
+            child.set_hexpand(False)
+        box.append(row)
+        return box
 
     # Beside a chat (D-728) #
 
@@ -650,16 +622,12 @@ class PersonProfileView:
         return footer
 
     def _build_beside_buttons(self, username):
-        """Folders (the main action), Follow, the bell and ···. No «Message»: you're already talking (D-728)."""
+        """Follow, the bell and ···. No «Message»: you're already talking (D-728); no «Folders»: the selector on
+        top of the card opens them (D-758)."""
 
         users_view = self.users_view
         icon_and_label = users_view._icon_and_label  # pylint: disable=protected-access
         row = Gtk.Box(spacing=8)
-
-        browse_button = Gtk.Button(child=icon_and_label("sd-browse-symbolic", _("Folders")))
-        add_css_class(browse_button, "suggested-action")
-        browse_button.connect("clicked", self.on_browse, username)
-        row.append(browse_button)
 
         from pynicotine.gtkgui.sdusers import is_alerting  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
@@ -1070,17 +1038,6 @@ class PersonProfileView:
 
         pane = getattr(self, "sd_borrowed_by", None)
         return pane if pane is not None and self.widget.is_ancestor(pane.widget) else None
-
-    def on_browse(self, button, username):
-
-        pane = self.get_chat_pane()
-
-        if pane is not None:
-            # Beside the chat, their folders open in the same card
-            pane.show_mode("folders")
-            return
-
-        self.users_view.on_browse(button, username)
 
     def on_folder_clicked(self, _button, folder_path):
 
