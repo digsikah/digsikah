@@ -135,13 +135,25 @@ class ChatPersonPane:
             self.mode_buttons[mode] = button
             group_button = group_button or button
 
-        self.widget.append(bar)
+        # D-748: ⤢ at the end of the bar opens the same tab of the person at full width, under «Opened» in Social
+        bar_row = Gtk.Box()
+        bar_row.append(bar)
+        open_button = Gtk.Button(icon_name="sd-full-screen-symbolic", halign=Gtk.Align.END, valign=Gtk.Align.END,
+                                 hexpand=True, margin_end=16, tooltip_text=_("Open at full width"))
+        open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Open at full width")])
+        add_css_class(open_button, "flat")
+        add_css_class(open_button, "sd-chat-person-open")
+        open_button.connect("clicked", self.on_open_full)
+        bar_row.append(open_button)
+        self.open_button = open_button
+
+        self.widget.append(bar_row)
         self.mode_bar = bar
         self.header = None
 
         # D-546: under «Overview · Profile · Folders», the same line as under the conversation's header
         from pynicotine.gtkgui.sdlayout import add_header_line  # pylint: disable=import-outside-toplevel
-        add_header_line(self.widget, bar, min_space=12)
+        add_header_line(self.widget, bar_row, min_space=12)
 
         self.person_views = PersonViews(window, self)
         self.profile_holder = self.person_views.profile_holder
@@ -223,6 +235,13 @@ class ChatPersonPane:
             self._take_folders(path)
 
         self.stack.set_visible_child_name(mode)
+
+    def on_open_full(self, *_args):
+        """D-748: the person at full width, on the same tab (Profile or Folders), as a row of «Opened»."""
+
+        mode = self.mode
+        self._return_folders()
+        self.window.userbrowse.sd_open_person(self.username, subpage=mode)
 
     def on_mode_toggled(self, button, mode):
 
