@@ -366,9 +366,9 @@ class UsersView:
         borrowed_by = getattr(self.person_profile, "sd_borrowed_by", None)
 
         if borrowed_by is not None and self.person_profile.widget.is_ancestor(borrowed_by.widget):
-            # D-530: beside a private chat, Esc goes back to the user's overview
-            borrowed_by.show_mode("card")
-            return True
+            # D-724: beside a private chat the profile is the first tab (there's no overview to go back to):
+            # Esc is left to the chat
+            return False
 
         if not self._go_back_first():
             self.hide_person_profile()

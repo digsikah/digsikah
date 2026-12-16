@@ -20752,3 +20752,7 @@ msgid "in %(num)s folder"
 msgid_plural "in %(num)s folders"
 msgstr[0] "in %(num)s Ordner"
 msgstr[1] "in %(num)s Ordnern"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "In color, the ones you have too."
+msgstr "Farbig: die du auch hast."

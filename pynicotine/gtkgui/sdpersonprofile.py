@@ -124,6 +124,48 @@ def _skeleton_value(width=56):
     add_css_class(bar, "sd-skeleton-bar")
     return bar
 
+
+def _dash_box(icon_name, title, controls=()):
+    """D-724: a box with its 48 px header (D-625), the same as the boxes of your own profile (D-713)."""
+
+    from pynicotine.gtkgui.sdprofile import OwnProfileView  # pylint: disable=import-outside-toplevel
+    return OwnProfileView._dash_box(None, icon_name, title, controls)  # pylint: disable=protected-access
+
+
+def _split_number(text):
+    """«18.240 files» → («18.240», «files»): the number big, the rest beside it in grey (D-713)."""
+
+    number, _separator, rest = text.partition(" ")
+    rest = rest.lstrip("· ")
+    return (number, rest) if number[:1].isdigit() else (text, "")
+
+
+def _value_tile(title, value, detail=""):
+    """A tile with a figure that isn't a button: its title, and the number with what it counts beside it."""
+
+    tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True)
+    add_css_class(tile, "sd-dash-tile-static")
+    tile.append(_label(title, css_classes=("sd-t2",)))
+
+    if not isinstance(value, str):
+        value.set_halign(Gtk.Align.START)
+        tile.append(value)
+        return tile
+
+    baseline = getattr(Gtk.Align, "BASELINE_FILL", Gtk.Align.BASELINE)
+    value_row = Gtk.Box(spacing=8)
+    value_label = _label(value, css_classes=("sd-profile-tile-value",), ellipsize=False)
+    value_label.set_valign(baseline)
+    value_row.append(value_label)
+
+    if detail:
+        detail_label = _label(detail, css_classes=("sd-body", "sd-t2"))
+        detail_label.set_valign(baseline)
+        value_row.append(detail_label)
+
+    tile.append(value_row)
+    return tile
+
 class PersonProfileView:
 
     CONTENT_WIDTH = 1000  # as your own profile (D-345)
@@ -207,10 +249,6 @@ class PersonProfileView:
             return
 
         _clear(self.page_box)
-        # D-572: beside a private chat, one column (the card, then what's between you two), as a details pane: two
-        # columns made the chat's card too wide to fit
-        self.page_box.set_orientation(Gtk.Orientation.VERTICAL if getattr(self, "sd_borrowed_by", None) is not None
-                                      else Gtk.Orientation.HORIZONTAL)
         self.title_label.set_label(username)
         database = _get_database()
         person = database.get_person(username) if database is not None else None
@@ -220,6 +258,16 @@ class PersonProfileView:
         from pynicotine.sdprofiletext import split_profile_text  # pylint: disable=import-outside-toplevel
         description, blocks = split_profile_text(description or "")
         city = (blocks.get("city") or [""])[0]
+
+        if getattr(self, "sd_borrowed_by", None) is not None:
+            # D-724: beside a chat, the profile of the chat's card, 16 px under the tabs as the folders
+            self.page_box.set_orientation(Gtk.Orientation.VERTICAL)
+            self.page_box.set_margin_top(16)
+            self._build_beside(username, description, blocks, city, person, database)
+            return
+
+        self.page_box.set_orientation(Gtk.Orientation.HORIZONTAL)
+        self.page_box.set_margin_top(0)
 
         left = self._build_left(username, city)
         self.page_box.append(FixedColumn(left))
@@ -275,7 +323,6 @@ class PersonProfileView:
 
     def _build_left(self, username, city=""):
 
-        users_view = self.users_view
         left = _card(spacing=12)
         left.set_size_request(320, -1)
         left.set_hexpand(False)
@@ -284,6 +331,22 @@ class PersonProfileView:
         # D-406, D-713: square, the same frame as the picture editor
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
         left.append(PictureFrame(self._build_picture(username)))
+
+        uses_souldigger = core.souldigger is not None and core.souldigger.uses_souldigger(username)
+        left.append(self._build_name_row(username))
+        left.append(self._build_status_label(username, city))
+
+        if uses_souldigger:
+            row = Gtk.Box(spacing=8)
+            add_css_class(row, "sd-t2")  # D-675: a fact, grey as the line above (as in your own profile)
+            row.append(Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START))
+            row.append(_label(_("Uses Digsikah"), css_classes=("sd-t2",), wrap=True))
+            left.append(row)
+
+        left.append(self._build_buttons(username))
+        return left
+
+    def _build_name_row(self, username):
 
         name_row = Gtk.Box(spacing=8)
         name_row.append(_label(username, css_classes=("sd-user-card-name",)))
@@ -295,13 +358,18 @@ class PersonProfileView:
             add_css_class(mark, "sd-users-mark")
             name_row.append(mark)
 
-        status = users_view._get_status(username)  # pylint: disable=protected-access
+        status = self.users_view._get_status(username)  # pylint: disable=protected-access
         dot = Gtk.Box(valign=Gtk.Align.CENTER)
         add_css_class(dot, "sd-status-dot")
         add_css_class(dot, {UserStatus.ONLINE: "sd-status-online", UserStatus.AWAY: "sd-status-away"}.get(
             status, "sd-status-offline"))
         name_row.append(dot)
-        left.append(name_row)
+        return name_row
+
+    def _build_status_label(self, username, city="", extra=None):
+
+        users_view = self.users_view
+        status = users_view._get_status(username)  # pylint: disable=protected-access
 
         # While you're not connected, «Reconnecting…» instead of a status nobody knows
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
@@ -321,26 +389,13 @@ class PersonProfileView:
         country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
         place = ", ".join(part for part in (city, country) if part)
         place = format_country(country_code, place) if country else place  # D-655: «🇪🇸 Barcelona, Spain»
-
-        if place:
-            status_text = f"{place} · {status_text}"
-
+        status_text = " · ".join(part for part in (place, status_text, extra) if part)
         status_label = _label(status_text, css_classes=("sd-t2",), wrap=True)
 
         if country_code:
             status_label.set_tooltip_text(_("The country comes from their address. With a VPN it may be another one."))
 
-        left.append(status_label)
-
-        if uses_souldigger:
-            row = Gtk.Box(spacing=8)
-            add_css_class(row, "sd-t2")  # D-675: a fact, grey as the line above (as in your own profile)
-            row.append(Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START))
-            row.append(_label(_("Uses Digsikah"), css_classes=("sd-t2",), wrap=True))
-            left.append(row)
-
-        left.append(self._build_buttons(username))
-        return left
+        return status_label
 
     def _build_numbers(self, username):
 
@@ -441,6 +496,255 @@ class PersonProfileView:
         grid.attach(more_button, 1, 1, 1, 1)
         return grid
 
+    # Beside a chat (D-724) #
+
+    def _build_beside(self, username, description, blocks, city, person, database):
+        """The profile in the card beside a private chat, as wide as their folders: who they are at the top,
+        their numbers in four tiles, then what's yours (between you, your note) and what's theirs (what you're
+        looking for, their albums, their new folders), and the artists they share most at the end. A box
+        with nothing to say isn't there."""
+
+        page = self.page_box
+        page.set_spacing(12)
+        pane = self.get_chat_pane()
+        folders = get_browsed_folders(username, self.users_view)
+
+        # Who: the square picture, and beside it the name, where and since when, and the buttons at its foot
+        top = Gtk.Box(spacing=16, vexpand=False)  # the spacer in it fills only the photo's height
+        picture = self._build_picture(username)
+        frame = Gtk.Box(overflow=Gtk.Overflow.HIDDEN, valign=Gtk.Align.START, hexpand=False)
+        frame.set_size_request(96, 96)
+        add_css_class(frame, "sd-chat-profile-picture")
+        picture.set_hexpand(False)
+        picture.set_size_request(96, 96)
+        frame.append(picture)
+        top.append(frame)
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+        texts.append(self._build_name_row(username))
+        first_moment = getattr(pane, "first_moment", None) if pane is not None else None
+        first_text = None
+
+        if first_moment:
+            from pynicotine.gtkgui.widgets.textview import ChatView  # pylint: disable=import-outside-toplevel
+            first_text = _("First message: %s") % ChatView.sd_day_text(first_moment)
+
+        texts.append(self._build_status_label(username, city, first_text))
+        texts.append(Gtk.Box(vexpand=True))
+        texts.append(self._build_beside_buttons(username))
+        top.append(texts)
+        page.append(top)
+
+        # What they wrote and their rules, without a box, as in your own profile
+        page.append(self._build_about(username, description))
+
+        if blocks.get("sections"):
+            page.append(sections_grid(blocks["sections"]))
+
+        if blocks.get("rules"):
+            rules_section = _section()
+            rules_section.append(section_header(_("Their rules")))
+
+            for rule in blocks["rules"]:
+                rules_section.append(rule_row(rule))
+
+            page.append(rules_section)
+
+        page.append(self._build_beside_numbers(username))
+
+        # Two columns: on the left what's between you two, on the right what's theirs
+        columns = Gtk.Grid(column_homogeneous=True, column_spacing=12)
+        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
+        columns.attach(left, 0, 0, 1, 1)
+        columns.attach(right, 1, 0, 1, 1)
+
+        left.append(self._build_beside_between(username, database))
+        box, content = _dash_box("sd-lock-symbolic", _("Only for you"))
+        self._build_only_for_you(username, person, database, card=content)
+        left.append(box)
+
+        wish_matches = self._build_wish_matches(folders, beside=True)
+
+        if wish_matches is not None:
+            right.append(wish_matches)
+
+        if blocks.get("recommended"):
+            box, content = _dash_box("sd-fl-album-symbolic", _("Albums they recommend"))
+            content.set_spacing(4)
+            self._build_recommended(blocks["recommended"], folders, card=content)
+            right.append(box)
+
+        new_folders = pane._get_new_folders() if pane is not None and hasattr(pane, "_get_new_folders") else []
+
+        if new_folders:  # pylint: disable=protected-access
+            box, content = _dash_box("sd-folder-add-symbolic", _("Their new folders"))
+            content.set_spacing(8)
+
+            for line in new_folders:
+                content.append(line)
+
+            right.append(box)
+
+        artists = self._build_beside_artists(username)
+
+        if right.get_first_child() is None:
+            # Nothing of theirs to show yet: the artists go there, not alone under the columns
+            right.append(artists)
+            page.append(columns)
+        else:
+            page.append(columns)
+            page.append(artists)
+
+    def _build_beside_buttons(self, username):
+        """Folders (the main action), Follow, the bell and ···. No «Message»: you're already talking (D-724)."""
+
+        users_view = self.users_view
+        icon_and_label = users_view._icon_and_label  # pylint: disable=protected-access
+        row = Gtk.Box(spacing=8)
+
+        browse_button = Gtk.Button(child=icon_and_label("sd-browse-symbolic", _("Folders")))
+        add_css_class(browse_button, "suggested-action")
+        browse_button.connect("clicked", self.on_browse, username)
+        row.append(browse_button)
+
+        from pynicotine.gtkgui.sdusers import is_alerting  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
+
+        if is_following(username):
+            follow_button = Gtk.Button(child=icon_and_label("sd-person-symbolic", _("Following")),
+                                       tooltip_text=_("Click to stop following them"))
+            follow_button.connect("clicked", self.on_unfollow, username)
+        else:
+            follow_button = Gtk.Button(child=icon_and_label("sd-person-add-symbolic", _("Follow")))
+            follow_button.connect("clicked", self.on_follow, username)
+
+        row.append(follow_button)
+
+        alerting = is_alerting(username)
+        bell_button = Gtk.ToggleButton(icon_name="sd-activity-symbolic", active=alerting,
+                                       tooltip_text=(_("Stop alerting me when they come online") if alerting
+                                                     else _("Alert me when they come online")))
+        bell_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Alert me when they come online")])
+        bell_button.connect("toggled", self.on_bell_toggled, username)
+        row.append(bell_button)
+
+        more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"))
+        more_button.update_property([Gtk.AccessibleProperty.LABEL], [_("More")])
+        users_view.more_menu.set_menu_button(more_button)
+        row.append(more_button)
+        return row
+
+    def _build_beside_numbers(self, username):
+        """Their four numbers in tiles, as the tiles of your own profile: the number big, what it counts beside."""
+
+        users_view = self.users_view
+        num_files = users_view._get_num_files(username)  # pylint: disable=protected-access
+        watched_user = core.users.watched.get(username)
+        speed = watched_user.stats.upload_speed if watched_user is not None else 0
+        info = self.user_info.get(username)
+        waiting = self._is_waiting(username)
+
+        def value_or_wait(text):
+            # D-596: a grey bar while their answer is on its way, «—» if it didn't come
+            return _split_number(text) if text else ((_skeleton_value(), "") if waiting else ("—", ""))
+
+        tiles = [
+            (_("They share"), value_or_wait(ngettext("%(num)s file", "%(num)s files", num_files)
+                                            % {"num": humanize(num_files)} if num_files else None)),
+            (_("Upload speed"), value_or_wait(human_speed(speed) if speed else None))
+        ]
+
+        if info is not None:
+            num_slots, num_queued, slot_available = info
+            tiles.append((_("Upload slots"), _split_number(
+                (_("%s · one free now") if slot_available else _("%s · all busy")) % humanize(num_slots))))
+            tiles.append((_("In Queue"), (humanize(num_queued), "")))
+        else:
+            tiles.append((_("Upload slots"), value_or_wait(None)))
+            tiles.append((_("In Queue"), value_or_wait(None)))
+
+        grid = Gtk.Grid(column_homogeneous=True, column_spacing=12)
+
+        for column, (title, (value, detail)) in enumerate(tiles):
+            grid.attach(_value_tile(title, value, detail), column, 0, 1, 1)
+
+        return grid
+
+    def _build_beside_between(self, username, database):
+        """D-510 in a box: what each of you downloaded from the other, and the last files."""
+
+        rows = database.get_transfers(username=username, limit=5000) if database is not None else []
+        link = None
+
+        if rows:
+            link = Gtk.Button(valign=Gtk.Align.CENTER)
+            content = Gtk.Box(spacing=4)
+            content.append(Gtk.Label(label=_("History")))
+            content.append(Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER))
+            link.set_child(content)
+            add_css_class(link, "flat")
+            add_css_class(link, "sd-link")
+            add_css_class(link, "sd-dash-link")
+            link.connect("clicked", self.on_show_history, username, rows[0]["direction"])
+
+        box, content = _dash_box("sd-fl-arrow-sort-symbolic", _("Between you two"), (link,) if link else ())
+        done_up = [row for row in rows if row["direction"] == "up" and row["result"] == "done"]
+        done_down = [row for row in rows if row["direction"] == "down" and row["result"] == "done"]
+        num_albums = len({row["virtual_path"].rpartition("\\")[0] for row in done_down if row["virtual_path"]})
+
+        figures = Gtk.Grid(column_homogeneous=True, column_spacing=12)
+        size_up = sum(row["size"] or 0 for row in done_up)
+        size_down = sum(row["size"] or 0 for row in done_down)
+        figures.attach(_value_tile(_("They downloaded"), humanize(len(done_up)),
+                                   human_size(size_up) if done_up else ""), 0, 0, 1, 1)
+        figures.attach(_value_tile(_("You downloaded"), humanize(num_albums),
+                                   human_size(size_down) if done_down else ""), 1, 0, 1, 1)
+        content.append(figures)
+
+        if not rows:
+            content.append(_label(_("You haven't exchanged any files yet."), css_classes=("sd-t2",), wrap=True))
+            return box
+
+        content.append(history_grid(rows[:2], show_username=False, two_lines=True))
+        return box
+
+    def _build_beside_artists(self, username):
+        """The artists they share most as chips; in colour the ones you have too."""
+
+        box, content = _dash_box("sd-music-note-symbolic", _("Artists they share most"))
+        counts = get_artist_counts(username, self.users_view)
+
+        if not counts:
+            content.append(_label(_("Open their Folders to see the artists they share most and the ones you have "
+                                    "in common."), css_classes=("sd-t2",), wrap=True))
+            return box
+
+        from pynicotine.gtkgui.sddiscover import _create_wrap_box  # pylint: disable=import-outside-toplevel
+
+        own_artists = {artist.lower() for artist, _count in get_own_top_artists(100000)}
+        wrap = _create_wrap_box()
+        wrap.set_size_request(-1, -1)
+        has_common = False
+
+        for artist, _count in counts.most_common(12):
+            button = Gtk.Button(label=artist, tooltip_text=_("Search their folders for this artist"))
+            add_css_class(button, "sd-chat-tag")
+
+            if artist.lower() in own_artists:
+                add_css_class(button, "sd-chat-tag-common")
+                has_common = True
+
+            button.connect("clicked", self.on_artist_clicked, artist)
+            wrap.append(button)
+
+        content.append(wrap)
+
+        if has_common:
+            content.append(_label(_("In color, the ones you have too."), css_classes=("sd-t2",), wrap=True))
+
+        return box
+
     # Right #
 
     def _build_about(self, username, description):
@@ -487,10 +791,10 @@ class PersonProfileView:
 
         return card
 
-    def _build_only_for_you(self, username, person, database):
+    def _build_only_for_you(self, username, person, database, card=None):
 
         users_view = self.users_view
-        card = _card(_("Only for you"))
+        card = card if card is not None else _card(_("Only for you"))
 
         # The same stars and note as the card in Users, saved by themselves
         stars_row = Gtk.Box(spacing=8)
@@ -583,7 +887,7 @@ class PersonProfileView:
     def on_show_history(self, _button, username, direction):
         self.users_view.own_profile.show_person_history(username, direction)
 
-    def _build_wish_matches(self, folders):
+    def _build_wish_matches(self, folders, beside=False):
         """D-487: «They have N things from your Wishes», once you've browsed their list. Nothing if not."""
 
         if not folders:
@@ -599,7 +903,11 @@ class PersonProfileView:
         if not matches:
             return None
 
-        card = _card(_("Things you're looking for"))
+        if beside:
+            box, card = _dash_box("sd-sparkle-symbolic", _("Things you're looking for"))
+        else:
+            box = card = _card(_("Things you're looking for"))
+
         card.append(_label(ngettext("They have %(num)s thing from your Wishes.",
                                     "They have %(num)s things from your Wishes.",
                                     len(matches)) % {"num": humanize(len(matches))},
@@ -620,13 +928,14 @@ class PersonProfileView:
                                % {"num": humanize(len(folder_paths))}, css_classes=("sd-t2",), ellipsize=False))
             card.append(line)
 
-        return card
+        return box
 
-    def _build_recommended(self, titles, folders):
+    def _build_recommended(self, titles, folders, card=None):
         """D-490: the folders they recommend. With their list browsed, each one opens in Folders."""
 
-        card = _section()
-        card.append(section_header(_("Albums they recommend")))
+        if card is None:
+            card = _section()
+            card.append(section_header(_("Albums they recommend")))
 
         for title in titles:
             line = Gtk.Box(spacing=8)

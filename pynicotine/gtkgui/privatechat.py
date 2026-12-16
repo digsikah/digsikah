@@ -586,6 +586,13 @@ class PrivateChat:
         strut.set_size_request(READING_WIDTH, 0)
         self.sd_conversation.append(shrinkable(strut))
 
+        # D-724: the search field (hidden until Ctrl+F) asked for about 900 px and made the conversation wider
+        # than READING_WIDTH; it takes the width it's given
+        entry = getattr(self.search_bar, "entry", None)
+
+        if entry is not None:
+            entry.set_max_width_chars(24)
+
         # D-658: the card is always there (no button to hide it: without it the conversation got too wide).
         # Only a window too narrow for both hides it (D-572)
 

@@ -1140,6 +1140,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_folders_lent_to = holder
         # D-572: beside a chat there's little room: the buttons over the files keep only their icon
         self._set_sd_compact_breadcrumb(True)
+        self._set_sd_files_beside(True)
 
     def sd_return_folders(self):
 
@@ -1151,6 +1152,34 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_folders_lent_to = None
         holder.remove(self.sd_folders_widget)
         self.sd_subpage_stack.add_named(self.sd_folders_widget, "folders")
+        self._set_sd_files_beside(False)
+
+    SD_BESIDE_HIDDEN_COLUMNS = ("quality", "length", "row_action")
+
+    def _set_sd_files_beside(self, is_beside):
+        """D-724: beside a chat the files have two columns, Name and Size, and each row two lines: the name, and
+        under it in grey its quality and duration, as a list on a phone. Back in Users, the columns come back."""
+
+        if not self.sd_layout or not hasattr(self.file_list_view, "set_compact_hidden"):
+            return
+
+        self.file_list_view.set_compact_hidden(self.SD_BESIDE_HIDDEN_COLUMNS, is_beside)
+        add_or_remove = add_css_class if is_beside else remove_css_class
+        add_or_remove(self.file_list_view.widget, "sd-files-two-lines")
+        self.file_list_view.redraw()
+
+    def _get_sd_file_subtitle(self, tree_view, row):
+
+        if self.sd_folders_lent_to is None:
+            return ""
+
+        if self._is_sd_folder_row(tree_view, row):
+            return self._get_sd_folder_summary(tree_view.get_row_value(row, "sd_folder_data"))
+
+        quality = format_quality(tree_view.get_row_value(row, "filename") or "",
+                                 tree_view.get_row_value(row, "file_attributes_data"))
+        length = tree_view.get_row_value(row, "length")
+        return " · ".join(part for part in (quality, length) if part)
 
     def sd_select(self, subpage):
 
@@ -1315,7 +1344,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_hide_owned_button = hide_owned_button
 
             download_content = Gtk.Box(spacing=8)
-            download_content.append(Gtk.Image(icon_name="sd-arrow-download-symbolic"))
+            self.sd_download_folder_icon = Gtk.Image(icon_name="sd-arrow-download-symbolic")
+            download_content.append(self.sd_download_folder_icon)
             self.sd_download_folder_label = Gtk.Label(label=_("Download the folder"))
             download_content.append(self.sd_download_folder_label)
             self.sd_download_folder_button = Gtk.Button(child=download_content, valign=Gtk.Align.CENTER,
@@ -1838,6 +1868,18 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         num_parts = len(folder_path_split)
         first_part = 2 if num_parts > 2 and folder_path_split[0].endswith(":") else 1
 
+        if getattr(self, "sd_compact_breadcrumb", False) and num_parts > first_part:
+            # D-724: beside the chat there's room only for the folder you're in (← and ↑ go out of it); a long
+            # name ends in «…», as in File Explorer, instead of being cut at its start
+            label = Gtk.Label(label=folder_path_split[-1], ellipsize=Pango.EllipsizeMode.END, xalign=0)
+            button = Gtk.Button(child=label, valign=Gtk.Align.CENTER, tooltip_text=folder_path_split[-1])
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-crumb")
+            add_css_class(button, "sd-crumb-current")
+            button.connect("clicked", self.on_path_bar_clicked, "\\".join(folder_path_split))
+            self.path_bar.append(button)  # pylint: disable=no-member
+            return
+
         for index in range(first_part - 1, num_parts):
             i_folder_path = "\\".join(folder_path_split[:index + 1])
             text = i_folder_path if index == first_part - 1 else folder_path_split[index]
@@ -2142,6 +2184,14 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_hide_owned_button.set_tooltip_text(hide_label if is_compact else None)
             self.sd_download_folder_label.set_visible(not is_compact)
             self.sd_download_folder_button.set_tooltip_text(_("Download the folder") if is_compact else None)
+            # D-724: alone, the icon says «folder» too: a folder with an arrow down
+            self.sd_download_folder_icon.set_from_icon_name(
+                "sd-folder-arrow-down-symbolic" if is_compact else "sd-arrow-download-symbolic")
+            self.sd_download_folder_button.update_property(
+                [Gtk.AccessibleProperty.LABEL], [_("Download the folder")])
+            self.path_bar_container.set_policy(
+                Gtk.PolicyType.NEVER if is_compact else Gtk.PolicyType.EXTERNAL, Gtk.PolicyType.NEVER)
+            self.populate_path_bar(self.active_folder_path or "")
 
     def _on_sd_tree_fits(self, is_hidden):
         """D-572: while the tree doesn't fit, its button can't show it."""
@@ -2515,7 +2565,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             "file_type": {"default_visible": False},
             "filename": {"title": _("Name"), "use_markup": True, "text_callback": self._get_sd_file_name_text,
                          "tag_callback": self._get_sd_owned_tag, "start_icon_column": "sd_icon_data",
-                         "end_icon_column": "sd_lock_data"},
+                         "end_icon_column": "sd_lock_data", "subtitle_callback": self._get_sd_file_subtitle},
             # Widths of the mockup (W-Navega); the rest goes to the file name
             "size": {"column_type": "text", "width": 80},
             "quality": {"column_type": "text", "width": 170, "use_markup": True,

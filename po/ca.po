@@ -19363,3 +19363,7 @@ msgid "in %(num)s folder"
 msgid_plural "in %(num)s folders"
 msgstr[0] "en %(num)s carpeta"
 msgstr[1] "en %(num)s carpetes"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "In color, the ones you have too."
+msgstr "En color, els que també tens tu."

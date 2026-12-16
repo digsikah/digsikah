@@ -56,7 +56,7 @@ class _Cell:
     """The widgets of one cell while it's bound to a row."""
 
     __slots__ = ("view", "column_id", "column_data", "widget", "label", "expander", "row", "list_item",
-                 "start_image", "end_image", "tag_image", "tag_label", "button_image", "button_label")
+                 "start_image", "end_image", "tag_image", "tag_label", "button_image", "button_label", "subtitle_label")
 
     def __init__(self, view, column_id, column_data):
 
@@ -74,6 +74,7 @@ class _Cell:
         self.tag_label = None
         self.button_image = None
         self.button_label = None
+        self.subtitle_label = None
 
     def update(self):
 
@@ -131,6 +132,14 @@ class _Cell:
 
             elif target.get_text() != text:
                 target.set_text(text)
+
+            if self.subtitle_label is not None:
+                subtitle = column_data["subtitle_callback"](view, row) or ""
+
+                if self.subtitle_label.get_text() != subtitle:
+                    self.subtitle_label.set_text(subtitle)
+
+                self.subtitle_label.set_visible(bool(subtitle))
 
             underline_column = column_data.get("text_underline_column")
             weight_column = column_data.get("text_weight_column")
@@ -1084,6 +1093,18 @@ class ColumnTreeView:
                 add_css_class(label, "sd-number-cell")
 
             cell.label = cell.widget = label
+            label_holder = label
+
+            if column_data.get("subtitle_callback"):
+                # D-724: a second, grey line under the text, as the two-line rows of a narrow list (the files
+                # beside a private chat: «FLAC · 16 bits · 6:08» under the name)
+                label_holder = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+                label_holder.append(label)
+                cell.subtitle_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, single_line_mode=True,
+                                                visible=False)
+                add_css_class(cell.subtitle_label, "sd-cell-subtitle")
+                label_holder.append(cell.subtitle_label)
+                cell.widget = label_holder
 
             if (column_data.get("start_icon") or column_data.get("start_icon_column")
                     or column_data.get("start_icon_callback")
@@ -1102,7 +1123,7 @@ class ColumnTreeView:
                     box.append(cell.start_image)
 
                 label.set_hexpand(False)
-                box.append(label)
+                box.append(label_holder)
 
                 if column_data.get("end_icon_column"):
                     cell.end_image = Gtk.Image(visible=False)

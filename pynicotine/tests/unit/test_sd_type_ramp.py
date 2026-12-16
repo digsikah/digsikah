@@ -18,6 +18,7 @@ CSS_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "gtkgui", "css", 
 # they follow the shape, not the text
 GLYPHS = {
     ".sd-avatar.large", ".sd-avatar.sd-avatar-card", "label.sd-profile-picture-empty",
+    "box.sd-chat-profile-picture label.sd-profile-picture-empty",
     "label.sd-star-on, image.sd-star-on", "label.sd-star-off, image.sd-star-off",
     ".sd-person-avatar", ".sd-person-avatar.sd-person-avatar-small", ".sd-person-avatar.sd-person-avatar-large"
 }
