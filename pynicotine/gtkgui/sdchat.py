@@ -530,7 +530,7 @@ class ChatSidebar:
 
         for nav_id, icon_name, label in (
             ("following", "sd-users-symbolic", _("Following")),
-            ("discover", "sd-fl-person-available-symbolic", _("Discover")),
+            ("discover", "sd-fl-people-search-symbolic", _("Discover")),  # D-756
             ("rooms", "sd-fl-chat-multiple-symbolic", _("Rooms")),
             ("requests", "sd-fl-mail-inbox-arrow-down-symbolic", _("Message requests"))
         ):

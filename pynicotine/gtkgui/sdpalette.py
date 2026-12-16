@@ -88,7 +88,9 @@ class CommandPalette:
                              lambda: application.lookup_action("connect").activate()))
         else:
             away = (login_status == UserStatus.AWAY)
-            commands.append((_("Back online") if away else _("Away"), "sd-person-symbolic", "Ctrl+Shift+A", "",
+            # D-756: the icons of the account menu: person ✓ online, person with a clock away
+            away_icon = "sd-fl-person-available-symbolic" if away else "sd-fl-person-clock-symbolic"
+            commands.append((_("Back online") if away else _("Away"), away_icon, "Ctrl+Shift+A", "",
                              application.on_away))
             commands.append((_("Disconnect"), "sd-globe-symbolic", "Ctrl+Shift+D", "",
                              lambda: application.lookup_action("disconnect").activate()))

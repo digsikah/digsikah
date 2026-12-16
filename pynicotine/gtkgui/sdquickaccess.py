@@ -85,7 +85,7 @@ class QuickAccess:
 
         # The quick buttons, two by two, as the tiles of Windows 11's quick settings
         grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
-        self.away_button, self.away_icon, self.away_label = _tile("sd-person-symbolic", _("Away"))
+        self.away_button, self.away_icon, self.away_label = _tile("sd-fl-person-clock-symbolic", _("Away"))  # D-756
         self.away_button.connect("clicked", self.on_away)
         self.pause_button, _icon, _label = _tile("sd-pause-symbolic", _("Pause downloads"))
         self.pause_button.connect("clicked", self.on_pause_downloads)
@@ -184,7 +184,9 @@ class QuickAccess:
         if status == UserStatus.OFFLINE:
             label, icon_name = _("Connect"), "sd-globe-symbolic"
         else:
-            label, icon_name = (_("Back online") if status == UserStatus.AWAY else _("Away")), "sd-person-symbolic"
+            # D-756: the icons of the account menu: person ✓ online, person with a clock away
+            label, icon_name = ((_("Back online"), "sd-fl-person-available-symbolic") if status == UserStatus.AWAY
+                                else (_("Away"), "sd-fl-person-clock-symbolic"))
 
         # While it already tries again on its own, «Connect» does nothing new (as the strip)
         self.away_button.set_sensitive(status != UserStatus.OFFLINE or not getattr(

@@ -1406,7 +1406,8 @@ class UsersView:
                 ban_text += " " + _("Until %s.") % GLib.DateTime.new_from_unix_local(ban["expires_at"]).format("%x")
 
             ban_button = Gtk.Button(label=_("Remove ban"), valign=Gtk.Align.CENTER)
-            with_icon(ban_button, "sd-fl-person-available-symbolic")  # D-521
+            # D-521; D-756: ×, as the other «remove» buttons (person ✓ means «Online»)
+            with_icon(ban_button, "sd-dismiss-symbolic")
             ban_button.connect("clicked", self.on_remove_ban, username)
             title = _("Banned")
         else:

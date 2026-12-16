@@ -486,7 +486,7 @@ class PersonProfileView:
         icon_and_label = users_view._icon_and_label  # pylint: disable=protected-access
 
         if is_following(username):
-            follow_button = Gtk.Button(child=icon_and_label("sd-person-symbolic", _("Following")),
+            follow_button = Gtk.Button(child=icon_and_label("sd-checkmark-symbolic", _("Following")),
                                        tooltip_text=_("Click to stop following them"))
             follow_button.connect("clicked", self.on_unfollow, username)
         else:
@@ -654,7 +654,7 @@ class PersonProfileView:
         from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
 
         if is_following(username):
-            follow_button = Gtk.Button(child=icon_and_label("sd-person-symbolic", _("Following")),
+            follow_button = Gtk.Button(child=icon_and_label("sd-checkmark-symbolic", _("Following")),
                                        tooltip_text=_("Click to stop following them"))
             follow_button.connect("clicked", self.on_unfollow, username)
         else:
