@@ -20,8 +20,8 @@ MIN_WINDOW_WIDTH = 640
 # Being redone (D-379, D-380): take them out of here when their bars fit in a narrow window
 NARROW_PENDING = set()
 # D-579: under 800 px the chat shows the list or the conversation, not both (sdchatnarrow), so the width of the
-# two side by side isn't the narrowest it goes
-SWITCHES_WHEN_NARROW = {"chat-person"}
+# two side by side isn't the narrowest it goes. D-748: the same for every page of Social (the list on the left)
+SWITCHES_WHEN_NARROW = {"chat", "chat-person", "rooms", "users", "browse", "discover", "banned"}
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
 

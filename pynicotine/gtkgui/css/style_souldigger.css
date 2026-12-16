@@ -3148,3 +3148,6 @@ box.sd-social-list button.sd-social-nav-button { min-height: 36px; padding: 0 12
 box.sd-social-list button.sd-social-nav-button image { color: var(--sd-t2); }
 box.sd-rooms-header { min-height: 48px; padding: 0 12px 0 16px; }
 label.sd-rooms-all-title { margin: 0 16px; }
+/* D-748: Social's first row (field · New message · Profile|Folders) is as tall as the selector rows of the other
+   sections, so the box starts at the same height (D-622) */
+box.sd-social-row-strut { min-height: 28px; padding: 2px 0; min-width: 0; }

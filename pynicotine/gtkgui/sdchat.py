@@ -182,6 +182,14 @@ class ChatSidebar:
         self.first_row.append(self.new_message_button)
         self.page_bar = Gtk.Box(spacing=8, visible=True, hexpand=True)
         self.first_row.append(self.page_bar)
+        # An empty strut with the selector's sizes (28 px buttons inside 2 px of padding), so the row is as tall
+        # as the selector rows also at 125 % and 175 %, where each size is rounded on its own
+        row_strut = Gtk.Box(can_target=False, visible=True)
+        add_css_class(row_strut, "sd-social-row-strut")
+        self.search_field_strut.prepend(row_strut)
+        # As tall as the selector of the first row of every section (the box below starts at the same height,
+        # D-622), and it never sets the window's minimum width (D-401)
+        self.first_row_holder = shrinkable(self.first_row)
 
         # D-520: All · Unread · Following, on the Messages side
         self.list_filter = "all"
@@ -441,11 +449,11 @@ class ChatSidebar:
         self.window.tabs[page_id].toolbar.set_visible(False)
         switcher_row = self._switcher_rows[page_id]
 
-        if self.first_row.get_parent() is not switcher_row:
-            if self.first_row.get_parent() is not None:
-                self.first_row.get_parent().remove(self.first_row)
+        if self.first_row_holder.get_parent() is not switcher_row:
+            if self.first_row_holder.get_parent() is not None:
+                self.first_row_holder.get_parent().remove(self.first_row_holder)
 
-            switcher_row.append(self.first_row)
+            switcher_row.append(self.first_row_holder)
 
         self.narrow.place_back_button(switcher_row)
         self._show_page_bar(page_id)
@@ -1154,8 +1162,12 @@ class ChatSidebar:
         header.append(self.rooms_search)
         self.new_room_button.get_parent().remove(self.new_room_button) if self.new_room_button.get_parent() else None
         header.append(self.new_room_button)
-        self.suggestions.append(header)
-        add_header_line(self.suggestions, header)
+        header_holder = shrinkable(header)
+        header_holder.set_vexpand(False)    # the field mustn't make the header take the card's free height
+        self.suggestions.append(header_holder)
+        header_line = Gtk.Box(can_target=False, visible=True)
+        add_css_class(header_line, "sd-header-line")
+        self.suggestions.append(header_line)
 
         self.suggestions_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, visible=True)
         add_css_class(self.suggestions_content, "sd-room-directory")
