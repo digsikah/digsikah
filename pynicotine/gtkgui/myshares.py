@@ -53,6 +53,11 @@ from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
 from pynicotine.utils import open_folder_path
 
+# D-734: the details pane hides by itself when the list beside it would be narrower than this (D-572)
+FILES_MIN_WIDTH = 480
+DETAILS_PANE_WIDTH = 360  # as the side pane of Users and the people of a room (D-633)
+DETAILS_MAX_LOCKED_ROWS = 50
+
 DURATION_LABELS = {
     GrantDuration.ONCE: _("Once"),
     GrantDuration.WEEK: _("7 days"),
@@ -215,6 +220,7 @@ class MyShares:
         self._subfolder_cache = {}
         self._match_cache = {}
         self.locked_only = False      # D-551 (5): the flat list of everything with a lock
+        self.details_access_entry = None  # D-734: the field to give access, in the details pane
         self.health_view = None       # D-555: "untagged", "unrecognized" or "confusing": those folders, in one list
         self.health = None
         self.health_buttons = {}
@@ -711,7 +717,14 @@ class MyShares:
             _("Everything in this folder is hidden from this person.")), "empty-preview")
         right_box.append(self.file_list_stack)
         right_box.append(sdlayout.shrinkable(self.action_bar))
-        paned.set_end_child(right_box)
+        right_box.set_hexpand(True)
+
+        # D-734 (Víctor, 16-12): a details pane on the right, as File Explorer's. With nothing selected it
+        # says where your locks are; with one thing selected, its details, its lock and who has access
+        files_area = Gtk.Box(spacing=12, hexpand=True)
+        files_area.append(right_box)
+        files_area.append(sdlayout.side_column(self._build_details_pane(), FILES_MIN_WIDTH))
+        paned.set_end_child(files_area)
 
         self.folder_paths = []
         self.file_rows = []
@@ -765,7 +778,20 @@ class MyShares:
                                               tooltip_text=_("Everything you've locked, in one list"))
         self.locked_button.add_css_class("sd-chip")
         self.locked_button.connect("toggled", self.on_locked_toggled)
+        # D-734: the chip is gone from sight (the details pane says it all and shows the flat list); the toggle
+        # stays as the switch of that list
         path_box.append(self.locked_button)
+
+        # D-734: show or hide the details pane, as the same button in File Explorer; a mirror of the tree's
+        self.details_button = Gtk.ToggleButton(
+            icon_name="sd-panel-right-symbolic", valign=Gtk.Align.CENTER,
+            active=config.sections["souldigger"].get("myshares_show_details", True),
+            tooltip_text=_("Show the details pane"))
+        self.details_button.add_css_class("flat")
+        self.details_button.add_css_class("sd-icon-button")
+        sdkeyboard.set_name(self.details_button, _("Show the details pane"))
+        self.details_button.connect("toggled", self.on_details_toggled)
+        path_box.append(self.details_button)
         path_box.add_css_class("sd-breadcrumb-bar")
         return path_box, tree_button, back_button, up_button, crumb_box, path_hint
 
@@ -1651,7 +1677,7 @@ class MyShares:
 
         self.locked_count_label.set_text(humanize(num_locked))
         # D-553 (2): no chip with a 0
-        self.locked_button.set_visible(bool(num_locked) or self.locked_only)
+        self.locked_button.set_visible(False)  # D-734: the details pane does its job
 
     def _populate_locked_crumb(self, title=None):
 
@@ -2100,6 +2126,12 @@ class MyShares:
         self.access_count_label.set_text(humanize(len(grants)))
         self.access_count_label.set_visible(bool(grants))
 
+        # D-734: with one thing selected and the details pane on screen, who has access is there
+        if num_selected == 1 and self._is_details_shown():
+            self.access_button.set_visible(False)
+
+        self.refresh_details()
+
     def _selected_lock_mode(self, selected_paths):
         """PathMode of everything selected, or None if they're different (or nothing is selected)."""
 
@@ -2188,28 +2220,39 @@ class MyShares:
     def show_access_panel(self):
         """From the right-click menu and from the «Who can download it» column."""
 
+        if self._is_details_shown() and len(self._get_selected_paths()) == 1:
+            if self.details_access_entry is not None:
+                self.details_access_entry.grab_focus()
+            return
+
         if self.access_button.get_mapped():
             self.access_button.popup()
 
     def _fill_access_popover(self):
 
-        database = _get_database()
-        selected_paths = self._get_selected_paths()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=12, margin_end=12,
                       margin_top=12, margin_bottom=12, width_request=360)
         self.access_popover.set_child(box)
+        self._fill_access_box(box, self._get_selected_paths())
+
+    def _fill_access_box(self, box, selected_paths, in_details=False):
+        """The people and groups of what you chose (D-709), in the popover of the bar or in the details
+        pane (D-734). Returns the field to add someone."""
+
+        database = _get_database()
 
         if database is None or not selected_paths:
-            return
+            return None
 
-        if len(selected_paths) == 1:
-            subject = _real_name(selected_paths[0])
-        else:
-            subject = _("%(num)s selected") % {"num": len(selected_paths)}
+        if not in_details:
+            if len(selected_paths) == 1:
+                subject = _real_name(selected_paths[0])
+            else:
+                subject = _("%(num)s selected") % {"num": len(selected_paths)}
 
-        title = _label(_("Who has access"), css_classes=("sd-group-title",), ellipsize=False)
-        box.append(title)
-        box.append(_label(subject, css_classes=("dim-label",)))
+            title = _label(_("Who has access"), css_classes=("sd-group-title",), ellipsize=False)
+            box.append(title)
+            box.append(_label(subject, css_classes=("dim-label",)))
 
         if self._selected_lock_mode(selected_paths) == PathMode.PUBLIC:
             box.append(_label(_("It's open to everyone. If you add someone, it gets the “On request” lock."),
@@ -2257,7 +2300,9 @@ class MyShares:
             rows.append(row)
 
         box.append(rows)
-        box.append(Gtk.Separator())
+
+        if not in_details:
+            box.append(Gtk.Separator())
 
         # Add a person, or one of your groups
         add_box = Gtk.Box(spacing=8)
@@ -2288,7 +2333,10 @@ class MyShares:
             box.append(_label(_("Your groups"), css_classes=("dim-label",)))
             box.append(chips)
 
-        GLib.idle_add(entry.grab_focus)
+        if not in_details:
+            GLib.idle_add(entry.grab_focus)
+
+        return entry
 
     def on_access_panel_add(self, entry):
 
@@ -2376,6 +2424,329 @@ class MyShares:
 
     def on_unlock(self, *_args):
         self._apply_lock(None, keep_invisible=False)
+
+    # The details pane (D-734) #
+
+    def _build_details_pane(self):
+        """As File Explorer's details pane: a card of its own on the right of the folder, with the same 48 px
+        header (D-625) and line as the path bar beside it (D-546)."""
+
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True,
+                       visible=config.sections["souldigger"].get("myshares_show_details", True))
+        card.set_size_request(DETAILS_PANE_WIDTH, -1)
+        add_css_class(card, "sd-card")
+        add_css_class(card, "sd-details-pane")
+
+        header = Gtk.Box(spacing=8, margin_start=16, margin_end=16, margin_top=8, height_request=32)
+        self.details_icon = Gtk.Image(icon_name="sd-lock-symbolic", valign=Gtk.Align.CENTER)
+        self.details_title = _label(css_classes=("sd-box-title",))
+        self.details_title.set_valign(Gtk.Align.CENTER)
+        self.details_count = _label(css_classes=("sd-t2",), ellipsize=False)
+        self.details_count.set_valign(Gtk.Align.CENTER)
+        self.details_count.set_hexpand(True)
+        header.append(self.details_icon)
+        header.append(self.details_title)
+        header.append(self.details_count)
+        card.append(header)
+        sdlayout.add_header_line(card, header, min_space=8)
+
+        self.details_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16,
+                                       margin_end=16, margin_top=16, margin_bottom=16)
+        scroll = Gtk.ScrolledWindow(child=self.details_content, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                    vexpand=True)
+        card.append(scroll)
+        self.details_card = card
+        return card
+
+    def _is_details_shown(self):
+        card = getattr(self, "details_card", None)
+        return card is not None and card.get_visible() and card.get_parent() is not None \
+            and card.get_parent().get_visible()
+
+    def on_details_toggled(self, button):
+
+        is_visible = button.get_active()
+        config.sections["souldigger"]["myshares_show_details"] = is_visible
+        button.set_tooltip_text(_("Hide the details pane") if is_visible else _("Show the details pane"))
+        self.details_card.set_visible(is_visible)
+        self._update_action_bar()
+
+    def refresh_details(self):
+
+        if not hasattr(self, "details_content"):
+            return
+
+        _clear(self.details_content)
+        self.details_access_entry = None
+        selected_paths = self._get_selected_paths() if self.preview_as is None else []
+
+        if len(selected_paths) == 1:
+            self._fill_details_item(selected_paths[0])
+        else:
+            self._fill_details_summary()
+
+    def _locked_rows_inside(self, database, folder_path=None):
+
+        rows = self._get_locked_rows(database)
+
+        if folder_path is None:
+            return rows
+
+        key = database.normalize_path(folder_path)
+        return [row for row in rows if row["path"] != folder_path and database.is_inside(
+            database.normalize_path(row["path"]), key)]
+
+    @staticmethod
+    def _mode_text(mode):
+        return _("Hidden") if mode == PathMode.INVISIBLE else _("On request")
+
+    def _details_locked_row(self, row, show_where=True):
+
+        button = Gtk.Button(css_classes=["flat", "sd-details-row"])
+        box = Gtk.Box(spacing=12)
+        icon = Gtk.Image(icon_name="sd-eye-off-symbolic" if row["mode"] == PathMode.INVISIBLE else "sd-lock-symbolic",
+                         valign=Gtk.Align.START)
+        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+        text_box.append(_label(row["name"]))
+        parts = []
+
+        if show_where:
+            parts.append(row["where"].replace(os.sep, " › ").replace("/", " › "))
+
+        parts.append(self._mode_text(row["mode"]))
+
+        if not show_where and row["who"] and row["who"] != _("Everyone"):
+            # Inside a folder there's room for who has access; in the summary, where it is says more
+            parts.append(row["who"])
+
+        text_box.append(_label(" · ".join(parts), css_classes=("sd-t2",)))
+        box.append(icon)
+        box.append(text_box)
+        button.set_child(box)
+        button.set_tooltip_text(row["path"])
+        button.connect("clicked", lambda *_args, path=row["path"]: self.go_to_path(path))
+        return button
+
+    def go_to_path(self, path):
+        """Opens the folder where something is and selects it, as «Open file location» in Windows."""
+
+        is_root = path in self.root_paths
+        folder_path = path if is_root else os.path.dirname(path)
+
+        if self.locked_only:
+            self.locked_button.set_active(False)
+
+        self.open_folder(folder_path)
+
+        if is_root:
+            return
+
+        for index, row in enumerate(self.file_rows):
+            if row["path"] == path:
+                self.file_selection.select_item(index, True)
+                self.file_view.scroll_to(index, None, Gtk.ListScrollFlags.FOCUS, None)
+                break
+
+    def _fill_details_summary(self):
+
+        database = _get_database()
+        content = self.details_content
+        rows = self._locked_rows_inside(database) if database is not None else []
+
+        self.details_icon.set_from_icon_name("sd-lock-symbolic")
+        self.details_title.set_text(_("Locks"))
+        self.details_count.set_text(humanize(len(rows)) if rows else "")
+
+        if not rows:
+            content.append(_label(_("Nothing has a lock yet. Select a folder or a file and choose a lock in "
+                                    "the bar below."), css_classes=("sd-t2",), wrap=True))
+        else:
+            tiles = Gtk.Box(spacing=8, homogeneous=True)
+
+            for mode in (PathMode.LOCKED, PathMode.INVISIBLE):
+                tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+                add_css_class(tile, "sd-stat-tile")
+                tile.append(_label(humanize(sum(1 for row in rows if row["mode"] == mode)),
+                                   css_classes=("sd-stat-value",)))
+                tile.append(_label(self._mode_text(mode), css_classes=("sd-t2",)))
+                tiles.append(tile)
+
+            content.append(tiles)
+
+            # The number of the status bar (files), next to the number of things you locked (D-734)
+            num_files = len(core.shares.share_dbs.get("buddy_files", {})) if core.shares else 0
+
+            if num_files:
+                content.append(_label(
+                    ngettext("%(num)s file in all can't be downloaded without permission",
+                             "%(num)s files in all can't be downloaded without permission", num_files)
+                    % {"num": humanize(num_files)}, css_classes=("sd-t2",), wrap=True))
+
+        if self.num_pending_requests:
+            requests_button = Gtk.Button(css_classes=["sd-details-requests"])
+            requests_box = Gtk.Box(spacing=8)
+            requests_label = _label(
+                ngettext("%(num)s pending access request", "%(num)s pending access requests",
+                         self.num_pending_requests) % {"num": humanize(self.num_pending_requests)})
+            requests_label.set_hexpand(True)
+            requests_box.append(requests_label)
+            requests_box.append(Gtk.Image(icon_name="sd-chevron-right-symbolic"))
+            requests_button.set_child(requests_box)
+            requests_button.connect("clicked", lambda *_args: self.view_buttons["access"].set_active(True))
+            content.append(requests_button)
+
+        if not rows:
+            return
+
+        if self.locked_only:
+            # The list on the left already is everything with a lock: the pane doesn't repeat it
+            link = Gtk.Button(label=_("Back to the folder"), halign=Gtk.Align.START, css_classes=["flat", "sd-link"])
+            link.connect("clicked", lambda *_args: self.locked_button.set_active(False))
+            content.append(link)
+            return
+
+        content.append(Gtk.Separator())
+        content.append(_label(_("With a lock"), css_classes=("sd-body-strong",)))
+        list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+
+        for row in rows[:DETAILS_MAX_LOCKED_ROWS]:
+            list_box.append(self._details_locked_row(row))
+
+        content.append(list_box)
+
+        link = Gtk.Button(label=_("Show it all in the list"), halign=Gtk.Align.START,
+                          css_classes=["flat", "sd-link"])
+        link.connect("clicked", lambda *_args: self.locked_button.set_active(True))
+        content.append(link)
+
+    def _fill_details_item(self, path):
+
+        database = _get_database()
+        content = self.details_content
+        is_folder = os.path.isdir(encode_path(path, prefix=False))
+
+        self.details_icon.set_from_icon_name("sd-folder-symbolic" if is_folder else "sd-document-symbolic")
+        self.details_title.set_text(_real_name(path))
+        self.details_count.set_text("")
+
+        # Properties, as File Explorer's details: a name on the left and the value beside it
+        grid = Gtk.Grid(column_spacing=12, row_spacing=8)
+        properties = []
+        row = next((row for row in self.file_rows if row["path"] == path), None)
+
+        if row is not None and row.get("size") is not None:
+            properties.append((_("Size"), human_size(row["size"])))
+        elif is_folder:
+            folder_size = self._get_folder_sizes(os.path.dirname(path)).get(os.path.basename(path))
+
+            if folder_size is not None:
+                properties.append((_("Size"), human_size(folder_size)))
+
+        if is_folder:
+            num_folders = num_files = 0
+
+            try:
+                with os.scandir(encode_path(path, prefix=False)) as entries:
+                    for entry in entries:
+                        if entry.is_dir():
+                            num_folders += 1
+                        else:
+                            num_files += 1
+            except OSError:
+                pass
+
+            parts = []
+            if num_folders:
+                parts.append(ngettext("%(num)s folder", "%(num)s folders", num_folders) % {
+                    "num": humanize(num_folders)})
+            if num_files or not parts:
+                parts.append(ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)})
+            properties.append((_("Contents"), " · ".join(parts)))
+
+        root_path = self._get_root_path(path)
+
+        if root_path is not None:
+            where = os.path.relpath(os.path.dirname(path), os.path.dirname(root_path.rstrip(os.sep)))
+            if where not in (".", ""):
+                properties.append((_("Location"), where.replace(os.sep, " › ").replace("/", " › ")))
+
+        for index, (name, value) in enumerate(properties):
+            grid.attach(_label(name, css_classes=("sd-t2",), ellipsize=False), 0, index, 1, 1)
+            value_label = _label(value)
+            value_label.set_hexpand(True)
+            grid.attach(value_label, 1, index, 1, 1)
+
+        content.append(grid)
+
+        if database is None:
+            return
+
+        content.append(Gtk.Separator())
+
+        # Lock: the three degrees of D-709
+        content.append(_label(_("Lock"), css_classes=("sd-body-strong",)))
+        modes = (PathMode.PUBLIC, PathMode.LOCKED, PathMode.INVISIBLE)
+        dropdown = Gtk.DropDown.new_from_strings([_("Open to everyone"), _("On request"), _("Hidden")])
+        current_mode = database.get_effective_rule(path)[1]
+        dropdown.set_selected(modes.index(current_mode) if current_mode in modes else 0)
+        dropdown.connect("notify::selected", self.on_details_lock_changed, modes)
+        sdkeyboard.set_name(dropdown, _("Lock"))
+        content.append(dropdown)
+
+        # Who has access
+        content.append(_label(_("Who has access"), css_classes=("sd-body-strong",)))
+        access_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.details_access_entry = self._fill_access_box(access_box, [path], in_details=True)
+        content.append(access_box)
+
+        # Public note (D-032)
+        content.append(_label(_("Public note"), css_classes=("sd-body-strong",)))
+        note_entry = Gtk.Entry(text=database.get_public_note(path) or "", max_length=80,
+                               placeholder_text=_("Add a public note…"),
+                               tooltip_text=_("Only people who use Digsikah can see it"))
+        note_entry.connect("activate", self.on_details_note_saved, path)
+        focus = Gtk.EventControllerFocus()
+        focus.connect("leave", lambda *_args: self.on_details_note_saved(note_entry, path))
+        note_entry.add_controller(focus)
+        content.append(note_entry)
+
+        if not is_folder:
+            return
+
+        inside = self._locked_rows_inside(database, path)
+
+        if inside:
+            content.append(Gtk.Separator())
+            content.append(_label(_("Inside, with a lock"), css_classes=("sd-body-strong",)))
+            list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+
+            for locked_row in inside[:DETAILS_MAX_LOCKED_ROWS]:
+                list_box.append(self._details_locked_row(locked_row, show_where=False))
+
+            content.append(list_box)
+
+    def on_details_lock_changed(self, dropdown, _param, modes):
+
+        mode = modes[dropdown.get_selected()]
+        database = _get_database()
+        paths = self._get_selected_paths()
+
+        if database is None or len(paths) != 1 or database.get_effective_rule(paths[0])[1] == mode:
+            return
+
+        # After the drop-down has closed: changing the lock rebuilds the pane, the drop-down too
+        GLib.idle_add(lambda: self._set_lock_mode(mode) and False)
+
+    def on_details_note_saved(self, entry, path):
+
+        database = _get_database()
+        note = entry.get_text().strip() or None
+
+        if database is None or note == database.get_public_note(path):
+            return
+
+        database.set_public_note(path, note)
+        GLib.idle_add(lambda: self.refresh_files() and False)
 
     # Who has access #
 
@@ -2995,6 +3366,7 @@ class MyShares:
         self.request_detail_card.set_visible(bool(pending))
         self.request_library.widget.set_visible(bool(pending))
         self.num_pending_requests = len(pending)
+        self.refresh_details()  # D-734: the pending requests show in the details pane
 
         # Number of pending requests on the segment, the chip and the list's title
         for badge in (self.requests_badge, self.pending_badge, self.access_filter_buttons["requests"][1]):

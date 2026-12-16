@@ -20768,3 +20768,61 @@ msgstr "Der Server misst sie, wenn jemand etwas von diesem Benutzer herunterläd
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Search for a user"
 msgstr "Benutzer suchen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show the details pane"
+msgstr "Detailbereich anzeigen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Hide the details pane"
+msgstr "Detailbereich ausblenden"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Locks"
+msgstr "Schlösser"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
+msgstr "Noch ist nichts verschlossen. Wähle einen Ordner oder eine Datei und setze in der Leiste unten ein Schloss."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Back to the folder"
+msgstr "Zurück zum Ordner"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show it all in the list"
+msgstr "Alles in der Liste anzeigen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Contents"
+msgstr "Inhalt"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Location"
+msgstr "Ort"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Public note"
+msgstr "Öffentliche Notiz"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add a public note…"
+msgstr "Öffentliche Notiz hinzufügen…"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Inside, with a lock"
+msgstr "Darin verschlossen"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s file in all can't be downloaded without permission"
+msgid_plural "%(num)s files in all can't be downloaded without permission"
+msgstr[0] "%(num)s Datei kann insgesamt nicht ohne Erlaubnis heruntergeladen werden"
+msgstr[1] "%(num)s Dateien können insgesamt nicht ohne Erlaubnis heruntergeladen werden"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s pending access request"
+msgid_plural "%(num)s pending access requests"
+msgstr[0] "%(num)s ausstehende Zugriffsanfrage"
+msgstr[1] "%(num)s ausstehende Zugriffsanfragen"

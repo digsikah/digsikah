@@ -19702,3 +19702,61 @@ msgstr "El servidor la mide cuando alguien le descarga algo."
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Search for a user"
 msgstr "Buscar un usuario"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show the details pane"
+msgstr "Mostrar el panel de detalles"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Hide the details pane"
+msgstr "Ocultar el panel de detalles"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Locks"
+msgstr "Candados"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."
+msgstr "Todavía no hay nada con candado. Elige una carpeta o un archivo y ponle candado en la barra de abajo."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Back to the folder"
+msgstr "Volver a la carpeta"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Show it all in the list"
+msgstr "Mostrarlo todo en la lista"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Contents"
+msgstr "Contenido"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Location"
+msgstr "Ubicación"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Public note"
+msgstr "Nota pública"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Add a public note…"
+msgstr "Añadir una nota pública…"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Inside, with a lock"
+msgstr "Dentro, con candado"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s file in all can't be downloaded without permission"
+msgid_plural "%(num)s files in all can't be downloaded without permission"
+msgstr[0] "%(num)s archivo en total no se puede descargar sin permiso"
+msgstr[1] "%(num)s archivos en total no se pueden descargar sin permiso"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "%(num)s pending access request"
+msgid_plural "%(num)s pending access requests"
+msgstr[0] "%(num)s solicitud de acceso pendiente"
+msgstr[1] "%(num)s solicitudes de acceso pendientes"

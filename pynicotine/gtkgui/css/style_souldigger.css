@@ -3052,3 +3052,8 @@ box.sd-private-footer entry.sd-note-entry {
     box-shadow: inset 0 0 0 1px var(--sd-card-stroke);
     font-size: var(--sd-fs-list);
 }
+
+/* D-734: the rows of the details pane of Shared folders (everything with a lock), as a list item of WinUI:
+   a hover background, the icon on the first line */
+.sd-details-pane button.sd-details-row { padding: 4px 8px; min-height: 0; font-weight: normal; }
+.sd-details-pane button.sd-details-row > box { border-spacing: 12px; }
