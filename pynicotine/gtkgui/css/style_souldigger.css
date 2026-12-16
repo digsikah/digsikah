@@ -2680,20 +2680,39 @@ list.sd-chat-list label.sd-chat-tag {
 
 /* Les sales on ets, en pestanyes a dalt de la conversa (la × surt de la sala) */
 .sd-room-tabs {
-    /* D-663: one row of 49 px, as the header of a conversation; the tabs sit on its line */
+    /* D-663: one row of 49 px, as the header of a conversation. D-737: the tabs sit on its line again (as
+       before D-664), 4 px from the top: the shade of the strip on those 4 px is painted here, and below them
+       by each piece (see RoomTabs), so the chosen tab can open into the conversation */
     min-height: 49px;
-    padding: 0 12px;
-    background-color: color-mix(in srgb, var(--sd-t00) 3%, transparent);
-    box-shadow: inset 0 -1px var(--sd-l1);
+    padding-top: 4px;
+    background-image: linear-gradient(var(--sd-room-tabs-shade), var(--sd-room-tabs-shade));
+    background-size: 100% 4px;
+    background-position: top;
+    background-repeat: no-repeat;
 }
+.sd-room-tabs { --sd-room-tabs-shade: color-mix(in srgb, var(--sd-t00) 3%, transparent); }
+/* On the shade, --sd-l1 can't be seen (in dark #333 on #313131): the strip's line and the chosen tab's edge are
+   --sd-l2, as visible on the shade as --sd-l1 is on the box */
+.sd-room-tabs-fill, .sd-room-tab {
+    background-color: var(--sd-room-tabs-shade);
+    box-shadow: inset 0 -1px var(--sd-l2);
+}
+.sd-room-tabs-start { min-width: 12px; }
+.sd-room-tabs-end { padding: 0 12px 0 4px; }
+/* The ··· at the height of the titles of the other two boxes (D-664) */
+.sd-room-tabs-end > menubutton.sd-chat-more { margin-top: 4px; }
 .sd-room-tab {
     min-height: 24px;
-    padding: 4px 4px 4px 12px;
-    border-radius: 6px;  /* centred in the header, like the other headers: the line under it stays whole */
+    /* the name at the height of the titles of the other two boxes (D-664); the tab goes on down to the line */
+    padding: 4px 4px 16px 12px;
+    border-radius: 6px 6px 0 0;
     color: var(--sd-t2);
     font-size: var(--sd-fs-list);
 }
 .sd-room-tab image { color: var(--sd-t2); }
+/* The shade of a tab that isn't chosen has square corners, so it joins its neighbours without notches; only
+   under the pointer and the chosen one are rounded */
+.sd-room-tab:not(.sd-current):not(:hover) { border-radius: 0; }
 /* D-663: a short divider between tabs, as the TabView of Windows 11 (Terminal, Explorer, Edge); not beside
    the tab that is chosen or under the pointer */
 .sd-room-tab + .sd-room-tab {
@@ -2703,12 +2722,18 @@ list.sd-chat-list label.sd-chat-tag {
     background-repeat: no-repeat;
 }
 .sd-room-tab.sd-current, .sd-room-tab.sd-current + .sd-room-tab,
-.sd-room-tab:hover, .sd-room-tab:hover + .sd-room-tab { background-image: none; }
-.sd-room-tab:hover { background-color: var(--sd-hover); }
-.sd-room-tab.sd-current {
-    background-color: var(--sd-card);
+.sd-room-tab:hover + .sd-room-tab { background-image: none; }
+.sd-room-tab:hover {
+    background-image: linear-gradient(var(--sd-hover), var(--sd-hover));
+    background-size: auto;
+}
+/* The chosen tab: no shade and no line under it (it is the conversation's own colour, also with Mica), an
+   edge on top and at the sides */
+.sd-room-tab.sd-current, .sd-room-tab.sd-current:hover {
+    background-color: transparent;
+    background-image: none;
     color: var(--sd-t00);
-    box-shadow: inset 0 0 0 1px var(--sd-l1);
+    box-shadow: inset 1px 0 var(--sd-l2), inset -1px 0 var(--sd-l2), inset 0 1px var(--sd-l2);
 }
 .sd-room-tab.sd-unread label.sd-room-tab-name { font-weight: 600; color: var(--sd-t00); }
 .sd-room-tab.sd-muted label { color: var(--sd-t3); }
@@ -2823,9 +2848,6 @@ image.sd-row-chevron { color: var(--sd-t3); -gtk-icon-size: 12px; }
 /* 13-12 (Transfers, 5): the «···» of a row shows when the pointer is over the row, right after the status, as
    the download button of Browse */
 columnview > listview > row:not(:hover):not(:selected) button.sd-row-more { opacity: 0; }
-/* D-548: hero search, the field big under the title of the start page of Search (44 px, Body text of the ramp) */
-.sd-hero entry, .sd-hero > box > entry, box.sd-hero entry { min-height: 44px; font-size: var(--sd-fs-body); }
-.sd-hero button.sd-scope-button, .sd-hero menubutton > button { min-height: 44px; }
 /* D-550: Discover without tastes, the box that asks for a few (16 px inside, as the cards of the profile) */
 .sd-discover-call { padding: 4px 0 0 0; }
 /* D-622: «+ Add» among your tastes is a chip that opens a flyout: only the button inside looks like a chip */
@@ -3028,12 +3050,11 @@ button.sd-chat-tag.sd-chat-tag-common:hover { background-color: color-mix(in srg
 label.sd-cell-subtitle { color: var(--sd-t2); }
 columnview.sd-files-two-lines > listview > row > cell { padding-top: 4px; padding-bottom: 4px; }
 /* D-727: opening the account menu, the picture seems to go from the button to the card: the button's fades and
-   shrinks (the status dot stays, a little bigger) and the card's grows from the same corner. 167 ms, as the
-   flyouts of Windows 11; with the animations of Windows off GTK skips the transitions */
-menubutton.sd-me-button .sd-me-avatar { transition: opacity 167ms ease-out, transform 167ms ease-out; }
-menubutton.sd-me-button.sd-me-open .sd-me-avatar { opacity: 0; transform: scale(0.6); }
-menubutton.sd-me-button .sd-me-dot { transition: transform 167ms ease-out; }
-menubutton.sd-me-button.sd-me-open .sd-me-dot { transform: scale(1.5); }
+   shrinks and the card's grows from the same corner. 167 ms, as the flyouts of Windows 11; with the animations of
+   Windows off GTK skips the transitions. D-738: under the button's picture, your initial in its circle shows
+   again, with the status dot as always (the dot alone looked odd, Víctor) */
+menubutton.sd-me-button > button .sd-me-picture { transition: opacity 167ms ease-out, transform 167ms ease-out; }
+menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transform: scale(0.8); }
 .sd-me-header-avatar { opacity: 0; transform: translate(8px, -8px) scale(0.6); }
 .sd-me-header-avatar.sd-shown { opacity: 1; transform: none; transition: opacity 167ms ease-out, transform 200ms cubic-bezier(0, 0, 0, 1); }
 /* D-728: your stars and note beside a chat, at the foot of «Between you two» under a line: small, grey, a real
