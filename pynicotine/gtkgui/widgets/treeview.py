@@ -7,6 +7,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import time
+import weakref
 
 import gi.module
 
@@ -29,6 +30,10 @@ from pynicotine.gtkgui.widgets.theme import USER_STATUS_ICON_LABELS
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
+# D-678: the lists that are open, so «Reset window and column sizes» can reach them
+LIVE_TREE_VIEWS = weakref.WeakSet()
+
+
 class TreeView:
 
     def __init__(self, window, parent, columns, has_tree=False, multi_select=False,
@@ -36,6 +41,7 @@ class TreeView:
                  activate_row_callback=None, focus_in_callback=None, select_row_callback=None,
                  delete_accelerator_callback=None, search_entry=None):
 
+        LIVE_TREE_VIEWS.add(self)
         self.window = window
         self.widget = Gtk.TreeView(fixed_height_mode=True, has_tooltip=True, visible=True)
         self.widget.x_pos = None

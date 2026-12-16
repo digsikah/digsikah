@@ -546,6 +546,70 @@ class MainWindow(Window):
             # No support for urgency hints
             pass
 
+    def reset_window_size(self):
+        """D-678: the window goes back to its first size (1100 × 720 at the scale of Windows, D-295), not
+        maximized, and on Windows also back to the middle of the main screen: a rescue when it's too small or
+        out of the screen, e.g. after unplugging a second monitor."""
+
+        ui_scale = get_ui_scale()
+        width = round(1100 * ui_scale)
+        height = round(720 * ui_scale)
+
+        config.sections["ui"]["width"] = width
+        config.sections["ui"]["height"] = height
+        config.sections["ui"]["xposition"] = -1
+        config.sections["ui"]["yposition"] = -1
+        config.sections["ui"]["maximized"] = False
+
+        if self.is_maximized():
+            self.widget.unmaximize()
+
+        if GTK_API_VERSION >= 4 and self.widget.is_fullscreen():
+            self.widget.unfullscreen()
+
+        self.widget.set_default_size(width, height)
+
+        if GTK_API_VERSION == 3:
+            self.widget.resize(width, height)
+            self.widget.set_position(Gtk.WindowPosition.CENTER)
+
+        elif sys.platform == "win32":
+            GLib.idle_add(self._center_window_win32)
+
+    def _center_window_win32(self):
+        """GTK 4 can't place a window: on Windows it's moved with SetWindowPos (as sdquickaccess does)."""
+
+        try:
+            from ctypes import byref, windll, wintypes  # pylint: disable=import-outside-toplevel
+
+            surface = self.get_surface()
+
+            if surface is None:
+                return False
+
+            h_wnd = surface.get_handle()
+            user32 = windll.user32
+
+            work_area = wintypes.RECT()
+            user32.SystemParametersInfoW(0x0030, 0, byref(work_area), 0)  # SPI_GETWORKAREA, the main screen
+            window_rect = wintypes.RECT()
+            user32.GetWindowRect(h_wnd, byref(window_rect))
+            width = window_rect.right - window_rect.left
+            height = window_rect.bottom - window_rect.top
+            x_pos = work_area.left + max((work_area.right - work_area.left - width) // 2, 0)
+            y_pos = work_area.top + max((work_area.bottom - work_area.top - height) // 2, 0)
+
+            swp_nosize = 0x0001
+            swp_nozorder = 0x0004
+            swp_noactivate = 0x0010
+            user32.SetWindowPos(h_wnd, 0, x_pos, y_pos, 0, 0, swp_nosize | swp_nozorder | swp_noactivate)
+
+        except Exception as error:  # pylint: disable=broad-except
+            from pynicotine.logfacility import log  # pylint: disable=import-outside-toplevel
+            log.add_debug("The window couldn't be centered: %s", error)
+
+        return False
+
     def save_window_state(self):
 
         config.sections["ui"]["maximized"] = self.is_maximized()

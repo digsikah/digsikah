@@ -14,6 +14,7 @@ expand_row…), so that Transfers and Search can switch to it without rewriting 
 """
 
 import time
+import weakref
 
 from gi.repository import Gdk
 from gi.repository import Gio
@@ -28,6 +29,7 @@ from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_text_scale
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.gtkgui.widgets.treeview import LIVE_TREE_VIEWS
 from pynicotine.gtkgui.widgets.treeview import TreeView
 from pynicotine.utils import get_decimal_separator
 from pynicotine.utils import natural_sort_key
@@ -293,6 +295,36 @@ def add_unselect_on_empty_click(scrolled_window, selection):
     scrolled_window.add_controller(gesture)
 
 
+# D-678: the lists that are open, so «Reset window and column sizes» can reach them
+LIVE_COLUMN_VIEWS = weakref.WeakSet()
+
+
+def _forget_saved_widths(column_config):
+    """Takes every saved width out of the columns' settings (also the nested ones, per tab), and keeps which
+    columns are visible and how they're sorted."""
+
+    if not isinstance(column_config, dict):
+        return
+
+    column_config.pop("width", None)
+
+    for value in column_config.values():
+        _forget_saved_widths(value)
+
+
+def reset_all_column_widths():
+    """D-678: every column of every list goes back to its usual width. The lists that are closed now take it
+    the next time they open; the open ones change at once."""
+
+    _forget_saved_widths(config.sections["columns"])
+
+    for view in list(LIVE_COLUMN_VIEWS):
+        view.on_reset_column_widths()
+
+    for view in list(LIVE_TREE_VIEWS):
+        view.on_reset_column_widths()
+
+
 class ColumnTreeView:
 
     RESORT_DELAY = 1
@@ -312,6 +344,7 @@ class ColumnTreeView:
                 if column_data.get("virtual"):
                     columns[column_id] = column_data
 
+        LIVE_COLUMN_VIEWS.add(self)
         self.window = window
         self.multi_select = multi_select
         self.iterators = {}

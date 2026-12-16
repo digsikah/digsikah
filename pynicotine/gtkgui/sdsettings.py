@@ -26,6 +26,7 @@ from pynicotine.gtkgui.sdimportdialog import last_import_text
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.dialogs import EntryDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
+from pynicotine.gtkgui.widgets.columnview import reset_all_column_widths
 from pynicotine.gtkgui.widgets import sdtheme
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui import sdlayout
@@ -200,6 +201,7 @@ OPTION_ICONS = {
     'Import data from another program': "sd-fl-arrow-import-symbolic",
     'Delete my data': "sd-fl-delete-symbolic",
     'FLAC Detective': "sd-fl-puzzle-piece-symbolic",
+    'Reset window and column sizes': "sd-fl-arrow-reset-symbolic",
     'Install an add-on from a file': "sd-attach-symbolic",
     'Linux and Mac': "sd-fl-desktop-symbolic",
     'Free software · GPL 3.0 or later': "sd-fl-certificate-symbolic",
@@ -1087,6 +1089,10 @@ class SouldiggerSettings:
         # U-18: when the last one was made, as Windows Backup does
         self.backup_row = Row("button", _("Backup"), self._get_last_backup_text(), button=_("Make a backup now"),
                               callback=self.on_backup_now)
+        self.reset_sizes_row = Row(
+            "button", _("Reset window and column sizes"),
+            _("If a column got too narrow or the window doesn't fit on the screen, everything goes back to its "
+              "original size"), button=_("Reset"), callback=self.on_reset_sizes)
         tools = [
             group(_("Backup")),
             Row("switch", _("Make a backup every week"),
@@ -1122,6 +1128,8 @@ class SouldiggerSettings:
             group(_("Add-ons")),
             Row("addon", "FLAC Detective", key="flac_detective", get=lambda: None),
             ADVANCED,
+            # D-678 (from SoulseekQt's options): a rescue when a column got too narrow or the window is lost
+            self.reset_sizes_row,
             Row("button", _("Install an add-on from a file"),
                 _("For tests, before it's published: the add-on's .zip, also as GitHub Actions gives it to you"),
                 button=_("Choose file…"), callback=self.on_install_addon_file)
@@ -2670,6 +2678,15 @@ class SouldiggerSettings:
             title=_("Install an add-on from a file"),
             callback=on_selected
         ).present()
+
+    def on_reset_sizes(self):
+
+        reset_all_column_widths()
+        self.application.window.reset_window_size()
+        subtitle_label = getattr(self.reset_sizes_row, "subtitle_label", None)
+
+        if subtitle_label is not None:
+            subtitle_label.set_label(_("Done: the window and all columns are back to their original size"))
 
     def on_backup_now(self):
 

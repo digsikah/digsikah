@@ -18072,3 +18072,15 @@ msgstr "Soulseeken dituen interesetatik."
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "From their interests on Soulseek. In color, the ones you have too."
 msgstr "Soulseeken dituen interesetatik. Koloretan, zuk ere badituzunak."
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Reset window and column sizes"
+msgstr "Berrezarri leihoaren eta zutabeen tamaina"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "If a column got too narrow or the window doesn't fit on the screen, everything goes back to its original size"
+msgstr "Zutabe bat estuegi geratu bada edo leihoa pantailan sartzen ez bada, dena hasierako tamainara itzultzen da"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Done: the window and all columns are back to their original size"
+msgstr "Eginda: leihoak eta zutabe guztiek hasierako tamaina dute berriro"

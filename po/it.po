@@ -20455,3 +20455,15 @@ msgstr "Dai suoi interessi su Soulseek."
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "From their interests on Soulseek. In color, the ones you have too."
 msgstr "Dai suoi interessi su Soulseek. A colori, quelli che hai anche tu."
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Reset window and column sizes"
+msgstr "Ripristina le dimensioni della finestra e delle colonne"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "If a column got too narrow or the window doesn't fit on the screen, everything goes back to its original size"
+msgstr "Se una colonna è diventata troppo stretta o la finestra non entra nello schermo, tutto torna alla dimensione iniziale"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Done: the window and all columns are back to their original size"
+msgstr "Fatto: la finestra e tutte le colonne sono tornate alla dimensione iniziale"
