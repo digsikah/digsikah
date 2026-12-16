@@ -37,6 +37,27 @@ from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
 
 
+def migrate_social_config():
+    """D-748: «Chat» and «Users» are one tab now, «Social». The tab order and the start screen saved before keep
+    working: Social takes the place of whichever of the two came first."""
+
+    section = config.sections["souldigger"]
+    order = []
+
+    for group_id in section.get("tab_order") or []:
+        if group_id in {"chat", "users"}:
+            group_id = "social"
+
+        if group_id not in order:
+            order.append(group_id)
+
+    if order:
+        section["tab_order"] = order
+
+    if section.get("start_page") in {"chat", "users", "browse"}:
+        section["start_page"] = "social"
+
+
 class SouldiggerChrome:
 
     GROUPS = (
@@ -44,9 +65,9 @@ class SouldiggerChrome:
         ("search", _("Search"), "sd-search-symbolic", ("search",), ()),
         ("transfers", _("Transfers"), "sd-transfers-symbolic", ("downloads", "uploads"),
          (_("Downloads"), _("Uploads"))),
-        ("chat", _("Chat"), "sd-chat-symbolic", ("private", "chatrooms"), (_("Messages"), _("Rooms"))),
-        # D-472: Users and Browse are one section; each person is a tab with «Profile» and «Folders»
-        ("users", _("Users"), "sd-users-symbolic", ("userbrowse",), ()),
+        # D-748: Chat and Users are one section, «Social»: one list on the left (the people you follow, Discover,
+        # rooms, your conversations and the rooms you're in) and what you choose on the right
+        ("social", _("Social"), "sd-users-symbolic", ("private", "chatrooms", "userbrowse"), ()),
         ("myshares", _("My shares"), "sd-shared-folder-symbolic", ("myshares",), ())
     )
     # Discover: v2 (D-218). Profiles: in Users (W-Usuaris, D-303). The old Users page: inside Users › People (D-472)
@@ -79,9 +100,11 @@ class SouldiggerChrome:
             for page_id in page_ids:
                 self.group_of_page[page_id] = group_id
 
-        # The Chat opens on the side you looked at last (D-317)
-        if config.sections["souldigger"].get("chat_side") in {"private", "chatrooms"}:
-            self.last_page_of_group["chat"] = config.sections["souldigger"]["chat_side"]
+        migrate_social_config()
+
+        # Social opens where you were last (D-317, D-748)
+        if config.sections["souldigger"].get("chat_side") in {"private", "chatrooms", "userbrowse"}:
+            self.last_page_of_group["social"] = config.sections["souldigger"]["chat_side"]
 
         self._create_header_bar()
         self._create_tab_row()
@@ -1506,7 +1529,7 @@ class SouldiggerChrome:
     def _create_sub_switchers(self):
 
         for _group_id, _label, _icon, page_ids, sub_labels in self.GROUPS:
-            if len(page_ids) < 2:
+            if len(page_ids) < 2 or not sub_labels:
                 continue
 
             for page_id in page_ids:
@@ -1939,7 +1962,7 @@ class SouldiggerChrome:
             button = self.group_buttons[group_id]
             has_news = any(window.tabs[page_id].page in unread_main_pages for page_id in page_ids)
 
-            if group_id == "chat" and num_unread_chats:
+            if group_id == "social" and num_unread_chats:
                 badge.set_text(str(num_unread_chats))
                 badge.set_visible(True)
 
@@ -1950,7 +1973,7 @@ class SouldiggerChrome:
             else:
                 badge.set_visible(False)
 
-            if group_id == "chat":
+            if group_id == "social":
                 # D-560: rooms only reach this tab when they mention you (chatrooms.py), and then with a dot;
                 # the number of private conversations already says there's something to read
                 self.group_dots[group_id].set_visible(has_news and not num_unread_chats)

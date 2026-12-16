@@ -349,7 +349,7 @@ class Config:
                 "collection_health_hidden": "",  # D-555: the counts when the card was closed with ✕
                 "myshares_show_tree": True,  # D-379: the folder tree next to the folders and files
                 "myshares_expanded": [],
-                "tab_order": ["transfers", "chat", "search", "users", "myshares"],
+                "tab_order": ["transfers", "social", "search", "myshares"],
                 "backup_weekly": True,
                 "backup_folder": "",
                 "backup_keep": 4,

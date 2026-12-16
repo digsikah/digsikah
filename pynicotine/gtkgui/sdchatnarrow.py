@@ -105,20 +105,25 @@ class ChatNarrow:
         sidebar.widget.set_margin_end(PAGE_MARGIN if is_alone else 0)
 
         # The conversation of Messages; the rooms' side says itself what it shows (a room or «Find a room»)
-        private_box = sidebar.get_rows_boxes()["private"]
-        child = private_box.get_first_child()
+        # D-748: the page shown (a conversation, someone's profile) hides while the list shows
+        for box_page_id in ("private", "userbrowse"):
+            rows_box = sidebar.get_rows_boxes().get(box_page_id)
 
-        while child is not None:
-            if child is not sidebar.widget:
-                child.set_visible(self.shows_detail("private"))
+            if rows_box is None:
+                continue
 
-            child = child.get_next_sibling()
+            child = rows_box.get_first_child()
+
+            while child is not None:
+                if child is not sidebar.widget:
+                    child.set_visible(self.shows_detail(box_page_id))
+
+                child = child.get_next_sibling()
 
         sidebar.update_directory()
 
         self.back_button.set_visible(self.is_collapsed and not show_list)
-        title = _("Messages") if page_id == "private" else _("Explore rooms")
-        self.back_button.set_tooltip_text(_("Back to %s") % title)
+        self.back_button.set_tooltip_text(_("Back to the list"))
 
     def has_detail(self, page_id):
         """A conversation open; on the rooms' side there's always one: a room, or «Find a room» in none."""

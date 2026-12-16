@@ -897,6 +897,13 @@ class UsersView:
         if userbrowses.get_current_page() != userbrowses.sd_home_page:
             return ""
 
+        # D-748: the field of Social, on top of the list
+        chrome = getattr(self.window, "sd_chrome", None)
+        sidebar = getattr(chrome, "chat_sidebar", None)
+
+        if sidebar is not None:
+            return sidebar.search_entry.get_text().strip()
+
         return self.window.userbrowse_entry.get_text().strip()
 
     def on_query_changed(self, *_args):

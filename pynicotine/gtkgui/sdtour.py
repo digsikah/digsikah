@@ -131,7 +131,7 @@ class GuidedTour:
         return [self.chrome.group_buttons["transfers"]]
 
     def _people_tabs(self):
-        return [self.chrome.group_buttons[group_id] for group_id in ("chat", "users")]
+        return [self.chrome.group_buttons["social"]]
 
     def _myshares_tab(self):
         return [self.chrome.group_buttons["myshares"]]

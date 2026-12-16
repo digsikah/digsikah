@@ -1073,7 +1073,8 @@ class MainWindow(Window):
             # Digsikah: the start screen chosen in Settings › General (the Chat on the side seen last, D-317)
             start_pages = {"search": "search", "transfers": "downloads", "downloads": "downloads",
                            "browse": "userbrowse", "users": "userbrowse", "myshares": "myshares",
-                           "chat": config.sections["souldigger"].get("chat_side") or "private"}
+                           "chat": config.sections["souldigger"].get("chat_side") or "private",
+                           "social": config.sections["souldigger"].get("chat_side") or "private"}
             last_tab_id = start_pages.get(start_page, last_tab_id)
         tab = self.tabs.get(last_tab_id)
 
