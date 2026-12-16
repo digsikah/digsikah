@@ -158,6 +158,11 @@ jobs:
         run: |
           PRERELEASE=""
           if echo "$VERSION" | grep -Eq '(a|b|rc)[0-9]*$'; then PRERELEASE="--prerelease"; fi
+          # If the release was already made by hand on GitHub's page, only add the files to it
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+            exit 0
+          fi
           gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --title "Digsikah $VERSION" \
             --notes "Digsikah $VERSION for Windows: the installer (-setup.exe), the portable version (.zip) and the FLAC Detective add-on, which Digsikah downloads from Settings (Digsikah-FLAC-Detective-*.zip). Free software under the GNU GPL 3.0 or later, a modified version of Nicotine+. Source code of this version: tag $TAG (the .zip and .tar.gz below)." \
             $PRERELEASE
