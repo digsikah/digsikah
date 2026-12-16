@@ -357,6 +357,7 @@ class DiscoverPage:
         self.people_empty = self._create_empty_state("sd-users-symbolic", "", "")
         self.people_list.set_placeholder(self.people_empty)
         scrolled = Gtk.ScrolledWindow(child=self.people_list, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.people_scrolled = scrolled
         left.append(scrolled)
         body.append(left)
 
@@ -636,6 +637,31 @@ class DiscoverPage:
 
         if self.selected_username is None and first_row is not None:
             self.people_list.select_row(first_row)
+
+        # Recorregut 16-12 (6): the one open on the right is always in sight in the list, also when the list was
+        # sorted again while you were away (someone who downloads from you can end up far down)
+        GLib.idle_add(self._scroll_to_selected)
+
+    def _scroll_to_selected(self):
+
+        row = self.people_list.get_selected_row()
+
+        if row is None or not self.people_scrolled.get_mapped():
+            return False
+
+        found, bounds = row.compute_bounds(self.people_list)
+
+        if not found:
+            return False
+
+        adjustment = self.people_scrolled.get_vadjustment()
+        top = bounds.get_y()
+        bottom = top + bounds.get_height()
+
+        if top < adjustment.get_value() or bottom > adjustment.get_value() + adjustment.get_page_size():
+            adjustment.set_value(max(top - bounds.get_height(), 0))
+
+        return False
 
     def on_server_login(self, msg):
 
@@ -922,7 +948,9 @@ class DiscoverPage:
                 reason = _("You both have %s") % ", ".join(comparison["common_artists"][:4])
 
             elif matches:
-                badge.set_text(ngettext("%s of your artists", "%s of your artists", len(matches))
+                # Recorregut 16-12 (5): the same words as above («14 artists in common»), not a second way
+                # of saying it: the artists of yours that they share are artists you have in common
+                badge.set_text(ngettext("%s artist in common", "%s artists in common", len(matches))
                                % humanize(len(matches)))
                 # «Parov Stelar» as on the chips, not «parov stelar» (PC review T7)
                 reason = _("Shares %s") % ", ".join(

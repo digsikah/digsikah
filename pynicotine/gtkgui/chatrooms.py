@@ -1376,11 +1376,14 @@ class ChatRoom:
             elif column_id == "files":
                 # «0» in red: someone who shares nothing (W-Xat)
                 column.set_cell_data_func(column.get_cells()[0], self._sd_files_cell_data)
+                # Recorregut 16-12 (2): only as wide as «999.999», so the names get the rest
+                column.set_expand(False)
 
             elif column_id == "user":
-                # As wide as the longest name, so the country code comes right after it
-                column.set_expand(False)
-                column.set_sizing(Gtk.TreeViewColumnSizing.AUTOSIZE)
+                # Recorregut 16-12 (2): the name takes all the room left and a long one ends in «…», as in every
+                # other list, instead of being cut short while the number of files had room to spare
+                column.set_expand(True)
+                column.get_cells()[0].set_property("ellipsize", Pango.EllipsizeMode.END)
 
             elif column_id == "country_code":
                 # Grey, like the secondary texts (W-Xat: «vinil_bcn ◉ ES»). Light-mode review (D-570): a fixed

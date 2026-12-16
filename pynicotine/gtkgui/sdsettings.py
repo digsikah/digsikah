@@ -116,7 +116,7 @@ OPTION_ICONS = {
     'Shared folders': "sd-fl-folder-people-symbolic",
     'Minimum files to download from you': "sd-fl-document-multiple-symbolic",
     'Grace period to get started': "sd-fl-hourglass-half-symbolic",
-    'Automatically accept people in your groups': "sd-users-symbolic",
+    'Automatically accept people in your groups': "sd-fl-people-symbolic",
     'Accept people who already downloaded from you without problems': "sd-folder-arrow-up-symbolic",
     'Ignore repeated requests from the same user for 24 h': "sd-fl-gavel-symbolic",
     'Rescan shares every day': "sd-fl-folder-sync-symbolic",
@@ -910,6 +910,10 @@ class SouldiggerSettings:
                 apply=self.on_populate_search_history),
             Row("button", _("Clear the search history"), "", button=_("Delete"), callback=self.on_clear_history),
             group(_("Results")),
+            # D-766: the chip of the results starts as this says
+            Row("switch", _("Start with “Only music” on"),
+                _("Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip "
+                  "shows them"), "searches", "sd_music_only"),
             # D-061
             Row("switch", _("Mark what you already have"),
                 _("In the results, “you have it” on files you already share or downloaded, and “↑ better quality” "
@@ -967,8 +971,8 @@ class SouldiggerSettings:
                   "instead of one long line"), "souldigger", "split_lines"),
             # D-219, D-315: only here, off by default
             Row("switch", _("Read all public rooms at once"),
-                _("Adds “All public rooms” to your rooms: the messages of every room, as they're written. You can "
-                  "only read them"), get=_get_public_feed, set=_set_public_feed)
+                _("Adds “All public rooms” to your rooms: the messages of every room as they're written. You can read "
+                  "them, but not reply from there"), get=_get_public_feed, set=_set_public_feed)
         ]
 
         privacy = [
@@ -1196,8 +1200,8 @@ class SouldiggerSettings:
             ("downloads", _("Downloads"), "sd-config-downloads-symbolic", downloads),
             ("uploads", _("Uploads"), "sd-config-uploads-symbolic", uploads),
             ("search", _("Search"), "sd-config-search-symbolic", search),
-            # D-751: «Social», as the tab (D-748)
-            ("chat", _("Social"), "sd-config-chat-symbolic", chat),
+            # D-751: «Social», as the tab (D-748), and its icon too (recorregut 16-12, 15: it was a chat bubble)
+            ("chat", _("Social"), "sd-users-symbolic", chat),
             ("privacy", _("Privacy"), "sd-config-privacy-symbolic", privacy),
             ("connection", _("Connection"), "sd-config-connection-symbolic", connection),
             ("tools", _("Tools"), "sd-config-tools-symbolic", tools),
@@ -1218,8 +1222,7 @@ class SouldiggerSettings:
         add_css_class(title_label, "sd-settings-title")
         header.append(title_label)
 
-        num_advanced = sum(1 for row in rows[rows.index(ADVANCED) + 1:] if row.kind not in {"group", "note"}) \
-            if ADVANCED in rows else 0
+        num_advanced = self._count_cards(rows[rows.index(ADVANCED) + 1:]) if ADVANCED in rows else 0
 
         if num_advanced:
             link = Gtk.Button(label=ngettext("%s advanced option below ↓", "%s advanced options below ↓",
@@ -1323,6 +1326,29 @@ class SouldiggerSettings:
                                       hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.section_boxes[section_id] = scrolled
         return scrolled
+
+    @staticmethod
+    def _count_cards(rows):
+        """Recorregut 16-12 (16): the link counts the options you see, one per card. An option that depends
+        on the switch above is folded inside that card (U-16, D-554), so it isn't counted again"""
+
+        count = 0
+        after_card = False
+
+        for row in rows:
+            if row.kind == "group":
+                after_card = False
+                continue
+
+            if row.sensitive is not None and after_card:
+                continue
+
+            if row.kind != "note":
+                count += 1
+
+            after_card = True
+
+        return count
 
     @staticmethod
     def _align_trailing(cards):

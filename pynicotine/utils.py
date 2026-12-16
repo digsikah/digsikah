@@ -221,7 +221,9 @@ def human_duration_approx(seconds: float) -> str:
 
     hours = minutes // 60
 
-    if hours < 48:
+    # Recorregut 16-12 (10): from one day on, in days, as File Explorer, so «47 hours ago» doesn't sit next to
+    # «2 days ago» in the same list (it went up to 47 hours before)
+    if hours < 24:
         return ngettext("%(num)s hour", "%(num)s hours", hours) % {"num": hours}
 
     days = hours // 24

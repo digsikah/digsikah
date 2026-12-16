@@ -42,6 +42,7 @@ from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
+from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import TransferRejectReason
 from pynicotine.transfers import Transfer
 from pynicotine.transfers import TransferStatus
@@ -52,6 +53,48 @@ from pynicotine.utils import natural_sort_key
 from pynicotine.utils import human_speed
 from pynicotine.utils import human_duration_approx
 from pynicotine.utils import humanize
+
+
+_NO_OWN_QUALITY = set()  # files of yours without a quality (pictures…), so they're only looked up once
+
+
+def _own_file_attributes(transfer):
+    """Recorregut 16-12 (11): an upload is one of your files, so its quality comes from your shares, as the other
+    client sends it in a download («FLAC 24-bit · 44.1 kHz»). Uploads only said «FLAC»: the request has no
+    quality. Found once and kept on the transfer."""
+
+    attributes = transfer.file_attributes
+
+    if attributes is not None and (attributes.bitrate or attributes.sample_rate):
+        return attributes
+
+    if transfer.virtual_path in _NO_OWN_QUALITY or core.shares is None:
+        return attributes
+
+    _NO_OWN_QUALITY.add(transfer.virtual_path)  # taken out again below if found
+
+    try:
+        real_path = core.shares.virtual2real(transfer.virtual_path)
+
+        for destination in ("public_files", "buddy_files", "trusted_files"):
+            shared_files = core.shares.share_dbs.get(destination)
+
+            if shared_files is None or real_path not in shared_files:
+                continue
+
+            _virtual_path, _size, quality, duration = shared_files[real_path][:4]
+
+            if quality:
+                bitrate, is_vbr, sample_rate, bit_depth = quality
+                transfer.file_attributes = attributes = FileAttributes(
+                    bitrate=bitrate, length=duration, vbr=is_vbr, sample_rate=sample_rate, bit_depth=bit_depth)
+                _NO_OWN_QUALITY.discard(transfer.virtual_path)
+            break
+
+    except Exception:  # pylint: disable=broad-except
+        pass
+
+    return attributes
 
 
 def _time_ago(timestamp):
@@ -539,13 +582,17 @@ class Transfers:
             if album_transfers:
                 # The album row says the quality of its files, «24 bits» in accent too
                 first = album_transfers[0]
-                return format_quality(first.virtual_path.rpartition("\\")[2], first.file_attributes, markup=True)
+                return format_quality(first.virtual_path.rpartition("\\")[2], self._get_attributes(first),
+                                      markup=True)
 
             return escape_markup(view.get_row_value(row, "quality") or "", quote=False)
 
         # D-652 (Víctor, card 14-12): every row says its quality, also when it's the same as its album's; an
         # empty cell next to a song on its own looked like missing data (undoes 13-12, Uploads b)
-        return format_quality(transfer.virtual_path.rpartition("\\")[2], transfer.file_attributes, markup=True)
+        return format_quality(transfer.virtual_path.rpartition("\\")[2], self._get_attributes(transfer), markup=True)
+
+    def _get_attributes(self, transfer):
+        return _own_file_attributes(transfer) if self.type == "upload" else transfer.file_attributes
 
     @staticmethod
     def _get_progress_class(view, row):
@@ -1607,13 +1654,12 @@ class Transfers:
 
             self.update_parent_row(user_iter, child_transfers, username=username)
 
-    @staticmethod
-    def get_quality_text(transfer):
+    def get_quality_text(self, transfer):
 
         if not isinstance(transfer, Transfer):
             return ""
 
-        return format_quality(transfer.virtual_path.rpartition("\\")[2], transfer.file_attributes)
+        return format_quality(transfer.virtual_path.rpartition("\\")[2], self._get_attributes(transfer))
 
     @staticmethod
     def get_album_markup(username, folder_path, quality, num_files=None, single_file_path=None):

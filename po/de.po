@@ -8989,12 +8989,8 @@ msgid "Read all public rooms at once"
 msgstr "Alle öffentlichen Räume gleichzeitig lesen"
 
 #: pynicotine/gtkgui/sdsettings.py:851
-msgid ""
-"Adds “All public rooms” to your rooms: the messages of every room, as they're"
-" written. You can only read them"
-msgstr ""
-"Fügt „Alle öffentlichen Räume“ zu deinen Räumen hinzu: die Nachrichten aller "
-"Räume, während sie geschrieben werden. Sie können nur gelesen werden"
+msgid "Adds “All public rooms” to your rooms: the messages of every room as they're written. You can read them, but not reply from there"
+msgstr "Fügt „Alle öffentlichen Räume“ zu deinen Räumen hinzu: die Nachrichten aller Räume, während sie geschrieben werden. Du kannst sie lesen, aber dort nicht antworten"
 
 #: pynicotine/gtkgui/sdsettings.py:856
 msgid "What Digsikah sends"
@@ -21051,3 +21047,27 @@ msgstr "Gruppe „%s“"
 #, python-format
 msgid "groups %s"
 msgstr "Gruppen %s"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "In all they lock %(num)s file: the number next to the lock in the status bar"
+msgid_plural "In all they lock %(num)s files: the number next to the lock in the status bar"
+msgstr[0] "Insgesamt sperren sie %(num)s Datei: die Zahl neben dem Schloss in der Statusleiste"
+msgstr[1] "Insgesamt sperren sie %(num)s Dateien: die Zahl neben dem Schloss in der Statusleiste"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "%(num)s on its way or finished in the last hour"
+msgid_plural "%(num)s on their way or finished in the last hour"
+msgstr[0] "%(num)s läuft oder vor weniger als einer Stunde fertig geworden"
+msgstr[1] "%(num)s laufen oder vor weniger als einer Stunde fertig geworden"
+
+#: pynicotine/gtkgui/search.py
+msgid "Only music"
+msgstr "Nur Musik"
+
+#: pynicotine/gtkgui/search.py
+msgid "Start with “Only music” on"
+msgstr "Mit „Nur Musik“ eingeschaltet beginnen"
+
+#: pynicotine/gtkgui/search.py
+msgid "Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip shows them"
+msgstr "Bilder, Videos und andere Dateien, die kein Audio sind, werden in den Ergebnissen ausgeblendet. Ein Klick auf das Etikett zeigt sie wieder"

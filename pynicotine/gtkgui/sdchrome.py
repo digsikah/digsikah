@@ -2021,6 +2021,12 @@ class SouldiggerChrome:
                 if count:
                     count_label.set_text(str(count))
                     count_label.set_visible(True)
+                    # Recorregut 16-12 (18): «Uploads 1» with every row «Finished» didn't say what it counts
+                    # (D-640: what's on its way, and what finished in the last hour)
+                    count_label.set_tooltip_text(
+                        ngettext("%(num)s on its way or finished in the last hour",
+                                 "%(num)s on their way or finished in the last hour", count)
+                        % {"num": humanize(count)})
                 else:
                     count_label.set_visible(False)
 

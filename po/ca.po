@@ -3456,7 +3456,7 @@ msgstr "Posa candau:"
 
 #: pynicotine/gtkgui/myshares.py:549 pynicotine/gtkgui/myshares.py:2254
 msgid "On request"
-msgstr "Amb permís"
+msgstr "A petició"
 
 #: pynicotine/gtkgui/myshares.py:552
 msgid "A group…"
@@ -3551,7 +3551,7 @@ msgstr "Mira l'espectrograma"
 
 #: pynicotine/gtkgui/myshares.py:999
 msgid "Lock on request"
-msgstr "Posa-hi candau amb permís"
+msgstr "Posa-hi candau a petició"
 
 #: pynicotine/gtkgui/myshares.py:1008
 msgid "Unhide"
@@ -5369,7 +5369,7 @@ msgid ""
 "download it. And “Hidden”: anyone without access doesn't even see it in "
 "searches."
 msgstr ""
-"«Amb permís»: decideixes cada petició. «Un grup»: qui és al grup ho pot "
+"«A petició»: decideixes cada petició. «Un grup»: qui és al grup ho pot "
 "baixar. I «Invisible»: qui no hi té accés ni tan sols ho veu a les cerques."
 
 #: pynicotine/gtkgui/sdhelp.py:178
@@ -8882,12 +8882,8 @@ msgid "Read all public rooms at once"
 msgstr "Llegeix totes les sales públiques alhora"
 
 #: pynicotine/gtkgui/sdsettings.py:851
-msgid ""
-"Adds “All public rooms” to your rooms: the messages of every room, as they're"
-" written. You can only read them"
-msgstr ""
-"Afegeix «Totes les sales públiques» a les teves sales: els missatges de totes"
-" les sales, a mesura que s'escriuen. Només es poden llegir"
+msgid "Adds “All public rooms” to your rooms: the messages of every room as they're written. You can read them, but not reply from there"
+msgstr "Afegeix «Totes les sales públiques» a les teves sales: els missatges de totes les sales a mesura que s'escriuen. Els pots llegir, però no respondre-hi des d'allà"
 
 #: pynicotine/gtkgui/sdsettings.py:856
 msgid "What Digsikah sends"
@@ -19068,7 +19064,7 @@ msgstr "A Carpetes compartides › Accés hi ha les peticions, tothom qui hi té
 
 #: pynicotine/gtkgui/myshares.py:2215
 msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
-msgstr "És obert a tothom. Si hi afegeixes algú, se li posa el candau «Amb permís»."
+msgstr "És obert a tothom. Si hi afegeixes algú, se li posa el candau «A petició»."
 
 #: pynicotine/gtkgui/myshares.py:2142
 msgid "Only people with access see it"
@@ -19128,7 +19124,7 @@ msgstr "«%s»: t'ho ha obert"
 
 #: pynicotine/gtkgui/sdhelp.py:200
 msgid "“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. “Hidden”: only people with access see it, not even in searches. Then, in “Who has access…”, add people or one of your groups: they download it without asking."
-msgstr "«Obert a tothom»: com sempre a Soulseek. «Amb permís»: tothom ho veu i t'ho demana. «Invisible»: només ho veu qui hi té accés, ni tan sols a les cerques. Després, a «Qui hi té accés…», hi afegeixes usuaris o un dels teus grups: ho baixen sense demanar-ho."
+msgstr "«Obert a tothom»: com sempre a Soulseek. «A petició»: tothom ho veu i t'ho demana. «Invisible»: només ho veu qui hi té accés, ni tan sols a les cerques. Després, a «Qui hi té accés…», hi afegeixes usuaris o un dels teus grups: ho baixen sense demanar-ho."
 
 #: pynicotine/gtkgui/myshares.py:2233
 msgid "Group · %(num)s user"
@@ -19662,3 +19658,27 @@ msgstr "grup «%s»"
 #, python-format
 msgid "groups %s"
 msgstr "grups %s"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "In all they lock %(num)s file: the number next to the lock in the status bar"
+msgid_plural "In all they lock %(num)s files: the number next to the lock in the status bar"
+msgstr[0] "En total tanquen %(num)s fitxer: el número del candau de la barra d'estat"
+msgstr[1] "En total tanquen %(num)s fitxers: el número del candau de la barra d'estat"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "%(num)s on its way or finished in the last hour"
+msgid_plural "%(num)s on their way or finished in the last hour"
+msgstr[0] "%(num)s en curs o acabada fa menys d'una hora"
+msgstr[1] "%(num)s en curs o acabades fa menys d'una hora"
+
+#: pynicotine/gtkgui/search.py
+msgid "Only music"
+msgstr "Només música"
+
+#: pynicotine/gtkgui/search.py
+msgid "Start with “Only music” on"
+msgstr "Comença amb «Només música» encès"
+
+#: pynicotine/gtkgui/search.py
+msgid "Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip shows them"
+msgstr "Les imatges, els vídeos i els altres fitxers que no són àudio s'amaguen dels resultats. Un clic a l'etiqueta els torna a ensenyar"

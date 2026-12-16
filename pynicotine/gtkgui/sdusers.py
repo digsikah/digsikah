@@ -249,6 +249,7 @@ class UsersView:
         self.stats_received = set()  # usernames whose numbers the server has sent: a 0 is then a real 0 (D-730)
         self.is_compact = False     # window under 1008 px (D-401)
         self.number_columns = []
+        self.relationship_columns = []  # the header's first, then the rows'
 
         # D-380: no list on the left and short card on the right any more. One bar on top and the
         # list the whole width; a click opens their whole profile (D-372). No top margin: the page
@@ -635,6 +636,9 @@ class UsersView:
             column.set_visible(not self.is_compact)
             self.number_columns.append(column)
 
+        if index == 2:
+            self.relationship_columns.append(column)
+
     def _build_list_card(self):
 
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
@@ -986,6 +990,7 @@ class UsersView:
         _clear(self.list_box)
         self.rows.clear()
         self.number_columns = self.number_columns[:len(self.NARROW_HIDDEN_COLUMNS)]  # the header's
+        self.relationship_columns = self.relationship_columns[:1]
         query = self.get_query().lower()
         matches = (lambda username: query in username.lower()) if query else (lambda _username: True)
         database = _get_database()
@@ -1006,6 +1011,14 @@ class UsersView:
         for username in usernames:
             if matches(username):
                 self._add_person_row(username, database)
+
+        # Recorregut 16-12 (17): «Relationship» says your groups and the access you gave. When nobody in the list
+        # has any, the column was a row of «—»: it goes away until someone has one (no empty column, D-751)
+        has_relationship = self.view_id != "following" or any(
+            self._relationship_text(username, database)[0] != "—" for username in self.rows)
+
+        for column in self.relationship_columns:
+            column.set_visible(has_relationship)
 
         self._mark_selected_row()
         self._update_empty_state(bool(usernames), query)

@@ -8960,12 +8960,8 @@ msgid "Read all public rooms at once"
 msgstr "Irakurri gela publiko guztiak batera"
 
 #: pynicotine/gtkgui/sdsettings.py:851
-msgid ""
-"Adds “All public rooms” to your rooms: the messages of every room, as they're"
-" written. You can only read them"
-msgstr ""
-"«Gela publiko guztiak» gehitzen die zure gelei: gela guztietako mezuak, "
-"idazten diren heinean. Irakurri bakarrik egin daitezke"
+msgid "Adds “All public rooms” to your rooms: the messages of every room as they're written. You can read them, but not reply from there"
+msgstr "«Gela publiko guztiak» gehitzen die zure gelei: gela guztietako mezuak, idazten diren heinean. Irakur ditzakezu, baina ezin duzu handik erantzun"
 
 #: pynicotine/gtkgui/sdsettings.py:856
 msgid "What Digsikah sends"
@@ -18102,3 +18098,27 @@ msgstr "«%s» taldea"
 #, python-format
 msgid "groups %s"
 msgstr "taldeak: %s"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "In all they lock %(num)s file: the number next to the lock in the status bar"
+msgid_plural "In all they lock %(num)s files: the number next to the lock in the status bar"
+msgstr[0] "Guztira fitxategi %(num)s blokeatzen dute: egoera-barrako giltzarrapoaren ondoko zenbakia"
+msgstr[1] "Guztira %(num)s fitxategi blokeatzen dituzte: egoera-barrako giltzarrapoaren ondoko zenbakia"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "%(num)s on its way or finished in the last hour"
+msgid_plural "%(num)s on their way or finished in the last hour"
+msgstr[0] "%(num)s abian edo duela ordubete baino gutxiago amaitua"
+msgstr[1] "%(num)s abian edo duela ordubete baino gutxiago amaituak"
+
+#: pynicotine/gtkgui/search.py
+msgid "Only music"
+msgstr "Musika soilik"
+
+#: pynicotine/gtkgui/search.py
+msgid "Start with “Only music” on"
+msgstr "Hasi «Musika soilik» aktibatuta"
+
+#: pynicotine/gtkgui/search.py
+msgid "Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip shows them"
+msgstr "Audioa ez diren irudiak, bideoak eta beste fitxategiak emaitzetatik ezkutatzen dira. Txipean klik eginda berriro agertzen dira"

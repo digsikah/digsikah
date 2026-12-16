@@ -735,7 +735,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         text = page.text if page.mode_label is None else f"({page.mode_label}) {page.text}"
 
         if page.num_results_visible:
-            text = f"{text}  {humanize(page.num_results_visible)}"
+            # Recorregut 16-12 (12): the same figure as «2,500+ results» on the right, with its «+»
+            text = f"{text}  {page.get_count_text()}"
 
         if tab_label.get_text() != text:
             tab_label.set_text(text)
@@ -1063,8 +1064,9 @@ class Search:  # pylint: disable=too-many-public-methods
         "filterpublic": (False, False),
         "sd_hires": (False, False),
         "sd_hide_owned": (False, False),
+        "sd_music_only": (False, False),
     }
-    SOULDIGGER_FILTERS = ("sd_hires", "sd_hide_owned")
+    SOULDIGGER_FILTERS = ("sd_hires", "sd_hide_owned", "sd_music_only")
 
     def __init__(self, searches, text, token, mode, mode_label, room_name, users, show_page):
 
@@ -1295,7 +1297,9 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_chips_box = None
         self.sd_quick_chips = []
         self.sd_updating_chips = False
-        self.sd_extra_filters = {"sd_hires": False, "sd_hide_owned": False}
+        # D-766: «Only music» starts on (Settings › Search, or a click on the chip, turns it off)
+        self.sd_extra_filters = {"sd_hires": False, "sd_hide_owned": False,
+                                 "sd_music_only": bool(config.sections["searches"]["sd_music_only"])}
         self.sd_held_rows = []
         # D-593: the same album from several users in one row
         self.sd_folder_keys = {}      # user + folder: album key
@@ -1494,6 +1498,9 @@ class Search:  # pylint: disable=too-many-public-methods
         add_css_class(chips_box, "sd-filter-chips")
 
         for chip_id, label in (
+            # D-766 (Víctor, card 16-12): first, and on by default: covers, scans and videos only show
+            # if you turn it off. Downloading a whole folder still brings its covers
+            ("music_only", _("Only music")),
             ("flac", _("FLAC")),
             ("mp3_320", _("MP3 320")),
             ("free_slot", _("Free slot")),
@@ -1543,6 +1550,9 @@ class Search:  # pylint: disable=too-many-public-methods
         elif chip_id == "hide_owned":
             self.sd_extra_filters["sd_hide_owned"] = active
 
+        elif chip_id == "music_only":
+            self.sd_extra_filters["sd_music_only"] = active
+
         else:
             # FLAC, MP3 320 and FLAC 24 bits go one at a time
             for other_id in ("flac", "mp3_320", "flac_24"):
@@ -1579,7 +1589,8 @@ class Search:  # pylint: disable=too-many-public-methods
             "flac_24": file_type == "flac" and hires,
             "mp3_320": file_type == "mp3" and bitrate == ">=320",
             "free_slot": bool(self.filters.get("filterslot", (False, False))[1]),
-            "hide_owned": self.sd_extra_filters["sd_hide_owned"]
+            "hide_owned": self.sd_extra_filters["sd_hide_owned"],
+            "music_only": self.sd_extra_filters["sd_music_only"]
         }
         self.sd_updating_chips = True
 
@@ -1635,7 +1646,8 @@ class Search:  # pylint: disable=too-many-public-methods
         for filter_id, label in (
             ("filterslot", _("Free slot")),
             ("filterpublic", _("Public")),
-            ("sd_hide_owned", _("Not mine"))
+            ("sd_hide_owned", _("Not mine")),
+            ("sd_music_only", _("Only music"))
         ):
             if values.get(filter_id):
                 parts.append(label)
@@ -2045,6 +2057,9 @@ class Search:  # pylint: disable=too-many-public-methods
                 sfilter = search.active_filters.serialize()
 
         if not sfilter:
+            if self.sd_extra_filters["sd_music_only"]:
+                # D-766: «Only music» works from the first result, with no saved filters too
+                self.on_refilter()
             return
 
         num_filters = len(sfilter)
@@ -2060,6 +2075,10 @@ class Search:  # pylint: disable=too-many-public-methods
 
             elif filter_id in self.filter_comboboxes:
                 stored_filters[filter_id] = (None, str(sfilter[i]))
+
+        # D-766: the saved filters don't keep «Only music»: it stays as the setting says
+        is_music_only = bool(config.sections["searches"]["sd_music_only"])
+        stored_filters["sd_music_only"] = (is_music_only, is_music_only)
 
         self.set_filters(stored_filters)
 
@@ -3127,6 +3146,10 @@ class Search:  # pylint: disable=too-many-public-methods
         if filter_id == "sd_hires":
             return file_data.attributes is not None and (file_data.attributes.bit_depth or 0) >= 24
 
+        if filter_id == "sd_music_only":
+            _name, dot, extension = file_data.path.rpartition(".")
+            return bool(dot) and extension.lower() in FileTypes.AUDIO
+
         return self.get_owned_state(file_data, size) != OWNED
 
     @staticmethod
@@ -3443,6 +3466,13 @@ class Search:  # pylint: disable=too-many-public-methods
 
         for iterator in self.tree_view.get_selected_rows():
             self.select_result(iterator)
+
+    def get_count_text(self):
+        """«2,500+»: the results you see, with «+» if there are more (filtered out, or past the maximum)."""
+
+        max_limit = config.sections["searches"]["max_displayed_results"]
+        is_more = self.num_results_found >= max_limit or self.num_results_found > self.num_results_visible
+        return humanize(self.num_results_visible) + ("+" if is_more else "")
 
     def update_result_counter(self):
 
@@ -4051,6 +4081,7 @@ class Search:  # pylint: disable=too-many-public-methods
             "filterpublic": (filter_public, filter_public),
             "sd_hires": (self.sd_extra_filters["sd_hires"], self.sd_extra_filters["sd_hires"]),
             "sd_hide_owned": (self.sd_extra_filters["sd_hide_owned"], self.sd_extra_filters["sd_hide_owned"]),
+            "sd_music_only": (self.sd_extra_filters["sd_music_only"], self.sd_extra_filters["sd_music_only"]),
         }
 
         if self.filters == filters:

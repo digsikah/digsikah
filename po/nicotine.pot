@@ -8391,8 +8391,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:851
 msgid ""
-"Adds “All public rooms” to your rooms: the messages of every room, as "
-"they're written. You can only read them"
+"Adds “All public rooms” to your rooms: the messages of every room as they're "
+"written. You can read them, but not reply from there"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:856

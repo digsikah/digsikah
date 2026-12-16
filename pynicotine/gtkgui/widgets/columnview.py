@@ -545,6 +545,7 @@ class ColumnTreeView:
             factory.connect("unbind", self.on_unbind_cell)
 
             column = Gtk.ColumnViewColumn(title="" if column_data.get("hide_header") else title, factory=factory)
+            column.set_id(column_id)
             properties = column_config.get(column_id, {}) if isinstance(column_config, dict) else {}
             width = column_data.get("width")
 
@@ -556,8 +557,8 @@ class ColumnTreeView:
 
             if isinstance(width, int) and width > 0 and title and not column_data.get("hide_header"):
                 # D-396: never narrower than its title, in any language («Geschwindigkeit», «Avanzamento»):
-                # the text, the header's padding and room for the sort arrow
-                width = max(width, self._get_title_min_width(title))
+                # the text, the header's padding and room for the sort arrow; Size, never narrower than a figure
+                width = max(width, self._get_column_min_width(column))
 
             self._default_widths[column_id] = width
 
@@ -574,7 +575,9 @@ class ColumnTreeView:
                     width = saved_width
 
                     if title and not column_data.get("hide_header"):
-                        width = max(width, self._get_title_min_width(title))
+                        # Recorregut 16-12 (1): a narrow Size saved by an earlier version cut every size
+                        # («57,8 …») in Uploads. The same limit as when you drag its line (D-712)
+                        width = max(width, self._get_column_min_width(column))
 
             if isinstance(width, int) and width > 0:
                 column.set_fixed_width(width)

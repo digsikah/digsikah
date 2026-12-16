@@ -9025,12 +9025,8 @@ msgid "Read all public rooms at once"
 msgstr "Lire tous les salons publics à la fois"
 
 #: pynicotine/gtkgui/sdsettings.py:851
-msgid ""
-"Adds “All public rooms” to your rooms: the messages of every room, as they're"
-" written. You can only read them"
-msgstr ""
-"Ajoute « Tous les salons publics » à vos salons : les messages de tous les "
-"salons, au fur et à mesure. Ils sont en lecture seule"
+msgid "Adds “All public rooms” to your rooms: the messages of every room as they're written. You can read them, but not reply from there"
+msgstr "Ajoute « Tous les salons publics » à vos salons : les messages de tous les salons, au fur et à mesure. Vous pouvez les lire, mais pas y répondre depuis là"
 
 #: pynicotine/gtkgui/sdsettings.py:856
 msgid "What Digsikah sends"
@@ -20630,3 +20626,27 @@ msgstr "groupe « %s »"
 #, python-format
 msgid "groups %s"
 msgstr "groupes %s"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "In all they lock %(num)s file: the number next to the lock in the status bar"
+msgid_plural "In all they lock %(num)s files: the number next to the lock in the status bar"
+msgstr[0] "Au total, ils verrouillent %(num)s fichier : le nombre à côté du cadenas dans la barre d'état"
+msgstr[1] "Au total, ils verrouillent %(num)s fichiers : le nombre à côté du cadenas dans la barre d'état"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "%(num)s on its way or finished in the last hour"
+msgid_plural "%(num)s on their way or finished in the last hour"
+msgstr[0] "%(num)s en cours ou terminé il y a moins d'une heure"
+msgstr[1] "%(num)s en cours ou terminés il y a moins d'une heure"
+
+#: pynicotine/gtkgui/search.py
+msgid "Only music"
+msgstr "Musique uniquement"
+
+#: pynicotine/gtkgui/search.py
+msgid "Start with “Only music” on"
+msgstr "Commencer avec « Musique uniquement » activé"
+
+#: pynicotine/gtkgui/search.py
+msgid "Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip shows them"
+msgstr "Les images, les vidéos et les autres fichiers qui ne sont pas de l'audio sont masqués dans les résultats. Un clic sur l'étiquette les affiche"

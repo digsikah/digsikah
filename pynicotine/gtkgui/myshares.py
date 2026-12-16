@@ -2614,13 +2614,16 @@ class MyShares:
 
             overview.append(tiles)
 
-            # The number of the status bar (files), next to the number of things you locked (D-734)
+            # The number of the status bar (files), next to the number of things you locked (D-734). Recorregut
+            # 16-12 (9): «11 locks» and «24 files» read as two numbers that don't add up; it says how they go
+            # together, and that the 24 is the one next to the lock at the bottom
             num_files = len(core.shares.share_dbs.get("buddy_files", {})) if core.shares else 0
 
             if num_files:
                 overview.append(_label(
-                    ngettext("%(num)s file in all can't be downloaded without permission",
-                             "%(num)s files in all can't be downloaded without permission", num_files)
+                    ngettext("In all they lock %(num)s file: the number next to the lock in the status bar",
+                             "In all they lock %(num)s files: the number next to the lock in the status bar",
+                             num_files)
                     % {"num": humanize(num_files)}, css_classes=("sd-t2",), wrap=True))
 
         if self.num_pending_requests:

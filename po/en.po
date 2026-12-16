@@ -8281,9 +8281,7 @@ msgid "Read all public rooms at once"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:685
-msgid ""
-"Adds “All public rooms” to your rooms: the messages of every room, as "
-"they're written. You can only read them"
+msgid "Adds “All public rooms” to your rooms: the messages of every room as they're written. You can read them, but not reply from there"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:690
@@ -15615,4 +15613,28 @@ msgstr "group “%s”"
 #: pynicotine/gtkgui/transfers.py
 #, python-format
 msgid "groups %s"
+msgstr ""
+
+#: pynicotine/gtkgui/myshares.py
+msgid "In all they lock %(num)s file: the number next to the lock in the status bar"
+msgid_plural "In all they lock %(num)s files: the number next to the lock in the status bar"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "%(num)s on its way or finished in the last hour"
+msgid_plural "%(num)s on their way or finished in the last hour"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/search.py
+msgid "Only music"
+msgstr ""
+
+#: pynicotine/gtkgui/search.py
+msgid "Start with “Only music” on"
+msgstr ""
+
+#: pynicotine/gtkgui/search.py
+msgid "Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip shows them"
 msgstr ""
