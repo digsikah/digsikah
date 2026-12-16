@@ -841,7 +841,7 @@ class PersonProfileView:
 
         note_entry = Gtk.Entry(text=(person["private_note"] if person is not None else None) or "",
                                placeholder_text=_("Your note (private)"), sensitive=database is not None,
-                               hexpand=quiet)
+                               hexpand=False, width_chars=22 if quiet else -1)
         add_css_class(note_entry, "sd-note-entry")
         note_entry.connect("activate", users_view.on_note_changed, username)
         focus_controller = Gtk.EventControllerFocus()
