@@ -303,8 +303,8 @@ class ProfileForm:
         else:
             from pynicotine.core import core  # pylint: disable=import-outside-toplevel
             username = core.users.login_username or config.sections["server"]["login"] or "?"
-            picture = Gtk.Label(label=username[:1].upper(), hexpand=True)
-            add_css_class(picture, "sd-profile-picture-empty")
+            from pynicotine.gtkgui.sdprofile import no_picture  # pylint: disable=import-outside-toplevel
+            picture, _inner = no_picture(username, small=True)  # D-713: as in the preview beside it
 
         frame.append(picture)
         self.picture_box.append(frame)

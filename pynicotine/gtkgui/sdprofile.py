@@ -234,6 +234,25 @@ def numbers_grid(rows):
     return grid
 
 
+def no_picture(username, small=False):
+    """No picture (D-713): the initial in a circle, in the middle of the square, in every profile and in «Edit
+    profile». Returns the square and the column inside it, to add «Add a picture» under the initial."""
+
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+    add_css_class(box, "sd-profile-no-picture")
+    inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.CENTER,
+                    valign=Gtk.Align.CENTER, vexpand=True)
+    initial = Gtk.Label(label=username[:1].upper(), halign=Gtk.Align.CENTER)
+    add_css_class(initial, "sd-profile-initial")
+
+    if small:
+        add_css_class(initial, "sd-profile-initial-small")
+
+    inner.append(initial)
+    box.append(inner)
+    return box, inner
+
+
 def rule_row(text):
     """A rule of a profile, with a ✓ before it (D-713; it was a bar of accent colour)."""
 
@@ -1232,8 +1251,10 @@ class OwnProfileView:
             edit_button.connect("clicked", self.on_edit_profile)
             left.append(edit_button)
 
-        left.append(Gtk.Separator())
-        self._build_text_blocks(left, preview=preview)
+        separator = Gtk.Separator()
+        left.append(separator)
+        # In the preview, an empty profile shows no sections: no line with nothing under it either
+        separator.set_visible(self._build_text_blocks(left, preview=preview))
 
         if preview:
             return left
@@ -1268,14 +1289,7 @@ class OwnProfileView:
     def _build_no_picture(self, username, preview):
         """D-713: no picture yet, your initial in a circle and «Add a picture», which opens the picture editor."""
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.FILL,
-                      valign=Gtk.Align.FILL)
-        add_css_class(box, "sd-profile-no-picture")
-        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.CENTER,
-                        valign=Gtk.Align.CENTER, vexpand=True)
-        initial = Gtk.Label(label=username[:1].upper(), halign=Gtk.Align.CENTER)
-        add_css_class(initial, "sd-profile-initial")
-        inner.append(initial)
+        box, inner = no_picture(username)
 
         if not preview:
             add_button = Gtk.Button(label=_("Add a picture"), halign=Gtk.Align.CENTER)
@@ -1284,7 +1298,6 @@ class OwnProfileView:
             add_button.connect("clicked", self.on_choose_picture)
             inner.append(add_button)
 
-        box.append(inner)
         return box
 
     @staticmethod
@@ -1401,7 +1414,11 @@ class OwnProfileView:
             section.append(chips(wishes))
             sections_box.append(section)
 
+        if sections_box.get_first_child() is None:
+            return False
+
         box.append(sections_box)
+        return True
 
     def _empty_section(self, text, link_text, card_id):
         """«Say who you are and what you like. Write it»: the grey phrase and its link, on one line while it fits."""

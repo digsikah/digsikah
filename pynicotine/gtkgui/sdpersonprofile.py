@@ -386,8 +386,8 @@ class PersonProfileView:
                 pass
 
         # No picture: their initial, big, where the picture goes (the same place in every profile)
-        placeholder = Gtk.Label(label=username[:1].upper())
-        add_css_class(placeholder, "sd-profile-picture-empty")
+        from pynicotine.gtkgui.sdprofile import no_picture  # pylint: disable=import-outside-toplevel
+        placeholder, _inner = no_picture(username)  # D-713: the same as your profile
         return placeholder
 
     def _build_buttons(self, username):
