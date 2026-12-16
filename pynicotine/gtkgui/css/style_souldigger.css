@@ -2494,10 +2494,12 @@ menubutton.sd-stat-row > button,
 
 /* D-494: the account card on top of the avatar's menu, as in Windows 11 and PowerToys: not greyed out */
 button.sd-me-header { padding: 8px 12px; margin-bottom: 4px; border-radius: 4px; }
+/* D-726: 40 px, as tall as the name and «Show your profile» together (32 looked small beside them) */
 label.sd-me-header-initial {
-    min-width: 32px;
-    min-height: 32px;
-    border-radius: 16px;
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 20px;
+    font-size: var(--sd-fs-body);
     font-weight: 600;
     color: var(--sd-accent);
     background-color: var(--sd-l1);

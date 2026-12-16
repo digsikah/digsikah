@@ -1064,7 +1064,7 @@ class SouldiggerChrome:
         add_css_class(self.me_header_initial, "sd-me-header-initial")
         initial_overlay.set_child(self.me_header_initial)
         # D-713: your picture, cut round from the same square copy as your profile, over the initial
-        self.me_header_picture = self._round_picture(32)
+        self.me_header_picture = self._round_picture(40)  # D-726
         initial_overlay.add_overlay(self.me_header_picture)
         self.me_header_dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.END)
         add_css_class(self.me_header_dot, "sd-me-dot")
