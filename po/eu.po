@@ -18064,3 +18064,11 @@ msgstr "Egunean behin, konektatuta dauden bitartean, haien zerrenda begiratzen d
 #: pynicotine/gtkgui/sdchat.py
 msgid "No conversation with that name."
 msgstr "Ez dago izen hori duen elkarrizketarik."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "From their interests on Soulseek."
+msgstr "Soulseeken dituen interesetatik."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "From their interests on Soulseek. In color, the ones you have too."
+msgstr "Soulseeken dituen interesetatik. Koloretan, zuk ere badituzunak."

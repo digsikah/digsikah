@@ -314,6 +314,7 @@ class UsersView:
             ("souldigger-follow-news", self.queue_refresh),
             ("user-country", self.on_user_country),
             ("user-info-response", self.on_user_info_response),
+            ("user-interests", self.on_user_interests),
             ("user-stats", self.on_user_stats),
             ("user-status", self.on_user_status)
         ):
@@ -1301,6 +1302,14 @@ class UsersView:
             self.pictures[username] = msg.picture
 
         if username == self.selected_username:
+            self.queue_refresh()
+
+    def on_user_interests(self, msg):
+        """D-757: their «I like» list fills «Artists they share most» until you open their Folders."""
+
+        self.person_profile.on_user_interests(msg)
+
+        if msg.username == self.selected_username:
             self.queue_refresh()
 
     def show_person(self, username):

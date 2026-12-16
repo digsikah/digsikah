@@ -19624,3 +19624,11 @@ msgstr "Un cop al dia, mentre estan connectats, mirem la seva llista, d'un usuar
 #: pynicotine/gtkgui/sdchat.py
 msgid "No conversation with that name."
 msgstr "No hi ha cap conversa amb aquest nom."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "From their interests on Soulseek."
+msgstr "Dels seus interessos a Soulseek."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "From their interests on Soulseek. In color, the ones you have too."
+msgstr "Dels seus interessos a Soulseek. En color, els que també tens tu."

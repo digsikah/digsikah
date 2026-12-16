@@ -21013,3 +21013,11 @@ msgstr "Einmal am Tag, solange sie verbunden sind, sehen wir uns ihre Liste an, 
 #: pynicotine/gtkgui/sdchat.py
 msgid "No conversation with that name."
 msgstr "Kein Gespräch mit diesem Namen."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "From their interests on Soulseek."
+msgstr "Aus den Interessen auf Soulseek."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "From their interests on Soulseek. In color, the ones you have too."
+msgstr "Aus den Interessen auf Soulseek. Farbig: die du auch hast."

@@ -19947,3 +19947,11 @@ msgstr "Una vez al día, mientras están conectados, miramos su lista, de un usu
 #: pynicotine/gtkgui/sdchat.py
 msgid "No conversation with that name."
 msgstr "No hay ninguna conversación con ese nombre."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "From their interests on Soulseek."
+msgstr "De sus intereses en Soulseek."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "From their interests on Soulseek. In color, the ones you have too."
+msgstr "De sus intereses en Soulseek. En color, los que también tienes tú."

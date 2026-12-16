@@ -177,6 +177,7 @@ class PersonProfileView:
         self.users_view = users_view
         self.username = None
         self.user_info = {}  # username: (num_upload_slots, num_queued_uploads, slot_available)
+        self.interests = {}  # username: their «I like» list on Soulseek, in their order (D-757)
         self._asked_at = {}  # username: when we asked for their profile (D-423)
         self._answer_timer = None
 
@@ -431,8 +432,18 @@ class PersonProfileView:
         # don't jump down when it arrives
         waiting = self._is_waiting(username)
         known = self._server_numbers_known(username)
+        # D-757: the folders too, which the server already sends with the files
+        num_folders = watched_user.stats.num_folders if watched_user is not None else 0
+        # D-751: «1,500 files», as the tile beside a chat (it said «1500»); D-757: «120 folders» under it
+        shared_text = (ngettext("%(num)s file", "%(num)s files", num_files or 0) % {"num": humanize(num_files or 0)}
+                       if num_files or known else None if waiting else "—")
+
+        if num_files and num_folders:
+            shared_text += "\n" + ngettext("%(num)s folder", "%(num)s folders", num_folders) % {
+                "num": humanize(num_folders)}
+
         rows = [
-            (_("They share"), humanize(num_files) if num_files else "0" if known else None if waiting else "—"),
+            (_("They share"), shared_text),
             (_("Upload speed"), human_speed(speed) if speed else _("Not measured yet") if known
              else None if waiting else "—")
         ]
@@ -767,8 +778,11 @@ class PersonProfileView:
 
         box, content = _dash_box("sd-music-note-symbolic", _("Artists they share most"))
         counts = get_artist_counts(username, self.users_view)
+        # D-757: before you open their Folders, their «I like» list on Soulseek (in Digsikah it's filled with the
+        # artists they share most, D-350); their folders, once open, say it better
+        likes = [] if counts else [like for like in self.interests.get(username, []) if like.strip()][:12]
 
-        if not counts:
+        if not counts and not likes:
             content.append(_label(_("Open their Folders to see the artists they share most and the ones you have "
                                     "in common."), css_classes=("sd-t2",), wrap=True))
             return box
@@ -779,8 +793,9 @@ class PersonProfileView:
         wrap = _create_wrap_box()
         wrap.set_size_request(-1, -1)
         has_common = False
+        artists = [artist for artist, _count in counts.most_common(12)] if counts else likes
 
-        for artist, _count in counts.most_common(12):
+        for artist in artists:
             button = Gtk.Button(label=artist, tooltip_text=_("Search their folders for this artist"))
             add_css_class(button, "sd-chat-tag")
 
@@ -793,7 +808,12 @@ class PersonProfileView:
 
         content.append(wrap)
 
-        if has_common:
+        if likes:
+            note = (_("From their interests on Soulseek. In color, the ones you have too.") if has_common
+                    else _("From their interests on Soulseek."))
+            content.append(_label(note, css_classes=("sd-t2",), wrap=True))
+
+        elif has_common:
             content.append(_label(_("In color, the ones you have too."), css_classes=("sd-t2",), wrap=True))
 
         return box
@@ -1017,6 +1037,9 @@ class PersonProfileView:
 
     def on_user_info_response(self, msg):
         self.user_info[msg.username] = (msg.num_upload_slots, msg.num_queued_uploads, msg.slot_available)
+
+    def on_user_interests(self, msg):
+        self.interests[msg.username] = list(msg.likes or [])
 
     def on_back(self, *_args):
         self.users_view.hide_person_profile()
