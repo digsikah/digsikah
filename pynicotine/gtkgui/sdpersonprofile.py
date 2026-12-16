@@ -204,10 +204,12 @@ class PersonProfileView:
         toolbar.append(separator)
         self.title_label = _label(css_classes=("sd-person-title",))
         toolbar.append(self.title_label)
-        self.widget.append(Clamp(toolbar, self.CONTENT_WIDTH))
+        # D-753: inside Social it has a list on its left, so it keeps next to it (sdclamp's rule for pages with a
+        # sidebar, as Settings and Help), not centred
+        self.widget.append(Clamp(toolbar, self.CONTENT_WIDTH, start=True))
 
         self.page_box = Gtk.Box(spacing=12, hexpand=True, vexpand=True)
-        self.widget.append(Gtk.ScrolledWindow(child=Clamp(self.page_box, self.CONTENT_WIDTH),
+        self.widget.append(Gtk.ScrolledWindow(child=Clamp(self.page_box, self.CONTENT_WIDTH, start=True),
                                               hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
 
     # Showing #
@@ -269,8 +271,9 @@ class PersonProfileView:
 
         self.page_box.set_orientation(Gtk.Orientation.HORIZONTAL)
         self.page_box.set_margin_top(0)
-        # D-753: as your own profile (D-713), the row is as tall as its taller column, not the window
-        self.page_box.set_valign(Gtk.Align.START)
+        # D-753: both columns end at the foot of the page, as the list on the left of Social and every box beside
+        # it; a taller column makes the page scroll
+        self.page_box.set_valign(Gtk.Align.FILL)
 
         left = self._build_left(username, city)
         column = FixedColumn(left)
