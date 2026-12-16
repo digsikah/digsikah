@@ -235,18 +235,26 @@ def numbers_grid(rows):
     return grid
 
 
-def no_picture(username, small=False):
-    """No picture (D-713): the initial in a circle, in the middle of the square, in every profile and in «Edit
-    profile». Returns the square and the column inside it, to add «Add a picture» under the initial."""
+def no_picture(username, small=False, size=None):
+    """No picture: the initial in a circle as big as the picture's circle (D-729: the picture is round
+    everywhere; it was a circle inside a square, D-713). Returns the box and the column inside it, to add «Add a
+    picture» under the circle."""
 
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+    if size is None:
+        size = 48 if small else 96
+
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=False, vexpand=False)
     add_css_class(box, "sd-profile-no-picture")
     inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.CENTER,
                     valign=Gtk.Align.CENTER, vexpand=True)
-    initial = Gtk.Label(label=get_initial(username), halign=Gtk.Align.CENTER)
+    initial = Gtk.Label(label=get_initial(username), halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+    initial.set_size_request(size, size)
     add_css_class(initial, "sd-profile-initial")
 
-    if small:
+    if size >= 144:
+        add_css_class(initial, "sd-profile-initial-large")
+
+    elif size < 96:
         add_css_class(initial, "sd-profile-initial-small")
 
     inner.append(initial)
@@ -1190,7 +1198,7 @@ class OwnProfileView:
         left.set_size_request(320, -1)
         left.set_hexpand(False)
 
-        # D-713: square, as every profile; the round picture at the top right is cut from the same copy
+        # D-729: round, as everywhere (the editor's square frame gives the same circle)
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
 
         picture_path = config.sections["userinfo"]["pic"]
@@ -1201,10 +1209,10 @@ class OwnProfileView:
             picture.set_can_shrink(True)
             picture.set_content_fit(Gtk.ContentFit.COVER)
             add_css_class(picture, "sd-profile-picture")
+            left.append(PictureFrame(picture))
         else:
-            picture = self._build_no_picture(username, preview)
-
-        left.append(PictureFrame(picture))
+            # The circle with your initial, and «Add a picture» under it
+            left.append(self._build_no_picture(username, preview))
 
         # Name, where you are, since when and who you follow: one group, 4 px apart
         identity = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -1290,7 +1298,10 @@ class OwnProfileView:
     def _build_no_picture(self, username, preview):
         """D-713: no picture yet, your initial in a circle and «Add a picture», which opens the picture editor."""
 
-        box, inner = no_picture(username)
+        from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
+
+        box, inner = no_picture(username, size=PictureFrame.SIZE)
+        box.set_halign(Gtk.Align.START)
 
         if not preview:
             add_button = Gtk.Button(label=_("Add a picture"), halign=Gtk.Align.CENTER)

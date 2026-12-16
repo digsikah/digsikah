@@ -328,9 +328,9 @@ class PersonProfileView:
         left.set_hexpand(False)
         left.set_valign(Gtk.Align.START)
 
-        # D-406, D-713: square, the same frame as the picture editor
+        # D-729: round, as everywhere; the editor's square frame gives the same circle
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
-        left.append(PictureFrame(self._build_picture(username)))
+        left.append(PictureFrame(self._build_picture(username, size=PictureFrame.SIZE)))
 
         uses_souldigger = core.souldigger is not None and core.souldigger.uses_souldigger(username)
         left.append(self._build_name_row(username))
@@ -408,9 +408,11 @@ class PersonProfileView:
         # not «—», which says «nothing»; and the rows that come with the answer keep their place, so the buttons
         # don't jump down when it arrives
         waiting = self._is_waiting(username)
+        known = self._server_numbers_known(username)
         rows = [
-            (_("They share"), humanize(num_files) if num_files else None if waiting else "—"),
-            (_("Upload speed"), human_speed(speed) if speed else None if waiting else "—")
+            (_("They share"), humanize(num_files) if num_files else "0" if known else None if waiting else "—"),
+            (_("Upload speed"), human_speed(speed) if speed else _("Not measured yet") if known
+             else None if waiting else "—")
         ]
 
         if info is not None:
@@ -426,7 +428,7 @@ class PersonProfileView:
         # D-602: two by two, at the end of the card; a grey bar while it arrives (D-596)
         return numbers_grid([(title, _skeleton_value() if value is None else value) for title, value in rows])
 
-    def _build_picture(self, username):
+    def _build_picture(self, username, size=96):
 
         picture_bytes = self.users_view.pictures.get(username)
 
@@ -442,7 +444,7 @@ class PersonProfileView:
 
         # No picture: their initial, big, where the picture goes (the same place in every profile)
         from pynicotine.gtkgui.sdprofile import no_picture  # pylint: disable=import-outside-toplevel
-        placeholder, _inner = no_picture(username)  # D-713: the same as your profile
+        placeholder, _inner = no_picture(username, size=size)  # D-729: the circle of the picture, as your profile
         return placeholder
 
     def _build_buttons(self, username):
@@ -597,13 +599,10 @@ class PersonProfileView:
         columns.set_vexpand(False)  # the spare height stays at the end, not inside the boxes
         artists.set_vexpand(False)
 
-        if right.get_first_child() is None:
-            # Nothing of theirs to show yet: the artists go there, not alone under the columns
-            right.append(artists)
-            page.append(columns)
-        else:
-            page.append(columns)
-            page.append(artists)
+        # D-731: the artists are theirs too: always at the end of the right column, so both columns start on the
+        # same line and the box doesn't jump under the columns when they have new folders or recommended albums
+        right.append(artists)
+        page.append(columns)
 
 
     def _build_beside_buttons(self, username):
@@ -655,14 +654,25 @@ class PersonProfileView:
         info = self.user_info.get(username)
         waiting = self._is_waiting(username)
 
+        known = self._server_numbers_known(username)
+
         def value_or_wait(text):
             # D-596: a grey bar while their answer is on its way, «—» if it didn't come
             return _split_number(text) if text else ((_skeleton_value(), "") if waiting else ("—", ""))
 
+        # D-730: the server sends 0 files and speed 0 when they share nothing or nobody has downloaded from them
+        # yet: that's an answer, not «—» (nothing came). The speed in words, small, as the server hasn't measured it
+        not_measured = None
+
+        if known and not speed:
+            not_measured = _label(_("Not measured yet"), css_classes=("sd-body", "sd-t2"))
+            not_measured.set_tooltip_text(_("The server measures it when someone downloads from them."))
+
         tiles = [
-            (_("They share"), value_or_wait(ngettext("%(num)s file", "%(num)s files", num_files)
-                                            % {"num": humanize(num_files)} if num_files else None)),
-            (_("Upload speed"), value_or_wait(human_speed(speed) if speed else None))
+            (_("They share"), value_or_wait(ngettext("%(num)s file", "%(num)s files", num_files or 0)
+                                            % {"num": humanize(num_files or 0)} if num_files or known else None)),
+            (_("Upload speed"), (not_measured, "") if not_measured is not None
+             else value_or_wait(human_speed(speed) if speed else None))
         ]
 
         if info is not None:
@@ -1044,6 +1054,15 @@ class PersonProfileView:
         return card
 
     # Events #
+
+    def _server_numbers_known(self, username):
+        """The server has sent their files and speed (when you watch them, or from a room you're both in)."""
+
+        if username in getattr(self.users_view, "stats_received", ()):
+            return True
+
+        return any(username in room.users for room in core.chatrooms.joined_rooms.values()) \
+            if core.chatrooms is not None else False
 
     def _is_waiting(self, username):
         """Their profile was asked for and hasn't come yet, and it isn't late (D-423)."""

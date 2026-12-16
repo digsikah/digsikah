@@ -20,7 +20,7 @@ GLYPHS = {
     ".sd-avatar.large", ".sd-avatar.sd-avatar-card", "label.sd-profile-picture-empty",
     "box.sd-chat-profile-picture label.sd-profile-picture-empty",
     "label.sd-star-on, image.sd-star-on", "label.sd-star-off, image.sd-star-off",
-    ".sd-person-avatar", ".sd-person-avatar.sd-person-avatar-small", ".sd-person-avatar.sd-person-avatar-large"
+    "label.sd-profile-initial.sd-profile-initial-large", ".sd-person-avatar", ".sd-person-avatar.sd-person-avatar-small", ".sd-person-avatar.sd-person-avatar-large"
 }
 
 # D-540: the chat bubbles use the ramp too (they were pending when it was set)

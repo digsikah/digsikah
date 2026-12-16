@@ -304,13 +304,13 @@ class ProfileForm:
             from pynicotine.core import core  # pylint: disable=import-outside-toplevel
             username = core.users.login_username or config.sections["server"]["login"] or "?"
             from pynicotine.gtkgui.sdprofile import no_picture  # pylint: disable=import-outside-toplevel
-            picture, _inner = no_picture(username, small=True)  # D-713: as in the preview beside it
+            picture, _inner = no_picture(username, size=80)  # D-729: the whole circle, as in the preview
 
         frame.append(picture)
         self.picture_box.append(frame)
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER)
-        text_box.append(_label(_("The picture others see in your profile. It's cut square, and round at the top right."),
+        text_box.append(_label(_("The picture others see in your profile. It's shown round everywhere."),
                                css_classes=("sd-t2",), wrap=True))
         change_button = Gtk.Button(child=_icon_and_label("sd-edit-symbolic", _("Change the picture…")),
                                    halign=Gtk.Align.START)

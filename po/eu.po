@@ -17765,8 +17765,8 @@ msgid "No music files"
 msgstr "Musika-fitxategirik ez"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "The picture others see in your profile. It's cut square, and round at the top right."
-msgstr "Besteek zure profilean ikusten duten argazkia. Karratu moztuta, eta biribil goian eskuinean."
+msgid "The picture others see in your profile. It's shown round everywhere."
+msgstr "Besteek zure profilean ikusten duten argazkia. Leku guztietan biribila erakusten da."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "You follow %(num)s user"
@@ -17807,3 +17807,11 @@ msgstr[1] "%(num)s karpetatan"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "In color, the ones you have too."
 msgstr "Koloretan, zuk ere badituzunak."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Not measured yet"
+msgstr "Oraindik neurtu gabe"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "The server measures it when someone downloads from them."
+msgstr "Zerbitzariak norbaitek erabiltzaile honi zerbait deskargatzen dionean neurtzen du."

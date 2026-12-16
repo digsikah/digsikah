@@ -57,27 +57,26 @@ def _get_move_cursor(dragging=False):
     return Gdk.Cursor.new_from_name("grabbing" if dragging else "grab")
 
 class PictureFrame(Gtk.Widget):
-    """The place of the picture in a profile: always square (D-713; it was 3:2), as wide as the column, so
-    the editor's frame and the profile show exactly the same part."""
+    """The place of the picture in a profile: a circle of 160 px (D-729, it was a square as wide as the column,
+    D-713), at the start of the column as the name under it. The editor's square frame gives the same part."""
 
     __gtype_name__ = "DigsikahPictureFrame"
+    SIZE = 160
 
     def __init__(self, child):
 
-        super().__init__(hexpand=True, overflow=Gtk.Overflow.HIDDEN)
+        super().__init__(hexpand=False, halign=Gtk.Align.START, overflow=Gtk.Overflow.HIDDEN)
         self.child = child
         child.set_parent(self)
+        self.add_css_class("sd-profile-picture-frame")
 
-    def do_measure(self, orientation, _for_size):
+    def do_measure(self, _orientation, _for_size):
 
-        # The left column of both profiles is 320 px wide: 288 inside, so 288 × 288
+        # In px of the .ui scale, as the rest of the profile (install_px_scaling() doesn't reach a widget's measure)
         from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
-        if orientation == Gtk.Orientation.HORIZONTAL:
-            return 0, round(288 * get_ui_scale()), -1, -1
-
-        height = round(288 * get_ui_scale() / sdprofilepicture.RATIO)
-        return height, height, -1, -1
+        size = round(self.SIZE * get_ui_scale())
+        return size, size, -1, -1
 
     def do_size_allocate(self, width, height, _baseline):
 

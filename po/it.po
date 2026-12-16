@@ -20148,8 +20148,8 @@ msgid "No music files"
 msgstr "Nessun file musicale"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "The picture others see in your profile. It's cut square, and round at the top right."
-msgstr "La foto che gli altri vedono nel tuo profilo. Si ritaglia quadrata, e rotonda in alto a destra."
+msgid "The picture others see in your profile. It's shown round everywhere."
+msgstr "La foto che gli altri vedono nel tuo profilo. Viene mostrata rotonda ovunque."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "You follow %(num)s user"
@@ -20190,3 +20190,11 @@ msgstr[1] "in %(num)s cartelle"
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "In color, the ones you have too."
 msgstr "A colori, quelli che hai anche tu."
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "Not measured yet"
+msgstr "Non ancora misurata"
+
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "The server measures it when someone downloads from them."
+msgstr "Il server la misura quando qualcuno scarica da questo utente."

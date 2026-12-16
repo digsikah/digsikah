@@ -244,6 +244,7 @@ class UsersView:
         self._access = {}           # username: (has access, expiry or None)
         self._news_counts = {}      # username: new folders in the last 30 days (D-381)
         self._suggested = set()     # usernames in «You might want to follow» (D-549)
+        self.stats_received = set()  # usernames whose numbers the server has sent: a 0 is then a real 0 (D-730)
         self.is_compact = False     # window under 1008 px (D-401)
         self.number_columns = []
 
@@ -1267,6 +1268,8 @@ class UsersView:
             self.queue_refresh()
 
     def on_user_stats(self, msg):
+
+        self.stats_received.add(msg.username)
 
         if msg.username in self.rows or msg.username in self._suggested or msg.username == self.selected_username:
             self.queue_refresh()

@@ -2859,7 +2859,7 @@ list.sd-inbox-list image.sd-pin-icon { -gtk-icon-size: 12px; color: var(--sd-t2)
 .sd-profile-edit-group { font-weight: 600; color: var(--sd-t00); }
 .sd-profile-everyone { padding: 0 12px; }
 .sd-profile-everyone image { -gtk-icon-size: 12px; }
-.sd-profile-edit-picture { border-radius: 4px; background-color: var(--sd-ctl); box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke); }
+.sd-profile-edit-picture { border-radius: 9999px; }  /* D-729: round, as in the profile */
 .sd-profile-edit-album { min-height: 32px; }
 .sd-profile-edit-card entry.error { box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-red); }
 
@@ -2940,17 +2940,17 @@ list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; marg
 
 /* ===== D-713: your profile — sheet on the left, three boxes with a 48 px header on the right ===== */
 .sd-profile-left > separator { margin: 0; }
-.sd-profile-no-picture { border-radius: 4px; background-color: var(--sd-inset); }  /* D-722: on --sd-l1 «Add a photo» was 4:1 in light */
+/* D-729: the picture is a circle everywhere (no square around it); the square is only the editor's frame */
+.sd-profile-picture-frame { border-radius: 9999px; background-color: var(--sd-l2); }
 label.sd-profile-initial {
-    min-width: 96px;
-    min-height: 96px;
-    border-radius: 48px;
+    border-radius: 9999px;
     font-size: var(--sd-fs-title);
     font-weight: 600;
     color: var(--sd-t0);
     background-color: var(--sd-l2);
 }
-label.sd-profile-initial.sd-profile-initial-small { min-width: 48px; min-height: 48px; border-radius: 24px; font-size: var(--sd-fs-subtitle); }
+label.sd-profile-initial.sd-profile-initial-small { font-size: var(--sd-fs-subtitle); }
+label.sd-profile-initial.sd-profile-initial-large { font-size: 56px; }
 button.sd-profile-row-link { padding: 0; min-height: 0; margin: 0; background: none; box-shadow: none; font-weight: normal; }
 button.sd-profile-row-link:hover label { text-decoration: underline; }
 label.sd-accent { color: var(--sd-accent); }
@@ -3000,7 +3000,7 @@ popover.sd-wishes-flyout list.sd-wish-ideas > row { margin-top: 2px; margin-bott
 /* D-728: the profile in the card beside a private chat, as wide as their folders. The square picture of 96 px
    (radius 4, as every picture of a profile, D-713), the tiles with a number that aren't buttons the same as the
    tiles of your own profile, and the artists as chips (in colour the ones you have too) */
-box.sd-chat-profile-picture { border-radius: 4px; }  /* without a picture, the initial in its circle (D-713) */
+box.sd-chat-profile-picture { border-radius: 9999px; }  /* D-729: round, as everywhere */
 box.sd-chat-profile-picture label.sd-profile-picture-empty { font-size: 40px; }
 box.sd-dash-tile-static {
     padding: 12px 16px;
