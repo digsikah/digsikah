@@ -19454,3 +19454,7 @@ msgid "%(num)s item selected"
 msgid_plural "%(num)s items selected"
 msgstr[0] "%(num)s element seleccionat"
 msgstr[1] "%(num)s elements seleccionats"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Based on your collection"
+msgstr "Segons la teva col·lecció"

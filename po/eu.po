@@ -17894,3 +17894,7 @@ msgid "%(num)s item selected"
 msgid_plural "%(num)s items selected"
 msgstr[0] "Elementu %(num)s hautatuta"
 msgstr[1] "%(num)s elementu hautatuta"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Based on your collection"
+msgstr "Zure bildumaren arabera"
