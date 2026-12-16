@@ -825,6 +825,8 @@ class ChatSidebar:
         for (_kind, name), (row, _labels) in self._rows.items():
             self._set_row_compact(row, name)
 
+        self.private_hint.set_visible(bool(self.private_hint.get_text()) and not is_compact)
+
         # D-748: the rows on top and «Open» keep only their icon or picture; the titles go
         for row in self.nav_rows.values():
             self._set_row_compact(row, row.sd_texts.get_label())
@@ -1598,7 +1600,9 @@ class ChatSidebar:
             hint = _("No conversations yet. Write to someone with “New message”.")
 
         self.private_hint.set_text(hint)
-        self.private_hint.set_visible(bool(hint))
+        # Recorregut 16-12: in the strip of pictures (D-697) the sentence was squeezed into a column a few words
+        # wide; the strip only shows pictures, and the sentence comes back with the list
+        self.private_hint.set_visible(bool(hint) and not self.is_compact)
 
         _button, badge = self.side_buttons["private"]
         badge.set_text(str(num_unread_users))
