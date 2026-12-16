@@ -841,8 +841,31 @@ class PersonProfileView:
 
         note_entry = Gtk.Entry(text=(person["private_note"] if person is not None else None) or "",
                                placeholder_text=_("Your note (private)"), sensitive=database is not None,
-                               hexpand=False, width_chars=22 if quiet else -1)
+                               hexpand=False, width_chars=1 if quiet else -1,
+                               max_width_chars=1 if quiet else -1)
         add_css_class(note_entry, "sd-note-entry")
+
+        if quiet:
+            # D-728 (Víctor): the field hugs its text, the placeholder or the note, 8 px each side (up to 320)
+            def fit_note_width(*_args):
+                text = note_entry.get_text() or note_entry.get_placeholder_text() or ""
+                # Measured with the field's own text (12 px from the CSS, known once it's shown)
+                text_widget = note_entry.get_first_child() or note_entry
+                text_width, _height = text_widget.create_pango_layout(text).get_pixel_size()
+                note_entry.set_size_request(min(text_width + 16 + 2, 320), -1)
+
+            note_entry.connect("changed", fit_note_width)
+            # Its 12 px are known only once its style is computed, a frame or two after it's shown
+            frames = [0]
+
+            def on_tick(*_args):
+                fit_note_width()
+                frames[0] += 1
+                return frames[0] < 3
+
+            note_entry.connect("map", lambda *_args: (frames.__setitem__(0, 0), note_entry.add_tick_callback(on_tick)))
+            fit_note_width()
+
         note_entry.connect("activate", users_view.on_note_changed, username)
         focus_controller = Gtk.EventControllerFocus()
         focus_controller.connect("leave", lambda *_args: users_view.on_note_changed(note_entry, username))
