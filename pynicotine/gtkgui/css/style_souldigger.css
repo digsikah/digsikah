@@ -2938,7 +2938,7 @@ list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; marg
 
 /* ===== D-713: your profile — sheet on the left, three boxes with a 48 px header on the right ===== */
 .sd-profile-left > separator { margin: 0; }
-.sd-profile-no-picture { border-radius: 4px; background-color: var(--sd-l1); }
+.sd-profile-no-picture { border-radius: 4px; background-color: var(--sd-inset); }  /* D-722: on --sd-l1 «Add a photo» was 4:1 in light */
 label.sd-profile-initial {
     min-width: 96px;
     min-height: 96px;
@@ -2986,7 +2986,8 @@ button.sd-dash-tile label.sd-profile-tile-value, menubutton.sd-dash-tile label.s
 label.sd-dash-flags { font-family: "Twemoji Country Flags", "Segoe UI Variable Text", "Segoe UI", sans-serif; }
 popover.sd-dash-flyout > contents { padding: 16px; min-width: 280px; }
 box.sd-dash-empty { margin: 16px 0; }
-button.sd-history-refused:checked { color: var(--sd-accent); background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px var(--sd-accent); }
+button.sd-history-refused:checked { color: var(--sd-t00); background-color: var(--sd-tint);  /* D-722: accent text on the tint was 4.2:1; as a chosen segment */
+    box-shadow: inset 0 0 0 1px var(--sd-accent); }
 /* D-723: the same 4 px in the lists that pop up (dropdown menus, command palette, wish ideas): there too the
    row picked with the keyboard and the one under the mouse are two pills side by side (WinUI menu and
    combo items keep a margin around each pill as well) */
