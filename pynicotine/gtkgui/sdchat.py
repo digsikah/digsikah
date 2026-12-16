@@ -65,7 +65,6 @@ class ChatSidebar:
         self._refresh_timer_id = None
         self.person_menu = None
         self.suggestions = None        # Busy rooms, on the right while you're in none (D-356)
-        self.rooms_search = None
         self._suggestions_wanted = False
         self.suggestions_text = None
         self.suggestions_chips = None
@@ -84,7 +83,6 @@ class ChatSidebar:
         self.is_compact = False     # D-697: the list as a strip of pictures, so the user's card fits beside
         self.active_page_id = "private"
         self.rooms_directory_shown = False  # D-748: «Rooms» on the left: the directory of rooms in the middle
-        self._room_filter_text = ""
         self._open_rows = {}             # D-748: «Open», the people whose profile or folders you opened
         self.nav_rows = {}
 
@@ -1025,28 +1023,21 @@ class ChatSidebar:
         self._fill_directory()
         return False
 
-    def on_rooms_search_changed(self, entry):
-        self._room_filter_text = entry.get_text().strip().lower()
-        self._update_directory_state()
-
-    def on_rooms_search_activate(self, entry):
-
-        text = entry.get_text().strip()
-
-        if text:
-            self.rooms_directory_shown = False
-            core.chatrooms.show_room(text)
-            entry.set_text("")
-
     def _directory_filter(self, row):
-
-        return not self._room_filter_text or self._room_filter_text in row.sd_search
+        # D-755: the field at the top of Social filters the rooms too (there's no second field for them)
+        return not self._filter_text or self._filter_text in row.sd_search
 
     def _update_directory_state(self):
 
         self.directory_list.invalidate_filter()
         joined = self.window.chatrooms.pages
-        filter_text = self._room_filter_text
+        filter_text = self._filter_text
+
+        if getattr(self, "suggestions_content", None) is not None:
+            # D-755: while you look for a room by name, only the list of every room, as a search does
+            self.suggestions_content.set_visible(not filter_text)
+            # then the title takes the 16 px that the tiles' padding gave it (D-624)
+            self.rooms_all_title.set_margin_top(16 if filter_text else 0)
         num_shown = sum(1 for _num_users, room_name, _is_private in self.server_rooms
                         if not filter_text or filter_text in room_name.lower())
 
@@ -1083,7 +1074,7 @@ class ChatSidebar:
             failed = True
         elif not num_shown and filter_text:
             hint = _("There's no room with that name. Press Enter to create “%s”.") % (
-                self.rooms_search.get_text().strip() if self.rooms_search is not None else "")
+                self.search_entry.get_text().strip())
         else:
             hint = ""
 
@@ -1097,9 +1088,7 @@ class ChatSidebar:
 
         room_name, is_private = row.sd_room
         self.rooms_directory_shown = False
-
-        if self.rooms_search is not None:
-            self.rooms_search.set_text("")
+        self.search_entry.set_text("")
 
         if room_name in self.window.chatrooms.pages:
             self.window.chatrooms.set_current_page(self.window.chatrooms.pages[room_name].container)
@@ -1118,8 +1107,7 @@ class ChatSidebar:
         self.update_directory()
         self.refresh()
 
-        if self.rooms_search is not None:
-            self.rooms_search.grab_focus()
+        self.search_entry.grab_focus()  # D-755: the field at the top finds the rooms
 
     def show_room_conversation(self):
         """A room chosen on the left: its conversation instead of the directory."""
@@ -1153,14 +1141,8 @@ class ChatSidebar:
         self.rooms_header_count = Gtk.Label(xalign=0, hexpand=True, visible=True)
         add_css_class(self.rooms_header_count, "sd-t2")
         header.append(self.rooms_header_count)
-        # D-751: as the other fields inside a box: 240 × 32, centred in the 48 px header (it was 288 × 48)
-        self.rooms_search = Gtk.SearchEntry(placeholder_text=_("Search for a room"), visible=True,
-                                            valign=Gtk.Align.CENTER)
-        self.rooms_search.set_size_request(240, -1)
-        add_css_class(self.rooms_search, "sd-panel-search")
-        self.rooms_search.connect("search-changed", self.on_rooms_search_changed)
-        self.rooms_search.connect("activate", self.on_rooms_search_activate)
-        header.append(self.rooms_search)
+        # D-755 (Víctor's card «Un sol camp, el de dalt»): no field of its own; the one at the top of Social finds
+        # the rooms while this directory is open
         self.new_room_button.get_parent().remove(self.new_room_button) if self.new_room_button.get_parent() else None
         header.append(self.new_room_button)
         header_holder = shrinkable(header)
@@ -1180,6 +1162,7 @@ class ChatSidebar:
         add_css_class(all_title, "sd-body-strong")
         add_css_class(all_title, "sd-rooms-all-title")
         body.append(all_title)
+        self.rooms_all_title = all_title
         body.append(self.directory_box)
         self.suggestions.append(Gtk.ScrolledWindow(child=body, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                                    vexpand=True, visible=True))
@@ -1566,6 +1549,9 @@ class ChatSidebar:
                                                else _("No archived conversations."))
         elif users:
             hint = ""
+        elif filter_text and self.rooms_directory_shown and self.active_page_id == "chatrooms":
+            # D-755: with the rooms open, Return enters a room (the directory says so), not a conversation
+            hint = _("No conversation with that name.")
         elif filter_text:
             hint = _("No conversation with that name. Press Enter to write to “%s”.") % (
                 self.search_entry.get_text().strip())
@@ -2154,6 +2140,14 @@ class ChatSidebar:
         text = entry.get_text().strip()
 
         if not text:
+            return
+
+        if self.rooms_directory_shown and self.active_page_id == "chatrooms":
+            # D-755: with the rooms open, Return enters the room with that name (or creates it), as the field of
+            # the rooms did
+            self.rooms_directory_shown = False
+            entry.set_text("")
+            core.chatrooms.show_room(text)
             return
 
         # D-750: the field finds, «New message» writes. Return does the same wherever you are: the conversation

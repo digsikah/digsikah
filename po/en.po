@@ -15574,3 +15574,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Once a day, while they're online, we check their list, one person at a time, and show what's new in Social › Following"
 msgstr "Once a day, while they're online, we check their list, one user at a time, and show what's new in Social › Following"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No conversation with that name."
+msgstr ""

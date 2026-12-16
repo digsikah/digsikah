@@ -19943,3 +19943,7 @@ msgstr "Entra en una desde «Salas», a la izquierda, o crea una con «Nueva sal
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Once a day, while they're online, we check their list, one person at a time, and show what's new in Social › Following"
 msgstr "Una vez al día, mientras están conectados, miramos su lista, de un usuario en uno, y te mostramos las novedades en Social › Siguiendo"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No conversation with that name."
+msgstr "No hay ninguna conversación con ese nombre."
