@@ -2473,12 +2473,12 @@ class MyShares:
         outer.append(self.access_stack)
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        box.add_css_class("card")
+        box.add_css_class("sd-card")  # D-722: as the other boxes (libadwaita's «card» had 12 px corners and no border)
         self.access_stack.add_named(self.pending_box, "requests")
         self.access_stack.add_named(box, "people")
 
         groups_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        groups_card.add_css_class("card")
+        groups_card.add_css_class("sd-card")  # D-722: as the other boxes (libadwaita's «card» had 12 px corners and no border)
         groups_card.append(self.groups_list.widget)
         self.access_stack.add_named(groups_card, "groups")
         self.access_filter_buttons["people"][0].set_active(True)
@@ -2513,6 +2513,7 @@ class MyShares:
         box.append(self.access_summary_box)
         # The summary and the column titles only over a list: with nobody, the empty page alone (as the other lists)
         self.access_header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.access_header.add_css_class("sd-colhead-row")  # D-722: column titles as the other lists'
         self.access_header.append(self._access_row_box(
             _label(_("Person"), css_classes=("dim-label",)),
             _label(_("What they can access"), css_classes=("dim-label",)),
