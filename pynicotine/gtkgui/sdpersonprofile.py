@@ -560,9 +560,6 @@ class PersonProfileView:
         columns.attach(right, 1, 0, 1, 1)
 
         left.append(self._build_beside_between(username, database))
-        box, content = _dash_box("sd-lock-symbolic", _("Only for you"))
-        self._build_only_for_you(username, person, database, card=content)
-        left.append(box)
 
         wish_matches = self._build_wish_matches(folders, beside=True)
 
@@ -587,6 +584,8 @@ class PersonProfileView:
             right.append(box)
 
         artists = self._build_beside_artists(username)
+        columns.set_vexpand(False)  # the spare height stays under the quiet line at the end, not inside boxes
+        artists.set_vexpand(False)
 
         if right.get_first_child() is None:
             # Nothing of theirs to show yet: the artists go there, not alone under the columns
@@ -595,6 +594,14 @@ class PersonProfileView:
         else:
             page.append(columns)
             page.append(artists)
+
+        # D-728 (Víctor): your stars and note are only for you, a quiet grey line at the end, not a box
+        quiet_row = Gtk.Box(spacing=8, margin_top=4)
+        add_css_class(quiet_row, "sd-private-quiet")
+        lock = Gtk.Image(icon_name="sd-lock-symbolic", tooltip_text=_("Only for you"), valign=Gtk.Align.CENTER)
+        quiet_row.append(lock)
+        self._build_only_for_you(username, person, database, card=quiet_row, quiet=True)
+        page.append(quiet_row)
 
     def _build_beside_buttons(self, username):
         """Folders (the main action), Follow, the bell and ···. No «Message»: you're already talking (D-728)."""
@@ -791,7 +798,7 @@ class PersonProfileView:
 
         return card
 
-    def _build_only_for_you(self, username, person, database, card=None):
+    def _build_only_for_you(self, username, person, database, card=None, quiet=False):
 
         users_view = self.users_view
         card = card if card is not None else _card(_("Only for you"))
@@ -821,11 +828,17 @@ class PersonProfileView:
         stars_box.add_controller(leave_motion)
         users_view._paint_stars(star_buttons, stars)  # pylint: disable=protected-access
         stars_row.append(stars_box)
-        stars_row.append(_label(_("Your rating (private)"), css_classes=("sd-t2",)))
+
+        if quiet:
+            stars_box.set_tooltip_text(_("Your rating (private)"))
+        else:
+            stars_row.append(_label(_("Your rating (private)"), css_classes=("sd-t2",)))
+
         card.append(stars_row)
 
         note_entry = Gtk.Entry(text=(person["private_note"] if person is not None else None) or "",
-                               placeholder_text=_("Your note (private)"), sensitive=database is not None)
+                               placeholder_text=_("Your note (private)"), sensitive=database is not None,
+                               hexpand=quiet)
         add_css_class(note_entry, "sd-note-entry")
         note_entry.connect("activate", users_view.on_note_changed, username)
         focus_controller = Gtk.EventControllerFocus()

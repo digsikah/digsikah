@@ -3036,3 +3036,8 @@ menubutton.sd-me-button .sd-me-dot { transition: transform 167ms ease-out; }
 menubutton.sd-me-button.sd-me-open .sd-me-dot { transform: scale(1.5); }
 .sd-me-header-avatar { opacity: 0; transform: translate(8px, -8px) scale(0.6); }
 .sd-me-header-avatar.sd-shown { opacity: 1; transform: none; transition: opacity 167ms ease-out, transform 200ms cubic-bezier(0, 0, 0, 1); }
+/* D-728: your stars and note beside a chat, a quiet grey line at the end of their profile */
+box.sd-private-quiet > image { color: var(--sd-t3); -gtk-icon-size: 12px; }
+box.sd-private-quiet button.sd-rating-star { min-height: 20px; min-width: 20px; }
+box.sd-private-quiet button.sd-rating-star image { -gtk-icon-size: 12px; }
+box.sd-private-quiet entry.sd-note-entry { font-size: var(--sd-fs-list); color: var(--sd-t2); }
