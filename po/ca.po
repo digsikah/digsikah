@@ -19747,3 +19747,19 @@ msgstr "Encara no has obert la seva llista. Demanar-la és una petició a la sev
 #: pynicotine/gtkgui/sdchatperson.py
 msgid "Show their folders"
 msgstr "Mostra les seves carpetes"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Records you don't have"
+msgstr "Discos que no tens"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists you like"
+msgstr "D'artistes que t'agraden"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists you also have"
+msgstr "D'artistes que també tens"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists new to you"
+msgstr "D'artistes nous per a tu"

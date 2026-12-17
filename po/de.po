@@ -21134,3 +21134,19 @@ msgstr "Du hast die Liste noch nicht geöffnet. Sie anzufordern belastet die Ver
 #: pynicotine/gtkgui/sdchatperson.py
 msgid "Show their folders"
 msgstr "Ordner anzeigen"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Records you don't have"
+msgstr "Platten, die du nicht hast"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists you like"
+msgstr "Von Künstlern, die du magst"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists you also have"
+msgstr "Von Künstlern, die du auch hast"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists new to you"
+msgstr "Von Künstlern, die neu für dich sind"

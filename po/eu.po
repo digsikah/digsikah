@@ -18185,3 +18185,19 @@ msgstr "Oraindik ez duzu bere zerrenda ireki. Eskatzea bere konexioari eskaera b
 #: pynicotine/gtkgui/sdchatperson.py
 msgid "Show their folders"
 msgstr "Erakutsi bere karpetak"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Records you don't have"
+msgstr "Ez dituzun diskoak"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists you like"
+msgstr "Gustuko dituzun artistenak"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists you also have"
+msgstr "Zuk ere dituzun artistenak"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists new to you"
+msgstr "Zuretzat berriak diren artistenak"

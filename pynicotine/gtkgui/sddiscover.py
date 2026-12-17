@@ -126,6 +126,24 @@ def _create_wrap_box():
                            max_children_per_line=30)
 
 
+class _PersonBlock:
+    """D-776: what the profile view needs from the card it's shown in (as the card beside a chat, sdchatperson):
+    its widget, and «short» for the head of the profile alone."""
+
+    sd_short = True
+    first_moment = None
+
+    def __init__(self, page, widget):
+        self.page = page
+        self.widget = widget
+
+    def show_mode(self, _mode, path=None):
+        """A folder of theirs: at full width, in Social."""
+
+        if self.page.selected_username:
+            core.userbrowse.browse_user(self.page.selected_username, path=path)
+
+
 class DiscoverPage:
     """Your tastes on top, similar people on the left, what they have on the right."""
 
@@ -368,48 +386,47 @@ class DiscoverPage:
         body.append(left)
 
         # Right: the chosen person
+        # D-776: the head of the card beside a chat (D-771), short: their picture, name and buttons, their numbers
+        # and the artists they share most (in colour the ones you have too: that's why they're here). What they
+        # wrote, «Between you two», your stars and your note are in their whole profile, behind ⛶: here you came
+        # to pick music, and the full card left room for 4 records on a 1366×768 screen
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         add_css_class(right, "sd-card")
-        body.append(right)
+        add_css_class(right, "sd-discover-person")
+        # D-776: the card doesn't ask for its natural width, only its minimum, so the list of Social beside it
+        # keeps one width (it went from 298 to 333 px switching to «You both have it»: the box shared out the room
+        # by what each side would like)
+        body.append(Gtk.ScrolledWindow(child=right, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                       vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=False,
+                                       hexpand=True, vexpand=True))
+        self.person_card = right
 
-        header = Gtk.Box(spacing=8, margin_start=12, margin_end=12, margin_top=12)
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-        self.person_name = sdlayout.full_text_when_cut(Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END))
-        add_css_class(self.person_name, "sd-box-title")
-        self.person_reason = Gtk.Label(xalign=0, wrap=True)
-        add_css_class(self.person_reason, "sd-t2")
-        texts.append(self.person_name)
-        texts.append(self.person_reason)
-        header.append(texts)
+        from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
+        self.person_block = _PersonBlock(self, right)
+        self.person_views = PersonViews(self.window, self.person_block)
+        self.profile_holder = self.person_views.profile_holder
+        self.profile_holder.set_vexpand(False)
+        self.profile_holder.set_visible(False)
 
-        self.person_buttons = Gtk.Box(spacing=8, valign=Gtk.Align.START)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+        content.append(self.profile_holder)
 
-        for icon_name, label, callback in (
-            ("sd-person-symbolic", _("Profile"), self.on_profile),
-            ("sd-browse-symbolic", _("Folders"), self.on_browse),  # D-523: as the tab it opens
-            ("sd-person-add-symbolic", _("Follow"), self.on_follow),
-            ("sd-chat-symbolic", _("Message"), self.on_message)
-        ):
-            content = Gtk.Box(spacing=8)
-            content.append(Gtk.Image(icon_name=icon_name))
-            button_label = Gtk.Label(label=label)
-            content.append(button_label)
-            button = Gtk.Button(child=content)
-            button.sd_label = button_label
-            button.connect("clicked", callback)
-            self.person_buttons.append(button)
+        # ⛶ in the top corner, as beside a chat: the person at full width
+        open_button = Gtk.Button(icon_name="sd-full-screen-symbolic", halign=Gtk.Align.END, valign=Gtk.Align.START,
+                                 margin_top=12, margin_end=12, tooltip_text=_("Open at full width"), visible=False)
+        open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Open at full width")])
+        add_css_class(open_button, "flat")
+        add_css_class(open_button, "sd-chat-person-open")
+        open_button.connect("clicked", self.on_open_full)
+        self.open_button = open_button
 
-            if callback == self.on_follow:
-                self.follow_button = button
+        overlay = Gtk.Overlay(child=content, hexpand=True, vexpand=True)
+        overlay.add_overlay(open_button)
+        right.append(overlay)
+        right = content
 
-        header.append(self.person_buttons)
-        right.append(header)
-        # D-760: on a small screen (1366×768 at 125 %) the four buttons with their names made the window wider than
-        # the screen. When the box is as narrow as they allow, they keep only their icon, with the name as a tooltip,
-        # as the labels of a Windows CommandBar (D-401), and get it back with room
-        sdlayout.wrap_when_squeezed(header, self._on_buttons_squeezed)
-
-        tabs = self.view_tabs = Gtk.Box(margin_start=12, margin_end=12, margin_top=8, halign=Gtk.Align.START)
+        # D-776: 16 px from the card's edge and 12 under the profile, as the blocks of the profile above
+        tabs = self.view_tabs = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, halign=Gtk.Align.START)
         add_css_class(tabs, "sd-subtabs")
         add_css_class(tabs, "sd-selector-bar")
         self.view_buttons = {}
@@ -441,20 +458,6 @@ class DiscoverPage:
 
         self.view_buttons["only"][0].set_active(True)
         self._show_person(None)
-
-    def _on_buttons_squeezed(self, is_squeezed):
-
-        self._buttons_squeezed = is_squeezed
-        button = self.person_buttons.get_first_child()
-
-        while button is not None:
-            label = getattr(button, "sd_label", None)
-
-            if label is not None:
-                label.set_visible(not is_squeezed)
-                button.set_tooltip_text(label.get_text() if is_squeezed else None)
-
-            button = button.get_next_sibling()
 
     @staticmethod
     def _create_empty_state(icon_name, _title_text, _text):
@@ -635,6 +638,10 @@ class DiscoverPage:
             self.on_refresh()
 
         self._update_people_empty()
+
+        if self.selected_username is not None:
+            # D-776: the profile view is one: a chat or Social may have taken it while you were away
+            self.person_views.take_profile(self.selected_username)
 
         first_row = self.people_list.get_row_at_index(0)
 
@@ -929,8 +936,7 @@ class DiscoverPage:
         people = sorted(self.similar_users, key=lambda user: (
             -len(self.comparisons.get(user[0], {}).get("common_artists", ())), -user[1]))
 
-        # D-550: without tastes, the list only has who downloads from you: the title says so, and the same
-        # accent badge on every row says nothing
+        # D-550: without tastes, the list only has who downloads from you: the title says so
         only_downloaders = bool(people) and all(
             username in self.downloaders and not self.artist_matches.get(username)
             and not self.comparisons.get(username, {}).get("common_artists")
@@ -952,29 +958,19 @@ class DiscoverPage:
             if username in core.users.souldigger_users:
                 top.append(Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah")))
 
-            top.append(Gtk.Box(hexpand=True))
             comparison = self.comparisons.get(username)
-            badge = Gtk.Label()
-            add_css_class(badge, "accent")
-
+            # D-776 (coherence 23): no coloured badge on the row. «14 artists in common» came only for the people
+            # whose list you'd opened (the one you picked), and the other rows said nothing; the grey line under
+            # the name says why each one is here, as the last message under a conversation
             matches = self.artist_matches.get(username)
             item_likes = self._item_likes.get(username)
             num_downloads = self.downloaders.get(username, 0)
             names = config.sections["souldigger"]["likes_names"]
 
             if comparison is not None and comparison["common_artists"]:
-                # PC test of b858993: «21 in common» next to the «In common 17» tab (records) read as the same
-                # thing with two numbers; the badge counts artists, so it says so
-                num_common = len(comparison["common_artists"])
-                badge.set_text(ngettext("%s artist in common", "%s artists in common", num_common)
-                               % humanize(num_common))
                 reason = _("You both have %s") % ", ".join(comparison["common_artists"][:4])
 
             elif matches:
-                # Recorregut dd554e3 (5): no number until we have their list. The search only finds your likes
-                # they share («1 artist in common»), and on opening them the comparison of both lists found 14:
-                # the same badge changed number with a click. The line under the name says what we know
-                badge.set_text("")
                 # «Parov Stelar» as on the chips, not «parov stelar» (PC review T7)
                 reason = _("Shares %s") % ", ".join(
                     names.get(like) or _capitalize(like) for like in list(matches)[:4])
@@ -982,19 +978,14 @@ class DiscoverPage:
             elif item_likes:
                 # D-690: Soulseek said which of your likes they share: say it, not just «By “Likes”»
                 liked = [names.get(item) or _capitalize(item) for item in item_likes]
-                badge.set_text(_("Likes %s") % liked[0])
                 reason = _("Also likes: %s") % ", ".join(liked[:4])
 
             elif num_downloads:
-                badge.set_text(_("Downloads from you"))
                 reason = ngettext("Has downloaded %s file from you", "Has downloaded %s files from you",
                                   num_downloads) % humanize(num_downloads)
             else:
-                badge.set_text(_("By “Likes”"))
                 reason = _("Likes some of the same things as you")
 
-            badge.set_visible(not only_downloaders and bool(badge.get_text()))
-            top.append(badge)
             box.append(top)
             reason_label = Gtk.Label(label=reason, xalign=0, ellipsize=Pango.EllipsizeMode.END)
             add_css_class(reason_label, "sd-t2")
@@ -1040,24 +1031,19 @@ class DiscoverPage:
 
         self.selected_username = username
         has_person = username is not None
-        self.person_buttons.set_visible(has_person)
+        self.open_button.set_visible(has_person)
+        self.profile_holder.set_visible(has_person)
 
-        # «Only X Has It | In Common» only once there is something to compare
+        # «Records you don't have | You both have it» only once there is something to compare
         self.view_tabs.set_visible(False)
 
         if not has_person:
             # The standard empty screen, nothing on top (PC review V5)
-            self.person_name.set_visible(False)
-            self.person_reason.set_visible(False)
             self._fill_folders()
             return
 
-        self.person_name.set_visible(True)
-        self.person_reason.set_visible(True)
-        self.person_name.set_text(username)
-
-        from pynicotine.gtkgui.sdusers import show_follow_state  # pylint: disable=import-outside-toplevel
-        show_follow_state(self.follow_button, username)
+        # D-776: their short profile on top, the same view as beside a chat (it asks for their profile, as there)
+        self.person_views.take_profile(username)
 
         if username not in self.libraries and username not in self.requested:
             self.requested.add(username)
@@ -1120,6 +1106,8 @@ class DiscoverPage:
         self._fill_people()
 
         if username == self.selected_username:
+            # D-776: their artists on top come from this list
+            self.person_views.take_profile(username)
             self._fill_folders()
 
     def on_shared_file_list_failed(self, username, is_offline=False, **_kwargs):
@@ -1213,7 +1201,6 @@ class DiscoverPage:
 
         if username not in self.libraries:
             # D-596: a list is coming, so the grey rows of Navega and Search, and the title says it once
-            self.person_reason.set_text("")
             self.folders_empty.sd_state.show_waiting(_("Asking for %s's list…") % username,
                                                      _("A long list can take a minute."), skeleton=True)
             return
@@ -1225,22 +1212,15 @@ class DiscoverPage:
             from pynicotine.gtkgui.sdstatus import describe_unreachable  # pylint: disable=import-outside-toplevel
 
             title, text = describe_unreachable(username, self._failed_offline.get(username, False))
-            self.person_reason.set_text("")
             self.folders_empty.sd_state.show_error(title, text, retry_callback=lambda: self._retry_person(username))
             return
 
         self.view_tabs.set_visible(True)
-        common_artists = comparison["common_artists"]
-
-        if common_artists:
-            self.person_reason.set_text(_("You both have %s.") % ", ".join(common_artists[:5]))
-        else:
-            self.person_reason.set_text(_("You don't share any artists yet: a good place to discover something new."))
 
         for view, (_button, label, count) in self.view_buttons.items():
-            # Recorregut dd554e3 (new 4): «You both have it 29» counts records; «In common 29» beside «14 artists in
-            # common» read as the same thing with two numbers
-            label.set_text(_("Only %s has it") % username if view == "only" else _("You both have it"))
+            # Recorregut dd554e3 (new 4): «You both have it 29» counts records. D-776: «Records you don't have»
+            # (it was «Only X has it»: their name is already on top, and it's what you look for here)
+            label.set_text(_("Records you don't have") if view == "only" else _("You both have it"))
             count.set_text(humanize(len(comparison[view])))
 
         items = comparison[self.view]
@@ -1265,8 +1245,9 @@ class DiscoverPage:
         # D-690: grouped by why we show them, with a header you can fold, instead of «Why:» on every row
         shown = 0
 
-        for order, group_title in ((0, _("Artists you like")), (1, _("Artists you also share")),
-                                   (2, _("New to you"))):
+        # D-776: the groups are records, so they say «by»: «Artists you also share» listed records
+        for order, group_title in ((0, _("By artists you like")), (1, _("By artists you also have")),
+                                   (2, _("By artists new to you"))):
             group = [item for item in items if item["order"] == order]
 
             if not group:
@@ -1317,8 +1298,9 @@ class DiscoverPage:
 
         album = item["album"]
 
-        if item["artist"] and _normalize(item["artist"]) not in _normalize(album):
-            # D-690: «Thelonious Monk — Brilliant Corners», when the artist is the folder above
+        if item["artist"] and not _normalize(album).startswith(_normalize(item["artist"])):
+            # D-690: «Thelonious Monk — Brilliant Corners», when the artist is the folder above. D-776: unless the
+            # name starts with them; «Aqua» inside «1997 - Aquarium» hid the artist
             album = f"{item['artist']} — {album}"
 
         return album
@@ -1332,11 +1314,10 @@ class DiscoverPage:
                          valign=Gtk.Align.START, margin_top=2)
         row.append(icon)
 
-        # D-519: the format, the size and the button right after the name, as the columns of File Explorer;
-        # what's left of a wide window stays empty at the end, not a big hole in the middle
-        # D-569: the name column is exactly FOLDER_NAME_WIDTH in every row: a longer name is cut with «…»
-        # (all of it under the pointer) instead of pushing the format, the size and the button to the right.
-        # max_width_chars=1 keeps the labels' natural width small, so the box doesn't grow with the text
+        # D-776 (replaces D-519 here): the name column takes the room that's left, so the format, the size and the
+        # button end at the card's right edge, as the tables with headers (a wide window left 600 px empty after
+        # «Download»). D-569: it's the same width in every row, so they stay lined up; a longer name is cut with
+        # «…» (all of it under the pointer). max_width_chars=1 keeps the labels' natural width small
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False)
         album = self._get_record_name(item)
         title = Gtk.Label(label=album, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
@@ -1361,7 +1342,9 @@ class DiscoverPage:
         # Recorregut dd554e3: the same width in every row, but it can shrink in a narrow window (at 1366 px the
         # window grew wider than the screen)
         from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth  # pylint: disable=import-outside-toplevel
-        row.append(ShrinkableWidth(texts, FOLDER_NAME_WIDTH, FOLDER_NAME_MIN_WIDTH))
+        name_column = ShrinkableWidth(texts, FOLDER_NAME_WIDTH, FOLDER_NAME_MIN_WIDTH)
+        name_column.set_hexpand(True)
+        row.append(name_column)
 
         first_audio = item["audio_files"][0]
         quality = sdlayout.full_text_when_cut(Gtk.Label(
@@ -1378,6 +1361,8 @@ class DiscoverPage:
             # You already have it: nothing to download
             return row
 
+        # D-776 (coherence 14): the same buttons as the record rows of Search (D-255, D-593): «Download» shows
+        # when the pointer or the focus is on the row, «Request access» always (CSS: sd-discover-folders)
         if item["locked"]:
             button = Gtk.Button(label=_("Request access"), valign=Gtk.Align.CENTER)
             with_icon(button, "sd-lock-symbolic")  # D-521
@@ -1389,6 +1374,106 @@ class DiscoverPage:
             button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
             add_css_class(button, "sd-row-download")
 
+        add_css_class(button, "sd-discover-group")
+        button.update_property([Gtk.AccessibleProperty.LABEL], [f"{title}, {number.get_text()}"])
+        # An int: «boolean or undefined» goes as a number to GTK (a bool gave a GLib warning)
+        button.update_state([Gtk.AccessibleState.EXPANDED], [int(is_open)])
+        button.connect("clicked", self.on_group_clicked, order)
+        row = Gtk.ListBoxRow(child=button, activatable=False, selectable=False)
+        add_css_class(row, "sd-discover-group-row")
+        return row
+
+    def on_group_clicked(self, _button, order):
+
+        if order in self._collapsed_groups:
+            self._collapsed_groups.remove(order)
+        else:
+            self._collapsed_groups.add(order)
+
+        self._fill_folders()
+
+    @staticmethod
+    def _get_record_name(item):
+
+        album = item["album"]
+
+        if item["artist"] and not _normalize(album).startswith(_normalize(item["artist"])):
+            # D-690: «Thelonious Monk — Brilliant Corners», when the artist is the folder above. D-776: unless the
+            # name starts with them; «Aqua» inside «1997 - Aquarium» hid the artist
+            album = f"{item['artist']} — {album}"
+
+        return album
+
+    def _create_folder_row(self, username, item):
+
+        from pynicotine.gtkgui.widgets.columnview import format_quality  # pylint: disable=import-outside-toplevel
+
+        row = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
+        icon = Gtk.Image(icon_name="sd-lock-symbolic" if item["locked"] else "sd-folder-symbolic",
+                         valign=Gtk.Align.START, margin_top=2)
+        row.append(icon)
+
+        # D-776 (replaces D-519 here): the name column takes the room that's left, so the format, the size and the
+        # button end at the card's right edge, as the tables with headers (a wide window left 600 px empty after
+        # «Download»). D-569: it's the same width in every row, so they stay lined up; a longer name is cut with
+        # «…» (all of it under the pointer). max_width_chars=1 keeps the labels' natural width small
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False)
+        album = self._get_record_name(item)
+        title = Gtk.Label(label=album, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
+                          tooltip_text=item["folder"])
+        add_css_class(title, "sd-folder-name")
+        texts.append(title)
+
+        if _normalize(album) in self._repeated_names:
+            # Where it is, in grey: «Music › 2023», cut at the start if it's long, as File Explorer's paths
+            parents = [part for part in _split(item["folder"])[:-1] if not part.startswith("@@")]
+
+            if parents:
+                place = Gtk.Label(label=" › ".join(parents[-2:]), xalign=0, max_width_chars=1,
+                                  ellipsize=Pango.EllipsizeMode.START)
+                add_css_class(place, "sd-t2")
+                texts.append(place)
+
+        if item.get("reason"):
+            # D-690: the group header says why; the reason stays under the pointer
+            title.set_tooltip_text(f"{item['folder']}\n{item['reason']}")
+
+        # Recorregut dd554e3: the same width in every row, but it can shrink in a narrow window (at 1366 px the
+        # window grew wider than the screen)
+        from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth  # pylint: disable=import-outside-toplevel
+        name_column = ShrinkableWidth(texts, FOLDER_NAME_WIDTH, FOLDER_NAME_MIN_WIDTH)
+        name_column.set_hexpand(True)
+        row.append(name_column)
+
+        first_audio = item["audio_files"][0]
+        quality = sdlayout.full_text_when_cut(Gtk.Label(
+            label=format_quality(first_audio.path, first_audio.attributes), xalign=0,
+            width_chars=22, max_width_chars=22, ellipsize=Pango.EllipsizeMode.END))
+        row.append(quality)
+
+        size = Gtk.Label(label=human_size(sum(file_data.size for file_data in item["files"])), xalign=1,
+                         width_chars=10, max_width_chars=10)
+        add_css_class(size, "sd-t2")
+        row.append(size)
+
+        if self.view == "common":
+            # You already have it: nothing to download
+            return row
+
+        # D-776 (coherence 14): the same button as their folders beside a chat when it has only its icon, a folder
+        # with an arrow down and «Download the folder» under the pointer; with a lock, «Request access» (D-521)
+        if item["locked"]:
+            button = Gtk.Button(icon_name="sd-lock-symbolic", valign=Gtk.Align.CENTER,
+                                tooltip_text=_("Request access"))
+            button.update_property([Gtk.AccessibleProperty.LABEL], [_("Request access")])
+            add_css_class(button, "sd-row-request")
+        else:
+            button = Gtk.Button(icon_name="sd-folder-arrow-down-symbolic", valign=Gtk.Align.CENTER,
+                                tooltip_text=_("Download the folder"))
+            button.update_property([Gtk.AccessibleProperty.LABEL], [_("Download the folder")])
+            add_css_class(button, "sd-row-download")
+
+        add_css_class(button, "flat")
         add_css_class(button, "sd-row-button")
         button.connect("clicked", self.on_download_folder, username, item)
         row.append(button)
@@ -1419,29 +1504,13 @@ class DiscoverPage:
         self.view = view
         self._fill_folders()
 
-    # The chosen person's buttons #
+    # The chosen person #
 
-    def on_profile(self, *_args):
+    def on_open_full(self, *_args):
+        """D-776: ⛶, the person at full width, as a row of «Opened» (as beside a chat, D-748)."""
+
         if self.selected_username:
-            core.userinfo.show_user(self.selected_username)
-
-    def on_browse(self, *_args):
-        if self.selected_username:
-            core.userbrowse.browse_user(self.selected_username)
-
-    def on_follow(self, *_args):
-
-        if not self.selected_username:
-            return
-
-        from pynicotine.gtkgui.sdusers import show_follow_state  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdusers import toggle_follow  # pylint: disable=import-outside-toplevel
-        toggle_follow(self.selected_username)
-        show_follow_state(self.follow_button, self.selected_username)
-
-    def on_message(self, *_args):
-        if self.selected_username:
-            core.privatechat.show_user(self.selected_username)
+            self.window.userbrowse.sd_open_person(self.selected_username, subpage="profile")
 
     def refresh_own_library(self):
         """Your shares changed: compare again next time."""

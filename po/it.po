@@ -20568,3 +20568,19 @@ msgstr "Non hai ancora aperto la sua lista. Chiederla è una richiesta alla sua 
 #: pynicotine/gtkgui/sdchatperson.py
 msgid "Show their folders"
 msgstr "Mostra le sue cartelle"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Records you don't have"
+msgstr "Dischi che non hai"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists you like"
+msgstr "Di artisti che ti piacciono"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists you also have"
+msgstr "Di artisti che hai anche tu"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists new to you"
+msgstr "Di artisti nuovi per te"

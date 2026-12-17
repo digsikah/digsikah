@@ -15703,3 +15703,19 @@ msgstr ""
 #: pynicotine/gtkgui/sdchatperson.py
 msgid "Show their folders"
 msgstr ""
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Records you don't have"
+msgstr ""
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists you like"
+msgstr ""
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists you also have"
+msgstr ""
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists new to you"
+msgstr ""
