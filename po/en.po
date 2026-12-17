@@ -16016,3 +16016,11 @@ msgstr ""
 #: pynicotine/gtkgui
 msgid "A short message when you download a lot from someone is always appreciated."
 msgstr ""
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Share while you're on"
+msgstr ""
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Nobody expects you to have it on all day: what matters is that you share while you download. If you close it, anyone downloading from you is left halfway, so Digsikah stays in the tray."
+msgstr ""

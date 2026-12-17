@@ -20382,3 +20382,11 @@ msgstr "Las cosas con candado se ven pero no se pueden descargar. Pide acceso co
 #: pynicotine/gtkgui
 msgid "A short message when you download a lot from someone is always appreciated."
 msgstr "Un mensaje corto cuando descargas mucho de alguien siempre se agradece."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Share while you're on"
+msgstr "Comparte mientras estés"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Nobody expects you to have it on all day: what matters is that you share while you download. If you close it, anyone downloading from you is left halfway, so Digsikah stays in the tray."
+msgstr "Nadie espera que lo tengas abierto todo el día: lo que cuenta es que compartas mientras descargas. Si lo cierras, quien te estaba descargando se queda a medias; por eso Digsikah queda en la bandeja."

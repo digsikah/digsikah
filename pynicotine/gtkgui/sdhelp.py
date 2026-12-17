@@ -197,9 +197,10 @@ def get_topics():
                 "downloading from some folders…")),
              (_("Say hello and thank you"),
               _("A short message when you download a lot from someone is always appreciated.")),
-             (_("Leave it running"),
-              _("If you close the program, anyone downloading from you is left with unfinished downloads. That's why "
-                "Digsikah stays in the tray."))
+             # r/Soulseek «Sharing question»: beginners think they must share 24/7
+             (_("Share while you're on"),
+              _("Nobody expects you to have it on all day: what matters is that you share while you download. "
+                "If you close it, anyone downloading from you is left halfway, so Digsikah stays in the tray."))
          ])]),
         ("locks", _("Locks"),
          _("With locks, you can share everything but keep your gems for whoever you choose."), [(None, [
