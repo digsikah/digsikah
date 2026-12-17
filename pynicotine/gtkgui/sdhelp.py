@@ -623,7 +623,7 @@ class HelpDialog:
                 page.append(self._support_boxes())
 
             page.append(self._footer())
-            scrolled = Gtk.ScrolledWindow(child=Clamp(page, self.CONTENT_WIDTH, start=True),
+            scrolled = Gtk.ScrolledWindow(child=Clamp(page, self.CONTENT_WIDTH),  # centred, as Settings (D-816)
                                           hscrollbar_policy=Gtk.PolicyType.NEVER)
             page.set_scrolled(scrolled)
             self.stack.add_named(scrolled, topic_id)

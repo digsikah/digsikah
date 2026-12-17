@@ -574,8 +574,8 @@ class SouldiggerSettings:
         # Results of the search: every option that matches, from all sections
         self.results_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24,
                                    margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
-        # Repàs 17-12 (D-345): next to the sidebar, as the Help; centred, it drifted away from the menu on big screens
-        results_scrolled = Gtk.ScrolledWindow(child=Clamp(self.results_box, self.CONTENT_WIDTH, start=True),
+        # Víctor, 17-12 (D-816): centred, so the switches stay near their texts; the Help is centred the same way
+        results_scrolled = Gtk.ScrolledWindow(child=Clamp(self.results_box, self.CONTENT_WIDTH),
                                               hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.stack.add_named(results_scrolled, "search-results")
 
@@ -1331,7 +1331,7 @@ class SouldiggerSettings:
             restore.connect("clicked", self.on_restore_section, rows, title)
             box.append(restore)
 
-        scrolled = Gtk.ScrolledWindow(child=Clamp(box, self.CONTENT_WIDTH, start=True),  # D-345, as the Help
+        scrolled = Gtk.ScrolledWindow(child=Clamp(box, self.CONTENT_WIDTH),  # centred, as the Help (D-816)
                                       hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.section_boxes[section_id] = scrolled
         return scrolled

@@ -7,6 +7,7 @@ from __future__ import annotations
 import gettext
 import locale
 import os
+import re
 import sys
 
 CURRENT_PATH = os.path.dirname(os.path.realpath(__file__))
@@ -196,3 +197,47 @@ def apply_translations(language=None) -> None:
 
     # Install translations for C libraries (e.g. GTK)
     bindtextdomain_c(TRANSLATION_DOMAIN, LOCALE_PATH, set_current=True)
+
+
+# Digsikah (Víctor, 17-12: «Apostrofa noms en català»): «d'anna», not «de anna»
+
+_CATALAN_VOWELS = "aàeèéiíïoòóuúü"
+
+
+def _is_catalan() -> bool:
+
+    for variable in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        value = os.environ.get(variable)
+
+        if value:
+            return value.split(":", maxsplit=1)[0].lower().startswith("ca")
+
+    return False
+
+
+def _takes_apostrophe(name: str) -> bool:
+    """As Catalan does with any word: before a vowel or a mute h («d'anna», «d'Hugo», «d'Ivan»), except a
+    semivowel i or u that opens a syllable («de Iago», «de Uaxactun», as «de iogurt» and «de hiena»)."""
+
+    word = name.lower()
+
+    if word.startswith("h"):
+        word = word[1:]
+
+    if not word or word[0] not in _CATALAN_VOWELS:
+        return False
+
+    if word[0] in "iu" and len(word) > 1 and word[1] in _CATALAN_VOWELS:
+        return False
+
+    return True
+
+
+def elide_before_name(text: str, name: str) -> str:
+    """In Catalan, «de» right before a user name becomes «d'» when the name starts with a vowel or a mute h.
+    The other languages, and names that start with a number or a sign, stay as they are."""
+
+    if not name or not _is_catalan() or not _takes_apostrophe(name):
+        return text
+
+    return re.sub(r"(?<![\w'])([Dd])e (?=" + re.escape(name) + ")", r"\1'", text)

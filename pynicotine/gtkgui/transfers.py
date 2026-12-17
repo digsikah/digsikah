@@ -53,6 +53,7 @@ from pynicotine.utils import natural_sort_key
 from pynicotine.utils import human_speed
 from pynicotine.utils import human_duration_approx
 from pynicotine.utils import humanize
+from pynicotine.i18n import elide_before_name
 
 
 _NO_OWN_QUALITY = set()  # files of yours without a quality (pictures…), so they're only looked up once
@@ -2001,7 +2002,8 @@ class Transfers:
 
         if self.sd_albums and user_folder_path:
             # Repàs de Transferències 17-12 (5): «from Profete» in Downloads as «for jooooove23» in Uploads
-            username_text = (_("for %s") if self.type == "upload" else _("from %s")) % transfer.username
+            username_text = elide_before_name(
+                (_("for %s") if self.type == "upload" else _("from %s")) % transfer.username, transfer.username)
 
             if len(child_transfers) == 1 and self.tree_view.flatten_single_child_groups:
                 # D-646: one song alone is shown as the song, with the user and its folder in grey. If it was an
@@ -2183,7 +2185,8 @@ class Transfers:
                         album_quality = self.get_quality_text(transfer)
                         album_title = self.get_album_markup(
                             # 13-12 (Uploads e): in Uploads the user is the one who downloads it from you
-                            (_("for %s") if self.type == "upload" else _("from %s")) % username,
+                            elide_before_name(
+                                (_("for %s") if self.type == "upload" else _("from %s")) % username, username),
                             # 14-12: the quality goes in its own column, not in grey after the name. The files of
                             # the same quality leave it empty (13-12, b), so the column was always empty (Víctor)
                             original_folder_path, None)

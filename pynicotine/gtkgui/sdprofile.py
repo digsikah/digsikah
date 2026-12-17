@@ -40,6 +40,7 @@ from pynicotine.utils import human_size
 from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
 from pynicotine.utils import unescape
+from pynicotine.i18n import elide_before_name
 
 DAY = 24 * 60 * 60
 PERIODS = (("7", 7 * DAY), ("30", 30 * DAY), ("365", 365 * DAY), ("all", None))
@@ -2632,7 +2633,8 @@ class OwnProfileView:
                     Gio.Action.print_detailed_name("sdstats.search", GLib.Variant("s", term)))
 
         for username in list(users)[:3]:
-            label = (_("View %s's profile") if is_up else _("View %s's folders")) % username
+            label = elide_before_name(
+                (_("View %s's profile") if is_up else _("View %s's folders")) % username, username)
             action = "sdstats.profile" if is_up else "sdstats.browse"
             menu.append(label, Gio.Action.print_detailed_name(action, GLib.Variant("s", username)))
 

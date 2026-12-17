@@ -26,6 +26,7 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
+from pynicotine.i18n import elide_before_name
 
 NEWS_DAYS = 30
 WEEK = 7 * 24 * 60 * 60
@@ -511,7 +512,7 @@ class FollowingPage(RecordRows):
 
         if not news:
             self.folders_state.show_empty(
-                _("Nothing new from %s") % username,
+                elide_before_name(_("Nothing new from %s") % username, username),
                 _("Once a day, while they're on Soulseek, we check their list and show the folders they add here."))
             return
 
