@@ -238,7 +238,10 @@ class PersonProfileView:
 
     def _set_beside_layout(self, is_beside):
 
-        self.sd_toolbar.set_visible(not is_beside)
+        # D-791 (Víctor's card): no «← Social › name» row, beside a chat or at full width. The ← of the title bar
+        # goes back, the name is on the card and Social's list shows the page open; the boxes start at the height
+        # of the list on their left (D-622)
+        self.sd_toolbar.set_visible(False)
         self.widget.set_vexpand(not is_beside)
         self.widget.set_margin_bottom(0 if is_beside else 12)
         self.page_box.set_vexpand(not is_beside)
