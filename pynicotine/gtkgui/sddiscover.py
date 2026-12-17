@@ -38,7 +38,7 @@ AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "a
 MAX_FOLDERS = 200
 LEFT_WIDTH = 360        # px at 100 %: the box of people (D-690)
 FOLDER_NAME_WIDTH = 420  # px at 100 %: the name column of their folders (D-519)
-FOLDER_NAME_MIN_WIDTH = 160  # how narrow it can get in a small window
+FOLDER_NAME_MIN_WIDTH = 140  # how narrow it can get in a small window (D-776: 160 squeezed Social's list at 1366 px)
 SEEDED_LIKES = 10
 # D-379: who downloads most from you, and who shares your artists (background searches, one at a time)
 TOP_DOWNLOADERS = 15
@@ -1371,106 +1371,6 @@ class DiscoverPage:
             button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
             add_css_class(button, "sd-row-download")
 
-        add_css_class(button, "sd-discover-group")
-        button.update_property([Gtk.AccessibleProperty.LABEL], [f"{title}, {number.get_text()}"])
-        # An int: «boolean or undefined» goes as a number to GTK (a bool gave a GLib warning)
-        button.update_state([Gtk.AccessibleState.EXPANDED], [int(is_open)])
-        button.connect("clicked", self.on_group_clicked, order)
-        row = Gtk.ListBoxRow(child=button, activatable=False, selectable=False)
-        add_css_class(row, "sd-discover-group-row")
-        return row
-
-    def on_group_clicked(self, _button, order):
-
-        if order in self._collapsed_groups:
-            self._collapsed_groups.remove(order)
-        else:
-            self._collapsed_groups.add(order)
-
-        self._fill_folders()
-
-    @staticmethod
-    def _get_record_name(item):
-
-        album = item["album"]
-
-        if item["artist"] and not _normalize(album).startswith(_normalize(item["artist"])):
-            # D-690: «Thelonious Monk — Brilliant Corners», when the artist is the folder above. D-776: unless the
-            # name starts with them; «Aqua» inside «1997 - Aquarium» hid the artist
-            album = f"{item['artist']} — {album}"
-
-        return album
-
-    def _create_folder_row(self, username, item):
-
-        from pynicotine.gtkgui.widgets.columnview import format_quality  # pylint: disable=import-outside-toplevel
-
-        row = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
-        icon = Gtk.Image(icon_name="sd-lock-symbolic" if item["locked"] else "sd-folder-symbolic",
-                         valign=Gtk.Align.START, margin_top=2)
-        row.append(icon)
-
-        # D-776 (replaces D-519 here): the name column takes the room that's left, so the format, the size and the
-        # button end at the card's right edge, as the tables with headers (a wide window left 600 px empty after
-        # «Download»). D-569: it's the same width in every row, so they stay lined up; a longer name is cut with
-        # «…» (all of it under the pointer). max_width_chars=1 keeps the labels' natural width small
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False)
-        album = self._get_record_name(item)
-        title = Gtk.Label(label=album, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
-                          tooltip_text=item["folder"])
-        add_css_class(title, "sd-folder-name")
-        texts.append(title)
-
-        if _normalize(album) in self._repeated_names:
-            # Where it is, in grey: «Music › 2023», cut at the start if it's long, as File Explorer's paths
-            parents = [part for part in _split(item["folder"])[:-1] if not part.startswith("@@")]
-
-            if parents:
-                place = Gtk.Label(label=" › ".join(parents[-2:]), xalign=0, max_width_chars=1,
-                                  ellipsize=Pango.EllipsizeMode.START)
-                add_css_class(place, "sd-t2")
-                texts.append(place)
-
-        if item.get("reason"):
-            # D-690: the group header says why; the reason stays under the pointer
-            title.set_tooltip_text(f"{item['folder']}\n{item['reason']}")
-
-        # Recorregut dd554e3: the same width in every row, but it can shrink in a narrow window (at 1366 px the
-        # window grew wider than the screen)
-        from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth  # pylint: disable=import-outside-toplevel
-        name_column = ShrinkableWidth(texts, FOLDER_NAME_WIDTH, FOLDER_NAME_MIN_WIDTH)
-        name_column.set_hexpand(True)
-        row.append(name_column)
-
-        first_audio = item["audio_files"][0]
-        quality = sdlayout.full_text_when_cut(Gtk.Label(
-            label=format_quality(first_audio.path, first_audio.attributes), xalign=0,
-            width_chars=22, max_width_chars=22, ellipsize=Pango.EllipsizeMode.END))
-        row.append(quality)
-
-        size = Gtk.Label(label=human_size(sum(file_data.size for file_data in item["files"])), xalign=1,
-                         width_chars=10, max_width_chars=10)
-        add_css_class(size, "sd-t2")
-        row.append(size)
-
-        if self.view == "common":
-            # You already have it: nothing to download
-            return row
-
-        # D-776 (coherence 14): the same button as their folders beside a chat when it has only its icon, a folder
-        # with an arrow down and «Download the folder» under the pointer; with a lock, «Request access» (D-521)
-        if item["locked"]:
-            button = Gtk.Button(icon_name="sd-lock-symbolic", valign=Gtk.Align.CENTER,
-                                tooltip_text=_("Request access"))
-            button.update_property([Gtk.AccessibleProperty.LABEL], [_("Request access")])
-            add_css_class(button, "sd-row-request")
-        else:
-            button = Gtk.Button(icon_name="sd-folder-arrow-down-symbolic", valign=Gtk.Align.CENTER,
-                                tooltip_text=_("Download the folder"))
-            button.update_property([Gtk.AccessibleProperty.LABEL], [_("Download the folder")])
-            add_css_class(button, "sd-row-download")
-
-        add_css_class(button, "flat")
         add_css_class(button, "sd-row-button")
         button.connect("clicked", self.on_download_folder, username, item)
         row.append(button)
