@@ -1313,13 +1313,16 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                                 can_target=False)
         add_css_class(search_hint, "sd-shortcut-hint")
         search_box.add_overlay(search_hint)
-        sdlayout.keep_room_for_hint(self.search_entry, search_hint)
+        # Coherència 17-12 (7): no «Ctrl+F» written inside any field (only this one, Transfers' and Browse's had it):
+        # the shortcut is in the tooltip, as every shortcut of the program (U-2) and as File Explorer's field
+        search_hint.set_visible(False)
+        self.search_entry.set_tooltip_text(sdlayout.with_shortcut(self.search_entry.get_placeholder_text() or "",
+                                                                  "Ctrl+F"))
 
         if self.sd_layout:
             # U-6: type to jump to a folder or a file, as in File Explorer
             sdlayout.add_column_view_type_ahead(self.folder_tree_view, "folder")
             sdlayout.add_column_view_type_ahead(self.file_list_view, "filename")
-        self.search_entry.connect("changed", lambda entry: search_hint.set_visible(not entry.get_text()))
 
         self.folder_tree_container.set_vexpand(True)
         self.folder_tree_container.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)

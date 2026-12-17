@@ -718,10 +718,15 @@ class SouldiggerChrome:
             text = _("Back")
 
         else:
-            self.back_button.set_visible(False)
+            # Coherència 17-12 (19): always there and greyed out with nowhere to go back to, as the ← of Windows 11
+            # Settings; it used to appear and hide, and the logo and the name beside it moved
+            self.back_button.set_tooltip_text(_("Back"))
+            self.back_button.set_sensitive(False)
+            self.back_button.set_visible(True)
             return
 
         self.back_button.set_tooltip_text(with_shortcut(text, shortcut))
+        self.back_button.set_sensitive(True)
         self.back_button.set_visible(True)
 
     def on_back_shortcut(self, *_args):
@@ -1757,6 +1762,16 @@ class SouldiggerChrome:
                     core.downloads.get_default_download_folder(), create_folder=True))
                 text_box.append(link)
 
+            if page_id == "uploads":
+                # Repàs de Transferències 17-12 (1): with uploads in the history, the list is empty because you
+                # cleared it: a link to History, where they still are (as «Open the folder» in Downloads)
+                self.uploads_history_link = link = Gtk.Button(label=_("Open History"), halign=Gtk.Align.CENTER,
+                                                              visible=False)
+                add_css_class(link, "flat")
+                add_css_class(link, "sd-link")
+                link.connect("clicked", self._on_open_upload_history)
+                text_box.append(link)
+
             buttons = self._get_empty_state_buttons(page_id)
 
             if buttons is not None:
@@ -1831,12 +1846,47 @@ class SouldiggerChrome:
                       "you'll see who, what and when here."))
                 return
 
+            num_uploaded = self._count_finished_uploads()
+            history_link = getattr(self, "uploads_history_link", None)
+
+            if history_link is not None:
+                history_link.set_visible(bool(num_uploaded))
+
+            if num_uploaded:
+                # Repàs de Transferències 17-12 (1): «Nobody has downloaded anything from you yet» wasn't true
+                # after clearing the list
+                if title_label is not None:
+                    title_label.set_text(_("No uploads in the list"))
+
+                text_label.set_text(
+                    _("What people downloaded from you is still in History. When someone downloads something "
+                      "else, you'll see it here."))
+                return
+
             if title_label is not None:
                 title_label.set_text(_("Nobody has downloaded anything from you yet"))
 
             text_label.set_text(
                 _("Your %s files are already visible on the network. When someone downloads something from you, "
                   "you'll see who, what and when here.") % humanize(num_files))
+
+    @staticmethod
+    def _count_finished_uploads():
+
+        try:
+            from pynicotine.gtkgui.sdusers import _get_database  # pylint: disable=import-outside-toplevel
+            database = _get_database()
+            return database.count_all_finished("up") if database is not None else 0
+
+        except Exception:  # pylint: disable=broad-except
+            return 0
+
+    def _on_open_upload_history(self, *_args):
+
+        users_view = getattr(self.window, "sd_users", None)
+
+        if users_view is not None:
+            users_view.show_own_profile("history")
 
     def _find_empty_state_image(self, widget):
 
@@ -1995,19 +2045,21 @@ class SouldiggerChrome:
         recent_since = time.time() - 3600
 
         def count(page):
-            num = 0
+            # Repàs de Transferències 17-12 (11): albums (folders of a person), as the status bar («42 albums»)
+            # and the rows of the list; it counted files («17»), another unit beside it
+            albums = set()
 
             for transfer in page.transfer_list:
-                if transfer.status in on_their_way:
-                    num += 1
+                is_counted = transfer.status in on_their_way
 
-                elif transfer.status == TransferStatus.FINISHED:
+                if not is_counted and transfer.status == TransferStatus.FINISHED:
                     finished_at = page._get_finished_at(transfer)  # pylint: disable=protected-access
+                    is_counted = bool(finished_at and finished_at >= recent_since)
 
-                    if finished_at and finished_at >= recent_since:
-                        num += 1
+                if is_counted:
+                    albums.add((transfer.username, transfer.virtual_path.rpartition("\\")[0]))
 
-            return num
+            return len(albums)
 
         counts = {
             "downloads": count(window.downloads),
@@ -2024,8 +2076,8 @@ class SouldiggerChrome:
                     # Recorregut 16-12 (18): «Uploads 1» with every row «Finished» didn't say what it counts
                     # (D-640: what's on its way, and what finished in the last hour)
                     count_label.set_tooltip_text(
-                        ngettext("%(num)s on its way or finished in the last hour",
-                                 "%(num)s on their way or finished in the last hour", count)
+                        ngettext("%(num)s album on its way or finished in the last hour",
+                                 "%(num)s albums on their way or finished in the last hour", count)
                         % {"num": humanize(count)})
                 else:
                     count_label.set_visible(False)

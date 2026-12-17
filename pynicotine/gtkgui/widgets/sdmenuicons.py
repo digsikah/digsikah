@@ -36,6 +36,8 @@ MENU_ICONS = {
     "Retry": "sd-retry-symbolic",
     "Search _Again": "sd-search-symbolic",
     "Find another source": "sd-search-symbolic",
+    "Why isn't it downloading?": "sd-fl-book-question-mark-symbolic",  # coherència 17-12: an explanation, as Help
+    "Show in their folders": "sd-browse-symbolic",  # as «Folders», where it takes you
 
     # Remove
     "Remove from list": "sd-remove-symbolic",
@@ -75,6 +77,9 @@ MENU_ICONS = {
     "Clear Message View": "sd-clear-symbolic",
     "Clear Activity View": "sd-clear-symbolic",
     "Clear Log View": "sd-clear-symbolic",
+    "Pin to top": "sd-fl-pin-symbolic",
+    "Unpin": "sd-fl-pin-symbolic",
+    "Archive conversation": "sd-fl-archive-symbolic",
 
     # Wishes (D-688)
     "Wish for this album…": "sd-star-symbolic",

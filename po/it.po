@@ -20568,3 +20568,47 @@ msgstr "Non hai ancora aperto la sua lista. Chiederla è una richiesta alla sua 
 #: pynicotine/gtkgui/sdchatperson.py
 msgid "Show their folders"
 msgstr "Mostra le sue cartelle"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "%s user you follow"
+msgid_plural "%s users you follow"
+msgstr[0] "%s utente che segui"
+msgstr[1] "%s utenti che segui"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "%s banned user"
+msgid_plural "%s banned users"
+msgstr[0] "%s utente bloccato"
+msgstr[1] "%s utenti bloccati"
+
+
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No messages yet"
+msgstr "Ancora nessun messaggio"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Open History"
+msgstr "Apri la Cronologia"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "No uploads in the list"
+msgstr "Nessun caricamento nell'elenco"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "What people downloaded from you is still in History. When someone downloads something else, you'll see it here."
+msgstr "Quello che ti hanno scaricato resta nella Cronologia. Quando qualcuno scaricherà altro, lo vedrai qui."
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Write to them"
+msgstr "Scrivigli"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "from %s"
+msgstr "da %s"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "%(num)s album on its way or finished in the last hour"
+msgid_plural "%(num)s albums on their way or finished in the last hour"
+msgstr[0] "%(num)s album in corso o finito meno di un'ora fa"
+msgstr[1] "%(num)s album in corso o finiti meno di un'ora fa"

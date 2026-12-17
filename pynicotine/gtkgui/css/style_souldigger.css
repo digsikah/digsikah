@@ -516,6 +516,9 @@ popover.menu modelbutton.sd-mi-fl-document-copy { background-image: -gtk-iconthe
 popover.menu modelbutton.sd-mi-fl-gift { background-image: -gtk-icontheme("sd-fl-gift-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-rename { background-image: -gtk-icontheme("sd-fl-rename-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-sign-out { background-image: -gtk-icontheme("sd-fl-sign-out-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-pin { background-image: -gtk-icontheme("sd-fl-pin-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-archive { background-image: -gtk-icontheme("sd-fl-archive-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-book-question-mark { background-image: -gtk-icontheme("sd-fl-book-question-mark-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-arrow-down { background-image: -gtk-icontheme("sd-folder-arrow-down-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-arrow-up { background-image: -gtk-icontheme("sd-folder-arrow-up-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-open { background-image: -gtk-icontheme("sd-folder-open-symbolic"); }
@@ -1545,7 +1548,7 @@ button.sd-chat-header-link:hover .sd-chat-header-name { text-decoration: underli
 button.sd-composer-button { min-width: 32px; min-height: 32px; padding: 0; color: var(--sd-t2); }
 button.sd-composer-send { color: var(--sd-accent); }
 .sd-chat-card.sd-chat-private { margin-right: 12px; }
-.sd-chat-card.sd-chat-people { min-width: 340px; margin-right: 12px; }
+.sd-chat-card.sd-chat-people { margin-right: 12px; }
 /* D-722: the card's edge is an inset shadow, so the room's people list (opaque) painted over it: in light mode the
    right and left edges were cut along the list. 1 px in from both sides, as a real border would leave it */
 .sd-chat-card.sd-chat-people scrolledwindow.user-status { margin-left: 1px; margin-right: 1px; }
@@ -1609,7 +1612,6 @@ label.sd-users-note { font-style: italic; }
 list.sd-users-list .sd-row-actions button { min-height: 28px; min-width: 28px; padding: 0; }
 list.sd-users-list > row:not(:hover):not(:focus-within) .sd-row-actions { opacity: 0; }
 /* D-381: news of the people you follow */
-.sd-users-news { padding: 8px 12px 12px 12px; }
 label.sd-users-news-title { font-weight: 600; color: var(--sd-t00); }
 flowbox.sd-users-news-list > flowboxchild { padding: 0; }
 button.sd-users-news-item { padding: 8px 12px; border-radius: 4px; }
@@ -2576,7 +2578,10 @@ button.sd-me-item { padding: 8px 12px; border-radius: 4px; font-weight: normal; 
 
 /* D-516 (Víctor, 13-12, opció A): l'inici de Cerca, més amable. Columna centrada com Configuració, targetes
    suaus, xips arrodonits amb rellotge i ✕ suau que es marca en passar-hi, Desitjos amb estrella, el truc petit i gris */
-.sd-search-home { margin-top: 32px; }
+.sd-search-home { margin-top: 16px; }  /* coherència 17-12 (18): 16 px under the box's header line */
+.sd-search-home > .sd-search-home-recent > .sd-search-home-chips { margin: 0; }
+.sd-search-home > .sd-search-home-recent > label.sd-search-home-empty { margin: 0; }
+.sd-search-home > .sd-search-home-tip { margin: 4px 0 0 0; }
 /* D-624: 4 px corners as everything inside a page (D-383) and the 16 px of air of every card (D-524): 8 + the 8 of
    the rows inside; the title row only grows when «Clear» shows, so title → text is 8 px as in the other cards */
 .sd-search-home > .sd-search-home-card {
@@ -2884,7 +2889,7 @@ list.sd-wish-ideas > row { padding: 0; }
 box.sd-wish-idea { min-height: 48px; padding: 4px 0; }
 
 /* D-633: the two cards of the side pane of Users, the same inside (16 px, as every card, D-624) */
-.sd-users-side-card.sd-users-news { padding: 16px 16px 8px 16px; }
+.sd-users-side-card .sd-users-news-content { padding: 16px 16px 8px 16px; }
 .sd-users-side-card .sd-room-directory { padding: 16px; }
 .sd-users-side-card button.sd-users-news-item { padding: 8px; margin: 0 -8px; }
 
@@ -2949,6 +2954,9 @@ window.sd-mica tooltip { --sd-card: var(--sd-fly); background-color: var(--sd-fl
    flyout of Edge; a recent search that found little has a dashed edge and a small ☆ */
 /* As the capsule of the selectors (2 px around 28 px buttons), so the row keeps their height at every scale */
 .sd-wishes-bar { padding: 2px; }
+/* Coherència 17-12 (8): a standard button (fill and border, as «New message»), 28 px inside the 2 px of the
+   selectors' capsule so the row keeps their height at every scale (D-622) */
+.sd-wishes-bar > button { min-height: 28px; padding-top: 0; padding-bottom: 0; }
 .sd-wishes-bar > button.sd-view-tab,
 .sd-wishes-bar > button.sd-view-tab:checked {
     min-height: 28px;
@@ -3120,6 +3128,7 @@ menubutton.sd-tastes-source > button,
 .sd-access-title-row { margin: 0 12px; min-height: 48px; }
 .sd-access-filters { margin: 12px 12px 8px 12px; }
 .sd-access-detail-header { margin: 0 16px; min-height: 48px; }
+box.sd-card-header { min-height: 48px; }  /* Coherència 17-12: sdlayout.card_header, the header of every box (D-625) */
 .sd-access-list-header { margin: 0 12px; min-height: 48px; }  /* D-772: the ◫ of Access where the path bar has it */
 button.sd-pane-icon-button { min-width: 32px; min-height: 32px; padding: 0; }  /* D-772: icon only in a 360 px pane */
 .sd-access-row { min-height: 32px; }

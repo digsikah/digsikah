@@ -186,6 +186,12 @@ class PopupMenu:
             menuitem.set_submenu(item[1].model)
             self.submenus.append(item[1])
 
+            if SOULDIGGER_THEME_ENABLED and isinstance(item[1], UserPopupMenu) and menuitem.get_attribute_value(
+                    "icon", None) is None and GTK_API_VERSION >= 4:
+                # Coherència 17-12 (16): «name ›», a person's submenu (D-340), has the person's icon as Profile,
+                # so the menu doesn't mix rows with an icon and rows without
+                menuitem.set_icon(Gio.ThemedIcon.new("sd-person-symbolic"))
+
             if (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20) and sys.platform == "darwin" and label == _("_Window"):
                 menuitem.set_attribute_value("gtk-macos-special", GLib.Variant.new_string("window-submenu"))
 

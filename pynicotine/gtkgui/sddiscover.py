@@ -336,24 +336,21 @@ class DiscoverPage:
         add_css_class(left, "sd-card")
         # D-550: the title says what the list really has; the long explanation is its tooltip (D-690: the ⓘ
         # beside it left no room for the button of your tastes)
-        title_row = Gtk.Box(spacing=6, margin_start=12, margin_end=12, margin_top=12, margin_bottom=8)
-        self.people_title = sdlayout.full_text_when_cut(Gtk.Label(
-            label=_("People with similar tastes"), xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
-            hexpand=True,
-            tooltip_text=_("You don't need to follow anyone: click someone to see what they have. When you pick "
-                           "someone, we ask for their list and compare it with yours, just like when you browse "
-                           "their folders.")))
-        add_css_class(self.people_title, "sd-box-title")
-        # D-745: title and, under it, the grey line of where your tastes come from, 2 px apart, as the name and the
-        # reason in the box beside it
-        title_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-        title_texts.append(self.people_title)
+        # Coherència 17-12 (2): the 48 px header of every box (D-625) with only the title and «Look again»; where your
+        # tastes come from goes under its line, as the field under the rows of Shared folders
+        header, self.people_title = sdlayout.card_header(left, _("People with similar tastes"), margin=12)
+        self.people_title.set_tooltip_text(
+            _("You don't need to follow anyone: click someone to see what they have. When you pick "
+              "someone, we ask for their list and compare it with yours, just like when you browse "
+              "their folders."))
+        sdlayout.full_text_when_cut(self.people_title)
+        self.refresh_button.set_valign(Gtk.Align.CENTER)
+        header.append(self.refresh_button)
         add_css_class(self.tastes_button, "sd-tastes-source")
-        title_texts.append(self.tastes_button)
-        title_row.append(title_texts)
-        self.refresh_button.set_valign(Gtk.Align.START)
-        title_row.append(self.refresh_button)
-        left.append(title_row)
+        self.tastes_button.set_halign(Gtk.Align.START)
+        tastes_source_row = Gtk.Box(margin_start=12, margin_end=12, margin_top=8, margin_bottom=8)
+        tastes_source_row.append(self.tastes_button)
+        left.append(tastes_source_row)
         left.append(self.tastes_area)
         left.append(Gtk.Separator())
 

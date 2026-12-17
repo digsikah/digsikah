@@ -15703,3 +15703,47 @@ msgstr ""
 #: pynicotine/gtkgui/sdchatperson.py
 msgid "Show their folders"
 msgstr ""
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "%s user you follow"
+msgid_plural "%s users you follow"
+msgstr[0] ""
+msgstr[1] ""
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "%s banned user"
+msgid_plural "%s banned users"
+msgstr[0] ""
+msgstr[1] ""
+
+
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No messages yet"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Open History"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "No uploads in the list"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "What people downloaded from you is still in History. When someone downloads something else, you'll see it here."
+msgstr ""
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Write to them"
+msgstr ""
+
+#: pynicotine/gtkgui/transfers.py
+msgid "from %s"
+msgstr ""
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "%(num)s album on its way or finished in the last hour"
+msgid_plural "%(num)s albums on their way or finished in the last hour"
+msgstr[0] ""
+msgstr[1] ""

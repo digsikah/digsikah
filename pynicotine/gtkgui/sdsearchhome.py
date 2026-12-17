@@ -9,6 +9,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.config import config
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -84,11 +85,14 @@ class SearchHome:
         # D-736: the field stays in the first row of the section (no hero search any more, D-548), so the start
         # page is what helps you search: your last searches and how to search
         # Last searches, as chips
-        self.recent_card, recent_title_row = self._card(_("Recent searches"))
+        # Coherència 17-12 (18): «Recent searches» is the title of the box itself (its 48 px header with «Clear» and
+        # the line, D-625, put by install_header), not a card inside a big empty box; the chips start 16 px from the
+        # box's edge, as the content of every box with a header (Access, the details pane)
+        self.recent_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        add_css_class(self.recent_card, "sd-search-home-recent")
         self.clear_button = _link(_("Clear"), self.on_clear_history)
         self.clear_button.set_tooltip_text(_("Forget your search history"))
-        recent_title_row.prepend(Gtk.Image(icon_name="sd-history-symbolic"))
-        recent_title_row.append(self.clear_button)
+        self.clear_button.set_valign(Gtk.Align.CENTER)
         # One after the other, each as wide as its text (a FlowBox spread them out with gaps)
         from pynicotine.gtkgui.sddiscover import _create_wrap_box
         self.chips = _create_wrap_box()
@@ -145,6 +149,13 @@ class SearchHome:
         content.append(tips)
 
         scrolled.connect("map", self.refresh)
+
+    def install_header(self, box):
+        """The 48 px header of the box the start page is in (coherència 17-12, 18)."""
+
+        header, _title = sdlayout.card_header(box, _("Recent searches"))
+        header.append(self.clear_button)
+        return header
 
     def _get_column_width(self):
         """As wide as from the left of the box to the end of the search field, plus the card's own margin."""
@@ -380,10 +391,10 @@ class WishesFlyout:
         add_css_class(self.button_count, "sd-t2")
         button_content.append(self.button_count)
 
-        # A text tab, as the old «Results | Wishes» it replaces (same size, so the row keeps its height, D-622)
+        # Coherència 17-12 (8): a standard button, as the other commands of a first row («New message», «Clear
+        # finished», «Add folder»); it was a text tab without a background
         self.toggle = Gtk.ToggleButton(child=button_content, valign=Gtk.Align.CENTER,
                                        tooltip_text=_("What we keep searching for you"))
-        add_css_class(self.toggle, "sd-view-tab")
         self.button = Gtk.Box(visible=True, valign=Gtk.Align.CENTER)
         add_css_class(self.button, "sd-wishes-bar")
         self.button.append(self.toggle)

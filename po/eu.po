@@ -18185,3 +18185,47 @@ msgstr "Oraindik ez duzu bere zerrenda ireki. Eskatzea bere konexioari eskaera b
 #: pynicotine/gtkgui/sdchatperson.py
 msgid "Show their folders"
 msgstr "Erakutsi bere karpetak"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "%s user you follow"
+msgid_plural "%s users you follow"
+msgstr[0] "Jarraitzen duzun erabiltzaile %s"
+msgstr[1] "Jarraitzen dituzun %s erabiltzaile"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "%s banned user"
+msgid_plural "%s banned users"
+msgstr[0] "Debekatutako erabiltzaile %s"
+msgstr[1] "Debekatutako %s erabiltzaile"
+
+
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No messages yet"
+msgstr "Oraindik ez dago mezurik"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "Open History"
+msgstr "Ireki Historia"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "No uploads in the list"
+msgstr "Ez dago igoerarik zerrendan"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "What people downloaded from you is still in History. When someone downloads something else, you'll see it here."
+msgstr "Zuri deskargatu dizutena Historian dago oraindik. Norbaitek beste zerbait deskargatzen duenean, hemen ikusiko duzu."
+
+#: pynicotine/gtkgui/transfers.py
+msgid "Write to them"
+msgstr "Idatzi iezaiozu"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "from %s"
+msgstr "%s erabiltzailearena"
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "%(num)s album on its way or finished in the last hour"
+msgid_plural "%(num)s albums on their way or finished in the last hour"
+msgstr[0] "Album %(num)s bidean edo duela ordubete baino gutxiago amaitua"
+msgstr[1] "%(num)s album bidean edo duela ordubete baino gutxiago amaituak"

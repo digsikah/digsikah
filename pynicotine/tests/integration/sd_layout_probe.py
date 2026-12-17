@@ -115,7 +115,11 @@ def main():
         for widget in walk(window.widget):
             classes = widget.get_css_classes()
 
-            if "sd-logo" in classes and logo is None:
+            if "sd-titlebar-back" in classes and logo is None and widget.get_mapped():
+                # Coherència 17-12 (19): the ← is always there now, before the logo: its icon starts the line
+                logo = bounds(widget.get_first_child() or widget, window.widget)
+
+            elif "sd-logo" in classes and logo is None:
                 logo = bounds(widget, window.widget)
 
             elif "sd-first-maintab" in classes and first_tab is None and widget.get_mapped():

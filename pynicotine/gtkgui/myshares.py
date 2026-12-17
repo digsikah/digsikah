@@ -248,7 +248,9 @@ class MyShares:
         self.stack = Gtk.Stack(hexpand=True, vexpand=True,
                                transition_type=Gtk.StackTransitionType.CROSSFADE)
 
-        self.top_bar = top_bar = Gtk.Box(spacing=12)
+        # Coherència 17-12 (9): no spacing between the strut and the tools: with 12 px, «Add folder» started 12 px
+        # inside the box under it, and every first row starts on the edge of its box
+        self.top_bar = top_bar = Gtk.Box(spacing=0)
         top_bar.add_css_class("sd-compact-bar")  # 26 px buttons, as in the mockup (PC test M3)
 
         # D-772 (Víctor, 17-12): «Files and locks | Access» is one screen. Access is under the folder tree, as
@@ -303,11 +305,11 @@ class MyShares:
         self.root_button = Gtk.MenuButton(child=root_content, tooltip_text=_("Shared folder"), visible=False)
         self.root_button.set_create_popup_func(self._update_root_menu)
 
-        # The page's main action, in the accent colour (D-360). While something is selected, «With
-        # Permission» takes the accent instead: only one accent button at a time
+        # Coherència 17-12 (8): the commands of a first row are standard buttons in every section, as «New message»
+        # (a WinUI CommandBar has no accent button). The accent is for the main button of a form, a dialog, an empty
+        # screen or of what you selected (D-360: «With Permission» while something is selected)
         self.add_folder_button = add_folder_button = Gtk.Button(
             child=self._icon_and_label("sd-folder-add-symbolic", _("Add folder")))
-        add_folder_button.add_css_class("suggested-action")
         add_folder_button.connect("clicked", self.on_add_folder)
         files_tools.append(add_folder_button)
 
@@ -554,8 +556,10 @@ class MyShares:
                                 can_target=False)
         search_hint.add_css_class("sd-shortcut-hint")
         folder_search.add_overlay(search_hint)
-        sdlayout.keep_room_for_hint(self.folder_search_entry, search_hint)
-        self.folder_search_entry.connect("changed", lambda entry: search_hint.set_visible(not entry.get_text()))
+        # Coherència 17-12 (7): no «Ctrl+F» written inside any field (only this one, Transfers' and Browse's had it):
+        # the shortcut is in the tooltip, as every shortcut of the program (U-2) and as File Explorer's field
+        search_hint.set_visible(False)
+        self.folder_search_entry.set_tooltip_text(sdlayout.with_shortcut(_("Search your shared folders"), "Ctrl+F"))
         Accelerator("<Primary>f", self.container, self.on_folder_search_accelerator)
 
         # D-554: no «ⓘ How do locks work?» line always there (D-502): a teaching tip explains it the first time
@@ -676,8 +680,8 @@ class MyShares:
         for widget in (self.selection_label, spacer, *commands):
             self.action_bar.append(widget)
 
-        # D-551 (4), D-553 (3): with nothing selected the bar only says what's in the folder («11 folders»);
-        # the commands show when you select something
+        # D-551 (4), D-553 (3): with nothing selected the bar says what's in the folder («11 folders») and the
+        # commands are greyed out until you select something (coherència 17-12)
         self.contextual_commands = sdlayout.ContextualCommands(commands, self.selection_label)
 
         # «Mira-ho com…» (D-028): how someone else sees this folder. Only for looking.
@@ -2143,13 +2147,12 @@ class MyShares:
         self.access_button.set_sensitive(num_selected > 0)
         self.note_button.set_sensitive(num_selected == 1)
 
-        # One accent button (D-360): «Add Folder», or the lock while something is selected
+        # One accent button (D-360): the lock while something is selected («Add folder» is a standard button of
+        # the first row, coherència 17-12)
         if num_selected:
             self.lock_button.add_css_class("suggested-action")
-            self.add_folder_button.remove_css_class("suggested-action")
         else:
             self.lock_button.remove_css_class("suggested-action")
-            self.add_folder_button.add_css_class("suggested-action")
 
         # D-709: the button says the lock of what you chose; «Lock» if they're different
         mode = self._selected_lock_mode(selected_paths)
@@ -2813,11 +2816,17 @@ class MyShares:
         outer.set_size_request(ACCESS_HOW_WIDTH, -1)
         add_css_class(outer, "sd-access-how")
 
-        head = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        head.append(_label(_("You don't have any groups yet") if view_id == "groups"
-                           else _("Nobody has access to your locked files"),
-                           # D-751: the title of an empty state is the same everywhere (14), also Requests' beside it
-                           css_classes=("sd-empty-title",), wrap=True))
+        # Coherència 17-12 (17): it starts as every empty screen (StateView, D-404): the icon, the title and the
+        # sentence centred, as Requests beside it; the steps under them, and the buttons centred at the end
+        head = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        head_icon = Gtk.Image(icon_name="sd-fl-people-team-symbolic" if view_id == "groups" else "sd-users-symbolic")
+        add_css_class(head_icon, "sd-empty-icon")
+        head.append(head_icon)
+        head_title = _label(_("You don't have any groups yet") if view_id == "groups"
+                            else _("Nobody has access to your locked files"),
+                            # D-751: the title of an empty state is the same everywhere (14), also Requests'
+                            css_classes=("sd-empty-title",), wrap=True)
+        head.append(head_title)
         # Recorregut dd554e3 (new 3): with locks already on, the first step isn't «Lock something» any more, nor
         # the button: what's missing is that someone asks, or a group
         database = _get_database()
@@ -2826,7 +2835,12 @@ class MyShares:
         head.append(_label(_("Nobody has asked you for your locked files yet. This is where you decide who can "
                              "download them.") if has_locks
                            else _("This is where you decide who can download what you've locked."),
-                           css_classes=("sd-t2",), wrap=True))
+                           css_classes=("sd-empty-text",), wrap=True))
+
+        for label in (head_title, head.get_last_child()):
+            label.set_xalign(0.5)
+            label.set_justify(Gtk.Justification.CENTER)
+
         outer.append(head)
 
         steps = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
@@ -2855,7 +2869,7 @@ class MyShares:
 
         outer.append(steps)
 
-        buttons = Gtk.Box(spacing=8)
+        buttons = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
         lock_button = Gtk.Button(child=self._icon_and_label("sd-lock-symbolic", _("Lock something…")))
         lock_button.connect("clicked", lambda *_args: self.show_files_view())
         group_button = Gtk.Button(child=self._icon_and_label("sd-users-symbolic", _("Create a group…")))

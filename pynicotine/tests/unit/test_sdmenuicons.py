@@ -65,7 +65,10 @@ class MenuIconsTest(TestCase):
             "sd-send-symbolic", "sd-fl-gift-symbolic", "sd-clear-symbolic", "sd-arrow-download-symbolic",
             "sd-arrow-upload-symbolic", "sd-folder-arrow-down-symbolic",
             # Both make a wish (D-688): of the album, or of a locked song that comes true when unlocked
-            "sd-star-symbolic"
+            "sd-star-symbolic",
+            # Coherència 17-12: «Show in their folders» opens their Folders, as «Folders»; Pin and Unpin are one
+            # command that toggles
+            "sd-browse-symbolic", "sd-fl-pin-symbolic"
         }
         counts = {}
 

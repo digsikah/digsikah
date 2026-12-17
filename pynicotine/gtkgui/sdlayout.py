@@ -422,6 +422,25 @@ def _shown_reference(line):
     return best
 
 
+def card_header(card, title=None, margin=16):
+    """Coherència 17-12 (D-625, D-751): the header of a box, one piece for all of them. A 48 px row at the top of the
+    card, «margin» px from its sides (16 in side panes and details, 12 over a list whose rows start at 12), with the
+    title in sd-box-title and the subtle line under it on the line of the other boxes' headers (D-546). Returns
+    (header, title label); append buttons to the header after the title."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    header = Gtk.Box(spacing=8, margin_start=margin, margin_end=margin, visible=True)
+    header.add_css_class("sd-card-header")
+    label = Gtk.Label(label=title or "", xalign=0, hexpand=True, valign=Gtk.Align.CENTER, ellipsize=3,
+                      visible=True)
+    label.add_css_class("sd-box-title")
+    header.append(label)
+    card.prepend(header)
+    add_header_line(card, header)
+    return header, label
+
+
 def add_header_line(box, after_widget, min_space=0):
     """D-546: on a screen with blocks side by side, the headers of all of them end on the same line. Puts a
     subtle line in the vertical box, after after_widget, at the height where the shown reference header ends
@@ -548,10 +567,11 @@ def tooltip_above(widget):
     return popover
 
 class ContextualCommands:
-    """D-553 (3): a contextual command bar, as Windows 11's (File Explorer, Photos). The commands that act on
-    what you select only show while something is selected; with nothing selected, the bar only says what
-    there is («11 folders»), and with a selection, how much is chosen («2 selected»). Shared by Transfers and
-    Shared folders."""
+    """D-553 (3): a contextual command bar, as Windows 11's File Explorer. The commands that act on what you select
+    are always there and greyed out until something is selected (coherència 17-12: they used to appear and hide,
+    so the row jumped when you chose a line and Downloads and Uploads looked different). With nothing selected,
+    the bar says what there is («11 folders»), and with a selection, how much is chosen («2 selected»). Shared by
+    Transfers and Shared folders."""
 
     def __init__(self, commands, label=None):
 
@@ -563,7 +583,6 @@ class ContextualCommands:
         has_selection = num_selected > 0
 
         for widget in self.commands:
-            widget.set_visible(has_selection)
             widget.set_sensitive(has_selection)
 
         if self.label is not None:

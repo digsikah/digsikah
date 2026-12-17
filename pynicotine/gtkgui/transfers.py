@@ -516,6 +516,12 @@ class Transfers:
         if can_try_again:
             buttons.append(("retry", _("Try again")))
 
+        from pynicotine.slskmessages import TransferRejectReason  # pylint: disable=import-outside-toplevel
+
+        if transfer.status == TransferRejectReason.FILE_NOT_SHARED:
+            # Repàs de Transferències 17-12 (2): the text says «ask them in a message»: the button that does it
+            buttons.append(("message", _("Write to them")))
+
         buttons.append(("cancel", _("Close")))
         transfers = [transfer_i for transfer_i in self.selected_transfers
                      if transfer_i.status not in {TransferStatus.TRANSFERRING, TransferStatus.FINISHED}]
@@ -526,6 +532,9 @@ class Transfers:
 
             elif response_id == "retry":
                 core.downloads.retry_downloads(dict.fromkeys(transfers))
+
+            elif response_id == "message":
+                core.privatechat.show_user(transfer.username)
 
         MessageDialog(application=self.window.application, title=title, message=text, buttons=buttons,
                       callback=on_response).present()
@@ -715,11 +724,15 @@ class Transfers:
 
         now = time.monotonic()
         cached = getattr(row, "sd_finished_key", None)
+        transfer = self.tree_view.get_row_value(row, "transfer_data")
+        status = getattr(transfer, "status", None)
 
-        if cached is not None and now - cached[0] < 5:
+        # Repàs de Transferències 17-12 (10): the kept key is only good while the status is the same. A row sorted
+        # again right after finishing kept «not finished» for 5 s and stayed out of order («1 day ago» among «2 days
+        # ago») until something else moved
+        if cached is not None and now - cached[0] < 5 and cached[2] == status:
             return cached[1]
 
-        transfer = self.tree_view.get_row_value(row, "transfer_data")
         key = (1, 0)
 
         if getattr(transfer, "status", None) == TransferStatus.FINISHED:
@@ -731,7 +744,7 @@ class Transfers:
 
             key = (0, finished_at or 0)
 
-        row.sd_finished_key = (now, key)
+        row.sd_finished_key = (now, key, status)
         return key
 
     def get_album_column_overrides(self):
@@ -754,11 +767,12 @@ class Transfers:
                         "progress_class_callback": self._get_progress_class},
             # D-635: a finished one says when it finished in Status; here only the speed of what is moving
             "speed": {"position": 6, "width": 100, "text_callback": self._get_speed_text},
-            **({"find_missing": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
-                                 "position": 7, "width": 170, "label_callback": self.get_find_missing_button,
-                                 "click_callback": self.on_find_missing_clicked,
-                                 "css_classes": ("sd-row-neutral",)}}
-               if self.type == "download" else {}),
+            # Repàs de Transferències 17-12 (4): Uploads has the same last column (empty), so Size, Progress and
+            # Speed are in the same place in both tabs and nothing jumps when you switch
+            "find_missing": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
+                             "position": 7, "width": 170, "label_callback": self.get_find_missing_button,
+                             "click_callback": self.on_find_missing_clicked,
+                             "css_classes": ("sd-row-neutral",)},
             "user": hidden,
             "path": hidden,
             "file_type": hidden,
@@ -878,7 +892,7 @@ class Transfers:
 
         self.toolbar_end_content.append(actions)  # pylint: disable=no-member
         self.sd_toolbar_actions = actions
-        # 13-12 (1), D-553 (3): the icons that act on a selection only show while something is selected
+        # 13-12 (1), D-553 (3): the icons that act on a selection are greyed out until something is selected
         self.sd_contextual = sdlayout.ContextualCommands(self.sd_selection_buttons)
         self.tree_view.selection.connect("selection-changed", self._on_sd_selection_changed)
         self._on_sd_selection_changed()
@@ -1069,9 +1083,10 @@ class Transfers:
                                   margin_end=12, can_target=False)
         add_css_class(shortcut_hint, "sd-shortcut-hint")
         search_overlay.add_overlay(shortcut_hint)
-        sdlayout.keep_room_for_hint(self.sd_search_entry, shortcut_hint)
-        self.sd_search_entry.connect(
-            "changed", lambda entry: shortcut_hint.set_visible(not entry.get_text()))
+        # Coherència 17-12 (7): no «Ctrl+F» written inside any field (only this one, Transfers' and Browse's had it):
+        # the shortcut is in the tooltip, as every shortcut of the program (U-2) and as File Explorer's field
+        shortcut_hint.set_visible(False)
+        self.sd_search_entry.set_tooltip_text(sdlayout.with_shortcut(_("Search downloads"), "Ctrl+F"))
         Accelerator("<Primary>f", self.container, self.on_show_search_accelerator)
 
         self.sd_show_bar = show_bar
@@ -1221,7 +1236,10 @@ class Transfers:
         return True
 
     def get_find_missing_button(self, _view, row):
-        """Album rows with missing files: «Find Missing»."""
+        """Album rows with missing files: «Find Missing». Only downloads (in Uploads the column stays empty)."""
+
+        if self.type != "download":
+            return "", None
 
         transfers = self.get_album_transfers(row)
 
@@ -1965,7 +1983,8 @@ class Transfers:
             ))
 
         if self.sd_albums and user_folder_path:
-            username_text = _("for %s") % transfer.username if self.type == "upload" else transfer.username
+            # Repàs de Transferències 17-12 (5): «from Profete» in Downloads as «for jooooove23» in Uploads
+            username_text = (_("for %s") if self.type == "upload" else _("from %s")) % transfer.username
 
             if len(child_transfers) == 1 and self.tree_view.flatten_single_child_groups:
                 # D-646: one song alone is shown as the song, with the user and its folder in grey. If it was an
@@ -2147,7 +2166,7 @@ class Transfers:
                         album_quality = self.get_quality_text(transfer)
                         album_title = self.get_album_markup(
                             # 13-12 (Uploads e): in Uploads the user is the one who downloads it from you
-                            _("for %s") % username if self.type == "upload" else username,
+                            (_("for %s") if self.type == "upload" else _("from %s")) % username,
                             # 14-12: the quality goes in its own column, not in grey after the name. The files of
                             # the same quality leave it empty (13-12, b), so the column was always empty (Víctor)
                             original_folder_path, None)

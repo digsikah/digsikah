@@ -55,6 +55,31 @@ def _icon_label(icon_name, label):
     return content
 
 
+
+
+
+def _conversation_time(moment):
+    """The hour today, else «Yesterday», the day of the week or the date: the time of a conversation in the list."""
+
+    if time.localtime(moment)[:3] == time.localtime()[:3]:
+        return time.strftime("%H:%M", time.localtime(moment))
+
+    return ChatView.sd_day_text(moment)
+
+def _menu_item(label):
+    """Coherència 17-12 (15): an item of the menu of a conversation with its icon (D-679), as Folders, Profile,
+    Follow and Ban above it: a menu doesn't mix rows with an icon and rows without."""
+
+    from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon  # pylint: disable=import-outside-toplevel
+
+    item = Gio.MenuItem.new(label, None)
+    icon_name = get_menu_icon(label)
+
+    if icon_name is not None:
+        item.set_icon(Gio.ThemedIcon.new(icon_name))
+
+    return item
+
 class ChatSidebar:
 
     # D-748: Social, one list on the left for the three pages of the section
@@ -498,11 +523,21 @@ class ChatSidebar:
         while (child := bar.get_first_child()) is not None:
             bar.remove(child)
 
+        users_view = getattr(self.window, "sd_users", None)
+        more_button = getattr(users_view, "more_button", None)
+
+        if more_button is not None and more_button.get_parent() is not self.first_row:
+            # Coherència 17-12 (11): ··· (banned users, a saved list, recent names) is about people in general, so it
+            # stays in the first row of Social beside «New message» in every view, not only in Following
+            if more_button.get_parent() is not None:
+                more_button.get_parent().remove(more_button)
+
+            self.first_row.insert_child_after(more_button, self.new_message_button)
+
         if page_id != "userbrowse":
             return
 
         userbrowses = self.window.userbrowse
-        users_view = getattr(self.window, "sd_users", None)
 
         if users_view is not None:
             # Following · Discover are rows of the list on the left now
@@ -1020,7 +1055,7 @@ class ChatSidebar:
         room_name = row.sd_room[0]
         menu = Gio.Menu()
         is_pinned = room_name in config.sections["souldigger"]["pinned_rooms"]
-        item = Gio.MenuItem.new(_("Unpin") if is_pinned else _("Pin to top"), None)
+        item = _menu_item(_("Unpin") if is_pinned else _("Pin to top"))
         item.set_action_and_target_value("sdchat.toggle-room-pin", GLib.Variant("s", room_name))
         menu.append_item(item)
 
@@ -1874,7 +1909,13 @@ class ChatSidebar:
         chat_view = getattr(page, "chat_view", None)
         last_message = getattr(chat_view, "sd_last_message", None)
 
-        if last_message is None or not hasattr(row, "sd_preview_label"):
+        if not hasattr(row, "sd_preview_label"):
+            return
+
+        if last_message is None:
+            # Coherència 17-12 (22): a conversation you opened and nobody wrote in yet has the same two lines as the
+            # rest, with a grey «No messages yet», instead of a taller row with only the name
+            ChatSidebar._set_preview(row, None, "", None)
             return
 
         moment, username, message, _message_type = last_message
@@ -1902,19 +1943,14 @@ class ChatSidebar:
         if username and username == core.users.login_username:
             message = _("You: %s") % message
 
+        if not message:
+            message = _("No messages yet")
+
         row.sd_preview_label.set_text(message)
         row.sd_preview_label.set_tooltip_text(message if len(message) > 40 else None)
-        row.sd_preview_label.set_visible(bool(message))
+        row.sd_preview_label.set_visible(True)
 
-        when = ""
-
-        if moment is not None:
-            if time.localtime(moment)[:3] == time.localtime()[:3]:
-                when = time.strftime("%H:%M", time.localtime(moment))
-            else:
-                when = ChatView.sd_day_text(moment)
-
-        row.sd_time_label.set_text(when)
+        row.sd_time_label.set_text(_conversation_time(moment) if moment is not None else "")
 
     def on_row_enter(self, _controller, _x, _y, count_label, close_button):
 
@@ -1973,10 +2009,10 @@ class ChatSidebar:
                 # D-656: Pin to top and Archive, as in WhatsApp
                 close_section = Gio.Menu()
                 is_pinned = name in config.sections["souldigger"]["pinned_chats"]
-                item = Gio.MenuItem.new(_("Unpin") if is_pinned else _("Pin to top"), None)
+                item = _menu_item(_("Unpin") if is_pinned else _("Pin to top"))
                 item.set_action_and_target_value("sdchat.toggle-pin", GLib.Variant("s", name))
                 close_section.append_item(item)
-                item = Gio.MenuItem.new(_("Archive conversation"), None)
+                item = _menu_item(_("Archive conversation"))
                 item.set_action_and_target_value("sdchat.close-chat", GLib.Variant("s", name))
                 close_section.append_item(item)
                 menu.append_section(None, close_section)
@@ -2322,7 +2358,7 @@ def create_room_menu(room_name):
 
         # D-668: pinned rooms are on top of the list of rooms and always joined at startup
         is_pinned = room_name in config.sections["souldigger"]["pinned_rooms"]
-        item = Gio.MenuItem.new(_("Unpin") if is_pinned else _("Pin to top"), None)
+        item = _menu_item(_("Unpin") if is_pinned else _("Pin to top"))
         item.set_action_and_target_value("sdchat.toggle-room-pin", target)
         menu.append_item(item)
 

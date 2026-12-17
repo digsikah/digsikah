@@ -110,7 +110,8 @@ class LayoutTest(TestCase):
                     self.assertAlmostEqual(result["status_bar"][1] - result["bottom"], edge, delta=0.5,
                                            msg="bottom")
 
-                    # D-395: one line on the left for the logo, the icon of the first tab and the boxes
+                    # D-395: one line on the left for the start of the title bar (the ←, always there since
+                    # coherència 17-12, else the logo), the icon of the first tab and the boxes
                     self.assertAlmostEqual(result["logo"][0], edge, delta=0.5, msg="logo")
                     self.assertAlmostEqual(result["first_tab"][0], edge, delta=0.5, msg="first tab")
 

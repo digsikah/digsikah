@@ -472,7 +472,8 @@ class UsersView:
 
         # D-486: one field for the whole section, «Username» above the tabs: it filters this list while you
         # write, and Enter opens the person. Here only what's rarely used, in ···
-        more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER)
+        more_button = self.more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
+                                                        valign=Gtk.Align.CENTER)
         add_css_class(more_button, "sd-icon-button")
         self.home_menu = PopupMenu(self.window.application)
         self.home_menu.add_items(
@@ -514,28 +515,32 @@ class UsersView:
 
     def _build_news_card(self):
 
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        # Coherència 17-12 (4): a box as the other side panes (Locks, In the room): its 48 px header with the line on
+        # the line of the list's header beside it (D-546, D-625), and its content 16 px from the edges
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(card, "sd-card")
         add_css_class(card, "sd-users-news")
         add_css_class(card, "sd-users-side-card")
 
-        header = Gtk.Box(spacing=8)
-        self.news_title = _label(css_classes=("sd-body-strong",), hexpand=True)
-        header.append(self.news_title)
+        header, self.news_title = sdlayout.card_header(card)
         self.news_fold_button = Gtk.Button(valign=Gtk.Align.CENTER)
         add_css_class(self.news_fold_button, "flat")
         add_css_class(self.news_fold_button, "sd-icon-button")
         self.news_fold_button.connect("clicked", self.on_news_fold_clicked)
         header.append(self.news_fold_button)
-        card.append(header)
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        add_css_class(content, "sd-users-news-content")
+        card.append(content)
 
         self.news_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=1,
                                     min_children_per_line=1, column_spacing=8, row_spacing=4)
         add_css_class(self.news_box, "sd-users-news-list")
-        card.append(self.news_box)
+        content.append(self.news_box)
 
         self.news_empty = _label(css_classes=("sd-t2",), wrap=True)
-        card.append(self.news_empty)
+        content.append(self.news_empty)
+        self.news_content = content
 
         self.news_card = card
         return card
@@ -578,6 +583,7 @@ class UsersView:
         for row in rows:
             self.news_box.append(self._build_news_item(row))
 
+        self.news_content.set_visible(not is_folded)
         self.news_box.set_visible(bool(rows) and not is_folded)
         self.news_empty.set_visible(not rows and not is_folded)
         self.news_empty.set_label(_("Nothing new yet. Once a day, while they're online, we check the list of each "
@@ -645,6 +651,9 @@ class UsersView:
         add_css_class(card, "sd-card")
         add_css_class(card, "sd-users-list-card")
 
+        # Coherència 17-12 (1): a title over the list, as every box beside another (D-625): «3 users you follow»
+        _header, self.list_title = sdlayout.card_header(card, margin=12)
+
         self.header = Gtk.Box(spacing=12)
         add_css_class(self.header, "sd-users-header")
         self.header_labels = []
@@ -702,16 +711,13 @@ class UsersView:
         add_css_class(card, "sd-users-suggestions")
         add_css_class(card, "sd-users-side-card")
 
+        # Coherència 17-12 (4): the same box as the news above it, with its 48 px header and line (D-625)
+        sdlayout.card_header(card, _("You might want to follow"))
+
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         add_css_class(content, "sd-room-directory")
-
-        top = Gtk.Box(spacing=12)
-        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-        titles.append(_label(_("You might want to follow"), css_classes=("sd-body-strong",)))
-        titles.append(_label(_("Users you downloaded music from and don't follow yet"), css_classes=("sd-t2",),
-                             wrap=True))
-        top.append(titles)
-        content.append(top)
+        content.append(_label(_("Users you downloaded music from and don't follow yet"), css_classes=("sd-t2",),
+                              wrap=True))
 
         discover_content = Gtk.Box(spacing=8)
         discover_content.append(Gtk.Label(label=_("New people with your tastes, in Discover")))
@@ -1019,6 +1025,12 @@ class UsersView:
 
         for column in self.relationship_columns:
             column.set_visible(has_relationship)
+
+        num_people = len(usernames)
+        self.list_title.set_label(
+            ngettext("%s user you follow", "%s users you follow", num_people) % humanize(num_people)
+            if self.view_id == "following"
+            else ngettext("%s banned user", "%s banned users", num_people) % humanize(num_people))
 
         self._mark_selected_row()
         self._update_empty_state(bool(usernames), query)

@@ -537,6 +537,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             from pynicotine.gtkgui.sdsearchhome import SearchHome
             self.sd_search_home = SearchHome(self)
             content.append(self.sd_search_home.widget)
+            self.sd_search_home.install_header(content)
 
             self.append_page(page, _("New Search"), close_callback=self.on_close_new_search_tab)
             self.sd_new_search_page = page
@@ -561,6 +562,19 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         if page is self.sd_new_search_page:
             self.sd_new_search_page = None
+
+        # Víctor (17-12): closing the tab of the last search went to the old page of Wishes, hidden since D-674 but
+        # still the notebook's first page (with its own row, so its box started lower, D-622). Back to the start
+        # of Search instead, as closing the last tab of a browser
+        if self.wishes_page is not None and page is not self.wishes_page.container:
+            GLib.idle_add(self._sd_leave_hidden_wishes_page)
+
+    def _sd_leave_hidden_wishes_page(self):
+
+        if self.wishes_page is not None and self.get_current_page() is self.wishes_page.container:
+            self.on_new_search_tab()
+
+        return False
 
     def _sd_arrange_search_field(self):
         """W-Cerca (D-300): globe on the scope button, ⓘ with the search tips inside the field,
@@ -605,6 +619,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         # D-548: Ctrl+F always finds the search field (inside a search with results, it filters the results)
         Accelerator("<Primary>f", window.search_page, self._sd_on_focus_field)
+        # Coherència 17-12 (7): the shortcut in the field's tooltip, as every field Ctrl+F reaches
+        entry.set_tooltip_text(with_shortcut(entry.get_placeholder_text(), "Ctrl+F"))
 
         history_button = next(iter(self.search_combobox.dropdown), None)
 
