@@ -15982,6 +15982,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
+msgstr ""
+
 #: pynicotine/gtkgui/sdhelp.py
 msgid "If you find illegal content"
 msgstr ""
