@@ -16024,3 +16024,11 @@ msgstr ""
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Nobody expects you to have it on all day: what matters is that you share while you download. If you close it, anyone downloading from you is left halfway, so Digsikah stays in the tray."
 msgstr ""
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If someone asks you for money"
+msgstr ""
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Don't pay. On Soulseek, access is asked for with a message, never bought. Those who sell access or a “DJ pool” are often scams."
+msgstr ""

@@ -20067,3 +20067,11 @@ msgstr "Comparteix mentre hi ets"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Nobody expects you to have it on all day: what matters is that you share while you download. If you close it, anyone downloading from you is left halfway, so Digsikah stays in the tray."
 msgstr "Ningú no espera que el tinguis obert tot el dia: el que compta és que comparteixis mentre baixes. Si el tanques, qui t'estava baixant es queda a mitges; per això Digsikah queda a la safata."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If someone asks you for money"
+msgstr "Si algú et demana diners"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Don't pay. On Soulseek, access is asked for with a message, never bought. Those who sell access or a “DJ pool” are often scams."
+msgstr "No paguis. A Soulseek l'accés es demana amb un missatge, no es compra mai. Qui ven accés o un «DJ pool» sovint és una estafa."

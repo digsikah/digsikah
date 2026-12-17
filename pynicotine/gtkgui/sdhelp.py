@@ -230,7 +230,11 @@ def get_topics():
                 "Shared folders.")),
              (_("If you say no"),
               _("You can give access to only part of what they ask for. What you deny can't be asked for "
-                "again for 7 days."))
+                "again for 7 days.")),
+             # D-809: r/Soulseek «Help and guidance needed», people selling access are often scams
+             (_("If someone asks you for money"),
+              _("Don't pay. On Soulseek, access is asked for with a message, never bought. Those who sell access "
+                "or a “DJ pool” are often scams."))
          ])]),
         ("search", _("How to Search"),
          _("A few tricks to find exactly what you're looking for:"), [(None, [
