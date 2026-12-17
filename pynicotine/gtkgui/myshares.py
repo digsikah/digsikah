@@ -427,8 +427,8 @@ class MyShares:
         self.show_access_view(row.sd_view)
 
     def _set_access_nav_count(self, view_id, number):
-        """The number beside Requests, Users and Groups, as Social's «Message requests», only when it's more
-        than 0 (D-551 (6))."""
+        """The badge beside Requests, as Social's «Message requests», only when it's more than 0 (D-551 (6),
+        D-787)."""
 
         row = self.access_nav_rows.get(view_id)
 
@@ -3227,9 +3227,8 @@ class MyShares:
 
         self.access_nobody.set_visible(bool(locked_without_access) and bool(self.access_people))
 
-        # D-551 (6), D-553 (2): the number on a chip only when it's more than 0
-        for view_id, number in (("people", len(self.access_people)), ("groups", len(self.access_groups))):
-            self._set_access_nav_count(view_id, number)
+        # D-787: Users and Groups carry no number in the list on the left: they're totals, which the header of
+        # the middle box already says («4 users have access»); only Requests, which wait for you, has one
 
         # The lists. What was chosen stays chosen; the first one otherwise (as the requests)
         if self.selected_person not in self.access_people:

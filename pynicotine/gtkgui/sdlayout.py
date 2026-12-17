@@ -301,9 +301,9 @@ def add_column_view_type_ahead(tree_view, column_id):
 
 def nav_list(items, on_activated):
     """D-751: the navigation rows at the top of a side list, the same piece in Social (Following · Discover ·
-    Rooms) and in Shared folders (Requests · Users · Groups): rows of 36 px with an icon, the text and a number
-    that shows only when it's more than 0, as the items of Windows' NavigationView. Both get it from here, so
-    they can't drift apart. Returns the list and its rows by id; each row has sd_id, sd_texts and sd_count."""
+    Rooms) and in Shared folders (Requests · Users · Groups): rows of 36 px with an icon, the text and a badge
+    with the number of what waits for you, only when it's more than 0 (D-787), as the items of Windows'
+    NavigationView. Both get it from here, so they can't drift apart. Returns the list and its rows by id; each row has sd_id, sd_texts and sd_count."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 
@@ -320,8 +320,9 @@ def nav_list(items, on_activated):
         box.append(Gtk.Image(icon_name=icon_name, visible=True))
         row.sd_texts = Gtk.Label(label=text, xalign=0, hexpand=True, ellipsize=3, visible=True)
         box.append(row.sd_texts)
-        row.sd_count = Gtk.Label(visible=False)
-        row.sd_count.add_css_class("sd-t2")
+        # D-787: a number only where someone waits for you (requests), as the unread badge of a conversation
+        row.sd_count = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
+        row.sd_count.add_css_class("sd-badge")
         box.append(row.sd_count)
         row.set_child(box)
         list_box.append(row)
