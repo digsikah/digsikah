@@ -21072,3 +21072,28 @@ msgid "It has %(num)s document (PDF, Word, Excel…)."
 msgid_plural "It has %(num)s documents (PDF, Word, Excel…)."
 msgstr[0] "Il contient %(num)s document (PDF, Word, Excel…)."
 msgstr[1] "Il contient %(num)s documents (PDF, Word, Excel…)."
+
+#: pynicotine/gtkgui
+msgid "Soulseek hides this name"
+msgstr "Soulseek masque ce nom"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "The Soulseek server doesn't return results with “%(phrase)s”. Search for the title of a song or an album instead, and open the folders of whoever has it to find the rest."
+msgstr "Le serveur de Soulseek ne renvoie pas de résultats avec « %(phrase)s ». Cherchez plutôt le titre d'une chanson ou d'un album, et ouvrez les dossiers de la personne qui l'a pour trouver le reste."
+
+#: pynicotine/gtkgui
+msgid "If an artist gives no results"
+msgstr "Si un artiste ne donne aucun résultat"
+
+#: pynicotine/gtkgui
+msgid "The Soulseek server hides some names. Search for the title of a song or an album and open the folders of whoever has it. Digsikah tells you when this happens."
+msgstr "Le serveur de Soulseek masque certains noms. Cherchez le titre d'une chanson ou d'un album et ouvrez les dossiers de la personne qui l'a. Digsikah vous prévient quand cela arrive."
+
+#: pynicotine/gtkgui
+msgid "If nobody has it now"
+msgstr "Si personne ne l'a maintenant"
+
+#: pynicotine/gtkgui
+msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. The people online change throughout the day."
+msgstr "Enregistrez la recherche comme souhait : Digsikah la relance de temps en temps et vous prévient quand quelqu'un l'a. Les personnes connectées changent au fil de la journée."

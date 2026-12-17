@@ -248,7 +248,14 @@ def get_topics():
                 "the row to choose a user. You can turn it off in Settings › Search.")),
              (_("They can be combined"),
               _('For example: "tender buttons" -live. The Soulseek network only understands separate words '
-                "and the hyphen; Digsikah does the exact phrase by filtering the results."))
+                "and the hyphen; Digsikah does the exact phrase by filtering the results.")),
+             # D-811: r/Soulseek «How do you actually use Soulseek to find music»
+             (_("If an artist gives no results"),
+              _("The Soulseek server hides some names. Search for the title of a song or an album and open the "
+                "folders of whoever has it. Digsikah tells you when this happens.")),
+             (_("If nobody has it now"),
+              _("Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when "
+                "someone has it. The people online change throughout the day."))
          ])]),
         ("formats", _("Audio formats"),
          _("“Lossy” means the format throws away part of the sound to take less space; it can't be recovered. "

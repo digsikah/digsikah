@@ -2711,6 +2711,13 @@ class Search:  # pylint: disable=too-many-public-methods
                 state.show_empty(_("No results yet"),
                                  _("Nobody online has it right now. We'll keep trying and let you know when it "
                                    "shows up."))
+            elif self.sd_quiet and self._get_excluded_phrase():
+                # D-811: the server hides some names (r/Soulseek: people think nobody has it). Say why and the way
+                state.show_empty(_("Soulseek hides this name"),
+                                 _("The Soulseek server doesn't return results with “%(phrase)s”. Search for the "
+                                   "title of a song or an album instead, and open the folders of whoever has it "
+                                   "to find the rest.") % {"phrase": self._get_excluded_phrase()},
+                                 icon_name="sd-search-symbolic")
             elif self.sd_quiet:
                 # D-689 (Víctor, card 15-12): nothing found is when a wish helps. We ask, never add it on our own
                 # (a typo would become a wish, and each wish makes the others be searched less often)
@@ -2734,6 +2741,12 @@ class Search:  # pylint: disable=too-many-public-methods
             self.sd_summary_spinner.set_spinning(still_arriving)
             self.sd_summary_label.set_visible(self.num_results_found > 0)
             self.sd_summary_separator.set_visible(self.num_results_found > 0)
+
+    def _get_excluded_phrase(self):
+        """D-811: the phrase the server excludes from results that this search contains, if any."""
+
+        text = (self.text or "").lower()
+        return next((phrase for phrase in core.search.excluded_phrases if phrase and phrase.lower() in text), None)
 
     def _create_new_results_pill(self):
 

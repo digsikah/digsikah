@@ -18544,3 +18544,28 @@ msgid "It has %(num)s document (PDF, Word, Excel…)."
 msgid_plural "It has %(num)s documents (PDF, Word, Excel…)."
 msgstr[0] "%(num)s dokumentu ditu (PDF, Word, Excel…)."
 msgstr[1] "%(num)s dokumentu ditu (PDF, Word, Excel…)."
+
+#: pynicotine/gtkgui
+msgid "Soulseek hides this name"
+msgstr "Soulseekek izen hau ezkutatzen du"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "The Soulseek server doesn't return results with “%(phrase)s”. Search for the title of a song or an album instead, and open the folders of whoever has it to find the rest."
+msgstr "Soulseeken zerbitzariak ez du «%(phrase)s» duen emaitzarik itzultzen. Bilatu abesti edo disko baten izenburua, eta ireki duenaren karpetak gainerakoa aurkitzeko."
+
+#: pynicotine/gtkgui
+msgid "If an artist gives no results"
+msgstr "Artista batek emaitzarik ematen ez badu"
+
+#: pynicotine/gtkgui
+msgid "The Soulseek server hides some names. Search for the title of a song or an album and open the folders of whoever has it. Digsikah tells you when this happens."
+msgstr "Soulseeken zerbitzariak izen batzuk ezkutatzen ditu. Bilatu abesti edo disko baten izenburua eta ireki duenaren karpetak. Digsikahek abisatzen dizu hori gertatzen denean."
+
+#: pynicotine/gtkgui
+msgid "If nobody has it now"
+msgstr "Orain inork ez badu"
+
+#: pynicotine/gtkgui
+msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. The people online change throughout the day."
+msgstr "Gorde bilaketa nahi gisa: Digsikahek noizean behin errepikatzen du bere kabuz eta abisatzen dizu norbaitek duenean. Konektatutako jendea aldatu egiten da egunean zehar."
