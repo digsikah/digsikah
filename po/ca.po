@@ -19791,3 +19791,18 @@ msgid "%(num)s album on its way or finished in the last hour"
 msgid_plural "%(num)s albums on their way or finished in the last hour"
 msgstr[0] "%(num)s àlbum en curs o acabat fa menys d'una hora"
 msgstr[1] "%(num)s àlbums en curs o acabats fa menys d'una hora"
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Records you don't have"
+msgstr "Discos que no tens"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists you like"
+msgstr "D'artistes que t'agraden"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists you also have"
+msgstr "D'artistes que també tens"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "By artists new to you"
+msgstr "D'artistes nous per a tu"

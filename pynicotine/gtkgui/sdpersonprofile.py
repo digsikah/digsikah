@@ -597,6 +597,15 @@ class PersonProfileView:
         top.append(texts)
         page.append(top)
 
+        if getattr(pane, "sd_short", False):
+            # D-776: in Discover, the head alone: who, their numbers and the artists they share most (in colour
+            # the ones you have too, the reason they're there). The rest is in their whole profile, behind ⛶
+            for block in (self._build_beside_facts(username), self._build_artist_chips(username)):
+                if block is not None:
+                    page.append(block)
+
+            return
+
         # What they wrote and their rules, without a box, as in your own profile
         page.append(self._build_about(username, description))
 
@@ -648,12 +657,18 @@ class PersonProfileView:
         return footer
 
     def _build_beside_buttons(self, username):
-        """Follow, the bell and ···. No «Message»: you're already talking (D-728); no «Folders»: the selector on
-        top of the card opens them (D-758)."""
+        """Follow, the bell and ···. No «Message» beside a chat: you're already talking (D-728); in Discover it's
+        the first one (D-776). No «Folders»: their list is under the profile (D-758)."""
 
         users_view = self.users_view
         icon_and_label = users_view._icon_and_label  # pylint: disable=protected-access
         row = Gtk.Box(spacing=8)
+        pane = self.get_chat_pane()
+
+        if getattr(pane, "sd_short", False):
+            message_button = Gtk.Button(child=icon_and_label("sd-chat-symbolic", _("Message")))
+            message_button.connect("clicked", lambda *_args: core.privatechat.show_user(username))
+            row.append(message_button)
 
         from pynicotine.gtkgui.sdusers import is_alerting  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
