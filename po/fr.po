@@ -20972,3 +20972,28 @@ msgstr "S'il reste fermé"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your internet provider may share one IP address among several customers (it's called CGNAT, and it's common on mobile and some fiber connections). Then no router setting will open the port. You can ask your provider for your own public IP address, or use a VPN that lets you open ports."
 msgstr "Votre fournisseur d'accès partage peut-être une même adresse IP entre plusieurs clients (on appelle cela le CGNAT, courant sur mobile et sur certaines connexions fibre). Dans ce cas, aucun réglage du routeur n'ouvrira le port. Vous pouvez demander à votre fournisseur une adresse IP publique à vous, ou utiliser un VPN qui permet d'ouvrir des ports."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "You can't lock that much"
+msgstr "Vous ne pouvez pas verrouiller autant"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "At most %(limit)s%% of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
+msgstr "Au plus %(limit)s %% de ce que vous partagez peut être verrouillé. Soulseek fonctionne parce que tout le monde partage : gardez vos pépites verrouillées et laissez le reste ouvert à tous."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Right now, %(percent)s%% of what you share is locked."
+msgstr "En ce moment, %(percent)s %% de ce que vous partagez est verrouillé."
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "How much you can lock"
+msgstr "Ce que vous pouvez verrouiller"
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
+msgstr "Au plus %(limit)s %% de ce que vous partagez, en taille, peut être verrouillé. Vos pépites restent protégées, mais la plus grande partie de votre musique reste ouverte à tous, comme Soulseek l'a toujours été."

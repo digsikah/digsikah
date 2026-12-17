@@ -18444,3 +18444,28 @@ msgstr "Oraindik itxita badago"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your internet provider may share one IP address among several customers (it's called CGNAT, and it's common on mobile and some fiber connections). Then no router setting will open the port. You can ask your provider for your own public IP address, or use a VPN that lets you open ports."
 msgstr "Agian zure interneteko hornitzaileak IP helbide bera partekatzen du hainbat bezeroren artean (CGNAT deitzen zaio, eta ohikoa da mugikorrean eta zenbait zuntz-konexiotan). Kasu horretan, routerreko ezein ezarpenek ez du ataka irekiko. Hornitzaileari zure IP helbide publiko propioa eska diezaiokezu, edo atakak irekitzen uzten duen VPN bat erabili."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "You can't lock that much"
+msgstr "Ezin duzu hainbeste giltzarrapo jarri"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "At most %(limit)s%% of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
+msgstr "Partekatzen duzunaren %%%(limit)s izan dezake giltzarrapoa, gehienez. Soulseekek denok partekatzen dugulako funtzionatzen du: gorde zure altxorrak giltzarrapoarekin eta utzi gainerakoa denontzat irekita."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Right now, %(percent)s%% of what you share is locked."
+msgstr "Une honetan, partekatzen duzunaren %%%(percent)s dago giltzarrapoarekin."
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "How much you can lock"
+msgstr "Zenbat itxi dezakezun giltzarrapoarekin"
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
+msgstr "Partekatzen duzunaren %%%(limit)s izan dezake giltzarrapoa gehienez, tamainaren arabera. Zure altxorrak babestuta geratzen dira, baina zure musikaren zatirik handiena denontzat irekita jarraitzen du, Soulseek beti izan den bezala."

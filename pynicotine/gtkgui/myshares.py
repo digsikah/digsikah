@@ -35,6 +35,7 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
+from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -45,6 +46,7 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
 from pynicotine.sddb import path_is_inside
+from pynicotine.shares import LOCK_LIMIT
 from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import encode_path
@@ -183,6 +185,27 @@ def _real_name(path):
 
     return name
 
+
+
+def lock_limit_reached(application, real_paths, permission_level):
+    """D-806: at most LOCK_LIMIT of what you share can be locked. True, after saying so, if
+    locking real_paths would go over it. Also used when locking from your own folders in Browse."""
+
+    if not core.shares.lock_exceeds_limit(real_paths, permission_level):
+        return False
+
+    locked_bytes, total_bytes, _to_lock_bytes = core.shares.get_lock_usage()
+    MessageDialog(
+        application=application,
+        title=_("You can't lock that much"),
+        message=(_("At most %(limit)s%% of what you share can have a lock. Soulseek works because everyone "
+                   "shares: keep your gems locked and leave the rest open to everyone.")
+                 % {"limit": round(LOCK_LIMIT * 100)}
+                 + "\n\n"
+                 + _("Right now, %(percent)s%% of what you share is locked.")
+                 % {"percent": round(100 * locked_bytes / total_bytes) if total_bytes else 0})
+    ).present()
+    return True
 
 class MyShares:
 
@@ -2411,9 +2434,14 @@ class MyShares:
         if database is None or not selected_paths:
             return
 
+        public_paths = [path for path in selected_paths if database.get_effective_rule(path)[1] == PathMode.PUBLIC]
+
+        if lock_limit_reached(self.window.application, public_paths, PermissionLevel.BUDDY):
+            return
+
         with database.transaction():
             for path in selected_paths:
-                if database.get_effective_rule(path)[1] == PathMode.PUBLIC:
+                if path in public_paths:
                     core.shares.set_locked_paths([path], PermissionLevel.BUDDY, rescan=False)
 
                 database.grant(path, username=username, group_id=group_id)
@@ -2446,6 +2474,11 @@ class MyShares:
         selected_paths = self._get_selected_paths()
 
         if database is None or not selected_paths:
+            return
+
+        if lock_limit_reached(self.window.application, selected_paths, level):
+            # The details pane's drop-down already shows the new lock: back to the real one
+            self.refresh_files()
             return
 
         with database.transaction():

@@ -110,6 +110,10 @@ REVEAL_LOCKED_FILES = True
 REVEAL_INVISIBLE_FILES = False
 
 # Permission level of the scanner → mode of the database (pynicotine.sddb.PathMode)
+# D-806 (Víctor, 17-12): at most this part of what you share, counted in bytes, can be locked
+# (any degree). It only stops new locks. Víctor would like it lower: change it here only.
+LOCK_LIMIT = 0.5
+
 PATH_MODES = {
     "public": "public",
     "buddy": "locked",
@@ -1486,6 +1490,53 @@ class Shares:
 
         if rescan:
             self.rescan_shares()
+
+    def get_lock_usage(self, real_paths=()) -> tuple[int, int, int]:
+        """(locked bytes, total shared bytes, public bytes inside real_paths): what
+        D-806 needs to know before locking real_paths."""
+
+        database = self._get_database()
+        candidates = []
+
+        if database is not None:
+            candidates = [database.normalize_path(path) for path in real_paths
+                          if not path.startswith("__INVALID_SHARE__")]
+
+        public_bytes = locked_bytes = to_lock_bytes = 0
+
+        public_files = self.share_dbs.get("public_files", {})
+
+        for real_path in public_files:
+            size = public_files[real_path][1] or 0
+            public_bytes += size
+
+            if candidates:
+                normalized_path = database.normalize_path(real_path)
+
+                if any(database.is_inside(normalized_path, candidate) for candidate in candidates):
+                    to_lock_bytes += size
+
+        for destination in ("buddy_files", "trusted_files"):
+            locked_files = self.share_dbs.get(destination, {})
+
+            for real_path in locked_files:
+                locked_bytes += locked_files[real_path][1] or 0
+
+        return locked_bytes, public_bytes + locked_bytes, to_lock_bytes
+
+    def lock_exceeds_limit(self, real_paths, permission_level) -> bool:
+        """True if locking real_paths would put more than LOCK_LIMIT of your shares
+        under a lock (D-806). Opening things, or moving between lock degrees, never does."""
+
+        if permission_level is None or str(permission_level) == "public":
+            return False
+
+        locked_bytes, total_bytes, to_lock_bytes = self.get_lock_usage(real_paths)
+
+        if not to_lock_bytes or not total_bytes:
+            return False
+
+        return locked_bytes + to_lock_bytes > LOCK_LIMIT * total_bytes
 
     def remove_share(self, virtual_name_or_folder_path: str, share_groups=None) -> bool:
 

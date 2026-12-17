@@ -10,6 +10,7 @@ D-595 (D-617).
 from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine.shares import LOCK_LIMIT
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
@@ -206,6 +207,11 @@ def get_topics():
               _("“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. "
                 "“Hidden”: only people with access see it, not even in searches. Then, in “Who has access…”, add "
                 "people or one of your groups: they download it without asking.")),
+             # D-806: two r/Soulseek threads against people who lock everything
+             (_("How much you can lock"),
+              _("At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but "
+                "most of your music stays open to everyone, as Soulseek has always been.")
+              % {"limit": round(LOCK_LIMIT * 100)}),
              (_("When someone asks you for access"),
               _("They can leave you a message. With one click, you give them access for the same time as last time "
                 "(7 days by default). Use the small arrow to change it: once, 7 days, 30 days or forever.")),

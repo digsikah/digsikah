@@ -20827,3 +20827,28 @@ msgstr "Se è ancora chiusa"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your internet provider may share one IP address among several customers (it's called CGNAT, and it's common on mobile and some fiber connections). Then no router setting will open the port. You can ask your provider for your own public IP address, or use a VPN that lets you open ports."
 msgstr "Forse il tuo provider internet condivide uno stesso indirizzo IP tra più clienti (si chiama CGNAT ed è comune su mobile e su alcune connessioni in fibra). In quel caso nessuna impostazione del router aprirà la porta. Puoi chiedere al provider un indirizzo IP pubblico tutto tuo, oppure usare una VPN che permetta di aprire le porte."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "You can't lock that much"
+msgstr "Non puoi mettere così tanti lucchetti"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "At most %(limit)s%% of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
+msgstr "Al massimo il %(limit)s%% di ciò che condividi può avere un lucchetto. Soulseek funziona perché tutti condividono: tieni i tuoi gioielli sotto lucchetto e lascia il resto aperto a tutti."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Right now, %(percent)s%% of what you share is locked."
+msgstr "In questo momento, il %(percent)s%% di ciò che condividi ha un lucchetto."
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "How much you can lock"
+msgstr "Quanto puoi chiudere con il lucchetto"
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
+msgstr "Al massimo il %(limit)s%% di ciò che condividi, in dimensione, può avere un lucchetto. I tuoi gioielli restano protetti, ma la maggior parte della tua musica resta aperta a tutti, come Soulseek è sempre stato."

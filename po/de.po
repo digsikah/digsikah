@@ -21393,3 +21393,28 @@ msgstr "Wenn er weiterhin geschlossen ist"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Your internet provider may share one IP address among several customers (it's called CGNAT, and it's common on mobile and some fiber connections). Then no router setting will open the port. You can ask your provider for your own public IP address, or use a VPN that lets you open ports."
 msgstr "Vielleicht teilt dein Internetanbieter eine IP-Adresse unter mehreren Kunden auf (das nennt sich CGNAT und ist bei Mobilfunk und manchen Glasfaseranschlüssen üblich). Dann öffnet keine Router-Einstellung den Port. Du kannst deinen Anbieter um eine eigene öffentliche IP-Adresse bitten oder ein VPN nutzen, mit dem man Ports öffnen kann."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "You can't lock that much"
+msgstr "So viel kannst du nicht verschließen"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "At most %(limit)s%% of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
+msgstr "Höchstens %(limit)s %% von dem, was du teilst, kann verschlossen sein. Soulseek funktioniert, weil alle teilen: Verschließe deine Schätze und lass den Rest für alle offen."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Right now, %(percent)s%% of what you share is locked."
+msgstr "Gerade sind %(percent)s %% von dem, was du teilst, verschlossen."
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "How much you can lock"
+msgstr "Wie viel du verschließen kannst"
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
+msgstr "Höchstens %(limit)s %% von dem, was du teilst, nach Größe, kann verschlossen sein. Deine Schätze bleiben geschützt, aber der Großteil deiner Musik bleibt für alle offen, wie Soulseek es schon immer war."
