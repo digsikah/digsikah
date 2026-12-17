@@ -1497,6 +1497,8 @@ list.sd-chat-list > row.sd-current {
 }
 list.sd-chat-list > row image { color: var(--sd-t2); }
 list.sd-chat-list .sd-chat-count { color: var(--sd-t0); font-weight: normal; }
+/* Repàs 70331ee (D-787): how many are in a room you're in is a grey fact, not a count of what waits for you */
+list.sd-chat-list .sd-chat-count.sd-room-users { color: var(--sd-t2); }
 /* Same button as «Follow Someone» in Users (D-332: one look for the bottom button of a list) */
 button.sd-chat-new-room {
     margin: 8px 12px 0 12px;

@@ -401,7 +401,12 @@ class DiscoverPage(RecordRows):
             ("shared-file-list-failed", self.on_shared_file_list_failed),
             ("add-interest", self.on_likes_changed),
             ("remove-interest", self.on_likes_changed),
-            ("server-login", self.on_server_login)
+            ("server-login", self.on_server_login),
+            # D-792 (repàs 70331ee): the red ⊘ of a banned person comes and goes at once, as in the conversations
+            ("ban-user", self.on_ban_changed),
+            ("unban-user", self.on_ban_changed),
+            ("ignore-user", self.on_ban_changed),
+            ("unignore-user", self.on_ban_changed)
         ):
             events.connect(event_name, callback)
 
@@ -1154,6 +1159,12 @@ class DiscoverPage(RecordRows):
             name = Gtk.Label(label=username, xalign=0, ellipsize=Pango.EllipsizeMode.END)
             add_css_class(name, "sd-person-name")
             top.append(name)
+            # D-792 (repàs 70331ee): a red ⊘ after the name of someone you banned, as in Following and the
+            # conversations (the same piece)
+            # pylint: disable-next=import-outside-toplevel
+            from pynicotine.gtkgui.sdusers import banned_mark, update_banned_mark
+            row.sd_ban_icon = banned_mark(name)
+            update_banned_mark(row.sd_ban_icon, username)
 
             if username in core.users.souldigger_users:
                 top.append(Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah")))
@@ -1208,6 +1219,10 @@ class DiscoverPage(RecordRows):
         self._filling_people = False
         self._update_people_empty()
 
+        if self.selected_username is None:
+            # The box on the right says «Pick someone» only when there's someone to pick (D-789)
+            self._fill_folders()
+
         if self.selected_username is not None and self.people_list.get_selected_row() is None:
             # PC test of f3f69df: someone stayed open on the right who was no longer in the list (a new search
             # of people found others). The right side always shows someone of the list, or nobody
@@ -1216,6 +1231,17 @@ class DiscoverPage(RecordRows):
         # D-550: the first one opens by itself on the right, so the page is never half empty
         if self.selected_username is None and people and self.container.get_mapped():
             self._select_by_itself(self.people_list.get_row_at_index(0))
+
+    def on_ban_changed(self, *_args):
+
+        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+        row = self.people_list.get_row_at_index(0)
+
+        while row is not None:
+            if getattr(row, "sd_ban_icon", None) is not None:
+                update_banned_mark(row.sd_ban_icon, row.sd_username)
+
+            row = row.get_next_sibling()
 
     def on_person_selected(self, _list_box, row):
 
@@ -1393,6 +1419,10 @@ class DiscoverPage(RecordRows):
             self.folder_list.remove(row)
 
         username = self.selected_username
+
+        # D-789 (repàs 70331ee): when the list on the left says why it's empty (looking for people, nobody found,
+        # not connected), this box says nothing more, as Following and Rooms
+        self.folders_empty.set_visible(username is not None or self.people_list.get_row_at_index(0) is not None)
 
         if username is None:
             self._set_empty(self.folders_empty, _("Pick someone on the left"),

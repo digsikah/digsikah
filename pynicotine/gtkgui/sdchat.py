@@ -1879,7 +1879,10 @@ class ChatSidebar:
 
             elif kind == "room":
                 num_users, (is_muted, is_unread, is_mentioned) = value
-                text = humanize(num_users) if num_users else ""
+                # Repàs 70331ee (D-787): «2 users», as the list of rooms says it. A bare grey number at the end of a row
+                # of the list on the left reads as messages waiting, as the unread count of a conversation
+                text = ngettext("%(num)s user", "%(num)s users", num_users) % {
+                    "num": humanize(num_users)} if num_users else ""
                 if count_label.get_text() != text:
                     count_label.set_text(text)
                 count_label.sd_shown = not is_mentioned
@@ -1977,6 +1980,7 @@ class ChatSidebar:
             box.append(dot)
             count_label = Gtk.Label(visible=True)
             add_css_class(count_label, "sd-chat-count")
+            add_css_class(count_label, "sd-room-users")
             box.append(count_label)
             row.sd_room_count = count_label
             count_label.sd_shown = True
