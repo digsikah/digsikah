@@ -877,18 +877,8 @@ class UsersView:
         ban = database.get_ban(username) if database is not None else None
 
         if ban is not None:
-            parts = []
-
-            if ban["block_downloads"]:
-                parts.append(_("can't download from you"))
-
-            if ban["hide_messages"]:
-                parts.append(_("you don't see their messages"))
-
-            ban_text = _("Banned: %s.") % ", ".join(parts)
-
-            if ban["expires_at"]:
-                ban_text += " " + _("Until %s.") % GLib.DateTime.new_from_unix_local(ban["expires_at"]).format("%x")
+            # D-792: the same sentence as the badge and the Banned list, without repeating «Banned:» under the title
+            ban_text = get_ban_text(username, database) + "."  # full sentence, as the Access row above
 
             ban_button = Gtk.Button(label=_("Remove ban"), valign=Gtk.Align.CENTER)
             # D-521; D-756: ×, as the other «remove» buttons (person ✓ means «Online»)
