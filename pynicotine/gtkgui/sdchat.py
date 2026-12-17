@@ -25,6 +25,7 @@ from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.sdlayout import add_header_line
 from pynicotine.gtkgui.sdlayout import add_header_reference
+from pynicotine.gtkgui.sdlayout import nav_list
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
@@ -36,6 +37,9 @@ from pynicotine.logfacility import log
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 
+
+# D-775: the list's box has a real 1 px edge on each side (as .sd-card): 360 counts them, as the other panels
+CARD_BORDERS = 2
 
 # D-538: the rooms while you're in none
 ROOM_TILE_WIDTH = 280
@@ -468,8 +472,8 @@ class ChatSidebar:
         if page_id != "chatrooms":
             self.rooms_directory_shown = False
 
-        self.width_strut.set_size_request(self._get_list_width(True), -1)
-        self.search_field_strut.set_size_request(self._get_list_width(True) - 2, -1)
+        self.width_strut.set_size_request(self._get_list_width(True) - CARD_BORDERS, -1)
+        self.search_field_strut.set_size_request(self._get_list_width(True), -1)
         self.filter_scroll.set_visible(False)
         self.explore_button.set_visible(False)
 
@@ -528,29 +532,17 @@ class ChatSidebar:
         column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         add_css_class(column, "sd-social-list")
 
-        self.nav_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, visible=True)
-        add_css_class(self.nav_list, "sd-chat-list")
-        add_css_class(self.nav_list, "sd-social-nav")
-        self.nav_list.connect("row-activated", self.on_nav_row_activated)
-
-        for nav_id, icon_name, label in (
+        # D-751: the same piece as Requests · Users · Groups in Shared folders (sdlayout.nav_list)
+        self.nav_list, rows = nav_list((
             ("following", "sd-users-symbolic", _("Following")),
             ("discover", "sd-fl-people-search-symbolic", _("Discover")),  # D-756
             ("rooms", "sd-fl-chat-multiple-symbolic", _("Rooms")),
             ("requests", "sd-fl-mail-inbox-arrow-down-symbolic", _("Message requests"))
-        ):
-            row = Gtk.ListBoxRow(visible=True)
+        ), self.on_nav_row_activated)
+
+        for nav_id, row in rows.items():
             row.sd_nav = nav_id
-            box = Gtk.Box(spacing=12, visible=True)
-            box.append(Gtk.Image(icon_name=icon_name, visible=True))
-            row.sd_texts = Gtk.Label(label=label, xalign=0, hexpand=True, ellipsize=3, visible=True)
-            box.append(row.sd_texts)
-            row.sd_count = Gtk.Label(visible=False)
-            add_css_class(row.sd_count, "sd-t2")
-            box.append(row.sd_count)
-            row.set_child(box)
-            self._set_row_compact(row, label)
-            self.nav_list.append(row)
+            self._set_row_compact(row, row.sd_texts.get_label())
             self.nav_rows[nav_id] = row
 
         column.append(self.nav_list)
@@ -765,8 +757,8 @@ class ChatSidebar:
 
         if is_roomy != self._is_roomy:
             self._is_roomy = is_roomy
-            self.width_strut.set_size_request(self._get_list_width(True), -1)
-            self.search_field_strut.set_size_request(self._get_list_width(True) - 2, -1)
+            self.width_strut.set_size_request(self._get_list_width(True) - CARD_BORDERS, -1)
+            self.search_field_strut.set_size_request(self._get_list_width(True), -1)
 
         return True
 
@@ -816,7 +808,7 @@ class ChatSidebar:
         # D-748: «New message» is in the first row now, after the field: it stays where it is
 
         self.filter_scroll.set_visible(is_private and not is_compact)
-        self.width_strut.set_size_request(self._get_list_width(is_private), -1)
+        self.width_strut.set_size_request(self._get_list_width(is_private) - CARD_BORDERS, -1)
 
         # Rooms: the list of all rooms goes (🔍 brings it back) and «New room» keeps only its ＋
         self.explore_button.set_visible(not is_private and is_compact)

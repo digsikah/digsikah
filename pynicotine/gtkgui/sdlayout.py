@@ -299,6 +299,37 @@ def add_column_view_type_ahead(tree_view, column_id):
     return add_type_ahead(tree_view.widget, tree_view.view_model.get_n_items, get_text, select)
 
 
+def nav_list(items, on_activated):
+    """D-751: the navigation rows at the top of a side list, the same piece in Social (Following · Discover ·
+    Rooms) and in Shared folders (Requests · Users · Groups): rows of 36 px with an icon, the text and a number
+    that shows only when it's more than 0, as the items of Windows' NavigationView. Both get it from here, so
+    they can't drift apart. Returns the list and its rows by id; each row has sd_id, sd_texts and sd_count."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, visible=True)
+    list_box.add_css_class("sd-chat-list")
+    list_box.add_css_class("sd-social-nav")
+    list_box.connect("row-activated", on_activated)
+    rows = {}
+
+    for item_id, icon_name, text in items:
+        row = Gtk.ListBoxRow(visible=True)
+        row.sd_id = item_id
+        box = Gtk.Box(spacing=12, visible=True)
+        box.append(Gtk.Image(icon_name=icon_name, visible=True))
+        row.sd_texts = Gtk.Label(label=text, xalign=0, hexpand=True, ellipsize=3, visible=True)
+        box.append(row.sd_texts)
+        row.sd_count = Gtk.Label(visible=False)
+        row.sd_count.add_css_class("sd-t2")
+        box.append(row.sd_count)
+        row.set_child(box)
+        list_box.append(row)
+        rows[item_id] = row
+
+    return list_box, rows
+
+
 def with_icon(button, icon_name):
     """D-521: a command button with its Fluent icon before the text, as «Download» or «Add», 8 px apart (the
     spacing of WinUI). The text stays the button's own (mnemonic included); dialog buttons (OK, Cancel, Next)

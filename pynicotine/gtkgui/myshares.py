@@ -567,13 +567,13 @@ class MyShares:
                            visible=config.sections["souldigger"].get("myshares_show_tree", True))
         add_css_class(left_box, "sd-card")
         self.tree_card = left_box
-        # D-514: in a side panel the field stays open (alone in its row, the 🔍 of D-503 looked lost)
+        # D-775: Requests · Users · Groups on top, as Social's list; then the field and the tree it filters, the
+        # field 16 px under the line, as the title of a section of Social (D-514: in a side panel it stays open)
+        left_box.append(self._build_access_nav())
+        folder_search.set_margin_top(16)
         left_box.append(folder_search)
-        # D-546: the field of the tree ends on the same line as the path bar beside it
-        sdlayout.add_header_line(left_box, folder_search, min_space=8)
         folder_scroll.set_margin_top(8)
         left_box.append(folder_scroll)
-        left_box.append(self._build_access_nav())
         paned.set_start_child(left_box)
         paned.set_shrink_start_child(False)
 
@@ -2912,46 +2912,26 @@ class MyShares:
         return card, header, content
 
     def _build_access_nav(self):
-        """D-772: «Access» under the folder tree, as the groups of File Explorer's navigation pane: Requests ·
-        Users · Groups, each with its number. The same piece as the top of Social's list (D-751: a line, a
-        section title of 14 and rows of 36 px with an icon)."""
+        """D-772, D-775: Requests · Users · Groups at the top of the box, without a title, a line, and the folder
+        tree under it: the same place and the same piece as Following · Discover · Rooms at the top of Social's
+        list (D-751, sdlayout.nav_list), each with its number."""
 
         column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(column, "sd-social-list")
-        add_css_class(column, "sd-access-nav")
-        separator = Gtk.Separator()
-        add_css_class(separator, "sd-social-separator")
-        column.append(separator)
-
-        header = Gtk.Box()
-        add_css_class(header, "sd-social-section")
-        header.append(_label(_("Access")))
-        column.append(header)
-
-        nav_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        add_css_class(nav_list, "sd-chat-list")
-        add_css_class(nav_list, "sd-social-nav")
-        nav_list.connect("row-activated", self.on_access_nav_activated)
-
-        for view_id, icon_name, title in (
+        nav_list, rows = sdlayout.nav_list((
             ("requests", "sd-lock-symbolic", _("Requests")),
             ("people", "sd-person-symbolic", _("Users")),
             ("groups", "sd-users-symbolic", _("Groups"))
-        ):
-            row = Gtk.ListBoxRow()
+        ), self.on_access_nav_activated)
+
+        for view_id, row in rows.items():
             row.sd_view = view_id
-            box = Gtk.Box(spacing=12)
-            box.append(Gtk.Image(icon_name=icon_name))
-            box.append(_label(title))
-            box.get_last_child().set_hexpand(True)
-            row.sd_count = Gtk.Label(visible=False)
-            add_css_class(row.sd_count, "sd-t2")
-            box.append(row.sd_count)
-            row.set_child(box)
-            nav_list.append(row)
             self.access_nav_rows[view_id] = row
 
         column.append(nav_list)
+        separator = Gtk.Separator()
+        add_css_class(separator, "sd-social-separator")
+        column.append(separator)
         return column
 
     def _build_access_view(self):

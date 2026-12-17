@@ -1458,7 +1458,10 @@ label.sd-empty-hint { color: var(--sd-t2); font-size: var(--sd-fs-body); margin:
     padding: 0 0 12px 0;  /* the header row starts at the top, as in the other boxes */
     border-radius: 8px;
     background-color: var(--sd-card);
-    box-shadow: inset 0 0 0 1px var(--sd-l1);
+    /* D-775: a real 1 px edge, as every .sd-card (D-751): the inset shadow drew under the list, so the rows were
+       1 px nearer the edge than in Shared folders and the scrollbar went over the line */
+    border: 1px solid var(--sd-card-stroke);
+    box-shadow: var(--sd-card-shadow);
 }
 /* D-697: on a small screen, a strip of pictures (NavigationView «compact»), so the user's card fits beside */
 .sd-chat-sidebar.sd-chat-compact { min-width: 0; }
@@ -1554,7 +1557,7 @@ image.large-icons, .large-icons image { -gtk-icon-size: 32px; }
 /* Les meves comparticions (W-Comparticions, D-301) */
 .sd-status-dot { min-width: 8px; min-height: 8px; border-radius: 4px; background-color: var(--sd-ok); }
 .sd-myshares-paned > separator { background: transparent; min-width: 12px; }
-listview.sd-folder-tree { background: transparent; padding: 4px 8px; }  /* the pills keep 8 px from the edges of the card */
+listview.sd-folder-tree { background: transparent; padding: 4px; }  /* D-775: the pills 4 px from the card, as the rows of Requests · Users · Groups above and of every list (D-711) */
 listview.sd-folder-tree > row { min-height: 36px;  /* D-626 */ padding: 0 8px; border-radius: 4px; margin: 2px 0;  /* D-711 */ }
 listview.sd-folder-tree > row:selected {
     background-color: var(--sd-sel);
@@ -3118,8 +3121,6 @@ menubutton.sd-tastes-source > button,
 .sd-access-filters { margin: 12px 12px 8px 12px; }
 .sd-access-detail-header { margin: 0 16px; min-height: 48px; }
 .sd-access-list-header { margin: 0 12px; min-height: 48px; }  /* D-772: the ◫ of Access where the path bar has it */
-box.sd-access-nav { padding: 0 0 4px 0; }  /* D-772: «Access» under the tree, the piece of the top of Social's list */
-box.sd-access-nav list.sd-social-nav { padding: 0 4px; }  /* its pills 8 px from the card, as the tree's */
 button.sd-pane-icon-button { min-width: 32px; min-height: 32px; padding: 0; }  /* D-772: icon only in a 360 px pane */
 .sd-access-row { min-height: 32px; }
 button.sd-access-link { padding: 0; margin: 0; }
