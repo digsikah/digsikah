@@ -75,7 +75,7 @@ class ListCard:
         add_css_class(self.list, "sd-template-rows")
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         self.body.append(self.list)
-        self.state = StateView()
+        self.state = StateView(two_line_skeleton=True)
         self.state.widget.set_visible(False)
         self.body.append(self.state.widget)
         self.scrolled = Gtk.ScrolledWindow(child=self.body, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
@@ -224,5 +224,6 @@ class DetailCard:
         """Nothing chosen: the state screen alone (empty text when the list on the left already says why)."""
 
         self.body.set_visible(False)
-        self.state.widget.set_visible(True)
+        # With no text the box is empty, as Following: a lone icon read as a broken screen
+        self.state.widget.set_visible(bool(text))
         self.state.show_empty(text)

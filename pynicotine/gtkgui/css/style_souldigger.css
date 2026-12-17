@@ -2346,6 +2346,7 @@ button.sd-chat-arrow:hover {
 .sd-skeleton-row { min-height: 25px; }
 .sd-skeleton-bar { min-height: 10px; border-radius: 4px; background-color: alpha(currentColor, .09);
                    animation: sd-skeleton-pulse 1.6s ease-in-out infinite; }
+.sd-skeleton-bar.sd-skeleton-circle { min-height: 32px; border-radius: 9999px; }
 .sd-skeleton-d1 .sd-skeleton-bar { animation-delay: .15s; }
 .sd-skeleton-d2 .sd-skeleton-bar { animation-delay: .3s; }
 .sd-skeleton-d3 .sd-skeleton-bar { animation-delay: .45s; }
