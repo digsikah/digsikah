@@ -1090,6 +1090,14 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         return self._query(f"SELECT * FROM transfer_history {where} ORDER BY finished_at DESC, id DESC LIMIT ?",
                            params)
 
+    def get_refused_uploads(self, username: str, since: int, until: int, reason: str = "no_share") -> list[str]:
+        """The files someone asked for and didn't get, in the order they asked, for the bell's notice."""
+
+        return [row["virtual_path"] for row in self._query(
+            "SELECT virtual_path FROM transfer_history WHERE direction = 'up' AND username = ? AND result = 'denied' "
+            "AND reason = ? AND finished_at >= ? AND finished_at < ? ORDER BY id",
+            (username, reason, since, until))]
+
     def count_all_finished(self, direction: str) -> int:
         """Every file we uploaded ('up') or downloaded ('down'), for your own profile (D-336)."""
 

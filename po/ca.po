@@ -18641,6 +18641,23 @@ msgstr "Mostra la gent que segueixes"
 msgid "%(names)s and %(num)s more"
 msgstr "%(names)s i %(num)s més"
 
+#: souldigger D-773
+#, python-format
+msgid "Wanted: %s"
+msgstr "Volia: %s"
+
+#: souldigger D-773
+#, python-format
+msgid "and %s more"
+msgstr "i %s més"
+
+#: souldigger D-773
+#, python-format
+msgid "%(num)s time, the last %(when)s"
+msgid_plural "%(num)s times, the last %(when)s"
+msgstr[0] "%(num)s vegada, l'última %(when)s"
+msgstr[1] "%(num)s vegades, l'última %(when)s"
+
 #: souldigger D-561/D-643
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"

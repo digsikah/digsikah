@@ -17079,6 +17079,23 @@ msgstr "Erakutsi jarraitzen duzun jendea"
 msgid "%(names)s and %(num)s more"
 msgstr "%(names)s eta beste %(num)s"
 
+#: souldigger D-773
+#, python-format
+msgid "Wanted: %s"
+msgstr "Nahi zuen: %s"
+
+#: souldigger D-773
+#, python-format
+msgid "and %s more"
+msgstr "eta beste %s"
+
+#: souldigger D-773
+#, python-format
+msgid "%(num)s time, the last %(when)s"
+msgid_plural "%(num)s times, the last %(when)s"
+msgstr[0] "%(num)s aldiz, azkena %(when)s"
+msgstr[1] "%(num)s aldiz, azkena %(when)s"
+
 #: souldigger D-561/D-643
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"

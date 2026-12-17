@@ -422,3 +422,26 @@ class BackupTest(DatabaseTestCase):
 
         with self.assertRaises(DatabaseError):
             self.db.restore(text_file)
+
+
+class RefusedUploadsTest(DatabaseTestCase):
+    """D-773: the bell's notice of uploads denied lists the songs of that day."""
+
+    def test_only_denied_no_share_in_the_window_in_order(self):
+
+        now = int(time.time())
+        self.db.add_transfer("up", "nigel", "@@a\\Album\\01 Teardrop.flac", "denied", reason="no_share",
+                             finished_at=now)
+        self.db.add_transfer("up", "nigel", "@@a\\Album\\02 Angel.flac", "denied", reason="no_share",
+                             finished_at=now + 1)
+        self.db.add_transfer("up", "nigel", "@@a\\Album\\03 Locked.flac", "denied", reason="locked",
+                             finished_at=now)
+        self.db.add_transfer("up", "nigel", "@@a\\Album\\04 Old.flac", "denied", reason="no_share",
+                             finished_at=now - 2 * DAY)
+        self.db.add_transfer("up", "other", "@@a\\Album\\05 Else.flac", "denied", reason="no_share",
+                             finished_at=now)
+        self.db.add_transfer("up", "nigel", "@@a\\Album\\06 Done.flac", "done", finished_at=now)
+
+        self.assertEqual(self.db.get_refused_uploads("nigel", now - DAY, now + DAY),
+                         ["@@a\\Album\\01 Teardrop.flac", "@@a\\Album\\02 Angel.flac"])
+        self.assertEqual(self.db.get_refused_uploads("nobody", now - DAY, now + DAY), [])
