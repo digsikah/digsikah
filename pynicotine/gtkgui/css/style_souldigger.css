@@ -3174,7 +3174,11 @@ button > .sd-anim-gear.sd-moving > image { transform: rotate(180deg); transition
    Sales on ets). Títols de grup com els del NavigationView de WinUI: 14 seminegreta (Body Strong) */
 box.sd-social-list { padding: 4px 0 8px 0; }
 list.sd-social-nav > row { min-height: 36px; padding: 0 12px 0 16px; }
-list.sd-social-nav > row > box { border-spacing: 12px; }
+/* D-786: the same row as the sections of Settings (its NavigationView): GTK adds the CSS border-spacing to the
+   box's own 12 px, so the text was 24 px from the icon; the icon is 18 px and as light as the text, and the chosen
+   row is semibold (Settings M10). The number is a badge only where something waits for you */
+list.sd-social-nav > row image { -gtk-icon-size: 18px; color: var(--sd-t0); }
+list.sd-social-nav > row.sd-current > box > label { font-weight: 600; }
 box.sd-social-list label { font-size: var(--sd-fs-list); }
 box.sd-social-section { margin: 16px 12px 4px 16px; min-height: 24px; }
 box.sd-social-section > label { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
