@@ -15761,6 +15761,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "By artists new to you"
+msgstr ""
+
 #: pynicotine/gtkgui/sdchat.py
 msgid "All rooms"
 msgstr ""

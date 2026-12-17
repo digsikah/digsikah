@@ -1152,7 +1152,9 @@ class ChatSidebar:
             detail.title.set_text("")
             detail.actions.set_visible(False)
             detail.set_facts([])
-            detail.state.show_empty(_("Pick a room from the list."))
+            # When the list on the left shows why it's empty, this box says nothing more
+            list_state_shown = self.rooms_card is not None and self.rooms_card.state.widget.get_visible()
+            detail.state.show_empty("" if list_state_shown else _("Pick a room from the list."))
             return
 
         room_name, is_private = row.sd_room
@@ -1331,9 +1333,7 @@ class ChatSidebar:
             return
 
         card.show_state(True)
-        # Nothing to choose on the left: the box beside it says nothing either
         self._show_room_detail(None)
-        self.room_detail.state.show_empty("")
 
     def on_directory_row_activated(self, _list_box, row):
 

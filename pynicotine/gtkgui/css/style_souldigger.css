@@ -3205,9 +3205,8 @@ box.sd-private-line entry.sd-note-entry {
 /* D-777: the template of Social's pages (sdlistdetail): list of 360 | chosen item. A 48 px header (D-625), the
    view chips 12 px under its line, rows of Discover with a round 32 px icon in the place of a picture, and the
    facts of the chosen item with the 16 px of every card (D-624) */
-box.sd-template-header { min-height: 48px; padding: 0 12px 0 16px; }
 box.sd-template-header button.sd-chat-new-room { margin: 0; }  /* centred in the 48 px, as the title */
-box.sd-template-chips { margin: 12px 16px 4px 16px; }
+box.sd-template-chips { margin: 12px 12px 4px 12px; }  /* on the line of the title (card_header, margin 12) */
 list.sd-template-rows { margin-top: 4px; }
 list.sd-template-rows > row > box.sd-template-row { margin-left: 12px; margin-right: 12px; }
 image.sd-template-row-icon {

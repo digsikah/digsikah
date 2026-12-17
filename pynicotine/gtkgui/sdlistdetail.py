@@ -7,30 +7,12 @@ grey facts and the empty/waiting state. The same pieces everywhere (D-751)."""
 
 from gi.repository import Gtk
 
-from pynicotine.gtkgui.sdlayout import shrinkable
+from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 
 LIST_WIDTH = 360  # D-623: side lists are 360 px
-
-
-def _card_header(title_label, trailing=None):
-    """A box's 48 px header (D-625) with the line under it. Returns (holder to append, header box)."""
-
-    header = Gtk.Box(spacing=8, visible=True)
-    add_css_class(header, "sd-card-header")
-    add_css_class(header, "sd-template-header")
-    header.append(title_label)
-
-    if trailing is not None:
-        header.append(trailing)
-
-    holder = shrinkable(header)
-    holder.set_vexpand(False)
-    line = Gtk.Box(can_target=False, visible=True)
-    add_css_class(line, "sd-header-line")
-    return holder, line, header
 
 
 class ListCard:
@@ -45,11 +27,13 @@ class ListCard:
         add_css_class(self.widget, "sd-template-list")
         self.widget.set_size_request(LIST_WIDTH, -1)
 
-        self.title = Gtk.Label(label=title, xalign=0, hexpand=True, ellipsize=3, visible=True)
-        add_css_class(self.title, "sd-box-title")
-        holder, line, self.header = _card_header(self.title, trailing)
-        self.widget.append(holder)
-        self.widget.append(line)
+        # Coherència 17-12 (D-779): the header of every box; 12 px from the sides over a list whose rows start at 12
+        self.header, self.title = card_header(self.widget, title, margin=12)
+        add_css_class(self.header, "sd-template-header")
+
+        if trailing is not None:
+            trailing.set_valign(Gtk.Align.CENTER)
+            self.header.append(trailing)
 
         self.chips = {}
         self.chip_counts = {}
@@ -164,12 +148,10 @@ class DetailCard:
         add_css_class(self.widget, "sd-card")
         add_css_class(self.widget, "sd-template-detail")
 
-        self.title = Gtk.Label(xalign=0, hexpand=True, ellipsize=3, visible=True)
-        add_css_class(self.title, "sd-box-title")
+        self.header, self.title = card_header(self.widget, margin=16)
+        add_css_class(self.header, "sd-template-header")
         self.actions = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, visible=True)
-        holder, line, self.header = _card_header(self.title, self.actions)
-        self.widget.append(holder)
-        self.widget.append(line)
+        self.header.append(self.actions)
 
         self.facts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, visible=False)
         add_css_class(self.facts, "sd-template-facts")
