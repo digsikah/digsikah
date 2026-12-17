@@ -15830,3 +15830,11 @@ msgstr ""
 #: pynicotine/gtkgui/sdchat.py
 msgid "We look for rooms whose name is in the folders you share."
 msgstr ""
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "On Android: Seeker"
+msgstr ""
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Digsikah has no version for phones. Seeker is a Soulseek client for Android, free and open source, made by other people and not related to Digsikah"
+msgstr ""

@@ -49,6 +49,7 @@ from pynicotine.utils import open_uri
 
 SOURCE_URL = "https://github.com/digsikah/digsikah"
 NICOTINE_URL = "https://github.com/nicotine-plus/nicotine-plus"
+SEEKER_URL = "https://github.com/jackBonadies/SeekerAndroid"
 
 
 def accent_labels():
@@ -1148,6 +1149,11 @@ class SouldiggerSettings:
                 _("For now, Digsikah is only for Windows. We'd like to make it for Linux and Mac too, but we don't "
                   "know when yet. If you want to help, with code, testing or ideas, you're very welcome"),
                 button=_("Help on GitHub"), callback=lambda *_args: open_uri(SOURCE_URL), link="web"),
+            # D-783: there's no Digsikah for phones, so we point to Seeker (GPL-3.0, checked on 17-12)
+            Row("button", _("On Android: Seeker"),
+                _("Digsikah has no version for phones. Seeker is a Soulseek client for Android, free and open "
+                  "source, made by other people and not related to Digsikah"),
+                button=_("Open on GitHub"), callback=lambda *_args: open_uri(SEEKER_URL), link="web"),
             group(_("Credits")),
             Row("note", _("Digsikah wouldn't exist without the work of the people who made Nicotine+, and "
                           "before it Nicotine and PySoulSeek, since 2002. The network was created by Nir Arbel in "

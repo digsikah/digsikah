@@ -18311,3 +18311,11 @@ msgstr "Ez dago partekatzen duzunaren antzeko gelarik."
 #: pynicotine/gtkgui/sdchat.py
 msgid "We look for rooms whose name is in the folders you share."
 msgstr "Partekatzen dituzun karpetetan izena agertzen zaien gelak bilatzen ditugu."
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "On Android: Seeker"
+msgstr "Androiden: Seeker"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Digsikah has no version for phones. Seeker is a Soulseek client for Android, free and open source, made by other people and not related to Digsikah"
+msgstr "Digsikah-ek ez du mugikorrerako bertsiorik. Seeker Androiderako Soulseek bezero bat da, librea eta kode irekikoa, beste pertsona batzuek egina eta Digsikah-ekin zerikusirik gabea"
