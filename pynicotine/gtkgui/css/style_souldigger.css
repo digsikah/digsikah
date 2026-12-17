@@ -1686,13 +1686,9 @@ list.sd-request-list > row:selected { background-color: var(--sd-sel); backgroun
 label.sd-request-name { font-weight: 600; color: var(--sd-t00); }
 label.sd-request-title { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 label.sd-request-item { font-size: var(--sd-fs-body); font-weight: 600; }
-label.sd-request-library-title { font-weight: 600; color: var(--sd-t00); }
 image.sd-accent-icon { color: var(--sd-accent); }
 label.sd-star-on, image.sd-star-on { color: var(--sd-accent); font-size: 14px; }
 label.sd-star-off, image.sd-star-off { color: var(--sd-t2); font-size: 14px; }
-list.sd-request-folders { background-color: transparent; }
-.sd-request-wishes { padding: 8px 12px; border-radius: 4px; background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 100%; background-position: left; background-repeat: no-repeat; }
-.sd-request-library-footer { border-top: 1px solid var(--sd-l1); padding-top: 8px; }
 /* ← in the title bar while Settings is open (as in Windows 11 apps) */
 button.sd-titlebar-back { min-width: 32px; min-height: 32px; padding: 0; margin-right: 4px; background: none; box-shadow: none; border-radius: 4px; }
 button.sd-titlebar-back:hover { background-color: var(--sd-hover); }
@@ -3120,6 +3116,10 @@ menubutton.sd-tastes-source > button,
 .sd-access-title-row { margin: 0 12px; min-height: 48px; }
 .sd-access-filters { margin: 12px 12px 8px 12px; }
 .sd-access-detail-header { margin: 0 16px; min-height: 48px; }
+.sd-access-list-header { margin: 0 12px; min-height: 48px; }  /* D-772: the ◫ of Access where the path bar has it */
+box.sd-access-nav { padding: 0 0 4px 0; }  /* D-772: «Access» under the tree, the piece of the top of Social's list */
+box.sd-access-nav list.sd-social-nav { padding: 0 4px; }  /* its pills 8 px from the card, as the tree's */
+button.sd-pane-icon-button { min-width: 32px; min-height: 32px; padding: 0; }  /* D-772: icon only in a 360 px pane */
 .sd-access-row { min-height: 32px; }
 button.sd-access-link { padding: 0; margin: 0; }
 .sd-round-icon { border-radius: 999px; background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent); min-width: 32px; min-height: 32px; }

@@ -4794,7 +4794,7 @@ msgid "Stop opening it to the group"
 msgstr ""
 
 #: pynicotine/gtkgui/sdgroups.py:124
-msgid "Nothing yet. Lock something in “Files and locks” and choose this group."
+msgid "Nothing yet. Lock something and choose this group."
 msgstr ""
 
 #: pynicotine/gtkgui/sdgroups.py:143

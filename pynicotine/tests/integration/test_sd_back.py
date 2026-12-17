@@ -23,7 +23,7 @@ EXPECTED = {
         ["main", "downloads", 0], ["settings", "privacy", 1], ["help", "privacy", 2],
         ["settings", "privacy", 1], ["main", "downloads", 0]],
     "settings-shares-my-shares": [
-        ["main", "downloads", 0], ["settings", "shares", 1], ["main", "myshares", "files", "people", 2],
+        ["main", "downloads", 0], ["settings", "shares", 1], ["main", "myshares", "files", 2],
         ["settings", "shares", 1], ["main", "downloads", 0]],
     "settings-esc": [
         ["main", "search", "searches", 0], ["settings", "privacy", 1], ["main", "search", "searches", 0]],
@@ -44,8 +44,8 @@ EXPECTED = {
         ["main", "userbrowse", "someone", "profile", 0], ["main", "userbrowse", "someone", "folders", 0],
         ["main", "private", 1], ["main", "userbrowse", "someone", "folders", 0]],
     "shares-access-search": [
-        ["main", "myshares", "files", "people", 0], ["main", "myshares", "access", "requests", 0],
-        ["main", "search", "searches", 1], ["main", "myshares", "access", "requests", 0]],
+        ["main", "myshares", "files", 0], ["main", "myshares", "requests", 0],
+        ["main", "search", "searches", 1], ["main", "myshares", "requests", 0]],
     "bell-from-settings": [
         ["main", "search", "searches", 0], ["settings", "notifications", 1], ["main", "downloads", 2],
         ["settings", "notifications", 1], ["main", "search", "searches", 0]],

@@ -5026,7 +5026,7 @@ msgid "Stop opening it to the group"
 msgstr ""
 
 #: pynicotine/gtkgui/sdgroups.py:123
-msgid "Nothing yet. Lock something in “Files and locks” and choose this group."
+msgid "Nothing yet. Lock something and choose this group."
 msgstr ""
 
 #: pynicotine/gtkgui/sdgroups.py:140
@@ -15328,8 +15328,8 @@ msgid "%s · open the folder"
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py:211
-msgid "In My shares › Access you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
-msgstr "In Shared folders › Access you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgid "In My shares, under “Access” below the folders, you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "In Shared folders, under “Access” below the folders, you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
 
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Search for a user"
@@ -15420,8 +15420,8 @@ msgid "Lock something"
 msgstr "Lock something"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "In “Files and locks”, choose a folder and give it a lock."
-msgstr "In “Files and locks”, choose a folder and give it a lock."
+msgid "Choose a folder on the left and give it a lock."
+msgstr "Choose a folder on the left and give it a lock."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They ask, you decide"
@@ -15540,6 +15540,14 @@ msgstr ""
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
 msgstr ""
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Shared folders: one screen"
+msgstr "Shared folders: one screen"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Files and Access are no longer two views: the requests, the users with access and your groups are under your folders, on the left, as in File Explorer. What you choose shows its details on the right."
+msgstr "Files and Access are no longer two views: the requests, the users with access and your groups are under your folders, on the left, as in File Explorer. What you choose shows its details on the right."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"

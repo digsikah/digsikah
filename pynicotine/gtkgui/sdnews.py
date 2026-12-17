@@ -18,6 +18,13 @@ def get_news():
     """[(number, [(title, text)])], the newest first. Add a new number at the top for each version."""
 
     return [
+        # D-772: its own number, in case number 3 was already seen in a test version
+        (4, [
+            (_("Shared folders: one screen"),
+             _("Files and Access are no longer two views: the requests, the users with access and your groups are "
+               "under your folders, on the left, as in File Explorer. What you choose shows its details on the "
+               "right.")),
+        ]),
         # D-748: replaces number 2 («Users and Browse, together»), whose sections are gone
         (3, [
             (_("Social: Users and Chat, together"),

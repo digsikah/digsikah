@@ -126,7 +126,7 @@ class GroupsList:
             opens_box.append(opens_row)
         else:
             opens_box.append(_label(
-                _("Nothing yet. Lock something in “Files and locks” and choose this group."),
+                _("Nothing yet. Lock something and choose this group."),
                 css_classes=("dim-label",), wrap=True, hexpand=True))
 
         box.append(opens_box)

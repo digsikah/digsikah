@@ -59,7 +59,7 @@ def main():
                 result += [person, subpage] if person else ["home", view_id]
 
             elif page.id == "myshares":
-                result += list(tab.sd_get_place_state())
+                result.append(tab.sd_get_place_state())  # D-772: "files", or the view of Access
 
             elif page.id == "search":
                 current = tab.get_current_page()

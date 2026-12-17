@@ -4950,10 +4950,8 @@ msgid "Stop opening it to the group"
 msgstr "Smetti di aprirlo al gruppo"
 
 #: pynicotine/gtkgui/sdgroups.py:124
-msgid "Nothing yet. Lock something in “Files and locks” and choose this group."
-msgstr ""
-"Ancora niente. Metti un lucchetto in «File e lucchetti» e scegli questo "
-"gruppo."
+msgid "Nothing yet. Lock something and choose this group."
+msgstr "Ancora niente. Metti un lucchetto a qualcosa e scegli questo gruppo."
 
 #: pynicotine/gtkgui/sdgroups.py:143
 msgid "Add person…"
@@ -19882,8 +19880,8 @@ msgid "Give access"
 msgstr "Dai l'accesso"
 
 #: pynicotine/gtkgui/sdhelp.py:211
-msgid "In My shares › Access you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
-msgstr "In Cartelle condivise › Accesso vedi le richieste, tutti quelli che hanno accesso e i tuoi gruppi, e puoi togliere l'accesso quando vuoi. Le regole automatiche sono in Impostazioni › Cartelle condivise."
+msgid "In My shares, under “Access” below the folders, you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "In Cartelle condivise, in «Accesso», sotto le cartelle, vedi le richieste, tutti quelli che hanno accesso e i tuoi gruppi, e puoi togliere l'accesso quando vuoi. Le regole automatiche sono in Impostazioni › Cartelle condivise."
 
 #: pynicotine/gtkgui/myshares.py:2215
 msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
@@ -19898,8 +19896,8 @@ msgid "Open to everyone"
 msgstr "Aperto a tutti"
 
 #: pynicotine/gtkgui/myshares.py:2763
-msgid "Show it in “Files and locks”"
-msgstr "Mostralo in «File e lucchetti»"
+msgid "Show it in its folder"
+msgstr "Mostralo nella sua cartella"
 
 #: pynicotine/gtkgui/sdusers.py:1434
 msgid "Their folders"
@@ -20287,8 +20285,8 @@ msgid "Lock something"
 msgstr "Metti un lucchetto"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "In “Files and locks”, choose a folder and give it a lock."
-msgstr "In «File e lucchetti», scegli una cartella e mettile un lucchetto."
+msgid "Choose a folder on the left and give it a lock."
+msgstr "Scegli una cartella a sinistra e mettile un lucchetto."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They ask, you decide"
@@ -20407,6 +20405,14 @@ msgstr "Social: Utenti e Chat insieme"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
 msgstr "Le tue conversazioni, i canali e gli utenti che segui ora sono in un'unica sezione, Social, con un solo elenco a sinistra. Gli utenti che apri restano in «Aperti», con Profilo e Cartelle. Il tuo profilo, la cronologia e le statistiche si aprono dalla tua foto, in alto a destra."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Shared folders: one screen"
+msgstr "Cartelle condivise: una sola schermata"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Files and Access are no longer two views: the requests, the users with access and your groups are under your folders, on the left, as in File Explorer. What you choose shows its details on the right."
+msgstr "File e Accesso non sono più due viste: le richieste, gli utenti che hanno accesso e i tuoi gruppi sono sotto le tue cartelle, a sinistra, come in Esplora file. Ciò che scegli mostra i dettagli a destra."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"

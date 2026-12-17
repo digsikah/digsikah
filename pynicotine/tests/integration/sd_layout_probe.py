@@ -262,9 +262,9 @@ def main():
                                                              self.downloads.stuck_banner) if banner is not None]),
                  ("wishes", self.search_page, self.search.show_wishes),
                  ("myshares-health", self.myshares_ui.page, lambda: self.myshares.health_banner.set_visible(True)),
-                 ("access", self.myshares_ui.page, lambda: self.myshares.view_buttons["access"].set_active(True)),
-                 ("access-requests", self.myshares_ui.page,
-                  lambda: self.myshares.access_filter_buttons["requests"][0].set_active(True)),
+                 # D-772: Users and Requests of Access, chosen under the folder tree
+                 ("access", self.myshares_ui.page, lambda: self.myshares.show_access_view("people")),
+                 ("access-requests", self.myshares_ui.page, lambda: self.myshares.show_access_view("requests")),
                  ("banned", self.userbrowse_page,
                   lambda: self.sd_users.view_buttons["banned"].set_active(True))]
         state = {"index": 0}
