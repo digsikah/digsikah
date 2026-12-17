@@ -266,12 +266,12 @@ class SearchHome:
 
         from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
 
-        wishes_page = self.searches.wishes_page
+        wishes_data = self.searches.wishes_data
 
-        if wishes_page is None:
+        if wishes_data is None:
             return {}
 
-        ideas = sdwishideas.get_ideas(wishes_page.get_database(), wishes_page.get_wishes())
+        ideas = sdwishideas.get_ideas(wishes_data.get_database(), wishes_data.get_wishes())
         return {" ".join(query.lower().split()): detail for kind, query, detail, _timestamp in ideas
                 if kind == "search"}
 
@@ -360,11 +360,11 @@ class WishesFlyout:
         # Flat as «New» beside it (it kept a frame: the class doesn't reach the button inside a MenuButton)
         menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("More"),
                                      has_frame=False)
-        wishes_page = searches.wishes_page
+        wishes_data = searches.wishes_data
         menu = PopupMenu(searches.window.application)
         menu.add_items(
-            ("#" + _("Import Wishes…"), lambda *_args: self._close_and(wishes_page.on_import)),
-            ("#" + _("Export Wishes…"), lambda *_args: self._close_and(wishes_page.on_export))
+            ("#" + _("Import Wishes…"), lambda *_args: self._close_and(wishes_data.on_import)),
+            ("#" + _("Export Wishes…"), lambda *_args: self._close_and(wishes_data.on_export))
         )
         menu.update_model()
         menu.set_menu_button(menu_button)
@@ -436,8 +436,8 @@ class WishesFlyout:
         from pynicotine.sdwishes import ACTIVE_STATES  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import FOUND  # pylint: disable=import-outside-toplevel
 
-        wishes_page = self.searches.wishes_page
-        wishes = wishes_page.get_wishes() if wishes_page is not None else []
+        wishes_data = self.searches.wishes_data
+        wishes = wishes_data.get_wishes() if wishes_data is not None else []
         active = [row for row in wishes if row["state"] in ACTIVE_STATES]
         active.sort(key=lambda row: (row["state"] != FOUND, -(row["created_at"] or 0)))
         return wishes, active
@@ -486,7 +486,7 @@ class WishesFlyout:
         from pynicotine.sdwishes import FOUND  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import get_label  # pylint: disable=import-outside-toplevel
 
-        wishes_page = self.searches.wishes_page
+        wishes_data = self.searches.wishes_data
         wishes, active = self._get_wishes()
         self.update_button(active)
 
@@ -508,7 +508,7 @@ class WishesFlyout:
             line.append(icon)
             texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
             texts.append(_label(get_label(row)))
-            status = _label(wishes_page.get_status_text(row, in_list=True), css_classes=("sd-caption",))
+            status = _label(wishes_data.get_status_text(row, in_list=True), css_classes=("sd-caption",))
             add_css_class(status, "accent" if row["state"] == FOUND else "sd-t2")
             texts.append(status)
             line.append(texts)
@@ -525,7 +525,7 @@ class WishesFlyout:
 
         # The searches that found little are ideas in «Recent searches» already (a small ☆ on their chip); here
         # only the downloads you didn't finish
-        ideas = [idea for idea in sdwishideas.get_ideas(wishes_page.get_database() if wishes_page else None, wishes)
+        ideas = [idea for idea in sdwishideas.get_ideas(wishes_data.get_database() if wishes_data else None, wishes)
                  if idea[0] == "download"]
 
         for kind, query, detail, timestamp in ideas[:4]:

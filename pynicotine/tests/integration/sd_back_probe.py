@@ -62,9 +62,7 @@ def main():
                 result.append(tab.sd_get_place_state())  # D-772: "files", or the view of Access
 
             elif page.id == "search":
-                current = tab.get_current_page()
-                result.append("wishes" if tab.wishes_page is not None
-                              and current == tab.wishes_page.container else "searches")
+                result.append("searches")  # D-802: the wishes are a flyout, not a page of Search
 
             return result
 

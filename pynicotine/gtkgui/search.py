@@ -187,30 +187,22 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.window.search_title.set_spacing(8)
             self._sd_arrange_search_field()
 
-        self.wishes_page = None
-        self.discover_page = None
-        self.sd_num_found_wishes = 0
+        # D-802: the wishes' data and Import / Export, without the old page (hidden since D-680). Set only with
+        # Digsikah's own layout, so it also tells that layout is on
+        self.wishes_data = None
 
         if get_list_view_class() is ColumnTreeView:
-            # Digsikah: «Wishes», a fixed tab before the searches (D-068)
-            from pynicotine.gtkgui.wishes import WishesPage
-
-            self.wishes_page = WishesPage(self)
-            self.insert_page(self.wishes_page.container, _("Wishes"), position=0)
-            self.set_tab_reorderable(self.wishes_page.container, False)
-            self.tab_labels[self.wishes_page.container].set_close_button_visibility(False)
-            self.wishes_page.content.set_visible(True)
+            from pynicotine.gtkgui.wishes import WishesData
+            self.wishes_data = WishesData(self)
 
             # Digsikah: «Discover» is in Users now, next to the users you follow (D-491)
 
-            # The old «Wishlist» button: «Searches | Wishes» replaces it
+            # The old «Wishlist» button: the «★ Wishes» flyout replaces it
             self.window.search_end.get_first_child().set_visible(False)
 
             # D-373: the empty box left 6 px more air at the right of «Search» than at the left of the tabs
             self.window.search_end.set_visible(False)
-            self.tab_labels[self.wishes_page.container].set_start_icon_name("sd-star-symbolic")
             self._sd_set_up_tab_row()
-            self._sd_set_up_mode_switchers()
 
         self.sd_offline_tokens = set()
 
@@ -266,7 +258,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
     def show_wishes(self):
         """D-674: your wishes are in the flyout of «★ Wishes», at the end of the row of searches."""
 
-        if self.wishes_page is None:
+        if self.wishes_data is None:
             return False
 
         self.window.change_main_page(self.window.search_page)
@@ -306,13 +298,9 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         users_view.show_discover()
         return True
 
-    def _sd_fixed_pages(self):
-        """«Wishes» and «Discover»: pages without the search field or the row of searches."""
-        return {page.container for page in (self.wishes_page, self.discover_page) if page is not None}
-
     def _sd_set_up_tab_row(self):
         """The tabs go above the search field, as in the mockup (D-295): the search field moves into the
-        current search tab, and the «Wishes» tab has its own field instead. «+» opens a new, empty search."""
+        current search tab. «+» opens a new, empty search."""
 
         self.sd_toolbar_home = self.window.search_toolbar.get_parent()
         self.sd_new_search_page = None
@@ -424,107 +412,6 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         return GLib.SOURCE_CONTINUE
 
-    def _sd_update_modes_idle(self):
-        self.sd_update_mode_switchers()
-        return False
-
-    def _sd_set_up_mode_switchers(self):
-        """D-322: «Searches | Wishes N» at the left of the search bar and of the wishes bar, like
-        «Downloads | Uploads». The row of tabs only has searches; on Wishes it hides."""
-
-        self.sd_mode_buttons = []
-        self.sd_last_search_page = None
-
-        # The «Wishes» and «Discover» tabs themselves are not shown
-        for container in self._sd_fixed_pages():
-            tab_widget = self.tab_labels[container].container.get_parent()
-
-            if tab_widget is not None:
-                tab_widget.set_visible(False)
-
-
-        # D-674 (discreet version): no «Results | Wishes» any more. Search is only search; your wishes are behind a
-        # small «★ Wishes N» button at the end of the row of searches, and a wish opens as a tab of results. The
-        # page of Wishes stays, hidden, for its data and its import and export
-        self.widget.set_show_tabs(True)
-
-    def _sd_create_mode_switcher(self):
-
-        switcher = Gtk.Box(valign=Gtk.Align.CENTER, visible=True)
-        add_css_class(switcher, "sd-subtabs")
-        add_css_class(switcher, "sd-search-modes")
-        add_css_class(switcher, "sd-selector-bar")
-        buttons = {}
-
-        # D-563: «Results | Wishes», not «Search › Searches»
-        for mode, label in (("searches", _("Results")), ("wishes", _("Wishes"))):
-            content = Gtk.Box(spacing=4, visible=True)
-            content.append(Gtk.Label(label=label, visible=True))
-            count_label = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
-            add_css_class(count_label, "sd-subtab-count")
-            content.append(count_label)
-
-            button = Gtk.ToggleButton(child=content, visible=True)
-            add_css_class(button, "sd-view-tab")
-            button.connect("clicked", self.on_sd_mode_clicked, mode)
-            switcher.append(button)
-            buttons[mode] = (button, count_label)
-
-        self.sd_mode_buttons.append(buttons)
-        return switcher
-
-    def sd_update_mode_switchers(self, num_found=None):
-
-        if not getattr(self, "sd_mode_buttons", None):
-            return
-
-        current_page = self.get_current_page()
-
-        if current_page is self.wishes_page.container:
-            current_mode = "wishes"
-        elif self.discover_page is not None and current_page is self.discover_page.container:
-            current_mode = "discover"
-        else:
-            current_mode = "searches"
-
-        if num_found is not None:
-            self.sd_num_found_wishes = num_found
-
-        num_found = self.sd_num_found_wishes
-
-        for buttons in self.sd_mode_buttons:
-            for mode, (button, count_label) in buttons.items():
-                button.set_active(mode == current_mode)
-
-                if mode == "wishes":
-                    count_label.set_text(humanize(num_found))
-                    count_label.set_visible(bool(num_found))
-
-        # D-394: the row of searches belongs to «Searches» only (PC review V3). «Searches | Wishes |
-        # Discover» no longer jumps: it's in the first row of the section in the three views
-        show_tabs = current_mode == "searches"
-
-        if self.widget.get_show_tabs() != show_tabs:
-            self.widget.set_show_tabs(show_tabs)
-
-    def on_sd_mode_clicked(self, _button, mode):
-
-        if mode == "wishes":
-            self.show_wishes()
-
-        elif mode == "discover":
-            self.show_discover()
-
-        else:
-            page = self.sd_last_search_page
-
-            if page is None or self.widget.page_num(page) < 0:
-                self.on_new_search_tab()
-            else:
-                self.set_current_page(page)
-
-        self.sd_update_mode_switchers()
-
     def on_new_search_tab(self, *_args):
 
         if self.sd_new_search_page is None:
@@ -544,7 +431,12 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         self.set_current_page(self.sd_new_search_page)
 
-        if self.switch_page_handler is None and self.wishes_page is not None:
+        if self.wishes_data is not None and self.sd_search_home is not None:
+            # In an empty notebook the new page is switched to while it's appended, before it's known as the start
+            # page: without this, the lonely «New Search ×» tab showed after closing the last search (D-736)
+            self._sd_update_hero(self.sd_new_search_page)
+
+        if self.switch_page_handler is None and self.wishes_data is not None:
             # At start-up the tab signals aren't connected yet: without this, the first visit to Search
             # showed the bar above the tabs and an empty page under it
             self.sd_new_search_page.get_first_child().set_visible(True)
@@ -563,15 +455,13 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         if page is self.sd_new_search_page:
             self.sd_new_search_page = None
 
-        # Víctor (17-12): closing the tab of the last search went to the old page of Wishes, hidden since D-674 but
-        # still the notebook's first page (with its own row, so its box started lower, D-622). Back to the start
-        # of Search instead, as closing the last tab of a browser
-        if self.wishes_page is not None and page is not self.wishes_page.container:
-            GLib.idle_add(self._sd_leave_hidden_wishes_page)
+        # Víctor (17-12): closing the tab of the last search goes back to the start of Search, as closing the last
+        # tab of a browser (it used to land on the old page of Wishes, hidden in the notebook until D-802)
+        GLib.idle_add(self._sd_after_last_tab_closed)
 
-    def _sd_leave_hidden_wishes_page(self):
+    def _sd_after_last_tab_closed(self):
 
-        if self.wishes_page is not None and self.get_current_page() is self.wishes_page.container:
+        if self.wishes_data is not None and self.widget.get_n_pages() == 0:
             self.on_new_search_tab()
 
         return False
@@ -632,7 +522,6 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
     def _sd_move_bar(self, page):
 
         toolbar = self.window.search_toolbar
-        on_fixed_page = page in self._sd_fixed_pages()
 
         # D-394: the bar always stays at the top of the section, above the row of searches, like the first
         # row of every section and like «Wishes» and «Discover» (it used to go inside the card of a new
@@ -657,7 +546,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                 widget = widget.get_parent()
 
         search_bar = toolbar.get_first_child()
-        search_bar.set_visible(not on_fixed_page)
+        search_bar.set_visible(True)
         self._sd_update_hero(page)
         search_bar.set_margin_start(PAGE_MARGIN - 4)  # the header of the tabs already leaves 4 px
         search_bar.set_margin_end(GAP)
@@ -760,13 +649,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
     def on_switch_search_page(self, _notebook, page, _page_num):
 
-        if self.wishes_page is not None:
+        if self.wishes_data is not None:
             self._sd_move_bar(page)
-
-            if page not in self._sd_fixed_pages():
-                self.sd_last_search_page = page
-
-            GLib.idle_add(self._sd_update_modes_idle)
 
         if self.window.current_page_id != self.window.search_page.id:
             return
@@ -993,8 +877,9 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             if search_item is None:
                 return
 
-            if self.wishes_page is not None:
-                # Digsikah: wish results go to «Wishes», not to a tab of their own (D-068)
+            if self.wishes_data is not None:
+                # Digsikah: the results of a wish searched on its own turn don't open a tab: core.wishes keeps
+                # them, and the flyout and the bell say when one is found (D-068, D-680)
                 return
 
             search_term = search_item.term
