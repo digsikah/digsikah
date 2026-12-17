@@ -20811,3 +20811,15 @@ msgstr "Non può scaricare nulla da te e i suoi messaggi sono nascosti"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Banned by you"
 msgstr "Bloccato da te"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%s min"
+msgstr "%s min"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%s h"
+msgstr "%s h"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s h %(minutes)s min"

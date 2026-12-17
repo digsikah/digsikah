@@ -374,6 +374,7 @@ class DiscoverPage(RecordRows):
         self._collapsed_groups = set()  # D-690: the groups of «Only X has it» you folded
         self._nobody_found = False
         self.downloaders = {}           # username: files they downloaded from you (D-379)
+        self._num_files = {}            # username: files they share, asked for the rows' grey line (D-794)
         self.artist_matches = {}        # username: {like: files of it they share} (D-379)
         self._likes_to_search = []
         self._hidden_searches = {}      # token: like
@@ -406,7 +407,8 @@ class DiscoverPage(RecordRows):
             ("ban-user", self.on_ban_changed),
             ("unban-user", self.on_ban_changed),
             ("ignore-user", self.on_ban_changed),
-            ("unignore-user", self.on_ban_changed)
+            ("unignore-user", self.on_ban_changed),
+            ("user-stats", self.on_user_stats)
         ):
             events.connect(event_name, callback)
 
@@ -1195,12 +1197,17 @@ class DiscoverPage(RecordRows):
                 reason = ngettext("Has downloaded %s file from you", "Has downloaded %s files from you",
                                   num_downloads) % humanize(num_downloads)
             else:
-                reason = _("Likes some of the same things as you")
+                # D-794 (1): the server only says they're alike, and their artists come once you open their
+                # list. «Likes some of the same things as you» was the same on almost every row and said
+                # nothing: what we know (the files they share, as in Following) tells them apart
+                reason = self._get_shares_text(username) or _("Likes some of the same things as you")
+                row.sd_reason_is_fallback = True
 
             box.append(top)
             reason_label = Gtk.Label(label=reason, xalign=0, ellipsize=Pango.EllipsizeMode.END)
             add_css_class(reason_label, "sd-t2")
             box.append(reason_label)
+            row.sd_reason_label = reason_label
 
             # D-550: the avatar of the chat, with their status when we know it
             box.set_margin_start(0)
@@ -1218,6 +1225,7 @@ class DiscoverPage(RecordRows):
 
         self._filling_people = False
         self._update_people_empty()
+        self._request_missing_stats()
 
         if self.selected_username is None:
             # The box on the right says «Pick someone» only when there's someone to pick (D-789)
@@ -1231,6 +1239,67 @@ class DiscoverPage(RecordRows):
         # D-550: the first one opens by itself on the right, so the page is never half empty
         if self.selected_username is None and people and self.container.get_mapped():
             self._select_by_itself(self.people_list.get_row_at_index(0))
+
+    def _get_shares_text(self, username):
+        """«They share 3,100 files», the grey line of Following (D-794), or None while we don't know it."""
+
+        from pynicotine import sdbrowsecache  # pylint: disable=import-outside-toplevel
+        browsed_user = core.userbrowse.users.get(username)
+        watched_user = core.users.watched.get(username)
+        num_files = (self._num_files.get(username)
+                     or (browsed_user.num_files if browsed_user is not None else 0)
+                     or (watched_user.stats.num_files if watched_user is not None else 0)
+                     or sdbrowsecache.get_saved_num_files(username))
+
+        if not num_files:
+            return None
+
+        return ngettext("They share %(num)s file", "They share %(num)s files", num_files) % {
+            "num": humanize(num_files)}
+
+    def _request_missing_stats(self):
+        """Ask the server, once, how many files the first people of the list share, so their grey line can
+        say it instead of the same sentence on every row (D-794). One small message per person, as Soulseek
+        does for the people in a room; at most 50."""
+
+        if core.users.login_status == UserStatus.OFFLINE:
+            return
+
+        row = self.people_list.get_row_at_index(0)
+        num_asked = 0
+
+        while row is not None and num_asked < 50:
+            username = getattr(row, "sd_username", None)
+
+            if username is None:
+                # Not a person's row (the list can hold other widgets)
+                row = row.get_next_sibling()
+                continue
+
+            if getattr(row, "sd_reason_is_fallback", False) and username not in self._num_files:
+                self._num_files[username] = 0  # asked: not again
+                core.users.request_user_stats(username)
+
+            num_asked += 1
+            row = row.get_next_sibling()
+
+    def on_user_stats(self, msg):
+        """The files someone shares arrive after their row: the grey line says it then (D-794)."""
+
+        row = self.people_list.get_row_at_index(0)
+
+        while row is not None:
+            if getattr(row, "sd_username", None) == msg.username and getattr(row, "sd_reason_is_fallback", False):
+                if msg.stats is not None and msg.stats.num_files:
+                    self._num_files[msg.username] = msg.stats.num_files
+
+                text = self._get_shares_text(msg.username)
+
+                if text:
+                    row.sd_reason_label.set_text(text)
+                break
+
+            row = row.get_next_sibling()
 
     def on_ban_changed(self, *_args):
 

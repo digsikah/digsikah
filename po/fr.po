@@ -20956,3 +20956,15 @@ msgstr "Ne peut rien vous télécharger et ses messages sont masqués"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Banned by you"
 msgstr "Banni par vous"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%s min"
+msgstr "%s min"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%s h"
+msgstr "%s h"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s h %(minutes)s min"

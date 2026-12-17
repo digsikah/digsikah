@@ -1965,37 +1965,21 @@ class Search:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def get_queue_speed_text(tree_view, row):
-        """"Free · 1.4 MiB/s" or "2 queued · 600 KiB/s", only on file rows."""
+        """"Free · 1.4 MiB/s" or "2 queued · 600 KiB/s", once per user and folder: on the folder row, not on
+        each of its files, where it said the same thing again and again (D-794)."""
 
-        is_album = isinstance(tree_view.get_row_value(row, "file_data"), SdAlbumGroup)
-        in_album = row.parent is not None and isinstance(
-            tree_view.get_row_value(row.parent, "file_data"), SdAlbumGroup)
-
-        if not tree_view.get_row_value(row, "filename") and not is_album and not in_album:
-            # Folder rows: «shares 12,480 files», when we know it (W-Cerca)
-            watched_user = core.users.watched.get(tree_view.get_row_value(row, "user"))
-            num_files = watched_user.stats.num_files if watched_user is not None else 0
-
-            if not num_files:
-                return ""
-
-            return escape_markup(ngettext("shares %(num)s file", "shares %(num)s files", num_files) % {
-                "num": humanize(num_files)}, quote=False)
+        if tree_view.get_row_value(row, "filename"):
+            return ""
 
         num_queued = tree_view.get_row_value(row, "in_queue_data")
         speed = tree_view.get_row_value(row, "speed")
         queue_text = _("Free") if not num_queued else _("%s queued") % humanize(num_queued)
 
-        if is_album:
+        if isinstance(tree_view.get_row_value(row, "file_data"), SdAlbumGroup):
             # D-593: who gives it first, as in the mockup («laia · Free»)
             return escape_markup(" · ".join((tree_view.get_row_value(row, "user"), queue_text)), quote=False)
 
-        text = escape_markup(" · ".join(part for part in (queue_text, speed) if part), quote=False)
-
-        if not tree_view.get_row_value(row, "public_data"):
-            text = f"<span alpha='{get_locked_alpha()}'>{text}</span>"
-
-        return text
+        return escape_markup(" · ".join(part for part in (queue_text, speed) if part), quote=False)
 
     def _sd_note_wish_idea(self):
 

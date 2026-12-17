@@ -19990,3 +19990,15 @@ msgstr "No et pot baixar res i els seus missatges no es veuen"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Banned by you"
 msgstr "Vetat per tu"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%s min"
+msgstr "%s min"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%s h"
+msgstr "%s h"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s h %(minutes)s min"

@@ -21377,3 +21377,15 @@ msgstr "Kann nichts von dir herunterladen, Nachrichten ausgeblendet"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Banned by you"
 msgstr "Von dir gesperrt"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%s min"
+msgstr "%s Min."
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%s h"
+msgstr "%s Std."
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s Std. %(minutes)s Min."

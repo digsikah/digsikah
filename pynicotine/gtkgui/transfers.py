@@ -1805,7 +1805,8 @@ class Transfers:
 
         if speed > 0 and total_size > current_byte_offset:
             left = (total_size - current_byte_offset) / speed
-            text += " · " + _("about %s left") % human_length(left)
+            # D-794 (1): «2 of 5 · 46 % · 9 min», short so the time left isn't the part the column cuts off
+            text += " · " + self.get_short_time_left(left)
 
         elif self.type == "upload":
             # D-765: a waiting album also says why it goes ahead in your queue
@@ -1816,6 +1817,22 @@ class Transfers:
                 text += " · " + self.get_upload_priority_text(ahead)
 
         return text
+
+    @staticmethod
+    def get_short_time_left(seconds):
+        """«9 min», «1 h 5 min»: the time an album still needs, rounded up to the minute (D-794)."""
+
+        minutes = max(1, -(-int(seconds) // 60))
+
+        if minutes < 60:
+            return _("%s min") % minutes
+
+        hours, minutes = divmod(minutes, 60)
+
+        if not minutes:
+            return _("%s h") % hours
+
+        return _("%(hours)s h %(minutes)s min") % {"hours": hours, "minutes": minutes}
 
     @staticmethod
     def get_hqueue_position(queue_position):

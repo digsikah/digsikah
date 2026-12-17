@@ -15947,3 +15947,15 @@ msgstr ""
 #: pynicotine/gtkgui/sdusers.py
 msgid "Banned by you"
 msgstr ""
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%s min"
+msgstr ""
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%s h"
+msgstr ""
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%(hours)s h %(minutes)s min"
+msgstr ""

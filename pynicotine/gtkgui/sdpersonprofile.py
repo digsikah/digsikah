@@ -743,8 +743,10 @@ class PersonProfileView:
 
         if info is not None:
             num_slots, num_queued, slot_available = info
-            tiles.append((_("Upload slots"), _split_number(
-                (_("%s · one free now") if slot_available else _("%s · all busy")) % humanize(num_slots))))
+            # D-794 (4): «3 · one free now», with its dot; without it the tile read «3 one free now»
+            number, _separator, rest = ((_("%s · one free now") if slot_available else _("%s · all busy"))
+                                        % humanize(num_slots)).partition(" ")
+            tiles.append((_("Upload slots"), (number, rest) if number[:1].isdigit() else (number + " " + rest, "")))
             tiles.append((_("In Queue"), (humanize(num_queued), "")))
         else:
             tiles.append((_("Upload slots"), value_or_wait(None)))

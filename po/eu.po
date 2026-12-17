@@ -18428,3 +18428,15 @@ msgstr "Ezin dizu ezer deskargatu eta bere mezuak ezkutatuta daude"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Banned by you"
 msgstr "Zuk debekatua"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%s min"
+msgstr "%s min"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%s h"
+msgstr "%s h"
+
+#: pynicotine/gtkgui/transfers.py
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s h %(minutes)s min"
