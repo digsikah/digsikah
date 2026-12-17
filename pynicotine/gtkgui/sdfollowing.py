@@ -164,7 +164,7 @@ class FollowingPage(RecordRows):
         is_banned = mode == "banned"
         self.list_card.title.set_text(_("Banned users") if is_banned else _("Following"))
         self.back_button.set_visible(is_banned)
-        self.chips_row.set_visible(not is_banned)
+        self.list_card.set_chips_allowed(not is_banned)
         self.selected_username = None
 
     def on_chip(self, _key):
