@@ -39,6 +39,10 @@ MAX_FOLDERS = 200
 LEFT_WIDTH = 360        # px at 100 %: the box of people (D-690)
 FOLDER_NAME_WIDTH = 420  # px at 100 %: the name column of their folders (D-519)
 FOLDER_NAME_MIN_WIDTH = 140  # how narrow it can get in a small window (D-776: 160 squeezed Social's list at 1366 px)
+# D-788: a folder row is no wider than this. The name column stretches up to about 470 px (an «Artist — 1971 -
+# Album» name fits whole) and the format, the size and «Download» stay right after it, as the columns of File
+# Explorer; what's left of a wide card stays empty at the end
+FOLDER_ROW_MAX_WIDTH = 880
 SEEDED_LIKES = 10
 # D-379: who downloads most from you, and who shares your artists (background searches, one at a time)
 TOP_DOWNLOADERS = 15
@@ -194,6 +198,14 @@ class RecordRows:
     def _create_folder_row(self, username, item, line=None, can_download=None):
         """line: a grey line under the name («2 h ago»). can_download: False for what you already have."""
 
+        # D-788 (Víctor, 17-12, at 2560 px: the rows «float»): with the name stretched to the card's right edge
+        # (D-776) the format and the size ended 900 px away from the name. Per row and not around the list, so
+        # the empty, waiting and error screens stay in the middle of the card
+        from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
+        return Clamp(self._build_folder_row(username, item, line, can_download), FOLDER_ROW_MAX_WIDTH, start=True)
+
+    def _build_folder_row(self, username, item, line, can_download):
+
         from pynicotine.gtkgui.widgets.columnview import format_quality  # pylint: disable=import-outside-toplevel
 
         row = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
@@ -201,9 +213,8 @@ class RecordRows:
                          valign=Gtk.Align.START, margin_top=2)
         row.append(icon)
 
-        # D-776 (replaces D-519 here): the name column takes the room that's left, so the format, the size and the
-        # button end at the card's right edge, as the tables with headers (a wide window left 600 px empty after
-        # «Download»). D-569: it's the same width in every row, so they stay lined up; a longer name is cut with
+        # D-776, D-788: the name column takes the room that's left in the row (no wider than FOLDER_ROW_MAX_WIDTH),
+        # so the format, the size and the button stay next to the name. D-569: it's the same width in every row, so they stay lined up; a longer name is cut with
         # «…» (all of it under the pointer). max_width_chars=1 keeps the labels' natural width small
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False)
         album = self._get_record_name(item)
