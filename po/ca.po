@@ -20190,3 +20190,7 @@ msgstr "Comparteix només la teva música"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Never your whole drive or your user folder: people have shared their tax returns by mistake. Digsikah warns you if a folder you add has documents."
 msgstr "Mai el disc sencer ni la teva carpeta d'usuari: hi ha qui ha compartit la declaració de la renda per error. Digsikah t'avisa si una carpeta que afegeixes té documents."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nothing in this period"
+msgstr "Res en aquest període"

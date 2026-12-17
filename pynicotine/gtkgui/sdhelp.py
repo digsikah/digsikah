@@ -500,9 +500,10 @@ class HelpDialog:
         add_css_class(content, "sd-settings")
         add_css_class(content, "sd-help")
 
-        # The same sidebar as Settings, 20 px from the window edges (D-373)
+        # The same sidebar as Settings, 20 px from the window edges (D-373) and from the page (D-552; it had 12, so
+        # the title of a topic started 8 px further left than the title of a section of Settings)
         nav = Gtk.Box(css_classes=["sd-settings-nav"], orientation=Gtk.Orientation.VERTICAL, spacing=8,
-                      width_request=240, margin_start=EDGE, margin_end=12, margin_top=EDGE, margin_bottom=EDGE)
+                      width_request=240, margin_start=EDGE, margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
         self.sidebar = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         add_css_class(self.sidebar, "sd-settings-sidebar")
         self.sidebar.connect("row-selected", self.on_topic_selected)

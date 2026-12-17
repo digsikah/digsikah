@@ -16148,3 +16148,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Never your whole drive or your user folder: people have shared their tax returns by mistake. Digsikah warns you if a folder you add has documents."
 msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nothing in this period"
+msgstr ""

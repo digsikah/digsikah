@@ -2383,10 +2383,11 @@ class OwnProfileView:
         card.append(scroll)
 
         if not rows:
-            empty = _label(_("Nothing in this period.") if is_up or self.direction == "down" else "",
-                           css_classes=("sd-t2",), xalign=0.5)
-            empty.set_margin_top(24)
-            empty.set_margin_bottom(24)
+            # Repàs 17-12 (D-553, D-751): the empty state of every other box (icon, title, what will be here), not
+            # a grey line at the top; with Downloads it was an empty label
+            empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
+            self._empty_box(empty, "sd-fl-history-symbolic", _("Nothing in this period"),
+                            _("Downloads and uploads will show up here as they happen."))
             card.append(empty)
             scroll.set_visible(False)
 

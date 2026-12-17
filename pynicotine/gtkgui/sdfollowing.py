@@ -365,7 +365,7 @@ class FollowingPage(RecordRows):
                              _("You can follow someone from a conversation, from search results or from their "
                                "profile. Discover shows users with tastes like yours, and who downloads a lot from "
                                "you."), icon_name="sd-users-symbolic", button_label=_("Discover"),
-                             callback=self.users.show_discover)
+                             callback=self.users.show_discover, primary=True)  # D-360: the only thing to do here
 
     def on_row_selected(self, _list_box, row):
 
