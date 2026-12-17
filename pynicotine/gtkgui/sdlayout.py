@@ -621,3 +621,27 @@ def animations_enabled():
 
     settings = Gtk.Settings.get_default()
     return settings is None or settings.get_property("gtk-enable-animations")
+
+
+_ENTRANCE_TURN = {}
+
+
+def play_entrance(widget, kind="page"):
+    """Plays Windows 11's page transitions on a page that has just come on screen (prototype).
+
+    kind «page»: page refresh (slides up a little and fades in), for sibling sections and the main tabs.
+    kind «drill»: drill in (grows from a little smaller and fades in), for going deeper (Settings, Help).
+    kind «back»: drill out (shrinks from a little bigger and fades in), for coming back.
+    Two CSS classes with the same keyframes take turns, so the animation starts again every time."""
+
+    if widget is None or not animations_enabled():
+        return
+
+    turn = _ENTRANCE_TURN.get(kind, 0)
+    _ENTRANCE_TURN[kind] = 1 - turn
+
+    for name in ("page", "drill", "back"):
+        for i in (0, 1):
+            widget.remove_css_class(f"sd-enter-{name}-{i}")
+
+    widget.add_css_class(f"sd-enter-{kind}-{turn}")

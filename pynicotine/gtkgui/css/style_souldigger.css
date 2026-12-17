@@ -3219,3 +3219,25 @@ image.sd-template-row-icon {
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }
 box.sd-template-facts { margin: 16px 16px 0 16px; }
+
+/* ===== Transicions de pàgina (prototip): les de Windows 11 =====
+ * page: «page refresh» (puja 40 px i apareix), seccions germanes i pestanyes principals.
+ * drill: «drill in» (creix del 94 % i apareix), entrar més endins (Configuració, Ajuda).
+ * back: «drill out» (s'encongeix del 105 % i apareix), tornar enrere.
+ * Corba de frenada més suau (0.33, 0, 0.1, 1): amb la d'entrada de D-208 (0, 0, 0, 1) la pàgina arriba gairebé al final al primer fotograma i el moviment no es veu. Dues classes per tipus perquè l'animació torni a començar. */
+@keyframes sd-enter-page-0 { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes sd-enter-page-1 { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes sd-enter-drill-0 { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes sd-enter-drill-1 { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes sd-enter-back-0 { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: none; } }
+@keyframes sd-enter-back-1 { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: none; } }
+.sd-enter-page-0  { animation: sd-enter-page-0 333ms cubic-bezier(0.33, 0, 0.1, 1); }
+.sd-enter-page-1  { animation: sd-enter-page-1 333ms cubic-bezier(0.33, 0, 0.1, 1); }
+.sd-enter-drill-0 { animation: sd-enter-drill-0 300ms cubic-bezier(0.33, 0, 0.1, 1); }
+.sd-enter-drill-1 { animation: sd-enter-drill-1 300ms cubic-bezier(0.33, 0, 0.1, 1); }
+.sd-enter-back-0  { animation: sd-enter-back-0 300ms cubic-bezier(0.33, 0, 0.1, 1); }
+.sd-enter-back-1  { animation: sd-enter-back-1 300ms cubic-bezier(0.33, 0, 0.1, 1); }
+
+/* La pastilla de la secció triada creix des del mig, com la de la NavigationView */
+list.sd-settings-sidebar > row .sd-pill { transition: min-height 167ms cubic-bezier(0, 0, 0, 1), background-color 83ms linear; min-height: 0; }
+list.sd-settings-sidebar > row:selected .sd-pill { min-height: 16px; }

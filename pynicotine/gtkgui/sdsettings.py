@@ -549,7 +549,7 @@ class SouldiggerSettings:
 
         # Only the section on screen sets how narrow the window can be, not the widest of all (D-585)
         self.stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=False,
-                               transition_type=Gtk.StackTransitionType.CROSSFADE)
+                               transition_type=Gtk.StackTransitionType.NONE)
         container.append(self.stack)
 
         for section_id, title, icon_name, rows in self.sections:
@@ -2331,6 +2331,11 @@ class SouldiggerSettings:
             return
 
         self.search_entry.set_text("")
+
+        if self.stack.get_visible_child_name() != list_row.section_id:
+            from pynicotine.gtkgui.sdlayout import play_entrance  # pylint: disable=import-outside-toplevel
+            play_entrance(self.stack.get_child_by_name(list_row.section_id), "page")
+
         self.stack.set_visible_child_name(list_row.section_id)
         GLib.idle_add(self._scroll_sections_to_top)
 

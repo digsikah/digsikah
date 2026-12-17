@@ -951,6 +951,10 @@ class MainWindow(Window):
         self.set_active_header_bar(page.id)
 
         if getattr(self, "sd_chrome", None) is not None:
+            from pynicotine.gtkgui.sdlayout import play_entrance  # pylint: disable=import-outside-toplevel
+            play_entrance(page, "page")
+
+        if getattr(self, "sd_chrome", None) is not None:
             # D-480: remember where you were, to go back
             self.sd_chrome.on_main_page_switched(page)
 

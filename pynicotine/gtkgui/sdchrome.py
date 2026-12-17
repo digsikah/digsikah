@@ -395,8 +395,7 @@ class SouldiggerChrome:
 
             # D-572: not homogeneous, so the section underneath doesn't set the minimum width of Settings or
             # Help, nor them the section's
-            self.content_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE,
-                                           transition_duration=83, hhomogeneous=False)
+            self.content_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.NONE, hhomogeneous=False)
             self.content_stack.add_named(main_content, "main")
             self._set_content(self.content_stack)
 
@@ -412,6 +411,10 @@ class SouldiggerChrome:
 
             elif not self._left_overlay and self.window.notebook.get_current_page() is not None:
                 self._push_place(self._main_place(self.window.notebook.get_current_page()))
+
+        if previous_name != name:
+            from pynicotine.gtkgui.sdlayout import play_entrance  # pylint: disable=import-outside-toplevel
+            play_entrance(settings_widget, "drill")
 
         self.content_stack.set_visible_child_name(name)
         self.update_back_button()
@@ -433,6 +436,10 @@ class SouldiggerChrome:
             if not self._going_back and not self._left_overlay:
                 self._left_overlay = True
                 GLib.idle_add(self._end_overlay_jump)
+
+        if previous_name != "main":
+            from pynicotine.gtkgui.sdlayout import play_entrance  # pylint: disable=import-outside-toplevel
+            play_entrance(self.content_stack.get_child_by_name("main"), "back")
 
         self.content_stack.set_visible_child_name("main")
         self.update_back_button()
