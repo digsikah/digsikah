@@ -17,7 +17,6 @@ from pynicotine.events import events
 from pynicotine.sddb import DAY
 from pynicotine.sddb import SouldiggerDatabase
 from pynicotine.slskmessages import SetSlowedUsers
-from pynicotine.slskmessages import TransferRejectReason
 
 
 class FakeUploads:
@@ -89,13 +88,15 @@ class LeechRulesTest(TestCase):
 
         core.leechrules.user_stats("leecher", 3, source="peer")
 
-        self.assertEqual(self.uploads.cleared, [([transfer], TransferRejectReason.FILE_NOT_SHARED)])
+        # The real reason, not «File not shared.» (D-807)
+        self.assertEqual(self.uploads.cleared, [([transfer], "Share at least 10 files")])
+        self.assertTrue(core.leechrules.is_denied("leecher"))
         self.assertEqual(self.messages, [("leecher", "Hey, Soulseek works because we all share. Share at least 10 "
                                                      "files and my music is yours. Cheers!")])
 
         # A new request in the same session is denied right away, without a new message
         second_transfer = self.queue("leecher", "Music\\other.flac")
-        self.assertEqual(self.uploads.cleared[-1], ([second_transfer], TransferRejectReason.FILE_NOT_SHARED))
+        self.assertEqual(self.uploads.cleared[-1], ([second_transfer], "Share at least 10 files"))
         self.assertEqual(len(self.messages), 1)
 
     def test_block_lifts_by_itself(self):
@@ -168,7 +169,8 @@ class LeechRulesTest(TestCase):
         transfer = self.queue("glutton")
         core.leechrules.user_stats("glutton", 0, source="peer")
 
-        self.assertEqual(self.uploads.cleared, [([transfer], TransferRejectReason.FILE_NOT_SHARED)])
+        self.assertEqual(self.uploads.cleared, [([transfer], "Share some files first")])
+        self.assertTrue(core.leechrules.is_denied("glutton"))
         self.assertFalse(core.leechrules.is_slowed("glutton"))
 
     def test_own_minimum_after_grace_period(self):
