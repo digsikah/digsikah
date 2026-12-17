@@ -15838,3 +15838,8 @@ msgstr ""
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Digsikah has no version for phones. Seeker is a Soulseek client for Android, free and open source, made by other people and not related to Digsikah"
 msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+#, python-format
+msgid "Open the profile of “%s”"
+msgstr ""

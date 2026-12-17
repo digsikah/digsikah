@@ -20204,3 +20204,8 @@ msgstr "En Android: Seeker"
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Digsikah has no version for phones. Seeker is a Soulseek client for Android, free and open source, made by other people and not related to Digsikah"
 msgstr "Digsikah no tiene versión para el móvil. Seeker es un cliente de Soulseek para Android, libre y de código abierto, hecho por otras personas y sin relación con Digsikah"
+
+#: pynicotine/gtkgui/sdchat.py
+#, python-format
+msgid "Open the profile of “%s”"
+msgstr "Abrir el perfil de «%s»"

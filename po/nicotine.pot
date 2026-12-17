@@ -14864,3 +14864,8 @@ msgstr ""
 #: pynicotine/sdexperimental.py
 msgid "The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"
 msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+#, python-format
+msgid "Open the profile of “%s”"
+msgstr ""

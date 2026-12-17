@@ -570,6 +570,19 @@ class ChatSidebar:
         column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         add_css_class(column, "sd-social-list")
 
+        # D-782: while you type in the field, the first row says what Return does with a name you have no
+        # conversation with: «Open the profile of “name”» (D-750), as the first row of Discord's or Slack's
+        # switcher. The same piece as the rows under it (D-751), with the icon of «Profile» (D-756)
+        self.profile_list, profile_rows = nav_list((
+            ("profile", "sd-person-symbolic", ""),
+        ), self.on_profile_row_activated)
+        self.profile_row = profile_rows["profile"]
+        self.profile_list.set_visible(False)
+        column.append(self.profile_list)
+        self.profile_separator = self._section_separator()
+        self.profile_separator.set_visible(False)
+        column.append(self.profile_separator)
+
         # D-751: the same piece as Requests · Users · Groups in Shared folders (sdlayout.nav_list)
         self.nav_list, rows = nav_list((
             ("following", "sd-users-symbolic", _("Following")),
@@ -860,6 +873,7 @@ class ChatSidebar:
             self._set_row_compact(row, name)
 
         self.private_hint.set_visible(bool(self.private_hint.get_text()) and not is_compact)
+        self._update_profile_row()  # D-782: the strip has no field, so no row for it either
 
         # D-748: the rows on top and «Open» keep only their icon or picture; the titles go
         for row in self.nav_rows.values():
@@ -1681,12 +1695,11 @@ class ChatSidebar:
                                                else _("No archived conversations."))
         elif users:
             hint = ""
-        elif filter_text and self.rooms_directory_shown and self.active_page_id == "chatrooms":
-            # D-755: with the rooms open, Return enters a room (the directory says so), not a conversation
-            hint = _("No conversation with that name.")
         elif filter_text:
-            hint = _("No conversation with that name. Press Enter to write to “%s”.") % (
-                self.search_entry.get_text().strip())
+            # D-755: with the rooms open, Return enters a room (the directory says so), not a conversation.
+            # D-782: otherwise the row on top says what Return does (the profile; it used to promise a conversation
+            # here, which D-750 had stopped opening)
+            hint = _("No conversation with that name.")
         elif list_filter == "unread":
             hint = _("You've read everything.")
         elif list_filter == "following":
@@ -1694,6 +1707,7 @@ class ChatSidebar:
         else:
             hint = _("No conversations yet. Write to someone with “New message”.")
 
+        self._update_profile_row()
         self.private_hint.set_text(hint)
         # Recorregut 16-12: in the strip of pictures (D-697) the sentence was squeezed into a column a few words
         # wide; the strip only shows pictures, and the sentence comes back with the list
@@ -2279,6 +2293,35 @@ class ChatSidebar:
         self.refresh()
         return False
 
+    def _return_opens_room(self):
+        return self.rooms_directory_shown and self.active_page_id == "chatrooms"
+
+    def _update_profile_row(self):
+        """D-782: «Open the profile of “name”» on top while you type a name you have no conversation with
+        (Return opens the conversation when you have one, and its row is already in the list)."""
+
+        text = self.search_entry.get_text().strip()
+        shown = bool(text) and not self.is_compact and not self._return_opens_room() \
+            and text not in self.window.privatechat.pages
+
+        if shown:
+            self.profile_row.sd_username = text
+            self.profile_row.sd_texts.set_text(_("Open the profile of “%s”") % text)
+
+        self.profile_list.set_visible(shown)
+        self.profile_separator.set_visible(shown)
+        return shown
+
+    def on_profile_row_activated(self, _list_box, row):
+
+        username = getattr(row, "sd_username", None)
+
+        if not username:
+            return
+
+        self.search_entry.set_text("")
+        self.window.userbrowse.sd_open_person(username)
+
     def on_search_activate(self, entry):
         """Opens the conversation with the name in the field, or their profile (D-750)."""
 
@@ -2287,7 +2330,7 @@ class ChatSidebar:
         if not text:
             return
 
-        if self.rooms_directory_shown and self.active_page_id == "chatrooms":
+        if self._return_opens_room():
             # D-755: with the rooms open, Return enters the room with that name (or creates it), as the field of
             # the rooms did
             self.rooms_directory_shown = False
