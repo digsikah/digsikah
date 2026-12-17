@@ -14,12 +14,10 @@ alerts."""
 
 import time
 
-from gi.repository import Gdk
 from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
-from pynicotine import sdbrowsecache
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
@@ -30,13 +28,9 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
-from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
-from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
-from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
-from pynicotine.utils import humanize
 
 
 def _get_database():
@@ -139,41 +133,6 @@ def show_follow_state(button, username):
         button.set_tooltip_text(None if label.get_visible() else label.get_text())
 
 
-class _Column(Gtk.Widget):
-    """A column of the list with the same width in every row and in the header, so they stay aligned (PC
-    review V6). D-549: the columns don't grow with the window any more; in a narrow one they give up width
-    down to what their content can't do without."""
-
-    __gtype_name__ = "DigsikahUsersColumn"
-
-    def __init__(self, child, width):
-
-        super().__init__(hexpand=False)
-        self.width = width
-        self.child = child
-        child.set_parent(self)
-
-    def do_measure(self, orientation, for_size):
-
-        minimum, natural, minimum_baseline, natural_baseline = self.child.measure(orientation, for_size)
-
-        if orientation == Gtk.Orientation.HORIZONTAL:
-            # The Windows scale, as width_request has (install_px_scaling)
-            width = int(self.width * get_ui_scale() + 0.5)
-            return min(minimum, width), width, -1, -1
-
-        return minimum, natural, minimum_baseline, natural_baseline
-
-    def do_size_allocate(self, width, height, baseline):
-        self.child.allocate(width, height, baseline, None)
-
-    def do_dispose(self):
-
-        if self.child is not None:
-            self.child.unparent()
-            self.child = None
-
-
 def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False, hexpand=False):
 
     label = Gtk.Label(label=text, xalign=xalign, wrap=wrap, hexpand=hexpand)
@@ -221,14 +180,7 @@ class UsersView:
 
     VIEWS = ("following", "banned")
 
-    # D-486: Person · They share · Relationship; what you downloaded from each other is in their profile.
-    # D-549 (an exception to D-519): usernames are short, so the columns go right after the name and the room
-    # left stays empty at the end, with the row's actions right after the last column
-    COLUMN_WIDTHS = (300, 110, 280)
-    NARROW_HIDDEN_COLUMNS = (1,)
-    SUGGESTIONS_MAXIMUM = 6
-    SIDE_PANE_WIDTH = 360   # D-633: as the people of a room and a person's card in a chat
-    LIST_MIN_WIDTH = 560    # under this, the side pane hides (D-572)
+    SUGGESTIONS_MAXIMUM = 6  # D-549: «Suggested» (D-781)
 
     def __init__(self, window):
 
@@ -239,17 +191,12 @@ class UsersView:
         self.descriptions = {}      # username: description from their profile
         self.pictures = {}          # username: picture bytes
         self.rows = {}              # username: list row
-        self.person_menu = None
         self._refresh_timer_id = None
         self._menu_user_popup = None
         self._group_names = {}      # username: [names of your groups they're in]
         self._access = {}           # username: (has access, expiry or None)
-        self._news_counts = {}      # username: new folders in the last 30 days (D-381)
-        self._suggested = set()     # usernames in «You might want to follow» (D-549)
         self.stats_received = set()  # usernames whose numbers the server has sent: a 0 is then a real 0 (D-730)
         self.is_compact = False     # window under 1008 px (D-401)
-        self.number_columns = []
-        self.relationship_columns = []  # the header's first, then the rows'
 
         # D-380: no list on the left and short card on the right any more. One bar on top and the
         # list the whole width; a click opens their whole profile (D-372). No top margin: the page
@@ -262,20 +209,15 @@ class UsersView:
         self.people_widget.append(self._build_toolbar())
 
         # D-512: one list (following or banned) and Discover
-        # D-633: the list on the left and, beside it, a side pane with what happens around you: the news of
-        # the people you follow (D-381) and «You might want to follow» (D-549). Not a card of the chosen person
-        # (D-380 took it out: it repeated the profile); a click still opens their tab
-        people_box = Gtk.Box(spacing=12, hexpand=True, vexpand=True)
-        people_box.append(self._build_list_card())
-        self.side_pane = side_pane = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, vexpand=True)
-        side_pane.set_size_request(self.SIDE_PANE_WIDTH, -1)
-        add_css_class(side_pane, "sd-users-side-pane")
-        side_pane.append(self._build_news_card())
-        side_pane.append(self._build_suggestions_card())
-        # D-746: 360 px, whatever the names in it; a long folder name in the news made it as wide as the name
-        people_box.append(sdlayout.side_column(side_pane, self.LIST_MIN_WIDTH, fixed_width=True))
+        # D-781: Following with the template of Discover and Rooms (D-776, D-777): the people in the list box of
+        # 360 px, with All · With news · Suggested, and the chosen person beside it, with their new folders and
+        # what you downloaded from them. It replaces the table and the side pane of D-633 («News from people you
+        # follow» is the chip and each person's tab; «You might want to follow» is «Suggested»)
+        from pynicotine.gtkgui.sdfollowing import FollowingPage  # pylint: disable=import-outside-toplevel
+        self.following_page = FollowingPage(self)
+        self.rows = self.following_page.rows
         self.view_stack = Gtk.Stack(hexpand=True, vexpand=True)
-        self.view_stack.add_named(people_box, "people")
+        self.view_stack.add_named(self.following_page.container, "people")
         self.people_widget.append(self.view_stack)
 
         # D-472: Users and Browse are one section. This is its first tab («Your people»); each person you open
@@ -359,7 +301,6 @@ class UsersView:
 
     def hide_person_profile(self):
         self.window.userbrowse.sd_show_home()
-        self._select_row(self.selected_username)
 
     def _go_back_first(self):
         """D-480: if you came from another section (a profile from the chat…), Esc takes you back there"""
@@ -508,237 +449,9 @@ class UsersView:
 
         self.is_compact = is_compact
 
-        for column in self.number_columns:
-            column.set_visible(not is_compact)
+    # D-549: «Suggested», the people you downloaded from and don't follow yet #
 
-    # News of the people you follow (D-381, D-387) #
-
-    def _build_news_card(self):
-
-        # Coherència 17-12 (4): a box as the other side panes (Locks, In the room): its 48 px header with the line on
-        # the line of the list's header beside it (D-546, D-625), and its content 16 px from the edges
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        add_css_class(card, "sd-card")
-        add_css_class(card, "sd-users-news")
-        add_css_class(card, "sd-users-side-card")
-
-        header, self.news_title = sdlayout.card_header(card)
-        self.news_fold_button = Gtk.Button(valign=Gtk.Align.CENTER)
-        add_css_class(self.news_fold_button, "flat")
-        add_css_class(self.news_fold_button, "sd-icon-button")
-        self.news_fold_button.connect("clicked", self.on_news_fold_clicked)
-        header.append(self.news_fold_button)
-
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        add_css_class(content, "sd-users-news-content")
-        card.append(content)
-
-        self.news_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, max_children_per_line=1,
-                                    min_children_per_line=1, column_spacing=8, row_spacing=4)
-        add_css_class(self.news_box, "sd-users-news-list")
-        content.append(self.news_box)
-
-        self.news_empty = _label(css_classes=("sd-t2",), wrap=True)
-        content.append(self.news_empty)
-        self.news_content = content
-
-        self.news_card = card
-        return card
-
-    def on_news_fold_clicked(self, *_args):
-
-        config.sections["souldigger"]["users_news_folded"] = not config.sections["souldigger"].get(
-            "users_news_folded", False)
-        self.refresh_news()
-
-    def refresh_news(self):
-
-        follow_news = core.follownews
-        is_shown = (self.view_id == "following" and follow_news is not None and follow_news.is_enabled()
-                    and bool(self.get_following()))
-
-        if not is_shown:
-            self.news_card.set_visible(False)
-            self._news_counts = {}
-            return
-
-        self._news_counts = follow_news.count_news()
-        rows = follow_news.get_news(limit=8)
-
-        # D-633: in the side pane it's always there, with what will show in it when there's nothing yet
-        self.news_card.set_visible(True)
-        is_folded = config.sections["souldigger"].get("users_news_folded", False)
-        num_news = sum(self._news_counts.values())
-
-        self.news_title.set_label(_("News from people you follow"))
-        self.news_title.set_tooltip_text(
-            ngettext("%(num)s new folder in the last 30 days", "%(num)s new folders in the last 30 days", num_news)
-            % {"num": humanize(num_news)} if num_news else None)
-        self.news_fold_button.set_icon_name("sd-chevron-down-symbolic" if is_folded else "sd-chevron-up-symbolic")
-        self.news_fold_button.set_tooltip_text(_("Expand") if is_folded else _("Collapse"))
-
-        while (child := self.news_box.get_first_child()) is not None:
-            self.news_box.remove(child)
-
-        for row in rows:
-            self.news_box.append(self._build_news_item(row))
-
-        self.news_content.set_visible(not is_folded)
-        self.news_box.set_visible(bool(rows) and not is_folded)
-        self.news_empty.set_visible(not rows and not is_folded)
-        self.news_empty.set_label(_("Nothing new yet. Once a day, while they're online, we check the list of each "
-                                    "person you follow and show the folders they add here."))
-        self.news_fold_button.set_visible(bool(rows))
-
-    def _build_news_item(self, row):
-        """A new folder: its name, who and when. A click opens it in Browse."""
-
-        from pynicotine.gtkgui.sdbell import time_ago  # pylint: disable=import-outside-toplevel
-
-        username = row["username"]
-        folder_path = row["folder_path"]
-        parts = [part for part in folder_path.split("\\") if part]
-        name = parts[-1] if parts else folder_path
-
-        content = Gtk.Box(spacing=8)
-        icon = Gtk.Image(icon_name="sd-folder-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(icon, "sd-users-news-icon")
-        content.append(icon)
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        texts.append(_label(name, css_classes=("sd-users-news-name",)))
-        texts.append(_label(f"{username} · {time_ago(row['first_seen'])}", css_classes=("sd-t2", "sd-small")))
-        content.append(texts)
-
-        button = Gtk.Button(child=content, tooltip_text=folder_path)
-        add_css_class(button, "flat")
-        add_css_class(button, "sd-users-news-item")
-        button.connect("clicked", self.on_news_item_clicked, username, folder_path)
-        return button
-
-    @staticmethod
-    def on_news_item_clicked(_button, username, folder_path):
-        # The path ends with «\\»: Browse opens that folder with no file chosen
-        core.userbrowse.browse_user(username, path=folder_path + "\\")
-
-    # The list #
-
-    def _put(self, row_box, index, widget):
-        """Column «index» of a row or of the header. The last one (the row's actions) takes the room left."""
-
-        if index >= len(self.COLUMN_WIDTHS):
-            column = Gtk.Box(hexpand=True)
-            widget.set_hexpand(False)
-            widget.set_halign(Gtk.Align.START)
-            column.append(widget)
-            row_box.append(column)
-            return
-
-        widget.set_hexpand(True)
-        column = _Column(widget, self.COLUMN_WIDTHS[index])
-        row_box.append(column)
-
-        if index in self.NARROW_HIDDEN_COLUMNS:
-            # D-401: the numbers go away in a narrow window; the profile has them
-            column.set_visible(not self.is_compact)
-            self.number_columns.append(column)
-
-        if index == 2:
-            self.relationship_columns.append(column)
-
-    def _build_list_card(self):
-
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-        add_css_class(card, "sd-card")
-        add_css_class(card, "sd-users-list-card")
-
-        # Coherència 17-12 (1): a title over the list, as every box beside another (D-625): «3 users you follow»
-        _header, self.list_title = sdlayout.card_header(card, margin=12)
-
-        self.header = Gtk.Box(spacing=12)
-        add_css_class(self.header, "sd-users-header")
-        self.header_labels = []
-
-        for index in range(len(self.COLUMN_WIDTHS) + 1):
-            label = _label(css_classes=("sd-t2",))
-            self.header_labels.append(label)
-            self._put(self.header, index, label)
-
-        card.append(sdlayout.shrinkable(self.header))
-
-        self.list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        add_css_class(self.list_box, "sd-users-list")
-        self.list_box.connect("row-activated", self.on_row_activated)
-
-        # U-6: type to jump to a person, as in File Explorer
-        def get_people_rows():
-            return [row for row in self.list_box if getattr(row, "sd_username", None) and row.get_child_visible()]
-
-        def select_person(position):
-            row = get_people_rows()[position]
-            row.grab_focus()
-
-        sdlayout.add_type_ahead(self.list_box, lambda: len(get_people_rows()),
-                                lambda position: get_people_rows()[position].sd_username, select_person)
-
-        # D-404: the same empty screen as every section
-        self.state_view = StateView("sd-users-symbolic")
-        self.empty_box = self.state_view.widget
-
-        list_content = self.list_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
-        list_content.append(self.list_box)
-        list_content.append(self.empty_box)
-
-        scroll = self.list_scroll = Gtk.ScrolledWindow(child=list_content, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
-                                                       vexpand=True)
-        card.append(scroll)
-        self.list_card = card
-        return card
-
-    # D-549: «You might want to follow», under a short list #
-
-    def _build_suggestions_card(self):
-        """Sparse state: when you follow few people, the list is as tall as what it has and, under it, the people
-        you downloaded from and don't follow yet, in tiles as «Find a room» (D-538). Only people you dealt
-        with: new people with your tastes, and who downloads from you, are in Discover."""
-
-        from pynicotine.gtkgui.sdchat import ROOM_TILE_WIDTH  # pylint: disable=import-outside-toplevel
-
-        self.suggestions_tile_width = ROOM_TILE_WIDTH
-
-        card = self.suggestions_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True,
-                                               visible=False)
-        add_css_class(card, "sd-card")
-        add_css_class(card, "sd-users-suggestions")
-        add_css_class(card, "sd-users-side-card")
-
-        # Coherència 17-12 (4): the same box as the news above it, with its 48 px header and line (D-625)
-        sdlayout.card_header(card, _("You might want to follow"))
-
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        add_css_class(content, "sd-room-directory")
-        content.append(_label(_("Users you downloaded music from and don't follow yet"), css_classes=("sd-t2",),
-                              wrap=True))
-
-        discover_content = Gtk.Box(spacing=8)
-        discover_content.append(Gtk.Label(label=_("New people with your tastes, in Discover")))
-        discover_content.append(Gtk.Image(icon_name="sd-chevron-right-symbolic"))
-        discover_button = Gtk.Button(child=discover_content, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
-        add_css_class(discover_button, "flat")
-        discover_button.connect("clicked", lambda *_args: self.show_discover())
-
-        self.suggestions_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True,
-                                           min_children_per_line=1, max_children_per_line=1, column_spacing=12,
-                                           row_spacing=8, valign=Gtk.Align.START)
-        content.append(self.suggestions_box)
-        self.suggestions_empty = _label(_("When you download music from someone you don't follow, you'll see them "
-                                          "here."), css_classes=("sd-t2",), wrap=True)
-        content.append(self.suggestions_empty)
-        content.append(discover_button)
-
-        card.append(Gtk.ScrolledWindow(child=content, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True))
-        return card
-
-    def _get_suggestions(self, following, database):
+    def get_suggestions(self, following, database):
 
         if database is None or self.view_id != "following":
             return []
@@ -759,97 +472,6 @@ class UsersView:
 
         return suggestions
 
-    def _suggestion_tile(self, username, num_folders, num_files, last_at):
-
-        status = self._get_status(username)
-        tile = Gtk.Box(spacing=12)
-        add_css_class(tile, "sd-room-resource")
-
-        avatar = PersonAvatar(username, status=status).widget
-        avatar.set_valign(Gtk.Align.CENTER)
-        tile.append(avatar)
-
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-        name_row = Gtk.Box(spacing=6)
-        name_label = _label(username)
-        add_css_class(name_label, "sd-bubble-transfer-title")
-        name_row.append(name_label)
-
-        if status == UserStatus.AWAY:
-            name_row.append(_label(_("away"), css_classes=("sd-t2",)))
-
-        elif status == UserStatus.OFFLINE:
-            name_row.append(_label(_("offline"), css_classes=("sd-t2",)))
-
-        texts.append(name_row)
-
-        if num_folders > 1 or num_files == 1:
-            downloaded = ngettext("You downloaded %(num)s folder from them", "You downloaded %(num)s folders from them",
-                                  num_folders) % {"num": humanize(num_folders)}
-        else:
-            downloaded = ngettext("You downloaded %(num)s file from them", "You downloaded %(num)s files from them",
-                                  num_files) % {"num": humanize(num_files)}
-
-        if last_at:
-            downloaded = f"{downloaded} · {time_ago(last_at)}"
-
-        downloaded_label = _label(downloaded, css_classes=("sd-t2",))
-        downloaded_label.set_tooltip_text(downloaded)
-        texts.append(downloaded_label)
-
-        shared_files = self._get_num_files(username) or sdbrowsecache.get_saved_num_files(username)
-
-        if shared_files:
-            texts.append(_label(ngettext("They share %(num)s file", "They share %(num)s files", shared_files)
-                                % {"num": humanize(shared_files)}, css_classes=("sd-t2",)))
-
-        tile.append(texts)
-
-        button = with_icon(Gtk.Button(label=_("Follow"), valign=Gtk.Align.CENTER,
-                                      tooltip_text=_("Add them to the users you follow")), "sd-person-add-symbolic")
-        button.connect("clicked", self.on_follow, username)
-        tile.append(button)
-
-        # Their name and the rest of the tile open their profile, as a row of the list
-        click = Gtk.GestureClick()
-        click.connect("released", lambda *_args: self.on_suggestion_clicked(username))
-        name_label.add_controller(click)
-        return tile
-
-    def on_suggestion_clicked(self, username):
-        self.show_person(username)
-        self.show_person_profile(username)
-
-    def _refresh_suggestions(self, following, database, query):
-        """The list shrinks to what it has, with the tiles under it, only when there's someone to suggest."""
-
-        suggestions = [] if query else self._get_suggestions(following, database)
-        is_sparse = bool(suggestions)
-
-        child = self.suggestions_box.get_first_child()
-
-        while child is not None:
-            next_child = child.get_next_sibling()
-            self.suggestions_box.remove(child)
-            child = next_child
-
-        self._suggested = set()
-
-        for username, num_folders, num_files, last_at in suggestions:
-            core.users.watch_user(username, context="sdusers")
-            self.suggestions_box.append(self._suggestion_tile(username, num_folders, num_files, last_at))
-            self._suggested.add(username)
-
-            # Tiles aren't chosen as rows: only their button does something
-            flow_child = self.suggestions_box.get_last_child()
-            flow_child.set_focusable(False)
-            add_css_class(flow_child, "sd-room-tile-child")
-
-        # D-633: in the side pane, always (with a line when there's nobody); the list keeps its whole height
-        self.suggestions_card.set_visible(True)
-        self.suggestions_empty.set_visible(not is_sparse)
-        self.side_pane.set_visible(self.view_id == "following")
-
     def on_view_toggled(self, button, view_id):
 
         if not button.get_active():
@@ -866,7 +488,9 @@ class UsersView:
             return
 
         self._put_view_tabs_back()
-        self.banned_back_button.set_visible(view_id == "banned")
+        # D-781: the way back is the ← in the header of the list now
+        self.banned_back_button.set_visible(False)
+        self.following_page.set_mode(view_id)
         self.view_stack.set_visible_child_name("people")
         self.refresh_list()
 
@@ -993,82 +617,10 @@ class UsersView:
                 self.window.userbrowse.sd_home.refresh()
             return
 
-        _clear(self.list_box)
-        self.rows.clear()
-        self.number_columns = self.number_columns[:len(self.NARROW_HIDDEN_COLUMNS)]  # the header's
-        self.relationship_columns = self.relationship_columns[:1]
-        query = self.get_query().lower()
-        matches = (lambda username: query in username.lower()) if query else (lambda _username: True)
-        database = _get_database()
-        self._load_relationships(database)
-        self.refresh_news()
-
-        usernames = {
-            "following": self.get_following,
-            "banned": self._get_banned
-        }[self.view_id]()
-
-        for index, text in enumerate((
-            _("Person"), _("They share"),
-            _("What the ban covers") if self.view_id == "banned" else _("Relationship"), ""
-        )):
-            self.header_labels[index].set_label(text)
-
-        for username in usernames:
-            if matches(username):
-                self._add_person_row(username, database)
-
-        # Recorregut 16-12 (17): «Relationship» says your groups and the access you gave. When nobody in the list
-        # has any, the column was a row of «—»: it goes away until someone has one (no empty column, D-751)
-        has_relationship = self.view_id != "following" or any(
-            self._relationship_text(username, database)[0] != "—" for username in self.rows)
-
-        for column in self.relationship_columns:
-            column.set_visible(has_relationship)
-
-        num_people = len(usernames)
-        self.list_title.set_label(
-            ngettext("%s user you follow", "%s users you follow", num_people) % humanize(num_people)
-            if self.view_id == "following"
-            else ngettext("%s banned user", "%s banned users", num_people) % humanize(num_people))
-
-        self._mark_selected_row()
-        self._update_empty_state(bool(usernames), query)
-        self._refresh_suggestions(usernames, database, query)
-
-    def _update_empty_state(self, has_people, query):
-
-        has_rows = bool(self.rows)
-        self.header.set_visible(has_rows)
-        self.empty_box.set_visible(not has_rows)
-
-        if has_rows:
-            return
-
-        icon_name = "sd-users-symbolic"
-        button_label = callback = None
-
-        if has_people and query:
-            icon_name = "sd-search-symbolic"
-            title = _("Nobody matches “%s”.") % self.get_query()
-            # D-553 (4): what you can do
-            text = _("Press Enter to open their profile.")
-
-        elif self.view_id == "following":
-            # W-Buides: nobody followed yet
-            title = _("You don't follow anyone yet")
-            # D-751: no «chat» since Social (D-748)
-            text = _("You can follow someone from a conversation, from search results or from their profile. "
-                     "Discover shows users with tastes like yours, and who downloads a lot from you.")
-            button_label, callback = _("Discover"), self.show_discover
-
-        else:
-            icon_name = "sd-prohibited-symbolic"
-            title = _("You haven't banned anyone")
-            text = _("Someone you ban can't download from you or browse your folders. You can ban "
-                     "someone from their profile or from the right-click menu.")
-
-        self.state_view.show_empty(title, text, icon_name=icon_name, button_label=button_label, callback=callback)
+        # D-781: groups and access, for the grey line of banned people and their profile
+        self._load_relationships(_get_database())
+        self.following_page.refresh()
+        self.rows = self.following_page.rows
 
     def _get_status(self, username):
         return core.users.statuses.get(username, UserStatus.OFFLINE)
@@ -1124,170 +676,6 @@ class UsersView:
         tooltip = ", ".join(groups)
         return " · ".join(parts) or "—", tooltip
 
-    def _add_person_row(self, username, database):
-
-        if username in self.rows:
-            return
-
-        person = database.get_person(username) if database is not None else None
-
-        # Their status and number of files come from the server
-        core.users.watch_user(username, context="sdusers")
-
-        row = Gtk.ListBoxRow()
-        row.sd_username = username
-        content = Gtk.Box(spacing=12)
-
-        # Person: avatar with the status dot (D-549, as in the chat), name, Digsikah mark, bell and «away»/«offline»
-        person_box = Gtk.Box(spacing=8)
-        status = self._get_status(username)
-        avatar = PersonAvatar(username, size="small", status=status).widget
-        avatar.set_valign(Gtk.Align.CENTER)
-        person_box.append(avatar)
-
-        name_label = _label(username)
-        add_css_class(name_label, "sd-users-name")
-        person_box.append(name_label)
-
-        if core.souldigger is not None and core.souldigger.uses_souldigger(username):
-            mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"))
-            add_css_class(mark, "sd-users-mark")
-            person_box.append(mark)
-
-        if is_alerting(username):
-            bell = Gtk.Image(icon_name="sd-activity-symbolic", tooltip_text=_("Alert when they come online"))
-            add_css_class(bell, "sd-users-bell")
-            person_box.append(bell)
-
-        num_news = self._news_counts.get(username)
-
-        if num_news:
-            # New folders since the last days (D-381)
-            news_label = _label(ngettext("%(num)s new", "%(num)s new", num_news) % {"num": humanize(num_news)},
-                                css_classes=("sd-users-news-count",))
-            news_label.set_tooltip_text(ngettext("%(num)s new folder in the last 30 days",
-                                                 "%(num)s new folders in the last 30 days", num_news)
-                                        % {"num": humanize(num_news)})
-            person_box.append(news_label)
-
-        if status == UserStatus.AWAY:
-            person_box.append(_label(_("away"), css_classes=("dim-label",)))
-
-        elif status == UserStatus.OFFLINE:
-            person_box.append(_label(_("offline"), css_classes=("dim-label",)))
-
-        note = (person["private_note"] if person is not None else None) or ""
-
-        if note:
-            # Your private note, so you remember who they are
-            person_box.append(_label(note, css_classes=("dim-label", "sd-users-note")))
-
-        self._put(content, 0, person_box)
-
-        num_files = self._get_num_files(username)
-        relationship, tooltip = self._relationship_text(username, database)
-
-        if num_files:
-            files_label = _label(humanize(num_files), css_classes=("numeric",))
-        else:
-            # D-549: while they're away, the number of their saved list (30 days), in grey
-            saved_num_files = sdbrowsecache.get_saved_num_files(username)
-            files_label = _label(humanize(saved_num_files) if saved_num_files else "—", css_classes=("dim-label",))
-
-            if saved_num_files:
-                add_css_class(files_label, "numeric")
-                files_label.set_tooltip_text(_("According to their list saved %s")
-                                             % time_ago(sdbrowsecache.get_saved_time(username)))
-
-        self._put(content, 1, files_label)
-
-        relationship_label = _label(relationship, css_classes=("dim-label",) if relationship == "—" else ())
-        relationship_label.set_tooltip_text(tooltip or None)
-        self._put(content, 2, relationship_label)
-
-        # Quick actions, seen when the pointer is on the row (or the keyboard on it), as in Search
-        actions = Gtk.Box(spacing=4, halign=Gtk.Align.END)
-        add_css_class(actions, "sd-row-actions")
-
-        for icon_name, tooltip_text, callback in (
-            ("sd-browse-symbolic", _("Folders"), self.on_browse),  # D-523: as the tab it opens
-            ("sd-chat-symbolic", _("Message"), self.on_message)
-        ):
-            button = Gtk.Button(icon_name=icon_name, tooltip_text=tooltip_text, valign=Gtk.Align.CENTER)
-            add_css_class(button, "flat")
-            add_css_class(button, "sd-icon-button")
-            button.connect("clicked", callback, username)
-            actions.append(button)
-
-        more_button = Gtk.Button(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER)
-        add_css_class(more_button, "flat")
-        add_css_class(more_button, "sd-icon-button")
-        more_button.connect("clicked", self.on_row_more_clicked, row)
-        actions.append(more_button)
-        self._put(content, 3, actions)
-
-        row.set_child(content)
-
-        # Right click: the usual things to do with the person (PC review M-b)
-        right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-        right_click.connect("pressed", self.on_person_right_click, row)
-        row.add_controller(right_click)
-
-        self.list_box.append(row)
-        self.rows[username] = row
-
-    def on_row_more_clicked(self, button, row):
-
-        allocation = button.compute_bounds(row)[1]
-        self._popup_person_menu(row, allocation.get_x(), allocation.get_y() + allocation.get_height())
-
-    def on_person_right_click(self, gesture, _num_press, pos_x, pos_y, row):
-        """The person's menu, the same everywhere (D-332)."""
-
-        gesture.set_state(Gtk.EventSequenceState.CLAIMED)
-        self._popup_person_menu(row, pos_x, pos_y)
-
-    def _popup_person_menu(self, row, pos_x, pos_y):
-
-        if self.person_menu is None:
-            self.person_menu = UserPopupMenu(self.window.application, tab_name="userlist")
-
-        self.person_menu.update_model()
-        self.person_menu.set_user(row.sd_username)
-        self.person_menu.toggle_user_items()
-
-        popover = Gtk.PopoverMenu(menu_model=self.person_menu.model, has_arrow=False, halign=Gtk.Align.START)
-        popover.set_parent(row)
-        rectangle = Gdk.Rectangle()
-        rectangle.x, rectangle.y, rectangle.width, rectangle.height = int(pos_x), int(pos_y), 1, 1
-        popover.set_pointing_to(rectangle)
-        popover.connect("closed", lambda popover: GLib.idle_add(popover.unparent))
-        popover.popup()
-
-    def _select_row(self, username):
-        self._mark_selected_row()
-
-        row = self.rows.get(username)
-
-        if row is not None:
-            row.grab_focus()
-
-    def _mark_selected_row(self):
-
-        for username, row in self.rows.items():
-            if username == self.selected_username:
-                add_css_class(row, "sd-current")
-            else:
-                remove_css_class(row, "sd-current")
-
-    def on_row_activated(self, _list_box, row):
-
-        username = getattr(row, "sd_username", None)
-
-        if username is not None:
-            self.show_person(username)
-            self.show_person_profile(username)
-
     # Server events #
 
     def on_server_login(self, *_args):
@@ -1299,7 +687,8 @@ class UsersView:
 
     def on_user_status(self, msg):
 
-        if msg.username in self.rows or msg.username in self._suggested or msg.username == self.selected_username:
+        if (msg.username in self.rows or msg.username in self.following_page.suggested
+                or msg.username == self.selected_username):
             self.queue_refresh()
 
     def on_user_country(self, username, _country_code):
@@ -1312,7 +701,8 @@ class UsersView:
 
         self.stats_received.add(msg.username)
 
-        if msg.username in self.rows or msg.username in self._suggested or msg.username == self.selected_username:
+        if (msg.username in self.rows or msg.username in self.following_page.suggested
+                or msg.username == self.selected_username):
             self.queue_refresh()
 
     def on_user_info_response(self, msg):
@@ -1343,7 +733,6 @@ class UsersView:
         """The person the profile and its ··· menu are about; marked in the list for when you come back."""
 
         self.selected_username = username
-        self._mark_selected_row()
 
     @staticmethod
     def _icon_and_label(icon_name, text):

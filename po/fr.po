@@ -20852,3 +20852,64 @@ msgstr "Digsikah n'a pas de version pour téléphone. Seeker est un client Souls
 #, python-format
 msgid "Open the profile of “%s”"
 msgstr "Ouvrir le profil de « %s »"
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "All people"
+msgstr "Tous"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "With news"
+msgstr "Avec du nouveau"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Suggested"
+msgstr "Suggérés"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "They added folders in the last 30 days"
+msgstr "Ils ont ajouté des dossiers ces 30 derniers jours"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "New folders"
+msgstr "Nouveaux dossiers"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Downloaded from them"
+msgstr "Déjà téléchargé"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Once a day, while they're online, we check the list of each person you follow and show the folders they add here."
+msgstr "Une fois par jour, quand ils sont connectés, nous regardons la liste de chaque personne que vous suivez et montrons ici les dossiers qu'elle ajoute."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Nothing new from %s"
+msgstr "Rien de nouveau de %s"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Once a day, while they're on Soulseek, we check their list and show the folders they add here."
+msgstr "Une fois par jour, quand cette personne est sur Soulseek, nous regardons sa liste et montrons ici les dossiers qu'elle ajoute."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "This week"
+msgstr "Cette semaine"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "This month"
+msgstr "Ce mois-ci"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "You haven't downloaded anything from them yet"
+msgstr "Vous n'avez encore rien téléchargé chez cette personne"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "When you download from them, you'll see it here."
+msgstr "Quand vous téléchargerez chez cette personne, vous le verrez ici."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "You banned %s"
+msgstr "Vous avez banni %s"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "%(num)s new folder · %(when)s"
+msgid_plural "%(num)s new folders · %(when)s"
+msgstr[0] "%(num)s nouveau dossier · %(when)s"
+msgstr[1] "%(num)s nouveaux dossiers · %(when)s"

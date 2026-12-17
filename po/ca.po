@@ -19886,3 +19886,64 @@ msgstr "Digsikah no té versió per al mòbil. Seeker és un client de Soulseek 
 #, python-format
 msgid "Open the profile of “%s”"
 msgstr "Obre el perfil de «%s»"
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "All people"
+msgstr "Tots"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "With news"
+msgstr "Amb novetats"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Suggested"
+msgstr "Suggerits"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "They added folders in the last 30 days"
+msgstr "Han afegit carpetes els últims 30 dies"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "New folders"
+msgstr "Carpetes noves"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Downloaded from them"
+msgstr "Li has baixat"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Once a day, while they're online, we check the list of each person you follow and show the folders they add here."
+msgstr "Un cop al dia, mentre estan connectats, mirem la llista de cada usuari que segueixes i aquí mostrem les carpetes que afegeixen."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Nothing new from %s"
+msgstr "Res de nou de %s"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Once a day, while they're on Soulseek, we check their list and show the folders they add here."
+msgstr "Un cop al dia, mentre és a Soulseek, mirem la seva llista i aquí surten les carpetes que hi afegeix."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "This week"
+msgstr "Aquesta setmana"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "This month"
+msgstr "Aquest mes"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "You haven't downloaded anything from them yet"
+msgstr "Encara no li has baixat res"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "When you download from them, you'll see it here."
+msgstr "Quan li baixis alguna cosa, la veuràs aquí."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "You banned %s"
+msgstr "Has vetat %s"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "%(num)s new folder · %(when)s"
+msgid_plural "%(num)s new folders · %(when)s"
+msgstr[0] "%(num)s carpeta nova · %(when)s"
+msgstr[1] "%(num)s carpetes noves · %(when)s"

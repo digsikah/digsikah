@@ -15843,3 +15843,64 @@ msgstr ""
 #, python-format
 msgid "Open the profile of “%s”"
 msgstr ""
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "All people"
+msgstr "All"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "With news"
+msgstr "With news"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Suggested"
+msgstr "Suggested"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "They added folders in the last 30 days"
+msgstr "They added folders in the last 30 days"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "New folders"
+msgstr "New folders"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Downloaded from them"
+msgstr "Downloaded from them"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Once a day, while they're online, we check the list of each person you follow and show the folders they add here."
+msgstr "Once a day, while they're online, we check the list of each person you follow and show the folders they add here."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Nothing new from %s"
+msgstr "Nothing new from %s"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "Once a day, while they're on Soulseek, we check their list and show the folders they add here."
+msgstr "Once a day, while they're on Soulseek, we check their list and show the folders they add here."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "This week"
+msgstr "This week"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "This month"
+msgstr "This month"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "You haven't downloaded anything from them yet"
+msgstr "You haven't downloaded anything from them yet"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "When you download from them, you'll see it here."
+msgstr "When you download from them, you'll see it here."
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "You banned %s"
+msgstr "You banned %s"
+
+#: pynicotine/gtkgui/sdfollowing.py
+msgid "%(num)s new folder · %(when)s"
+msgid_plural "%(num)s new folders · %(when)s"
+msgstr[0] "%(num)s new folder · %(when)s"
+msgstr[1] "%(num)s new folders · %(when)s"

@@ -1051,6 +1051,27 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                        for username, (folders, num_files, last_at) in sources.items()),
                       key=lambda source: -source[3])
 
+    def get_downloaded_folders(self, username: str) -> list[dict]:
+        """D-781: the folders you downloaded from someone, newest first: folder, files, size, quality, when."""
+
+        folders = {}
+
+        for row in self._query(
+                "SELECT virtual_path, size, quality, finished_at FROM transfer_history "
+                "WHERE direction = 'down' AND result = 'done' AND username = ? ORDER BY finished_at DESC",
+                (username,)):
+            folder_path = row["virtual_path"].rpartition("\\")[0]
+            folder = folders.get(folder_path)
+
+            if folder is None:
+                folder = folders[folder_path] = {"folder": folder_path, "num_files": 0, "size": 0,
+                                                 "quality": row["quality"], "finished_at": row["finished_at"] or 0}
+
+            folder["num_files"] += 1
+            folder["size"] += row["size"] or 0
+
+        return list(folders.values())
+
     def get_history(self, direction: str, since: int | None = None) -> list[sqlite3.Row]:
         """Everything of one direction since a time, newest first, for Historial and Estadístiques (D-336)."""
 

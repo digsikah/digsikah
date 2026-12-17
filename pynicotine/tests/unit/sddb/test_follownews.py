@@ -83,3 +83,35 @@ class FollowNewsTest(TestCase):
         self.db.add_transfer("up", "uploader", "Y\\a.mp3", "done", finished_at=900)
 
         self.assertEqual(self.db.get_download_sources(), [("marta_lp", 1, 1, 500), ("dubvault", 2, 3, 120)])
+
+
+class DownloadedFoldersTest(TestCase):
+    """D-781: «Downloaded from them» on the right of Following, one row per folder."""
+
+    def setUp(self):
+        self.temp_path = tempfile.mkdtemp()
+        self.db = SouldiggerDatabase(os.path.join(self.temp_path, "data", "souldigger.db"))
+        self.db.open()
+
+    def tearDown(self):
+        self.db.close()
+        shutil.rmtree(self.temp_path)
+
+    def test_one_row_per_folder_newest_first(self):
+
+        for number in range(3):
+            self.db.add_transfer("down", "laia", f"@@m\\Björk\\Post\\{number}.flac", "done", size=10,
+                                 quality="FLAC 16 bits", finished_at=1000 + number)
+
+        self.db.add_transfer("down", "laia", "@@m\\Björk\\Homogenic\\1.flac", "done", size=5, finished_at=2000)
+        self.db.add_transfer("down", "laia", "@@m\\Björk\\Debut\\1.flac", "failed", size=5, finished_at=3000)
+        self.db.add_transfer("up", "laia", "@@m\\Mine\\1.flac", "done", size=5, finished_at=4000)
+        self.db.add_transfer("down", "pol", "@@m\\Radiohead\\Kid A\\1.flac", "done", size=5, finished_at=5000)
+
+        folders = self.db.get_downloaded_folders("laia")
+
+        self.assertEqual([folder["folder"] for folder in folders], ["@@m\\Björk\\Homogenic", "@@m\\Björk\\Post"])
+        self.assertEqual(folders[1]["num_files"], 3)
+        self.assertEqual(folders[1]["size"], 30)
+        self.assertEqual(folders[1]["quality"], "FLAC 16 bits")
+        self.assertEqual(folders[1]["finished_at"], 1002)

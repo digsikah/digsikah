@@ -144,7 +144,167 @@ class _PersonBlock:
             core.userbrowse.browse_user(self.page.selected_username, path=path)
 
 
-class DiscoverPage:
+class RecordRows:
+    """The rows of someone's folders on the right of Discover and Following (D-776, D-781): group headers you can
+    fold and one row per folder. The page has view, _collapsed_groups, _repeated_names and _fill_folders()."""
+
+    def _create_group_row(self, order, title, count):
+
+        is_open = order not in self._collapsed_groups
+        content = Gtk.Box(spacing=8)
+        content.append(Gtk.Image(icon_name="pan-down-symbolic" if is_open else "pan-end-symbolic"))
+        label = Gtk.Label(label=title, xalign=0)
+        add_css_class(label, "sd-body-strong")
+        content.append(label)
+        number = Gtk.Label(label=ngettext("%s record", "%s records", count) % humanize(count), xalign=0)
+        add_css_class(number, "sd-t2")
+        content.append(number)
+        button = Gtk.Button(child=content, halign=Gtk.Align.START, margin_start=4, margin_top=8)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-discover-group")
+        button.update_property([Gtk.AccessibleProperty.LABEL], [f"{title}, {number.get_text()}"])
+        # An int: «boolean or undefined» goes as a number to GTK (a bool gave a GLib warning)
+        button.update_state([Gtk.AccessibleState.EXPANDED], [int(is_open)])
+        button.connect("clicked", self.on_group_clicked, order)
+        row = Gtk.ListBoxRow(child=button, activatable=False, selectable=False)
+        add_css_class(row, "sd-discover-group-row")
+        return row
+
+    def on_group_clicked(self, _button, order):
+
+        if order in self._collapsed_groups:
+            self._collapsed_groups.remove(order)
+        else:
+            self._collapsed_groups.add(order)
+
+        self._fill_folders()
+
+    @staticmethod
+    def _get_record_name(item):
+
+        album = item["album"]
+
+        if item["artist"] and not _normalize(album).startswith(_normalize(item["artist"])):
+            # D-690: «Thelonious Monk — Brilliant Corners», when the artist is the folder above. D-776: unless the
+            # name starts with them; «Aqua» inside «1997 - Aquarium» hid the artist
+            album = f"{item['artist']} — {album}"
+
+        return album
+
+    def _create_folder_row(self, username, item, line=None, can_download=None):
+        """line: a grey line under the name («2 h ago»). can_download: False for what you already have."""
+
+        from pynicotine.gtkgui.widgets.columnview import format_quality  # pylint: disable=import-outside-toplevel
+
+        row = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
+        icon = Gtk.Image(icon_name="sd-lock-symbolic" if item["locked"] else "sd-folder-symbolic",
+                         valign=Gtk.Align.START, margin_top=2)
+        row.append(icon)
+
+        # D-776 (replaces D-519 here): the name column takes the room that's left, so the format, the size and the
+        # button end at the card's right edge, as the tables with headers (a wide window left 600 px empty after
+        # «Download»). D-569: it's the same width in every row, so they stay lined up; a longer name is cut with
+        # «…» (all of it under the pointer). max_width_chars=1 keeps the labels' natural width small
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False)
+        album = self._get_record_name(item)
+        title = Gtk.Label(label=album, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
+                          tooltip_text=item["folder"])
+        add_css_class(title, "sd-folder-name")
+        texts.append(title)
+
+        if _normalize(album) in self._repeated_names:
+            # Where it is, in grey: «Music › 2023», cut at the start if it's long, as File Explorer's paths
+            parents = [part for part in _split(item["folder"])[:-1] if not part.startswith("@@")]
+
+            if parents:
+                place = Gtk.Label(label=" › ".join(parents[-2:]), xalign=0, max_width_chars=1,
+                                  ellipsize=Pango.EllipsizeMode.START)
+                add_css_class(place, "sd-t2")
+                texts.append(place)
+
+        if line:
+            # D-781: when the folder came, or who added it and when
+            line_label = Gtk.Label(label=line, xalign=0, max_width_chars=1, ellipsize=Pango.EllipsizeMode.END)
+            add_css_class(line_label, "sd-t2")
+            texts.append(line_label)
+
+        if item.get("reason"):
+            # D-690: the group header says why; the reason stays under the pointer
+            title.set_tooltip_text(f"{item['folder']}\n{item['reason']}")
+
+        # Recorregut dd554e3: the same width in every row, but it can shrink in a narrow window (at 1366 px the
+        # window grew wider than the screen)
+        from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth  # pylint: disable=import-outside-toplevel
+        name_column = ShrinkableWidth(texts, FOLDER_NAME_WIDTH, FOLDER_NAME_MIN_WIDTH)
+        name_column.set_hexpand(True)
+        row.append(name_column)
+
+        # D-781: what you downloaded keeps only its quality text in the history; a new folder of someone whose
+        # list isn't here only has its number of files
+        if item.get("quality") is not None:
+            quality_text = item["quality"]
+        elif item["audio_files"]:
+            first_audio = item["audio_files"][0]
+            quality_text = format_quality(first_audio.path, first_audio.attributes)
+        else:
+            quality_text = ngettext("%s file", "%s files", item.get("num_files", 0)) % humanize(
+                item.get("num_files", 0))
+
+        quality = sdlayout.full_text_when_cut(Gtk.Label(
+            label=quality_text, xalign=0,
+            width_chars=22, max_width_chars=22, ellipsize=Pango.EllipsizeMode.END))
+        row.append(quality)
+
+        total_size = sum(file_data.size for file_data in item["files"])
+        size = Gtk.Label(label=human_size(total_size) if total_size else "", xalign=1,
+                         width_chars=10, max_width_chars=10)
+        add_css_class(size, "sd-t2")
+        row.append(size)
+
+        if can_download is None:
+            can_download = self.view != "common"
+
+        if not can_download:
+            # You already have it: nothing to download
+            return row
+
+        # D-776 (coherence 14): the same buttons as the record rows of Search (D-255, D-593): «Download» shows
+        # when the pointer or the focus is on the row, «Request access» always (CSS: sd-discover-folders)
+        if item["locked"]:
+            button = Gtk.Button(label=_("Request access"), valign=Gtk.Align.CENTER)
+            with_icon(button, "sd-lock-symbolic")  # D-521
+            add_css_class(button, "sd-row-request")
+        else:
+            content = Gtk.Box(spacing=6)
+            content.append(Gtk.Image(icon_name="sd-arrow-download-symbolic"))
+            content.append(Gtk.Label(label=_("Download")))
+            button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
+            add_css_class(button, "sd-row-download")
+
+        add_css_class(button, "sd-row-button")
+        button.connect("clicked", self.on_download_folder, username, item)
+        row.append(button)
+        return row
+
+    @staticmethod
+    def on_download_folder(button, username, item):
+        """Downloading something with a lock is what sends the request (D-031)."""
+
+        destination = core.downloads.get_folder_destination(username, item["folder"])
+
+        for file_data in item["files"]:
+            if item["locked"] and core.accessrequests is not None:
+                # D-710: a request you sent
+                core.accessrequests.mark_locked_download(username, "\\".join([item["folder"], file_data.path]))
+
+            core.downloads.enqueue_download(
+                username, virtual_path="\\".join([item["folder"], file_data.path]), folder_path=destination,
+                size=file_data.size, file_attributes=file_data.attributes)
+
+        button.set_sensitive(False)
+
+
+class DiscoverPage(RecordRows):
     """Your tastes on top, similar people on the left, what they have on the right."""
 
     def __init__(self, searches):
@@ -1258,140 +1418,6 @@ class DiscoverPage:
             for item in group[:max(MAX_FOLDERS - shown, 0)]:
                 self.folder_list.append(self._create_folder_row(username, item))
                 shown += 1
-
-    def _create_group_row(self, order, title, count):
-
-        is_open = order not in self._collapsed_groups
-        content = Gtk.Box(spacing=8)
-        content.append(Gtk.Image(icon_name="pan-down-symbolic" if is_open else "pan-end-symbolic"))
-        label = Gtk.Label(label=title, xalign=0)
-        add_css_class(label, "sd-body-strong")
-        content.append(label)
-        number = Gtk.Label(label=ngettext("%s record", "%s records", count) % humanize(count), xalign=0)
-        add_css_class(number, "sd-t2")
-        content.append(number)
-        button = Gtk.Button(child=content, halign=Gtk.Align.START, margin_start=4, margin_top=8)
-        add_css_class(button, "flat")
-        add_css_class(button, "sd-discover-group")
-        button.update_property([Gtk.AccessibleProperty.LABEL], [f"{title}, {number.get_text()}"])
-        # An int: «boolean or undefined» goes as a number to GTK (a bool gave a GLib warning)
-        button.update_state([Gtk.AccessibleState.EXPANDED], [int(is_open)])
-        button.connect("clicked", self.on_group_clicked, order)
-        row = Gtk.ListBoxRow(child=button, activatable=False, selectable=False)
-        add_css_class(row, "sd-discover-group-row")
-        return row
-
-    def on_group_clicked(self, _button, order):
-
-        if order in self._collapsed_groups:
-            self._collapsed_groups.remove(order)
-        else:
-            self._collapsed_groups.add(order)
-
-        self._fill_folders()
-
-    @staticmethod
-    def _get_record_name(item):
-
-        album = item["album"]
-
-        if item["artist"] and not _normalize(album).startswith(_normalize(item["artist"])):
-            # D-690: «Thelonious Monk — Brilliant Corners», when the artist is the folder above. D-776: unless the
-            # name starts with them; «Aqua» inside «1997 - Aquarium» hid the artist
-            album = f"{item['artist']} — {album}"
-
-        return album
-
-    def _create_folder_row(self, username, item):
-
-        from pynicotine.gtkgui.widgets.columnview import format_quality  # pylint: disable=import-outside-toplevel
-
-        row = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
-        icon = Gtk.Image(icon_name="sd-lock-symbolic" if item["locked"] else "sd-folder-symbolic",
-                         valign=Gtk.Align.START, margin_top=2)
-        row.append(icon)
-
-        # D-776 (replaces D-519 here): the name column takes the room that's left, so the format, the size and the
-        # button end at the card's right edge, as the tables with headers (a wide window left 600 px empty after
-        # «Download»). D-569: it's the same width in every row, so they stay lined up; a longer name is cut with
-        # «…» (all of it under the pointer). max_width_chars=1 keeps the labels' natural width small
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False)
-        album = self._get_record_name(item)
-        title = Gtk.Label(label=album, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
-                          tooltip_text=item["folder"])
-        add_css_class(title, "sd-folder-name")
-        texts.append(title)
-
-        if _normalize(album) in self._repeated_names:
-            # Where it is, in grey: «Music › 2023», cut at the start if it's long, as File Explorer's paths
-            parents = [part for part in _split(item["folder"])[:-1] if not part.startswith("@@")]
-
-            if parents:
-                place = Gtk.Label(label=" › ".join(parents[-2:]), xalign=0, max_width_chars=1,
-                                  ellipsize=Pango.EllipsizeMode.START)
-                add_css_class(place, "sd-t2")
-                texts.append(place)
-
-        if item.get("reason"):
-            # D-690: the group header says why; the reason stays under the pointer
-            title.set_tooltip_text(f"{item['folder']}\n{item['reason']}")
-
-        # Recorregut dd554e3: the same width in every row, but it can shrink in a narrow window (at 1366 px the
-        # window grew wider than the screen)
-        from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth  # pylint: disable=import-outside-toplevel
-        name_column = ShrinkableWidth(texts, FOLDER_NAME_WIDTH, FOLDER_NAME_MIN_WIDTH)
-        name_column.set_hexpand(True)
-        row.append(name_column)
-
-        first_audio = item["audio_files"][0]
-        quality = sdlayout.full_text_when_cut(Gtk.Label(
-            label=format_quality(first_audio.path, first_audio.attributes), xalign=0,
-            width_chars=22, max_width_chars=22, ellipsize=Pango.EllipsizeMode.END))
-        row.append(quality)
-
-        size = Gtk.Label(label=human_size(sum(file_data.size for file_data in item["files"])), xalign=1,
-                         width_chars=10, max_width_chars=10)
-        add_css_class(size, "sd-t2")
-        row.append(size)
-
-        if self.view == "common":
-            # You already have it: nothing to download
-            return row
-
-        # D-776 (coherence 14): the same buttons as the record rows of Search (D-255, D-593): «Download» shows
-        # when the pointer or the focus is on the row, «Request access» always (CSS: sd-discover-folders)
-        if item["locked"]:
-            button = Gtk.Button(label=_("Request access"), valign=Gtk.Align.CENTER)
-            with_icon(button, "sd-lock-symbolic")  # D-521
-            add_css_class(button, "sd-row-request")
-        else:
-            content = Gtk.Box(spacing=6)
-            content.append(Gtk.Image(icon_name="sd-arrow-download-symbolic"))
-            content.append(Gtk.Label(label=_("Download")))
-            button = Gtk.Button(child=content, valign=Gtk.Align.CENTER)
-            add_css_class(button, "sd-row-download")
-
-        add_css_class(button, "sd-row-button")
-        button.connect("clicked", self.on_download_folder, username, item)
-        row.append(button)
-        return row
-
-    @staticmethod
-    def on_download_folder(button, username, item):
-        """Downloading something with a lock is what sends the request (D-031)."""
-
-        destination = core.downloads.get_folder_destination(username, item["folder"])
-
-        for file_data in item["files"]:
-            if item["locked"] and core.accessrequests is not None:
-                # D-710: a request you sent
-                core.accessrequests.mark_locked_download(username, "\\".join([item["folder"], file_data.path]))
-
-            core.downloads.enqueue_download(
-                username, virtual_path="\\".join([item["folder"], file_data.path]), folder_path=destination,
-                size=file_data.size, file_attributes=file_data.attributes)
-
-        button.set_sensitive(False)
 
     def on_view_toggled(self, button, view):
 
