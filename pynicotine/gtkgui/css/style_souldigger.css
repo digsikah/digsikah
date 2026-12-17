@@ -3190,3 +3190,12 @@ box.sd-private-line entry.sd-note-entry {
     box-shadow: inset 0 0 0 1px var(--sd-card-stroke);
     font-size: var(--sd-fs-list);
 }
+/* MAQUETA sales: «Nova sala» centrat a la capçalera de 48 px, com els xips (abans baixava 4 px) */
+box.sd-rooms-header button.sd-chat-new-room { margin: 0; }
+/* MAQUETA sales C: la icona de sala fa de foto (32 px, com l'avatar petit de Descobreix) */
+image.sd-room-row-icon {
+    min-width: 32px; min-height: 32px; border-radius: 16px;
+    background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
+    color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
+}
+list.sd-discover-people > row > box { padding: 0 12px; }

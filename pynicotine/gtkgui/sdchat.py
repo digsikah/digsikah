@@ -45,6 +45,9 @@ CARD_BORDERS = 2
 ROOM_TILE_WIDTH = 280
 MAX_ROOM_TILES = 6
 MAX_BUSY_TILES = 9
+# MAQUETA (no ajuntar): «A» = una llista amb xips, «B» = una llista amb grups
+import os as _os
+ROOMS_VARIANT = _os.environ.get("SD_ROOMS_VARIANT", "")
 
 
 def _icon_label(icon_name, label):
@@ -965,16 +968,39 @@ class ChatSidebar:
         pinned = [(listed.get(name, (None, name in core.chatrooms.private_rooms))[0], name,
                    listed.get(name, (None, name in core.chatrooms.private_rooms))[1]) for name in pinned_rooms]
         others = [item for item in self.server_rooms if item[1] not in pinned_rooms]
+        reasons, groups, recency = self._mock_reasons(pinned_rooms) if ROOMS_VARIANT else ({}, {}, {})
 
-        for num_users, room_name, is_private in pinned + others:
+        if ROOMS_VARIANT == "B":
+            order = {"yours": 0, "like": 1, "other": 2}
+            items = pinned + others
+            items = sorted(items, key=lambda item: (order[groups.get(item[1], "other")],
+                                                    -recency.get(item[1], 0) if groups.get(item[1]) != "other" else 0))
+        else:
+            items = pinned + others
+
+        for index, (num_users, room_name, is_private) in enumerate(items):
             row = Gtk.ListBoxRow(visible=True)
             row.sd_room = (room_name, is_private)
             row.sd_group = ("pinned" if room_name in pinned_rooms else "other") if pinned_rooms else None
+            if ROOMS_VARIANT:
+                row.sd_group = groups.get(room_name, "other") if ROOMS_VARIANT == "B" else None
+                row.sd_mock_group = groups.get(room_name, "other")
+                row.sd_index = index
+                row.sd_recency = recency.get(room_name, 0)
             row.sd_search = room_name.lower()
             box = Gtk.Box(spacing=8, visible=True)
             box.append(Gtk.Image(icon_name="sd-myshares-symbolic" if is_private else "sd-chat-symbolic",
                                  visible=True))
-            box.append(Gtk.Label(label=room_name, xalign=0, hexpand=True, ellipsize=3, visible=True))
+            if ROOMS_VARIANT == "C":
+                self._mock_row_c(row, box, room_name, is_private, num_users, reasons.get(room_name), pinned_rooms)
+                list_box.append(row)
+                continue
+            box.append(Gtk.Label(label=room_name, xalign=0, hexpand=not ROOMS_VARIANT, ellipsize=3, visible=True))
+            if ROOMS_VARIANT:
+                reason = Gtk.Label(label=reasons.get(room_name, ""), xalign=0, hexpand=True, ellipsize=3,
+                                   margin_start=8, visible=True)
+                add_css_class(reason, "sd-t2")
+                box.append(reason)
             row.sd_joined_tag = Gtk.Label(label=_("You're in"), valign=Gtk.Align.CENTER,
                                           visible=room_name in self.window.chatrooms.pages)
             add_css_class(row.sd_joined_tag, "sd-chat-tag")
@@ -993,19 +1019,257 @@ class ChatSidebar:
             row.set_child(box)
             list_box.append(row)
 
+        if ROOMS_VARIANT:
+            self._mock_counts = {key: sum(1 for item in items if key == "all" or groups.get(item[1]) == key)
+                                 for key in ("all", "yours", "like")}
+            self._mock_update_chips()
+            list_box.invalidate_sort()
+            if ROOMS_VARIANT == "C" and list_box.get_row_at_index(0) is not None:
+                list_box.select_row(list_box.get_row_at_index(0))
+
         self._update_directory_state()
 
-    @staticmethod
-    def _directory_header(row, before):
+    def _mock_reasons(self, pinned_rooms):
+        from pynicotine.gtkgui.sdprofile import format_when  # pylint: disable=import-outside-toplevel
+
+        reasons, groups, recency = {}, {}, {}
+        history = config.sections["souldigger"].get("room_history") or {}
+
+        for room_name in pinned_rooms:
+            groups[room_name] = "yours"
+            recency[room_name] = 2e10
+
+        for room_name, (moment, _username, _message) in history.items():
+            groups[room_name] = "yours"
+            recency.setdefault(room_name, moment)
+            reasons[room_name] = _("You were there %s") % format_when(moment)
+
+        for room_name in core.chatrooms.joined_rooms:
+            groups[room_name] = "yours"
+            recency[room_name] = 1e10
+            reasons.pop(room_name, None)  # «You're in» already says it
+
+        public_rooms = [item for item in self.server_rooms if not item[2]]
+        limit = 5 if ROOMS_VARIANT == "B" else None
+        for rank, (room_name, word, num_folders) in enumerate(rooms_like_your_shares(public_rooms, set(groups))[:limit]):
+            groups[room_name] = "like"
+            recency[room_name] = -rank  # more of your folders first
+            reasons[room_name] = ngettext("You have %(num)s folder with “%(word)s”",
+                                          "You have %(num)s folders with “%(word)s”",
+                                          num_folders) % {"num": humanize(num_folders), "word": word}
+
+        if ROOMS_VARIANT == "B":
+            # B: «Your rooms» shows the newest 5; the rest go back to «All the others»
+            yours = sorted((name for name, group in groups.items() if group == "yours"), key=lambda n: -recency[n])
+            for room_name in yours[6:]:
+                groups[room_name] = "other"
+
+        return reasons, groups, recency
+
+    def _mock_row_c(self, row, box, room_name, is_private, num_users, reason, pinned_rooms):
+        """C: the two-line row of Discover (name over a grey line), with the room's icon as the avatar."""
+        row.sd_reason = reason
+        row.sd_num_users = num_users
+        box.remove(box.get_first_child())  # the small icon of the one-line row
+        icon = Gtk.Image(icon_name="sd-myshares-symbolic" if is_private else "sd-chat-symbolic",
+                         valign=Gtk.Align.CENTER, visible=True)
+        add_css_class(icon, "sd-room-row-icon")
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
+                        visible=True)
+        top = Gtk.Box(spacing=6, visible=True)
+        name = Gtk.Label(label=room_name, xalign=0, hexpand=True, ellipsize=3, visible=True)
+        add_css_class(name, "sd-person-name")
+        top.append(name)
+        row.sd_joined_tag = Gtk.Label(label=_("You're in"), valign=Gtk.Align.CENTER,
+                                      visible=room_name in self.window.chatrooms.pages)
+        add_css_class(row.sd_joined_tag, "sd-chat-tag")
+        top.append(row.sd_joined_tag)
+        if room_name in pinned_rooms:
+            pin_icon = Gtk.Image(icon_name="sd-fl-pin-symbolic", tooltip_text=_("Pinned"), visible=True)
+            add_css_class(pin_icon, "sd-pin-icon")
+            top.append(pin_icon)
+        texts.append(top)
+        users = ngettext("%(num)s user", "%(num)s users", num_users or 0) % {"num": humanize(num_users or 0)}
+        line = Gtk.Label(label=" · ".join(part for part in (users, reason) if part), xalign=0, ellipsize=3,
+                         visible=True)
+        add_css_class(line, "sd-t2")
+        texts.append(line)
+        box.set_spacing(10)
+        box.set_margin_top(8)
+        box.set_margin_bottom(8)
+        box.append(icon)
+        box.append(texts)
+        row.set_child(box)
+
+    def _ensure_suggestions_c(self):
+        """C: the same layout as Discover: a list of 360 px on the left, the chosen room on the right."""
+        from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
+
+        self.suggestions = Gtk.Box(spacing=GAP, hexpand=True, vexpand=True, visible=False, margin_start=GAP,
+                                   margin_end=PAGE_MARGIN, margin_bottom=PAGE_MARGIN)
+        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=False, visible=True)
+        add_css_class(left, "sd-card")
+        left.set_size_request(360, -1)
+        header = Gtk.Box(spacing=8, visible=True)
+        add_css_class(header, "sd-card-header")
+        add_css_class(header, "sd-rooms-header")
+        title = Gtk.Label(label=_("Rooms"), xalign=0, hexpand=True, visible=True)
+        add_css_class(title, "sd-box-title")
+        header.append(title)
+        self.rooms_header_count = Gtk.Label(visible=False)
+        if self.new_room_button.get_parent():
+            self.new_room_button.get_parent().remove(self.new_room_button)
+        header.append(self.new_room_button)
+        left.append(header)
+        line = Gtk.Box(can_target=False, visible=True)
+        add_css_class(line, "sd-header-line")
+        left.append(line)
+
+        chips = Gtk.Box(spacing=8, visible=True, margin_start=16, margin_end=16, margin_top=12, margin_bottom=4)
+        self._mock_chips = {}
+        group = None
+        for key, label in (("all", "Totes"), ("yours", "On has estat"), ("like", "Semblants")):
+            content = Gtk.Box(spacing=6, visible=True)
+            content.append(Gtk.Label(label=label, visible=True))
+            count = Gtk.Label(visible=True)
+            add_css_class(count, "sd-t2")
+            content.append(count)
+            chip = Gtk.ToggleButton(child=content, valign=Gtk.Align.CENTER, active=key == "all", visible=True)
+            if key == "like":
+                chip.set_tooltip_text(_("Like what you share"))
+            add_css_class(chip, "sd-chip")
+            add_css_class(chip, "sd-view-chip")
+            if group is None:
+                group = chip
+            else:
+                chip.set_group(group)
+            chip.connect("toggled", self._on_mock_chip, key)
+            chips.append(chip)
+            self._mock_chips[key] = (chip, count)
+        left.append(chips)
+
+        self.suggestions_content = Gtk.Box(visible=False)
+        self.rooms_all_title = Gtk.Label(visible=False)
+        self.directory_list.set_sort_func(self._mock_sort)
+        self.directory_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        self.directory_list.set_activate_on_single_click(False)
+        self.directory_list.remove_css_class("sd-chat-list")
+        add_css_class(self.directory_list, "sd-discover-people")
+        self.directory_list.connect("row-selected", self._on_mock_room_selected)
+        self.directory_box.set_margin_top(4)
+        left.append(Gtk.ScrolledWindow(child=self.directory_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                       vexpand=True, visible=True))
+        self.suggestions.append(left)
+
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, visible=True)
+        add_css_class(right, "sd-card")
+        header = Gtk.Box(spacing=8, visible=True)
+        add_css_class(header, "sd-card-header")
+        add_css_class(header, "sd-rooms-header")
+        self._mock_room_title = Gtk.Label(xalign=0, hexpand=True, ellipsize=3, visible=True)
+        add_css_class(self._mock_room_title, "sd-box-title")
+        header.append(self._mock_room_title)
+        self._mock_pin = with_icon(Gtk.Button(label=_("Pin to top"), valign=Gtk.Align.CENTER, visible=True),
+                                   "sd-fl-pin-symbolic")
+        self._mock_pin.connect("clicked", lambda *_a: self._mock_room and self.on_toggle_room_pin_action(
+            None, GLib.Variant("s", self._mock_room[0])))
+        header.append(self._mock_pin)
+        self._mock_join = with_icon(Gtk.Button(label=_("Join"), valign=Gtk.Align.CENTER, visible=True),
+                                    "sd-chat-symbolic")
+        add_css_class(self._mock_join, "suggested-action")
+        self._mock_join.connect("clicked", lambda *_a: self._mock_room and core.chatrooms.show_room(
+            self._mock_room[0], is_private=self._mock_room[1]))
+        header.append(self._mock_join)
+        right.append(header)
+        line = Gtk.Box(can_target=False, visible=True)
+        add_css_class(line, "sd-header-line")
+        right.append(line)
+
+        self._mock_facts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=16,
+                                   margin_end=16, margin_top=16, visible=True)
+        right.append(self._mock_facts)
+        self._mock_state = StateView("sd-chat-symbolic")
+        self._mock_state.widget.set_visible(True)
+        right.append(self._mock_state.widget)
+        self._mock_room = None
+        self.suggestions.append(right)
+        self._rows_boxes["chatrooms"].append(self.suggestions)
+
+    def _on_mock_room_selected(self, _list_box, row):
+        from pynicotine.gtkgui.sdprofile import format_when  # pylint: disable=import-outside-toplevel
+
+        if row is None or not hasattr(row, "sd_room"):
+            return
+        room_name, is_private = row.sd_room
+        self._mock_room = row.sd_room
+        self._mock_room_title.set_text(room_name)
+        is_in = room_name in self.window.chatrooms.pages
+        self._mock_join.set_label(_("Join") if not is_in else "Obre-la")
+        pinned = room_name in config.sections["souldigger"]["pinned_rooms"]
+        self._mock_pin.set_label(_("Unpin") if pinned else _("Pin to top"))
+        while (child := self._mock_facts.get_first_child()) is not None:
+            self._mock_facts.remove(child)
+        lines = []
+        if row.sd_num_users is not None:
+            lines.append(ngettext("%(num)s user", "%(num)s users", row.sd_num_users)
+                         % {"num": humanize(row.sd_num_users)} + " ara")
+        if row.sd_reason:
+            lines.append(row.sd_reason)
+        history = (config.sections["souldigger"].get("room_history") or {}).get(room_name)
+        if history and history[1] and history[2]:
+            lines.append("L'últim que hi vas veure: %s: %s" % (history[1], history[2]))
+        if is_private:
+            lines.append("Sala privada: només hi entren els membres.")
+        for text in lines:
+            label = Gtk.Label(label=text, xalign=0, wrap=True, visible=True)
+            add_css_class(label, "sd-t2")
+            self._mock_facts.append(label)
+        if is_in:
+            self._mock_state.show_empty("Ja hi ets", "La conversa és a «Sales on ets», a l'esquerra.")
+        else:
+            self._mock_state.show_empty(
+                "Entra per veure què s'hi diu",
+                "Soulseek no diu qui hi ha ni què s'hi ha dit fins que hi entres. Fes doble clic en una sala per "
+                "entrar-hi directament.")
+
+    def _mock_update_chips(self):
+        for key, (chip, count) in getattr(self, "_mock_chips", {}).items():
+            count.set_text(humanize(self._mock_counts.get(key, 0)))
+
+    def _mock_sort(self, row_a, row_b):
+        if getattr(self, "_mock_chip", "all") in ("yours", "like") and not self._filter_text:
+            return (row_b.sd_recency > row_a.sd_recency) - (row_b.sd_recency < row_a.sd_recency)
+        return (row_a.sd_index > row_b.sd_index) - (row_a.sd_index < row_b.sd_index)
+
+    def _on_mock_chip(self, chip, key):
+        if chip.get_active():
+            self._mock_chip = key
+            self.directory_list.invalidate_sort()
+            self._update_directory_state()
+            if ROOMS_VARIANT == "C":
+                row = self.directory_list.get_first_child()
+                while row is not None and not (row.get_child_visible() and self._directory_filter(row)):
+                    row = row.get_next_sibling()
+                if row is not None:
+                    self.directory_list.select_row(row)
+
+    def _directory_header(self, row, before):
 
         group = getattr(row, "sd_group", None)
+
+        if ROOMS_VARIANT == "B" and self._filter_text:
+            group = None
 
         if group is None or group == getattr(before, "sd_group", None):
             if row.get_header() is not None:
                 row.set_header(None)
             return
 
-        header = Gtk.Label(label=_("Pinned") if group == "pinned" else _("All Rooms"), xalign=0, visible=True)
+        if ROOMS_VARIANT == "B":
+            label = {"yours": _("Your rooms"), "like": _("Like what you share"), "other": "Totes les altres"}[group]
+        else:
+            label = _("Pinned") if group == "pinned" else _("All Rooms")
+        header = Gtk.Label(label=label, xalign=0, visible=True)
         add_css_class(header, "sd-chat-group")
         row.set_header(header)
 
@@ -1058,6 +1322,10 @@ class ChatSidebar:
 
     def _directory_filter(self, row):
         # D-755: the field at the top of Social filters the rooms too (there's no second field for them)
+        if ROOMS_VARIANT in ("A", "C") and not self._filter_text:
+            chip = getattr(self, "_mock_chip", "all")
+            if chip != "all" and getattr(row, "sd_mock_group", None) != chip:
+                return False
         return not self._filter_text or self._filter_text in row.sd_search
 
     def _update_directory_state(self):
@@ -1068,9 +1336,12 @@ class ChatSidebar:
 
         if getattr(self, "suggestions_content", None) is not None:
             # D-755: while you look for a room by name, only the list of every room, as a search does
-            self.suggestions_content.set_visible(not filter_text)
+            self.suggestions_content.set_visible(not filter_text and not ROOMS_VARIANT)
             # then the title takes the 16 px that the tiles' padding gave it (D-624)
             self.rooms_all_title.set_margin_top(16 if filter_text else 0)
+            if ROOMS_VARIANT:
+                self.rooms_all_title.set_visible(False)
+                self.directory_list.invalidate_headers()
         num_shown = sum(1 for _num_users, room_name, _is_private in self.server_rooms
                         if not filter_text or filter_text in room_name.lower())
 
@@ -1159,6 +1430,10 @@ class ChatSidebar:
         if self.suggestions is not None:
             return
 
+        if ROOMS_VARIANT == "C":
+            self._ensure_suggestions_c()
+            return
+
         self.suggestions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=False,
                                    margin_start=GAP, margin_end=PAGE_MARGIN, margin_bottom=PAGE_MARGIN)
         add_css_class(self.suggestions, "sd-card")
@@ -1178,6 +1453,34 @@ class ChatSidebar:
         # the rooms while this directory is open
         self.new_room_button.get_parent().remove(self.new_room_button) if self.new_room_button.get_parent() else None
         header.append(self.new_room_button)
+        if ROOMS_VARIANT == "A":
+            self.rooms_header_count.set_visible(False)
+            separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER,
+                                      margin_start=4)
+            add_css_class(separator, "sd-bar-sep")
+            chips = Gtk.Box(spacing=8, hexpand=True, valign=Gtk.Align.CENTER, visible=True)
+            chips.append(separator)
+            self._mock_chips = {}
+            group = None
+            for key, label in (("all", "Totes"), ("yours", _("Your rooms")), ("like", _("Like what you share"))):
+                content = Gtk.Box(spacing=6, visible=True)
+                content.append(Gtk.Label(label=label, visible=True))
+                count = Gtk.Label(visible=True)
+                add_css_class(count, "sd-t2")
+                content.append(count)
+                chip = Gtk.ToggleButton(child=content, valign=Gtk.Align.CENTER, active=key == "all", visible=True)
+                add_css_class(chip, "sd-chip")
+                add_css_class(chip, "sd-view-chip")
+                if group is None:
+                    group = chip
+                else:
+                    chip.set_group(group)
+                chip.connect("toggled", self._on_mock_chip, key)
+                chips.append(chip)
+                self._mock_chips[key] = (chip, count)
+            header.insert_child_after(chips, self.rooms_header_count)
+        if ROOMS_VARIANT:
+            self.new_room_button.set_margin_top(0)  # centred in the 48 px header, as the chips
         header_holder = shrinkable(header)
         header_holder.set_vexpand(False)    # the field mustn't make the header take the card's free height
         self.suggestions.append(header_holder)
@@ -1197,6 +1500,13 @@ class ChatSidebar:
         body.append(all_title)
         self.rooms_all_title = all_title
         body.append(self.directory_box)
+        if ROOMS_VARIANT:
+            self.suggestions_content.set_visible(False)
+            all_title.set_visible(False)
+            body.set_spacing(0)
+            body.set_margin_top(4)
+            body.set_margin_bottom(4)
+            self.directory_list.set_sort_func(self._mock_sort)
         self.suggestions.append(Gtk.ScrolledWindow(child=body, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                                    vexpand=True, visible=True))
         self._rows_boxes["chatrooms"].append(self.suggestions)
