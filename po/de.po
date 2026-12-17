@@ -20030,6 +20030,16 @@ msgstr "Personen anzeigen, denen du folgst"
 msgid "%(names)s and %(num)s more"
 msgstr "%(names)s und %(num)s weitere"
 
+#: souldigger D-773
+#, python-format
+msgid "Wanted: %s"
+msgstr "Wollte: %s"
+
+#: souldigger D-773
+#, python-format
+msgid "and %s more"
+msgstr "und %s weitere"
+
 #: souldigger D-561/D-643
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"

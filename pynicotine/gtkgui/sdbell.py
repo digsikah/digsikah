@@ -10,6 +10,7 @@ from html import escape
 
 from gi.repository import GLib
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
@@ -38,6 +39,36 @@ def time_ago(timestamp):
 
 def _bold(text):
     return f"<b>{escape(str(text))}</b>"
+
+
+def _song_name(virtual_path):
+    """«Artist\\Album\\01 Teardrop.flac» → «01 Teardrop»: what you'd recognise, without the folders."""
+
+    name = virtual_path.replace("/", "\\").rpartition("\\")[2]
+    stem, dot, _extension = name.rpartition(".")
+    return stem if dot and stem else name
+
+
+def get_refused_songs(username, timestamp):
+    """The songs a person who doesn't share asked for on the day of the notice (the notice is once a day)."""
+
+    database = core.souldigger.db if core.souldigger is not None else None
+
+    if not username or database is None or not database.is_open:
+        return []
+
+    day = time.localtime(timestamp)
+    since = int(time.mktime((day.tm_year, day.tm_mon, day.tm_mday, 0, 0, 0, 0, 0, -1)))
+    until = int(time.mktime((day.tm_year, day.tm_mon, day.tm_mday + 1, 0, 0, 0, 0, 0, -1)))
+    songs = []
+
+    for virtual_path in database.get_refused_uploads(username, since, until):
+        song = _song_name(virtual_path)
+
+        if song not in songs:
+            songs.append(song)
+
+    return songs
 
 
 def get_day_label(timestamp):
@@ -304,7 +335,7 @@ class ActivityBell:
 
         detail = "%s · %s" % (time_ago(first["time"]), names)
         summary = {"id": first["id"], "kind": first["kind"], "seen": all(item["seen"] for item in group),
-                   "data": first["data"]}
+                   "data": first["data"], "time": first["time"], "is_group": True}
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         button = self._create_item(summary, markup, detail, None, item_ids=item_ids)
@@ -358,6 +389,11 @@ class ActivityBell:
         label.set_markup(markup)
         texts.append(label)
 
+        songs_label = self._create_songs_label(item)
+
+        if songs_label is not None:
+            texts.append(songs_label)
+
         detail_label = Gtk.Label(label=detail, xalign=0, wrap=True, max_width_chars=40)
         add_css_class(detail_label, "sd-t3")
         add_css_class(detail_label, "sd-small")
@@ -369,6 +405,40 @@ class ActivityBell:
         add_css_class(button, "sd-activity-item")
         button.connect("clicked", self.on_item_clicked, action, item_ids or [item["id"]], unseen)
         return button
+
+    MAX_SONGS_SHOWN = 2
+    MAX_SONGS_TOOLTIP = 20
+
+    def _create_songs_label(self, item):
+        """«Wanted: Teardrop, Angel and 3 more» under a notice of uploads denied; all of them on hover.
+        Not on the summary line of a group, which is about people."""
+
+        if item["kind"] != "leech" or item.get("is_group"):
+            return None
+
+        songs = get_refused_songs(item["data"].get("user", ""), item["time"])
+
+        if not songs:
+            return None
+
+        names = ", ".join(songs[:self.MAX_SONGS_SHOWN])
+
+        if len(songs) > self.MAX_SONGS_SHOWN:
+            names = _("%(names)s and %(num)s more") % {
+                "names": names, "num": humanize(len(songs) - self.MAX_SONGS_SHOWN)}
+
+        label = Gtk.Label(label=_("Wanted: %s") % names, xalign=0, ellipsize=Pango.EllipsizeMode.END,
+                          max_width_chars=40)
+        add_css_class(label, "sd-t2")
+        add_css_class(label, "sd-small")
+
+        tooltip = "\n".join(songs[:self.MAX_SONGS_TOOLTIP])
+
+        if len(songs) > self.MAX_SONGS_TOOLTIP:
+            tooltip += "\n" + _("and %s more") % humanize(len(songs) - self.MAX_SONGS_TOOLTIP)
+
+        label.set_tooltip_text(tooltip)
+        return label
 
     def on_item_clicked(self, _button, action, item_ids, unseen_dot):
 

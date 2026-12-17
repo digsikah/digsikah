@@ -15127,6 +15127,16 @@ msgstr ""
 msgid "%(names)s and %(num)s more"
 msgstr ""
 
+#: souldigger D-773
+#, python-format
+msgid "Wanted: %s"
+msgstr ""
+
+#: souldigger D-773
+#, python-format
+msgid "and %s more"
+msgstr ""
+
 #: souldigger D-561/D-643
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"
