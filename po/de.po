@@ -21418,3 +21418,11 @@ msgstr "Wie viel du verschließen kannst"
 #, python-format
 msgid "At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
 msgstr "Höchstens %(limit)s %% von dem, was du teilst, nach Größe, kann verschlossen sein. Deine Schätze bleiben geschützt, aber der Großteil deiner Musik bleibt für alle offen, wie Soulseek es schon immer war."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Name your folders well"
+msgstr "Benenne deine Ordner gut"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
+msgstr "Eine klare Struktur wie Musik › Künstler › Album (Jahr) und Namen, die sagen, was drin ist, samt Format. Die Leute suchen nach Wörtern: Steht es nicht im Namen, findet es niemand."

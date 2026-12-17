@@ -18469,3 +18469,11 @@ msgstr "Zenbat itxi dezakezun giltzarrapoarekin"
 #, python-format
 msgid "At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
 msgstr "Partekatzen duzunaren %%%(limit)s izan dezake giltzarrapoa gehienez, tamainaren arabera. Zure altxorrak babestuta geratzen dira, baina zure musikaren zatirik handiena denontzat irekita jarraitzen du, Soulseek beti izan den bezala."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Name your folders well"
+msgstr "Jarri izen onak karpetei"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
+msgstr "Zuhaitz argi bat, Musika › Artista › Diskoa (Urtea) bezalakoa, eta barruan zer dagoen esaten duten izenak, formatua barne. Jendeak hitzen bidez bilatzen du: izenak esaten ez badu, inork ez du aurkituko."

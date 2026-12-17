@@ -183,6 +183,10 @@ def get_topics():
         ("manners", _("Soulseek etiquette"),
          _("Soulseek has worked since 2001 thanks to some unwritten rules. These are the most common:"), [(None, [
              (_("Share"), _("It's the foundation of everything. Tidy, well-tagged folders are best.")),
+             # r/Soulseek, moderators' etiquette post: people search by words, so the names carry the music
+             (_("Name your folders well"),
+              _("A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format "
+                "included. People search by words: if the name doesn't say it, nobody will find it.")),
              (_("Don't take everything at once"),
               _("Choose what you want instead of queueing someone's whole collection. If you do, tell them.")),
              (_("Patience with queues"),

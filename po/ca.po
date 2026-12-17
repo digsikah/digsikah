@@ -20031,3 +20031,11 @@ msgstr "Quant pots tancar amb candau"
 #, python-format
 msgid "At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
 msgstr "Com a molt el %(limit)s %% del que comparteixes, per mida, pot tenir candau. Les teves joies queden protegides, però la major part de la teva música continua oberta a tothom, com sempre ha estat Soulseek."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Name your folders well"
+msgstr "Posa bons noms a les carpetes"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
+msgstr "Un arbre clar, com Música › Artista › Àlbum (Any), i noms que diguin què hi ha a dins, format inclòs. La gent cerca per paraules: si el nom no ho diu, ningú no ho trobarà."
