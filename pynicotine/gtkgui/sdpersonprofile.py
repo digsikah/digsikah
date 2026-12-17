@@ -447,6 +447,14 @@ class PersonProfileView:
         add_css_class(dot, {UserStatus.ONLINE: "sd-status-online", UserStatus.AWAY: "sd-status-away"}.get(
             status, "sd-status-offline"))
         name_row.append(dot)
+
+        # D-792: banned, in red beside the name, so it shows at a glance in every head of a person
+        from pynicotine.gtkgui.sdusers import banned_badge  # pylint: disable=import-outside-toplevel
+        badge = banned_badge(username)
+
+        if badge is not None:
+            name_row.append(badge)
+
         return name_row
 
     def _build_status_label(self, username, city="", extra=None):

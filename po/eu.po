@@ -18424,3 +18424,7 @@ msgstr "Bere mezuak ezkutatuta daude"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Can't download from you, and their messages are hidden"
 msgstr "Ezin dizu ezer deskargatu eta bere mezuak ezkutatuta daude"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Banned by you"
+msgstr "Zuk debekatua"

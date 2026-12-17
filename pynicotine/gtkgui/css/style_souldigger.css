@@ -3225,3 +3225,16 @@ image.sd-template-row-icon {
 }
 box.sd-template-picture { background-color: var(--sd-l2); }  /* the room's circle, as the initial of someone with no picture */
 box.sd-template-picture image { color: var(--sd-t1); }
+
+/* D-792: someone you banned, at a glance. Beside the name in every head of a person (their page, the card beside a
+   chat, Discover, Following): «⊘ Banned by you» in red on its tint, as the error InfoBadge of WinUI; in the lists of
+   Social, the ⊘ alone after the name */
+.sd-banned-badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: var(--sd-red);
+    background-color: var(--sd-redtint);
+    font-size: var(--sd-fs-small);
+    font-weight: 600;
+}
+image.sd-banned-mark { color: var(--sd-red); }

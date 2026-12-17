@@ -20309,3 +20309,7 @@ msgstr "Sus mensajes están ocultos"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Can't download from you, and their messages are hidden"
 msgstr "No puede descargarte nada y sus mensajes están ocultos"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Banned by you"
+msgstr "Vetado por ti"

@@ -41,6 +41,81 @@ def _get_database():
     return None
 
 
+def get_ban_text(username, database=None):
+    """D-792: what the ban of this person covers, as one sentence, or None if they aren't banned. The same words
+    in the list of banned users, the badge beside their name and its tooltip."""
+
+    if database is None:
+        database = _get_database()
+
+    if database is None or not username:
+        return None
+
+    ban = database.get_ban(username)
+
+    if ban is None:
+        return None
+
+    if ban["block_downloads"] and ban["hide_messages"]:
+        text = _("Can't download from you, and their messages are hidden")
+    elif ban["hide_messages"]:
+        text = _("Their messages are hidden")
+    else:
+        text = _("Can't download from you")
+
+    if ban["expires_at"]:
+        text = _("%(what)s · until %(date)s") % {
+            "what": text, "date": GLib.DateTime.new_from_unix_local(ban["expires_at"]).format("%x")}
+
+    return text
+
+
+def banned_badge(username, database=None):
+    """D-792 (Víctor: «it's important to see at a glance that you banned this user»): «⊘ Banned» in red beside
+    their name, wherever their head is (their page, the card beside a chat, Discover, Following). None if they
+    aren't banned."""
+
+    text = get_ban_text(username, database)
+
+    if text is None:
+        return None
+
+    badge = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, tooltip_text=text)
+    add_css_class(badge, "sd-banned-badge")
+    badge.append(Gtk.Image(icon_name="sd-prohibited-symbolic"))
+    badge.append(Gtk.Label(label=_("Banned by you")))
+    badge.update_property([Gtk.AccessibleProperty.LABEL], [_("Banned by you") + ": " + text])
+    return badge
+
+
+def update_banned_mark(image, username, database=None):
+    """D-792: the small red ⊘ after a name in the lists of Social (conversations, Open, Following)."""
+
+    text = get_ban_text(username, database)
+    image.set_visible(text is not None)
+    image.set_tooltip_text(_("Banned by you") + " · " + text if text else None)
+
+
+def banned_mark(name_label):
+    """D-792: puts the (hidden) red ⊘ right after name_label, in a box that takes the label's place and its
+    stretch, so what comes after the name stays where it was whether the ⊘ shows or not. Returns the ⊘."""
+
+    image = Gtk.Image(icon_name="sd-prohibited-symbolic", valign=Gtk.Align.CENTER, visible=False)
+    add_css_class(image, "sd-banned-mark")
+    parent = name_label.get_parent()
+    holder = Gtk.Box(spacing=6, hexpand=name_label.get_hexpand(), visible=True)
+
+    if parent is not None:
+        previous = name_label.get_prev_sibling()
+        parent.remove(name_label)
+        parent.insert_child_after(holder, previous)
+
+    name_label.set_hexpand(False)
+    holder.append(name_label)
+    holder.append(image)
+    return image
+
+
 def is_following(username):
 
     database = _get_database()
@@ -643,25 +718,8 @@ class UsersView:
         """One short line: the ban in «Banned People»; groups and access everywhere else."""
 
         if self.view_id == "banned" and database is not None:
-            ban = database.get_ban(username)
-
-            if ban is None:
-                return "", ""
-
-            # Repàs b3942a4: a whole sentence, now that the line has no column title over it («Downloads» alone
-            # under a name didn't say it was what the ban covers)
-            if ban["block_downloads"] and ban["hide_messages"]:
-                text = _("Can't download from you, and their messages are hidden")
-            elif ban["hide_messages"]:
-                text = _("Their messages are hidden")
-            else:
-                text = _("Can't download from you")
-
-            if ban["expires_at"]:
-                text = _("%(what)s · until %(date)s") % {
-                    "what": text, "date": GLib.DateTime.new_from_unix_local(ban["expires_at"]).format("%x")}
-
-            return text, ""
+            # Repàs b3942a4: a whole sentence, now that the line has no column title over it (D-792: one helper)
+            return get_ban_text(username, database) or "", ""
 
         groups = sorted(self._group_names.get(username, []), key=str.lower)
         has_access, expiry = self._access.get(username, (False, None))

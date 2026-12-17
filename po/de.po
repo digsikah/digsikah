@@ -21373,3 +21373,7 @@ msgstr "Nachrichten ausgeblendet"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Can't download from you, and their messages are hidden"
 msgstr "Kann nichts von dir herunterladen, Nachrichten ausgeblendet"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Banned by you"
+msgstr "Von dir gesperrt"

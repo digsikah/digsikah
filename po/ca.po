@@ -19986,3 +19986,7 @@ msgstr "Els seus missatges no es veuen"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Can't download from you, and their messages are hidden"
 msgstr "No et pot baixar res i els seus missatges no es veuen"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Banned by you"
+msgstr "Vetat per tu"

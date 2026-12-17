@@ -20952,3 +20952,7 @@ msgstr "Ses messages sont masqués"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Can't download from you, and their messages are hidden"
 msgstr "Ne peut rien vous télécharger et ses messages sont masqués"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Banned by you"
+msgstr "Banni par vous"

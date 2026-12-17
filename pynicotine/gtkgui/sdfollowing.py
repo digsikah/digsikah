@@ -262,7 +262,14 @@ class FollowingPage(RecordRows):
         if is_alerting(username):
             tags.append(Gtk.Image(icon_name="sd-activity-symbolic", tooltip_text=_("Alert when they come online")))
 
-        row, _title, _line = sdlistdetail.two_line_row("sd-users-symbolic", username, line, tags=tags)
+        row, title, _line = sdlistdetail.two_line_row("sd-users-symbolic", username, line, tags=tags)
+
+        if self.mode != "banned":
+            # D-792: a red ⊘ right after the name of someone you banned, as in the conversations (in «Banned
+            # users» they all are)
+            from pynicotine.gtkgui.sdusers import banned_mark, update_banned_mark  # pylint: disable=import-outside-toplevel
+            update_banned_mark(banned_mark(title), username)
+
         box = row.get_child()
         box.remove(box.get_first_child())
         # The avatar of the chat, with their status (D-550), in the place of the round icon

@@ -429,6 +429,10 @@ class ChatSidebar:
         events.connect("room-list", self.on_room_list)
         events.connect("server-login", self.on_server_login)
         events.connect("server-disconnect", self.on_server_disconnect)
+
+        # D-792: the red ⊘ of a banned person comes and goes at once
+        for event_name in ("ban-user", "unban-user", "ignore-user", "unignore-user"):
+            events.connect(event_name, self.on_ban_changed)
         self.widget.connect("unmap", self.on_unmap)
 
     def _create_switcher(self):
@@ -714,6 +718,10 @@ class ChatSidebar:
         row.sd_dot = avatar.dot
         row.sd_texts = Gtk.Label(label=username, xalign=0, hexpand=True, ellipsize=3, visible=True)
         box.append(row.sd_texts)
+        # D-792: a red ⊘ after the name of someone you banned, as in the conversations
+        from pynicotine.gtkgui.sdusers import banned_mark  # pylint: disable=import-outside-toplevel
+        row.sd_ban_icon = banned_mark(row.sd_texts)
+        row.sd_texts = row.sd_ban_icon.get_parent()  # the strip hides the name and its ⊘ together
         row.sd_icon = Gtk.Image(visible=True)
         add_css_class(row.sd_icon, "sd-t2")
         box.append(row.sd_icon)
@@ -756,6 +764,8 @@ class ChatSidebar:
             page = userbrowses.pages.get(username)
             subpage = getattr(page, "sd_subpage", "profile")
             row.sd_icon.set_from_icon_name("sd-folder-symbolic" if subpage == "folders" else "sd-person-symbolic")
+            from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+            update_banned_mark(row.sd_ban_icon, username)
             status = core.users.statuses.get(username, UserStatus.OFFLINE)
 
             for css_class, css_status in (("sd-online", UserStatus.ONLINE), ("sd-absent", UserStatus.AWAY),
@@ -992,6 +1002,9 @@ class ChatSidebar:
         self.server_rooms = sorted(rooms.values(), key=lambda item: (-item[0], item[1].lower()))
         self._fill_directory()
         self._fill_suggestions()
+
+    def on_ban_changed(self, *_args):
+        self.refresh()
 
     def on_server_disconnect(self, *_args):
 
@@ -1883,6 +1896,10 @@ class ChatSidebar:
                 self._update_preview(row, page)
                 row.sd_pin_icon.set_visible(name in config.sections["souldigger"]["pinned_chats"])
 
+                if getattr(row, "sd_ban_icon", None) is not None:
+                    from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+                    update_banned_mark(row.sd_ban_icon, name)
+
                 if value:
                     add_css_class(row, "sd-unread")
                 else:
@@ -1978,6 +1995,9 @@ class ChatSidebar:
             name_label = Gtk.Label(label=name, xalign=0, hexpand=True, ellipsize=3, visible=True)
             add_css_class(name_label, "sd-inbox-name")
             top.append(name_label)
+            # D-792: a red ⊘ after the name of someone you banned
+            from pynicotine.gtkgui.sdusers import banned_mark  # pylint: disable=import-outside-toplevel
+            row.sd_ban_icon = banned_mark(name_label)
             # D-656: a pinned conversation says it beside the hour, as in WhatsApp
             row.sd_pin_icon = Gtk.Image(icon_name="sd-fl-pin-symbolic", visible=False, tooltip_text=_("Pinned"))
             add_css_class(row.sd_pin_icon, "sd-pin-icon")
