@@ -21518,3 +21518,11 @@ msgstr "Wenn es gerade niemand hat"
 #: pynicotine/gtkgui
 msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. The people online change throughout the day."
 msgstr "Speichere die Suche als Wunsch: Digsikah wiederholt sie von selbst ab und zu und sagt dir Bescheid, wenn es jemand hat. Wer online ist, ändert sich im Lauf des Tages."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Never charge"
+msgstr "Verlange nie Geld"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "On Soulseek you share, you don't sell. Asking for money for access is the worst thing you can do there: most people will ban you."
+msgstr "Auf Soulseek teilt man, man verkauft nicht. Geld für Zugriff zu verlangen ist das Schlimmste, was du dort tun kannst: Die meisten werden dich sperren."

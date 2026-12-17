@@ -190,6 +190,10 @@ def get_topics():
                 "included. People search by words: if the name doesn't say it, nobody will find it.")),
              (_("Don't take everything at once"),
               _("Choose what you want instead of queueing someone's whole collection. If you do, tell them.")),
+             # D-809: r/Soulseek «asked for access and got a link to a price list» (317 votes)
+             (_("Never charge"),
+              _("On Soulseek you share, you don't sell. Asking for money for access is the worst thing you can do "
+                "there: most people will ban you.")),
              (_("Patience with queues"),
               _("If someone's slots are full, wait for your turn. Don't overwhelm them with messages.")),
              (_("Read the rules in their profile"),

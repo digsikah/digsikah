@@ -20131,3 +20131,11 @@ msgstr "Si ara no ho té ningú"
 #: pynicotine/gtkgui
 msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. The people online change throughout the day."
 msgstr "Desa la cerca com a desig: Digsikah la repeteix sol de tant en tant i t'avisa quan algú ho tingui. La gent connectada canvia al llarg del dia."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Never charge"
+msgstr "No cobris mai"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "On Soulseek you share, you don't sell. Asking for money for access is the worst thing you can do there: most people will ban you."
+msgstr "A Soulseek es comparteix, no es ven. Demanar diners per donar accés és el pitjor que hi pots fer: la majoria de gent et vetarà."

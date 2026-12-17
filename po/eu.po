@@ -18569,3 +18569,11 @@ msgstr "Orain inork ez badu"
 #: pynicotine/gtkgui
 msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. The people online change throughout the day."
 msgstr "Gorde bilaketa nahi gisa: Digsikahek noizean behin errepikatzen du bere kabuz eta abisatzen dizu norbaitek duenean. Konektatutako jendea aldatu egiten da egunean zehar."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Never charge"
+msgstr "Ez kobratu inoiz"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "On Soulseek you share, you don't sell. Asking for money for access is the worst thing you can do there: most people will ban you."
+msgstr "Soulseeken partekatu egiten da, ez da saltzen. Sarbidea emateagatik dirua eskatzea da egin dezakezun okerrena: jende gehienak debekatu egingo zaitu."
