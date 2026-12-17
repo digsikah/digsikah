@@ -20194,3 +20194,11 @@ msgstr "Mai el disc sencer ni la teva carpeta d'usuari: hi ha qui ha compartit l
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Nothing in this period"
 msgstr "Res en aquest període"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Search help"
+msgstr "Cerca a l'Ajuda"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Nothing in Help matches “%s”"
+msgstr "Res de l'Ajuda coincideix amb «%s»"

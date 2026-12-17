@@ -20517,3 +20517,11 @@ msgstr "Nunca el disco entero ni tu carpeta de usuario: hay quien ha compartido 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Nothing in this period"
 msgstr "Nada en este periodo"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Search help"
+msgstr "Busca en la Ayuda"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Nothing in Help matches “%s”"
+msgstr "Nada de la Ayuda coincide con «%s»"

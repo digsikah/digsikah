@@ -21160,3 +21160,11 @@ msgstr "Jamais tout votre disque ni votre dossier utilisateur : certains ont p
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Nothing in this period"
 msgstr "Rien sur cette période"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Search help"
+msgstr "Chercher dans l'aide"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Nothing in Help matches “%s”"
+msgstr "Rien dans l'aide ne correspond à « %s »"

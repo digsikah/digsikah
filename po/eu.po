@@ -18632,3 +18632,11 @@ msgstr "Inoiz ez disko osoa edo zure erabiltzaile-karpeta: batzuek errenta-aitor
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Nothing in this period"
 msgstr "Ezer ez epe honetan"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Search help"
+msgstr "Bilatu laguntzan"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Nothing in Help matches “%s”"
+msgstr "Laguntzan ez dago «%s» bilaketarekin bat datorren ezer"

@@ -7,6 +7,8 @@ The topics of the mockup, brought up to date with the structure frozen at
 D-595 (D-617).
 """
 
+import unicodedata
+
 from gi.repository import GLib
 from gi.repository import Gtk
 
@@ -504,12 +506,30 @@ class HelpDialog:
         # the title of a topic started 8 px further left than the title of a section of Settings)
         nav = Gtk.Box(css_classes=["sd-settings-nav"], orientation=Gtk.Orientation.VERTICAL, spacing=8,
                       width_request=240, margin_start=EDGE, margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
+        # D-818 (Víctor, 17-12): the same field as Settings on top of the menu, so a word («CGNAT», «fake FLAC»)
+        # is found without knowing its topic, and both menus start at the same height
+        self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search help"))
+        magnifier = self.search_entry.get_first_child()
+
+        if magnifier is not None:
+            magnifier.set_margin_end(6)  # D-552, as in Settings
+
+        self.search_entry.connect("search-changed", self.on_search_changed)
+        nav.append(self.search_entry)
+        self.items = []
+
         self.sidebar = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         add_css_class(self.sidebar, "sd-settings-sidebar")
         self.sidebar.connect("row-selected", self.on_topic_selected)
         nav.append(Gtk.ScrolledWindow(child=self.sidebar, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
                                       propagate_natural_height=True))
         self.stack = Gtk.Stack(hexpand=True, vexpand=True)
+
+        # The results, as the results of Settings: the title of each paragraph and its topic under it
+        self.results_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24,
+                                   margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
+        self.results_page = Gtk.ScrolledWindow(child=Clamp(self.results_box, self.CONTENT_WIDTH),
+                                               hscrollbar_policy=Gtk.PolicyType.NEVER)
 
         content.append(nav)
         content.append(self.stack)
@@ -575,6 +595,10 @@ class HelpDialog:
             self.stack.remove(page)
 
         self.pages.clear()
+        self.items.clear()
+
+        if self.results_page.get_parent() is None:
+            self.stack.add_named(self.results_page, "search-results")
 
         for topic_id, title, intro, sections in get_topics():
             # The same rows as the sidebar of Settings: icon and title
@@ -618,6 +642,7 @@ class HelpDialog:
                         item.append(_label(item_text))
 
                     page.append(item)
+                    self.items.append((topic_id, title, item_title, item_text, item))
 
             if topic_id == "soulseek":
                 page.append(self._support_boxes())
@@ -705,9 +730,81 @@ class HelpDialog:
     def on_topic_selected(self, _list_box, row):
 
         if row is not None:
+            self.search_entry.set_text("")
             self.stack.set_visible_child_name(row.topic_id)
             # Always from the top: the focus going to the links at the bottom scrolled the page down
             GLib.idle_add(self._scroll_to_top, row.topic_id)
+
+    @staticmethod
+    def _fold(text):
+        """Without case or accents, so «formats d'audio» finds «Formats d'àudio»."""
+        return "".join(char for char in unicodedata.normalize("NFD", text.lower())
+                       if unicodedata.category(char) != "Mn")
+
+    def on_search_changed(self, entry):
+
+        text = self._fold(entry.get_text().strip())
+
+        while (child := self.results_box.get_first_child()) is not None:
+            self.results_box.remove(child)
+
+        if not text:
+            selected = self.sidebar.get_selected_row()
+
+            if selected is not None:
+                self.stack.set_visible_child_name(selected.topic_id)
+            return
+
+        num_found = 0
+
+        for topic_id, topic_title, item_title, item_text, item in self.items:
+            if text not in self._fold(item_title) and text not in self._fold(item_text):
+                continue
+
+            num_found += 1
+            button = Gtk.Button(halign=Gtk.Align.FILL)
+            add_css_class(button, "flat")
+            label_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            # In Keyboard shortcuts the title is the keys: the text says what they do
+            shown = item_text if topic_id == "shortcuts" else item_title
+            title = Gtk.Label(label=shown, xalign=0, ellipsize=3)
+            where = Gtk.Label(label=topic_title, xalign=0)
+            add_css_class(where, "sd-t3")
+            add_css_class(where, "sd-small")
+            label_box.append(title)
+            label_box.append(where)
+            button.set_child(label_box)
+            button.connect("clicked", self.on_search_result_clicked, topic_id, item)
+            self.results_box.append(button)
+
+        if not num_found:
+            label = Gtk.Label(label=_("Nothing in Help matches “%s”") % entry.get_text().strip(), xalign=0)
+            add_css_class(label, "sd-t2")
+            self.results_box.append(label)
+
+        self.stack.set_visible_child_name("search-results")
+
+    def on_search_result_clicked(self, _button, topic_id, item):
+
+        self.search_entry.set_text("")
+        self.show_topic(topic_id)
+        self.stack.set_visible_child_name(topic_id)
+        # After the topic's own scroll to the top: then down to the paragraph
+        GLib.timeout_add(50, self._scroll_to_item, topic_id, item)
+
+    def _scroll_to_item(self, topic_id, item):
+
+        from gi.repository import Graphene  # pylint: disable=import-outside-toplevel
+
+        scrolled = self.pages.get(topic_id)
+
+        if scrolled is not None:
+            result = item.compute_point(scrolled.get_child(), Graphene.Point())
+
+            if result[0]:
+                scrolled.get_vadjustment().set_value(max(0, result[1].y - 12))
+
+        return False
 
     def _scroll_to_top(self, topic_id):
 

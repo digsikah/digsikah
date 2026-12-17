@@ -21581,3 +21581,11 @@ msgstr "Nie die ganze Festplatte oder deinen Benutzerordner: Manche haben aus Ve
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Nothing in this period"
 msgstr "Nichts in diesem Zeitraum"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Search help"
+msgstr "Hilfe durchsuchen"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Nothing in Help matches “%s”"
+msgstr "Nichts in der Hilfe passt zu „%s“"
