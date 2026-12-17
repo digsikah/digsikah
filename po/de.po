@@ -21405,3 +21405,11 @@ msgstr "Du hast noch nichts gesucht"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Type an artist, a record or a song above. Your searches will show up here, so you can repeat them with one click."
 msgstr "Gib oben einen Künstler, eine Platte oder einen Song ein. Deine Suchen erscheinen hier, damit du sie mit einem Klick wiederholen kannst."
+
+#: pynicotine/gtkgui/wishes.py
+msgid "Found · open it to see who has it"
+msgstr "Gefunden · öffne ihn, um zu sehen, wer ihn hat"
+
+#: pynicotine/gtkgui/wishes.py
+msgid "Found · looking again for who has it…"
+msgstr "Gefunden · wir schauen erneut, wer ihn hat…"

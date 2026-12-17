@@ -17,7 +17,6 @@ from pynicotine.utils import humanize
 
 MAX_RECENT = 16
 CONTENT_WIDTH = 720  # D-631: a search is short; 1000 px made the field too long to read (measure)
-MAX_FOUND = 5
 
 
 def _label(text="", css_classes=(), xalign=0, hexpand=False, wrap=False):
@@ -120,41 +119,6 @@ class SearchHome:
         self.recent_card.append(self.recent_empty)
         content.append(self.recent_card)
 
-        # Wishes at a glance, with the found ones first: a star in a soft circle, the summary and, with no wishes
-        # yet, the button that starts one
-        self.wishes_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        add_css_class(self.wishes_card, "sd-browse-home-card")
-        add_css_class(self.wishes_card, "sd-search-home-card")
-        wishes_row = Gtk.Box(spacing=16)
-        add_css_class(wishes_row, "sd-search-home-wishes")
-        wishes_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True,
-                               valign=Gtk.Align.CENTER)
-        # D-548: a small star on the title's row, as the clock of «Recent searches» (no circle)
-        wishes_title_row = Gtk.Box(spacing=8)
-        wishes_title_row.append(Gtk.Image(icon_name="sd-star-symbolic"))
-        wishes_title_row.append(_label(_("Wishes"), css_classes=("sd-box-title",)))
-        wishes_texts.append(wishes_title_row)
-        self.wishes_summary = _label(css_classes=("sd-t2",), wrap=True)
-        wishes_texts.append(self.wishes_summary)
-        wishes_row.append(wishes_texts)
-        self.add_wish_button = Gtk.Button(valign=Gtk.Align.CENTER)
-        add_wish_content = Gtk.Box(spacing=8)
-        add_wish_content.append(Gtk.Image(icon_name="sd-add-symbolic"))
-        add_wish_content.append(Gtk.Label(label=_("Add your first wish")))
-        self.add_wish_button.set_child(add_wish_content)
-        self.add_wish_button.connect("clicked", self.on_add_wish)
-        wishes_row.append(self.add_wish_button)
-        self.open_wishes_button = _link(_("Open Wishes"), self.on_open_wishes)
-        wishes_row.append(self.open_wishes_button)
-        self.wishes_card.append(wishes_row)
-        self.found_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True)
-        add_css_class(self.found_list, "sd-browse-home-list")
-        self.found_list.connect("row-activated", self.on_found_activated)
-        self.wishes_card.append(self.found_list)
-        content.append(self.wishes_card)
-        # D-632: the wishes go to their own pane beside the start of Search
-        self.wishes_card.set_visible(not config.sections["souldigger"].get("search_home_side_wishes", True))
-
         # How to search, in one line, as the ⓘ of the field
         # D-516: small and grey, a hint and not a block
         tips = Gtk.Box(spacing=6)
@@ -223,7 +187,6 @@ class SearchHome:
 
     def refresh(self, *_args):
         self._refresh_recent()
-        self._refresh_wishes()
 
     def _refresh_recent(self):
 
@@ -292,48 +255,6 @@ class SearchHome:
         self.tips.set_visible(bool(history))
         self.empty_state.widget.set_visible(not history)
 
-    def _refresh_wishes(self):
-
-        from pynicotine.sdwishes import FOUND
-        from pynicotine.sdwishes import PENDING
-
-        wishes_page = self.searches.wishes_page
-        wishes = wishes_page.get_wishes() if wishes_page is not None else []
-        found = [row for row in wishes if row["state"] == FOUND]
-        num_pending = sum(1 for row in wishes if row["state"] == PENDING)
-
-        while (child := self.found_list.get_row_at_index(0)) is not None:
-            self.found_list.remove(child)
-
-        if not wishes:
-            summary = _("Add the records you can't find. We'll keep searching for them every few minutes and let you "
-                        "know when they show up.")
-
-        elif found:
-            summary = ngettext("%(num)s wish found, waiting for you:", "%(num)s wishes found, waiting for you:",
-                               len(found)) % {"num": humanize(len(found))}
-        else:
-            summary = ngettext("Still searching for %(num)s wish. Nothing found yet.",
-                               "Still searching for %(num)s wishes. Nothing found yet.",
-                               num_pending) % {"num": humanize(num_pending)}
-
-        self.wishes_summary.set_text(summary)
-        self.add_wish_button.set_visible(not wishes)
-        self.open_wishes_button.set_visible(bool(wishes))
-
-        for row in found[:MAX_FOUND]:
-            list_row = Gtk.ListBoxRow()
-            list_row.sd_query = row["query"]
-            box = Gtk.Box(spacing=8)
-            icon = Gtk.Image(icon_name="sd-star-symbolic")
-            add_css_class(icon, "sd-search-home-found")
-            box.append(icon)
-            box.append(_label(row["query"], hexpand=True))
-            list_row.set_child(box)
-            self.found_list.append(list_row)
-
-        self.found_list.set_visible(bool(found))
-
     # Actions #
 
     def on_search_again(self, _button, term):
@@ -374,24 +295,6 @@ class SearchHome:
         self.searches.clear_search_history()
         self._refresh_recent()
 
-    def on_open_wishes(self, *_args):
-        self.searches.show_wishes()
-
-    def on_add_wish(self, *_args):
-        from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
-        WishDialog(self.searches.window).present()
-
-    def on_found_activated(self, _list_box, list_row):
-
-        wishes_page = self.searches.wishes_page
-
-        if wishes_page is None:
-            return
-
-        wishes_page.filter_chips["active"].set_active(True)
-        wishes_page.selected_query = list_row.sd_query
-        wishes_page.update_list()
-        self.searches.show_wishes()
 
 
 class WishesFlyout:
@@ -451,8 +354,9 @@ class WishesFlyout:
 
         # «···» with Import and Export, as the old page of Wishes had
         from pynicotine.gtkgui.widgets.popupmenu import PopupMenu  # pylint: disable=import-outside-toplevel
-        menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("More"))
-        add_css_class(menu_button, "flat")
+        # Flat as «New» beside it (it kept a frame: the class doesn't reach the button inside a MenuButton)
+        menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("More"),
+                                     has_frame=False)
         wishes_page = searches.wishes_page
         menu = PopupMenu(searches.window.application)
         menu.add_items(
@@ -489,11 +393,14 @@ class WishesFlyout:
         # How often each one is searched: the server sets the pace, and it's better to say it (D-688)
         self.turns_label = _label(css_classes=("sd-t2", "sd-caption"), wrap=True)
         self.turns_label.set_max_width_chars(48)
-        box.append(self.turns_label)
 
+        # The footer stays under the list, not at its end: with a long list it was cut in half at the bottom edge
         scrolled = Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                       propagate_natural_height=True, max_content_height=self.MAX_HEIGHT)
-        self.popover.set_child(scrolled)
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        outer.append(scrolled)
+        outer.append(self.turns_label)
+        self.popover.set_child(outer)
         self.popover.connect("show", self.refresh)
 
         from pynicotine.events import events  # pylint: disable=import-outside-toplevel
@@ -591,7 +498,7 @@ class WishesFlyout:
             line.append(icon)
             texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
             texts.append(_label(get_label(row)))
-            status = _label(wishes_page.get_status_text(row), css_classes=("sd-caption",))
+            status = _label(wishes_page.get_status_text(row, in_list=True), css_classes=("sd-caption",))
             add_css_class(status, "accent" if row["state"] == FOUND else "sd-t2")
             texts.append(status)
             line.append(texts)

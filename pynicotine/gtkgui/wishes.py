@@ -69,7 +69,11 @@ def build_idea_row(kind, query, detail, timestamp, on_add, on_dismiss):
     row.append(icon)
 
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-    texts.append(Gtk.Label(label=query, xalign=0, ellipsize=3, tooltip_text=query))
+    # «Artist — Record», as the wishes over them (D-688), when the idea says which is which
+    from pynicotine.sdwishes import record_label  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdwishes import split_text  # pylint: disable=import-outside-toplevel
+    shown = record_label(*split_text(query))
+    texts.append(Gtk.Label(label=shown, xalign=0, ellipsize=3, tooltip_text=shown))
 
     if kind == "search":
         why = (_("Search with no results") if not detail else
@@ -85,7 +89,9 @@ def build_idea_row(kind, query, detail, timestamp, on_add, on_dismiss):
     row.append(texts)
 
     # An icon with its name in the tooltip: in a 360 px column the name of the record needs the room
+    # Flat as the ✕ beside it, as the buttons of an icon in a row everywhere else
     add_button = Gtk.Button(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("Wish for it"))
+    add_css_class(add_button, "flat")
     add_button.connect("clicked", on_add, query)
     row.append(add_button)
 
@@ -448,7 +454,8 @@ class WishesPage:
         database = self.get_database()
         return database.get_wishes() if database is not None else []
 
-    def get_status_text(self, row):
+    def get_status_text(self, row, in_list=False):
+        """in_list: for the list of the «Wishes» flyout, where a click opens the wish (and searches it again)."""
 
         state = row["state"]
 
@@ -481,8 +488,12 @@ class WishesPage:
             sources = core.wishes.get_sources(row["query"])
 
             if not sources:
-                # Not «Found» again next to the «Found» pill (D-322)
-                return _("Search again to see who has it")
+                # Found in an earlier session: who had it went away with that session's results. «Search again» under
+                # a lit star read as a contradiction; a click on the row (or the tab, already open) searches it again
+                if in_list:
+                    return _("Found · open it to see who has it")
+
+                return _("Found · looking again for who has it…")
 
             if is_unlocked_only(row):
                 num_users, _num_locked = core.wishes.get_status(row)

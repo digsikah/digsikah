@@ -19279,7 +19279,7 @@ msgid "Download it when it shows up"
 msgstr "Descargarlo solo cuando aparezca"
 
 msgid "We search for it on our own, taking turns with your other wishes (now about every %s). We'll tell you when someone has it as you asked."
-msgstr "Lo buscaremos solos, por turnos con tus otros deseos (ahora, cada unos %s). Te avisaremos cuando alguien lo tenga como pides."
+msgstr "Lo buscaremos solos, por turnos con tus otros deseos (ahora, más o menos cada %s). Te avisaremos cuando alguien lo tenga como pides."
 
 msgid "Save wish"
 msgstr "Guardar el deseo"
@@ -19288,7 +19288,7 @@ msgid "We search for one wish every %s."
 msgstr "Buscamos un deseo cada %s."
 
 msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each one about every %(each)s."
-msgstr "Buscamos un deseo cada %(every)s, por turnos: con %(num)s, cada uno cada unos %(each)s."
+msgstr "Buscamos un deseo cada %(every)s, por turnos: con %(num)s, cada uno más o menos cada %(each)s."
 
 msgid "Tell me when it's unlocked"
 msgstr "Avísame cuando esté sin candado"
@@ -20341,3 +20341,11 @@ msgstr "Aún no has buscado nada"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Type an artist, a record or a song above. Your searches will show up here, so you can repeat them with one click."
 msgstr "Escribe arriba un artista, un disco o una canción. Tus búsquedas aparecerán aquí, para repetirlas con un clic."
+
+#: pynicotine/gtkgui/wishes.py
+msgid "Found · open it to see who has it"
+msgstr "Encontrado · ábrelo para ver quién lo tiene"
+
+#: pynicotine/gtkgui/wishes.py
+msgid "Found · looking again for who has it…"
+msgstr "Encontrado · volvemos a mirar quién lo tiene…"

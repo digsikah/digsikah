@@ -100,7 +100,7 @@ class WishDialog(Dialog):
                                                              "searching until someone has it without a lock"))
         self.unlocked_check.set_margin_top(8)
         box.append(self.unlocked_check)
-        self.auto_check = Gtk.CheckButton(label=_("Download it when it shows up"), active=auto_download)
+        self.auto_check = Gtk.CheckButton(label=_("Download automatically"), active=auto_download)  # as the bar of the wish
         box.append(self.auto_check)
 
         explanation = Gtk.Label(

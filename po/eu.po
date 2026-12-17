@@ -18456,3 +18456,11 @@ msgstr "Oraindik ez duzu ezer bilatu"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Type an artist, a record or a song above. Your searches will show up here, so you can repeat them with one click."
 msgstr "Idatzi goian artista bat, disko bat edo abesti bat. Zure bilaketak hemen agertuko dira, klik batekin errepikatzeko."
+
+#: pynicotine/gtkgui/wishes.py
+msgid "Found · open it to see who has it"
+msgstr "Aurkituta · ireki nork duen ikusteko"
+
+#: pynicotine/gtkgui/wishes.py
+msgid "Found · looking again for who has it…"
+msgstr "Aurkituta · berriro begiratzen ari gara nork duen…"
