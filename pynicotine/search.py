@@ -1120,6 +1120,10 @@ class Search:
             # Don't return results when waiting to quit after finishing uploads
             return
 
+        if core.leechrules is not None and core.leechrules.is_denied(username):
+            # D-807: someone we refused doesn't see files they can't download
+            return
+
         local_username = core.users.login_username
 
         if username == local_username:

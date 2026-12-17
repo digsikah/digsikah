@@ -35,7 +35,7 @@ def get_quality_labels():
     return {
         "any": _("Any"),
         "mp3_320": _("320 or more"),
-        "flac": _("FLAC")
+        "flac": _("Lossless")  # D-813: FLAC, WAV, AIFF, ALAC… (it always was any lossless file)
     }
 
 

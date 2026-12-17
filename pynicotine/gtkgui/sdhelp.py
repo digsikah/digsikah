@@ -10,6 +10,7 @@ D-595 (D-617).
 from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine.shares import LOCK_LIMIT
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
@@ -97,7 +98,16 @@ def get_topics():
             (_("Soulseek is not encrypted"),
              _("It's a system from 2001. Whoever controls the network you connect through (public Wi-Fi, for "
                "example) could see what you send, including your password and messages. Use a password you don't use "
-               "anywhere else. If you want to hide your IP address, you can use a VPN (Settings › Connection)."))
+               "anywhere else. If you want to hide your IP address, you can use a VPN (Settings › Connection).")),
+            # D-812: r/Soulseek «A little afraid to open my collection»: fear of viruses, and a friend's tax
+            # returns shared by mistake
+            (_("Nobody can put anything on your computer"),
+             _("Others can only download what you share; they can't change or delete your files. The danger is "
+               "what you open: don't run programs you've downloaded, and don't click links from strangers in "
+               "chats.")),
+            (_("Share only your music"),
+             _("Never your whole drive or your user folder: people have shared their tax returns by mistake. "
+               "Digsikah warns you if a folder you add has documents."))
         ]),
         (_("Only between Digsikah users"), [
             (_("The mark"),
@@ -160,9 +170,10 @@ def get_topics():
             (_("Be kind"),
              _("If someone lets you download a lot, thank them. Don't download someone's entire collection in one go "
                "without saying anything.")),
-            (_("Locks and trades"),
-             _("Locked items can be seen but not downloaded. Ask for access with a message and, if you like, offer a "
-               "trade.")),
+            # D-808: no trades (r/Soulseek moderators' etiquette)
+            (_("Locks"),
+             _("Locked items can be seen but not downloaded. Ask for access with a message and say who you "
+               "are.")),
             (_("If a download doesn't start"),
              _("Right-click it in Transfers and choose “Why isn't it downloading?”: it tells you the reason in plain "
                "words. With “Find another source” you see the other users who have the same album, with the same "
@@ -171,26 +182,40 @@ def get_topics():
              _("While you're in a room you'll get all its messages, even if you're looking at something else. When "
                "you leave it, you'll stop getting them. To leave, right-click the room in the list on the left, or "
                "use the ✕ that appears when you hover over it. If a room is too busy, you can mute it: you stay in "
-               "it, but it only notifies you when someone mentions your name."))
+               "it, but it only notifies you when someone mentions your name.")),
+            # D-804: the community doesn't know where to report it (r/Soulseek); sources checked 17-12
+            (_("If you find illegal content"),
+             _("Don't download it, not even to check. If it's child sexual abuse material, report it to the hotline "
+               "in your country, which you'll find at inhope.org; you can do it anonymously. For anything else, go to "
+               "the police. You can also tell Soulseek's administrators with a private message: their names are in "
+               "the rules at slsknet.org."))
         ])]),
         ("manners", _("Soulseek etiquette"),
          _("Soulseek has worked since 2001 thanks to some unwritten rules. These are the most common:"), [(None, [
              (_("Share"), _("It's the foundation of everything. Tidy, well-tagged folders are best.")),
+             # r/Soulseek, moderators' etiquette post: people search by words, so the names carry the music
+             (_("Name your folders well"),
+              _("A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format "
+                "included. People search by words: if the name doesn't say it, nobody will find it.")),
              (_("Don't take everything at once"),
               _("Choose what you want instead of queueing someone's whole collection. If you do, tell them.")),
+             # D-809: r/Soulseek «asked for access and got a link to a price list» (317 votes)
+             (_("Never charge"),
+              _("On Soulseek you share, you don't sell. Asking for money for access is the worst thing you can do "
+                "there: most people will ban you.")),
              (_("Patience with queues"),
               _("If someone's slots are full, wait for your turn. Don't overwhelm them with messages.")),
              (_("Read the rules in their profile"),
               _("Many people explain what they ask for there: sharing a minimum, saying hello first, not "
                 "downloading from some folders…")),
              (_("Say hello and thank you"),
-              _("A short message when you download a lot from someone is always appreciated. It's often the "
-                "start of a good trade.")),
-             (_("Leave it running"),
-              _("If you close the program, anyone downloading from you is left with unfinished downloads. That's why "
-                "Digsikah stays in the tray."))
+              _("A short message when you download a lot from someone is always appreciated.")),
+             # r/Soulseek «Sharing question»: beginners think they must share 24/7
+             (_("Share while you're on"),
+              _("Nobody expects you to have it on all day: what matters is that you share while you download. "
+                "If you close it, anyone downloading from you is left halfway, so Digsikah stays in the tray."))
          ])]),
-        ("locks", _("Locks and trades"),
+        ("locks", _("Locks"),
          _("With locks, you can share everything but keep your gems for whoever you choose."), [(None, [
              (_("What others see"),
               _("Locked files can be seen, but they can't be downloaded without permission. Next to them is the "
@@ -200,6 +225,11 @@ def get_topics():
               _("“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. "
                 "“Hidden”: only people with access see it, not even in searches. Then, in “Who has access…”, add "
                 "people or one of your groups: they download it without asking.")),
+             # D-806: two r/Soulseek threads against people who lock everything
+             (_("How much you can lock"),
+              _("At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but "
+                "most of your music stays open to everyone, as Soulseek has always been.")
+              % {"limit": round(LOCK_LIMIT * 100)}),
              (_("When someone asks you for access"),
               _("They can leave you a message. With one click, you give them access for the same time as last time "
                 "(7 days by default). Use the small arrow to change it: once, 7 days, 30 days or forever.")),
@@ -213,7 +243,11 @@ def get_topics():
                 "Shared folders.")),
              (_("If you say no"),
               _("You can give access to only part of what they ask for. What you deny can't be asked for "
-                "again for 7 days."))
+                "again for 7 days.")),
+             # D-809: r/Soulseek «Help and guidance needed», people selling access are often scams
+             (_("If someone asks you for money"),
+              _("Don't pay. On Soulseek, access is asked for with a message, never bought. Those who sell access "
+                "or a “DJ pool” are often scams."))
          ])]),
         ("search", _("How to Search"),
          _("A few tricks to find exactly what you're looking for:"), [(None, [
@@ -227,7 +261,14 @@ def get_topics():
                 "the row to choose a user. You can turn it off in Settings › Search.")),
              (_("They can be combined"),
               _('For example: "tender buttons" -live. The Soulseek network only understands separate words '
-                "and the hyphen; Digsikah does the exact phrase by filtering the results."))
+                "and the hyphen; Digsikah does the exact phrase by filtering the results.")),
+             # D-811: r/Soulseek «How do you actually use Soulseek to find music»
+             (_("If an artist gives no results"),
+              _("The Soulseek server hides some names. Search for the title of a song or an album and open the "
+                "folders of whoever has it. Digsikah tells you when this happens.")),
+             (_("If nobody has it now"),
+              _("Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when "
+                "someone has it. The people online change throughout the day."))
          ])]),
         ("formats", _("Audio formats"),
          _("“Lossy” means the format throws away part of the sound to take less space; it can't be recovered. "
@@ -357,6 +398,11 @@ def get_topics():
              (_("If it doesn't work"),
               _("You have to open the port manually in the router settings (“port forwarding”). The number is in "
                 "Settings › Connection. There you can also check if it's open.")),
+             # D-805: r/Soulseek, many people are behind CGNAT and don't know why the port stays closed
+             (_("If it's still closed"),
+              _("Your internet provider may share one IP address among several customers (it's called CGNAT, and "
+                "it's common on mobile and some fiber connections). Then no router setting will open the port. You "
+                "can ask your provider for your own public IP address, or use a VPN that lets you open ports.")),
              (_("If another program is using the port"),
               _("If another Soulseek program is open with the same port, Digsikah tells you in the strip at the "
                 "top and connects through the next free port."))

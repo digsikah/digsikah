@@ -6217,7 +6217,7 @@ msgstr "Una chat pubblica su un argomento."
 
 #: pynicotine/gtkgui/sdhelp.py:386
 msgid "Lossless"
-msgstr "senza perdita"
+msgstr "Senza perdita"
 
 #: pynicotine/gtkgui/sdhelp.py:386
 msgid "A format that keeps the sound exactly the same as the original."
@@ -20847,3 +20847,167 @@ msgstr "Trovato · aprilo per vedere chi ce l'ha"
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · looking again for who has it…"
 msgstr "Trovato · stiamo riguardando chi ce l'ha…"
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If you find illegal content"
+msgstr "Se trovi contenuti illegali"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Don't download it, not even to check. If it's child sexual abuse material, report it to the hotline in your country, which you'll find at inhope.org; you can do it anonymously. For anything else, go to the police. You can also tell Soulseek's administrators with a private message: their names are in the rules at slsknet.org."
+msgstr "Non scaricarli, nemmeno per controllare. Se si tratta di materiale pedopornografico, segnalalo alla hotline del tuo paese, che trovi su inhope.org; puoi farlo in forma anonima. Per tutto il resto, rivolgiti alla polizia. Puoi anche avvisare gli amministratori di Soulseek con un messaggio privato: i loro nomi sono nelle regole su slsknet.org."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If it's still closed"
+msgstr "Se è ancora chiusa"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your internet provider may share one IP address among several customers (it's called CGNAT, and it's common on mobile and some fiber connections). Then no router setting will open the port. You can ask your provider for your own public IP address, or use a VPN that lets you open ports."
+msgstr "Forse il tuo provider internet condivide uno stesso indirizzo IP tra più clienti (si chiama CGNAT ed è comune su mobile e su alcune connessioni in fibra). In quel caso nessuna impostazione del router aprirà la porta. Puoi chiedere al provider un indirizzo IP pubblico tutto tuo, oppure usare una VPN che permetta di aprire le porte."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "You can't lock that much"
+msgstr "Non puoi mettere così tanti lucchetti"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "At most %(limit)s%% of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
+msgstr "Al massimo il %(limit)s%% di ciò che condividi può avere un lucchetto. Soulseek funziona perché tutti condividono: tieni i tuoi gioielli sotto lucchetto e lascia il resto aperto a tutti."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Right now, %(percent)s%% of what you share is locked."
+msgstr "In questo momento, il %(percent)s%% di ciò che condividi ha un lucchetto."
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "How much you can lock"
+msgstr "Quanto puoi chiudere con il lucchetto"
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
+msgstr "Al massimo il %(limit)s%% di ciò che condividi, in dimensione, può avere un lucchetto. I tuoi gioielli restano protetti, ma la maggior parte della tua musica resta aperta a tutti, come Soulseek è sempre stato."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Name your folders well"
+msgstr "Dai buoni nomi alle cartelle"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
+msgstr "Un albero chiaro, come Musica › Artista › Album (Anno), e nomi che dicano cosa c'è dentro, formato compreso. La gente cerca per parole: se il nome non lo dice, nessuno lo troverà."
+
+#: pynicotine/gtkgui
+msgid "Everyone sees what has a lock and can ask you for it in Requests. You decide who you trust."
+msgstr "Tutti vedono cosa ha un lucchetto e possono chiedertelo in Richieste. Sei tu a decidere di chi fidarti."
+
+#: pynicotine/gtkgui
+msgid "You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and share them only with people you trust. Everything else stays open to everyone."
+msgstr "Puoi tenere le tue chicche sotto lucchetto (rarità, vinili digitalizzati, registrazioni inedite) e condividerle solo con persone di fiducia. Tutto il resto resta aperto a tutti."
+
+#: pynicotine/gtkgui
+msgid "This mark next to a name means the other person uses Digsikah too: you'll be able to ask them for access with a message."
+msgstr "Questo segno accanto a un nome significa che anche l'altra persona usa Digsikah: potrai chiederle l'accesso con un messaggio."
+
+#: pynicotine/gtkgui
+msgid "Locked items can be seen but not downloaded. Ask for access with a message and say who you are."
+msgstr "Gli elementi con lucchetto si vedono ma non si possono scaricare. Chiedi l'accesso con un messaggio e di' chi sei."
+
+#: pynicotine/gtkgui
+msgid "A short message when you download a lot from someone is always appreciated."
+msgstr "Un breve messaggio quando scarichi molto da qualcuno è sempre apprezzato."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Share while you're on"
+msgstr "Condividi finché ci sei"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Nobody expects you to have it on all day: what matters is that you share while you download. If you close it, anyone downloading from you is left halfway, so Digsikah stays in the tray."
+msgstr "Nessuno si aspetta che lo tenga aperto tutto il giorno: conta che tu condivida mentre scarichi. Se lo chiudi, chi stava scaricando da te resta a metà; per questo Digsikah resta nell'area di notifica."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If someone asks you for money"
+msgstr "Se qualcuno ti chiede soldi"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Don't pay. On Soulseek, access is asked for with a message, never bought. Those who sell access or a “DJ pool” are often scams."
+msgstr "Non pagare. Su Soulseek l'accesso si chiede con un messaggio, non si compra mai. Chi vende accesso o un «DJ pool» spesso è una truffa."
+
+#: pynicotine/gtkgui
+msgid "This folder has documents"
+msgstr "Questa cartella contiene documenti"
+
+#: pynicotine/gtkgui
+msgid "If any are personal, like ID scans or bills, anyone on Soulseek could see them. You can change this later in Settings › Shared Folders."
+msgstr "Se ce ne sono di personali, come un documento d'identità scansionato o delle bollette, chiunque su Soulseek potrebbe vederli. Puoi cambiarlo poi in Impostazioni › Cartelle condivise."
+
+#: pynicotine/gtkgui
+msgid "Share them too"
+msgstr "Condividili comunque"
+
+#: pynicotine/gtkgui
+msgid "Don't share documents"
+msgstr "Non condividere documenti"
+
+#: pynicotine/gtkgui
+msgid "Share documents too"
+msgstr "Condividi anche i documenti"
+
+#: pynicotine/gtkgui
+msgid "PDF, Word, Excel… They could be personal, like ID scans or bills. Books aren't affected"
+msgstr "PDF, Word, Excel… Possono essere personali, come un documento d'identità scansionato o delle bollette. I libri non sono interessati"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "It has %(num)s document (PDF, Word, Excel…)."
+msgid_plural "It has %(num)s documents (PDF, Word, Excel…)."
+msgstr[0] "Contiene %(num)s documento (PDF, Word, Excel…)."
+msgstr[1] "Contiene %(num)s documenti (PDF, Word, Excel…)."
+
+#: pynicotine/gtkgui
+msgid "Soulseek hides this name"
+msgstr "Soulseek nasconde questo nome"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "The Soulseek server doesn't return results with “%(phrase)s”. Search for the title of a song or an album instead, and open the folders of whoever has it to find the rest."
+msgstr "Il server di Soulseek non restituisce risultati con «%(phrase)s». Cerca invece il titolo di una canzone o di un album e apri le cartelle di chi ce l'ha per trovare il resto."
+
+#: pynicotine/gtkgui
+msgid "If an artist gives no results"
+msgstr "Se un artista non dà risultati"
+
+#: pynicotine/gtkgui
+msgid "The Soulseek server hides some names. Search for the title of a song or an album and open the folders of whoever has it. Digsikah tells you when this happens."
+msgstr "Il server di Soulseek nasconde alcuni nomi. Cerca il titolo di una canzone o di un album e apri le cartelle di chi ce l'ha. Digsikah ti avvisa quando succede."
+
+#: pynicotine/gtkgui
+msgid "If nobody has it now"
+msgstr "Se ora non ce l'ha nessuno"
+
+#: pynicotine/gtkgui
+msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. The people online change throughout the day."
+msgstr "Salva la ricerca come desiderio: Digsikah la ripete da solo ogni tanto e ti avvisa quando qualcuno ce l'ha. Le persone connesse cambiano nel corso della giornata."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Never charge"
+msgstr "Non far mai pagare"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "On Soulseek you share, you don't sell. Asking for money for access is the worst thing you can do there: most people will ban you."
+msgstr "Su Soulseek si condivide, non si vende. Chiedere soldi per dare accesso è la cosa peggiore che puoi fare: la maggior parte delle persone ti bannerà."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Nobody can put anything on your computer"
+msgstr "Nessuno può mettere niente sul tuo computer"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Others can only download what you share; they can't change or delete your files. The danger is what you open: don't run programs you've downloaded, and don't click links from strangers in chats."
+msgstr "Gli altri possono solo scaricare ciò che condividi; non possono modificare né cancellare i tuoi file. Il pericolo è ciò che apri tu: non eseguire programmi scaricati e non cliccare su link di sconosciuti nelle chat."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Share only your music"
+msgstr "Condividi solo la tua musica"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Never your whole drive or your user folder: people have shared their tax returns by mistake. Digsikah warns you if a folder you add has documents."
+msgstr "Mai l'intero disco o la tua cartella utente: c'è chi ha condiviso la dichiarazione dei redditi per errore. Digsikah ti avvisa se una cartella che aggiungi contiene documenti."

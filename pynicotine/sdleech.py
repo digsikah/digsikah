@@ -22,7 +22,6 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import SetSlowedUsers
-from pynicotine.slskmessages import TransferRejectReason
 
 DAY = 24 * 60 * 60
 
@@ -195,8 +194,23 @@ class LeechRules:
             speed_limit=config.sections["souldigger"]["slow_upload_speed"]
         ))
 
+    def is_denied(self, username):
+        """Already refused in this session (D-807): they don't get our search results either,
+        so they never see files they can't download."""
+
+        return self._probed_users.get(username) == "leecher" or username in self._denied_heavy_users
+
+    def get_deny_reason(self, username):
+        """What their program shows instead of «File not shared.» (D-807). Always in English,
+        like the message (D-042), since they may use any program."""
+
+        if self._probed_users.get(username) == "leecher":
+            return "Share at least %s files" % self.get_minimum()
+
+        return "Share some files first"
+
     def deny_uploads(self, username):
-        """Cancel every upload to them and tell their client the file is not shared."""
+        """Cancel every upload to them and tell their client why (D-807)."""
 
         uploads = core.uploads
 
@@ -218,7 +232,7 @@ class LeechRules:
                 events.emit("souldigger-upload-refused", username, upload.virtual_path, None,
                             getattr(upload, "size", None), "denied", "no_share")
 
-            uploads.clear_uploads(uploads=removed_uploads, denied_message=TransferRejectReason.FILE_NOT_SHARED)
+            uploads.clear_uploads(uploads=removed_uploads, denied_message=self.get_deny_reason(username))
 
     def message_leecher(self, username):
         """Only once, and always in English (D-042), since they may use any program."""
