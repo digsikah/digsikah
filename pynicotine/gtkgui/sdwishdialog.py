@@ -61,15 +61,21 @@ def get_turns_text(num_wishes=None):
 class WishDialog(Dialog):
 
     def __init__(self, window, kind=KIND_ANY, artist="", title="", min_quality=QUALITY_ANY, unlocked_only=False,
-                 auto_download=False, search_text=None):
+                 auto_download=False, search_text=None, edit_query=None):
 
         from pynicotine.gtkgui.wishes import get_quality_labels  # pylint: disable=import-outside-toplevel
 
         self.window = window
         self.kind = kind
         self.search_text = search_text
+        self.edit_query = edit_query
 
-        if kind == KIND_ALBUM:
+        if edit_query:
+            # D-800: the conditions of a wish you already have, from «Edit Wish» in its bar. The record itself is
+            # what is searched: changing it would be another wish
+            dialog_title = _("Edit Wish")
+            title_label = _("Album") if kind == KIND_ALBUM else _("Song") if kind == KIND_TRACK else _("Album or song")
+        elif kind == KIND_ALBUM:
             dialog_title = _("Wish for this album")
             title_label = _("Album")
         elif kind == KIND_TRACK:
@@ -106,7 +112,7 @@ class WishDialog(Dialog):
         explanation = Gtk.Label(
             label=_("We search for it on our own, taking turns with your other wishes (now about every %s). "
                     "We'll tell you when someone has it as you asked.")
-            % human_duration_approx(get_turn_interval(get_num_active_wishes() + 1)),
+            % human_duration_approx(get_turn_interval(get_num_active_wishes() + (0 if edit_query else 1))),
             xalign=0, wrap=True, max_width_chars=56)
         add_css_class(explanation, "sd-t2")
         explanation.set_margin_top(8)
@@ -114,7 +120,7 @@ class WishDialog(Dialog):
 
         cancel_button = Gtk.Button(label=_("Cancel"))
         cancel_button.connect("clicked", lambda *_args: self.close())
-        self.save_button = Gtk.Button(label=_("Save wish"))
+        self.save_button = Gtk.Button(label=_("Save") if edit_query else _("Save wish"))
         add_css_class(self.save_button, "suggested-action")
         self.save_button.connect("clicked", self.on_save)
 
@@ -149,6 +155,10 @@ class WishDialog(Dialog):
             entry.connect("changed", self.on_changed)
             entry.connect("activate", self.on_save)
 
+        if edit_query:
+            for entry in (self.artist_entry, self.title_entry):
+                entry.set_sensitive(False)
+
         self.on_changed()
 
     @staticmethod
@@ -175,6 +185,13 @@ class WishDialog(Dialog):
     def on_save(self, *_args):
 
         if not self.save_button.get_sensitive():
+            return
+
+        if self.edit_query:
+            core.wishes.set_min_quality(self.edit_query, QUALITIES[self.quality.get_selected()])
+            core.wishes.set_unlocked_only(self.edit_query, self.unlocked_check.get_active())
+            core.wishes.set_auto_download(self.edit_query, self.auto_check.get_active())
+            self.close()
             return
 
         query = core.wishes.add_record(

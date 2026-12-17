@@ -1005,34 +1005,23 @@ class WishBar:
         title = Gtk.Label(label=_("Wish"), valign=Gtk.Align.CENTER)
         add_css_class(title, "accent")
         self.widget.append(title)
-        self.status = Gtk.Label(xalign=0, ellipsize=3, valign=Gtk.Align.CENTER)  # Pango.EllipsizeMode.END
+        # D-800 (Víctor, card B): the state, whole; the conditions in one grey line and «Edit Wish», which opens the
+        # same window the wish was made with. The record isn't repeated: the field and the tab already say it
+        self.status = Gtk.Label(xalign=0, ellipsize=3, hexpand=True, valign=Gtk.Align.CENTER)  # EllipsizeMode.END
         add_css_class(self.status, "sd-t2")
         self.widget.append(self.status)
 
-        quality_labels = get_quality_labels()
-        self.quality = Gtk.DropDown.new_from_strings(
-            [_("Minimum quality: %s") % quality_labels[key] for key in QUALITIES])
-        self.quality.set_valign(Gtk.Align.CENTER)
-        self.quality.set_margin_start(12)
-        self.quality.connect("notify::selected", self.on_quality_changed)
-        self.widget.append(self.quality)
+        self.conditions = Gtk.Label(xalign=1, ellipsize=3, valign=Gtk.Align.CENTER)
+        add_css_class(self.conditions, "sd-t2")
+        self.widget.append(self.conditions)
 
-        auto_box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
-        auto_label = Gtk.Label(label=_("Download automatically"))
-        auto_box.append(auto_label)
-        self.auto_switch = Gtk.Switch(valign=Gtk.Align.CENTER,
-                                      tooltip_text=_("When it shows up, download it without asking"))
-        self.auto_switch.connect("notify::active", self.on_auto_toggled)
-        auto_box.append(self.auto_switch)
-        self.widget.append(auto_box)
-
-        # D-688: it only comes true when someone has it without a lock
-        self.unlocked_check = Gtk.CheckButton(label=_("Only if it's unlocked"), valign=Gtk.Align.CENTER)
-        self.unlocked_check.connect("notify::active", self.on_unlocked_toggled)
-        self.widget.append(self.unlocked_check)
-
-        spacer = Gtk.Box(hexpand=True)
-        self.widget.append(spacer)
+        edit_button = Gtk.Button(valign=Gtk.Align.CENTER)
+        edit_content = Gtk.Box(spacing=8)
+        edit_content.append(Gtk.Image(icon_name="sd-edit-symbolic"))
+        edit_content.append(Gtk.Label(label=_("Edit Wish")))
+        edit_button.set_child(edit_content)
+        edit_button.connect("clicked", self.on_edit)
+        self.widget.append(edit_button)
 
         menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("More"))
         menu = PopupMenu(page.window.application)
@@ -1074,20 +1063,26 @@ class WishBar:
             return False
 
         self.query = row["query"]
+        self.row = row
         wishes_page = self.page.searches.wishes_page
-        record = get_label(row) if get_kind(row) != KIND_TEXT else ""
         status = wishes_page.get_status_text(row) if wishes_page is not None else _("Searching every few minutes")
-        self.status.set_label("· " + (f"{record} · " if record else "") + status)
+        self.status.set_label("· " + status)
+        self.status.set_tooltip_text(get_label(row) if get_kind(row) != KIND_TEXT else None)
 
-        self.updating = True
-        try:
-            quality = row["min_quality"] if row["min_quality"] in QUALITIES else QUALITY_ANY
-            self.quality.set_selected(QUALITIES.index(quality))
-            self.auto_switch.set_active(bool(row["auto_download"]))
-            self.unlocked_check.set_active(is_unlocked_only(row))
-        finally:
-            self.updating = False
+        # The same names as the window of the wish (D-799)
+        conditions = []
 
+        if row["min_quality"] in QUALITIES and row["min_quality"] != QUALITY_ANY:
+            conditions.append(get_quality_labels()[row["min_quality"]])
+
+        if is_unlocked_only(row):
+            conditions.append(_("Only if it's unlocked"))
+
+        if row["auto_download"]:
+            conditions.append(_("Download automatically"))
+
+        self.conditions.set_label(" · ".join(conditions))
+        self.conditions.set_visible(bool(conditions))
         return True
 
     def on_wishes_changed(self, query=None, *_args):
@@ -1095,20 +1090,21 @@ class WishBar:
         if query is None or query == self.page.text:
             self.page.update_wish_button()
 
-    def on_quality_changed(self, dropdown, _param):
+    def on_edit(self, *_args):
 
-        if not self.updating and self.query:
-            core.wishes.set_min_quality(self.query, QUALITIES[dropdown.get_selected()])
+        from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
 
-    def on_auto_toggled(self, switch, _param):
+        row = self.get_row()
 
-        if not self.updating and self.query:
-            core.wishes.set_auto_download(self.query, switch.get_active())
+        if row is None:
+            return
 
-    def on_unlocked_toggled(self, check, _param):
-
-        if not self.updating and self.query:
-            core.wishes.set_unlocked_only(self.query, check.get_active())
+        artist = row["artist"] or ""
+        title = row["title"] or row["query"]
+        WishDialog(self.page.window, kind=get_kind(row), artist=artist, title=title,
+                   min_quality=row["min_quality"] if row["min_quality"] in QUALITIES else QUALITY_ANY,
+                   unlocked_only=is_unlocked_only(row), auto_download=bool(row["auto_download"]),
+                   edit_query=row["query"]).present()
 
     def on_search_now(self, *_args):
 

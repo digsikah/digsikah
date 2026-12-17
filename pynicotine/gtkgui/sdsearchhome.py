@@ -304,7 +304,7 @@ class WishesFlyout:
     bar). A new wish comes from «Save as wish» in the results or from the ☆ of a recent search that found little.
     Under the wishes, the downloads you didn't finish, as ideas."""
 
-    WIDTH = 400
+    WIDTH = 340  # D-801: as the bell's flyout
     FILTER_FROM = 10  # with more wishes than this, a field to find one
     MAX_HEIGHT = 480
 
@@ -329,18 +329,20 @@ class WishesFlyout:
         add_css_class(self.button, "sd-wishes-bar")
         self.button.append(self.toggle)
 
-        self.popover = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.BOTTOM)
+        # D-801 (Víctor: «queda com sobreposat i no queda ben integrat»): the same flyout as the bell's, its right
+        # edge on the button's, 4 px under it, 340 px wide, the title as «Activity» and the rows as its items
+        self.popover = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.BOTTOM, halign=Gtk.Align.END)
+        self.popover.set_offset(0, 4)
         add_css_class(self.popover, "sd-wishes-flyout")
         self.popover.set_parent(self.toggle)
         self.toggle.connect("toggled", self._on_toggled)
         self.popover.connect("closed", lambda *_args: self.toggle.set_active(False))
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=self.WIDTH)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, width_request=self.WIDTH)
         add_css_class(box, "sd-wishes-flyout-box")
 
-        header = Gtk.Box(spacing=8)
-        header.append(_label(_("Wishes"), css_classes=("sd-body-strong",)))
-        header.append(_label(_("Records and songs you want"), css_classes=("sd-t2",), hexpand=True))
+        header = Gtk.Box(spacing=8, margin_start=16, margin_end=12, margin_top=12, margin_bottom=4)
+        header.append(_label(_("Wishes"), css_classes=("sd-subtitle",), hexpand=True))
 
         # D-688: a wish by hand (artist and album or song)
         new_button = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=_("New wish"))
@@ -349,6 +351,7 @@ class WishesFlyout:
         new_content.append(Gtk.Label(label=_("New")))
         new_button.set_child(new_content)
         add_css_class(new_button, "flat")
+        add_css_class(new_button, "sd-link")  # as «Mark all as read» of the bell
         new_button.connect("clicked", self.on_new_wish)
         header.append(new_button)
 
@@ -368,11 +371,13 @@ class WishesFlyout:
         header.append(menu_button)
         box.append(header)
 
-        self.filter_entry = Gtk.SearchEntry(placeholder_text=_("Search your wishes"), hexpand=True, visible=False)
+        self.filter_entry = Gtk.SearchEntry(placeholder_text=_("Search your wishes"), hexpand=True, visible=False,
+                                            margin_start=16, margin_end=16)
         self.filter_entry.connect("search-changed", self.refresh)
         box.append(self.filter_entry)
 
-        self.wishes_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True)
+        self.wishes_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True,
+                                       margin_start=4, margin_end=4)
         add_css_class(self.wishes_list, "sd-wish-ideas")
         self.wishes_list.connect("row-activated", self.on_wish_activated)
         box.append(self.wishes_list)
@@ -380,12 +385,15 @@ class WishesFlyout:
                                      "for this album…”, or press “New”, and we'll keep searching for it."),
                                    css_classes=("sd-t2",), wrap=True)
         self.wishes_empty.set_max_width_chars(44)
+        self.wishes_empty.set_margin_start(16)
+        self.wishes_empty.set_margin_end(16)
         box.append(self.wishes_empty)
 
-        self.ideas_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.ideas_box.append(Gtk.Separator())
-        self.ideas_box.append(_label(_("Ideas · what you didn't find"), css_classes=("sd-body-strong",)))
-        self.ideas_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        self.ideas_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=8)
+        ideas_title = _label(_("Ideas · what you didn't find"), css_classes=("sd-body-strong",))
+        ideas_title.set_margin_start(16)
+        self.ideas_box.append(ideas_title)
+        self.ideas_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, margin_start=4, margin_end=4)
         add_css_class(self.ideas_list, "sd-wish-ideas")
         self.ideas_box.append(self.ideas_list)
         box.append(self.ideas_box)
@@ -393,11 +401,13 @@ class WishesFlyout:
         # How often each one is searched: the server sets the pace, and it's better to say it (D-688)
         self.turns_label = _label(css_classes=("sd-t2", "sd-caption"), wrap=True)
         self.turns_label.set_max_width_chars(48)
+        self.turns_label.set_margin_start(16)
+        self.turns_label.set_margin_end(16)
 
         # The footer stays under the list, not at its end: with a long list it was cut in half at the bottom edge
         scrolled = Gtk.ScrolledWindow(child=box, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                       propagate_natural_height=True, max_content_height=self.MAX_HEIGHT)
-        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         outer.append(scrolled)
         outer.append(self.turns_label)
         self.popover.set_child(outer)

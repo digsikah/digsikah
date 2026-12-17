@@ -2829,7 +2829,7 @@ msgstr[1] "Filtri personalizzati (%(num)s attivati)"
 
 #: pynicotine/gtkgui/dialogs/wishlist.py:310
 msgid "Edit Wish"
-msgstr "Modifica Desiderio"
+msgstr "Modifica desiderio"
 
 #: pynicotine/gtkgui/dialogs/wishlist.py:311
 #, python-format
