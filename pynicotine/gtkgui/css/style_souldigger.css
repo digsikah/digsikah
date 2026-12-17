@@ -3222,4 +3222,5 @@ image.sd-template-row-icon {
     background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }
-box.sd-template-facts { margin: 16px 16px 0 16px; }
+box.sd-template-picture { background-color: var(--sd-l2); }  /* the room's circle, as the initial of someone with no picture */
+box.sd-template-picture image { color: var(--sd-t1); }

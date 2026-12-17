@@ -20270,3 +20270,20 @@ msgid "%(num)s new folder · %(when)s"
 msgid_plural "%(num)s new folders · %(when)s"
 msgstr[0] "%(num)s carpeta nueva · %(when)s"
 msgstr[1] "%(num)s carpetas nuevas · %(when)s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Private room"
+msgstr "Sala privada"
+
+#: pynicotine/gtkgui/sdchat.py
+#, python-format
+msgid "You saw %s there, whom you follow"
+msgstr "Viste allí a %s, a quien sigues"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "What you saw there"
+msgstr "Lo que viste allí"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "The last messages you have saved. Join to see what's being said now."
+msgstr "Son los últimos mensajes que tienes guardados. Entra para ver qué se dice ahora."

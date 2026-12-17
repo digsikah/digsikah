@@ -139,8 +139,10 @@ def two_line_row(icon_name, title, line, tags=()):
 
 
 class DetailCard:
-    """The right box: the chosen item's name and its buttons in the 48 px header, the facts we know in grey
-    under it, and the state screen for what we don't (no invented blocks to fill the space)."""
+    """The right box: the chosen item as the short head of Discover and Following (D-776, D-781): a 72 px circle,
+    the name, a grey line with what we know and the buttons under it. Under the head, one section: a title, a grey
+    text and, if there is one, a view that fills the rest (what you saw in a room). With nothing chosen, the state
+    screen. No invented blocks to fill the space (Sales abans d'entrar, 17-12)."""
 
     def __init__(self, icon_name="sd-search-symbolic"):
 
@@ -148,27 +150,79 @@ class DetailCard:
         add_css_class(self.widget, "sd-card")
         add_css_class(self.widget, "sd-template-detail")
 
-        self.header, self.title = card_header(self.widget, margin=16)
-        add_css_class(self.header, "sd-template-header")
-        self.actions = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, visible=True)
-        self.header.append(self.actions)
+        # D-776: 16 px from the card's edges and 12 between blocks, as the profile beside a chat
+        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16, margin_end=16,
+                            margin_top=16, margin_bottom=16, vexpand=True, visible=False)
+        self.widget.append(self.body)
 
-        self.facts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, visible=False)
-        add_css_class(self.facts, "sd-template-facts")
-        self.widget.append(self.facts)
+        head = Gtk.Box(spacing=16, vexpand=False, visible=True)  # the spacer in it fills only the circle's height
+        circle = Gtk.Box(overflow=Gtk.Overflow.HIDDEN, valign=Gtk.Align.START, hexpand=False, visible=True)
+        circle.set_size_request(72, 72)
+        add_css_class(circle, "sd-chat-profile-picture")
+        add_css_class(circle, "sd-template-picture")
+        self.icon = Gtk.Image(icon_name=icon_name, pixel_size=32, hexpand=True, halign=Gtk.Align.CENTER,
+                              valign=Gtk.Align.CENTER, visible=True)
+        circle.append(self.icon)
+        head.append(circle)
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, vexpand=False,
+                        visible=True)
+        self.title = Gtk.Label(xalign=0, ellipsize=3, visible=True)
+        add_css_class(self.title, "sd-user-card-name")
+        texts.append(self.title)
+        self.line = Gtk.Label(xalign=0, wrap=True, visible=True)
+        add_css_class(self.line, "sd-t2")
+        texts.append(self.line)
+        texts.append(Gtk.Box(vexpand=True, visible=True))
+        self.actions = Gtk.Box(spacing=8, visible=True)
+        texts.append(self.actions)
+        head.append(texts)
+        self.body.append(head)
+
+        # The section under the head: the same title and grey text as the profile's sections (sdprofile)
+        self.section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, vexpand=True,
+                               visible=True)
+        section_header = Gtk.Box(spacing=8, visible=True)
+        self.section_title = Gtk.Label(xalign=0, hexpand=True, wrap=True, visible=True)
+        add_css_class(self.section_title, "sd-profile-card-title")
+        section_header.append(self.section_title)
+        self.section_note = Gtk.Label(visible=False)
+        add_css_class(self.section_note, "sd-t2")
+        add_css_class(self.section_note, "sd-small")
+        section_header.append(self.section_note)
+        self.section.append(section_header)
+        self.section_text = Gtk.Label(xalign=0, wrap=True, visible=True)
+        add_css_class(self.section_text, "sd-t2")
+        self.section.append(self.section_text)
+        self.view = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True, margin_top=8,
+                                       visible=False)
+        add_css_class(self.view, "sd-template-view")
+        self.section.append(self.view)
+        self.body.append(self.section)
 
         self.state = StateView(icon_name)
         self.state.widget.set_visible(True)
         self.widget.append(self.state.widget)
 
-    def set_facts(self, lines):
+    def show_item(self, title, line, section_title, section_text, note=None, show_view=False):
 
-        while (child := self.facts.get_first_child()) is not None:
-            self.facts.remove(child)
+        self.state.widget.set_visible(False)
+        self.body.set_visible(True)
+        self.title.set_text(title)
+        self.title.set_tooltip_text(title)
+        self.line.set_text(line)
+        self.line.set_visible(bool(line))
+        self.section_title.set_text(section_title)
+        self.section_note.set_text(note or "")
+        self.section_note.set_visible(bool(note))
+        self.section_text.set_text(section_text)
+        self.section_text.set_visible(bool(section_text))
+        self.view.set_visible(show_view)
+        self.section.set_vexpand(show_view)
 
-        for text in lines:
-            label = Gtk.Label(label=text, xalign=0, wrap=True, visible=True)
-            add_css_class(label, "sd-t2")
-            self.facts.append(label)
+    def show_nothing(self, text):
+        """Nothing chosen: the state screen alone (empty text when the list on the left already says why)."""
 
-        self.facts.set_visible(bool(lines))
+        self.body.set_visible(False)
+        self.state.widget.set_visible(True)
+        self.state.show_empty(text)
