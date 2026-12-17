@@ -18428,3 +18428,11 @@ msgstr "Ezin dizu ezer deskargatu eta bere mezuak ezkutatuta daude"
 #: pynicotine/gtkgui/sdusers.py
 msgid "Banned by you"
 msgstr "Zuk debekatua"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If you find illegal content"
+msgstr "Legez kanpoko edukia aurkitzen baduzu"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Don't download it, not even to check. If it's child sexual abuse material, report it to the hotline in your country, which you'll find at inhope.org; you can do it anonymously. For anything else, go to the police. You can also tell Soulseek's administrators with a private message: their names are in the rules at slsknet.org."
+msgstr "Ez deskargatu, ezta egiaztatzeko ere. Haurren aurkako sexu-abusuko materiala bada, salatu zure herrialdeko salaketa-lerroan, inhope.org webgunean aurkituko duzuna; modu anonimoan egin dezakezu. Gainerako guztirako, jo poliziarengana. Soulseeken administratzaileei ere abisa diezaiekezu mezu pribatu batekin: haien izenak slsknet.org-eko arauetan daude."

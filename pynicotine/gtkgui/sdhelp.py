@@ -171,7 +171,13 @@ def get_topics():
              _("While you're in a room you'll get all its messages, even if you're looking at something else. When "
                "you leave it, you'll stop getting them. To leave, right-click the room in the list on the left, or "
                "use the ✕ that appears when you hover over it. If a room is too busy, you can mute it: you stay in "
-               "it, but it only notifies you when someone mentions your name."))
+               "it, but it only notifies you when someone mentions your name.")),
+            # D-804: the community doesn't know where to report it (r/Soulseek); sources checked 17-12
+            (_("If you find illegal content"),
+             _("Don't download it, not even to check. If it's child sexual abuse material, report it to the hotline "
+               "in your country, which you'll find at inhope.org; you can do it anonymously. For anything else, go to "
+               "the police. You can also tell Soulseek's administrators with a private message: their names are in "
+               "the rules at slsknet.org."))
         ])]),
         ("manners", _("Soulseek etiquette"),
          _("Soulseek has worked since 2001 thanks to some unwritten rules. These are the most common:"), [(None, [
