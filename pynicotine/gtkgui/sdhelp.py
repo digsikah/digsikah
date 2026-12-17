@@ -98,7 +98,16 @@ def get_topics():
             (_("Soulseek is not encrypted"),
              _("It's a system from 2001. Whoever controls the network you connect through (public Wi-Fi, for "
                "example) could see what you send, including your password and messages. Use a password you don't use "
-               "anywhere else. If you want to hide your IP address, you can use a VPN (Settings › Connection)."))
+               "anywhere else. If you want to hide your IP address, you can use a VPN (Settings › Connection).")),
+            # D-812: r/Soulseek «A little afraid to open my collection»: fear of viruses, and a friend's tax
+            # returns shared by mistake
+            (_("Nobody can put anything on your computer"),
+             _("Others can only download what you share; they can't change or delete your files. The danger is "
+               "what you open: don't run programs you've downloaded, and don't click links from strangers in "
+               "chats.")),
+            (_("Share only your music"),
+             _("Never your whole drive or your user folder: people have shared their tax returns by mistake. "
+               "Digsikah warns you if a folder you add has documents."))
         ]),
         (_("Only between Digsikah users"), [
             (_("The mark"),

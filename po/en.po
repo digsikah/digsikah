@@ -16096,3 +16096,19 @@ msgstr ""
 #: pynicotine/gtkgui/sdhelp.py
 msgid "On Soulseek you share, you don't sell. Asking for money for access is the worst thing you can do there: most people will ban you."
 msgstr ""
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Nobody can put anything on your computer"
+msgstr ""
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Others can only download what you share; they can't change or delete your files. The danger is what you open: don't run programs you've downloaded, and don't click links from strangers in chats."
+msgstr ""
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Share only your music"
+msgstr ""
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Never your whole drive or your user folder: people have shared their tax returns by mistake. Digsikah warns you if a folder you add has documents."
+msgstr ""
