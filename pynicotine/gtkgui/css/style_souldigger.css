@@ -3148,9 +3148,11 @@ menubutton > button:active > .sd-anim-icon { transform: scale(0.9); }
 .sd-anim-folder-front { transition: transform 250ms cubic-bezier(0, 0, 0, 1); }
 button > .sd-anim-folder.sd-moving .sd-anim-folder-front { transform: translate(1px, 1.2px) scale(1, 0.8); }
 
-/* Engranatge: mitja volta, i torna quan el ratolí surt (la corba «d'un punt a un altre» de Windows) */
-.sd-anim-gear > image { transition: transform 500ms cubic-bezier(0.55, 0.55, 0, 1); }
-button > .sd-anim-gear.sd-moving > image { transform: rotate(180deg); }
+/* Engranatge: mitja volta en entrar-hi el ratolí (la corba «d'un punt a un altre» de Windows). En sortir no
+   gira enrere, com la carpeta i la campana: torna a 0° de cop, i no es veu perquè la roda girada mitja volta
+   és la mateixa figura. La transició només és a l'estat sd-moving, que és el que GTK fa servir per anar-hi. */
+.sd-anim-gear > image { transition: none; }
+button > .sd-anim-gear.sd-moving > image { transform: rotate(180deg); transition: transform 500ms cubic-bezier(0.55, 0.55, 0, 1); }
 
 /* Campana: es gronxa penjada de dalt, cada cop menys (només en entrar-hi el ratolí; ho posa sdbell.py) */
 .sd-anim-bell-shape.sd-ring { animation: sd-bell-ring 600ms ease-in-out; }
