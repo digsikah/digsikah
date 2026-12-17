@@ -520,16 +520,16 @@ class SouldiggerWizard(Dialog):
         page.append(_label(_("Locks (optional)"), "sd-wizard-title"))
 
         page.append(_label(_("What's a lock for?"), "sd-wizard-field-title"))
+        # D-808: no trades (r/Soulseek moderators' etiquette); a lock is sharing with trust
         page.append(_label(_("You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and "
-                             "use them for trades: you let someone download something special and they give you "
-                             "something of theirs in return. Everything else stays open to everyone.")))
+                             "share them only with people you trust. Everything else stays open to everyone.")))
 
         mark_row = Gtk.Box(spacing=12)
         mark = Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START)
         add_css_class(mark, "sd-souldigger-mark")
         mark_row.append(mark)
         mark_row.append(_label(_("This mark next to a name means the other person uses Digsikah too: you'll "
-                                 "be able to ask them for access with a message and trade gems."), hexpand=True))
+                                 "be able to ask them for access with a message."), hexpand=True))
         page.append(mark_row)
 
         self.minimum_note_label = _label("", "dim-label")

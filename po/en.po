@@ -15996,3 +15996,23 @@ msgstr ""
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
 msgstr ""
+
+#: pynicotine/gtkgui
+msgid "Everyone sees what has a lock and can ask you for it in Requests. You decide who you trust."
+msgstr ""
+
+#: pynicotine/gtkgui
+msgid "You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and share them only with people you trust. Everything else stays open to everyone."
+msgstr ""
+
+#: pynicotine/gtkgui
+msgid "This mark next to a name means the other person uses Digsikah too: you'll be able to ask them for access with a message."
+msgstr ""
+
+#: pynicotine/gtkgui
+msgid "Locked items can be seen but not downloaded. Ask for access with a message and say who you are."
+msgstr ""
+
+#: pynicotine/gtkgui
+msgid "A short message when you download a lot from someone is always appreciated."
+msgstr ""

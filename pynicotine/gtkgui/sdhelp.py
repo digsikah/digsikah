@@ -161,9 +161,10 @@ def get_topics():
             (_("Be kind"),
              _("If someone lets you download a lot, thank them. Don't download someone's entire collection in one go "
                "without saying anything.")),
-            (_("Locks and trades"),
-             _("Locked items can be seen but not downloaded. Ask for access with a message and, if you like, offer a "
-               "trade.")),
+            # D-808: no trades (r/Soulseek moderators' etiquette)
+            (_("Locks"),
+             _("Locked items can be seen but not downloaded. Ask for access with a message and say who you "
+               "are.")),
             (_("If a download doesn't start"),
              _("Right-click it in Transfers and choose “Why isn't it downloading?”: it tells you the reason in plain "
                "words. With “Find another source” you see the other users who have the same album, with the same "
@@ -195,13 +196,12 @@ def get_topics():
               _("Many people explain what they ask for there: sharing a minimum, saying hello first, not "
                 "downloading from some folders…")),
              (_("Say hello and thank you"),
-              _("A short message when you download a lot from someone is always appreciated. It's often the "
-                "start of a good trade.")),
+              _("A short message when you download a lot from someone is always appreciated.")),
              (_("Leave it running"),
               _("If you close the program, anyone downloading from you is left with unfinished downloads. That's why "
                 "Digsikah stays in the tray."))
          ])]),
-        ("locks", _("Locks and trades"),
+        ("locks", _("Locks"),
          _("With locks, you can share everything but keep your gems for whoever you choose."), [(None, [
              (_("What others see"),
               _("Locked files can be seen, but they can't be downloaded without permission. Next to them is the "

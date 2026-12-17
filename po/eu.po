@@ -18477,3 +18477,23 @@ msgstr "Jarri izen onak karpetei"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
 msgstr "Zuhaitz argi bat, Musika › Artista › Diskoa (Urtea) bezalakoa, eta barruan zer dagoen esaten duten izenak, formatua barne. Jendeak hitzen bidez bilatzen du: izenak esaten ez badu, inork ez du aurkituko."
+
+#: pynicotine/gtkgui
+msgid "Everyone sees what has a lock and can ask you for it in Requests. You decide who you trust."
+msgstr "Denek ikusten dute zerk duen giltzarrapoa eta Eskaeretan eska diezazukete. Zuk erabakitzen duzu norengan fidatu."
+
+#: pynicotine/gtkgui
+msgid "You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and share them only with people you trust. Everything else stays open to everyone."
+msgstr "Zure altxorrak giltzarrapoarekin gorde ditzakezu (bitxikeriak, binilo digitalizatuak, argitaratu gabeko grabazioak) eta konfiantzazko jendearekin bakarrik partekatu. Gainerako guztia denentzat irekita geratzen da."
+
+#: pynicotine/gtkgui
+msgid "This mark next to a name means the other person uses Digsikah too: you'll be able to ask them for access with a message."
+msgstr "Izen baten ondoko marka honek esan nahi du beste pertsonak ere Digsikah erabiltzen duela: mezu batekin sarbidea eska diezaiokezu."
+
+#: pynicotine/gtkgui
+msgid "Locked items can be seen but not downloaded. Ask for access with a message and say who you are."
+msgstr "Giltzarrapodun elementuak ikusten dira, baina ezin dira deskargatu. Eskatu sarbidea mezu batekin eta esan nor zaren."
+
+#: pynicotine/gtkgui
+msgid "A short message when you download a lot from someone is always appreciated."
+msgstr "Norbaiti asko deskargatzen diozunean, mezu labur bat beti eskertzen da."

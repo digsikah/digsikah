@@ -20362,3 +20362,23 @@ msgstr "Pon buenos nombres a las carpetas"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
 msgstr "Un árbol claro, como Música › Artista › Álbum (Año), y nombres que digan qué hay dentro, formato incluido. La gente busca por palabras: si el nombre no lo dice, nadie lo encontrará."
+
+#: pynicotine/gtkgui
+msgid "Everyone sees what has a lock and can ask you for it in Requests. You decide who you trust."
+msgstr "Todo el mundo ve qué tiene candado y te lo puede pedir en Peticiones. Tú decides de quién te fías."
+
+#: pynicotine/gtkgui
+msgid "You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and share them only with people you trust. Everything else stays open to everyone."
+msgstr "Puedes tener tus joyas con candado (rarezas, vinilos digitalizados, grabaciones inéditas) y compartirlas solo con gente de confianza. Todo lo demás queda abierto a todo el mundo."
+
+#: pynicotine/gtkgui
+msgid "This mark next to a name means the other person uses Digsikah too: you'll be able to ask them for access with a message."
+msgstr "Esta marca junto a un nombre significa que la otra persona también usa Digsikah: podrás pedirle acceso con un mensaje."
+
+#: pynicotine/gtkgui
+msgid "Locked items can be seen but not downloaded. Ask for access with a message and say who you are."
+msgstr "Las cosas con candado se ven pero no se pueden descargar. Pide acceso con un mensaje y explica quién eres."
+
+#: pynicotine/gtkgui
+msgid "A short message when you download a lot from someone is always appreciated."
+msgstr "Un mensaje corto cuando descargas mucho de alguien siempre se agradece."

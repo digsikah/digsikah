@@ -2886,9 +2886,9 @@ class MyShares:
         for icon_name, title, text in (
             *lock_step,
             ("sd-person-add-symbolic", _("They ask, you decide"),
-             # Víctor (16-12): trading locked things is how it's done on Soulseek
-             _("Everyone sees what has a lock and can ask you for it in Requests. If they have locked things "
-               "too, you can trade.")),
+             # D-808: no trades (r/Soulseek moderators' etiquette); a lock is sharing with trust
+             _("Everyone sees what has a lock and can ask you for it in Requests. You decide who you "
+               "trust.")),
             ("sd-fl-people-team-symbolic", _("Or open it to a group"),
              _("A group opens your locked items to several people at once, like your group of friends."))
         ):
