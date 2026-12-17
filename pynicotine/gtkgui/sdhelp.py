@@ -363,6 +363,11 @@ def get_topics():
              (_("If it doesn't work"),
               _("You have to open the port manually in the router settings (“port forwarding”). The number is in "
                 "Settings › Connection. There you can also check if it's open.")),
+             # D-805: r/Soulseek, many people are behind CGNAT and don't know why the port stays closed
+             (_("If it's still closed"),
+              _("Your internet provider may share one IP address among several customers (it's called CGNAT, and "
+                "it's common on mobile and some fiber connections). Then no router setting will open the port. You "
+                "can ask your provider for your own public IP address, or use a VPN that lets you open ports.")),
              (_("If another program is using the port"),
               _("If another Soulseek program is open with the same port, Digsikah tells you in the strip at the "
                 "top and connects through the next free port."))

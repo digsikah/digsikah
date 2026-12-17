@@ -20819,3 +20819,11 @@ msgstr "Se trovi contenuti illegali"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Don't download it, not even to check. If it's child sexual abuse material, report it to the hotline in your country, which you'll find at inhope.org; you can do it anonymously. For anything else, go to the police. You can also tell Soulseek's administrators with a private message: their names are in the rules at slsknet.org."
 msgstr "Non scaricarli, nemmeno per controllare. Se si tratta di materiale pedopornografico, segnalalo alla hotline del tuo paese, che trovi su inhope.org; puoi farlo in forma anonima. Per tutto il resto, rivolgiti alla polizia. Puoi anche avvisare gli amministratori di Soulseek con un messaggio privato: i loro nomi sono nelle regole su slsknet.org."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "If it's still closed"
+msgstr "Se è ancora chiusa"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your internet provider may share one IP address among several customers (it's called CGNAT, and it's common on mobile and some fiber connections). Then no router setting will open the port. You can ask your provider for your own public IP address, or use a VPN that lets you open ports."
+msgstr "Forse il tuo provider internet condivide uno stesso indirizzo IP tra più clienti (si chiama CGNAT ed è comune su mobile e su alcune connessioni in fibra). In quel caso nessuna impostazione del router aprirà la porta. Puoi chiedere al provider un indirizzo IP pubblico tutto tuo, oppure usare una VPN che permetta di aprire le porte."
