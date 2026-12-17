@@ -18244,3 +18244,70 @@ msgstr "Zuk ere dituzun artistenak"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "By artists new to you"
 msgstr "Zuretzat berriak diren artistenak"
+#: pynicotine/gtkgui/sdchat.py
+msgid "All rooms"
+msgstr "Guztiak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Been there"
+msgstr "Bisitatuak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Rooms you pinned, are in or have been in"
+msgstr "Ainguratu dituzun gelak, zauden gelak edo egon zaren gelak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Similar"
+msgstr "Antzekoak"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick a room from the list."
+msgstr "Aukeratu gela bat zerrendatik."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "The last thing you saw there: %(user)s: %(message)s"
+msgstr "Han ikusi zenuen azkena: %(user)s: %(message)s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Private room: only its members can join."
+msgstr "Gela pribatua: kideak bakarrik sar daitezke."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You're in this room"
+msgstr "Gela honetan zaude jada"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Its conversation is under “Rooms you're in”, on the left."
+msgstr "Elkarrizketa ezkerrean dago, «Zauden gelak» atalean."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Join to see what's being said"
+msgstr "Sartu zer esaten den ikusteko"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Soulseek doesn't say who's in a room or what was said until you join it. Double-click a room to join it straight away."
+msgstr "Soulseek-ek ez du esaten nor dagoen gela batean edo zer esan den sartu arte. Egin klik bikoitza gela batean zuzenean sartzeko."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "There's no room with that name."
+msgstr "Ez dago izen hori duen gelarik."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Press Enter to create “%s”."
+msgstr "Sakatu Sartu «%s» sortzeko."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You haven't been in any room yet."
+msgstr "Oraindik ez zara inongo gelatan egon."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "The rooms you join show up here, with the day you were there."
+msgstr "Sartzen zaren gelak hemen agertuko dira, egon zinen egunarekin."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No room looks like what you share."
+msgstr "Ez dago partekatzen duzunaren antzeko gelarik."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "We look for rooms whose name is in the folders you share."
+msgstr "Partekatzen dituzun karpetetan izena agertzen zaien gelak bilatzen ditugu."

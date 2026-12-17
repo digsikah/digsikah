@@ -27,6 +27,8 @@ from pynicotine.gtkgui.sdlayout import add_header_line
 from pynicotine.gtkgui.sdlayout import add_header_reference
 from pynicotine.gtkgui.sdlayout import nav_list
 from pynicotine.gtkgui.sdlayout import shrinkable
+from pynicotine.gtkgui.sdlayout import side_column
+from pynicotine.gtkgui.sdlistdetail import two_line_row
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
@@ -96,7 +98,10 @@ class ChatSidebar:
         self._rows = {}             # (kind, name): (row, count label)
         self._refresh_timer_id = None
         self.person_menu = None
-        self.suggestions = None        # Busy rooms, on the right while you're in none (D-356)
+        self.suggestions = None        # D-777: the page of rooms (list + chosen room) while you look at Rooms
+        self.rooms_card = None         # D-777: the list of rooms (sdlistdetail.ListCard)
+        self.room_detail = None        # D-777: the chosen room
+        self._refill_id = None
         self._suggestions_wanted = False
         self.suggestions_text = None
         self.suggestions_chips = None
@@ -303,8 +308,6 @@ class ChatSidebar:
         add_css_class(self.directory_list, "sd-chat-list")
         self.directory_list.set_filter_func(self._directory_filter)
         self.directory_list.connect("row-activated", self.on_directory_row_activated)
-        # D-668: «Pinned» and «All rooms» over the two groups, when you pinned any
-        self.directory_list.set_header_func(self._directory_header)
 
         for gesture in (Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY), Gtk.GestureLongPress(touch_only=True)):
             gesture.connect("pressed", self.on_directory_row_menu)
@@ -987,62 +990,223 @@ class ChatSidebar:
         self._fill_suggestions()
 
     def _fill_directory(self):
+        """D-777: one list of every room, in the box of 360 px on the left. The rooms you pinned on top (D-668), with
+        the pin and no title of their own, as conversations (D-748); under each name, in grey, its users and why it
+        may interest you."""
 
         list_box = self.directory_list
+        selected = list_box.get_selected_row()
+        selected_name = selected.sd_room[0] if selected is not None and hasattr(selected, "sd_room") else None
 
         while (row := list_box.get_first_child()) is not None:
             list_box.remove(row)
 
-        # D-668: the rooms you pinned on top, in the order you pinned them, also while the server doesn't list
-        # them (nobody in it, or not connected)
         pinned_rooms = config.sections["souldigger"]["pinned_rooms"]
         listed = {room_name: (num_users, is_private) for num_users, room_name, is_private in self.server_rooms}
         pinned = [(listed.get(name, (None, name in core.chatrooms.private_rooms))[0], name,
                    listed.get(name, (None, name in core.chatrooms.private_rooms))[1]) for name in pinned_rooms]
         others = [item for item in self.server_rooms if item[1] not in pinned_rooms]
+        reasons, groups, order = self._room_reasons(pinned_rooms)
+        counts = {"all": 0, "visited": 0, "similar": 0}
 
-        for num_users, room_name, is_private in pinned + others:
-            row = Gtk.ListBoxRow(visible=True)
-            row.sd_room = (room_name, is_private)
-            row.sd_group = ("pinned" if room_name in pinned_rooms else "other") if pinned_rooms else None
-            row.sd_search = room_name.lower()
-            box = Gtk.Box(spacing=8, visible=True)
-            box.append(Gtk.Image(icon_name="sd-myshares-symbolic" if is_private else "sd-chat-symbolic",
-                                 visible=True))
-            box.append(Gtk.Label(label=room_name, xalign=0, hexpand=True, ellipsize=3, visible=True))
-            row.sd_joined_tag = Gtk.Label(label=_("You're in"), valign=Gtk.Align.CENTER,
-                                          visible=room_name in self.window.chatrooms.pages)
-            add_css_class(row.sd_joined_tag, "sd-chat-tag")
-            box.append(row.sd_joined_tag)
+        for index, (num_users, room_name, is_private) in enumerate(pinned + others):
+            group = groups.get(room_name)
+            counts["all"] += 1
+
+            if group:
+                counts[group] += 1
+
+            joined_tag = Gtk.Label(label=_("You're in"), valign=Gtk.Align.CENTER,
+                                   visible=room_name in self.window.chatrooms.pages)
+            add_css_class(joined_tag, "sd-chat-tag")
+            tags = [joined_tag]
 
             if room_name in pinned_rooms:
                 pin_icon = Gtk.Image(icon_name="sd-fl-pin-symbolic", tooltip_text=_("Pinned"), visible=True)
                 add_css_class(pin_icon, "sd-pin-icon")
-                box.append(pin_icon)
+                tags.append(pin_icon)
 
-            count_label = Gtk.Label(label=humanize(num_users) if num_users is not None else "",
-                                    visible=num_users is not None,
-                                    tooltip_text=_("%s people") % humanize(num_users or 0))
-            add_css_class(count_label, "sd-chat-count")
-            box.append(count_label)
-            row.set_child(box)
+            reason = reasons.get(room_name)
+            users = (ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
+                     if num_users is not None else None)
+            row, _title, _line = two_line_row(
+                "sd-myshares-symbolic" if is_private else "sd-chat-symbolic", room_name,
+                " · ".join(part for part in (users, reason) if part))
+            row.sd_room = (room_name, is_private)
+            row.sd_num_users = num_users
+            row.sd_reason = reason
+            row.sd_group = group
+            row.sd_index = index
+            row.sd_order = order.get(room_name, 0)
+            row.sd_search = room_name.lower()
+            row.sd_joined_tag = joined_tag
+            top = row.get_child().get_last_child().get_first_child()
+
+            for tag in tags:
+                top.append(tag)
+
             list_box.append(row)
 
+        if self.rooms_card is not None:
+            for key, count in counts.items():
+                self.rooms_card.set_chip_count(key, count)
+
+        list_box.invalidate_sort()
         self._update_directory_state()
+        self._select_room(selected_name)
 
-    @staticmethod
-    def _directory_header(row, before):
+    def _room_reasons(self, pinned_rooms):
+        """Why each room may interest you (D-538, D-541, D-547), and its chip: «Been there» for the rooms you pinned,
+        are in or were in (newest first), «Similar» for the ones whose name is in what you share (more of your
+        folders first). Returns (reasons, groups, order)."""
 
-        group = getattr(row, "sd_group", None)
+        from pynicotine.gtkgui.sdprofile import format_when  # pylint: disable=import-outside-toplevel
 
-        if group is None or group == getattr(before, "sd_group", None):
-            if row.get_header() is not None:
-                row.set_header(None)
+        reasons, groups, order = {}, {}, {}
+        history = config.sections["souldigger"].get("room_history") or {}
+
+        for room_name, (moment, _username, _message) in history.items():
+            groups[room_name] = "visited"
+            order[room_name] = -moment
+            reasons[room_name] = _("You were there %s") % format_when(moment)
+
+        for room_name in pinned_rooms:
+            groups[room_name] = "visited"
+            order[room_name] = -2e10
+
+        for room_name in core.chatrooms.joined_rooms:
+            groups[room_name] = "visited"
+            order[room_name] = -1e10
+            reasons.pop(room_name, None)    # «You're in» says it
+
+        public_rooms = [item for item in self.server_rooms if not item[2]]
+
+        for rank, (room_name, word, num_folders) in enumerate(rooms_like_your_shares(public_rooms, set(groups))):
+            groups[room_name] = "similar"
+            order[room_name] = rank
+            reasons[room_name] = ngettext("You have %(num)s folder with “%(word)s”",
+                                          "You have %(num)s folders with “%(word)s”",
+                                          num_folders) % {"num": humanize(num_folders), "word": word}
+
+        return reasons, groups, order
+
+    def _sort_rooms(self, row_a, row_b):
+
+        chip = self.rooms_card.current_chip if self.rooms_card is not None else "all"
+
+        if chip != "all":
+            key_a, key_b = row_a.sd_order, row_b.sd_order
+        else:
+            key_a, key_b = row_a.sd_index, row_b.sd_index
+
+        return (key_a > key_b) - (key_a < key_b)
+
+    def _on_rooms_chip(self, _key):
+
+        self.directory_list.invalidate_sort()
+        self._update_directory_state()
+        self._select_room(None)
+
+    def _select_room(self, room_name):
+        """Keeps the room you had chosen; else the first one shown, as Discover does with people."""
+
+        if self.rooms_card is None:
             return
 
-        header = Gtk.Label(label=_("Pinned") if group == "pinned" else _("All Rooms"), xalign=0, visible=True)
-        add_css_class(header, "sd-chat-group")
-        row.set_header(header)
+        first = None
+        row = self.directory_list.get_row_at_index(0)
+        index = 0
+
+        while row is not None:
+            if self._directory_filter(row):
+                if row.sd_room[0] == room_name:
+                    self.directory_list.select_row(row)
+                    return
+
+                if first is None:
+                    first = row
+
+            index += 1
+            row = self.directory_list.get_row_at_index(index)
+
+        if first is not None:
+            self.directory_list.select_row(first)
+        else:
+            self.directory_list.unselect_all()
+            self._show_room_detail(None)
+
+    def _on_room_selected(self, _list_box, row):
+        self._show_room_detail(row)
+
+    def _show_room_detail(self, row):
+        """D-777: the chosen room on the right: what we know of it before you join (Soulseek says nothing more), and
+        «Join»."""
+
+        detail = self.room_detail
+
+        if detail is None:
+            return
+
+        if row is None or not hasattr(row, "sd_room"):
+            self._detail_room = None
+            detail.title.set_text("")
+            detail.actions.set_visible(False)
+            detail.set_facts([])
+            detail.state.show_empty(_("Pick a room from the list."))
+            return
+
+        room_name, is_private = row.sd_room
+        self._detail_room = row.sd_room
+        is_in = room_name in self.window.chatrooms.pages and room_name not in core.chatrooms.sd_revoked_rooms
+        is_pinned = room_name in config.sections["souldigger"]["pinned_rooms"]
+        detail.title.set_text(room_name)
+        detail.title.set_tooltip_text(room_name)
+        detail.actions.set_visible(True)
+        self.room_pin_label.set_text(_("Unpin") if is_pinned else _("Pin to top"))
+        self.room_join_label.set_text(_("Open") if is_in else _("Join"))
+
+        facts = []
+
+        if row.sd_num_users is not None:
+            facts.append(ngettext("%(num)s user", "%(num)s users", row.sd_num_users)
+                         % {"num": humanize(row.sd_num_users)})
+
+        if row.sd_reason:
+            facts.append(row.sd_reason)
+
+        history = (config.sections["souldigger"].get("room_history") or {}).get(room_name)
+
+        if history and history[1] and history[2] and not is_in:
+            facts.append(_("The last thing you saw there: %(user)s: %(message)s") % {
+                "user": history[1], "message": history[2]})
+
+        if is_private:
+            facts.append(_("Private room: only its members can join."))
+
+        detail.set_facts(facts)
+
+        if is_in:
+            detail.state.show_empty(_("You're in this room"),
+                                    _("Its conversation is under “Rooms you're in”, on the left."))
+        else:
+            detail.state.show_empty(_("Join to see what's being said"),
+                                    _("Soulseek doesn't say who's in a room or what was said until you join it. "
+                                      "Double-click a room to join it straight away."))
+
+    def on_room_join_clicked(self, *_args):
+
+        if self._detail_room is None:
+            return
+
+        row = self.directory_list.get_selected_row()
+
+        if row is not None:
+            self.on_directory_row_activated(self.directory_list, row)
+
+    def on_room_pin_clicked(self, *_args):
+
+        if self._detail_room is not None:
+            self.on_toggle_room_pin_action(None, GLib.Variant("s", self._detail_room[0]))
 
     def on_directory_row_menu(self, controller, _num_press, x, y):
 
@@ -1092,7 +1256,13 @@ class ChatSidebar:
         return False
 
     def _directory_filter(self, row):
-        # D-755: the field at the top of Social filters the rooms too (there's no second field for them)
+        # D-755: the field at the top of Social filters the rooms too (there's no second field for them); D-777: and
+        # within the chip that's chosen
+        chip = self.rooms_card.current_chip if self.rooms_card is not None else "all"
+
+        if chip != "all" and getattr(row, "sd_group", None) != chip:
+            return False
+
         return not self._filter_text or self._filter_text in row.sd_search
 
     def _update_directory_state(self):
@@ -1100,12 +1270,6 @@ class ChatSidebar:
         self.directory_list.invalidate_filter()
         joined = self.window.chatrooms.pages
         filter_text = self._filter_text
-
-        if getattr(self, "suggestions_content", None) is not None:
-            # D-755: while you look for a room by name, only the list of every room, as a search does
-            self.suggestions_content.set_visible(not filter_text)
-            # then the title takes the 16 px that the tiles' padding gave it (D-624)
-            self.rooms_all_title.set_margin_top(16 if filter_text else 0)
         num_shown = sum(1 for _num_users, room_name, _is_private in self.server_rooms
                         if not filter_text or filter_text in room_name.lower())
 
@@ -1118,39 +1282,58 @@ class ChatSidebar:
 
         # «You're in» on the rooms you're in: one click takes you to their tab
         row = self.directory_list.get_first_child()
+        num_visible = 0
 
         while row is not None:
             if hasattr(row, "sd_joined_tag"):
                 row.sd_joined_tag.set_visible(row.sd_room[0] in joined
                                               and row.sd_room[0] not in core.chatrooms.sd_revoked_rooms)
 
-            row = row.get_next_sibling()
+                if self._directory_filter(row):
+                    num_visible += 1
 
-        is_waiting = failed = False
+            row = row.get_next_sibling()
 
         if not self.server_rooms and core.users.login_status != UserStatus.OFFLINE and self._room_list_since is None:
             # Connected before this list was built: the list is on its way
             self._wait_for_room_list(update=False)
 
-        if not self.server_rooms and core.users.login_status == UserStatus.OFFLINE:
-            hint = _("The list of rooms shows up when you're connected.")
-        elif not self.server_rooms and self._is_waiting_for_room_list():
-            hint = _("Getting the list of rooms…")
-            is_waiting = True
-        elif not self.server_rooms:
-            hint = _("The server didn't send the list of rooms.")
-            failed = True
-        elif not num_shown and filter_text:
-            hint = _("There's no room with that name. Press Enter to create “%s”.") % (
-                self.search_entry.get_text().strip())
-        else:
-            hint = ""
+        card = self.rooms_card
 
-        self.directory_hint.set_text(hint)
-        self.directory_hint_box.set_visible(bool(hint))
-        self.directory_spinner.set_visible(is_waiting)
-        self.directory_spinner.set_spinning(is_waiting)
-        self.directory_retry.set_visible(failed)
+        if card is None:
+            return
+
+        chip = card.current_chip
+        state = card.state
+
+        if not self.server_rooms and core.users.login_status == UserStatus.OFFLINE and not num_visible:
+            state.show_empty(_("You're not connected"), _("The list of rooms shows up when you're connected."),
+                             icon_name="sd-chat-symbolic")
+        elif not self.server_rooms and self._is_waiting_for_room_list() and not num_visible:
+            state.show_waiting(_("Getting the list of rooms…"), skeleton=True)
+        elif not self.server_rooms and not num_visible:
+            state.show_error(_("The server didn't send the list of rooms."),
+                             retry_callback=lambda: self.request_room_list(force=True))
+        elif not num_visible and filter_text:
+            state.show_empty(_("There's no room with that name."),
+                             _("Press Enter to create “%s”.") % self.search_entry.get_text().strip(),
+                             icon_name="sd-chat-symbolic")
+        elif not num_visible and chip == "visited":
+            state.show_empty(_("You haven't been in any room yet."),
+                             _("The rooms you join show up here, with the day you were there."),
+                             icon_name="sd-chat-symbolic")
+        elif not num_visible and chip == "similar":
+            state.show_empty(_("No room looks like what you share."),
+                             _("We look for rooms whose name is in the folders you share."),
+                             icon_name="sd-chat-symbolic")
+        else:
+            card.show_state(False)
+            return
+
+        card.show_state(True)
+        # Nothing to choose on the left: the box beside it says nothing either
+        self._show_room_detail(None)
+        self.room_detail.state.show_empty("")
 
     def on_directory_row_activated(self, _list_box, row):
 
@@ -1187,197 +1370,83 @@ class ChatSidebar:
     # Busy rooms, on the right while you're in none (D-356) #
 
     def _ensure_suggestions(self):
-        """D-538 (replaces the centred box of D-356/D-515): while you're in no room, the box takes the whole
-        width beside the list, 12 px from it (D-519), with your rooms, rooms like what you share and the
-        busiest ones."""
+        """D-777 (replaces the tiles of D-538/D-547): the same layout as Discover. On the left, a box of 360 px with
+        «Rooms», «New room», the chips All · Been there · Similar and the list of rooms; on the right, the chosen
+        room. When the window has no room for both, the list stays and one click joins (D-572)."""
 
         if self.suggestions is not None:
             return
 
-        self.suggestions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=False,
-                                   margin_start=GAP, margin_end=PAGE_MARGIN, margin_bottom=PAGE_MARGIN)
-        add_css_class(self.suggestions, "sd-card")
-        add_css_class(self.suggestions, "sd-room-suggestions")
+        from pynicotine.gtkgui.sdlistdetail import DetailCard  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdlistdetail import ListCard  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdlistdetail import LIST_WIDTH  # pylint: disable=import-outside-toplevel
 
-        # D-748: «Rooms · 1,240 open now», the field to find one and «New room», in a 48 px header (D-716)
-        header = Gtk.Box(spacing=8, visible=True)
-        add_css_class(header, "sd-card-header")
-        add_css_class(header, "sd-rooms-header")
-        title = Gtk.Label(label=_("Rooms"), xalign=0, visible=True)
-        add_css_class(title, "sd-box-title")  # D-751: the title of a box, as everywhere
-        header.append(title)
-        self.rooms_header_count = Gtk.Label(xalign=0, hexpand=True, visible=True)
-        add_css_class(self.rooms_header_count, "sd-t2")
-        header.append(self.rooms_header_count)
-        # D-755 (Víctor's card «Un sol camp, el de dalt»): no field of its own; the one at the top of Social finds
-        # the rooms while this directory is open
-        self.new_room_button.get_parent().remove(self.new_room_button) if self.new_room_button.get_parent() else None
-        header.append(self.new_room_button)
-        header_holder = shrinkable(header)
-        header_holder.set_vexpand(False)    # the field mustn't make the header take the card's free height
-        self.suggestions.append(header_holder)
-        header_line = Gtk.Box(can_target=False, visible=True)
-        add_css_class(header_line, "sd-header-line")
-        self.suggestions.append(header_line)
+        self.suggestions = Gtk.Box(spacing=GAP, hexpand=True, vexpand=True, visible=False, margin_start=GAP,
+                                   margin_end=PAGE_MARGIN, margin_bottom=PAGE_MARGIN)
+        add_css_class(self.suggestions, "sd-rooms-page")
 
-        self.suggestions_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, visible=True)
-        add_css_class(self.suggestions_content, "sd-room-directory")
-        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, visible=True)
-        body.append(self.suggestions_content)
+        if self.new_room_button.get_parent() is not None:
+            self.new_room_button.get_parent().remove(self.new_room_button)
 
-        # Every room of the server, under the tiles, filtered by the field above (D-356)
-        all_title = Gtk.Label(label=_("All Rooms"), xalign=0, visible=True)
-        add_css_class(all_title, "sd-body-strong")
-        add_css_class(all_title, "sd-rooms-all-title")
-        body.append(all_title)
-        self.rooms_all_title = all_title
-        body.append(self.directory_box)
-        self.suggestions.append(Gtk.ScrolledWindow(child=body, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                                   vexpand=True, visible=True))
+        self.rooms_card = card = ListCard(
+            _("Rooms"), trailing=self.new_room_button, on_chip=self._on_rooms_chip,
+            chips=[("all", _("All rooms"), None),
+                   ("visited", _("Been there"), _("Rooms you pinned, are in or have been in")),
+                   ("similar", _("Similar"), _("Like what you share"))])
+        self.directory_box.remove(self.directory_list)
+        card.body.remove(card.list)
+        card.body.prepend(self.directory_list)
+        card.list = self.directory_list
+        self.directory_list.remove_css_class("sd-chat-list")
+        add_css_class(self.directory_list, "sd-discover-people")
+        add_css_class(self.directory_list, "sd-template-rows")
+        self.directory_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        self.directory_list.set_activate_on_single_click(False)
+        self.directory_list.set_sort_func(self._sort_rooms)
+        self.directory_list.connect("row-selected", self._on_room_selected)
+        self.suggestions.append(card.widget)
+
+        self.room_detail = detail = DetailCard("sd-chat-symbolic")
+        pin_button = Gtk.Button(valign=Gtk.Align.CENTER, visible=True)
+        pin_content = Gtk.Box(spacing=8, visible=True)
+        pin_content.append(Gtk.Image(icon_name="sd-fl-pin-symbolic", visible=True))
+        self.room_pin_label = Gtk.Label(visible=True)
+        pin_content.append(self.room_pin_label)
+        pin_button.set_child(pin_content)
+        pin_button.connect("clicked", self.on_room_pin_clicked)
+        detail.actions.append(pin_button)
+        join_button = Gtk.Button(valign=Gtk.Align.CENTER, visible=True)
+        join_content = Gtk.Box(spacing=8, visible=True)
+        join_content.append(Gtk.Image(icon_name="sd-chat-symbolic", visible=True))
+        self.room_join_label = Gtk.Label(visible=True)
+        join_content.append(self.room_join_label)
+        join_button.set_child(join_content)
+        add_css_class(join_button, "suggested-action")  # D-400: the thing to do here
+        join_button.connect("clicked", self.on_room_join_clicked)
+        detail.actions.append(join_button)
+        self._detail_room = None
+
+        # D-572: the chosen room is a side column: on a narrow window it goes, and one click on a room joins it
+        self.room_detail_holder = side_column(detail.widget, LIST_WIDTH, on_change=self._on_room_detail_hidden)
+        self.suggestions.append(self.room_detail_holder)
         self._rows_boxes["chatrooms"].append(self.suggestions)
-        self._fill_suggestions()
+        self._fill_directory()
 
-    @staticmethod
-    def _room_tile(room_name, subtitle, detail=None):
-
-        tile = Gtk.Box(spacing=12, visible=True)
-        add_css_class(tile, "sd-room-resource")
-        tile.set_size_request(ROOM_TILE_WIDTH, -1)
-
-        icon = Gtk.Image(icon_name="sd-chat-symbolic", valign=Gtk.Align.CENTER, visible=True)
-        add_css_class(icon, "sd-room-card-icon")
-        tile.append(icon)
-
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
-                        visible=True)
-        name_label = Gtk.Label(label=room_name, xalign=0, ellipsize=3, visible=True)
-        add_css_class(name_label, "sd-bubble-transfer-title")
-        texts.append(name_label)
-
-        for text in (subtitle, detail):
-            if text:
-                label = Gtk.Label(label=text, xalign=0, ellipsize=3, visible=True, tooltip_text=text)
-                add_css_class(label, "sd-t2")
-                texts.append(label)
-
-        tile.append(texts)
-
-        button = Gtk.Button(label=_("Join"), valign=Gtk.Align.CENTER, visible=True,
-                            tooltip_text=_("Join the room"))
-        button.connect("clicked", ChatSidebar.on_suggestion_clicked, room_name)
-        tile.append(button)
-        return tile
-
-    @staticmethod
-    def _tiles(title, tiles):
-
-        section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=True)
-        # D-547: a group title above tiles is Body Strong (14 px semibold, D-531), above the room names
-        title_label = Gtk.Label(label=title, xalign=0, visible=True)
-        add_css_class(title_label, "sd-body-strong")
-        section.append(title_label)
-
-        flow_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=1,
-                               max_children_per_line=3, column_spacing=12, row_spacing=12, visible=True)
-
-        for tile in tiles:
-            flow_box.append(tile)
-
-            # Tiles aren't chosen as rows: only their «Join» button does something
-            child = tile.get_parent()
-            child.set_focusable(False)
-            add_css_class(child, "sd-room-tile-child")
-
-        section.append(flow_box)
-        return section
+    def _on_room_detail_hidden(self, is_hidden):
+        self.directory_list.set_activate_on_single_click(is_hidden)
 
     def _fill_suggestions(self):
+        """The reasons change (a room you've just left, your shares, the list): the list again, once."""
 
-        if self.suggestions is None:
+        if self.suggestions is None or self._refill_id is not None:
             return
 
-        from pynicotine.gtkgui.sdprofile import format_when  # pylint: disable=import-outside-toplevel
+        self._refill_id = GLib.idle_add(self._refill_idle)
 
-        content = self.suggestions_content
-
-        while (child := content.get_first_child()) is not None:
-            content.remove(child)
-
-        public_rooms = [item for item in self.server_rooms if not item[2]]
-        num_users = {name: users for users, name, _is_private in self.server_rooms}
-
-        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, visible=True)
-        # D-748: «Rooms» on the header of the box already says it
-        subtitle = Gtk.Label(xalign=0, wrap=True, visible=True)
-        add_css_class(subtitle, "sd-t2")
-        header.append(subtitle)
-        content.append(header)
-
-        # D-547: «N rooms open now» is already said by «Explore rooms» on top
-        if core.users.login_status == UserStatus.OFFLINE:
-            # The list on the left is empty until you connect: don't send people there (D-571)
-            if config.sections["souldigger"].get("room_history"):
-                subtitle.set_text(_("The rooms open now show up when you're connected. You can already pick one "
-                                    "of yours: you'll be in as soon as you connect."))
-            else:
-                subtitle.set_text(_("The rooms open now show up when you're connected."))
-            subtitle.set_visible(True)
-        else:
-            subtitle.set_text(_("Pick one from the list below, or create your own with “New room”."))
-            subtitle.set_visible(not public_rooms)
-
-        def users_text(room_name):
-            users = num_users.get(room_name)
-
-            if users is None:
-                return None
-
-            return ngettext("%(num)s user", "%(num)s users", users) % {"num": humanize(users)}
-
-        shown = set(core.chatrooms.joined_rooms)  # D-751: the rooms you are in are on the left, not here
-
-        # Your rooms: most people go back to the same two or three
-        history = config.sections["souldigger"].get("room_history") or {}
-        tiles = []
-
-        for room_name, (moment, username, message) in sorted(history.items(), key=lambda item: -item[1][0]):
-            if len(tiles) >= MAX_ROOM_TILES:
-                break
-
-            if room_name in core.chatrooms.joined_rooms:
-                # D-751: a room you're in is already on the left («Rooms you're in»), not here with «Join»
-                shown.add(room_name)
-                continue
-
-            parts = [part for part in (users_text(room_name), _("You were there %s") % format_when(moment)) if part]
-            detail = f"{username}: {message}" if username and message else None
-            tiles.append(self._room_tile(room_name, " · ".join(parts), detail))
-            shown.add(room_name)
-
-        if tiles:
-            content.append(self._tiles(_("Your rooms"), tiles))
-
-        # Rooms whose name is in what you share: «Jazz» if you have folders with jazz
-        tiles = []
-
-        for room_name, word, num_folders in rooms_like_your_shares(public_rooms, shown)[:MAX_ROOM_TILES]:
-            detail = ngettext("You have %(num)s folder with “%(word)s”", "You have %(num)s folders with “%(word)s”",
-                              num_folders) % {"num": humanize(num_folders), "word": word}
-            tiles.append(self._room_tile(room_name, users_text(room_name), detail))
-            shown.add(room_name)
-
-        if tiles:
-            content.append(self._tiles(_("Like what you share"), tiles))
-
-        tiles = [self._room_tile(room_name, users_text(room_name))
-                 for _users, room_name, _is_private in public_rooms if room_name not in shown][:MAX_BUSY_TILES]
-
-        if tiles:
-            content.append(self._tiles(_("Busiest right now"), tiles))
-
-    @staticmethod
-    def on_suggestion_clicked(_button, room_name):
-        core.chatrooms.show_room(room_name)
+    def _refill_idle(self):
+        self._refill_id = None
+        self._fill_directory()
+        return False
 
     def update_directory(self):
 
@@ -1404,12 +1473,7 @@ class ChatSidebar:
         return False
 
     def _update_rooms_directory_visible(self):
-
-        if self.suggestions is not None and getattr(self, "rooms_header_count", None) is not None:
-            num_rooms = len(self.server_rooms)
-            self.rooms_header_count.set_text(
-                "· " + ngettext("%(num)s room open now", "%(num)s rooms open now", num_rooms) % {
-                    "num": humanize(num_rooms)} if num_rooms else "")
+        """D-777: the number of rooms is on the chip «All rooms»."""
 
     def _refresh_idle(self):
         self.refresh()

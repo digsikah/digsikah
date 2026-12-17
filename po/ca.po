@@ -19806,3 +19806,70 @@ msgstr "D'artistes que també tens"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "By artists new to you"
 msgstr "D'artistes nous per a tu"
+#: pynicotine/gtkgui/sdchat.py
+msgid "All rooms"
+msgstr "Totes"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Been there"
+msgstr "On has estat"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Rooms you pinned, are in or have been in"
+msgstr "Sales que has fixat, on ets o on has estat"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Similar"
+msgstr "Semblants"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Pick a room from the list."
+msgstr "Tria una sala de la llista."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "The last thing you saw there: %(user)s: %(message)s"
+msgstr "L'últim que hi vas veure: %(user)s: %(message)s"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Private room: only its members can join."
+msgstr "Sala privada: només hi poden entrar els membres."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You're in this room"
+msgstr "Ja hi ets"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Its conversation is under “Rooms you're in”, on the left."
+msgstr "La conversa és a «Sales on ets», a l'esquerra."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Join to see what's being said"
+msgstr "Entra per veure què s'hi diu"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Soulseek doesn't say who's in a room or what was said until you join it. Double-click a room to join it straight away."
+msgstr "Soulseek no diu qui hi ha en una sala ni què s'hi ha dit fins que hi entres. Fes doble clic en una sala per entrar-hi directament."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "There's no room with that name."
+msgstr "No hi ha cap sala amb aquest nom."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Press Enter to create “%s”."
+msgstr "Prem Retorn per crear «%s»."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "You haven't been in any room yet."
+msgstr "Encara no has estat a cap sala."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "The rooms you join show up here, with the day you were there."
+msgstr "Les sales on entris sortiran aquí, amb el dia que hi vas ser."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "No room looks like what you share."
+msgstr "Cap sala s'assembla al que comparteixes."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "We look for rooms whose name is in the folders you share."
+msgstr "Busquem sales amb un nom que surti a les carpetes que comparteixes."
