@@ -81,6 +81,8 @@ class FollowingPage(RecordRows):
                    ("news", _("With news"), _("They added folders in the last 30 days")),
                    ("suggested", _("Suggested"), _("Users you downloaded music from and don't follow yet"))],
             on_chip=self.on_chip)
+        # Repàs b3942a4 (D-751): ← goes before the title, as in Shared folders and in the title bar, not at the end
+        self.list_card.header.reorder_child_after(back_button, None)
         self.chips_row = next(iter(self.list_card.chips.values())).get_parent()
         self.list_card.list.connect("row-selected", self.on_row_selected)
         # A click picks someone; double click or Enter opens them at full width, as a room is entered (D-777)
@@ -332,7 +334,7 @@ class FollowingPage(RecordRows):
         chip = self.list_card.current_chip
 
         if query and (has_following or self.mode == "banned"):
-            state.show_empty(_("Nobody matches “%s”.") % self.users.get_query(),
+            state.show_empty(_("Nobody matches “%s”") % self.users.get_query(),
                              _("Press Enter to open their profile."), icon_name="sd-search-symbolic")
 
         elif self.mode == "banned":

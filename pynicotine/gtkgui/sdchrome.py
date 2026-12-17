@@ -358,8 +358,10 @@ class SouldiggerChrome:
             brand.append(widget)
 
         # ← back from Settings, as Windows 11 apps do when Settings is inside the window
+        # D-779: there from the start, greyed out until there's somewhere to go back to (it only showed after
+        # the first jump, so the logo and the name moved then)
         self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER,
-                                      tooltip_text=_("Back"), visible=False)
+                                      tooltip_text=_("Back"), visible=True, sensitive=False)
         add_css_class(self.back_button, "sd-titlebar-back")
         self.back_button.connect("clicked", lambda *_args: self.go_back())
         self.header_bar.pack_start(self.back_button)
@@ -1930,8 +1932,10 @@ class SouldiggerChrome:
         minimum = core.leechrules.get_minimum() if core.leechrules is not None else 0
 
         # D-553 (7): the short line, and the detail in the tooltip, one fact per line
-        files_text = _("%s files") % humanize(num_files)
-        tooltip_lines = [_("You share %(num)s files") % {"num": humanize(num_files)}]
+        # Repàs b3942a4: «1 file», not «1 files»
+        files_text = ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
+        tooltip_lines = [ngettext("You share %(num)s file", "You share %(num)s files", num_files) % {
+            "num": humanize(num_files)}]
 
         if num_locked:
             tooltip_lines.append(_("%s locked: only users with access can download them") % humanize(num_locked))

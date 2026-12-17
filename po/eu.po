@@ -9896,8 +9896,8 @@ msgstr "Harremana"
 
 #: pynicotine/gtkgui/sdusers.py:737
 #, python-format
-msgid "Nobody matches “%s”."
-msgstr "Inor ez dator bat «%s» bilaketarekin."
+msgid "Nobody matches “%s”"
+msgstr "Inor ez dator bat «%s» bilaketarekin"
 
 #: pynicotine/gtkgui/sdusers.py:743
 msgid ""
@@ -18289,8 +18289,8 @@ msgid "Soulseek doesn't say who's in a room or what was said until you join it. 
 msgstr "Soulseek-ek ez du esaten nor dagoen gela batean edo zer esan den sartu arte. Egin klik bikoitza gela batean zuzenean sartzeko."
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "There's no room with that name."
-msgstr "Ez dago izen hori duen gelarik."
+msgid "There's no room with that name"
+msgstr "Ez dago izen hori duen gelarik"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Press Enter to create “%s”."
@@ -18402,3 +18402,25 @@ msgstr "Bertan ikusi zenuena"
 #: pynicotine/gtkgui/sdchat.py
 msgid "The last messages you have saved. Join to see what's being said now."
 msgstr "Gordeta dituzun azken mezuak dira. Sartu orain zer esaten den ikusteko."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "You share %(num)s file"
+msgid_plural "You share %(num)s files"
+msgstr[0] "Fitxategi %(num)s partekatzen duzu"
+msgstr[1] "%(num)s fitxategi partekatzen dituzu"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Search the folders"
+msgstr "Bilatu karpetetan"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Can't download from you"
+msgstr "Ezin dizu ezer deskargatu"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Their messages are hidden"
+msgstr "Bere mezuak ezkutatuta daude"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Can't download from you, and their messages are hidden"
+msgstr "Ezin dizu ezer deskargatu eta bere mezuak ezkutatuta daude"

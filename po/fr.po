@@ -9961,8 +9961,8 @@ msgstr "Relation"
 
 #: pynicotine/gtkgui/sdusers.py:737
 #, python-format
-msgid "Nobody matches “%s”."
-msgstr "Personne ne correspond à « %s »."
+msgid "Nobody matches “%s”"
+msgstr "Personne ne correspond à « %s »"
 
 #: pynicotine/gtkgui/sdusers.py:743
 msgid ""
@@ -20817,8 +20817,8 @@ msgid "Soulseek doesn't say who's in a room or what was said until you join it. 
 msgstr "Soulseek n'indique ni qui est dans un salon ni ce qui s'y est dit avant que vous y entriez. Double-cliquez sur un salon pour y entrer directement."
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "There's no room with that name."
-msgstr "Aucun salon ne porte ce nom."
+msgid "There's no room with that name"
+msgstr "Aucun salon ne porte ce nom"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Press Enter to create “%s”."
@@ -20930,3 +20930,25 @@ msgstr "Ce que vous y avez vu"
 #: pynicotine/gtkgui/sdchat.py
 msgid "The last messages you have saved. Join to see what's being said now."
 msgstr "Ce sont les derniers messages que vous avez enregistrés. Entrez pour voir ce qui s'y dit maintenant."
+
+#: pynicotine/gtkgui/sdchrome.py
+msgid "You share %(num)s file"
+msgid_plural "You share %(num)s files"
+msgstr[0] "Vous partagez %(num)s fichier"
+msgstr[1] "Vous partagez %(num)s fichiers"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Search the folders"
+msgstr "Chercher dans les dossiers"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Can't download from you"
+msgstr "Ne peut rien vous télécharger"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Their messages are hidden"
+msgstr "Ses messages sont masqués"
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Can't download from you, and their messages are hidden"
+msgstr "Ne peut rien vous télécharger et ses messages sont masqués"

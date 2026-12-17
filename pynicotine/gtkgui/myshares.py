@@ -546,7 +546,9 @@ class MyShares:
                                            vexpand=True)
 
         # «Cerca a les teves comparticions  Ctrl+F»
-        self.folder_search_entry = Gtk.SearchEntry(placeholder_text=_("Search your shared folders"), hexpand=True)
+        # Repàs b3942a4: short enough for the 256 px column in every language (it was cut: «Cerca a les teves
+        # carpetes co…»); the tooltip keeps the whole sentence
+        self.folder_search_entry = Gtk.SearchEntry(placeholder_text=_("Search the folders"), hexpand=True)
         self.folder_search_entry.add_css_class("sd-panel-search")
         self.folder_search_entry.connect("search-changed", self.on_folder_search_changed)
         self.folder_search_entry.set_search_delay(250)  # D-564: the filter reads the disk; not at every key

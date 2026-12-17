@@ -130,7 +130,9 @@ def two_line_row(icon_name, title, line, tags=()):
         top.append(tag)
 
     texts.append(top)
-    line_label = Gtk.Label(label=line, xalign=0, ellipsize=3, visible=True, tooltip_text=line)
+    # Repàs b3942a4: no grey line yet (Following, before their numbers come): the name stays centred on the
+    # picture instead of over an empty line
+    line_label = Gtk.Label(label=line, xalign=0, ellipsize=3, visible=bool(line), tooltip_text=line or None)
     add_css_class(line_label, "sd-t2")
     texts.append(line_label)
     box.append(texts)

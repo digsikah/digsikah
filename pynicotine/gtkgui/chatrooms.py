@@ -1283,7 +1283,9 @@ class ChatRoom:
         users_parent.remove(self.users_container)
         # Coherència 17-12 (5): 360 px as every side pane (D-623, D-633), whatever the names or the room's card in it;
         # it grew to ~480 with its natural width
-        self.users_container.set_size_request(360, -1)
+        # Repàs b3942a4: the request counts the card's CSS margins (12 px before it, 12 px to the window's edge, as
+        # the side cards of a conversation), so the card was 336 px on screen
+        self.users_container.set_size_request(360 + 24, -1)
         self.sd_users_holder = side_column(self.users_container, ROOM_CONVERSATION_MIN_WIDTH, fixed_width=True,
                                            scroll_when_short=True)
         users_parent.insert_child_after(self.sd_users_holder, users_before)

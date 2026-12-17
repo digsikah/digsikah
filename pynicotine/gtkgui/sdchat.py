@@ -1387,7 +1387,7 @@ class ChatSidebar:
             state.show_error(_("The server didn't send the list of rooms."),
                              retry_callback=lambda: self.request_room_list(force=True))
         elif not num_visible and filter_text:
-            state.show_empty(_("There's no room with that name."),
+            state.show_empty(_("There's no room with that name"),
                              _("Press Enter to create “%s”.") % self.search_entry.get_text().strip(),
                              icon_name="sd-chat-symbolic")
         elif not num_visible and chip == "visited":

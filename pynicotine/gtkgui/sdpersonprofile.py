@@ -20,6 +20,7 @@ from gi.repository import Pango
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
+from pynicotine.gtkgui.widgets.sdclamp import FlexColumn
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdprofile import _artist_and_album_from_path
 from pynicotine.gtkgui.sdprofile import _bar
@@ -387,7 +388,8 @@ class PersonProfileView:
         # D-753: when the card on the left is taller, only the last box grows (its rows stay at the top), as D-713
         relationship.set_vexpand(True)
         right.append(relationship)
-        self.page_box.append(right)
+        # Repàs b3942a4: measured for its width alone, or it went off the edge beside Social's list at 1366 px
+        self.page_box.append(FlexColumn(right))
 
     # Left: who they are #
 

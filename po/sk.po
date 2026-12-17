@@ -8404,7 +8404,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdusers.py:433
 #, python-format
-msgid "Nobody matches “%s”."
+msgid "Nobody matches “%s”"
 msgstr ""
 
 #: pynicotine/gtkgui/sdusers.py:486

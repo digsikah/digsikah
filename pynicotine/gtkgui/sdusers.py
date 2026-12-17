@@ -648,12 +648,14 @@ class UsersView:
             if ban is None:
                 return "", ""
 
+            # Repàs b3942a4: a whole sentence, now that the line has no column title over it («Downloads» alone
+            # under a name didn't say it was what the ban covers)
             if ban["block_downloads"] and ban["hide_messages"]:
-                text = _("Downloads and messages")
+                text = _("Can't download from you, and their messages are hidden")
             elif ban["hide_messages"]:
-                text = _("Messages")
+                text = _("Their messages are hidden")
             else:
-                text = _("Downloads")
+                text = _("Can't download from you")
 
             if ban["expires_at"]:
                 text = _("%(what)s · until %(date)s") % {
