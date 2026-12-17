@@ -20823,3 +20823,19 @@ msgstr "%s h"
 #: pynicotine/gtkgui/transfers.py
 msgid "%(hours)s h %(minutes)s min"
 msgstr "%(hours)s h %(minutes)s min"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "The search history is turned off"
+msgstr "La cronologia delle ricerche è disattivata"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "You can turn it on in Settings › Search."
+msgstr "Puoi attivarla in Impostazioni › Ricerca."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "You haven't searched for anything yet"
+msgstr "Non hai ancora cercato nulla"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Type an artist, a record or a song above. Your searches will show up here, so you can repeat them with one click."
+msgstr "Scrivi in alto un artista, un disco o una canzone. Le tue ricerche appariranno qui, per ripeterle con un clic."

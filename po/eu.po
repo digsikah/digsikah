@@ -18440,3 +18440,19 @@ msgstr "%s h"
 #: pynicotine/gtkgui/transfers.py
 msgid "%(hours)s h %(minutes)s min"
 msgstr "%(hours)s h %(minutes)s min"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "The search history is turned off"
+msgstr "Bilaketen historia desaktibatuta dago"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "You can turn it on in Settings › Search."
+msgstr "Ezarpenak › Bilaketa atalean aktiba dezakezu."
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "You haven't searched for anything yet"
+msgstr "Oraindik ez duzu ezer bilatu"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Type an artist, a record or a song above. Your searches will show up here, so you can repeat them with one click."
+msgstr "Idatzi goian artista bat, disko bat edo abesti bat. Zure bilaketak hemen agertuko dira, klik batekin errepikatzeko."

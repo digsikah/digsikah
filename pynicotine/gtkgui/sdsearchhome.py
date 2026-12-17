@@ -79,7 +79,24 @@ class SearchHome:
         # which Víctor wanted around the start page too (12-12)
         self.content = content
         self.clamp = Clamp(content, CONTENT_WIDTH, start=True, maximum_callback=self._get_column_width)
-        scrolled.set_child(self.clamp)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        page.append(self.clamp)
+
+        # D-798 (Víctor, 17-12: «A · Pantalla buida»): before your first search, the empty screen of the rest of
+        # the program (icon, title, a sentence, as Downloads), in the middle of the box, with the tip under it.
+        # It was a big empty box with a small sentence and the tip in its top left corner
+        from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
+        self.empty_state = StateView(icon_name="sd-search-symbolic")
+        empty_tip = _label(css_classes=("sd-t2",), wrap=True)
+        empty_tip.set_justify(Gtk.Justification.CENTER)
+        empty_tip.set_xalign(0.5)
+        empty_tip.set_max_width_chars(60)
+        empty_tip.set_margin_top(16)
+        add_css_class(empty_tip, "sd-search-home-empty-tip")
+        self.empty_tip = empty_tip
+        self.empty_state.widget.append(empty_tip)
+        page.append(self.empty_state.widget)
+        scrolled.set_child(page)
         self._column_width = None
 
         # D-736: the field stays in the first row of the section (no hero search any more, D-548), so the start
@@ -147,6 +164,9 @@ class SearchHome:
             _("How to search: \"exact phrase\" for words together, -word to leave a word out, *ord for part of a "
               "word. More in Help (F1)"), css_classes=("sd-t2",), wrap=True, hexpand=True))
         content.append(tips)
+        self.tips = tips
+        self.empty_tip.set_text(_("How to search: \"exact phrase\" for words together, -word to leave a word out, "
+                                  "*ord for part of a word. More in Help (F1)"))
 
         scrolled.connect("map", self.refresh)
 
@@ -258,12 +278,19 @@ class SearchHome:
         self.clear_button.set_visible(bool(history))
 
         if not history_enabled:
-            self.recent_empty.set_text(_("The search history is turned off. You can turn it on in Settings › "
-                                         "Search."))
+            self.empty_state.show_empty(_("The search history is turned off"),
+                                        _("You can turn it on in Settings › Search."))
         else:
-            self.recent_empty.set_text(_("Your searches will show up here, so you can repeat them with one click."))
+            self.empty_state.show_empty(
+                _("You haven't searched for anything yet"),
+                _("Type an artist, a record or a song above. Your searches will show up here, so you can repeat "
+                  "them with one click."))
 
-        self.recent_empty.set_visible(not history)
+        # D-798: with no searches, the empty screen in the middle instead of the list and the tip at the top
+        self.recent_empty.set_visible(False)
+        self.recent_card.set_visible(bool(history))
+        self.tips.set_visible(bool(history))
+        self.empty_state.widget.set_visible(not history)
 
     def _refresh_wishes(self):
 
