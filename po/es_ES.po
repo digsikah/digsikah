@@ -18974,6 +18974,13 @@ msgstr "Quería: %s"
 msgid "and %s more"
 msgstr "y %s más"
 
+#: souldigger D-773
+#, python-format
+msgid "%(num)s time, the last %(when)s"
+msgid_plural "%(num)s times, the last %(when)s"
+msgstr[0] "%(num)s vez, la última %(when)s"
+msgstr[1] "%(num)s veces, la última %(when)s"
+
 #: souldigger D-561/D-643
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"

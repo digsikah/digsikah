@@ -15137,6 +15137,13 @@ msgstr ""
 msgid "and %s more"
 msgstr ""
 
+#: souldigger D-773
+#, python-format
+msgid "%(num)s time, the last %(when)s"
+msgid_plural "%(num)s times, the last %(when)s"
+msgstr[0] ""
+msgstr[1] ""
+
 #: souldigger D-561/D-643
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"

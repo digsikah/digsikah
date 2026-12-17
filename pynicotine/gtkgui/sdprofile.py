@@ -1972,14 +1972,16 @@ class OwnProfileView:
         box, content = self._dash_box("sd-fl-history-symbolic", _("Latest activity"), (link,))
         add_css_class(content, "sd-dash-content-list")
 
-        rows = list(database.get_transfers(limit=self.DASHBOARD_RECENT)) if database is not None else []
+        rows, repeats = group_repeated(
+            database.get_transfers(limit=self.DASHBOARD_RECENT * 10) if database is not None else [],
+            self.DASHBOARD_RECENT)
 
         if not rows:
             self._empty_box(content, "sd-fl-history-symbolic", _("No activity at all yet"),
                             _("Downloads and uploads will show up here as they happen."))
             return box
 
-        grid = history_grid(rows, self.users_view.window.application, show_username=True)
+        grid = history_grid(rows, self.users_view.window.application, show_username=True, repeats=repeats)
         grid.set_row_spacing(12)  # D-739: rows of 28 px, as in the final mockup (A10)
         grid.set_valign(Gtk.Align.START)
         content.append(grid)
@@ -3038,7 +3040,49 @@ class OwnProfileView:
         return box
 
 
-def history_grid(rows, application=None, show_username=True, two_lines=False):
+def group_repeated(rows, count):
+    """D-773: in the summaries, the same file refused to the same user again (another attempt) is one row,
+    the newest, with every time it happened. Up to count rows; History keeps them all, one by one."""
+
+    grouped = []
+    times_by_key = {}
+
+    for row in rows:
+        if row["result"] in DONE_RESULTS:
+            if len(grouped) < count:
+                grouped.append((row, [row["finished_at"]]))
+            continue
+
+        key = (row["direction"], row["username"], row["virtual_path"], row["result"],
+               row["reason"] if "reason" in row.keys() else None)
+
+        if key in times_by_key:
+            times_by_key[key].append(row["finished_at"])
+            continue
+
+        if len(grouped) >= count:
+            continue
+
+        times = [row["finished_at"]]
+        times_by_key[key] = times
+        grouped.append((row, times))
+
+    return [row for row, _times in grouped], [times for _row, times in grouped]
+
+
+def _when_label(times, **kwargs):
+    """When it happened; for a repeated refusal «2 times, the last yesterday 23:22», every time on hover."""
+
+    if len(times) <= 1:
+        return _label(format_when(times[0]), **kwargs)
+
+    label = _label(ngettext("%(num)s time, the last %(when)s", "%(num)s times, the last %(when)s", len(times)) % {
+        "num": humanize(len(times)), "when": format_when(times[0])}, **kwargs)
+    label.set_tooltip_text("\n".join(format_when(timestamp) for timestamp in times))
+    return label
+
+
+def history_grid(rows, application=None, show_username=True, two_lines=False, repeats=None):
     """Rows of the history in a summary (D-509, D-510): ↑ or ↓, the file, who, its size (or why it
     failed) and when, as the columns of History. A grid: the columns line up, and in a narrow window the file
     and the name give way first. two_lines (D-531, someone's profile, also in the narrow card beside a chat):
@@ -3048,8 +3092,10 @@ def history_grid(rows, application=None, show_username=True, two_lines=False):
     add_css_class(grid, "sd-dashboard-history")
 
     for row_num, row in enumerate(rows):
+        times = repeats[row_num] if repeats else [row["finished_at"]]
+
         if two_lines:
-            _attach_two_line_row(grid, row_num, row)
+            _attach_two_line_row(grid, row_num, row, times)
             continue
 
         column = 0
@@ -3089,13 +3135,13 @@ def history_grid(rows, application=None, show_username=True, two_lines=False):
         grid.attach(result_label, column, row_num, 1, 1)
         column += 1
 
-        when_label = _label(format_when(row["finished_at"]), xalign=1, css_classes=("sd-t2",), ellipsize=False)
+        when_label = _when_label(times, xalign=1, css_classes=("sd-t2",), ellipsize=False)
         grid.attach(when_label, column, row_num, 1, 1)
 
     return grid
 
 
-def _attach_two_line_row(grid, row_num, row):
+def _attach_two_line_row(grid, row_num, row, times):
 
     is_up = (row["direction"] == "up")
     icon = Gtk.Image(icon_name="sd-arrow-upload-symbolic" if is_up else "sd-arrow-download-symbolic",
@@ -3120,7 +3166,8 @@ def _attach_two_line_row(grid, row_num, row):
         result_label.set_tooltip_text(text)
 
     details.append(result_label)
-    details.append(_label(" · " + format_when(row["finished_at"]), css_classes=("sd-t2",), ellipsize=False))
+    details.append(_label(" · ", css_classes=("sd-t2",), ellipsize=False))
+    details.append(_when_label(times, css_classes=("sd-t2",), ellipsize=False))
     texts.append(details)
     grid.attach(texts, 1, row_num, 1, 1)
 

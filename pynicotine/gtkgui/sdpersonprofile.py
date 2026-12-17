@@ -35,6 +35,7 @@ from pynicotine.gtkgui.sdprofile import section_header
 from pynicotine.gtkgui.sdprofile import sections_grid
 from pynicotine.gtkgui.sdprofile import long_text
 from pynicotine.gtkgui.sdprofile import get_own_top_artists
+from pynicotine.gtkgui.sdprofile import group_repeated
 from pynicotine.gtkgui.sdprofile import history_grid
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
@@ -843,7 +844,8 @@ class PersonProfileView:
             content.append(_label(_("You haven't exchanged any files yet."), css_classes=("sd-t2",), wrap=True))
             return box
 
-        content.append(history_grid(rows[:2], show_username=False, two_lines=True))
+        recent, repeats = group_repeated(rows, 2)
+        content.append(history_grid(recent, show_username=False, two_lines=True, repeats=repeats))
         return box
 
     def _build_beside_artists(self, username):

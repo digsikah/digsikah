@@ -20040,6 +20040,13 @@ msgstr "Wollte: %s"
 msgid "and %s more"
 msgstr "und %s weitere"
 
+#: souldigger D-773
+#, python-format
+msgid "%(num)s time, the last %(when)s"
+msgid_plural "%(num)s times, the last %(when)s"
+msgstr[0] "%(num)s-mal, zuletzt %(when)s"
+msgstr[1] "%(num)s-mal, zuletzt %(when)s"
+
 #: souldigger D-561/D-643
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"
