@@ -1245,11 +1245,6 @@ class SouldiggerSettings:
         group_cards = []
 
         for row in rows:
-            if row is ADVANCED or row.kind == "group":
-                # D-683: the controls of a group end on the same column, with or without a ˅ or ›
-                self._align_trailing(group_cards)
-                group_cards = []
-
             if row is ADVANCED:
                 advanced_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=24)
                 separator = Gtk.Separator(margin_bottom=12)
@@ -1320,6 +1315,8 @@ class SouldiggerSettings:
             # Each option in its own card, the advanced ones too, as in Windows 11 Settings (D-338)
             card = None
 
+        # D-683, D-797 (Víctor, 17-12: «Per pàgina sencera»): every switch and button of a page ends on the same
+        # column, with or without a ˅ or › (it was by group, so two groups of Privacy jumped 36 px)
         self._align_trailing(group_cards)
 
         if section_id not in {"about", "privacy"}:

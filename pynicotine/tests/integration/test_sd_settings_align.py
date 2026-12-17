@@ -51,3 +51,12 @@ class SettingsAlignTest(TestCase):
             for number, group in enumerate(groups, start=1):
                 with self.subTest(section=section_id, group=number):
                     self.assertEqual(len(set(group)), 1, msg=f"the controls end at {group}")
+
+    def test_controls_of_a_page_end_on_one_column(self):
+        """D-797 (Víctor, 17-12: «Per pàgina sencera»): the groups of one page end on the same column too, so
+        nothing jumps 36 px from one group to the next."""
+
+        for section_id, groups in self.results.items():
+            with self.subTest(section=section_id):
+                ends = {end for group in groups for end in group}
+                self.assertLessEqual(len(ends), 1, msg=f"the controls of the page end at {sorted(ends)}")
