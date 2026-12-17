@@ -6311,7 +6311,7 @@ msgstr "Une discussion publique sur un thème."
 
 #: pynicotine/gtkgui/sdhelp.py:386
 msgid "Lossless"
-msgstr "sans perte"
+msgstr "Sans perte"
 
 #: pynicotine/gtkgui/sdhelp.py:386
 msgid "A format that keeps the sound exactly the same as the original."

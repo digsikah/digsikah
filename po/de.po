@@ -6282,7 +6282,7 @@ msgstr "Ein öffentlicher Chat zu einem Thema."
 
 #: pynicotine/gtkgui/sdhelp.py:386
 msgid "Lossless"
-msgstr "verlustfrei"
+msgstr "Verlustfrei"
 
 #: pynicotine/gtkgui/sdhelp.py:386
 msgid "A format that keeps the sound exactly the same as the original."

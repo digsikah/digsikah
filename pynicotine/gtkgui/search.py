@@ -55,6 +55,7 @@ from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine import sdsources
 from pynicotine.sdowned import BETTER
 from pynicotine.sdowned import OWNED
+from pynicotine.sdowned import is_lossless
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
 from pynicotine.logfacility import log
@@ -1079,11 +1080,12 @@ class Search:  # pylint: disable=too-many-public-methods
         "filtertype": (None, ""),
         "filterlength": (None, ""),
         "filterpublic": (False, False),
+        "sd_lossless": (False, False),
         "sd_hires": (False, False),
         "sd_hide_owned": (False, False),
         "sd_music_only": (False, False),
     }
-    SOULDIGGER_FILTERS = ("sd_hires", "sd_hide_owned", "sd_music_only")
+    SOULDIGGER_FILTERS = ("sd_lossless", "sd_hires", "sd_hide_owned", "sd_music_only")
 
     def __init__(self, searches, text, token, mode, mode_label, room_name, users, show_page):
 
@@ -1315,7 +1317,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_quick_chips = []
         self.sd_updating_chips = False
         # D-766: «Only music» starts on (Settings › Search, or a click on the chip, turns it off)
-        self.sd_extra_filters = {"sd_hires": False, "sd_hide_owned": False,
+        self.sd_extra_filters = {"sd_lossless": False, "sd_hires": False, "sd_hide_owned": False,
                                  "sd_music_only": bool(config.sections["searches"]["sd_music_only"])}
         self.sd_held_rows = []
         # D-593: the same album from several users in one row
@@ -1520,11 +1522,12 @@ class Search:  # pylint: disable=too-many-public-methods
             # D-766 (Víctor, card 16-12): first, and on by default: covers, scans and videos only show
             # if you turn it off. Downloading a whole folder still brings its covers
             ("music_only", _("Only music")),
-            ("flac", _("FLAC")),
+            # D-813 (Víctor, 17-12): every lossless format, not only FLAC (WAV, AIFF, ALAC…)
+            ("flac", _("Lossless")),
             ("mp3_320", _("MP3 320")),
             ("free_slot", _("Free slot")),
             ("hide_owned", _("Hide what I have")),
-            ("flac_24", _("FLAC 24-bit"))
+            ("flac_24", _("24-bit"))
         ):
             chip = Gtk.ToggleButton(label=label)
             add_css_class(chip, "sd-chip")
@@ -1573,20 +1576,18 @@ class Search:  # pylint: disable=too-many-public-methods
             self.sd_extra_filters["sd_music_only"] = active
 
         else:
-            # FLAC, MP3 320 and FLAC 24 bits go one at a time
+            # Lossless, MP3 320 and 24 bits go one at a time
             for other_id in ("flac", "mp3_320", "flac_24"):
                 if other_id != chip_id and active:
                     self.sd_chips[other_id].set_active(False)
 
             file_type = bitrate = ""
 
-            if active and chip_id in {"flac", "flac_24"}:
-                file_type = "flac"
-
-            elif active:
+            if active and chip_id == "mp3_320":
                 file_type = "mp3"
                 bitrate = ">=320"
 
+            self.sd_extra_filters["sd_lossless"] = active and chip_id in {"flac", "flac_24"}
             self.sd_extra_filters["sd_hires"] = active and chip_id == "flac_24"
             self.filter_file_type_combobox.set_text(file_type)
             self.filter_bitrate_combobox.set_text(bitrate)
@@ -1603,9 +1604,10 @@ class Search:  # pylint: disable=too-many-public-methods
         file_type = self.filters.get("filtertype", (None, ""))[1]
         bitrate = self.filters.get("filterbr", (None, ""))[1]
         hires = self.sd_extra_filters["sd_hires"]
+        lossless = self.sd_extra_filters["sd_lossless"]
         states = {
-            "flac": file_type == "flac" and not bitrate and not hires,
-            "flac_24": file_type == "flac" and hires,
+            "flac": lossless and not hires,
+            "flac_24": lossless and hires,
             "mp3_320": file_type == "mp3" and bitrate == ">=320",
             "free_slot": bool(self.filters.get("filterslot", (False, False))[1]),
             "hide_owned": self.sd_extra_filters["sd_hide_owned"],
@@ -1648,6 +1650,9 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if values.get("sd_hires"):
             parts.append(_("24-bit"))
+
+        elif values.get("sd_lossless"):
+            parts.append(_("Lossless"))
 
         if bitrate:
             parts.append(_("%s kbps") % bitrate)
@@ -3215,6 +3220,10 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def check_souldigger_filter(self, filter_id, file_data, size):
 
+        if filter_id == "sd_lossless":
+            bitrate = file_data.attributes.bitrate if file_data.attributes is not None else None
+            return is_lossless(file_data.path.rpartition("\\")[2], bitrate)
+
         if filter_id == "sd_hires":
             return file_data.attributes is not None and (file_data.attributes.bit_depth or 0) >= 24
 
@@ -4152,6 +4161,7 @@ class Search:  # pylint: disable=too-many-public-methods
             "filtertype": (filter_file_type, filter_file_type_str),
             "filterlength": (filter_length, filter_length_str),
             "filterpublic": (filter_public, filter_public),
+            "sd_lossless": (self.sd_extra_filters["sd_lossless"], self.sd_extra_filters["sd_lossless"]),
             "sd_hires": (self.sd_extra_filters["sd_hires"], self.sd_extra_filters["sd_hires"]),
             "sd_hide_owned": (self.sd_extra_filters["sd_hide_owned"], self.sd_extra_filters["sd_hide_owned"]),
             "sd_music_only": (self.sd_extra_filters["sd_music_only"], self.sd_extra_filters["sd_music_only"]),

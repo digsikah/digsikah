@@ -19,7 +19,7 @@ from pynicotine.transfers import TransferStatus
 OWNED = "owned"
 BETTER = "better"
 
-LOSSLESS_EXTENSIONS = {"flac", "wav", "aif", "aiff", "ape", "wv", "alac", "dsf", "dff"}
+LOSSLESS_EXTENSIONS = {"flac", "wav", "aif", "aiff", "aifc", "ape", "wv", "alac", "dsf", "dff"}
 TRACK_NUMBER_PATTERN = re.compile(r"^\s*(?:(?:cd|disc)?\s*\d{1,2}[\s.\-_]+)?\d{1,3}\s*[\s.\-_)]+\s*")
 NOT_WORD_PATTERN = re.compile(r"[\W_]+")
 MAX_LENGTH_DIFFERENCE = 2
@@ -33,12 +33,26 @@ def normalize_title(basename):
     return NOT_WORD_PATTERN.sub(" ", title.lower()).strip()
 
 
+# ALAC lives in .m4a, like AAC: only its bitrate tells them apart. AAC never goes past 512 kbps
+ALAC_MIN_BITRATE = 600
+
+
+def is_lossless(basename, bitrate=None):
+    """FLAC, WAV, AIFF, ALAC… (D-813). An .m4a only counts if its bitrate says it's ALAC."""
+
+    _name, dot, extension = basename.rpartition(".")
+    extension = extension.lower() if dot else ""
+
+    if extension in LOSSLESS_EXTENSIONS:
+        return True
+
+    return extension == "m4a" and (bitrate or 0) >= ALAC_MIN_BITRATE
+
+
 def get_quality_rank(basename, bitrate=None, bit_depth=None, sample_rate=None):
     """Bigger is better: lossless over lossy, then bits and kHz, or kbps."""
 
-    extension = basename.rpartition(".")[2].lower()
-
-    if extension in LOSSLESS_EXTENSIONS:
+    if is_lossless(basename, bitrate):
         return 100000 + (bit_depth or 16) * 1000 + (sample_rate or 44100) // 1000
 
     return bitrate or 0
