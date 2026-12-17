@@ -188,6 +188,7 @@ class PersonProfileView:
         self.user_info = {}  # username: (num_upload_slots, num_queued_uploads, slot_available)
         self.interests = {}  # username: their «I like» list on Soulseek, in their order (D-757)
         self._asked_at = {}  # username: when we asked for their profile (D-423)
+        self._asked_offline = set()  # D-774: asked while they were offline, to ask again when they connect
         self._answer_timer = None
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=12, margin_end=12,
@@ -268,6 +269,11 @@ class PersonProfileView:
                 core.users.request_ip_address(username)
 
             self._asked_at[username] = time.monotonic()
+            # D-774: asked while they're offline, nothing will come; asked again when they connect (refresh)
+            self._asked_offline.discard(username)
+
+            if self._is_known_offline(username):
+                self._asked_offline.add(username)
 
             # D-423: if no answer comes, say so instead of waiting for ever
             if self._answer_timer is not None:
@@ -289,6 +295,12 @@ class PersonProfileView:
 
         if isinstance(focus, Gtk.Text) and focus.is_ancestor(self.page_box):
             # Typing the note: a new status or their numbers wait, or what you wrote would be lost
+            return
+
+        if (username in self._asked_offline and username not in self.users_view.descriptions
+                and core.users.login_status != UserStatus.OFFLINE and not self._is_known_offline(username)):
+            # D-774: they've just connected, ask again for what didn't come while they were offline
+            self.show(username)
             return
 
         _clear(self.page_box)
@@ -561,7 +573,7 @@ class PersonProfileView:
 
         # Who: the square picture, and beside it the name, where and since when, and the buttons at its foot
         top = Gtk.Box(spacing=16, vexpand=False)  # the spacer in it fills only the photo's height
-        picture = self._build_picture(username)
+        picture = self._build_picture(username, size=72)  # D-771: 72, as the frame (it was 96, mesura dcefa81)
         frame = Gtk.Box(overflow=Gtk.Overflow.HIDDEN, valign=Gtk.Align.START, hexpand=False)
         frame.set_size_request(72, 72)
         add_css_class(frame, "sd-chat-profile-picture")
@@ -602,7 +614,11 @@ class PersonProfileView:
 
         # D-771: one card with the folders under the profile, so the profile is short: their numbers on one
         # line, what's between you two on another, your stars and note, and their artists as chips
-        page.append(self._build_beside_facts(username))
+        facts = self._build_beside_facts(username)
+
+        if facts is not None:
+            page.append(facts)
+
         page.append(self._build_beside_between_line(username, database))
         page.append(self._build_private_footer(username, person, database, quiet_line=True))
 
@@ -736,7 +752,13 @@ class PersonProfileView:
         else:
             line.set_column_spacing(16)
 
+        is_offline = self._is_known_offline(username)
+
         for title, (value, detail) in self._beside_number_tiles(username):
+            if is_offline and value == "—":
+                # D-774: offline, a number nobody sent isn't shown; four «—» in a sentence read as broken
+                continue
+
             fact = Gtk.Box(spacing=4)
             fact.append(_label(title, css_classes=("sd-t2",), ellipsize=False))
 
@@ -751,6 +773,9 @@ class PersonProfileView:
                 fact.append(_label(detail, css_classes=("sd-t2",), ellipsize=False))
 
             line.append(fact)
+
+        if line.get_first_child() is None:
+            return None
 
         return line
 
@@ -909,6 +934,9 @@ class PersonProfileView:
                 text = _("Their profile is empty.")
             elif core.users.login_status == UserStatus.OFFLINE:
                 text = _("Connect to see their profile.")
+            elif self._is_known_offline(username):
+                # D-774: offline, nothing is on its way: say so, without the ring (it said «Asking…» for ever)
+                text = _("They're offline. You'll see their profile when they connect.")
             elif asked_at is not None and time.monotonic() - asked_at > self.ANSWER_TIMEOUT:
                 # D-423: an error says what happened, the likely cause and what you can do
                 text = _("They didn't answer. They may have just gone offline.")
@@ -1086,8 +1114,18 @@ class PersonProfileView:
 
         return card
 
+    def _is_known_offline(self, username):
+        """D-774: the server has told us they're offline (and we're connected): nothing we ask will come."""
+
+        return (core.users.login_status != UserStatus.OFFLINE
+                and core.users.statuses.get(username, UserStatus.ONLINE) == UserStatus.OFFLINE)
+
     def _server_numbers_known(self, username):
         """The server has sent their files and speed (when you watch them, or from a room you're both in)."""
+
+        if self._is_known_offline(username):
+            # D-774: for someone offline the server sends 0 files and speed 0, which isn't an answer
+            return False
 
         if username in getattr(self.users_view, "stats_received", ()):
             return True
@@ -1098,7 +1136,8 @@ class PersonProfileView:
     def _is_waiting(self, username):
         """Their profile was asked for and hasn't come yet, and it isn't late (D-423)."""
 
-        if username in self.users_view.descriptions or core.users.login_status == UserStatus.OFFLINE:
+        if (username in self.users_view.descriptions or core.users.login_status == UserStatus.OFFLINE
+                or self._is_known_offline(username)):
             return False
 
         asked_at = self._asked_at.get(username)

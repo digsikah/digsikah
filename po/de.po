@@ -7009,6 +7009,10 @@ msgstr "Das Profil ist leer."
 msgid "Connect to see their profile."
 msgstr "Verbinde dich, um das Profil zu sehen."
 
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They're offline. You'll see their profile when they connect."
+msgstr "Offline. Du siehst das Profil, sobald die Person online ist."
+
 #: pynicotine/gtkgui/sdpersonprofile.py:403
 msgid "They didn't answer. They may have just gone offline."
 msgstr "Keine Antwort. Vielleicht ist die Person gerade offline gegangen."

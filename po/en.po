@@ -6611,6 +6611,10 @@ msgstr ""
 msgid "Connect to see their profile."
 msgstr ""
 
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They're offline. You'll see their profile when they connect."
+msgstr ""
+
 #: pynicotine/gtkgui/sdpersonprofile.py:286
 msgid "Asking for their profile…"
 msgstr ""

@@ -3041,6 +3041,7 @@ popover.sd-wishes-flyout list.sd-wish-ideas > row { margin-top: 2px; margin-bott
    tiles of your own profile, and the artists as chips (in colour the ones you have too) */
 box.sd-chat-profile-picture { border-radius: 9999px; }  /* D-729: round, as everywhere */
 box.sd-chat-profile-picture label.sd-profile-picture-empty { font-size: 28px; }
+box.sd-chat-profile-picture label.sd-profile-initial { font-size: var(--sd-fs-title); }  /* D-771: 72 px circle, 28 as the mockup */
 box.sd-dash-tile-static {
     padding: 12px 16px;
     border-radius: 4px;

@@ -6923,6 +6923,10 @@ msgstr "El seu perfil és buit."
 msgid "Connect to see their profile."
 msgstr "Connecta't per veure el seu perfil."
 
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They're offline. You'll see their profile when they connect."
+msgstr "Està desconnectat. Veuràs el seu perfil quan es connecti."
+
 #: pynicotine/gtkgui/sdpersonprofile.py:403
 msgid "They didn't answer. They may have just gone offline."
 msgstr "No ha respost. Potser s'acaba de desconnectar."

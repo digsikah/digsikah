@@ -6984,6 +6984,10 @@ msgstr "Haren profila hutsik dago."
 msgid "Connect to see their profile."
 msgstr "Konektatu haren profila ikusteko."
 
+#: pynicotine/gtkgui/sdpersonprofile.py
+msgid "They're offline. You'll see their profile when they connect."
+msgstr "Deskonektatuta dago. Konektatzen denean ikusiko duzu haren profila."
+
 #: pynicotine/gtkgui/sdpersonprofile.py:403
 msgid "They didn't answer. They may have just gone offline."
 msgstr "Ez du erantzun. Agian deskonektatu berri da."
