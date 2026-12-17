@@ -474,7 +474,12 @@ class SouldiggerWizard(Dialog):
 
     def on_add_share_selected(self, selected, _data):
 
-        for folder_path in selected:
+        from pynicotine.gtkgui.myshares import check_personal_documents  # pylint: disable=import-outside-toplevel
+        check_personal_documents(self.application, selected, lambda: self._add_shares(selected))
+
+    def _add_shares(self, folder_paths):
+
+        for folder_path in folder_paths:
             core.shares.add_share(folder_path)
 
         self.update_shares()

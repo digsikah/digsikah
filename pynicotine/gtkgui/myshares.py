@@ -47,6 +47,7 @@ from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
 from pynicotine.sddb import path_is_inside
 from pynicotine.shares import LOCK_LIMIT
+from pynicotine.shares import count_personal_documents
 from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import encode_path
@@ -206,6 +207,45 @@ def lock_limit_reached(application, real_paths, permission_level):
                  % {"percent": round(100 * locked_bytes / total_bytes) if total_bytes else 0})
     ).present()
     return True
+
+
+def check_personal_documents(application, folder_paths, callback):
+    """D-810: before sharing folders, warn if they have documents that may be personal (ID scans,
+    bills…), which some accounts look for by browsing everyone's shares. callback() runs once the
+    folders can be added; if you cancel, nothing is added."""
+
+    if not config.sections["souldigger"].get("share_documents", True):
+        callback()
+        return
+
+    num_documents = sum(count_personal_documents(folder_path) for folder_path in folder_paths)
+
+    if not num_documents:
+        callback()
+        return
+
+    def on_response(_dialog, response_id, _data):
+        if response_id == "ok":
+            config.sections["souldigger"]["share_documents"] = False
+
+        callback()
+
+    OptionDialog(
+        application=application,
+        title=_("This folder has documents"),
+        message=(ngettext("It has %(num)s document (PDF, Word, Excel…).",
+                          "It has %(num)s documents (PDF, Word, Excel…).", num_documents) % {"num": num_documents}
+                 + " "
+                 + _("If any are personal, like ID scans or bills, anyone on Soulseek could see them. You can "
+                     "change this later in Settings › Shared Folders.")),
+        buttons=[
+            ("cancel", _("_Cancel")),
+            ("ok", _("Don't share documents")),
+            ("share_all", _("Share them too"))
+        ],
+        callback=on_response
+    ).present()
+
 
 class MyShares:
 
@@ -1330,8 +1370,12 @@ class MyShares:
             callback=on_response
         ).present()
 
+    def _add_shared_folders(self, folder_paths):
+        check_personal_documents(self.window.application, folder_paths,
+                                 lambda: self._add_shared_folders_checked(folder_paths))
+
     @staticmethod
-    def _add_shared_folders(folder_paths):
+    def _add_shared_folders_checked(folder_paths):
 
         added = False
 

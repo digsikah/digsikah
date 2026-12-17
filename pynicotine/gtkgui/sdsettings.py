@@ -115,6 +115,7 @@ OPTION_ICONS = {
     'Font size': "sd-text-size-symbolic",
     'Tab order': "sd-drag-handle-symbolic",
     'Shared folders': "sd-fl-folder-people-symbolic",
+    'Share documents too': "sd-fl-document-person-symbolic",
     'Minimum files to download from you': "sd-fl-document-multiple-symbolic",
     'Grace period to get started': "sd-fl-hourglass-half-symbolic",
     'Automatically accept people in your groups': "sd-fl-people-symbolic",
@@ -706,6 +707,10 @@ class SouldiggerSettings:
             Row("button", _("Shared folders"),
                 _("You can add more and put locks on them in My Shares"), button=_("Go there"),
                 callback=self.on_show_my_shares, link="page"),
+            # D-810: some accounts browse everyone's shares looking for personal documents
+            Row("switch", _("Share documents too"),
+                _("PDF, Word, Excel… They could be personal, like ID scans or bills. Books aren't affected"),
+                "souldigger", "share_documents", apply=lambda *_args: core.shares.rescan_shares()),
             group(_("Rules")),
             Row("choice", _("Minimum files to download from you"),
                 _("Anyone who shares fewer can't download anything from you, and you have to meet it too to download "

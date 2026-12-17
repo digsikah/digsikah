@@ -403,6 +403,7 @@ class Config:
                 "lock_message": ("Hey! The files you tried to download are locked. I've received your access "
                                  "request and I'll tell you here if I unlock them for you. Cheers!"),
                 "unlock_message": "Hey! I've unlocked «%item%» for you. Try downloading it again. Cheers!",
+                "share_documents": True,  # D-810: False adds PERSONAL_DOCUMENTS to the share filters
                 "heavy_downloaders": True,
                 "heavy_downloaders_files": 50,
                 "heavy_downloaders_action": "slow",

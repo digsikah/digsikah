@@ -20075,3 +20075,34 @@ msgstr "Si algú et demana diners"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Don't pay. On Soulseek, access is asked for with a message, never bought. Those who sell access or a “DJ pool” are often scams."
 msgstr "No paguis. A Soulseek l'accés es demana amb un missatge, no es compra mai. Qui ven accés o un «DJ pool» sovint és una estafa."
+
+#: pynicotine/gtkgui
+msgid "This folder has documents"
+msgstr "Aquesta carpeta té documents"
+
+#: pynicotine/gtkgui
+msgid "If any are personal, like ID scans or bills, anyone on Soulseek could see them. You can change this later in Settings › Shared Folders."
+msgstr "Si n'hi ha de personals, com un DNI escanejat o factures, qualsevol persona de Soulseek els podria veure. Ho pots canviar després a Configuració › Carpetes compartides."
+
+#: pynicotine/gtkgui
+msgid "Share them too"
+msgstr "Comparteix-los també"
+
+#: pynicotine/gtkgui
+msgid "Don't share documents"
+msgstr "No comparteixis documents"
+
+#: pynicotine/gtkgui
+msgid "Share documents too"
+msgstr "Comparteix també documents"
+
+#: pynicotine/gtkgui
+msgid "PDF, Word, Excel… They could be personal, like ID scans or bills. Books aren't affected"
+msgstr "PDF, Word, Excel… Poden ser personals, com un DNI escanejat o factures. Els llibres no hi entren"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "It has %(num)s document (PDF, Word, Excel…)."
+msgid_plural "It has %(num)s documents (PDF, Word, Excel…)."
+msgstr[0] "Té %(num)s document (PDF, Word, Excel…)."
+msgstr[1] "Té %(num)s documents (PDF, Word, Excel…)."

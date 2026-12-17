@@ -18513,3 +18513,34 @@ msgstr "Norbaitek dirua eskatzen badizu"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Don't pay. On Soulseek, access is asked for with a message, never bought. Those who sell access or a “DJ pool” are often scams."
 msgstr "Ez ordaindu. Soulseeken sarbidea mezu batekin eskatzen da, ez da inoiz erosten. Sarbidea edo «DJ pool» bat saltzen dutenak maiz iruzurrak dira."
+
+#: pynicotine/gtkgui
+msgid "This folder has documents"
+msgstr "Karpeta honek dokumentuak ditu"
+
+#: pynicotine/gtkgui
+msgid "If any are personal, like ID scans or bills, anyone on Soulseek could see them. You can change this later in Settings › Shared Folders."
+msgstr "Pertsonalen bat badago, NAN eskaneatu bat edo fakturak adibidez, Soulseekeko edonork ikus litzake. Gero alda dezakezu Ezarpenak › Partekatutako karpetak atalean."
+
+#: pynicotine/gtkgui
+msgid "Share them too"
+msgstr "Partekatu horiek ere"
+
+#: pynicotine/gtkgui
+msgid "Don't share documents"
+msgstr "Ez partekatu dokumentuak"
+
+#: pynicotine/gtkgui
+msgid "Share documents too"
+msgstr "Partekatu dokumentuak ere"
+
+#: pynicotine/gtkgui
+msgid "PDF, Word, Excel… They could be personal, like ID scans or bills. Books aren't affected"
+msgstr "PDF, Word, Excel… Pertsonalak izan daitezke, NAN eskaneatu bat edo fakturak adibidez. Liburuei ez die eragiten"
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "It has %(num)s document (PDF, Word, Excel…)."
+msgid_plural "It has %(num)s documents (PDF, Word, Excel…)."
+msgstr[0] "%(num)s dokumentu ditu (PDF, Word, Excel…)."
+msgstr[1] "%(num)s dokumentu ditu (PDF, Word, Excel…)."

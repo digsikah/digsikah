@@ -97,6 +97,54 @@ class FileTypes:
     }
 
 
+# D-810: files that may be personal if someone shares a folder by mistake (ID scans, bills, work).
+# Books (epub, mobi) are left out: sharing them is normal on Soulseek.
+PERSONAL_DOCUMENTS = frozenset({
+    "csv", "doc", "docx", "odp", "ods", "odt", "oxps", "pdf", "ppt", "pptx", "rtf", "xls", "xlsx", "xps"
+})
+
+
+def count_personal_documents(folder_path, max_entries=20000):
+    """How many personal-looking documents a folder has, looking at no more than max_entries
+    entries so a huge folder doesn't freeze the window. Hidden files and folders are skipped,
+    as when scanning."""
+
+    num_documents = 0
+    num_entries = 0
+    folder_paths = [folder_path]
+
+    while folder_paths and num_entries < max_entries:
+        try:
+            with os.scandir(folder_paths.pop()) as entries:
+                for entry in entries:
+                    num_entries += 1
+
+                    if entry.name.startswith(".") or num_entries > max_entries:
+                        continue
+
+                    if entry.is_dir(follow_symlinks=False):
+                        folder_paths.append(entry.path)
+
+                    elif entry.name.rpartition(".")[2].lower() in PERSONAL_DOCUMENTS:
+                        num_documents += 1
+
+        except OSError:
+            continue
+
+    return num_documents
+
+
+def get_share_filters():
+    """The share filters of the settings, plus personal documents if you don't share them (D-810)."""
+
+    share_filters = list(config.sections["transfers"]["share_filters"])
+
+    if not config.sections["souldigger"].get("share_documents", True):
+        share_filters += [f"*.{extension}" for extension in sorted(PERSONAL_DOCUMENTS)]
+
+    return share_filters
+
+
 # Digsikah: locked files that live in a folder that also has unlocked files are
 # sent to strangers in a sibling folder with this suffix. Other clients
 # (e.g. Nicotine+) only show one copy of a folder path, and would otherwise hide
@@ -1750,7 +1798,7 @@ class Shares:
                 len(self.share_dbs.get(destination, {}))
                 for destination in ("public_streams", "buddy_streams", "trusted_streams")
             ),
-            share_filters=config.sections["transfers"]["share_filters"],
+            share_filters=get_share_filters(),
             path_levels=self.get_scan_levels(),
             casefold_paths=(sys.platform == "win32")
         )
