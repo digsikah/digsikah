@@ -43,6 +43,8 @@ FOLDER_NAME_MIN_WIDTH = 140  # how narrow it can get in a small window (D-776: 1
 # Album» name fits whole) and the format, the size and «Download» stay right after it, as the columns of File
 # Explorer; what's left of a wide card stays empty at the end
 FOLDER_ROW_MAX_WIDTH = 880
+# D-788: below this card width (px at 100 %) the format and the size go under the name, so the name keeps the row
+FOLDER_ROWS_TWO_LINES_BELOW = 720
 SEEDED_LIKES = 10
 # D-379: who downloads most from you, and who shares your artists (background searches, one at a time)
 TOP_DOWNLOADERS = 15
@@ -174,6 +176,20 @@ class RecordRows:
         add_css_class(row, "sd-discover-group-row")
         return row
 
+    def _watch_folder_width(self, scrolled):
+        """D-788: the folder rows change to two lines when the card is narrow (Discover and Following at 1366 px
+        gave the name 150 px), and back when it's wide again."""
+
+        from pynicotine.gtkgui.widgets.sdclamp import WidthWatcher  # pylint: disable=import-outside-toplevel
+        self._two_line_rows = False
+        return WidthWatcher(scrolled, FOLDER_ROWS_TWO_LINES_BELOW, self._on_folder_width)
+
+    def _on_folder_width(self, is_narrow):
+
+        if is_narrow != self._two_line_rows:
+            self._two_line_rows = is_narrow
+            self._fill_folders()
+
     def on_group_clicked(self, _button, order):
 
         if order in self._collapsed_groups:
@@ -213,9 +229,30 @@ class RecordRows:
                          valign=Gtk.Align.START, margin_top=2)
         row.append(icon)
 
+        # D-781: what you downloaded keeps only its quality text in the history; a new folder of someone whose
+        # list isn't here only has its number of files
+        if item.get("quality") is not None:
+            quality_text = item["quality"]
+        elif item["audio_files"]:
+            first_audio = item["audio_files"][0]
+            quality_text = format_quality(first_audio.path, first_audio.attributes)
+        else:
+            quality_text = ngettext("%s file", "%s files", item.get("num_files", 0)) % humanize(
+                item.get("num_files", 0))
+
+        total_size = sum(file_data.size for file_data in item["files"])
+        size_text = human_size(total_size) if total_size else ""
+        two_lines = getattr(self, "_two_line_rows", False)
+
+        if two_lines:
+            # D-788: in a narrow card the format and the size go under the name, in grey, and the name has the
+            # whole row (at 1366 px it had 150 px and every name was cut)
+            line = " · ".join(text for text in (line, quality_text, size_text) if text)
+
         # D-776, D-788: the name column takes the room that's left in the row (no wider than FOLDER_ROW_MAX_WIDTH),
-        # so the format, the size and the button stay next to the name. D-569: it's the same width in every row, so they stay lined up; a longer name is cut with
-        # «…» (all of it under the pointer). max_width_chars=1 keeps the labels' natural width small
+        # so the format, the size and the button stay next to the name. D-569: it's the same width in every row,
+        # so they stay lined up; a longer name is cut with «…» (all of it under the pointer). max_width_chars=1
+        # keeps the labels' natural width small
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False)
         album = self._get_record_name(item)
         title = Gtk.Label(label=album, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
@@ -234,8 +271,9 @@ class RecordRows:
                 texts.append(place)
 
         if line:
-            # D-781: when the folder came, or who added it and when
-            line_label = Gtk.Label(label=line, xalign=0, max_width_chars=1, ellipsize=Pango.EllipsizeMode.END)
+            # D-781: when the folder came, or who added it and when (D-788: the format and the size if narrow)
+            line_label = sdlayout.full_text_when_cut(Gtk.Label(label=line, xalign=0, max_width_chars=1,
+                                                               ellipsize=Pango.EllipsizeMode.END))
             add_css_class(line_label, "sd-t2")
             texts.append(line_label)
 
@@ -250,27 +288,21 @@ class RecordRows:
         name_column.set_hexpand(True)
         row.append(name_column)
 
-        # D-781: what you downloaded keeps only its quality text in the history; a new folder of someone whose
-        # list isn't here only has its number of files
-        if item.get("quality") is not None:
-            quality_text = item["quality"]
-        elif item["audio_files"]:
-            first_audio = item["audio_files"][0]
-            quality_text = format_quality(first_audio.path, first_audio.attributes)
-        else:
-            quality_text = ngettext("%s file", "%s files", item.get("num_files", 0)) % humanize(
-                item.get("num_files", 0))
+        if two_lines:
+            return self._add_download_button(row, username, item, can_download)
 
         quality = sdlayout.full_text_when_cut(Gtk.Label(
             label=quality_text, xalign=0,
             width_chars=22, max_width_chars=22, ellipsize=Pango.EllipsizeMode.END))
         row.append(quality)
 
-        total_size = sum(file_data.size for file_data in item["files"])
-        size = Gtk.Label(label=human_size(total_size) if total_size else "", xalign=1,
+        size = Gtk.Label(label=size_text, xalign=1,
                          width_chars=10, max_width_chars=10)
         add_css_class(size, "sd-t2")
         row.append(size)
+        return self._add_download_button(row, username, item, can_download)
+
+    def _add_download_button(self, row, username, item, can_download):
 
         if can_download is None:
             can_download = self.view != "common"
@@ -622,7 +654,7 @@ class DiscoverPage(RecordRows):
         self.folder_list.set_placeholder(self.folders_empty)
         scrolled = Gtk.ScrolledWindow(child=self.folder_list, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                       margin_top=8)
-        right.append(scrolled)
+        right.append(self._watch_folder_width(scrolled))
 
         self.view_buttons["only"][0].set_active(True)
         self._show_person(None)

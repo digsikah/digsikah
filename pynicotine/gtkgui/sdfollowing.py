@@ -151,7 +151,7 @@ class FollowingPage(RecordRows):
         self.folder_list.set_placeholder(self.folders_state.widget)
         self.folders_scrolled = Gtk.ScrolledWindow(child=self.folder_list, vexpand=True,
                                                    hscrollbar_policy=Gtk.PolicyType.NEVER, margin_top=8)
-        content.append(self.folders_scrolled)
+        content.append(self._watch_folder_width(self.folders_scrolled))
 
         self.view_buttons["news"][0].set_active(True)
         self.container.connect("map", self.on_map)

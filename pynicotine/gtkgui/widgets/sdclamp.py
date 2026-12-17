@@ -238,3 +238,70 @@ class ShrinkableWidth(Gtk.Widget):
         if self.child is not None:
             self.child.unparent()
             self.child = None
+
+
+class WidthWatcher(Gtk.Widget):
+    """Says when its child gets narrower or wider than `threshold` (px at 100 %), for a layout that changes with
+    the room it has and not with the window (the window can be wide and the card narrow, as Discover at 1366 px).
+    The callback runs after the allocation, never inside it (GTK warns about a resize during an allocation)."""
+
+    __gtype_name__ = "DigsikahWidthWatcher"
+
+    def __init__(self, child, threshold, callback):
+
+        super().__init__(hexpand=child.get_hexpand(), vexpand=child.get_vexpand())
+        self.child = child
+        self.threshold = threshold
+        self.callback = callback
+        self.is_narrow = None
+        self._idle_id = None
+        child.set_parent(self)
+        # Hiding the child (Following without anyone picked) hides the watcher too, with its box spacing
+        from gi.repository import GObject
+        child.bind_property("visible", self, "visible", GObject.BindingFlags.SYNC_CREATE)
+
+    def do_get_request_mode(self):
+        return self.child.get_request_mode()
+
+    def do_measure(self, orientation, for_size):
+        minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, for_size)
+        return minimum, natural, -1, -1
+
+    def do_size_allocate(self, width, height, baseline):
+
+        self.child.allocate(width, height, baseline, None)
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale
+        is_narrow = width < int(self.threshold * get_ui_scale())
+
+        if is_narrow != self.is_narrow and self._idle_id is None:
+            from gi.repository import GLib
+            self._idle_id = GLib.idle_add(self._on_idle)
+
+    def _on_idle(self):
+
+        self._idle_id = None
+        width = self.get_width()
+
+        if width <= 0:
+            return False
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale
+        is_narrow = width < int(self.threshold * get_ui_scale())
+
+        if is_narrow != self.is_narrow:
+            self.is_narrow = is_narrow
+            self.callback(is_narrow)
+
+        return False
+
+    def do_dispose(self):
+
+        if self._idle_id is not None:
+            from gi.repository import GLib
+            GLib.source_remove(self._idle_id)
+            self._idle_id = None
+
+        if self.child is not None:
+            self.child.unparent()
+            self.child = None
