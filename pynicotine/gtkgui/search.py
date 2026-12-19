@@ -2544,6 +2544,38 @@ class Search:  # pylint: disable=too-many-public-methods
                               toolbar.set_margin_bottom):
             margin_setter(0)
 
+        # D-830: the groups of Nicotine+'s buttons that Digsikah hides stayed in the bar with nothing shown, and
+        # each one added its 6 px of spacing: «Save as wish» was 24 px from the right edge and the chips 12 from
+        # the left. A group shows only while one of its buttons does
+        child = toolbar.get_first_child()
+
+        while child is not None:
+            if child.has_css_class("linked"):
+                self._follow_group_visibility(child)
+
+            child = child.get_next_sibling()
+
+    @staticmethod
+    def _follow_group_visibility(group):
+
+        def update(*_args):
+            button = group.get_first_child()
+            is_shown = False
+
+            while button is not None:
+                is_shown = is_shown or button.get_visible()
+                button = button.get_next_sibling()
+
+            group.set_visible(is_shown)
+
+        button = group.get_first_child()
+
+        while button is not None:
+            button.connect("notify::visible", update)
+            button = button.get_next_sibling()
+
+        update()
+
     def _create_state_view(self):
 
         self.sd_state = StateView("sd-search-symbolic")

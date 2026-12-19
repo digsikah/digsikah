@@ -15,6 +15,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
 SKELETON_ROWS = 8
+TWO_LINE_SKELETON_ROWS = 6
 # Widths of the bars of each row (the first bar takes the rest of the row), so the rows don't look all the same
 SKELETON_WIDTHS = ((0, 64, 48), (0, 80, 40), (0, 56, 48), (0, 72, 32))
 
@@ -53,13 +54,17 @@ def _create_skeleton():
 
 def _create_two_line_skeleton():
     """The grey rows of a list of two-line rows (Social's lists, sdlistdetail.two_line_row): a 32 px circle, the
-    name and the grey line under it, with the same height and margins as the real rows."""
+    name and the grey line under it, with the same height and margins as the real rows.
+
+    D-830: they weren't: the circle was 6 px to the left of the real pictures (16 px from the box, D-830) and each
+    row 10 px shorter (a real row takes 58 px: 2 + 8 + 38 + 8 + 2). Six, not eight, so «Getting the list of
+    rooms…» under them fits in the box at 1366×768 (it was cut at its foot)."""
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=False, hexpand=True, margin_bottom=16, margin_top=4)
     box.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
 
-    for row_index in range(SKELETON_ROWS):
-        row = Gtk.Box(spacing=10, margin_start=12, margin_end=12, margin_top=8, margin_bottom=8)
+    for row_index in range(TWO_LINE_SKELETON_ROWS):
+        row = Gtk.Box(spacing=10, margin_start=16, margin_end=16, margin_top=13, margin_bottom=13)
         add_css_class(row, f"sd-skeleton-d{row_index % 4}")
         circle = Gtk.Box(valign=Gtk.Align.CENTER)
         circle.set_size_request(32, 32)

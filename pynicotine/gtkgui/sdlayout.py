@@ -425,7 +425,7 @@ def _shown_reference(line):
 
 def card_header(card, title=None, margin=16):
     """Coherència 17-12 (D-625, D-751): the header of a box, one piece for all of them. A 48 px row at the top of the
-    card, «margin» px from its sides (16 in side panes and details, 12 over a list whose rows start at 12), with the
+    card, «margin» px from its sides (16: D-830, what's inside the rows of a list starts there too), with the
     title in sd-box-title and the subtle line under it on the line of the other boxes' headers (D-546). Returns
     (header, title label); append buttons to the header after the title."""
 

@@ -157,7 +157,8 @@ class RecordRows:
     def _create_group_row(self, order, title, count):
 
         is_open = order not in self._collapsed_groups
-        content = Gtk.Box(spacing=8)
+        # D-830: the ⌄ on the column of the folders' icons and the title on the column of their names
+        content = Gtk.Box(spacing=12)
         content.append(Gtk.Image(icon_name="pan-down-symbolic" if is_open else "pan-end-symbolic"))
         label = Gtk.Label(label=title, xalign=0)
         add_css_class(label, "sd-body-strong")
@@ -224,7 +225,9 @@ class RecordRows:
 
         from pynicotine.gtkgui.widgets.columnview import format_quality  # pylint: disable=import-outside-toplevel
 
-        row = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
+        # D-830: the icon on the line of the picture and the numbers above it, 16 px from the box (it was at 14, and
+        # the ⌄ of the group at 18)
+        row = Gtk.Box(spacing=12, margin_start=16, margin_end=16, margin_top=6, margin_bottom=6)
         icon = Gtk.Image(icon_name="sd-lock-symbolic" if item["locked"] else "sd-folder-symbolic",
                          valign=Gtk.Align.START, margin_top=2)
         row.append(icon)
@@ -420,8 +423,8 @@ class DiscoverPage(RecordRows):
 
         # D-622 (D-500): your tastes go inside the box of «People with similar tastes», at its top, so the box starts
         # at the same height as in every section. «+ Add» is the last chip: it opens a flyout with the field
-        self.tastes_area = rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=12,
-                                          margin_end=12, margin_top=0, margin_bottom=12)
+        self.tastes_area = rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=16,
+                                          margin_end=16, margin_top=0, margin_bottom=12)
 
         self.add_entry = Gtk.Entry(placeholder_text=_("Add an artist or a genre you like"), hexpand=True,
                                    primary_icon_name="sd-heart-symbolic", valign=Gtk.Align.CENTER)
@@ -566,7 +569,7 @@ class DiscoverPage(RecordRows):
         # beside it left no room for the button of your tastes)
         # Coherència 17-12 (2): the 48 px header of every box (D-625) with only the title and «Look again»; where your
         # tastes come from goes under its line, as the field under the rows of Shared folders
-        header, self.people_title = sdlayout.card_header(left, _("People with similar tastes"), margin=12)
+        header, self.people_title = sdlayout.card_header(left, _("People with similar tastes"))
         self.people_title.set_tooltip_text(
             _("You don't need to follow anyone: click someone to see what they have. When you pick "
               "someone, we ask for their list and compare it with yours, just like when you browse "
@@ -576,7 +579,7 @@ class DiscoverPage(RecordRows):
         header.append(self.refresh_button)
         add_css_class(self.tastes_button, "sd-tastes-source")
         self.tastes_button.set_halign(Gtk.Align.START)
-        tastes_source_row = Gtk.Box(margin_start=12, margin_end=12, margin_top=8, margin_bottom=8)
+        tastes_source_row = Gtk.Box(margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)  # D-830
         tastes_source_row.append(self.tastes_button)
         left.append(tastes_source_row)
         left.append(self.tastes_area)

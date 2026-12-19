@@ -712,8 +712,12 @@ class ChatSidebar:
 
         row = Gtk.ListBoxRow(visible=True)
         row.sd_username = username
+        # D-830: the picture and the name on the columns of the conversations under it (12 px into the pill, the
+        # name 20 px after the picture); they were 4 px to the right and 4 to the left
+        add_css_class(row, "sd-open-row")
         box = Gtk.Box(spacing=12, visible=True)
         avatar = PersonAvatar(username, status=core.users.statuses.get(username, UserStatus.OFFLINE))
+        avatar.widget.set_margin_end(8)
         box.append(avatar.widget)
         row.sd_dot = avatar.dot
         row.sd_texts = Gtk.Label(label=username, xalign=0, hexpand=True, ellipsize=3, visible=True)
@@ -1959,6 +1963,10 @@ class ChatSidebar:
         if kind == "room":
             is_private = getattr(page, "is_private", False)
             icon = Gtk.Image(icon_name="sd-myshares-symbolic" if is_private else "sd-chat-symbolic", visible=True)
+            # D-830: the icon and the name on the columns of Following · Discover · Rooms above (18 px icon, the
+            # text 12 px after it); the name started 6 px before theirs
+            add_css_class(icon, "sd-room-row-icon")
+            box.set_spacing(12)
             box.append(icon)
             if name == core.chatrooms.GLOBAL_ROOM_NAME:
                 # D-315: the feed of all public rooms says what it is
