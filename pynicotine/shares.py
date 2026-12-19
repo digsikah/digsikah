@@ -1383,8 +1383,12 @@ class Shares:
     @staticmethod
     def _is_upload_in_queue(username: str, virtual_path: str) -> bool:
         """Access that ends (or a single-use access that is spent) while a download is
-        queued or running doesn't stop it: what was started finishes (D-027)."""
-        return core.uploads is not None and (username + virtual_path) in core.uploads.transfers
+        queued or running doesn't stop it: what was started finishes (D-027).
+
+        Security review 19-12 (D-833): only a download that is waiting or running counts. A finished or
+        cancelled row stays in Uploads (autoclear is off by default), and it used to keep the access open
+        for ever: a single-use access could be used again and again, and removing access did nothing."""
+        return core.uploads is not None and core.uploads.is_upload_queued(username, virtual_path)
 
     def check_user_permission(self, username: str, ip_address: str | None = None):
         """Check if this user is banned or geoip-blocked. In Digsikah, following

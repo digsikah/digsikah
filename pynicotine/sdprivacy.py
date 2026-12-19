@@ -377,6 +377,35 @@ def get_data_items():
     return items
 
 
+def _is_own_folder(path):
+    """A folder Digsikah made, which can go whole: the data folder, or Documents/Digsikah (the default
+    folder of the backups), or something inside them."""
+
+    path = os.path.normcase(os.path.normpath(os.path.abspath(path)))
+    own_folders = [config.data_folder_path]
+
+    if core.souldigger is not None:
+        own_folders.append(os.path.dirname(_expand(core.souldigger.get_default_backup_folder())))
+
+    for own_folder in own_folders:
+        own_folder = os.path.normcase(os.path.normpath(os.path.abspath(own_folder)))
+
+        if path == own_folder or path.startswith(own_folder.rstrip(os.sep) + os.sep):
+            return True
+
+    return False
+
+
+def _is_own_file(name):
+    """The files Digsikah writes in a folder you chose for the backups or the logs."""
+
+    from pynicotine.sddb import BACKUP_FILE_PREFIX, BACKUP_FILE_SUFFIX  # pylint: disable=import-outside-toplevel
+
+    return (name.endswith(".log")
+            or (name.startswith(BACKUP_FILE_PREFIX)
+                and (name.endswith(BACKUP_FILE_SUFFIX) or name.endswith(BACKUP_FILE_SUFFIX + ".part"))))
+
+
 def delete_data(paths, delete_function=shutil.rmtree, register=atexit.register):
     """Deletes the folders when the program has closed, so that it doesn't write them again.
     A folder that holds music is emptied of everything else. Returns the folders that will be
@@ -398,6 +427,20 @@ def delete_data(paths, delete_function=shutil.rmtree, register=atexit.register):
         try:
             if os.path.isfile(path) or os.path.islink(path):
                 os.remove(path)
+
+            elif not _is_own_folder(path):
+                # Security review 19-12 (D-834): a folder you chose yourself for the backups or the logs (Settings
+                # suggests your OneDrive) holds other things too. Only Digsikah's own files go, never the folder:
+                # before, «Delete My Data» deleted the whole folder, with everything in it
+                for name in os.listdir(path):
+                    file_path = os.path.join(path, name)
+
+                    if _is_own_file(name) and os.path.isfile(file_path) and not os.path.islink(file_path):
+                        os.remove(file_path)
+
+                if not os.listdir(path):
+                    os.rmdir(path)
+
             else:
                 delete_function(path)
 
