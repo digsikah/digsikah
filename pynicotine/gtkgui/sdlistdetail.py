@@ -27,8 +27,9 @@ class ListCard:
         add_css_class(self.widget, "sd-template-list")
         self.widget.set_size_request(LIST_WIDTH, -1)
 
-        # Coherència 17-12 (D-779): the header of every box; 12 px from the sides over a list whose rows start at 12
-        self.header, self.title = card_header(self.widget, title, margin=12)
+        # Coherència 17-12 (D-779): the header of every box. D-830: 16 px from the sides, as the box of Social on its
+        # left and the details on its right; the chips and what's inside the rows start on the same line
+        self.header, self.title = card_header(self.widget, title)
         add_css_class(self.header, "sd-template-header")
 
         if trailing is not None:

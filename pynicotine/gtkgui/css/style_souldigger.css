@@ -1267,6 +1267,9 @@ menubutton.sd-icon-button > button:hover { background-color: var(--sd-hover); }
 .sd-toolbar-actions separator.sd-bar-sep { margin: 0 6px; }
 /* «Collapse all» isn't glued to the «Clear finished» button: 8 px, as between standard buttons (15-12) */
 .sd-toolbar-actions button.sd-fold-all { margin-right: 8px; }
+/* D-830: «Collapse all» is a square icon button of 32 px, as the others of its bar; it was 40 px wide in Transfers
+   and 48 in Search */
+button.sd-toolbar-button.sd-fold-all { min-width: 32px; min-height: 32px; padding: 0; }
 button.sd-search-button { min-height: 32px; padding: 0 16px; }
 
 /* Pestanyes de cerques en forma de xip, com B-Win11 (D-255) */
@@ -1302,6 +1305,10 @@ button.sd-row-download { background-color: var(--sd-row2); border: 1px solid var
 button.sd-row-download:hover { background-color: var(--sd-hover); }
 columnview > listview > row:not(:hover):not(:selected) button.sd-row-download { opacity: 0; }
 /* D-776: the record rows of Discover, the same as the record rows of Search */
+/* D-830: without GTK's 2 px at the sides, the icons of the folders and the ⌄ of their groups go 16 px from the box;
+   transparent, or without libadwaita (as in Windows) the list was a lighter box inside the card */
+list.sd-discover-folders { background-color: transparent; }
+list.sd-discover-folders > row { padding-left: 0; padding-right: 0; }
 list.sd-discover-folders > row:not(:hover):not(:focus-within) button.sd-row-download { opacity: 0; }
 button.sd-row-request { background-color: transparent; color: var(--sd-accent); box-shadow: inset 0 0 0 1px var(--sd-accent); }
 button.sd-row-request:hover { background-color: color-mix(in srgb, var(--sd-accent) 12%, transparent); }
@@ -1446,7 +1453,7 @@ notebook.sd-search-tabs > header > tabs > tab button image { color: var(--sd-t2)
 /* Cerca (W-Cerca, D-300): globus de l'abast, botó de desig amb vora i estrella */
 label.sd-shortcut-hint { color: var(--sd-t3); font-size: var(--sd-fs-small); }
 image.sd-scope-icon { color: var(--sd-t2); }
-button.sd-wish-button { min-height: 32px; padding: 0 12px; background-color: var(--sd-card); border: 1px solid var(--sd-l3); box-shadow: none; }
+button.sd-wish-button { min-height: 30px; padding: 0 12px;  /* D-830: 30 + its 1 px border = 32, as every button */ background-color: var(--sd-card); border: 1px solid var(--sd-l3); box-shadow: none; }
 button.sd-wish-button:hover { background-color: var(--sd-hover); }
 button.sd-wish-button.sd-on { color: var(--sd-accent); border-color: var(--sd-accent); }
 button.sd-search-add.sd-search-add-floating { min-height: 28px; min-width: 28px; padding: 0; }
@@ -2694,6 +2701,9 @@ list.sd-discover-people label.sd-person-name { font-size: var(--sd-fs-body); col
    GTK's blue without it, the only list of the program that looked like that */
 list.sd-discover-people { background-color: transparent; }
 list.sd-discover-people > row { margin: 2px 4px; border-radius: 4px; }
+/* D-830: GTK's 2 px at the sides of a row put what's inside 6 px off the title's line (4 of the pill + 12 inside it
+   = the 16 of the header, as the conversations on the left) */
+list.sd-discover-people > row { padding-left: 0; padding-right: 0; }
 list.sd-discover-people > row:hover { background-color: var(--sd-hover); }
 list.sd-discover-people > row:selected {
     background-color: color-mix(in srgb, var(--sd-t0) 6%, transparent);
@@ -3191,6 +3201,9 @@ list.sd-social-nav > row { min-height: 36px; padding: 0 12px 0 16px; }
    row is semibold (Settings M10). The number is a badge only where something waits for you */
 list.sd-social-nav > row image { -gtk-icon-size: 18px; color: var(--sd-t0); }
 list.sd-social-nav > row.sd-current > box > label { font-weight: 600; }
+/* D-830: one column for the icons and one for the names in the whole list of Social */
+list.sd-chat-list image.sd-room-row-icon { -gtk-icon-size: 18px; }
+list.sd-chat-list > row.sd-open-row { padding-left: 12px; }
 box.sd-social-list label { font-size: var(--sd-fs-list); }
 box.sd-social-section { margin: 16px 12px 4px 16px; min-height: 24px; }
 box.sd-social-section > label { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
@@ -3224,7 +3237,7 @@ box.sd-private-line entry.sd-note-entry {
    view chips 12 px under its line, rows of Discover with a round 32 px icon in the place of a picture, and the
    facts of the chosen item with the 16 px of every card (D-624) */
 box.sd-template-header button.sd-chat-new-room { margin: 0; }  /* centred in the 48 px, as the title */
-box.sd-template-chips { margin: 12px 12px 4px 12px; }  /* on the line of the title (card_header, margin 12) */
+box.sd-template-chips { margin: 12px 16px 4px 16px; }  /* on the line of the title (card_header, D-830) */
 list.sd-template-rows { margin-top: 4px; }
 list.sd-template-rows > row > box.sd-template-row { margin-left: 12px; margin-right: 12px; }
 image.sd-template-row-icon {

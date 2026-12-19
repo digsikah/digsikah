@@ -766,21 +766,17 @@ class PersonProfileView:
         return grid
 
     def _build_beside_facts(self, username):
-        """D-771: their four numbers as one line of text, «They share 18.240 files · Upload speed 4,9 MB/s…»:
-        the title grey, the number white, what it counts beside it grey (the same figures as the tiles)."""
+        """D-771: their four numbers as text, «They share 18.240 files  Upload speed 4,9 MB/s…»: the title grey,
+        the number white, what it counts beside it grey (the same figures as the tiles).
 
-        from pynicotine.gtkgui.sddiscover import _create_wrap_box  # pylint: disable=import-outside-toplevel
+        D-830: in two columns of the same width, as the specifications in Windows' Settings › System › About. As
+        one line that wrapped, each line broke somewhere else: the second fact started at three different places
+        and «In queue 0» was left alone on a line of its own."""
 
-        line = _create_wrap_box()
-        line.set_size_request(-1, -1)
+        line = Gtk.Grid(column_homogeneous=True, column_spacing=16, row_spacing=8)
         add_css_class(line, "sd-person-facts")
-
-        if hasattr(line, "set_child_spacing"):
-            line.set_child_spacing(16)
-        else:
-            line.set_column_spacing(16)
-
         is_offline = self._is_known_offline(username)
+        index = 0
 
         for title, (value, detail) in self._beside_number_tiles(username):
             if is_offline and value == "—":
@@ -798,14 +794,19 @@ class PersonProfileView:
                 fact.append(value)
 
             if detail:
-                fact.append(_label(detail, css_classes=("sd-t2",), ellipsize=False))
+                # Ellipsized, so a long translation is cut at the end instead of widening the column
+                fact.append(_label(detail, css_classes=("sd-t2",)))
 
-            line.append(fact)
+            line.attach(fact, index % 2, index // 2, 1, 1)
+            index += 1
 
         if line.get_first_child() is None:
             return None
 
-        return line
+        # The two columns don't widen the card (it would take width from the conversation beside it): in a narrow
+        # card the second column is cut at the end, as the grey rows (D-401)
+        from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
+        return shrinkable(line)
 
     def _build_beside_between_line(self, username, database):
         """D-771: «Between you two: they downloaded 8 · 215 MB  you downloaded 1 · 143 MB  History ›»."""
