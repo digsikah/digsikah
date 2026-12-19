@@ -91,16 +91,19 @@ RING_MS = 600
 class ActivityBell:
     """A bell with a dot when there's something new, and the list of the last 30 days."""
 
+    # The same icon as the kind's switch in Settings › Notifications, one Fluent family (D-751). Uploads
+    # denied are a person prohibited, not the ⊘ that marks a banned person in Social
     ICONS = {
-        "request": "changes-prevent-symbolic",
-        "locked_download": "changes-prevent-symbolic",
+        "request": "sd-fl-lock-shield-symbolic",
+        "locked_download": "sd-fl-lock-shield-symbolic",
         "access_granted": "sd-lock-open-symbolic",
-        "wish": "starred-symbolic",
-        "wish_done": "starred-symbolic",
-        "done": "folder-download-symbolic",
-        "check": "dialog-warning-symbolic",
-        "pm": "mail-unread-symbolic",
-        "leech": "action-unavailable-symbolic"
+        "wish": "sd-fl-star-emphasis-symbolic",
+        "wish_done": "sd-fl-star-emphasis-symbolic",
+        "done": "sd-fl-album-symbolic",
+        "check": "sd-fl-document-error-symbolic",
+        "pm": "sd-fl-mail-symbolic",
+        "version": "sd-fl-arrow-circle-up-symbolic",
+        "leech": "sd-fl-person-prohibited-symbolic"
     }
     GROUPED_KINDS = {"leech"}
 
@@ -340,18 +343,20 @@ class ActivityBell:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         button = self._create_item(summary, markup, detail, None, item_ids=item_ids)
 
-        chevron = Gtk.Image(icon_name="sd-chevron-down-symbolic", valign=Gtk.Align.CENTER)
+        chevron = Gtk.Image(icon_name="sd-chevron-down-symbolic")
         add_css_class(chevron, "sd-t2")
-        button.get_child().append(chevron)
+        button.get_child().append(self._first_line_cell(chevron))
         button.set_tooltip_text(_("Show who"))
         box.append(button)
 
-        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=24)
+        # The people of a group keep the same columns: no dot and no icon (the line above has them), so their
+        # names start where the title of the group starts
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         revealer = Gtk.Revealer(child=inner, reveal_child=False)
         box.append(revealer)
 
         for item in group:
-            inner.append(self._create_item(item, *self.get_item_text(item), show_dot=False))
+            inner.append(self._create_item(item, *self.get_item_text(item), show_dot=False, show_icon=False))
 
         def show_revealed(revealed):
             revealer.set_reveal_child(revealed)
@@ -371,21 +376,27 @@ class ActivityBell:
         button.connect("clicked", on_toggle)
         return box
 
-    def _create_item(self, item, markup, detail, action, item_ids=None, show_dot=True):
+    def _create_item(self, item, markup, detail, action, item_ids=None, show_dot=True, show_icon=True):
 
+        # A grid of fixed columns, as the Windows 11 notification center: unread dot | icon | texts | chevron.
+        # Dot, icon and chevron sit in the middle of the title's first line (20 px, Body 14/20), never in the
+        # middle of the whole row, so the three line up however many lines the texts take, and every text
+        # starts at the same x (Víctor, 19-12: «hi veig com kaos»)
         row = Gtk.Box(spacing=12, margin_start=4, margin_end=4)
+        lead = Gtk.Box(spacing=8)
 
-        unseen = Gtk.Box(valign=Gtk.Align.CENTER)
+        unseen = Gtk.Box()
         add_css_class(unseen, "sd-unseen-dot" if not item["seen"] and show_dot else "sd-seen-dot")
-        row.append(unseen)
+        lead.append(self._first_line_cell(unseen))
 
-        icon = Gtk.Image(icon_name=self.ICONS.get(item["kind"], "dialog-information-symbolic"), valign=Gtk.Align.START,
-                         margin_top=4)
+        icon = Gtk.Image(icon_name=self.ICONS.get(item["kind"], "sd-info-symbolic"), opacity=int(show_icon))
         add_css_class(icon, "sd-t2")
-        row.append(icon)
+        lead.append(self._first_line_cell(icon))
+        row.append(lead)
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
         label = Gtk.Label(xalign=0, wrap=True, max_width_chars=40, use_markup=True)
+        add_css_class(label, "sd-activity-title")
         label.set_markup(markup)
         texts.append(label)
 
@@ -405,6 +416,17 @@ class ActivityBell:
         add_css_class(button, "sd-activity-item")
         button.connect("clicked", self.on_item_clicked, action, item_ids or [item["id"]], unseen)
         return button
+
+    @staticmethod
+    def _first_line_cell(widget):
+        """The widget centred on the height of the title's first line (.sd-activity-cell, 20 px)."""
+
+        widget.set_halign(Gtk.Align.CENTER)
+        widget.set_valign(Gtk.Align.CENTER)
+        cell = Gtk.Box(valign=Gtk.Align.START)
+        add_css_class(cell, "sd-activity-cell")
+        cell.append(widget)
+        return cell
 
     MAX_SONGS_SHOWN = 2
     MAX_SONGS_TOOLTIP = 20
