@@ -1228,7 +1228,25 @@ def _on_popover_show(popover, *_args):
         decorate_menu_icons(popover)
         GLib.idle_add(decorate_menu_icons, popover)
 
+    _play_popover_entrance(popover)
     return True
+
+
+def _play_popover_entrance(popover):
+    """D-825: a menu or flyout comes in moving a little from the side of its button and fading in, as the menus of
+    Windows 11. The CSS (sd-pop-*) does it; two classes of each kind, so the animation starts again every time.
+    With the animations of Windows off (D-443) no class is put, and it shows as before."""
+
+    for css_class in ("sd-pop-down-0", "sd-pop-down-1", "sd-pop-up-0", "sd-pop-up-1"):
+        popover.remove_css_class(css_class)
+
+    if not GTK_SETTINGS.props.gtk_enable_animations:
+        return
+
+    direction = "up" if popover.get_position() == Gtk.PositionType.TOP else "down"
+    turn = getattr(popover, "sd_entrance_turn", 0)
+    popover.sd_entrance_turn = 1 - turn
+    popover.add_css_class(f"sd-pop-{direction}-{turn}")
 
 
 def decorate_menu_icons(popover):

@@ -478,7 +478,7 @@ class UsersView:
 
         # In «Banned users», a way back to the people you follow
         back_content = Gtk.Box(spacing=8)
-        back_content.append(Gtk.Image(icon_name="sd-arrow-left-symbolic"))
+        back_content.append(Gtk.Image(icon_name="sd-arrow-left-symbolic", css_classes=["sd-back-arrow"]))
         back_content.append(Gtk.Label(label=_("Banned users")))
         self.banned_back_button = Gtk.Button(child=back_content, valign=Gtk.Align.CENTER, visible=False,
                                              tooltip_text=_("Back to the users you follow"))

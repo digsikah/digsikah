@@ -23,6 +23,8 @@ from pynicotine import sdport
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdimportdialog import last_import_text
+from pynicotine.gtkgui.widgets.sdslide import SlidingLine
+from pynicotine.gtkgui.widgets.sdslide import widget_rect
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.dialogs import EntryDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
@@ -544,8 +546,11 @@ class SouldiggerSettings:
 
         # Small screens (1280×720 or 1366×768 at 125 %): the 12 sections scroll instead of making the window
         # taller than the screen; with room, the list is as tall as it needs, also in the «☰» flyout
-        sidebar.append(Gtk.ScrolledWindow(child=self.sidebar, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
-                                          propagate_natural_height=True))
+        # D-829: the pill of the chosen section slides to the new one, as WinUI's NavigationView
+        self.sidebar_line = SlidingLine(self.sidebar, self._get_sidebar_pill_rect, vertical=True)
+        self.pill_row = None
+        sidebar.append(Gtk.ScrolledWindow(child=self.sidebar_line.widget, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                          vexpand=True, propagate_natural_height=True))
         container.append(sidebar)
 
         # Only the section on screen sets how narrow the window can be, not the widest of all (D-585)
@@ -560,9 +565,10 @@ class SouldiggerSettings:
 
             # D-552: the chosen row is marked with a rounded 3×16 px «pill», as WinUI's NavigationView
             row_overlay = Gtk.Overlay(child=label_box)
-            row_overlay.add_overlay(Gtk.Box(css_classes=["sd-pill"], halign=Gtk.Align.START,
-                                            valign=Gtk.Align.CENTER, can_target=False))
+            pill = Gtk.Box(css_classes=["sd-pill"], halign=Gtk.Align.START, valign=Gtk.Align.CENTER, can_target=False)
+            row_overlay.add_overlay(pill)
             list_row = Gtk.ListBoxRow(child=row_overlay)
+            list_row.sd_pill = pill
             list_row.section_id = section_id
             self.sidebar.append(list_row)
             self.sidebar_rows[section_id] = list_row
@@ -1287,11 +1293,8 @@ class SouldiggerSettings:
                 add_css_class(child_box, "sd-settings-child")
                 child_box.append(Gtk.Separator())
                 child_box.append(row_widget)
-                last_card.append(child_box)
+                last_card.sd_expander_children.append(child_box)
                 row.child_box = child_box
-                child_box.set_visible(expander.get_active())
-                expander.connect("toggled", lambda button, child_box=child_box: child_box.set_visible(
-                    button.get_active()))
                 self.all_rows.append((section_id, row))
                 continue
 
@@ -1389,8 +1392,18 @@ class SouldiggerSettings:
         add_css_class(button, "sd-settings-trailing")
         button.update_property([Gtk.AccessibleProperty.LABEL], [_("More options")])
 
+        # D-825: the options slide down from under the card's line, as the content of WinUI's Expander (333 ms to
+        # open, 167 ms to close), and the ˅ turns over (the CSS turns it while the button is pressed in)
+        children = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(children, "sd-settings-children")
+        revealer = Gtk.Revealer(child=children, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN,
+                                transition_duration=333, reveal_child=False)
+        card.append(revealer)
+        card.sd_expander_children = children
+
         def on_toggled(button):
-            button.set_icon_name("sd-chevron-up-symbolic" if button.get_active() else "sd-chevron-down-symbolic")
+            revealer.set_transition_duration(333 if button.get_active() else 167)
+            revealer.set_reveal_child(button.get_active())
 
         button.connect("toggled", on_toggled)
         row_box = card.get_first_child()
@@ -2328,10 +2341,28 @@ class SouldiggerSettings:
         if list_row is not None:
             self.sidebar.select_row(list_row)
 
+    def _get_sidebar_pill_rect(self, list_row):
+        """Where the pill of a chosen section is (.sd-pill: 3×16 px at the left, in the middle of the row)."""
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+
+        rect = widget_rect(list_row.sd_pill, self.sidebar)
+
+        if rect is None:
+            return None
+
+        x, y, width, height = rect
+        pill_width, pill_height = max(width, round(3 * get_ui_scale())), round(16 * get_ui_scale())
+        return x, y + (height - pill_height) / 2, pill_width, pill_height
+
     def on_section_selected(self, _list_box, list_row):
 
         if list_row is None:
             return
+
+        if list_row is not self.pill_row:
+            self.sidebar_line.slide(self.pill_row, list_row)
+            self.pill_row = list_row
 
         self.search_entry.set_text("")
         self.stack.set_visible_child_name(list_row.section_id)

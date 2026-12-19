@@ -71,6 +71,7 @@ class FollowingPage(RecordRows):
         # Left: the people, as the rooms of Rooms (D-777)
         back_button = self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", visible=False,
                                                     tooltip_text=_("Back to the users you follow"))
+        add_css_class(back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
         back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to the users you follow")])
         add_css_class(back_button, "flat")
         add_css_class(back_button, "sd-icon-button")

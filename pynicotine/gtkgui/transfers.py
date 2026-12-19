@@ -861,6 +861,7 @@ class Transfers:
             if is_bulk and getattr(self, "sd_popup_menu_more_clear", None) is not None:
                 more_button = Gtk.MenuButton(icon_name="sd-chevron-down-symbolic", tooltip_text=_("Clear"))
                 add_css_class(more_button, "sd-toolbar-button")
+                add_css_class(more_button, "sd-chevron-menu")  # D-825: the ˅ nudges down while pressed
                 self.sd_popup_menu_more_clear.set_menu_button(more_button)
                 split = Gtk.Box()
                 add_css_class(split, "linked")

@@ -158,8 +158,9 @@ class RecordRows:
 
         is_open = order not in self._collapsed_groups
         # D-830: the ⌄ on the column of the folders' icons and the title on the column of their names
+        # D-825: the same › and ˅ as every other list that folds (Fluent chevrons, not GTK's own arrows)
         content = Gtk.Box(spacing=12)
-        content.append(Gtk.Image(icon_name="pan-down-symbolic" if is_open else "pan-end-symbolic"))
+        content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic" if is_open else "sd-chevron-right-symbolic"))
         label = Gtk.Label(label=title, xalign=0)
         add_css_class(label, "sd-body-strong")
         content.append(label)

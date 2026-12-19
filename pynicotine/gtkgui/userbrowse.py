@@ -1349,6 +1349,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                                                tooltip_text=_("Show the folder tree"))
         self.sd_back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back (Alt+Left)"),
                                          sensitive=False)
+        add_css_class(self.sd_back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
         self.sd_up_button = Gtk.Button(icon_name="sd-arrow-up-symbolic",
                                        tooltip_text=_("Up to the folder above (Alt+Up)"), sensitive=False)
 

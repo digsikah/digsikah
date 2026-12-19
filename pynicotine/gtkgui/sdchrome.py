@@ -30,6 +30,8 @@ from pynicotine.gtkgui.sdlayout import animated_icon
 from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
+from pynicotine.gtkgui.widgets.sdslide import SlidingLine
+from pynicotine.gtkgui.widgets.sdslide import widget_rect
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_dark_mode
@@ -362,6 +364,7 @@ class SouldiggerChrome:
         # the first jump, so the logo and the name moved then)
         self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER,
                                       tooltip_text=_("Back"), visible=True, sensitive=False)
+        add_css_class(self.back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
         add_css_class(self.back_button, "sd-titlebar-back")
         self.back_button.connect("clicked", lambda *_args: self.go_back())
         self.header_bar.pack_start(self.back_button)
@@ -927,7 +930,10 @@ class SouldiggerChrome:
 
         # D-401: the tabs don't set the window's minimum width, so it can be made narrow (Snap, half a
         # screen); below 1008 px they keep only their icon (watch_width)
-        tabs_scroller = Gtk.ScrolledWindow(child=self.tabs_box, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
+        # D-829: the accent line under the chosen tab slides to the new one, as WinUI's NavigationView
+        self.tabs_line = SlidingLine(self.tabs_box, self._get_tab_line_rect)
+        self.active_group_id = None
+        tabs_scroller = Gtk.ScrolledWindow(child=self.tabs_line.widget, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
                                            vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=True,
                                            propagate_natural_height=True)
         self.tab_row.append(tabs_scroller)
@@ -1320,7 +1326,7 @@ class SouldiggerChrome:
         # The status page: ← Status, then each status with its dot, ✓ on yours
         back = Gtk.Button(tooltip_text=_("Back"))
         back_content = Gtk.Box(spacing=12)
-        back_content.append(Gtk.Image(icon_name="sd-arrow-left-symbolic"))
+        back_content.append(Gtk.Image(icon_name="sd-arrow-left-symbolic", css_classes=["sd-back-arrow"]))
         back_content.append(Gtk.Label(label=_("Status"), xalign=0, hexpand=True))
         back.set_child(back_content)
         add_css_class(back, "flat")
@@ -1457,7 +1463,25 @@ class SouldiggerChrome:
 
         return True
 
+    def _get_tab_line_rect(self, button):
+        """Where the CSS draws the line of a chosen main tab (button.sd-maintab:checked: 24×3 px, centred below)."""
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+
+        rect = widget_rect(button, self.tabs_box)
+
+        if rect is None:
+            return None
+
+        x, y, width, height = rect
+        line_width, line_height = round(24 * get_ui_scale()), round(3 * get_ui_scale())
+        return x + (width - line_width) / 2, y + height - line_height, line_width, line_height
+
     def _set_active_group(self, active_group_id):
+
+        if active_group_id != self.active_group_id:
+            previous_group_id, self.active_group_id = self.active_group_id, active_group_id
+            self.tabs_line.slide(self.group_buttons.get(previous_group_id), self.group_buttons.get(active_group_id))
 
         self._updating = True
 

@@ -3285,6 +3285,7 @@ class RoomMemberView:
         add_css_class(top, "sd-room-member-bar")
         back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER,
                                  tooltip_text=_("Back to the room's users"))
+        add_css_class(back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
         add_css_class(back_button, "flat")
         back_button.connect("clicked", lambda *_args: self.show_mode("card"))
         top.append(back_button)

@@ -345,6 +345,7 @@ class ActivityBell:
 
         chevron = Gtk.Image(icon_name="sd-chevron-down-symbolic")
         add_css_class(chevron, "sd-t2")
+        add_css_class(chevron, "sd-expander-chevron")  # D-825: turns over as it opens, as WinUI's Expander
         button.get_child().append(self._first_line_cell(chevron))
         button.set_tooltip_text(_("Show who"))
         box.append(button)
@@ -359,8 +360,14 @@ class ActivityBell:
             inner.append(self._create_item(item, *self.get_item_text(item), show_dot=False, show_icon=False))
 
         def show_revealed(revealed):
+            revealer.set_transition_duration(333 if revealed else 167)
             revealer.set_reveal_child(revealed)
-            chevron.set_from_icon_name("sd-chevron-up-symbolic" if revealed else "sd-chevron-down-symbolic")
+
+            if revealed:
+                chevron.add_css_class("sd-open")
+            else:
+                chevron.remove_css_class("sd-open")
+
             button.set_tooltip_text(_("Hide") if revealed else _("Show who"))
 
         def on_toggle(*_args):
