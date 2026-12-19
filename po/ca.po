@@ -19874,14 +19874,6 @@ msgstr "Cap sala s'assembla al que comparteixes."
 msgid "We look for rooms whose name is in the folders you share."
 msgstr "Busquem sales amb un nom que surti a les carpetes que comparteixes."
 
-#: pynicotine/gtkgui/sdsettings.py
-msgid "On Android: Seeker"
-msgstr "A Android: Seeker"
-
-#: pynicotine/gtkgui/sdsettings.py
-msgid "Digsikah has no version for phones. Seeker is a Soulseek client for Android, free and open source, made by other people and not related to Digsikah"
-msgstr "Digsikah no té versió per al mòbil. Seeker és un client de Soulseek per a Android, lliure i de codi obert, fet per altres persones i sense relació amb Digsikah"
-
 #: pynicotine/gtkgui/sdchat.py
 #, python-format
 msgid "Open the profile of “%s”"
