@@ -571,8 +571,15 @@ class ChatSidebar:
         have going: the people you opened, your conversations and the rooms you're in. As Discord and Teams, and as
         Windows' NavigationView with its group headers."""
 
+        # D-831: the navigation stays on top and only what you have going scrolls under it, as Windows'
+        # NavigationView, Outlook and Teams (the navigation used to scroll away with the conversations). The same
+        # split as Shared folders, where Requests · Users · Groups stay and only the tree scrolls (D-751)
+        fixed = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
+        add_css_class(fixed, "sd-social-list")
+        add_css_class(fixed, "sd-social-fixed")
         column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         add_css_class(column, "sd-social-list")
+        add_css_class(column, "sd-social-scrolling")
 
         # D-782: while you type in the field, the first row says what Return does with a name you have no
         # conversation with: «Open the profile of “name”» (D-750), as the first row of Discord's or Slack's
@@ -582,10 +589,10 @@ class ChatSidebar:
         ), self.on_profile_row_activated)
         self.profile_row = profile_rows["profile"]
         self.profile_list.set_visible(False)
-        column.append(self.profile_list)
+        fixed.append(self.profile_list)
         self.profile_separator = self._section_separator()
         self.profile_separator.set_visible(False)
-        column.append(self.profile_separator)
+        fixed.append(self.profile_separator)
 
         # D-751: the same piece as Requests · Users · Groups in Shared folders (sdlayout.nav_list)
         self.nav_list, rows = nav_list((
@@ -600,8 +607,8 @@ class ChatSidebar:
             self._set_row_compact(row, row.sd_texts.get_label())
             self.nav_rows[nav_id] = row
 
-        column.append(self.nav_list)
-        column.append(self._section_separator())
+        fixed.append(self.nav_list)
+        fixed.append(self._section_separator())
 
         # «Open»: the people whose profile or folders you have open, as vertical tabs (they were tabs of Users,
         # D-472): ✕ closes one, Ctrl+Tab goes through them, and each remembers where you were
@@ -635,7 +642,10 @@ class ChatSidebar:
 
         self.social_scrolled = Gtk.ScrolledWindow(child=column, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                                   vexpand=True, visible=True)
-        return self.social_scrolled
+        social = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
+        social.append(fixed)
+        social.append(self.social_scrolled)
+        return social
 
     @staticmethod
     def _section_header(title, end_widget=None):
