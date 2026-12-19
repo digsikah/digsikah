@@ -477,7 +477,9 @@ class PersonProfileView:
                 status_text = _("Last seen %s") % format_when(last_seen)
 
         # D-507: «Barcelona, Spain · Online now»; the country from their address, the city if they wrote it
-        country_code = core.users.countries.get(username)
+        # D-837: if they're offline now, the last country we saw them connect from
+        country_code = core.users.countries.get(username) or (
+            core.souldigger.get_country(username) if core.souldigger is not None else None)
         country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
         place = ", ".join(part for part in (city, country) if part)
         place = format_country(country_code, place) if country else place  # D-655: «🇪🇸 Barcelona, Spain»

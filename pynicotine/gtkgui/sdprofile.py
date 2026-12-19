@@ -56,6 +56,15 @@ def _get_database():
     return core.souldigger.db
 
 
+def get_user_country(username):
+    """D-837: the country now if Soulseek told us, otherwise the last one we saw (kept in the database)."""
+
+    if core.souldigger is not None:
+        return core.souldigger.get_country(username)
+
+    return core.users.countries.get(username) if core.users is not None else None
+
+
 def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False, hexpand=False):
 
     label = Gtk.Label(label=text, xalign=xalign, wrap=wrap, hexpand=hexpand)
@@ -830,16 +839,22 @@ class HistoryData:
         self.formats = formats.most_common()
         self.hours = hours
 
+        # D-837: the country we last saw for each person (kept in the database), not only who is connected now;
+        # whoever we don't know is counted apart, so the percentages are of every file
         countries = Counter()
+        files_by_user = Counter(row["username"] for row in done)
+        self.num_unknown_country_files = 0
 
-        for username in {row["username"] for row in done}:
-            country_code = core.users.countries.get(username) if core.users is not None else None
+        for username, num_user_files in files_by_user.items():
+            country_code = get_user_country(username)
 
             if country_code:
-                countries[country_code] += sum(1 for row in done if row["username"] == username)
+                countries[country_code] += num_user_files
+            else:
+                self.num_unknown_country_files += num_user_files
 
         self.countries = countries.most_common(5)
-        self.num_country_files = sum(countries.values())
+        self.num_country_files = sum(countries.values()) + self.num_unknown_country_files
 
     @staticmethod
     def _get_format(row):
@@ -1676,12 +1691,16 @@ class OwnProfileView:
 
         usernames = {row["username"] for row in data.rows if row["result"] in DONE_RESULTS}
         countries = Counter()
+        num_unknown = 0
 
         for username in usernames:
-            country_code = core.users.countries.get(username) if core.users is not None else None
+            # D-837: the country we last saw (kept in the database), not only who is connected now
+            country_code = get_user_country(username)
 
             if country_code:
                 countries[country_code] += 1
+            else:
+                num_unknown += 1
 
         lines = []
         extra = None
@@ -1690,6 +1709,13 @@ class OwnProfileView:
         if countries:
             lines.append(ngettext("from %(num)s country", "from %(num)s countries", len(countries)) % {
                 "num": humanize(len(countries))})
+
+        if num_unknown:
+            # D-837: honest, the users whose country we don't know yet aren't hidden in «from N countries»
+            lines.append(ngettext("%(num)s with no known country", "%(num)s with no known country",
+                                  num_unknown) % {"num": humanize(num_unknown)})
+
+        if countries:
             top = countries.most_common()
             # D-739: the flags as the pictures of the country lists (FlagKit), not as emojis: the emoji font of
             # Windows has no flags and showed the letters («GB», D-655)
@@ -2664,11 +2690,20 @@ class OwnProfileView:
                                  "from."), css_classes=("sd-t2",), wrap=True))
             return card
 
-        maximum = data.countries[0][1]
+        # D-837: the name of the country with its flag (as the profiles, D-655), not its two letters; the files of
+        # people whose country we don't know are a line of their own, so the percentages add up to every file
+        country_names = core.network_filter.COUNTRIES if core.network_filter is not None else {}
+        lines = [(format_country(country_code, country_names.get(country_code, country_code)), count)
+                 for country_code, count in data.countries]
 
-        for country_code, count in data.countries:
+        if data.num_unknown_country_files:
+            lines.append((_("Unknown country"), data.num_unknown_country_files))
+
+        maximum = max(count for _name, count in lines)
+
+        for name, count in lines:
             percent = round(100 * count / data.num_country_files)
-            card.append(self._stat_line(country_code, count / maximum, f"{percent} %"))
+            card.append(self._stat_line(name, count / maximum, f"{percent} %"))
 
         return card
 

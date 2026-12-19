@@ -445,3 +445,25 @@ class RefusedUploadsTest(DatabaseTestCase):
         self.assertEqual(self.db.get_refused_uploads("nigel", now - DAY, now + DAY),
                          ["@@a\\Album\\01 Teardrop.flac", "@@a\\Album\\02 Angel.flac"])
         self.assertEqual(self.db.get_refused_uploads("nobody", now - DAY, now + DAY), [])
+
+
+class CountriesTest(DatabaseTestCase):
+    """D-837: the country of each person is kept, so the Statistics know it after a restart."""
+
+    def test_keeps_last_country(self):
+
+        self.db.set_user_country("nigel", "GB")
+        self.db.set_user_country("nigel", "IE")
+        self.db.set_user_country("anna", "ES")
+        self.assertEqual(self.db.get_user_countries(), {"nigel": "IE", "anna": "ES"})
+
+    def test_history_users_without_country(self):
+
+        self.db.add_transfer("up", "nigel", "@@a\\1.flac", "done", finished_at=100)
+        self.db.add_transfer("up", "anna", "@@a\\2.flac", "done", finished_at=300)
+        self.db.add_transfer("down", "laia", "@@b\\3.flac", "done", finished_at=200)
+        self.db.add_transfer("up", "denied_only", "@@a\\4.flac", "denied", finished_at=400)
+        self.db.set_user_country("nigel", "GB")
+
+        self.assertEqual(self.db.get_history_users_without_country(), ["anna", "laia"])
+        self.assertEqual(self.db.get_history_users_without_country(limit=1), ["anna"])

@@ -284,6 +284,17 @@ SCHEMA_MIGRATIONS = (
     ALTER TABLE wishes ADD COLUMN kind TEXT NOT NULL DEFAULT 'text';
     ALTER TABLE wishes ADD COLUMN unlocked_only INTEGER NOT NULL DEFAULT 0;
     """,
+
+    # Version 9: the country of each person we exchanged files with (D-837). Nicotine+ only keeps it in memory
+    # while they're connected and watched, so after a restart the Statistics lost almost every country. Only the
+    # two letters of the country are kept, never the address.
+    """
+    CREATE TABLE user_countries (
+        username     TEXT PRIMARY KEY,
+        country_code TEXT NOT NULL,
+        seen_at      INTEGER NOT NULL
+    );
+    """,
 )
 
 SCHEMA_VERSION = len(SCHEMA_MIGRATIONS)
@@ -1034,6 +1045,28 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                  finished_at if finished_at is not None else _now(), result, int(locked), check_result,
                  reason)).lastrowid
 
+    # Countries (D-837) #
+
+    def set_user_country(self, username: str, country_code: str) -> None:
+
+        with self.transaction() as connection:
+            connection.execute(
+                """INSERT INTO user_countries (username, country_code, seen_at) VALUES (?, ?, ?)
+                   ON CONFLICT(username) DO UPDATE SET country_code = excluded.country_code,
+                   seen_at = excluded.seen_at""", (username, country_code, _now()))
+
+    def get_user_countries(self) -> dict[str, str]:
+        return {row["username"]: row["country_code"] for row in self._query(
+            "SELECT username, country_code FROM user_countries")}
+
+    def get_history_users_without_country(self, limit: int = 100) -> list[str]:
+        """People who downloaded from you or you downloaded from, whose country we don't know yet, newest first."""
+
+        return [row["username"] for row in self._query(
+            "SELECT username, MAX(finished_at) AS last_at FROM transfer_history "
+            "WHERE result = 'done' AND username NOT IN (SELECT username FROM user_countries) "
+            "GROUP BY username ORDER BY last_at DESC LIMIT ?", (limit,))]
+
     def get_download_sources(self) -> list[tuple[str, int, int, int]]:
         """D-549: who you downloaded from, newest first: (username, folders, files, when the last one finished)."""
 
@@ -1455,7 +1488,7 @@ class Digsikah:
     does the hourly maintenance and the weekly backup."""
 
     __slots__ = ("db", "watcher", "_maintenance_timer_id", "_notified_locked_downloads", "_refused_uploads",
-                 "_seen_online")
+                 "_seen_online", "_countries", "_country_asked", "_country_timer_id")
 
     def __init__(self):
 
@@ -1466,6 +1499,9 @@ class Digsikah:
         self._refused_uploads = set()
         self.watcher = None
         self._seen_online = set()  # people you follow that are connected now (D-491)
+        self._countries = None  # D-837: username → country code, kept in the database (loaded at start)
+        self._country_asked = {}  # D-837: username → when we last asked Soulseek for their address
+        self._country_timer_id = None
 
         if "shares" in core.enabled_components:
             # Watcher of the shared folders (D-151)
@@ -1481,6 +1517,8 @@ class Digsikah:
             ("souldigger-upload-refused", self._upload_refused),
             ("start", self._start),
             ("user-status", self._user_status),
+            ("user-country", self._user_country),
+            ("souldigger-country-seen", self._user_country),
             # Following is one list: the database's and Nicotine+'s buddy list (connection alerts, message
             # requests, rooms…) always say the same, whoever changes them (/add, importing…)
             ("add-buddy", self._buddy_added),
@@ -1497,6 +1535,9 @@ class Digsikah:
 
         if msg.success:
             self.sync_following()
+            # D-837: the countries the history doesn't know yet, once the login has settled
+            events.cancel_scheduled(self._country_timer_id)
+            self._country_timer_id = events.schedule(delay=30, callback=self.ask_missing_countries)
 
         if msg.success and config.sections["souldigger"]["public_interest"]:
             core.send_message_to_server(AddThingILike(self.PUBLIC_INTEREST))
@@ -1585,6 +1626,112 @@ class Digsikah:
 
     def _server_disconnect(self, *_args) -> None:
         self._remember_seen_online()
+        events.cancel_scheduled(self._country_timer_id)
+        self._country_timer_id = None
+
+    # Countries (D-837) #
+
+    COUNTRY_BATCH = 100        # addresses asked at a time
+    COUNTRY_RETRY_AFTER = 6 * 3600  # someone offline is asked again after this
+
+    def _user_country(self, username: str, country_code: str) -> None:
+        """Nicotine+ only keeps the country while the person is connected and watched. We keep the last one
+        we've seen, so the Statistics still know it tomorrow (D-837). Only the country, never the address."""
+
+        if not country_code or not username or (core.users is not None and username == core.users.login_username):
+            return
+
+        countries = self.get_countries()
+
+        if countries.get(username) == country_code:
+            return
+
+        countries[username] = country_code
+
+        if self.db is not None and self.db.is_open:
+            try:
+                self.db.set_user_country(username, country_code)
+
+            except sqlite3.Error as error:
+                log.add_debug("Cannot save the country of %s: %s", (username, error))
+
+    def remember_country(self, username: str, ip_address: str | None) -> None:
+        """A person connected to us (to download, or to send us a file): their address gives the country."""
+
+        if not ip_address or core.network_filter is None:
+            return
+
+        try:
+            country_code = core.network_filter.get_country_code(ip_address)
+
+        except (OSError, ValueError):
+            return
+
+        self._user_country(username, country_code)
+
+    def get_countries(self) -> dict[str, str]:
+
+        if self._countries is None:
+            if self.db is None or not self.db.is_open:
+                return {}
+
+            try:
+                self._countries = self.db.get_user_countries()
+
+            except sqlite3.Error as error:
+                log.add_debug("Cannot read the countries: %s", error)
+                return {}
+
+        return self._countries
+
+    def get_country(self, username: str) -> str | None:
+        """The country now if Soulseek told us, otherwise the last one we saw."""
+
+        if core.users is not None:
+            country_code = core.users.countries.get(username)
+
+            if country_code:
+                return country_code
+
+        return self.get_countries().get(username) or None
+
+    def ask_missing_countries(self) -> None:
+        """The history from before D-837 has no countries: ask Soulseek for the address of those people, a batch
+        at a time. Whoever is connected answers with their address; whoever isn't is asked again later."""
+
+        self._country_timer_id = None
+
+        if (self.db is None or not self.db.is_open or core.users is None
+                or core.users.login_status == UserStatus.OFFLINE):
+            return
+
+        now = time.monotonic()
+
+        try:
+            usernames = self.db.get_history_users_without_country(limit=self.COUNTRY_BATCH * 5)
+
+        except sqlite3.Error as error:
+            log.add_debug("Cannot read the people without a country: %s", error)
+            return
+
+        asked = 0
+
+        for username in usernames:
+            if asked >= self.COUNTRY_BATCH:
+                break
+
+            if username in core.users.countries:
+                self._user_country(username, core.users.countries[username])
+                continue
+
+            last_asked = self._country_asked.get(username)
+
+            if last_asked is not None and now - last_asked < self.COUNTRY_RETRY_AFTER:
+                continue
+
+            self._country_asked[username] = now
+            core.users.request_ip_address(username)
+            asked += 1
 
     def get_last_seen(self, username: str) -> int | None:
         """None if we've never seen them connected, or if they're connected now."""
@@ -1763,6 +1910,8 @@ class Digsikah:
 
         if config.sections["souldigger"]["backup_weekly"] and self.is_backup_due():
             self.backup_now()
+
+        self.ask_missing_countries()  # D-837
 
     def is_backup_due(self, now: float | None = None) -> bool:
 
