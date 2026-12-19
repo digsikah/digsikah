@@ -201,6 +201,7 @@ class PersonProfileView:
         add_css_class(toolbar, "sd-own-profile-bar")
         back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back to Social"),
                                  valign=Gtk.Align.CENTER)
+        add_css_class(back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
         add_css_class(back_button, "flat")
         add_css_class(back_button, "sd-icon-button")
         back_button.connect("clicked", self.on_back)

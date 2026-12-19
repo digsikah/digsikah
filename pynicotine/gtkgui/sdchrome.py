@@ -364,6 +364,7 @@ class SouldiggerChrome:
         # the first jump, so the logo and the name moved then)
         self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER,
                                       tooltip_text=_("Back"), visible=True, sensitive=False)
+        add_css_class(self.back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
         add_css_class(self.back_button, "sd-titlebar-back")
         self.back_button.connect("clicked", lambda *_args: self.go_back())
         self.header_bar.pack_start(self.back_button)
@@ -1325,7 +1326,7 @@ class SouldiggerChrome:
         # The status page: ← Status, then each status with its dot, ✓ on yours
         back = Gtk.Button(tooltip_text=_("Back"))
         back_content = Gtk.Box(spacing=12)
-        back_content.append(Gtk.Image(icon_name="sd-arrow-left-symbolic"))
+        back_content.append(Gtk.Image(icon_name="sd-arrow-left-symbolic", css_classes=["sd-back-arrow"]))
         back_content.append(Gtk.Label(label=_("Status"), xalign=0, hexpand=True))
         back.set_child(back_content)
         add_css_class(back, "flat")

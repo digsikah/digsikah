@@ -28,6 +28,7 @@ class ChatNarrow:
 
         self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER, visible=False,
                                       margin_end=8)
+        add_css_class(self.back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
         add_css_class(self.back_button, "flat")
         add_css_class(self.back_button, "sd-icon-button")
         add_css_class(self.back_button, "sd-narrow-back")

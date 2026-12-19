@@ -3360,3 +3360,8 @@ popover.sd-pop-up-1 > contents { animation: sd-pop-up-1 200ms cubic-bezier(0, 0,
 list.sd-settings-sidebar.sd-slide-host > row:selected .sd-pill { transition: none; }
 list.sd-settings-sidebar.sd-slide-host.sd-sliding > row:selected .sd-pill { background-color: transparent; }
 list.sd-settings-sidebar.sd-slide-host > row:selected:active .sd-pill { transition: min-height 167ms cubic-bezier(0, 0, 0, 1); }
+
+/* D-825: la fletxa ← s'estreny al 72 % mentre la prems i torna en deixar-la (AnimatedBackVisualSource, 150 ms;
+ * sense el rebot de Windows en tornar, D-208) */
+button.sd-back-arrow image, image.sd-back-arrow { transition: -gtk-icon-transform 150ms cubic-bezier(0.17, 0.17, 0, 1); }
+button.sd-back-arrow:active image, button:active image.sd-back-arrow { -gtk-icon-transform: scale(0.72, 1); }

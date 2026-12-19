@@ -708,6 +708,7 @@ class MyShares:
         self.preview_bar.append(self.preview_hint)
         back_button = Gtk.Button(label=_("Back to your view"))
         with_icon(back_button, "sd-arrow-left-symbolic")  # D-521
+        add_css_class(back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
         back_button.connect("clicked", self.on_preview_back)
         self.preview_bar.append(back_button)
 
@@ -761,6 +762,7 @@ class MyShares:
                                        tooltip_text=_("Show the folder tree"))
         back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back (Alt+Left)"),
                                  sensitive=False)
+        add_css_class(back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
         up_button = Gtk.Button(icon_name="sd-arrow-up-symbolic",
                                tooltip_text=_("Up to the folder above (Alt+Up)"), sensitive=False)
 
