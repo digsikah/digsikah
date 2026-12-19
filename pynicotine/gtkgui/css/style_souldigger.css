@@ -1368,6 +1368,10 @@ button.sd-activity-item { padding: 8px 12px; border-radius: 4px; }
 button.sd-activity-item:hover { background-color: var(--sd-hover); }
 .sd-unseen-dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: var(--sd-accent); }
 .sd-seen-dot { min-width: 6px; min-height: 6px; }
+/* One line of alignment in each row of Activity: dot, icon and chevron centred on the title's first line,
+   which is always 20 px (Fluent Body 14/20), whatever the font gives by itself */
+.sd-activity-item .sd-activity-title { line-height: 20px; }
+.sd-activity-item .sd-activity-cell { min-height: 20px; }
 
 /* Settings in 12 sections (D-126, B-Config) */
 list.sd-settings-sidebar { background-color: transparent; }
