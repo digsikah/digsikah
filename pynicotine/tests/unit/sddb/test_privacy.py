@@ -127,6 +127,26 @@ class DataTest(TestCase):
         self.assertNotIn(downloads, deleted)
         self.assertNotIn(data, deleted)
 
+    def test_chosen_backup_folder_keeps_other_files(self):
+        """Security review 19-12 (D-833): Settings suggests your OneDrive as the backup folder. «Delete My Data»
+        removes the backups in it, never the folder with everything else."""
+
+        onedrive = os.path.join(self.temp_path, "OneDrive")
+        photo = os.path.join(onedrive, "Photos", "wedding.jpg")
+        backup = os.path.join(onedrive, "souldigger-2026-12-01-100000.db")
+        notes = os.path.join(onedrive, "notes.txt")
+        os.makedirs(os.path.dirname(photo))
+
+        for file_path in (photo, backup, notes):
+            with open(file_path, "w", encoding="utf-8") as file_handle:
+                file_handle.write("x")
+
+        delete_data([onedrive], register=lambda delete: delete())
+
+        self.assertTrue(os.path.exists(photo))
+        self.assertTrue(os.path.exists(notes))
+        self.assertFalse(os.path.exists(backup))
+
     def test_error_log_keeps_7_days_and_no_chats(self):
 
         error_log = core.privacy.error_log

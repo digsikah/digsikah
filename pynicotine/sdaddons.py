@@ -346,6 +346,15 @@ class Addons:
             addon_id = info["id"]
             expected_hash = get_expected_hashes(self.hashes_folder_path).get(addon_id)
 
+            if not expected_hash and getattr(sys, "frozen", False):
+                # Security review 19-12 (D-834): the installed program always has the file of hashes beside
+                # Digsikah.exe. If it's missing (or doesn't name this add-on), nothing can be compared, and
+                # any zip used to be installed. Now it's refused, as a changed one. From the source code
+                # there's no build, so nothing is checked there (as before)
+                log.add_debug("Add-on %s refused: no SHA-256 to compare with", addon_id)
+                raise AddonError(_("This add-on wasn't made with this version of Digsikah, or it was changed "
+                                   "on the way. Install it from Settings › Tools › Add-ons"))
+
             if expected_hash and file_hash != expected_hash:
                 log.add_debug("Add-on %s refused: SHA-256 %s, expected %s", (addon_id, file_hash, expected_hash))
                 raise AddonError(_("This add-on wasn't made with this version of Digsikah, or it was changed "

@@ -275,6 +275,26 @@ class AddonHashTest(TestCase):
         self.assertEqual(sdaddons.get_expected_hashes(), {})
         self.assertEqual(sdaddons.get_expected_hashes(self.temp_path), {})
 
+    def test_installed_program_without_hashes_refuses(self):
+        """Security review 19-12 (D-834): the installed program never installs a zip it can't compare."""
+
+        addons = sdaddons.Addons(os.path.join(self.temp_path, "addons"), hashes_folder_path=self.temp_path)
+        sys.frozen = True
+
+        try:
+            with self.assertRaises(sdaddons.AddonError):
+                addons.install_from_file(self.zip_path)
+
+            self._write_hashes({"another_addon": "0" * 64})
+
+            with self.assertRaises(sdaddons.AddonError):
+                addons.install_from_file(self.zip_path)
+
+        finally:
+            del sys.frozen
+
+        self.assertFalse(os.path.exists(addons.get_addon_path("flac_detective")))
+
     def test_the_build_writes_the_hash_beside_the_program(self):
 
         build_script = os.path.join(os.path.dirname(pynicotine.__file__), "..", "build-aux", "windows", "addon.py")

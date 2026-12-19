@@ -10,6 +10,7 @@ MusicBrainz asks for at most one request per second and a name that says who's a
 import json
 import os
 import queue
+import re
 import threading
 import time
 
@@ -34,6 +35,10 @@ USER_AGENT = f"Digsikah/{__version__} ( https://github.com/digsikah/digsikah )"
 MIN_SCORE = 90
 REQUEST_INTERVAL = 1.1
 TIMEOUT = 15
+# Security review 19-12 (D-835): what comes from the internet is checked before it's used or saved. A
+# MusicBrainz id is a UUID; an answer is never bigger than 10 MB; the file saved as cover.jpg is a JPEG or a PNG
+RELEASE_ID_PATTERN = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+MAX_RESPONSE_SIZE = 10 * 1024 * 1024
 
 
 def is_enabled():
@@ -99,8 +104,10 @@ def find_release(artist, album, fetch):
         if int(release.get("score", 0)) < MIN_SCORE:
             break
 
-        if release.get("id"):
-            return release["id"]
+        release_id = release.get("id")
+
+        if isinstance(release_id, str) and RELEASE_ID_PATTERN.match(release_id):
+            return release_id
 
     return None
 
@@ -110,7 +117,17 @@ def _fetch(url):
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
 
     with urlopen(request, timeout=TIMEOUT) as response:  # nosec B310 (only the https URLs above)
-        return response.read()
+        data = response.read(MAX_RESPONSE_SIZE + 1)
+
+    if len(data) > MAX_RESPONSE_SIZE:
+        raise ValueError("Answer too big")
+
+    return data
+
+
+def is_cover_image(data):
+    """A JPEG or a PNG, by its first bytes (cover.jpg can be a PNG: every program opens it anyway)."""
+    return data.startswith(b"\xff\xd8\xff") or data.startswith(b"\x89PNG\r\n\x1a\n")
 
 
 class Covers:
@@ -191,7 +208,7 @@ class Covers:
 
         image = self._fetch_slowly(COVER_URL % release_id)
 
-        if not image or has_picture(folder_path):
+        if not image or not is_cover_image(image) or has_picture(folder_path):
             return None
 
         cover_path = os.path.join(folder_path, COVER_NAME)

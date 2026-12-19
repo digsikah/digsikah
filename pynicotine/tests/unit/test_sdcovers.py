@@ -97,3 +97,17 @@ class CoversTest(TestCase):
         self.assertFalse(sdcovers.is_enabled())
         self.covers._folder_downloaded(self.album_path)  # pylint: disable=protected-access
         self.assertTrue(self.covers._queue.empty())  # pylint: disable=protected-access
+
+    def test_what_comes_from_the_internet_is_checked(self):
+        """Security review 19-12 (D-835): a strange id isn't put in an address, and only a picture is saved."""
+
+        self.assertIsNone(sdcovers.find_release(
+            "Stereolab", "Dots and Loops",
+            lambda _url: json.dumps({"releases": [{"id": "../../evil", "score": 100}]}).encode()))
+
+        self.covers._fetch = lambda url: (  # pylint: disable=protected-access
+            json.dumps({"releases": [{"id": RELEASE_ID, "score": 100}]}).encode()
+            if url.startswith("https://musicbrainz.org/") else b"<html>not a picture</html>")
+
+        self.assertIsNone(self.covers.add_cover(self.album_path))
+        self.assertFalse(os.path.exists(os.path.join(self.album_path, "cover.jpg")))
