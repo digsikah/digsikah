@@ -48,6 +48,7 @@ DONE_RESULTS = {"done"}
 REFUSED_RESULTS = {"denied", "banned"}
 AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "aif", "aiff", "wma", "ape", "wv", "mpc"}
 
+
 def _get_database():
 
     if core.souldigger is None:

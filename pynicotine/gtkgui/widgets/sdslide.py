@@ -179,4 +179,3 @@ def widget_rect(widget, host):
         return None
 
     return bounds.get_x(), bounds.get_y(), bounds.get_width(), bounds.get_height()
-

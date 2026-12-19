@@ -62,7 +62,7 @@ class ActivityTest(TestCase):
 
         core.activity.leecher_blocked("xavi_lp", 3, 10)
         core.activity.leecher_blocked("osizmmif", 0, 10)
-        first, second = core.activity.get_items()
+        first, second = core.activity.get_items()  # pylint: disable=unbalanced-tuple-unpacking
         self.assertEqual(core.activity.count_unseen(), 2)
 
         core.activity.mark_seen([first["id"]])

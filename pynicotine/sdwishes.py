@@ -173,7 +173,7 @@ def folder_matches(folder_path, artist, title):
 def file_matches(file_path, artist, title):
     """A song: its title in the file's name, its artist anywhere in the path."""
 
-    folder_path, _separator, basename = file_path.replace("/", "\\").rpartition("\\")
+    _folder_path, _separator, basename = file_path.replace("/", "\\").rpartition("\\")
     title_words = record_words(title)
     return bool(title_words) and title_words <= _path_words(basename.rpartition(".")[0] or basename) \
         and record_words(artist) <= _path_words(file_path)
@@ -556,7 +556,7 @@ class Wishes:
         row = db.get_wish(query)
 
         if row is not None and row["state"] == PENDING and self.get_sources(query, row["min_quality"],
-                                                                             usable_for=row):
+                                                                            usable_for=row):
             db.set_wish_state(query, FOUND)
 
         self._emit_changed(query)

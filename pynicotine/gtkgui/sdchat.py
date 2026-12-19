@@ -57,9 +57,6 @@ def _icon_label(icon_name, label):
     return content
 
 
-
-
-
 def _conversation_time(moment):
     """The hour today, else «Yesterday», the day of the week or the date: the time of a conversation in the list."""
 
@@ -67,6 +64,7 @@ def _conversation_time(moment):
         return time.strftime("%H:%M", time.localtime(moment))
 
     return ChatView.sd_day_text(moment)
+
 
 def _menu_item(label):
     """Coherència 17-12 (15): an item of the menu of a conversation with its icon (D-679), as Folders, Profile,
@@ -81,6 +79,7 @@ def _menu_item(label):
         item.set_icon(Gio.ThemedIcon.new(icon_name))
 
     return item
+
 
 class ChatSidebar:
 
@@ -338,7 +337,6 @@ class ChatSidebar:
         lists.remove(self.joined_header)
         lists.remove(self.rooms_list)
         self.directory_box = lists
-        rooms_side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         self.rooms_scrolled = Gtk.Box(visible=False)
 
         new_room = Gtk.Button(visible=True)
@@ -1711,7 +1709,6 @@ class ChatSidebar:
                 # D-656: and the messages that say it, in every conversation (also the archived ones)
                 users += [("found", name, value, None) for name, value in self._found]
 
-
         self._fill(self.rooms_list, ("room",), rooms, current)
         self._fill(self.private_list, ("user", "requests", "archived", "found"),
                    users, current)
@@ -1776,7 +1773,7 @@ class ChatSidebar:
 
         if archive_view:
             hint = "" if users else (_("No archived conversation with that name.") if filter_text
-                                               else _("No archived conversations."))
+                                     else _("No archived conversations."))
         elif users:
             hint = ""
         elif filter_text:
@@ -3043,8 +3040,8 @@ class _OwnShareWords:
 
 def rooms_like_your_shares(rooms, skip=()):
     """D-538, D-541, D-547: rooms with at least MIN_USERS_FOR_ROOM users whose name is in what you share: at least
-    half of the words of their name, both when there are two (leaving out «room», «lovers»…) are in the paths of at least
-    MIN_FOLDERS_FOR_ROOM of your folders; of names that differ only in capitals, the busiest one.
+    half of the words of their name, both when there are two (leaving out «room», «lovers»…) are in the paths of at
+    least MIN_FOLDERS_FOR_ROOM of your folders; of names that differ only in capitals, the busiest one.
     rooms: [(users, name, is_private)]. Returns [(name, word, number of folders)], more of your folders first."""
 
     counts = _OwnShareWords.get()

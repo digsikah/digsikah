@@ -335,7 +335,6 @@ class SouldiggerChrome:
         if getattr(self, "command_palette", None) is not None:
             self.command_palette.destroy()
 
-
         if self._timer_id is not None:
             GLib.source_remove(self._timer_id)
             self._timer_id = None
@@ -1228,8 +1227,6 @@ class SouldiggerChrome:
         return frame
 
     def _update_me_pictures(self):
-
-        import os  # pylint: disable=import-outside-toplevel
 
         picture_path = config.sections["userinfo"]["pic"]
         picture_path = os.path.expandvars(picture_path) if picture_path else ""

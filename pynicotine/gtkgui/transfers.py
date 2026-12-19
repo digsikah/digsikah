@@ -517,8 +517,6 @@ class Transfers:
         if can_try_again:
             buttons.append(("retry", _("Try again")))
 
-        from pynicotine.slskmessages import TransferRejectReason  # pylint: disable=import-outside-toplevel
-
         if transfer.status == TransferRejectReason.FILE_NOT_SHARED:
             # Repàs de Transferències 17-12 (2): the text says «ask them in a message»: the button that does it
             buttons.append(("message", _("Write to them")))

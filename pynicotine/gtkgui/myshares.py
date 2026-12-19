@@ -20,7 +20,6 @@ import time
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
-from gi.repository import GObject
 from gi.repository import Gtk
 from gi.repository import Pango
 
@@ -194,7 +193,6 @@ def _real_name(path):
         pass
 
     return name
-
 
 
 def lock_limit_reached(application, real_paths, permission_level):
@@ -2209,7 +2207,8 @@ class MyShares:
         idle_parts = []
 
         if num_folders:
-            idle_parts.append(ngettext("%(num)s folder", "%(num)s folders", num_folders) % {"num": humanize(num_folders)})
+            idle_parts.append(
+                ngettext("%(num)s folder", "%(num)s folders", num_folders) % {"num": humanize(num_folders)})
 
         if num_files:
             idle_parts.append(ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)})
@@ -2707,7 +2706,7 @@ class MyShares:
 
         if not rows:
             overview.append(_label(_("Nothing has a lock yet. Select a folder or a file and choose a lock in "
-                                    "the bar below."), css_classes=("sd-t2",), wrap=True))
+                                     "the bar below."), css_classes=("sd-t2",), wrap=True))
         else:
             tiles = Gtk.Box(spacing=8, homogeneous=True)
 

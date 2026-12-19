@@ -259,7 +259,8 @@ class I18nTest(TestCase):
 
                     for node in ast.walk(tree):
                         # Lower case «souldigger» is an internal name (settings section, events): not shown
-                        if isinstance(node, ast.Constant) and isinstance(node.value, str) and "Souldigger" in node.value:
+                        if (isinstance(node, ast.Constant) and isinstance(node.value, str)
+                                and "Souldigger" in node.value):
                             offending.append((relative_path, node.lineno, node.value))
 
                 elif file_name.endswith(".ui"):

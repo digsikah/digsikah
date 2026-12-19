@@ -296,7 +296,6 @@ class SearchHome:
         self._refresh_recent()
 
 
-
 class WishesFlyout:
     """D-674 (discreet version): your wishes, a click away and out of the way. A flat «★ Wishes N» button at the
     end of the row of searches (the star lights up when one has been found) opens a flyout, as the one of

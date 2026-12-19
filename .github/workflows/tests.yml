@@ -63,3 +63,58 @@ jobs:
 
       - name: Integration and unit tests
         run: python3 -m unittest -v
+
+  # Digsikah (D-832): the tests that open windows (layout, type ramp, back button, accessibility…) need a
+  # screen, and the Windows job above skips them. Here they run with a virtual one (Xvfb), with the same
+  # GTK 4.24 + libadwaita the threads use for their captures; and the code is checked for style and errors.
+  # -noreset: without it Xvfb resets when the last window closes, and the next test may find no screen
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup nix
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: GTK 4, libadwaita and Python from nixpkgs
+        run: |
+          nix-build build-aux/ci/test-env.nix -o "$RUNNER_TEMP/env"
+          E="$RUNNER_TEMP/env"
+          {
+            echo "$E/bin"
+          } >> "$GITHUB_PATH"
+          {
+            echo "GI_TYPELIB_PATH=$(ls -d "$E"/lib/girepository-1.0 /nix/store/*/lib/girepository-1.0 2>/dev/null | tr '\n' ':')"
+            echo "XDG_DATA_DIRS=$E/share"
+            echo "GSETTINGS_SCHEMA_DIR=$(ls -d "$E"/share/gsettings-schemas/*/glib-2.0/schemas | head -1)"
+            echo "GSETTINGS_BACKEND=memory"
+            echo "FONTCONFIG_FILE=$RUNNER_TEMP/fonts.conf"
+          } >> "$GITHUB_ENV"
+          printf '%s\n' '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>' \
+            "<dir>$E/share/fonts</dir>" \
+            '<alias><family>Segoe UI</family><prefer><family>Inter</family></prefer></alias>' \
+            '<alias><family>sans-serif</family><prefer><family>Inter</family></prefer></alias></fontconfig>' \
+            > "$RUNNER_TEMP/fonts.conf"
+
+      - name: Style (pycodestyle)
+        run: python3 -m pycodestyle .
+
+      - name: Errors in the code (pylint)
+        # Only what is a mistake for sure: errors, unused or repeated imports, unused variables, unreachable
+        # code, loop variables used in callbacks… no-member and unsubscriptable-object are left out: with
+        # GTK's objects they are wrong more often than right
+        run: >-
+          python3 -m pylint --recursive=y --jobs=0 pynicotine
+          --disable=all
+          --enable=E,unused-import,unused-variable,reimported,unreachable,dangerous-default-value,duplicate-key,useless-else-on-loop,undefined-loop-variable,cell-var-from-loop,pointless-statement,expression-not-assigned,raising-bad-type,eval-used,keyword-arg-before-vararg,unbalanced-tuple-unpacking
+          --disable=no-member,unsubscriptable-object
+
+      - name: Translations (.mo)
+        run: python3 -c "import setup; setup.build_translations()"
+
+      - name: Integration and unit tests, with a screen
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24 -noreset" python3 -m unittest -v

@@ -23,7 +23,6 @@ from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import FlexColumn
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdprofile import _artist_and_album_from_path
-from pynicotine.gtkgui.sdprofile import _bar
 from pynicotine.gtkgui.sdprofile import _card
 from pynicotine.gtkgui.sdprofile import _clear
 from pynicotine.gtkgui.sdprofile import _get_database
@@ -118,7 +117,6 @@ def find_folder_by_title(folders, title):
     return None
 
 
-
 def _skeleton_value(width=56):
     """A short grey bar that pulses where a number will go (D-596), as the rows of the lists (D-458)."""
 
@@ -175,6 +173,7 @@ def _value_tile(title, value, detail=""):
 
     tile.append(value_row)
     return tile
+
 
 class PersonProfileView:
 

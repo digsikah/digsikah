@@ -219,12 +219,14 @@ OPTION_ICONS = {
     "Something doesn't work?": "sd-fl-bug-symbolic"
 }
 # The same title in two sections
-SECTION_OPTION_ICONS = {("general", "Digsikah"): "sd-fl-arrow-sync-circle-symbolic", ("about", "Digsikah"): "sd-logo-symbolic"}
+SECTION_OPTION_ICONS = {("general", "Digsikah"): "sd-fl-arrow-sync-circle-symbolic",
+                        ("about", "Digsikah"): "sd-logo-symbolic"}
 
 
 # D-585: wider than this, a choice of two or three is a drop-down list instead of buttons side by side.
 # Measured before it's on screen, without the theme's padding: 320 is about 360 px once shown
 SEGMENTED_MAX_WIDTH = 320
+
 
 class Row:
     """One option: a title, a line that explains it, and its control."""
@@ -601,8 +603,6 @@ class SouldiggerSettings:
         """D-572: when the window is made as narrow as Settings allows, a row whose control is wide (a choice, a
         segmented control, a field) puts it under its title and description, as a Windows 11 SettingsCard does
         in a narrow window, so Settings fits in half a screen. Switches stay on the right."""
-
-        from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
         for box, control in self.sd_wrap_rows:
             is_wide = control.measure(Gtk.Orientation.HORIZONTAL, -1)[0] > self.WRAP_CONTROL_WIDTH * get_ui_scale()
@@ -2343,8 +2343,6 @@ class SouldiggerSettings:
 
     def _get_sidebar_pill_rect(self, list_row):
         """Where the pill of a chosen section is (.sd-pill: 3×16 px at the left, in the middle of the row)."""
-
-        from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
         rect = widget_rect(list_row.sd_pill, self.sidebar)
 

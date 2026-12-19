@@ -246,7 +246,8 @@ class ChatPersonPane:
         self._return_folders()
         state = self.folders_state
         users_view = getattr(self.window, "sd_users", None)
-        num_files = users_view._get_num_files(username) if users_view is not None else None  # pylint: disable=protected-access
+        # pylint: disable-next=protected-access
+        num_files = users_view._get_num_files(username) if users_view is not None else None
         num_files_known = num_files is not None or (
             users_view is not None and username in getattr(users_view, "stats_received", ()))
 

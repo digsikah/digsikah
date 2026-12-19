@@ -239,7 +239,8 @@ def main():
             "min_width": window.notebook.get_current_page().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
             if window.notebook.get_current_page() is not None else 0,
             "fractional": sorted({value for edge in edges for value in edge if value != int(value)}),
-            "header_lines": header_lines, "tab_row": tab_row, "status_bar": status_bar, "box_top": box_top, "gaps": sorted(set(gaps)),
+            "header_lines": header_lines, "tab_row": tab_row, "status_bar": status_bar, "box_top": box_top,
+            "gaps": sorted(set(gaps)),
             "window": [window.widget.get_width(), window.widget.get_height()],
             "notebook": notebook,
             "left": min(edge[0] for edge in edges), "right": max(edge[2] for edge in edges),

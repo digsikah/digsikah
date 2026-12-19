@@ -34,7 +34,6 @@ from pynicotine.slskmessages import MessageType
 from pynicotine.slskmessages import UserStatus
 
 
-
 class _ConversationUserMenu(UserPopupMenu):
     """D-653: in a conversation, Profile and Folders open in the card beside it when it's open."""
 
@@ -47,6 +46,7 @@ class _ConversationUserMenu(UserPopupMenu):
 
     def on_browse_user(self, *_args):
         self.sd_page.sd_show_person("folders")
+
 
 class PrivateChats(IconNotebook):
 

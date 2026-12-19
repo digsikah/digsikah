@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the wishes in Search: their data and Import / Export, the ideas, and the bar of a wish open as a tab of results (D-068, D-680, D-802)."""
+"""Digsikah: the wishes in Search: their data and Import / Export, the ideas, and the bar of a wish open as a tab of
+results (D-068, D-680, D-802)."""
 
 import os
 import time
@@ -380,7 +381,7 @@ class WishBar:
         self.conditions.set_visible(bool(conditions))
         return True
 
-    def on_wishes_changed(self, query=None, *_args):
+    def on_wishes_changed(self, query=None, *_args):  # pylint: disable=keyword-arg-before-vararg
 
         if query is None or query == self.page.text:
             self.page.update_wish_button()

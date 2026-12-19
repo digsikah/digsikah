@@ -159,7 +159,8 @@ def get_css(accent=DEFAULT_ACCENT, font_size=DEFAULT_FONT_SIZE):
     dark_accent = adjust_accent(color_hex, dark=True)
     sizes = FONT_SIZES.get(font_size, FONT_SIZES[DEFAULT_FONT_SIZE])
     font_vars = "".join(
-        f"--sd-fs-{name}: {size}px; " for name, size in zip(("small", "list", "body", "subtitle", "title", "tab"), sizes))
+        f"--sd-fs-{name}: {size}px; "
+        for name, size in zip(("small", "list", "body", "subtitle", "title", "tab"), sizes))
 
     def tint(color, alpha):
         red, green, blue = _to_rgb(color)

@@ -88,6 +88,7 @@ def get_day_label(timestamp):
 # D-747: how long the bell swings (the CSS animation sd-bell-ring lasts the same)
 RING_MS = 600
 
+
 class ActivityBell:
     """A bell with a dot when there's something new, and the list of the last 30 days."""
 

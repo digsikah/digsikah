@@ -137,7 +137,7 @@ class BubbleChatView:
         """Their bubbles start where the box you write in starts, and yours end where it ends (Víctor, 14-12)."""
 
         entry = getattr(self.message_entry, "sd_field", None) or getattr(self.message_entry, "widget",
-                                                                          self.message_entry)
+                                                                         self.message_entry)
         scrollable = self.scrollable
         left_margin = right_margin = self._base_right_margin
 
@@ -433,7 +433,7 @@ class BubbleChatView:
     def on_link_card_clicked(self, _button, url):
 
         # D-530: the chat can show the folder beside it; if not, Users opens it
-        if self.link_callback is None or not self.link_callback(url):
+        if self.link_callback is None or not self.link_callback(url):  # pylint: disable=not-callable
             open_uri(url)
 
     @staticmethod

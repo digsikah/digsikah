@@ -46,7 +46,6 @@ def load_picture(file_path):
     return pixbuf
 
 
-
 def _get_move_cursor(dragging=False):
     """D-557: GTK on Windows has no «grab» / «grabbing» cursors and showed none at all over the photo; there
     it's Windows' own four-arrow «move». Elsewhere the hand, as before."""
@@ -55,6 +54,7 @@ def _get_move_cursor(dragging=False):
         return Gdk.Cursor.new_from_name("move")
 
     return Gdk.Cursor.new_from_name("grabbing" if dragging else "grab")
+
 
 class PictureFrame(Gtk.Widget):
     """The place of the picture in a profile: a circle of 128 px (D-749: it was 160, D-729; 128 is Fluent's
@@ -599,22 +599,20 @@ def open_editor(application, source_path, on_done):
 def edit_profile_picture(application, on_done):
     """«Change the picture…»: the editor with your picture, or first choose one if you have none."""
 
-    callback = on_done
-
-    def on_done(*args):
+    def on_edited(*args):
         _update_account_button(application)  # D-713: the round picture at the top right too
-        callback(*args)
+        on_done(*args)
 
     source_path = sdprofilepicture.get_source_path()
 
     if source_path:
-        open_editor(application, source_path, on_done)
+        open_editor(application, source_path, on_edited)
         return
 
     from pynicotine.gtkgui.widgets.filechooser import ImageChooser  # pylint: disable=import-outside-toplevel
 
     def on_chosen(selected, _data):
         if selected:
-            open_editor(application, selected[0], on_done)
+            open_editor(application, selected[0], on_edited)
 
     ImageChooser(application=application, callback=on_chosen).present()

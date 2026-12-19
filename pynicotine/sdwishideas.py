@@ -24,7 +24,8 @@ def _settings():
 
 
 def _key(text):
-    # Without the « - » between artist and record, so «Talk Talk - Spirit of Eden» is the wish «Talk Talk Spirit of Eden»
+    # Without the « - » between artist and record, so «Talk Talk - Spirit of Eden» is the wish
+    # «Talk Talk Spirit of Eden»
     return " ".join(word for word in text.lower().split() if word != "-")
 
 

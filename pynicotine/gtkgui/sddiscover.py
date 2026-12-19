@@ -1153,7 +1153,7 @@ class DiscoverPage(RecordRows):
             and not self.comparisons.get(username, {}).get("common_artists")
             and username not in self._item_counts for username, _rating in people)
         self.people_title.set_text(_("They download music from you") if only_downloaders
-                                    else _("People with similar tastes"))
+                                   else _("People with similar tastes"))
 
         for username, _rating in people:
             row = Gtk.ListBoxRow()

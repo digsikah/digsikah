@@ -183,7 +183,6 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_filters_tab = None
             self.window.search_title.append(self.sd_filters_button)
 
-
             # Víctor, 12-12: the scope, the field, «Filters» and «Search» the same height and 8 px apart
             self.window.search_title.set_spacing(8)
             self._sd_arrange_search_field()
@@ -481,7 +480,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         entry = window.search_entry
         entry.set_tooltip_text(None)
-        entry.set_placeholder_text(_("Search for an artist, an album or a song"))  # D-751: «Search…», as every field  # the one in mainwindow.ui showed up in English
+        # D-751: «Search…», as every field; the one in mainwindow.ui showed up in English
+        entry.set_placeholder_text(_("Search for an artist, an album or a song"))
         # D-466: no «Search» button right under the «Search» tab: an arrow inside the field, at the right, as the
         # query button of Windows' AutoSuggestBox. It does the same as Enter. The search tips stay under the
         # field on the start page and in Help (F1)
@@ -3906,7 +3906,6 @@ class Search:  # pylint: disable=too-many-public-methods
                 self.tree_view.expand_all_rows()
             else:
                 self.tree_view.expand_root_rows()
-
 
         else:
             icon_name = "view-fullscreen-symbolic"

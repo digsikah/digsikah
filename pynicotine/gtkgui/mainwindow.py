@@ -25,7 +25,6 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui.application import GTK_API_VERSION
-from pynicotine.gtkgui.application import GTK_MINOR_VERSION
 from pynicotine.gtkgui.buddies import Buddies
 from pynicotine.gtkgui.chatrooms import ChatRooms
 from pynicotine.gtkgui.downloads import Downloads
@@ -346,7 +345,8 @@ class MainWindow(Window):
 
             # D-621: a picture brought from Nicotine+ goes to 512 × 512 before anyone asks for it, and a 3:2 copy
             # from before D-713 becomes square (once: False); the round avatar shows it right away
-            from pynicotine.gtkgui.sdpicturedialog import make_own_copy_if_needed  # pylint: disable=import-outside-toplevel
+            # pylint: disable-next=import-outside-toplevel
+            from pynicotine.gtkgui.sdpicturedialog import make_own_copy_if_needed
             GLib.idle_add(lambda: make_own_copy_if_needed() and self.sd_chrome.update_me_button() and False)
             self.sd_chrome.show_header_bar()
 
@@ -605,7 +605,6 @@ class MainWindow(Window):
             user32.SetWindowPos(h_wnd, 0, x_pos, y_pos, 0, 0, swp_nosize | swp_nozorder | swp_noactivate)
 
         except Exception as error:  # pylint: disable=broad-except
-            from pynicotine.logfacility import log  # pylint: disable=import-outside-toplevel
             log.add_debug("The window couldn't be centered: %s", error)
 
         return False

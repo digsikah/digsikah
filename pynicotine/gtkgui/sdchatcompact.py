@@ -115,4 +115,3 @@ def _get_conversation_min():
 
     from pynicotine.gtkgui.sdchatperson import CONVERSATION_MIN_WIDTH  # pylint: disable=import-outside-toplevel
     return CONVERSATION_MIN_WIDTH
-

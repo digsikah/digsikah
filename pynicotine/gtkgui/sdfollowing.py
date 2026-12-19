@@ -269,7 +269,8 @@ class FollowingPage(RecordRows):
         if self.mode != "banned":
             # D-792: a red ⊘ right after the name of someone you banned, as in the conversations (in «Banned
             # users» they all are)
-            from pynicotine.gtkgui.sdusers import banned_mark, update_banned_mark  # pylint: disable=import-outside-toplevel
+            # pylint: disable-next=import-outside-toplevel
+            from pynicotine.gtkgui.sdusers import banned_mark, update_banned_mark
             update_banned_mark(banned_mark(title), username)
 
         box = row.get_child()

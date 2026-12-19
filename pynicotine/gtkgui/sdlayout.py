@@ -303,7 +303,8 @@ def nav_list(items, on_activated):
     """D-751: the navigation rows at the top of a side list, the same piece in Social (Following · Discover ·
     Rooms) and in Shared folders (Requests · Users · Groups): rows of 36 px with an icon, the text and a badge
     with the number of what waits for you, only when it's more than 0 (D-787), as the items of Windows'
-    NavigationView. Both get it from here, so they can't drift apart. Returns the list and its rows by id; each row has sd_id, sd_texts and sd_count."""
+    NavigationView. Both get it from here, so they can't drift apart. Returns the list and its rows by id; each row has
+    sd_id, sd_texts and sd_count."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 
@@ -507,7 +508,6 @@ def add_header_line(box, after_widget, min_space=0):
     return line
 
 
-
 def tooltip_above(widget):
     """15-12 (Víctor): the tooltip of a button in a bar over a list shows ABOVE it, so it doesn't cover the
     column titles. GTK always puts its own tooltip below, so this is a small popover without arrow that
@@ -566,6 +566,7 @@ def tooltip_above(widget):
     widget.connect("unmap", on_leave)
     take_text()
     return popover
+
 
 class ContextualCommands:
     """D-553 (3): a contextual command bar, as Windows 11's File Explorer. The commands that act on what you select

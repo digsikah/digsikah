@@ -280,7 +280,8 @@ class MiniPlayer:
         """The player is one more box under the section's box, aligned with it (Víctor, 15-12): the 20 px of the
         window's edge on both sides and under it (D-375), and the 12 px between boxes above it."""
 
-        from pynicotine.gtkgui.sdlayout import NOTEBOOK_MARGIN, PAGE_MARGIN, GAP  # pylint: disable=import-outside-toplevel
+        # pylint: disable-next=import-outside-toplevel
+        from pynicotine.gtkgui.sdlayout import NOTEBOOK_MARGIN, PAGE_MARGIN, GAP
 
         self.player_bar.set_visible(visible)
         notebook = getattr(self.window, "notebook", None)

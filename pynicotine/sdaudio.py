@@ -112,7 +112,8 @@ class _MediaFoundationPlayer:
         result = self._mfplay.MFPCreateMediaPlayer(file_path, 1, 0, None, None, self._ctypes.byref(player))
 
         if result < 0 or not player.value:
-            log.add(_("Player: Windows can't play %(file)s (error 0x%(code)08X)"), {"file": file_path, "code": result & 0xFFFFFFFF})
+            log.add(_("Player: Windows can't play %(file)s (error 0x%(code)08X)"),
+                    {"file": file_path, "code": result & 0xFFFFFFFF})
             self._failed = True
             return False
 

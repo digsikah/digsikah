@@ -351,7 +351,8 @@ class ColumnTreeView:
         self._resize_column = None
         self._resize_start_width = 0
         self._resize_min_width = 0
-        self._resize_payers = []        # [(column, start width, minimum width)]: the columns that give or take the space
+        # [(column, start width, minimum width)]: the columns that give or take the space
+        self._resize_payers = []
         self._last_resize_press = (None, 0)
         self._resizable_column_ids = set()
         self._default_widths = {}       # Width of each column before any drag, to go back to it (D-430)
