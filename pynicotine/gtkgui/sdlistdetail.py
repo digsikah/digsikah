@@ -68,6 +68,8 @@ class ListCard:
                 self.chip_counts[key] = count
 
             self.widget.append(row)
+            self.chips_row = row
+            self.chips_allowed = True
 
         self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False,
                                 visible=True)
@@ -88,6 +90,7 @@ class ListCard:
             return
 
         self.current_chip = key
+        self._update_chips_visibility()
 
         if self._on_chip is not None:
             self._on_chip(key)
@@ -97,6 +100,30 @@ class ListCard:
         label = self.chip_counts[key]
         label.set_text(humanize(count) if count else "")
         label.set_visible(bool(count))
+        self._update_chips_visibility()
+
+    def set_chips_allowed(self, allowed):
+        """The owner hides the chips in a view that has none (Following's banned list)."""
+
+        self.chips_allowed = allowed
+        self._update_chips_visibility()
+
+    def _update_chips_visibility(self):
+        """D-796: as the chips of Transfers (D-641): a chip with nothing in it is hidden, unless it's the one chosen,
+        and a chip alone is no choice, so the row goes. Before, an empty Following showed «All · With news ·
+        Suggested» over «You don't follow anyone yet»."""
+
+        if not self.chips:
+            return
+
+        visible = 0
+
+        for key, chip in self.chips.items():
+            shown = chip.get_active() or self.chip_counts[key].get_visible()
+            chip.set_visible(shown)
+            visible += shown
+
+        self.chips_row.set_visible(self.chips_allowed and visible > 1)
 
     def select_chip(self, key):
         self.chips[key].set_active(True)

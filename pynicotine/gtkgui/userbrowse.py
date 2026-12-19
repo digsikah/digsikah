@@ -2831,12 +2831,22 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             folder_path = self.folder_tree_view.get_row_value(iterator, "folder_path_data")
             real_paths.append(core.shares.virtual2real(folder_path))
 
+        from pynicotine.gtkgui.myshares import lock_limit_reached  # pylint: disable=import-outside-toplevel
+
+        if lock_limit_reached(self.window.application, real_paths, permission_level):
+            return
+
         core.shares.set_locked_paths(real_paths, permission_level)
 
     def on_lock_files(self, _action, _state, permission_level):
 
         folder_path = core.shares.virtual2real(self.active_folder_path)
         real_paths = [os.path.join(folder_path, basename) for basename in self.selected_files]
+
+        from pynicotine.gtkgui.myshares import lock_limit_reached  # pylint: disable=import-outside-toplevel
+
+        if lock_limit_reached(self.window.application, real_paths, permission_level):
+            return
 
         core.shares.set_locked_paths(real_paths, permission_level)
 

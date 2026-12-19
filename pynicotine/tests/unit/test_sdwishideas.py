@@ -17,9 +17,9 @@ class WishIdeasTest(TestCase):
 
     def test_folder_query(self):
         self.assertEqual(sdwishideas.folder_query("@@m\\Miles Davis\\Kind of Blue (1959)\\01 - So What.flac"),
-                         "Miles Davis Kind of Blue")
+                         "Miles Davis - Kind of Blue")
         self.assertEqual(sdwishideas.folder_query("@@m\\Radiohead\\In Rainbows [2007]\\CD1\\01.flac"),
-                         "Radiohead In Rainbows")
+                         "Radiohead - In Rainbows")
         self.assertEqual(sdwishideas.folder_query("@@m\\Bonobo - Black Sands\\01.flac"), "Bonobo - Black Sands")
         self.assertEqual(sdwishideas.folder_query("song.mp3"), "")
 

@@ -8,8 +8,9 @@ from gi.repository import Gtk
 
 class Clamp(Gtk.Widget):
     """Content no wider than a readable column (D-338, D-345). Reading and form pages (Profile, History,
-    Statistics, About) centre it; pages with a sidebar (Settings, Help) keep it next to the sidebar, as
-    Windows 11 Settings does. Lists and tables use the whole width.
+    Statistics, About) centre it; Settings and the Help too, in the space beside their menu (Víctor, 17-12,
+    D-816: next to the menu, the switches ended up far from their texts on a wide window).
+    Lists and tables use the whole width.
     Without it, on a big screen the controls ended up far away from their text."""
 
     __gtype_name__ = "DigsikahClamp"

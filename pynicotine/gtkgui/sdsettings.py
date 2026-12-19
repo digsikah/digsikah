@@ -114,6 +114,7 @@ OPTION_ICONS = {
     'Font size': "sd-text-size-symbolic",
     'Tab order': "sd-drag-handle-symbolic",
     'Shared folders': "sd-fl-folder-people-symbolic",
+    'Share documents too': "sd-fl-document-person-symbolic",
     'Minimum files to download from you': "sd-fl-document-multiple-symbolic",
     'Grace period to get started': "sd-fl-hourglass-half-symbolic",
     'Automatically accept people in your groups': "sd-fl-people-symbolic",
@@ -572,6 +573,7 @@ class SouldiggerSettings:
         # Results of the search: every option that matches, from all sections
         self.results_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24,
                                    margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
+        # Víctor, 17-12 (D-816): centred, so the switches stay near their texts; the Help is centred the same way
         results_scrolled = Gtk.ScrolledWindow(child=Clamp(self.results_box, self.CONTENT_WIDTH),
                                               hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.stack.add_named(results_scrolled, "search-results")
@@ -705,6 +707,10 @@ class SouldiggerSettings:
             Row("button", _("Shared folders"),
                 _("You can add more and put locks on them in My Shares"), button=_("Go there"),
                 callback=self.on_show_my_shares, link="page"),
+            # D-810: some accounts browse everyone's shares looking for personal documents
+            Row("switch", _("Share documents too"),
+                _("PDF, Word, Excel… They could be personal, like ID scans or bills. Books aren't affected"),
+                "souldigger", "share_documents", apply=lambda *_args: core.shares.rescan_shares()),
             group(_("Rules")),
             Row("choice", _("Minimum files to download from you"),
                 _("Anyone who shares fewer can't download anything from you, and you have to meet it too to download "
@@ -1239,11 +1245,6 @@ class SouldiggerSettings:
         group_cards = []
 
         for row in rows:
-            if row is ADVANCED or row.kind == "group":
-                # D-683: the controls of a group end on the same column, with or without a ˅ or ›
-                self._align_trailing(group_cards)
-                group_cards = []
-
             if row is ADVANCED:
                 advanced_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=24)
                 separator = Gtk.Separator(margin_bottom=12)
@@ -1314,6 +1315,8 @@ class SouldiggerSettings:
             # Each option in its own card, the advanced ones too, as in Windows 11 Settings (D-338)
             card = None
 
+        # D-683, D-797 (Víctor, 17-12: «Per pàgina sencera»): every switch and button of a page ends on the same
+        # column, with or without a ˅ or › (it was by group, so two groups of Privacy jumped 36 px)
         self._align_trailing(group_cards)
 
         if section_id not in {"about", "privacy"}:
@@ -1322,7 +1325,7 @@ class SouldiggerSettings:
             restore.connect("clicked", self.on_restore_section, rows, title)
             box.append(restore)
 
-        scrolled = Gtk.ScrolledWindow(child=Clamp(box, self.CONTENT_WIDTH),
+        scrolled = Gtk.ScrolledWindow(child=Clamp(box, self.CONTENT_WIDTH),  # centred, as the Help (D-816)
                                       hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.section_boxes[section_id] = scrolled
         return scrolled

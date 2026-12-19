@@ -836,15 +836,14 @@ class ColumnTreeView:
         self._resize_column = resized_column
         self._resize_start_width = widths[resized_column]
         self._resize_min_width = self._get_column_min_width(resized_column)
-        # The line follows the pointer, as in Windows: the column on its left grows or shrinks, the columns on its
-        # right move with the line, and the LAST column gives or takes the space, as the empty space at the end of a
-        # Windows list. So the list never gets wider than the view (D-430). 14-12 (Víctor, PC): the next column used
-        # to pay, so narrowing File gave all its space to Size (1,250 px), and widening Size squeezed Quality.
-        # The last column gives or takes the space first; when it's at its minimum, the one before it gives, and so
-        # on up to the line, so the line keeps following the pointer (D-712: Size couldn't grow when Speed, the
-        # last one, was narrow)
+        # Before (D-430, D-712): the columns on the right of the line moved as a block and the last one paid.
+        # D-795 (Víctor, 17-12: «Size and Quality still move at the same time»): the line is a splitter between
+        # the two columns beside it, as the line between two panes. The column on its left grows or shrinks, the
+        # one on its right gives or takes the same room, and nothing else moves. Before, every column on its right
+        # moved as a block and the last ones paid, so widening File carried Size and Quality along and cut Status
+        # and Speed («2 of 5 · 4…»). When the column on the right is at its minimum, the line stops
         self._resize_payers = [(column, widths[column], self._get_column_min_width(column))
-                               for column in reversed(self._get_resizable_columns_after(resized_column))]
+                               for column in self._get_resizable_columns_after(resized_column)[:1]]
         resized_column.set_fixed_width(self._resize_start_width)
 
     def on_resize_update(self, _gesture, offset_x, _offset_y):

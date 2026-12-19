@@ -35,6 +35,7 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
+from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -45,6 +46,8 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
 from pynicotine.sddb import path_is_inside
+from pynicotine.shares import LOCK_LIMIT
+from pynicotine.shares import count_personal_documents
 from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import encode_path
@@ -191,6 +194,66 @@ def _real_name(path):
         pass
 
     return name
+
+
+
+def lock_limit_reached(application, real_paths, permission_level):
+    """D-806: at most LOCK_LIMIT of what you share can be locked. True, after saying so, if
+    locking real_paths would go over it. Also used when locking from your own folders in Browse."""
+
+    if not core.shares.lock_exceeds_limit(real_paths, permission_level):
+        return False
+
+    locked_bytes, total_bytes, _to_lock_bytes = core.shares.get_lock_usage()
+    MessageDialog(
+        application=application,
+        title=_("You can't lock that much"),
+        message=(_("At most %(limit)s%% of what you share can have a lock. Soulseek works because everyone "
+                   "shares: keep your gems locked and leave the rest open to everyone.")
+                 % {"limit": round(LOCK_LIMIT * 100)}
+                 + "\n\n"
+                 + _("Right now, %(percent)s%% of what you share is locked.")
+                 % {"percent": round(100 * locked_bytes / total_bytes) if total_bytes else 0})
+    ).present()
+    return True
+
+
+def check_personal_documents(application, folder_paths, callback):
+    """D-810: before sharing folders, warn if they have documents that may be personal (ID scans,
+    bills…), which some accounts look for by browsing everyone's shares. callback() runs once the
+    folders can be added; if you cancel, nothing is added."""
+
+    if not config.sections["souldigger"].get("share_documents", True):
+        callback()
+        return
+
+    num_documents = sum(count_personal_documents(folder_path) for folder_path in folder_paths)
+
+    if not num_documents:
+        callback()
+        return
+
+    def on_response(_dialog, response_id, _data):
+        if response_id == "ok":
+            config.sections["souldigger"]["share_documents"] = False
+
+        callback()
+
+    OptionDialog(
+        application=application,
+        title=_("This folder has documents"),
+        message=(ngettext("It has %(num)s document (PDF, Word, Excel…).",
+                          "It has %(num)s documents (PDF, Word, Excel…).", num_documents) % {"num": num_documents}
+                 + " "
+                 + _("If any are personal, like ID scans or bills, anyone on Soulseek could see them. You can "
+                     "change this later in Settings › Shared Folders.")),
+        buttons=[
+            ("cancel", _("_Cancel")),
+            ("ok", _("Don't share documents")),
+            ("share_all", _("Share them too"))
+        ],
+        callback=on_response
+    ).present()
 
 
 class MyShares:
@@ -1316,8 +1379,12 @@ class MyShares:
             callback=on_response
         ).present()
 
+    def _add_shared_folders(self, folder_paths):
+        check_personal_documents(self.window.application, folder_paths,
+                                 lambda: self._add_shared_folders_checked(folder_paths))
+
     @staticmethod
-    def _add_shared_folders(folder_paths):
+    def _add_shared_folders_checked(folder_paths):
 
         added = False
 
@@ -2420,9 +2487,14 @@ class MyShares:
         if database is None or not selected_paths:
             return
 
+        public_paths = [path for path in selected_paths if database.get_effective_rule(path)[1] == PathMode.PUBLIC]
+
+        if lock_limit_reached(self.window.application, public_paths, PermissionLevel.BUDDY):
+            return
+
         with database.transaction():
             for path in selected_paths:
-                if database.get_effective_rule(path)[1] == PathMode.PUBLIC:
+                if path in public_paths:
                     core.shares.set_locked_paths([path], PermissionLevel.BUDDY, rescan=False)
 
                 database.grant(path, username=username, group_id=group_id)
@@ -2455,6 +2527,11 @@ class MyShares:
         selected_paths = self._get_selected_paths()
 
         if database is None or not selected_paths:
+            return
+
+        if lock_limit_reached(self.window.application, selected_paths, level):
+            # The details pane's drop-down already shows the new lock: back to the real one
+            self.refresh_files()
             return
 
         with database.transaction():
@@ -2862,9 +2939,9 @@ class MyShares:
         for icon_name, title, text in (
             *lock_step,
             ("sd-person-add-symbolic", _("They ask, you decide"),
-             # Víctor (16-12): trading locked things is how it's done on Soulseek
-             _("Everyone sees what has a lock and can ask you for it in Requests. If they have locked things "
-               "too, you can trade.")),
+             # D-808: no trades (r/Soulseek moderators' etiquette); a lock is sharing with trust
+             _("Everyone sees what has a lock and can ask you for it in Requests. You decide who you "
+               "trust.")),
             ("sd-fl-people-team-symbolic", _("Or open it to a group"),
              _("A group opens your locked items to several people at once, like your group of friends."))
         ):

@@ -26,6 +26,7 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
+from pynicotine.i18n import elide_before_name
 
 NEWS_DAYS = 30
 WEEK = 7 * 24 * 60 * 60
@@ -164,7 +165,7 @@ class FollowingPage(RecordRows):
         is_banned = mode == "banned"
         self.list_card.title.set_text(_("Banned users") if is_banned else _("Following"))
         self.back_button.set_visible(is_banned)
-        self.chips_row.set_visible(not is_banned)
+        self.list_card.set_chips_allowed(not is_banned)
         self.selected_username = None
 
     def on_chip(self, _key):
@@ -365,7 +366,7 @@ class FollowingPage(RecordRows):
                              _("You can follow someone from a conversation, from search results or from their "
                                "profile. Discover shows users with tastes like yours, and who downloads a lot from "
                                "you."), icon_name="sd-users-symbolic", button_label=_("Discover"),
-                             callback=self.users.show_discover)
+                             callback=self.users.show_discover, primary=True)  # D-360: the only thing to do here
 
     def on_row_selected(self, _list_box, row):
 
@@ -511,7 +512,7 @@ class FollowingPage(RecordRows):
 
         if not news:
             self.folders_state.show_empty(
-                _("Nothing new from %s") % username,
+                elide_before_name(_("Nothing new from %s") % username, username),
                 _("Once a day, while they're on Soulseek, we check their list and show the folders they add here."))
             return
 

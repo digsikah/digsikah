@@ -40,6 +40,7 @@ from pynicotine.utils import human_size
 from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
 from pynicotine.utils import unescape
+from pynicotine.i18n import elide_before_name
 
 DAY = 24 * 60 * 60
 PERIODS = (("7", 7 * DAY), ("30", 30 * DAY), ("365", 365 * DAY), ("all", None))
@@ -2383,10 +2384,11 @@ class OwnProfileView:
         card.append(scroll)
 
         if not rows:
-            empty = _label(_("Nothing in this period.") if is_up or self.direction == "down" else "",
-                           css_classes=("sd-t2",), xalign=0.5)
-            empty.set_margin_top(24)
-            empty.set_margin_bottom(24)
+            # Repàs 17-12 (D-553, D-751): the empty state of every other box (icon, title, what will be here), not
+            # a grey line at the top; with Downloads it was an empty label
+            empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
+            self._empty_box(empty, "sd-fl-history-symbolic", _("Nothing in this period"),
+                            _("Downloads and uploads will show up here as they happen."))
             card.append(empty)
             scroll.set_visible(False)
 
@@ -2631,7 +2633,8 @@ class OwnProfileView:
                     Gio.Action.print_detailed_name("sdstats.search", GLib.Variant("s", term)))
 
         for username in list(users)[:3]:
-            label = (_("View %s's profile") if is_up else _("View %s's folders")) % username
+            label = elide_before_name(
+                (_("View %s's profile") if is_up else _("View %s's folders")) % username, username)
             action = "sdstats.profile" if is_up else "sdstats.browse"
             menu.append(label, Gio.Action.print_detailed_name(action, GLib.Variant("s", username)))
 

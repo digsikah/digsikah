@@ -53,6 +53,7 @@ from pynicotine.utils import natural_sort_key
 from pynicotine.utils import human_speed
 from pynicotine.utils import human_duration_approx
 from pynicotine.utils import humanize
+from pynicotine.i18n import elide_before_name
 
 
 _NO_OWN_QUALITY = set()  # files of yours without a quality (pictures…), so they're only looked up once
@@ -1805,7 +1806,8 @@ class Transfers:
 
         if speed > 0 and total_size > current_byte_offset:
             left = (total_size - current_byte_offset) / speed
-            text += " · " + _("about %s left") % human_length(left)
+            # D-794 (1): «2 of 5 · 46 % · 9 min», short so the time left isn't the part the column cuts off
+            text += " · " + self.get_short_time_left(left)
 
         elif self.type == "upload":
             # D-765: a waiting album also says why it goes ahead in your queue
@@ -1816,6 +1818,22 @@ class Transfers:
                 text += " · " + self.get_upload_priority_text(ahead)
 
         return text
+
+    @staticmethod
+    def get_short_time_left(seconds):
+        """«9 min», «1 h 5 min»: the time an album still needs, rounded up to the minute (D-794)."""
+
+        minutes = max(1, -(-int(seconds) // 60))
+
+        if minutes < 60:
+            return _("%s min") % minutes
+
+        hours, minutes = divmod(minutes, 60)
+
+        if not minutes:
+            return _("%s h") % hours
+
+        return _("%(hours)s h %(minutes)s min") % {"hours": hours, "minutes": minutes}
 
     @staticmethod
     def get_hqueue_position(queue_position):
@@ -1984,7 +2002,8 @@ class Transfers:
 
         if self.sd_albums and user_folder_path:
             # Repàs de Transferències 17-12 (5): «from Profete» in Downloads as «for jooooove23» in Uploads
-            username_text = (_("for %s") if self.type == "upload" else _("from %s")) % transfer.username
+            username_text = elide_before_name(
+                (_("for %s") if self.type == "upload" else _("from %s")) % transfer.username, transfer.username)
 
             if len(child_transfers) == 1 and self.tree_view.flatten_single_child_groups:
                 # D-646: one song alone is shown as the song, with the user and its folder in grey. If it was an
@@ -2166,7 +2185,8 @@ class Transfers:
                         album_quality = self.get_quality_text(transfer)
                         album_title = self.get_album_markup(
                             # 13-12 (Uploads e): in Uploads the user is the one who downloads it from you
-                            (_("for %s") if self.type == "upload" else _("from %s")) % username,
+                            elide_before_name(
+                                (_("for %s") if self.type == "upload" else _("from %s")) % username, username),
                             # 14-12: the quality goes in its own column, not in grey after the name. The files of
                             # the same quality leave it empty (13-12, b), so the column was always empty (Víctor)
                             original_folder_path, None)
