@@ -3808,29 +3808,33 @@ msgstr "Onartu automatikoki zure taldeetako erabiltzaileak"
 
 #: pynicotine/gtkgui/myshares.py:2054
 msgid ""
-"Anyone in a group can download what you opened to that group without asking. "
-"Following someone doesn't give them access."
+"They can download what you opened to their group without asking. Following "
+"someone doesn't give them access"
 msgstr ""
-"Talde bateko edonork deskarga dezake talde horri ireki diozuna eskatu gabe. "
-"Norbaiti jarraitzeak ez dio sarbiderik ematen."
+"Euren taldeari ireki diozuna deskarga dezakete eskatu gabe. Norbaiti "
+"jarraitzeak ez dio sarbiderik ematen"
 
 #: pynicotine/gtkgui/myshares.py:2056
-msgid "Accept people who already downloaded from you without problems"
-msgstr "Onartu dagoeneko zuri arazorik gabe deskargatu dutenak"
+msgid "Accept people who already downloaded a file from you"
+msgstr "Onartu dagoeneko zuri fitxategiren bat deskargatu dutenak"
 
 #: pynicotine/gtkgui/myshares.py:2057
-msgid "Useful for trusted people who aren't in any group yet."
+msgid "Useful for trusted people who aren't in any group yet"
 msgstr ""
 "Erabilgarria oraindik inongo taldetan ez dauden konfiantzazko "
-"erabiltzaileentzat."
+"erabiltzaileentzat"
 
 #: pynicotine/gtkgui/myshares.py:2058
 msgid "Ignore repeated requests from the same user for 24 h"
 msgstr "Ez egin kasurik erabiltzaile beraren eskaera errepikatuei 24 orduz"
 
 #: pynicotine/gtkgui/myshares.py:2059
-msgid "So nobody can pester you."
-msgstr "Inork gogaitu ez zaitzan."
+msgid ""
+"If someone asks for the same thing more than once a day, you only see the "
+"first request"
+msgstr ""
+"Norbaitek gauza bera egunean behin baino gehiagotan eskatzen badizu, lehen "
+"eskaera bakarrik ikusiko duzu"
 
 #: pynicotine/gtkgui/myshares.py:2077
 msgid ""
@@ -8288,10 +8292,8 @@ msgid "Shared folders"
 msgstr "Partekatutako karpetak"
 
 #: pynicotine/gtkgui/sdsettings.py:606
-msgid "You can add more and put locks on them in My Shares"
-msgstr ""
-"Gehiago gehitu eta giltzarrapoak jar diezazkiekezu Partekatutako karpetak "
-"atalean"
+msgid "Choose which folders you share and put locks on them"
+msgstr "Aukeratu zein karpeta partekatzen dituzun eta jarri giltzarrapoak"
 
 #: pynicotine/gtkgui/sdsettings.py:606
 msgid "Go there"
@@ -8302,18 +8304,17 @@ msgid "Rules"
 msgstr "Arauak"
 
 #: pynicotine/gtkgui/sdsettings.py:609
-msgid "Minimum files to download from you"
-msgstr "Zuri deskargatzeko gutxieneko fitxategiak"
+msgid "Minimum shared files to download"
+msgstr "Deskargatzeko gutxieneko fitxategi partekatuak"
 
 #: pynicotine/gtkgui/sdsettings.py:610
 msgid ""
-"Anyone who shares fewer can't download anything from you, and you have to "
-"meet it too to download (after the grace period). With 0, there's no minimum,"
-" as in Soulseek"
+"Anyone who shares fewer can't download anything from you. It applies to you "
+"too, after the grace period. With 0, there's no minimum, as in Soulseek"
 msgstr ""
-"Gutxiago partekatzen duenak ezin dizu ezer deskargatu, eta zuk ere bete behar"
-" duzu deskargatzeko (grazia-epearen ondoren). 0 jarrita ez dago "
-"gutxienekorik, Soulseek-en bezala"
+"Gutxiago partekatzen duenak ezin dizu ezer deskargatu. Zuri ere eragiten "
+"dizu, grazia-epea igarota. 0 jarrita ez dago gutxienekorik, Soulseek-en "
+"bezala"
 
 #: pynicotine/gtkgui/sdsettings.py:613
 msgid "Grace period to get started"
@@ -8321,11 +8322,11 @@ msgstr "Hasteko grazia-epea"
 
 #: pynicotine/gtkgui/sdsettings.py:614
 msgid ""
-"For the first few days after installing Digsikah, you can download even if "
-"you share less than the minimum. It only affects you"
+"For the first few days, you can download even if you share less than the "
+"minimum. It only affects you"
 msgstr ""
-"Digsikah instalatu ondorengo lehen egunetan, gutxienekoa baino gutxiago "
-"partekatu arren deskarga dezakezu. Zuri bakarrik eragiten dizu"
+"Lehen egunetan deskarga dezakezu, gutxienekoa baino gutxiago partekatu arren."
+" Zuri bakarrik eragiten dizu"
 
 #: pynicotine/gtkgui/sdsettings.py:616 pynicotine/gtkgui/sdsettings.py:884
 msgid "None"
@@ -8352,15 +8353,19 @@ msgid "Rescan shares every day"
 msgstr "Eskaneatu berriro partekatutako karpetak egunero"
 
 #: pynicotine/gtkgui/sdsettings.py:624
-msgid "Changes are also detected while the program is open"
-msgstr "Aldaketak programa irekita dagoen bitartean ere antzematen dira"
+msgid ""
+"It runs at midnight, in case a change was missed. While the program is open, "
+"changes show up right away"
+msgstr ""
+"Gauerdian egiten da, aldaketaren bat ihes egin badu ere. Programa irekita "
+"dagoela, aldaketak berehala ikusten dira"
 
 #: pynicotine/gtkgui/sdsettings.py:626
-msgid "Folder tree when opening"
-msgstr "Karpeta-zuhaitza irekitzean"
+msgid "How the folder tree opens"
+msgstr "Nola irekitzen den karpeta-zuhaitza"
 
 #: pynicotine/gtkgui/sdsettings.py:626
-msgid "In Shared folders"
+msgid "In the Shared folders section"
 msgstr "Partekatutako karpetak atalean"
 
 #: pynicotine/gtkgui/sdsettings.py:627
@@ -8380,20 +8385,22 @@ msgid "Slow down anyone who downloads a lot without sharing anything"
 msgstr "Moteldu ezer partekatu gabe asko deskargatzen duena"
 
 #: pynicotine/gtkgui/sdsettings.py:630
-msgid "An optional rule, on top of the minimum"
-msgstr "Aukerako arau bat, gutxienekoaz gain"
+msgid ""
+"It only affects people who share no files. It's separate from the minimum"
+msgstr ""
+"Fitxategirik partekatzen ez dutenei bakarrik eragiten die. Gutxienekoaz "
+"bestelakoa da"
 
 #: pynicotine/gtkgui/sdsettings.py:632
-msgid "Files downloaded without sharing"
-msgstr "Partekatu gabe deskargatutako fitxategiak"
+msgid "How many files they can download first"
+msgstr "Zenbat fitxategi deskarga ditzakeen aurretik"
 
 #: pynicotine/gtkgui/sdsettings.py:633
 msgid ""
-"How many files someone who shares nothing can download from you before this "
-"rule applies"
+"What someone who shares nothing can download from you before the rule applies"
 msgstr ""
-"Ezer partekatzen ez duen norbaitek zenbat fitxategi deskarga ditzakeen "
-"zuregandik arau hau aplikatu aurretik"
+"Ezer partekatzen ez duenak zuri deskarga diezazkizukeenak, araua aplikatu "
+"aurretik"
 
 #: pynicotine/gtkgui/sdsettings.py:635
 #, python-format
@@ -8415,27 +8422,32 @@ msgid "Don't let them download"
 msgstr "Ez utzi deskargatzen"
 
 #: pynicotine/gtkgui/sdsettings.py:640
-msgid "Message for people who don't share"
-msgstr "Partekatzen ez dutenentzako mezua"
+msgid "Message for people below the minimum"
+msgstr "Gutxienekora iristen ez direnentzako mezua"
 
 #: pynicotine/gtkgui/sdsettings.py:642
 #, no-python-format
-msgid "In English, so everyone can understand it. %files% is the minimum"
-msgstr "Ingelesez, denek uler dezaten. %files% gutxienekoa da"
+msgid ""
+"In English, so everyone can understand it. It's sent only once. %files% is "
+"the minimum"
+msgstr ""
+"Ingelesez, denek uler dezaten. Behin bakarrik bidaltzen da. %files% "
+"gutxienekoa da"
 
 #: pynicotine/gtkgui/sdsettings.py:645
 msgid "Automatic lock messages"
 msgstr "Giltzarrapoaren mezu automatikoak"
 
 #: pynicotine/gtkgui/sdsettings.py:646
-msgid "Message when someone tries to download something locked"
+msgid "Message when someone tries to download a locked file"
 msgstr ""
-"Norbait giltzarrapoarekin dagoen zerbait deskargatzen saiatzen denean "
-"bidaltzen den mezua"
+"Norbaitek giltzarrapodun fitxategi bat deskargatu nahi duenean bidaltzen den "
+"mezua"
 
 #: pynicotine/gtkgui/sdsettings.py:647
-msgid "In English, so everyone can understand it. It's sent once a day at most"
-msgstr "Ingelesez, denek uler dezaten. Egunean behin bidaltzen da gehienez"
+msgid "In English, so everyone can understand it. Once a day per user at most"
+msgstr ""
+"Ingelesez, denek uler dezaten. Gehienez egunean behin erabiltzaile bakoitzari"
 
 #: pynicotine/gtkgui/sdsettings.py:649
 msgid "Message when you give access"
@@ -18583,8 +18595,10 @@ msgid "Share documents too"
 msgstr "Partekatu dokumentuak ere"
 
 #: pynicotine/gtkgui
-msgid "PDF, Word, Excel… They could be personal, like ID scans or bills. Books aren't affected"
-msgstr "PDF, Word, Excel… Pertsonalak izan daitezke, NAN eskaneatu bat edo fakturak adibidez. Liburuei ez die eragiten"
+msgid ""
+"PDF, Word, Excel… like album booklets. Make sure none of them are personal"
+msgstr ""
+"PDF, Word, Excel… diskoen liburuxkak bezala. Begiratu pertsonalik ez dagoela"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

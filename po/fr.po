@@ -3838,29 +3838,33 @@ msgstr "Accepter automatiquement les utilisateurs de vos groupes"
 
 #: pynicotine/gtkgui/myshares.py:2054
 msgid ""
-"Anyone in a group can download what you opened to that group without asking. "
-"Following someone doesn't give them access."
+"They can download what you opened to their group without asking. Following "
+"someone doesn't give them access"
 msgstr ""
-"Un membre d'un groupe télécharge ce que vous avez donné à ce groupe sans "
-"demander. Suivre quelqu'un ne lui donne aucun accès."
+"Ils peuvent télécharger ce que vous avez ouvert à leur groupe sans demander. "
+"Suivre quelqu'un ne lui donne pas accès"
 
 #: pynicotine/gtkgui/myshares.py:2056
-msgid "Accept people who already downloaded from you without problems"
-msgstr "Accepter ceux qui ont déjà téléchargé chez vous sans problème"
+msgid "Accept people who already downloaded a file from you"
+msgstr "Accepter ceux qui ont déjà téléchargé un fichier chez vous"
 
 #: pynicotine/gtkgui/myshares.py:2057
-msgid "Useful for trusted people who aren't in any group yet."
+msgid "Useful for trusted people who aren't in any group yet"
 msgstr ""
 "Pratique pour les utilisateurs de confiance qui ne sont encore dans aucun "
-"groupe."
+"groupe"
 
 #: pynicotine/gtkgui/myshares.py:2058
 msgid "Ignore repeated requests from the same user for 24 h"
 msgstr "Ignorer les demandes répétées du même utilisateur pendant 24 h"
 
 #: pynicotine/gtkgui/myshares.py:2059
-msgid "So nobody can pester you."
-msgstr "Pour que personne ne puisse vous harceler."
+msgid ""
+"If someone asks for the same thing more than once a day, you only see the "
+"first request"
+msgstr ""
+"Si quelqu'un demande la même chose plusieurs fois par jour, vous ne voyez que"
+" la première demande"
 
 #: pynicotine/gtkgui/myshares.py:2077
 msgid ""
@@ -8349,9 +8353,8 @@ msgid "Shared folders"
 msgstr "Dossiers partagés"
 
 #: pynicotine/gtkgui/sdsettings.py:606
-msgid "You can add more and put locks on them in My Shares"
-msgstr ""
-"Vous pouvez en ajouter d'autres et les verrouiller dans Dossiers partagés"
+msgid "Choose which folders you share and put locks on them"
+msgstr "Choisissez les dossiers que vous partagez et verrouillez-les"
 
 #: pynicotine/gtkgui/sdsettings.py:606
 msgid "Go there"
@@ -8362,18 +8365,17 @@ msgid "Rules"
 msgstr "Règles"
 
 #: pynicotine/gtkgui/sdsettings.py:609
-msgid "Minimum files to download from you"
-msgstr "Minimum de fichiers pour télécharger chez vous"
+msgid "Minimum shared files to download"
+msgstr "Minimum de fichiers partagés pour télécharger"
 
 #: pynicotine/gtkgui/sdsettings.py:610
 msgid ""
-"Anyone who shares fewer can't download anything from you, and you have to "
-"meet it too to download (after the grace period). With 0, there's no minimum,"
-" as in Soulseek"
+"Anyone who shares fewer can't download anything from you. It applies to you "
+"too, after the grace period. With 0, there's no minimum, as in Soulseek"
 msgstr ""
-"Celui qui en partage moins ne peut rien télécharger chez vous, et vous devez "
-"aussi le respecter pour télécharger (après le délai de grâce). Avec 0, il n'y"
-" a pas de minimum, comme sur Soulseek"
+"Ceux qui en partagent moins ne peuvent rien télécharger chez vous. Cela vous "
+"concerne aussi, après le délai de grâce. Avec 0, il n'y a pas de minimum, "
+"comme sur Soulseek"
 
 #: pynicotine/gtkgui/sdsettings.py:613
 msgid "Grace period to get started"
@@ -8381,12 +8383,11 @@ msgstr "Délai de grâce pour démarrer"
 
 #: pynicotine/gtkgui/sdsettings.py:614
 msgid ""
-"For the first few days after installing Digsikah, you can download even if "
-"you share less than the minimum. It only affects you"
+"For the first few days, you can download even if you share less than the "
+"minimum. It only affects you"
 msgstr ""
-"Les premiers jours après l'installation de Digsikah, vous pouvez "
-"télécharger même si vous partagez moins que le minimum. Cela ne concerne que "
-"vous"
+"Les premiers jours, vous pouvez télécharger même si vous partagez moins que "
+"le minimum. Cela ne concerne que vous"
 
 #: pynicotine/gtkgui/sdsettings.py:616 pynicotine/gtkgui/sdsettings.py:884
 msgid "None"
@@ -8412,17 +8413,20 @@ msgid "Rescan shares every day"
 msgstr "Réanalyser les dossiers partagés chaque jour"
 
 #: pynicotine/gtkgui/sdsettings.py:624
-msgid "Changes are also detected while the program is open"
+msgid ""
+"It runs at midnight, in case a change was missed. While the program is open, "
+"changes show up right away"
 msgstr ""
-"Les changements sont aussi détectés pendant que le programme est ouvert"
+"Il a lieu à minuit, au cas où un changement aurait échappé. Quand le "
+"programme est ouvert, les changements apparaissent tout de suite"
 
 #: pynicotine/gtkgui/sdsettings.py:626
-msgid "Folder tree when opening"
-msgstr "Arborescence à l'ouverture"
+msgid "How the folder tree opens"
+msgstr "Comment s'ouvre l'arborescence"
 
 #: pynicotine/gtkgui/sdsettings.py:626
-msgid "In Shared folders"
-msgstr "Dans Dossiers partagés"
+msgid "In the Shared folders section"
+msgstr "Dans la section Dossiers partagés"
 
 #: pynicotine/gtkgui/sdsettings.py:627
 msgid "Collapsed"
@@ -8441,18 +8445,22 @@ msgid "Slow down anyone who downloads a lot without sharing anything"
 msgstr "Freiner ceux qui téléchargent beaucoup sans rien partager"
 
 #: pynicotine/gtkgui/sdsettings.py:630
-msgid "An optional rule, on top of the minimum"
-msgstr "Une règle facultative, en plus du minimum"
+msgid ""
+"It only affects people who share no files. It's separate from the minimum"
+msgstr ""
+"Ne concerne que ceux qui ne partagent aucun fichier. C'est indépendant du "
+"minimum"
 
 #: pynicotine/gtkgui/sdsettings.py:632
-msgid "Files downloaded without sharing"
-msgstr "Fichiers téléchargés sans partager"
+msgid "How many files they can download first"
+msgstr "Combien de fichiers ils peuvent télécharger avant"
 
 #: pynicotine/gtkgui/sdsettings.py:633
 msgid ""
-"How many files someone who shares nothing can download from you before this "
-"rule applies"
-msgstr "Combien de fichiers quelqu'un qui ne partage rien peut télécharger chez vous avant que cette règle s'applique"
+"What someone who shares nothing can download from you before the rule applies"
+msgstr ""
+"Ceux que peut télécharger chez vous quelqu'un qui ne partage rien avant que "
+"la règle s'applique"
 
 #: pynicotine/gtkgui/sdsettings.py:635
 #, python-format
@@ -8467,35 +8475,38 @@ msgstr "Ce qui se passe alors"
 
 #: pynicotine/gtkgui/sdsettings.py:638
 msgid "Slow them down"
-msgstr "Le ralentir"
+msgstr "Le freiner"
 
 #: pynicotine/gtkgui/sdsettings.py:638
 msgid "Don't let them download"
 msgstr "Ne pas le laisser télécharger"
 
 #: pynicotine/gtkgui/sdsettings.py:640
-msgid "Message for people who don't share"
-msgstr "Message pour ceux qui ne partagent pas"
+msgid "Message for people below the minimum"
+msgstr "Message pour ceux qui n'atteignent pas le minimum"
 
 #: pynicotine/gtkgui/sdsettings.py:642
 #, no-python-format
-msgid "In English, so everyone can understand it. %files% is the minimum"
-msgstr "En anglais, pour que tout le monde comprenne. %files% est le minimum"
+msgid ""
+"In English, so everyone can understand it. It's sent only once. %files% is "
+"the minimum"
+msgstr ""
+"En anglais, pour que tout le monde le comprenne. Envoyé une seule fois. "
+"%files% est le minimum"
 
 #: pynicotine/gtkgui/sdsettings.py:645
 msgid "Automatic lock messages"
 msgstr "Messages automatiques du verrou"
 
 #: pynicotine/gtkgui/sdsettings.py:646
-msgid "Message when someone tries to download something locked"
-msgstr ""
-"Message quand quelqu'un essaie de télécharger quelque chose de verrouillé"
+msgid "Message when someone tries to download a locked file"
+msgstr "Message quand quelqu'un veut télécharger un fichier verrouillé"
 
 #: pynicotine/gtkgui/sdsettings.py:647
-msgid "In English, so everyone can understand it. It's sent once a day at most"
+msgid "In English, so everyone can understand it. Once a day per user at most"
 msgstr ""
-"En anglais, pour que tout le monde le comprenne. Envoyé une fois par jour au "
-"plus"
+"En anglais, pour que tout le monde le comprenne. Au plus une fois par jour et"
+" par utilisateur"
 
 #: pynicotine/gtkgui/sdsettings.py:649
 msgid "Message when you give access"
@@ -21111,8 +21122,11 @@ msgid "Share documents too"
 msgstr "Partager aussi les documents"
 
 #: pynicotine/gtkgui
-msgid "PDF, Word, Excel… They could be personal, like ID scans or bills. Books aren't affected"
-msgstr "PDF, Word, Excel… Ils peuvent être personnels, comme une pièce d'identité scannée ou des factures. Les livres ne sont pas concernés"
+msgid ""
+"PDF, Word, Excel… like album booklets. Make sure none of them are personal"
+msgstr ""
+"PDF, Word, Excel… comme les livrets des albums. Veillez à n'en partager aucun"
+" de personnel"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
