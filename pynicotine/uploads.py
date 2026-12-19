@@ -515,6 +515,10 @@ class Uploads(Transfers):
 
     def _check_queue_upload_allowed(self, username: str, ip_address: str, virtual_path: str, msg: QueueUpload):
 
+        if core.souldigger is not None:
+            # D-837: the country of whoever downloads from you, kept for the Statistics (not the address)
+            core.souldigger.remember_country(username, ip_address)
+
         # Is user allowed to download?
         permission_level, reject_reason = core.shares.check_user_permission(username, ip_address)
         real_path = None

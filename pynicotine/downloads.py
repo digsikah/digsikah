@@ -1480,6 +1480,11 @@ class Downloads(Transfers):
             return
 
         username = msg.username
+
+        if core.souldigger is not None and msg.addr is not None:
+            # D-837: the country of whoever sends you a file, kept for the Statistics (not the address)
+            core.souldigger.remember_country(username, msg.addr.ip)
+
         response = self._transfer_request_downloads(msg)
 
         log.add_transfer("Responding to download request with token %s for file %s "

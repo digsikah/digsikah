@@ -210,6 +210,7 @@ EVENT_NAMES = {
     "souldigger-folders-changed",
     "souldigger-upload-finished",
     "souldigger-upload-refused",
+    "souldigger-country-seen",
     "upload-failed",
     "upload-file-error",
     "uploads-shutdown-request",

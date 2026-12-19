@@ -19369,6 +19369,16 @@ msgstr[0] "d'%(num)s país"
 msgstr[1] "de %(num)s països"
 
 #: pynicotine/gtkgui/sdprofile.py
+msgid "%(num)s with no known country"
+msgid_plural "%(num)s with no known country"
+msgstr[0] "%(num)s sense país conegut"
+msgstr[1] "%(num)s sense país conegut"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Unknown country"
+msgstr "País desconegut"
+
+#: pynicotine/gtkgui/sdprofile.py
 msgid "%(num)s to a user who doesn't share"
 msgid_plural "%(num)s to users who don't share"
 msgstr[0] "%(num)s a un usuari que no comparteix"
