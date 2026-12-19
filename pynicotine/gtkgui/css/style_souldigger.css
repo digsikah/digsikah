@@ -1826,6 +1826,8 @@ treeview.view:selected:hover { background-color: color-mix(in srgb, var(--sd-acc
    (WinUI SettingsCard: 68 px with 16 px inside), «On / Off» before the switches, whole cards that take
    you somewhere with ›, and a roomier sidebar with 20 px icons */
 .sd-settings-card > box, .sd-settings-card > button.sd-settings-link > box { min-height: 52px; }
+/* D-825: the options under a ˅ now slide inside a revealer; they keep the height they had as direct children */
+.sd-settings-card > revealer > box.sd-settings-children > box { min-height: 52px; }
 label.sd-switch-state { color: var(--sd-t0); font-size: var(--sd-fs-body); }
 button.sd-settings-link { padding: 0; margin: 0; border: none; box-shadow: none; background: none; border-radius: 4px; font-weight: normal; }
 button.sd-settings-link:hover { background-color: var(--sd-hover); }
@@ -3249,3 +3251,102 @@ box.sd-template-picture image { color: var(--sd-t1); }
     font-weight: 600;
 }
 image.sd-banned-mark { color: var(--sd-red); }
+
+/* ===== 14. MICROANIMACIONS DELS CONTROLS (D-825) =====
+ * Els gestos petits que fan els controls de WinUI, amb els valors de les seves plantilles (microsoft-ui-xaml):
+ * 83 ms (ControlFaster), 167 ms (ControlFast), 250 ms (ControlNormal), 333 ms, i la corba «fast out, slow in»
+ * (0, 0, 0, 1). Sense rebots (D-208). Amb les animacions de Windows apagades (D-443) GTK no mou res. */
+
+/* La pastilla de la fila o pestanya triada creix des del mig (NavigationView quan no pot lliscar: ScaleY de 0 a 1).
+ * Només en entrar-hi: la transició és a l'estat triat, i la que deixes de triar s'apaga de cop, com a Windows.
+ * L'estat sense triar posa la mida a zero, perquè GTK tingui des d'on créixer (la imatge no hi és, no es veu res). */
+list.sd-nav > row:not(:selected),
+columnview > listview > row:not(:selected),
+listview.sd-rows > row:not(:selected), list.sd-rows > row:not(:selected),
+list.sd-wishes-list > row:not(:selected),
+list.sd-request-list > row:not(:selected),
+list.sd-discover-people > row:not(:selected),
+listview.sd-folder-tree > row:not(:selected),
+columnview.sd-browse-tree > listview > row:not(:selected),
+list.sd-chat-list > row:not(.sd-current),
+list.sd-users-list > row:not(.sd-current),
+.sd-wizard-step:not(.sd-wizard-step-current) { background-size: 3px 0; }
+
+list.sd-nav > row:selected,
+columnview > listview > row:selected,
+listview.sd-rows > row:selected, list.sd-rows > row:selected,
+list.sd-wishes-list > row:selected,
+list.sd-request-list > row:selected,
+list.sd-discover-people > row:selected,
+listview.sd-folder-tree > row:selected,
+columnview.sd-browse-tree > listview > row:selected,
+list.sd-chat-list > row.sd-current,
+list.sd-users-list > row.sd-current,
+.sd-wizard-step.sd-wizard-step-current { transition: background-size 333ms cubic-bezier(0, 0, 0, 1); }
+
+/* Mentre prems una fila que ja és la triada, la pastilla s'encongeix (ComboBoxItem: al 62,5 %, 167 ms) */
+list.sd-nav > row:selected:active,
+listview.sd-rows > row:selected:active, list.sd-rows > row:selected:active,
+list.sd-wishes-list > row:selected:active,
+list.sd-request-list > row:selected:active,
+list.sd-discover-people > row:selected:active,
+listview.sd-folder-tree > row:selected:active,
+columnview.sd-browse-tree > listview > row:selected:active,
+list.sd-chat-list > row.sd-current:active,
+list.sd-users-list > row.sd-current:active { background-size: 3px 10px; transition: background-size 167ms cubic-bezier(0, 0, 0, 1); }
+columnview > listview > row:selected:active { background-size: 3px 8px; transition: background-size 167ms cubic-bezier(0, 0, 0, 1); }
+
+/* La barra lateral de Configuració té la pastilla com a peça pròpia (.sd-pill): el mateix gest, amb l'alçada */
+list.sd-settings-sidebar > row .sd-pill { min-height: 0; }
+list.sd-settings-sidebar > row:selected .sd-pill { min-height: 16px; transition: min-height 333ms cubic-bezier(0, 0, 0, 1); }
+list.sd-settings-sidebar > row:selected:active .sd-pill { min-height: 10px; transition: min-height 167ms cubic-bezier(0, 0, 0, 1); }
+
+/* Pestanyes: la ratlleta de sota creix des del mig cap als costats (NavigationView de dalt: ScaleX de 0 a 1) */
+button.sd-tab:not(:checked), button.sd-subtab:not(:checked),
+notebook > header > tabs > tab:not(:checked),
+button.sd-view-tab:not(:checked),
+button.sd-maintab:not(:checked) { background-size: 0 3px; }
+
+button.sd-tab:checked, button.sd-subtab:checked,
+button.sd-view-tab:checked,
+button.sd-maintab:checked {
+    transition: background-size 333ms cubic-bezier(0, 0, 0, 1), background-color var(--sd-fast) linear, color var(--sd-fast) linear;
+}
+notebook > header > tabs > tab:checked { transition: background-size 333ms cubic-bezier(0, 0, 0, 1); }
+
+/* Fletxa dels desplegables: en prémer baixa una mica i torna (AnimatedChevronDownSmall de ComboBox i DropDownButton:
+ * 7,5 de 48 unitats avall en 150 ms; en deixar-lo, torna en 300 ms, sense el rebot cap amunt de Windows) */
+dropdown > button arrow, menubutton > button arrow, menubutton.sd-chevron-menu > button > image {
+    transition: -gtk-icon-transform 300ms cubic-bezier(0.35, 0, 0, 1);
+}
+dropdown > button:active arrow, menubutton > button:active arrow, menubutton.sd-chevron-menu > button:active > image {
+    -gtk-icon-transform: translateY(2px);
+    transition: -gtk-icon-transform 150ms cubic-bezier(0.17, 0.17, 0.65, 1);
+}
+
+/* Expander: la fletxa fa mitja volta en 100 ms (ExpandCollapseChevron de l'Expander de WinUI); el contingut
+ * llisca amb un Gtk.Revealer (sdlayout.expander_revealer) */
+button.sd-settings-expander > image, image.sd-expander-chevron { transition: -gtk-icon-transform 100ms linear; }
+button.sd-settings-expander:checked > image, image.sd-expander-chevron.sd-open { -gtk-icon-transform: rotate(180deg); }
+
+/* Barra de desplaçament: s'eixampla quan el ratolí s'hi queda 0,4 s, i torna a ser fina 0,5 s després que marxi,
+ * en 167 ms (ScrollBarExpandBeginTime, ScrollBarContractBeginTime, ScrollBarExpandDuration) */
+scrollbar slider { transition: min-width 167ms cubic-bezier(0, 0, 0, 1) 500ms, min-height 167ms cubic-bezier(0, 0, 0, 1) 500ms; }
+scrollbar:hover slider { transition: min-width 167ms cubic-bezier(0, 0, 0, 1) 400ms, min-height 167ms cubic-bezier(0, 0, 0, 1) 400ms; }
+
+/* Botó d'opció: el punt del mig creix en passar-hi (de 12 a 14 px, 250 ms) i s'encongeix en prémer (a 10 px, 167 ms),
+ * com el RadioButton de WinUI */
+checkbutton radio { transition: -gtk-icon-transform 250ms cubic-bezier(0, 0, 0, 1); }
+checkbutton:hover radio:checked { -gtk-icon-transform: scale(1.167); }
+checkbutton:active radio:checked { -gtk-icon-transform: scale(0.833); transition: -gtk-icon-transform 167ms cubic-bezier(0, 0, 0, 1); }
+
+/* Menús i desplegables: en obrir-se, baixen una mica i apareixen (200 ms, com la targeta del compte, D-727).
+ * La classe la posa widgets/theme.py en mostrar-se; dues de cada perquè l'animació torni a començar */
+@keyframes sd-pop-down-0 { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes sd-pop-down-1 { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes sd-pop-up-0 { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes sd-pop-up-1 { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+popover.sd-pop-down-0 > contents { animation: sd-pop-down-0 200ms cubic-bezier(0, 0, 0, 1); }
+popover.sd-pop-down-1 > contents { animation: sd-pop-down-1 200ms cubic-bezier(0, 0, 0, 1); }
+popover.sd-pop-up-0 > contents { animation: sd-pop-up-0 200ms cubic-bezier(0, 0, 0, 1); }
+popover.sd-pop-up-1 > contents { animation: sd-pop-up-1 200ms cubic-bezier(0, 0, 0, 1); }

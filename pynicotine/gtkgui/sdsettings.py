@@ -1286,11 +1286,8 @@ class SouldiggerSettings:
                 add_css_class(child_box, "sd-settings-child")
                 child_box.append(Gtk.Separator())
                 child_box.append(row_widget)
-                last_card.append(child_box)
+                last_card.sd_expander_children.append(child_box)
                 row.child_box = child_box
-                child_box.set_visible(expander.get_active())
-                expander.connect("toggled", lambda button, child_box=child_box: child_box.set_visible(
-                    button.get_active()))
                 self.all_rows.append((section_id, row))
                 continue
 
@@ -1386,8 +1383,18 @@ class SouldiggerSettings:
         add_css_class(button, "sd-settings-trailing")
         button.update_property([Gtk.AccessibleProperty.LABEL], [_("More options")])
 
+        # D-825: the options slide down from under the card's line, as the content of WinUI's Expander (333 ms to
+        # open, 167 ms to close), and the ˅ turns over (the CSS turns it while the button is pressed in)
+        children = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(children, "sd-settings-children")
+        revealer = Gtk.Revealer(child=children, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN,
+                                transition_duration=333, reveal_child=False)
+        card.append(revealer)
+        card.sd_expander_children = children
+
         def on_toggled(button):
-            button.set_icon_name("sd-chevron-up-symbolic" if button.get_active() else "sd-chevron-down-symbolic")
+            revealer.set_transition_duration(333 if button.get_active() else 167)
+            revealer.set_reveal_child(button.get_active())
 
         button.connect("toggled", on_toggled)
         row_box = card.get_first_child()

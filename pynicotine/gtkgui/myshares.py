@@ -3945,6 +3945,7 @@ class MyShares:
 
         duration_button = Gtk.MenuButton(menu_model=duration_menu, icon_name="sd-chevron-down-symbolic")
         duration_button.add_css_class("suggested-action")
+        duration_button.add_css_class("sd-chevron-menu")  # D-825: the ˅ nudges down while pressed
         self.duration_button = duration_button
 
         split_button = Gtk.Box()
