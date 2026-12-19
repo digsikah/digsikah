@@ -3953,9 +3953,20 @@ msgstr[0] "%(num)s archivo"
 msgstr[1] "%(num)s archivos"
 
 #: pynicotine/gtkgui/myshares.py:2408
-#, python-format
-msgid "Give access · %(duration)s"
-msgstr "Darle acceso · %(duration)s"
+msgid "Give access once"
+msgstr "Darle acceso una vez"
+
+#: pynicotine/gtkgui/myshares.py:2408
+msgid "Give access for 7 days"
+msgstr "Darle acceso 7 días"
+
+#: pynicotine/gtkgui/myshares.py:2408
+msgid "Give access for 30 days"
+msgstr "Darle acceso 30 días"
+
+#: pynicotine/gtkgui/myshares.py:2408
+msgid "Give access forever"
+msgstr "Darle acceso para siempre"
 
 #: pynicotine/gtkgui/popovers/portchecker.py:53
 msgid "You are offline"

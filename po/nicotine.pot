@@ -3846,8 +3846,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: pynicotine/gtkgui/myshares.py:2408
-#, python-format
-msgid "Give access · %(duration)s"
+msgid "Give access once"
+msgstr ""
+
+#: pynicotine/gtkgui/myshares.py:2408
+msgid "Give access for 7 days"
+msgstr ""
+
+#: pynicotine/gtkgui/myshares.py:2408
+msgid "Give access for 30 days"
+msgstr ""
+
+#: pynicotine/gtkgui/myshares.py:2408
+msgid "Give access forever"
 msgstr ""
 
 #: pynicotine/gtkgui/popovers/portchecker.py:53

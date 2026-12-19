@@ -1032,8 +1032,11 @@ button.sd-crumb { color: var(--sd-t2); padding-left: 0; }
 menubutton.suggested-action > button {
     background-color: var(--sd-accent);
     color: var(--sd-onA);
-    box-shadow: inset 1px 0 rgba(255, 255, 255, .25);
+    box-shadow: inset 0 -1px rgba(0, 0, 0, 0.14);  /* the same as button.suggested-action */
 }
+menubutton.suggested-action > button:hover  { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
+menubutton.suggested-action > button:active,
+menubutton.suggested-action > button:checked { background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); color: var(--sd-onA-press); }
 .sd-crumb-sep { -gtk-icon-size: 12px; color: var(--sd-t2); }
 .sd-segmented {
     padding: 0 4px;
@@ -1252,13 +1255,15 @@ menubutton.sd-icon-button > button:hover { background-color: var(--sd-hover); }
     font-weight: normal;
 }
 .sd-toolbar-actions button.sd-toolbar-button image { -gtk-icon-size: 16px; }
-/* «Clear finished» with its ⌄ (Windows 11 SplitButton, 14-12): one standard button in two parts with a thin line */
-.sd-split-button > button.sd-toolbar-button { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+/* Windows 11 SplitButton (14-12, D-751: one piece for «Clear finished ⌄» and «Give access ⌄»): one button in two
+   parts, square where they meet, with only a 1 px line between them; the ⌄ part is narrow, with a 12 px chevron */
+.sd-split-button > button { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .sd-split-button > menubutton > button {
-    min-height: 28px; min-width: 0; padding: 0 4px; margin-left: 1px;
+    min-width: 16px; padding: 0 8px; margin-left: 1px;  /* 32 px wide: square beside a 32 px button */
     border-top-left-radius: 0; border-bottom-left-radius: 0;
 }
 .sd-split-button > menubutton > button image { -gtk-icon-size: 12px; }
+.sd-toolbar-actions .sd-split-button > menubutton > button { min-height: 28px; min-width: 0; padding: 0 4px; }
 .sd-toolbar-actions separator.sd-bar-sep { margin: 0 6px; }
 /* «Collapse all» isn't glued to the «Clear finished» button: 8 px, as between standard buttons (15-12) */
 .sd-toolbar-actions button.sd-fold-all { margin-right: 8px; }

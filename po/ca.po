@@ -3936,9 +3936,20 @@ msgstr[0] "%(num)s fitxer"
 msgstr[1] "%(num)s fitxers"
 
 #: pynicotine/gtkgui/myshares.py:2408
-#, python-format
-msgid "Give access · %(duration)s"
-msgstr "Dona-li accés · %(duration)s"
+msgid "Give access once"
+msgstr "Dona-li accés una vegada"
+
+#: pynicotine/gtkgui/myshares.py:2408
+msgid "Give access for 7 days"
+msgstr "Dona-li accés 7 dies"
+
+#: pynicotine/gtkgui/myshares.py:2408
+msgid "Give access for 30 days"
+msgstr "Dona-li accés 30 dies"
+
+#: pynicotine/gtkgui/myshares.py:2408
+msgid "Give access forever"
+msgstr "Dona-li accés per sempre"
 
 #: pynicotine/gtkgui/popovers/portchecker.py:53
 msgid "You are offline"

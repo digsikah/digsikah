@@ -67,6 +67,15 @@ DURATION_LABELS = {
     GrantDuration.FOREVER: _("Forever")
 }
 
+# 19-12: the main part of the split button says the whole action as a sentence, as Windows does («Dona-li accés
+# per sempre»), instead of «Dona-li accés · per sempre» (a middle dot reads as two pieces, not as one button)
+GIVE_ACCESS_LABELS = {
+    GrantDuration.ONCE: _("Give access once"),
+    GrantDuration.WEEK: _("Give access for 7 days"),
+    GrantDuration.MONTH: _("Give access for 30 days"),
+    GrantDuration.FOREVER: _("Give access forever")
+}
+
 
 def _get_database():
 
@@ -228,7 +237,7 @@ class MyShares:
         self.request_item_switches = {}
         self.reply_view = None
         self.give_button = None
-        self.duration_popover = None
+        self.duration_button = None
         self.grant_duration = GrantDuration.WEEK
 
         if GTK_API_VERSION < 4:
@@ -3910,7 +3919,8 @@ class MyShares:
             "changed", lambda buffer: reply_placeholder.set_visible(buffer.get_char_count() == 0))
         self.request_detail.append(reply_overlay)
 
-        # «Dona accés · 7 dies» with the duration menu, and Deny
+        # «Dona-li accés 7 dies» with the duration menu (Windows 11 SplitButton, the same piece as «Clear finished»
+        # in Transfers, D-751), and Deny
         last_duration = config.sections["souldigger"]["last_grant_duration"]
         self.grant_duration = last_duration if last_duration in DURATION_LABELS else GrantDuration.WEEK
 
@@ -3918,20 +3928,29 @@ class MyShares:
         self.give_button.add_css_class("suggested-action")
         self.give_button.connect("clicked", self.on_give_access, request_id, items)
 
-        duration_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        # 19-12: the ⌄ opens a Windows menu with the four durations as radio items, the current one marked (as the
+        # MenuFlyout of a WinUI SplitButton), instead of four centred flat buttons that didn't say which one was on
+        duration_menu = Gio.Menu()
 
         for duration, duration_label in DURATION_LABELS.items():
-            duration_button = Gtk.Button(label=duration_label)
-            duration_button.add_css_class("flat")
-            duration_button.connect("clicked", self.on_duration_chosen, duration)
-            duration_box.append(duration_button)
+            item = Gio.MenuItem.new(duration_label, None)
+            item.set_action_and_target_value("sdgrant.duration", GLib.Variant("s", duration))
+            duration_menu.append_item(item)
 
-        self.duration_popover = Gtk.Popover(child=duration_box)
-        duration_button = Gtk.MenuButton(popover=self.duration_popover)
+        duration_action = Gio.SimpleAction.new_stateful(
+            "duration", GLib.VariantType.new("s"), GLib.Variant("s", self.grant_duration))
+        duration_action.connect("change-state", self.on_duration_chosen)
+        duration_actions = Gio.SimpleActionGroup()
+        duration_actions.add_action(duration_action)
+
+        duration_button = Gtk.MenuButton(menu_model=duration_menu, icon_name="sd-chevron-down-symbolic")
         duration_button.add_css_class("suggested-action")
+        self.duration_button = duration_button
 
         split_button = Gtk.Box()
         split_button.add_css_class("linked")
+        split_button.add_css_class("sd-split-button")
+        split_button.insert_action_group("sdgrant", duration_actions)
         split_button.append(self.give_button)
         split_button.append(duration_button)
         self._update_give_button()
@@ -4032,19 +4051,12 @@ class MyShares:
             "num": num_files}, human_size(total_size))).strip()
 
     def _update_give_button(self):
-        duration = DURATION_LABELS[self.grant_duration]
+        self.give_button.set_label(GIVE_ACCESS_LABELS[self.grant_duration])
 
-        # In the middle of a sentence, in small letters («Dona-li accés · 7 dies»), except in German, where nouns
-        # keep their capital («Zugriff geben · 7 Tage», it said «7 tage»)
-        if not (os.environ.get("LANGUAGE") or "").startswith("de"):  # set by i18n with the language chosen
-            duration = duration[:1].lower() + duration[1:]
+    def on_duration_chosen(self, action, state):
 
-        self.give_button.set_label(_("Give access · %(duration)s") % {"duration": duration})
-
-    def on_duration_chosen(self, _button, duration):
-
-        self.grant_duration = duration
-        self.duration_popover.popdown()
+        action.set_state(state)
+        self.grant_duration = state.get_string()
         self._update_give_button()
 
     def on_follow(self, username, request_id):
