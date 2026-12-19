@@ -35,7 +35,7 @@ USER_AGENT = f"Digsikah/{__version__} ( https://github.com/digsikah/digsikah )"
 MIN_SCORE = 90
 REQUEST_INTERVAL = 1.1
 TIMEOUT = 15
-# Security review 19-12 (D-835): what comes from the internet is checked before it's used or saved. A
+# Security review 19-12 (D-836): what comes from the internet is checked before it's used or saved. A
 # MusicBrainz id is a UUID; an answer is never bigger than 10 MB; the file saved as cover.jpg is a JPEG or a PNG
 RELEASE_ID_PATTERN = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 MAX_RESPONSE_SIZE = 10 * 1024 * 1024

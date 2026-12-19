@@ -276,7 +276,7 @@ class AddonHashTest(TestCase):
         self.assertEqual(sdaddons.get_expected_hashes(self.temp_path), {})
 
     def test_installed_program_without_hashes_refuses(self):
-        """Security review 19-12 (D-834): the installed program never installs a zip it can't compare."""
+        """Security review 19-12 (D-835): the installed program never installs a zip it can't compare."""
 
         addons = sdaddons.Addons(os.path.join(self.temp_path, "addons"), hashes_folder_path=self.temp_path)
         sys.frozen = True

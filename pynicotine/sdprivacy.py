@@ -429,7 +429,7 @@ def delete_data(paths, delete_function=shutil.rmtree, register=atexit.register):
                 os.remove(path)
 
             elif not _is_own_folder(path):
-                # Security review 19-12 (D-833): a folder you chose yourself for the backups or the logs (Settings
+                # Security review 19-12 (D-834): a folder you chose yourself for the backups or the logs (Settings
                 # suggests your OneDrive) holds other things too. Only Digsikah's own files go, never the folder:
                 # before, «Delete My Data» deleted the whole folder, with everything in it
                 for name in os.listdir(path):

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Security review 19-12 (D-832): access to a locked file ends when it should. A download
+"""Security review 19-12 (D-833): access to a locked file ends when it should. A download
 that is queued or running when access ends still finishes (D-027), but a finished or
 cancelled row in Uploads must not keep the access open."""
 

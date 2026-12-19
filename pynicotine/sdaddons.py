@@ -347,7 +347,7 @@ class Addons:
             expected_hash = get_expected_hashes(self.hashes_folder_path).get(addon_id)
 
             if not expected_hash and getattr(sys, "frozen", False):
-                # Security review 19-12 (D-834): the installed program always has the file of hashes beside
+                # Security review 19-12 (D-835): the installed program always has the file of hashes beside
                 # Digsikah.exe. If it's missing (or doesn't name this add-on), nothing can be compared, and
                 # any zip used to be installed. Now it's refused, as a changed one. From the source code
                 # there's no build, so nothing is checked there (as before)

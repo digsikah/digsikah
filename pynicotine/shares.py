@@ -1385,7 +1385,7 @@ class Shares:
         """Access that ends (or a single-use access that is spent) while a download is
         queued or running doesn't stop it: what was started finishes (D-027).
 
-        Security review 19-12 (D-832): only a download that is waiting or running counts. A finished or
+        Security review 19-12 (D-833): only a download that is waiting or running counts. A finished or
         cancelled row stays in Uploads (autoclear is off by default), and it used to keep the access open
         for ever: a single-use access could be used again and again, and removing access did nothing."""
         return core.uploads is not None and core.uploads.is_upload_queued(username, virtual_path)

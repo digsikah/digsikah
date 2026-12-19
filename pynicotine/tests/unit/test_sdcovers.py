@@ -99,7 +99,7 @@ class CoversTest(TestCase):
         self.assertTrue(self.covers._queue.empty())  # pylint: disable=protected-access
 
     def test_what_comes_from_the_internet_is_checked(self):
-        """Security review 19-12 (D-835): a strange id isn't put in an address, and only a picture is saved."""
+        """Security review 19-12 (D-836): a strange id isn't put in an address, and only a picture is saved."""
 
         self.assertIsNone(sdcovers.find_release(
             "Stereolab", "Dots and Loops",

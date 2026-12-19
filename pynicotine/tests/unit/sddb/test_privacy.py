@@ -128,7 +128,7 @@ class DataTest(TestCase):
         self.assertNotIn(data, deleted)
 
     def test_chosen_backup_folder_keeps_other_files(self):
-        """Security review 19-12 (D-833): Settings suggests your OneDrive as the backup folder. «Delete My Data»
+        """Security review 19-12 (D-834): Settings suggests your OneDrive as the backup folder. «Delete My Data»
         removes the backups in it, never the folder with everything else."""
 
         onedrive = os.path.join(self.temp_path, "OneDrive")
