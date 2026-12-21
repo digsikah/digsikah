@@ -1410,7 +1410,8 @@ class Search:  # pylint: disable=too-many-public-methods
             # D-813 (Víctor, 17-12): every lossless format, not only FLAC (WAV, AIFF, ALAC…)
             ("flac", _("Lossless")),
             ("mp3_320", _("MP3 320")),
-            ("free_slot", _("Free slot")),
+            # Víctor (19-12): «Free slot» didn't say what it does; it shows who can start sending to you now
+            ("free_slot", _("No queue")),
             ("hide_owned", _("Hide what I have")),
             ("flac_24", _("24-bit"))
         ):
@@ -1553,7 +1554,7 @@ class Search:  # pylint: disable=too-many-public-methods
             parts.append("-" + str(values["filterout"]))
 
         for filter_id, label in (
-            ("filterslot", _("Free slot")),
+            ("filterslot", _("No queue")),
             ("filterpublic", _("Public")),
             ("sd_hide_owned", _("Not mine")),
             ("sd_music_only", _("Only music"))

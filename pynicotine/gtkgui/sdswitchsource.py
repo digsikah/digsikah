@@ -234,7 +234,7 @@ class SwitchSourceDialog(Dialog):
         row.append(quality)
 
         if source["has_free_slot"]:
-            when = _("Now (free slot)")
+            when = _("Now (no queue)")
         else:
             when = _("Queue: %s ahead") % humanize(source["queue_length"])
 

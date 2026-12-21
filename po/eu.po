@@ -10425,8 +10425,8 @@ msgid "MP3 320"
 msgstr "MP3 320"
 
 #: pynicotine/gtkgui/search.py:1332 pynicotine/gtkgui/search.py:1461
-msgid "Free slot"
-msgstr "Toki librea"
+msgid "No queue"
+msgstr "Ilararik gabe"
 
 #: pynicotine/gtkgui/search.py:1333 pynicotine/gtkgui/userbrowse.py:1178
 msgid "Hide what I have"
@@ -16737,8 +16737,8 @@ msgstr "Oraintxe bertan beste inork ez du karpeta hau"
 msgid "Try again later, or do a full search to look for other versions."
 msgstr "Saiatu berriro geroago, edo egin bilaketa osoa beste bertsio batzuk bilatzeko."
 
-msgid "Now (free slot)"
-msgstr "Orain (leku librea)"
+msgid "Now (no queue)"
+msgstr "Orain (ilararik gabe)"
 
 msgid "Queue: %s ahead"
 msgstr "Ilara: %s aurretik"
