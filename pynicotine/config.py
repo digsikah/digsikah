@@ -28,7 +28,7 @@ from pynicotine.utils import (
     write_file_and_backup
 )
 
-OLD_NAME = "Souldigger"  # D-701: the name before Digsikah, only to bring its folder over
+OLD_NAME = "Souldigger"  # The program's earlier name, kept only to bring its data folder over
 
 
 class Config:
@@ -61,10 +61,9 @@ class Config:
 
     @staticmethod
     def move_old_folder(old_folder_path: str, new_folder_path: str) -> bool:
-        """D-701: the program was called Souldigger before Digsikah. The first time
-        Digsikah opens, the old data folder is renamed, so that nothing is lost
-        (settings, database, logs…). If the new folder already exists, or the old
-        one can't be moved (open in another program…), nothing is touched."""
+        """The program used to be called Souldigger. The first time Digsikah opens, the old data folder is renamed so
+        that nothing is lost (settings, database, logs). If the new folder already exists, or the old one can't be
+        moved (open in another program, for example), nothing is touched."""
 
         try:
             if not os.path.isdir(old_folder_path) or os.path.exists(new_folder_path):
@@ -116,8 +115,8 @@ class Config:
 
         if sys.platform == "win32":
             appdata_folder_path = os.environ.get("APPDATA", os.path.join(home, "AppData", "Roaming"))
-            # Digsikah: its own folder, not Nicotine+'s (D-241). Data from Nicotine+ is
-            # brought in with «Bring Your Data» (D-224)
+            # Digsikah keeps its own folder, separate from Nicotine+'s. Data from Nicotine+ is brought in with Bring
+            # Your Data
             data_folder_path = os.path.join(os.path.normpath(appdata_folder_path), "Digsikah")
             Config.move_old_folder(os.path.join(os.path.normpath(appdata_folder_path), OLD_NAME), data_folder_path)
             config_folder_path = os.path.join(data_folder_path, "config")
@@ -193,8 +192,8 @@ class Config:
         data_home_env = "${NICOTINE_DATA_HOME}"
         log_folder_path = os.path.join(data_home_env, "logs")
 
-        # Digsikah (D-271): music goes outside the data folder, so that deleting your
-        # data never touches it. The portable version keeps everything in its folder.
+        # Music goes outside the data folder, so that deleting your data never touches it. The portable version keeps
+        # everything in its own folder.
         is_portable = os.path.basename(os.path.dirname(self.data_folder_path or "")) == "portable"
 
         if is_portable or isolated_mode:
@@ -233,8 +232,8 @@ class Config:
                 "private_chatrooms": False
             },
             "transfers": {
-                # Digsikah (D-614): empty = a hidden «.incomplete» folder inside the download folder,
-                # on the same disk, so a finished file is only moved and never copied across disks
+                # Empty means a hidden ".incomplete" folder inside the download folder: same disk, so a finished file is
+                # only moved, never copied across disks
                 "incompletedir": "",
                 "downloaddir": download_folder_path,
                 "uploaddir": received_folder_path,
@@ -243,12 +242,12 @@ class Config:
                 "buddyshared": [],
                 "trustedshared": [],
                 "locked_paths": {},
-                "sd_share_downloads": True,  # Digsikah (D-085): share what you download
+                "sd_share_downloads": True,  # Share what you download
                 "sd_share_downloads_done": False,
-                "sd_check_files": True,  # Digsikah (D-187): check the files when they finish
-                "sd_stuck_queue_hours": 6,  # Digsikah (D-082): notice when the queue doesn't move; 0 = never
-                "sd_download_layout": "origin",  # D-565: "origin" (as SoulseekQt), "flat" or "user"
-                "sd_large_folder_files": 1000,  # Digsikah (D-088): ask before downloading more; 0 = never ask
+                "sd_check_files": True,  # Check files when they finish
+                "sd_stuck_queue_hours": 6,  # Warn when the queue doesn't move; 0 = never
+                "sd_download_layout": "origin",  # "origin" (as in SoulseekQt), "flat" or "user"
+                "sd_large_folder_files": 1000,  # Ask before downloading more; 0 = never ask
                 "share_filters": [
                     ".*",
                     ".*\\",
@@ -307,14 +306,14 @@ class Config:
             },
             "userbrowse": {
                 "expand_folders": True,
-                "sd_recent": [],  # Digsikah (D-357): [[username, timestamp], …] for Browse with no list open
-                "sd_show_tree": True  # Digsikah (D-379): the folder tree next to the folders and files
+                "sd_recent": [],  # [[username, timestamp], ...] for Browse with no list open
+                "sd_show_tree": True  # The folder tree next to the folders and files
             },
             "userinfo": {
                 "descr": "''",
                 "pic": "",
-                "pic_source": "",  # Digsikah (D-406): the file you chose; "pic" is the copy others get
-                "pic_crop": [],  # Digsikah (D-406): [zoom, centre x, centre y] (0-1) of the last cut
+                "pic_source": "",  # The file you chose; "pic" is the copy others get
+                "pic_crop": [],  # [zoom, centre x, centre y] (0-1) of the last crop
                 "picture_visible": True
             },
             "souldigger": {
@@ -330,24 +329,24 @@ class Config:
                 "profile_city_visible": "everyone",
                 "profile_default_line": True,
                 "transfers_tab_count": True,
-                "transfers_search_field": False,  # 14-12 (Víctor): off by default
-                "transfers_single_file_row": False,  # D-650: a song alone in one row, off as in Soulseek
+                "transfers_search_field": False,  # Off by default
+                "transfers_single_file_row": False,  # A song alone gets its own row; off, as in Soulseek
                 "taskbar_flash": "mentions",
                 "muted_rooms": [],
-                "pinned_chats": [],  # D-656
-                "pinned_rooms": [],  # D-668: on top of the list of rooms, and joined at startup
-                "chat_auto_archive_days": 30,  # D-656: 0 = never
+                "pinned_chats": [],
+                "pinned_rooms": [],  # Shown above the list of rooms and joined at startup
+                "chat_auto_archive_days": 30,  # 0 = never
                 "chat_side": "chatrooms",
                 "room_hint_seen": False,
-                "seen_tips": [],  # D-554: teaching tips already closed
+                "seen_tips": [],  # Teaching tips already closed
                 "separate_strangers": True,
-                "room_spam_filter": True,  # D-371
-                "split_lines": True,  # D-371
+                "room_spam_filter": True,
+                "split_lines": True,
                 "chat_requests": [],
                 "room_joins": "followed",
                 "myshares_tree": "folded",
-                "collection_health_hidden": "",  # D-555: the counts when the card was closed with ✕
-                "myshares_show_tree": True,  # D-379: the folder tree next to the folders and files
+                "collection_health_hidden": "",  # The counts when the card was closed with its close button
+                "myshares_show_tree": True,  # The folder tree next to the folders and files
                 "myshares_expanded": [],
                 "tab_order": ["transfers", "social", "search", "myshares"],
                 "backup_weekly": True,
@@ -359,54 +358,55 @@ class Config:
                 "last_grant_duration": "week",
                 "watch_interval": 120,
                 "public_interest": False,
-                "stats_order": [],  # D-355: Statistics blocks in the order chosen in «Customize»
+                "stats_order": [],  # Statistics blocks in the order chosen in Customize
                 "stats_hidden": [],
-                "likes_seeded": [],  # D-350: artists already put in «Likes» by themselves (normalized), until D-608
-                "likes_auto": [],  # D-608: likes that came by themselves from your shares (they follow them)
-                "likes_removed": [],  # D-608: artists you removed from your likes: they don't come back by themselves
+                # Artists already added to Likes automatically (normalized); only read when migrating
+                "likes_seeded": [],
+                "likes_auto": [],  # Likes that came automatically from your shares (they follow them)
+                "likes_removed": [],  # Artists you removed from your likes: they don't come back automatically
                 "likes_auto_migrated": False,
                 "start_page": "transfers",  # Digsikah: the screen at start (a top tab group, or "last")
                 "nicotine_room_removed": False,
                 "stats_curious_hidden": False,
-                "discover_artist_hits": {},  # D-844: artist key: people who answered its last background search
-                "discover_recent": [],  # D-844: artists searched in the last rounds of Discover (they wait)
-                "discover_countries": [],  # D-851: the countries picked on the chip «Country» of Discover
-                "likes_names": {},  # «Parov Stelar» for «parov stelar»: the server keeps likes in lower case
-                "room_history": {},  # D-538: room name: [last time you were there, last user, last message]
-                "search_home_side_wishes": True,  # D-632: your wishes beside the start of Search
-                "wish_ideas_searches": [],  # D-632: [term, results, time] of searches that found (almost) nothing
-                "wish_ideas_dismissed": [],  # D-632: ideas closed with ✕
-                "follow_news": True,  # D-381, D-387: once a day, the new folders of the people you follow
-                "users_news_folded": False,  # D-381: the news block at the top of Users, folded
-                "sound_pack": "",  # D-427: "windows", "retro" or "none"; empty: from the old «Sounds» switch
-                "rename_enabled": False,  # D-086, D-429: «Clean up the names of what you download»
+                "discover_artist_hits": {},  # Artist key: people who answered its last background search
+                "discover_recent": [],  # Artists searched in the last rounds of Discover (they wait)
+                "discover_countries": [],  # The countries picked on Discover's Country chip
+                "likes_names": {},  # "Parov Stelar" for "parov stelar": the server keeps likes in lower case
+                "room_history": {},  # Room name: [last time you were there, last user, last message]
+                "search_home_side_wishes": True,  # Your wishes, shown beside the start of Search
+                "wish_ideas_searches": [],  # [term, results, time] of searches that found (almost) nothing
+                "wish_ideas_dismissed": [],  # Ideas closed with their close button
+                "follow_news": True,  # Once a day, the new folders of the people you follow
+                "users_news_folded": False,  # The news block at the top of Users, folded
+                "sound_pack": "",  # "windows", "retro" or "none"; empty: taken from the old Sounds switch
+                "rename_enabled": False,  # Clean up the names of what you download
                 "rename_folder_pattern": "{artist}\\{year} - {album}",
                 "rename_file_pattern": "{track} - {title}",
                 "rename_clean_untagged": True,
                 "covers_enabled": False,
-                "player_enabled": False,  # D-092, D-420: the small player, off by default
+                "player_enabled": False,  # The small player, off by default
                 "player_end": "stop",  # When a song ends: "stop" or "next" (the next one in the folder)
                 "player_volume": 70,
                 "player_time_left": False,  # The number on the right: the whole length or, clicked, the time left
-                # D-638: what «Open file» does with a song: "ask" the first time, "player" or "system"
+                # What Open file does with a song: "ask" the first time, "player" or "system"
                 "player_open": "ask",
-                "whats_new_enabled": True,  # D-448
+                "whats_new_enabled": True,
                 "whats_new_seen": 0,
-                "experimental": {},  # D-460: features being tried, by id → on/off (sdexperimental)
-                "check_updates": True,  # D-150, D-269: once a day, on Digsikah's GitHub releases
-                "beta_updates": False,  # D-280: only offered to who already has a test version
+                "experimental": {},  # Features being tried, by id: on/off (see sdexperimental)
+                "check_updates": True,  # Once a day, against Digsikah's GitHub releases
+                "beta_updates": False,  # Only offered to people who already run a test version
                 "notified_version": "",
-                "last_import": "",  # «When|From what» of the last «Bring Your Data» (W-Importa)
+                "last_import": "",  # "When|From what" of the last Bring Your Data
                 "min_shared_files": 10,
                 "own_minimum_grace_days": 30,
                 "leecher_message": ("Hey, Soulseek works because we all share. Share at least %files% files "
                                     "and my music is yours. Cheers!"),
                 "messaged_leechers": [],
-                # D-325: the automatic messages of the lock, in English by default
+                # The automatic messages of the lock, in English by default
                 "lock_message": ("Hey! The files you tried to download are locked. I've received your access "
                                  "request and I'll tell you here if I unlock them for you. Cheers!"),
                 "unlock_message": "Hey! I've unlocked «%item%» for you. Try downloading it again. Cheers!",
-                "share_documents": True,  # D-810: False adds PERSONAL_DOCUMENTS to the share filters
+                "share_documents": True,  # False adds PERSONAL_DOCUMENTS to the share filters
                 "heavy_downloaders": True,
                 "heavy_downloaders_files": 50,
                 "heavy_downloaders_action": "slow",
@@ -450,7 +450,7 @@ class Config:
             "logging": {
                 "debug": False,
                 "debugmodes": [],
-                "sd_error_log": True,  # Digsikah (D-273): the log for errors, 7 days, only here
+                "sd_error_log": True,  # The error log: kept 7 days, only here
                 "debuglogsdir": os.path.join(log_folder_path, "debug"),
                 "logcollapsed": True,
                 "transferslogsdir": os.path.join(log_folder_path, "transfers"),
@@ -496,10 +496,10 @@ class Config:
                 "enablefilters": False,
                 "filters_visible": False,
                 "defilter": [],
-                "sd_quick_filters": [],  # Digsikah (D-060): «Save as Quick Filter»
-                "sd_mark_owned": True,  # Digsikah (D-061): «You have it» and «Better quality» in the results
-                "sd_music_only": True,  # Digsikah (D-766): the «Only music» chip starts on
-                "sd_group_same_album": True,  # Digsikah (D-593): the same album from several users in one row
+                "sd_quick_filters": [],  # Save as Quick Filter
+                "sd_mark_owned": True,  # "You have it" and "Better quality" in the results
+                "sd_music_only": True,  # The Only music chip starts on
+                "sd_group_same_album": True,  # The same album from several users in one row
                 "filtercc": [],
                 "filterin": [],
                 "filterout": [],
@@ -510,17 +510,17 @@ class Config:
                 "search_results": True,
                 "max_displayed_results": 2500,
                 "min_search_chars": 3,
-                "private_search_results": True  # Digsikah: W-Cerca shows locked results with "Request Access"
+                "private_search_results": True  # Search shows locked results with Request Access
             },
             "ui": {
-                "language": "",  # D-389: the first time, the language of Windows if offered, else English
+                "language": "",  # The first time, the Windows language if offered, else English
                 "dark_mode": False,
                 "sd_accent": "turquesa",
                 "sd_font_size": "normal",
-                "sd_mica": False,  # D-669, D-672: Mica behind the main window (Windows 11 22H2+ only), off
+                "sd_mica": False,  # Mica behind the main window (Windows 11 22H2 and later only), off by default
                 "sd_theme": "system",  # Digsikah: light, dark or the same as Windows
                 "sd_theme_button": True,  # Digsikah: the sun and moon button in the top bar
-                "sd_chat_details": True,  # D-397/D-525; D-658: no longer read, the card is always shown
+                "sd_chat_details": True,  # No longer read: the card is always shown. Kept so old configs load cleanly
                 "header_bar": True,
                 "icontheme": "",
                 "chatme": "#908E8B",
@@ -622,8 +622,8 @@ class Config:
                 "notification_popup_chatroom": False,
                 "notification_popup_chatroom_mention": True,
                 "notification_popup_wish": True,
-                "sd_kinds": {},  # Digsikah (W-Avisos): what pops up in Windows; empty = the defaults
-                "sd_dnd": False  # Digsikah: «Do Not Disturb», everything waits in the bell
+                "sd_kinds": {},  # What pops up in Windows; empty = the defaults
+                "sd_dnd": False  # Do Not Disturb: everything waits in the bell
             },
             "plugins": {
                 "enable": True,
@@ -789,8 +789,8 @@ class Config:
         # Update config values from file
         self._set_config()
 
-        # Digsikah (D-353): Nicotine+ used to join its own room «nicotine» at start. Taken out once from
-        # configs that still have it; joining it by hand afterwards is up to you
+        # Nicotine+ joined its own room "nicotine" at start. Remove it once from configs that still have it; joining it
+        # by hand afterwards is up to you
         if not self.sections["souldigger"]["nicotine_room_removed"]:
             self.sections["souldigger"]["nicotine_room_removed"] = True
             autojoin = self.sections["server"]["autojoin"]
@@ -798,14 +798,14 @@ class Config:
             if "nicotine" in autojoin:
                 autojoin.remove("nicotine")
 
-        # D-385: the more curious Statistics cards (hours, countries) start hidden, also in configs from before
+        # The more curious Statistics cards (hours, countries) start hidden, also in older configs
         if not self.sections["souldigger"]["stats_curious_hidden"]:
             self.sections["souldigger"]["stats_curious_hidden"] = True
             hidden = self.sections["souldigger"]["stats_hidden"]
             hidden.extend(block_id for block_id in ("countries", "hours") if block_id not in hidden)
 
-        # The first time, the language of Windows if it's one we offer, otherwise English (D-389). A language
-        # that isn't complete yet: never a mix (D-296)
+        # The first time, the Windows language if we offer it, otherwise English. Never a half-translated language mixed
+        # with English
         language = self.sections["ui"]["language"]
 
         if not language:
@@ -854,9 +854,9 @@ class Config:
 
             self.sections[section][option] = mode
 
-        # Digsikah (D-614): files being downloaded used to go to the data folder (disk C:). If it's still
-        # that one and nothing is half-downloaded there, they now go inside the download folder. With files
-        # there, it waits: they continue where they are, and it moves on at a later start
+        # Files being downloaded used to go to the data folder (disk C:). If the setting still points there and nothing
+        # is half-downloaded in it, they now go inside the download folder. If there are files, wait: they finish where
+        # they are, and the move happens at a later start
         old_incomplete_folder = os.path.join("${NICOTINE_DATA_HOME}", "incomplete")
 
         if self.sections["transfers"].get("incompletedir") == old_incomplete_folder:
@@ -905,8 +905,8 @@ class Config:
             self.sections["transfers"]["trustedshared"] = buddy_shares[:]
             buddy_shares.clear()
 
-        # Digsikah (D-260): who can send you files is "No one" or "People in your groups".
-        # "Everyone" was always rejected; "Buddies" now means your groups, like "Trusted".
+        # Who can send you files is "No one" or "People in your groups". "Everyone" was always rejected; "Buddies" now
+        # means your groups, like "Trusted".
         upload_allowed = self.sections["transfers"].get("uploadallowed")
 
         if upload_allowed == 1:
