@@ -1242,7 +1242,8 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_quick_chips = []
         self.sd_updating_chips = False
         # D-766: «Only music» starts on (Settings › Search, or a click on the chip, turns it off)
-        self.sd_extra_filters = {"sd_lossless": False, "sd_hires": False, "sd_lossless_format": "", "sd_hide_owned": False,
+        self.sd_extra_filters = {"sd_lossless": False, "sd_hires": False, "sd_lossless_format": "",
+                                 "sd_hide_owned": False,
                                  "sd_music_only": bool(config.sections["searches"]["sd_music_only"])}
         self.sd_held_rows = []
         # D-593: the same album from several users in one row

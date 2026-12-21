@@ -3436,9 +3436,9 @@ button.sd-back-arrow:active image, button:active image.sd-back-arrow { -gtk-icon
 /* D-850: «Lossless ˅», a chip as SplitButton (D-823): the ˅ half is a chip too, 24 px, with the same frame; when
    the chip is on, both halves fill with the accent, as the ToggleSplitButton of WinUI */
 .sd-chip-split > button.sd-chip { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.sd-chip-split > menubutton.sd-chip { padding: 0; box-shadow: none; min-height: 0; font-size: inherit; color: inherit; }
+.sd-chip-split > menubutton.sd-chip { padding: 0; box-shadow: none; min-height: 0; color: inherit; }
 .sd-chip-split > menubutton.sd-chip > button {
-    min-height: 24px; min-width: 0; padding: 0 6px; margin-left: 1px;
+    min-height: 24px; min-width: 0; padding: 0 4px; margin-left: 1px;
     border-radius: 0 4px 4px 0;
     background-color: transparent;
     color: var(--sd-t0);
