@@ -59,6 +59,8 @@ class MessageEntry:
         self.command_help = None
         self.unsent_messages = {}
         self.completions = {}
+        # Digsikah: the list last given to set_completions, so going back to the same chat doesn't rebuild it
+        self.sd_completions_key = None
         self.current_completions = []
         self.completion_index = 0
         self.midway_completion = False  # True if the user just used tab completion
@@ -248,6 +250,8 @@ class MessageEntry:
         if item in self.completions:
             return
 
+        self.sd_completions_key = None
+
         if self.enable_completion_popup:
             self.combobox.append(item)
 
@@ -258,9 +262,17 @@ class MessageEntry:
         if not self.is_completion_enabled():
             return
 
+        self.sd_completions_key = None
         self.combobox.remove_id(item)
 
     def set_parent(self, container=None, chat_view=None, entity=None):
+
+        if (container is not None and entity is not None and entity == self.entity
+                and self.container.get_parent() is container):
+            # Digsikah: already there (back to the same chat from another section): taking it out and putting it
+            # back cost about 4 ms each time Social was shown (21-12), and the text and placeholder are the same
+            self.chat_view = chat_view
+            return
 
         if self.entity:
             self.unsent_messages[self.entity] = self.widget.get_text()
@@ -306,6 +318,14 @@ class MessageEntry:
 
     def set_completions(self, completions):
 
+        key = (self.is_completion_enabled(), self.enable_completion_popup, frozenset(str(word) for word in completions))
+
+        if key == self.sd_completions_key:
+            # The same names as the last time (back to the same chat, from another section): nothing to rebuild.
+            # Rebuilding them cost about 6 ms each time Social was shown (21-12)
+            return
+
+        self.sd_completions_key = key
         self.combobox.clear()
         self.completions.clear()
 

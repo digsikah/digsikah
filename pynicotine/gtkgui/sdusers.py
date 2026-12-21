@@ -24,6 +24,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.sdbell import time_ago
+from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
@@ -351,7 +352,9 @@ class UsersView:
         self.widget.connect("map", self.on_map)
 
     def on_map(self, *_args):
-        self.refresh_list()
+        # The list was already built and kept up to date while you were away (queue_refresh): it's checked
+        # again right after the first frame, instead of before it (about 9 ms each time, 21-12)
+        after_first_frame(self.widget, self.refresh_list)
 
     def show_user(self, username, switch_page=True):
         """Someone's profile, opened from anywhere: their tab in Users, on «Profile»."""

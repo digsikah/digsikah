@@ -679,3 +679,40 @@ def animations_enabled():
 
     settings = Gtk.Settings.get_default()
     return settings is None or settings.get_property("gtk-enable-animations")
+
+
+_after_first_frame_pending = set()
+
+
+def after_first_frame(widget, callback, key=None):
+    """21-12 (Víctor: Social took a moment longer than the other sections to appear): work that only brings up
+    to date something already on screen waits until the section has been painted once. callback runs once, in
+    the first idle moment after the next frame; asked again with the same key before then, it isn't repeated."""
+
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+
+    pending = _after_first_frame_pending
+    key = key if key is not None else callback
+
+    if key in pending:
+        return
+
+    pending.add(key)
+
+    def run():
+        pending.discard(key)
+        callback()
+        return False
+
+    clock = widget.get_frame_clock()
+
+    if clock is None:
+        GLib.idle_add(run)
+        return
+
+    def on_after_paint(frame_clock):
+        frame_clock.disconnect(handler_id)
+        GLib.idle_add(run)
+
+    handler_id = clock.connect("after-paint", on_after_paint)
+    widget.queue_draw()
