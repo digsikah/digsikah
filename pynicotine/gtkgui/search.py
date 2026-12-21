@@ -45,6 +45,8 @@ from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
+from pynicotine.gtkgui.widgets.sdclickaway import get_focused_field
+from pynicotine.gtkgui.widgets.sdclickaway import leave_field
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
@@ -522,6 +524,11 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.sd_field_width = cap_field_width(widget, FIELD_MAX_WIDTH)
         self.sd_hero = False
 
+        # A click that enters the field selects its text, as Ctrl+F does, so the next search can be typed right away
+        clicks = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY, propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        clicks.connect("pressed", self._sd_on_field_pressed)
+        entry.add_controller(clicks)
+
         # Ctrl+F always finds the search field (inside a search with results, it filters the results)
         Accelerator("<Primary>f", window.search_page, self._sd_on_focus_field)
         # The shortcut goes in the field's tooltip, as for every field Ctrl+F reaches
@@ -603,6 +610,26 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.window.search_entry.grab_focus()
         return False
 
+    def _sd_is_field_focused(self):
+
+        focus_widget = self.window.search_entry.get_root().get_focus()
+        return focus_widget is not None and focus_widget.is_ancestor(self.window.search_entry)
+
+    def _sd_on_field_pressed(self, *_args):
+
+        if not self._sd_is_field_focused():
+            # Later, once the click has put the cursor where it was made
+            GLib.idle_add(self._sd_select_field_idle)
+
+    def _sd_select_field_idle(self):
+
+        entry = self.window.search_entry
+
+        if self._sd_is_field_focused() and not entry.get_selection_bounds():
+            entry.select_region(0, -1)
+
+        return False
+
     def _sd_on_focus_field(self, *_args):
 
         if self.window.current_page_id != self.window.search_page.id:
@@ -645,10 +672,10 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_filters_popover.popdown()
             return
 
-        if panel.get_parent() is not None and panel.get_parent() is not self.sd_filters_popover:
-            panel.get_parent().remove(panel)
+        # The parent of the panel is a box inside the flyout, never the flyout itself, and it has no remove()
+        if self.sd_filters_popover.get_child() is not panel:
+            self.sd_filters_popover.set_child(panel)
 
-        self.sd_filters_popover.set_child(panel)
         self.sd_filters_popover.popup()
         tab.filter_include_combobox.grab_focus()
 
@@ -838,6 +865,16 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         self.set_current_page(page.container)
         self.window.change_main_page(self.window.search_page)
+
+        # Coming from another section, the section puts the cursor in its field first
+        GLib.idle_add(self._sd_focus_search_idle, page)
+
+    def _sd_focus_search_idle(self, page):
+
+        if self.pages.get(page.token) is page and self.get_current_page() is page.container:
+            page.on_focus()
+
+        return False
 
     def remove_search(self, token):
 
@@ -1258,6 +1295,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_regroup_pending = False
         self.sd_holding = False
         self.sd_hold_timer_id = None
+        self.sd_awaits_focus = False
         self.sd_new_results_revealer = None
         self.sd_new_results_button = None
 
@@ -2975,6 +3013,9 @@ class Search:  # pylint: disable=too-many-public-methods
         self.tree_container.set_visible(has_rows)
         state.widget.set_visible(not has_rows)
 
+        if has_rows and self.sd_awaits_focus:
+            self._sd_focus_first_results()
+
         if self.sd_summary_spinner is not None:
             # Results keep coming for a while after the first ones. Before any, the grey rows say it, and "0 results · 0
             # users" would be an empty promise
@@ -4527,11 +4568,35 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def on_focus(self, *_args):
 
-        if not self.window.search_entry.get_text():
-            # Only focus treeview if we're not entering a new search term
-            self.tree_view.grab_focus()
+        # The field shows the search of the tab: any other text is a new search being written
+        if self.window.search_entry.get_text() in {"", self.text}:
+            self.sd_focus_results()
 
         return True
+
+    def sd_focus_results(self):
+        """After searching, the cursor leaves the field for the list. While there is no list, it only leaves the field,
+        and the first results take the focus if it hasn't gone anywhere else."""
+
+        if self.tree_view.widget.get_mapped():
+            self.tree_view.grab_focus()
+            return
+
+        window = self.window.widget
+        field = get_focused_field(window)
+        self.sd_awaits_focus = True
+
+        if field is not None:
+            leave_field(window, field)
+
+    def _sd_focus_first_results(self):
+
+        self.sd_awaits_focus = False
+        window = self.window.widget
+
+        if (self.searches.get_current_page() is self.container
+                and window.get_focus() in {None, window.sd_click_away_box}):
+            self.tree_view.grab_focus()
 
     def on_read(self, *_args):
 

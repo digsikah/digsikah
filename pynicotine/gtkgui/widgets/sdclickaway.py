@@ -33,6 +33,10 @@ def _get_field(focus):
     return field
 
 
+def get_focused_field(window):
+    return _get_field(window.get_focus())
+
+
 def _on_pressed(gesture, _num_presses, pos_x, pos_y, window):
 
     window.sd_click_away_field = None
