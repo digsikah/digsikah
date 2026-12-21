@@ -561,7 +561,7 @@ class Uploads(Transfers):
             if core.shares.file_is_locked(username, real_path):
                 # Digsikah: the file is locked for this user. Treat the download
                 # attempt as an access request, since any client can send it.
-                events.emit("locked-file-requested", username, virtual_path, real_path)
+                events.emit("locked-file-requested", username, virtual_path, real_path, ip_address)
                 events.emit("souldigger-upload-refused", username, virtual_path, real_path, None, "denied", "locked")
 
             return False, TransferRejectReason.FILE_NOT_SHARED, real_path, size
@@ -751,12 +751,14 @@ class Uploads(Transfers):
         self._unfail_transfer(final_upload_candidate)
         self._activate_transfer(final_upload_candidate, self._token)
 
-        core.send_message_to_peer(username, TransferRequest(
+        request = TransferRequest(
             direction=TransferDirection.UPLOAD,
             token=self._token,
             file_path=virtual_path,
             file_size=final_upload_candidate.size
-        ))
+        )
+        request.verified_only = real_path not in core.shares.share_dbs.get("public_files", {})
+        core.send_message_to_peer(username, request)
 
         self._update_transfer(final_upload_candidate)
 

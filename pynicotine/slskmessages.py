@@ -68,6 +68,18 @@ SOULDIGGER_MARKER = 0x4447534B  # "DGSK", Digsikah's mark (D-701)
 OLD_SOULDIGGER_MARKER = 0x534C4447  # "SLDG", the test versions called Souldigger: still recognised
 
 
+# Digsikah: a small compressed message can expand to gigabytes. Real file lists expand 4 times, up to ~90 times
+# with very repetitive names; anything above this proportion (once past a size that does no harm) is an attack
+MAX_EXPANSION_RATIO = 200
+MIN_EXPANSION_LIMIT = 67108864   # 64 MiB
+MAX_RESPONSE_FILES = 100000      # files in a search response or a folder; other clients send a few hundred
+
+
+def max_expanded_size(compressed_size: int, max_size: int) -> int:
+    """Digsikah: how much a compressed message of this size can expand."""
+    return min(max_size, max(MIN_EXPANSION_LIMIT, compressed_size * MAX_EXPANSION_RATIO))
+
+
 def initial_token() -> int:
     """Return a random token in a large enough range to effectively prevent
     conflicting tokens between sessions."""
@@ -470,6 +482,7 @@ class MessageParser:
         self.content = content
         self.source = source
         self.allowed_ids = allowed_ids
+        self.max_files = None
         self.offset = 0
 
     def has_remaining_content(self) -> bool:
@@ -665,6 +678,14 @@ class MessageParser:
 
     def unpack_files(self) -> list[SharedFile]:
 
+        num_files = self.unpack_uint32()
+
+        if self.max_files is not None:
+            if num_files > self.max_files:
+                raise ValueError(f"Too many files: {num_files}")
+
+            self.max_files -= num_files
+
         files = [
             SharedFile(
                 code=self.unpack_code(),
@@ -673,7 +694,7 @@ class MessageParser:
                 extension=self.skip_string(),
                 attributes=self.unpack_file_attributes()
             )
-            for _ in range(self.unpack_uint32())
+            for _ in range(num_files)
         ]
 
         if len(files) > 1:
@@ -3291,6 +3312,11 @@ class PeerMessage(SlskMessage):
     username: str = field(init=False, default="")
     sock: socket | None = field(init=False, default=None)
     addr: Address | None = field(init=False, default=None)
+    # Digsikah: outgoing, has names of locked or invisible files. Only sent over a connection that is
+    # known to be with this user, since anyone can connect to us and say they have someone else's username
+    verified_only: bool = field(init=False, default=False, repr=False)
+    # Digsikah: incoming, the connection it came from is known to be with this user
+    is_verified: bool = field(init=False, default=False, repr=False)
 
 
 @dataclass(slots=True, eq=False, repr=False)
@@ -3417,7 +3443,7 @@ class SharedFileListResponse(PeerMessage):
     @classmethod
     def unpack(cls, parser: MessageParser) -> Self:
         decompressor = zlib.decompressobj()
-        max_uncompressed_size = 2147483648  # 2 GiB total
+        max_uncompressed_size = max_expanded_size(len(parser.content), 2147483648)  # 2 GiB total
         parser.content = memoryview(decompressor.decompress(parser.content, max_uncompressed_size))
 
         if not decompressor.eof:
@@ -3527,11 +3553,12 @@ class FileSearchResponse(PeerMessage):
     @classmethod
     def unpack(cls, parser: MessageParser) -> Self:
         decompressor = zlib.decompressobj()
+        max_message_size = max_expanded_size(len(parser.content), 134217728)  # 128 MiB total
         message_bytes = decompressor.decompress(parser.content, 4)
         parser.content = memoryview(message_bytes)
 
         username_len = parser.unpack_uint32()
-        max_uncompressed_size = 134217728 - username_len - 8  # 128 MiB total
+        max_uncompressed_size = max_message_size - username_len - 8
 
         if max_uncompressed_size <= 0:
             raise ValueError("Compressed message too large")
@@ -3559,6 +3586,7 @@ class FileSearchResponse(PeerMessage):
         if not decompressor.eof:
             raise ValueError("Compressed message invalid or too large")
 
+        parser.max_files = MAX_RESPONSE_FILES
         msg.public_files = parser.unpack_files()
         msg.slot_available = parser.unpack_bool()
         msg.upload_speed = parser.unpack_uint32()
@@ -3705,12 +3733,13 @@ class FolderContentsResponse(PeerMessage):
     @classmethod
     def unpack(cls, parser: MessageParser) -> Self:
         decompressor = zlib.decompressobj()
+        max_message_size = max_expanded_size(len(parser.content), 134217728)  # 128 MiB total
         message_bytes = decompressor.decompress(parser.content, 8)
         parser.content = memoryview(message_bytes)
 
         token = parser.unpack_uint32()
         folder_path_len = parser.unpack_uint32()
-        max_uncompressed_size = 134217728 - folder_path_len - 8  # 128 MiB total
+        max_uncompressed_size = max_message_size - folder_path_len - 8
 
         if max_uncompressed_size <= 0:
             raise ValueError("Compressed message too large")
@@ -3738,6 +3767,7 @@ class FolderContentsResponse(PeerMessage):
         if not decompressor.eof:
             raise ValueError("Compressed message invalid or too large")
 
+        parser.max_files = MAX_RESPONSE_FILES
         msg.folders = [
             (parser.unpack_string(), parser.unpack_files())
             for _ in range(parser.unpack_uint32())

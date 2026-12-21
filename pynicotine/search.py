@@ -1186,14 +1186,16 @@ class Search:
         if not results:
             return
 
+        granted_paths = core.shares.get_granted_paths(username)
+
         # Get file information for each file index in result list
         num_results, fileinfos, private_fileinfos = self._create_file_info_list(
-            results, max_results, permission_level, core.shares.get_granted_paths(username))
+            results, max_results, permission_level, granted_paths)
 
         if not num_results:
             return
 
-        core.send_message_to_peer(username, FileSearchResponse(
+        response = FileSearchResponse(
             search_username=local_username,
             token=token,
             slot_available=core.uploads.is_new_upload_accepted(),
@@ -1201,7 +1203,9 @@ class Search:
             num_queued_uploads=core.uploads.get_upload_queue_size(username),
             public_shares=fileinfos,
             private_shares=private_fileinfos
-        ))
+        )
+        response.verified_only = bool(granted_paths)
+        core.send_message_to_peer(username, response)
 
         log.add_search(
             ngettext(

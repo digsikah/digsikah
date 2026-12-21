@@ -969,7 +969,11 @@ class Scanner:
 class Shares:
     __slots__ = ("share_dbs", "initialized", "compressed_shares", "share_db_paths",
                  "file_path_index", "_scanner_process", "_scanner_reader", "_rescan_daily_timer_id",
-                 "_requested_share_times", "last_scan_error")
+                 "_requested_share_times", "last_scan_error", "_granted_files_cache", "_granted_list_cache")
+
+    # How long the answer for someone with access to locked files is kept, so that asking again and again
+    # doesn't go through all the locked files every time
+    GRANTED_CACHE_TIME = 10
 
     BACKSLASH_SENTINEL = "@@BACKSLASH@@"
 
@@ -1003,6 +1007,8 @@ class Shares:
         self._scanner_reader = None
         self._rescan_daily_timer_id = None
         self._requested_share_times = {}
+        self._granted_files_cache = {}
+        self._granted_list_cache = {}
 
         for event_name, callback in (
             ("folder-contents-request", self._folder_contents_request),
@@ -1878,6 +1884,8 @@ class Shares:
 
         self._scanner_process = None
         self._scanner_reader = None
+        self._granted_files_cache.clear()
+        self._granted_list_cache.clear()
 
         # Scanning done, load shares in the main process again
         if successful:
@@ -1922,16 +1930,44 @@ class Shares:
 
         if granted_paths:
             # Digsikah: this person has access to some locked or invisible files
-            shares_list = self.create_shares_message_for(granted_paths)
+            shares_list = self._get_shares_message_for(granted_paths)
+            shares_list.verified_only = True
         else:
             shares_list = self.compressed_shares.get(permission_level)
             shares_list.username = shares_list.sock = None  # Reset previous connection
 
         core.send_message_to_peer(username, shares_list)
 
+    def _get_cached(self, cache: dict, granted_paths, create):
+
+        current_time = time.monotonic()
+
+        for key in [key for key, (cached_time, _value) in cache.items()
+                    if current_time - cached_time >= self.GRANTED_CACHE_TIME]:
+            del cache[key]
+
+        key = tuple(granted_paths)
+
+        if key not in cache:
+            cache[key] = (current_time, create(granted_paths))
+
+        return cache[key][1]
+
+    def _get_shares_message_for(self, granted_paths) -> SharedFileListResponse:
+
+        message = self._get_cached(self._granted_list_cache, granted_paths, self.create_shares_message_for)
+
+        # A new message each time: the one before may still be waiting to be sent to someone else
+        return SharedFileListResponse(
+            public_shares=message.public_shares, buddy_shares=message.buddy_shares,
+            permission_level=message.permission_level, cached_response=message.cached_response)
+
     def _get_granted_files(self, granted_paths):
         """Locked and invisible files this person has access to, grouped by
         virtual folder, and the locked folders that have some of them."""
+        return self._get_cached(self._granted_files_cache, granted_paths, self._find_granted_files)
+
+    def _find_granted_files(self, granted_paths):
 
         granted_folders = defaultdict(list)
         touched_locked_folders = set()
@@ -2003,6 +2039,7 @@ class Shares:
         folder_path = msg.folder_path
         permission_level, _reject_reason = self.check_user_permission(username, msg.addr.ip)
         stream = None
+        verified_only = False
 
         if permission_level != PermissionLevel.BANNED:
             public_streams = self.share_dbs.get("public_streams", {})
@@ -2019,6 +2056,7 @@ class Shares:
                 granted_files = granted_folders.get(folder_path)
 
                 if granted_files:
+                    verified_only = True
                     granted_stream = Scanner.get_folder_stream(sorted(granted_files))
                     stream = SharedFileListResponse.merge_share_groups(
                         ({folder_path: stream} if stream is not None else {}, {folder_path: granted_stream})
@@ -2030,5 +2068,6 @@ class Shares:
             if stream is None and REVEAL_INVISIBLE_FILES:
                 stream = self.share_dbs.get("trusted_streams", {}).get(folder_path)
 
-        core.send_message_to_peer(
-            username, FolderContentsResponse(folder_path=msg.folder_path, token=msg.token, stream=stream))
+        response = FolderContentsResponse(folder_path=msg.folder_path, token=msg.token, stream=stream)
+        response.verified_only = verified_only
+        core.send_message_to_peer(username, response)

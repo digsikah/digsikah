@@ -25,6 +25,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 from importlib import metadata
@@ -37,6 +38,8 @@ BIN_PATH = os.path.join(STAGING_PATH, "bin")
 PREFIX_BIN_PATH = os.path.join(sys.prefix, "bin")
 
 FLAC_DETECTIVE_VERSION = "2.6.1"
+# Of its wheel on PyPI. pip refuses any other file, even with the same version number
+FLAC_DETECTIVE_SHA256 = "6d72a384c90e6b6f6b1105c7ea36fe51a60eae55ff793d82a253964391ed15c8"
 ADDON_ID = "flac_detective"
 ASSET_NAME = "Digsikah-FLAC-Detective-{version}-x86_64.zip"  # the same as in pynicotine/sdaddons.py
 EXTRA_DLLS = ["libsndfile-1.dll"]
@@ -47,8 +50,18 @@ def install_dependencies():
     prefix = os.environ.get("MINGW_PACKAGE_PREFIX", "mingw-w64-ucrt-x86_64")
     subprocess.check_call(["pacman", "--noconfirm", "-S", "--needed"] + [
         f"{prefix}-python-{name}" for name in ("pip", "mutagen", "numpy", "rich", "scipy", "soundfile")])
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "--no-deps", "--no-cache-dir",
-                           "--break-system-packages", f"flac-detective=={FLAC_DETECTIVE_VERSION}"])
+
+    # Hashes are only read from a file
+    with tempfile.TemporaryDirectory() as folder_path:
+        requirements_path = os.path.join(folder_path, "requirements.txt")
+
+        with open(requirements_path, "w", encoding="utf-8") as requirements_file:
+            requirements_file.write(
+                f"flac-detective=={FLAC_DETECTIVE_VERSION} --hash=sha256:{FLAC_DETECTIVE_SHA256}\n")
+
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "--no-deps", "--no-cache-dir",
+                               "--break-system-packages", "--require-hashes", "--only-binary", ":all:",
+                               "-r", requirements_path])
 
 
 def _requirement_name(requirement):

@@ -37,10 +37,9 @@ def install_pacman():
     downgrade_packages = [f"{prefix}-python-cx-freeze-8.6.4-1-any.pkg.tar.zst",
                           f"{prefix}-python-freeze-core-0.6.1-1-any.pkg.tar.zst"]
 
-    for package in downgrade_packages:
-        subprocess.check_call(["curl", "-O", f"https://repo.msys2.org/mingw/{mingw_type}/{package}"])
-
-    subprocess.check_call(["pacman", "--noconfirm", "-U"] + downgrade_packages)
+    # pacman checks MSYS2's signature of what it downloads itself, but not that of a file already on disk
+    subprocess.check_call(["pacman", "--noconfirm", "-U"] + [
+        f"https://repo.msys2.org/mingw/{mingw_type}/{package}" for package in downgrade_packages])
 
 
 if __name__ == "__main__":

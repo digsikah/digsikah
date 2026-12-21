@@ -46,6 +46,7 @@ from pynicotine.slskmessages import (
     FileOffset,
     FolderContentsRequest,
     FolderContentsResponse,
+    GetPeerAddress,
     GetUserStatus,
     Login,
     PlaceInQueueRequest,
@@ -93,7 +94,10 @@ class Downloads(Transfers):
     __slots__ = ("_download_filter_regex", "_requested_folders", "_requested_folder_token",
                  "_folder_basename_byte_limits", "_pending_queue_messages", "_download_queue_timer_id",
                  "_retry_connection_downloads_timer_id", "_retry_io_downloads_timer_id",
-                 "_queue_full_retry_times", "_holding_limited_user", "_queue_full_timer_id")
+                 "_queue_full_retry_times", "_holding_limited_user", "_queue_full_timer_id",
+                 "_unverified_requests")
+
+    MAX_UNVERIFIED_REQUESTS = 200
 
     QUEUE_FULL_RETRY_DELAY = 15 * 60
 
@@ -113,6 +117,7 @@ class Downloads(Transfers):
         self._queue_full_retry_times = {}  # username: when we try again (D-178)
         self._holding_limited_user = None
         self._queue_full_timer_id = None
+        self._unverified_requests = {}  # username: requests to send us files, until we know where the user is
 
         for event_name, callback in (
             ("download-file-error", self._download_file_error),
@@ -120,6 +125,7 @@ class Downloads(Transfers):
             ("file-download-init", self._file_download_init),
             ("file-download-progress", self._file_download_progress),
             ("folder-contents-response", self._folder_contents_response),
+            ("peer-address", self._get_peer_address),
             ("peer-connection-closed", self._peer_connection_closed),
             ("peer-connection-error", self._peer_connection_error),
             ("place-in-queue-response", self._place_in_queue_response),
@@ -180,6 +186,7 @@ class Downloads(Transfers):
             events.cancel_scheduled(timer_id)
 
         self._queue_full_retry_times.clear()
+        self._unverified_requests.clear()
 
         for user_requested_folders in self._requested_folders.values():
             for requested_folder in user_requested_folders.values():
@@ -1485,6 +1492,36 @@ class Downloads(Transfers):
             # D-837: the country of whoever sends you a file, kept for the Statistics (not the address)
             core.souldigger.remember_country(username, msg.addr.ip)
 
+        if self._must_verify_sender(msg):
+            self._unverified_requests.setdefault(username, []).append(msg)
+            core.users.request_ip_address(username)
+            return
+
+        self._respond_transfer_request(msg)
+
+    def _must_verify_sender(self, msg: TransferRequest) -> bool:
+        """Digsikah: someone in our groups wants to send us a file we didn't ask for, but so far we only have
+        their word that it's them. Ask the server where that user is before accepting it."""
+
+        username = msg.username
+
+        return (not msg.is_verified
+                and msg.file_path not in self.queued_users.get(username, {})
+                and msg.file_path not in self.failed_users.get(username, {})
+                and username + msg.file_path not in self.transfers
+                and self.can_send_any_files(username)
+                and sum(len(msgs) for msgs in self._unverified_requests.values()) < self.MAX_UNVERIFIED_REQUESTS)
+
+    def _get_peer_address(self, msg: GetPeerAddress) -> None:
+        """Server code 3."""
+
+        for request in self._unverified_requests.pop(msg.username, []):
+            request.is_verified = (request.addr is not None and request.addr.ip == msg.addr.ip)
+            self._respond_transfer_request(request)
+
+    def _respond_transfer_request(self, msg: TransferRequest) -> None:
+
+        username = msg.username
         response = self._transfer_request_downloads(msg)
 
         log.add_transfer("Responding to download request with token %s for file %s "
@@ -1537,7 +1574,7 @@ class Downloads(Transfers):
                 # SoulseekQt sends "Complete" as the reason for rejecting the download if it exists
                 cancel_reason = TransferRejectReason.COMPLETE
 
-        elif self.can_send_any_files(username):
+        elif msg.is_verified and self.can_send_any_files(username):
             # Check if download exists in our default download folder
             _file_path, file_exists = self.get_complete_download_file_path(username, virtual_path, file_size)
 
