@@ -8137,7 +8137,9 @@ msgid "Save the search history"
 msgstr "Clear search history"
 
 #: pynicotine/gtkgui/sdsettings.py:623
-msgid "Recent searches appear when you type in the search bar"
+msgid ""
+"They show up in “Recent searches”, at the start of Search, and when you type "
+"in the search bar"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:625
@@ -8159,8 +8161,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:629
 msgid ""
-"In the results, “you have it” on files you already share or downloaded, and "
-"“↑ better quality” when theirs is better than yours"
+"In the results, it puts “you have it” on what you already share or "
+"downloaded, and “↑ better quality” if theirs is better"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:632
@@ -8169,8 +8171,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:633
 msgid ""
-"Saved from the filters of a search with “Save as quick filter”. They show up "
-"as chips under the search bar; right-click one to remove it"
+"The ones you saved with “Save as quick filter”. They show up as chips under "
+"the search bar. To remove one, right-click it"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:634
@@ -8188,11 +8190,13 @@ msgid ""
 msgstr "Once a day, while they're online, we check their list, one user at a time, and show what's new at the top of Users"
 
 #: pynicotine/gtkgui/sdsettings.py:642
-msgid "Maximum results per search"
+msgid "Maximum results you send per search"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:643
-msgid "More results take longer to arrive and use more memory"
+msgid ""
+"How many of your files someone can see, at most, when they search for "
+"something you have"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:649
@@ -8550,8 +8554,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:768
 msgid ""
-"Saves your groups, the permissions you've given, wishes, bans and notes "
-"about users. Files and shares are not included"
+"Saves your groups, the permissions you've given, wishes, bans and notes about"
+" users. Your music and shared folders aren't included"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:770
@@ -8565,11 +8569,11 @@ msgid ""
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:774
-msgid "How many backups to keep"
+msgid "How many backups are kept"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:774
-msgid "When there are more, we delete the oldest one"
+msgid "When there are more, the oldest one is deleted"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:776
@@ -8622,8 +8626,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:785
 msgid ""
-"Only what the program does, never chats. 7 days, and only on this computer. "
-"If something fails, “Report an error” can add it"
+"Only what the program does, never chats. It's kept 7 days, and only on this "
+"computer. If something fails, “Report an error” can add it"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:787
@@ -15680,7 +15684,9 @@ msgid "Start with “Only music” on"
 msgstr ""
 
 #: pynicotine/gtkgui/search.py
-msgid "Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip shows them"
+msgid ""
+"Hides pictures, videos and other files that aren't audio from the results. A "
+"click on the chip shows them again"
 msgstr ""
 
 #: pynicotine/gtkgui/myshares.py

@@ -160,7 +160,7 @@ OPTION_ICONS = {
     'Clear the search history': "sd-fl-history-dismiss-symbolic",
     'Mark what you already have': "sd-fl-checkmark-circle-symbolic",
     'Quick filters': "sd-filter-symbolic",
-    'Maximum results per search': "sd-fl-list-symbolic",
+    'Maximum results you send per search': "sd-fl-list-symbolic",
     'Set me as away automatically': "sd-fl-person-clock-symbolic",
     "Automatic reply when you're away": "sd-arrow-reply-symbolic",
     'Watched words': "sd-eye-symbolic",
@@ -192,10 +192,10 @@ OPTION_ICONS = {
     'Open the port automatically (UPnP)': "sd-fl-router-symbolic",
     'Connect only through': "sd-fl-arrow-routing-symbolic",
     'Port': "sd-fl-serial-port-symbolic",
-    'Backup': "sd-fl-archive-symbolic",
+    'Last backup': "sd-fl-archive-symbolic",
     'Make a backup every week': "sd-fl-calendar-week-start-symbolic",
     'Backup folder': "sd-fl-folder-zip-symbolic",
-    'How many backups to keep': "sd-fl-document-copy-symbolic",
+    'How many backups are kept': "sd-fl-document-copy-symbolic",
     'Save private chats': "sd-fl-chat-history-symbolic",
     'Save chat rooms': "sd-fl-people-chat-symbolic",
     'Save the transfer history': "sd-fl-book-clock-symbolic",
@@ -925,31 +925,34 @@ class SouldiggerSettings:
         search = [
             group(_("Search history")),
             Row("switch", _("Save the search history"),
-                _("Recent searches appear when you type in the search bar"), "searches", "enable_history",
+                _("They show up in “Recent searches”, at the start of Search, and when you type in the search bar"),
+                "searches", "enable_history",
                 apply=self.on_populate_search_history),
             Row("button", _("Clear the search history"), "", button=_("Delete"), callback=self.on_clear_history),
             group(_("Results")),
             # D-766: the chip of the results starts as this says
             Row("switch", _("Start with “Only music” on"),
-                _("Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip "
-                  "shows them"), "searches", "sd_music_only"),
+                _("Hides pictures, videos and other files that aren't audio from the results. A click on the chip "
+                  "shows them again"), "searches", "sd_music_only"),
             # D-061
             Row("switch", _("Mark what you already have"),
-                _("In the results, “you have it” on files you already share or downloaded, and “↑ better quality” "
-                  "when theirs is better than yours"), "searches", "sd_mark_owned"),
+                _("In the results, it puts “you have it” on what you already share or downloaded, and “↑ better "
+                  "quality” if theirs is better"), "searches", "sd_mark_owned"),
             # D-593
             Row("switch", _("Put the same album together"),
-                _("The same album from several users goes in one row, with who gives it to you first. A different "
-                  "edition, or a different number of tracks, stays apart"), "searches", "sd_group_same_album",
+                _("The same album from several users shows up in one row. When you download it, it picks the "
+                  "best-quality copy and then the one that arrives first. If the edition or the number of tracks "
+                  "changes, it stays apart"), "searches", "sd_group_same_album",
                 apply=self.on_regroup_searches),
             # D-060
             Row("button", _("Quick filters"),
-                _("Saved from the filters of a search with “Save as quick filter”. They show up as chips under the "
-                  "search bar; right-click one to remove it"), button=_("Delete all"),
+                _("The ones you saved with “Save as quick filter”. They show up as chips under the search bar. To "
+                  "remove one, right-click it"), button=_("Delete all"),
                 callback=self.on_clear_quick_filters),
             ADVANCED,
-            Row("choice", _("Maximum results per search"),
-                _("More results take longer to arrive and use more memory"), "searches", "maxresults",
+            Row("choice", _("Maximum results you send per search"),
+                _("How many of your files someone can see, at most, when they search for something you have"),
+                "searches", "maxresults",
                 options=[(value, str(value)) for value in (100, 300, 500, 1000)])
         ]
 
@@ -1110,7 +1113,7 @@ class SouldiggerSettings:
         ]
 
         # U-18: when the last one was made, as Windows Backup does
-        self.backup_row = Row("button", _("Backup"), self._get_last_backup_text(), button=_("Make a backup now"),
+        self.backup_row = Row("button", _("Last backup"), self._get_last_backup_text(), button=_("Make a backup now"),
                               callback=self.on_backup_now)
         self.reset_sizes_row = Row(
             "button", _("Reset window and column sizes"),
@@ -1119,13 +1122,13 @@ class SouldiggerSettings:
         tools = [
             group(_("Backup")),
             Row("switch", _("Make a backup every week"),
-                _("Saves your groups, the permissions you've given, wishes, bans and notes about users. Files "
-                  "and shares are not included"), "souldigger", "backup_weekly"),
+                _("Saves your groups, the permissions you've given, wishes, bans and notes about users. Your music "
+                  "and shared folders aren't included"), "souldigger", "backup_weekly"),
             Row("folder", _("Backup folder"),
                 _("Tip: if you choose your Google Drive, OneDrive or Dropbox folder, the backup is uploaded to the "
                   "cloud automatically"), get=core.souldigger.get_backup_folder, section="souldigger",
                 key="backup_folder"),
-            Row("choice", _("How many backups to keep"), _("When there are more, we delete the oldest one"),
+            Row("choice", _("How many backups are kept"), _("When there are more, the oldest one is deleted"),
                 "souldigger", "backup_keep", options=[(value, str(value)) for value in (2, 4, 8, 12)]),
             self.backup_row,
             group(_("Logs")),
@@ -1136,8 +1139,8 @@ class SouldiggerSettings:
             Row("button", _("Logs folder"), _get_logs_folder(), button=_("Open"), callback=self.on_open_logs,
                 link="web"),
             Row("switch", _("Save an error log"),
-                _("Only what the program does, never chats. 7 days, and only on this computer. If something fails, "
-                  "“Report an error” can add it"), "logging", "sd_error_log"),
+                _("Only what the program does, never chats. It's kept 7 days, and only on this computer. If something "
+                  "fails, “Report an error” can add it"), "logging", "sd_error_log"),
             group(_("Your data")),
             Row("button", _("Import data from another program"),
                 " · ".join(text for text in (
@@ -2685,9 +2688,10 @@ class SouldiggerSettings:
             last_backup_time = None
 
         if not last_backup_time:
-            return _("No backup yet")
+            return _("You haven't made one yet")
 
-        return _("Last backup: %s") % format_when(last_backup_time)
+        when = format_when(last_backup_time)
+        return when[:1].upper() + when[1:]
 
     def on_addon_button(self, _button, row):
 

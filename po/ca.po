@@ -8747,8 +8747,12 @@ msgid "Save the search history"
 msgstr "Desa l'historial de cerques"
 
 #: pynicotine/gtkgui/sdsettings.py:794
-msgid "Recent searches appear when you type in the search bar"
-msgstr "Les últimes cerques surten quan escrius a la barra de cerca"
+msgid ""
+"They show up in “Recent searches”, at the start of Search, and when you type "
+"in the search bar"
+msgstr ""
+"Surten a «Cerques recents», a l'inici de Cerca, i quan escrius a la barra de "
+"cerca"
 
 #: pynicotine/gtkgui/sdsettings.py:796
 msgid "Clear the search history"
@@ -8765,11 +8769,11 @@ msgstr "Marca el que ja tens"
 
 #: pynicotine/gtkgui/sdsettings.py:800
 msgid ""
-"In the results, “you have it” on files you already share or downloaded, and "
-"“↑ better quality” when theirs is better than yours"
+"In the results, it puts “you have it” on what you already share or "
+"downloaded, and “↑ better quality” if theirs is better"
 msgstr ""
-"Als resultats, «ja el tens» als fitxers que ja comparteixes o has baixat, i "
-"«↑ més qualitat» quan el de l'altre és millor que el teu"
+"Als resultats, posa «ja el tens» al que ja comparteixes o has baixat, i «↑ "
+"més qualitat» si el de l'altre és millor"
 
 #: pynicotine/gtkgui/sdsettings.py:803
 msgid "Quick filters"
@@ -8777,23 +8781,26 @@ msgstr "Filtres ràpids"
 
 #: pynicotine/gtkgui/sdsettings.py:804
 msgid ""
-"Saved from the filters of a search with “Save as quick filter”. They show up "
-"as chips under the search bar; right-click one to remove it"
+"The ones you saved with “Save as quick filter”. They show up as chips under "
+"the search bar. To remove one, right-click it"
 msgstr ""
-"Desats des dels filtres d'una cerca amb «Desa com a filtre ràpid». Surten com"
-" a xips sota la barra de cerca; fes clic dret en un per treure'l"
+"Els que has desat amb «Desa com a filtre ràpid». Surten com a xips sota la "
+"barra de cerca. Per treure'n un, fes-hi clic dret"
 
 #: pynicotine/gtkgui/sdsettings.py:805
 msgid "Delete all"
 msgstr "Esborra'ls tots"
 
 #: pynicotine/gtkgui/sdsettings.py:808
-msgid "Maximum results per search"
-msgstr "Màxim de resultats per cerca"
+msgid "Maximum results you send per search"
+msgstr "Màxim de resultats que envies per cerca"
 
 #: pynicotine/gtkgui/sdsettings.py:809
-msgid "More results take longer to arrive and use more memory"
-msgstr "Més resultats triguen més a arribar i ocupen més memòria"
+msgid ""
+"How many of your files someone can see, at most, when they search for "
+"something you have"
+msgstr ""
+"Quants fitxers teus pot veure, com a molt, algú que busca una cosa que tens"
 
 #: pynicotine/gtkgui/sdsettings.py:815
 msgid "Set me as away automatically"
@@ -9179,10 +9186,10 @@ msgstr "Fes una còpia cada setmana"
 #: pynicotine/gtkgui/sdsettings.py:949
 msgid ""
 "Saves your groups, the permissions you've given, wishes, bans and notes about"
-" users. Files and shares are not included"
+" users. Your music and shared folders aren't included"
 msgstr ""
 "Desa els teus grups, els permisos que has donat, els desitjos, els vets i les"
-" notes sobre usuaris. Els fitxers i les comparticions no hi són"
+" notes sobre usuaris. La música i les carpetes compartides no hi entren"
 
 #: pynicotine/gtkgui/sdsettings.py:951
 msgid "Backup folder"
@@ -9197,12 +9204,12 @@ msgstr ""
 "tota sola al núvol"
 
 #: pynicotine/gtkgui/sdsettings.py:955
-msgid "How many backups to keep"
-msgstr "Quantes còpies guardem"
+msgid "How many backups are kept"
+msgstr "Quantes còpies es guarden"
 
 #: pynicotine/gtkgui/sdsettings.py:955
-msgid "When there are more, we delete the oldest one"
-msgstr "Quan n'hi ha més, esborrem la més antiga"
+msgid "When there are more, the oldest one is deleted"
+msgstr "Quan n'hi ha més, s'esborra la més antiga"
 
 #: pynicotine/gtkgui/sdsettings.py:958
 msgid "Logs"
@@ -9238,15 +9245,15 @@ msgstr "Obre"
 
 #: pynicotine/gtkgui/sdsettings.py:965
 msgid "Save an error log"
-msgstr "Desa un registre per als errors"
+msgstr "Desa un registre d'errors"
 
 #: pynicotine/gtkgui/sdsettings.py:966
 msgid ""
-"Only what the program does, never chats. 7 days, and only on this computer. "
-"If something fails, “Report an error” can add it"
+"Only what the program does, never chats. It's kept 7 days, and only on this "
+"computer. If something fails, “Report an error” can add it"
 msgstr ""
-"Només el que fa el programa, mai xats. 7 dies, i només en aquest ordinador. "
-"Si alguna cosa falla, «Informa d'un error» el pot afegir"
+"Només el que fa el programa, mai xats. Es guarda 7 dies, i només en aquest "
+"ordinador. Si alguna cosa falla, «Informa d'un error» el pot afegir"
 
 #: pynicotine/gtkgui/sdsettings.py:968
 msgid "Your data"
@@ -9616,13 +9623,12 @@ msgid "Enter a new password for your Soulseek account:"
 msgstr "Escriu una contrasenya nova per al teu compte de Soulseek:"
 
 #: pynicotine/gtkgui/sdsettings.py:2249
-msgid "No backup yet"
-msgstr "Encara no s'ha fet cap còpia"
+msgid "You haven't made one yet"
+msgstr "Encara no n'has fet cap"
 
 #: pynicotine/gtkgui/sdsettings.py:2251
-#, python-format
-msgid "Last backup: %s"
-msgstr "Última còpia: %s"
+msgid "Last backup"
+msgstr "Última còpia"
 
 #: pynicotine/gtkgui/sdsettings.py:2282
 msgid "We couldn't ask GitHub. Check your connection and try again later."
@@ -18320,8 +18326,14 @@ msgstr "Canvia-hi"
 msgid "Put the same album together"
 msgstr "Ajunta el mateix àlbum"
 
-msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
-msgstr "El mateix àlbum de diversos usuaris va en una sola fila, amb qui te'l dona abans. Una edició diferent, o un nombre de pistes diferent, queda a part"
+msgid ""
+"The same album from several users shows up in one row. When you download it, "
+"it picks the best-quality copy and then the one that arrives first. If the "
+"edition or the number of tracks changes, it stays apart"
+msgstr ""
+"El mateix àlbum de diversos usuaris surt en una sola fila. En baixar-lo, tria"
+" la còpia de més qualitat i, després, la que arriba abans. Si canvia l'edició"
+" o el nombre de pistes, queda a part"
 
 msgid "Edit profile"
 msgstr "Edita el perfil"
@@ -19747,8 +19759,12 @@ msgid "Start with “Only music” on"
 msgstr "Comença amb «Només música» encès"
 
 #: pynicotine/gtkgui/search.py
-msgid "Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip shows them"
-msgstr "Les imatges, els vídeos i els altres fitxers que no són àudio s'amaguen dels resultats. Un clic a l'etiqueta els torna a ensenyar"
+msgid ""
+"Hides pictures, videos and other files that aren't audio from the results. A "
+"click on the chip shows them again"
+msgstr ""
+"Amaga dels resultats les imatges, els vídeos i els altres fitxers que no són "
+"àudio. Un clic al xip els torna a mostrar"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Nobody has asked you for your locked files yet. This is where you decide who can download them."

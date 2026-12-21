@@ -8891,10 +8891,12 @@ msgid "Save the search history"
 msgstr "Enregistrer l'historique des recherches"
 
 #: pynicotine/gtkgui/sdsettings.py:794
-msgid "Recent searches appear when you type in the search bar"
+msgid ""
+"They show up in “Recent searches”, at the start of Search, and when you type "
+"in the search bar"
 msgstr ""
-"Les dernières recherches s'affichent quand vous tapez dans la barre de "
-"recherche"
+"Elles apparaissent dans « Recherches récentes », au début de Recherche, et "
+"quand vous tapez dans la barre de recherche"
 
 #: pynicotine/gtkgui/sdsettings.py:796
 msgid "Clear the search history"
@@ -8911,12 +8913,11 @@ msgstr "Marquer ce que vous avez déjà"
 
 #: pynicotine/gtkgui/sdsettings.py:800
 msgid ""
-"In the results, “you have it” on files you already share or downloaded, and "
-"“↑ better quality” when theirs is better than yours"
+"In the results, it puts “you have it” on what you already share or "
+"downloaded, and “↑ better quality” if theirs is better"
 msgstr ""
-"Dans les résultats, « vous l'avez déjà » sur les fichiers que vous partagez "
-"ou avez téléchargés, et « ↑ meilleure qualité » quand le sien est meilleur "
-"que le vôtre"
+"Dans les résultats, affiche « vous l'avez déjà » sur ce que vous partagez ou "
+"avez téléchargé, et « ↑ meilleure qualité » si le sien est meilleur"
 
 #: pynicotine/gtkgui/sdsettings.py:803
 msgid "Quick filters"
@@ -8924,25 +8925,28 @@ msgstr "Filtres rapides"
 
 #: pynicotine/gtkgui/sdsettings.py:804
 msgid ""
-"Saved from the filters of a search with “Save as quick filter”. They show up "
-"as chips under the search bar; right-click one to remove it"
+"The ones you saved with “Save as quick filter”. They show up as chips under "
+"the search bar. To remove one, right-click it"
 msgstr ""
-"Enregistrés depuis les filtres d'une recherche avec « Enregistrer comme "
-"filtre rapide ». Ils apparaissent sous la barre de recherche ; faites un "
-"clic droit sur l'un d'eux pour le retirer"
+"Ceux que vous avez enregistrés avec « Enregistrer comme filtre rapide ». Ils "
+"apparaissent sous la barre de recherche. Pour en retirer un, faites un clic "
+"droit dessus"
 
 #: pynicotine/gtkgui/sdsettings.py:805
 msgid "Delete all"
 msgstr "Tout supprimer"
 
 #: pynicotine/gtkgui/sdsettings.py:808
-msgid "Maximum results per search"
-msgstr "Nombre maximum de résultats par recherche"
+msgid "Maximum results you send per search"
+msgstr "Nombre maximum de résultats que vous envoyez par recherche"
 
 #: pynicotine/gtkgui/sdsettings.py:809
-msgid "More results take longer to arrive and use more memory"
+msgid ""
+"How many of your files someone can see, at most, when they search for "
+"something you have"
 msgstr ""
-"Plus de résultats mettent plus de temps à arriver et prennent plus de mémoire"
+"Combien de vos fichiers quelqu'un peut voir, au plus, quand il cherche "
+"quelque chose que vous avez"
 
 #: pynicotine/gtkgui/sdsettings.py:815
 msgid "Set me as away automatically"
@@ -9341,11 +9345,11 @@ msgstr "Faire une sauvegarde chaque semaine"
 #: pynicotine/gtkgui/sdsettings.py:949
 msgid ""
 "Saves your groups, the permissions you've given, wishes, bans and notes about"
-" users. Files and shares are not included"
+" users. Your music and shared folders aren't included"
 msgstr ""
 "Enregistre vos groupes, les autorisations données, les souhaits, les "
-"bannissements et les notes sur les utilisateurs. Les fichiers et les partages"
-" ne sont pas inclus"
+"bannissements et les notes sur les utilisateurs. La musique et les dossiers "
+"partagés n'y sont pas"
 
 #: pynicotine/gtkgui/sdsettings.py:951
 msgid "Backup folder"
@@ -9360,12 +9364,12 @@ msgstr ""
 "la sauvegarde part toute seule dans le cloud"
 
 #: pynicotine/gtkgui/sdsettings.py:955
-msgid "How many backups to keep"
+msgid "How many backups are kept"
 msgstr "Nombre de sauvegardes conservées"
 
 #: pynicotine/gtkgui/sdsettings.py:955
-msgid "When there are more, we delete the oldest one"
-msgstr "Quand il y en a plus, nous supprimons la plus ancienne"
+msgid "When there are more, the oldest one is deleted"
+msgstr "Quand il y en a plus, la plus ancienne est supprimée"
 
 #: pynicotine/gtkgui/sdsettings.py:958
 msgid "Logs"
@@ -9405,12 +9409,12 @@ msgstr "Enregistrer un journal des erreurs"
 
 #: pynicotine/gtkgui/sdsettings.py:966
 msgid ""
-"Only what the program does, never chats. 7 days, and only on this computer. "
-"If something fails, “Report an error” can add it"
+"Only what the program does, never chats. It's kept 7 days, and only on this "
+"computer. If something fails, “Report an error” can add it"
 msgstr ""
-"Seulement ce que fait le programme, jamais les discussions. 7 jours, et "
-"seulement sur cet ordinateur. En cas de problème, « Signaler une erreur » "
-"peut l'ajouter"
+"Seulement ce que fait le programme, jamais les discussions. Il est conservé 7"
+" jours, et seulement sur cet ordinateur. En cas de problème, « Signaler une "
+"erreur » peut l'ajouter"
 
 #: pynicotine/gtkgui/sdsettings.py:968
 msgid "Your data"
@@ -9793,13 +9797,12 @@ msgid "Enter a new password for your Soulseek account:"
 msgstr "Saisissez un nouveau mot de passe pour votre compte Soulseek :"
 
 #: pynicotine/gtkgui/sdsettings.py:2249
-msgid "No backup yet"
-msgstr "Aucune sauvegarde pour l'instant"
+msgid "You haven't made one yet"
+msgstr "Vous n'en avez encore fait aucune"
 
 #: pynicotine/gtkgui/sdsettings.py:2251
-#, python-format
-msgid "Last backup: %s"
-msgstr "Dernière sauvegarde : %s"
+msgid "Last backup"
+msgstr "Dernière sauvegarde"
 
 #: pynicotine/gtkgui/sdsettings.py:2282
 msgid "We couldn't ask GitHub. Check your connection and try again later."
@@ -19296,8 +19299,15 @@ msgstr "Changer"
 msgid "Put the same album together"
 msgstr "Regrouper le même album"
 
-msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
-msgstr "Le même album de plusieurs utilisateurs apparaît sur une seule ligne, avec celui qui vous le donne en premier. Une autre édition, ou un autre nombre de pistes, reste à part"
+msgid ""
+"The same album from several users shows up in one row. When you download it, "
+"it picks the best-quality copy and then the one that arrives first. If the "
+"edition or the number of tracks changes, it stays apart"
+msgstr ""
+"Le même album de plusieurs utilisateurs apparaît sur une seule ligne. Au "
+"téléchargement, il choisit la copie de meilleure qualité, puis celle qui "
+"arrive le plus vite. Si l'édition ou le nombre de pistes change, il reste à "
+"part"
 
 msgid "Edit profile"
 msgstr "Modifier le profil"
@@ -20723,8 +20733,12 @@ msgid "Start with “Only music” on"
 msgstr "Commencer avec « Musique uniquement » activé"
 
 #: pynicotine/gtkgui/search.py
-msgid "Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip shows them"
-msgstr "Les images, les vidéos et les autres fichiers qui ne sont pas de l'audio sont masqués dans les résultats. Un clic sur l'étiquette les affiche"
+msgid ""
+"Hides pictures, videos and other files that aren't audio from the results. A "
+"click on the chip shows them again"
+msgstr ""
+"Masque dans les résultats les images, les vidéos et les autres fichiers qui "
+"ne sont pas de l'audio. Un clic sur l'étiquette les affiche de nouveau"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Nobody has asked you for your locked files yet. This is where you decide who can download them."
