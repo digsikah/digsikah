@@ -1,13 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: Settings in 12 sections (D-126, D-190, D-191; mockup B-Config).
+"""Settings, inside the main window.
 
-Each section shows the basic options first and, at the bottom, a block of
-«Advanced Options» that doesn't hide. Every change applies at once, as in
-Windows 11: there's no «Apply» button. Only what the program already does is
-here; the rest of the mockup comes with its feature.
-"""
+Each section shows the basic options first and, at the bottom, a block of Advanced Options that doesn't fold away.
+Every change applies at once, as in Windows 11: there's no Apply button."""
 
 import os
 
@@ -73,7 +70,7 @@ def accent_labels():
 
 
 def ask_to_restart(application):
-    """D-389: an option that only works after restarting asks for it, as Windows 11 does."""
+    """An option that only works after restarting asks for it, as Windows 11 does."""
 
     from pynicotine.gtkgui.widgets.dialogs import OptionDialog  # pylint: disable=import-outside-toplevel
 
@@ -94,10 +91,9 @@ def ask_to_restart(application):
     ).present()
 
 
-# Windows 11 Settings, PowerToys and WinUI Gallery put a Fluent icon on every card (HeaderIcon); the options
-# that live inside another card don't have one. D-504 (Víctor, 13-12: «que no es repeteixi cap»): every option
-# has its own icon, and none repeats another option's or a section's of the sidebar (sd-fl-*: Fluent UI System
-# Icons, MIT). The test test_settings_icons checks it
+# Windows 11 Settings, PowerToys and WinUI Gallery put a Fluent icon on every card (HeaderIcon); options that live
+# inside another card don't have one. Every option has its own icon, and none repeats another option's or a sidebar
+# section's (sd-fl-*: Fluent UI System Icons, MIT). test_settings_icons checks it
 OPTION_ICONS = {
     'Start with Windows': "sd-windows-symbolic",
     'Start screen': "sd-panel-left-symbolic",
@@ -223,8 +219,8 @@ SECTION_OPTION_ICONS = {("general", "Digsikah"): "sd-fl-arrow-sync-circle-symbol
                         ("about", "Digsikah"): "sd-logo-symbolic"}
 
 
-# D-585: wider than this, a choice of two or three is a drop-down list instead of buttons side by side.
-# Measured before it's on screen, without the theme's padding: 320 is about 360 px once shown
+# Wider than this, a choice of two or three is a drop-down list instead of buttons side by side. Measured before it's on
+# screen, without the theme's padding: 320 is about 360 px once shown
 SEGMENTED_MAX_WIDTH = 320
 
 
@@ -312,7 +308,7 @@ def _get_watched_words():
 
 
 def _set_watched_words(value):
-    """D-107: a message with one of these words is marked and lets you know, as when someone mentions you."""
+    """A message with one of these words is marked and notifies you, as when someone mentions you."""
 
     words = [word.strip() for word in value.split(",") if word.strip()]
     config.sections["words"]["keywords"] = words
@@ -401,7 +397,7 @@ def _apply_css():
 
 def _get_version():
 
-    # D-552: only Digsikah's version (D-353); the fork of Nicotine+ is told in About
+    # Only Digsikah's version; the Nicotine+ fork is mentioned in About
     return pynicotine.__version__
 
 
@@ -447,8 +443,8 @@ def _get_who_sends():
     if not section["remotedownloads"]:
         return "nobody"
 
-    # D-260: only the people in your groups (2 and 3, the old buddies options, mean this too). Following
-    # someone doesn't allow it, and «everyone» (1) is always refused, so they aren't offered
+    # Only the people in your groups (2 and 3, Nicotine+'s buddies options, mean this too). Following someone doesn't
+    # allow it, and "everyone" (1) is always refused, so they aren't offered
     return "groups" if section["uploadallowed"] in {2, 3} else "nobody"
 
 
@@ -481,15 +477,15 @@ def _set_notification_kind(kind, value):
         notifications["notification_popup_private_mention"] = value
 
     elif kind == "room" and value:
-        # D-702: the old option of Nicotine+ has to let it through too
+        # Nicotine+'s old option has to let it through too
         notifications["notification_popup_chatroom_mention"] = True
 
     elif kind == "upload" and value:
-        # D-699: the old option of Nicotine+ has to let it through too
+        # Nicotine+'s old option has to let it through too
         notifications["notification_popup_queued_upload"] = True
 
     elif kind == "done":
-        # A song downloaded on its own too: before, it kept notifying with the switch off
+        # A song downloaded on its own too; otherwise it kept notifying with the switch off
         notifications["notification_popup_folder"] = value
         notifications["notification_popup_file"] = value
 
@@ -499,12 +495,12 @@ def _set_notification_kind(kind, value):
 
 
 class SouldiggerSettings:
-    """Settings inside the main window, as in B-Config (Víctor, 12-12: «in the big window, integrated»)."""
+    """Settings inside the main window, not a separate dialog."""
 
     LONG_TEXT_KEYS = {"leecher_message", "autoreply", "lock_message", "unlock_message"}
     RESTORABLE_TEXT_KEYS = {"leecher_message", "lock_message", "unlock_message"}
 
-    CONTENT_WIDTH = 840  # D-853: centred with air on both sides also at 1366 px (1.000 filled it)
+    CONTENT_WIDTH = 840  # centred, with space on both sides also at 1366 px
 
     def __init__(self, application):
 
@@ -524,16 +520,14 @@ class SouldiggerSettings:
         container = Gtk.Box()
         add_css_class(container, "sd-settings")
 
-        # Sidebar: search field and the 12 sections
-        # D-373: 20 px from the window edge, as the cards of every section
-        # D-552: no divider; the menu and the page are kept apart by space, as Windows 11 Settings and
-        # PowerToys, and nothing in the menu touches its right edge (the same air as on the left)
+        # Sidebar: search field and the 12 sections, 20 px from the window edge as the cards of every section. No
+        # divider: the menu and the page are kept apart by space, as in Windows 11 Settings and PowerToys
         sidebar = Gtk.Box(css_classes=["sd-settings-nav"], orientation=Gtk.Orientation.VERTICAL, spacing=8,
                           width_request=240, margin_start=EDGE, margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
         self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search settings"))
 
-        # D-552: the text of the field starts where the names of the sections do (the CSS margin of
-        # the magnifier isn't applied to a search entry, so it's done here)
+        # The text of the field starts where the names of the sections do (the CSS margin of the magnifier isn't applied
+        # to a search entry, so it's done here)
         magnifier = self.search_entry.get_first_child()
 
         if magnifier is not None:
@@ -546,26 +540,26 @@ class SouldiggerSettings:
         add_css_class(self.sidebar, "sd-settings-sidebar")
         self.sidebar.connect("row-selected", self.on_section_selected)
 
-        # Small screens (1280×720 or 1366×768 at 125 %): the 12 sections scroll instead of making the window
-        # taller than the screen; with room, the list is as tall as it needs, also in the «☰» flyout
-        # D-829: the pill of the chosen section slides to the new one, as WinUI's NavigationView
+        # Small screens (1280×720, or 1366×768 at 125 %): the 12 sections scroll instead of making the window taller
+        # than the screen; with room, the list is as tall as it needs, also in the narrow-window flyout. The pill of the
+        # chosen section slides to the new one, as in WinUI's NavigationView
         self.sidebar_line = SlidingLine(self.sidebar, self._get_sidebar_pill_rect, vertical=True)
         self.pill_row = None
         sidebar.append(Gtk.ScrolledWindow(child=self.sidebar_line.widget, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                           vexpand=True, propagate_natural_height=True))
         container.append(sidebar)
 
-        # Only the section on screen sets how narrow the window can be, not the widest of all (D-585)
+        # Only the section on screen sets how narrow the window can be, not the widest of all
         self.stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=False,
                                transition_type=Gtk.StackTransitionType.CROSSFADE)
         container.append(self.stack)
 
         for section_id, title, icon_name, rows in self.sections:
-            label_box = Gtk.Box(spacing=12, margin_start=8)  # D-626: the row is 36 px (CSS)
+            label_box = Gtk.Box(spacing=12, margin_start=8)  # the row is 36 px (CSS)
             label_box.append(Gtk.Image(icon_name=icon_name))
             label_box.append(Gtk.Label(label=title, xalign=0))
 
-            # D-552: the chosen row is marked with a rounded 3×16 px «pill», as WinUI's NavigationView
+            # The chosen row is marked with a rounded 3×16 px pill, as in WinUI's NavigationView
             row_overlay = Gtk.Overlay(child=label_box)
             pill = Gtk.Box(css_classes=["sd-pill"], halign=Gtk.Align.START, valign=Gtk.Align.CENTER, can_target=False)
             row_overlay.add_overlay(pill)
@@ -581,13 +575,13 @@ class SouldiggerSettings:
         # Results of the search: every option that matches, from all sections
         self.results_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24,
                                    margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
-        # Víctor, 17-12 (D-816): centred, so the switches stay near their texts; the Help is centred the same way
+        # Centred, so the switches stay near their texts; Help is centred the same way
         results_scrolled = Gtk.ScrolledWindow(child=Clamp(self.results_box, self.CONTENT_WIDTH),
                                               hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.stack.add_named(results_scrolled, "search-results")
 
-        # Esc goes back to where you were, as the ← in the title bar
-        # D-580: in a narrow window the sections go behind a «☰» button over the page
+        # Esc goes back to where you were, as the back button in the title bar. In a narrow window the sections go
+        # behind a menu button over the page
         from pynicotine.gtkgui.sdnavmenu import NavMenu  # pylint: disable=import-outside-toplevel
         self.nav_menu = NavMenu(container, sidebar, self.sidebar)
         self.widget = self.nav_menu.widget
@@ -600,9 +594,9 @@ class SouldiggerSettings:
     WRAP_CONTROL_WIDTH = 160
 
     def _on_squeezed(self, is_compact):
-        """D-572: when the window is made as narrow as Settings allows, a row whose control is wide (a choice, a
-        segmented control, a field) puts it under its title and description, as a Windows 11 SettingsCard does
-        in a narrow window, so Settings fits in half a screen. Switches stay on the right."""
+        """When the window is made as narrow as Settings allows, a row whose control is wide (a choice, a segmented
+        control, a field) puts it under its title and description, as a Windows 11 SettingsCard does in a narrow
+        window, so Settings fits in half a screen. Switches stay on the right."""
 
         for box, control in self.sd_wrap_rows:
             is_wide = control.measure(Gtk.Orientation.HORIZONTAL, -1)[0] > self.WRAP_CONTROL_WIDTH * get_ui_scale()
@@ -617,7 +611,7 @@ class SouldiggerSettings:
 
         from pynicotine.i18n import OFFERED_LANGUAGES
 
-        # Only complete languages (D-296): with just one, the section isn't shown
+        # Only complete languages: with just one, the section isn't shown
         languages = list(OFFERED_LANGUAGES)
         accents = accent_labels()
         accent_options = [(accent_id, accents.get(accent_id, accent_id))
@@ -650,7 +644,7 @@ class SouldiggerSettings:
                    _("A thin bar at the bottom to listen to what you already have (downloads and shares) before "
                      "deciding if it's worth it. No playlists or library: for that, your usual player"),
                    "souldigger", "player_enabled", apply=self._apply_player),
-               # D-638: what «Open file» does with a song in Downloads
+               # What "Open file" does with a song in Downloads
                Row("choice", _("Open songs with"),
                    _("When you open a downloaded song. The first time, we ask you"), "souldigger", "player_open",
                    options=[("ask", _("Ask me")), ("player", _("Small player")), ("system", _("Windows program"))],
@@ -661,7 +655,7 @@ class SouldiggerSettings:
                    options=[("stop", _("Stops")), ("next", _("Plays the next one in the folder"))],
                    sensitive=lambda: config.sections["souldigger"]["player_enabled"])]
               if sdaudio.is_available() else []),
-            # D-498: everything about updates in one place, as PowerToys › General (it was split with About)
+            # Everything about updates in one place, as PowerToys › General
             group(_("Updates")),
             Row("button", _("Digsikah"), _get_version(), button=_("Check now"), callback=self.on_check_updates),
             Row("switch", _("Check for new versions"),
@@ -671,8 +665,7 @@ class SouldiggerSettings:
                 _("Once, the first time Digsikah opens after an update"), "souldigger", "whats_new_enabled"),
             Row("button", _("What's new"), _("What changed in the latest versions"), button=_("See what's new"),
                 callback=self.on_whats_new),
-            # D-460: new features to try, turned off, before they're part of Digsikah (in General since D-498,
-            # as PowerToys)
+            # New features to try, turned off, before they're part of Digsikah (in General, as in PowerToys)
             group(_("Experimental features")),
             *self._get_experimental_rows(),
             ADVANCED,
@@ -695,14 +688,14 @@ class SouldiggerSettings:
             Row("choice", _("Font size"), _("Makes all the text in the program bigger or smaller"), "ui",
                 "sd_font_size", options=[("petita", _("Small")), ("normal", _("Normal")), ("gran", _("Large"))],
                 apply=_apply_css),
-            # D-669, D-672: only where Windows can paint it (Windows 11 22H2 or later)
+            # Only where Windows can paint it (Windows 11 22H2 or later)
             *([Row("switch", _("Mica background"),
                    _("The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"),
                    "ui", "sd_mica", apply=_apply_mica)]
               if _is_mica_supported() else []),
-            # D-324: with arrows, the usual way on Windows and with the keyboard (no dragging)
+            # With arrows, the usual way on Windows and with the keyboard (no dragging)
             Row("order", _("Tab order"), _("The first one is on the left"), "souldigger", "tab_order"),
-            # D-308; here since D-603: it's about how the tabs look, not about downloads
+            # It's about how the tabs look, not about downloads
             Row("switch", _("Number on the Transfers tab"),
                 _("How many files are downloading right now"), "souldigger", "transfers_tab_count",
                 apply=self._update_counts),
@@ -713,7 +706,7 @@ class SouldiggerSettings:
             Row("button", _("Shared folders"),
                 _("Choose which folders you share and put locks on them"), button=_("Go there"),
                 callback=self.on_show_my_shares, link="page"),
-            # D-810: some accounts browse everyone's shares looking for personal documents
+            # Some users browse everyone's shares looking for personal documents
             Row("switch", _("Share documents too"),
                 _("PDF, Word, Excel… like album booklets. Make sure none of them are personal"),
                 "souldigger", "share_documents", apply=lambda *_args: core.shares.rescan_shares()),
@@ -727,8 +720,7 @@ class SouldiggerSettings:
                   "you"), "souldigger", "own_minimum_grace_days",
                 options=[(0, _("None"))] + [(value, _("%s days") % value) for value in (7, 14, 30, 60)]),
             group(_("Access requests")),
-            # D-708: the rules are settings, so they live here (they were a view of Access, D-338); Access ›
-            # Requests has the way here
+            # The rules are settings, so they live here; Shared folders › Requests links here
             Row("switch", _("Automatically accept people in your groups"),
                 _("They can download what you opened to their group without asking. Following someone doesn't give "
                   "them access"), "souldigger", "requests_accept_groups"),
@@ -764,7 +756,6 @@ class SouldiggerSettings:
                 _("In English, so everyone can understand it. It's sent only once. %files% is the minimum"),
                 "souldigger",
                 "leecher_message"),
-            # D-325
             group(_("Automatic lock messages")),
             Row("text", _("Message when someone tries to download a locked file"),
                 _("In English, so everyone can understand it. Once a day per user at most"), "souldigger",
@@ -788,7 +779,7 @@ class SouldiggerSettings:
         downloads = [
             group(_("Where and how")),
             Row("folder", _("Download folder"), "", "transfers", "downloaddir"),
-            # D-565: as SoulseekQt, a song downloaded on its own goes in a folder named as the one it comes from
+            # As in SoulseekQt, a song downloaded on its own goes in a folder named as the one it comes from
             Row("choice", _("Where single songs go"),
                 _("The ones you download one by one. Whole folders are always saved with their own name"),
                 "transfers", "sd_download_layout",
@@ -799,23 +790,23 @@ class SouldiggerSettings:
                 _("Others will be able to download it from you too. That way music spreads and the network works "
                   "better"), "transfers",
                 "sd_share_downloads", set=core.shares.set_share_downloads),
-            # D-607: the «clear finished» everyone uses in SoulseekQt
+            # The "clear finished" everyone uses in SoulseekQt
             Row("switch", _("Clear finished ones automatically"),
                 _("They disappear from the list when they finish. The files stay on your disk"), "transfers",
                 "autoclear_downloads"),
             ADVANCED,
-            # 14-12 (Víctor): the search field of the list is off by default
+            # The search field of the list is off by default
             group(_("Download list")),
             Row("switch", _("Search field in the list"),
                 _("To find a download quickly when you have a lot of them. Ctrl+F takes you to it"), "souldigger",
                 "transfers_search_field", apply=self._update_transfers_search),
-            # D-650 (Víctor, 14-12): off by default, as in Soulseek and Nicotine+
+            # Off by default, as in Soulseek and Nicotine+
             Row("switch", _("One row for single songs"),
                 _("If only one song of a folder is in the list, it's shown without the folder above it. Also in "
                   "Uploads"), "souldigger",
                 "transfers_single_file_row", apply=self._update_transfers_single_row),
             group(_("Folders")),
-            # D-614: empty = «.incomplete» inside the download folder; the row shows the real folder
+            # Empty means ".incomplete" inside the download folder; the row shows the real folder
             Row("folder", _("Folder for files being downloaded"),
                 _("When they finish, they're moved to the download folder automatically"), "transfers",
                 "incompletedir", get=lambda: core.downloads.get_incomplete_download_folder()),
@@ -840,11 +831,11 @@ class SouldiggerSettings:
                 apply=core.downloads.update_download_filters),
             group(_("When a download finishes")),
             Row("switch", _("Check the files when they finish"),
-                # D-606: the FLAC part needs the add-on (Tools › Add-ons); cut files are checked without it
+                # The FLAC part needs the add-on (Tools › Add-ons); cut files are checked without it
                 _("Tells you if a file is cut short or can't be opened and, if you install the FLAC Detective "
                   "add-on, if a FLAC looks like a converted MP3. It never deletes anything on its own"), "transfers",
                 "sd_check_files"),
-            # D-086, D-429: names from the tags, with a preview (B-Config)
+            # Names from the tags, with a preview
             Row("switch", _("Clean up the names of what you download"),
                 _("Gives tidy names to folders and files from their tags, and removes the junk sharers leave in them. "
                   "When it's off, the original names are kept"), "souldigger", "rename_enabled"),
@@ -854,14 +845,14 @@ class SouldiggerSettings:
                 "souldigger", "rename_clean_untagged", sensitive=_renaming,
                 apply=rename_patterns.preview.update),
             Row("custom", "", callback=lambda: rename_patterns.preview.widget, sensitive=_renaming),
-            # D-433: asks MusicBrainz, so it's off until you turn it on
+            # Asks MusicBrainz, so it's off until you turn it on
             Row("switch", _("Add the cover of an album if it's missing"),
                 _("Looks for it on MusicBrainz, an open music database, with the artist and album names. It never "
                   "replaces a picture that's already there"), "souldigger", "covers_enabled")
         ]
 
         uploads = [
-            # A page whose later cards have a group title starts with one too (D-342)
+            # A page whose later cards have a group title starts with one too
             group(_("Speed and order")),
             Row("choice", _("Upload limit"),
                 _("The maximum for all uploads together. To throttle them only at certain times, see “Throttle "
@@ -887,7 +878,7 @@ class SouldiggerSettings:
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("time", _("To"), "", "souldigger", "slowdown_schedule_to",
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
-            # D-451: the hours of the schedule on a bar of the whole day
+            # The hours of the schedule on a bar of the whole day
             Row("custom", "", callback=lambda: self.schedule_timeline.widget,
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("choice", _("Limit during those hours"), "",
@@ -930,21 +921,18 @@ class SouldiggerSettings:
                 apply=self.on_populate_search_history),
             Row("button", _("Clear the search history"), "", button=_("Delete"), callback=self.on_clear_history),
             group(_("Results")),
-            # D-766: the chip of the results starts as this says
+            # The results' chip starts as this says
             Row("switch", _("Start with “Only music” on"),
                 _("Hides pictures, videos and other files that aren't audio from the results. A click on the chip "
                   "shows them again"), "searches", "sd_music_only"),
-            # D-061
             Row("switch", _("Mark what you already have"),
                 _("In the results, it puts “you have it” on what you already share or downloaded, and “↑ better "
                   "quality” if theirs is better"), "searches", "sd_mark_owned"),
-            # D-593
             Row("switch", _("Put the same album together"),
                 _("The same album from several users shows up in one row. When you download it, it picks the "
                   "best-quality copy and then the one that arrives first. If the edition or the number of tracks "
                   "changes, it stays apart"), "searches", "sd_group_same_album",
                 apply=self.on_regroup_searches),
-            # D-060
             Row("button", _("Quick filters"),
                 _("The ones you saved with “Save as quick filter”. They show up as chips under the search bar. To "
                   "remove one, right-click it"), button=_("Delete all"),
@@ -964,18 +952,16 @@ class SouldiggerSettings:
             Row("text", _("Automatic reply when you're away"), _("Empty: no reply"), "server", "autoreply",
                 placeholder=_("I'm not around right now, I'll answer you later")),
             group(_("Messages and rooms")),
-            # D-107: mentions with @ always; these words too
+            # Mentions with @ always; these words too
             Row("text", _("Watched words"),
                 _("Separated by commas. A message containing one of them is highlighted and notifies you, just "
                   "like when someone mentions you with @"), get=_get_watched_words, set=_set_watched_words,
                 placeholder="Stereolab, Broadcast"),
-            # D-656
             Row("choice", _("Archive unanswered automatic messages"),
                 _("When the only thing in a conversation is your automatic message to someone who doesn't share, "
                   "and they don't answer. It comes back if they write to you"), "souldigger",
                 "chat_auto_archive_days",
                 options=[(0, _("Never"))] + [(value, _("After %s days") % value) for value in (7, 30, 90)]),
-            # D-320
             Row("choice", _("Show who joins and leaves rooms"),
                 _("The list on the right always says who's in the room"), "souldigger", "room_joins",
                 options=[("followed", _("Only people I follow")), ("all", _("Everyone")), ("none", _("Nobody"))]),
@@ -984,14 +970,14 @@ class SouldiggerSettings:
                 _("They're only hidden on your screen; nobody else knows"), "words", "censorwords"),
             Row("text", _("Filtered words"), _("Separated by commas"), get=_get_censored_words,
                 set=_set_censored_words, sensitive=lambda: config.sections["words"]["censorwords"]),
-            # D-371: what the Spamfilter and Multi Paste plugins of Nicotine+ did
+            # What Nicotine+'s Spamfilter and Multi Paste plugins did
             Row("switch", _("Hide junk in rooms"),
                 _("ASCII art and endless walls of text. Only on your screen"), "souldigger",
                 "room_spam_filter"),
             Row("switch", _("Send pasted text line by line"),
                 _("A text with several lines goes out as several messages (up to 4 in a room and 8 in private), "
                   "instead of one long line"), "souldigger", "split_lines"),
-            # D-219, D-315: only here, off by default
+            # Only here, off by default
             Row("switch", _("Read all public rooms at once"),
                 _("Adds “All public rooms” to your rooms: the messages of every room as they're written. You can read "
                   "them, but not reply from there"), get=_get_public_feed, set=_set_public_feed)
@@ -1004,25 +990,23 @@ class SouldiggerSettings:
                           "server and other users can see your username, your IP address and what you share.")),
             Row("button", _("How it works"), _("Explained in Help, along with what the server and others can see"),
                 button=_("Read it"), callback=self.on_privacy_help, link="page"),
-            # D-604: who can reach you and what others see, together, as in Windows › Privacy
+            # Who can reach you and what others see, together, as in Windows › Privacy
             group(_("Who can contact you")),
-            # D-319
             Row("switch", _("Separate messages from strangers"),
                 _("Messages from people you don't follow and who aren't in your groups wait in “Message requests”, "
                   "without notifications, until you reply"), "souldigger", "separate_strangers"),
             group(_("What others see")),
-            # What others read about you, and who sees your rules and sections (D-341), is edited there
+            # What others read about you, and who sees your rules and sections, is edited there
             Row("button", _("About me, my rules and who sees them"),
                 _("In My Profile, where you also see your history and statistics"),
                 callback=self.on_show_my_profile, link="page"),
             Row("switch", _("Show my picture"), _("Soulseek shows it to everyone, in any program"), "userinfo",
                 "picture_visible"),
-            # D-508
             Row("switch", _("Say that I use Digsikah when my profile is empty"),
                 _("Others read “I use Digsikah, a client for the Soulseek network.” Only if you haven't written "
                   "anything"),
                 "souldigger", "profile_default_line"),
-            # D-577: Nicotine+ answers the CTCP «VERSION» question; it was on with no way to turn it off
+            # Nicotine+ answers the CTCP "VERSION" question, with no way to turn it off
             Row("switch", _("Tell others which program I use"),
                 _("When someone asks, they get “Digsikah” and its version"), "ctcp", "enable"),
             Row("switch", _("Let other Digsikah users find me"),
@@ -1043,7 +1027,7 @@ class SouldiggerSettings:
             Row("switch", _("Do not disturb"),
                 _("Silences all notifications until you turn it off. They'll be waiting in the bell"), "notifications",
                 "sd_dnd", apply=self._update_bell),
-            # D-137, D-427: Windows' own sound, our retro ones, or none
+            # Windows' own sound, our retro ones, or none
             Row("choice", _("Sounds"), _("For notifications and messages"), get=sdsounds.get_pack,
                 set=sdsounds.set_pack, apply=sdsounds.play_sample,
                 options=[(sdsounds.DISCREET, _("Discreet (Windows 11)")), (sdsounds.RETRO, _("Retro (2000s)")),
@@ -1059,7 +1043,7 @@ class SouldiggerSettings:
 
         for kind, title, subtitle, is_advanced in (
             ("request", _("Access requests"),
-             # D-710: also when someone opens something you asked for
+             # also when someone opens something you asked for
              _("When someone asks you for access to locked files, or unlocks something you asked for"), False),
             ("wish", _("Wishes found"), _("When something from your wishlist shows up"), False),
             ("pm", _("Private messages"), _("When someone writes to you"), False),
@@ -1074,7 +1058,7 @@ class SouldiggerSettings:
              _("When Digsikah blocks someone who shares less than the minimum you chose"), True)
         ):
             if is_advanced and ADVANCED not in notifications:
-                # D-381, D-387; here since D-497 (it was in Search, but what it finds shows up in Users)
+                # What it finds shows up in Social, but the setting is about searching
                 notifications.append(Row(
                     "switch", _("Check for new folders from people you follow"),
                     _("Once a day, while they're online, we check their list, one person at a time, and show what's "
@@ -1112,7 +1096,7 @@ class SouldiggerSettings:
                 get=_get_port, set=_set_port, minimum=1024, maximum=65535, apply=_reconnect)
         ]
 
-        # U-18: when the last one was made, as Windows Backup does
+        # When the last one was made, as Windows Backup does
         self.backup_row = Row("button", _("Last backup"), self._get_last_backup_text(), button=_("Make a backup now"),
                               callback=self.on_backup_now)
         self.reset_sizes_row = Row(
@@ -1150,11 +1134,11 @@ class SouldiggerSettings:
             Row("button", _("Delete my data"),
                 _("Settings, database, backups and logs on this computer. Your music is never touched"),
                 button=_("Delete my data…"), callback=self.on_delete_data),
-            # D-367, D-399: only our own add-ons, checked and translated; none of the plugins of Nicotine+
+            # Only our own add-ons, checked and translated; none of Nicotine+'s plugins
             group(_("Add-ons")),
             Row("addon", "FLAC Detective", key="flac_detective", get=lambda: None),
             ADVANCED,
-            # D-678 (from SoulseekQt's options): a rescue when a column got too narrow or the window is lost
+            # A rescue for a column made too narrow or a window lost off screen (as in SoulseekQt's options)
             self.reset_sizes_row,
             Row("button", _("Install an add-on from a file"),
                 _("For tests, before it's published: the add-on's .zip, also as GitHub Actions gives it to you"),
@@ -1165,7 +1149,7 @@ class SouldiggerSettings:
             group(_("Version")),
             Row("label", _("Digsikah"), _("A client for the Soulseek network, to discover music"),
                 get=_get_version),
-            # D-347: Linux and Mac, some day, and help welcome
+            # Linux and Mac, some day, and help is welcome
             Row("button", _("Linux and Mac"),
                 _("For now, Digsikah is only for Windows. We'd like to make it for Linux and Mac too, but we don't "
                   "know when yet. If you want to help, with code, testing or ideas, you're very welcome"),
@@ -1176,8 +1160,8 @@ class SouldiggerSettings:
                           "2001. Digsikah is an independent fork of Nicotine+, not related to the Nicotine+ "
                           "team or to Soulseek, and neither of them endorses it.")),
             group(_("License and source code")),
-            # D-573: the «Appropriate Legal Notices» of the GPL (sections 0 and 5d): copyright, no warranty, that
-            # it can be shared, and the license itself, readable without Internet
+            # The GPL's "Appropriate Legal Notices" (sections 0 and 5d): copyright, no warranty, that it can be shared,
+            # and the license itself, readable without Internet
             Row("button", _("Free software · GPL 3.0 or later"),
                 _("Digsikah is a modified version of Nicotine+. You can use it, study it, change it and share it "
                   "under this license. It comes as is, without any warranty"), button=_("Read the license"),
@@ -1199,7 +1183,7 @@ class SouldiggerSettings:
                   "first in everyone's queues. It's done on the official Soulseek website, and Digsikah gets "
                   "nothing from it"), button=_("Open slsknet.org"),
                 callback=lambda *_args: core.users.request_check_privileges(should_open_url=True), link="web"),
-            # D-261 to D-264: only when there's a donation link
+            # Only when there's a donation link
             *([group(_("Support Digsikah")),
                Row("button", _("Make a donation"),
                    _("Digsikah is free and open source. A donation doesn't put you ahead in any queue: it's just "
@@ -1216,13 +1200,13 @@ class SouldiggerSettings:
         return [
             ("general", _("General"), "sd-config-general-symbolic", general),
             ("appearance", _("Appearance"), "sd-config-appearance-symbolic", appearance),
-            # D-605: it concerns the whole program, as in Windows (System › Notifications)
+            # It concerns the whole program, as in Windows (System › Notifications)
             ("notifications", _("Notifications"), "sd-config-notifications-symbolic", notifications),
             ("shares", _("Shared Folders"), "sd-shared-folder-symbolic", shares),
             ("downloads", _("Downloads"), "sd-config-downloads-symbolic", downloads),
             ("uploads", _("Uploads"), "sd-config-uploads-symbolic", uploads),
             ("search", _("Search"), "sd-config-search-symbolic", search),
-            # D-751: «Social», as the tab (D-748), and its icon too (recorregut 16-12, 15: it was a chat bubble)
+            # Social, with the same name and icon as its tab
             ("chat", _("Social"), "sd-users-symbolic", chat),
             ("privacy", _("Privacy"), "sd-config-privacy-symbolic", privacy),
             ("connection", _("Connection"), "sd-config-connection-symbolic", connection),
@@ -1234,8 +1218,8 @@ class SouldiggerSettings:
 
     def _create_page(self, section_id, title, rows):
 
-        # 4 px between cards, as in Windows 11 Settings (D-338)
-        # The same air as the sidebar and every section at the right and at the bottom: EDGE (D-373)
+        # 4 px between cards, as in Windows 11 Settings. The same space as the sidebar and every section at the right
+        # and at the bottom: EDGE
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24, margin_end=EDGE,
                       margin_top=EDGE, margin_bottom=EDGE)
 
@@ -1265,7 +1249,7 @@ class SouldiggerSettings:
                 advanced_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=24)
                 separator = Gtk.Separator(margin_bottom=12)
                 advanced_box.append(separator)
-                # A small heading (14), not a big title, as in mockup 23 (PC review M11)
+                # A small heading (14), not a big title
                 advanced_title = Gtk.Label(label=_("Advanced options"), xalign=0)
                 add_css_class(advanced_title, "sd-advanced-title")
                 advanced_box.append(advanced_title)
@@ -1293,8 +1277,8 @@ class SouldiggerSettings:
             row.page_icon = None
 
             if row.sensitive is not None and last_card is not None:
-                # U-16, D-554 (5): options that depend on the switch above go inside its card, as the items of
-                # a Windows 11 SettingsExpander: folded under a chevron, greyed out while the switch is off
+                # Options that depend on the switch above go inside its card, as the items of a Windows 11
+                # SettingsExpander: folded under a chevron, greyed out while the switch is off
                 expander = getattr(last_card, "sd_expander", None) or self._add_expander(last_card)
                 row.expander = expander
                 row_widget = self._create_row(row)
@@ -1325,28 +1309,27 @@ class SouldiggerSettings:
             last_card = card
             group_cards.append(card)
 
-            # Each option in its own card, the advanced ones too, as in Windows 11 Settings (D-338)
+            # Each option in its own card, the advanced ones too, as in Windows 11 Settings
             card = None
 
-        # D-683, D-797 (Víctor, 17-12: «Per pàgina sencera»): every switch and button of a page ends on the same
-        # column, with or without a ˅ or › (it was by group, so two groups of Privacy jumped 36 px)
+        # Every switch and button of a page ends on the same column, with or without a ˅ or ›
         self._align_trailing(group_cards)
 
         if section_id not in {"about", "privacy"}:
             restore = Gtk.Button(label=_("Restore this section"), halign=Gtk.Align.START, margin_top=24)
-            with_icon(restore, "sd-fl-arrow-sync-circle-symbolic")  # D-521
+            with_icon(restore, "sd-fl-arrow-sync-circle-symbolic")
             restore.connect("clicked", self.on_restore_section, rows, title)
             box.append(restore)
 
-        scrolled = Gtk.ScrolledWindow(child=Clamp(box, self.CONTENT_WIDTH),  # centred, as the Help (D-816)
+        scrolled = Gtk.ScrolledWindow(child=Clamp(box, self.CONTENT_WIDTH),  # centred, as Help
                                       hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.section_boxes[section_id] = scrolled
         return scrolled
 
     @staticmethod
     def _count_cards(rows):
-        """Recorregut 16-12 (16): the link counts the options you see, one per card. An option that depends
-        on the switch above is folded inside that card (U-16, D-554), so it isn't counted again"""
+        """The link counts the options you see, one per card. An option that depends on the switch above is folded
+        inside that card, so it isn't counted again"""
 
         count = 0
         after_card = False
@@ -1368,8 +1351,8 @@ class SouldiggerSettings:
 
     @staticmethod
     def _align_trailing(cards):
-        """D-683: in a group where a card ends with ˅ (SettingsExpander) or › (a link), the other cards keep
-        that slot empty, so every switch and button of the group ends on the same column, as Víctor asked"""
+        """In a group where a card ends with ˅ (SettingsExpander) or › (a link), the other cards keep that slot
+        empty, so every switch and button of the group ends on the same column"""
 
         def row_box(card):
             child = card.get_first_child()
@@ -1402,8 +1385,8 @@ class SouldiggerSettings:
         add_css_class(button, "sd-settings-trailing")
         button.update_property([Gtk.AccessibleProperty.LABEL], [_("More options")])
 
-        # D-825: the options slide down from under the card's line, as the content of WinUI's Expander (333 ms to
-        # open, 167 ms to close), and the ˅ turns over (the CSS turns it while the button is pressed in)
+        # The options slide down from under the card's line, as the content of WinUI's Expander (333 ms to open, 167 ms
+        # to close), and the ˅ turns over (the CSS turns it while the button is pressed)
         children = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(children, "sd-settings-children")
         revealer = Gtk.Revealer(child=children, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN,
@@ -1502,13 +1485,13 @@ class SouldiggerSettings:
     def _create_row(self, row):
 
         if row.kind == "custom":
-            # A block of its own under an option, e.g. the name patterns (D-429)
+            # A block of its own under an option, e.g. the name patterns
             row.widget = row.callback()
             return row.widget
 
         if row.kind == "note":
             label = Gtk.Label(label=row.title, xalign=0, wrap=True, margin_start=16, margin_end=16, margin_top=16,
-                              margin_bottom=16)  # the same 16 px all round as the other cards (13-12)
+                              margin_bottom=16)  # the same 16 px all round as the other cards
             add_css_class(label, "sd-t2")
             return label
 
@@ -1528,7 +1511,7 @@ class SouldiggerSettings:
             texts.append(row.widget)
 
         if row.subtitle or row.kind == "addon":
-            # The accent colour's explanation in two short lines, as in mockup 23 (PC review M12)
+            # The accent colour's explanation in two short lines
             subtitle = Gtk.Label(label=row.subtitle, xalign=0, wrap=True,
                                  max_width_chars=40 if row.key == "sd_accent" else 70)
             add_css_class(subtitle, "sd-t2")
@@ -1557,7 +1540,7 @@ class SouldiggerSettings:
             box.append(texts)
 
         if row.kind == "order":
-            # The title above and the control below, full width (D-337): the list on the right was lost
+            # The title above and the control below, full width: a list on the right would be lost
             box.set_orientation(Gtk.Orientation.VERTICAL)
             box.set_spacing(12)
             order = self._create_order(row)
@@ -1571,11 +1554,11 @@ class SouldiggerSettings:
             return box
 
         if row.link is not None:
-            # The whole card takes you there, with › (or ↗ for the web), as in Windows 11 Settings (D-338)
+            # The whole card takes you there, with › (or ↗ for the web), as in Windows 11 Settings
             icon = Gtk.Image(icon_name="sd-chevron-right-symbolic" if row.link == "page" else "external-link-symbolic",
                              valign=Gtk.Align.CENTER)
             add_css_class(icon, "sd-t2")
-            add_css_class(icon, "sd-settings-trailing")  # D-683: the column of the ˅
+            add_css_class(icon, "sd-settings-trailing")  # the column of the ˅
             box.append(icon)
             link_button = Gtk.Button(child=box, tooltip_text=row.button if row.link == "web" else None)
             add_css_class(link_button, "sd-settings-link")
@@ -1587,11 +1570,11 @@ class SouldiggerSettings:
         if control is not None:
             control.set_valign(Gtk.Align.CENTER)
             box.append(control)
-            # D-545: Narrator reads «Start with Windows, toggle switch, on», not a bare «toggle switch»
+            # Narrator reads "Start with Windows, toggle switch, on", not a bare "toggle switch"
             sdkeyboard.label_control(control, title, getattr(row, "subtitle_label", None))
 
             if row.kind != "switch":
-                # D-572: wide controls go under the title in a narrow window, as a SettingsCard
+                # Wide controls go under the title in a narrow window, as a SettingsCard
                 self.sd_wrap_rows.append((box, control))
 
         if row.sensitive is not None:
@@ -1614,7 +1597,7 @@ class SouldiggerSettings:
     def _create_control(self, row):  # pylint: disable=too-many-return-statements
 
         if row.kind == "switch":
-            # «On» / «Off» next to the switch, as in Windows 11 Settings (D-338)
+            # "On" / "Off" next to the switch, as in Windows 11 Settings
             box = Gtk.Box(spacing=12)
             state_label = Gtk.Label(xalign=1)
             add_css_class(state_label, "sd-switch-state")
@@ -1642,8 +1625,8 @@ class SouldiggerSettings:
             if len(row.options) <= 3 and sum(len(str(label)) for _value, label in row.options) <= 40:
                 segmented = self._create_segmented(row, values, current)
 
-                # The buttons are as wide as the longest choice: in German, French or Italian «Use system
-                # setting» made a 700 px control that widened the window (general review 14-12, D-585)
+                # The buttons are as wide as the longest choice: in German, French or Italian "Use system setting" makes
+                # a 700 px control that widens the window
                 if segmented.measure(Gtk.Orientation.HORIZONTAL, -1)[1] <= SEGMENTED_MAX_WIDTH * get_ui_scale():
                     return segmented
 
@@ -1673,7 +1656,7 @@ class SouldiggerSettings:
             if row.key not in self.RESTORABLE_TEXT_KEYS:
                 return long_text
 
-            # «Restore Text» (D-325): back to the text that comes with the program
+            # "Restore Text": back to the text that comes with the program
             box = Gtk.Box(spacing=8)
             box.append(long_text)
             restore = Gtk.Button(icon_name="sd-retry-symbolic", tooltip_text=_("Restore text"),
@@ -1740,7 +1723,7 @@ class SouldiggerSettings:
         minute_dropdown = Gtk.DropDown.new_from_strings([f"{value:02d}" for value in minute_values])
         minute_dropdown.set_selected(minute_values.index(minutes))
         minute_dropdown.update_property([Gtk.AccessibleProperty.LABEL], [_("Minute")])
-        # They keep «Hour» and «Minute» as their names; the row's title only describes them (D-545)
+        # They keep "Hour" and "Minute" as their names; the row's title only describes them
         hour_dropdown.sd_named = minute_dropdown.sd_named = True
 
         def on_changed(*_args):
@@ -1769,19 +1752,19 @@ class SouldiggerSettings:
         label.set_label(_("On") if switch.get_active() else _("Off"))
 
     def _create_order(self, row):
-        """The order of the tabs at the top (D-324, D-337): a preview of the bar as it will look, and a list
-        that can be dragged by its handle, or moved with the ··· menu or Alt+↑/↓, as in Windows 11 lists."""
+        """The order of the tabs at the top: a preview of the bar as it will look, and a list that can be dragged by
+        its handle, or moved with the ··· menu or Alt+Up/Down, as in Windows 11 lists."""
 
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         add_css_class(card, "sd-order")
 
-        # The preview and the list share one width, so their edges line up (D-342)
+        # The preview and the list share one width, so their edges line up
         same_width = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.START)
         card.append(same_width)
 
         row.order_preview = Gtk.Box(spacing=0)
         add_css_class(row.order_preview, "sd-order-preview")
-        # In half a screen the preview is cut at the end instead of widening the window (D-585)
+        # In half a screen the preview is cut at the end instead of widening the window
         same_width.append(sdlayout.shrinkable(row.order_preview))
 
         row.widget = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
@@ -1789,7 +1772,7 @@ class SouldiggerSettings:
         same_width.append(row.widget)
 
         restore = Gtk.Button(label=_("Restore classic order"), halign=Gtk.Align.START)
-        with_icon(restore, "sd-fl-arrow-sync-circle-symbolic")  # D-521
+        with_icon(restore, "sd-fl-arrow-sync-circle-symbolic")
         add_css_class(restore, "flat")
         add_css_class(restore, "sd-link-button")
         restore.connect("clicked", self.on_order_restore, row)
@@ -1890,7 +1873,7 @@ class SouldiggerSettings:
                 focus_row.grab_focus()
 
     def _create_order_menu(self, list_row, row, index, last):
-        """«Move Up / Down / to the Start / to the End», a menu like the others (D-297)."""
+        """Move Up, Down, to the Start or to the End, in a menu like the others."""
 
         actions = Gio.SimpleActionGroup()
         menu = Gio.Menu()
@@ -2027,7 +2010,7 @@ class SouldiggerSettings:
 
     @staticmethod
     def _create_segmented(row, values, current):
-        """Two or three choices: buttons side by side, as in B-Config (Light · Dark · System)."""
+        """Two or three choices: buttons side by side (Light · Dark · System)."""
 
         box = Gtk.Box(homogeneous=True)
         add_css_class(box, "sd-segmented")
@@ -2044,7 +2027,7 @@ class SouldiggerSettings:
         return box
 
     def _create_swatches(self, row, values, current):
-        """The accent colours as circles, and Windows' own at the end (B-Config)."""
+        """The accent colours as circles, and Windows' own at the end."""
 
         box = Gtk.Box(spacing=8)
         add_css_class(box, "sd-swatches")
@@ -2080,7 +2063,7 @@ class SouldiggerSettings:
         Gtk.StyleContext.add_provider_for_display(  # pylint: disable=no-member
             box.get_display(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
 
-        # Any colour, with the system's colour picker, after a line, as in mockup 23
+        # Any colour, with the system's colour picker, after a line
         separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         add_css_class(separator, "sd-bar-sep")
         box.append(separator)
@@ -2178,7 +2161,7 @@ class SouldiggerSettings:
 
     @staticmethod
     def _update_accent_subtitle(row):
-        """«Now: Turquoise. Used on the active tab…», as in the mockup."""
+        """Describes the chosen accent colour and where it's used."""
 
         subtitle_label = getattr(row, "subtitle_label", None)
 
@@ -2249,7 +2232,7 @@ class SouldiggerSettings:
         row.widget.set_tooltip_text(text)
 
     def _update_bell(self):
-        """D-700: the bell is crossed out with «Do not disturb», and its switch shows the same."""
+        """The bell is crossed out with Do not disturb, and its switch shows the same."""
 
         chrome = getattr(self.application.window, "sd_chrome", None)
 
@@ -2291,7 +2274,7 @@ class SouldiggerSettings:
         chrome = getattr(self.application.window, "sd_chrome", None)
 
         if chrome is not None:
-            # D-517: back from your profile, Help… comes to the same section of Settings
+            # Back from your profile, Help… comes to the same section of Settings
             chrome.register_overlay_place("settings", _("Settings"), self._get_place_state, self._show_place_state)
             chrome.show_settings(self.widget)
 
@@ -2324,7 +2307,7 @@ class SouldiggerSettings:
         chrome = getattr(self.application.window, "sd_chrome", None)
 
         if chrome is not None:
-            # D-517: Esc is back, to where you were before Settings
+            # Esc is back, to where you were before Settings
             chrome.go_back()
         else:
             self.close()
@@ -2336,7 +2319,7 @@ class SouldiggerSettings:
         GLib.idle_add(self._scroll_sections_to_top)
 
     def _scroll_sections_to_top(self):
-        """The first control that takes the focus scrolled the section to the middle (PC test, D-295)."""
+        """Back to the top: the first control that takes the focus scrolls the section to the middle."""
 
         for scrolled in self.section_boxes.values():
             scrolled.get_vadjustment().set_value(0)
@@ -2667,7 +2650,7 @@ class SouldiggerSettings:
     def on_check_port(self):
 
         if core.port_checker is not None:
-            core.port_checker.check_status(sdport.get_port())  # D-612: the port it really listens on
+            core.port_checker.check_status(sdport.get_port())  # the port it really listens on
 
     @staticmethod
     def _get_last_backup_text():
