@@ -487,7 +487,7 @@ class HelpDialog:
     """F1, inside the main window as Settings (D-417, U-20): ← in the title bar or Esc go back. «Suggest a
     change» and «Report an error» at the foot of every page; the guided tour inside the first page."""
 
-    CONTENT_WIDTH = 1000  # The same column as Settings
+    CONTENT_WIDTH = 840  # The same column as Settings (D-853)
 
     def __init__(self, application):
 

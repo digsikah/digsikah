@@ -11,7 +11,7 @@ BASE_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", ".."
 # D-816 (Víctor, 17-12, and again 19-12 and 21-12): Settings and the Help go in a centred reading column, never
 # from edge to edge, so the switches don't end up far from their texts
 CENTRED_PAGES = ("sdsettings.py", "sdhelp.py")
-MAXIMUM_WIDTH = 1000
+MAXIMUM_WIDTH = 840  # D-853
 
 
 def _read(file_name):
@@ -31,7 +31,7 @@ def _get_content_width(source):
 
 class CentredPagesTest(TestCase):
     """D-816: every page of Settings and of the Help is a Clamp of CONTENT_WIDTH, centred (never start=True),
-    and the column is never wider than MAXIMUM_WIDTH."""
+    and the column is never wider than MAXIMUM_WIDTH (D-853)."""
 
     def test_column_is_a_reading_width(self):
 
