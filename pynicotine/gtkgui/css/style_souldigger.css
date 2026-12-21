@@ -286,7 +286,8 @@ gridview > child:focus-visible { border-radius: 4px; outline-offset: -3px; }
 /* A reading area (Help) and an area that scrolls with the keyboard (the chat) also show the frame when you reach them
    with Tab, like Windows' ScrollViewer; otherwise the focus seems lost */
 .sd-reading-area:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: 4px; border-radius: 4px; }
-scrolledwindow:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: -2px; border-radius: 4px; }
+/* Only the scrolled page itself: GTK also gives :focus-visible to everything around the control that has the focus */
+scrolledwindow:focus:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: -2px; border-radius: 4px; }
 
 /* In menus, the focus is the hover background, as in Windows */
 popover.menu modelbutton:focus-visible,
@@ -1878,13 +1879,27 @@ treeview.view:selected:hover { background-color: color-mix(in srgb, var(--sd-acc
 .sd-settings-card > box, .sd-settings-card > button.sd-settings-link > box { min-height: 52px; }
 /* The options under a ˅ slide inside a revealer; they keep the height they had as direct children */
 .sd-settings-card > revealer > box.sd-settings-children > box { min-height: 52px; }
+/* What you opened from the search of Settings or Help lights up for a moment, so you see where it is */
+.sd-found { animation: sd-found 2s linear; }
+@keyframes sd-found {
+    0%, 60% { background-color: color-mix(in srgb, var(--sd-accent) 25%, transparent); }
+    100% { background-color: color-mix(in srgb, var(--sd-accent) 0%, transparent); }
+}
+/* The texts of Help have no card: the light goes 8 px around them */
+.sd-help-item.sd-found { border-radius: 4px; animation: sd-found-text 2s linear; }
+@keyframes sd-found-text {
+    0%, 60% {
+        background-color: color-mix(in srgb, var(--sd-accent) 25%, var(--sd-win));
+        box-shadow: 0 0 0 8px color-mix(in srgb, var(--sd-accent) 25%, var(--sd-win));
+    }
+    100% { background-color: var(--sd-win); box-shadow: 0 0 0 8px var(--sd-win); }
+}
 label.sd-switch-state { color: var(--sd-t0); font-size: var(--sd-fs-body); }
 button.sd-settings-link { padding: 0; margin: 0; border: none; box-shadow: none; background: none; border-radius: 4px; font-weight: normal; }
 button.sd-settings-link:hover { background-color: var(--sd-hover); }
+button.sd-settings-link:focus-visible { outline-offset: -2px; }  /* the card would cut it outside */
 button.sd-settings-link:active { background-color: var(--sd-ctl-press); }
 button.sd-settings-link image { -gtk-icon-size: 16px; }
-/* The ˅ of an expander, the › of a link and the empty slot of the other cards of the group are one column */
-.sd-settings-trailing { min-width: 32px; }
 .sd-settings-nav > entry, .sd-settings-nav > searchentry { min-height: 32px;  /* Like every field */ border-radius: 4px; }
 list.sd-settings-sidebar > row { min-height: 36px; }  /* Like every one-line list */
 list.sd-settings-sidebar > row image { -gtk-icon-size: 18px; }
@@ -1967,7 +1982,7 @@ label.sd-browse-home-title { font-size: var(--sd-fs-subtitle); font-weight: 600;
 .sd-browse-home-card { padding: 12px 8px 8px 8px; }
 .sd-browse-home-card > box:first-child { margin: 0 8px 4px 8px; min-height: 32px; }
 list.sd-browse-home-list { background: none; }
-list.sd-browse-home-list > row { min-height: 36px; padding: 0 8px; border-radius: 4px; }
+list.sd-browse-home-list > row { min-height: 36px; padding: 8px; border-radius: 4px; }  /* 8 px around the picture */
 list.sd-browse-home-list > row:hover { background-color: color-mix(in srgb, var(--sd-t00) 5.5%, transparent); }
 list.sd-browse-home-list > row.sd-browse-home-empty,
 list.sd-browse-home-list > row.sd-browse-home-empty:hover { background: none; padding: 4px 8px 8px 8px; }
@@ -3188,7 +3203,8 @@ menubutton.sd-tastes-source > button,
 .sd-access-detail-header { margin: 0 16px; min-height: 48px; }
 box.sd-card-header { min-height: 48px; }  /* sdlayout.card_header, the header of every box */
 .sd-access-list-header { margin: 0 12px; min-height: 48px; }  /* The ◫ of Access where the path bar has it */
-button.sd-pane-icon-button { min-width: 32px; min-height: 32px; padding: 0; }  /* Icon only in a 360 px pane */
+/* Icon only, square, beside buttons with text */
+button.sd-pane-icon-button, menubutton.sd-pane-icon-button > button { min-width: 32px; min-height: 32px; padding: 0; }
 .sd-access-row { min-height: 32px; }
 button.sd-access-link { padding: 0; margin: 0; }
 .sd-round-icon { border-radius: 999px; background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent); min-width: 32px; min-height: 32px; }
@@ -3241,7 +3257,8 @@ list.sd-social-nav > row image { -gtk-icon-size: 18px; color: var(--sd-t0); }
 list.sd-social-nav > row.sd-current > box > label { font-weight: 600; }
 /* One column for the icons and one for the names in the whole list of Social */
 list.sd-chat-list image.sd-room-row-icon { -gtk-icon-size: 18px; }
-list.sd-chat-list > row.sd-open-row { padding-left: 12px; }
+/* Someone's picture has 8 px above and below, as the conversations, so it never touches the edges of the pill */
+list.sd-chat-list > row.sd-open-row { padding: 8px 12px; }
 box.sd-social-list label { font-size: var(--sd-fs-list); }
 box.sd-social-section { margin: 16px 12px 4px 16px; min-height: 24px; }
 box.sd-social-section > label { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }

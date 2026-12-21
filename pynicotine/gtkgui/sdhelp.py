@@ -3,15 +3,17 @@
 
 """Help, opened with F1."""
 
-import unicodedata
-
 from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.shares import LOCK_LIMIT
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets import sdkeyboard
-from pynicotine.gtkgui.widgets.sdclamp import Clamp
+from pynicotine.gtkgui.widgets.sdclamp import PageColumn
+from pynicotine.gtkgui.widgets.sdfindpage import FindEntry
+from pynicotine.gtkgui.widgets.sdfindpage import FindPage
+from pynicotine.gtkgui.widgets.sdfindpage import connect_field
+from pynicotine.gtkgui.widgets.sdfindpage import show_found
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 from pynicotine.utils import open_uri
@@ -481,7 +483,7 @@ class HelpDialog:
     """F1, inside the main window like Settings: ← in the title bar or Esc go back. Suggest a change and Report an
     error at the foot of every page; the guided tour inside the first page."""
 
-    CONTENT_WIDTH = 840  # The same column as Settings
+    CONTENT_WIDTH = 1000  # The same column as Settings
 
     def __init__(self, application):
 
@@ -510,7 +512,6 @@ class HelpDialog:
 
         self.search_entry.connect("search-changed", self.on_search_changed)
         nav.append(self.search_entry)
-        self.items = []
 
         self.sidebar = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         add_css_class(self.sidebar, "sd-settings-sidebar")
@@ -519,11 +520,15 @@ class HelpDialog:
                                       propagate_natural_height=True))
         self.stack = Gtk.Stack(hexpand=True, vexpand=True)
 
-        # The results, as the results of Settings: the title of each paragraph and its topic under it
-        self.results_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24,
-                                   margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
-        self.results_page = Gtk.ScrolledWindow(child=Clamp(self.results_box, self.CONTENT_WIDTH),
-                                               hscrollbar_policy=Gtk.PolicyType.NEVER)
+        # The results, as the results of Settings: the paragraphs under the name of their topic
+        self.find_page = FindPage(
+            self.CONTENT_WIDTH, lambda query: _("Results for “%s”") % query,
+            lambda count: ngettext("%s result", "%s results", count) % count,
+            lambda query: (_("Nothing in Help matches “%s”") % query, _("Try another word or a shorter one.")),
+            always_text=True)
+        self.found_query = None  # What you had typed when you opened a result: back returns to the results
+        self.current_row = None
+        connect_field(self.search_entry, self.find_page)
 
         content.append(nav)
         content.append(self.stack)
@@ -541,14 +546,15 @@ class HelpDialog:
         if chrome is not None:
             # Coming back from Settings, the tour and so on returns to the same topic of Help
             chrome.register_overlay_place("help", _("Help"), self._get_place_state, self._show_place_state)
+            self.found_query = None
+            chrome.settings_back_handlers["help"] = self.go_back_to_results
             chrome.show_settings(self.widget, name="help")
 
         self.on_show()
 
     def _get_place_state(self):
 
-        selected = self.sidebar.get_selected_row()
-        return selected.topic_id if selected is not None else None
+        return self.current_row.topic_id if self.current_row is not None else None
 
     def _show_place_state(self, topic_id):
         self.application.show_help(topic_id)
@@ -589,12 +595,14 @@ class HelpDialog:
             self.stack.remove(page)
 
         self.pages.clear()
-        self.items.clear()
+        entries = []
 
-        if self.results_page.get_parent() is None:
-            self.stack.add_named(self.results_page, "search-results")
+        if self.find_page.widget.get_parent() is None:
+            self.stack.add_named(self.find_page.widget, "search-results")
 
         for topic_id, title, intro, sections in get_topics():
+            entries.append(FindEntry(title, title, intro or "", icon_name=TOPIC_ICONS.get(topic_id),
+                                     callback=lambda topic_id=topic_id: self.on_open_found(topic_id)))
             # The same rows as the sidebar of Settings: icon and title
             label_box = Gtk.Box(spacing=12, margin_start=8)  # The row is 36 px (CSS)
             label_box.append(Gtk.Image(icon_name=TOPIC_ICONS.get(topic_id, "sd-info-symbolic")))
@@ -636,17 +644,24 @@ class HelpDialog:
                         item.append(_label(item_text))
 
                     page.append(item)
-                    self.items.append((topic_id, title, item_title, item_text, item))
+                    # In Keyboard shortcuts the title is the keys: the text says what they do
+                    is_shortcut = topic_id == "shortcuts"
+                    entries.append(FindEntry(
+                        title, item_text if is_shortcut else item_title, "" if is_shortcut else item_text,
+                        item_title if is_shortcut else "", TOPIC_ICONS.get(topic_id),
+                        lambda topic_id=topic_id, item=item: self.on_open_found(topic_id, item)))
 
             if topic_id == "soulseek":
                 page.append(self._support_boxes())
 
             page.append(self._footer())
-            scrolled = Gtk.ScrolledWindow(child=Clamp(page, self.CONTENT_WIDTH),  # Centred, like Settings
+            scrolled = Gtk.ScrolledWindow(child=PageColumn(page, self.CONTENT_WIDTH),  # Centred, like Settings
                                           hscrollbar_policy=Gtk.PolicyType.NEVER)
             page.set_scrolled(scrolled)
             self.stack.add_named(scrolled, topic_id)
             self.pages[topic_id] = scrolled
+
+        self.find_page.set_entries(entries)
 
     def _footer(self):
         """At the foot of every page: Suggest a change and Report an error."""
@@ -715,8 +730,7 @@ class HelpDialog:
 
     def on_show(self, *_args):
 
-        selected = self.sidebar.get_selected_row()
-        topic_id = self.pending_topic or (selected.topic_id if selected is not None else "soulseek")
+        topic_id = self.pending_topic or self._get_place_state() or "soulseek"
         self.pending_topic = None
         self._build()
         self.show_topic(topic_id)
@@ -724,81 +738,46 @@ class HelpDialog:
     def on_topic_selected(self, _list_box, row):
 
         if row is not None:
+            self.current_row = row
+            self.found_query = None
             self.search_entry.set_text("")
             self.stack.set_visible_child_name(row.topic_id)
             # Always from the top: the focus going to the links at the bottom scrolled the page down
             GLib.idle_add(self._scroll_to_top, row.topic_id)
 
-    @staticmethod
-    def _fold(text):
-        """Without case or accents, so "formats d'audio" finds "Formats d'àudio"."""
-        return "".join(char for char in unicodedata.normalize("NFD", text.lower())
-                       if unicodedata.category(char) != "Mn")
-
     def on_search_changed(self, entry):
 
-        text = self._fold(entry.get_text().strip())
+        query = entry.get_text().strip()
 
-        while (child := self.results_box.get_first_child()) is not None:
-            self.results_box.remove(child)
-
-        if not text:
-            selected = self.sidebar.get_selected_row()
-
-            if selected is not None:
-                self.stack.set_visible_child_name(selected.topic_id)
+        if not query:
+            if self.sidebar.get_selected_row() is None:
+                self.sidebar.select_row(self.current_row)
             return
 
-        num_found = 0
-
-        for topic_id, topic_title, item_title, item_text, item in self.items:
-            if text not in self._fold(item_title) and text not in self._fold(item_text):
-                continue
-
-            num_found += 1
-            button = Gtk.Button(halign=Gtk.Align.FILL)
-            add_css_class(button, "flat")
-            label_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            # In Keyboard shortcuts the title is the keys: the text says what they do
-            shown = item_text if topic_id == "shortcuts" else item_title
-            title = Gtk.Label(label=shown, xalign=0, ellipsize=3)
-            where = Gtk.Label(label=topic_title, xalign=0)
-            add_css_class(where, "sd-t3")
-            add_css_class(where, "sd-small")
-            label_box.append(title)
-            label_box.append(where)
-            button.set_child(label_box)
-            button.connect("clicked", self.on_search_result_clicked, topic_id, item)
-            self.results_box.append(button)
-
-        if not num_found:
-            label = Gtk.Label(label=_("Nothing in Help matches “%s”") % entry.get_text().strip(), xalign=0)
-            add_css_class(label, "sd-t2")
-            self.results_box.append(label)
-
+        self.found_query = None
+        self.find_page.find(query)
+        # The results are of every topic: none is the chosen one
+        self.sidebar.unselect_all()
         self.stack.set_visible_child_name("search-results")
 
-    def on_search_result_clicked(self, _button, topic_id, item):
+    def on_open_found(self, topic_id, item=None):
 
-        self.search_entry.set_text("")
+        query = self.search_entry.get_text()
         self.show_topic(topic_id)
-        self.stack.set_visible_child_name(topic_id)
-        # After the topic's own scroll to the top: then down to the paragraph
-        GLib.timeout_add(50, self._scroll_to_item, topic_id, item)
+        self.found_query = query
 
-    def _scroll_to_item(self, topic_id, item):
+        if item is not None:
+            show_found(self.pages[topic_id], item)
 
-        from gi.repository import Graphene  # pylint: disable=import-outside-toplevel
+    def go_back_to_results(self):
+        """Back from a paragraph you opened from the results returns to them."""
 
-        scrolled = self.pages.get(topic_id)
+        if not self.found_query:
+            return False
 
-        if scrolled is not None:
-            result = item.compute_point(scrolled.get_child(), Graphene.Point())
-
-            if result[0]:
-                scrolled.get_vadjustment().set_value(max(0, result[1].y - 12))
-
-        return False
+        self.search_entry.set_text(self.found_query)
+        self.on_search_changed(self.search_entry)
+        return True
 
     def _scroll_to_top(self, topic_id):
 

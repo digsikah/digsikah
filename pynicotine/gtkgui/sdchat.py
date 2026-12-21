@@ -42,14 +42,6 @@ from pynicotine.utils import humanize
 CARD_BORDERS = 2
 
 
-def _icon_label(icon_name, label):
-
-    content = Gtk.Box(spacing=8, visible=True)
-    content.append(Gtk.Image(icon_name=icon_name, visible=True))
-    content.append(Gtk.Label(label=label, visible=True))
-    return content
-
-
 def _conversation_time(moment):
     """The hour today, else "Yesterday", the day of the week or the date: the time of a conversation in the list."""
 
@@ -152,7 +144,7 @@ class ChatSidebar:
         # The conversations you archived are in the "Archived" row at the end of the list
 
         # "New message", next to the title on the Messages side
-        self.new_message_button = Gtk.Button(icon_name="sd-edit-symbolic", valign=Gtk.Align.CENTER,
+        self.new_message_button = Gtk.Button(icon_name="sd-fl-chat-add-symbolic", valign=Gtk.Align.CENTER,
                                              tooltip_text=_("New message"), visible=True)
         add_css_class(self.new_message_button, "sd-chat-new-message")
         # The same style as the button beside it, without a border, as in a command bar
@@ -175,14 +167,12 @@ class ChatSidebar:
         self.header_line = add_header_line(self.widget, title_row)
 
         # No title on Social's list: it starts with Following, Discover, Rooms and Message requests. "New message" goes
-        # in the first row of the page, beside the field
+        # in the first row of the page, beside the field: an icon, as ··· next to it, because the main button of
+        # someone's profile already says "Message"
         title_row.set_visible(False)
         self.header_line.set_visible(False)
         title_row.remove(self.new_message_button)
-        self.new_message_button.set_child(_icon_label("sd-edit-symbolic", _("New message")))
-        remove_css_class(self.new_message_button, "flat")
-        remove_css_class(self.new_message_button, "sd-icon-button")
-        self.new_message_button.set_tooltip_text(None)
+        self.new_message_button.update_property([Gtk.AccessibleProperty.LABEL], [_("New message")])
 
         self.search_entry = Gtk.SearchEntry(visible=True)
         self.search_entry.add_css_class("sd-panel-search")
@@ -1771,7 +1761,7 @@ class ChatSidebar:
         elif list_filter == "following":
             hint = _("You have no conversations with the people you follow.")
         else:
-            hint = _("No conversations yet. Write to someone with “New message”.")
+            hint = _("No conversations yet. Write to someone with the speech bubble at the top.")
 
         self._update_profile_row()
         self.private_hint.set_text(hint)

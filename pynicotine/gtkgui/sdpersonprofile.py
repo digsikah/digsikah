@@ -548,27 +548,23 @@ class PersonProfileView:
         return placeholder
 
     def _build_buttons(self, username):
-        """The main action, Message, and under it Follow, the bell and ···, as the row beside a chat. No Folders
-        button: the Profile | Folders selector on top already opens them."""
+        """The main action, Message, and beside it Follow, the bell and ···, as the row beside a chat: every button as
+        wide as what it says, centred under the name. No Folders button: the Profile | Folders selector on top already
+        opens them."""
 
         users_view = self.users_view
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8)
 
         # One accent button per page
         message_button = Gtk.Button(
             child=users_view._icon_and_label("sd-chat-symbolic", _("Message")))  # pylint: disable=protected-access
         add_css_class(message_button, "suggested-action")
         message_button.connect("clicked", users_view.on_message, username)
-        box.append(message_button)
 
         row = self._build_beside_buttons(username)
-        child = row.get_first_child()
-        child.set_hexpand(True)  # "Follow" takes the width the others leave; the bell and ··· stay square
-
-        while (child := child.get_next_sibling()) is not None:
-            child.set_hexpand(False)
-        box.append(row)
-        return box
+        row.set_halign(Gtk.Align.CENTER)
+        row.set_margin_top(8)
+        row.prepend(message_button)
+        return row
 
     # Beside a chat #
 
@@ -685,12 +681,22 @@ class PersonProfileView:
         from pynicotine.gtkgui.sdusers import is_alerting  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
 
+        # As wide as the longer of its two texts, so nothing beside it moves when you click
+        follow_texts = Gtk.Stack(hhomogeneous=True)
+
+        for name, icon_name, text in (("follow", "sd-person-add-symbolic", _("Follow")),
+                                      ("following", "sd-checkmark-symbolic", _("Following"))):
+            follow_text = icon_and_label(icon_name, text)
+            follow_text.set_halign(Gtk.Align.CENTER)
+            follow_texts.add_named(follow_text, name)
+
+        follow_button = Gtk.Button(child=follow_texts)
+
         if is_following(username):
-            follow_button = Gtk.Button(child=icon_and_label("sd-checkmark-symbolic", _("Following")),
-                                       tooltip_text=_("Click to stop following them"))
+            follow_texts.set_visible_child_name("following")
+            follow_button.set_tooltip_text(_("Click to stop following them"))
             follow_button.connect("clicked", self.on_unfollow, username)
         else:
-            follow_button = Gtk.Button(child=icon_and_label("sd-person-add-symbolic", _("Follow")))
             follow_button.connect("clicked", self.on_follow, username)
 
         row.append(follow_button)
@@ -700,11 +706,13 @@ class PersonProfileView:
                                        tooltip_text=(_("Stop alerting me when they come online") if alerting
                                                      else _("Alert me when they come online")))
         bell_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Alert me when they come online")])
+        add_css_class(bell_button, "sd-pane-icon-button")
         bell_button.connect("toggled", self.on_bell_toggled, username)
         row.append(bell_button)
 
         more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"))
         more_button.update_property([Gtk.AccessibleProperty.LABEL], [_("More")])
+        add_css_class(more_button, "sd-pane-icon-button")
         users_view.more_menu.set_menu_button(more_button)
         row.append(more_button)
         return row

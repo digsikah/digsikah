@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Opens every section of Settings and writes, as JSON, where the controls of each card end, group by group. Run by
-test_sd_settings_align.py."""
+"""Opens every section of Settings and writes, as JSON, the place of its cards and the space after what ends each one
+(a control, the ˅ or the ›). Run by test_sd_settings_align.py."""
 
 import json
 import os
@@ -34,42 +34,78 @@ def main():
         child = card.get_first_child()
         return child.get_child() if child is not None and child.has_css_class("sd-settings-link") else child
 
-    def control_end(card, root):
-        # Where the last thing of the card's row ends, without the ˅/› column: the switch, the button…
+    def get_ends(widget, root):
+        is_ok, rect = widget.compute_bounds(root)
+        return (round(rect.get_x()), round(rect.get_x() + rect.get_width())) if is_ok else None
+
+    def last_widgets(box):
+        # The ˅ if there is one, and the control before it. A row that only has texts has neither
+        widgets = [child for child in children(box) if child.get_visible()]
+        chevron = None
+
+        if widgets and widgets[-1].has_css_class("sd-settings-expander"):
+            chevron = widgets.pop()
+
+        control = widgets[-1] if len(widgets) > 1 and not widgets[-1].get_hexpand() else None
+        return control, chevron
+
+    def measure_card(card, root):
         box = row_box(card)
-        widgets = [child for child in children(box) if child.get_visible()] if box is not None else []
 
-        # The ˅ of an expander, the › of a link or the empty slot that keeps their column
-        is_link = card.get_first_child() is not None and card.get_first_child().has_css_class("sd-settings-link")
-
-        if widgets and (widgets[-1].has_css_class("sd-settings-trailing")
-                        or widgets[-1].has_css_class("sd-settings-expander")
-                        or (is_link and isinstance(widgets[-1], Gtk.Image))):
-            widgets = widgets[:-1]
-
-        if len(widgets) < 2:  # only the texts
+        if not isinstance(box, Gtk.Box):
             return None
 
-        is_ok, rect = widgets[-1].compute_bounds(root)
-        return round(rect.get_x() + rect.get_width()) if is_ok else None
+        control, chevron = last_widgets(box)
+        _start, card_end = get_ends(card, root)
+        result = {"space": None, "options": []}
 
-    def measure(settings, root):
-        groups = [[]]
+        if chevron is not None:
+            # Its drawing, 16 px in the middle of the button
+            result["space"] = card_end - (sum(get_ends(chevron, root)) // 2 + 8)
+            control_end = get_ends(control, root)[1]
+
+            for option in children(card.sd_expander_children):
+                option_control, _chevron = last_widgets(option.get_last_child())
+
+                if option_control is not None:
+                    result["options"].append(control_end - get_ends(option_control, root)[1])
+
+        elif control is not None:
+            result["space"] = card_end - get_ends(control, root)[1]
+
+        return result
+
+    def open_expanders(widget):
+        # What is folded has no place yet
+        for child in children(widget):
+            if child.has_css_class("sd-settings-expander"):
+                child.set_active(True)
+            else:
+                open_expanders(child)
+
+    def measure(page, root):
+        column = page.get_child().get_child()  # the viewport's child
+        margins = column.child.get_margin_start() + column.child.get_margin_end()
+        page_start, page_end = get_ends(page, root)
+        result = {"cards": [], "spaces": [], "options": [],
+                  "wide": column._get_maximum(1700) - margins,  # pylint: disable=protected-access
+                  "narrow": column._get_maximum(700) - margins}  # pylint: disable=protected-access
 
         def visit(widget):
             for child in children(widget):
-                if child.has_css_class("sd-group-title") or child.has_css_class("sd-advanced-title"):
-                    groups.append([])
-                elif child.has_css_class("sd-settings-card"):
-                    end = control_end(child, root)
+                if child.has_css_class("sd-settings-card"):
+                    card_start, card_end = get_ends(child, root)
+                    result["cards"].append((card_start - page_start, card_end - card_start, page_end - card_end))
+                    measured = measure_card(child, root)
 
-                    if end is not None:
-                        groups[-1].append(end)
+                    if measured is not None and measured["space"] is not None:
+                        result["spaces"].append(measured["space"])
+                        result["options"] += measured["options"]
                 else:
                     visit(child)
 
-        visit(settings)
-        return [group for group in groups if group]
+        visit(page)
+        return result
 
     original_init = mainwindow.MainWindow.__init__
 
@@ -98,6 +134,7 @@ def main():
                         os._exit(0)  # pylint: disable=protected-access
 
                     settings.show_section(state["sections"][index])
+                    open_expanders(settings.section_boxes[state["sections"][index]])
 
             except Exception:  # pylint: disable=broad-except
                 results["error"] = traceback.format_exc()

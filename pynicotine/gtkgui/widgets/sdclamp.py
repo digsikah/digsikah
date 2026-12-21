@@ -24,7 +24,7 @@ class Clamp(Gtk.Widget):
         self.maximum_callback = maximum_callback
         child.set_parent(self)
 
-    def _get_maximum(self):
+    def _get_maximum(self, _width=0):
 
         if self.maximum_callback is not None:
             maximum = self.maximum_callback()
@@ -44,12 +44,12 @@ class Clamp(Gtk.Widget):
 
         if orientation == Gtk.Orientation.HORIZONTAL:
             minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, for_size)
-            return minimum, max(minimum, min(natural, self._get_maximum())), -1, -1
+            return minimum, max(minimum, min(natural, self._get_maximum(natural))), -1, -1
 
         if for_size >= 0:
             child_minimum, _natural, _min_baseline, _nat_baseline = self.child.measure(
                 Gtk.Orientation.HORIZONTAL, -1)
-            for_size = max(child_minimum, min(for_size, self._get_maximum()))
+            for_size = max(child_minimum, min(for_size, self._get_maximum(for_size)))
 
         minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, for_size)
         return minimum, natural, -1, -1
@@ -57,7 +57,7 @@ class Clamp(Gtk.Widget):
     def do_size_allocate(self, width, height, baseline):
 
         child_minimum, _natural, _min_baseline, _nat_baseline = self.child.measure(Gtk.Orientation.HORIZONTAL, -1)
-        child_width = max(child_minimum, min(width, self._get_maximum()))
+        child_width = max(child_minimum, min(width, self._get_maximum(width)))
         position = Graphene.Point()
         position.x = 0 if self.start else (width - child_width) // 2
         position.y = 0
@@ -68,6 +68,25 @@ class Clamp(Gtk.Widget):
         if self.child is not None:
             self.child.unparent()
             self.child = None
+
+
+class PageColumn(Clamp):
+    """The centred column of the pages of Settings and Help. The widths are those of the cards you see: the margins of
+    the page go outside them. On a big screen the cards stop at the maximum, as in Windows 11 Settings; in a smaller
+    window they shrink and keep free space on both sides, and only below the comfortable width do they use it."""
+
+    __gtype_name__ = "DigsikahPageColumn"
+
+    COMFORTABLE_WIDTH = 796
+    SIDE_SPACE = 144
+
+    def _get_maximum(self, width=0):
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale
+        scale = get_ui_scale()
+        cards_width = int(min(self.maximum * scale, max(self.COMFORTABLE_WIDTH * scale,
+                                                        width - 2 * self.SIDE_SPACE * scale)))
+        return cards_width + self.child.get_margin_start() + self.child.get_margin_end()
 
 
 class FieldWidth(Gtk.Widget):

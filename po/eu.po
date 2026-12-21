@@ -16085,8 +16085,8 @@ msgid "You have no conversations with the people you follow."
 msgstr "Ez duzu elkarrizketarik jarraitzen dituzun erabiltzaileekin."
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "No conversations yet. Write to someone with “New message”."
-msgstr "Oraindik ez duzu elkarrizketarik. Idatzi norbaiti «Mezu berria» erabiliz."
+msgid "No conversations yet. Write to someone with the speech bubble at the top."
+msgstr "Oraindik ez duzu elkarrizketarik. Idatzi norbaiti goiko bunbuiloarekin."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Show only some of the people in the room"
@@ -18826,3 +18826,282 @@ msgid "%s country"
 msgid_plural "%s countries"
 msgstr[0] "Herrialde %s"
 msgstr[1] "%s herrialde"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "startup, boot, log in, autostart, automatically"
+msgstr "abiarazi, piztu, hasiera, automatikoki"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "open, home, launch, first page"
+msgstr "ireki, abiarazi, lehen orria"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "minimize, background, exit, quit, notification area"
+msgstr "minimizatu, atzeko plano, irten, jakinarazpen-eremua"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "startup, minimized, background, silent"
+msgstr "abiarazi, minimizatuta, atzeko plano, isilik"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "translation, Catalan, Spanish, English"
+msgstr "itzulpena, katalana, gaztelania, ingelesa, euskara"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "update, upgrade"
+msgstr "eguneratu, eguneraketa"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "changes, news, history"
+msgstr "aldaketak, berrikuntzak, historia"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "dark, light, mode, night, black, white"
+msgstr "iluna, argia, modua, gaua, beltza, zuria"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "highlight, tone, appearance"
+msgstr "nabarmentzea, tonua, azentua"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "letter, zoom, scale, bigger, smaller, read"
+msgstr "testua, zooma, eskala, handia, txikia, irakurri"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "sections, menu, move, reorder"
+msgstr "atalak, menua, mugitu, berrordenatu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "silence, mute, quiet, notifications"
+msgstr "isilik, isilarazi, jakinarazpenak, abisuak"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "audio, volume, mute, beep"
+msgstr "audioa, bolumena, isilarazi, txistua"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "share, lock, music, library, add"
+msgstr "partekatu, giltzarrapoa, musika, liburutegia, gehitu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "leechers, ratio, rules, require"
+msgstr "leecherrak, ratioa, arauak, eskatu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "days, minimum, beginner"
+msgstr "egunak, gutxienekoa, hasiberria"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "refresh, update, index"
+msgstr "eguneratu, freskatu, indizea"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "leechers, throttle, limit, speed"
+msgstr "leecherrak, mugatu, muga, abiadura"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "save, location, path, destination, disk"
+msgstr "gorde, kokapena, bidea, helmuga, diskoa"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "remove, delete, list, completed"
+msgstr "kendu, ezabatu, zerrenda, osatuak"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "incomplete, temporary, partial, path"
+msgstr "osatugabeak, aldi baterakoa, partzialak, bidea"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "receive, received, inbox, path"
+msgstr "jaso, jasotakoak, bidea"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "speed, bandwidth, slow, throttle"
+msgstr "abiadura, banda-zabalera, motela, moteldu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "hidden, system, Thumbs.db, desktop.ini"
+msgstr "ezkutuak, sistema, Thumbs.db, desktop.ini"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "FLAC, fake, damaged, corrupt, quality"
+msgstr "FLAC, faltsua, hondatuta, kalitatea, egiaztatu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "rename, tags, metadata, tidy"
+msgstr "berrizendatu, etiketak, metadatuak, ordenatu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "artwork, picture, image, MusicBrainz"
+msgstr "irudia, argazkia, MusicBrainz"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "speed, bandwidth, slow, throttle, maximum"
+msgstr "abiadura, banda-zabalera, motela, moteldu, gehienez"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "priority, turn, wait, privileged"
+msgstr "lehentasuna, txanda, itxaron, pribilegiatuak"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "time, hours, night, limit, speed"
+msgstr "orduak, gaua, muga, abiadura"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "games, video, movie, limit"
+msgstr "jokoak, jokatu, bideoa, filma, muga"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "laptop, power, plugged, limit"
+msgstr "eramangarria, entxufea, korrontea, muga"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "simultaneous, connections, same time"
+msgstr "aldi berean, konexioak"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "filter, audio, videos, images"
+msgstr "iragazkia, audioa, bideoak, irudiak"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "duplicates, repeated, owned, library"
+msgstr "bikoiztuak, errepikatuak, liburutegia"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "group, duplicates, results"
+msgstr "taldekatu, bikoiztuak, diskoa, emaitzak"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "absent, idle, inactive, status, lock"
+msgstr "jardunik gabe, egoera, blokeatu, lanpetuta"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "message, answer, absent"
+msgstr "mezua, erantzun"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "keywords, mentions, highlight, notify"
+msgstr "gako-hitzak, aipamenak, nabarmendu, abisatu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "censor, block, swear, insults"
+msgstr "zentsuratu, blokeatu, irainak"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "spam, ASCII, flood"
+msgstr "spama, ASCII, zaborra"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "requests, spam, unknown, block"
+msgstr "eskaerak, spama, blokeatu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "privacy, data, encryption, IP address"
+msgstr "pribatutasuna, datuak, zifratzea, IP helbidea"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "profile, description, bio"
+msgstr "profila, deskribapena, biografia"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "photo, avatar, profile"
+msgstr "argazkia, abatarra, profila"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "receive, files, accept"
+msgstr "jaso, fitxategiak, onartu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "account, name, login, nickname"
+msgstr "kontua, ezizena, sartu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "account, change, security"
+msgstr "kontua, aldatu, segurtasuna"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "sign out, log out, disconnect, account"
+msgstr "itxi, irten, deskonektatu, kontua"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "port, firewall, router, test, connection"
+msgstr "ataka, suebakia, routerra, egiaztatu, konexioa"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "router, firewall, NAT, forwarding"
+msgstr "routerra, suebakia, NAT, birbideratzea"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "VPN, interface, network, adapter"
+msgstr "VPN, interfazea, sarea, egokitzailea"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "router, firewall, listen, NAT, number"
+msgstr "routerra, suebakia, NAT, zenbakia"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "copy, save, restore, export"
+msgstr "kopia, gorde, leheneratu, esportatu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "cloud, OneDrive, Google Drive, Dropbox"
+msgstr "hodeia, segurtasuna, OneDrive, Google Drive, Dropbox"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "log, conversations, messages"
+msgstr "erregistroa, elkarrizketak, mezuak"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "debug, crash, bug, problem"
+msgstr "araztu, hutsegitea, arazoa"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "migrate, move, SoulseekQt"
+msgstr "inportatu, migratu, SoulseekQt"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "erase, remove, uninstall, privacy"
+msgstr "ezabatu, kendu, desinstalatu, pribatutasuna"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "default, width, restore"
+msgstr "lehenetsia, zabalera, leheneratu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "add-on, plugin, fake, quality, spectrum"
+msgstr "gehigarria, faltsua, kalitatea, espektroa"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "donate, donation, money, support"
+msgstr "dohaintza, dirua, lagundu"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "guide, guided tour, manual, hotkeys, keys"
+msgstr "gida, bisita gidatua, eskuliburua, teklak"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "error, report, problem, bug, crash"
+msgstr "errorea, jakinarazi, arazoa, hutsegitea"
+
+#: pynicotine/gtkgui/sdsettings.py pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "Results for “%s”"
+msgstr "«%s» bilaketaren emaitzak"
+
+#: pynicotine/gtkgui/sdsettings.py pynicotine/gtkgui/sdhelp.py
+msgid "Try another word or a shorter one."
+msgstr "Probatu beste hitz bat edo laburrago bat."
+
+#: pynicotine/gtkgui/sdsettings.py
+#, python-format
+msgid "%s setting"
+msgid_plural "%s settings"
+msgstr[0] "Ezarpen %s"
+msgstr[1] "%s ezarpen"
+
+#: pynicotine/gtkgui/sdhelp.py
+#, python-format
+msgid "%s result"
+msgid_plural "%s results"
+msgstr[0] "Emaitza %s"
+msgstr[1] "%s emaitza"
