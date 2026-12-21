@@ -66,7 +66,7 @@ jobs:
 
   # The tests that open windows (layout, type ramp, back button, accessibility…) need a
   # screen, and the Windows job above skips them. Here they run with a virtual one (Xvfb), with the same
-  # GTK 4.24 + libadwaita the threads use for their captures; and the code is checked for style and errors.
+  # GTK 4.24 + libadwaita used for screenshots during development; and the code is checked for style and errors.
   # -noreset: without it Xvfb resets when the last window closes, and the next test may find no screen
   linux:
     runs-on: ubuntu-24.04
