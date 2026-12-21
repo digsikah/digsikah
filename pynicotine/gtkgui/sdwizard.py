@@ -20,6 +20,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
@@ -49,6 +50,7 @@ def _label(text="", css_class=None, wrap=True, xalign=0, **kwargs):
 
     if wrap:
         label.set_max_width_chars(60)
+        tie_label_words(label)
 
     if css_class:
         add_css_class(label, css_class)

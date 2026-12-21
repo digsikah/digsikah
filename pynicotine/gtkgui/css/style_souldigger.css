@@ -1294,11 +1294,11 @@ menubutton.sd-icon-button > button:hover { background-color: var(--sd-hover); }
 }
 .sd-toolbar-actions button.sd-toolbar-button image { -gtk-icon-size: 16px; }
 /* Windows 11 SplitButton (one piece for "Clear finished ⌄", "Give access ⌄" and "Lossless ⌄"): one button in two parts,
-   square where they meet, with only a 1 px line between them. The ⌄ part is 32 px wide whatever the height of the
+   square where they meet, with only a 1 px line between them. The ⌄ part is 35 px wide whatever the height of the
    button, as in WinUI, with a 12 px chevron in the middle */
 .sd-split-button > button { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .sd-split-button > menubutton > button {
-    min-width: 16px; padding: 0 8px; margin-left: 1px;
+    min-width: 19px; padding: 0 8px; margin-left: 1px;
     border-top-left-radius: 0; border-bottom-left-radius: 0;
 }
 .sd-split-button > menubutton > button image { -gtk-icon-size: 12px; }

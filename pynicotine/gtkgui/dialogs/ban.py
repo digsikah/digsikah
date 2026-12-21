@@ -10,6 +10,7 @@ from gi.repository import Gtk
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 
 DAY = 24 * 60 * 60
 DURATIONS = (
@@ -24,6 +25,9 @@ DEFAULT_DURATION = 30 * DAY
 def _label(text, css_classes=(), wrap=False):
 
     label = Gtk.Label(label=text, xalign=0, wrap=wrap)
+
+    if wrap:
+        tie_label_words(label)
 
     for css_class in css_classes:
         label.add_css_class(css_class)
