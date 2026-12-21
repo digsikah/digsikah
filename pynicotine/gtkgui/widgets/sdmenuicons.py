@@ -1,15 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-679: icons in the right-click menus, only on the common commands.
+"""Icons in the right-click menus, only on the common commands.
 
-As the Windows guide says (learn.microsoft.com › Menus › Icons): an icon only where it is standard or
-says what the command does, never a made-up one. A command keeps the same icon as its button elsewhere
-in the program, and one icon means one thing. The others go without an icon, with their text in the same
-column as the rest (theme.decorate_menu_icons, the CSS in «5. MENÚS»).
+As the Windows guide says (learn.microsoft.com › Menus › Icons): an icon only where it is standard or says what
+the command does, never a made-up one. A command keeps the same icon as its button elsewhere in the program, and
+one icon means one thing. The others go without an icon, with their text in the same column as the rest
+(theme.decorate_menu_icons, the CSS in "5. MENÚS").
 
-GTK 4 doesn't draw the icon of a menu item that has text (GtkModelButton), so the icon is kept as the
-item's «icon» attribute and drawn by CSS."""
+GTK 4 doesn't draw the icon of a menu item that has text (GtkModelButton), so the icon is kept as the item's
+"icon" attribute and drawn by CSS."""
 
 # Items whose label changes with the selection: by their id in PopupMenu
 MENU_ICONS_BY_ID = {
@@ -36,7 +36,7 @@ MENU_ICONS = {
     "Retry": "sd-retry-symbolic",
     "Search _Again": "sd-search-symbolic",
     "Find another source": "sd-search-symbolic",
-    "Why isn't it downloading?": "sd-fl-book-question-mark-symbolic",  # coherència 17-12: an explanation, as Help
+    "Why isn't it downloading?": "sd-fl-book-question-mark-symbolic",  # An explanation, like Help
     "Show in their folders": "sd-browse-symbolic",  # as «Folders», where it takes you
 
     # Remove
@@ -55,7 +55,7 @@ MENU_ICONS = {
     "Copy Search Term": "sd-fl-document-copy-symbolic",
     "_Copy Picture": "sd-fl-document-copy-symbolic",
 
-    # A person (the same menu everywhere, D-332)
+    # A person (the same menu everywhere)
     "Folders": "sd-browse-symbolic",
     "Message": "sd-chat-symbolic",
     "_Send Message": "sd-chat-symbolic",
@@ -81,7 +81,7 @@ MENU_ICONS = {
     "Unpin": "sd-fl-pin-symbolic",
     "Archive conversation": "sd-fl-archive-symbolic",
 
-    # Wishes (D-688)
+    # Wishes
     "Wish for this album…": "sd-star-symbolic",
     "Tell me when it's unlocked": "sd-star-symbolic",
 
@@ -91,7 +91,7 @@ MENU_ICONS = {
     "F_ile Properties": "sd-info-symbolic",
     "_Hide Picture": "sd-eye-off-symbolic",
     "_Search for Item": "sd-search-symbolic",
-    "Search in this room": "sd-search-symbolic"  # D-845
+    "Search in this room": "sd-search-symbolic"
 }
 
 _translated = {}

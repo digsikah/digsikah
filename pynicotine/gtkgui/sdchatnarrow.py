@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-579: the Chat in a narrow window (half a laptop screen), as Windows' ListDetailsView (Mail, WhatsApp):
-under COLLAPSE_WIDTH the list on the left and the conversation take turns. With a conversation or a room open,
-only it shows, and ← at the start of the first row goes back to the list; choosing one there shows it again."""
+"""The Chat in a narrow window (half a laptop screen), like Windows' ListDetailsView (Mail, WhatsApp): under
+COLLAPSE_WIDTH the list on the left and the conversation take turns. With a conversation or a room open, only it
+shows, and ← at the start of the first row goes back to the list; choosing one there shows it again."""
 
 from gi.repository import Gtk
 
@@ -14,8 +14,8 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 class ChatNarrow:
 
-    # Effective px of the window. Wider, the list and the conversation fit side by side (D-572 measured
-    # 699 px for Messages and 659 for a room as their minimum)
+    # Effective px of the window. Wider, the list and the conversation fit side by side (the minimum is 699 px for
+    # Messages and 659 for a room)
     COLLAPSE_WIDTH = 800
 
     def __init__(self, sidebar):
@@ -28,7 +28,7 @@ class ChatNarrow:
 
         self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER, visible=False,
                                       margin_end=8)
-        add_css_class(self.back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
+        add_css_class(self.back_button, "sd-back-arrow")  # The arrow narrows while pressed
         add_css_class(self.back_button, "flat")
         add_css_class(self.back_button, "sd-icon-button")
         add_css_class(self.back_button, "sd-narrow-back")
@@ -105,8 +105,8 @@ class ChatNarrow:
         sidebar.widget.set_hexpand(is_alone)
         sidebar.widget.set_margin_end(PAGE_MARGIN if is_alone else 0)
 
-        # The conversation of Messages; the rooms' side says itself what it shows (a room or «Find a room»)
-        # D-748: the page shown (a conversation, someone's profile) hides while the list shows
+        # The conversation of Messages; the rooms' side says itself what it shows (a room or Find a room). The page
+        # shown (a conversation, someone's profile) hides while the list shows
         for box_page_id in ("private", "userbrowse"):
             rows_box = sidebar.get_rows_boxes().get(box_page_id)
 

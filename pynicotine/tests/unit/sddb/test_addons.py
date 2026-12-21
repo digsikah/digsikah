@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Add-ons (D-366, D-367, D-399): only ours, installed from GitHub or from a file."""
+"""Add-ons: only ours, installed from GitHub or from a file."""
 
 import io
 import json
@@ -186,7 +186,7 @@ class AddonsTest(TestCase):
 class NoNicotinePluginsTest(TestCase):
 
     def test_only_the_chat_commands_are_loaded(self):
-        """D-367: none of the plugins of Nicotine+, even if the old configuration had them on."""
+        """None of the plugins of Nicotine+, even if the old configuration had them on."""
 
         temp_path = tempfile.mkdtemp()
 
@@ -209,7 +209,7 @@ class NoNicotinePluginsTest(TestCase):
 
 
 class AddonHashTest(TestCase):
-    """Security review (D-619): only the add-on made with the same build is installed."""
+    """Only the add-on made with the same build is installed."""
 
     def setUp(self):
 
@@ -276,7 +276,7 @@ class AddonHashTest(TestCase):
         self.assertEqual(sdaddons.get_expected_hashes(self.temp_path), {})
 
     def test_installed_program_without_hashes_refuses(self):
-        """Security review 19-12 (D-835): the installed program never installs a zip it can't compare."""
+        """The installed program never installs a zip it can't compare."""
 
         addons = sdaddons.Addons(os.path.join(self.temp_path, "addons"), hashes_folder_path=self.temp_path)
         sys.frozen = True

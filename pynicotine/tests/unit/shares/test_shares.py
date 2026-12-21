@@ -156,8 +156,7 @@ class SharesTest(TestCase):
         )
 
     def test_share_downloads_by_default(self):
-        """Digsikah (D-085): the download folder is shared once, by default.
-        If you take it out, it stays out; the switch puts it back."""
+        """The download folder is shared once, by default. If you take it out, it stays out; the switch puts it back."""
 
         transfers_config = config.sections["transfers"]
         download_folder_path = os.path.join(DATA_FOLDER_PATH, "downloads-d085")

@@ -119,7 +119,7 @@ class LockedPathsTest(TestCase):
         self.assertTrue(is_shared)
 
     def test_following_gives_no_access(self):
-        """Following someone (a buddy in Nicotine+) doesn't unlock anything (D-014)."""
+        """Following someone (a buddy in Nicotine+) doesn't unlock anything."""
 
         from pynicotine.buddies import Buddy
         core.buddies.users["friend"] = Buddy(
@@ -139,7 +139,7 @@ class LockedPathsTest(TestCase):
         permission_level, _reason = core.shares.check_user_permission("leech")
         self.assertEqual(permission_level, PermissionLevel.BANNED)
 
-        # «No vull veure els seus missatges» alone doesn't block downloads (D-022)
+        # I don't want to see their messages alone doesn't block downloads
         core.souldigger.db.ban("chatty", hide_messages=True, block_downloads=False)
         permission_level, _reason = core.shares.check_user_permission("chatty")
         self.assertEqual(permission_level, PermissionLevel.PUBLIC)
@@ -155,7 +155,7 @@ class LockedPathsTest(TestCase):
         self.assertEqual(core.shares.get_locked_path_level(self.album_a_path), PermissionLevel.BUDDY)
 
     def test_old_buddy_locks_give_access_to_friends(self):
-        """D-256: an «Only Buddies» lock of the prototype gives access to the «Friends» group."""
+        """An old Only Buddies lock gives access to the Friends group."""
 
         core.souldigger.db.remove_path_rule(self.album_a_path)
         config.sections["server"]["userlist"] = [["laia_m", "", False, False, False]]
@@ -168,7 +168,7 @@ class LockedPathsTest(TestCase):
         self.assertEqual(core.souldigger.db.check_access("anna", song), Access.LOCKED)
 
     def test_buddy_shares_become_rules(self):
-        """D-256: shared folders «for buddies» become normal shared folders with a rule."""
+        """Shared folders for buddies become normal shared folders with a rule."""
 
         other_path = os.path.join(self.temp_path, "Demos")
         os.makedirs(other_path)

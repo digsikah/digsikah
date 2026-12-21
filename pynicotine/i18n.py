@@ -40,8 +40,8 @@ LANGUAGES: tuple[tuple[str, str], ...] = (
     ("zh_CN", "汉语")
 )
 
-# Digsikah (D-294, D-296): only complete languages are offered, never a mix with English.
-# Add a language here when its .po has every text translated (test_i18n checks it).
+# Only complete languages are offered, never a mix with English. Add a language here when its .po has every text
+# translated (test_i18n checks it).
 OFFERED_LANGUAGES: tuple[tuple[str, str], ...] = (
     ("ca", "Català"),
     ("de", "Deutsch"),
@@ -51,7 +51,7 @@ OFFERED_LANGUAGES: tuple[tuple[str, str], ...] = (
     ("fr", "Français"),
     ("it", "Italiano")
 )
-# D-389 (replaces D-352): English is the source language and the fallback
+# English is the source language and the fallback
 DEFAULT_LANGUAGE = "en"
 
 
@@ -65,8 +65,7 @@ def get_offered_language(language: str) -> str:
 
 
 def match_offered_language(system_language: str | None) -> str:
-    """The offered language closest to a system one («es_MX» → Español, «ca_ES» → Català), or English
-    (D-389)."""
+    """The offered language closest to a system one ("es_MX" → Español, "ca_ES" → Català), or English."""
 
     codes = [code for code, _name in OFFERED_LANGUAGES]
     system_language = (system_language or "").replace("-", "_").split(".", maxsplit=1)[0]
@@ -199,7 +198,7 @@ def apply_translations(language=None) -> None:
     bindtextdomain_c(TRANSLATION_DOMAIN, LOCALE_PATH, set_current=True)
 
 
-# Digsikah (Víctor, 17-12: «Apostrofa noms en català»): «d'anna», not «de anna»
+# Catalan elides the preposition before a vowel: d'anna, not de anna
 
 _CATALAN_VOWELS = "aàeèéiíïoòóuúü"
 

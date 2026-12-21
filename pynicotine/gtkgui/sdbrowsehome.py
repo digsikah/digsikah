@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Browse's lists (D-357): the people you browsed lately and your saved lists. One click opens their
-folders. Since D-472 they're two views of Users › People, next to the people you follow."""
+"""Browse's lists: the people you browsed lately and your saved lists. One click opens their folders. They're two
+views of Users › People, next to the people you follow."""
 
 import time
 
@@ -56,8 +56,8 @@ class BrowseHome:
         self.watched = set()
         self.person_menu = None
 
-        # D-472, D-486: Browse is part of Users now. Its list of people browsed lately is a view of «Your people»,
-        # next to the people you follow; saved lists open from its ··· menu
+        # Browse is part of Users. Its list of people browsed lately is a view of Your people, next to the people you
+        # follow; saved lists open from its ··· menu
         self.recent_card, self.recent_list, recent_title_row = self._card(_("Browsed lately"))
         clear_button = Gtk.Button(label=_("Clear"), valign=Gtk.Align.CENTER,
                                   tooltip_text=_("Forget the people you browsed lately"))
@@ -75,7 +75,7 @@ class BrowseHome:
         add_css_class(card, "sd-browse-home-card")
 
         title_row = Gtk.Box(spacing=8)
-        title_row.append(new_label(title, css_classes=("sd-box-title",), hexpand=True))  # D-751
+        title_row.append(new_label(title, css_classes=("sd-box-title",), hexpand=True))
         card.append(title_row)
 
         list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True)
@@ -92,7 +92,7 @@ class BrowseHome:
         row.sd_username = username
         content = Gtk.Box(spacing=8)
 
-        # D-553 (5): the picture of the chat, with the status dot
+        # The picture of the chat, with the status dot
         from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar  # pylint: disable=import-outside-toplevel
 
         status = core.users.statuses.get(username, UserStatus.OFFLINE)
@@ -206,7 +206,7 @@ class BrowseHome:
         self._refresh_recent()
 
     def on_person_right_click(self, gesture, _num_press, pos_x, pos_y, username):
-        """The person's menu, the same everywhere (D-332)."""
+        """The person's menu, the same everywhere."""
 
         from gi.repository import GLib
         from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu

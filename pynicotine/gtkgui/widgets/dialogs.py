@@ -325,10 +325,10 @@ class Dialog(Window):
 
 
 def sd_content_dialog_box(title, body, buttons, start_buttons=()):
-    """Digsikah (D-188, D-297, D-343): the content of a dialog as the Windows 11 ContentDialog. Title of
-    20 px in the dialog, the text, and a footer band with the buttons on the right, each as wide as the widest:
-    the main one first (accent), «Cancel» last. start_buttons (as «Back» in a step-by-step dialog) go apart, at
-    the left of the band. After creating the Dialog, call sd_content_dialog_finish()."""
+    """The content of a dialog like the Windows 11 ContentDialog. Title of 20 px in the dialog, the text, and a
+    footer band with the buttons on the right, each as wide as the widest: the main one first (accent), Cancel
+    last. start_buttons (such as Back in a step-by-step dialog) go apart, at the left of the band. After creating
+    the Dialog, call sd_content_dialog_finish()."""
 
     title_label = Gtk.Label(label=title, xalign=0, wrap=True, margin_start=24, margin_end=24)
     add_css_class(title_label, "sd-dialog-title")
@@ -367,7 +367,7 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=()):
 
 
 def sd_content_dialog_finish(dialog):
-    """No title bar, only a strip to move the dialog, as the other ContentDialogs (D-297)."""
+    """No title bar, only a strip to move the dialog, like the other ContentDialogs."""
 
     dialog.widget.set_titlebar(Gtk.WindowHandle(child=Gtk.Box(height_request=16)))
 
@@ -502,7 +502,7 @@ class MessageDialog(Window):
             elif response_type in {"cancel", "ok"}:
                 if (SOULDIGGER_THEME_ENABLED and response_type == "cancel"
                         and self.sd_primary_response_id not in {None, self.destructive_response_id}):
-                    # «No» goes last (D-297): it mustn't take Enter and the focus from the main answer
+                    # No goes last: it mustn't take Enter and the focus from the main answer
                     button.set_label(button_label)
                     continue
 
@@ -540,15 +540,13 @@ class MessageDialog(Window):
         return widget
 
     def _sd_arrange_content_dialog(self, widget, title_label, action_box, buttons):
-        """Digsikah (D-297): dialogs look like the Windows 11 ContentDialog. Title and text
-        aligned to the left, buttons in a footer band, the main answer first and in the accent
-        color, «cancel» last."""
+        """Dialogs look like the Windows 11 ContentDialog. Title and text aligned to the left, buttons in a footer
+        band, the main answer first and in the accent color, cancel last."""
 
         add_css_class(widget, "sd-content-dialog")
         add_css_class(action_box, "sd-dialog-footer")
 
-        # Buttons on the right, each as wide as the widest, as in the mockup «Diàlegs que faltaven»
-        # (they filled the whole footer, 50/50) (D-343)
+        # Buttons on the right, each as wide as the widest, not filling the whole footer 50/50
         action_area = action_box.get_first_child() if GTK_API_VERSION >= 4 else None
 
         if action_area is not None:

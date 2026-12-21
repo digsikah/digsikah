@@ -142,7 +142,7 @@ class DownloadsTest(TestCase):
 
         self.assertEqual(transfer.username, "newuser")
         self.assertEqual(transfer.virtual_path, "Hello\\Path\\File.mp3")
-        # Digsikah (D-565): a file on its own goes inside a folder named as the one it comes from
+        # A file on its own goes inside a folder named like the one it comes from
         self.assertEqual(transfer.folder_path, os.path.join(config.data_folder_path, "Path"))
 
         config.sections["transfers"]["sd_download_layout"] = "flat"
@@ -333,8 +333,7 @@ class DownloadsTest(TestCase):
         self.assertEqual(transfers[0].folder_path, os.path.join(base, "test2", "Soulseek"))
 
     def test_large_folder_asks_first(self):
-        """Digsikah (D-088): from the configured number of files on, ask before
-        downloading a folder. 0 never asks."""
+        """From the configured number of files on, ask before downloading a folder. 0 never asks."""
 
         username = "large"
         browsed_user = core.userbrowse.users[username] = BrowsedUser(username)
@@ -379,8 +378,8 @@ class DownloadsTest(TestCase):
         core.downloads._finish_transfer(transfer)  # pylint: disable=protected-access
 
     def test_album_arrives_whole(self):
-        """Digsikah (D-081, D-266): the files of a folder download wait aside, and
-        the album moves to its folder when the last file is finished."""
+        """The files of a folder download wait aside, and the album moves to its folder when the last file is
+        finished."""
 
         destination = os.path.join(DATA_FOLDER_PATH, "Whole Album")
         core.downloads.transfers.clear()
@@ -435,8 +434,8 @@ class DownloadsTest(TestCase):
                 + bytes([0x84]) + len(body).to_bytes(3, "big") + body)
 
     def test_album_names_cleaned_up(self):
-        """Digsikah (D-086, D-429): with «Clean up the names», the album folder and its files get their
-        names from the tags; a file without tags loses the junk of its name; Transfers still finds them."""
+        """With Clean up the names, the album folder and its files get their names from the tags; a file without tags
+        loses the junk of its name; Transfers still finds them."""
 
         destination = os.path.join(DATA_FOLDER_PATH, "[FLAC] stereolab__dots (1997) www.musicz.ru")
         config.sections["souldigger"]["rename_enabled"] = True

@@ -192,7 +192,7 @@ class LockedFilesOtherClientsTest(TestCase):
 
         self.assertTrue(core.shares.file_is_shared("laia_m", gem, gem)[0])
 
-        # With «Accepta automàticament la gent dels teus grups» off, it becomes a request (D-227)
+        # With Automatically accept the people in your groups off, it becomes a request
         config.sections["souldigger"]["requests_accept_groups"] = False
         self.assertFalse(core.shares.file_is_shared("laia_m", gem, gem)[0])
 
@@ -240,7 +240,7 @@ class LockedFilesOtherClientsTest(TestCase):
                 self.assertFalse(allowed)
                 self.assertEqual(reason, TransferRejectReason.FILE_NOT_SHARED)
 
-        # One request with two things: the locked album, and the locked file (D-024)
+        # One request with two things: the locked album, and the locked file
         requests = core.accessrequests.get_pending()
         self.assertEqual(len(requests), 1)
         items = core.souldigger.db.get_access_request_items(requests[0]["id"])
@@ -330,7 +330,7 @@ class LockedFilesOtherClientsTest(TestCase):
             request = core.accessrequests.get_pending()[0]
             core.accessrequests.deny(request["id"])
 
-            # Denied: asking again in the next 7 days does nothing (D-031)
+            # Denied: asking again in the next 7 days does nothing
             self.try_download("qt_user", "Music\\Artist\\Locked Album\\02 Gem.flac")
             self.assertEqual(core.accessrequests.get_pending(), [])
 
@@ -373,7 +373,7 @@ class SouldiggerMarkerTest(TestCase):
         self.assertFalse(is_souldigger_message(received))
 
     def test_old_marker_still_recognised(self):
-        """D-701: the test versions called Souldigger send «SLDG»; Digsikah sends «DGSK»."""
+        """The test versions called Souldigger send "SLDG"; Digsikah sends "DGSK"."""
 
         from pynicotine.slskmessages import OLD_SOULDIGGER_MARKER
         from pynicotine.slskmessages import SOULDIGGER_MARKER

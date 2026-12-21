@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Privacy and data: the anonymous report, new versions and «Delete My Data» (D-271 to D-273, D-280)."""
+"""Privacy and data: the anonymous report, new versions and Delete My Data."""
 
 import os
 import shutil
@@ -34,7 +34,7 @@ class AnonymizeTest(TestCase):
         for private in ("marta91", "laia_m", "pere.k", "83.45.12.9", "Stereolab", "Cybele", "Marta", "Música"):
             self.assertNotIn(private, text)
 
-        # In the language of the program (Catalan by default, D-296)
+        # In the language of the program (Catalan by default)
         self.assertIn(_("[you]"), text)
         self.assertEqual(text.count(_("[user-%s]") % 1), 2)
         self.assertIn(_("[user-%s]") % 2, text)
@@ -43,7 +43,7 @@ class AnonymizeTest(TestCase):
         self.assertIn(_("[file]") + ".mp3", text)
 
     def test_soulseek_paths_and_rooms_go_away(self):
-        """D-577: the paths as Soulseek writes them (@@…) and the names of rooms, found by the legal audit."""
+        """The paths as Soulseek writes them (@@...) and the names of rooms."""
 
         text = anonymize(
             "Download finished: user laia_m, file @@abcde\\Stereolab\\Dots\\05 Cybele.flac\n"
@@ -128,8 +128,8 @@ class DataTest(TestCase):
         self.assertNotIn(data, deleted)
 
     def test_chosen_backup_folder_keeps_other_files(self):
-        """Security review 19-12 (D-834): Settings suggests your OneDrive as the backup folder. «Delete My Data»
-        removes the backups in it, never the folder with everything else."""
+        """Settings suggests your OneDrive as the backup folder. Delete My Data removes the backups in it, never the
+        folder with everything else."""
 
         onedrive = os.path.join(self.temp_path, "OneDrive")
         photo = os.path.join(onedrive, "Photos", "wedding.jpg")

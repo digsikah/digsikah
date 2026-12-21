@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah's own database (D-152). The access cases are the ones checked
-by hand in fitxa-dades.md."""
+"""Digsikah's own database and who can reach each part of it."""
 
 import os
 import shutil
@@ -257,7 +256,7 @@ class AccessTest(DatabaseTestCase):
             self.db.set_path_mode(self.stereolab, PathMode.PUBLIC, public_note="x" * 81)
 
     def test_public_note_keeps_inheriting(self):
-        """A note doesn't need a lock rule, and changing the lock keeps the note (D-032)."""
+        """A note doesn't need a lock rule, and changing the lock keeps the note."""
 
         inside = os.path.join(self.stereolab, "Sessions")
         self.db.set_public_note(inside, "Demana-m'ho amb un intercanvi")
@@ -425,7 +424,7 @@ class BackupTest(DatabaseTestCase):
 
 
 class RefusedUploadsTest(DatabaseTestCase):
-    """D-773: the bell's notice of uploads denied lists the songs of that day."""
+    """The bell's notice of uploads denied lists the songs of that day."""
 
     def test_only_denied_no_share_in_the_window_in_order(self):
 
@@ -448,7 +447,7 @@ class RefusedUploadsTest(DatabaseTestCase):
 
 
 class CountriesTest(DatabaseTestCase):
-    """D-837: the country of each person is kept, so the Statistics know it after a restart."""
+    """The country of each person is kept, so the Statistics know it after a restart."""
 
     def test_keeps_last_country(self):
 

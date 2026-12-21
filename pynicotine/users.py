@@ -344,7 +344,7 @@ class Users:
             events.emit("user-country", username, country_code)
 
         else:
-            # Digsikah (D-837): someone we don't watch, e.g. from the history; the country is kept, not the address
+            # Someone we don't watch, e.g. from the history; the country is kept, not the address
             events.emit("souldigger-country-seen", username, country_code)
 
         if not notify:

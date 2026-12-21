@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The database opens with the program, closes with it, and makes the weekly backup (D-155)."""
+"""The database opens with the program, closes with it, and makes the weekly backup."""
 
 import os
 import shutil
@@ -47,7 +47,7 @@ class SouldiggerComponentTest(TestCase):
         self.assertTrue(core.souldigger.is_backup_due(now=time.time() + 7 * DAY))
 
     def test_people_i_follow_search(self):
-        """«People I Follow» (D-064) searches Digsikah's follows."""
+        """People I Follow searches Digsikah's follows."""
 
         from pynicotine.search import Search  # pylint: disable=import-outside-toplevel
 
@@ -60,8 +60,7 @@ class SouldiggerComponentTest(TestCase):
         self.assertTrue(os.path.isfile(file_path))
 
     def test_public_interest_and_marker(self):
-        """D-172, D-173: the public interest is off by default; who uses Digsikah is
-        remembered."""
+        """The public interest is off by default; who uses Digsikah is remembered."""
 
         from types import SimpleNamespace
         from pynicotine.slskmessages import AddThingILike
@@ -79,7 +78,7 @@ class SouldiggerComponentTest(TestCase):
         events.emit("server-login", login)
         self.assertIsInstance(sent[0], AddThingILike)
         self.assertEqual(sent[0].item, "digsikah")
-        # D-701: the interest of the test versions called Souldigger goes away
+        # The interest of the test versions called Souldigger goes away
         self.assertIsInstance(sent[1], RemoveThingILike)
         self.assertEqual(sent[1].item, "souldigger")
 

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Your tastes from what you share (D-608): the artist from the names of the folders, and the «Likes» that
-follow your shares by themselves."""
+"""Your tastes from what you share: the artist from the names of the folders, and the Likes that follow your shares
+by themselves."""
 
 import random
 from unittest import TestCase
@@ -21,7 +21,7 @@ class FolderArtistTest(TestCase):
         return guess_folder_artists(folders, ROOTS)
 
     def test_artist_then_year_album(self):
-        """The structure of a real library (PC of 14-12): Genre\\Artist\\[year] Album."""
+        """The structure of a real library: Genre\\Artist\\[year] Album."""
 
         found = self.guess("C:\\Music\\BASS\\1. DRUM'N'BASS\\Chase & Status\\[2011] No More Idols",
                            "C:\\Music\\ELECTROSWING\\Caravan Palace\\[2012] Panic",
@@ -120,7 +120,7 @@ class AutoLikesTest(TestCase):
 
 
 class SearchedArtistsTest(TestCase):
-    """D-844: Discover searches different artists each time, rarer ones first, from your whole collection."""
+    """Discover searches different artists each time, rarer ones first, from your whole collection."""
 
     OWN = ["Artist %s" % number for number in range(40)]
 
