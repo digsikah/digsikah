@@ -80,7 +80,7 @@ class SearchResultFile:
 
 
 class SdAlbumGroup:
-    """D-593: the row that puts the same album from several users together. Its children are their folders."""
+    """The row that groups the same album from several users. Its children are their folders."""
 
     __slots__ = ("key", "title", "num_tracks", "sources", "best_source", "best_quality", "path", "attributes",
                  "is_downloading")
@@ -98,9 +98,8 @@ class SdAlbumGroup:
 
 
 def _shows_locked_results():
-    """Digsikah always shows locked results, with «Request access» (W-Cerca, D-484). There's no option for it in
-    Digsikah's settings, so a value left in the config (False is Nicotine+'s default) mustn't hide them (PC test
-    of 6f7a125: Víctor never saw a locked result)."""
+    """Digsikah always shows locked results, with "Request access". Its settings have no option for it, so a value
+    left in the config (False is Nicotine+'s default) mustn't hide them."""
     return SOULDIGGER_THEME_ENABLED or config.sections["searches"]["private_search_results"]
 
 
@@ -115,7 +114,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             switch_page_callback=self.on_switch_search_page
         )
 
-        self.sd_search_home = None  # before the first search (D-361)
+        self.sd_search_home = None  # before the first search
         sdlayout.connect_compact(self.on_compact_changed)
         self.page = window.search_page
         self.page.id = "search"
@@ -124,7 +123,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.toolbar_end_content = window.search_end
         self.toolbar_default_widget = window.search_entry
 
-        # Search scope, as in the mockup (D-064)
+        # Search scope
         self.modes = {
             SearchMode.GLOBAL: _("_Everyone"),
             SearchMode.BUDDIES: _("_People I follow"),
@@ -136,7 +135,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         mode_menu.add_items(
             ("O" + self.modes[SearchMode.GLOBAL], "win.search-mode", SearchMode.GLOBAL),
             ("O" + self.modes[SearchMode.BUDDIES], "win.search-mode", SearchMode.BUDDIES),
-            # D-845: «In a room» is no longer here: «Search in this room» is in the menu of each room
+            # Searching in one room is in the menu of each room
             ("O" + self.modes[SearchMode.USER], "win.search-mode", SearchMode.USER)
         )
         mode_menu.update_model()
@@ -166,11 +165,11 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.file_properties = None
 
         if get_list_view_class() is ColumnTreeView:
-            # Digsikah: searches as chips, as in the mockup
+            # Searches as chips
             add_css_class(self.widget, "sd-search-tabs")
 
-            # W-Cerca: «Filters 2» between the field and «Search». Each search has its own filters,
-            # so this button speaks for the search that is open
+            # "Filters 2" between the field and "Search". Each search has its own filters, so this button speaks for the
+            # open search
             filters_content = Gtk.Box(spacing=8)
             filters_content.append(Gtk.Image(icon_name="sd-filter-symbolic"))
             self.sd_filters_label = Gtk.Label(label=_("Filters"))
@@ -185,7 +184,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_filters_tab = None
             self.window.search_title.append(self.sd_filters_button)
 
-            # D-849: the same flyout as Wishes and the bell (D-801): 4 px under the button, no arrow
+            # The same flyout as Wishes and the bell: 4 px under the button, no arrow
             self.sd_filters_popover = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.BOTTOM,
                                                   halign=Gtk.Align.START)
             self.sd_filters_popover.set_offset(0, 4)
@@ -193,24 +192,24 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_filters_popover.set_parent(self.sd_filters_button)
             self.sd_filters_popover.connect("closed", lambda *_args: self.sd_filters_button.set_active(False))
 
-            # Víctor, 12-12: the scope, the field, «Filters» and «Search» the same height and 8 px apart
+            # The scope, the field, "Filters" and "Search" share one height, 8 px apart
             self.window.search_title.set_spacing(8)
             self._sd_arrange_search_field()
 
-        # D-802: the wishes' data and Import / Export, without the old page (hidden since D-680). Set only with
-        # Digsikah's own layout, so it also tells that layout is on
+        # The wishes' data and Import / Export, without a page of their own. Set only with Digsikah's own layout, so it
+        # also tells that layout is on
         self.wishes_data = None
 
         if get_list_view_class() is ColumnTreeView:
             from pynicotine.gtkgui.wishes import WishesData
             self.wishes_data = WishesData(self)
 
-            # Digsikah: «Discover» is in Users now, next to the users you follow (D-491)
+            # Discover is in Social, next to the users you follow
 
             # The old «Wishlist» button: the «★ Wishes» flyout replaces it
             self.window.search_end.get_first_child().set_visible(False)
 
-            # D-373: the empty box left 6 px more air at the right of «Search» than at the left of the tabs
+            # Without this, the empty box left 6 px more space at the right of "Search" than at the left of the tabs
             self.window.search_end.set_visible(False)
             self._sd_set_up_tab_row()
 
@@ -266,7 +265,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         core.search.remove_all_searches()
 
     def show_wishes(self):
-        """D-674: your wishes are in the flyout of «★ Wishes», at the end of the row of searches."""
+        """Your wishes are in the "Wishes" flyout, at the end of the row of searches."""
 
         if self.wishes_data is None:
             return False
@@ -285,7 +284,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         return False
 
     def open_wish(self, query):
-        """D-674: a wish is a search that keeps looking, so it opens as a tab of results, with its own bar."""
+        """A wish is a search that keeps looking, so it opens as a tab of results, with its own bar."""
 
         for tab in self.pages.values():
             if (tab.text == query and tab.mode == SearchMode.GLOBAL and tab.container is not None
@@ -298,7 +297,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         core.search.do_search(query, SearchMode.GLOBAL)
 
     def show_discover(self):
-        """Discover is in Users › Your users (D-491)."""
+        """Discover is in Social."""
 
         users_view = getattr(self.window, "sd_users", None)
 
@@ -309,8 +308,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         return True
 
     def _sd_set_up_tab_row(self):
-        """The tabs go above the search field, as in the mockup (D-295): the search field moves into the
-        current search tab. «+» opens a new, empty search."""
+        """The tabs go above the search field, which moves into the current search tab. "+" opens a new, empty
+        search."""
 
         self.sd_toolbar_home = self.window.search_toolbar.get_parent()
         self.sd_new_search_page = None
@@ -345,7 +344,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.sd_add_overlay = overlay
         overlay.add_tick_callback(self._sd_place_add_button)
 
-        # D-674: your wishes, discreet, at the end of the row (on the start page that row is otherwise empty)
+        # Your wishes, discreet, at the end of the row (on the start page that row is otherwise empty)
         from pynicotine.gtkgui.sdsearchhome import WishesFlyout  # pylint: disable=import-outside-toplevel
         self.sd_wishes_flyout = WishesFlyout(self)
         # Its own place at the end of the row: the box of the ˅ with all the tabs hides when there are few
@@ -428,8 +427,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             page = Gtk.Box(visible=True)
             content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, hexpand=True, visible=True)
             page.append(content)
-            # Before searching (D-361): your last searches, your wishes and the search tips, in blocks under
-            # the search bar, inside the same card as a search with results (Víctor, 12-12: «it's bare»)
+            # Before searching: your last searches, your wishes and the search tips, in blocks under the search bar,
+            # inside the same card as a search with results
             add_css_class(content, "sd-empty-card")
             from pynicotine.gtkgui.sdsearchhome import SearchHome
             self.sd_search_home = SearchHome(self)
@@ -442,8 +441,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.set_current_page(self.sd_new_search_page)
 
         if self.wishes_data is not None and self.sd_search_home is not None:
-            # In an empty notebook the new page is switched to while it's appended, before it's known as the start
-            # page: without this, the lonely «New Search ×» tab showed after closing the last search (D-736)
+            # In an empty notebook the new page is switched to while it's appended, before it's known as the start page:
+            # without this, a lonely "New Search ×" tab would show after closing the last search
             self._sd_update_hero(self.sd_new_search_page)
 
         if self.switch_page_handler is None and self.wishes_data is not None:
@@ -465,8 +464,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         if page is self.sd_new_search_page:
             self.sd_new_search_page = None
 
-        # Víctor (17-12): closing the tab of the last search goes back to the start of Search, as closing the last
-        # tab of a browser (it used to land on the old page of Wishes, hidden in the notebook until D-802)
+        # Closing the tab of the last search goes back to the start of Search, as closing the last tab of a browser
         GLib.idle_add(self._sd_after_last_tab_closed)
 
     def _sd_after_last_tab_closed(self):
@@ -477,8 +475,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         return False
 
     def _sd_arrange_search_field(self):
-        """W-Cerca (D-300): globe on the scope button, ⓘ with the search tips inside the field,
-        and no ▾ history button next to it (the history still opens with the Down key)."""
+        """A globe on the scope button, an info icon with the search tips inside the field, and no history button
+        next to it (the history still opens with the Down key)."""
 
         window = self.window
         scope_box = window.search_mode_label.get_parent()
@@ -490,11 +488,11 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         entry = window.search_entry
         entry.set_tooltip_text(None)
-        # D-751: «Search…», as every field; the one in mainwindow.ui showed up in English
+        # "Search…", as every field; the one in mainwindow.ui isn't translated
         entry.set_placeholder_text(_("Search for an artist, an album or a song"))
-        # D-466: no «Search» button right under the «Search» tab: an arrow inside the field, at the right, as the
-        # query button of Windows' AutoSuggestBox. It does the same as Enter. The search tips stay under the
-        # field on the start page and in Help (F1)
+        # No "Search" button right under the Search tab: an arrow inside the field, on the right, as the query button of
+        # Windows' AutoSuggestBox. It does the same as Enter. The search tips stay under the field on the start page and
+        # in Help (F1)
         entry.props.secondary_icon_name = "sd-arrow-right-symbolic"
         entry.props.secondary_icon_tooltip_text = with_shortcut(_("Search"), _("Enter"))
         entry.props.secondary_icon_activatable = True
@@ -503,10 +501,9 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         search_bar = window.search_toolbar.get_first_child()
         search_bar.set_margin_start(12)
         search_bar.set_margin_end(12)
-        search_bar.set_margin_top(11)  # 12 px from the card's top edge, counting its 1 px border (D-342)
+        search_bar.set_margin_top(11)  # 12 px from the card's top edge, counting its 1 px border
 
-        # D-462: the field grows with the window up to a readable width, and «Search» stays right after it
-        # (it used to stretch from edge to edge on a big screen)
+        # The field grows with the window up to a readable width, and "Search" stays right after it
         widget = entry
 
         while widget.get_parent() is not window.search_title:
@@ -518,9 +515,9 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.sd_field_width = cap_field_width(widget, FIELD_MAX_WIDTH)
         self.sd_hero = False
 
-        # D-548: Ctrl+F always finds the search field (inside a search with results, it filters the results)
+        # Ctrl+F always finds the search field (inside a search with results, it filters the results)
         Accelerator("<Primary>f", window.search_page, self._sd_on_focus_field)
-        # Coherència 17-12 (7): the shortcut in the field's tooltip, as every field Ctrl+F reaches
+        # The shortcut goes in the field's tooltip, as for every field Ctrl+F reaches
         entry.set_tooltip_text(with_shortcut(entry.get_placeholder_text(), "Ctrl+F"))
 
         history_button = next(iter(self.search_combobox.dropdown), None)
@@ -534,17 +531,13 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         toolbar = self.window.search_toolbar
 
-        # D-394: the bar always stays at the top of the section, above the row of searches, like the first
-        # row of every section and like «Wishes» and «Discover» (it used to go inside the card of a new
-        # search, and the three views of Search had it in different places; PC review V2)
+        # The bar always stays at the top of the section, above the row of searches, like the first row of every section
         if toolbar.get_parent() is None:
             # The window is closing
             return
 
-        # D-500: the first row of the section and the row of searches are one row, so the results box starts
-        # at the same height as in every section: the bar is the notebook's own start, before the searches.
-        # On «Wishes» and «Discover» the row of searches (and with it this bar) hides, and they show their own
-        # first row in the same place
+        # The first row of the section and the row of searches are one row, so the results box starts at the same height
+        # as in every section: the bar is the start of the notebook, before the searches
         if toolbar.get_parent() is not self.widget and self.widget.get_action_widget(Gtk.PackType.START) is None:
             toolbar.get_parent().remove(toolbar)
             self.widget.set_action_widget(toolbar, Gtk.PackType.START)
@@ -569,7 +562,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         for tab in self.pages.values():
             if tab.container is page:
-                # The search field shows the search of the tab, as in the mockup
+                # The search field shows the search of the tab
                 self.window.search_entry.set_text(tab.text)
                 break
 
@@ -578,10 +571,9 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                    for tab in self.pages.values())
 
     def _sd_update_hero(self, page):
-        """D-736 (replaces the hero search of D-548): the field always stays in the first row of the section,
-        before and after searching, so nothing jumps and the row is never empty on the left, as in every other
-        section. While there are no searches, the lonely «New search ×» tab doesn't show (D-553) and the field
-        gets the focus."""
+        """The field always stays in the first row of the section, before and after searching, so nothing jumps and
+        the row is never empty on the left, as in every other section. While there are no searches, the lonely
+        "New search ×" tab is hidden and the field gets the focus."""
 
         home = self.sd_search_home
         start = (home is not None and page is not None and page is self.sd_new_search_page
@@ -635,7 +627,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             button.set_active(tab.filters_button.get_active())
 
     def _sd_on_filters_proxy_toggled(self, button):
-        """D-849: «Filters N» opens the filters of the open search in a flyout, as «Wishes» opens its own."""
+        """Opens the filters of the open search in a flyout under "Filters N", as "Wishes" opens its own."""
 
         tab = self.sd_filters_tab
         panel = getattr(tab, "sd_filters_panel", None)
@@ -652,7 +644,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         tab.filter_include_combobox.grab_focus()
 
     def update_search_tab_count(self, page):
-        """«stereolab dots and loops  214», as in the mockup."""
+        """The tab's label: the search text and its number of results."""
 
         tab_label = self.tab_labels.get(page.container)
 
@@ -662,7 +654,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         text = page.text if page.mode_label is None else f"({page.mode_label}) {page.text}"
 
         if page.num_results_visible:
-            # Recorregut 16-12 (12): the same figure as «2,500+ results» on the right, with its «+»
+            # The same figure as "2,500+ results" on the right, with its "+"
             text = f"{text}  {page.get_count_text()}"
 
         if tab_label.get_text() != text:
@@ -689,7 +681,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         search_mode = state.get_string()
 
         if search_mode == SearchMode.ROOMS:
-            # D-845: set from the menu of a room: the scope says which one
+            # Set from the menu of a room: the scope says which one
             room_name = self.room_search_combobox.get_text()
             self.window.search_mode_label.set_label(_("Room: %s") % room_name if room_name else self.modes[search_mode])
         else:
@@ -698,26 +690,26 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         scope_icon = getattr(self, "sd_scope_icon", None)
 
         if scope_icon is not None:
-            # The small icon says where you search (Víctor, 12-12)
+            # The small icon says where you search
             scope_icon.set_from_icon_name({
                 SearchMode.BUDDIES: "sd-users-symbolic",
                 SearchMode.ROOMS: "sd-chat-symbolic",
                 SearchMode.USER: "sd-person-symbolic"
             }.get(search_mode, "sd-globe-symbolic"))
 
-            # Always in the accent colour, «Everyone» too (Víctor, 12-12)
+            # Always in the accent colour, "Everyone" too
             add_css_class(scope_icon, "sd-scope-narrow")
 
         self.user_search_combobox.set_visible(search_mode == SearchMode.USER)
-        # D-845: the room is never picked here (no second drop-down): it comes from the menu of the room
+        # The room is never picked here: it comes from the menu of the room
         self.room_search_combobox.set_visible(False)
 
         # Hide popover after click
         self.window.search_mode_button.get_popover().set_visible(False)
 
     def search_in_room(self, room_name):
-        """D-845: «Search in this room», from the menu of a room you're in: Search opens with the scope set to
-        that room and the field ready to type."""
+        """From the "Search in this room" item of a room you're in: Search opens with the scope set to that room and
+        the field ready to type."""
 
         self.room_search_combobox.set_text(room_name)
         self.window.lookup_action("search-mode").change_state(GLib.Variant.new_string(SearchMode.ROOMS))
@@ -765,7 +757,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         while self.search_combobox.get_num_items() > core.search.SEARCH_HISTORY_LIMIT:
             self.search_combobox.remove_pos(-1)
 
-    # In a narrow window, the less useful columns of the results step aside (D-421)
+    # In a narrow window, the less useful columns of the results step aside
     COMPACT_HIDDEN_COLUMNS = ("size",)
 
     def on_compact_changed(self, is_compact, pages=None):
@@ -858,7 +850,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         page = self.pages.get(token)
 
         if is_offline:
-            # The empty page promises «This one goes out when you connect» (D-553): keep that promise (D-588)
+            # The empty page promises the search goes out when you connect: keep that promise
             self.sd_offline_tokens.add(token)
 
         if page is not None:
@@ -914,8 +906,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                 return
 
             if self.wishes_data is not None:
-                # Digsikah: the results of a wish searched on its own turn don't open a tab: core.wishes keeps
-                # them, and the flyout and the bell say when one is found (D-068, D-680)
+                # The results of a wish searched on its own don't open a tab: core.wishes keeps them, and the flyout and
+                # the bell say when one is found
                 return
 
             search_term = search_item.term
@@ -954,15 +946,15 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                 page.update_wish_button()
 
 
-# Locked results (D-412, D-484): everything in the row a bit dimmed. Light-mode review (D-570): 55 % was 5.4:1 in
-# dark but 3.8 in light (dark text fades faster on a light card); 64 % in light gives 5.1, the same step back
+# Locked results: everything in the row a bit dimmed, 55 % in dark and 64 % in light, which keeps above 5:1 contrast in
+# both (dark text fades faster on a light card)
 def get_locked_alpha():
-    # D-652 (Víctor, 14-12): the lock and «Request access» already say it; the text keeps its normal colour
+    # The lock and "Request access" already say it; the text keeps its normal colour
     return "100%"
 
 
 def get_locked_file_tooltip(tree_view, row):
-    """Why a file has a lock (D-412). Other files: GTK's usual tooltip when the name doesn't fit."""
+    """Why a file has a lock. Other files: GTK's usual tooltip when the name doesn't fit."""
 
     if tree_view.get_row_value(row, "filename") and not tree_view.get_row_value(row, "public_data"):
         return _("Locked: this person only lets in the people they choose. Ask for access and they "
@@ -1007,7 +999,7 @@ class Search:  # pylint: disable=too-many-public-methods
         "sd_music_only": (False, False),
     }
     SOULDIGGER_FILTERS = ("sd_lossless", "sd_hires", "sd_lossless_format", "sd_hide_owned", "sd_music_only")
-    # D-850: the formats in the menu of «Lossless ˅»: id, extensions (an .m4a is ALAC by its bitrate, is_lossless)
+    # The formats in the menu of "Lossless": id and extensions (an .m4a is ALAC by its bitrate, see is_lossless)
     LOSSLESS_FORMATS = (("flac", "FLAC", {"flac"}), ("wav", "WAV", {"wav"}), ("aiff", "AIFF", {"aif", "aiff", "aifc"}),
                         ("alac", "ALAC", {"alac", "m4a"}), ("ape", "APE", {"ape"}), ("wv", "WavPack", {"wv"}),
                         ("dsd", "DSD", {"dsf", "dff"}))
@@ -1069,7 +1061,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.row_id = 0
         self.sd_moved_row_id = -1
         self.sd_albums_to_open = set()
-        # «Collapse all» pressed (15-12, PC test): results that keep arriving stay folded until «Expand all»
+        # "Collapse all" pressed: results that keep arriving stay folded until "Expand all"
         self.sd_folded = False
         self.filters = {}
         self.filters_undo = self.FILTERS_EMPTY
@@ -1079,7 +1071,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.num_results_found = 0
         self.num_results_visible = 0
 
-        # D-632: a minute after a search to Everyone, one that found (almost) nothing becomes an idea for a wish
+        # A minute after a search to Everyone, one that found (almost) nothing becomes an idea for a wish
         self.sd_idea_timer_id = None
 
         if mode == SearchMode.GLOBAL:
@@ -1122,7 +1114,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         list_view_class = get_list_view_class()
 
-        # Digsikah: one row per user and folder, as in the mockup
+        # One row per user and folder
         self.sd_albums = list_view_class is ColumnTreeView
 
         self.tree_view = list_view_class(
@@ -1241,15 +1233,15 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_chips_box = None
         self.sd_quick_chips = []
         self.sd_updating_chips = False
-        # D-766: «Only music» starts on (Settings › Search, or a click on the chip, turns it off)
+        # "Only music" starts on (Settings › Search, or a click on the chip, turns it off)
         self.sd_extra_filters = {"sd_lossless": False, "sd_hires": False, "sd_lossless_format": "",
                                  "sd_hide_owned": False,
                                  "sd_music_only": bool(config.sections["searches"]["sd_music_only"])}
         self.sd_held_rows = []
-        # D-593: the same album from several users in one row
+        # The same album from several users in one row
         self.sd_folder_keys = {}      # user + folder: album key
         self.sd_folder_qualities = {}  # user + folder: (rank, file name, attributes) of its best audio file
-        # D-768: user + folder: [(file name, attributes, other formats)] when it mixes formats, most files first
+        # user + folder: [(file name, attributes, other formats)] when it mixes formats, most files first
         self.sd_folder_formats = {}
         self.sd_key_sources = {}      # album key: {user + folder} that are (or go) in the list
         self.sd_album_rows = {}       # album key: its row
@@ -1266,7 +1258,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self.tree_view.group_row_class = "sd-group-row"
             self.tree_view.default_sort_callback = self.compare_result_groups
 
-            # Drag what you've selected to Transfers to download it (D-089, D-431)
+            # Drag what you've selected to Transfers to download it
             from pynicotine.gtkgui.sddragresults import add_drag_source  # pylint: disable=import-outside-toplevel
             add_drag_source(self)
 
@@ -1275,7 +1267,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self.expand_button.set_visible(False)
             self.sd_summary_label = Gtk.Label(xalign=1)
             add_css_class(self.sd_summary_label, "sd-toolbar-summary")
-            # D-596: while results are still arriving, the progress ring beside the count, as Navega's bar
+            # While results are still arriving, a progress ring beside the count, as in Browse's bar
             self.sd_summary_spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False,
                                                   tooltip_text=_("Results are still arriving"))
             add_css_class(self.sd_summary_spinner, "sd-inline-spinner")
@@ -1285,19 +1277,19 @@ class Search:  # pylint: disable=too-many-public-methods
             self.add_wish_button.get_parent().insert_child_after(
                 summary_box, self.results_button.get_parent())
 
-            # «Filters» lives next to the search field (W-Cerca)
+            # "Filters" lives next to the search field
             self.filters_button.set_visible(False)
 
-            # A thin line between «214 results · 38 users» and «Save as Wish», as in W-Cerca
+            # A thin line between "214 results · 38 users" and the next button
             summary_separator = self.sd_summary_separator = Gtk.Separator(
                 orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
             add_css_class(summary_separator, "sd-summary-sep")
-            # D-848: nothing after it now that «Save as wish» is in the flyout of «Wishes»
+            # Nothing after it: saving a search as a wish is in the Wishes flyout
             summary_separator.set_visible(False)
             self.add_wish_button.get_parent().insert_child_after(summary_separator, summary_box)
 
-            # D-687 (Víctor, 15-12): the same button as in Transfers to fold or open all the albums at once, right
-            # after the count. Its tooltip says what it will do and shows above it (D-681)
+            # The same button as in Transfers to fold or open all the albums at once, right after the count. Its tooltip
+            # says what it will do and shows above it
             self.sd_fold_button = Gtk.Button(icon_name="sd-collapse-all-symbolic", valign=Gtk.Align.CENTER)
             add_css_class(self.sd_fold_button, "flat")
             add_css_class(self.sd_fold_button, "sd-toolbar-button")
@@ -1328,7 +1320,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self.window.application, parent=self.tree_view.widget, callback=self.on_popup_menu
         )
         if SOULDIGGER_THEME_ENABLED:
-            # The menu of the W-Cerca mockup (D-297)
+            # The results' context menu
             self.popup_menu.add_items(
                 ("#" + "download_files", self.on_download_files),
                 ("#" + "download_folders", self.on_download_folders),
@@ -1337,10 +1329,10 @@ class Search:  # pylint: disable=too-many-public-methods
                 ("#" + _("Show in their folders"), self.on_browse_folder),  # The same words as in Transfers
                 ("#" + _("Copy Link"), self.on_copy_file_url),
                 ("", None),
-                # D-688: a wish is a record you want; from a locked file, «tell me when someone has it unlocked»
+                # A wish is a record you want; from a locked file, "tell me when someone has it unlocked"
                 ("=" + _("Tell me when it's unlocked"), self.on_wish_unlocked),
                 ("#" + _("Wish for this album…"), self.on_wish_album),
-                # The person's menu, the same everywhere (D-332), in «name ›» (see populate_popup_menu_users)
+                # The person's menu, the same everywhere, in "name ›" (see populate_popup_menu_users)
                 ("@", self.popup_menu_users)
             )
             self.popup_menu.update_model()
@@ -1440,20 +1432,20 @@ class Search:  # pylint: disable=too-many-public-methods
         self.clear_model(stored_results=True)
 
     def _create_filter_chips(self):
-        """One-click filters of the mockup (D-060). Most fill in the result filters
-        of Nicotine+; «FLAC 24 bits» and «Hide What I Have» are Digsikah's own."""
+        """One-click filters. Most fill in Nicotine+'s result filters; "FLAC 24 bits" and "Hide What I Have" are
+        Digsikah's own."""
 
         self.sd_chips_box = chips_box = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
         add_css_class(chips_box, "sd-filter-chips")
 
         for chip_id, label in (
-            # D-766 (Víctor, card 16-12): first, and on by default: covers, scans and videos only show
-            # if you turn it off. Downloading a whole folder still brings its covers
+            # First, and on by default: covers, scans and videos only show if you turn it off. Downloading a whole
+            # folder still brings its covers
             ("music_only", _("Only music")),
-            # D-813 (Víctor, 17-12): every lossless format, not only FLAC (WAV, AIFF, ALAC…)
+            # Every lossless format, not only FLAC (WAV, AIFF, ALAC…)
             ("flac", _("Lossless")),
             ("mp3_320", _("MP3 320")),
-            # D-839 (Víctor, 19-12): «Free slot» didn't say what it does; it shows who can start sending to you now
+            # "No queue": who can start sending to you now
             ("free_slot", _("No queue")),
             ("hide_owned", _("Hide what I have"))
         ):
@@ -1469,11 +1461,11 @@ class Search:  # pylint: disable=too-many-public-methods
             self.sd_chips[chip_id] = chip
 
         chips_row = self.add_wish_button.get_parent()
-        # D-572: in a narrow window the last chips are cut instead of making the window wider (D-401)
+        # In a narrow window the last chips are cut instead of making the window wider
         from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
         chips_row.prepend(shrinkable(chips_box))
 
-        # D-572: the result filters go one under the other when there's no room for two in a row
+        # The result filters go one under the other when there's no room for two in a row
         flow_box = self.filters_container.get_child().get_first_child()
 
         if isinstance(flow_box, Gtk.FlowBox):
@@ -1481,7 +1473,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         # Same 12 px from the edge as the list below (PC test M5)
         chips_row.set_margin_start(12)
-        chips_row.set_margin_end(0)  # D-375: «Save as Wish» ends where the list ends
+        chips_row.set_margin_end(0)  # it ends where the list ends
         self.update_quick_filter_chips()
 
         # In the filters panel: keep these filters as a chip
@@ -1494,10 +1486,10 @@ class Search:  # pylint: disable=too-many-public-methods
         self._sd_build_filters_panel()
 
     def _sd_build_filters_panel(self):
-        """D-849 (Víctor: «botons i selectors tots malament, falta estructura»): the filters of a search in a flyout
-        of 360 px under «Filters N», as the flyouts of Wishes and of the bell (D-801), in groups with a title
-        and a label before each field, instead of Nicotine+'s row of 7 fields without names. The fields are the
-        same (D-842 combo boxes), moved here; the two icon buttons (slot, lock) are check boxes with words."""
+        """The filters of a search in a 360 px flyout under "Filters N", as the flyouts of Wishes and of the bell, in
+        groups with a title and a label before each field, instead of Nicotine+'s row of seven unnamed fields. The
+        fields are the same combo boxes, moved here; the two icon buttons (free slot, lock) are check boxes with
+        words."""
 
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, width_request=360)
         add_css_class(panel, "sd-filters-flyout-box")
@@ -1542,8 +1534,8 @@ class Search:  # pylint: disable=too-many-public-methods
                          None)
 
             if entry is not None:
-                # The label says what it is; the empty field shows an example (the tooltips keep the long help).
-                # No icon in front: the label says it, and they were of different families (Víctor, 19-12)
+                # The label says what it is; the empty field shows an example (the tooltips keep the long help). No icon
+                # in front: the label says it
                 entry.set_placeholder_text(example)
                 entry.set_icon_from_icon_name(Gtk.EntryIconPosition.PRIMARY, None)
 
@@ -1567,8 +1559,8 @@ class Search:  # pylint: disable=too-many-public-methods
         add_field(_("Duration"), self.filter_length_container, _("e.g. >6:00"))
         add_field(_("Bitrate"), self.filter_bitrate_container, _("e.g. 320"))
         add_group(_("Who shares it"))
-        # D-851: the country picker shared with Discover (flag and name, several at once), not a field for codes;
-        # it writes the codes into Nicotine+'s country filter, which stays hidden
+        # The country picker shared with Discover (flag and name, several at once), not a field for codes; it writes the
+        # codes into Nicotine+'s country filter, which stays hidden
         from pynicotine.gtkgui.widgets.sdcountrypicker import CountryPicker  # pylint: disable=import-outside-toplevel
         self.sd_country_picker = CountryPicker(self.on_country_picked, get_counts=self._get_result_countries)
         country_label = Gtk.Label(label=_("Country"), xalign=0, width_chars=12, max_width_chars=16, wrap=True)
@@ -1596,7 +1588,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.on_refilter()
 
     def _get_result_countries(self):
-        """D-851: how many users of these results are from each country, for the top of the picker."""
+        """How many users of these results are from each country, for the top of the picker."""
 
         users = {}
 
@@ -1619,9 +1611,8 @@ class Search:  # pylint: disable=too-many-public-methods
             child = child.get_next_sibling()
 
     def _create_lossless_split(self, chip):
-        """D-850 (Víctor, card 21-12): «Lossless ˅» as the SplitButton of Windows (D-823, the same piece as «Give
-        access ˅»): a click on the chip keeps every lossless format; the ˅ picks one format (FLAC, WAV…) and the
-        resolution (24 bits or more). It replaces the separate chip «24-bit»."""
+        """The "Lossless" chip as a Windows SplitButton (the same piece as "Give access"): a click on the chip keeps
+        every lossless format; the arrow picks one format (FLAC, WAV…) and the resolution (24 bits or more)."""
 
         actions = Gio.SimpleActionGroup()
         self.sd_lossless_format_action = Gio.SimpleAction.new_stateful(
@@ -1656,7 +1647,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         menu_button = Gtk.MenuButton(menu_model=menu, icon_name="sd-chevron-down-symbolic",
                                      tooltip_text=_("Choose the format and the resolution"))
-        add_css_class(menu_button, "sd-chevron-menu")  # D-825: the ˅ nudges down while pressed
+        add_css_class(menu_button, "sd-chevron-menu")  # the arrow nudges down while pressed
         add_css_class(menu_button, "sd-chip")
         self.sd_lossless_menu_button = menu_button
 
@@ -1742,7 +1733,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self.sd_extra_filters["sd_lossless"] = active and chip_id == "flac"
 
             if not self.sd_extra_filters["sd_lossless"]:
-                # D-850: turning «Lossless» off forgets what its menu picked
+                # Turning "Lossless" off forgets what its menu picked
                 self.sd_extra_filters["sd_hires"] = False
                 self.sd_extra_filters["sd_lossless_format"] = ""
                 self._reset_lossless_menu()
@@ -1799,7 +1790,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_lossless_resolution_action.set_state(
             GLib.Variant("s", "24" if self.sd_extra_filters["sd_hires"] else ""))
 
-    # «Save as Quick Filter» (D-060) #
+    # Save as Quick Filter #
 
     def _get_quick_filter_values(self):
         """The filters as they are now, in a form that can be saved."""
@@ -1921,12 +1912,12 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sync_filter_chips()
 
     def get_album_column_overrides(self):
-        """Columns of the mockup, in order: File, Size, Quality, Queue · speed."""
+        """Columns, in order: File, Size, Quality, Queue · speed."""
 
         hidden = {"default_visible": False}
         return {
-            # Locked files (D-412): the lock after the name, the name a bit dimmed, why on hover, and their
-            # «Request access» button always visible
+            # Locked files: the lock after the name, the name a bit dimmed, why on hover, and their "Request access"
+            # button always visible
             "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0,
                          "text_callback": self.get_album_title_text, "sensitive_column": None,
                          "end_icon_column": "private", "tooltip_callback": get_locked_file_tooltip,
@@ -1938,8 +1929,8 @@ class Search:  # pylint: disable=too-many-public-methods
                         "header_info": _("What the other person's program says about the file. A FLAC can be an MP3 "
                                          "in disguise: when the download finishes, Digsikah can check it and mark "
                                          "it “FLAC checked” or “Suspicious FLAC”.")},
-            # D-846: Duration, as in Browse (same width, after Quality): a version «extended» or a «radio edit»
-            # stands apart at once; a folder or album row says the length of the whole disc
+            # Duration, as in Browse (same width, after Quality): an extended version or a radio edit stands apart at
+            # once; a folder or album row says the length of the whole disc
             "length": {"column_type": "text", "position": 3, "width": 64, "use_markup": True,
                        "text_callback": self.get_length_text, "sensitive_column": None},
             "speed": {"column_type": "text", "title": _("Queue · Speed"), "position": 4, "width": 170,
@@ -1958,8 +1949,8 @@ class Search:  # pylint: disable=too-many-public-methods
         }
 
     def get_album_title_text(self, tree_view, row):
-        """File rows: the file name. Folder rows: user, country and folder, as in the mockup.
-        People you banned: at the end, dimmed, with «you banned them» (D-067)."""
+        """File rows: the file name. Folder rows: user, country and folder. People you banned: at the end, dimmed,
+        with "you banned them"."""
 
         filename = tree_view.get_row_value(row, "filename")
         username = tree_view.get_row_value(row, "user")
@@ -1979,11 +1970,11 @@ class Search:  # pylint: disable=too-many-public-methods
         file_data = tree_view.get_row_value(row, "file_data")
 
         if isinstance(file_data, SdAlbumGroup):
-            # D-593: «Miles Davis — Kind of Blue (1959)   5 files»; its users are inside
+            # "Miles Davis — Kind of Blue (1959)   5 files"; its users are inside
             num_files = ngettext("%(num)s file", "%(num)s files", file_data.num_tracks) % {
                 "num": humanize(file_data.num_tracks)}
             num_users = len(file_data.sources)
-            # Recorregut dd554e3 (new 2): «15 files · 2 users» here, no longer in the Size column
+            # "15 files · 2 users" goes here, not in the Size column
             num_files += " · " + ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
             return (f"<span weight='600'>{escape_markup(file_data.title, quote=False)}</span>"
                     f"   <span alpha='70%'>{escape_markup(num_files, quote=False)}</span>")
@@ -1997,8 +1988,7 @@ class Search:  # pylint: disable=too-many-public-methods
         country_code = (tree_view.get_row_value(row, "country") or "").rpartition("-")[2].upper()
         details = "   ".join(part for part in (country_code if country_code != "XX" else "", folder_path) if part)
         text = (f"<span weight='600'>{escape_markup(username, quote=False)}</span>"
-                # Light-mode review (D-570): 70 %, not 60 %: on the grey album row it was 4.3:1 in light
-                # and 4.2 in dark under the mouse; now 5.2 or more in both
+                # 70 % rather than 60 %, to keep 5:1 contrast on the grey album row in both light and dark
                 f"    <span alpha='70%'>{escape_markup(details, quote=False)}</span>")
 
         if not is_banned and not tree_view.get_row_value(row, "public_data"):
@@ -2016,15 +2006,14 @@ class Search:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def get_row_action(tree_view, row):
-        """Button inside a file row, as in the mockup: Download (on hover), or Request
-        Access for locked files (downloading one is what sends the request).
-        D-493: a folder with locked files has one «Request access» for all of them, always
-        visible; on the locked files themselves it only shows on hover (CSS), so a folder
-        of 12 locked files doesn't show 12 buttons."""
+        """The button inside a file row: Download (on hover), or Request Access for locked files (downloading one is
+        what sends the request). A folder with locked files has one "Request access" for all of them, always
+        visible; on the locked files themselves it only shows on hover (CSS), so a folder of 12 locked files
+        doesn't show 12 buttons."""
 
         if not tree_view.get_row_value(row, "filename"):
             if isinstance(tree_view.get_row_value(row, "file_data"), SdAlbumGroup):
-                # D-593: from who gives it first
+                # from whoever gives it first
                 return _("Download"), "sd-row-download", "sd-arrow-download-symbolic"
 
             if getattr(row, "sd_has_locked", False) or (
@@ -2037,8 +2026,8 @@ class Search:  # pylint: disable=too-many-public-methods
         if not tree_view.get_row_value(row, "public_data"):
             return _("Request access"), "sd-row-request"
 
-        # D-639 (Víctor, card 14-12): no «Download» on each file. A double click, Return or the right click
-        # download it, as always in Soulseek; the button stayed on the row after downloading and was noise
+        # No "Download" on each file: a double click, Return or the right click download it, as always in Soulseek, and
+        # a button that stays after downloading is noise
         return "", None
 
     def on_row_action(self, tree_view, row):
@@ -2053,7 +2042,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.select_result(row)
 
         if not tree_view.get_row_value(row, "filename"):
-            # A folder's «Request access» (D-493): only its locked files, not the free ones next to them
+            # A folder's "Request access": only its locked files, not the free ones next to them
             for row_id, iterator in list(self.selected_results.items()):
                 if tree_view.get_row_value(iterator, "public_data"):
                     del self.selected_results[row_id]
@@ -2093,16 +2082,15 @@ class Search:  # pylint: disable=too-many-public-methods
         file_data = tree_view.get_row_value(row, "file_data")
 
         if not filename:
-            # D-593: an album row shows its best quality, and each user's folder inside it, its own
-            # PC test of b858993: a folder of one user alone, at the top of the list, too (only folder rows carry
-            # sd_quality), so a folded list tells the same about every row
+            # An album row shows its best quality, and each user's folder inside it, its own; so does a single user's
+            # folder, so a folded list tells the same about every row
             quality = (file_data.best_quality if isinstance(file_data, SdAlbumGroup)
                        else getattr(row, "sd_quality", None))
             formats = None if isinstance(file_data, SdAlbumGroup) else getattr(row, "sd_formats", None)
 
             if formats is not None:
-                # D-768 (Víctor, card 16-12; recorregut 13): a folder that mixes formats says the one with most
-                # files first, then the others: «MP3 320 kbps · FLAC», not its best file alone («FLAC 16-bit»)
+                # A folder that mixes formats names the one with most files first, then the others ("MP3 320 kbps ·
+                # FLAC"), not its best file alone
                 basename, attributes, others = formats
                 return " · ".join([format_quality(basename, attributes, markup=True), *others])
 
@@ -2123,8 +2111,8 @@ class Search:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def get_size_text(tree_view, row):
-        """Locked files: the whole row dimmed, so they stand apart at a glance, as in SoulseekQt.
-        Album rows (D-593): how many users have it."""
+        """Locked files: the whole row dimmed, so they stand apart at a glance, as in SoulseekQt. Album rows: how
+        many users have it."""
 
         file_data = tree_view.get_row_value(row, "file_data")
 
@@ -2153,8 +2141,8 @@ class Search:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def get_length_text(tree_view, row):
-        """D-846: «3:45» on a file; on a folder or album row, the length of the whole disc, only when every file
-        said its own (a total of some of them would be wrong). Empty when the other program doesn't send it."""
+        """A file's length ("3:45"); on a folder or album row, the length of the whole disc, only when every file
+        gave its own (a partial total would be wrong). Empty when the other program doesn't send it."""
 
         file_data = tree_view.get_row_value(row, "file_data")
 
@@ -2178,8 +2166,8 @@ class Search:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def get_queue_speed_text(tree_view, row):
-        """"Free · 1.4 MiB/s" or "2 queued · 600 KiB/s", once per user and folder: on the folder row, not on
-        each of its files, where it said the same thing again and again (D-794)."""
+        """The queue and speed ("Free · 1.4 MiB/s", "2 queued · 600 KiB/s"), once per user and folder: on the folder
+        row, not repeated on each of its files."""
 
         if tree_view.get_row_value(row, "filename"):
             return ""
@@ -2189,7 +2177,7 @@ class Search:  # pylint: disable=too-many-public-methods
         queue_text = _("Free") if not num_queued else _("%s queued") % humanize(num_queued)
 
         if isinstance(tree_view.get_row_value(row, "file_data"), SdAlbumGroup):
-            # D-593: who gives it first, as in the mockup («laia · Free»)
+            # Who gives it first ("laia · Free")
             return escape_markup(" · ".join((tree_view.get_row_value(row, "user"), queue_text)), quote=False)
 
         return escape_markup(" · ".join(part for part in (queue_text, speed) if part), quote=False)
@@ -2214,7 +2202,7 @@ class Search:  # pylint: disable=too-many-public-methods
         popover = getattr(self.searches, "sd_filters_popover", None)
 
         if popover is not None and popover.get_child() is getattr(self, "sd_filters_panel", None):
-            # D-849: the flyout is shared by the searches; it mustn't keep a closed search's filters
+            # The flyout is shared by the searches; it mustn't keep a closed search's filters
             popover.popdown()
             popover.set_child(None)
 
@@ -2255,7 +2243,7 @@ class Search:  # pylint: disable=too-many-public-methods
         clear_button = getattr(self, "sd_clear_filters_button", None)
 
         if clear_button is not None:
-            # D-849: «Clear all», or «Restore» right after clearing them, as the icon button did
+            # "Clear all", or "Restore" right after clearing them
             clear_button.set_label(_("Clear all") if self.filters_undo == self.FILTERS_EMPTY else _("Restore"))
 
         if self.clear_undo_filters_icon.get_icon_name() == icon_name:
@@ -2301,7 +2289,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if not sfilter:
             if self.sd_extra_filters["sd_music_only"]:
-                # D-766: «Only music» works from the first result, with no saved filters too
+                # "Only music" works from the first result, also with no saved filters
                 self.on_refilter()
             return
 
@@ -2319,7 +2307,7 @@ class Search:  # pylint: disable=too-many-public-methods
             elif filter_id in self.filter_comboboxes:
                 stored_filters[filter_id] = (None, str(sfilter[i]))
 
-        # D-766: the saved filters don't keep «Only music»: it stays as the setting says
+        # The saved filters don't keep "Only music": it stays as the setting says
         is_music_only = bool(config.sections["searches"]["sd_music_only"])
         stored_filters["sd_music_only"] = (is_music_only, is_music_only)
 
@@ -2351,8 +2339,8 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def search_failed(self, is_offline=False):
         if is_offline:
-            # D-588: no red error bar as well: the strip at the top and the empty page already say it, with
-            # «Connect», and the search goes out by itself when you connect
+            # No red error bar as well: the strip at the top and the empty page already say it, with "Connect", and the
+            # search goes out by itself when you connect
             self._update_state_view()
 
     def add_result_list(self, result_list, username, country_code, num_queued_uploads, upload_speed, h_upload_speed,
@@ -2366,12 +2354,12 @@ class Search:  # pylint: disable=too-many-public-methods
         search = core.search.searches[self.token]
         dummy_row_id = 0
 
-        # For performance reasons, we prepend rows to our treeview. Since we reverse the result
-        # lists before inserting the rows, we need to decrement the new row ids to preserve the
-        # correct sort order. We don't know how many folder parent rows will be added yet (if
-        # any), so set the end row id to the maximum possible number of new rows.
-        # Digsikah: three per file, not two. With album rows (D-593) a file can bring its album, its folder
-        # and itself; with two the ids ran out, two rows shared one and Digsikah closed (PC, 19-12)
+        # For performance reasons, we prepend rows to our treeview. Since we reverse the result lists before inserting
+        # the rows, we need to decrement the new row ids to preserve the correct sort order. We don't know how many
+        # folder parent rows will be added yet (if any), so set the end row id to the maximum possible number of new
+        # rows.
+        # Digsikah: three per file, not two. With album rows a file can bring its album, its folder and itself; with
+        # two, the ids ran out and two rows shared one, which crashed the program
         end_row_id = self.row_id = self.row_id + (len(result_list) * 3) + 1
 
         for file_data in reversed(result_list):
@@ -2513,7 +2501,7 @@ class Search:  # pylint: disable=too-many-public-methods
             return False
 
         if self.sd_holding:
-            # Late results wait, so that the list doesn't move under you (D-063)
+            # Late results wait, so that the list doesn't move under you
             self.sd_held_rows.append(row)
             self._update_new_results_pill()
             return True
@@ -2522,7 +2510,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self._start_holding_soon()
         return True
 
-    # Default order (D-065, D-067) #
+    # Default order #
 
     def get_person_order(self, username):
         """(banned, -stars) for a user, looked up once per search."""
@@ -2549,16 +2537,15 @@ class Search:  # pylint: disable=too-many-public-methods
         return order
 
     def compare_result_groups(self, row_a, row_b):
-        """Folders of results: who will download sooner first (free slot, shorter
-        queue, faster), private stars break ties, folders with only locked files after
-        the rest, as in SoulseekQt, and banned people last (D-065, D-067, D-484).
-        Inside a folder, locked files go after the others, and the files go by name, as in the folder."""
+        """Folders of results: who will download sooner first (free slot, shorter queue, faster), private stars break
+        ties, folders with only locked files after the rest, as in SoulseekQt, and banned people last. Inside a
+        folder, locked files go after the others, and the files go by name, as in the folder."""
 
         view = self.tree_view
 
         if (row_a.parent is not None and row_a.parent is row_b.parent
                 and isinstance(view.get_row_value(row_a.parent, "file_data"), SdAlbumGroup)):
-            # The users of one album (D-593): who gives it first, as the albums themselves
+            # The users of one album: who gives it first, as the albums themselves
             pass
 
         elif row_a.parent is not None or row_b.parent is not None:
@@ -2593,7 +2580,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         return (keys[0] > keys[1]) - (keys[0] < keys[1])
 
-    # D-593: the same album from several users, in one row #
+    # The same album from several users, in one row #
 
     REGROUP_DELAY_MS = 800
 
@@ -2621,7 +2608,7 @@ class Search:  # pylint: disable=too-many-public-methods
             if best is None or rank > best[0]:
                 best = (rank, basename, file_data.attributes)
 
-            # D-768: how many files of each format, and the first one of each, to say what the folder mostly is
+            # How many files of each format, and the first one of each, to say what the folder mostly is
             num_format, first = formats.get(extension, (0, (basename, file_data.attributes)))
             formats[extension] = (num_format + 1, first)
             folders[folder_path] = (num_tracks + 1, best, formats)
@@ -2681,7 +2668,7 @@ class Search:  # pylint: disable=too-many-public-methods
         earlier_sources = [source for source in sources if source != user_folder_path and source in self.folders]
 
         if earlier_sources and self.sd_holding:
-            # The list doesn't move while you look at it (D-063): together with «Show new results»
+            # The list doesn't move while you look at it: together with "Show new results"
             self._sd_schedule_regroup()
             return None
 
@@ -2699,9 +2686,9 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_album_rows[key] = album_iterator
 
         for source in earlier_sources:
-            # The first users' folders were already on their own in the list: they move into the album row
-            # here and now. Building the whole list again a moment later (the old way) made the results vanish
-            # and come back right after they first showed up (Víctor, 14-12)
+            # The first users' folders were already on their own in the list: they move into the album row here and now.
+            # Rebuilding the whole list a moment later would make the results vanish and come back right after they
+            # first showed up
             self._sd_move_folder_into_album(source)
 
         return album_iterator
@@ -2725,9 +2712,9 @@ class Search:  # pylint: disable=too-many-public-methods
         rows = [row for row in self.all_data
                 if row[0] == username and row[18].path.rpartition("\\")[0] == folder_path and self.check_filter(row)]
 
-        # Their own ids, below zero: the ids of this batch of results are counted out beforehand
-        # (add_result_list), and taking more from them made two rows share an id, which closed Digsikah
-        # (PC, 14-12). Added last to first, as add_result_list does, so the tracks keep their order.
+        # Their own ids, below zero: the ids of this batch of results are counted out beforehand (add_result_list), and
+        # taking more from them would make two rows share an id, which crashes. Added last to first, as add_result_list
+        # does, so the tracks keep their order.
         batch_row_id = self.row_id
         self.row_id = self.sd_moved_row_id
 
@@ -2770,7 +2757,7 @@ class Search:  # pylint: disable=too-many-public-methods
     def _sd_schedule_regroup(self):
 
         if self.sd_holding:
-            # The list doesn't move while you look at it (D-063): it's done with «Show new results»
+            # The list doesn't move while you look at it: it's done with "Show new results"
             self.sd_regroup_pending = True
             self._sd_show_regroup_pill()
             return
@@ -2798,8 +2785,7 @@ class Search:  # pylint: disable=too-many-public-methods
         return False
 
     def _sd_collapse_albums(self):
-        """Albums of several users start closed, and so do their users' folders, as in the mockup. «Expand all»
-        still opens everything."""
+        """Albums of several users start closed, and so do their users' folders. "Expand all" still opens everything."""
 
         for album_iterator in self.sd_album_rows.values():
             for child in list(album_iterator.children or ()):
@@ -2845,18 +2831,18 @@ class Search:  # pylint: disable=too-many-public-methods
     def is_album_row(tree_view, row):
         return isinstance(tree_view.get_row_value(row, "file_data"), SdAlbumGroup)
 
-    # Late results: «Show N new results» (D-063) #
+    # Late results: "Show N new results" #
 
     HOLD_AFTER_SECONDS = 3
 
-    # D-404: «Searching…», «No results» and «Nothing matches the filters», as in the rest of the program #
+    # "Searching…", "No results" and "Nothing matches the filters", as in the rest of the program #
 
     QUIET_SECONDS = 20
 
     def _sd_put_toolbar_in_card(self):
-        """D-500: the quick filters, «214 results · 38 users» and «Save as Wish» act on the results, so they go
-        inside the results box as its toolbar, as in File Explorer. With the row of searches in the first row,
-        the box starts at the same height as in every section"""
+        """The quick filters and "214 results · 38 users" act on the results, so they go inside the results box as
+        its toolbar, as in File Explorer. With the row of searches in the first row, the box starts at the same
+        height as in every section."""
 
         list_box = self.tree_container.get_parent()
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=True,
@@ -2873,7 +2859,7 @@ class Search:  # pylint: disable=too-many-public-methods
             widget.get_parent().remove(widget)
             card.append(widget)
 
-        # D-674: a search that is a wish has the wish's bar on top of the results
+        # A search that is a wish has the wish's bar on top of the results
         from pynicotine.gtkgui.wishes import WishBar  # pylint: disable=import-outside-toplevel
         self.sd_wish_bar = WishBar(self)
         card.prepend(self.sd_wish_bar.widget)
@@ -2882,9 +2868,8 @@ class Search:  # pylint: disable=too-many-public-methods
                               toolbar.set_margin_bottom):
             margin_setter(0)
 
-        # D-830: the groups of Nicotine+'s buttons that Digsikah hides stayed in the bar with nothing shown, and
-        # each one added its 6 px of spacing: «Save as wish» was 24 px from the right edge and the chips 12 from
-        # the left. A group shows only while one of its buttons does
+        # The groups of Nicotine+'s buttons that Digsikah hides would stay in the bar with nothing shown, each adding
+        # its 6 px of spacing. A group shows only while one of its buttons does
         child = toolbar.get_first_child()
 
         while child is not None:
@@ -2945,26 +2930,26 @@ class Search:  # pylint: disable=too-many-public-methods
                                  icon_name="sd-filter-symbolic", button_label=_("Clear Filters"),
                                  callback=self.on_clear_undo_filters)
             elif core.users.login_status == UserStatus.OFFLINE:
-                # The bar above says why; no ring turning for nothing. D-553 (4): what it is, why and what to do
+                # The bar above says why; no ring turning for nothing. What it is, why and what to do
                 state.show_empty(_("You're not connected"), _("Searches go to the other users, so they need a "
                                                               "connection. This one goes out when you connect."),
                                  button_label=_("Connect"),
                                  callback=lambda: self.window.application.lookup_action("connect").activate())
             elif self.sd_quiet and core.search.is_wish(self.text):
-                # D-674: a wish with nothing yet. The bar on top says it keeps looking
+                # A wish with nothing yet. The bar on top says it keeps looking
                 state.show_empty(_("No results yet"),
                                  _("Nobody online has it right now. We'll keep trying and let you know when it "
                                    "shows up."))
             elif self.sd_quiet and self._get_excluded_phrase():
-                # D-811: the server hides some names (r/Soulseek: people think nobody has it). Say why and the way
+                # The server hides some names, and people then think nobody has it. Say why, and the way around it
                 state.show_empty(_("Soulseek hides this name"),
                                  _("The Soulseek server doesn't return results with “%(phrase)s”. Search for the "
                                    "title of a song or an album instead, and open the folders of whoever has it "
                                    "to find the rest.") % {"phrase": self._get_excluded_phrase()},
                                  icon_name="sd-search-symbolic")
             elif self.sd_quiet:
-                # D-689 (Víctor, card 15-12): nothing found is when a wish helps. We ask, never add it on our own
-                # (a typo would become a wish, and each wish makes the others be searched less often)
+                # Nothing found is when a wish helps. We ask, never add it on our own: a typo would become a wish, and
+                # each wish makes the others be searched less often
                 state.show_empty(_("No results"),
                                  _("Try other words. Or save it as a wish: we'll keep searching for it and let you "
                                    "know when someone has it."),
@@ -2978,16 +2963,16 @@ class Search:  # pylint: disable=too-many-public-methods
         state.widget.set_visible(not has_rows)
 
         if self.sd_summary_spinner is not None:
-            # D-596: results keep coming for a while after the first ones. Before any, the grey rows say it and
-            # «0 results · 0 users» would be an empty promise
+            # Results keep coming for a while after the first ones. Before any, the grey rows say it, and "0 results · 0
+            # users" would be an empty promise
             still_arriving = (has_rows and not self.sd_quiet and core.users.login_status != UserStatus.OFFLINE)
             self.sd_summary_spinner.set_visible(still_arriving)
             self.sd_summary_spinner.set_spinning(still_arriving)
             self.sd_summary_label.set_visible(self.num_results_found > 0)
-            self.sd_summary_separator.set_visible(False)  # D-848
+            self.sd_summary_separator.set_visible(False)
 
     def _get_excluded_phrase(self):
-        """D-811: the phrase the server excludes from results that this search contains, if any."""
+        """The phrase the server excludes from results that this search contains, if any."""
 
         text = (self.text or "").lower()
         return next((phrase for phrase in core.search.excluded_phrases if phrase and phrase.lower() in text), None)
@@ -3053,7 +3038,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.tree_view.unfreeze()
 
         if self.sd_regroup_pending:
-            # The same album came from another user while the list was still: put it together now (D-593)
+            # The same album came from another user while the list was paused: put it together now
             self.clear_model()
             self.update_model()
         self.update_result_counter()
@@ -3160,8 +3145,8 @@ class Search:  # pylint: disable=too-many-public-methods
                     if album_iterator is not None:
                         self._sd_add_album_source(album_iterator, user_folder_path, iterator)
 
-                        # D-651 (Víctor, 14-12: «you must see the files straight away, as in Soulseek»): inside an album
-                        # row too, each user's folder and the album row itself are open (D-593 kept them closed)
+                        # Inside an album row too, each user's folder and the album row itself are open, so you see the
+                        # files straight away, as in Soulseek
                         expand_folder = expand_allowed and self.expand_mode != "none"
 
                         if expand_folder:
@@ -3177,15 +3162,15 @@ class Search:  # pylint: disable=too-many-public-methods
                 row[5] = ""  # Folder not visible for file row if "group by folder" is enabled
 
                 if not self.sd_albums:
-                    # Digsikah keeps the lock on each file too, after its name (D-412)
+                    # Digsikah keeps the lock on each file too, after its name
                     row[4] = ""
 
                 user_folder_iterator, user_folder_child_iterators = self.folders[user_folder_path]
                 parent_iterator = user_folder_iterator
 
                 if is_public and not self.tree_view.get_row_value(user_folder_iterator, "public_data"):
-                    # A folder with locked and free files (SoulseekQt sends both under the same folder):
-                    # the folder isn't locked, only its locked files are (D-484)
+                    # A folder with locked and free files (SoulseekQt sends both under the same folder): the folder
+                    # isn't locked, only its locked files are
                     self.tree_view.set_row_values(user_folder_iterator, ["private", "public_data"], ["", True])
 
             else:
@@ -3206,7 +3191,7 @@ class Search:  # pylint: disable=too-many-public-methods
             # Its folder row shows what its files add up to (PC test of b858993); only its visible cells redraw
             parent_iterator.sd_size = getattr(parent_iterator, "sd_size", 0) + (row[14] or 0)
 
-            # D-846: and its length, unless a file didn't say its own
+            # and its length, unless a file didn't give its own
             if (row[16] or 0) > 0:
                 parent_iterator.sd_length = getattr(parent_iterator, "sd_length", 0) + row[16]
 
@@ -3219,7 +3204,7 @@ class Search:  # pylint: disable=too-many-public-methods
                     cell.update()
 
             if not is_public and self.sd_albums and not getattr(parent_iterator, "sd_has_locked", False):
-                # The folder gets its «Request access» (D-493), also when it has free files too
+                # The folder gets its "Request access", also when it has free files too
                 parent_iterator.sd_has_locked = True
 
                 for cell in parent_iterator.cells:
@@ -3475,7 +3460,7 @@ class Search:  # pylint: disable=too-many-public-methods
             return file_data.attributes is not None and (file_data.attributes.bit_depth or 0) >= 24
 
         if filter_id == "sd_lossless_format":
-            # D-850: only this format (the chip «Lossless» keeps only lossless files: an MP3 in .m4a doesn't pass)
+            # Only this format (the "Lossless" chip keeps only lossless files: an MP3 in .m4a doesn't pass)
             format_id = self.sd_extra_filters["sd_lossless_format"]
             extensions = next((extensions for key, _name, extensions in self.LOSSLESS_FORMATS if key == format_id),
                               set())
@@ -3489,7 +3474,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def _get_owned_tag(tree_view, row):
-        """«you have it» / «↑ better quality» next to a file's name, as a pill (D-061)."""
+        """The pill next to a file's name: "you have it" or "↑ better quality"."""
 
         if not tree_view.get_row_value(row, "filename") or not config.sections["searches"]["sd_mark_owned"]:
             return "", None
@@ -3507,7 +3492,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def get_owned_state(file_data, size):
-        """«You already have it» or «better quality» (D-061)."""
+        """The text of that pill: "You already have it" or "better quality"."""
 
         if core.ownedfiles is None or file_data is None:
             return None
@@ -3517,7 +3502,7 @@ class Search:  # pylint: disable=too-many-public-methods
     def update_result_filters_label(self):
 
         if self.sd_albums or SOULDIGGER_THEME_ENABLED:
-            # As in the mockup: "Filters 2"
+            # "Filters 2"
             label = _("_Filters")
 
             if self.num_enabled_filters > 0:
@@ -3625,7 +3610,7 @@ class Search:  # pylint: disable=too-many-public-methods
             remove_css_class(self.store_filters_button, "flat")
 
         if SOULDIGGER_THEME_ENABLED:
-            # W-Cerca: a bordered button with a star, «Save as Wish» / «In Wishes» (accent)
+            # A bordered button with a star, "Save as Wish" / "In Wishes" (accent)
             icon_name = "sd-star-symbolic"
             label = _("In Wishes") if is_wish else _("Save as wish")
             remove_css_class(self.add_wish_button, "flat")
@@ -3636,19 +3621,18 @@ class Search:  # pylint: disable=too-many-public-methods
             else:
                 remove_css_class(self.add_wish_button, "sd-on")
 
-            # D-674: a wish has its own bar on top (with «Remove wish» in its ···), so the button would say it
-            # twice
+            # A wish has its own bar on top (with "Remove wish" in its menu), so the button would say it twice
             wish_bar = getattr(self, "sd_wish_bar", None)
 
             if wish_bar is not None:
                 wish_bar.update()
 
-            # D-848: saving a search as a wish is in the flyout of «Wishes» at the top («Save this search as a
-            # wish»): one way in, not a second ☆ button a few pixels from it
+            # Saving a search as a wish is in the Wishes flyout at the top: one way in, not a second button a few pixels
+            # from it
             self.add_wish_button.set_visible(False)
 
             if getattr(self, "sd_state", None) is not None:
-                # Saved as a wish from «No results»: that screen no longer offers to save it (container test)
+                # Saved as a wish from "No results": that screen stops offering to save it
                 self._update_state_view()
 
         icon_args = (Gtk.IconSize.BUTTON,) if GTK_API_VERSION == 3 else ()  # pylint: disable=no-member
@@ -3667,7 +3651,7 @@ class Search:  # pylint: disable=too-many-public-methods
             core.search.add_wish(self.text)
             return
 
-        # D-688: a wish is a record you want; its window shows what will count as found before saving it
+        # A wish is a record you want; its window shows what will count as found before saving it
         from pynicotine.gtkgui.sdwishdialog import open_for_text  # pylint: disable=import-outside-toplevel
 
         records = [self.tree_view.get_row_value(iterator, "file_data").path
@@ -3707,8 +3691,8 @@ class Search:  # pylint: disable=too-many-public-methods
         if not self.selected_users:
             return
 
-        # Multiple users, create submenus for some of them. In Digsikah, one person too: the file's
-        # actions above, and the person's in «name ›» (Víctor, 12-12, on D-332)
+        # Multiple users, create submenus for some of them. In Digsikah, one person too: the file's actions above, and
+        # the person's in "name ›"
         if len(self.selected_users) > 1 or SOULDIGGER_THEME_ENABLED:
             for username in islice(self.selected_users, 20):
                 popup = UserPopupMenu(self.window.application, username=username, tab_name="search")
@@ -3960,7 +3944,7 @@ class Search:  # pylint: disable=too-many-public-methods
         return self.tree_view.get_row_value(iterator, "file_data")
 
     def on_wish_album(self, *_args):
-        """D-688: the album of what you right-clicked, with its artist and title guessed from its folder."""
+        """The album of what you right-clicked, with its artist and title guessed from its folder."""
 
         from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import KIND_ALBUM  # pylint: disable=import-outside-toplevel
@@ -3976,8 +3960,8 @@ class Search:  # pylint: disable=too-many-public-methods
         WishDialog(self.window, kind=KIND_ALBUM, artist=artist, title=title).present()
 
     def on_wish_unlocked(self, *_args):
-        """D-688 (Víctor's case): a FLAC you can only see locked, as a wish that comes true when someone has it
-        unlocked. The song, in its quality or better."""
+        """A FLAC you can only see locked, as a wish that comes true when someone has it unlocked: the song, in its
+        quality or better."""
 
         from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import KIND_TRACK  # pylint: disable=import-outside-toplevel
@@ -4061,7 +4045,7 @@ class Search:  # pylint: disable=too-many-public-methods
             size = self.tree_view.get_row_value(iterator, "size_data")
 
             if not self.tree_view.get_row_value(iterator, "public_data") and core.accessrequests is not None:
-                # D-710: downloading something locked asks for it; remember it as a request you sent
+                # Downloading something locked asks for it; remember it as a request you sent
                 core.accessrequests.mark_locked_download(username, file_path)
 
             core.downloads.enqueue_download(
@@ -4260,7 +4244,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self.tree_view.collapse_all_rows()
 
             if self.sd_albums:
-                # D-651: the files show straight away, also inside the rows of the same album from several users
+                # The files show straight away, also inside the rows of the same album from several users
                 self.tree_view.expand_all_rows()
             else:
                 self.tree_view.expand_root_rows()
