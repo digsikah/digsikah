@@ -12,6 +12,9 @@ WORD_JOINER = "\u2060"  # after a hyphen, the line doesn't break either
 SENTENCE_START = re.compile(
     r"(?:(?<=[.!?:…] )|(?<=[.!?…][»”)] ))(?:[^\W\d_]{1,3} (?=[^\W\d_]{1,3} ))?[^\s<>]{1,16} (?=\S)")
 LAST_WORD = re.compile(r" (?=[^\s<>]{1,16}$)")
+# "baixar-te", "Klick-ID": the short piece after a hyphen isn't left at the start of a line. Not inside
+# the address of a link (<a href="…">), which would stop working
+SHORT_PIECE = re.compile(r"(?<=[^\W\d_])-(?=[^\W\d_]{1,3}\b)(?![^<>]*>)")
 LAST_HYPHEN = re.compile("-(?=[^\\s<>\u2060-]{1,16}$)")
 
 # In a shorter text, such as a title in a narrow tile, tied words could be wider than the label
@@ -26,6 +29,7 @@ def tie_words(text):
 
     text = SENTENCE_START.sub(
         lambda match: match.group().replace(" ", NO_BREAK_SPACE).replace("-", "-" + WORD_JOINER), text)
+    text = SHORT_PIECE.sub("-" + WORD_JOINER, text)
     text = LAST_HYPHEN.sub("-" + WORD_JOINER, text)
     return LAST_WORD.sub(NO_BREAK_SPACE, text)
 

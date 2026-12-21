@@ -120,6 +120,8 @@ def main():
         for name, create in get_dialogs():
             yield f"dialog-{name}", lambda create=create: show_dialog(create)
 
+        yield "wizard", lambda: (close_dialogs(), application.on_fast_configure())
+
     original_init = mainwindow.MainWindow.__init__
 
     def init(self, *args, **kwargs):

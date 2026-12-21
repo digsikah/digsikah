@@ -1724,7 +1724,7 @@ button.sd-ban-button:hover { background-color: color-mix(in srgb, var(--sd-red) 
 /* Measures of the controls in bars */
 .sd-compact-bar > button, .sd-compact-bar > menubutton > button { min-height: 26px; }
 .sd-compact-bar { min-height: 32px; }
-entry.sd-show-search { min-height: 26px; }
+entry.sd-show-search { min-height: 32px; }
 entry.sd-show-search > image { -gtk-icon-size: 12px; }
 listview.sd-folder-tree > row { min-height: 36px; }
 notebook.sd-search-tabs > header > tabs > tab { min-height: 24px; padding-top: 0; padding-bottom: 0; margin: 8px 4px 10px 4px; }

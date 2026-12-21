@@ -1297,7 +1297,7 @@ class SouldiggerSettings:
                 row.expander = expander
                 row_widget = self._create_row(row)
                 row_widget.set_margin_start(48)
-                row_widget.set_margin_end(56)  # its control ends under the one of the card, not under the ˅
+                row_widget.set_margin_end(64)  # its control ends under the one of the card, not under the ˅
                 child_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
                 add_css_class(child_box, "sd-settings-child")
                 child_box.append(Gtk.Separator())

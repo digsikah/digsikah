@@ -37,7 +37,7 @@ SMALL_BUTTON_CLASSES = {
 }
 SMALL_BUTTON_PLACES = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar", "sd-search-home-chip"}
 # Their text is what someone wrote or chose, not the name of an action, or a link in a text
-CONTENT_BUTTON_CLASSES = {"sd-text-preview", "sd-link", "link"}
+CONTENT_BUTTON_CLASSES = {"sd-text-preview", "sd-link", "link", "sd-wizard-inline-link"}
 ACCENT_CLASSES = {"suggested-action", "sd-primary"}
 
 
