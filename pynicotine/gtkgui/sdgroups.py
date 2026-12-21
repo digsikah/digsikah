@@ -64,10 +64,6 @@ class GroupsList:
 
         self.widget = Gtk.ScrolledWindow(child=self.list_box, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
 
-    def get_num_groups(self):
-        database = _get_database()
-        return len(database.get_groups()) if database is not None else 0
-
     def refresh(self):
 
         # Only the rows, so the placeholder stays (R3)

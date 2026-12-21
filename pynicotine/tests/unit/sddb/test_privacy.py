@@ -25,13 +25,13 @@ class AnonymizeTest(TestCase):
     def test_names_ips_and_paths_go_away(self):
 
         text = anonymize(
-            "Connected as victor91\n"
+            "Connected as marta91\n"
             "Download stopped: laia_m closed the connection 83.45.12.9:2234 "
             r"D:\Baixades\Digsikah\Stereolab - Dots\05 Cybele.flac"
-            "\nlaia_m again, and pere.k, C:\\Users\\Victor\\AppData\\x.db /home/victor/Música/a.mp3",
-            own_username="victor91", usernames=["laia_m", "pere.k"], windows_username="Victor")
+            "\nlaia_m again, and pere.k, C:\\Users\\Marta\\AppData\\x.db /home/marta/Música/a.mp3",
+            own_username="marta91", usernames=["laia_m", "pere.k"], windows_username="Marta")
 
-        for private in ("victor91", "laia_m", "pere.k", "83.45.12.9", "Stereolab", "Cybele", "Victor", "Música"):
+        for private in ("marta91", "laia_m", "pere.k", "83.45.12.9", "Stereolab", "Cybele", "Marta", "Música"):
             self.assertNotIn(private, text)
 
         # In the language of the program (Catalan by default, D-296)
@@ -48,7 +48,7 @@ class AnonymizeTest(TestCase):
         text = anonymize(
             "Download finished: user laia_m, file @@abcde\\Stereolab\\Dots\\05 Cybele.flac\n"
             "User pere.k has been added to private room nit_de_vinils",
-            own_username="victor91", usernames=["laia_m", "pere.k"], rooms=["nit_de_vinils"])
+            own_username="marta91", usernames=["laia_m", "pere.k"], rooms=["nit_de_vinils"])
 
         for private in ("laia_m", "pere.k", "abcde", "Stereolab", "Dots", "Cybele", "nit_de_vinils"):
             self.assertNotIn(private, text)
@@ -59,11 +59,11 @@ class AnonymizeTest(TestCase):
 
     def test_report_has_the_system_line(self):
 
-        report = build_report("Downloads stop", ["[2026-12-12 01:00:00] Connected as victor91"],
-                              own_username="victor91")
+        report = build_report("Downloads stop", ["[2026-12-12 01:00:00] Connected as marta91"],
+                              own_username="marta91")
         self.assertIn("Downloads stop", report)
         self.assertIn("Digsikah ", report)
-        self.assertNotIn("victor91", report)
+        self.assertNotIn("marta91", report)
 
 
 class VersionTest(TestCase):

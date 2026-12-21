@@ -11,7 +11,6 @@ from gi.repository import Gtk
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import after_first_frame
-from pynicotine.gtkgui.sdprofile import _get_database
 from pynicotine.gtkgui.sdprofile import _label
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
@@ -26,7 +25,6 @@ PANE_MIN_WIDTH = 300
 PANE_WIDTH = 760
 # D-572: beside the card, the conversation is never narrower than this; with less room the card hides by itself
 CONVERSATION_MIN_WIDTH = 440
-MAX_NEW_FOLDERS = 5
 
 
 def split_soulseek_url(url):
@@ -321,28 +319,6 @@ class ChatPersonPane:
         if self.widget.get_mapped():
             # A new status: «Show their folders» when they connect, «they're offline» when they leave
             self._update()
-
-    def _get_new_folders(self):
-
-        from pynicotine.gtkgui.sdprofile import _artist_and_album_from_path  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.widgets.textview import ChatView  # pylint: disable=import-outside-toplevel
-
-        database = _get_database()
-
-        if database is None or self.username not in core.buddies.users:
-            return []
-
-        lines = []
-
-        for row in database.get_new_folders_of(self.username, limit=MAX_NEW_FOLDERS):
-            folder_path = row["folder_path"]
-            artist, album = _artist_and_album_from_path(folder_path + "\\_")
-            title = f"{artist} – {album}" if artist and album else (album or folder_path.rpartition("\\")[2])
-            files = ngettext("%(num)s file", "%(num)s files", row["num_files"]) % {"num": humanize(row["num_files"])}
-            lines.append(self._line("sd-folder-symbolic", title, f"{ChatView.sd_day_text(row['first_seen'])} · {files}",
-                                    folder_path))
-
-        return lines
 
     def _line(self, icon_name, title, subtitle, folder_path=None):
 

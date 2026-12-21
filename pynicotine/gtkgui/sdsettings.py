@@ -1860,7 +1860,6 @@ class SouldiggerSettings:
 
             list_row = Gtk.ListBoxRow(child=line, activatable=False)
             menu_button.set_popover(self._create_order_menu(list_row, row, index, last))
-            list_row.order_index = index
             row.widget.append(list_row)
 
             # Drag by the handle (or anywhere on the line) to another place in the list

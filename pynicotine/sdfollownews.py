@@ -65,15 +65,6 @@ class FollowNews:
 
         return db.get_followed_news(int(time.time()) - self.NEWS_DAYS * 24 * 60 * 60, limit=limit)
 
-    def count_news(self):
-
-        db = self.db
-
-        if db is None:
-            return {}
-
-        return db.count_followed_news(int(time.time()) - self.NEWS_DAYS * 24 * 60 * 60)
-
     # Timing #
 
     def _server_login(self, msg):

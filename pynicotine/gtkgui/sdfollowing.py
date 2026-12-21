@@ -99,7 +99,6 @@ class FollowingPage(RecordRows):
         self.container.append(Gtk.ScrolledWindow(child=right, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                                  vscrollbar_policy=Gtk.PolicyType.NEVER,
                                                  propagate_natural_width=False, hexpand=True, vexpand=True))
-        self.person_card = right
 
         from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
         self.person_block = _PersonBlock(self, right)

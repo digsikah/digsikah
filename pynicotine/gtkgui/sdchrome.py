@@ -96,7 +96,7 @@ class SouldiggerChrome:
         self.me_header = self.me_header_initial = self.me_header_name = None  # the account card (D-494)
         self.me_header_avatar = None  # D-727: grows as the menu opens
         self.me_picture = self.me_header_picture = None  # D-713: your picture, round
-        self.me_header_dot = self.me_header_status = None
+        self.me_header_dot = None
 
         for group_id, _label, _icon, page_ids, _sub_labels in self.GROUPS:
             self.last_page_of_group[group_id] = page_ids[0]

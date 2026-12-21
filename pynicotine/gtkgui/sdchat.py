@@ -43,11 +43,6 @@ from pynicotine.utils import humanize
 # D-775: the list's box has a real 1 px edge on each side (as .sd-card): 360 counts them, as the other panels
 CARD_BORDERS = 2
 
-# D-538: the rooms while you're in none
-ROOM_TILE_WIDTH = 280
-MAX_ROOM_TILES = 6
-MAX_BUSY_TILES = 9
-
 
 def _icon_label(icon_name, label):
 
@@ -102,8 +97,6 @@ class ChatSidebar:
         self.room_detail = None        # D-777: the chosen room
         self._refill_id = None
         self._suggestions_wanted = False
-        self.suggestions_text = None
-        self.suggestions_chips = None
         self.server_rooms = []         # [(num_users, name, is_private)], busiest first
         self._room_list_requested = 0
         self._room_list_since = None   # D-596: since when the list is on its way (None: not waiting)

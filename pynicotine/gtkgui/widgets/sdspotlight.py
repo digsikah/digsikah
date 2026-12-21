@@ -78,7 +78,6 @@ class Spotlight:
         self.start_time = None
         self.from_hole = self.to_hole = None
         self.from_opacity = self.to_opacity = 0.0
-        self.on_hidden = None
 
     @staticmethod
     def _animations_on():

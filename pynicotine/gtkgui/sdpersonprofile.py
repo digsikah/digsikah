@@ -178,7 +178,6 @@ def _value_tile(title, value, detail=""):
 class PersonProfileView:
 
     CONTENT_WIDTH = 1000  # as your own profile (D-345)
-    BETWEEN_YOU_ROWS = 4  # D-510
     ANSWER_TIMEOUT = 20  # seconds without their profile before we say they didn't answer (D-423)
 
     def __init__(self, users_view):
@@ -755,19 +754,6 @@ class PersonProfileView:
             tiles.append((_("In Queue"), value_or_wait(None)))
 
         return tiles
-
-    def _build_beside_numbers(self, username):
-        """Their four numbers in tiles, as the tiles of your own profile: the number big, what it counts beside."""
-
-        tiles = self._beside_number_tiles(username)
-        # vexpand False: the titles' vexpand (D-760, figures on one line) must not reach the page, or the four
-        # tiles take all its spare height with the figure at their foot (Víctor, 16-12)
-        grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, vexpand=False, valign=Gtk.Align.START)
-
-        for column, (title, (value, detail)) in enumerate(tiles):
-            grid.attach(_value_tile(title, value, detail), column, 0, 1, 1)
-
-        return grid
 
     def _build_beside_facts(self, username):
         """D-771: their four numbers as text, «They share 18.240 files  Upload speed 4,9 MB/s…»: the title grey,

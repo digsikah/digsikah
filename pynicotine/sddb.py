@@ -47,7 +47,6 @@ REQUEST_EXPIRY_DAYS = 30                     # D-025: unanswered requests expire
 DENIED_WAIT_DAYS = 7                         # D-031: after a "no", wait 7 days before asking again
 PUBLIC_NOTE_MAX_LENGTH = 80                  # D-032
 DAY = 24 * 60 * 60
-TO_LISTEN_TAG = "to_listen"  # «Per escoltar» (D-090), set aside for v2 (D-329)
 
 
 class PathMode(str, Enum):
@@ -1229,26 +1228,12 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                WHERE f.is_new = 1 AND f.first_seen >= ? AND p.following = 1
                ORDER BY f.first_seen DESC, f.folder_path LIMIT ?""", (since, limit))
 
-    def get_new_folders_of(self, username: str, limit: int = 5) -> list[sqlite3.Row]:
-        """D-528: the newest folders of one person you follow, newest first, for their card in a chat."""
-
-        return self._query(
-            """SELECT folder_path, num_files, first_seen FROM followed_folders
-               WHERE username = ? AND is_new = 1 ORDER BY first_seen DESC, folder_path LIMIT ?""", (username, limit))
-
     def count_followed_news(self, since: int) -> dict[str, int]:
         """username: number of new folders since then."""
 
         return {row["username"]: row["num"] for row in self._query(
             """SELECT username, COUNT(*) AS num FROM followed_folders
                WHERE is_new = 1 AND first_seen >= ? GROUP BY username""", (since,))}
-
-    def forget_followed(self, username: str) -> None:
-        """When you stop following someone, their folders are no longer kept."""
-
-        with self.transaction() as connection:
-            connection.execute("DELETE FROM followed_folders WHERE username = ?", (username,))
-            connection.execute("DELETE FROM followed_scans WHERE username = ?", (username,))
 
     # Wishes (D-068) #
 
@@ -1330,10 +1315,6 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         with self.transaction() as connection:
             connection.execute("INSERT OR IGNORE INTO tags (local_path, tag, added_at) VALUES (?, ?, ?)",
                                (local_path, tag, _now()))
-
-    def remove_tag(self, local_path: str, tag: str) -> None:
-        with self.transaction() as connection:
-            connection.execute("DELETE FROM tags WHERE local_path = ? AND tag = ?", (local_path, tag))
 
     def get_tagged(self, tag: str) -> list[str]:
         return [row["local_path"] for row in self._query(

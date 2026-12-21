@@ -893,8 +893,6 @@ class OwnProfileView:
         self._tag_thread = None
         self.history_filter = ""
         self.crumb_box = None
-        self.sd_in_tab = False
-        self.about_label = None
         self._history_rows = []
         self._setting_toggle = False
         self.opened_from_person = False
@@ -1385,7 +1383,7 @@ class OwnProfileView:
         button.connect("clicked", lambda *_args: self.users_view.show_following())
         return button
 
-    def _build_text_blocks(self, box, has_about=None, preview=False):
+    def _build_text_blocks(self, box, preview=False):
         """D-713: what others read, as sections with a title at 12: About me, More about me, My rules (one ✓ per
         rule), Albums I recommend and Looking for. An empty section says what goes there and has a link to its
         card in «Edit profile»; in the preview, an empty section doesn't show."""
@@ -1554,7 +1552,7 @@ class OwnProfileView:
         return button
 
     @staticmethod
-    def _tiles(min_per_line=None, max_per_line=4):
+    def _tiles(max_per_line=4):
         """Tiles of the same size side by side, 4 in a row (2 for the rankings). A grid, not a flow box: a flow box
         put the fourth tile alone in a second row as soon as one title was long."""
 
@@ -1679,7 +1677,7 @@ class OwnProfileView:
         self._add_tile(tiles, self._build_denied_tile(up_data))
         content.append(tiles)
 
-        rankings = self._tiles(min_per_line=1, max_per_line=2)
+        rankings = self._tiles(max_per_line=2)
         # D-741 (Víctor): what they download from you, artists and genres; who, in «All statistics»
         self._add_tile(rankings, self._build_artist_ranking(up_data))
         self._add_tile(rankings, self._build_genre_ranking(up_data))
@@ -2202,18 +2200,6 @@ class OwnProfileView:
         config.write_configuration()
         self.refresh()
 
-    def on_sections_saved(self, dialog, *_args):
-
-        config.sections["souldigger"]["profile_sections"] = parse_sections(dialog.get_entry_value())
-        config.write_configuration()
-        self.refresh()
-
-    def on_city_saved(self, dialog, *_args):
-
-        config.sections["souldigger"]["profile_city"] = parse_city(dialog.get_entry_value())
-        config.write_configuration()
-        self.refresh()
-
     def on_recommended_folder_selected(self, selected, _data):
 
         # The folder chooser gives a list of paths, never a single one (it closed the program, 13-12, D-600)
@@ -2241,9 +2227,6 @@ class OwnProfileView:
         content.append(Gtk.Image(icon_name=icon_name))
         content.append(Gtk.Label(label=text))
         return content
-
-    def _get_own_top_artists(self):
-        return get_own_top_artists(6, self._on_folder_artists_read)
 
     def _on_folder_artists_read(self):
 
@@ -3209,38 +3192,3 @@ def _attach_two_line_row(grid, row_num, row, times):
     details.append(_when_label(times, css_classes=("sd-t2",), ellipsize=False))
     texts.append(details)
     grid.attach(texts, 1, row_num, 1, 1)
-
-
-def _bar_table(title, lines, empty_text=None, application=None):
-    """A small ranking for the dashboard (D-509): its title, then position, name, bar and value, lined up."""
-
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.START)
-    box.append(_label(title, css_classes=("sd-t2",)))
-
-    if not lines:
-        box.append(_label(empty_text or _("Nothing in the last 30 days."), css_classes=("sd-t2",), wrap=True))
-        return box
-
-    grid = Gtk.Grid(column_spacing=12, row_spacing=8)
-
-    for row_num, (position, name, fraction, value) in enumerate(lines):
-        column = 0
-
-        if position is not None:
-            grid.attach(_label(position, css_classes=("sd-t2",)), column, row_num, 1, 1)
-
-        column += 1
-        name_label = _label(name)
-        name_label.set_max_width_chars(14)
-
-        if application is not None:
-            add_person_menu(name_label, application, lambda name=name: name)
-
-        grid.attach(name_label, column, row_num, 1, 1)
-        level = _bar(fraction)
-        level.set_size_request(48, -1)
-        grid.attach(level, column + 1, row_num, 1, 1)
-        grid.attach(_label(value, xalign=1, css_classes=("sd-t2",), ellipsize=False), column + 2, row_num, 1, 1)
-
-    box.append(grid)
-    return box

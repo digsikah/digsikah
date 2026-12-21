@@ -41,7 +41,6 @@ YEAR_ALBUM_PATTERN = re.compile(r"^\s*(?:[\[(]\s*(?:19|20)\d{2}\s*[\])]|(?:19|20
 # «Artist\Album» without a year: the folder above counts as the artist only if it doesn't hold many albums
 # (a genre folder holds many artists; an artist rarely has this many albums shared)
 MAX_ALBUMS_PER_ARTIST = 15
-AUTO_LIKES = 10
 
 
 def is_artist_name(name):
@@ -165,8 +164,8 @@ def plan_auto_likes(top_artists, likes, auto, removed):
     the artists you share most. Returns (artists to add, keys to remove, new auto keys, new removed keys)."""
 
     likes = set(likes)
-    auto = [key for key in auto]
-    removed = [key for key in removed]
+    auto = list(auto)
+    removed = list(removed)
     top = {}
 
     for artist in top_artists:

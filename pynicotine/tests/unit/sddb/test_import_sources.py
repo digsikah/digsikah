@@ -35,7 +35,7 @@ DEFAULTS = {
 }
 
 CONFIG_TEXT = """[server]
-login = victor
+login = marta
 passw = secret = with equals
 userlist = [['laia_m', 'la del vinil', True, False, True], ['pere.k', '', False, False, False]]
 banlist = ['leech1']
@@ -116,7 +116,7 @@ class NicotineSourceTest(TestCase):
         sections = parse_nicotine_config(CONFIG_TEXT.format(music="m", missing="v", friends="f", downloads="d"),
                                          DEFAULTS)
 
-        self.assertEqual(sections["server"]["login"], "victor")
+        self.assertEqual(sections["server"]["login"], "marta")
         self.assertEqual(sections["server"]["passw"], "secret = with equals")
         self.assertEqual(sections["server"]["portrange"], (2240, 2240))
         self.assertEqual(sections["server"]["unknown_option"], "not python")
@@ -134,11 +134,11 @@ class NicotineSourceTest(TestCase):
         backup_path = os.path.join(self.temp_path, "backup.tar.bz2")
 
         with tarfile.open(backup_path, "w:bz2") as tar:
-            tar.add(self.config_path, arcname="home/victor/.config/nicotine/config")
+            tar.add(self.config_path, arcname="home/marta/.config/nicotine/config")
 
         backup = load_nicotine_backup(backup_path, DEFAULTS)
         self.assertIsNone(backup.data_folder)
-        self.assertEqual(backup.sections["server"]["login"], "victor")
+        self.assertEqual(backup.sections["server"]["login"], "marta")
         self.assertIsNone(load_nicotine_backup(self.config_path, DEFAULTS))
 
     def test_summary_and_bring(self):
@@ -172,7 +172,7 @@ class NicotineSourceTest(TestCase):
         keys = {"account", "following", "bans", "shares", "wishes", "rooms", "downloads", "options"}
         result, done = bring_nicotine(self.db, target, DEFAULTS, source, keys, downloads=Downloads, now=100)
 
-        self.assertEqual(target["server"]["login"], "victor")
+        self.assertEqual(target["server"]["login"], "marta")
         self.assertEqual(target["server"]["passw"], "secret = with equals")
         self.assertEqual([path for _name, path in target["transfers"]["shared"]],
                          [self.music, self.friends])

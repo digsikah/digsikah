@@ -38,7 +38,6 @@ FONT_SIZES = {  # pylint: disable=consider-using-namedtuple-or-dataclass
 DEFAULT_FONT_SIZE = "normal"
 
 DARK_CARD = "#2b2b2b"
-LIGHT_CARD = "#fbfbfb"
 # Light-mode review (D-570): in light the hardest background for accent text is the window grey, not the card
 # (links such as «Learn more» or «14 advanced options below» sit on it): Turquoise was 4.24:1 there
 LIGHT_WINDOW = "#f3f3f3"

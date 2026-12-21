@@ -65,9 +65,6 @@ class _BubbleList(Gtk.Box):
         parent = self.get_parent()
         return parent.get_width() if parent is not None else super().get_width()
 
-    def get_left_margin(self):
-        return self._margins[0]
-
     def set_left_margin(self, value):
         self._margins[0] = value
         set_margin_unscaled(self, "start", value)
@@ -285,28 +282,6 @@ class BubbleChatView:
         entry = ("event", time.time(), None, text, None)
         self.entries.append(entry)
         self._add_entry(entry)
-
-    def set_intro(self, widget):
-        """D-525: a card at the top of the conversation (who they are and what they share)."""
-
-        while (child := self.intro_box.get_first_child()) is not None:
-            self.intro_box.remove(child)
-
-        if widget is not None:
-            self.intro_box.append(widget)
-
-    def set_transfers(self, transfer_entries):
-        """D-525: [(moment, direction, title, subtitle)] of what you've sent each other, oldest first. Each
-        one shows as a card at its moment, between the messages."""
-
-        entries = [("transfer", moment, direction, (title, subtitle), None)
-                   for moment, direction, title, subtitle in transfer_entries if moment]
-
-        if entries == self.transfer_entries:
-            return
-
-        self.transfer_entries = entries
-        self.rebuild()
 
     def rebuild(self):
 

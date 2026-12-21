@@ -16,7 +16,6 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
 
 MAX_RECENT = 8
-MAX_ROWS = 8
 
 
 def _label(text="", css_classes=(), xalign=0, hexpand=False, wrap=False):

@@ -625,7 +625,6 @@ class DiscoverPage(RecordRows):
         body.append(Gtk.ScrolledWindow(child=right, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                        vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=False,
                                        hexpand=True, vexpand=True))
-        self.person_card = right
 
         from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
         self.person_block = _PersonBlock(self, right)
@@ -1681,11 +1680,3 @@ class DiscoverPage(RecordRows):
 
         if self.selected_username:
             self.window.userbrowse.sd_open_person(self.selected_username, subpage="profile")
-
-    def refresh_own_library(self):
-        """Your shares changed: compare again next time."""
-
-        self.own_library = None
-        self.comparisons = {username: self._compare(username) for username, library in self.libraries.items()
-                            if library is not None}
-        GLib.idle_add(self._fill_people)

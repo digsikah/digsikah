@@ -126,9 +126,6 @@ class ListCard:
 
         self.chips_row.set_visible(self.chips_allowed and visible > 1)
 
-    def select_chip(self, key):
-        self.chips[key].set_active(True)
-
     def show_state(self, show):
         """The list's empty/waiting/error screen instead of its rows (the caller fills self.state)."""
         self.list.set_visible(not show)

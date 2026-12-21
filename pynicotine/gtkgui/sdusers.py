@@ -226,22 +226,6 @@ def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False, hexpan
     return label
 
 
-def _icon_button(icon_name, text=None, tooltip_text=None, css_classes=()):
-
-    if text is None:
-        button = Gtk.Button(icon_name=icon_name, tooltip_text=tooltip_text, valign=Gtk.Align.CENTER)
-    else:
-        content = Gtk.Box(spacing=8)
-        content.append(Gtk.Image(icon_name=icon_name))
-        content.append(Gtk.Label(label=text))
-        button = Gtk.Button(child=content, tooltip_text=tooltip_text, valign=Gtk.Align.CENTER)
-
-    for css_class in css_classes:
-        add_css_class(button, css_class)
-
-    return button
-
-
 def _clear(box):
 
     child = box.get_first_child()
@@ -374,9 +358,6 @@ class UsersView:
         self.show_person(username)
         self.window.userbrowse.sd_open_person(username, "profile", switch_page=switch_page)
 
-    def show_person_profile(self, username):
-        self.show_user(username)
-
     def hide_person_profile(self):
         self.window.userbrowse.sd_show_home()
 
@@ -411,7 +392,6 @@ class UsersView:
         if chrome is None:
             return
 
-        self.own_profile.sd_in_tab = False
         chrome.settings_back_handlers["own-profile"] = self.own_profile.go_back
         # D-517: back from Settings, someone's profile… comes to the same page of yours
         chrome.register_overlay_place("own-profile", _("Your profile"), self.own_profile.get_place_state,
@@ -957,9 +937,6 @@ class UsersView:
         return row
 
     # Actions #
-
-    def on_browse(self, _button, username):
-        core.userbrowse.browse_user(username)
 
     def on_follow(self, _button, username):
         follow(username)

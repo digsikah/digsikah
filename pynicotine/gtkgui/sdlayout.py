@@ -40,26 +40,6 @@ def emit_compact(compact):
         callback(compact)
 
 
-def follow_first_column(widget, paned):
-    """A bar above two columns uses the same grid as them (Víctor, 12-12: «quines desalineacions»).
-
-    The widget (the start of the bar: tabs, a title…) takes the width of the paned's first column, so it
-    ends where that column ends. Put it in a Gtk.Box with spacing GAP, the space the paned leaves between
-    its columns, and what comes after it starts right over the second column. Follows the handle."""
-
-    from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled  # pylint: disable=import-outside-toplevel
-
-    def update(*_args):
-        # The position is measured on screen, so it's already at the Windows scale
-        width = paned.get_position()
-
-        if width > 0 and widget.get_size_request()[0] != width:
-            set_size_request_unscaled(widget, width, -1)
-
-    paned.connect("notify::position", update)
-    update()
-
-
 def shrinkable(widget):
     """D-401: a row that doesn't set the window's minimum width (Snap, half a screen). It keeps its natural
     width when there's room; in a narrow window, what doesn't fit is cut at the end instead."""
@@ -207,29 +187,6 @@ def with_shortcut(text, shortcut):
     as in Help › Keyboard shortcuts."""
 
     return f"{text} ({shortcut})" if shortcut else text
-
-
-def keep_room_for_hint(entry, hint):
-    """U-13: the grey «Ctrl+F» inside a search field never lands on the placeholder. The text part of the
-    field ends before the hint (the placeholder is cut with «…»), and gets the room back while you type,
-    when the hint hides."""
-
-    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
-
-    text = entry.get_first_child()
-
-    while text is not None and not isinstance(text, Gtk.Text):
-        text = text.get_next_sibling()
-
-    if text is None:
-        return
-
-    def update(*_args):
-        width = hint.measure(Gtk.Orientation.HORIZONTAL, -1)[1] + hint.get_margin_end() if hint.get_visible() else 0
-        text.set_margin_end(max(width - 8, 0))
-
-    hint.connect("notify::visible", update)
-    update()
 
 
 def add_type_ahead(widget, get_count, get_text, select):
