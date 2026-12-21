@@ -3878,11 +3878,11 @@ msgid ""
 msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:1965
-msgid "Accept people who already downloaded a file from you"
+msgid "Accept users who already downloaded a file from you"
 msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:1966
-msgid "Useful for trusted people who aren't in any group yet"
+msgid "Useful for trusted users who aren't in any group yet"
 msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:1967
@@ -7725,7 +7725,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:487
 msgid ""
-"It only affects people who share no files. It's separate from the minimum"
+"It only affects users who share no files. It's separate from the minimum"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:489
@@ -7760,7 +7760,7 @@ msgid "Don't let them download"
 msgstr "Completed downloads"
 
 #: pynicotine/gtkgui/sdsettings.py:497
-msgid "Message for people below the minimum"
+msgid "Message for users below the minimum"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:499
@@ -7822,7 +7822,9 @@ msgid "Also share what you download"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:520
-msgid "Recommended: this way the network works better for everyone"
+msgid ""
+"Others will be able to download it from you too. That way music spreads and "
+"the network works better"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:522
@@ -7848,7 +7850,7 @@ msgid "Folder for files you're sent"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:531
-msgid "Where the folders that others send you are saved"
+msgid "When someone sends you files or folders directly, they're saved here"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:532
@@ -7872,8 +7874,8 @@ msgstr "Users in my groups"
 #: pynicotine/gtkgui/sdsettings.py:537
 #, fuzzy
 #| msgid "File Downloaded"
-msgid "While downloading"
-msgstr "File downloaded"
+msgid "While you download"
+msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:538
 #, fuzzy
@@ -7893,8 +7895,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:543
 msgid ""
-"If a folder has more files than this, we ask you before starting and tell "
-"you its size"
+"If it has more files than this, it asks you before starting and tells you its"
+" size"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:545 pynicotine/gtkgui/sdsettings.py:549
@@ -7909,13 +7911,12 @@ msgid "%s files"
 msgstr "User profiles"
 
 #: pynicotine/gtkgui/sdsettings.py:546
-msgid "Tell me if I wait too long in a queue"
+msgid "Tell me if a download waits too long in a queue"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:547
 msgid ""
-"We suggest looking for another source. We never change the source on our "
-"own: you decide"
+"It offers to look for it from another user. It never changes it on its own"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:549
@@ -7929,8 +7930,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:551
 msgid ""
-"Useless shortcuts and files created by Windows or macOS. Covers, .cue and ."
-"log files are still downloaded"
+"Shortcuts and hidden files created by Windows or macOS. Covers, .cue and .log"
+" files are still downloaded"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:554
@@ -7940,11 +7941,12 @@ msgid "When a download finishes"
 msgstr "Message downloading users"
 
 #: pynicotine/gtkgui/sdsettings.py:555
-msgid "Remove finished ones automatically"
+msgid "Clear finished ones automatically"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:556
-msgid "Finished downloads disappear from the list. The files are never touched"
+msgid ""
+"They disappear from the list when they finish. The files stay on your disk"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:558

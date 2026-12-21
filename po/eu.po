@@ -3815,11 +3815,11 @@ msgstr ""
 "jarraitzeak ez dio sarbiderik ematen"
 
 #: pynicotine/gtkgui/myshares.py:2056
-msgid "Accept people who already downloaded a file from you"
+msgid "Accept users who already downloaded a file from you"
 msgstr "Onartu dagoeneko zuri fitxategiren bat deskargatu dutenak"
 
 #: pynicotine/gtkgui/myshares.py:2057
-msgid "Useful for trusted people who aren't in any group yet"
+msgid "Useful for trusted users who aren't in any group yet"
 msgstr ""
 "Erabilgarria oraindik inongo taldetan ez dauden konfiantzazko "
 "erabiltzaileentzat"
@@ -8386,7 +8386,7 @@ msgstr "Moteldu ezer partekatu gabe asko deskargatzen duena"
 
 #: pynicotine/gtkgui/sdsettings.py:630
 msgid ""
-"It only affects people who share no files. It's separate from the minimum"
+"It only affects users who share no files. It's separate from the minimum"
 msgstr ""
 "Fitxategirik partekatzen ez dutenei bakarrik eragiten die. Gutxienekoaz "
 "bestelakoa da"
@@ -8422,7 +8422,7 @@ msgid "Don't let them download"
 msgstr "Ez utzi deskargatzen"
 
 #: pynicotine/gtkgui/sdsettings.py:640
-msgid "Message for people below the minimum"
+msgid "Message for users below the minimum"
 msgstr "Gutxienekora iristen ez direnentzako mezua"
 
 #: pynicotine/gtkgui/sdsettings.py:642
@@ -8483,8 +8483,12 @@ msgid "Also share what you download"
 msgstr "Partekatu deskargatzen duzuna ere"
 
 #: pynicotine/gtkgui/sdsettings.py:673
-msgid "Recommended: this way the network works better for everyone"
-msgstr "Gomendatua: horrela sareak hobeto funtzionatzen du denontzat"
+msgid ""
+"Others will be able to download it from you too. That way music spreads and "
+"the network works better"
+msgstr ""
+"Besteek ere zuregandik deskargatu ahal izango dute. Horrela musikak "
+"zirkulatzen du eta sareak hobeto funtzionatzen du"
 
 #: pynicotine/gtkgui/sdsettings.py:675
 msgid "Number on the Transfers tab"
@@ -8507,8 +8511,10 @@ msgid "Folder for files you're sent"
 msgstr "Bidaltzen dizkizuten fitxategien karpeta"
 
 #: pynicotine/gtkgui/sdsettings.py:684
-msgid "Where the folders that others send you are saved"
-msgstr "Besteek bidaltzen dizkizuten karpetak non gordetzen diren"
+msgid "When someone sends you files or folders directly, they're saved here"
+msgstr ""
+"Norbaitek fitxategiak edo karpetak zuzenean bidaltzen dizkizunean, hemen "
+"gordetzen dira"
 
 #: pynicotine/gtkgui/sdsettings.py:685
 msgid "Who can send you folders"
@@ -8531,8 +8537,8 @@ msgid "People in my groups"
 msgstr "Nire taldeetako erabiltzaileak"
 
 #: pynicotine/gtkgui/sdsettings.py:690
-msgid "While downloading"
-msgstr "Deskargatzen ari den bitartean"
+msgid "While you download"
+msgstr "Deskargatzen duzun bitartean"
 
 #: pynicotine/gtkgui/sdsettings.py:691
 msgid "Download limit"
@@ -8552,11 +8558,11 @@ msgstr "Galdetu karpeta handi bat deskargatu aurretik"
 
 #: pynicotine/gtkgui/sdsettings.py:696
 msgid ""
-"If a folder has more files than this, we ask you before starting and tell you"
-" its size"
+"If it has more files than this, it asks you before starting and tells you its"
+" size"
 msgstr ""
-"Karpeta batek hau baino fitxategi gehiago baditu, hasi aurretik galdetuko "
-"dizugu eta zenbat hartzen duen esango dizugu"
+"Hau baino fitxategi gehiago baditu, hasi aurretik galdetzen dizu eta zenbat "
+"hartzen duen esaten dizu"
 
 #: pynicotine/gtkgui/sdsettings.py:698 pynicotine/gtkgui/sdsettings.py:702
 #: pynicotine/gtkgui/sdsettings.py:817 pynicotine/gtkgui/sdsettings.py:889
@@ -8564,16 +8570,15 @@ msgid "Never"
 msgstr "Inoiz ez"
 
 #: pynicotine/gtkgui/sdsettings.py:699
-msgid "Tell me if I wait too long in a queue"
-msgstr "Jakinarazi ilara batean gehiegi itxaroten badut"
+msgid "Tell me if a download waits too long in a queue"
+msgstr "Jakinarazi deskarga bat ilaran gehiegi geratzen bada"
 
 #: pynicotine/gtkgui/sdsettings.py:700
 msgid ""
-"We suggest looking for another source. We never change the source on our own:"
-" you decide"
+"It offers to look for it from another user. It never changes it on its own"
 msgstr ""
-"Beste iturri bat bilatzea proposatzen dizugu. Ez dugu inoiz iturria gure "
-"kabuz aldatzen: zuk erabakitzen duzu"
+"Beste erabiltzaile batengan bilatzea eskaintzen dizu. Ez du inoiz bere kabuz "
+"aldatzen"
 
 #: pynicotine/gtkgui/sdsettings.py:702
 #, python-format
@@ -8586,25 +8591,26 @@ msgstr "Saltatu zabor-fitxategiak karpeta bat deskargatzean"
 
 #: pynicotine/gtkgui/sdsettings.py:704
 msgid ""
-"Useless shortcuts and files created by Windows or macOS. Covers, .cue and "
-".log files are still downloaded"
+"Shortcuts and hidden files created by Windows or macOS. Covers, .cue and .log"
+" files are still downloaded"
 msgstr ""
-"Windowsek edo macOSek sortutako lasterbide eta fitxategi alferrikakoak. "
-"Azalak eta .cue eta .log fitxategiak deskargatzen dira"
+"Windowsek edo Mac-ek sortutako lasterbideak eta fitxategi ezkutuak. Azalak "
+"eta .cue eta .log fitxategiak bai, deskargatzen dira"
 
 #: pynicotine/gtkgui/sdsettings.py:707
 msgid "When a download finishes"
 msgstr "Deskarga bat amaitzean"
 
 #: pynicotine/gtkgui/sdsettings.py:708
-msgid "Remove finished ones automatically"
-msgstr "Kendu amaitutakoak automatikoki"
+msgid "Clear finished ones automatically"
+msgstr "Garbitu amaitutakoak automatikoki"
 
 #: pynicotine/gtkgui/sdsettings.py:709
-msgid "Finished downloads disappear from the list. The files are never touched"
+msgid ""
+"They disappear from the list when they finish. The files stay on your disk"
 msgstr ""
-"Amaitutako deskargak zerrendatik desagertzen dira. Fitxategiak ez dira inoiz "
-"ukitzen"
+"Amaitzen direnean zerrendatik desagertzen dira. Fitxategiak diskoan geratzen "
+"dira"
 
 #: pynicotine/gtkgui/sdsettings.py:711
 msgid "Check the files when they finish"
@@ -8620,12 +8626,12 @@ msgstr "Garbitu deskargatzen duzunaren izenak"
 
 #: pynicotine/gtkgui/sdsettings.py:716
 msgid ""
-"Gives tidy names to folders and files, from their tags, and removes the junk "
+"Gives tidy names to folders and files from their tags, and removes the junk "
 "sharers leave in them. When it's off, the original names are kept"
 msgstr ""
-"Izen txukunak jartzen dizkie karpetei eta fitxategiei, etiketetatik abiatuta,"
-" eta partekatzaileek uzten duten zaborra kentzen du. Desaktibatuta badago, "
-"jatorrizko izenak mantentzen dira"
+"Izen txukunak jartzen dizkie karpetei eta fitxategiei etiketetatik abiatuta, "
+"eta partekatzaileek uzten duten zaborra kentzen du. Desaktibatuta, jatorrizko"
+" izenak geratzen dira"
 
 #: pynicotine/gtkgui/sdsettings.py:719
 msgid "If it has no tags, clean up the original name"
@@ -8633,11 +8639,11 @@ msgstr "Etiketarik ez badu, garbitu jatorrizko izena"
 
 #: pynicotine/gtkgui/sdsettings.py:720
 msgid ""
-"Removes things like [FLAC], [320], (www…), usernames and underscores, and "
-"leaves a single space between words"
+"Removes [FLAC], [320], (www…), usernames and underscores, and leaves a single"
+" space between words"
 msgstr ""
-"[FLAC], [320], (www…), erabiltzaile-izenak eta azpimarrak bezalakoak kentzen "
-"ditu, eta hitzen artean zuriune bakarra uzten du"
+"[FLAC], [320], (www…), erabiltzaile-izenak eta azpimarrak kentzen ditu, eta "
+"hutsune bakarra uzten du hitzen artean"
 
 #: pynicotine/gtkgui/sdsettings.py:725
 msgid "Add the cover of an album if it's missing"
@@ -8645,10 +8651,10 @@ msgstr "Gehitu albumaren azala, ez badauka"
 
 #: pynicotine/gtkgui/sdsettings.py:726
 msgid ""
-"Looks for it on MusicBrainz, a free music database, with the artist and album"
-" names. It never replaces a picture that's already there"
+"Looks for it on MusicBrainz, an open music database, with the artist and "
+"album names. It never replaces a picture that's already there"
 msgstr ""
-"MusicBrainz-en bilatzen du, musika-datu base aske batean, artistaren eta "
+"MusicBrainz-en bilatzen du, musika-datu base ireki batean, artistaren eta "
 "albumaren izenekin. Ez du inoiz ordezten lehendik dagoen irudirik"
 
 #: pynicotine/gtkgui/sdsettings.py:732
@@ -17070,16 +17076,20 @@ msgid "When you open a downloaded song. The first time, we ask you"
 msgstr "Deskargatutako abesti bat irekitzean. Lehen aldian, galdetu egingo dizugu"
 
 #: souldigger D-635-639
-msgid "Where what you download is saved"
-msgstr "Non gordetzen den deskargatzen duzuna"
+msgid "Where single songs go"
+msgstr "Abesti solteak non gordetzen diren"
 
 #: souldigger D-635-639
-msgid "A whole folder always keeps its name. This says where the songs you download one by one go"
-msgstr "Karpeta oso batek beti gordetzen du bere izena. Honek esaten du banan-banan deskargatzen dituzun abestiak nora doazen"
+msgid ""
+"The ones you download one by one. Whole folders are always saved with their "
+"own name"
+msgstr ""
+"Banan-banan deskargatzen dituzunak. Karpeta osoak beren izenarekin gordetzen "
+"dira beti"
 
 #: souldigger D-635-639
-msgid "Inside the folder it comes from"
-msgstr "Jatorrizko karpetaren barruan"
+msgid "In a folder named like the original one"
+msgstr "Jatorrizkoaren izena duen karpeta batean"
 
 #: souldigger D-635-639
 msgid "Loose in the download folder"
@@ -17136,12 +17146,16 @@ msgid "from the folder %s"
 msgstr "%s karpetatik"
 
 #: souldigger D-650
-msgid "One row for a song alone"
-msgstr "Errenkada bakarra abesti bakar baterako"
+msgid "One row for single songs"
+msgstr "Errenkada bakarra abesti solteentzat"
 
 #: souldigger D-650
-msgid "When only one song of a folder is in the list, it's shown in a single row instead of the folder with the song under it. Also in Uploads"
-msgstr "Karpeta bateko abesti bakarra dagoenean zerrendan, errenkada bakarrean erakusten da, karpeta eta azpian abestia erakutsi beharrean. Igoeretan ere bai"
+msgid ""
+"If only one song of a folder is in the list, it's shown without the folder "
+"above it. Also in Uploads"
+msgstr ""
+"Karpeta bateko abesti bakarra badago zerrendan, gainean karpetarik gabe "
+"agertzen da. Igoeretan ere bai"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "After %s days"
