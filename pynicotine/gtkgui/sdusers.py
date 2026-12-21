@@ -27,6 +27,7 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
@@ -891,7 +892,7 @@ class UsersView:
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         texts.append(new_label(title, css_classes=("heading",)))
-        texts.append(new_label(text, wrap=True))
+        texts.append(readable_text(new_label(text, wrap=True)))
         row.append(texts)
         row.append(button)
         return row

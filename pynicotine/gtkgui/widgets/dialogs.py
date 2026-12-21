@@ -13,6 +13,8 @@ from pynicotine.config import config
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.combobox import ComboBox
+from pynicotine.gtkgui.widgets.sdclamp import make_texts_readable
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.textview import TextView
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -62,6 +64,7 @@ class Dialog(Window):
 
         if content_box:
             content_box.set_vexpand(True)
+            make_texts_readable(content_box)
 
             if GTK_API_VERSION >= 4:
                 container.append(content_box)  # pylint: disable=no-member
@@ -324,11 +327,12 @@ class Dialog(Window):
         GLib.idle_add(self._finish_present, super().present, priority=GLib.PRIORITY_HIGH_IDLE)
 
 
-def sd_content_dialog_box(title, body, buttons, start_buttons=()):
+def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=True):
     """The content of a dialog like the Windows 11 ContentDialog. Title of 20 px in the dialog, the text, and a
     footer band with the buttons on the right, each as wide as the widest: the main one first (accent), Cancel
-    last. start_buttons (such as Back in a step-by-step dialog) go apart, at the left of the band. After creating
-    the Dialog, call sd_content_dialog_finish()."""
+    last. start_buttons (such as Back in a step-by-step dialog) go apart, at the left of the band. Three buttons with a
+    long text don't fit in the 548 px of a dialog if they are all as wide as the longest: even_buttons=False. After
+    creating the Dialog, call sd_content_dialog_finish()."""
 
     title_label = Gtk.Label(label=title, xalign=0, wrap=True, margin_start=24, margin_end=24)
     add_css_class(title_label, "sd-dialog-title")
@@ -346,7 +350,7 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=()):
 
         footer.append(start_area)
 
-    action_area = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END, homogeneous=True)
+    action_area = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END, homogeneous=even_buttons)
     add_css_class(action_area, "dialog-action-area")
 
     for button in buttons:
@@ -462,7 +466,7 @@ class MessageDialog(Window):
             box.append(message_area)                                  # pylint: disable=no-member
 
             message_area.append(title_label)                          # pylint: disable=no-member
-            message_area.append(self.message_label)                   # pylint: disable=no-member
+            message_area.append(readable_text(self.message_label))  # pylint: disable=no-member
             message_area.append(self.container)                       # pylint: disable=no-member
 
             action_box.append(action_area)                            # pylint: disable=no-member

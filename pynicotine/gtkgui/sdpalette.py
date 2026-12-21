@@ -5,28 +5,17 @@
 top of the window; you type part of what you want to do ("away", "pause", "downloads folder") and press Enter. It
 only does what a button elsewhere already does; with no match, it offers to look for the words in Settings."""
 
-import unicodedata
-
 from gi.repository import Gdk
 from gi.repository import Gtk
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdfind import get_words
+from pynicotine.sdfind import has_words
 from pynicotine.slskmessages import UserStatus
 
 MAX_HEIGHT = 384  # 12 rows; the rest, scrolling
 WIDTH = 560
-
-
-def _normalize(text):
-    """"Pausa", "pausa" and "páusa" are the same; accents don't count, as in Windows search."""
-
-    text = unicodedata.normalize("NFKD", text.casefold())
-    return "".join(char for char in text if not unicodedata.combining(char))
-
-
-def _matches(words, haystack):
-    return all(word in haystack for word in words)
 
 
 class CommandPalette:
@@ -203,9 +192,9 @@ class CommandPalette:
         while (row := self.list_box.get_row_at_index(0)) is not None:
             self.list_box.remove(row)
 
-        words = _normalize(text).split()
+        words = get_words(text)
         for title, icon_name, shortcut, keywords, callback in self.commands:
-            if words and not _matches(words, _normalize(f"{title} {keywords}")):
+            if words and not has_words(words, get_words(f"{title} {keywords}")):
                 continue
 
             self.list_box.append(self._create_row(title, icon_name, shortcut, callback))

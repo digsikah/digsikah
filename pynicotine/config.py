@@ -244,6 +244,7 @@ class Config:
                 "locked_paths": {},
                 "sd_share_downloads": True,  # Share what you download
                 "sd_share_downloads_done": False,
+                "sd_length_column_shown": False,  # Only read when migrating
                 "sd_check_files": True,  # Check files when they finish
                 "sd_stuck_queue_hours": 6,  # Warn when the queue doesn't move; 0 = never
                 "sd_download_layout": "origin",  # "origin" (as in SoulseekQt), "flat" or "user"
@@ -938,6 +939,20 @@ class Config:
 
         if expand_searches is not None:
             self.sections["searches"]["expand_results"] = "all" if expand_searches else "none"
+
+        # The Duration column of Search used to be hidden, and the saved columns kept it like that. Shown once: who
+        # hides it later has it hidden
+        if not self.sections["transfers"]["sd_length_column_shown"]:
+            length_column = self.sections["columns"]["sd_file_search"].get("length")
+
+            if length_column is not None:
+                length_column["visible"] = True
+
+                # Hidden columns are saved without a width
+                if not length_column.get("width"):
+                    length_column.pop("width", None)
+
+            self.sections["transfers"]["sd_length_column_shown"] = True
 
         # Migrate accidentally inverted CTCP option (3.4.0)
         if self.sections["server"].get("ctcpmsgs", False):

@@ -45,7 +45,7 @@ def shrinkable(widget):
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 
-    return Gtk.ScrolledWindow(child=widget, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
+    return Gtk.ScrolledWindow(css_classes=["sd-shrinkable"], child=widget, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
                               vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=True,
                               propagate_natural_height=True, hexpand=widget.get_hexpand())
 

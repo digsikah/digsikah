@@ -142,6 +142,8 @@ class UserBrowses(IconNotebook):
         combobox_button = self.userbrowse_combobox.dropdown
         combobox_button.set_visible(False)
         remove_css_class(self.userbrowse_combobox.widget, "linked")
+        # Without its ⌄ it's a plain field, with the 10 px of every field between the arrow and the edge
+        remove_css_class(self.userbrowse_combobox.widget, "sd-editable-combo")
 
         # No "Browse" button right under the Browse tab: an arrow inside the field, on the right, as the query button of
         # Windows' AutoSuggestBox. It does the same as Enter

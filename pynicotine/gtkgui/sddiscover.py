@@ -296,10 +296,13 @@ class RecordRows:
         # The name column takes the room left in the row (no wider than FOLDER_ROW_MAX_WIDTH), so the format, the size
         # and the button stay next to the name. It's the same width in every row, so they stay lined up; a longer name
         # is cut with an ellipsis (all of it under the pointer). max_width_chars=1 keeps the labels' natural width small
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False)
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False, valign=Gtk.Align.CENTER)
         album = self._get_record_name(item)
+
+        # "@@shareid\Music\Album": the id means nothing to people
+        shown_folder = item["folder"].partition("\\")[2] if item["folder"].startswith("@@") else item["folder"]
         title = Gtk.Label(label=album, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=1,
-                          tooltip_text=item["folder"])
+                          tooltip_text=shown_folder)
         add_css_class(title, "sd-folder-name")
         texts.append(title)
 
@@ -322,7 +325,7 @@ class RecordRows:
 
         if item.get("reason"):
             # The group header says why; the reason stays under the pointer
-            title.set_tooltip_text(f"{item['folder']}\n{item['reason']}")
+            title.set_tooltip_text(f"{shown_folder}\n{item['reason']}")
 
         # The same width in every row, but it can shrink in a narrow window (at 1366 px the
         # window grew wider than the screen)

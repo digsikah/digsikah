@@ -759,7 +759,7 @@ class Transfers:
             "sd_more": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
                         "position": 4, "width": 40, "label_callback": self._get_sd_more_button,
                         "click_callback": self._on_sd_more_clicked, "pass_widget": True,
-                        "css_classes": ("sd-row-more",)},
+                        "css_classes": ("sd-row-more",), "button_tooltip": _("More")},
             "percent": {"title": _("Progress"), "position": 5, "width": 100,
                         "progress_class_callback": self._get_progress_class},
             # A finished one says when it finished in Status; here only the speed of what is moving
@@ -1152,7 +1152,14 @@ class Transfers:
 
     def _update_find_missing_column(self, visible):
         """The "Find Missing" column takes 170 px: only while some album has files missing, so the album titles have
-        room the rest of the time"""
+        room the rest of the time. Uploads, where it's always empty, follows Downloads: the other columns are in the
+        same place in both."""
+
+        if self.type == "upload":
+            visible = bool(self.window.downloads.sd_find_missing_visible)
+
+        elif getattr(self.window, "uploads", None) is not None:
+            self.window.uploads._update_find_missing_column(visible)  # pylint: disable=protected-access
 
         columns = self.tree_view.widget.get_columns()
 
@@ -2448,7 +2455,7 @@ class Transfers:
                     popup = UserPopupMenu(self.window.application, username=username, tab_name="transfers")
                     self.add_popup_menu_user(popup, username)
 
-                self.popup_menu_users.add_items((">" + username, popup))
+                self.popup_menu_users.add_items((">" + username.replace("_", "__"), popup))
                 self.popup_menu_users.update_model()
             return
 

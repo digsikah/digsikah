@@ -20,6 +20,7 @@ from pynicotine import sdsafety
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets import clipboard
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.textentry import TextSearchBar
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
@@ -599,11 +600,11 @@ class BubbleChatView:
 
         if len(text) < SHORT_MESSAGE and "\n" not in text and bubble.get_last_child() in (None, name_label):
             row = Gtk.Box()
-            row.append(text_label)
+            row.append(readable_text(text_label))
             row.append(time_label)
             bubble.append(row)
         else:
-            bubble.append(text_label)
+            bubble.append(readable_text(text_label))
             bubble.append(time_label)
 
         return bubble

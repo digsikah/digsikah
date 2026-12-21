@@ -18,13 +18,14 @@ SCALE = {0, 1, 2, 4, 8, 12, 16, 20, 24, 32, 48}
 # The inside of a control, with the values of its WinUI twin (TextBox 10 px, slider thumb, toggle knob…) or
 # the few px that center a thin separator or a small badge on its row
 CONTROLS = {
-    "entry, spinbutton", "scale", "scale > trough > slider", "scale:active > trough > slider",
+    "entry, spinbutton", "button.sd-text-preview", "scale", "scale > trough > slider", "scale:active > trough > slider",
     "scale:hover > trough > slider", "switch > slider", "treeview.view > header > button", "button.sd-pill",
     "button.sd-rowbtn", ".sd-chip", "box.sd-chip.sd-chip-removable", ".sd-search-home-chip > button",
     "label.sd-cell-tag", "label.sd-subtab-count", ".sd-segmented",
     ".sd-selector-bar > button.sd-view-tab, .sd-selector-bar > button.sd-view-tab:hover",
     ".sd-users-tabs button.sd-view-tab", ".sd-tab-sep", ".sd-tabsep", ".sd-toolbar-actions separator.sd-bar-sep",
     "separator.sd-tabrow-separator", ".sd-chat-arrow-count", ".sd-composer-field button.sd-composer-button",
+    "dropdown > button",
     "button.sd-me-item .sd-me-status-dot", "notebook.sd-search-tabs > header > tabs > tab",
     "notebook.sd-search-tabs > header > tabs > tab button", "list.sd-chat-list button.sd-row-close",
     ".sd-profile-section button.sd-profile-add", "button.sd-users-me",

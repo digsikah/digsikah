@@ -11,7 +11,8 @@ BASE_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", ".."
 # Settings and Help go in a centred reading column, never from edge to edge, so the switches don't end up far from their
 # texts
 CENTRED_PAGES = ("sdsettings.py", "sdhelp.py")
-MAXIMUM_WIDTH = 840
+RESULTS_PAGE = os.path.join("widgets", "sdfindpage.py")
+MAXIMUM_WIDTH = 1000  # Of the cards you see, as in Windows 11 Settings
 
 
 def _read(file_name):
@@ -30,8 +31,8 @@ def _get_content_width(source):
 
 
 class CentredPagesTest(TestCase):
-    """Every page of Settings and Help is a Clamp of CONTENT_WIDTH, centred (never start=True), and the column is
-    never wider than MAXIMUM_WIDTH."""
+    """Every page of Settings and Help is a PageColumn of CONTENT_WIDTH, always centred, and its cards are never
+    wider than MAXIMUM_WIDTH. test_sd_settings_align measures the cards on a real window."""
 
     def test_column_is_a_reading_width(self):
 
@@ -51,9 +52,17 @@ class CentredPagesTest(TestCase):
 
             for child in scrolled_children:
                 with self.subTest(file_name=file_name, child=child):
-                    self.assertTrue(child.startswith("Clamp("), f"{file_name}: a page isn't in a Clamp: {child}")
+                    self.assertTrue(child.startswith("PageColumn("),
+                                    f"{file_name}: a page isn't in a PageColumn: {child}")
                     self.assertIn("CONTENT_WIDTH", child)
                     self.assertNotIn("start=True", child)
+
+    def test_results_use_the_same_column(self):
+
+        self.assertIn("Gtk.ScrolledWindow(child=PageColumn(self.box, width)", _read(RESULTS_PAGE))
+
+        for file_name in CENTRED_PAGES:
+            self.assertRegex(_read(file_name), r"FindPage\(\s*self\.CONTENT_WIDTH,")
 
     def test_clamp_centres_its_child(self):
 

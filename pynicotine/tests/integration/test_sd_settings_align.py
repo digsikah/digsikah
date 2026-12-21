@@ -26,7 +26,7 @@ class SettingsAlignTest(TestCase):
 
         with open(CONFIG_FILE, "w", encoding="utf-8") as file_handle:
             file_handle.write("[server]\nlogin = 'layouttest'\npassw = 'x'\nauto_connect_startup = False\n"
-                              "[ui]\nwidth = 1280\nheight = 800\n")
+                              "[ui]\nwidth = 1366\nheight = 768\n[souldigger]\nwindow_size_set = True\n")
 
         output_path = os.path.join(DATA_FOLDER_PATH, "align.json")
         subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_settings_probe", output_path,
@@ -40,22 +40,45 @@ class SettingsAlignTest(TestCase):
     def tearDownClass(cls):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
 
-    def test_controls_of_a_group_end_on_one_column(self):
-        """In a group of Settings, every switch, list and button ends on the same column, also when a card of the
-        group has the ˅ of its options or the › of a link."""
+    def test_sections_were_visited(self):
 
         self.assertNotIn("error", self.results, msg=self.results.get("error"))
         self.assertGreater(len(self.results), 5, msg="the sections of Settings weren't visited")
 
-        for section_id, groups in self.results.items():
-            for number, group in enumerate(groups, start=1):
-                with self.subTest(section=section_id, group=number):
-                    self.assertEqual(len(set(group)), 1, msg=f"the controls end at {group}")
+    def test_everything_ends_at_the_margin_of_its_card(self):
+        """As in Windows 11 Settings, what ends a card (a switch, a button, a ˅ or a ›) is at the card's own margin,
+        with no empty slot after it."""
 
-    def test_controls_of_a_page_end_on_one_column(self):
-        """The groups of one page end on the same column too, so nothing jumps 36 px from one group to the next."""
-
-        for section_id, groups in self.results.items():
+        for section_id, result in self.results.items():
             with self.subTest(section=section_id):
-                ends = {end for group in groups for end in group}
-                self.assertLessEqual(len(ends), 1, msg=f"the controls of the page end at {sorted(ends)}")
+                self.assertTrue(all(16 <= space <= 18 for space in result["spaces"]),
+                                msg=f"the space after the controls is {result['spaces']}")
+
+    def test_no_card_repeats_an_icon(self):
+        """An option without an icon of its own gets that of its section, and looks like the next one without it."""
+
+        icons = [icon for result in self.results.values() for icon in result["icons"]]
+        self.assertGreater(len(icons), 50)
+        self.assertEqual(sorted({icon for icon in icons if icons.count(icon) > 1}), [])
+
+    def test_options_under_a_card_end_under_its_control(self):
+
+        self.assertTrue(any(result["options"] for result in self.results.values()), msg="no card with ˅ was measured")
+
+        for section_id, result in self.results.items():
+            with self.subTest(section=section_id):
+                self.assertTrue(all(abs(offset) <= 1 for offset in result["options"]),
+                                msg=f"the options end {result['options']} px away from the control of their card")
+
+    def test_cards_keep_a_readable_width_and_centred(self):
+        """On a 1366 px screen the cards leave free space on both sides; on a big one they stop at 1000 px."""
+
+        for section_id, result in self.results.items():
+            with self.subTest(section=section_id):
+                self.assertEqual(result["wide"], 1000)
+                self.assertEqual(result["narrow"], 796)
+
+                for start, width, end in result["cards"]:
+                    self.assertTrue(780 <= width <= 800, msg=f"a card is {width} px wide")
+                    self.assertGreaterEqual(min(start, end), 120)
+                    self.assertLessEqual(abs(start - end), 8, msg="the cards aren't centred")

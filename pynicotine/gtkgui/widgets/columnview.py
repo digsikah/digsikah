@@ -1111,8 +1111,8 @@ class ColumnTreeView:
 
         if column_type in {"text", "number"}:
             label = Gtk.Label(
-                xalign=1 if column_type == "number" else 0, ellipsize=Pango.EllipsizeMode.END,
-                single_line_mode=True)
+                xalign=1 if column_type == "number" else 0,
+                ellipsize=column_data.get("ellipsize", Pango.EllipsizeMode.END), single_line_mode=True)
 
             if column_type == "number" or column_data.get("tabular"):
                 add_css_class(label, "numeric")
@@ -1182,7 +1182,8 @@ class ColumnTreeView:
                 cell.widget.add_css_class(css_class)
 
         elif column_type == "button":
-            button = Gtk.Button(halign=Gtk.Align.END, valign=Gtk.Align.CENTER)
+            button = Gtk.Button(halign=Gtk.Align.END, valign=Gtk.Align.CENTER,
+                                tooltip_text=column_data.get("button_tooltip"))
             add_css_class(button, "sd-row-button")
 
             for css_class in column_data.get("css_classes", ()):

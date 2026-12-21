@@ -29,12 +29,13 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
-from pynicotine.sddb import path_is_inside
 from pynicotine.shares import LOCK_LIMIT
 from pynicotine.shares import count_personal_documents
 from pynicotine.shares import PermissionLevel
@@ -49,7 +50,6 @@ from pynicotine.utils import open_folder_path
 FILES_MIN_WIDTH = 480
 DETAILS_PANE_WIDTH = 360  # as the side pane of Social and the people of a room
 ACCESS_HOW_WIDTH = 520  # "How access works", at a reading width
-ACCESS_HOW_CHARS = 64
 DETAILS_MAX_LOCKED_ROWS = 50
 
 DURATION_LABELS = {
@@ -76,6 +76,9 @@ def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False):
     if ellipsize and not wrap:
         label.set_ellipsize(Pango.EllipsizeMode.END)
         sdlayout.full_text_when_cut(label)
+
+    if wrap:
+        tie_label_words(label)
 
     for css_class in css_classes:
         label.add_css_class(css_class)
@@ -1833,7 +1836,7 @@ class MyShares:
             chips.append(button)
 
         text_box.append(title)
-        text_box.append(self.health_text)
+        text_box.append(readable_text(self.health_text))
         text_box.append(chips)
 
         close_button = Gtk.Button(icon_name="sd-dismiss-symbolic", valign=Gtk.Align.START,
@@ -2344,8 +2347,9 @@ class MyShares:
             box.append(_label(subject, css_classes=("dim-label",)))
 
         if self._selected_lock_mode(selected_paths) == PathMode.PUBLIC:
-            box.append(_label(_("It's open to everyone. If you add someone, it gets the “On request” lock."),
-                              css_classes=("sd-t2", "sd-small"), wrap=True))
+            box.append(readable_text(_label(
+                _("It's open to everyone. If you add someone, it gets the “On request” lock."),
+                css_classes=("sd-t2", "sd-small"), wrap=True)))
 
         normalized = {database.normalize_path(path) for path in selected_paths}
         grants = self._selected_grants(selected_paths)
@@ -2672,8 +2676,9 @@ class MyShares:
         overview = self._details_section()
 
         if not rows:
-            overview.append(_label(_("Nothing has a lock yet. Select a folder or a file and choose a lock in "
-                                     "the bar below."), css_classes=("sd-t2",), wrap=True))
+            overview.append(readable_text(_label(
+                _("Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."),
+                css_classes=("sd-t2",), wrap=True)))
         else:
             tiles = Gtk.Box(spacing=8, homogeneous=True)
 
@@ -2692,11 +2697,11 @@ class MyShares:
             num_files = len(core.shares.share_dbs.get("buddy_files", {})) if core.shares else 0
 
             if num_files:
-                overview.append(_label(
+                overview.append(readable_text(_label(
                     ngettext("In all they lock %(num)s file: the number next to the lock in the status bar",
                              "In all they lock %(num)s files: the number next to the lock in the status bar",
                              num_files)
-                    % {"num": humanize(num_files)}, css_classes=("sd-t2",), wrap=True))
+                    % {"num": humanize(num_files)}, css_classes=("sd-t2",), wrap=True)))
 
         if self.num_pending_requests:
             requests_button = Gtk.Button(css_classes=["sd-details-requests"])
@@ -2887,12 +2892,14 @@ class MyShares:
         database = get_database()
         has_locks = database is not None and any(
             PathMode(rule["mode"]) != PathMode.PUBLIC for rule in database.get_path_rules())
-        head.append(_label(_("Nobody has asked you for your locked files yet. This is where you decide who can "
-                             "download them.") if has_locks
-                           else _("This is where you decide who can download what you've locked."),
-                           css_classes=("sd-empty-text",), wrap=True))
+        head_text = _label(
+            _("Nobody has asked you for your locked files yet. This is where you decide who can download them.")
+            if has_locks and not database.get_access_requests(None)
+            else _("This is where you decide who can download what you've locked."),
+            css_classes=("sd-empty-text",), wrap=True)
+        head.append(readable_text(head_text, centred=True))
 
-        for label in (head_title, head.get_last_child()):
+        for label in (head_title, head_text):
             label.set_xalign(0.5)
             label.set_justify(Gtk.Justification.CENTER)
 
@@ -2917,8 +2924,7 @@ class MyShares:
             text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
             text_box.append(_label(title, css_classes=("sd-body-strong",)))
             description = _label(text, css_classes=("sd-t2",), wrap=True)
-            description.set_max_width_chars(ACCESS_HOW_CHARS)  # a reading width, not the whole box
-            text_box.append(description)
+            text_box.append(readable_text(description))
             row.append(text_box)
             steps.append(row)
 
@@ -3262,12 +3268,13 @@ class MyShares:
         locked_without_access = []
 
         if database is not None:
-            granted_paths = {grant["path"] for grant in database.get_grants()}
+            granted_paths = {database.normalize_path(grant["path"]) for grant in database.get_grants()}
             locked_files = (core.shares.share_dbs.get("buddy_files") or {}) if core.shares is not None else {}
 
             for file_path in locked_files:
-                if not any(path_is_inside(file_path, granted_path, database.case_insensitive_paths)
-                           for granted_path in granted_paths):
+                normalized_path = database.normalize_path(file_path)
+
+                if not any(database.is_inside(normalized_path, granted_path) for granted_path in granted_paths):
                     locked_without_access.append(os.path.basename(file_path))
 
         if len(locked_without_access) == 1:
@@ -3452,9 +3459,10 @@ class MyShares:
         content = self._access_section(box, _("Give access to something else"))
 
         if not rows:
-            content.append(_label(_("They already have everything you've locked.") if username
+            content.append(readable_text(_label(
+                _("They already have everything you've locked.") if username
                                   else _("The group already opens everything you've locked."),
-                                  css_classes=("sd-t2",), wrap=True))
+                css_classes=("sd-t2",), wrap=True)))
             return
 
         line = Gtk.Box(spacing=8)  # as wide as the 360 px pane
@@ -3563,9 +3571,9 @@ class MyShares:
         self._give_more_box(self.person_content,
                             {grant["path"] for grant in grants if grant["group_id"] is None}, username=username)
 
-        self.person_content.append(_label(
+        self.person_content.append(readable_text(_label(
             _("If you remove someone's access, they aren't told. What they already downloaded can't be removed from "
-              "their computer, but they won't be able to download anything else."), css_classes=("sd-t2",), wrap=True))
+              "their computer, but they won't be able to download anything else."), css_classes=("sd-t2",), wrap=True)))
 
     def _fill_group_detail(self, group_id):
 
@@ -3594,8 +3602,8 @@ class MyShares:
                 remove_callback=lambda grant_id=grant["id"]: self.groups_list.on_revoke(grant_id)))
 
         if not group["grants"]:
-            content.append(_label(_("Nothing yet. Lock something and choose this group."),
-                                  css_classes=("sd-t2",), wrap=True))
+            content.append(readable_text(_label(
+                _("Nothing yet. Lock something and choose this group."), css_classes=("sd-t2",), wrap=True)))
 
         content = self._access_section(self.group_content, _("Users"))
 
@@ -3890,7 +3898,7 @@ class MyShares:
         name_box.append(name_row)
 
         if relation:
-            name_box.append(_label(" · ".join(relation), css_classes=("dim-label",), wrap=True))
+            name_box.append(readable_text(_label(" · ".join(relation), css_classes=("dim-label",), wrap=True)))
         header.append(name_box)
 
         buttons = [
@@ -3940,7 +3948,7 @@ class MyShares:
             self.request_detail.append(_label(_("Their message"), css_classes=("dim-label",)))
             message = _label(request["message"], wrap=True)
             message.add_css_class("sd-quote")
-            self.request_detail.append(message)
+            self.request_detail.append(readable_text(message))
 
         self.request_detail.append(_label(_("Your reply · optional"), css_classes=("dim-label",)))
         self.reply_view = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False,

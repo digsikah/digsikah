@@ -7,6 +7,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.core import core
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
@@ -26,6 +27,7 @@ def new_label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False, hex
 
     if wrap:
         widget.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        tie_label_words(widget)
 
     elif ellipsize:
         widget.set_ellipsize(Pango.EllipsizeMode.END)

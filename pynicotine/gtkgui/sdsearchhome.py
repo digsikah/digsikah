@@ -10,6 +10,7 @@ from gi.repository import Gtk
 from pynicotine.config import config
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import GAP
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import humanize
@@ -66,7 +67,7 @@ class SearchHome:
         empty_tip.set_margin_top(16)
         add_css_class(empty_tip, "sd-search-home-empty-tip")
         self.empty_tip = empty_tip
-        self.empty_state.widget.append(empty_tip)
+        self.empty_state.widget.append(readable_text(empty_tip, centred=True))
         page.append(self.empty_state.widget)
         scrolled.set_child(page)
         self._column_width = None
@@ -88,16 +89,16 @@ class SearchHome:
         self.recent_card.append(self.chips)
         self.recent_empty = new_label(css_classes=("sd-t2",), wrap=True)
         add_css_class(self.recent_empty, "sd-search-home-empty")
-        self.recent_card.append(self.recent_empty)
+        self.recent_card.append(readable_text(self.recent_empty))
         content.append(self.recent_card)
 
         # How to search, in one line, like the ⓘ of the field: small and grey, a hint and not a block
         tips = Gtk.Box(spacing=6)
         add_css_class(tips, "sd-search-home-tip")
         tips.append(Gtk.Image(icon_name="sd-info-symbolic", valign=Gtk.Align.START))
-        tips.append(new_label(
+        tips.append(readable_text(new_label(
             _("How to search: \"exact phrase\" for words together, -word to leave a word out, *ord for part of a "
-              "word. More in Help (F1)"), css_classes=("sd-t2",), wrap=True, hexpand=True))
+              "word. More in Help (F1)"), css_classes=("sd-t2",), wrap=True, hexpand=True)))
         content.append(tips)
         self.tips = tips
         self.empty_tip.set_text(_("How to search: \"exact phrase\" for words together, -word to leave a word out, "
@@ -291,7 +292,7 @@ class WishesFlyout:
         add_css_class(self.button_count, "sd-t2")
         button_content.append(self.button_count)
 
-        # A standard button, like the other commands of a first row (New message, Clear finished, Add folder)
+        # A standard button, like the other commands of a first row (Clear finished, Add folder)
         self.toggle = Gtk.ToggleButton(child=button_content, valign=Gtk.Align.CENTER,
                                        tooltip_text=_("What we keep searching for you"))
         self.button = Gtk.Box(visible=True, valign=Gtk.Align.CENTER)
@@ -376,7 +377,7 @@ class WishesFlyout:
         self.wishes_empty.set_max_width_chars(44)
         self.wishes_empty.set_margin_start(16)
         self.wishes_empty.set_margin_end(16)
-        box.append(self.wishes_empty)
+        box.append(readable_text(self.wishes_empty))
 
         self.ideas_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=8)
         ideas_title = new_label(_("Ideas · what you didn't find"), css_classes=("sd-body-strong",))

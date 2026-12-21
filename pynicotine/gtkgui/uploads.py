@@ -51,6 +51,9 @@ class Uploads(Transfers):
         super().__init__(window, transfer_type="upload")
         self.create_album_toolbar()
 
+        if self.sd_albums:
+            self._update_find_missing_column(False)
+
         if GTK_API_VERSION >= 4:
             window.uploads_content.append(self.container)
         else:

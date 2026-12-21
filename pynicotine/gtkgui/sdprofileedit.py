@@ -10,6 +10,7 @@ import os
 from gi.repository import Gtk
 
 from pynicotine.config import config
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import unescape
@@ -224,7 +225,8 @@ class ProfileForm:
         if wishes:
             self.wishes_content.append(chips(wishes))
         else:
-            self.wishes_content.append(new_label(_("You have no Wishes yet."), css_classes=("sd-t2",), wrap=True))
+            self.wishes_content.append(readable_text(new_label(
+                _("You have no Wishes yet."), css_classes=("sd-t2",), wrap=True)))
 
         wishes_button = Gtk.Button(child=_icon_and_label("sd-star-symbolic", _("Open Wishes")),
                                    halign=Gtk.Align.START)
@@ -295,8 +297,9 @@ class ProfileForm:
         self.picture_box.append(frame)
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER)
-        text_box.append(new_label(_("The picture others see in your profile. It's shown round everywhere."),
-                                  css_classes=("sd-t2",), wrap=True))
+        text_box.append(readable_text(new_label(
+            _("The picture others see in your profile. It's shown round everywhere."),
+            css_classes=("sd-t2",), wrap=True)))
         change_button = Gtk.Button(child=_icon_and_label("sd-edit-symbolic", _("Change the picture…")),
                                    halign=Gtk.Align.START)
         change_button.connect("clicked", self.on_change_picture)
@@ -440,7 +443,7 @@ def settings_card(icon_name, title, description=None, side=None, body=None):
     text_box.append(new_label(title, css_classes=("sd-profile-card-title",)))
 
     if description:
-        text_box.append(new_label(description, css_classes=("sd-t2", "sd-small"), wrap=True))
+        text_box.append(readable_text(new_label(description, css_classes=("sd-t2", "sd-small"), wrap=True)))
 
     header.append(text_box)
 

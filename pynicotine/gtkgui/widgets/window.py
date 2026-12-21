@@ -38,6 +38,9 @@ class Window:
         if SOULDIGGER_THEME_ENABLED:
             self._set_up_windows_focus_visuals()
 
+            from pynicotine.gtkgui.widgets import sdclickaway  # pylint: disable=import-outside-toplevel
+            sdclickaway.install_window(self.widget)
+
         if sys.platform == "win32":
             widget.connect("realize", self._on_realize_win32)
             widget.connect("show", self._on_show_win32)

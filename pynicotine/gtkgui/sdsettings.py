@@ -31,7 +31,13 @@ from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import with_icon
-from pynicotine.gtkgui.widgets.sdclamp import Clamp
+from pynicotine.gtkgui.sdsettingskeywords import get_option_keywords
+from pynicotine.gtkgui.widgets.sdclamp import PageColumn
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdfindpage import FindEntry
+from pynicotine.gtkgui.widgets.sdfindpage import FindPage
+from pynicotine.gtkgui.widgets.sdfindpage import connect_field
+from pynicotine.gtkgui.widgets.sdfindpage import show_found
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -129,6 +135,9 @@ OPTION_ICONS = {
     'Let other Digsikah users find me': "sd-fl-people-search-symbolic",
     'Download folder': "sd-folder-symbolic",
     'Also share what you download': "sd-fl-share-symbolic",
+    'Where single songs go': "sd-fl-document-arrow-right-symbolic",
+    'Search field in the list': "sd-fl-search-square-symbolic",
+    'One row for single songs': "sd-fl-group-list-symbolic",
     'Number on the Transfers tab': "sd-fl-badge-symbolic",
     'Folder for files being downloaded': "sd-fl-folder-arrow-right-symbolic",
     "Folder for files you're sent": "sd-fl-mail-inbox-arrow-down-symbolic",
@@ -154,11 +163,14 @@ OPTION_ICONS = {
     'Your groups have no queue limit': "sd-fl-people-team-symbolic",
     'Save the search history': "sd-history-symbolic",
     'Clear the search history': "sd-fl-history-dismiss-symbolic",
+    'Start with “Only music” on': "sd-fl-music-note-2-symbolic",
+    'Put the same album together': "sd-fl-stack-symbolic",
     'Mark what you already have': "sd-fl-checkmark-circle-symbolic",
     'Quick filters': "sd-filter-symbolic",
     'Maximum results you send per search': "sd-fl-list-symbolic",
     'Set me as away automatically': "sd-fl-person-clock-symbolic",
     "Automatic reply when you're away": "sd-arrow-reply-symbolic",
+    'Archive unanswered automatic messages': "sd-fl-chat-dismiss-symbolic",
     'Watched words': "sd-eye-symbolic",
     'Separate messages from strangers': "sd-person-add-symbolic",
     'Show who joins and leaves rooms': "sd-fl-door-symbolic",
@@ -175,6 +187,8 @@ OPTION_ICONS = {
     'Sounds': "sd-speaker-symbolic",
     'Flash the icon on the taskbar': "sd-fl-flash-symbolic",
     'Access requests': "sd-fl-lock-shield-symbolic",
+    'Mentions in rooms': "sd-fl-mention-symbolic",
+    'Someone downloads from you': "sd-fl-person-arrow-right-symbolic",
     'Wishes found': "sd-fl-star-emphasis-symbolic",
     'Private messages': "sd-fl-mail-symbolic",
     'Check for new folders from people you follow': "sd-folder-add-symbolic",
@@ -250,6 +264,8 @@ class Row:
         self.link = link  # "page": goes to another place in Digsikah (›); "web": opens the browser (↗)
         self.placeholder = placeholder  # the grey hint of a field is an example, or nothing
         self.widget = None
+        self.found_widget = None  # what lights up when you come from the search
+        self.found_card = None  # the card it's folded in, if any
 
     changed_callback = None
 
@@ -281,9 +297,6 @@ class Row:
             return None
 
         return config.defaults[self.section][self.key]
-
-    def matches(self, text):
-        return text in self.title.lower() or text in self.subtitle.lower()
 
 
 def group(title):
@@ -500,7 +513,7 @@ class SouldiggerSettings:
     LONG_TEXT_KEYS = {"leecher_message", "autoreply", "lock_message", "unlock_message"}
     RESTORABLE_TEXT_KEYS = {"leecher_message", "lock_message", "unlock_message"}
 
-    CONTENT_WIDTH = 840  # centred, with space on both sides also at 1366 px
+    CONTENT_WIDTH = 1000  # of the cards, as in Windows 11 Settings; centred
 
     def __init__(self, application):
 
@@ -573,12 +586,13 @@ class SouldiggerSettings:
             self.stack.add_named(page, section_id)
 
         # Results of the search: every option that matches, from all sections
-        self.results_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=24,
-                                   margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
-        # Centred, so the switches stay near their texts; Help is centred the same way
-        results_scrolled = Gtk.ScrolledWindow(child=Clamp(self.results_box, self.CONTENT_WIDTH),
-                                              hscrollbar_policy=Gtk.PolicyType.NEVER)
-        self.stack.add_named(results_scrolled, "search-results")
+        self.find_page = FindPage(
+            self.CONTENT_WIDTH, lambda query: _("Results for “%s”") % query,
+            lambda count: ngettext("%s setting", "%s settings", count) % count,
+            lambda query: (_("No option matches “%s”") % query, _("Try another word or a shorter one.")))
+        self.found_query = None  # What you had typed when you opened a result: back returns to the results
+        self.stack.add_named(self.find_page.widget, "search-results")
+        connect_field(self.search_entry, self.find_page)
 
         # Esc goes back to where you were, as the back button in the title bar. In a narrow window the sections go
         # behind a menu button over the page
@@ -602,7 +616,7 @@ class SouldiggerSettings:
             is_wide = control.measure(Gtk.Orientation.HORIZONTAL, -1)[0] > self.WRAP_CONTROL_WIDTH * get_ui_scale()
             wrap = is_compact and is_wide
             box.set_orientation(Gtk.Orientation.VERTICAL if wrap else Gtk.Orientation.HORIZONTAL)
-            box.set_spacing(8 if wrap else 16)
+            box.set_spacing(8 if wrap else 24)
             control.set_halign(Gtk.Align.START if wrap else Gtk.Align.FILL)
 
     # Sections #
@@ -904,7 +918,7 @@ class SouldiggerSettings:
                 _("How much space one user's waiting files can take up, all added together"), "transfers",
                 "queuelimit", options=[
                     # The value you have, even if it isn't one of ours, with its unit
-                    (value, f"{value // 1024} GB" if value >= 1024 and not value % 1024 else f"{value} MB")
+                    (value, f"{value // 1024} GB" if value >= 1024 and not value % 1024 else f"{humanize(value)} MB")
                     for value in sorted({256, 512, 1024, 2048, 5120, config.sections["transfers"]["queuelimit"]})]),
             Row("switch", _("Small files skip the queue"),
                 _("Those under 100 kB (covers, .cue, .log) don't queue"), "souldigger", "small_files_now"),
@@ -1242,7 +1256,6 @@ class SouldiggerSettings:
         card = None
         last_card = None
         advanced_box = None
-        group_cards = []
 
         for row in rows:
             if row is ADVANCED:
@@ -1257,7 +1270,7 @@ class SouldiggerSettings:
                     label=_("For those who want to control everything. If you don't touch anything, it already "
                             "works well."), xalign=0, wrap=True, margin_bottom=8)
                 add_css_class(advanced_note, "sd-t2")
-                advanced_box.append(advanced_note)
+                advanced_box.append(readable_text(advanced_note))
                 box.append(advanced_box)
                 card = last_card = None
 
@@ -1271,6 +1284,7 @@ class SouldiggerSettings:
                 label = Gtk.Label(label=row.title, xalign=0, margin_top=20, margin_bottom=4)
                 add_css_class(label, "sd-group-title")
                 parent.append(label)
+                row.found_widget = label
                 card = last_card = None
                 continue
 
@@ -1283,12 +1297,14 @@ class SouldiggerSettings:
                 row.expander = expander
                 row_widget = self._create_row(row)
                 row_widget.set_margin_start(48)
+                row_widget.set_margin_end(64)  # its control ends under the one of the card, not under the ˅
                 child_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
                 add_css_class(child_box, "sd-settings-child")
                 child_box.append(Gtk.Separator())
                 child_box.append(row_widget)
                 last_card.sd_expander_children.append(child_box)
-                row.child_box = child_box
+                row.child_box = row.found_widget = child_box
+                row.found_card = last_card
                 self.all_rows.append((section_id, row))
                 continue
 
@@ -1305,15 +1321,12 @@ class SouldiggerSettings:
                 card.append(Gtk.Separator())
 
             card.append(row_widget)
+            row.found_widget = card
             self.all_rows.append((section_id, row))
             last_card = card
-            group_cards.append(card)
 
             # Each option in its own card, the advanced ones too, as in Windows 11 Settings
             card = None
-
-        # Every switch and button of a page ends on the same column, with or without a ˅ or ›
-        self._align_trailing(group_cards)
 
         if section_id not in {"about", "privacy"}:
             restore = Gtk.Button(label=_("Restore this section"), halign=Gtk.Align.START, margin_top=24)
@@ -1321,7 +1334,7 @@ class SouldiggerSettings:
             restore.connect("clicked", self.on_restore_section, rows, title)
             box.append(restore)
 
-        scrolled = Gtk.ScrolledWindow(child=Clamp(box, self.CONTENT_WIDTH),  # centred, as Help
+        scrolled = Gtk.ScrolledWindow(child=PageColumn(box, self.CONTENT_WIDTH),  # centred, as Help
                                       hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.section_boxes[section_id] = scrolled
         return scrolled
@@ -1350,30 +1363,6 @@ class SouldiggerSettings:
         return count
 
     @staticmethod
-    def _align_trailing(cards):
-        """In a group where a card ends with ˅ (SettingsExpander) or › (a link), the other cards keep that slot
-        empty, so every switch and button of the group ends on the same column"""
-
-        def row_box(card):
-            child = card.get_first_child()
-            return child.get_child() if isinstance(child, Gtk.Button) and child.has_css_class(
-                "sd-settings-link") else child
-
-        boxes = [row_box(card) for card in cards]
-        boxes = [box for box in boxes if isinstance(box, Gtk.Box)]
-
-        def has_slot(box):
-            last = box.get_last_child()
-            return last is not None and last.has_css_class("sd-settings-trailing")
-
-        if not any(has_slot(box) for box in boxes):
-            return
-
-        for box in boxes:
-            if not has_slot(box):
-                box.append(Gtk.Box(css_classes=["sd-settings-trailing"], can_target=False))
-
-    @staticmethod
     def _add_expander(card):
         """The ˅ at the end of an option's card that shows the options that depend on it (SettingsExpander)."""
 
@@ -1382,7 +1371,6 @@ class SouldiggerSettings:
         add_css_class(button, "flat")
         add_css_class(button, "sd-icon-button")
         add_css_class(button, "sd-settings-expander")
-        add_css_class(button, "sd-settings-trailing")
         button.update_property([Gtk.AccessibleProperty.LABEL], [_("More options")])
 
         # The options slide down from under the card's line, as the content of WinUI's Expander (333 ms to open, 167 ms
@@ -1400,6 +1388,8 @@ class SouldiggerSettings:
 
         button.connect("toggled", on_toggled)
         row_box = card.get_first_child()
+        # The button has 8 px around its drawing: with half the margin, the ˅ is as far from the edge as a › or a switch
+        row_box.set_margin_end(8)
 
         # Turning the option on unfolds what goes with it (the hours of a schedule…), so you see what to set
         widgets = [row_box]
@@ -1466,7 +1456,7 @@ class SouldiggerSettings:
         intro = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_bottom=8)
         label = Gtk.Label(label=description, xalign=0, wrap=True)
         add_css_class(label, "sd-t2")
-        intro.append(label)
+        intro.append(readable_text(label))
 
         if topic_id is not None:
             from pynicotine.gtkgui.sdhelp import get_topics  # pylint: disable=import-outside-toplevel
@@ -1490,21 +1480,28 @@ class SouldiggerSettings:
             return row.widget
 
         if row.kind == "note":
-            label = Gtk.Label(label=row.title, xalign=0, wrap=True, margin_start=16, margin_end=16, margin_top=16,
-                              margin_bottom=16)  # the same 16 px all round as the other cards
+            label = Gtk.Label(label=row.title, xalign=0, wrap=True)
             add_css_class(label, "sd-t2")
-            return label
+            note = readable_text(label)
 
-        box = Gtk.Box(spacing=16, margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
+            # The same 16 px all round as the other cards
+            for set_margin in (note.set_margin_start, note.set_margin_end, note.set_margin_top, note.set_margin_bottom):
+                set_margin(16)
+
+            return note
+
+        # 24 px between the texts and the control, as a Windows 11 SettingsCard
+        box = Gtk.Box(spacing=24, margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         title = Gtk.Label(label=row.title, xalign=0, wrap=True)
         add_css_class(title, "sd-settings-row-title")
-        texts.append(title)
+        texts.append(readable_text(title))
 
         if row.kind == "folder":
             # As in Windows 11 › Settings › Storage, the path on the line under the title, cut in the
             # middle if it doesn't fit, and the whole path in the tooltip. The button stays on the right
-            row.widget = Gtk.Label(xalign=0, ellipsize=2, max_width_chars=70)  # Pango.EllipsizeMode.MIDDLE
+            row.widget = sdlayout.full_text_when_cut(
+                Gtk.Label(xalign=0, ellipsize=2, max_width_chars=70))  # Pango.EllipsizeMode.MIDDLE
             add_css_class(row.widget, "sd-t2")
             add_css_class(row.widget, "sd-small")
             self._set_folder_label(row)
@@ -1521,9 +1518,9 @@ class SouldiggerSettings:
                 # A path: one line, cut in the middle, whole in the tooltip
                 subtitle.set_wrap(False)
                 subtitle.set_ellipsize(2)  # Pango.EllipsizeMode.MIDDLE
-                subtitle.set_tooltip_text(row.subtitle)
+                sdlayout.full_text_when_cut(subtitle)
 
-            texts.append(subtitle)
+            texts.append(readable_text(subtitle))
             row.subtitle_label = subtitle
 
         page_icon = getattr(row, "page_icon", None)
@@ -1558,7 +1555,6 @@ class SouldiggerSettings:
             icon = Gtk.Image(icon_name="sd-chevron-right-symbolic" if row.link == "page" else "external-link-symbolic",
                              valign=Gtk.Align.CENTER)
             add_css_class(icon, "sd-t2")
-            add_css_class(icon, "sd-settings-trailing")  # the column of the ˅
             box.append(icon)
             link_button = Gtk.Button(child=box, tooltip_text=row.button if row.link == "web" else None)
             add_css_class(link_button, "sd-settings-link")
@@ -1569,6 +1565,7 @@ class SouldiggerSettings:
 
         if control is not None:
             control.set_valign(Gtk.Align.CENTER)
+            add_css_class(control, "sd-settings-control")
             box.append(control)
             # Narrator reads "Start with Windows, toggle switch, on", not a bare "toggle switch"
             sdkeyboard.label_control(control, title, getattr(row, "subtitle_label", None))
@@ -1978,7 +1975,8 @@ class SouldiggerSettings:
 
         if not row.widget.get_text():
             add_css_class(preview_label, "sd-t2")
-        preview_button = Gtk.Button(child=preview_label, tooltip_text=row.widget.get_text() or None)
+        sdlayout.full_text_when_cut(preview_label)
+        preview_button = Gtk.Button(child=preview_label)
         add_css_class(preview_button, "sd-text-preview")
         stack.add_child(preview_button)
         stack.add_child(row.widget)
@@ -1991,7 +1989,6 @@ class SouldiggerSettings:
                 preview_label.remove_css_class("sd-t2")
             else:
                 add_css_class(preview_label, "sd-t2")
-            preview_button.set_tooltip_text(text or None)
             stack.set_visible_child(preview_button)
 
         def edit(*_args):
@@ -2229,7 +2226,6 @@ class SouldiggerSettings:
 
         text = self._get_folder_text(row)
         row.widget.set_label(text)
-        row.widget.set_tooltip_text(text)
 
     def _update_bell(self):
         """The bell is crossed out with Do not disturb, and its switch shows the same."""
@@ -2276,14 +2272,15 @@ class SouldiggerSettings:
         if chrome is not None:
             # Back from your profile, Help… comes to the same section of Settings
             chrome.register_overlay_place("settings", _("Settings"), self._get_place_state, self._show_place_state)
+            self.found_query = None
+            chrome.settings_back_handlers["settings"] = self.go_back_to_results
             chrome.show_settings(self.widget)
 
         self.on_show()
 
     def _get_place_state(self):
 
-        selected = self.sidebar.get_selected_row()
-        return selected.section_id if selected is not None else None
+        return self.pill_row.section_id if self.pill_row is not None else None
 
     def _show_place_state(self, section_id):
 
@@ -2354,6 +2351,7 @@ class SouldiggerSettings:
             self.sidebar_line.slide(self.pill_row, list_row)
             self.pill_row = list_row
 
+        self.found_query = None
         self.search_entry.set_text("")
         self.stack.set_visible_child_name(list_row.section_id)
         GLib.idle_add(self._scroll_sections_to_top)
@@ -2366,49 +2364,69 @@ class SouldiggerSettings:
         if result[0]:
             scrolled.get_vadjustment().set_value(result[1].y)
 
+    def _get_find_entries(self):
+        """Every section, every group of options and every option."""
+
+        keywords = get_option_keywords()
+        intros = self._get_page_intros()
+        entries = []
+
+        for section_id, section_title, section_icon, rows in self.sections:
+            entries.append(FindEntry(section_title, section_title, intros.get(section_id, ("", None))[0],
+                                     icon_name=section_icon,
+                                     callback=lambda section_id=section_id: self.on_open_found(section_id)))
+            group_entry = None
+            group_titles = []
+
+            for row in rows:
+                if row.kind in {"note", "custom"} or row is ADVANCED:
+                    continue
+
+                entry = FindEntry(section_title, row.title, row.subtitle, keywords.get(row.title, ""),
+                                  self._get_option_icon(row, section_id),
+                                  lambda section_id=section_id, row=row: self.on_open_found(section_id, row))
+                entries.append(entry)
+
+                if row.kind == "group":
+                    if group_entry is not None:
+                        group_entry.text = ", ".join(group_titles)
+
+                    group_entry, group_titles = entry, []
+                    continue
+
+                group_titles.append(row.title)
+
+            if group_entry is not None:
+                group_entry.text = ", ".join(group_titles)
+
+        return entries
+
     def on_search_changed(self, entry):
 
-        text = entry.get_text().strip().lower()
+        query = entry.get_text().strip()
 
-        while (child := self.results_box.get_first_child()) is not None:
-            self.results_box.remove(child)
-
-        if not text:
-            selected = self.sidebar.get_selected_row()
-
-            if selected is not None:
-                self.stack.set_visible_child_name(selected.section_id)
+        if not query:
+            if self.sidebar.get_selected_row() is None:
+                self.sidebar.select_row(self.pill_row)
             return
 
-        titles = {section_id: title for section_id, title, _icon, _rows in self.sections}
-        num_found = 0
+        if self.find_page.index is None:
+            self.find_page.set_entries(self._get_find_entries())
 
-        for section_id, row in self.all_rows:
-            if row.kind == "note" or not row.matches(text):
-                continue
-
-            num_found += 1
-            button = Gtk.Button(halign=Gtk.Align.FILL)
-            add_css_class(button, "flat")
-            label_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            title = Gtk.Label(label=row.title, xalign=0)
-            where = Gtk.Label(label=titles[section_id], xalign=0)
-            add_css_class(where, "sd-t3")
-            add_css_class(where, "sd-small")
-            label_box.append(title)
-            label_box.append(where)
-            button.set_child(label_box)
-            button.connect("clicked", self.on_search_result_clicked, section_id, row)
-            self.results_box.append(button)
-
-        if not num_found:
-            label = Gtk.Label(label=_("No option matches “%s”") % entry.get_text().strip(), xalign=0)
-            add_css_class(label, "sd-t2")
-            self.results_box.append(label)
-
+        self.found_query = None
+        self.find_page.find(query)
+        # The results are of every section: none is the chosen one
+        self.sidebar.unselect_all()
         self.stack.set_visible_child_name("search-results")
 
-    def on_search_result_clicked(self, _button, section_id, row=None):
+    def on_open_found(self, section_id, row=None):
+
+        query = self.search_entry.get_text()
+        self.sidebar.select_row(self.sidebar_rows[section_id])
+        self.found_query = query
+
+        if row is None:
+            return
 
         expander = getattr(row, "expander", None)
 
@@ -2416,9 +2434,18 @@ class SouldiggerSettings:
             # An option inside a folded card: it opens, so you see what you looked for
             expander.set_active(True)
 
-        self.search_entry.set_text("")
-        self.sidebar.select_row(self.sidebar_rows[section_id])
-        self.stack.set_visible_child_name(section_id)
+        if row.found_widget is not None:
+            show_found(self.section_boxes[section_id], row.found_widget, row.found_card)
+
+    def go_back_to_results(self):
+        """Back from an option you opened from the results returns to them."""
+
+        if not self.found_query:
+            return False
+
+        self.search_entry.set_text(self.found_query)
+        self.on_search_changed(self.search_entry)
+        return True
 
     @staticmethod
     def on_text_changed(entry, row):

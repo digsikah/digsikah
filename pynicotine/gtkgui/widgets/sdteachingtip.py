@@ -9,6 +9,7 @@ from gi.repository import GLib
 from gi.repository import Gtk
 
 from pynicotine.config import config
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
@@ -73,6 +74,7 @@ class TeachingTip:
 
         text = Gtk.Label(label=self.text, xalign=0, wrap=True, max_width_chars=36)
         add_css_class(text, "sd-t2")
+        tie_label_words(text)
         content.append(text)
 
         popover.set_child(content)

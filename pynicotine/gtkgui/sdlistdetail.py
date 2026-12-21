@@ -8,6 +8,8 @@ and the empty/waiting state. The same pieces everywhere."""
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import card_header
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
@@ -147,7 +149,7 @@ def two_line_row(icon_name, title, line, tags=()):
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
                     visible=True)
     top = Gtk.Box(spacing=6, visible=True)
-    title_label = Gtk.Label(label=title, xalign=0, hexpand=True, ellipsize=3, visible=True)
+    title_label = full_text_when_cut(Gtk.Label(label=title, xalign=0, hexpand=True, ellipsize=3, visible=True))
     add_css_class(title_label, "sd-person-name")
     top.append(title_label)
 
@@ -157,7 +159,7 @@ def two_line_row(icon_name, title, line, tags=()):
     texts.append(top)
     # No grey line yet (Following, before their numbers come): the name stays centred on the picture instead of over an
     # empty line
-    line_label = Gtk.Label(label=line, xalign=0, ellipsize=3, visible=bool(line), tooltip_text=line or None)
+    line_label = full_text_when_cut(Gtk.Label(label=line, xalign=0, ellipsize=3, visible=bool(line)))
     add_css_class(line_label, "sd-t2")
     texts.append(line_label)
     box.append(texts)
@@ -194,12 +196,12 @@ class DetailCard:
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, vexpand=False,
                         visible=True)
-        self.title = Gtk.Label(xalign=0, ellipsize=3, visible=True)
+        self.title = full_text_when_cut(Gtk.Label(xalign=0, ellipsize=3, visible=True))
         add_css_class(self.title, "sd-user-card-name")
         texts.append(self.title)
         self.line = Gtk.Label(xalign=0, wrap=True, visible=True)
         add_css_class(self.line, "sd-t2")
-        texts.append(self.line)
+        texts.append(readable_text(self.line))
         texts.append(Gtk.Box(vexpand=True, visible=True))
         self.actions = Gtk.Box(spacing=8, visible=True)
         texts.append(self.actions)
@@ -220,7 +222,7 @@ class DetailCard:
         self.section.append(section_header)
         self.section_text = Gtk.Label(xalign=0, wrap=True, visible=True)
         add_css_class(self.section_text, "sd-t2")
-        self.section.append(self.section_text)
+        self.section.append(readable_text(self.section_text))
         self.view = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True, margin_top=8,
                                        visible=False)
         add_css_class(self.view, "sd-template-view")
@@ -236,7 +238,6 @@ class DetailCard:
         self.state.widget.set_visible(False)
         self.body.set_visible(True)
         self.title.set_text(title)
-        self.title.set_tooltip_text(title)
         self.line.set_text(line)
         self.line.set_visible(bool(line))
         self.section_title.set_text(section_title)

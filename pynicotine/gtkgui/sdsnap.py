@@ -8,6 +8,10 @@ Layouts menu when you hover it. As Microsoft explains for apps with their own ti
 WM_NCHITTEST with HTMAXBUTTON over the button. From then on the button gets non-client messages instead of GTK's,
 so here we also draw its hover and pressed states and maximize or restore on click.
 
+Everywhere else in the window the answer is "this is the inside of the window". When it's maximized GTK leaves the
+question to Windows, which looks for the buttons of the title bar it would have drawn: they fall on top of our toolbar,
+and there the clicks were lost.
+
 Anything that fails leaves the window as it was: the button keeps working as a normal GTK button."""
 
 import sys
@@ -24,6 +28,7 @@ WM_NCLBUTTONUP = 0x00A2
 WM_NCLBUTTONDBLCLK = 0x00A3
 WM_NCMOUSELEAVE = 0x02A2
 WM_MOUSEMOVE = 0x0200
+HTCLIENT = 1
 HTMAXBUTTON = 9
 GWLP_WNDPROC = -4
 
@@ -40,6 +45,7 @@ class SnapLayouts:
         self.button = None
         self.is_hovered = False
         self.is_pressed = False
+        self.has_failed = False
         self.user32 = None
 
         if sys.platform != "win32":
@@ -47,8 +53,9 @@ class SnapLayouts:
 
         if window.get_realized():
             self._install()
-        else:
-            window.connect("realize", lambda *_args: self._install())
+
+        # A window that is realized again has a new handle
+        window.connect("realize", lambda *_args: self._install())
 
     def _find_maximize_button(self, widget):
 
@@ -72,13 +79,8 @@ class SnapLayouts:
         try:
             import ctypes  # pylint: disable=import-outside-toplevel
             from ctypes import wintypes  # pylint: disable=import-outside-toplevel
-            import gi  # pylint: disable=import-outside-toplevel
 
-            gi.require_version("GdkWin32", "4.0")
-            from gi.repository import GdkWin32  # pylint: disable=import-outside-toplevel
-
-            surface = self.window.get_surface()
-            self.hwnd = GdkWin32.Win32Surface.get_handle(surface)
+            self.hwnd = self.window.get_surface().get_handle()
 
             lresult = ctypes.c_ssize_t
             self.wndproc_type = ctypes.WINFUNCTYPE(
@@ -104,16 +106,11 @@ class SnapLayouts:
 
         except Exception as error:  # pylint: disable=broad-except
             from pynicotine.logfacility import log  # pylint: disable=import-outside-toplevel
-            log.add_debug("Snap Layouts not available: %s", error)
+            log.add("Snap Layouts not available: %s", repr(error))
             self.new_proc = self.old_proc = None
 
-    def _is_over_button(self, lparam):
-
-        if self.button is None or self.button.get_root() is not self.window:
-            self.button = self._find_maximize_button(self.header_bar)
-
-        if self.button is None or not self.button.get_mapped():
-            return False
+    def _get_position(self, lparam):
+        """Where the pointer is, in GTK's units for the surface, or None outside of the window's inside."""
 
         # Screen coordinates in physical pixels, packed as two signed 16-bit numbers
         x_pos = lparam & 0xFFFF
@@ -123,32 +120,35 @@ class SnapLayouts:
 
         point = self.point_type(x_pos, y_pos)
         self.user32.ScreenToClient(self.hwnd, point)
+        rect = self.rect_type()
+        self.user32.GetClientRect(self.hwnd, rect)
+        client_width = rect.right - rect.left
+        client_height = rect.bottom - rect.top
+
+        if not (0 <= point.x < client_width and 0 <= point.y < client_height):
+            return None
+
+        # From physical pixels of the client area to GTK's surface units, whatever scale each side uses
+        surface = self.window.get_surface()
+        return point.x * surface.get_width() / client_width, point.y * surface.get_height() / client_height
+
+    def _is_over_button(self, position):
+
+        if self.button is None or self.button.get_root() is not self.window:
+            self.button = self._find_maximize_button(self.header_bar)
+
+        if self.button is None or not self.button.get_mapped():
+            return False
 
         success, bounds = self.button.compute_bounds(self.window)
 
         if not success:
             return False
 
-        # From physical pixels of the client area to GTK's surface units, whatever scale each side uses (otherwise the
-        # zone fell on the theme button at 125 %)
-        surface = self.window.get_surface()
-        rect = self.rect_type()
-        self.user32.GetClientRect(self.hwnd, rect)
-        client_width = rect.right - rect.left
-        client_height = rect.bottom - rect.top
-        surface_width = surface.get_width()
-        surface_height = surface.get_height()
-
-        if client_width <= 0 or surface_width <= 0 or surface_height <= 0:
-            return False
-
-        x_pos = point.x * surface_width / client_width
-        y_pos = point.y * surface_height / max(client_height, 1)
-
         # The surface includes the window shadow: the window's own coordinates start inside it
         surface_x, surface_y = self.window.get_surface_transform()
-        x_pos -= surface_x
-        y_pos -= surface_y
+        x_pos = position[0] - surface_x
+        y_pos = position[1] - surface_y
 
         return (bounds.get_x() <= x_pos < bounds.get_x() + bounds.get_width()
                 and bounds.get_y() <= y_pos < bounds.get_y() + bounds.get_height())
@@ -179,9 +179,15 @@ class SnapLayouts:
     def _window_proc(self, hwnd, msg, wparam, lparam):
 
         try:
-            if msg == WM_NCHITTEST and self._is_over_button(lparam):
-                GLib.idle_add(self._set_state, True, self.is_pressed)
-                return HTMAXBUTTON
+            if msg == WM_NCHITTEST:
+                position = self._get_position(lparam)
+
+                if position is not None and self._is_over_button(position):
+                    GLib.idle_add(self._set_state, True, self.is_pressed)
+                    return HTMAXBUTTON
+
+                result = self.user32.CallWindowProcW(self.old_proc, hwnd, msg, wparam, lparam)
+                return HTCLIENT if position is not None and result > HTCLIENT else result
 
             if msg in (WM_NCMOUSEMOVE, WM_NCLBUTTONDOWN, WM_NCLBUTTONUP, WM_NCLBUTTONDBLCLK) \
                     and wparam == HTMAXBUTTON:
@@ -201,7 +207,10 @@ class SnapLayouts:
                 if self.is_hovered:
                     GLib.idle_add(self._set_state, False, False)
 
-        except Exception:  # pylint: disable=broad-except
-            pass
+        except Exception as error:  # pylint: disable=broad-except
+            if not self.has_failed:
+                from pynicotine.logfacility import log  # pylint: disable=import-outside-toplevel
+                self.has_failed = True
+                GLib.idle_add(log.add, "Snap Layouts: %s", repr(error))
 
         return self.user32.CallWindowProcW(self.old_proc, hwnd, msg, wparam, lparam)

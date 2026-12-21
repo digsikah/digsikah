@@ -11,6 +11,7 @@ Error: a warning icon, what happened, what may be the cause, and Try again when 
 
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
@@ -108,7 +109,8 @@ class StateView:
         self.button.connect("clicked", self._on_button_clicked)
         self._callback = None
 
-        for widget in (self.skeleton, self.icon, self.spinner, self.title, self.text, self.button):
+        for widget in (self.skeleton, self.icon, self.spinner, self.title, readable_text(self.text, centred=True),
+                       self.button):
             self.widget.append(widget)
 
     def _set(self, icon_name, waiting, title, text, button_label, callback, is_error=False, skeleton=False):

@@ -22,6 +22,7 @@ from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
@@ -44,10 +45,13 @@ from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
+from pynicotine.gtkgui.widgets.sdclickaway import get_focused_field
+from pynicotine.gtkgui.widgets.sdclickaway import leave_field
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
@@ -365,8 +369,12 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         overlay = self.sd_add_overlay
         placeholder = self.sd_add_placeholder
         button = self.sd_add_button
-        button_width, button_height = (button.measure(orientation, -1)[1]
-                                       for orientation in (Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL))
+        # Without the margins that put it in its place, which GTK counts too: with them, the empty place at the end grew
+        # with each tab, until it hid them behind arrows with half of the row free
+        button_width = (button.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+                        - button.get_margin_start() - button.get_margin_end())
+        button_height = (button.measure(Gtk.Orientation.VERTICAL, -1)[1]
+                         - button.get_margin_top() - button.get_margin_bottom())
 
         if placeholder.get_size_request()[0] != button_width:
             # Already measured in real pixels: not scaled again for Windows (at 150 % and 175 % the row of
@@ -490,6 +498,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         entry.set_tooltip_text(None)
         # "Search…", as every field; the one in mainwindow.ui isn't translated
         entry.set_placeholder_text(_("Search for an artist, an album or a song"))
+        window.user_search_entry.set_placeholder_text(_("Username…"))
         # No "Search" button right under the Search tab: an arrow inside the field, on the right, as the query button of
         # Windows' AutoSuggestBox. It does the same as Enter. The search tips stay under the field on the start page and
         # in Help (F1)
@@ -515,6 +524,11 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.sd_field_width = cap_field_width(widget, FIELD_MAX_WIDTH)
         self.sd_hero = False
 
+        # A click that enters the field selects its text, as Ctrl+F does, so the next search can be typed right away
+        clicks = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY, propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        clicks.connect("pressed", self._sd_on_field_pressed)
+        entry.add_controller(clicks)
+
         # Ctrl+F always finds the search field (inside a search with results, it filters the results)
         Accelerator("<Primary>f", window.search_page, self._sd_on_focus_field)
         # The shortcut goes in the field's tooltip, as for every field Ctrl+F reaches
@@ -526,6 +540,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             history_button.set_visible(False)
             self.search_combobox.dropdown.set_size_request(width=1, height=-1)
             self.search_combobox.widget.remove_css_class("linked")
+            # Without its ⌄ it's a plain field, with the 10 px of every field between the arrow and the edge
+            self.search_combobox.widget.remove_css_class("sd-editable-combo")
 
     def _sd_move_bar(self, page):
 
@@ -594,6 +610,26 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.window.search_entry.grab_focus()
         return False
 
+    def _sd_is_field_focused(self):
+
+        focus_widget = self.window.search_entry.get_root().get_focus()
+        return focus_widget is not None and focus_widget.is_ancestor(self.window.search_entry)
+
+    def _sd_on_field_pressed(self, *_args):
+
+        if not self._sd_is_field_focused():
+            # Later, once the click has put the cursor where it was made
+            GLib.idle_add(self._sd_select_field_idle)
+
+    def _sd_select_field_idle(self):
+
+        entry = self.window.search_entry
+
+        if self._sd_is_field_focused() and not entry.get_selection_bounds():
+            entry.select_region(0, -1)
+
+        return False
+
     def _sd_on_focus_field(self, *_args):
 
         if self.window.current_page_id != self.window.search_page.id:
@@ -636,10 +672,10 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_filters_popover.popdown()
             return
 
-        if panel.get_parent() is not None and panel.get_parent() is not self.sd_filters_popover:
-            panel.get_parent().remove(panel)
+        # The parent of the panel is a box inside the flyout, never the flyout itself, and it has no remove()
+        if self.sd_filters_popover.get_child() is not panel:
+            self.sd_filters_popover.set_child(panel)
 
-        self.sd_filters_popover.set_child(panel)
         self.sd_filters_popover.popup()
         tab.filter_include_combobox.grab_focus()
 
@@ -829,6 +865,16 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         self.set_current_page(page.container)
         self.window.change_main_page(self.window.search_page)
+
+        # Coming from another section, the section puts the cursor in its field first
+        GLib.idle_add(self._sd_focus_search_idle, page)
+
+    def _sd_focus_search_idle(self, page):
+
+        if self.pages.get(page.token) is page and self.get_current_page() is page.container:
+            page.on_focus()
+
+        return False
 
     def remove_search(self, token):
 
@@ -1249,6 +1295,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_regroup_pending = False
         self.sd_holding = False
         self.sd_hold_timer_id = None
+        self.sd_awaits_focus = False
         self.sd_new_results_revealer = None
         self.sd_new_results_button = None
 
@@ -1302,9 +1349,9 @@ class Search:  # pylint: disable=too-many-public-methods
             self.update_sd_fold_button()
             sdlayout.tooltip_above(self.sd_fold_button)
             self._create_filter_chips()
-            self._create_new_results_pill()
             self._create_state_view()
             self._sd_put_toolbar_in_card()
+            self._create_new_results_pill()
 
         # Popup menus
         self.popup_menu_users = UserPopupMenu(self.window.application, tab_name="search")
@@ -1920,6 +1967,8 @@ class Search:  # pylint: disable=too-many-public-methods
             # button always visible
             "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0,
                          "text_callback": self.get_album_title_text, "sensitive_column": None,
+                         # Cut in the middle: a long path keeps the user at the start and the album at the end
+                         "ellipsize": Pango.EllipsizeMode.MIDDLE,
                          "end_icon_column": "private", "tooltip_callback": get_locked_file_tooltip,
                          "tag_callback": self._get_owned_tag, "tag_classes": ("sd-cell-tag-accent",)},
             "size": {"position": 1, "width": 100, "sensitive_column": None, "use_markup": True,
@@ -2730,6 +2779,7 @@ class Search:  # pylint: disable=too-many-public-methods
         view = self.tree_view
         album = view.get_row_value(album_iterator, "file_data")
         album.sources[user_folder_path] = folder_iterator
+        folder_iterator.sd_album_iterator = album_iterator
         quality = getattr(folder_iterator, "sd_quality", None)
         is_lossless = quality is not None and quality[0][0]
 
@@ -2838,6 +2888,7 @@ class Search:  # pylint: disable=too-many-public-methods
     # "Searching…", "No results" and "Nothing matches the filters", as in the rest of the program #
 
     QUIET_SECONDS = 20
+    NEW_RESULTS_PILL_TOP = 32  # the names of the columns, 24 px, and 8 more
 
     def _sd_put_toolbar_in_card(self):
         """The quick filters and "214 results · 38 users" act on the results, so they go inside the results box as
@@ -2962,6 +3013,9 @@ class Search:  # pylint: disable=too-many-public-methods
         self.tree_container.set_visible(has_rows)
         state.widget.set_visible(not has_rows)
 
+        if has_rows and self.sd_awaits_focus:
+            self._sd_focus_first_results()
+
         if self.sd_summary_spinner is not None:
             # Results keep coming for a while after the first ones. Before any, the grey rows say it, and "0 results · 0
             # users" would be an empty promise
@@ -2985,12 +3039,35 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.sd_new_results_revealer = Gtk.Revealer(
             child=self.sd_new_results_button, reveal_child=False,
-            transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
-        list_box = self.tree_container.get_parent()
-        list_box.get_parent().insert_child_after(self.sd_new_results_revealer, list_box.get_prev_sibling())
+            transition_type=Gtk.RevealerTransitionType.CROSSFADE, halign=Gtk.Align.CENTER, valign=Gtk.Align.START)
+
+        # It floats over the first rows: above the list, it pushed the whole box down each time it came and went
+        card = self.tree_container.get_parent()
+        card_parent = card.get_parent()
+        previous_widget = card.get_prev_sibling()
+        overlay = Gtk.Overlay(hexpand=True, vexpand=True, visible=True)
+        card_parent.remove(card)
+        card_parent.insert_child_after(overlay, previous_widget)
+        overlay.set_child(card)
+        overlay.add_overlay(self.sd_new_results_revealer)
+        overlay.connect("get-child-position", self._on_place_new_results_pill)
+        # Hidden, it still has its place, and the rows under it are to be clicked
+        self.sd_new_results_revealer.bind_property("reveal-child", self.sd_new_results_revealer, "can-target",
+                                                   GObject.BindingFlags.SYNC_CREATE)
 
         # Once you scroll the results, new ones wait
         self.tree_container.get_vadjustment().connect("value-changed", self.on_results_scrolled)
+
+    def _on_place_new_results_pill(self, overlay, widget, rectangle):
+        """In the middle, 8 px under the names of the columns, wherever they are: the bars over them come and go."""
+
+        is_ok, place = self.tree_container.compute_bounds(overlay)
+        width, height = (widget.measure(orientation, -1)[1]
+                         for orientation in (Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL))
+        rectangle.x = (overlay.get_width() - width) // 2
+        rectangle.y = int(place.get_y() if is_ok else 0) + int(self.NEW_RESULTS_PILL_TOP * get_ui_scale())
+        rectangle.width, rectangle.height = width, height
+        return True
 
     def _start_holding_soon(self):
         """The first results go in straight away; a few seconds later, new ones wait."""
@@ -3199,9 +3276,17 @@ class Search:  # pylint: disable=too-many-public-methods
                 # A cover or a .cue doesn't count; a song without length does
                 parent_iterator.sd_length_unknown = True
 
-            for cell in parent_iterator.cells:
-                if cell.column_id in {"size", "length"}:
-                    cell.update()
+            # Its album row too, which was drawn before the folder had any file
+            size_iterators = [parent_iterator]
+            album_iterator = getattr(parent_iterator, "sd_album_iterator", None)
+
+            if album_iterator is not None:
+                size_iterators.append(album_iterator)
+
+            for size_iterator in size_iterators:
+                for cell in size_iterator.cells:
+                    if cell.column_id in {"size", "length"}:
+                        cell.update()
 
             if not is_public and self.sd_albums and not getattr(parent_iterator, "sd_has_locked", False):
                 # The folder gets its "Request access", also when it has free files too
@@ -3697,7 +3782,7 @@ class Search:  # pylint: disable=too-many-public-methods
             for username in islice(self.selected_users, 20):
                 popup = UserPopupMenu(self.window.application, username=username, tab_name="search")
                 self.add_popup_menu_user(popup, username)
-                self.popup_menu_users.add_items((">" + username, popup))
+                self.popup_menu_users.add_items((">" + username.replace("_", "__"), popup))
                 self.popup_menu_users.update_model()
             return
 
@@ -4483,11 +4568,35 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def on_focus(self, *_args):
 
-        if not self.window.search_entry.get_text():
-            # Only focus treeview if we're not entering a new search term
-            self.tree_view.grab_focus()
+        # The field shows the search of the tab: any other text is a new search being written
+        if self.window.search_entry.get_text() in {"", self.text}:
+            self.sd_focus_results()
 
         return True
+
+    def sd_focus_results(self):
+        """After searching, the cursor leaves the field for the list. While there is no list, it only leaves the field,
+        and the first results take the focus if it hasn't gone anywhere else."""
+
+        if self.tree_view.widget.get_mapped():
+            self.tree_view.grab_focus()
+            return
+
+        window = self.window.widget
+        field = get_focused_field(window)
+        self.sd_awaits_focus = True
+
+        if field is not None:
+            leave_field(window, field)
+
+    def _sd_focus_first_results(self):
+
+        self.sd_awaits_focus = False
+        window = self.window.widget
+
+        if (self.searches.get_current_page() is self.container
+                and window.get_focus() in {None, window.sd_click_away_box}):
+            self.tree_view.grab_focus()
 
     def on_read(self, *_args):
 

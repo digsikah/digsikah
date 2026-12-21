@@ -29,6 +29,7 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
@@ -105,7 +106,7 @@ def long_text(text, selectable=False):
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     label = new_label(text, wrap=True)
     label.set_selectable(selectable)
-    box.append(label)
+    box.append(readable_text(label))
     lines = text.splitlines()
 
     if len(lines) <= LONG_TEXT_LINES and len(text) <= LONG_TEXT_CHARS:
@@ -158,9 +159,9 @@ def sections_grid(sections):
             title_label.set_valign(Gtk.Align.START)
             title_label.set_max_width_chars(14)
             grid.attach(title_label, 0, row, 1, 1)
-            grid.attach(new_label(text, wrap=True, hexpand=True), 1, row, 1, 1)
+            grid.attach(readable_text(new_label(text, wrap=True, hexpand=True)), 1, row, 1, 1)
         else:
-            grid.attach(new_label(text, wrap=True, hexpand=True), 0, row, 2, 1)
+            grid.attach(readable_text(new_label(text, wrap=True, hexpand=True)), 0, row, 2, 1)
 
     return grid
 
@@ -249,7 +250,7 @@ def rule_row(text):
     icon = Gtk.Image(icon_name="sd-checkmark-symbolic", valign=Gtk.Align.START)
     add_css_class(icon, "sd-t2")
     row.append(icon)
-    row.append(new_label(text, wrap=True, hexpand=True))
+    row.append(readable_text(new_label(text, wrap=True, hexpand=True)))
     return row
 
 
@@ -1318,7 +1319,7 @@ class OwnProfileView:
         icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER)
         add_css_class(icon, "sd-t2")
         row.append(icon)
-        row.append(new_label(text, css_classes=("sd-t2",), wrap=True))
+        row.append(readable_text(new_label(text, css_classes=("sd-t2",), wrap=True)))
         return row
 
     def _build_following_row(self):
@@ -1596,8 +1597,7 @@ class OwnProfileView:
         state.append(new_label(title, css_classes=("sd-empty-title",), xalign=0.5, ellipsize=False))
         text_label = new_label(text, css_classes=("sd-empty-text",), xalign=0.5, wrap=True)
         text_label.set_justify(Gtk.Justification.CENTER)
-        text_label.set_max_width_chars(70)
-        state.append(text_label)
+        state.append(readable_text(text_label, centred=True))
 
         if button is not None:
             button.set_halign(Gtk.Align.CENTER)
@@ -1734,7 +1734,7 @@ class OwnProfileView:
         content = self._tile_content(title, strong_title=True)
 
         if not lines:
-            content.append(new_label(empty_text, css_classes=("sd-t2",), wrap=True))
+            content.append(readable_text(new_label(empty_text, css_classes=("sd-t2",), wrap=True)))
             return content
 
         grid = Gtk.Grid(column_spacing=12, row_spacing=8, margin_top=8)
@@ -2024,8 +2024,9 @@ class OwnProfileView:
         preview_header.append(new_label(_("How your profile looks"), css_classes=("sd-profile-edit-group",)))
         preview_header.set_margin_top(16)
         preview_column.append(preview_header)
-        preview_column.append(new_label(_("It changes while you write. Nothing is saved until you press Save."),
-                                        css_classes=("sd-t2", "sd-small"), wrap=True))
+        preview_column.append(readable_text(new_label(
+            _("It changes while you write. Nothing is saved until you press Save."),
+            css_classes=("sd-t2", "sd-small"), wrap=True)))
         self.edit_preview_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=8)
         preview_column.append(self.edit_preview_box)
         preview_scrolled = Gtk.ScrolledWindow(child=preview_column, hscrollbar_policy=Gtk.PolicyType.NEVER,
@@ -2466,11 +2467,11 @@ class OwnProfileView:
             add_css_class(note, "sd-card")
             add_css_class(note, "sd-profile-card")
             note.append(Gtk.Image(icon_name="sd-info-symbolic", valign=Gtk.Align.START))
-            note.append(new_label(
+            note.append(readable_text(new_label(
                 _("Not many uploads in this period yet: the statistics fill up as people download from you.")
                 if is_up else
                 _("Not many downloads in this period yet: the statistics fill up as you download."),
-                css_classes=("sd-t2",), wrap=True, hexpand=True))
+                css_classes=("sd-t2",), wrap=True, hexpand=True)))
             self.stats_box.append(note)
 
         builders = {
@@ -2509,7 +2510,7 @@ class OwnProfileView:
             note = new_label(_("All the cards are hidden. Choose which ones to show with “Customize”."),
                              css_classes=("sd-t2",), wrap=True)
             note.set_margin_top(12)
-            self.stats_box.append(note)
+            self.stats_box.append(readable_text(note))
             return
 
         self.stats_box.append(columns)
@@ -2633,8 +2634,9 @@ class OwnProfileView:
 
         if not data.countries:
             # The country is known once Soulseek gives the person's address
-            card.append(new_label(_("No countries yet: they show up as Soulseek tells us where people connect "
-                                    "from."), css_classes=("sd-t2",), wrap=True))
+            card.append(readable_text(new_label(
+                _("No countries yet: they show up as Soulseek tells us where people connect from."),
+                css_classes=("sd-t2",), wrap=True)))
             return card
 
         # The name of the country with its flag, as in the profiles, not its two letters; the files of people whose

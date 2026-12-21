@@ -10,6 +10,7 @@ from gi.repository import Gtk
 
 from pynicotine.config import config
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
@@ -110,10 +111,10 @@ class WhatsNewDialog(Dialog):
             item_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             title_label = Gtk.Label(label=title, xalign=0, wrap=True, max_width_chars=60)
             add_css_class(title_label, "sd-wizard-field-title")
-            text_label = Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=60)
+            text_label = Gtk.Label(label=text, xalign=0, wrap=True)
             add_css_class(text_label, "dim-label")
             item_box.append(title_label)
-            item_box.append(text_label)
+            item_box.append(readable_text(text_label))
             box.append(item_box)
 
         # In the band below, so it stays in sight however long the list is
@@ -147,7 +148,7 @@ class WhatsNewDialog(Dialog):
             content_box=content,
             default_button=ok_button,
             title=_("What's new in Digsikah"),
-            width=560,
+            width=548,
             resizable=False
         )
 

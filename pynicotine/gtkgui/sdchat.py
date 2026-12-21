@@ -23,12 +23,14 @@ from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.sdlayout import add_header_line
 from pynicotine.gtkgui.sdlayout import add_header_reference
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import nav_list
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.sdlayout import side_column
 from pynicotine.gtkgui.sdlistdetail import two_line_row
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -40,14 +42,6 @@ from pynicotine.utils import humanize
 
 # The list's box has a real 1 px border on each side (as .sd-card); the 360 px include them, as in the other panels
 CARD_BORDERS = 2
-
-
-def _icon_label(icon_name, label):
-
-    content = Gtk.Box(spacing=8, visible=True)
-    content.append(Gtk.Image(icon_name=icon_name, visible=True))
-    content.append(Gtk.Label(label=label, visible=True))
-    return content
 
 
 def _conversation_time(moment):
@@ -152,7 +146,7 @@ class ChatSidebar:
         # The conversations you archived are in the "Archived" row at the end of the list
 
         # "New message", next to the title on the Messages side
-        self.new_message_button = Gtk.Button(icon_name="sd-edit-symbolic", valign=Gtk.Align.CENTER,
+        self.new_message_button = Gtk.Button(icon_name="sd-fl-chat-add-symbolic", valign=Gtk.Align.CENTER,
                                              tooltip_text=_("New message"), visible=True)
         add_css_class(self.new_message_button, "sd-chat-new-message")
         # The same style as the button beside it, without a border, as in a command bar
@@ -175,14 +169,12 @@ class ChatSidebar:
         self.header_line = add_header_line(self.widget, title_row)
 
         # No title on Social's list: it starts with Following, Discover, Rooms and Message requests. "New message" goes
-        # in the first row of the page, beside the field
+        # in the first row of the page, beside the field: an icon, as ··· next to it, because the main button of
+        # someone's profile already says "Message"
         title_row.set_visible(False)
         self.header_line.set_visible(False)
         title_row.remove(self.new_message_button)
-        self.new_message_button.set_child(_icon_label("sd-edit-symbolic", _("New message")))
-        remove_css_class(self.new_message_button, "flat")
-        remove_css_class(self.new_message_button, "sd-icon-button")
-        self.new_message_button.set_tooltip_text(None)
+        self.new_message_button.update_property([Gtk.AccessibleProperty.LABEL], [_("New message")])
 
         self.search_entry = Gtk.SearchEntry(visible=True)
         self.search_entry.add_css_class("sd-panel-search")
@@ -313,7 +305,7 @@ class ChatSidebar:
         self.directory_hint = Gtk.Label(xalign=0, wrap=True, hexpand=True, visible=True)
         add_css_class(self.directory_hint, "sd-t2")
         add_css_class(self.directory_hint, "sd-small")
-        self.directory_hint_box.append(self.directory_hint)
+        self.directory_hint_box.append(readable_text(self.directory_hint))
         lists.append(self.directory_hint_box)
         self.directory_retry = Gtk.Button(label=_("Try again"), halign=Gtk.Align.START, visible=False,
                                           margin_start=8, margin_top=2)
@@ -353,7 +345,7 @@ class ChatSidebar:
         self.private_hint = Gtk.Label(xalign=0, wrap=True, visible=False, margin_start=16, margin_end=16,
                                       margin_top=8)
         add_css_class(self.private_hint, "sd-t2")
-        lists.append(self.private_hint)
+        lists.append(readable_text(self.private_hint))
 
         # "Archived", a row at the end of your conversations
         self.archived_button = Gtk.Button(visible=True)
@@ -711,12 +703,12 @@ class ChatSidebar:
 
         row = Gtk.ListBoxRow(visible=True)
         row.sd_username = username
-        # The picture and the name line up with the conversations under it (12 px into the pill, the name 20 px after
-        # the picture)
+        # The picture lines up with the conversations under it, and the name with every other name of the list (14 px
+        # after a 32 px picture is where the sections' names start)
         add_css_class(row, "sd-open-row")
         box = Gtk.Box(spacing=12, visible=True)
-        avatar = PersonAvatar(username, status=core.users.statuses.get(username, UserStatus.OFFLINE))
-        avatar.widget.set_margin_end(8)
+        avatar = PersonAvatar(username, size="small", status=core.users.statuses.get(username, UserStatus.OFFLINE))
+        avatar.widget.set_margin_end(2)
         box.append(avatar.widget)
         row.sd_dot = avatar.dot
         row.sd_texts = Gtk.Label(label=username, xalign=0, hexpand=True, ellipsize=3, visible=True)
@@ -1771,7 +1763,7 @@ class ChatSidebar:
         elif list_filter == "following":
             hint = _("You have no conversations with the people you follow.")
         else:
-            hint = _("No conversations yet. Write to someone with “New message”.")
+            hint = _("No conversations yet. Write to someone with the speech bubble at the top.")
 
         self._update_profile_row()
         self.private_hint.set_text(hint)
@@ -1987,7 +1979,8 @@ class ChatSidebar:
         else:
             # As the conversations of Windows 11 chat apps: the name and the time of the last message, and below it, the
             # last message. Their picture (the initial on their colour) with the status dot, as in Teams and WhatsApp
-            avatar = PersonAvatar(name, status=UserStatus.OFFLINE)
+            avatar = PersonAvatar(name, size="small", status=UserStatus.OFFLINE)
+            box.set_spacing(2)  # with the 12 px of the style, the name starts where the sections' names do
             box.append(avatar.widget)
             dot = avatar.dot
             texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
@@ -2009,7 +2002,7 @@ class ChatSidebar:
             add_css_class(row.sd_time_label, "sd-small")
             top.append(row.sd_time_label)
             texts.append(top)
-            row.sd_preview_label = Gtk.Label(xalign=0, ellipsize=3, visible=False)
+            row.sd_preview_label = full_text_when_cut(Gtk.Label(xalign=0, ellipsize=3, visible=False))
             add_css_class(row.sd_preview_label, "sd-inbox-preview")
             add_css_class(row.sd_preview_label, "sd-t2")
             add_css_class(row.sd_preview_label, "sd-small")
@@ -2102,7 +2095,6 @@ class ChatSidebar:
             message = _("No messages yet")
 
         row.sd_preview_label.set_text(message)
-        row.sd_preview_label.set_tooltip_text(message if len(message) > 40 else None)
         row.sd_preview_label.set_visible(True)
 
         row.sd_time_label.set_text(_conversation_time(moment) if moment is not None else "")
@@ -2768,16 +2760,16 @@ class RoomIntro:
         texts.append(name_label)
         self.summary_label = Gtk.Label(xalign=0, wrap=True)
         add_css_class(self.summary_label, "sd-t2")
-        texts.append(self.summary_label)
+        texts.append(readable_text(self.summary_label))
         top.append(texts)
         self.widget.append(top)
 
         note = Gtk.Label(label=_("Soulseek doesn't keep what was said in a room: you'll see the messages from now "
                                  "on."), xalign=0, wrap=True)
         add_css_class(note, "sd-t2")
-        self.widget.append(note)
+        self.widget.append(readable_text(note))
 
-        buttons = Gtk.Box(spacing=8, homogeneous=True)
+        buttons = Gtk.Box(spacing=8)
         self.buttons = buttons
 
         for label, callback in ((_("Wall"), self.on_wall), (_("Say hello"), self.on_say_hello)):
@@ -3254,7 +3246,7 @@ class RoomResources:
             hint = Gtk.Label(label=_("Nothing yet. When someone shares a folder here, or asks on the wall for "
                                      "something you have, you'll see it here."), xalign=0, wrap=True)
             add_css_class(hint, "sd-t2")
-            content.append(hint)
+            content.append(readable_text(hint))
 
         return False
 

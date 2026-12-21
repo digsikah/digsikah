@@ -286,7 +286,8 @@ gridview > child:focus-visible { border-radius: 4px; outline-offset: -3px; }
 /* A reading area (Help) and an area that scrolls with the keyboard (the chat) also show the frame when you reach them
    with Tab, like Windows' ScrollViewer; otherwise the focus seems lost */
 .sd-reading-area:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: 4px; border-radius: 4px; }
-scrolledwindow:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: -2px; border-radius: 4px; }
+/* Only the scrolled page itself: GTK also gives :focus-visible to everything around the control that has the focus */
+scrolledwindow:focus:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: -2px; border-radius: 4px; }
 
 /* In menus, the focus is the hover background, as in Windows */
 popover.menu modelbutton:focus-visible,
@@ -758,7 +759,8 @@ checkbutton check { border-radius: 4px; }
 
 /* ===== 9. DROPDOWNS AND TEXT FIELDS ===== */
 
-dropdown > button { min-height: 32px; padding: 0 12px; }
+/* The ⌄ of a ComboBox is 14 px from the edge */
+dropdown > button { min-height: 32px; padding: 0 14px 0 12px; }
 dropdown > button arrow { color: var(--sd-t2); }
 dropdown > button:checked arrow { color: var(--sd-accent); }
 dropdown popover listview > row { min-height: 32px; border-radius: 4px; padding: 0 12px; }
@@ -924,7 +926,7 @@ window.sd-content-dialog .dialog-vbox { padding-top: 8px; }
 label.sd-dialog-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); margin-bottom: 4px; }
 window.sd-content-dialog .dialog-action-box.sd-dialog-footer { margin-top: 24px; }
 window.sd-content-dialog .sd-dialog-footer > box { border-spacing: 8px; }
-window.sd-content-dialog .sd-dialog-footer button { min-height: 32px; min-width: 120px; }
+window.sd-content-dialog .sd-dialog-footer button { min-height: 32px; min-width: 96px; }  /* 120 with its padding */
 window.sd-content-dialog .sd-dialog-footer .dialog-action-area { margin: 0; padding: 0; }
 .sd-dialog-footer {
     padding: 24px;
@@ -1085,7 +1087,7 @@ menubutton.suggested-action > button:checked { background-color: color-mix(in sr
 .sd-ban-options row:not(:last-child) { box-shadow: inset 0 -1px var(--sd-l2); }
 .sd-ban-options, .sd-ban-options row { background: none; }
 .sd-ban-options { box-shadow: inset 0 1px var(--sd-l2), inset 0 -1px var(--sd-l2); }
-.sd-ban-dialog button { min-width: 120px; }
+.sd-ban-dialog button { min-width: 96px; }  /* 120 with its padding */
 .sd-ban-dialog .sd-segmented button { min-width: 0; }
 .sd-preview-bar {
     padding: 4px 12px;
@@ -1237,6 +1239,7 @@ button.sd-maintab:checked {
     background-repeat: no-repeat;
 }
 button.sd-maintab.sd-has-news:not(:checked) { color: var(--sd-accent); }
+.sd-maintab-room { font-weight: 600; opacity: 0; }
 .sd-tab-sep {
     min-width: 1px;
     margin: 9px 0 13px 0;
@@ -1292,15 +1295,15 @@ menubutton.sd-icon-button > button:hover { background-color: var(--sd-hover); }
     font-weight: normal;
 }
 .sd-toolbar-actions button.sd-toolbar-button image { -gtk-icon-size: 16px; }
-/* Windows 11 SplitButton (one piece for "Clear finished ⌄" and "Give access ⌄"): one button in two parts, square where
-   they meet, with only a 1 px line between them; the ⌄ part is narrow, with a 12 px chevron */
+/* Windows 11 SplitButton (one piece for "Clear finished ⌄", "Give access ⌄" and "Lossless ⌄"): one button in two parts,
+   square where they meet, with only a 1 px line between them. The ⌄ part is 35 px wide whatever the height of the
+   button (SplitButtonSecondaryButtonSize in WinUI), with a 12 px chevron in the middle */
 .sd-split-button > button { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .sd-split-button > menubutton > button {
-    min-width: 16px; padding: 0 8px; margin-left: 1px;  /* 32 px wide: square beside a 32 px button */
+    min-width: 19px; padding: 0 8px; margin-left: 1px;
     border-top-left-radius: 0; border-bottom-left-radius: 0;
 }
 .sd-split-button > menubutton > button image { -gtk-icon-size: 12px; }
-.sd-toolbar-actions .sd-split-button > menubutton > button { min-height: 28px; min-width: 0; padding: 0 4px; }
 .sd-toolbar-actions separator.sd-bar-sep { margin: 0 6px; }
 /* "Collapse all" isn't glued to the "Clear finished" button: 8 px, as between standard buttons */
 .sd-toolbar-actions button.sd-fold-all { margin-right: 8px; }
@@ -1385,14 +1388,14 @@ button.sd-undo-button { color: var(--sd-accent); font-weight: 600; }
 button.sd-new-results {
     min-height: 24px;
     padding: 0 12px;
-    margin: 0 0 4px 0;
+    margin: 0 16px 24px 16px;  /* room for its shadow, which a revealer would cut */
     border-radius: 12px;
     background-color: var(--sd-accent);
     color: var(--sd-onA);
     font-size: var(--sd-fs-list);
-    box-shadow: none;
+    box-shadow: var(--sd-e1);  /* it floats over the rows */
 }
-button.sd-new-results:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
+button.sd-new-results:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, var(--sd-card)); }
 
 /* Wishes inside Search */
 .sd-wishes-header { min-height: 24px; border-bottom: 1px solid var(--sd-l1); }
@@ -1477,6 +1480,7 @@ headerbar.sd-tour-dim { filter: brightness(0.6); }
 /* Help is text to read through: Body (14), like Settings, not the dense size of the lists. The title of each point is
    Body Strong (14 semibold); the page and section titles stay as they were */
 .sd-help-page { font-size: var(--sd-fs-body); }
+.sd-help-page button { font-size: var(--sd-fs-list); }  /* the same buttons as in Settings */
 .sd-help-key { font-family: monospace; color: var(--sd-t00); }
 /* "What happened?" looks like a text field (not a faint line, almost an empty area): the frame of an entry, on the
    scrolled window around it, with the accent line at the bottom while you type */
@@ -1593,7 +1597,7 @@ button.sd-chat-header-link:hover .sd-chat-header-name { text-decoration: underli
    with the accent line while you type; the text inside has no background or border */
 .sd-composer { padding: 8px 12px; }
 .sd-composer-field {
-    min-height: 36px;
+    min-height: 32px;
     padding: 0 2px;
     background-color: var(--sd-win);
     box-shadow: inset 0 0 0 1px var(--sd-l2), inset 0 -1px var(--sd-input-stroke);
@@ -1602,13 +1606,13 @@ button.sd-chat-header-link:hover .sd-chat-header-name { text-decoration: underli
 .sd-composer-field:focus-within { box-shadow: inset 0 0 0 1px var(--sd-l2), inset 0 -2px var(--sd-accent); }
 .sd-composer-field entry.sd-composer-entry, .sd-composer-field entry.sd-composer-entry:focus-within,
 .sd-composer-field entry.sd-composer-entry:hover {
-    min-height: 34px;
+    min-height: 32px;
     padding: 0 8px 0 4px;
     background-color: transparent;
     box-shadow: none;
     font-size: var(--sd-fs-list);
 }
-.sd-composer-field button.sd-composer-button { min-width: 30px; min-height: 30px; margin: 3px 0; border-radius: 4px; }
+.sd-composer-field button.sd-composer-button { min-width: 28px; min-height: 28px; margin: 2px 0; border-radius: 4px; }
 button.sd-composer-button { min-width: 32px; min-height: 32px; padding: 0; color: var(--sd-t2); }
 button.sd-composer-send { color: var(--sd-accent); }
 .sd-chat-card.sd-chat-private { margin-right: 12px; }
@@ -1720,7 +1724,7 @@ button.sd-ban-button:hover { background-color: color-mix(in srgb, var(--sd-red) 
 /* Measures of the controls in bars */
 .sd-compact-bar > button, .sd-compact-bar > menubutton > button { min-height: 26px; }
 .sd-compact-bar { min-height: 32px; }
-entry.sd-show-search { min-height: 26px; }
+entry.sd-show-search { min-height: 32px; }
 entry.sd-show-search > image { -gtk-icon-size: 12px; }
 listview.sd-folder-tree > row { min-height: 36px; }
 notebook.sd-search-tabs > header > tabs > tab { min-height: 24px; padding-top: 0; padding-bottom: 0; margin: 8px 4px 10px 4px; }
@@ -1802,8 +1806,12 @@ list.sd-settings-sidebar > row { min-height: 36px; padding: 0; }
 .sd-settings-card > box { min-height: 43px; }
 image.sd-scope-icon.sd-scope-narrow { color: var(--sd-accent); }
 /* A long message shown cut with "...", looking like the other fields */
-button.sd-text-preview { min-height: 32px; padding: 0 8px; background-color: var(--sd-card); border: 1px solid var(--sd-l3); box-shadow: none; font-weight: normal; }
-button.sd-text-preview:hover { background-color: var(--sd-hover); }
+/* A field with a long text, cut while you don't edit it: it looks like every other field */
+button.sd-text-preview {
+    min-height: 32px; padding: 0 10px; border: none; font-weight: normal; background-color: var(--sd-ctl);
+    box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -1px var(--sd-input-stroke);
+}
+button.sd-text-preview:hover { background-color: var(--sd-ctl-hover); }
 /* No lines between panels, only space. Nicotine+'s border helper classes draw them (e.g. a vertical line between the
    conversation and In the Room) */
 .sd-main .border-top, .sd-main .border-bottom { border-top-width: 0; border-bottom-width: 0; }
@@ -1876,15 +1884,33 @@ treeview.view:selected:hover { background-color: color-mix(in srgb, var(--sd-acc
    px inside), On / Off before the switches, whole cards that take you somewhere with ›, and a roomier sidebar with 20
    px icons */
 .sd-settings-card > box, .sd-settings-card > button.sd-settings-link > box { min-height: 52px; }
+/* The narrowest control of a SettingsCard is 120 px (SettingsCardContentControlMinWidth), with the button's own padding */
+dropdown.sd-settings-control, spinbutton.sd-settings-control { min-width: 120px; }
+button.sd-settings-control { min-width: 96px; }
 /* The options under a ˅ slide inside a revealer; they keep the height they had as direct children */
 .sd-settings-card > revealer > box.sd-settings-children > box { min-height: 52px; }
+/* What you opened from the search of Settings or Help lights up for a moment, so you see where it is */
+.sd-found { animation: sd-found 2s linear; }
+@keyframes sd-found {
+    0%, 60% { background-color: color-mix(in srgb, var(--sd-accent) 25%, transparent); }
+    100% { background-color: color-mix(in srgb, var(--sd-accent) 0%, transparent); }
+}
+/* The texts of Help have no card: the light goes 8 px around them */
+.sd-help-item.sd-found { border-radius: 4px; animation: sd-found-text 2s linear; }
+@keyframes sd-found-text {
+    0%, 60% {
+        background-color: color-mix(in srgb, var(--sd-accent) 25%, var(--sd-win));
+        box-shadow: 0 0 0 8px color-mix(in srgb, var(--sd-accent) 25%, var(--sd-win));
+    }
+    100% { background-color: var(--sd-win); box-shadow: 0 0 0 8px var(--sd-win); }
+}
 label.sd-switch-state { color: var(--sd-t0); font-size: var(--sd-fs-body); }
 button.sd-settings-link { padding: 0; margin: 0; border: none; box-shadow: none; background: none; border-radius: 4px; font-weight: normal; }
 button.sd-settings-link:hover { background-color: var(--sd-hover); }
+button.sd-settings-link:focus-visible { outline-offset: -2px; }  /* the card would cut it outside */
+.sd-shrinkable button:focus-visible { outline-offset: -2px; }  /* the bar that can shrink would cut it too */
 button.sd-settings-link:active { background-color: var(--sd-ctl-press); }
 button.sd-settings-link image { -gtk-icon-size: 16px; }
-/* The ˅ of an expander, the › of a link and the empty slot of the other cards of the group are one column */
-.sd-settings-trailing { min-width: 32px; }
 .sd-settings-nav > entry, .sd-settings-nav > searchentry { min-height: 32px;  /* Like every field */ border-radius: 4px; }
 list.sd-settings-sidebar > row { min-height: 36px; }  /* Like every one-line list */
 list.sd-settings-sidebar > row image { -gtk-icon-size: 18px; }
@@ -1967,7 +1993,7 @@ label.sd-browse-home-title { font-size: var(--sd-fs-subtitle); font-weight: 600;
 .sd-browse-home-card { padding: 12px 8px 8px 8px; }
 .sd-browse-home-card > box:first-child { margin: 0 8px 4px 8px; min-height: 32px; }
 list.sd-browse-home-list { background: none; }
-list.sd-browse-home-list > row { min-height: 36px; padding: 0 8px; border-radius: 4px; }
+list.sd-browse-home-list > row { min-height: 36px; padding: 8px; border-radius: 4px; }  /* 8 px around the picture */
 list.sd-browse-home-list > row:hover { background-color: color-mix(in srgb, var(--sd-t00) 5.5%, transparent); }
 list.sd-browse-home-list > row.sd-browse-home-empty,
 list.sd-browse-home-list > row.sd-browse-home-empty:hover { background: none; padding: 4px 8px 8px 8px; }
@@ -2452,8 +2478,8 @@ separator.sd-tabrow-separator { margin: 0 6px; }
 
 /* One type ramp, like Windows 11's (Caption 12, Body 14, Subtitle 20, Title 28). The main tabs at the top are the
    highest level: Body 14 and 18 px icons. The selectors inside a section (Downloads/Uploads, Profile/History, 7/30
-   days...) go one step below, at 12 like the rest of the main window. In Settings and dialogs, where the text is 14,
-   they stay at 14 */
+   days...) go one step below, at 12 like the rest of the main window. In Settings too, as the
+   buttons and lists beside them. In dialogs, where the text of the buttons is 14, they stay at 14 */
 /* 13 px, between Caption and Body; the icons stay at 16, the size Fluent icons are drawn for */
 button.sd-maintab { font-size: var(--sd-fs-tab); }
 button.sd-maintab image { -gtk-icon-size: 16px; }
@@ -2466,10 +2492,6 @@ button.sd-maintab image { -gtk-icon-size: 16px; }
 .sd-segmented > button:hover,
 .sd-segmented > button:checked,
 .sd-segmented > button:checked:hover { font-size: var(--sd-fs-list); }
-.sd-settings .sd-segmented > button,
-.sd-settings .sd-segmented > button:hover,
-.sd-settings .sd-segmented > button:checked,
-.sd-settings .sd-segmented > button:checked:hover,
 window.dialog .sd-segmented > button,
 window.dialog .sd-segmented > button:hover,
 window.dialog .sd-segmented > button:checked,
@@ -2726,7 +2748,9 @@ label.sd-chat-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color:
 label.sd-chat-summary { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 .sd-chat-filters { margin: 0 12px 8px 12px; }
 label.sd-chat-group { margin: 12px 16px 4px 16px; font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t2); }
-list.sd-inbox-list > row { min-height: 60px; padding: 8px 12px; }
+/* Two lines (14 and 12) beside a 32 px picture, with 8 px above and below: Windows 11's two-line list item, as high as
+   the rows of Following, Discover and Rooms beside it */
+list.sd-inbox-list > row { min-height: 38px; padding: 8px 12px; }
 list.sd-inbox-list > row > box { border-spacing: 12px; }
 list.sd-inbox-list label.sd-inbox-name { font-size: var(--sd-fs-body); color: var(--sd-t00); }
 /* Same piece, same font: the two-line person rows with an avatar (Discover) like those of Messages */
@@ -3176,8 +3200,8 @@ checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; -gtk-icon-
 menubutton.sd-tastes-source > button,
 .sd-main menubutton.sd-tastes-source.popup > button {
     min-height: 0;
-    padding: 1px 4px;
-    margin: -1px 0 -1px -4px;
+    padding: 0 4px;
+    margin: 0 0 0 -4px;
 }
 
 /* Access like the Chat. The list (380 px) with what there is as its title on the 48 px header and the chips under it,
@@ -3188,7 +3212,8 @@ menubutton.sd-tastes-source > button,
 .sd-access-detail-header { margin: 0 16px; min-height: 48px; }
 box.sd-card-header { min-height: 48px; }  /* sdlayout.card_header, the header of every box */
 .sd-access-list-header { margin: 0 12px; min-height: 48px; }  /* The ◫ of Access where the path bar has it */
-button.sd-pane-icon-button { min-width: 32px; min-height: 32px; padding: 0; }  /* Icon only in a 360 px pane */
+/* Icon only, square, beside buttons with text */
+button.sd-pane-icon-button, menubutton.sd-pane-icon-button > button { min-width: 32px; min-height: 32px; padding: 0; }
 .sd-access-row { min-height: 32px; }
 button.sd-access-link { padding: 0; margin: 0; }
 .sd-round-icon { border-radius: 999px; background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent); min-width: 32px; min-height: 32px; }
@@ -3241,7 +3266,8 @@ list.sd-social-nav > row image { -gtk-icon-size: 18px; color: var(--sd-t0); }
 list.sd-social-nav > row.sd-current > box > label { font-weight: 600; }
 /* One column for the icons and one for the names in the whole list of Social */
 list.sd-chat-list image.sd-room-row-icon { -gtk-icon-size: 18px; }
-list.sd-chat-list > row.sd-open-row { padding-left: 12px; }
+/* Someone's picture has 8 px above and below, as the conversations, so it never touches the edges of the pill */
+list.sd-chat-list > row.sd-open-row { padding: 8px 12px; }
 box.sd-social-list label { font-size: var(--sd-fs-list); }
 box.sd-social-section { margin: 16px 12px 4px 16px; min-height: 24px; }
 box.sd-social-section > label { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
@@ -3421,7 +3447,7 @@ button.sd-back-arrow:active image, button:active image.sd-back-arrow { -gtk-icon
 .sd-chip-split > button.sd-chip { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .sd-chip-split > menubutton.sd-chip { padding: 0; box-shadow: none; min-height: 0; color: inherit; }
 .sd-chip-split > menubutton.sd-chip > button {
-    min-height: 24px; min-width: 0; padding: 0 4px; margin-left: 1px;
+    min-height: 24px;
     border-radius: 0 4px 4px 0;
     background-color: transparent;
     color: var(--sd-t0);

@@ -35,6 +35,16 @@ def main():
 
             child = child.get_next_sibling()
 
+    def get_lines(widget):
+        # Of a text that wraps, as it is broken now
+        if not isinstance(widget, Gtk.Label) or not widget.get_wrap():
+            return []
+
+        layout = widget.get_layout()
+        text = layout.get_text().encode("utf-8")
+        lines = [layout.get_line_readonly(number) for number in range(layout.get_line_count())]
+        return [text[line.start_index:line.start_index + line.length].decode("utf-8") for line in lines]
+
     def measure():
         texts = []
 
@@ -63,7 +73,8 @@ def main():
                     ancestor = ancestor.get_parent()
 
                 texts.append({"text": widget.get_text()[:40], "px": round(size, 1),
-                              "weight": int(description.get_weight()), "classes": sorted(classes)})
+                              "weight": int(description.get_weight()), "classes": sorted(classes),
+                              "lines": get_lines(widget)})
 
         return texts
 

@@ -10,6 +10,8 @@ from gi.repository import Gtk
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 
 DAY = 24 * 60 * 60
 DURATIONS = (
@@ -24,6 +26,9 @@ DEFAULT_DURATION = 30 * DAY
 def _label(text, css_classes=(), wrap=False):
 
     label = Gtk.Label(label=text, xalign=0, wrap=wrap)
+
+    if wrap:
+        tie_label_words(label)
 
     for css_class in css_classes:
         label.add_css_class(css_class)
@@ -52,7 +57,8 @@ class BanDialog(Dialog):
         title_box.append(title_icon)
         title_box.append(_label(_("Ban %(user)s") % {"user": username}, css_classes=("title-2",)))
         content.append(title_box)
-        content.append(_label(_("Choose what you want to block. You can choose one or both."), wrap=True))
+        content.append(readable_text(_label(
+            _("Choose what you want to block. You can choose one or both."), wrap=True)))
 
         # What to block
         switches_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
@@ -74,7 +80,7 @@ class BanDialog(Dialog):
             row.append(Gtk.Image(icon_name=icon_name, valign=Gtk.Align.START))
             text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
             text_box.append(_label(title))
-            text_box.append(_label(description, css_classes=("dim-label",), wrap=True))
+            text_box.append(readable_text(_label(description, css_classes=("dim-label",), wrap=True)))
             row.append(text_box)
             switch = Gtk.Switch(active=active, valign=Gtk.Align.CENTER)
             switch.connect("notify::active", self.on_switch_changed)
@@ -113,9 +119,9 @@ class BanDialog(Dialog):
             placeholder_text=_("Why did you ban them? For example: “downloads everything and shares nothing”"),
             max_length=200, text=(ban["note"] or "") if ban is not None else "")
         content.append(self.note_entry)
-        content.append(_label(_("You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban "
-                                "has an end date, it's lifted automatically on that day."),
-                              css_classes=("dim-label",), wrap=True))
+        content.append(readable_text(_label(
+            _("You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end "
+              "date, it's lifted automatically on that day."), css_classes=("dim-label",), wrap=True)))
 
         # Buttons
         self.ban_button = Gtk.Button(label=_("Ban"))

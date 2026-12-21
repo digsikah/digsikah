@@ -16,6 +16,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.sdactivity import is_do_not_disturb
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.sdlayout import animated_icon
@@ -270,7 +271,7 @@ class ActivityBell:
                                            "from while you were away, for 30 days."),
                                    wrap=True, max_width_chars=34, justify=Gtk.Justification.CENTER)
             add_css_class(empty_text, "sd-t2")
-            empty.append(empty_text)
+            empty.append(readable_text(empty_text, centred=True))
             self.list_box.append(empty)
             return
 

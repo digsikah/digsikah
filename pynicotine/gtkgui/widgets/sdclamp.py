@@ -1,9 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from gi.repository import GObject
 from gi.repository import Graphene
 from gi.repository import Gsk
 from gi.repository import Gtk
+from gi.repository import Pango
+
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 
 
 class Clamp(Gtk.Widget):
@@ -24,7 +28,7 @@ class Clamp(Gtk.Widget):
         self.maximum_callback = maximum_callback
         child.set_parent(self)
 
-    def _get_maximum(self):
+    def _get_maximum(self, _width=0):
 
         if self.maximum_callback is not None:
             maximum = self.maximum_callback()
@@ -44,12 +48,12 @@ class Clamp(Gtk.Widget):
 
         if orientation == Gtk.Orientation.HORIZONTAL:
             minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, for_size)
-            return minimum, max(minimum, min(natural, self._get_maximum())), -1, -1
+            return minimum, max(minimum, min(natural, self._get_maximum(natural))), -1, -1
 
         if for_size >= 0:
             child_minimum, _natural, _min_baseline, _nat_baseline = self.child.measure(
                 Gtk.Orientation.HORIZONTAL, -1)
-            for_size = max(child_minimum, min(for_size, self._get_maximum()))
+            for_size = max(child_minimum, min(for_size, self._get_maximum(for_size)))
 
         minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, for_size)
         return minimum, natural, -1, -1
@@ -57,7 +61,7 @@ class Clamp(Gtk.Widget):
     def do_size_allocate(self, width, height, baseline):
 
         child_minimum, _natural, _min_baseline, _nat_baseline = self.child.measure(Gtk.Orientation.HORIZONTAL, -1)
-        child_width = max(child_minimum, min(width, self._get_maximum()))
+        child_width = max(child_minimum, min(width, self._get_maximum(width)))
         position = Graphene.Point()
         position.x = 0 if self.start else (width - child_width) // 2
         position.y = 0
@@ -68,6 +72,99 @@ class Clamp(Gtk.Widget):
         if self.child is not None:
             self.child.unparent()
             self.child = None
+
+
+def readable_text(label, letters=60, centred=False):
+    """The label of a text in sentences, in lines of 60 letters at most, the limit of the Windows typography guidelines:
+    in longer ones the eye loses the start of the next line. (With the label's own max-width-chars, which counts wide
+    letters, the lines came out much longer, and longer still when the row was tall enough for two.)"""
+
+    cache = {}
+
+    def get_maximum():
+        layout = label.get_layout().copy()
+        key = (layout.get_text(), layout.get_context().get_font_description().to_string(), label.get_scale_factor())
+
+        if key not in cache:
+            cache.clear()
+            cache[key] = _get_reading_width(layout, letters)
+
+        return cache[key] + label.get_margin_start() + label.get_margin_end()
+
+    clamp = Clamp(tie_label_words(label), 0, start=not centred, maximum_callback=get_maximum)
+    # A hidden text takes its place with it, and the space the box leaves around it
+    label.bind_property("visible", clamp, "visible", GObject.BindingFlags.SYNC_CREATE)
+    return clamp
+
+
+def make_texts_readable(box):
+    """The same for every text that wraps already inside a box, such as the body of a dialog. Not for the whole text of
+    a license, which comes with lines of its own."""
+
+    child = box.get_first_child()
+
+    while child is not None:
+        next_child = child.get_next_sibling()
+
+        if not isinstance(child, Gtk.Label):
+            if not isinstance(child, Clamp):
+                make_texts_readable(child)
+
+        elif isinstance(box, Gtk.Box) and child.get_wrap() and child.get_ellipsize() == Pango.EllipsizeMode.NONE \
+                and len(child.get_text()) < 2000:
+            previous_child = child.get_prev_sibling()
+            box.remove(child)
+            box.insert_child_after(readable_text(child, centred=child.get_justify() == Gtk.Justification.CENTER),
+                                   previous_child)
+
+        child = next_child
+
+
+def _get_reading_width(layout, letters):
+    """The widest the text can be with no line over that many letters."""
+
+    layout.set_width(-1)
+    text = layout.get_text()
+    longest = max(len(line) for line in text.split("\n"))
+    width = layout.get_size()[0]
+
+    if longest <= letters:
+        return width // Pango.SCALE + 2
+
+    letter_width = width // longest
+    text = text.encode("utf-8")
+    width = letter_width * (letters + 4)
+
+    while width > letter_width * letters // 2:
+        layout.set_width(width)
+        lines = (layout.get_line_readonly(number) for number in range(layout.get_line_count()))
+
+        if all(len(text[line.start_index:line.start_index + line.length].decode("utf-8").rstrip()) <= letters
+               for line in lines):
+            break
+
+        width -= letter_width // 2
+
+    return width // Pango.SCALE
+
+
+class PageColumn(Clamp):
+    """The centred column of the pages of Settings and Help. The widths are those of the cards you see: the margins of
+    the page go outside them. On a big screen the cards stop at the maximum, as in Windows 11 Settings; in a smaller
+    window they shrink and keep free space on both sides, and only below the comfortable width do they use it."""
+
+    __gtype_name__ = "DigsikahPageColumn"
+
+    COMFORTABLE_WIDTH = 796
+    SIDE_SPACE = 144
+
+    def _get_maximum(self, width=0):
+
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale
+        scale = get_ui_scale()
+        cards_width = int(min(self.maximum * scale, max(self.COMFORTABLE_WIDTH * scale,
+                                                        width - 2 * self.SIDE_SPACE * scale)))
+        return cards_width + self.child.get_margin_start() + self.child.get_margin_end()
 
 
 class FieldWidth(Gtk.Widget):
@@ -256,7 +353,6 @@ class WidthWatcher(Gtk.Widget):
         self._idle_id = None
         child.set_parent(self)
         # Hiding the child (Following without anyone picked) hides the watcher too, with its box spacing
-        from gi.repository import GObject
         child.bind_property("visible", self, "visible", GObject.BindingFlags.SYNC_CREATE)
 
     def do_get_request_mode(self):
