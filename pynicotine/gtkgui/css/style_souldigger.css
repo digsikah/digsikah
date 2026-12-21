@@ -2478,8 +2478,8 @@ separator.sd-tabrow-separator { margin: 0 6px; }
 
 /* One type ramp, like Windows 11's (Caption 12, Body 14, Subtitle 20, Title 28). The main tabs at the top are the
    highest level: Body 14 and 18 px icons. The selectors inside a section (Downloads/Uploads, Profile/History, 7/30
-   days...) go one step below, at 12 like the rest of the main window. In Settings and dialogs, where the text is 14,
-   they stay at 14 */
+   days...) go one step below, at 12 like the rest of the main window. In Settings too, as the
+   buttons and lists beside them. In dialogs, where the text of the buttons is 14, they stay at 14 */
 /* 13 px, between Caption and Body; the icons stay at 16, the size Fluent icons are drawn for */
 button.sd-maintab { font-size: var(--sd-fs-tab); }
 button.sd-maintab image { -gtk-icon-size: 16px; }
@@ -2492,10 +2492,6 @@ button.sd-maintab image { -gtk-icon-size: 16px; }
 .sd-segmented > button:hover,
 .sd-segmented > button:checked,
 .sd-segmented > button:checked:hover { font-size: var(--sd-fs-list); }
-.sd-settings .sd-segmented > button,
-.sd-settings .sd-segmented > button:hover,
-.sd-settings .sd-segmented > button:checked,
-.sd-settings .sd-segmented > button:checked:hover,
 window.dialog .sd-segmented > button,
 window.dialog .sd-segmented > button:hover,
 window.dialog .sd-segmented > button:checked,

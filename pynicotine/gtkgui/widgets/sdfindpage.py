@@ -167,7 +167,7 @@ class FindPage:
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         title = Gtk.Label(xalign=0, wrap=True)
         add_css_class(title, "sd-settings-row-title")
-        texts.append(title)
+        texts.append(readable_text(title))
         text = Gtk.Label(xalign=0, wrap=True, max_width_chars=70)
         add_css_class(text, "sd-t2")
         add_css_class(text, "sd-small")

@@ -10,7 +10,10 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk     # noqa: E402  pylint: disable=wrong-import-position
 from gi.repository import Pango  # noqa: E402  pylint: disable=wrong-import-position
 
+from pynicotine.gtkgui.widgets.theme import get_ui_scale  # noqa: E402  pylint: disable=wrong-import-position
+
 LINE_LENGTH = 60           # Typography, "Character count": 50-60 letters per line, never more
+LONG_WORD = 16             # Tied to the one before, a longer one could be wider than the label
 SHORT_TEXT = 40            # A title or a label in a narrow tile isn't a text to read (sdlinebreaks)
 BUTTON_TEXT_LENGTH = 26    # Buttons, "Button text"
 BUTTON_HEIGHTS = {32, 24}  # Standard, and compact inside lists
@@ -76,7 +79,9 @@ def get_edges(widget, root=None):
 def get_size(widget):
 
     left, top, right, bottom = get_edges(widget)
-    return round(right - left), round(bottom - top)
+    scale = get_ui_scale()
+    # At 125 % GTK rounds each padding up, and the whole can be 1 px more
+    return int((right - left) / scale), int((bottom - top) / scale)
 
 
 def get_lines(label):
@@ -115,7 +120,8 @@ def get_line_problems(label):
         if is_wrapped and not is_short and len(words) > 1 and words[-2].endswith(SENTENCE_END) and words[-1][:1].isupper():
             problems.append(("loose-start", line))
 
-        if index > 0 and not is_short and lines[index - 1][1] and not is_wrapped and len(words) == 1:
+        if index > 0 and not is_short and lines[index - 1][1] and not is_wrapped and len(words) == 1 \
+                and len(line) <= LONG_WORD:
             problems.append(("loose-end", f"{lines[index - 1][0]} / {line}"))
 
     return problems
@@ -198,7 +204,7 @@ def get_place_problems(widget, classes):
     if "sd-settings-card" in classes and get_size(widget)[1] < SETTINGS_CARD_HEIGHT:
         problems.append(("settings-card", f"{get_size(widget)[1]} px: {get_button_text(widget)}"))
 
-    if "sd-content-dialog" in classes and not DIALOG_WIDTHS[0] <= widget.get_width() <= DIALOG_WIDTHS[1]:
+    if "sd-content-dialog" in classes and not DIALOG_WIDTHS[0] <= widget.get_width() / get_ui_scale() <= DIALOG_WIDTHS[1]:
         problems.append(("dialog-width", f"{widget.get_width()} px: {widget.get_title()}"))
 
     if "dialog-action-area" in classes:
@@ -216,7 +222,7 @@ def get_place_problems(widget, classes):
             _left, row_top, _right, row_bottom = get_edges(row)
             air = min(top - row_top, row_bottom - bottom)
 
-            if air < PICTURE_AIR:
+            if air < PICTURE_AIR * get_ui_scale():
                 problems.append(("picture-air", f"{air} px in a row of {row_bottom - row_top} px"))
 
     return problems
