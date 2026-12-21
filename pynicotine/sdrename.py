@@ -1,15 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""«Clean up the names of what you download» (D-086, D-429). Off by default.
+"""Clean up the names of what you download. Off by default.
 
-When it's on, a finished download gets a tidy name from its tags: the album folder follows the folder
-pattern ({artist}\\{year} - {album}) and each file the file pattern ({track} - {title}). Files without
-the tags a pattern needs keep their name, or, with «If it has no tags, clean up the original name»,
-lose the junk sharers leave in it ([FLAC], [320], (www…), underscores…). Tags are never written.
+When it's on, a finished download gets a tidy name from its tags: the album folder follows the folder pattern
+({artist}\\{year} - {album}) and each file the file pattern ({track} - {title}). Files without the tags a pattern
+needs keep their name, or, with If it has no tags, clean up the original name, lose the junk sharers leave in it
+([FLAC], [320], (www...), underscores...). Tags are never written.
 
-Patterns are kept with English tokens; Settings shows them in the language of the program.
-"""
+Patterns are kept with English tokens; Settings shows them in the language of the program."""
 
 import json
 import os
@@ -113,7 +112,7 @@ def render(pattern, values, needs):
     if not any(values.get(token) for token in _TOKEN_RE.findall(pattern)):
         return None
 
-    # A slash inside a tag («AC/DC») is part of the name, not a folder of its own (general review 14-12, D-589)
+    # A slash inside a tag ("AC/DC") is part of the name, not a folder of its own
     text = _TOKEN_RE.sub(lambda match: re.sub(r"[\\/]", "_", str(values.get(match.group(1), ""))), pattern)
     parts = []
 
@@ -127,10 +126,10 @@ def render(pattern, values, needs):
     return parts or None
 
 
-# Names Windows keeps for devices: a folder «Con» or a file «Aux.mp3» can't be created (D-589)
+# Names Windows reserves for devices: a folder "Con" or a file "Aux.mp3" can't be created
 _WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{number}" for number in range(10)),
                      *(f"LPT{number}" for number in range(10))}
-# A tag can be very long; a part of a path can't be over 255 bytes (D-589)
+# A tag can be very long; a part of a path can't be over 255 bytes
 MAX_PART_BYTES = 200
 
 

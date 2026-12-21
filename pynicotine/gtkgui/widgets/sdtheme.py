@@ -1,14 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Parts del tema de Digsikah que depenen del que tria la persona (Configuració › Aspecte).
+"""Parts of Digsikah's theme that depend on what the person chooses (Settings › Appearance).
 
-- Accent (D-125): 12 colors apagats + Personalitzat. Cada accent s'ajusta sol fins a 4,5:1:
-  en fosc s'aclareix (text #111 a sobre) i en clar s'enfosqueix (text blanc a sobre).
-- Mida de la lletra (D-199): Petita / Normal / Gran mouen tota l'escala.
+- Accent: 12 muted colours + Custom. Each accent adjusts itself up to 4.5:1: in dark mode it gets lighter (text
+#111 on it) and in light mode darker (white text on it).
+- Font size: Small / Normal / Large move the whole scale.
 
-El resultat és un tros de CSS que va DESPRÉS de style_souldigger.css i en reescriu les variables.
-"""
+The result is a piece of CSS that goes AFTER style_souldigger.css and overrides its variables."""
 
 ACCENTS = {
     "turquesa": "#2a9d8f",
@@ -25,12 +24,12 @@ ACCENTS = {
     "pissarra": "#7d8b99",
 }
 DEFAULT_ACCENT = "turquesa"
-WINDOWS_ACCENT = "windows"  # «El de Windows» (D-133): segueix el color d'èmfasi del sistema
+WINDOWS_ACCENT = "windows"  # The Windows accent: follows the system's accent colour
 
-# Mides en px: (petit, llista, cos, subtítol, títol). Normal = escala de D-201.
-# Petita i Gran: la llista fa 11 i 14 px (D-199); la resta es mou en proporció. ⚠️ Proposta.
+# Sizes in px: (small, list, body, subtitle, title). Small and Large: the list is 11 and 14 px; the rest moves in
+# proportion.
 FONT_SIZES = {  # pylint: disable=consider-using-namedtuple-or-dataclass
-    # small (Caption) · list · body · subtitle · title · tab (the tabs at the top, D-469)
+    # Small (Caption) · list · body · subtitle · title · tab (the tabs at the top)
     "petita": (11, 11, 13, 18, 26, 12),
     "normal": (12, 12, 14, 20, 28, 13),
     "gran": (14, 14, 16, 22, 30, 15),
@@ -38,8 +37,8 @@ FONT_SIZES = {  # pylint: disable=consider-using-namedtuple-or-dataclass
 DEFAULT_FONT_SIZE = "normal"
 
 DARK_CARD = "#2b2b2b"
-# Light-mode review (D-570): in light the hardest background for accent text is the window grey, not the card
-# (links such as «Learn more» or «14 advanced options below» sit on it): Turquoise was 4.24:1 there
+# In light mode the hardest background for accent text is the window grey, not the card (links such as Learn more or 14
+# advanced options below sit on it): Turquoise was 4.24:1 there
 LIGHT_WINDOW = "#f3f3f3"
 DARK_ON_ACCENT = "#111111"
 LIGHT_ON_ACCENT = "#ffffff"
@@ -75,10 +74,10 @@ def _mix(color_hex, target_hex, amount):
 
 
 def adjust_accent(color_hex, dark):
-    """Aclareix (fosc) o enfosqueix (clar) l'accent pas a pas fins que llegeix bé.
+    """Lightens (dark) or darkens (light) the accent step by step until it reads well.
 
-    Ha d'arribar a 4,5:1 com a text sobre el fons més difícil (la targeta en fosc, el gris de la finestra en clar)
-    i amb el text que porta a sobre."""
+    It must reach 4.5:1 as text on the hardest background (the card in dark, the window grey in light) and with
+    the text that goes on it."""
 
     card, on_accent, target = (
         (DARK_CARD, DARK_ON_ACCENT, "#ffffff") if dark else (LIGHT_WINDOW, LIGHT_ON_ACCENT, "#000000"))
@@ -120,8 +119,8 @@ def get_windows_accent():
 def get_windows_dark_mode():
     """True if Windows apps are in dark mode, False if light, None if unknown or not Windows.
 
-    Windows keeps it in the registry (Personalize › AppsUseLightTheme). PC review of 2f251d1, R2:
-    libadwaita alone didn't follow it, so «System» stayed light."""
+    Windows keeps it in the registry (Personalize › AppsUseLightTheme). libadwaita alone doesn't follow it, so
+    System would stay light."""
 
     import sys
 

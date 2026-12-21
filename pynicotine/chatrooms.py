@@ -122,7 +122,7 @@ class ChatRooms:
 
     def _start(self) -> None:
 
-        # D-668: the rooms you pinned, even if you left them, are joined again too
+        # The rooms you pinned, even if you left them, are joined again too
         autojoin = config.sections["server"]["autojoin"]
         pinned_rooms = config.sections.get("souldigger", {}).get("pinned_rooms") or []
 
@@ -198,8 +198,8 @@ class ChatRooms:
 
     @classmethod
     def sd_remember_room(cls, room_name, username=None, message=None):
-        """D-538: the rooms you've been in, when, and their last message, for «Your rooms» when you're in none.
-        Kept in memory and saved with the rest of the settings."""
+        """The rooms you've been in, when, and their last message, for Your rooms when you're in none. Kept in memory
+        and saved with the rest of the settings."""
 
         history = config.sections["souldigger"].setdefault("room_history", {})
         entry = history.get(room_name) or [0, None, None]
@@ -284,7 +284,7 @@ class ChatRooms:
         if config.sections["words"]["replacewords"]:
             message = replace_text(message, config.sections["words"]["autoreplaced"])
 
-        # D-371: a pasted text with line breaks goes out line by line (at most 4 messages in a room)
+        # A pasted text with line breaks goes out line by line (at most 4 messages in a room)
         if config.sections["souldigger"].get("split_lines", True):
             messages = split_message_lines(message, max_lines=4)
         else:
@@ -667,7 +667,7 @@ class ChatRooms:
                 if core.network_filter.is_user_ip_ignored(username):
                     raise StopEventPropagation()
 
-                # D-371: drawings made of letters and endless texts don't reach the screen
+                # Drawings made of letters and endless texts don't reach the screen
                 if (config.sections["souldigger"].get("room_spam_filter", True)
                         and username != core.users.login_username and is_room_spam(msg.message)):
                     log.add_debug("Hid junk from user %s in room %s", (username, room_name))

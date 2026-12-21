@@ -1,19 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Mica, the background of Windows 11 apps (D-132, D-669, D-672).
-Settings › Appearance › «Mica background», off by default.
+"""Mica, the background of Windows 11 apps. Settings › Appearance › Mica background, off by default.
 
 Windows paints Mica itself behind the window (DwmSetWindowAttribute with DWMWA_SYSTEMBACKDROP_TYPE): it takes a
 faint tint from the desktop wallpaper, and turns into a plain colour when the window isn't active, when
-«Transparency effects» is off in Windows or on battery saver. Digsikah only has to leave the background of the
-window transparent, so it shows through (CSS class «sd-mica» on the main window).
+Transparency effects is off in Windows or on battery saver. Digsikah only has to leave the background of the
+window transparent, so it shows through (CSS class "sd-mica" on the main window).
 
 GTK 4 on Windows already lets DWM see the alpha of each pixel (gdksurface-win32.c calls DwmEnableBlurBehindWindow
 with an empty region on every window), so no change in GTK is needed.
 
 The catch: GTK draws its own shadow around the window, so the Windows window is 12 px or more bigger than what you
-see, and Windows paints Mica over that band too. Two ways to try on the PC (SOULDIGGER_MICA_CLIP):
+see, and Windows paints Mica over that band too. Two ways to handle it (SOULDIGGER_MICA_CLIP):
   0 (default): the GTK shadow is taken away; the band may show around the window when it isn't maximized.
   1: the Windows window is cut to the size you see, with round corners (SetWindowRgn): no band, but no shadow
      and the edges can't be grabbed from outside to resize.
@@ -91,8 +90,8 @@ def register(window):
             handlers.append((surface, surface.connect("layout", _guarded(window, _update_clip))))
             handlers.append((surface, surface.connect("notify::state", _guarded(window, _update_clip))))
 
-        # Seen on the PC (D-672): set only at «realize», Mica didn't show until the switch was turned off and on
-        # again. Windows may not take it before the window is on screen, so it's set again once it's shown
+        # Set only at realize, Mica didn't show until the switch was turned off and on again. Windows may not take it
+        # before the window is on screen, so it's set again once it's shown
         widget = window.widget
         handlers.append((widget, widget.connect("map", _guarded(window, _apply_soon))))
 
@@ -107,9 +106,9 @@ def register(window):
             pass
 
         def forget(*_args):
-            # Seen on the PC (D-684): the X didn't close the program. On quit, the surface still sent
-            # «notify::state» after Window.destroy() had emptied the window, the handler failed and the error
-            # dialog held the quit. Nothing of ours may run once the window is gone
+            # On quit, the surface still sends notify::state after Window.destroy() has emptied the window; the handler
+            # failed and the error dialog held the quit, so the X didn't close the program. Nothing of ours may run once
+            # the window is gone
             if window in _windows:
                 _windows.remove(window)
 
@@ -235,9 +234,9 @@ def _is_docked(window):
 
 
 def _update_edges(window):
-    """Corners and the 1 px edge, as Windows 11 does: round with an edge when the window floats; square and
-    without an edge when it's maximized or snapped (seen on the PC, D-672: the maximized window had round
-    corners, because we asked Windows for them and GTK maximizes the window itself)."""
+    """Corners and the 1 px edge, as Windows 11 does: round with an edge when the window floats; square and without
+    an edge when it's maximized or snapped (we ask Windows for round corners, and GTK maximizes the window itself,
+    so Windows doesn't square them)."""
 
     hwnd = _get_hwnd(window)
 

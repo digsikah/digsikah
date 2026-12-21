@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: places per person, small files, stuck uploads, full queues and
-«Frena les pujades» (D-049, D-050, D-178, D-179)."""
+"""Slots per person, small files, stuck uploads, full queues and slowing down uploads."""
 
 import os
 import shutil
@@ -81,7 +80,7 @@ class UploadRulesTest(TestCase):
         core.uploads._activate_transfer(candidate, self.token)
         return candidate.username
 
-    # Places per person (D-050) #
+    # Slots per person #
 
     def test_two_places_per_person_by_turns(self):
 
@@ -109,7 +108,7 @@ class UploadRulesTest(TestCase):
         config.sections["souldigger"]["small_files_now"] = False
         self.assertFalse(core.uploads.is_small_file(50 * 1024))
 
-    # Stuck uploads (D-049) #
+    # Stuck uploads #
 
     def test_stuck_uploads_are_tried_again_at_the_end(self):
 
@@ -126,7 +125,7 @@ class UploadRulesTest(TestCase):
         self.assertEqual(upload.status, TransferStatus.QUEUED)
         self.assertEqual([self.start_next(), self.start_next()], ["biel", "anna"])
 
-    # Full queue on the other side (D-178) #
+    # Full queue on the other side #
 
     def test_full_queue_goes_back_by_itself(self):
 
@@ -160,7 +159,7 @@ class UploadRulesTest(TestCase):
         self.assertEqual(len(core.downloads.queued_users["carla"]), 3)
         self.assertIsNone(core.downloads.get_queue_full_retry_time("carla"))
 
-    # «Frena les pujades» (D-051, D-053, D-054, D-179) #
+    # Slow down uploads #
 
     def test_schedule(self):
 
@@ -211,7 +210,7 @@ class UploadRulesTest(TestCase):
         core.uploads.update_transfer_limits()
         self.assertEqual(self.last_upload_limit().speed_limit, 30)
 
-        # «Pausa les pujades»
+        # Pause uploads
         options["slowdown_schedule_speed"] = 0
         core.slowdown.check()
 

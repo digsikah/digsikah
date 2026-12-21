@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the icons of the right-click menus (D-679) exist, have their CSS, and belong to real menu items."""
+"""The icons of the right-click menus exist, have their CSS, and belong to real menu items."""
 
 import os
 import re
@@ -56,18 +56,17 @@ class MenuIconsTest(TestCase):
             self.assertTrue(re.search(r'"#" \+ "' + item_id + '"', code), item_id)
 
     def test_one_icon_one_meaning(self):
-        """The same icon for commands that do different things would confuse (D-679). The icons that are shared
-        are listed here on purpose: they do the same thing in different places."""
+        """The same icon for commands that do different things would confuse. The icons that are shared are listed
+        here on purpose: they do the same thing in different places."""
 
         shared = {
             "sd-open-external-symbolic", "sd-folder-open-symbolic", "sd-retry-symbolic", "sd-search-symbolic",
             "sd-remove-symbolic", "sd-fl-document-copy-symbolic", "sd-chat-symbolic", "sd-person-symbolic",
             "sd-send-symbolic", "sd-fl-gift-symbolic", "sd-clear-symbolic", "sd-arrow-download-symbolic",
             "sd-arrow-upload-symbolic", "sd-folder-arrow-down-symbolic",
-            # Both make a wish (D-688): of the album, or of a locked song that comes true when unlocked
+            # Both make a wish: of the album, or of a locked song that comes true when unlocked
             "sd-star-symbolic",
-            # Coherència 17-12: «Show in their folders» opens their Folders, as «Folders»; Pin and Unpin are one
-            # command that toggles
+            # Show in their folders opens their Folders, like Folders; Pin and Unpin are one command that toggles
             "sd-browse-symbolic", "sd-fl-pin-symbolic"
         }
         counts = {}
@@ -79,6 +78,6 @@ class MenuIconsTest(TestCase):
             if count > 1:
                 self.assertIn(icon_name, shared, icon_name)
 
-        # A file and a folder are not the same download (Víctor, 15-12)
+        # A file and a folder are not the same download
         self.assertNotEqual(MENU_ICONS_BY_ID["download_files"], MENU_ICONS_BY_ID["download_folder"])
         self.assertNotEqual(MENU_ICONS_BY_ID["upload_files"], MENU_ICONS_BY_ID["upload_folder"])

@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Digsikah, walks through the jumps from one place to another (a profile from the chat, your profile
-from Settings › Privacy, Shared folders from Settings…) and goes back, writing, as JSON, where each step ends
-(D-517). Run by test_sd_back.py; also useful by hand: python3 sd_back_probe.py out.json [args]."""
+"""Starts Digsikah, walks through the jumps from one place to another (a profile from the chat, your profile from
+Settings › Privacy, Shared folders from Settings...) and goes back, writing, as JSON, where each step ends. Run by
+test_sd_back.py; also useful by hand: python3 sd_back_probe.py out.json [args]."""
 
 import json
 import os
@@ -59,10 +59,10 @@ def main():
                 result += [person, subpage] if person else ["home", view_id]
 
             elif page.id == "myshares":
-                result.append(tab.sd_get_place_state())  # D-772: "files", or the view of Access
+                result.append(tab.sd_get_place_state())  # "files", or the view of Access
 
             elif page.id == "search":
-                result.append("searches")  # D-802: the wishes are a flyout, not a page of Search
+                result.append("searches")  # The wishes are a flyout, not a page of Search
 
             return result
 
@@ -145,7 +145,7 @@ def main():
                 (lambda: users.show_own_profile("profile"), None),
                 (lambda: application.show_help("privacy"), None),
                 (back, None), (back, None)]),
-            # D-590: jumps inside Users are remembered too
+            # Jumps inside Users are remembered too
             ("discover-someone", [
                 (lambda: (by_tab(window.userbrowse_page), window.userbrowse.sd_show_home()), None),
                 (lambda: users.view_buttons["discover"].set_active(True), None),
@@ -166,7 +166,7 @@ def main():
                 (lambda: window.userbrowse.show_user("third"), None),
                 # No folder to go back to in their Folders: the mouse's back button goes to Search
                 (lambda: chrome._local_back() or back(), None)]),  # pylint: disable=protected-access
-            # D-591: forward undoes a back, and a new jump forgets it
+            # Forward undoes a back, and a new jump forgets it
             ("forward", [
                 (lambda: by_tab(window.downloads_page), None),
                 (lambda: settings_section("privacy"), None),

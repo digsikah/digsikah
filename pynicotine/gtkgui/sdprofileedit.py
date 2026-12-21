@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""«Edit profile» (D-602, D-660): every field of what others read, each with who sees it, as a page of cards
-(Windows 11's Settings, PowerToys) inside your profile, with the card others see beside it, kept up to date while
-you write. Nothing changes until you save, except the picture, which has its own editor (D-406)."""
+"""Edit profile: every field of what others read, each with who sees it, as a page of cards (Windows 11 Settings,
+PowerToys) inside your profile, with the card others see beside it, kept up to date as you type. Nothing changes
+until you save, except the picture, which has its own editor."""
 
 import os
 
@@ -33,8 +33,8 @@ def _visibility_text(value):
 
 
 class RowsEditor:
-    """A list you edit row by row (D-660): «My rules» (one box) and «More about me» (title and text), with ✕ on
-    each row and «Add» at the end, as the lists of Windows 11's Settings, instead of a text with a hidden format."""
+    """A list you edit row by row: My rules (one box) and More about me (title and text), with ✕ on each row and Add
+    at the end, like the lists in Windows 11 Settings, instead of a text with a hidden format."""
 
     def __init__(self, rows, add_text, max_rows, placeholders, on_changed, title_width=None):
 
@@ -167,7 +167,7 @@ class ProfileForm:
         self.recommended = list(options["profile_recommended"])
         self.visibility_dropdowns = {}
 
-        # Picture: the same square as in the profile, small; it has its own editor (D-406, D-713)
+        # Picture: the same square as in the profile, small; it has its own editor
         self.picture_box = Gtk.Box(spacing=16)
         self._fill_picture()
 
@@ -289,7 +289,7 @@ class ProfileForm:
             from pynicotine.core import core  # pylint: disable=import-outside-toplevel
             username = core.users.login_username or config.sections["server"]["login"] or "?"
             from pynicotine.gtkgui.sdprofile import no_picture  # pylint: disable=import-outside-toplevel
-            picture, _inner = no_picture(username, size=80)  # D-729: the whole circle, as in the preview
+            picture, _inner = no_picture(username, size=80)  # The whole circle, as in the preview
 
         frame.append(picture)
         self.picture_box.append(frame)
@@ -391,7 +391,7 @@ class ProfileForm:
 
     def on_recommended_folder_selected(self, selected, _data):
 
-        # A list, never a single path (D-600); kept here until you save
+        # A list, never a single path; kept here until you save
         from pynicotine.gtkgui.sdprofile import show_not_shared  # pylint: disable=import-outside-toplevel
         from pynicotine.sdprofiletext import add_recommended  # pylint: disable=import-outside-toplevel
 
@@ -457,12 +457,12 @@ def settings_card(icon_name, title, description=None, side=None, body=None):
 
 
 def build_edit_cards(form):
-    """«Edit profile» (D-660): every field as a card, in three groups, as a page of Settings."""
+    """Edit profile: every field as a card, in three groups, like a page of Settings."""
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
 
     box.append(group_title(_("Who you are")))
-    # D-713: the empty sections of your profile open this page right at their card
+    # The empty sections of your profile open this page right at their card
     cards = form.cards = {}
     cards["picture"] = settings_card("sd-fl-image-symbolic", _("Picture"), side=form.everyone_badge(),
                                      body=form.picture_box)

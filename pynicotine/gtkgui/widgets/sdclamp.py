@@ -7,11 +7,10 @@ from gi.repository import Gtk
 
 
 class Clamp(Gtk.Widget):
-    """Content no wider than a readable column (D-338, D-345). Reading and form pages (Profile, History,
-    Statistics, About) centre it; Settings and the Help too, in the space beside their menu (Víctor, 17-12,
-    D-816: next to the menu, the switches ended up far from their texts on a wide window).
-    Lists and tables use the whole width.
-    Without it, on a big screen the controls ended up far away from their text."""
+    """Content no wider than a readable column. Reading and form pages (Profile, History, Statistics, About) centre
+    it; Settings and Help too, in the space beside their menu (next to the menu, the switches ended up far from
+    their texts on a wide window). Lists and tables use the whole width. Without it, on a big screen the controls
+    end up far away from their text."""
 
     __gtype_name__ = "DigsikahClamp"
 
@@ -21,7 +20,7 @@ class Clamp(Gtk.Widget):
         self.child = child
         self.maximum = maximum
         self.start = start
-        # Recorregut dd554e3 (4): a width that follows another widget (in pixels, already scaled), or None
+        # A width that follows another widget (in pixels, already scaled), or None
         self.maximum_callback = maximum_callback
         child.set_parent(self)
 
@@ -37,8 +36,8 @@ class Clamp(Gtk.Widget):
         return int(self.maximum * get_ui_scale())
 
     def do_get_request_mode(self):
-        # Without it GTK takes the clamp as constant size, keeps the height measured for another width and
-        # cuts the end of long pages (D-410; Víctor, 12-12: the last card of Settings touched the bottom edge)
+        # Without it GTK takes the clamp as constant size, keeps the height measured for another width and cuts the end
+        # of long pages
         return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
 
     def do_measure(self, orientation, for_size):
@@ -72,9 +71,9 @@ class Clamp(Gtk.Widget):
 
 
 class FieldWidth(Gtk.Widget):
-    """The main field of a bar (search, username…), as Windows' AutoSuggestBox: it grows with the window up
-    to a readable width and then stops, and the buttons stay right after it. It used to stretch from edge
-    to edge on a big screen (Víctor, 12-12, Browse at 2560 px). In a narrow window it shrinks as before."""
+    """The main field of a bar (search, username...), like Windows' AutoSuggestBox: it grows with the window up to a
+    readable width and then stops, and the buttons stay right after it. Otherwise it stretches from edge to edge
+    on a big screen. In a narrow window it shrinks."""
 
     __gtype_name__ = "DigsikahFieldWidth"
 
@@ -125,9 +124,9 @@ def cap_field_width(widget, maximum=480):
 
 
 class FixedColumn(Gtk.Widget):
-    """A column as wide as its child's minimum (its size request), whatever the height of the page: a box of
-    columns measures each one's width for the page's height, and a column with long wrapped text then grew
-    wider to be shorter (D-529, the card on the left of the profiles)."""
+    """A column as wide as its child's minimum (its size request), whatever the height of the page: a box of columns
+    measures each one's width for the page's height, and a column with long wrapped text then grew wider to be
+    shorter."""
 
     __gtype_name__ = "DigsikahFixedColumn"
 
@@ -146,9 +145,8 @@ class FixedColumn(Gtk.Widget):
             minimum, _natural, _min_baseline, _nat_baseline = self.child.measure(orientation, -1)
             return minimum, minimum, -1, -1
 
-        # The height is always the one at the column's own width. The box of columns can ask for the height at a
-        # wider width than it then gives, and the end of a long card was cut off and couldn't be scrolled to
-        # (D-600: long «About me» or many rules hid «More about me»)
+        # The height is always the one at the column's own width. The box of columns can ask for the height at a wider
+        # width than it then gives, and the end of a long card was cut off and couldn't be scrolled to
         width, _natural, _min_baseline, _nat_baseline = self.child.measure(Gtk.Orientation.HORIZONTAL, -1)
         minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, width)
         return minimum, max(minimum, natural), -1, -1
@@ -164,10 +162,10 @@ class FixedColumn(Gtk.Widget):
 
 
 class FlexColumn(Gtk.Widget):
-    """The column that takes the rest of a row of columns, measured for its width alone. A box of columns
-    measures each one's width for the page's height, and a column of boxes then asked for its natural width as
-    its minimum: beside Social's list someone's page was 1137 px wide in 944 and its boxes went off the window's
-    edge (repàs b3942a4, 1366×768). The width a column asks for doesn't depend on the height it's given."""
+    """The column that takes the rest of a row of columns, measured for its width alone. A box of columns measures
+    each one's width for the page's height, and a column of boxes then asked for its natural width as its minimum:
+    beside Social's list someone's page was 1137 px wide in 944 and its boxes went off the window's edge
+    (1366×768). The width a column asks for doesn't depend on the height it's given."""
 
     __gtype_name__ = "DigsikahFlexColumn"
 
@@ -200,9 +198,9 @@ class FlexColumn(Gtk.Widget):
 
 
 class ShrinkableWidth(Gtk.Widget):
-    """A column of a fixed width that can still shrink in a narrow window: its natural width is `width`, its
-    minimum `minimum`. All the rows of a list shrink the same, so they stay lined up (D-569); a fixed width
-    request made the window wider than a 1366 px screen (recorregut dd554e3, Discover with a list open)."""
+    """A column of a fixed width that can still shrink in a narrow window: its natural width is `width`, its minimum
+    `minimum`. All the rows of a list shrink the same, so they stay lined up; a fixed width request made the
+    window wider than a 1366 px screen."""
 
     __gtype_name__ = "DigsikahShrinkableWidth"
 

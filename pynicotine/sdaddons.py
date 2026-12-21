@@ -1,28 +1,24 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: add-ons (D-366, D-367, D-399).
+"""Add-ons.
 
-Only our own add-ons, checked and translated: none of the plugins of Nicotine+,
-and nothing made by others. The first one is FLAC Detective, the checker of fake
-FLACs (D-220): with it the Windows program went from 38 MB to 86 MB, so it's
-optional.
+Only our own add-ons, checked and translated: none of the plugins of Nicotine+, and nothing made by others. The
+first one is FLAC Detective, the checker of fake FLACs: with it the Windows program went from 38 MB to 86 MB, so
+it's optional.
 
-An add-on is a .zip made by the same build as the program
-(build-aux/windows/addon.py), with:
+An add-on is a .zip made by the same build as the program (build-aux/windows/addon.py), with:
 
 - addon.json: {"id": ..., "version": <Digsikah version>, "python": "3.12", "platform": "win32"}
 - site-packages/: the Python modules
 - bin/: the libraries (DLLs) they need
 
-It's installed in <data folder>/addons/<id>/. When the program starts, the
-folders are added to sys.path and to the places where Windows looks for DLLs.
+It's installed in <data folder>/addons/<id>/. When the program starts, the folders are added to sys.path and to
+the places where Windows looks for DLLs.
 
-Where it comes from (D-399): one click downloads it from the release of the same
-version of Digsikah on GitHub, because its compiled parts only work with that
-version. When Digsikah is updated, it's downloaded again on its own. It can
-also be installed from a file (for tests, before there are releases).
-"""
+Where it comes from: one click downloads it from the release of the same version of Digsikah on GitHub, because
+its compiled parts only work with that version. When Digsikah is updated, it's downloaded again on its own. It can
+also be installed from a file (for tests, before there are releases)."""
 
 import hashlib
 import json
@@ -43,9 +39,9 @@ REPOSITORY = "digsikah/digsikah"
 MAX_DOWNLOAD_SIZE = 200 * 1024 * 1024
 MAX_UNCOMPRESSED_SIZE = 600 * 1024 * 1024
 
-# Security review (D-619): the build writes, beside Digsikah.exe, the SHA-256 of each add-on it makes
-# (build-aux/windows/addon.py). An add-on runs inside the program, so only the one made with this same
-# build is installed: one that was changed on the way, or a zip someone sent you in a chat, is refused
+# The build writes, beside Digsikah.exe, the SHA-256 of each add-on it makes (build-aux/windows/addon.py). An add-on
+# runs inside the program, so only the one made with this same build is installed: one that was changed on the way, or a
+# zip someone sent you in a chat, is refused
 HASHES_FILE_NAME = "addons.sha256.json"
 
 STATE_NOT_INSTALLED = "not_installed"
@@ -274,7 +270,7 @@ class Addons:
                 self.activate(addon_id)
 
             if info.get("version") != pynicotine.__version__:
-                # Digsikah was updated: the add-on of the new version, on its own (D-399)
+                # Digsikah was updated: the add-on of the new version, on its own
                 log.add(_("Digsikah was updated: downloading the add-on %s again"), ADDONS[addon_id].name)
                 self.download(addon_id)
 
@@ -347,10 +343,9 @@ class Addons:
             expected_hash = get_expected_hashes(self.hashes_folder_path).get(addon_id)
 
             if not expected_hash and getattr(sys, "frozen", False):
-                # Security review 19-12 (D-835): the installed program always has the file of hashes beside
-                # Digsikah.exe. If it's missing (or doesn't name this add-on), nothing can be compared, and
-                # any zip used to be installed. Now it's refused, as a changed one. From the source code
-                # there's no build, so nothing is checked there (as before)
+                # The installed program always has the file of hashes beside Digsikah.exe. If it's missing (or doesn't
+                # name this add-on), nothing can be compared, so the zip is refused, like a changed one. Running from
+                # the source code there's no build, so nothing is checked there
                 log.add_debug("Add-on %s refused: no SHA-256 to compare with", addon_id)
                 raise AddonError(_("This add-on wasn't made with this version of Digsikah, or it was changed "
                                    "on the way. Install it from Settings › Tools › Add-ons"))

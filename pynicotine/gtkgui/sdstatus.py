@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The state of the connection and the transfers in a few words, and pausing the downloads: for the quick access
-of the tray (D-452) and the command palette (D-454). The Home page that used them first (D-447) is parked
-(Víctor, 12-12), its code in the project's codi-aparcat/inici-d447."""
+"""The state of the connection and the transfers in a few words, and pausing the downloads: for the quick access of
+the tray and the command palette."""
 
 from pynicotine.core import core
 from pynicotine.slskmessages import UserStatus
@@ -11,8 +10,8 @@ from pynicotine.utils import human_speed
 
 
 def describe_connection(window=None):
-    """«Connected as víctor», in the quick access of the tray (D-452). While it tries again on its own,
-    «Reconnecting…», as the strip at the top of the window and the status bar."""
+    """The line Connected as marta, in the quick access of the tray. While it tries again on its own,
+    Reconnecting..., like the strip at the top of the window and the status bar."""
 
     status = core.users.login_status
 
@@ -29,8 +28,8 @@ def describe_connection(window=None):
 
 
 def describe_person_status(status, window=None):
-    """«Online now», «Away» or «Offline» for someone; while you're not connected nobody's status is known,
-    so it says what your connection is doing instead, as Telegram's «Waiting for network…»."""
+    """Online now, Away or Offline for someone; while you're not connected nobody's status is known, so it says what
+    your connection is doing instead, like Telegram's Waiting for network...."""
 
     if core.users is None or core.users.login_status == UserStatus.OFFLINE:
         return describe_connection(window)
@@ -39,8 +38,8 @@ def describe_person_status(status, window=None):
 
 
 def describe_unreachable(username, is_offline=False):
-    """Why we couldn't ask someone for something, as a title and a line in plain words. Shared by their Folders
-    and, later, by «Why isn't it downloading?» (D-556), so both say the same."""
+    """Why we couldn't ask someone for something, as a title and a line in plain words. Shared by their Folders and
+    Why isn't it downloading?, so both say the same."""
 
     if is_offline:
         return (_("%s isn't connected") % username,
@@ -97,7 +96,7 @@ def pause_downloads():
 
 
 def resume_downloads():
-    """The other half of «Pause downloads» in the command palette: the paused ones go on (D-692)."""
+    """The other half of Pause downloads in the command palette: the paused ones go on."""
 
     from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
 
@@ -113,10 +112,9 @@ def has_paused_downloads():
 
 
 def explain_download(transfer):
-    """«Why isn't it downloading?» (D-556): the cause in plain words, with what Soulseek already tells us,
-    and what happens next. Returns (title, text, can_find_another_source, can_try_again), or None while it
-    downloads or once it's finished. The texts for someone who doesn't answer are the same as in their
-    Folders (describe_unreachable)."""
+    """Why isn't it downloading?: the cause in plain words, with what Soulseek already tells us, and what happens
+    next. Returns (title, text, can_find_another_source, can_try_again), or None while it downloads or once it's
+    finished. The texts for someone who doesn't answer are the same as in their Folders (describe_unreachable)."""
 
     from pynicotine.slskmessages import TransferRejectReason  # pylint: disable=import-outside-toplevel
     from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel

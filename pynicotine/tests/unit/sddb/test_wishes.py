@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Wishes with states, minimum quality and automatic download (D-068)."""
+"""Wishes with states, minimum quality and automatic download."""
 
 import os
 import shutil
@@ -173,10 +173,10 @@ class WishesTest(WishesTestBase):
 
 
 class RecordWishesTest(WishesTestBase):
-    """D-688: a wish is a record you want (an album or a song), not a search text."""
+    """A wish is a record you want (an album or a song), not a search text."""
 
     def test_wish_from_a_search_for_an_artist(self):
-        """PC review 19-12: «papa gumbo» found folders of Papa Gumbo: the artist goes to «Artist», not «Album»."""
+        """A search for papa gumbo found folders of Papa Gumbo: the artist goes to Artist, not Album."""
 
         records = ["@@m\\Papa Gumbo\\Paris Gumbo (2001)", "@@x\\Música\\Papa Gumbo - Vol. 2 (2004)"]
         self.assertEqual(guess_wish_from_records("papa gumbo", records), (KIND_ANY, "Papa Gumbo", ""))
@@ -257,7 +257,7 @@ class RecordWishesTest(WishesTestBase):
         self.assertEqual(self.db.get_wish(query)["state"], FOUND)
 
     def test_only_tells_once(self):
-        """Every search finds the same people again: we only tell you the first time it's found (D-688)."""
+        """Every search finds the same people again: we only tell you the first time it's found."""
 
         found = []
         events.connect("souldigger-wish-found", found.append)

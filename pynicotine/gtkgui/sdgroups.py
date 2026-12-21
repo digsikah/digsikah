@@ -1,13 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the groups of «Who Has Access» (D-331).
+"""The groups of Who Has Access.
 
-Groups are only for locks (D-012) and for who can send you files without asking
-(D-260), so they live next to the locks: Shared Folders › Who Has Access › Groups.
-Each group shows its people and what it opens. Here you create, rename and delete
-groups, add and remove people, and take away what a group opens. To open something
-new to a group, you lock it for the group in «Files and Locks»."""
+Groups are only for locks and for who can send you files without asking, so they live next to the locks: Shared
+Folders › Who Has Access › Groups. Each group shows its people and what it opens. Here you create, rename and
+delete groups, add and remove people, and take away what a group opens. To open something new to a group, you lock
+it for the group in Files and Locks."""
 
 from gi.repository import Gtk
 
@@ -43,8 +42,8 @@ class GroupsList:
         add_css_class(self.list_box, "sd-access-list")
         add_css_class(self.list_box, "sd-groups-list")
 
-        # PC test of b858993: as the other empty pages of Access (People, Answers), with its icon and in the
-        # middle, not a bare title at the top (D-404: the common StateView)
+        # Like the other empty pages of Access (People, Answers), with its icon and in the middle (the common
+        # StateView), not a bare title at the top
         from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
         empty = StateView("sd-users-symbolic")
         empty.show_empty(
@@ -58,7 +57,7 @@ class GroupsList:
 
     def refresh(self):
 
-        # Only the rows, so the placeholder stays (R3)
+        # Only the rows, so the placeholder stays
         while (row := self.list_box.get_row_at_index(0)) is not None:
             self.list_box.remove(row)
 
@@ -88,12 +87,12 @@ class GroupsList:
             css_classes=("dim-label",), hexpand=True))
 
         rename_button = Gtk.Button(label=_("Rename…"), valign=Gtk.Align.CENTER)
-        with_icon(rename_button, "sd-fl-rename-symbolic")  # D-521
+        with_icon(rename_button, "sd-fl-rename-symbolic")
         rename_button.connect("clicked", self.on_rename, group["id"], group["name"])
         title_row.append(rename_button)
 
         delete_button = Gtk.Button(label=_("Delete"), valign=Gtk.Align.CENTER)
-        with_icon(delete_button, "sd-fl-delete-symbolic")  # D-521
+        with_icon(delete_button, "sd-fl-delete-symbolic")
         delete_button.connect("clicked", self.on_delete, group["id"], group["name"], len(members))
         title_row.append(delete_button)
         box.append(title_row)
@@ -134,7 +133,7 @@ class GroupsList:
             people_row.append(chip)
 
         add_button = Gtk.Button(label=_("Add person…"))
-        with_icon(add_button, "sd-person-add-symbolic")  # D-521
+        with_icon(add_button, "sd-person-add-symbolic")
         add_css_class(add_button, "sd-chip")
         add_button.connect("clicked", self.on_add_member, group["id"], group["name"])
         people_row.append(add_button)

@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Scale of spaces (D-201, D-623): margins and paddings use the values of the scale, so the same job gets the
-same space everywhere (the 16 px inside every card, D-524; the 12 px between blocks, D-375). A value off the
-scale needs a reason: the inside of a control drawn as WinUI draws it, or the chat bubbles."""
+"""Scale of spaces: margins and paddings use the values of the scale, so the same job gets the same space everywhere
+(the 16 px inside every card, the 12 px between blocks). A value off the scale needs a reason: the inside of a
+control drawn as WinUI draws it, or the chat bubbles."""
 
 import os
 import re
@@ -12,7 +12,7 @@ from unittest import TestCase
 
 CSS_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "gtkgui", "css", "style_souldigger.css")
 
-# 1 only for hairlines; 20 is the air around every section (D-375)
+# 1 only for hairlines; 20 is the space around every section
 SCALE = {0, 1, 2, 4, 8, 12, 16, 20, 24, 32, 48}
 
 # The inside of a control, with the values of its WinUI twin (TextBox 10 px, slider thumb, toggle knob…) or
@@ -28,11 +28,11 @@ CONTROLS = {
     "button.sd-me-item .sd-me-status-dot", "notebook.sd-search-tabs > header > tabs > tab",
     "notebook.sd-search-tabs > header > tabs > tab button", "list.sd-chat-list button.sd-row-close",
     ".sd-profile-section button.sd-profile-add", "button.sd-users-me",
-    # A menu item with its icon column, as WinUI's MenuFlyoutItem: 12 + icon 16 + 12 (D-679)
+    # A menu item with its icon column, like WinUI's MenuFlyoutItem: 12 + icon 16 + 12
     "popover.menu modelbutton.sd-mi-pad", "popover.menu modelbutton.sd-mi-ind > box"
 }
 
-# The chat bubbles: their own measures, set with the bubbles (D-540)
+# The chat bubbles: their own measures, set with the bubbles
 BUBBLES = {
     ".sd-bubble", ".sd-bubble-away", ".sd-bubble-day", ".sd-bubble-quote", ".sd-bubble-time",
     ".sd-bubble-transfer", "label.sd-bubble-event"
@@ -61,12 +61,12 @@ class SpaceScaleTest(TestCase):
                 if any(abs(int(number)) not in SCALE for number in re.findall(r"(-?\d+)px", value)):
                     loose.append(f"{selector} {{ {prop}: {value.strip()} }}")
 
-        self.assertEqual(loose, [], "Use a space of the scale (4 · 8 · 12 · 16 · 24 · 32 · 48; D-201, D-623): "
+        self.assertEqual(loose, [], "Use a space of the scale (4 · 8 · 12 · 16 · 24 · 32 · 48): "
                                     "the same job gets the same space everywhere")
 
     def test_lists_of_one_line_have_rows_of_36_px(self):
-        """D-626 (Víctor's card): the rows of every list of one line are 36 px, as Windows 11's standard
-        density; the tables of files keep their 24 px (D-200)."""
+        """The rows of every one-line list are 36 px, Windows 11's standard density; the tables of files keep their
+        24 px."""
 
         with open(CSS_PATH, encoding="utf-8") as file_handle:
             css = re.sub(r"/\*.*?\*/", "", file_handle.read(), flags=re.S)
@@ -84,4 +84,4 @@ class SpaceScaleTest(TestCase):
                          "list.sd-users-list > row", "list.sd-order-list > row", "list.sd-browse-home-list > row",
                          "list.sd-nav > row"):
             with self.subTest(selector=selector):
-                self.assertEqual(heights.get(selector), 36, "a list of one line has rows of 36 px (D-626)")
+                self.assertEqual(heights.get(selector), 36, "a list of one line has rows of 36 px")
