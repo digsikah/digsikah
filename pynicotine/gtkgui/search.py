@@ -2034,7 +2034,9 @@ class Search:  # pylint: disable=too-many-public-methods
         # lists before inserting the rows, we need to decrement the new row ids to preserve the
         # correct sort order. We don't know how many folder parent rows will be added yet (if
         # any), so set the end row id to the maximum possible number of new rows.
-        end_row_id = self.row_id = self.row_id + (len(result_list) * 2) + 1
+        # Digsikah: three per file, not two. With album rows (D-593) a file can bring its album, its folder
+        # and itself; with two the ids ran out, two rows shared one and Digsikah closed (PC, 19-12)
+        end_row_id = self.row_id = self.row_id + (len(result_list) * 3) + 1
 
         for file_data in reversed(result_list):
             if self.num_results_found >= config.sections["searches"]["max_displayed_results"]:
