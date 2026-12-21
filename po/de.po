@@ -21679,3 +21679,23 @@ msgstr "Ohne Warteschlange: kann dir sofort geschickt werden"
 #: pynicotine/gtkgui/search.py
 msgid "Only files without a lock"
 msgstr "Nur Dateien ohne Schloss"
+
+#: pynicotine/gtkgui/search.py
+msgid "Every lossless format"
+msgstr "Alle verlustfreien Formate"
+
+#: pynicotine/gtkgui/search.py
+msgid "Any resolution"
+msgstr "Jede Auflösung"
+
+#: pynicotine/gtkgui/search.py
+msgid "24 bits or more"
+msgstr "24 Bit oder mehr"
+
+#: pynicotine/gtkgui/search.py
+msgid "Resolution"
+msgstr "Auflösung"
+
+#: pynicotine/gtkgui/search.py
+msgid "Choose the format and the resolution"
+msgstr "Format und Auflösung wählen"

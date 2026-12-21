@@ -16240,3 +16240,23 @@ msgstr ""
 #: pynicotine/gtkgui/search.py
 msgid "Only files without a lock"
 msgstr ""
+
+#: pynicotine/gtkgui/search.py
+msgid "Every lossless format"
+msgstr ""
+
+#: pynicotine/gtkgui/search.py
+msgid "Any resolution"
+msgstr ""
+
+#: pynicotine/gtkgui/search.py
+msgid "24 bits or more"
+msgstr ""
+
+#: pynicotine/gtkgui/search.py
+msgid "Resolution"
+msgstr ""
+
+#: pynicotine/gtkgui/search.py
+msgid "Choose the format and the resolution"
+msgstr ""

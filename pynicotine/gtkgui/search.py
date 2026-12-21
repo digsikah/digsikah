@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from itertools import islice
 
 from gi.repository import Gdk
+from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gtk
@@ -1001,10 +1002,15 @@ class Search:  # pylint: disable=too-many-public-methods
         "filterpublic": (False, False),
         "sd_lossless": (False, False),
         "sd_hires": (False, False),
+        "sd_lossless_format": (None, ""),
         "sd_hide_owned": (False, False),
         "sd_music_only": (False, False),
     }
-    SOULDIGGER_FILTERS = ("sd_lossless", "sd_hires", "sd_hide_owned", "sd_music_only")
+    SOULDIGGER_FILTERS = ("sd_lossless", "sd_hires", "sd_lossless_format", "sd_hide_owned", "sd_music_only")
+    # D-850: the formats in the menu of «Lossless ˅»: id, extensions (an .m4a is ALAC by its bitrate, is_lossless)
+    LOSSLESS_FORMATS = (("flac", "FLAC", {"flac"}), ("wav", "WAV", {"wav"}), ("aiff", "AIFF", {"aif", "aiff", "aifc"}),
+                        ("alac", "ALAC", {"alac", "m4a"}), ("ape", "APE", {"ape"}), ("wv", "WavPack", {"wv"}),
+                        ("dsd", "DSD", {"dsf", "dff"}))
 
     def __init__(self, searches, text, token, mode, mode_label, room_name, users, show_page):
 
@@ -1236,7 +1242,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_quick_chips = []
         self.sd_updating_chips = False
         # D-766: «Only music» starts on (Settings › Search, or a click on the chip, turns it off)
-        self.sd_extra_filters = {"sd_lossless": False, "sd_hires": False, "sd_hide_owned": False,
+        self.sd_extra_filters = {"sd_lossless": False, "sd_hires": False, "sd_lossless_format": "", "sd_hide_owned": False,
                                  "sd_music_only": bool(config.sections["searches"]["sd_music_only"])}
         self.sd_held_rows = []
         # D-593: the same album from several users in one row
@@ -1448,13 +1454,17 @@ class Search:  # pylint: disable=too-many-public-methods
             ("mp3_320", _("MP3 320")),
             # D-839 (Víctor, 19-12): «Free slot» didn't say what it does; it shows who can start sending to you now
             ("free_slot", _("No queue")),
-            ("hide_owned", _("Hide what I have")),
-            ("flac_24", _("24-bit"))
+            ("hide_owned", _("Hide what I have"))
         ):
             chip = Gtk.ToggleButton(label=label)
             add_css_class(chip, "sd-chip")
             chip.connect("toggled", self.on_filter_chip_toggled, chip_id)
-            chips_box.append(chip)
+
+            if chip_id == "flac":
+                chips_box.append(self._create_lossless_split(chip))
+            else:
+                chips_box.append(chip)
+
             self.sd_chips[chip_id] = chip
 
         chips_row = self.add_wish_button.get_parent()
@@ -1581,6 +1591,98 @@ class Search:  # pylint: disable=too-many-public-methods
             yield from Search._sd_iter_children(child)
             child = child.get_next_sibling()
 
+    def _create_lossless_split(self, chip):
+        """D-850 (Víctor, card 21-12): «Lossless ˅» as the SplitButton of Windows (D-823, the same piece as «Give
+        access ˅»): a click on the chip keeps every lossless format; the ˅ picks one format (FLAC, WAV…) and the
+        resolution (24 bits or more). It replaces the separate chip «24-bit»."""
+
+        actions = Gio.SimpleActionGroup()
+        self.sd_lossless_format_action = Gio.SimpleAction.new_stateful(
+            "format", GLib.VariantType.new("s"), GLib.Variant("s", ""))
+        self.sd_lossless_format_action.connect("change-state", self.on_lossless_menu_changed)
+        actions.add_action(self.sd_lossless_format_action)
+        self.sd_lossless_resolution_action = Gio.SimpleAction.new_stateful(
+            "resolution", GLib.VariantType.new("s"), GLib.Variant("s", ""))
+        self.sd_lossless_resolution_action.connect("change-state", self.on_lossless_menu_changed)
+        actions.add_action(self.sd_lossless_resolution_action)
+
+        menu = Gio.Menu()
+        formats = Gio.Menu()
+        item = Gio.MenuItem.new(_("Every lossless format"), None)
+        item.set_action_and_target_value("sdlossless.format", GLib.Variant("s", ""))
+        formats.append_item(item)
+
+        for format_id, name, _extensions in self.LOSSLESS_FORMATS:
+            item = Gio.MenuItem.new(name, None)
+            item.set_action_and_target_value("sdlossless.format", GLib.Variant("s", format_id))
+            formats.append_item(item)
+
+        menu.append_section(_("Format"), formats)
+        resolutions = Gio.Menu()
+
+        for resolution_id, label in (("", _("Any resolution")), ("24", _("24 bits or more"))):
+            item = Gio.MenuItem.new(label, None)
+            item.set_action_and_target_value("sdlossless.resolution", GLib.Variant("s", resolution_id))
+            resolutions.append_item(item)
+
+        menu.append_section(_("Resolution"), resolutions)
+
+        menu_button = Gtk.MenuButton(menu_model=menu, icon_name="sd-chevron-down-symbolic",
+                                     tooltip_text=_("Choose the format and the resolution"))
+        add_css_class(menu_button, "sd-chevron-menu")  # D-825: the ˅ nudges down while pressed
+        add_css_class(menu_button, "sd-chip")
+        self.sd_lossless_menu_button = menu_button
+
+        split = Gtk.Box()
+        add_css_class(split, "linked")
+        add_css_class(split, "sd-split-button")
+        add_css_class(split, "sd-chip-split")
+        split.insert_action_group("sdlossless", actions)
+        split.append(chip)
+        split.append(menu_button)
+        self.sd_lossless_chip = chip
+        return split
+
+    def on_lossless_menu_changed(self, action, value):
+
+        action.set_state(value)
+        format_id = self.sd_lossless_format_action.get_state().get_string()
+        hires = self.sd_lossless_resolution_action.get_state().get_string() == "24"
+        self.sd_extra_filters["sd_lossless_format"] = format_id
+        self.sd_extra_filters["sd_hires"] = hires
+
+        if self.sd_updating_chips:
+            return
+
+        self.sd_updating_chips = True
+
+        # Picking in the menu turns the chip on (as the other chips, MP3 320 goes off)
+        self.sd_chips["flac"].set_active(True)
+        self.sd_chips["mp3_320"].set_active(False)
+        self.sd_extra_filters["sd_lossless"] = True
+        self.filter_file_type_combobox.set_text("")
+        self.filter_bitrate_combobox.set_text("")
+        self._update_lossless_label()
+        self.sd_updating_chips = False
+        self.on_refilter()
+
+    def _update_lossless_label(self):
+        """«Lossless», or what the menu picked: «FLAC», «Lossless · 24-bit», «FLAC · 24-bit»."""
+
+        chip = getattr(self, "sd_lossless_chip", None)
+
+        if chip is None:
+            return
+
+        if chip.get_active():
+            add_css_class(self.sd_lossless_menu_button, "sd-on")
+        else:
+            remove_css_class(self.sd_lossless_menu_button, "sd-on")
+
+        format_id = self.sd_extra_filters["sd_lossless_format"]
+        name = next((name for key, name, _extensions in self.LOSSLESS_FORMATS if key == format_id), _("Lossless"))
+        chip.set_label(f"{name} · {_('24-bit')}" if self.sd_extra_filters["sd_hires"] else name)
+
     def on_filter_chip_toggled(self, chip, chip_id):
 
         if self.sd_updating_chips:
@@ -1599,8 +1701,8 @@ class Search:  # pylint: disable=too-many-public-methods
             self.sd_extra_filters["sd_music_only"] = active
 
         else:
-            # Lossless, MP3 320 and 24 bits go one at a time
-            for other_id in ("flac", "mp3_320", "flac_24"):
+            # Lossless and MP3 320 go one at a time
+            for other_id in ("flac", "mp3_320"):
                 if other_id != chip_id and active:
                     self.sd_chips[other_id].set_active(False)
 
@@ -1610,10 +1712,17 @@ class Search:  # pylint: disable=too-many-public-methods
                 file_type = "mp3"
                 bitrate = ">=320"
 
-            self.sd_extra_filters["sd_lossless"] = active and chip_id in {"flac", "flac_24"}
-            self.sd_extra_filters["sd_hires"] = active and chip_id == "flac_24"
+            self.sd_extra_filters["sd_lossless"] = active and chip_id == "flac"
+
+            if not self.sd_extra_filters["sd_lossless"]:
+                # D-850: turning «Lossless» off forgets what its menu picked
+                self.sd_extra_filters["sd_hires"] = False
+                self.sd_extra_filters["sd_lossless_format"] = ""
+                self._reset_lossless_menu()
+
             self.filter_file_type_combobox.set_text(file_type)
             self.filter_bitrate_combobox.set_text(bitrate)
+            self._update_lossless_label()
 
         self.sd_updating_chips = False
         self.on_refilter()
@@ -1626,11 +1735,9 @@ class Search:  # pylint: disable=too-many-public-methods
 
         file_type = self.filters.get("filtertype", (None, ""))[1]
         bitrate = self.filters.get("filterbr", (None, ""))[1]
-        hires = self.sd_extra_filters["sd_hires"]
         lossless = self.sd_extra_filters["sd_lossless"]
         states = {
-            "flac": lossless and not hires,
-            "flac_24": lossless and hires,
+            "flac": lossless,
             "mp3_320": file_type == "mp3" and bitrate == ">=320",
             "free_slot": bool(self.filters.get("filterslot", (False, False))[1]),
             "hide_owned": self.sd_extra_filters["sd_hide_owned"],
@@ -1641,12 +1748,25 @@ class Search:  # pylint: disable=too-many-public-methods
         for chip_id, active in states.items():
             self.sd_chips[chip_id].set_active(active)
 
+        self._reset_lossless_menu()
+        self._update_lossless_label()
+
         current = self._get_quick_filter_values()
 
         for chip, values in self.sd_quick_chips:
             chip.set_active(values == current)
 
         self.sd_updating_chips = False
+
+    def _reset_lossless_menu(self):
+        """The ˅ of «Lossless» shows what the filters say (also after a quick filter or «Clear all»)."""
+
+        if getattr(self, "sd_lossless_format_action", None) is None:
+            return
+
+        self.sd_lossless_format_action.set_state(GLib.Variant("s", self.sd_extra_filters["sd_lossless_format"]))
+        self.sd_lossless_resolution_action.set_state(
+            GLib.Variant("s", "24" if self.sd_extra_filters["sd_hires"] else ""))
 
     # «Save as Quick Filter» (D-060) #
 
@@ -1671,11 +1791,17 @@ class Search:  # pylint: disable=too-many-public-methods
         elif file_type:
             parts.append(file_type.upper())
 
-        if values.get("sd_hires"):
-            parts.append(_("24-bit"))
+        format_id = values.get("sd_lossless_format")
+        format_name = next((name for key, name, _extensions in Search.LOSSLESS_FORMATS if key == format_id), None)
+
+        if format_name:
+            parts.append(format_name)
 
         elif values.get("sd_lossless"):
             parts.append(_("Lossless"))
+
+        if values.get("sd_hires"):
+            parts.append(_("24-bit"))
 
         if bitrate:
             parts.append(_("%s kbps") % bitrate)
@@ -3317,6 +3443,13 @@ class Search:  # pylint: disable=too-many-public-methods
         if filter_id == "sd_hires":
             return file_data.attributes is not None and (file_data.attributes.bit_depth or 0) >= 24
 
+        if filter_id == "sd_lossless_format":
+            # D-850: only this format (the chip «Lossless» keeps only lossless files: an MP3 in .m4a doesn't pass)
+            format_id = self.sd_extra_filters["sd_lossless_format"]
+            extensions = next((extensions for key, _name, extensions in self.LOSSLESS_FORMATS if key == format_id),
+                              set())
+            return file_data.path.rpartition(".")[2].lower() in extensions
+
         if filter_id == "sd_music_only":
             _name, dot, extension = file_data.path.rpartition(".")
             return bool(dot) and extension.lower() in FileTypes.AUDIO
@@ -4257,6 +4390,8 @@ class Search:  # pylint: disable=too-many-public-methods
             "filterpublic": (filter_public, filter_public),
             "sd_lossless": (self.sd_extra_filters["sd_lossless"], self.sd_extra_filters["sd_lossless"]),
             "sd_hires": (self.sd_extra_filters["sd_hires"], self.sd_extra_filters["sd_hires"]),
+            "sd_lossless_format": (self.sd_extra_filters["sd_lossless_format"] or None,
+                                   self.sd_extra_filters["sd_lossless_format"]),
             "sd_hide_owned": (self.sd_extra_filters["sd_hide_owned"], self.sd_extra_filters["sd_hide_owned"]),
             "sd_music_only": (self.sd_extra_filters["sd_music_only"], self.sd_extra_filters["sd_music_only"]),
         }

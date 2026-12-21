@@ -18730,3 +18730,23 @@ msgstr "Ilararik gabe: orain bertan bidal diezazukete"
 #: pynicotine/gtkgui/search.py
 msgid "Only files without a lock"
 msgstr "Giltzarrapo gabeko fitxategiak soilik"
+
+#: pynicotine/gtkgui/search.py
+msgid "Every lossless format"
+msgstr "Galerarik gabeko formatu guztiak"
+
+#: pynicotine/gtkgui/search.py
+msgid "Any resolution"
+msgstr "Edozein bereizmen"
+
+#: pynicotine/gtkgui/search.py
+msgid "24 bits or more"
+msgstr "24 bit edo gehiago"
+
+#: pynicotine/gtkgui/search.py
+msgid "Resolution"
+msgstr "Bereizmena"
+
+#: pynicotine/gtkgui/search.py
+msgid "Choose the format and the resolution"
+msgstr "Aukeratu formatua eta bereizmena"

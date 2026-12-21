@@ -21113,3 +21113,23 @@ msgstr "Senza coda: te lo possono inviare subito"
 #: pynicotine/gtkgui/search.py
 msgid "Only files without a lock"
 msgstr "Solo file senza lucchetto"
+
+#: pynicotine/gtkgui/search.py
+msgid "Every lossless format"
+msgstr "Tutti i formati senza perdita"
+
+#: pynicotine/gtkgui/search.py
+msgid "Any resolution"
+msgstr "Qualsiasi risoluzione"
+
+#: pynicotine/gtkgui/search.py
+msgid "24 bits or more"
+msgstr "24 bit o più"
+
+#: pynicotine/gtkgui/search.py
+msgid "Resolution"
+msgstr "Risoluzione"
+
+#: pynicotine/gtkgui/search.py
+msgid "Choose the format and the resolution"
+msgstr "Scegli il formato e la risoluzione"

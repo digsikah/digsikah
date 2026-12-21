@@ -3432,3 +3432,19 @@ list.sd-settings-sidebar.sd-slide-host > row:selected:active .sd-pill { transiti
  * sense el rebot de Windows en tornar, D-208) */
 button.sd-back-arrow image, image.sd-back-arrow { transition: -gtk-icon-transform 150ms cubic-bezier(0.17, 0.17, 0, 1); }
 button.sd-back-arrow:active image, button:active image.sd-back-arrow { -gtk-icon-transform: scale(0.72, 1); }
+
+/* D-850: «Lossless ˅», a chip as SplitButton (D-823): the ˅ half is a chip too, 24 px, with the same frame; when
+   the chip is on, both halves fill with the accent, as the ToggleSplitButton of WinUI */
+.sd-chip-split > button.sd-chip { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.sd-chip-split > menubutton.sd-chip { padding: 0; box-shadow: none; min-height: 0; font-size: inherit; color: inherit; }
+.sd-chip-split > menubutton.sd-chip > button {
+    min-height: 24px; min-width: 0; padding: 0 6px; margin-left: 1px;
+    border-radius: 0 4px 4px 0;
+    background-color: transparent;
+    color: var(--sd-t0);
+    box-shadow: inset 0 0 0 1px var(--sd-l3);
+}
+.sd-chip-split > menubutton.sd-chip > button:hover { background-color: var(--sd-hover); }
+.sd-chip-split > menubutton.sd-chip.sd-on > button { background-color: var(--sd-accent); color: var(--sd-onA); box-shadow: none; }
+.sd-chip-split > menubutton.sd-chip.sd-on > button:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
+.sd-chip-split > menubutton.sd-chip > button image { -gtk-icon-size: 12px; }
