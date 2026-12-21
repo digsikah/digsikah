@@ -20,11 +20,13 @@ from pynicotine.sdwishes import FOUND
 from pynicotine.sdwishes import PENDING
 from pynicotine.sdwishes import QUALITY_FLAC
 from pynicotine.sdwishes import KIND_ALBUM
+from pynicotine.sdwishes import KIND_ANY
 from pynicotine.sdwishes import KIND_TRACK
 from pynicotine.sdwishes import file_matches
 from pynicotine.sdwishes import folder_matches
 from pynicotine.sdwishes import get_label
 from pynicotine.sdwishes import guess_record
+from pynicotine.sdwishes import guess_wish_from_records
 from pynicotine.sdwishes import guess_track
 from pynicotine.sdwishes import parse_wishes_text
 from pynicotine.slskmessages import FileAttributes
@@ -172,6 +174,15 @@ class WishesTest(WishesTestBase):
 
 class RecordWishesTest(WishesTestBase):
     """D-688: a wish is a record you want (an album or a song), not a search text."""
+
+    def test_wish_from_a_search_for_an_artist(self):
+        """PC review 19-12: «papa gumbo» found folders of Papa Gumbo: the artist goes to «Artist», not «Album»."""
+
+        records = ["@@m\\Papa Gumbo\\Paris Gumbo (2001)", "@@x\\Música\\Papa Gumbo - Vol. 2 (2004)"]
+        self.assertEqual(guess_wish_from_records("papa gumbo", records), (KIND_ANY, "Papa Gumbo", ""))
+        self.assertEqual(guess_wish_from_records("papa gumbo vol 2", records[1:]), (KIND_ALBUM, "Papa Gumbo", "Vol. 2"))
+        self.assertEqual(guess_wish_from_records("papa gumbo live", records), (KIND_ANY, "Papa Gumbo", "live"))
+        self.assertEqual(guess_wish_from_records("Pram - Sargasso Sea", []), (KIND_ANY, "Pram", "Sargasso Sea"))
 
     def test_guessing_the_record(self):
 

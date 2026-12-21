@@ -142,6 +142,36 @@ def record_query(artist, title):
     return " ".join(words)
 
 
+def guess_wish_from_records(text, records):
+    """A wish from a search and the folders it found: (kind, artist, title). The record whose artist and title
+    are among the searched words; else, if the searched words hold an artist the results have («papa gumbo»
+    found folders of Papa Gumbo), that artist, and the other words as the title (PC review 19-12: the whole
+    search went to «Album» and «Artist» stayed empty); else the text split at « - »."""
+
+    text_words = record_words(text)
+    artists = {}
+
+    for folder_path in records:
+        artist, title = guess_record(folder_path)
+        words = record_words(artist) | record_words(title)
+
+        if artist and title and words and words <= text_words:
+            return KIND_ALBUM, artist, title
+
+        artist_words = record_words(artist)
+
+        if artist_words and artist_words <= text_words:
+            found = artists.setdefault(frozenset(artist_words), [artist, 0])
+            found[1] += 1
+
+    if artists:
+        artist_words, (artist, _count) = max(artists.items(), key=lambda item: (item[1][1], len(item[0])))
+        rest = [word for word in text.split() if not record_words(word) <= artist_words]
+        return KIND_ANY, artist, " ".join(rest)
+
+    return (KIND_ANY,) + split_text(text)
+
+
 def split_text(text):
     """A search text as (artist, title), for a wish written by hand: «Artist - Album», or all of it as the title."""
 

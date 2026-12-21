@@ -208,21 +208,10 @@ class WishDialog(Dialog):
 
 def open_for_text(window, text, search_text=None, records=()):
     """«Save as wish» from a search or an idea: the record of a result if the search was for it (its artist and
-    title are among the searched words), otherwise the text, split at « - » when it has one."""
+    title are among the searched words), or the artist of the results it names; otherwise the text, split at
+    « - » when it has one (sdwishes.guess_wish_from_records)."""
 
-    from pynicotine.sdwishes import guess_record  # pylint: disable=import-outside-toplevel
-    from pynicotine.sdwishes import record_words  # pylint: disable=import-outside-toplevel
-    from pynicotine.sdwishes import split_text  # pylint: disable=import-outside-toplevel
+    from pynicotine.sdwishes import guess_wish_from_records  # pylint: disable=import-outside-toplevel
 
-    text_words = record_words(text)
-    kind, (artist, title) = KIND_ANY, split_text(text)
-
-    for folder_path in records:
-        guessed_artist, guessed_title = guess_record(folder_path)
-        words = record_words(guessed_artist) | record_words(guessed_title)
-
-        if guessed_artist and guessed_title and words and words <= text_words:
-            kind, artist, title = KIND_ALBUM, guessed_artist, guessed_title
-            break
-
+    kind, artist, title = guess_wish_from_records(text, records)
     WishDialog(window, kind=kind, artist=artist, title=title, search_text=search_text).present()
