@@ -12,6 +12,7 @@ Nothing is sent anywhere else, and nothing is kept on disk.
 """
 
 import os
+import random
 
 from gi.repository import GLib
 from gi.repository import Gtk
@@ -28,7 +29,11 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sdowned import OWNED
+from pynicotine.sdtastes import like_key
+from pynicotine.sdtastes import pick_searched_artists
 from pynicotine.sdtastes import plan_auto_likes
+from pynicotine.sdtastes import remember_searched
+from pynicotine.sdtastes import SEARCH_POOL
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
 
@@ -52,7 +57,7 @@ SEARCHED_LIKES = 10
 SEARCH_INTERVAL = 45     # seconds between two background searches
 SEARCH_LIFETIME = 60     # seconds a background search keeps collecting answers
 # A popular artist brings thousands of answers in a minute: enough people, then the search stops (PC test, 12-12)
-MAX_USERS_PER_SEARCH = 100
+MAX_USERS_PER_SEARCH = 30   # D-844: was 100, and the first artist filled the whole list
 MAX_PEOPLE = 50
 
 
@@ -382,6 +387,7 @@ class DiscoverPage(RecordRows):
         self.artist_matches = {}        # username: {like: files of it they share} (D-379)
         self._likes_to_search = []
         self._hidden_searches = {}      # token: like
+        self._searched_names = {}       # like key: «Parov Stelar», for artists that aren't among your likes
         self._search_timer_id = None
         self._merge_timer_id = None
         self._search_users = {}         # token: usernames that answered
@@ -998,9 +1004,43 @@ class DiscoverPage(RecordRows):
 
         self._stop_searching()
         self.artist_matches = {}
-        self._likes_to_search = list(config.sections["interests"]["likes"][:SEARCHED_LIKES])
+        self._likes_to_search = self._pick_artists()
         self._search_next_like()
         self._search_timer_id = GLib.timeout_add_seconds(SEARCH_INTERVAL, self._search_next_like)
+
+    def _pick_artists(self):
+        """D-844: a few artists from your whole collection each time, rarer ones first, and not the ones of
+        the last rounds; your likes (public) don't change."""
+
+        from pynicotine.gtkgui.sdprofile import get_own_top_artists  # pylint: disable=import-outside-toplevel
+
+        settings = config.sections["souldigger"]
+        names = settings["likes_names"]
+        likes = [names.get(like) or _capitalize(like) for like in config.sections["interests"]["likes"]]
+        own_artists = [artist for artist, _count in get_own_top_artists(SEARCH_POOL)]
+        picked = pick_searched_artists(own_artists, likes, settings["discover_artist_hits"],
+                                       settings["discover_recent"], random.Random())
+
+        for name in picked:
+            self._searched_names[like_key(name)] = name
+
+        settings["discover_recent"] = remember_searched(settings["discover_recent"], picked)
+        return [like_key(name) for name in picked][:SEARCHED_LIKES]
+
+    def _remember_hits(self, token):
+        """How many people answered an artist: the next time, the rarer ones are searched more (D-844)."""
+
+        like = self._hidden_searches.get(token)
+
+        if like is None:
+            return
+
+        hits = config.sections["souldigger"]["discover_artist_hits"]
+        hits.pop(like, None)
+        hits[like] = len(self._search_users.get(token, ()))
+
+        while len(hits) > 500:
+            hits.pop(next(iter(hits)))
 
     def _stop_searching(self):
 
@@ -1009,6 +1049,7 @@ class DiscoverPage(RecordRows):
             self._search_timer_id = None
 
         for token in self._hidden_searches:
+            self._remember_hits(token)
             core.search.remove_hidden_search(token)
 
         self._hidden_searches.clear()
@@ -1032,6 +1073,7 @@ class DiscoverPage(RecordRows):
 
     def _end_search(self, token):
 
+        self._remember_hits(token)
         self._search_users.pop(token, None)
 
         if self._hidden_searches.pop(token, None) is not None:
@@ -1060,6 +1102,7 @@ class DiscoverPage(RecordRows):
 
         if len(users) >= MAX_USERS_PER_SEARCH:
             # Enough: the network stops reading more answers to it
+            self._remember_hits(msg.token)
             self._hidden_searches.pop(msg.token, None)
             self._search_users.pop(msg.token, None)
             core.search.remove_hidden_search(msg.token)
@@ -1067,6 +1110,9 @@ class DiscoverPage(RecordRows):
         # The list is redone at most every 2 s, not at each of the hundreds of answers
         if self._merge_timer_id is None:
             self._merge_timer_id = GLib.timeout_add(2000, self._on_merge_timer)
+
+    def _count_users(self, like):
+        return sum(1 for matches in self.artist_matches.values() if like in matches)
 
     def _on_merge_timer(self):
 
@@ -1188,9 +1234,12 @@ class DiscoverPage(RecordRows):
                 reason = _("You both have %s") % ", ".join(comparison["common_artists"][:4])
 
             elif matches:
-                # «Parov Stelar» as on the chips, not «parov stelar» (PC review T7)
+                # «Parov Stelar» as on the chips, not «parov stelar» (PC review T7). D-844: the rarest first
+                # (fewest people share it this round), so the rows don't all say the same artist
+                rare_first = sorted(matches, key=lambda like: self._count_users(like))
                 reason = _("Shares %s") % ", ".join(
-                    names.get(like) or _capitalize(like) for like in list(matches)[:4])
+                    names.get(like) or self._searched_names.get(like) or _capitalize(like)
+                    for like in rare_first[:3])
 
             elif item_likes:
                 # D-690: Soulseek said which of your likes they share: say it, not just «By “Likes”»

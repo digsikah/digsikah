@@ -196,3 +196,66 @@ def plan_auto_likes(top_artists, likes, auto, removed):
         auto.append(key)
 
     return to_add, to_remove, auto, removed
+
+
+# D-844: the artists Discover looks for in the background. Before, always the first 10 likes in the same order:
+# the same artists every day, and the first one brought up to 100 people, so every row said «Shares Parov Stelar».
+# Now, each time, a few artists from your whole collection, rarer ones first; your public likes don't change.
+SEARCH_POOL = 60        # artists you share most that can be searched (with your likes)
+SEARCHED_ARTISTS = 10   # artists searched each time Discover looks for people
+RECENT_ROUNDS = 2       # artists searched in the last rounds wait their turn
+EMPTY_WEIGHT = 0.15     # nobody answered last time: tried again now and then, rarely
+
+
+def artist_weight(key, hits):
+    """How likely an artist is picked: fewer people sharing it says more about you (D-844). Never searched
+    yet = as likely as the rarest; nobody answered = rarely."""
+
+    found = hits.get(key)
+
+    if found is None:
+        return 1.0
+
+    if found <= 0:
+        return EMPTY_WEIGHT
+
+    return 1.0 / (1.0 + found / 10.0)
+
+
+def pick_searched_artists(own_artists, likes, hits, recent, rng, count=SEARCHED_ARTISTS):
+    """D-844: which artists Discover searches this time. own_artists: names from your collection, the ones
+    you share most first; likes: your likes (the ones you added by hand are searched too); hits: key: people
+    who answered the last time it was searched; recent: keys searched in the last rounds. Returns names."""
+
+    candidates = {}
+
+    for name in list(likes) + list(own_artists)[:SEARCH_POOL]:
+        key = like_key(name)
+
+        if key and key not in candidates:
+            candidates[key] = name
+
+    recent = set(recent)
+    fresh = [key for key in candidates if key not in recent]
+
+    if len(fresh) < count:
+        # Small collections: the recent ones come back before searching fewer than asked
+        fresh += [key for key in candidates if key in recent]
+
+    picked = []
+
+    while fresh and len(picked) < count:
+        weights = [artist_weight(key, hits) for key in fresh]
+        key = rng.choices(fresh, weights=weights)[0]
+        fresh.remove(key)
+        picked.append(candidates[key])
+
+    return picked
+
+
+def remember_searched(recent, picked, rounds=RECENT_ROUNDS, count=SEARCHED_ARTISTS):
+    """The keys searched in the last rounds, newest last."""
+
+    recent = [key for key in recent if key not in {like_key(name) for name in picked}]
+    recent += [like_key(name) for name in picked]
+    return recent[-(rounds * count):]

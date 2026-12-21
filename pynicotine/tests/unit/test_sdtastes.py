@@ -4,10 +4,13 @@
 """Your tastes from what you share (D-608): the artist from the names of the folders, and the «Likes» that
 follow your shares by themselves."""
 
+import random
 from unittest import TestCase
 
 from pynicotine.sdtastes import guess_folder_artists
+from pynicotine.sdtastes import pick_searched_artists
 from pynicotine.sdtastes import plan_auto_likes
+from pynicotine.sdtastes import remember_searched
 
 ROOTS = ("C:\\Music\\BASS", "C:\\Music\\DANCE", "C:\\Music\\ELECTROSWING", "/home/me/Music")
 
@@ -114,3 +117,42 @@ class AutoLikesTest(TestCase):
         self.assertEqual(to_add, [])
         self.assertEqual(to_remove, ["netsky"])
         self.assertEqual(auto, ["caravan palace"])
+
+
+class SearchedArtistsTest(TestCase):
+    """D-844: Discover searches different artists each time, rarer ones first, from your whole collection."""
+
+    OWN = ["Artist %s" % number for number in range(40)]
+
+    def test_ten_different_each_time(self):
+
+        rng = random.Random(1)
+        first = pick_searched_artists(self.OWN, [], {}, [], rng)
+        recent = remember_searched([], first)
+        second = pick_searched_artists(self.OWN, [], {}, recent, rng)
+
+        self.assertEqual(len(first), 10)
+        self.assertEqual(len(set(first)), 10)
+        self.assertFalse(set(first) & set(second))
+
+    def test_rare_artists_come_first(self):
+        """Over many rounds, an artist few people share is picked far more than one everybody shares."""
+
+        hits = {"artist %s" % number: 30 for number in range(20)}
+        hits["artist 0"] = 1
+        hits["artist 1"] = 30
+        rng = random.Random(2)
+        counts = {"Artist 0": 0, "Artist 1": 0}
+
+        for _round in range(300):
+            for name in pick_searched_artists(self.OWN[:20], [], hits, [], rng, count=3):
+                if name in counts:
+                    counts[name] += 1
+
+        self.assertGreater(counts["Artist 0"], counts["Artist 1"] * 2)
+
+    def test_hand_likes_and_small_collections(self):
+        """Likes added by hand are searched too; with few artists the recent ones come back."""
+
+        picked = pick_searched_artists(["Netsky"], ["Dub", "netsky"], {}, ["dub", "netsky"], random.Random(3))
+        self.assertEqual(sorted(picked), ["Dub", "netsky"])

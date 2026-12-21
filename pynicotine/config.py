@@ -368,6 +368,8 @@ class Config:
                 "start_page": "transfers",  # Digsikah: the screen at start (a top tab group, or "last")
                 "nicotine_room_removed": False,
                 "stats_curious_hidden": False,
+                "discover_artist_hits": {},  # D-844: artist key: people who answered its last background search
+                "discover_recent": [],  # D-844: artists searched in the last rounds of Discover (they wait)
                 "likes_names": {},  # «Parov Stelar» for «parov stelar»: the server keeps likes in lower case
                 "room_history": {},  # D-538: room name: [last time you were there, last user, last message]
                 "search_home_side_wishes": True,  # D-632: your wishes beside the start of Search
