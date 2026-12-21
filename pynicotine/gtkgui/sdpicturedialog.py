@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: «Profile picture», the editor of the picture others see in your profile (D-406).
-Like «Your info › Choose a file» in Windows 11 Settings: the picture under a frame with the shape of the
-profile, to move and zoom, and a copy of at most 512 × 512 pixels is saved."""
+"""Profile picture: the editor of the picture others see in your profile. Like Your info › Choose a file in Windows
+11 Settings: the picture under a frame with the shape of the profile, to move and zoom, and a copy of at most 512
+× 512 pixels is saved."""
 
 import os
 import sys
@@ -47,8 +47,8 @@ def load_picture(file_path):
 
 
 def _get_move_cursor(dragging=False):
-    """D-557: GTK on Windows has no «grab» / «grabbing» cursors and showed none at all over the photo; there
-    it's Windows' own four-arrow «move». Elsewhere the hand, as before."""
+    """GTK on Windows has no "grab" / "grabbing" cursors and shows none at all over the photo; there it's Windows'
+    own four-arrow "move". Elsewhere the hand."""
 
     if sys.platform == "win32":
         return Gdk.Cursor.new_from_name("move")
@@ -57,8 +57,8 @@ def _get_move_cursor(dragging=False):
 
 
 class PictureFrame(Gtk.Widget):
-    """The place of the picture in a profile: a circle of 128 px (D-749: it was 160, D-729; 128 is Fluent's
-    biggest PersonPicture/Avatar), centred over the name (D-742). The editor's square frame gives the same part."""
+    """The place of the picture in a profile: a circle of 128 px (Fluent's biggest PersonPicture), centred over the
+    name. The editor's square frame gives the same part."""
 
     __gtype_name__ = "DigsikahPictureFrame"
     SIZE = 128
@@ -302,8 +302,8 @@ class PictureDialog(Dialog):
         self.updating_zoom = False
         has_picture = bool(sdprofilepicture.get_source_path())
 
-        # Windows 11 ContentDialog, as the confirmation dialogs (D-297): title and text on the left,
-        # the buttons in the band below
+        # Windows 11 ContentDialog, like the confirmation dialogs: title and text on the left, the buttons in the band
+        # below
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_bottom=24,
                       margin_start=24, margin_end=24)
         title_label = Gtk.Label(label=_("Profile picture"), xalign=0)
@@ -349,7 +349,7 @@ class PictureDialog(Dialog):
         cancel_button = Gtk.Button(label=_("Cancel"))
         cancel_button.connect("clicked", lambda *_args: self.close())
 
-        # D-297, D-343: the main button first, in the accent colour, and cancelling last, on the right
+        # The main button first, in the accent colour, and cancelling last, on the right
         footer = Gtk.Box()
         add_css_class(footer, "dialog-action-box")
         add_css_class(footer, "sd-dialog-footer")
@@ -462,7 +462,7 @@ class PictureDialog(Dialog):
 
 
 def save_copy(pixbuf, crop, source_path, last_crop):
-    """The copy others get: the part inside the frame, at most 512 × 512 (D-406, D-713). True if it was saved."""
+    """The copy others get: the part inside the frame, at most 512 × 512. True if it was saved."""
 
     x, y, crop_width, crop_height = crop
     width, height = sdprofilepicture.output_size(crop_width, crop_height)
@@ -508,9 +508,9 @@ def save_copy(pixbuf, crop, source_path, last_crop):
 
 
 def make_own_copy_if_needed():
-    """A picture that isn't Digsikah's copy (brought from Nicotine+, or set before D-406) was sent just as it
-    is: a camera photo of 6000 × 4000 and several MB, which other Digsikah users don't show (D-619). It's made the
-    copy of the editor on its own, centred, and the original is kept to cut it again (D-621)."""
+    """A picture that isn't Digsikah's copy (brought from Nicotine+, or set by an older version) would be sent just
+    as it is: a camera photo of 6000 × 4000 and several MB, which other Digsikah users don't show. The editor's
+    copy is made on its own, centred, and the original is kept to crop it again."""
 
     picture_path = sdprofilepicture.get_picture_to_convert()
 
@@ -535,8 +535,8 @@ def make_own_copy_if_needed():
 
 
 def _make_copy_square():
-    """D-713: the profile went from 3:2 to square. A copy cut before is cut again, from the file you chose if it's
-    still there, centred, so others get a square too."""
+    """The profile picture went from 3:2 to square. A copy cropped before is cropped again, from the file you chose
+    if it's still there, centred, so others get a square too."""
 
     copy_path = sdprofilepicture.get_own_copy_path()
 
@@ -600,7 +600,7 @@ def edit_profile_picture(application, on_done):
     """«Change the picture…»: the editor with your picture, or first choose one if you have none."""
 
     def on_edited(*args):
-        _update_account_button(application)  # D-713: the round picture at the top right too
+        _update_account_button(application)  # The round picture at the top right too
         on_done(*args)
 
     source_path = sdprofilepicture.get_source_path()

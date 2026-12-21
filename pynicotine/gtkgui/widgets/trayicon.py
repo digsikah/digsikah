@@ -70,8 +70,8 @@ class BaseImplementation:
 
         self.show_hide_item = self._create_item("placeholder", self.application.on_window_hide_unhide)
 
-        # D-495: short, as PowerToys. The sections open from Quick access (left click, D-452) and the window;
-        # the old Nicotine+ entries («Private Chat», «Chat Rooms», «Preferences»…) had names Digsikah doesn't use
+        # Short, like PowerToys. The sections open from Quick access (left click) and the window; the old Nicotine+
+        # entries (Private Chat, Chat Rooms, Preferences...) had names Digsikah doesn't use
         self._create_item()
 
         self.away_item = self._create_item(_("Away"), self.application.on_away, check=True)
@@ -157,7 +157,7 @@ class BaseImplementation:
         self._update_user_status()
 
     def set_download_status(self, status):
-        # D-495: the menu has no transfer lines any more; Quick access shows them
+        # The menu has no transfer lines; Quick access shows them
         pass
 
     def set_upload_status(self, status):
@@ -918,7 +918,7 @@ class Win32Implementation(BaseImplementation):
         from pynicotine import sdsounds  # pylint: disable=import-outside-toplevel
 
         if sdsounds.get_pack() == sdsounds.DISCREET:
-            # Windows' own sound; the retro ones are played by Digsikah (D-427)
+            # Windows' own sound; the retro ones are played by Digsikah
             self._notify_id.dw_info_flags &= ~self.NIIF_NOSOUND
         else:
             self._notify_id.dw_info_flags |= self.NIIF_NOSOUND
@@ -933,8 +933,8 @@ class Win32Implementation(BaseImplementation):
         self._notify_id.sz_info = truncate_string_byte(message, byte_limit=255, ellipsize=True)
 
         if title or message:
-            # Digsikah (D-388): only a new notification changes what a click does. Updating the icon or the
-            # tooltip (status, transfers) used to forget it, so a click on «X is downloading» did nothing
+            # Only a new notification changes what a click does. Updating the icon or the tooltip (status, transfers)
+            # must not forget it, or a click on "X is downloading" does nothing
             self._click_action = click_action.replace("app.", "") if click_action else None
             self._click_action_target = (
                 GLib.Variant.new_string(click_action_target) if click_action_target else None)
@@ -1041,7 +1041,7 @@ class Win32Implementation(BaseImplementation):
                 self._show_menu()
 
             elif l_param == self.WM_LBUTTONUP:
-                # Icon pressed. Digsikah (D-452): the quick access, as PowerToys; the menu stays on the right click
+                # Icon pressed: quick access, like PowerToys; the menu stays on the right click
                 self.application.on_quick_access()
 
             elif l_param in {self.NIN_BALLOONHIDE, self.NIN_BALLOONTIMEOUT, self.NIN_BALLOONUSERCLICK}:
@@ -1051,7 +1051,7 @@ class Win32Implementation(BaseImplementation):
                     self._click_action = self._click_action_target = None
 
                 elif l_param == self.NIN_BALLOONUSERCLICK:
-                    # Digsikah (D-388): a click never goes nowhere, at least the window comes up
+                    # A click never goes nowhere: at least the window comes up
                     self.activate_callback()
 
                 if not config.sections["ui"]["trayicon"]:

@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-777: the template of Social's pages (Rooms; Following and Discover after it): a list box of 360 px on the left,
-with its 48 px header, view chips and two-line rows, and the chosen item on the right, with its 48 px header, a few
-grey facts and the empty/waiting state. The same pieces everywhere (D-751)."""
+"""The layout of Social's pages (Rooms, Following and Discover): a 360 px list box on the left, with its 48 px
+header, view chips and two-line rows, and the chosen item on the right, with its 48 px header, a few grey facts
+and the empty/waiting state. The same pieces everywhere."""
 
 from gi.repository import Gtk
 
@@ -12,7 +12,7 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 
-LIST_WIDTH = 360  # D-623: side lists are 360 px
+LIST_WIDTH = 360  # Side lists are 360 px
 
 
 class ListCard:
@@ -27,8 +27,8 @@ class ListCard:
         add_css_class(self.widget, "sd-template-list")
         self.widget.set_size_request(LIST_WIDTH, -1)
 
-        # Coherència 17-12 (D-779): the header of every box. D-830: 16 px from the sides, as the box of Social on its
-        # left and the details on its right; the chips and what's inside the rows start on the same line
+        # The header of every box: 16 px from the sides, like the box of Social on its left and the details on its
+        # right; the chips and what's inside the rows start on the same line
         self.header, self.title = card_header(self.widget, title)
         add_css_class(self.header, "sd-template-header")
 
@@ -55,7 +55,7 @@ class ListCard:
                 chip = Gtk.ToggleButton(child=content, valign=Gtk.Align.CENTER, visible=True,
                                         tooltip_text=tooltip, active=group is None)
                 add_css_class(chip, "sd-chip")
-                add_css_class(chip, "sd-view-chip")  # D-394: picks a view, so neutral
+                add_css_class(chip, "sd-view-chip")  # Picks a view, so neutral
 
                 if group is None:
                     group = chip
@@ -74,7 +74,7 @@ class ListCard:
 
         self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False,
                                 visible=True)
-        add_css_class(self.list, "sd-discover-people")  # D-760: the two-line rows of Discover
+        add_css_class(self.list, "sd-discover-people")  # The two-line rows of Discover
         add_css_class(self.list, "sd-template-rows")
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         self.body.append(self.list)
@@ -110,9 +110,9 @@ class ListCard:
         self._update_chips_visibility()
 
     def _update_chips_visibility(self):
-        """D-796: as the chips of Transfers (D-641): a chip with nothing in it is hidden, unless it's the one chosen,
-        and a chip alone is no choice, so the row goes. Before, an empty Following showed «All · With news ·
-        Suggested» over «You don't follow anyone yet»."""
+        """Like the chips of Transfers: a chip with nothing in it is hidden, unless it's the one chosen, and a chip
+        alone is no choice, so the row goes. Otherwise an empty Following shows All · With news · Suggested over
+        You don't follow anyone yet."""
 
         if not self.chips:
             return
@@ -155,8 +155,8 @@ def two_line_row(icon_name, title, line, tags=()):
         top.append(tag)
 
     texts.append(top)
-    # Repàs b3942a4: no grey line yet (Following, before their numbers come): the name stays centred on the
-    # picture instead of over an empty line
+    # No grey line yet (Following, before their numbers come): the name stays centred on the picture instead of over an
+    # empty line
     line_label = Gtk.Label(label=line, xalign=0, ellipsize=3, visible=bool(line), tooltip_text=line or None)
     add_css_class(line_label, "sd-t2")
     texts.append(line_label)
@@ -166,10 +166,10 @@ def two_line_row(icon_name, title, line, tags=()):
 
 
 class DetailCard:
-    """The right box: the chosen item as the short head of Discover and Following (D-776, D-781): a 72 px circle,
-    the name, a grey line with what we know and the buttons under it. Under the head, one section: a title, a grey
-    text and, if there is one, a view that fills the rest (what you saw in a room). With nothing chosen, the state
-    screen. No invented blocks to fill the space (Sales abans d'entrar, 17-12)."""
+    """The right box: the chosen item like the short header of Discover and Following: a 72 px circle, the name, a
+    grey line with what we know and the buttons under it. Under the header, one section: a title, a grey text and,
+    if there is one, a view that fills the rest (what you saw in a room). With nothing chosen, the state screen.
+    No made-up blocks to fill the space."""
 
     def __init__(self, icon_name="sd-search-symbolic"):
 
@@ -177,7 +177,7 @@ class DetailCard:
         add_css_class(self.widget, "sd-card")
         add_css_class(self.widget, "sd-template-detail")
 
-        # D-776: 16 px from the card's edges and 12 between blocks, as the profile beside a chat
+        # 16 px from the card's edges and 12 between blocks, like the profile beside a chat
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16, margin_end=16,
                             margin_top=16, margin_bottom=16, vexpand=True, visible=False)
         self.widget.append(self.body)

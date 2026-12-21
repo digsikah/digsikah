@@ -1,12 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The small player (D-092, D-420), as in the B-Win11 and W-Comparticions mockups.
+"""The small player.
 
-A thin bar above the status bar to listen to what you already have (finished downloads and your shares)
-before deciding if it's worth it. No playlists, queue or library: at most, it goes on with the folder.
-Off by default (Settings › General › Player).
-"""
+A thin bar above the status bar to listen to what you already have (finished downloads and your shares) before
+deciding if it's worth it. No playlists, queue or library: at most, it goes on with the folder. Off by default
+(Settings › General › Player)."""
 
 import os
 import sys
@@ -23,7 +22,7 @@ from pynicotine.logfacility import log
 from pynicotine.utils import open_file_path
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
-BAR_HEIGHT = 48  # as the box headers (D-625)
+BAR_HEIGHT = 48  # Like the box headers
 TICK_MS = 500
 SEEK_DELAY_MS = 120  # while the bar is dragged, seek only when it rests a moment
 SEEK_HOLD = 1.5      # seconds the bar keeps the chosen point while the player gets there
@@ -78,7 +77,7 @@ def describe_file(file_path):
 
 def get_playable_download(selected_transfers, even_if_off=False):
     """The finished song selected in Downloads, or None. With even_if_off, also when the small player is off but
-    could play it (D-638: the first double click asks, and choosing it turns it on)."""
+    could play it (the first double click asks, and choosing it turns it on)."""
 
     is_usable = sdaudio.is_available() if even_if_off else is_enabled()
 
@@ -102,7 +101,7 @@ def get_playable_download(selected_transfers, even_if_off=False):
 
 
 def find_next_in_folder(file_path):
-    """The next song of the same folder, in name order (D-092: «Go on with the next one in the folder»)."""
+    """The next song of the same folder, in name order (Go on with the next one in the folder)."""
 
     folder_path = os.path.dirname(file_path)
 
@@ -162,8 +161,8 @@ class MiniPlayer:
         for label in (self.position_label, self.duration_label):
             add_css_class(label, "sd-player-time")
 
-        # The number on the right: the whole length, or (clicked) the time left counting down to 0, and back
-        # (Víctor, 15-12; as in Windows' Media Player). The choice is remembered
+        # The number on the right: the whole length, or (clicked) the time left counting down to 0, and back, as in
+        # Windows Media Player. The choice is remembered
         self.duration_button = Gtk.Button(child=self.duration_label, valign=Gtk.Align.CENTER)
         add_css_class(self.duration_button, "sd-player-time-button")
         self.duration_button.connect("clicked", self.on_duration_clicked)
@@ -216,7 +215,7 @@ class MiniPlayer:
         parent = status_bar.get_parent()
         parent.insert_child_after(self.player_bar, status_bar.get_prev_sibling())
 
-        # Ctrl+Space and the «Play» items of the menus (D-092)
+        # Ctrl+Space and the Play items of the menus
         self.play_file_action = Gio.SimpleAction(name="sd-play-file", parameter_type=GLib.VariantType("s"))
         self.play_file_action.connect("activate", self.on_play_file_action)
         self.toggle_action = Gio.SimpleAction(name="sd-player-toggle")
@@ -277,8 +276,8 @@ class MiniPlayer:
             self._timer_id = GLib.timeout_add(TICK_MS, self._update)
 
     def _set_bar_visible(self, visible):
-        """The player is one more box under the section's box, aligned with it (Víctor, 15-12): the 20 px of the
-        window's edge on both sides and under it (D-375), and the 12 px between boxes above it."""
+        """The player is one more box under the section's box, aligned with it: the 20 px of the window's edge on
+        both sides and under it, and the 12 px between boxes above it."""
 
         # pylint: disable-next=import-outside-toplevel
         from pynicotine.gtkgui.sdlayout import NOTEBOOK_MARGIN, PAGE_MARGIN, GAP
@@ -445,8 +444,8 @@ class MiniPlayer:
         return duration
 
     def _log_times(self, backend, state, position, duration):
-        """Once per song, when it's playing: what the player answers for the times, in the log for errors.
-        To find out why the length doesn't arrive on some computers (Víctor, 15-12)."""
+        """Once per song, when it's playing: what the player answers for the times, in the error log. To find out why
+        the length doesn't arrive on some computers."""
 
         if self._times_logged or state != sdaudio.PLAYING or not position or position < 3:
             return

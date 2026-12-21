@@ -1,10 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The text others read in your profile (D-341). Soulseek only sends a text and a picture, so
-«My Rules» and the sections go after «About Me», in plain text that any program shows. Each
-block says who sees it: everyone, the people you follow, or nobody. The text is put together
-for each person who asks for it."""
+"""The text others read in your profile. Soulseek only sends a text and a picture, so My Rules and the sections go
+after About Me, in plain text that any program shows. Each block says who sees it: everyone, the people you
+follow, or nobody. The text is put together for each person who asks for it."""
 
 import os
 
@@ -56,7 +55,7 @@ def get_sections():
 
 
 def get_city():
-    """Where you live, as you wrote it (D-507). Empty by default."""
+    """Where you live, as you wrote it. Empty by default."""
     return " ".join(str(config.sections["souldigger"]["profile_city"] or "").split())
 
 
@@ -65,7 +64,7 @@ MAX_RECOMMENDED = 5
 
 
 def get_profile_wishes():
-    """«Looking for»: your Wishes that are still open, the newest first (D-100, W-Perfils)."""
+    """Looking for: your Wishes that are still open, the newest first."""
 
     database = core.souldigger.db if core.souldigger is not None else None
 
@@ -108,10 +107,9 @@ def is_inside_shares(folder_path):
 
 
 def add_recommended(selected, folders=None):
-    """Adds the folder chosen in the folder chooser to «Albums I recommend» (D-490). selected is the list the
-    chooser gives (D-600). folders is the list to add it to: the one in the settings, or the one «Edit profile»
-    keeps until you save (D-602). Returns «added», «not_shared», «already» (already there or the list is full)
-    or «nothing»."""
+    """Adds the folder chosen in the folder chooser to Albums I recommend. selected is the list the chooser gives.
+    folders is the list to add it to: the one in the settings, or the one Edit profile keeps until you save.
+    Returns "added", "not_shared", "already" (already there or the list is full) or "nothing"."""
 
     if isinstance(selected, (str, bytes, os.PathLike)):
         selected = [selected]
@@ -151,8 +149,8 @@ def get_folder_title(folder_path):
 
 
 def get_recommended(requesting_username=None):
-    """«Albums I recommend»: [(real path, title)] of the folders you chose (D-490). Folders no longer shared
-    don't show, and nobody reads the name of a folder they can't see (D-019)."""
+    """Albums I recommend: [(real path, title)] of the folders you chose. Folders no longer shared don't show, and
+    nobody reads the name of a folder they can't see."""
 
     database = core.souldigger.db if core.souldigger is not None else None
     folders = []
@@ -216,14 +214,14 @@ def build_profile_text(requesting_username=None, followed=None):
                                 for title, text in sections))
 
     if not blocks and options["profile_default_line"]:
-        # D-508: an empty profile says which program you use, as slskd does. Only when there's nothing else
+        # An empty profile says which program you use, as slskd does. Only when there's nothing else
         return get_default_line()
 
     return "\n\n".join(blocks)
 
 
 def get_default_line():
-    """What others read when your profile is empty (D-508). No link until there's a public page."""
+    """What others read when your profile is empty. No link until there's a public page."""
     return _("I use Digsikah, a client for the Soulseek network.")
 
 
@@ -295,8 +293,8 @@ def split_profile_text(text):
 
         rest.append(block)
 
-    # «More about me» (D-602): Digsikah writes it last, one «Title: text» per line. Only as the last block
-    # after something else, so a whole profile of one paragraph («Hi: I'm Pau») is never taken for it
+    # More about me: Digsikah writes it last, one "Title: text" per line. Only as the last block after something else,
+    # so a whole profile of one paragraph ("Hi: I'm Pau") is never taken for it
     if len(rest) > 1 or (rest and found):
         sections = _read_sections(rest[-1])
 
@@ -347,7 +345,7 @@ def split_rules(text):
     return "\n\n".join(rest).strip(), rules
 
 
-# «Has things you're looking for» (D-487) #
+# Has things you're looking for #
 
 def _wish_words(query):
 

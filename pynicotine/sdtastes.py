@@ -1,20 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Your tastes from what you share (D-350, D-608): which artist each folder is, and which artists go to your
-«Likes» by themselves. Without GTK, so it can be tested on its own; the reading of the tags is in
-gtkgui/sdprofile.get_own_top_artists and the chips in gtkgui/sddiscover."""
+"""Your tastes from what you share: which artist each folder is, and which artists go to your Likes by themselves.
+Without GTK, so it can be tested on its own; the reading of the tags is in gtkgui/sdprofile.get_own_top_artists
+and the chips in gtkgui/sddiscover."""
 
 import re
 
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
 
-# Not an artist: compilations («V.A», «Various Artists»…) and numbered folders such as «2. TROPICAL BASS»
-# (PC review of 2f251d1: they topped «The Artists I Share Most»)
+# Not an artist: compilations ("V.A", "Various Artists"...) and numbered folders such as "2. TROPICAL BASS", which
+# otherwise top The Artists I Share Most
 NOT_ARTIST_PATTERN = re.compile(
     r"^(v\W*a\W*|vv\W*aa\W*|various(\s+artists?)?|varios(\s+artistas)?|diversos(\s+artistes)?|"
     r"compilations?|soundtracks?|ost|unknown(\s+artist)?|desconegut)$", re.IGNORECASE)
-# Folder names that are a genre or a kind of folder, not an artist (PC test of 0126d31: «jazz», «electronic»)
+# Folder names that are a genre or a kind of folder, not an artist ("jazz", "electronic")
 NOT_ARTIST_WORDS = frozenset((
     "acid jazz", "albums", "alternative", "ambient", "audio", "bass", "bass music", "blues", "breakbeat", "breaks",
     "chill", "chillout", "classical", "classic rock", "country", "dance", "disco", "dnb", "downloads", "downtempo",
@@ -25,7 +25,7 @@ NOT_ARTIST_WORDS = frozenset((
     "música", "new wave", "noise", "nu jazz", "pop", "post-punk", "post-rock", "progressive", "psych",
     "psychedelic", "punk", "r&b", "rap", "reggae", "rock", "salsa", "singles", "ska", "soul", "soundtrack",
     "techno", "trance", "trip hop", "trip-hop", "world", "world music",
-    # Kinds of folder (D-608: a folder with loose songs beside artists isn't an artist because of them)
+    # Kinds of folder (a folder with loose songs beside artists isn't an artist because of them)
     "unsorted", "sorted", "others", "other", "otros", "altres", "random", "mixes", "mixtapes", "live", "covers",
     "remixes", "bootlegs", "edits", "new", "nou", "nuevo", "per ordenar", "sin ordenar", "sense ordenar", "temp",
     "inbox", "incoming", "to sort", "varios", "diversos", "best of", "favorites", "favourites", "preferits",
@@ -86,11 +86,11 @@ def _name(path):
 
 
 def guess_folder_artists(music_folders, share_roots):
-    """D-608: for folders whose files have no artist tags, the artist from the names of the folders:
-    «Artist - Album», «Artist\\[2011] Album», «Artist\\Album» (an artist folder with a few albums), «Artist»
-    with loose songs (with its «[year] Album» folders inside, or beside other artists), and
-    «Artist\\Album\\CD1». Never a shared folder itself or a folder above it («BASS», «Music»), nor a genre or a
-    numbered folder («1. DRUM'N'BASS»). Returns {folder: artist or None}, with the folders as they were given."""
+    """For folders whose files have no artist tags, the artist from the names of the folders: "Artist - Album",
+    "Artist\\[2011] Album", "Artist\\Album" (an artist folder with a few albums), "Artist" with loose songs (with
+    its "[year] Album" folders inside, or beside other artists), and "Artist\\Album\\CD1". Never a shared folder
+    itself or a folder above it ("BASS", "Music"), nor a genre or a numbered folder ("1. DRUM'N'BASS"). Returns
+    {folder: artist or None}, with the folders as they were given."""
 
     roots = {_clean(root).casefold() for root in share_roots if root}
     folders = {folder: _clean(folder) for folder in music_folders}
@@ -159,9 +159,9 @@ def like_key(name):
 
 
 def plan_auto_likes(top_artists, likes, auto, removed):
-    """D-608: your «Likes» follow the artists you share most, by themselves. The ones you add by hand stay;
-    the ones you remove don't come back; the ones that came by themselves go away when they stop being among
-    the artists you share most. Returns (artists to add, keys to remove, new auto keys, new removed keys)."""
+    """Your Likes follow the artists you share most, by themselves. The ones you add by hand stay; the ones you
+    remove don't come back; the ones that came by themselves go away when they stop being among the artists you
+    share most. Returns (artists to add, keys to remove, new auto keys, new removed keys)."""
 
     likes = set(likes)
     auto = list(auto)
@@ -197,18 +197,18 @@ def plan_auto_likes(top_artists, likes, auto, removed):
     return to_add, to_remove, auto, removed
 
 
-# D-844: the artists Discover looks for in the background. Before, always the first 10 likes in the same order:
-# the same artists every day, and the first one brought up to 100 people, so every row said «Shares Parov Stelar».
-# Now, each time, a few artists from your whole collection, rarer ones first; your public likes don't change.
+# The artists Discover looks for in the background: each time, a few artists from your whole collection, rarer ones
+# first; your public likes don't change. Always the first 10 likes in the same order would give the same artists every
+# day, and every row would say "Shares Parov Stelar".
 SEARCH_POOL = 60        # artists you share most that can be searched (with your likes)
 SEARCHED_ARTISTS = 10   # artists searched each time Discover looks for people
 RECENT_ROUNDS = 2       # artists searched in the last rounds wait their turn
-EMPTY_WEIGHT = 0.15     # nobody answered last time: tried again now and then, rarely
+EMPTY_WEIGHT = 0.15  # Nobody answered last time: tried again now and then, rarely
 
 
 def artist_weight(key, hits):
-    """How likely an artist is picked: fewer people sharing it says more about you (D-844). Never searched
-    yet = as likely as the rarest; nobody answered = rarely."""
+    """How likely an artist is picked: fewer people sharing it says more about you. Never searched yet = as likely as
+    the rarest; nobody answered = rarely."""
 
     found = hits.get(key)
 
@@ -222,9 +222,9 @@ def artist_weight(key, hits):
 
 
 def pick_searched_artists(own_artists, likes, hits, recent, rng, count=SEARCHED_ARTISTS):
-    """D-844: which artists Discover searches this time. own_artists: names from your collection, the ones
-    you share most first; likes: your likes (the ones you added by hand are searched too); hits: key: people
-    who answered the last time it was searched; recent: keys searched in the last rounds. Returns names."""
+    """Which artists Discover searches this time. own_artists: names from your collection, the ones you share most
+    first; likes: your likes (the ones you added by hand are searched too); hits: key: people who answered the
+    last time it was searched; recent: keys searched in the last rounds. Returns names."""
 
     candidates = {}
 

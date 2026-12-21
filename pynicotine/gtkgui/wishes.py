@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the wishes in Search: their data and Import / Export, the ideas, and the bar of a wish open as a tab of
-results (D-068, D-680, D-802)."""
+"""The wishes in Search: their data and Import / Export, the ideas, and the bar of a wish open as a tab of results."""
 
 import os
 import time
@@ -36,12 +35,12 @@ def get_quality_labels():
     return {
         "any": _("Any"),
         "mp3_320": _("320 or more"),
-        "flac": _("Lossless")  # D-813: FLAC, WAV, AIFF, ALAC… (it always was any lossless file)
+        "flac": _("Lossless")  # FLAC, WAV, AIFF, ALAC... (any lossless file)
     }
 
 
 def build_idea_row(kind, query, detail, timestamp, on_add, on_dismiss):
-    """D-632: one idea for a wish: what, why and when, ☆ to wish for it and ✕ to stop suggesting it."""
+    """One idea for a wish: what, why and when, ☆ to wish for it and ✕ to stop suggesting it."""
 
     from pynicotine.gtkgui.sdbell import time_ago as bell_time_ago  # pylint: disable=import-outside-toplevel
 
@@ -53,7 +52,7 @@ def build_idea_row(kind, query, detail, timestamp, on_add, on_dismiss):
     row.append(icon)
 
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-    # «Artist — Record», as the wishes over them (D-688), when the idea says which is which
+    # "Artist — Record", like the wishes over them, when the idea says which is which
     from pynicotine.sdwishes import record_label  # pylint: disable=import-outside-toplevel
     from pynicotine.sdwishes import split_text  # pylint: disable=import-outside-toplevel
     shown = record_label(*split_text(query))
@@ -101,10 +100,9 @@ def time_ago(timestamp):
 
 
 class WishesData:
-    """D-802: what the old «Wishes» page held that is still used, without the page. That page (list on the left,
-    the chosen wish on the right) was hidden inside the notebook of Search since D-674/D-680, and closing the last
-    search tab could land on it. Now the wishes are in the «★ Wishes» flyout and a wish opens as a tab of results
-    with its own bar (WishBar); this keeps their data, their status texts and Import / Export."""
+    """What the old Wishes page held that is still used, without the page. The wishes are in the ★ Wishes flyout and
+    a wish opens as a tab of results with its own bar (WishBar); this keeps their data, their status texts and
+    Import / Export."""
 
     def __init__(self, searches):
 
@@ -139,7 +137,7 @@ class WishesData:
                 _num_users, num_locked = core.wishes.get_status(row)
 
                 if num_locked:
-                    # D-688: somebody has it, but only with a lock, and you want it without one
+                    # Somebody has it, but only with a lock, and you want it without one
                     return ngettext("Only locked (%s user) · we keep searching",
                                     "Only locked (%s users) · we keep searching", num_locked) % humanize(num_locked)
 
@@ -281,9 +279,8 @@ class WishesData:
 
 
 class WishBar:
-    """D-674: the bar on top of a tab of results whose search is a wish. What the list and the pane of the old
-    «Wishes» page showed of one wish (its state, minimum quality, «Download by itself», search now, remove) is
-    here, next to what it found."""
+    """The bar on top of a tab of results whose search is a wish: its state, minimum quality, Download by itself,
+    search now and remove, next to what it found."""
 
     def __init__(self, page):
 
@@ -301,8 +298,8 @@ class WishBar:
         title = Gtk.Label(label=_("Wish"), valign=Gtk.Align.CENTER)
         add_css_class(title, "accent")
         self.widget.append(title)
-        # D-800 (Víctor, card B): the state, whole; the conditions in one grey line and «Edit Wish», which opens the
-        # same window the wish was made with. The record isn't repeated: the field and the tab already say it
+        # The state, in full; the conditions in one grey line and Edit Wish, which opens the same window the wish was
+        # made with. The record isn't repeated: the field and the tab already say it
         self.status = Gtk.Label(xalign=0, ellipsize=3, hexpand=True, valign=Gtk.Align.CENTER)  # EllipsizeMode.END
         add_css_class(self.status, "sd-t2")
         self.widget.append(self.status)
@@ -365,7 +362,7 @@ class WishBar:
         self.status.set_label("· " + status)
         self.status.set_tooltip_text(get_label(row) if get_kind(row) != KIND_TEXT else None)
 
-        # The same names as the window of the wish (D-799)
+        # The same names as the wish window
         conditions = []
 
         if row["min_quality"] in QUALITIES and row["min_quality"] != QUALITY_ANY:

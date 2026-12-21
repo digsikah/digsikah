@@ -17,10 +17,10 @@ DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "te
 CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
 SCALES = (1.0, 1.25, 1.5, 1.75)
 MIN_WINDOW_WIDTH = 640
-# Being redone (D-379, D-380): take them out of here when their bars fit in a narrow window
+# Being redone: take them out of here when their bars fit in a narrow window
 NARROW_PENDING = set()
-# D-579: under 800 px the chat shows the list or the conversation, not both (sdchatnarrow), so the width of the
-# two side by side isn't the narrowest it goes. D-748: the same for every page of Social (the list on the left)
+# Under 800 px the chat shows the list or the conversation, not both (sdchatnarrow), so the width of the two side by
+# side isn't the narrowest it goes. The same for every page of Social (the list on the left)
 SWITCHES_WHEN_NARROW = {"chat", "chat-person", "rooms", "users", "browse", "discover", "banned"}
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
@@ -28,8 +28,8 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class LayoutTest(TestCase):
-    """D-373, D-375: the air around the big boxes of every section is the same EDGE px at the four sides,
-    and GAP px between boxes."""
+    """The space around the big boxes of every section is the same EDGE px on the four sides, and GAP px between
+    boxes."""
 
     @classmethod
     def setUpClass(cls):
@@ -58,8 +58,8 @@ class LayoutTest(TestCase):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
 
     def test_every_box_starts_at_the_same_height(self):
-        """D-622 (D-500, Víctor's rule): the main box of every section and view starts at the same height, also
-        with notices, filters or titles. They go inside the box or in the first row, never between the two."""
+        """The main box of every section and view starts at the same height, also with notices, filters or titles.
+        They go inside the box or in the first row, never between the two."""
 
         for scale, results in self.results.items():
             reference = results["transfers"]["box_top"] - results["transfers"]["tab_row"][3]
@@ -71,8 +71,8 @@ class LayoutTest(TestCase):
                                            msg="the box starts lower or higher than in Transfers")
 
     def test_every_box_header_is_48_px(self):
-        """D-625 (Víctor's card, completes D-546): the header of every box is 48 px, so the line under it is at
-        the same height in the boxes side by side and in every section."""
+        """The header of every box is 48 px, so the line under it is at the same height in the boxes side by side and
+        in every section."""
 
         for scale, results in self.results.items():
             for section, result in results.items():
@@ -97,8 +97,8 @@ class LayoutTest(TestCase):
                     banner = result.get("offline_banner")
 
                     if banner:
-                        # U-1: the strip «You're not connected» takes the place of the first row, with the
-                        # same air, and the section goes on GAP px under it
+                        # The You're not connected strip takes the place of the first row, with the same space, and the
+                        # section goes on GAP px under it
                         self.assertAlmostEqual(banner[1] - result["tab_row"][3], edge, delta=0.5, msg="banner top")
                         self.assertAlmostEqual(banner[0], edge, delta=0.5, msg="banner left")
                         self.assertAlmostEqual(banner[2], width - edge, delta=0.5, msg="banner right")
@@ -110,15 +110,15 @@ class LayoutTest(TestCase):
                     self.assertAlmostEqual(result["status_bar"][1] - result["bottom"], edge, delta=0.5,
                                            msg="bottom")
 
-                    # D-395: one line on the left for the start of the title bar (the ←, always there since
-                    # coherència 17-12, else the logo), the icon of the first tab and the boxes
+                    # One line on the left for the start of the title bar (the ←, else the logo), the icon of the first
+                    # tab and the boxes
                     self.assertAlmostEqual(result["logo"][0], edge, delta=0.5, msg="logo")
                     self.assertAlmostEqual(result["first_tab"][0], edge, delta=0.5, msg="first tab")
 
                     # Whole pixels: with halves, borders blur and a field ends up half a pixel off its box
                     self.assertEqual(result["fractional"], [], msg="half pixels")
 
-                    # D-401: a window of half a 1280 px screen still fits (Windows' «small» windows go to 640)
+                    # A window of half a 1280 px screen still fits (Windows' small windows go to 640)
                     self.assertEqual(result["unnamed"], [], msg="buttons with an icon and no name (tooltip)")
 
                     if section not in NARROW_PENDING | SWITCHES_WHEN_NARROW:
@@ -126,10 +126,10 @@ class LayoutTest(TestCase):
                                              msg="the page doesn't let the window be narrower")
 
                     for selector_bar in result["selector_bars"]:
-                        self.assertFalse(selector_bar["in_card"], msg="in-section tabs inside a card (D-407)")
+                        self.assertFalse(selector_bar["in_card"], msg="in-section tabs inside a card")
 
                         if selector_bar.get("in_tab_row"):
-                            # D-500: the views of the open tab, at the end of the row of tabs (Users)
+                            # The views of the open tab, at the end of the row of tabs (Users)
                             continue
 
                         self.assertAlmostEqual(selector_bar["x"], edge, delta=0.5,

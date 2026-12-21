@@ -2,18 +2,17 @@
 # SPDX-FileCopyrightText: 2011 quinox <quinox@users.sf.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the rules for people who don't share (fase 3 del pla-v1).
+"""The rules for people who don't share.
 
-- Minimum of shared files to download from you, 10 by default; 0 = like the
-  original Soulseek (D-041). It's lifted by itself when they reach it.
-- One message, always in English (D-042).
-- «Frena qui baixa molt sense compartir res»: if someone has downloaded more than X
-  files from you and shares nothing, slow them down or deny them (D-041).
-- The same minimum applies to you, after a grace period of 30 days (D-176, D-177).
+- Minimum of shared files to download from you, 10 by default; 0 = like the original Soulseek. It's lifted by
+itself when they reach it.
+- One message, always in English.
+- Slow down people who download a lot and share nothing: if someone has downloaded more than X files from you and
+shares nothing, slow them down or deny them.
+- The same minimum applies to you, after a grace period of 30 days.
 
-People in your groups are never stopped (they replace Nicotine+'s buddies, D-014).
-Based on the Leech Detector plugin of Nicotine+, which is now a core part.
-"""
+People in your groups are never stopped (they replace Nicotine+'s buddies). Based on the Leech Detector plugin of
+Nicotine+, which is a core part here."""
 
 import time
 
@@ -151,8 +150,8 @@ class LeechRules:
             self._check_heavy_downloader(username, num_files)
 
     def _check_heavy_downloader(self, username, num_files):
-        """«Frena qui baixa molt sense compartir res» (D-041): it only looks at what
-        they downloaded from you, since you can't know what they upload to others."""
+        """Slow down people who download a lot and share nothing: it only looks at what they downloaded from you,
+        since you can't know what they upload to others."""
 
         options = config.sections["souldigger"]
         is_heavy = False
@@ -195,14 +194,14 @@ class LeechRules:
         ))
 
     def is_denied(self, username):
-        """Already refused in this session (D-807): they don't get our search results either,
-        so they never see files they can't download."""
+        """Already refused in this session: they don't get our search results either, so they never see files they
+        can't download."""
 
         return self._probed_users.get(username) == "leecher" or username in self._denied_heavy_users
 
     def get_deny_reason(self, username):
-        """What their program shows instead of «File not shared.» (D-807). Always in English,
-        like the message (D-042), since they may use any program."""
+        """What their program shows instead of "File not shared.". Always in English, like the message, since they
+        may use any program."""
 
         if self._probed_users.get(username) == "leecher":
             return "Share at least %s files" % self.get_minimum()
@@ -210,7 +209,7 @@ class LeechRules:
         return "Share some files first"
 
     def deny_uploads(self, username):
-        """Cancel every upload to them and tell their client why (D-807)."""
+        """Cancel every upload to them and tell their client why."""
 
         uploads = core.uploads
 
@@ -228,14 +227,14 @@ class LeechRules:
 
         if removed_uploads:
             for upload in removed_uploads:
-                # In the history of uploads, as «Denied · doesn't share» (D-336)
+                # In the history of uploads, as "Denied · doesn't share"
                 events.emit("souldigger-upload-refused", username, upload.virtual_path, None,
                             getattr(upload, "size", None), "denied", "no_share")
 
             uploads.clear_uploads(uploads=removed_uploads, denied_message=self.get_deny_reason(username))
 
     def message_leecher(self, username):
-        """Only once, and always in English (D-042), since they may use any program."""
+        """Only once, and always in English, since they may use any program."""
 
         messaged_leechers = config.sections["souldigger"]["messaged_leechers"]
 
@@ -254,7 +253,7 @@ class LeechRules:
             if line.strip():
                 core.privatechat.send_message(username, line)
 
-    # You (D-176, D-177) #
+    # You #
 
     def get_own_minimum_start(self):
         """When your own minimum starts to apply: 30 days after the first start."""

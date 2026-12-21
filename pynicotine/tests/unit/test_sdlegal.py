@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the legal notices stay where the GPL asks for them (D-573) and our files say who made them
-(D-574). From the legal audit, documentacio/legal/1-llicencies.md."""
+"""The legal notices stay where the GPL asks for them, and our files say who made them."""
 
 import ast
 import os
@@ -31,8 +30,8 @@ class LegalNoticesTest(TestCase):
             self.assertIn(holder, text)
 
     def test_about_shows_the_appropriate_legal_notices(self):
-        """GPL sections 0 and 5d: copyright, no warranty, that it can be shared, how to read the license, and
-        that it is a modified version. D-353 lets «Nicotine» appear here: this test makes sure it stays."""
+        """GPL sections 0 and 5d: copyright, no warranty, that it can be shared, how to read the license, and that it
+        is a modified version. The word Nicotine may appear here: this test makes sure it stays."""
 
         with open(SETTINGS_PATH, encoding="utf-8") as file_handle:
             source = file_handle.read()
@@ -64,7 +63,7 @@ class LegalNoticesTest(TestCase):
             self.assertTrue(url.startswith("https://"), name)
 
     def test_the_windows_build_carries_the_licenses(self):
-        """D-575: setup.py copies the license texts next to Digsikah.exe, with the names sdlegal looks for."""
+        """setup.py copies the license texts next to Digsikah.exe, with the names sdlegal looks for."""
 
         with open(os.path.join(BASE_PATH, "build-aux", "windows", "setup.py"), encoding="utf-8") as file_handle:
             source = file_handle.read()
@@ -83,7 +82,7 @@ class AttributionTest(TestCase):
             return "".join(file_handle.readline() for _line in range(8))
 
     def test_our_files_say_who_made_them(self):
-        """D-574: a file Digsikah created (sd*.py, sd-*.svg) is by «Digsikah Contributors»."""
+        """A file Digsikah created (sd*.py, sd-*.svg) is by Digsikah Contributors."""
 
         offending = []
 
@@ -106,8 +105,8 @@ class AttributionTest(TestCase):
         self.assertFalse(offending, offending)
 
     def test_files_we_changed_say_so(self):
-        """D-574, GPL 5a: a file of Nicotine+ that Digsikah changed carries a «Digsikah Contributors» line.
-        It needs the history of the repository; with a shallow copy (CI) it is skipped."""
+        """GPL 5a: a file of Nicotine+ that Digsikah changed carries a Digsikah Contributors line. It needs the
+        history of the repository; with a shallow copy (CI) it is skipped."""
 
         try:
             output = subprocess.check_output(
@@ -137,7 +136,7 @@ class AttributionTest(TestCase):
 
 
 class ThirdPartyNoticesTest(TestCase):
-    """D-575: the script of the Windows build that lists the libraries, with fake pacman output."""
+    """The script of the Windows build that lists the libraries, with fake pacman output."""
 
     @staticmethod
     def _load_script():
@@ -179,7 +178,7 @@ class ThirdPartyNoticesTest(TestCase):
         self.assertIn("mingw-w64-ucrt-x86_64-cairo", info["Depends On"])
 
     def test_the_gtk_we_build_says_it_was_changed(self):
-        """LGPL 2.1 section 2a: GTK is built again with AccessKit (D-542), and the list says so and how."""
+        """LGPL 2.1 section 2a: GTK is rebuilt with AccessKit, and the list says so and how."""
 
         script = self._load_script()
         info = {"Version": "4.24.2-1", "Licenses": "spdx:LGPL-2.1-or-later", "URL": "https://www.gtk.org"}
