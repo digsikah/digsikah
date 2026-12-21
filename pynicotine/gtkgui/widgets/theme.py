@@ -102,7 +102,7 @@ else:
         return None
 
 SOULDIGGER_CSS_PROVIDERS = []
-# Always on: GTK 4.20 is required at startup (gtkgui/__init__.py, D-532)
+# Always on: GTK 4.20 is required at startup (gtkgui/__init__.py)
 SOULDIGGER_THEME_ENABLED = (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20)
 SOULDIGGER_ACCENT_PROVIDER = Gtk.CssProvider()
 SOULDIGGER_CSS_PROVIDERS.append(SOULDIGGER_ACCENT_PROVIDER)
@@ -111,11 +111,10 @@ _ui_scale_state = {"scale": None}
 
 
 def get_ui_scale():
-    """Factor per a les mides en px del tema (D-295).
+    """Factor for the theme's px sizes.
 
-    GTK a Windows només fa servir escales senceres: amb l'escala del 125 % dibuixa a 100 % i les mides en px
-    del tema queden petites. Aquí es calcula la part que GTK no aplica (PPP del sistema / escala de GTK).
-    SOULDIGGER_UI_SCALE mana, per a les proves."""
+    GTK on Windows only uses whole scales: at 125 % it draws at 100 % and the theme's px sizes end up small. This
+    works out the part GTK doesn't apply (system DPI / GTK scale). SOULDIGGER_UI_SCALE wins, for the tests."""
 
     if _ui_scale_state["scale"] is not None:
         return _ui_scale_state["scale"]
@@ -166,15 +165,15 @@ def _scale_px(value, scale):
     if isinstance(value, bool) or not isinstance(value, int) or value <= 1:
         return value
 
-    return math.floor(value * scale + 0.5)  # halves up, like the CSS (D-395)
+    return math.floor(value * scale + 0.5)  # Halves round up, like the CSS
 
 
 def install_px_scaling():
-    """The sizes in px given in code and in .ui files follow the Windows scale too (PC test of 64c4f7a).
+    """The sizes in px given in code and in .ui files follow the Windows scale too.
 
-    GTK on Windows only uses whole scales: at 125 % it draws at 100 %. The theme CSS was already
-    multiplied (scale_css_px), but margins, spacing, width_request and pixel_size set in code were not,
-    so the settings sidebar was 202 px instead of 258, and the icons of empty pages 30 px instead of 45."""
+    GTK on Windows only uses whole scales: at 125 % it draws at 100 %. The theme CSS is multiplied separately
+    (scale_css_px), but margins, spacing, width_request and pixel_size set in code are not, so without this the
+    settings sidebar was 202 px instead of 258, and the icons of empty pages 30 px instead of 45."""
 
     scale = get_ui_scale()
 
@@ -253,10 +252,10 @@ def scale_ui_xml(ui_content):
 
 
 def get_text_scale():
-    """Windows › Accessibility › Text size (D-439): from 100 % to 225 %, only for letters.
+    """Windows › Accessibility › Text size: from 100 % to 225 %, only for letters.
 
-    Windows keeps it in HKCU › Software › Microsoft › Accessibility › TextScaleFactor. It is read when the
-    program starts. SOULDIGGER_TEXT_SCALE rules, for the tests."""
+    Windows keeps it in HKCU › Software › Microsoft › Accessibility › TextScaleFactor. It is read when the program
+    starts. SOULDIGGER_TEXT_SCALE wins, for the tests."""
 
     if _ui_scale_state.get("text_scale") is not None:
         return _ui_scale_state["text_scale"]
@@ -283,9 +282,9 @@ def get_text_scale():
 
 
 def scale_css_px(css, scale=None, text_scale=None):
-    """Multiplica les mides en px (les de més d'1 px: les línies d'1 px es queden fines).
+    """Multiplies px sizes (those over 1 px: 1 px lines stay thin).
 
-    Les mides de lletra també segueixen la mida del text de Windows (D-439)."""
+    Font sizes also follow the Windows text size."""
 
     if scale is None:
         scale = get_ui_scale()
@@ -303,8 +302,8 @@ def scale_css_px(css, scale=None, text_scale=None):
         if abs(value) <= 1:
             return match.group(0)
 
-        # D-395: whole pixels. With halves (10 px → 12.5 at 125 %), GTK rounded sizes in different ways
-        # and a field ended half a pixel left of the box under it, with a blurred border (PC, 12-12)
+        # Whole pixels. With halves (10 px → 12.5 at 125 %), GTK rounded sizes in different ways and a field ended half
+        # a pixel left of the box under it, with a blurred border
         new_value = math.floor(value * factor + 0.5) if value > 0 else -math.floor(-value * factor + 0.5)
         return f"{match.group(1) or ''}{new_value}px"
 
@@ -312,7 +311,7 @@ def scale_css_px(css, scale=None, text_scale=None):
 
 
 def update_souldigger_css():
-    """Accent (D-125, D-133) i mida de lletra (D-199). Les variables d'entorn manen, per a les proves."""
+    """Accent and font size. Environment variables win, for the tests."""
 
     from pynicotine.gtkgui.widgets import sdtheme
 
@@ -322,7 +321,7 @@ def update_souldigger_css():
 
     load_css(SOULDIGGER_ACCENT_PROVIDER, scale_css_px(sdtheme.get_css(accent=accent, font_size=font_size)).encode())
 
-    # «El de Windows»: canvia quan el canvies a Windows (es mira cada 5 segons)
+    # The Windows accent: it changes when you change it in Windows (checked every 5 seconds)
     timer_id = _windows_accent_state["timer_id"]
 
     if accent == sdtheme.WINDOWS_ACCENT and sys.platform == "win32":
@@ -362,7 +361,7 @@ def get_souldigger_semantic_color(name):
 
 
 def get_souldigger_accent_text_color():
-    """The accent as text colour (#rrggbb) for the current mode, for Pango markup (D-186)."""
+    """The accent as text colour (#rrggbb) for the current mode, for Pango markup."""
 
     from pynicotine.gtkgui.widgets import sdtheme
 
@@ -440,7 +439,7 @@ def set_dark_mode(enabled):
     force_light = not enabled and config.sections["ui"].get("sd_theme") == "light"
 
     if not enabled and not force_light:
-        # «System»: what Windows says, read by us (R2) and checked again every few seconds
+        # System: what Windows says, read by us and checked again every few seconds
         from pynicotine.gtkgui.widgets import sdtheme
 
         windows_dark = sdtheme.get_windows_dark_mode()
@@ -480,8 +479,8 @@ def set_dark_mode(enabled):
         else:
             GTK_SETTINGS.reset_property("gtk_interface_color_scheme")
 
-        # D-760: without libadwaita our own CSS followed nothing: GTK's lists went dark and the rest of the window
-        # stayed light. Each provider has its own property (GTK 4.20+), as on_dark_mode_media_query does with it
+        # Without libadwaita our own CSS followed nothing: GTK's lists went dark and the rest of the window stayed
+        # light. Each provider has its own property (GTK 4.20+), as on_dark_mode_media_query does with it
         provider_scheme = Gtk.InterfaceColorScheme.DARK if enabled else Gtk.InterfaceColorScheme.LIGHT
 
         for css_provider in SOULDIGGER_CSS_PROVIDERS:
@@ -495,19 +494,19 @@ def set_use_header_bar(enabled):
     GTK_SETTINGS.props.gtk_dialogs_use_header = enabled
 
 
-# D-654: the emoji font of Windows (Segoe UI Emoji) has no country flags: 🇸🇦 shows the letters «SA». This small
-# font has only the flags (Twemoji art), and goes in the list of fonts right after Segoe UI, before the emoji font
-# Windows falls back to, so the rest of the emojis keep the look of Windows
+# The Windows emoji font (Segoe UI Emoji) has no country flags: 🇸🇦 shows the letters "SA". This small font has only the
+# flags (Twemoji art), and goes in the list of fonts right after Segoe UI, before the emoji font Windows falls back to,
+# so the rest of the emojis keep the Windows look
 FLAGS_FONT_FAMILY = "Twemoji Country Flags"
 FLAGS_FONT_PATH = os.path.join(GTK_GUI_FOLDER_PATH, "fonts", "TwemojiCountryFlags.ttf")
 
 
-# 15-12 (Víctor): off for now, until the flags show on Windows; then «SA» showed instead (D-655)
+# Off until the flags show on Windows; there the letters "SA" showed instead
 SHOW_COUNTRY_FLAG = False
 
 
 def get_country_flag_emoji(country_code):
-    """🇸🇦 for «SA»: two regional indicator letters, drawn as a flag by the font above (D-655)."""
+    """🇸🇦 for "SA": two regional indicator letters, drawn as a flag by the font above."""
 
     if not country_code or len(country_code) != 2 or not country_code.isascii() or not country_code.isalpha():
         return ""
@@ -516,8 +515,8 @@ def get_country_flag_emoji(country_code):
 
 
 def format_country(country_code, country_name):
-    """«🇸🇦 Saudi Arabia», where the name of the country is written in full (header of a conversation, profiles;
-    D-655). The lists keep the grey code of 2 letters (D-135). A no-break space keeps the flag with the name."""
+    """The flag followed by the country's name (🇸🇦 Saudi Arabia), where the name is written in full (header of a
+    conversation, profiles). The lists keep the grey 2-letter code. A no-break space keeps the flag with the name."""
 
     if not country_name or not SHOW_COUNTRY_FLAG:
         return country_name
@@ -556,8 +555,8 @@ def set_default_font():
     load_bundled_fonts()
 
     if sys.platform == "win32":
-        # Using larger font size than the default to match modern Windows apps
-        # D-439: and the text size of Windows › Accessibility
+        # Using larger font size than the default to match modern Windows apps, and following the Windows text size
+        # (Accessibility)
         GTK_SETTINGS.props.gtk_font_name = f"Segoe UI,{FLAGS_FONT_FAMILY} {round(10 * get_text_scale(), 1):g}"
 
     elif sys.platform == "darwin":
@@ -660,7 +659,7 @@ def set_global_css():
         add_provider_func(display, SOULDIGGER_ACCENT_PROVIDER, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         update_souldigger_css()
 
-        # Contrast themes and animation effects of Windows (D-442, D-443)
+        # Contrast themes and animation effects of Windows
         from pynicotine.gtkgui.widgets import sdaccess  # pylint: disable=import-outside-toplevel
         sdaccess.install(display)
 
@@ -669,7 +668,7 @@ def set_global_css():
         on_dark_mode_media_query(Adw.StyleManager.get_default())
 
     elif SOULDIGGER_THEME_ENABLED and (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20):
-        # D-760: the same without libadwaita
+        # The same without libadwaita
         set_dark_mode(config.sections["ui"]["dark_mode"])
 
     add_provider_func(display, CUSTOM_CSS_PROVIDER, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
@@ -913,7 +912,7 @@ USER_STATUS_COLORS = {
 }
 
 
-# Rounded boxes: what's inside must not paint over their corners (D-305)
+# Rounded boxes: what's inside must not paint over their corners
 SD_ROUNDED_CLASSES = {"sd-card", "sd-list-card", "sd-chat-card", "sd-chat-sidebar", "sd-empty-card", "sd-wish-card"}
 
 
@@ -994,8 +993,8 @@ def _get_custom_color_css():
     away_color = config.sections["ui"]["useraway"]
     offline_color = config.sections["ui"]["useroffline"]
 
-    # Digsikah: the colours Nicotine+ saved by default (#16BB5C, #C9AE13, #E04F5E) count as none, so the
-    # dots follow D-203/D-358 (green, amber, grey offline) from style_souldigger.css, as everywhere else
+    # The colours Nicotine+ saved by default (#16BB5C, #C9AE13, #E04F5E) count as none, so the dots follow
+    # style_souldigger.css (green, amber, grey offline), as everywhere else
     old_status_colors = ("#16BB5C", "#C9AE13", "#E04F5E")
 
     if (str(online_color).upper(), str(away_color).upper(), str(offline_color).upper()) == old_status_colors:
@@ -1013,8 +1012,8 @@ def _get_custom_color_css():
     # Text colors
     treeview_text_color = config.sections["ui"]["search"]
 
-    # Digsikah: tabs with news use the accent (S-020). The old blue default of
-    # Nicotine+ is still saved in existing configs, so it counts as no color.
+    # Tabs with news use the accent. The old blue default of Nicotine+ is still saved in existing configs, so it counts
+    # as no color.
     old_tab_color = "#497EC2"
     tab_changed_color = config.sections["ui"]["tab_changed"]
     tab_highlight_color = config.sections["ui"]["tab_hilite"]
@@ -1149,8 +1148,8 @@ def _name_icon_button(widget, text):
 
 
 def install_accessible_names():
-    """D-402: a button with only an icon is read by screen readers with the text of its tooltip
-    (Windows: every control needs a name). Done once, for every button made after it."""
+    """A button with only an icon is read by screen readers with the text of its tooltip (Windows: every control
+    needs a name). Done once, for every button made after it."""
 
     if _px_scaling_state.get("names_installed") or GTK_API_VERSION < 4:
         return
@@ -1174,7 +1173,7 @@ def install_accessible_names():
 
 
 def _windows_accelerator_text(text):
-    """GTK writes «Shift+Ctrl+D»; Windows always puts the modifiers as Ctrl, Alt, Shift (D-408)."""
+    """GTK writes "Shift+Ctrl+D"; Windows always orders the modifiers Ctrl, Alt, Shift."""
 
     names = _px_scaling_state.get("modifier_names")
 
@@ -1206,9 +1205,9 @@ def _on_popover_show(popover, *_args):
         # The hook is on the «show» signal of every widget
         return True
 
-    # A flyout opened from a button lines up with the button on the side where there's room, so it never
-    # touches the edge of the window or the screen (Windows 11; Víctor, 12-12: the menu of the account
-    # touched the right edge). Menus that open at the mouse pointer (right click) keep GTK's placement.
+    # A flyout opened from a button lines up with the button on the side where there's room, so it never touches the
+    # edge of the window or the screen (Windows 11). Menus that open at the mouse pointer (right click) keep GTK's
+    # placement.
     parent = popover.get_parent()
     has_pointing_to, _rect = popover.get_pointing_to()
     root = parent.get_root() if parent is not None else None
@@ -1238,10 +1237,10 @@ TAILED_POPOVERS = ("sd-tour-popover", "sd-teaching-tip")
 
 
 def _shape_as_flyout(popover, parent, has_pointing_to):
-    """Pendents 21-12 (6): the flyouts and menus of Windows 11 have no arrow pointing at their button; only the
-    teaching tips (and the guided tour, which is made of them) have a tail. GTK puts the arrow by default, so a
-    flyout that forgot has_arrow=False had it and the next one didn't. A flyout opened from a button is 4 px away
-    from it, as WinUI's (the wishes and the bell already were)."""
+    """Windows 11 flyouts and menus have no arrow pointing at their button; only teaching tips (and the guided tour,
+    which is made of them) have a tail. GTK puts the arrow by default, so it's removed here for every flyout
+    instead of relying on each one setting has_arrow=False. A flyout opened from a button is 4 px away from it, as
+    in WinUI."""
 
     if any(popover.has_css_class(css_class) for css_class in TAILED_POPOVERS):
         return
@@ -1262,9 +1261,9 @@ def _shape_as_flyout(popover, parent, has_pointing_to):
 
 
 def _play_popover_entrance(popover):
-    """D-825: a menu or flyout comes in moving a little from the side of its button and fading in, as the menus of
-    Windows 11. The CSS (sd-pop-*) does it; two classes of each kind, so the animation starts again every time.
-    With the animations of Windows off (D-443) no class is put, and it shows as before."""
+    """A menu or flyout comes in moving a little from the side of its button and fading in, like Windows 11 menus.
+    The CSS (sd-pop-*) does it; two classes of each kind, so the animation starts again every time. With Windows
+    animations off no class is added, and it just appears."""
 
     for css_class in ("sd-pop-down-0", "sd-pop-down-1", "sd-pop-up-0", "sd-pop-up-1"):
         popover.remove_css_class(css_class)
@@ -1279,9 +1278,9 @@ def _play_popover_entrance(popover):
 
 
 def decorate_menu_icons(popover):
-    """D-679: GTK 4 doesn't draw the icon of a menu item that has text, so CSS draws it (class sd-mi-<icon>).
-    In a page of the menu where some item has an icon, every item gets the gap (sd-mi-pad), so all the texts
-    start in the same column, as in Windows. A submenu is a page of its own."""
+    """GTK 4 doesn't draw the icon of a menu item that has text, so CSS draws it (class sd-mi-<icon>). In a page of
+    the menu where some item has an icon, every item gets the gap (sd-mi-pad), so all the texts start in the same
+    column, as in Windows. A submenu is a page of its own."""
 
     from pynicotine.gtkgui.widgets.sdmenuicons import get_css_class  # pylint: disable=import-outside-toplevel
 
@@ -1379,7 +1378,7 @@ def _fix_accelerators(popover):
 
 
 def install_popover_rules():
-    """D-408: placement of flyouts and the order of shortcuts in menus, for every popover."""
+    """Placement of flyouts and the order of shortcuts in menus, for every popover."""
 
     if _px_scaling_state.get("popovers_installed") or GTK_API_VERSION < 4:
         return

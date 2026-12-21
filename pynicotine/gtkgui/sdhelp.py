@@ -1,11 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the help, F1 (D-153, D-160, D-272; mockup W-Estats › Ajuda).
-
-The topics of the mockup, brought up to date with the structure frozen at
-D-595 (D-617).
-"""
+"""Help, opened with F1."""
 
 import unicodedata
 
@@ -22,7 +18,7 @@ from pynicotine.utils import open_uri
 
 
 def _get_key_names():
-    """The names on the keys, as Windows writes them in each language (D-449)."""
+    """The names on the keys, as Windows writes them in each language."""
 
     return {
         # TRANSLATORS: The Ctrl key, as printed on keyboards in your language
@@ -39,7 +35,7 @@ def _get_key_names():
 
 
 def _keycaps(shortcut):
-    """A shortcut drawn as keys, one box per key (D-449), as PowerToys' ShortcutControl."""
+    """A shortcut drawn as keys, one box per key, like PowerToys' ShortcutControl."""
 
     key_names = _get_key_names()
     box = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
@@ -63,7 +59,7 @@ def _label(text, css_class=None, wrap=True, **kwargs):
     return label
 
 
-# An icon for each topic in the sidebar, as the sections of Settings (D-445)
+# An icon for each topic in the sidebar, like the sections of Settings
 TOPIC_ICONS = {
     "soulseek": "sd-users-symbolic", "manners": "sd-person-symbolic", "locks": "sd-lock-symbolic",
     "search": "sd-search-symbolic", "formats": "sd-music-note-symbolic", "bitrate": "sd-headphones-symbolic",
@@ -101,8 +97,7 @@ def get_topics():
              _("It's a system from 2001. Whoever controls the network you connect through (public Wi-Fi, for "
                "example) could see what you send, including your password and messages. Use a password you don't use "
                "anywhere else. If you want to hide your IP address, you can use a VPN (Settings › Connection).")),
-            # D-812: r/Soulseek «A little afraid to open my collection»: fear of viruses, and a friend's tax
-            # returns shared by mistake
+            # A common worry on r/Soulseek: fear of viruses, and private documents shared by mistake
             (_("Nobody can put anything on your computer"),
              _("Others can only download what you share; they can't change or delete your files. The danger is "
                "what you open: don't run programs you've downloaded, and don't click links from strangers in "
@@ -116,7 +111,7 @@ def get_topics():
              _("An invisible mark tells other Digsikah users that you use Digsikah, so a small icon shows up "
                "next to your name. The mark never gives access to anything."))
         ]),
-        # D-577: what goes out without you doing anything, said out loud
+        # What goes out without you doing anything, said plainly
         (_("Done on its own, so you know"), [
             (_("Which program you use"),
              _("If someone asks, they get “Digsikah” and its version. If your profile is empty, others read “I use "
@@ -150,7 +145,6 @@ def get_topics():
                "and backups. We get each user's country from a list that comes with the program "
                "(IP2Location), without asking anyone. And an error is only sent if you send it, after "
                "reading it.")),
-            # D-577
             (_("What's saved, and how"),
              _("Chats are saved unless you turn that off (Settings › Tools). The last folders you saw of each user "
                "are kept for 30 days, so you can see them when they're offline. Your Soulseek password is saved "
@@ -172,7 +166,7 @@ def get_topics():
             (_("Be kind"),
              _("If someone lets you download a lot, thank them. Don't download someone's entire collection in one go "
                "without saying anything.")),
-            # D-808: no trades (r/Soulseek moderators' etiquette)
+            # No trades, as r/Soulseek's moderators ask
             (_("Locks"),
              _("Locked items can be seen but not downloaded. Ask for access with a message and say who you "
                "are.")),
@@ -185,7 +179,7 @@ def get_topics():
                "you leave it, you'll stop getting them. To leave, right-click the room in the list on the left, or "
                "use the ✕ that appears when you hover over it. If a room is too busy, you can mute it: you stay in "
                "it, but it only notifies you when someone mentions your name.")),
-            # D-804: the community doesn't know where to report it (r/Soulseek); sources checked 17-12
+            # People often don't know where to report it
             (_("If you find illegal content"),
              _("Don't download it, not even to check. If it's child sexual abuse material, report it to the hotline "
                "in your country, which you'll find at inhope.org; you can do it anonymously. For anything else, go to "
@@ -201,7 +195,7 @@ def get_topics():
                 "included. People search by words: if the name doesn't say it, nobody will find it.")),
              (_("Don't take everything at once"),
               _("Choose what you want instead of queueing someone's whole collection. If you do, tell them.")),
-             # D-809: r/Soulseek «asked for access and got a link to a price list» (317 votes)
+             # A common complaint: asking for access and getting a link to a price list
              (_("Never charge"),
               _("On Soulseek you share, you don't sell. Asking for money for access is the worst thing you can do "
                 "there: most people will ban you.")),
@@ -222,12 +216,12 @@ def get_topics():
              (_("What others see"),
               _("Locked files can be seen, but they can't be downloaded without permission. Next to them is the "
                 "“Request access” button.")),
-             # D-709: the lock has three degrees, and access is given in «Who has access…»
+             # The lock has three degrees, and access is given in Who has access...
              (_("Three degrees of lock"),
               _("“Open to everyone”: as always in Soulseek. “On request”: everyone sees it and asks you for it. "
                 "“Hidden”: only people with access see it, not even in searches. Then, in “Who has access…”, add "
                 "people or one of your groups: they download it without asking.")),
-             # D-806: two r/Soulseek threads against people who lock everything
+             # Locking everything is widely disliked in the community
              (_("How much you can lock"),
               _("At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but "
                 "most of your music stays open to everyone, as Soulseek has always been.")
@@ -246,7 +240,7 @@ def get_topics():
              (_("If you say no"),
               _("You can give access to only part of what they ask for. What you deny can't be asked for "
                 "again for 7 days.")),
-             # D-809: r/Soulseek «Help and guidance needed», people selling access are often scams
+             # People selling access are often scams
              (_("If someone asks you for money"),
               _("Don't pay. On Soulseek, access is asked for with a message, never bought. Those who sell access "
                 "or a “DJ pool” are often scams."))
@@ -264,7 +258,7 @@ def get_topics():
              (_("They can be combined"),
               _('For example: "tender buttons" -live. The Soulseek network only understands separate words '
                 "and the hyphen; Digsikah does the exact phrase by filtering the results.")),
-             # D-811: r/Soulseek «How do you actually use Soulseek to find music»
+             # The most common beginner question: how to actually find music
              (_("If an artist gives no results"),
               _("The Soulseek server hides some names. Search for the title of a song or an album and open the "
                 "folders of whoever has it. Digsikah tells you when this happens.")),
@@ -400,7 +394,7 @@ def get_topics():
              (_("If it doesn't work"),
               _("You have to open the port manually in the router settings (“port forwarding”). The number is in "
                 "Settings › Connection. There you can also check if it's open.")),
-             # D-805: r/Soulseek, many people are behind CGNAT and don't know why the port stays closed
+             # Many people are behind CGNAT and don't know why the port stays closed
              (_("If it's still closed"),
               _("Your internet provider may share one IP address among several customers (it's called CGNAT, and "
                 "it's common on mobile and some fiber connections). Then no router setting will open the port. You "
@@ -458,7 +452,7 @@ def get_topics():
             (_("Share"), _("The folders you let others download.")),
             (_("Queue"), _("The waiting list to download from someone.")),
             (_("Wishes"), _("A record or a song you want. Digsikah keeps searching for it on its own and tells you "
-                           "when someone has it as you asked.")),  # D-688: a record, not a text
+                           "when someone has it as you asked.")),  # A record, not a text
             (_("Spectrogram"), _("A drawing of the frequencies of a sound. It helps spot fake FLACs.")),
             (_("Tags"), _("Data inside the file: artist, album, year…")),
             (_("Fake FLAC"), _("A lossy file converted to FLAC.")),
@@ -484,10 +478,10 @@ def get_topics():
 
 
 class HelpDialog:
-    """F1, inside the main window as Settings (D-417, U-20): ← in the title bar or Esc go back. «Suggest a
-    change» and «Report an error» at the foot of every page; the guided tour inside the first page."""
+    """F1, inside the main window like Settings: ← in the title bar or Esc go back. Suggest a change and Report an
+    error at the foot of every page; the guided tour inside the first page."""
 
-    CONTENT_WIDTH = 840  # The same column as Settings (D-853)
+    CONTENT_WIDTH = 840  # The same column as Settings
 
     def __init__(self, application):
 
@@ -502,17 +496,17 @@ class HelpDialog:
         add_css_class(content, "sd-settings")
         add_css_class(content, "sd-help")
 
-        # The same sidebar as Settings, 20 px from the window edges (D-373) and from the page (D-552; it had 12, so
-        # the title of a topic started 8 px further left than the title of a section of Settings)
+        # The same sidebar as Settings, 20 px from the window edges and from the page, so the title of a topic starts
+        # where the title of a section of Settings does
         nav = Gtk.Box(css_classes=["sd-settings-nav"], orientation=Gtk.Orientation.VERTICAL, spacing=8,
                       width_request=240, margin_start=EDGE, margin_end=EDGE, margin_top=EDGE, margin_bottom=EDGE)
-        # D-818 (Víctor, 17-12): the same field as Settings on top of the menu, so a word («CGNAT», «fake FLAC»)
-        # is found without knowing its topic, and both menus start at the same height
+        # The same search field as Settings on top of the menu, so a word ("CGNAT", "fake FLAC") is found without
+        # knowing its topic, and both menus start at the same height
         self.search_entry = Gtk.SearchEntry(placeholder_text=_("Search help"))
         magnifier = self.search_entry.get_first_child()
 
         if magnifier is not None:
-            magnifier.set_margin_end(6)  # D-552, as in Settings
+            magnifier.set_margin_end(6)  # As in Settings
 
         self.search_entry.connect("search-changed", self.on_search_changed)
         nav.append(self.search_entry)
@@ -534,7 +528,7 @@ class HelpDialog:
         content.append(nav)
         content.append(self.stack)
 
-        # D-580: in a narrow window the topics go behind a «☰» button over the page, as in Settings
+        # In a narrow window the topics go behind a ☰ button over the page, as in Settings
         from pynicotine.gtkgui.sdnavmenu import NavMenu  # pylint: disable=import-outside-toplevel
         self.nav_menu = NavMenu(content, nav, self.sidebar)
         self.widget = self.nav_menu.widget
@@ -545,7 +539,7 @@ class HelpDialog:
         chrome = getattr(self.application.window, "sd_chrome", None)
 
         if chrome is not None:
-            # D-517: back from Settings, the tour… comes to the same topic of Help
+            # Coming back from Settings, the tour and so on returns to the same topic of Help
             chrome.register_overlay_place("help", _("Help"), self._get_place_state, self._show_place_state)
             chrome.show_settings(self.widget, name="help")
 
@@ -577,7 +571,7 @@ class HelpDialog:
         chrome = getattr(self.application.window, "sd_chrome", None)
 
         if chrome is not None:
-            # D-517: Esc is back, to where you were before Help
+            # Esc goes back to where you were before Help
             chrome.go_back()
         else:
             self.close()
@@ -602,24 +596,24 @@ class HelpDialog:
 
         for topic_id, title, intro, sections in get_topics():
             # The same rows as the sidebar of Settings: icon and title
-            label_box = Gtk.Box(spacing=12, margin_start=8)  # D-626: the row is 36 px (CSS)
+            label_box = Gtk.Box(spacing=12, margin_start=8)  # The row is 36 px (CSS)
             label_box.append(Gtk.Image(icon_name=TOPIC_ICONS.get(topic_id, "sd-info-symbolic")))
             label_box.append(_label(title, wrap=False))
             row = Gtk.ListBoxRow(child=label_box)
             row.topic_id = topic_id
             self.sidebar.append(row)
 
-            # As the pages of Settings: 24 px after the sidebar, EDGE at the other sides (D-373)
+            # Like the pages of Settings: 24 px after the sidebar, EDGE on the other sides
             page = sdkeyboard.ReadingArea(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=EDGE,
-                                          margin_bottom=EDGE, margin_start=24, margin_end=EDGE)  # D-545
-            add_css_class(page, "sd-help-page")  # text to read: Body, 14 px (D-535)
+                                          margin_bottom=EDGE, margin_start=24, margin_end=EDGE)
+            add_css_class(page, "sd-help-page")  # Text to read: Body, 14 px
             page.append(_label(title, "sd-wizard-title"))
 
             if intro:
                 page.append(_label(intro))
 
             if topic_id == "soulseek":
-                # The guided tour goes inside the page, not in a bar at the top (U-20)
+                # The guided tour goes inside the page, not in a bar at the top
                 page.append(self._support_box(
                     _("New to Digsikah?"), _("A short tour shows you where everything is, in two minutes."),
                     _("Take the guided tour"), self.on_tour))
@@ -648,18 +642,18 @@ class HelpDialog:
                 page.append(self._support_boxes())
 
             page.append(self._footer())
-            scrolled = Gtk.ScrolledWindow(child=Clamp(page, self.CONTENT_WIDTH),  # centred, as Settings (D-816)
+            scrolled = Gtk.ScrolledWindow(child=Clamp(page, self.CONTENT_WIDTH),  # Centred, like Settings
                                           hscrollbar_policy=Gtk.PolicyType.NEVER)
             page.set_scrolled(scrolled)
             self.stack.add_named(scrolled, topic_id)
             self.pages[topic_id] = scrolled
 
     def _footer(self):
-        """At the foot of every page (U-20): «Suggest a change» and «Report an error»."""
+        """At the foot of every page: Suggest a change and Report an error."""
 
         footer = Gtk.Box(spacing=8, margin_top=24)
         add_css_class(footer, "sd-help-footer")
-        # D-572: the question breaks into lines in a narrow window, instead of making it wider
+        # The question wraps in a narrow window instead of making it wider
         footer.append(_label(_("Something missing or wrong in this page?"), "sd-t2", wrap=True))
 
         for label, callback in ((_("Suggest a change"), self.on_suggest),
@@ -697,7 +691,7 @@ class HelpDialog:
             _("Open slsknet.org"),
             lambda *_args: core.users.request_check_privileges(should_open_url=True)))
 
-        # D-264: only when there's a donation link
+        # Only when there's a donation link
         if DONATION_URL:
             boxes.append(self._support_box(
                 _("Support Digsikah"),

@@ -49,7 +49,7 @@ from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 from pynicotine.utils import human_speed
 
-# D-530: the column on the right while it shows someone's Profile or Folders
+# The column on the right while it shows someone's Profile or Folders
 MEMBER_VIEW_WIDTH = 820
 ROOM_CONVERSATION_MIN_WIDTH = 440
 
@@ -584,8 +584,8 @@ class ChatRoom:
         )
 
         if SOULDIGGER_THEME_ENABLED and not is_global:
-            # D-526: a room in bubbles too, with each person's picture and name (the feed of all public rooms
-            # keeps its rows: there each line says its room)
+            # A room is shown in bubbles too, with each person's picture and name (the feed of all public rooms keeps
+            # its rows: there each line says its room)
             from pynicotine.gtkgui.widgets.sdbubbles import BubbleChatView  # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.widgets.sdbubbles import BubbleSearchBar  # pylint: disable=import-outside-toplevel
 
@@ -632,7 +632,7 @@ class ChatRoom:
 
         self.sd_header_count = None
         self.sd_welcome = None
-        self.sd_filter = None          # D-520: None (everyone), "followed" or a country code
+        self.sd_filter = None  # None (everyone), "followed" or a country code
         self.sd_hidden_rows = {}       # username: row values, for the people the filter leaves out
         self.sd_filter_dropdown = None
         self.sd_room_view = "people"
@@ -671,7 +671,7 @@ class ChatRoom:
                     "sensitive_column": "is_unignored_data",
                     "tooltip_callback": self.on_username_tooltip
                 },
-                # W-Xat: the country as a grey code («ES») after the name, instead of a flag
+                # The country as a grey code ("ES") after the name, instead of a flag
                 "country_code": {
                     "column_type": "text",
                     "title": _("Country"),
@@ -712,8 +712,8 @@ class ChatRoom:
         )
 
         if SOULDIGGER_THEME_ENABLED:
-            # D-693: Profile and Folders of the right-click open in the room's right column, as a click on a
-            # member does (D-530); ← goes back to the room
+            # Profile and Folders from the right-click menu open in the room's right column, as a click on a member
+            # does; ← goes back to the room
             for menu in (self.popup_menu_user_chat, self.popup_menu_user_list):
                 menu.sd_show_in_chat = lambda username, mode: self.sd_show_member(username, mode)
 
@@ -840,7 +840,7 @@ class ChatRoom:
         self.sd_hidden_rows.pop(username, None)
 
         if self.sd_filter is not None and not self._sd_matches_filter(username, values[3]):
-            # D-520: left out by the country or «People you follow» filter, until it changes
+            # Left out by the country or People you follow filter, until it changes
             self.sd_hidden_rows[username] = values
             return
 
@@ -940,7 +940,7 @@ class ChatRoom:
         username = self.get_selected_username()
 
         if username is not None:
-            # D-530: their profile in the column on the right, beside the room
+            # Their profile in the column on the right, beside the room
             self.sd_show_member(username)
 
     def on_popup_menu_user(self, menu, _widget):
@@ -976,11 +976,11 @@ class ChatRoom:
     def _show_notification(self, room_name, username, text, mention_type, mention_keyword):
 
         if room_name in config.sections["souldigger"]["muted_rooms"] and mention_type != MentionType.SELF:
-            # D-316: a muted room only tells you when someone writes your name
+            # A muted room only tells you when someone writes your name
             return
 
-        # D-560: the ordinary traffic of a room doesn't reach the Chat tab up top (the room's own row still shows
-        # it's unread); a mention does, with a dot
+        # The ordinary traffic of a room doesn't reach the Chat tab up top (the room's own row still shows it's unread);
+        # a mention does, with a dot
         self.chatrooms.request_tab_changed(
             self.container, is_important=mention_type != MentionType.NONE, is_quiet=True)
 
@@ -1015,7 +1015,7 @@ class ChatRoom:
 
         from pynicotine.sdactivity import is_kind_enabled  # pylint: disable=import-outside-toplevel
 
-        # Digsikah (D-702): its own switch in Settings › Notifications, on by default
+        # Its own switch in Settings › Notifications, on by default
         if config.sections["notifications"]["notification_popup_chatroom_mention"] and is_kind_enabled("room"):
             if mention_type == MentionType.SELF:
                 core.notifications.show_chatroom_notification(
@@ -1237,8 +1237,8 @@ class ChatRoom:
             self.sd_resources.queue_refresh()
 
     def _sd_arrange(self):
-        """As in the mockup W-Xat (D-295): a header with the room and its people, the conversation in a
-        card and the people of the room always on the right. The room log above the chat is hidden."""
+        """A header with the room and its people, the conversation in a card and the people of the room always on the
+        right. The room log above the chat is hidden."""
 
         from pynicotine.gtkgui.sdchat import create_chat_header
 
@@ -1247,10 +1247,10 @@ class ChatRoom:
         is_global = (self.room_name == core.chatrooms.GLOBAL_ROOM_NAME)
         header, self.sd_header_count = create_chat_header(_("All public rooms") if is_global else self.room_name)
         self.chat_container.prepend(header)
-        # D-663: the tabs above are the header (name, people and ···); this row repeated the name under them
+        # The tabs above are the header (name, people and ···); this row would repeat the name under them
         header.set_visible(False)
 
-        # D-315: ··· with the same as the right click on the room in the left column
+        # ··· has the same items as a right click on the room in the left column
         more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER,
                                      has_frame=False)
         add_css_class(more_button, "sd-chat-more")
@@ -1259,11 +1259,11 @@ class ChatRoom:
         header.append(more_button)
 
         if not is_global and not config.sections["souldigger"]["room_hint_seen"]:
-            # D-315: the first time, a line that explains that you keep getting the room's messages
+            # The first time, a line that explains that you keep getting the room's messages
             self._sd_add_room_hint(header)
 
         if is_global:
-            # D-315: what this is, and that you can't write in it
+            # What this is, and that you can't write in it
             hint = Gtk.Label(label=_("Messages from all public rooms. You can only read them."), xalign=0,
                              wrap=True, visible=True)
             add_css_class(hint, "sd-chat-hint")
@@ -1274,17 +1274,16 @@ class ChatRoom:
 
         self.users_container.set_visible(True)
 
-        # D-572: the people in the room don't set the window's minimum width: the column hides by itself when
-        # the conversation would be left narrower than ROOM_CONVERSATION_MIN_WIDTH, and comes back with room
+        # The people in the room don't set the window's minimum width: the column hides by itself when the conversation
+        # would be narrower than ROOM_CONVERSATION_MIN_WIDTH, and comes back when there's room
         from pynicotine.gtkgui.sdlayout import side_column  # pylint: disable=import-outside-toplevel
 
         users_parent = self.users_container.get_parent()
         users_before = self.users_container.get_prev_sibling()
         users_parent.remove(self.users_container)
-        # Coherència 17-12 (5): 360 px as every side pane (D-623, D-633), whatever the names or the room's card in it;
-        # it grew to ~480 with its natural width
-        # Repàs b3942a4: the request counts the card's CSS margins (12 px before it, 12 px to the window's edge, as
-        # the side cards of a conversation), so the card was 336 px on screen
+        # 360 px like every side pane, whatever the names or the room's card in it; with its natural width it grew to
+        # ~480. The request counts the card's CSS margins (12 px before it, 12 px to the window's edge, as the side
+        # cards of a conversation), so the card is 336 px on screen
         self.users_container.set_size_request(360 + 24, -1)
         self.sd_users_holder = side_column(self.users_container, ROOM_CONVERSATION_MIN_WIDTH, fixed_width=True,
                                            scroll_when_short=True)
@@ -1298,18 +1297,17 @@ class ChatRoom:
 
         self.users_description_label.set_label(_("In the room"))
 
-        # D-520 (replaces D-515): the conversation takes the whole width between the list of rooms and the
-        # people in it, and the rooms you're in are tabs on top of it. D-528 (replaces the welcome of D-520 and
-        # the card on top of the conversation of D-526): the room's card on top of the people in it. Soulseek
-        # doesn't keep what was said before you came, so a room you've just joined isn't empty
+        # The conversation takes the whole width between the list of rooms and the people in it, and the rooms you're in
+        # are tabs on top of it. The room's card sits on top of the people in it. Soulseek doesn't keep what was said
+        # before you came, so a room you've just joined isn't empty
         if not is_global:
             from pynicotine.gtkgui.sdchat import RoomIntro  # pylint: disable=import-outside-toplevel
 
             self.sd_welcome = RoomIntro(self)
-            # On top of the people in the room, under «In the room · 39» (D-528)
+            # On top of the people in the room, under "In the room · 39"
             self.users_container.insert_child_after(self.sd_welcome.widget, self.users_container.get_first_child())
 
-            # D-546: «In the room · 39» ends on the same line as the room's header beside it
+            # "In the room · 39" ends on the same line as the room's header beside it
             from pynicotine.gtkgui.sdlayout import add_header_line  # pylint: disable=import-outside-toplevel
             add_header_line(self.users_container, self.users_container.get_first_child())
 
@@ -1319,7 +1317,7 @@ class ChatRoom:
             add_css_class(self.chat_container, "sd-chat-private")
 
     def _sd_show_join_or_leave(self, username, text):
-        """D-320: in the conversation, only for the people you follow (the people on the right say who's in)."""
+        """In the conversation, only for the people you follow (the people on the right say who's in)."""
 
         if not SOULDIGGER_THEME_ENABLED or self.is_global:
             return
@@ -1330,7 +1328,7 @@ class ChatRoom:
             if username in core.buddies.users:
                 text = f"{text} · {_('You follow them')}"
 
-            # D-526: a small pill in the middle of the conversation
+            # A small pill in the middle of the conversation
             self.chat_view.add_event(text)
 
     def _sd_add_room_hint(self, header):
@@ -1363,8 +1361,8 @@ class ChatRoom:
             hint.set_visible(False)
 
     def _sd_arrange_people(self):
-        """W-Xat: «In the Room · 214» and «Files» on top, no column headers and no flags: just the
-        people with their number of files. The wall of the room stays, as an icon."""
+        """The header has In the Room · 214 and Files, no column headers and no flags: just the people with their
+        number of files. The wall of the room stays, as an icon."""
 
         self.users_list_view.widget.set_headers_visible(False)
 
@@ -1379,20 +1377,20 @@ class ChatRoom:
                 column.set_visible(False)
 
             elif column_id == "files":
-                # «0» in red: someone who shares nothing (W-Xat)
+                # "0" in red: someone who shares nothing
                 column.set_cell_data_func(column.get_cells()[0], self._sd_files_cell_data)
-                # Recorregut 16-12 (2): only as wide as «999.999», so the names get the rest
+                # Only as wide as "999.999", so the names get the rest
                 column.set_expand(False)
 
             elif column_id == "user":
-                # Recorregut 16-12 (2): the name takes all the room left and a long one ends in «…», as in every
-                # other list, instead of being cut short while the number of files had room to spare
+                # The name takes all the room left and a long one ends in "...", as in every other list, instead of
+                # being cut short while the number of files has room to spare
                 column.set_expand(True)
                 column.get_cells()[0].set_property("ellipsize", Pango.EllipsizeMode.END)
 
             elif column_id == "country_code":
-                # Grey, like the secondary texts (W-Xat: «vinil_bcn ◉ ES»). Light-mode review (D-570): a fixed
-                # #8c8c8c was 3.2:1 on the light card; now --sd-t2 of each theme, picked when the row is drawn
+                # Grey, like the secondary texts. A fixed #8c8c8c was 3.2:1 on the light card; --sd-t2 of each theme is
+                # picked when the row is drawn
                 column.set_cell_data_func(column.get_cells()[0], self._sd_country_cell_data)
 
         # The count goes in «In the Room · 7»; its box and the frame around the list go away
@@ -1407,7 +1405,7 @@ class ChatRoom:
         files_label = Gtk.Label(label=_("Files"), hexpand=True, xalign=1)
         add_css_class(files_label, "sd-t2")
         self.users_description_label.get_parent().insert_child_after(files_label, self.users_description_label)
-        # Box title, as the room's name in the header beside it (repàs de jerarquia, 14-12)
+        # Box title, like the room's name in the header beside it
         add_css_class(self.users_description_label, "sd-box-title")
 
         users_header = self.users_description_label.get_parent()
@@ -1423,7 +1421,7 @@ class ChatRoom:
             self._sd_add_people_filter()
             self._sd_add_room_views()
 
-    # D-530: «Users · Resources» under the room's card, and someone's Profile and Folders in the column #
+    # Users · Resources under the room's card, and someone's Profile and Folders in the column #
 
     def _sd_add_room_views(self):
 
@@ -1489,8 +1487,8 @@ class ChatRoom:
 
         self.sd_resources.widget.set_visible(not is_member and chosen == "resources")
         self.sd_member_view.widget.set_visible(is_member)
-        # Their folders need room: the column widens while they're shown, and the conversation narrows. D-572:
-        # it's the width it asks for, not a minimum, so the window can still be made narrow
+        # Their folders need room: the column widens while they're shown, and the conversation narrows. It's the width
+        # it asks for, not a minimum, so the window can still be made narrow
         self.sd_member_strut.set_visible(is_member)
 
     def sd_show_member(self, username, mode="profile", path=None):
@@ -1516,7 +1514,7 @@ class ChatRoom:
         self.sd_show_member(owner, "folders", path)
         return True
 
-    # D-520: who you see on the right: everyone, the people you follow or one country #
+    # Who you see on the right: everyone, the people you follow or one country #
 
     def _sd_add_people_filter(self):
 
@@ -1542,7 +1540,7 @@ class ChatRoom:
             header = header.get_parent()
 
         if self.sd_welcome is not None and self.sd_welcome.widget.get_parent() is self.users_container:
-            # Below the room's card (D-528)
+            # Below the room's card
             header = self.sd_welcome.widget
 
         self.users_container.insert_child_after(box, header)
