@@ -16163,3 +16163,12 @@ msgstr ""
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Nothing in Help matches “%s”"
 msgstr ""
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search in this room"
+msgstr ""
+
+#: pynicotine/gtkgui/search.py
+#, python-format
+msgid "Room: %s"
+msgstr ""

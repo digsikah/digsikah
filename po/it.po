@@ -21036,3 +21036,12 @@ msgstr "Cerca nella Guida"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Nothing in Help matches “%s”"
 msgstr "Niente nella Guida corrisponde a «%s»"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search in this room"
+msgstr "Cerca in questo canale"
+
+#: pynicotine/gtkgui/search.py
+#, python-format
+msgid "Room: %s"
+msgstr "Canale: %s"

@@ -18653,3 +18653,12 @@ msgstr "Bilatu laguntzan"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Nothing in Help matches “%s”"
 msgstr "Laguntzan ez dago «%s» bilaketarekin bat datorren ezer"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search in this room"
+msgstr "Bilatu gela honetan"
+
+#: pynicotine/gtkgui/search.py
+#, python-format
+msgid "Room: %s"
+msgstr "Gela: %s"

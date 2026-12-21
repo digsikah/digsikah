@@ -20215,3 +20215,12 @@ msgstr "Cerca a l'Ajuda"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Nothing in Help matches “%s”"
 msgstr "Res de l'Ajuda coincideix amb «%s»"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Search in this room"
+msgstr "Cerca en aquesta sala"
+
+#: pynicotine/gtkgui/search.py
+#, python-format
+msgid "Room: %s"
+msgstr "Sala: %s"

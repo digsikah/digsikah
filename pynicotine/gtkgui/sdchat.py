@@ -131,7 +131,8 @@ class ChatSidebar:
                                       ("close-chat", self.on_close_chat_action),
                                       ("toggle-pin", self.on_toggle_pin_action),
                                       ("toggle-room-pin", self.on_toggle_room_pin_action),
-                                      ("toggle-mute", self.on_toggle_mute_action)):
+                                      ("toggle-mute", self.on_toggle_mute_action),
+                                      ("search-room", self.on_search_room_action)):
             action = Gio.SimpleAction(name=action_name, parameter_type=GLib.VariantType("s"))
             action.connect("activate", callback)
             actions.add_action(action)
@@ -2294,6 +2295,10 @@ class ChatSidebar:
             if last_moment and now - last_moment > days * 86400:
                 core.privatechat.remove_user(username)
 
+    def on_search_room_action(self, _action, parameter):
+        """D-845: search only among the people in this room (it was «In a room» in the scope of Search)."""
+        self.window.search.search_in_room(parameter.get_string())
+
     def on_toggle_mute_action(self, _action, parameter):
         """D-316: you stay in a muted room, but it only tells you when someone writes your name."""
 
@@ -2554,6 +2559,13 @@ def create_room_menu(room_name):
     target = GLib.Variant("s", room_name)
 
     if room_name != core.chatrooms.GLOBAL_ROOM_NAME:
+        # D-845: search only among the people in this room (useful in the rooms of a genre)
+        search_section = Gio.Menu()
+        item = _menu_item(_("Search in this room"))
+        item.set_action_and_target_value("sdchat.search-room", target)
+        search_section.append_item(item)
+        menu.append_section(None, search_section)
+
         is_muted = room_name in config.sections["souldigger"]["muted_rooms"]
         item = Gio.MenuItem.new(_("Unmute room") if is_muted else _("Mute room"), None)
         item.set_action_and_target_value("sdchat.toggle-mute", target)

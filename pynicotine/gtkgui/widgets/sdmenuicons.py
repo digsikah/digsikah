@@ -90,7 +90,8 @@ MENU_ICONS = {
     "_Rename…": "sd-fl-rename-symbolic",
     "F_ile Properties": "sd-info-symbolic",
     "_Hide Picture": "sd-eye-off-symbolic",
-    "_Search for Item": "sd-search-symbolic"
+    "_Search for Item": "sd-search-symbolic",
+    "Search in this room": "sd-search-symbolic"  # D-845
 }
 
 _translated = {}

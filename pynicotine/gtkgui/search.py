@@ -134,7 +134,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         mode_menu.add_items(
             ("O" + self.modes[SearchMode.GLOBAL], "win.search-mode", SearchMode.GLOBAL),
             ("O" + self.modes[SearchMode.BUDDIES], "win.search-mode", SearchMode.BUDDIES),
-            ("O" + self.modes[SearchMode.ROOMS], "win.search-mode", SearchMode.ROOMS),
+            # D-845: «In a room» is no longer here: «Search in this room» is in the menu of each room
             ("O" + self.modes[SearchMode.USER], "win.search-mode", SearchMode.USER)
         )
         mode_menu.update_model()
@@ -668,7 +668,12 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         action.set_state(state)
         search_mode = state.get_string()
 
-        self.window.search_mode_label.set_label(self.modes[search_mode])
+        if search_mode == SearchMode.ROOMS:
+            # D-845: set from the menu of a room: the scope says which one
+            room_name = self.room_search_combobox.get_text()
+            self.window.search_mode_label.set_label(_("Room: %s") % room_name if room_name else self.modes[search_mode])
+        else:
+            self.window.search_mode_label.set_label(self.modes[search_mode])
 
         scope_icon = getattr(self, "sd_scope_icon", None)
 
@@ -684,10 +689,20 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             add_css_class(scope_icon, "sd-scope-narrow")
 
         self.user_search_combobox.set_visible(search_mode == SearchMode.USER)
-        self.room_search_combobox.set_visible(search_mode == SearchMode.ROOMS)
+        # D-845: the room is never picked here (no second drop-down): it comes from the menu of the room
+        self.room_search_combobox.set_visible(False)
 
         # Hide popover after click
         self.window.search_mode_button.get_popover().set_visible(False)
+
+    def search_in_room(self, room_name):
+        """D-845: «Search in this room», from the menu of a room you're in: Search opens with the scope set to
+        that room and the field ready to type."""
+
+        self.room_search_combobox.set_text(room_name)
+        self.window.lookup_action("search-mode").change_state(GLib.Variant.new_string(SearchMode.ROOMS))
+        self.window.change_main_page(self.window.search_page)
+        self.window.search_entry.grab_focus()
 
     def on_search(self):
 
@@ -3964,13 +3979,13 @@ class Search:  # pylint: disable=too-many-public-methods
             self.window.application.lookup_action("wishlist").activate()
             return
 
-        self.window.lookup_action("search-mode").change_state(GLib.Variant.new_string(self.mode))
-
-        if self.mode == "room":
-            self.window.room_search_entry.set_text(self.room_name)
+        if self.mode == SearchMode.ROOMS:
+            self.window.search.room_search_combobox.set_text(self.room_name)
 
         elif self.mode == SearchMode.USER:
             self.window.user_search_entry.set_text(self.searched_users[0])
+
+        self.window.lookup_action("search-mode").change_state(GLib.Variant.new_string(self.mode))
 
         self.window.search_entry.set_text(self.text)
         self.window.search_entry.set_position(-1)
