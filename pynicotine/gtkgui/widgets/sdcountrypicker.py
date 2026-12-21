@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-851: one country picker for Search (a filter of the results) and Discover (a chip over the people).
+"""One country picker for Search (a filter of the results) and Discover (a chip over the people).
 
-A button that says what it filters («Any country», «Spain», «Spain, France», «4 countries»), and a flyout with a
+A button that says what it filters ("Any country", "Spain", "Spain, France", "4 countries"), and a flyout with a
 field to find a country and the list: flag and name in the language of the program, never the code. Several
 countries at once; the ones that are in the list now (with how many) come first. The country comes from the IP
-address, as Soulseek gives it: a VPN fools it, and some people have none yet (D-837)."""
+address, as Soulseek gives it: a VPN fools it, and some people have none yet."""
 
 from gi.repository import Gtk
 from gi.repository import Pango

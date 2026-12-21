@@ -1,10 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Drag search results to Transfers to download them (D-089, D-431), as Windows does: a drag that starts
-on a selected row carries the selection; one that starts elsewhere still selects rows with the rubber
-band (D-309). Drop them on the Transfers tab or on the Downloads list. A folder row downloads the folder,
-as a double click does."""
+"""Drag search results to Transfers to download them, as Windows does: a drag that starts on a selected row carries
+the selection; one that starts elsewhere still selects rows with the rubber band. Drop them on the Transfers tab
+or on the Downloads list. A folder row downloads the folder, as a double click does."""
 
 from gi.repository import Gdk
 from gi.repository import GObject
@@ -29,7 +28,7 @@ def _on_prepare(_source, pos_x, pos_y, search):
     iterator, is_selected = tree_view.get_row_at(pos_x, pos_y)
 
     if iterator is None or not is_selected:
-        # Not on the selection: the rubber band selects (D-309)
+        # Not on the selection: the rubber band selects
         return None
 
     folder_path = tree_view.get_row_value(iterator, "folder")

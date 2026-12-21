@@ -1,18 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: folder watcher for the shared folders (D-151), and locks that
-follow a folder when it's moved or renamed (D-030).
+"""Folder watcher for the shared folders, and locks that follow a folder when it's moved or renamed.
 
-There's no «Reescaneja» button: a watcher notices changes and rescans, and the
-daily rescan of Nicotine+ catches the rest (for example, new tags in a file,
-which don't change its folder).
+There's no Rescan button: a watcher notices changes and rescans, and the daily rescan of Nicotine+ catches the
+rest (for example, new tags in a file, which don't change its folder).
 
-The watcher compares the modification time of every shared folder every few
-minutes. A folder's time changes when something inside it is added, removed
-or renamed. This works the same on every system, also without the GUI, and
-doesn't need one system watch per folder.
-"""
+The watcher compares the modification time of every shared folder every few minutes. A folder's time changes when
+something inside it is added, removed or renamed. This works the same on every system, also without the GUI, and
+doesn't need one system watch per folder."""
 
 import os
 import threading
@@ -38,8 +34,8 @@ def take_snapshot(root_paths) -> dict[str, float]:
 
             with os.scandir(encode_path(folder_path, prefix=False)) as entries:
                 for entry in entries:
-                    # D-614: files being downloaded live in «.incomplete» inside the download folder; they
-                    # are never shared, and every new one would mean a rescan
+                    # Files being downloaded live in ".incomplete" inside the download folder; they are never shared,
+                    # and every new one would mean a rescan
                     if entry.name == b".incomplete":
                         continue
 
@@ -70,11 +66,11 @@ def list_files(folder_path: str) -> dict[str, int]:
 
 
 def find_moved_paths(database, old_snapshot, new_snapshot, shared_files) -> list[tuple[str, str]]:
-    """(old path, new path) of folders and files with rules that disappeared and
-    appeared somewhere else with the same name and the same files (D-030).
+    """(old path, new path) of folders and files with rules that disappeared and appeared somewhere else with the
+    same name and the same files.
 
-    shared_files: {real path: [virtual path, size, ...]} of the last scan, to know
-    what a folder that no longer exists had inside."""
+    shared_files: {real path: [virtual path, size, ...]} of the last scan, to know what a folder that no longer
+    exists had inside."""
 
     gone_folders = set(old_snapshot) - set(new_snapshot)
     new_folders = set(new_snapshot) - set(old_snapshot)

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The last list of shared files of each person you browse, kept for 30 days, so Browse still shows it when
-they're offline or can't be reached (D-114). It lives in the data folder, so «Delete my data» takes it too."""
+"""The last list of shared files of each person you browse, kept for 30 days, so Browse still shows it when they're
+offline or can't be reached. It lives in the data folder, so Delete my data takes it too."""
 
 import hashlib
 import os
@@ -21,9 +21,9 @@ def get_folder():
 
 
 def _get_file_name(username):
-    """Security review (D-619): not the username itself. On Windows «Laia» and «laia» are the same file name,
-    and «laia.» or «laia?» become «laia» too, so another user could replace the saved list of someone you
-    browse. The hash is different for each username."""
+    """Not the username itself. On Windows "Laia" and "laia" are the same file name, and "laia." or "laia?" become
+    "laia" too, so another user could replace the saved list of someone you browse. The hash is different for each
+    username."""
     return hashlib.sha256(username.encode("utf-8", "replace")).hexdigest()
 
 
@@ -52,7 +52,7 @@ def _get_count_path(username):
 
 
 def save_num_files(username, num_files):
-    """D-549: how many files their saved list had, for «They share» while they're offline."""
+    """How many files their saved list had, for They share while they're offline."""
 
     file_path_encoded = encode_path(_get_count_path(username))
 

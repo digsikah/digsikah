@@ -1,11 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the «Veta» dialog (W-Dialegs, D-022, D-175).
+"""The Ban dialog.
 
-Choose what to block (messages, downloads or both), for how long, and a note that
-only you see. Optionally, the IP address too.
-"""
+Choose what to block (messages, downloads or both), for how long, and a note that only you see. Optionally, the IP
+address too."""
 
 from gi.repository import Gtk
 
@@ -19,7 +18,7 @@ DURATIONS = (
     (30 * DAY, _("30 days")),
     (None, _("Forever"))
 )
-DEFAULT_DURATION = 30 * DAY  # As in the mockup
+DEFAULT_DURATION = 30 * DAY
 
 
 def _label(text, css_classes=(), wrap=False):
@@ -149,7 +148,7 @@ class BanDialog(Dialog):
         return DEFAULT_DURATION
 
     def on_switch_changed(self, *_args):
-        """A ban needs at least messages or downloads (D-022)."""
+        """A ban needs at least messages or downloads."""
 
         self.ban_button.set_sensitive(
             self.switches["hide_messages"].get_active() or self.switches["block_downloads"].get_active())

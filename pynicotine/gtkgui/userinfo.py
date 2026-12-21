@@ -126,7 +126,7 @@ class UserInfos(IconNotebook):
         sd_users = getattr(self.window, "sd_users", None)
 
         if sd_users is not None:
-            # Digsikah: profiles are the card in Users (W-Usuaris, D-303)
+            # Profiles are the card in Users
             if switch_page:
                 sd_users.show_user(username)
             return

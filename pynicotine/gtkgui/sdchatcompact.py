@@ -1,18 +1,17 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-697: the Chat on a small screen (1280×720 or 1366×768 at 125 %). The list of conversations, the conversation
-and the user's card don't fit side by side, and the card is always there (D-658): before it hides for lack of
-width (D-572), the list becomes a strip of pictures, as Windows' NavigationView goes from «expanded» to «compact».
-With room again, the whole list comes back. In a narrower window still, the list and the conversation take turns
-(D-579) and the card hides, as before. In a room, the same for the people in it: the list of all rooms goes
-behind a 🔍 (D-697)."""
+"""The Chat on a small screen (1280×720 or 1366×768 at 125 %). The list of conversations, the conversation and the
+user's card don't fit side by side, and the card is always there: before it hides for lack of width, the list
+becomes a strip of pictures, as Windows' NavigationView goes from expanded to compact. With room again, the whole
+list comes back. In a narrower window still, the list and the conversation take turns and the card hides. In a
+room, the same for the people in it: the list of all rooms goes behind a 🔍."""
 
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
 
-# The pages of Social with a conversation and a column beside it (D-748: Social also holds «userbrowse»)
+# The pages of Social with a conversation and a column beside it (Social also holds "userbrowse")
 CONVERSATION_PAGE_IDS = ("private", "chatrooms")
 
 
@@ -65,8 +64,8 @@ class ChatCompact:
         if self.expanded_for is not None and current != self.expanded_for:
             self.expanded_for = None
 
-        # D-751: only a conversation or a room has a column beside it that needs the room. On Following, Discover,
-        # the rooms' directory or someone's page, the whole list comes back (it stayed a strip, PC review 16-12)
+        # Only a conversation or a room has a column beside it that needs the room. On Following, Discover, the rooms'
+        # directory or someone's page, the whole list comes back
         if (sidebar.narrow.is_collapsed or page_id not in CONVERSATION_PAGE_IDS
                 or sidebar.get_active_page_id() != page_id or self.expanded_for is not None
                 or self._get_card_holder() is None

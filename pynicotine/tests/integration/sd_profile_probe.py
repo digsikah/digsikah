@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Digsikah and does what closed it on Víctor's PC (D-600, D-601): adds an album to «Albums I recommend»
-as the folder chooser gives it, writes a long profile, and gets someone's list in the background while only
-their profile is open. Writes, as JSON, the errors and the heights. Run by test_sd_profile.py."""
+"""Starts Digsikah and does what once made it close: adds an album to Albums I recommend as the folder chooser gives
+it, writes a long profile, and gets someone's list in the background while only their profile is open. Writes, as
+JSON, the errors and the heights. Run by test_sd_profile.py."""
 
 import json
 import os
@@ -55,11 +55,11 @@ def main():
                 users.show_own_profile()
                 own = users.own_profile
 
-                # The folder chooser gives a list (D-600)
+                # The folder chooser gives a list
                 own.on_recommended_folder_selected([album_path], None)
                 results["recommended"] = list(config.sections["souldigger"]["profile_recommended"])
 
-                # A long profile: the left card is as tall as it needs (D-600)
+                # A long profile: the left card is as tall as it needs
                 own.on_about_saved(Entry(" ".join(["Paraula"] * 600)))
                 own.on_rules_saved(Entry("\n".join(f"Regla {number}" for number in range(15))))
                 column = own.profile_box.get_first_child()
@@ -67,7 +67,7 @@ def main():
                 results["box_height"] = own.profile_box.measure(
                     Gtk.Orientation.VERTICAL, max(own.profile_box.get_width(), 1000))[0]
 
-                # Their profile open, their list asked for in the background (Discover…) (D-601)
+                # Their profile open, their list asked for in the background (Discover...)
                 users.show_user("someone")
                 msg = SharedFileListResponse()
                 msg.username = "someone"

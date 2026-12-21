@@ -4,8 +4,7 @@
 
 from __future__ import annotations
 
-# Digsikah: its own name, identity and data folder, so that it can live next to
-# Nicotine+ on the same computer (D-241, D-272)
+# Its own name, identity and data folder, so that it can live next to Nicotine+ on the same computer
 __application_name__ = "Digsikah"
 __application_id__ = "org.digsikah.Digsikah"
 __version__ = "0.1.0b1"
@@ -212,7 +211,7 @@ def run():
         exit_code = application.run(gui_argv, hidden, ci_mode, isolated_mode, multi_instance)
 
         if exit_code is not None:
-            # Digsikah (D-389): «Restart Now», once everything is saved and the window is gone
+            # Restart Now, once everything is saved and the window is gone
             from pynicotine import sdrestart
             sdrestart.relaunch()
             return exit_code

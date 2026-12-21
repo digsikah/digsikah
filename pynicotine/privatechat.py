@@ -107,7 +107,7 @@ class PrivateChat:
         events.emit("private-chat-show-user", username, switch_page, remembered)
         core.users.watch_user(username, context="privatechat")
 
-    # Message requests (D-319) #
+    # Message requests #
 
     @staticmethod
     def _is_known(username: str) -> bool:
@@ -183,7 +183,7 @@ class PrivateChat:
         if config.sections["words"]["replacewords"] and not is_ctcp_query:
             message = replace_text(message, config.sections["words"]["autoreplaced"])
 
-        # D-371: a pasted text with line breaks goes out line by line (at most 8 messages in private)
+        # A pasted text with line breaks goes out line by line (at most 8 messages in private)
         if config.sections["souldigger"].get("split_lines", True) and not is_ctcp_query:
             messages = split_message_lines(message, max_lines=8)
         else:
@@ -497,8 +497,8 @@ class PrivateChat:
                     and username not in config.sections["souldigger"]["chat_requests"]):
                 config.sections["souldigger"]["chat_requests"].append(username)
 
-            # D-562: a CTCP query (their program asking ours its version) is answered by itself, and doesn't
-            # open a conversation that would only show what you sent them automatically
+            # A CTCP query (their program asking ours its version) is answered by itself, and doesn't open a
+            # conversation that would only show what you sent them automatically
             if not (message.startswith("\x01") and message.endswith("\x01")):
                 self.show_user(username, switch_page=False)
 

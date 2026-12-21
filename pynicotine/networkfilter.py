@@ -317,9 +317,8 @@ class NetworkFilter:
 
         self.sync_bans_with_database()
 
-    # Digsikah: bans live in the database, with a duration, a note and two
-    # switches (D-019, D-022). The ban and ignore lists of the config file are
-    # kept as a copy, for the screens that still read them. #
+    # Bans live in the database, with a duration, a note and two switches. The ban and ignore lists of the config file
+    # are kept as a copy, for the screens that still read them. #
 
     @staticmethod
     def _get_database():
@@ -422,9 +421,8 @@ class NetworkFilter:
 
     def ban(self, username: str, duration: int | None = None, note: str | None = None,
             hide_messages: bool = False, block_downloads: bool = True, ban_ip: bool = False) -> None:
-        """The ban dialog (W-Dialegs): for a while or forever, with a private note,
-        and with «No vull veure els seus missatges», «No em pot baixar res» and
-        «Veta també la seva IP» (D-175)."""
+        """The ban dialog: for a while or forever, with a private note, and with I don't want to see their messages,
+        Can't download anything from me and Also ban their IP."""
 
         database = self._get_database()
         expires_at = int(time.time()) + duration if duration else None

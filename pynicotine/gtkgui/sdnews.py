@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""What's new after an update (D-448), as PowerToys: once, the first time Digsikah opens after an update, a
-short page with what changed. It can be turned off (Settings › General › Updates) and opened again from
-Settings › About.
+"""What's new after an update, like PowerToys: once, the first time Digsikah opens after an update, a short page with
+what changed. It can be turned off (Settings › General › Updates) and opened again from Settings › About.
 
 Each entry has a number. Digsikah remembers the last one you've seen; a new install has seen them all."""
 
@@ -18,14 +17,14 @@ def get_news():
     """[(number, [(title, text)])], the newest first. Add a new number at the top for each version."""
 
     return [
-        # D-772: its own number, in case number 3 was already seen in a test version
+        # Its own number, in case number 3 was already seen in a test version
         (4, [
             (_("Shared folders: one screen"),
              _("Files and Access are no longer two views: the requests, the users with access and your groups are "
                "under your folders, on the left, as in File Explorer. What you choose shows its details on the "
                "right.")),
         ]),
-        # D-748: replaces number 2 («Users and Browse, together»), whose sections are gone
+        # Replaces number 2 (Users and Browse, together), whose sections are gone
         (3, [
             (_("Social: Users and Chat, together"),
              _("Your conversations, the rooms and the people you follow are now in one section, Social, with one "
@@ -98,9 +97,9 @@ class WhatsNewDialog(Dialog):
         if items is None:
             items = [item for _number, entry_items in get_news() for item in entry_items]
 
-        # Windows 11 ContentDialog, as the other dialogs (D-297, D-343): title and text on the left, with room
-        # around them, and the button in the band below, on the right
-        # 24 px from the top as a ContentDialog: 16 of the strip to move it and 8 here
+        # Windows 11 ContentDialog, like the other dialogs: title and text on the left, with room around them, and the
+        # button in the band below, on the right. 24 px from the top as a ContentDialog: 16 of the strip to move it and
+        # 8 here
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_top=8, margin_bottom=24,
                       margin_start=24, margin_end=24)
         title_label = Gtk.Label(label=_("What's new in Digsikah"), xalign=0, wrap=True)

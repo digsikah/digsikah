@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Bring data from Nicotine+ (D-225)."""
+"""Bring data from Nicotine+."""
 
 import json
 import os
@@ -109,7 +109,7 @@ class ImportNicotineTest(TestCase):
         self.assertEqual(self.db.get_effective_rule(self.friends_folder)[1], PathMode.LOCKED)
 
     def test_buddy_queue_options(self):
-        """D-256: «Prioritize buddies» and «No limits for buddies» put them in the «Friends» group."""
+        """Prioritize buddies and No limits for buddies put them in the Friends group."""
 
         self.sections["transfers"] = {"preferfriends": True, "friendsnolimits": True, "uploadallowed": 2}
         result = import_nicotine(self.db, self.sections)
@@ -120,7 +120,7 @@ class ImportNicotineTest(TestCase):
         self.assertEqual(result.upload_allowed, 3)
 
     def test_plain_buddies_only_followed(self):
-        """D-258: buddies with nothing special are only followed."""
+        """Buddies with nothing special are only followed."""
 
         self.sections["transfers"] = {"uploadallowed": 0}
         result = import_nicotine(self.db, self.sections)

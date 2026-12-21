@@ -1,14 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the legal notices (D-573, D-575; documentacio/legal/1-llicencies.md).
+"""The legal notices.
 
-The GPL (sections 0 and 5d) asks a program with windows to show «Appropriate Legal Notices»: the copyright,
-that there is no warranty, that it can be shared under the GPL, and how to read the license. Settings › About
-shows them, with the licenses of the work of other people that travels with Digsikah. The texts of the
-licenses are read from disk, so they can be read without Internet: from the «licenses» folder next to
-Digsikah.exe (setup.py puts them there), or from the repository when running from the source code.
-"""
+The GPL (sections 0 and 5d) asks a program with windows to show "Appropriate Legal Notices": the copyright, that
+there is no warranty, that it can be shared under the GPL, and how to read the license. Settings › About shows
+them, with the licenses of the work of other people that travels with Digsikah. The texts of the licenses are read
+from disk, so they can be read without Internet: from the "licenses" folder next to Digsikah.exe (setup.py puts
+them there), or from the repository when running from the source code."""
 
 import os
 import sys
@@ -44,15 +43,15 @@ def get_third_party():
         ("Fluent UI System Icons", _("Icons"), "MIT", "© 2020 Microsoft Corporation",
          "https://github.com/microsoft/fluentui-system-icons"),
         ("FlagKit", _("Country flags"), "MIT", "© 2016 Bowtie AB", "https://github.com/madebybowtie/FlagKit"),
-        # D-654: the emoji font of Windows has no country flags. The flags are Twemoji art (CC BY 4.0); the font
-        # that holds them, by TalkJS, is MIT, and we renamed it and gave each flag an outline (no change in the art)
+        # The Windows emoji font has no country flags. The flags are Twemoji art (CC BY 4.0); the font that holds them,
+        # by TalkJS, is MIT, and we renamed it and gave each flag an outline (no change in the art)
         ("Twemoji Country Flags", _("Country flags in emojis"), "CC-BY-4.0",
          "© Twitter, Inc and other contributors (art), © 2022 TalkJS (font)",
          "https://github.com/talkjs/country-flag-emoji-polyfill"),
         ("tinytag", _("Reads the tags of audio files"), "MIT",
          "© 2014–2026 Tom Wallroth, Mat (mathiascode) et al.", "https://github.com/tinytag/tinytag"),
-        # CC BY-SA 4.0 §3: creator, copyright, license, link, and that it was adapted. IP2Location asks for
-        # the sentence «… uses the IP2Location LITE database for IP geolocation»
+        # CC BY-SA 4.0 §3: creator, copyright, license, link, and that it was adapted. IP2Location asks for the sentence
+        # "... uses the IP2Location LITE database for IP geolocation"
         ("IP2Location LITE",
          _("Digsikah uses the IP2Location LITE database for IP geolocation: the country of each user. "
            "Adapted to another format"),
@@ -107,8 +106,8 @@ def read_license(license_id):
 
 
 def get_third_party_notices_path():
-    """THIRD-PARTY-NOTICES.txt: the libraries of the Windows version (GTK, Python…) with their versions,
-    licenses and where their source code is. The build makes it (D-575); it doesn't exist in the source code."""
+    """THIRD-PARTY-NOTICES.txt: the libraries of the Windows version (GTK, Python...) with their versions, licenses
+    and where their source code is. The build makes it; it doesn't exist in the source code."""
 
     for folder_path in _license_folders()[:-1]:
         file_path = os.path.join(folder_path, THIRD_PARTY_NOTICES_FILE)

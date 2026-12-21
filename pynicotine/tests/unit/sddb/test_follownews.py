@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The new folders of the people you follow (D-381, D-387), and the numbers of the Users list (D-380)."""
+"""The new folders of the people you follow, and the numbers of the Users list."""
 
 import os
 import shutil
@@ -73,7 +73,7 @@ class FollowNewsTest(TestCase):
         self.assertEqual(self.db.summarize_people(), {"vinil_bcn": (2, 1), "laia_m": (0, 1)})
 
     def test_download_sources(self):
-        """D-549: who you downloaded from, for «You might want to follow»: folders, files and when, newest first."""
+        """Who you downloaded from, for You might want to follow: folders, files and when, newest first."""
 
         for path, when in (("A\\Album 1\\01.flac", 100), ("A\\Album 1\\02.flac", 110), ("A\\Album 2\\01.flac", 120)):
             self.db.add_transfer("down", "dubvault", path, "done", finished_at=when)
@@ -86,7 +86,7 @@ class FollowNewsTest(TestCase):
 
 
 class DownloadedFoldersTest(TestCase):
-    """D-781: «Downloaded from them» on the right of Following, one row per folder."""
+    """Downloaded from them on the right of Following, one row per folder."""
 
     def setUp(self):
         self.temp_path = tempfile.mkdtemp()

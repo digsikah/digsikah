@@ -30,7 +30,7 @@ from pynicotine.gtkgui.widgets.theme import USER_STATUS_ICON_LABELS
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
-# D-678: the lists that are open, so «Reset window and column sizes» can reach them
+# The lists that are open, so Reset window and column sizes can reach them
 LIVE_TREE_VIEWS = weakref.WeakSet()
 
 
@@ -222,8 +222,8 @@ class TreeView:
                 break
 
         if GTK_API_VERSION >= 4:
-            # D-712: a line is only drawn on the right of a column that can be resized from it (every line drawn
-            # is a handle with the ↔ cursor): not after an icon, nor at the end of the list
+            # A line is only drawn on the right of a column that can be resized from it (every line drawn is a handle
+            # with the ↔ cursor): not after an icon, nor at the end of the list
             for column in columns:
                 button = column.get_button()
 

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The activity center, the bell (D-150)."""
+"""The activity center, the bell."""
 
 import os
 import shutil
@@ -58,7 +58,7 @@ class ActivityTest(TestCase):
         self.assertEqual([item["kind"] for item in core.activity.get_items()], ["leech"])
 
     def test_opening_one_puts_out_only_its_dot(self):
-        """D-561: what you open is read; the bell's dot goes out when nothing is left."""
+        """What you open is read; the bell's dot goes out when nothing is left."""
 
         core.activity.leecher_blocked("xavi_lp", 3, 10)
         core.activity.leecher_blocked("osizmmif", 0, 10)
@@ -74,7 +74,7 @@ class ActivityTest(TestCase):
         self.assertEqual(core.activity.count_unseen(), 0)
 
     def test_leecher_notices_come_together(self):
-        """D-651 (notification grouping): the first one at once, the next ones in one notice."""
+        """Notification grouping: the first one at once, the next ones in one notice."""
 
         shown = []
 

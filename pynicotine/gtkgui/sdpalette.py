@@ -1,10 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Command palette (D-454), as the CommandPalette of Windows Terminal and PowerToys Run: Ctrl+Shift+P opens a
-box at the top of the window; you type part of what you want to do («away», «pause», «downloads folder») and
-press Enter. It only does what a button elsewhere already does; with no match, it offers to look for the words
-in Settings."""
+"""Command palette, like the CommandPalette of Windows Terminal and PowerToys Run: Ctrl+Shift+P opens a box at the
+top of the window; you type part of what you want to do ("away", "pause", "downloads folder") and press Enter. It
+only does what a button elsewhere already does; with no match, it offers to look for the words in Settings."""
 
 import unicodedata
 
@@ -88,7 +87,7 @@ class CommandPalette:
                              lambda: application.lookup_action("connect").activate()))
         else:
             away = (login_status == UserStatus.AWAY)
-            # D-756: the icons of the account menu: person ✓ online, person with a clock away
+            # The icons of the account menu: person ✓ online, person with a clock away
             away_icon = "sd-fl-person-available-symbolic" if away else "sd-fl-person-clock-symbolic"
             commands.append((_("Back online") if away else _("Away"), away_icon, "Ctrl+Shift+A", "",
                              application.on_away))
@@ -102,14 +101,14 @@ class CommandPalette:
         from pynicotine.gtkgui.sdstatus import has_paused_downloads  # pylint: disable=import-outside-toplevel
 
         if has_paused_downloads():
-            # D-692: what you pause here, you can resume here
+            # What you pause here, you can resume here
             commands.append((_("Resume downloads"), "sd-arrow-download-symbolic", None, _("Downloads"),
                              self._resume_downloads))
 
         commands += [
             (_("Open the downloads folder"), "sd-folder-symbolic", None, "", chrome.on_open_downloads_folder),
             (_("Go to %s") % _("Wishes"), "sd-star-symbolic", "Ctrl+Shift+W", "", self.window.search.show_wishes),
-            # D-498: your own pages, the same as the avatar's menu
+            # Your own pages, the same as the avatar's menu
             (_("Go to your profile"), "sd-person-symbolic", None, "",
              lambda: chrome.on_show_own_page(None, None, "profile")),
             (_("Go to %s") % _("History"), "sd-history-symbolic", None, _("Downloads") + " " + _("Uploads"),

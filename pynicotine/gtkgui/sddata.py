@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: «Delete My Data» and «Report an Error» (D-271, D-273; mockup W-Dades)."""
+"""Delete My Data and Report an Error."""
 
 from gi.repository import Gtk
 from gi.repository import Pango
@@ -89,7 +89,7 @@ class DeleteDataDialog(Dialog):
         cancel_button = Gtk.Button(label=_("Cancel"))
         cancel_button.connect("clicked", lambda *_args: self.close())
 
-        # D-188: the main button first, «Cancel» on the right, in the band at the bottom (was in the title bar)
+        # The main button first, Cancel on the right, in the band at the bottom
         super().__init__(
             application=application,
             content_box=sd_content_dialog_box(_("Delete my data"), box, (delete_button, cancel_button)),
@@ -160,7 +160,7 @@ class ReportErrorDialog(Dialog):
                                               hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.preview_expander = Gtk.Expander(label=_("See what will be sent"), child=preview_scrolled)
         log_card.append(self.preview_expander)
-        # D-577: say what it does, not more. It only knows the names the program knows
+        # Say what it does, not more. It only knows the names the program knows
         log_card.append(_label(_("We've replaced the usernames and rooms we know with [you], [user-1], [room-1]… "
                                  "and removed IP addresses, folder and file names, and your Windows username. Read it "
                                  "before sending: a name we don't know may remain, and you can still edit it on "
@@ -210,7 +210,7 @@ class ReportErrorDialog(Dialog):
         self.preview_view.get_buffer().set_text(self.get_report())
 
     def on_copy(self, button, *_args):
-        # ✓ «Copied» on the button for a moment (D-450)
+        # ✓ Copied on the button for a moment
         copy_with_button(button, self.get_report())
 
     def on_copy_and_open(self, button, *_args):

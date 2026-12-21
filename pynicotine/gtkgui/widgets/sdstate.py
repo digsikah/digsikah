@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-403: one way to say «there's nothing here», «wait» and «it didn't work» in every section.
+"""One way to say "there's nothing here", "wait" and "it didn't work" in every section.
 
-Empty: icon, title, text and, if the main action isn't in sight, a button (D-332).
-Waiting: Windows' progress ring (an indeterminate ProgressRing) in place of the icon, a title ending
-in «…» and what is being waited for. When what is coming is a list (Navega, Search results), grey rows
-that pulse in its place, as the Shimmer of Dev Home (D-458), with the title and text under them.
-Error: a warning icon, what happened, what may be the cause, and «Try again» when trying again can help."""
+Empty: icon, title, text and, if the main action isn't in sight, a button.
+Waiting: Windows' progress ring (an indeterminate ProgressRing) in place of the icon, a title ending in "..." and
+what is being waited for. When what is coming is a list (Browse, Search results), grey rows that pulse in its
+place, like the Shimmer of Dev Home, with the title and text under them.
+Error: a warning icon, what happened, what may be the cause, and Try again when trying again can help."""
 
 from gi.repository import Gtk
 
@@ -43,9 +43,9 @@ def _create_skeleton():
 
             row.append(skel_bar)
 
-        # D-760: the grey rows don't set the window's minimum width: they took 640 px at 125 %, and the window
-        # got wider than a 1366×768 screen while someone's list was on its way (Discover). In a narrow box the end
-        # of each row is cut instead
+        # The grey rows don't set the window's minimum width: they took 640 px at 125 %, and the window got wider than a
+        # 1366×768 screen while someone's list was on its way (Discover). In a narrow box the end of each row is cut
+        # instead
         from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
         box.append(shrinkable(row))
 
@@ -53,12 +53,11 @@ def _create_skeleton():
 
 
 def _create_two_line_skeleton():
-    """The grey rows of a list of two-line rows (Social's lists, sdlistdetail.two_line_row): a 32 px circle, the
-    name and the grey line under it, with the same height and margins as the real rows.
+    """The grey rows of a list of two-line rows (Social's lists, sdlistdetail.two_line_row): a 32 px circle, the name
+    and the grey line under it, with the same height and margins as the real rows (a real row takes 58 px: 2 + 8 +
+    38 + 8 + 2).
 
-    D-830: they weren't: the circle was 6 px to the left of the real pictures (16 px from the box, D-830) and each
-    row 10 px shorter (a real row takes 58 px: 2 + 8 + 38 + 8 + 2). Six, not eight, so «Getting the list of
-    rooms…» under them fits in the box at 1366×768 (it was cut at its foot)."""
+    Six, not eight, so "Getting the list of rooms..." under them fits in the box at 1366×768."""
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=False, hexpand=True, margin_bottom=16, margin_top=4)
     box.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
@@ -103,7 +102,7 @@ class StateView:
         add_css_class(self.title, "sd-empty-title")
         self.text = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=50)
         add_css_class(self.text, "sd-empty-text")
-        # Sales abans d'entrar (17-12): a list of two-line rows waits with grey rows of its own shape, not a table's
+        # A list of two-line rows waits with grey rows of its own shape, not a table's
         self.skeleton = _create_two_line_skeleton() if two_line_skeleton else _create_skeleton()
         self.button = Gtk.Button(visible=False, halign=Gtk.Align.CENTER, margin_top=4)
         self.button.connect("clicked", self._on_button_clicked)

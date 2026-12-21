@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The health of your collection (D-555): folder names that say nothing about the music in them. Without GTK,
-so it can be tested on its own; the counting is in gtkgui/sdprofile.get_collection_health."""
+"""The health of your collection: folder names that say nothing about the music in them. Without GTK, so it can be
+tested on its own; the counting is in gtkgui/sdprofile.get_collection_health."""
 
 import os
 import re
 
-# D-555: folder names that say nothing about the music in them
+# Folder names that say nothing about the music in them
 GENERIC_FOLDER_NAMES = frozenset((
     "new folder", "untitled folder", "untitled", "unknown", "unknown album", "unknown artist", "nova carpeta",
     "sense títol", "desconegut", "nueva carpeta", "sin título", "sin titulo", "desconocido", "nouveau dossier",
@@ -15,7 +15,7 @@ GENERIC_FOLDER_NAMES = frozenset((
     "music", "música", "musica", "musique", "musik", "mp3", "flac", "audio", "misc", "temp", "tmp", "download",
     "downloads", "descargas", "baixades", "folder", "carpeta", "new", "copy", "track", "tracks"
 ))
-# «New folder (2)», «Nova carpeta - còpia», «01», «2019-05-12», «___»: no words at all, or a copy of a generic name
+# "New folder (2)", "Nova carpeta - còpia", "01", "2019-05-12", "___": no words at all, or a copy of a generic name
 GENERIC_COPY_PATTERN = re.compile(r"^(.*?)\s*(?:\(\d+\)|[-–]?\s*(?:copy|còpia|copia|kopie|copie)(?:\s*\(\d+\))?)$",
                                   re.IGNORECASE)
 NO_WORDS_PATTERN = re.compile(r"^[\W\d_]*$")
@@ -24,7 +24,7 @@ DISC_FOLDER_PATTERN = re.compile(r"^\s*(?:cd|disc|disk|dvd|vinyl|side|cara)\s*[\
 
 
 def is_confusing_folder_name(name):
-    """True for «New folder», «Untitled (2)», «01» or «___»: nobody can tell what's inside (D-555)."""
+    """True for New folder, Untitled (2), 01 or ___: nobody can tell what's inside."""
 
     name = (name or "").strip()
 

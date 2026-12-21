@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah (D-406, D-713): the copy of your profile picture is square, inside the picture, and never bigger
-than 512 × 512 pixels."""
+"""The copy of your profile picture is square, inside the picture, and never bigger than 512 × 512 pixels."""
 
 from unittest import TestCase
 
@@ -37,7 +36,7 @@ class ProfilePictureTest(TestCase):
 
 
 class PictureToConvertTest(TestCase):
-    """D-621: a picture that isn't Digsikah's own copy (brought from Nicotine+) is made one on its own."""
+    """A picture that isn't Digsikah's own copy (brought from Nicotine+) is made one on its own."""
 
     def setUp(self):
 
@@ -94,7 +93,7 @@ class PictureToConvertTest(TestCase):
         self.assertIsNone(get_picture_to_convert())
 
     def test_our_copy_always_passes_what_other_souldiggers_accept(self):
-        """The limit of D-619 (8,192 px, 16 MP) is far above the copy of D-406 (600 × 400)."""
+        """The limit of what other Digsikah users accept (8,192 px, 16 MP) is far above our copy (512 × 512)."""
 
         from pynicotine import sdsafety  # pylint: disable=import-outside-toplevel
         from pynicotine.sdprofilepicture import MAX_HEIGHT, MAX_WIDTH  # pylint: disable=import-outside-toplevel

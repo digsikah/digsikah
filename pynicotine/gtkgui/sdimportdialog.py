@@ -1,13 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: «Bring Your Data» from Nicotine+ or SoulseekQt (D-224, D-241 to D-246;
-mockup W-Importa).
+"""Bring Your Data from Nicotine+ or SoulseekQt.
 
-Three steps: where from, what you bring, done. The other program is never
-touched. If you already have data, only what's missing is added and options
-start unchecked (D-242).
-"""
+Three steps: where from, what you bring, done. The other program is never touched. If you already have data, only
+what's missing is added and options start unchecked."""
 
 import time
 
@@ -112,8 +109,7 @@ class ImportDialog(Dialog):
         add_css_class(self.continue_button, "suggested-action")
         self.continue_button.connect("clicked", lambda *_args: self.close())
 
-        # D-188: the main button first and «Cancel» on the right, in the band at the bottom; «Back» apart, on the
-        # left of the band (they were in the title bar)
+        # The main button first and Cancel on the right, in the band at the bottom; Back apart, on the left of the band
         super().__init__(
             application=application,
             content_box=sd_content_dialog_box(
@@ -358,7 +354,7 @@ class ImportDialog(Dialog):
             if self.has_data and merges and item.new != item.total:
                 amount = _("%(total)s · %(new)s new") % {"total": item.total, "new": item.new}
 
-            # D-242: with data, options and folders you already chose start unchecked
+            # With data, options and folders you already chose start unchecked
             active = not (self.has_data and key in {"options", "download_folders"})
             check = Gtk.CheckButton(active=active, valign=Gtk.Align.START)
             check.connect("toggled", self.update_bring_button)

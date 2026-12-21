@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-580: Settings and Help in a narrow window, as Windows' NavigationView in «LeftMinimal» mode (the Settings
-app of Windows in half a screen): under COLLAPSE_WIDTH the list of sections on the left goes behind a
-«☰ Section» button over the page, and opens from it; the page takes the whole width."""
+"""Settings and Help in a narrow window, like Windows' NavigationView in LeftMinimal mode (the Windows Settings app
+in half a screen): under COLLAPSE_WIDTH the list of sections on the left goes behind a "☰ Section" button over the
+page, and opens from it; the page takes the whole width."""
 
 from gi.repository import Gtk
 
@@ -15,7 +15,7 @@ from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 
 class NavMenu:
 
-    # Effective px of the window, as the Chat (D-579)
+    # Effective px of the window, like the Chat
     COLLAPSE_WIDTH = 800
     SLACK = 32
 
@@ -85,7 +85,7 @@ class NavMenu:
             self.nav_margins = (self.nav.get_margin_start(), self.nav.get_margin_end(), self.nav.get_margin_top(),
                                 self.nav.get_margin_bottom())
 
-        # In the menu, the flyout's own padding and 8 px; beside the page, the air of D-373
+        # In the menu, the flyout's own padding and 8 px; beside the page, the usual space around a section
         inner = round(8 * get_ui_scale())
         margins = (inner,) * 4 if is_collapsed else self.nav_margins
 

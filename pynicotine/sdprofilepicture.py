@@ -1,18 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the picture in your profile (D-406).
+"""The picture in your profile.
 
-Soulseek sends the picture file just as it is to everyone who opens your profile, so a photo straight
-from a camera travels with all its megabytes and pixels. Digsikah keeps its own copy instead: cut to
-the shape of the profile (3:2) and at most 600 × 400 pixels. The file you chose is never touched, and
-is remembered so you can cut it again."""
+Soulseek sends the picture file just as it is to everyone who opens your profile, so a photo straight from a
+camera travels with all its megabytes and pixels. Digsikah keeps its own copy instead: cropped to the shape of the
+profile (square) and at most 512 × 512 pixels. The file you chose is never touched, and is remembered so you can
+crop it again."""
 
 import os
 
 from pynicotine.config import config
 
-RATIO = 1          # D-713: square, as every other profile (it was 3:2, D-406)
+RATIO = 1  # Square, like every other profile
 MAX_WIDTH = 512
 MAX_HEIGHT = 512
 SMALL_WIDTH = 256   # under this, the picture looks blurry in the profile
@@ -79,7 +79,7 @@ def get_own_copy_path():
 
 
 def get_picture_to_convert():
-    """The picture others get, if it isn't Digsikah's own copy yet (D-621), or None."""
+    """The picture others get, if it isn't Digsikah's own copy yet, or None."""
 
     path = config.sections["userinfo"].get("pic")
 

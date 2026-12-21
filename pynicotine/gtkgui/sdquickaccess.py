@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Quick access from the tray (D-452), as PowerToys' Quick Access: a left click on the tray icon opens a small
-flyout above the taskbar, at the bottom right, with the state of the connection and the transfers and a few
-buttons. A right click still opens the menu. It closes when you click elsewhere or press Esc.
+"""Quick access from the tray, like PowerToys' Quick Access: a left click on the tray icon opens a small flyout above
+the taskbar, at the bottom right, with the state of the connection and the transfers and a few buttons. A right
+click still opens the menu. It closes when you click elsewhere or press Esc.
 
-GTK can't place a window, so on Windows it is moved with SetWindowPos, and it's made a tool window so it
-doesn't show up on the taskbar or in Alt+Tab. On other systems it just opens in the middle of the screen."""
+GTK can't place a window, so on Windows it is moved with SetWindowPos, and it's made a tool window so it doesn't
+show up on the taskbar or in Alt+Tab. On other systems it just opens in the middle of the screen."""
 
 import sys
 
@@ -85,7 +85,7 @@ class QuickAccess:
 
         # The quick buttons, two by two, as the tiles of Windows 11's quick settings
         grid = Gtk.Grid(column_spacing=8, row_spacing=8, column_homogeneous=True)
-        self.away_button, self.away_icon, self.away_label = _tile("sd-fl-person-clock-symbolic", _("Away"))  # D-756
+        self.away_button, self.away_icon, self.away_label = _tile("sd-fl-person-clock-symbolic", _("Away"))
         self.away_button.connect("clicked", self.on_away)
         self.pause_button, _icon, _label = _tile("sd-pause-symbolic", _("Pause downloads"))
         self.pause_button.connect("clicked", self.on_pause_downloads)
@@ -184,7 +184,7 @@ class QuickAccess:
         if status == UserStatus.OFFLINE:
             label, icon_name = _("Connect"), "sd-globe-symbolic"
         else:
-            # D-756: the icons of the account menu: person ✓ online, person with a clock away
+            # The icons of the account menu: person ✓ online, person with a clock away
             label, icon_name = ((_("Back online"), "sd-fl-person-available-symbolic") if status == UserStatus.AWAY
                                 else (_("Away"), "sd-fl-person-clock-symbolic"))
 

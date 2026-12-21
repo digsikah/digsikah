@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-688: wishing for a record (an album or a song), with its conditions in sight before saving it
-(maquettes captures/cerca-desitjos-1512/8, 9 and 11). From a result («Wish for this album…», «Tell me when it's
-unlocked»), or by hand («New» in the flyout of Wishes)."""
+"""Wishing for a record (an album or a song), with its conditions in sight before saving it. From a result (Wish for
+this album..., Tell me when it's unlocked), or by hand (New in the flyout of Wishes)."""
 
 from gi.repository import Gtk
 
@@ -71,8 +70,8 @@ class WishDialog(Dialog):
         self.edit_query = edit_query
 
         if edit_query:
-            # D-800: the conditions of a wish you already have, from «Edit Wish» in its bar. The record itself is
-            # what is searched: changing it would be another wish
+            # The conditions of a wish you already have, from Edit Wish in its bar. The record itself is what is
+            # searched: changing it would be another wish
             dialog_title = _("Edit Wish")
             title_label = _("Album") if kind == KIND_ALBUM else _("Song") if kind == KIND_TRACK else _("Album or song")
         elif kind == KIND_ALBUM:
@@ -146,7 +145,7 @@ class WishDialog(Dialog):
             resizable=False
         )
 
-        # As the other ContentDialogs (D-297): no title bar, only a strip to move it
+        # Like the other ContentDialogs: no title bar, only a strip to move it
         self.widget.set_titlebar(Gtk.WindowHandle(child=Gtk.Box(height_request=16)))
 
         for css_class in ("dialog", "messagedialog", "sd-content-dialog"):
@@ -207,9 +206,9 @@ class WishDialog(Dialog):
 
 
 def open_for_text(window, text, search_text=None, records=()):
-    """«Save as wish» from a search or an idea: the record of a result if the search was for it (its artist and
-    title are among the searched words), or the artist of the results it names; otherwise the text, split at
-    « - » when it has one (sdwishes.guess_wish_from_records)."""
+    """Save as wish from a search or an idea: the record of a result if the search was for it (its artist and title
+    are among the searched words), or the artist of the results it names; otherwise the text, split at " - " when
+    it has one (sdwishes.guess_wish_from_records)."""
 
     from pynicotine.sdwishes import guess_wish_from_records  # pylint: disable=import-outside-toplevel
 

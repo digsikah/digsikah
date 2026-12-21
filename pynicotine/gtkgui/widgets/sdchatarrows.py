@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The arrows of a chat (D-459), as Unigram does: when you've scrolled up to read, a round arrow at the bottom
-right takes you back to the end, with the number of new messages; if someone mentions you meanwhile, a second
-one with «@» takes you to that message."""
+"""The arrows of a chat, as Unigram does: when you've scrolled up to read, a round arrow at the bottom right takes
+you back to the end, with the number of new messages; if someone mentions you meanwhile, a second one with @ takes
+you to that message."""
 
 from gi.repository import Gtk
 
@@ -76,8 +76,8 @@ class ChatArrows:
         return adjustment.get_value() >= adjustment.get_upper() - adjustment.get_page_size() - BOTTOM_MARGIN
 
     def message_added(self, was_at_bottom, mention_line=None, mention_widget=None):
-        """A new message arrived (not an old one from the log). The message that mentions you is a line of
-        a text view (rooms) or a bubble (private chats, D-480)."""
+        """A new message arrived (not an old one from the log). The message that mentions you is a line of a text
+        view (rooms) or a bubble (private chats)."""
 
         if was_at_bottom:
             return
