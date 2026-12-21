@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Digsikah for Windows: the installer and the portable .zip (D-170).
+# Digsikah for Windows: the installer and the portable .zip.
 # Runs by hand (Actions › Digsikah for Windows › Run workflow) or when a tag like
 # v0.1.0b1 is pushed. A tag also creates the GitHub release with both files; test
-# versions (a, b, rc) are published as pre-releases (D-280).
+# versions (a, b, rc) are published as pre-releases.
 
 name: Digsikah for Windows
 on:
@@ -18,7 +18,7 @@ permissions: {}
 jobs:
   windows:
     runs-on: windows-2025
-    # D-542: building GTK with AccessKit takes about 25 min when it isn't in the cache
+    # Building GTK with AccessKit takes about 25 min when it isn't in the cache
     timeout-minutes: 75
     env:
       ARCH: x86_64
@@ -54,7 +54,7 @@ jobs:
       - name: Install additional dependencies
         run: python3 build-aux/windows/dependencies.py
 
-      # D-542: GTK with AccessKit, so that Narrator and NVDA can read the program. The built package is kept
+      # GTK with AccessKit, so that Narrator and NVDA can read the program. The built package is kept
       # in the cache and only built again when MSYS2 publishes a new GTK (or once a week, when the cache expires)
       - name: Cache GTK with AccessKit
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
@@ -74,11 +74,11 @@ jobs:
       - name: Freeze application
         run: python3 build-aux/windows/setup.py build_exe
 
-      # D-575: the libraries inside this build, with their versions, licenses and source code (LGPL)
+      # The libraries inside this build, with their versions, licenses and source code (LGPL)
       - name: Write the third-party notices
         run: python3 build-aux/windows/third_party_notices.py
 
-      # Digsikah (D-366, D-399): FLAC Detective, an optional add-on installed from Settings.
+      # FLAC Detective, an optional add-on installed from Settings.
       # After freezing, so that none of it goes into the program
       - name: Make the FLAC Detective add-on
         run: python3 build-aux/windows/addon.py
@@ -107,7 +107,7 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Get-ChildItem -Recurse build-aux\windows\build\package -Filter "*accesskit*.dll")) {
-            Write-Error "The library of AccessKit isn't in the package: screen readers won't work (D-542)"
+            Write-Error "The library of AccessKit isn't in the package: screen readers won't work"
             exit 1
           }
 

@@ -64,7 +64,7 @@ jobs:
       - name: Integration and unit tests
         run: python3 -m unittest -v
 
-  # Digsikah (D-832): the tests that open windows (layout, type ramp, back button, accessibility…) need a
+  # The tests that open windows (layout, type ramp, back button, accessibility…) need a
   # screen, and the Windows job above skips them. Here they run with a virtual one (Xvfb), with the same
   # GTK 4.24 + libadwaita the threads use for their captures; and the code is checked for style and errors.
   # -noreset: without it Xvfb resets when the last window closes, and the next test may find no screen

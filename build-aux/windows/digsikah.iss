@@ -1,7 +1,7 @@
 ﻿; SPDX-FileCopyrightText: 2026 Digsikah Contributors
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ;
-; Digsikah's installer for Windows (D-170, D-268, D-271), made with Inno Setup 6.6
+; Digsikah's installer for Windows, made with Inno Setup 6.6
 ; or later (CreateCustomForm takes its size since 6.6).
 ;
 ; Build it after freezing the program (setup.py build_exe):
@@ -238,7 +238,7 @@ var
   Folder: String;
 begin
   { Only what Digsikah itself keeps. Music folders are never in this list: by default
-    downloads go to Downloads\Digsikah, outside the data folder (D-271). If someone chose
+    downloads go to Downloads\Digsikah, outside the data folder. If someone chose
     a download folder inside the data folder, it stays: only known items are deleted. }
   Folder := DataFolder();
   DelTree(Folder + '\config', True, True, True);

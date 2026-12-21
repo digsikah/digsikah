@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# D-542: the GTK of MSYS2 is built without AccessKit, and without it Narrator, NVDA and the other
+# The GTK of MSYS2 is built without AccessKit, and without it Narrator, NVDA and the other
 # screen readers of Windows see nothing of Digsikah (GTK only talks to UI Automation through
 # AccessKit, since GTK 4.18). This builds the same GTK package of MSYS2 with -Daccesskit=enabled
 # and installs it. When GTK is built with it, it is the backend that Windows uses on its own.
