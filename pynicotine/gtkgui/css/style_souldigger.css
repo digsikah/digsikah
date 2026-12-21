@@ -1501,7 +1501,6 @@ textview.sd-report-text, textview.sd-report-text > text { background-color: tran
 notebook.sd-search-tabs > header > tabs > tab image { color: var(--sd-accent); -gtk-icon-size: 12px; }
 notebook.sd-search-tabs > header > tabs > tab button image { color: var(--sd-t2); }
 /* Cerca (W-Cerca, D-300): globus de l'abast, botó de desig amb vora i estrella */
-label.sd-shortcut-hint { color: var(--sd-t3); font-size: var(--sd-fs-small); }
 image.sd-scope-icon { color: var(--sd-t2); }
 button.sd-wish-button { min-height: 30px; padding: 0 12px;  /* D-830: 30 + its 1 px border = 32, as every button */ background-color: var(--sd-card); border: 1px solid var(--sd-l3); box-shadow: none; }
 button.sd-wish-button:hover { background-color: var(--sd-hover); }

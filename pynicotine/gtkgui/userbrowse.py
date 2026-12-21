@@ -1309,13 +1309,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         # D-625: the field sits in the 48 px header of the box (8 + 32 + 8); 12 px at the sides, as every list box
         search_box = Gtk.Overlay(child=self.search_entry, margin_start=12, margin_end=12, margin_top=8)
-        search_hint = Gtk.Label(label=_("Ctrl+F"), halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=12,
-                                can_target=False)
-        add_css_class(search_hint, "sd-shortcut-hint")
-        search_box.add_overlay(search_hint)
-        # Coherència 17-12 (7): no «Ctrl+F» written inside any field (only this one, Transfers' and Browse's had it):
-        # the shortcut is in the tooltip, as every shortcut of the program (U-2) and as File Explorer's field
-        search_hint.set_visible(False)
+        # The shortcut is in the tooltip, as every shortcut of the program and as in File Explorer
         self.search_entry.set_tooltip_text(sdlayout.with_shortcut(self.search_entry.get_placeholder_text() or "",
                                                                   "Ctrl+F"))
 

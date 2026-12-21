@@ -599,13 +599,7 @@ class MyShares:
         self.folder_search_entry.set_search_delay(250)  # the filter reads the disk, so not at every key
         # The field sits in the 48 px header of the box (8 + 32 + 8), as the path bar beside it
         folder_search = Gtk.Overlay(child=self.folder_search_entry, margin_start=12, margin_end=12, margin_top=8)
-        search_hint = Gtk.Label(label=_("Ctrl+F"), halign=Gtk.Align.END, valign=Gtk.Align.CENTER, margin_end=12,
-                                can_target=False)
-        search_hint.add_css_class("sd-shortcut-hint")
-        folder_search.add_overlay(search_hint)
-        # No "Ctrl+F" written inside the field: the shortcut is in the tooltip, as every shortcut of the program and as
-        # in File Explorer
-        search_hint.set_visible(False)
+        # The shortcut is in the tooltip, as every shortcut of the program and as in File Explorer
         self.folder_search_entry.set_tooltip_text(sdlayout.with_shortcut(_("Search your shared folders"), "Ctrl+F"))
         Accelerator("<Primary>f", self.container, self.on_folder_search_accelerator)
 
