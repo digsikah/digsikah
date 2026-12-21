@@ -1,34 +1,33 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The air around each section (D-373, D-375), in one place.
+"""The spacing shared by every section, in one place.
 
-Every section's boxes keep EDGE px from the four sides of their area: the left and right of the window,
-the line under the bar of tabs and the status bar. Between boxes and rows, GAP px.
-The main notebook takes EDGE - PAGE_MARGIN at the four sides: the pages keep their own 12 px at the
-sides and at the bottom, and the window already leaves 12 px under the bar of tabs.
-The integration test test_sd_layout measures it in every section."""
+Every section's boxes keep EDGE px from the four sides of their area: the left and right of the window, the line
+under the tab bar and the status bar. Between boxes and rows, GAP px. The main notebook takes EDGE - PAGE_MARGIN at
+the four sides: the pages keep their own 12 px at the sides and at the bottom, and the window already leaves 12 px
+under the tab bar. test_sd_layout measures it in every section."""
 
 EDGE = 20
 GAP = 12
 PAGE_MARGIN = 12
 NOTEBOOK_MARGIN = EDGE - PAGE_MARGIN
-# D-462: the main field of a bar grows up to this and stops (Windows' AutoSuggestBox), the buttons right after it.
-# D-501 (Víctor, 13-12: 480 was still too long): one standard width for the search fields of every section, 320
+# The main field of a bar grows up to this and stops, with its buttons right after it, as Windows' AutoSuggestBox. Every
+# search field uses the same width.
 FIELD_MAX_WIDTH = 320
 _compact_callbacks = []
 _compact_state = {"is_compact": False}
 
 
 def connect_compact(callback):
-    """D-401: callback(is_compact) runs when the window goes below or above 1008 px (sdchrome), so that a
-    section can hide what doesn't fit, as Windows 11 apps do (labels of a CommandBar, less useful columns)."""
+    """callback(is_compact) runs when the window goes below or above 1008 px (see sdchrome), so a section can hide what
+    doesn't fit, as Windows 11 apps hide the labels of a CommandBar or the less useful columns."""
 
     _compact_callbacks.append(callback)
 
 
 def is_compact():
-    """Whether the window is below 1008 px now (for things made after the change)."""
+    """Whether the window is below 1008 px right now, for widgets created after the last change."""
     return _compact_state["is_compact"]
 
 
@@ -41,8 +40,8 @@ def emit_compact(compact):
 
 
 def shrinkable(widget):
-    """D-401: a row that doesn't set the window's minimum width (Snap, half a screen). It keeps its natural
-    width when there's room; in a narrow window, what doesn't fit is cut at the end instead."""
+    """A row that doesn't set the window's minimum width (Snap, half a screen). It keeps its natural width when there's
+    room; in a narrow window, what doesn't fit is cut at the end instead."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 
@@ -52,19 +51,18 @@ def shrinkable(widget):
 
 
 def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when_short=False):
-    """D-572: a secondary column beside the main content (a person's card in a private chat, the people in a
-    room) doesn't set the window's minimum width, as Windows' details panes: when the main content would be left
-    with less than main_min px (effective px), the column hides by itself, and comes back when there's room.
+    """A secondary column beside the main content (a person's card in a private chat, the people in a room) that doesn't
+    set the window's minimum width, as Windows' details panes: when the main content would be left with less than
+    main_min effective px, the column hides by itself, and comes back when there's room.
 
-    Returns the holder to put where the column goes. on_change(is_hidden) runs when it hides or comes back.
-    What is chosen (shown or not) stays the column's own visibility; the holder only says if it fits.
+    Returns the holder to put where the column goes. on_change(is_hidden) runs when it hides or comes back. Whether
+    the column is wanted stays its own visibility; the holder only says whether it fits.
 
-    fixed_width: the column is as wide as it asks (its size request), never as wide as its longest text: a long
-    name in it is cut with «…» instead of making it wider (D-746).
+    fixed_width: the column is as wide as its size request, never as wide as its longest text, so a long name in it
+    is cut with an ellipsis instead of widening it.
 
-    scroll_when_short: on a short screen the column scrolls up and down instead of making the window taller than
-    the screen (D-760: the people in a room, with the room's card on top, asked for 867 px at 125 % on a
-    1366×768 screen, that leaves 708)."""
+    scroll_when_short: on a short screen the column scrolls instead of making the window taller than the screen (the
+    people in a room, with the room's card on top, need 867 px at 125 % scaling, and a 1366×768 screen leaves 708)."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
@@ -97,8 +95,8 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
         min_width_func = getattr(column, "sd_min_width_func", None)
 
         if min_width_func is not None:
-            # D-748: a column whose content sits in a frame that asks for nothing (so it doesn't change width
-            # between tabs) says itself what it needs, so it hides instead of being cut on the right
+            # A column whose content sits in a frame that asks for nothing (so it keeps its width between tabs) has to
+            # say what it needs, so that it hides instead of being cut on the right
             column_min = max(column_min, min_width_func())
 
         column_min += column.get_margin_start() + column.get_margin_end()
@@ -141,9 +139,9 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
 
 
 def wrap_when_squeezed(widget, callback, slack=32):
-    """D-572: callback(True) when the window is made as narrow as widget allows (it's at its minimum width), so
-    it can put things one under the other and let the window go narrower; callback(False) when there's again
-    slack px more than the width it had then. As a Windows 11 SettingsCard that wraps only when it must."""
+    """callback(True) when the window is made as narrow as widget allows, so it can stack its children and let the
+    window shrink further; callback(False) when there are again slack px more than the width it had then. As a
+    Windows 11 SettingsCard, which wraps only when it must."""
 
     from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
@@ -175,8 +173,8 @@ def wrap_when_squeezed(widget, callback, slack=32):
 
 
 def cap_field(widget):
-    """D-462: the main field of a bar grows with the window up to FIELD_MAX_WIDTH, and the buttons stay right
-    after it, as Windows' AutoSuggestBox. It used to stretch from edge to edge on a big screen."""
+    """The main field of a bar grows with the window up to FIELD_MAX_WIDTH, and the buttons stay right after it, as
+    Windows' AutoSuggestBox."""
 
     from pynicotine.gtkgui.widgets.sdclamp import cap_field_width  # pylint: disable=import-outside-toplevel
     return cap_field_width(widget, FIELD_MAX_WIDTH)
@@ -190,9 +188,9 @@ def with_shortcut(text, shortcut):
 
 
 def add_type_ahead(widget, get_count, get_text, select):
-    """U-6 (D-419): in a list with the focus, typing a few letters jumps to the first row that starts with
-    them, as in File Explorer («ste» → «Stereolab»). It doesn't filter anything (that's Ctrl+F). Letters
-    typed less than a second apart add up; after a pause, it starts again."""
+    """In a focused list, typing a few letters jumps to the first row that starts with them, as in File Explorer ("ste"
+    goes to "Stereolab"). Nothing is filtered (that's Ctrl+F). Letters typed less than a second apart add up; after a
+    pause, it starts again."""
 
     import time  # pylint: disable=import-outside-toplevel
 
@@ -257,11 +255,10 @@ def add_column_view_type_ahead(tree_view, column_id):
 
 
 def nav_list(items, on_activated):
-    """D-751: the navigation rows at the top of a side list, the same piece in Social (Following · Discover ·
-    Rooms) and in Shared folders (Requests · Users · Groups): rows of 36 px with an icon, the text and a badge
-    with the number of what waits for you, only when it's more than 0 (D-787), as the items of Windows'
-    NavigationView. Both get it from here, so they can't drift apart. Returns the list and its rows by id; each row has
-    sd_id, sd_texts and sd_count."""
+    """The navigation rows at the top of a side list, shared by Social (Following, Discover, Rooms) and Shared folders
+    (Requests, Users, Groups): 36 px rows with an icon, the text and a badge with the number of things waiting for
+    you, shown only above 0, as the items of Windows' NavigationView. Returns the list and its rows by id; each row
+    has sd_id, sd_texts and sd_count."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 
@@ -278,7 +275,7 @@ def nav_list(items, on_activated):
         box.append(Gtk.Image(icon_name=icon_name, visible=True))
         row.sd_texts = Gtk.Label(label=text, xalign=0, hexpand=True, ellipsize=3, visible=True)
         box.append(row.sd_texts)
-        # D-787: a number only where someone waits for you (requests), as the unread badge of a conversation
+        # A number only where someone is waiting for you, as the unread badge of a conversation
         row.sd_count = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
         row.sd_count.add_css_class("sd-badge")
         box.append(row.sd_count)
@@ -290,9 +287,8 @@ def nav_list(items, on_activated):
 
 
 def with_icon(button, icon_name):
-    """D-521: a command button with its Fluent icon before the text, as «Download» or «Add», 8 px apart (the
-    spacing of WinUI). The text stays the button's own (mnemonic included); dialog buttons (OK, Cancel, Next)
-    and links don't take one, as in Windows."""
+    """A command button with its Fluent icon before the text, 8 px apart as in WinUI. The text stays the button's own
+    (mnemonic included). Dialog buttons (OK, Cancel, Next) and links don't get an icon, as in Windows."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 
@@ -305,8 +301,8 @@ def with_icon(button, icon_name):
 
 
 def full_text_when_cut(label):
-    """D-569: a text cut with «…» shows all of it under the pointer, as File Explorer does. A tooltip of
-    its own (a path, an explanation) still wins; a text that fits shows nothing."""
+    """A label cut with an ellipsis shows its whole text under the pointer, as File Explorer does. A tooltip of its own
+    (a path, an explanation) still wins; a text that fits shows nothing."""
 
     def on_query_tooltip(widget, _pos_x, _pos_y, _keyboard_mode, tooltip):
 
@@ -326,7 +322,7 @@ def full_text_when_cut(label):
     return label
 
 
-# D-546: one header line for blocks side by side #
+# One header line for blocks side by side #
 
 _HEADER_REFERENCES = []
 
@@ -382,10 +378,9 @@ def _shown_reference(line):
 
 
 def card_header(card, title=None, margin=16):
-    """Coherència 17-12 (D-625, D-751): the header of a box, one piece for all of them. A 48 px row at the top of the
-    card, «margin» px from its sides (16: D-830, what's inside the rows of a list starts there too), with the
-    title in sd-box-title and the subtle line under it on the line of the other boxes' headers (D-546). Returns
-    (header, title label); append buttons to the header after the title."""
+    """The header of a box, the same for all of them: a 48 px row at the top of the card, margin px from its sides
+    (where the content of list rows starts too), with the title in sd-box-title and the subtle line under it level
+    with the other boxes' headers. Returns (header, title label); append buttons to the header after the title."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 
@@ -401,10 +396,10 @@ def card_header(card, title=None, margin=16):
 
 
 def add_header_line(box, after_widget, min_space=0):
-    """D-546: on a screen with blocks side by side, the headers of all of them end on the same line. Puts a
-    subtle line in the vertical box, after after_widget, at the height where the shown reference header ends
-    (add_header_reference), with a space before it that grows or shrinks to get there. Without a reference
-    shown, the line stays min_space px under after_widget. Returns the line."""
+    """On a screen with blocks side by side, the headers of all of them end on the same line. Puts a subtle line in the
+    vertical box after after_widget, at the height where the shown reference header ends (add_header_reference), with
+    a space before it that grows or shrinks to get there. With no reference shown, the line stays min_space px under
+    after_widget. Returns the line."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled  # pylint: disable=import-outside-toplevel
@@ -466,9 +461,9 @@ def add_header_line(box, after_widget, min_space=0):
 
 
 def tooltip_above(widget):
-    """15-12 (Víctor): the tooltip of a button in a bar over a list shows ABOVE it, so it doesn't cover the
-    column titles. GTK always puts its own tooltip below, so this is a small popover without arrow that
-    takes the widget's tooltip text (and follows it when it changes), with the usual half second of wait."""
+    """The tooltip of a button in a bar over a list shows above it, so it doesn't cover the column titles. GTK always
+    puts its own tooltip below, so this is a small popover without an arrow that takes the widget's tooltip text (and
+    follows it when it changes), after the usual half second."""
 
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
@@ -529,10 +524,9 @@ _menu_tooltips = {"installed": False}
 
 
 def hide_tooltips_under_open_menus():
-    """D-840 (Víctor, Search, 19-12): «Search scope» stayed on top of its own open menu. On Windows a button's tooltip
-    goes away when its flyout opens. For every menu and flyout of the program at once (D-751), not button by
-    button: while a popover is on the screen, the widget it hangs from has no tooltip, and gets it back when the
-    popover closes. Popovers that are themselves a tooltip (tooltip_above) are left alone."""
+    """On Windows a button's tooltip goes away when its flyout opens; GTK leaves it on top of the open menu. This
+    handles every popover at once: while one is on screen, the widget it hangs from has no tooltip, and gets it back
+    when the popover closes. Popovers that are themselves a tooltip (tooltip_above) are left alone."""
 
     if _menu_tooltips["installed"]:
         return
@@ -582,11 +576,10 @@ def hide_tooltips_under_open_menus():
 
 
 class ContextualCommands:
-    """D-553 (3): a contextual command bar, as Windows 11's File Explorer. The commands that act on what you select
-    are always there and greyed out until something is selected (coherència 17-12: they used to appear and hide,
-    so the row jumped when you chose a line and Downloads and Uploads looked different). With nothing selected,
-    the bar says what there is («11 folders»), and with a selection, how much is chosen («2 selected»). Shared by
-    Transfers and Shared folders."""
+    """A contextual command bar, as in Windows 11's File Explorer. The commands that act on the selection are always
+    there and greyed out until something is selected, so the row doesn't jump. With nothing selected the bar says
+    what there is ("11 folders"), and with a selection, how much is chosen ("2 selected"). Shared by Transfers and
+    Shared folders."""
 
     def __init__(self, commands, label=None):
 
@@ -607,9 +600,9 @@ class ContextualCommands:
 
 
 def animated_icon(icon, kind, button=None):
-    """D-747: the icons of the top bar move by what they are, as WinUI's AnimatedIcon (folder, bell, gear).
-    The CSS does the movement; the box around the icon is what shrinks a little while the button is pressed,
-    so the two transforms don't fight. With the animations of Windows off, nothing moves (D-443)."""
+    """The icons of the top bar move according to what they are, as WinUI's AnimatedIcon (folder, bell, gear). The CSS
+    does the movement; the box around the icon is what shrinks a little while the button is pressed, so the two
+    transforms don't fight. With Windows' animations off, nothing moves."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 
@@ -630,7 +623,7 @@ def animated_icon(icon, kind, button=None):
 
 
 def animations_enabled():
-    """False when «Animation effects» are off in Windows (D-443 sets gtk-enable-animations from it)."""
+    """False when "Animation effects" are off in Windows (gtk-enable-animations follows that setting)."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 
@@ -642,9 +635,9 @@ _after_first_frame_pending = set()
 
 
 def after_first_frame(widget, callback, key=None):
-    """21-12 (Víctor: Social took a moment longer than the other sections to appear): work that only brings up
-    to date something already on screen waits until the section has been painted once. callback runs once, in
-    the first idle moment after the next frame; asked again with the same key before then, it isn't repeated."""
+    """Work that only refreshes something already on screen waits until the section has been painted once, so switching
+    sections stays fast. callback runs once, in the first idle moment after the next frame; asked again with the same
+    key before then, it isn't repeated."""
 
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
 

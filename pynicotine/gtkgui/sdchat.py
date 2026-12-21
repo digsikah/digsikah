@@ -1,13 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: Chat in three columns, as in the mockup W-Xat (D-295).
+"""Social: the list on the left (Following, Discover, Rooms, open profiles and your conversations) and the room or
+conversation beside it.
 
-Left: one list with the rooms and the private conversations, a field to find or open
-either, every room of the server below yours (D-356) and «New Private Room». Middle and right: the room or conversation
-itself (the room's people on the right), from Nicotine+'s own pages with their tabs hidden.
-The same list is moved between the «Private Messages» and «Rooms» pages, so both look like
-one screen."""
+The room and conversation pages are Nicotine+'s own, with their tabs hidden. The same list widget is moved between
+the Private Messages and Chat Rooms pages, so both look like one screen."""
 
 import random
 import time
@@ -40,7 +38,7 @@ from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 
 
-# D-775: the list's box has a real 1 px edge on each side (as .sd-card): 360 counts them, as the other panels
+# The list's box has a real 1 px border on each side (as .sd-card); the 360 px include them, as in the other panels
 CARD_BORDERS = 2
 
 
@@ -62,8 +60,8 @@ def _conversation_time(moment):
 
 
 def _menu_item(label):
-    """Coherència 17-12 (15): an item of the menu of a conversation with its icon (D-679), as Folders, Profile,
-    Follow and Ban above it: a menu doesn't mix rows with an icon and rows without."""
+    """A menu item with its icon, as Folders, Profile, Follow and Ban above it: a menu doesn't mix rows with and without
+    icons."""
 
     from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon  # pylint: disable=import-outside-toplevel
 
@@ -78,12 +76,12 @@ def _menu_item(label):
 
 class ChatSidebar:
 
-    # D-748: Social, one list on the left for the three pages of the section
+    # Social: one list on the left for the three pages of the section
     PAGE_IDS = ("private", "chatrooms", "userbrowse")
-    INBOX_WIDTH = 360  # D-751: a side list is 360 everywhere (Discover, Following, Locks), it was 380 (D-520)
+    INBOX_WIDTH = 360  # a side list is 360 px everywhere (Discover, Following, Locks)
     EXPLORE_WIDTH = 280
-    # D-761: the narrowest window (effective px) where every page of Social fits beside a 360 px list (the widest,
-    # Following and someone's page, need about 1175)
+    # The narrowest window (effective px) where every page of Social fits beside a 360 px list (the widest, Following
+    # and someone's page, need about 1175)
     ROOMY_WINDOW_WIDTH = 1200
 
     def __init__(self, window):
@@ -92,27 +90,27 @@ class ChatSidebar:
         self._rows = {}             # (kind, name): (row, count label)
         self._refresh_timer_id = None
         self.person_menu = None
-        self.suggestions = None        # D-777: the page of rooms (list + chosen room) while you look at Rooms
-        self.rooms_card = None         # D-777: the list of rooms (sdlistdetail.ListCard)
-        self.room_detail = None        # D-777: the chosen room
+        self.suggestions = None  # the page of rooms (list and chosen room), while you look at Rooms
+        self.rooms_card = None  # the list of rooms (sdlistdetail.ListCard)
+        self.room_detail = None  # the chosen room
         self._refill_id = None
         self._suggestions_wanted = False
         self.server_rooms = []         # [(num_users, name, is_private)], busiest first
         self._room_list_requested = 0
-        self._room_list_since = None   # D-596: since when the list is on its way (None: not waiting)
+        self._room_list_since = None  # since when the list has been on its way (None: not waiting)
         self._room_list_timer_id = None
         self._filter_text = ""
         self._summaries = {"private": "", "chatrooms": ""}
         self._requests_expanded = False
         self._request_names = set()
-        self._found_text = None        # D-656: what the search found inside the conversations, for this text
+        self._found_text = None  # what the search found inside the conversations, for this text
         self._found = []
         self._text_search_timer_id = None
         self._auto_archive_checked = 0
-        self.is_compact = False     # D-697: the list as a strip of pictures, so the user's card fits beside
+        self.is_compact = False  # the list as a strip of pictures, so the user's card fits beside it
         self.active_page_id = "private"
-        self.rooms_directory_shown = False  # D-748: «Rooms» on the left: the directory of rooms in the middle
-        self._open_rows = {}             # D-748: «Open», the people whose profile or folders you opened
+        self.rooms_directory_shown = False  # Rooms on the left: the directory of rooms in the middle
+        self._open_rows = {}  # the people whose profile or folders you opened
         self.nav_rows = {}
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
@@ -136,8 +134,8 @@ class ChatSidebar:
         self.switcher = self._create_switcher()
         self.room_tabs = RoomTabs(self)
 
-        # D-520: «Messages · 2 unread · 6 conversations» or «Explore rooms · 959 rooms open now» on top,
-        # as the title of the list in the Mail and Teams apps
+        # "Messages · 2 unread · 6 conversations" or "Explore rooms · 959 rooms open now" on top, as the title of the
+        # list in the Mail and Teams apps
         title_row = Gtk.Box(spacing=8, visible=True)
         add_css_class(title_row, "sd-chat-title-row")
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
@@ -151,20 +149,19 @@ class ChatSidebar:
         title_row.append(titles)
         self.titles_box = titles
 
-        # D-656 (replaces the button of D-496): the conversations you archived are in the row «Archived» at the
-        # end of the list, not behind a clock
+        # The conversations you archived are in the "Archived" row at the end of the list
 
-        # D-416 (U-12): ✎ «New message», next to the title on the Messages side
+        # "New message", next to the title on the Messages side
         self.new_message_button = Gtk.Button(icon_name="sd-edit-symbolic", valign=Gtk.Align.CENTER,
                                              tooltip_text=_("New message"), visible=True)
         add_css_class(self.new_message_button, "sd-chat-new-message")
-        # D-562: the same style as the button beside it, without a border, as a command bar
+        # The same style as the button beside it, without a border, as in a command bar
         add_css_class(self.new_message_button, "flat")
         add_css_class(self.new_message_button, "sd-icon-button")
         self.new_message_button.connect("clicked", self.on_new_message)
         title_row.append(self.new_message_button)
 
-        # D-697: on the Rooms side as a strip, the list of rooms comes back from here
+        # On the Rooms side as a strip, the list of rooms comes back from here
         self.explore_button = Gtk.Button(icon_name="sd-search-symbolic", valign=Gtk.Align.CENTER, hexpand=True,
                                          halign=Gtk.Align.CENTER, tooltip_text=_("Explore rooms"), visible=False)
         add_css_class(self.explore_button, "flat")
@@ -174,11 +171,11 @@ class ChatSidebar:
         title_row.append(self.explore_button)
         self.widget.append(title_row)
 
-        # D-546: the list's header ends on the same line as the conversation's header beside it
+        # The list's header ends on the same line as the conversation's header beside it
         self.header_line = add_header_line(self.widget, title_row)
 
-        # D-748: no title on the list of Social: it starts with Following · Discover · Rooms · Message requests.
-        # ✎ «New message» goes to the first row of the page, beside the field
+        # No title on Social's list: it starts with Following, Discover, Rooms and Message requests. "New message" goes
+        # in the first row of the page, beside the field
         title_row.set_visible(False)
         self.header_line.set_visible(False)
         title_row.remove(self.new_message_button)
@@ -196,8 +193,8 @@ class ChatSidebar:
         search_row = Gtk.Box(spacing=8, visible=False)
         self.search_row = search_row
 
-        # D-748: one field for the whole section, in the first row of the page, as wide as the list under it
-        # (D-518: always open). Beside it, «New message»; on someone's profile, their Profile · Folders and bar
+        # One field for the whole section, in the first row of the page, as wide as the list under it and always open.
+        # Beside it, "New message"; on someone's profile, their Profile and Folders selector and bar
         self.first_row = Gtk.Box(spacing=GAP, visible=True, hexpand=True)
         add_css_class(self.first_row, "sd-social-first-row")
         self.search_entry.set_hexpand(False)
@@ -215,18 +212,18 @@ class ChatSidebar:
         row_strut = Gtk.Box(can_target=False, visible=True)
         add_css_class(row_strut, "sd-social-row-strut")
         self.search_field_strut.prepend(row_strut)
-        # As tall as the selector of the first row of every section (the box below starts at the same height,
-        # D-622), and it never sets the window's minimum width (D-401)
+        # As tall as the first row of every section (so the box below starts at the same height), and it never sets the
+        # window's minimum width
         self.first_row_holder = shrinkable(self.first_row)
 
-        # D-520: All · Unread · Following, on the Messages side
+        # All, Unread and Following, on the Messages side
         self.list_filter = "all"
         self.filter_row = Gtk.Box(spacing=6, visible=True)
         add_css_class(self.filter_row, "sd-chat-filters")
         self.filter_buttons = {}
         group = None
 
-        # D-673 (replaces the row «Archived» at the end of the list, D-656): Archived is one more of them
+        # Archived is one more chip
         for filter_id, label in (("all", _("All conversations")), ("unread", _("Unread")),
                                  ("following", _("Following")), ("archived", _("Archived"))):
             content = Gtk.Box(spacing=6, visible=True)
@@ -252,26 +249,26 @@ class ChatSidebar:
             self.filter_row.append(button)
             self.filter_buttons[filter_id] = (button, count_label)
 
-        # D-673: four chips can be wider than the list in a narrow window: they scroll sideways there instead of
-        # making the window wider (test_sd_layout)
+        # Four chips can be wider than the list in a narrow window: there they scroll sideways instead of making the
+        # window wider (test_sd_layout)
         self.filter_scroll = Gtk.ScrolledWindow(child=self.filter_row, propagate_natural_width=True,
                                                 propagate_natural_height=True,
                                                 vscrollbar_policy=Gtk.PolicyType.NEVER, visible=True)
-        # D-748: the chips go; «Unread» is beside «Conversations» and «Archived» is a row under them
+        # The chips are hidden; "Unread" is beside "Conversations" and "Archived" is a row under them
         self.filter_scroll.set_visible(False)
 
-        # D-697: only the side on screen sets the width (the strip of pictures is narrower than the rooms)
+        # Only the side on screen sets the width (the strip of pictures is narrower than the rooms)
         self.side_stack = Gtk.Stack(vexpand=True, visible=True, hhomogeneous=False)
         self.widget.append(self.side_stack)
 
-        # D-520, D-751: the inbox is 360 px wide and the list of rooms 280 when there's room, but neither sets the
-        # window's minimum width (D-401: in a narrow window they get narrower)
+        # The inbox is 360 px wide and the list of rooms 280 when there's room, but neither sets the window's minimum
+        # width: in a narrow window they get narrower
         self.width_strut = Gtk.Box(visible=True)
         self.widget.append(shrinkable(self.width_strut))
         self._is_roomy = True
         self.widget.add_tick_callback(self._on_width_tick)
 
-        # Rooms you're in (D-315)
+        # Rooms you're in
         lists = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         header = Gtk.Box(visible=False)
         add_css_class(header, "sd-chat-section")
@@ -279,16 +276,16 @@ class ChatSidebar:
         lists.append(header)
         self.joined_header = header
 
-        # D-520: the rooms you're in are the tabs on top of the conversation; this list only keeps their
-        # rows (their state is read from it), hidden
+        # The rooms you're in are the tabs on top of the conversation; this list only keeps their rows (their state is
+        # read from it), hidden
         self.rooms_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, visible=False)
         add_css_class(self.rooms_list, "sd-chat-list")
         self.rooms_list.connect("row-activated", self.on_row_activated)
         lists.append(self.rooms_list)
 
-        # D-356: every room of the server below the ones you're in, filtered by the field above.
-        # One click enters the room, and it shows big on the right
-        header = Gtk.Box(visible=False)    # D-520: the title of the column says it («Explore rooms»)
+        # Every room on the server below the ones you're in, filtered by the field above. One click enters the room, and
+        # it shows big on the right
+        header = Gtk.Box(visible=False)  # the title of the column says it ("Explore rooms")
         add_css_class(header, "sd-chat-section")
         add_css_class(header, "sd-chat-all-rooms")
         header.append(Gtk.Label(label=_("All Rooms"), xalign=0, hexpand=True, visible=True))
@@ -308,7 +305,7 @@ class ChatSidebar:
 
         lists.append(self.directory_list)
 
-        # The line under the list: why it's empty, and while it's on its way, the progress ring beside it (D-596)
+        # The line under the list: why it's empty, and while it's on its way, a progress ring beside it
         self.directory_hint_box = Gtk.Box(spacing=8, visible=False, margin_start=16, margin_end=12, margin_top=4)
         self.directory_spinner = Gtk.Spinner(valign=Gtk.Align.CENTER, visible=False)
         add_css_class(self.directory_spinner, "sd-inline-spinner")
@@ -320,14 +317,14 @@ class ChatSidebar:
         lists.append(self.directory_hint_box)
         self.directory_retry = Gtk.Button(label=_("Try again"), halign=Gtk.Align.START, visible=False,
                                           margin_start=8, margin_top=2)
-        with_icon(self.directory_retry, "sd-retry-symbolic")  # D-521
+        with_icon(self.directory_retry, "sd-retry-symbolic")
         add_css_class(self.directory_retry, "flat")
         add_css_class(self.directory_retry, "sd-link")
         self.directory_retry.connect("clicked", lambda *_args: self.request_room_list(force=True))
         lists.append(self.directory_retry)
 
-        # D-748: the list of every room goes to the middle, under «Rooms» (the directory of D-538); the rooms
-        # you're in stay on the left, under «Rooms you're in»
+        # The list of every room goes to the middle, under Rooms; the rooms you're in stay on the left, under "Rooms
+        # you're in"
         lists.remove(self.joined_header)
         lists.remove(self.rooms_list)
         self.directory_box = lists
@@ -336,7 +333,7 @@ class ChatSidebar:
         new_room = Gtk.Button(visible=True)
         new_room_content = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, visible=True)
         new_room_content.append(Gtk.Image(icon_name="sd-add-symbolic", visible=True))
-        self.new_room_label = Gtk.Label(label=_("New room"), visible=True)  # D-661
+        self.new_room_label = Gtk.Label(label=_("New room"), visible=True)
         new_room_content.append(self.new_room_label)
         self.new_room_button = new_room
         new_room.set_child(new_room_content)
@@ -344,7 +341,7 @@ class ChatSidebar:
         new_room.connect("clicked", self.on_new_room)
         self.new_room_button.set_valign(Gtk.Align.CENTER)
 
-        # Private messages: the inbox (D-520), «Unread» first and then «Earlier», the newest on top
+        # Private messages: the inbox, "Unread" first and then "Earlier", newest on top
         lists = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         self.private_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, visible=True)
         add_css_class(self.private_list, "sd-chat-list")
@@ -358,7 +355,7 @@ class ChatSidebar:
         add_css_class(self.private_hint, "sd-t2")
         lists.append(self.private_hint)
 
-        # D-656/D-748: «Archived», a row at the end of your conversations
+        # "Archived", a row at the end of your conversations
         self.archived_button = Gtk.Button(visible=True)
         archived_content = Gtk.Box(spacing=12, visible=True)
         archived_content.append(Gtk.Image(icon_name="sd-fl-archive-symbolic", visible=True))
@@ -393,8 +390,8 @@ class ChatSidebar:
             row_box.append(content)
             content.set_visible(True)
 
-            # D-407: the first row of the page, above both cards, with the same air as the first row of
-            # Transfers (the toolbar of the conversation stays hidden)
+            # The first row of the page, above both cards, with the same spacing as the first row of Transfers (the
+            # conversation's own toolbar stays hidden)
             switcher_row = Gtk.Box(margin_start=PAGE_MARGIN, margin_end=PAGE_MARGIN, margin_bottom=GAP,
                                    visible=True, spacing=GAP)
             add_css_class(switcher_row, "sd-chat-first-row")
@@ -408,12 +405,12 @@ class ChatSidebar:
             for signal_name in ("page-added", "page-removed", "switch-page"):
                 tab.widget.connect(signal_name, self.on_pages_changed)
 
-        # D-579: in a narrow window the list and the conversation take turns
+        # In a narrow window the list and the conversation take turns
         from pynicotine.gtkgui.sdchatnarrow import ChatNarrow  # pylint: disable=import-outside-toplevel
         self.narrow = ChatNarrow(self)
 
-        # D-697: on a small screen (1280×720 or 1366×768 at 125 %) the list becomes a strip of pictures, so the
-        # user's card stays beside the conversation
+        # On a small screen (1280×720, or 1366×768 at 125 %) the list becomes a strip of pictures, so the user's card
+        # stays beside the conversation
         from pynicotine.gtkgui.sdchatcompact import ChatCompact  # pylint: disable=import-outside-toplevel
         self.compact = ChatCompact(self)
 
@@ -422,15 +419,15 @@ class ChatSidebar:
         events.connect("server-login", self.on_server_login)
         events.connect("server-disconnect", self.on_server_disconnect)
 
-        # D-792: the red ⊘ of a banned person comes and goes at once
+        # The red ⊘ of a banned user comes and goes at once
         for event_name in ("ban-user", "unban-user", "ignore-user", "unignore-user"):
             events.connect(event_name, self.on_ban_changed)
         self.widget.connect("unmap", self.on_unmap)
 
     def _create_switcher(self):
 
-        # D-317/D-407: «Messages | Rooms» in the first row of the page, above both cards, exactly where
-        # Transfers has «Downloads | Uploads» (it used to go inside the column)
+        # "Messages | Rooms" in the first row of the page, above both cards, exactly where Transfers has "Downloads |
+        # Uploads"
         switcher = Gtk.Box(visible=True, halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
         add_css_class(switcher, "sd-subtabs")
         add_css_class(switcher, "sd-chat-switcher")
@@ -475,8 +472,8 @@ class ChatSidebar:
 
             page.prepend(self.widget)
 
-        # The whole toolbar goes: an empty one still took 12 px and pushed the right card below the
-        # left one (Víctor, 12-12). The field of the section goes in the first row of the page instead (D-748)
+        # The whole toolbar goes: an empty one still took 12 px and pushed the right card below the left one. The
+        # section's field goes in the first row of the page instead
         self.window.tabs[page_id].toolbar.set_visible(False)
         switcher_row = self._switcher_rows[page_id]
 
@@ -509,13 +506,13 @@ class ChatSidebar:
 
         self._show_summary()
 
-        # Social opens where you were last (D-317, D-748)
+        # Social opens where you were last
         config.sections["souldigger"]["chat_side"] = page_id
         self.refresh()
         self.narrow.apply()
 
     def _show_page_bar(self, page_id):
-        """D-748: in Users' page (someone's Profile · Folders), their selector and bar after «New message»."""
+        """On a user's page (their Profile and Folders), their selector and bar after "New message"."""
 
         bar = self.page_bar
 
@@ -526,8 +523,8 @@ class ChatSidebar:
         more_button = getattr(users_view, "more_button", None)
 
         if more_button is not None and more_button.get_parent() is not self.first_row:
-            # Coherència 17-12 (11): ··· (banned users, a saved list, recent names) is about people in general, so it
-            # stays in the first row of Social beside «New message» in every view, not only in Following
+            # ··· (banned users, a saved list, recent names) is about people in general, so it stays in Social's first
+            # row beside "New message" in every view
             if more_button.get_parent() is not None:
                 more_button.get_parent().remove(more_button)
 
@@ -539,7 +536,7 @@ class ChatSidebar:
         userbrowses = self.window.userbrowse
 
         if users_view is not None:
-            # Following · Discover are rows of the list on the left now
+            # Following and Discover are rows of the list on the left
             users_view.view_tabs.set_visible(False)
 
         for holder in (userbrowses.sd_selector_holder, userbrowses.sd_after_field_holder,
@@ -556,16 +553,16 @@ class ChatSidebar:
             userbrowses.sd_tab_bar_holder.set_hexpand(True)
             userbrowses.sd_tab_bar_holder.set_halign(Gtk.Align.END)
 
-    # The list of Social (D-748) #
+    # Social's list #
 
     def _build_social_list(self, conversations):
         """Following · Discover · Rooms · Message requests on top (where to find people and rooms), then what you
         have going: the people you opened, your conversations and the rooms you're in. As Discord and Teams, and as
         Windows' NavigationView with its group headers."""
 
-        # D-831: the navigation stays on top and only what you have going scrolls under it, as Windows'
-        # NavigationView, Outlook and Teams (the navigation used to scroll away with the conversations). The same
-        # split as Shared folders, where Requests · Users · Groups stay and only the tree scrolls (D-751)
+        # The navigation stays on top and only your conversations scroll under it, as in Windows' NavigationView,
+        # Outlook and Teams. The same split as Shared folders, where Requests, Users and Groups stay and only the tree
+        # scrolls
         fixed = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=True)
         add_css_class(fixed, "sd-social-list")
         add_css_class(fixed, "sd-social-fixed")
@@ -573,9 +570,9 @@ class ChatSidebar:
         add_css_class(column, "sd-social-list")
         add_css_class(column, "sd-social-scrolling")
 
-        # D-782: while you type in the field, the first row says what Return does with a name you have no
-        # conversation with: «Open the profile of “name”» (D-750), as the first row of Discord's or Slack's
-        # switcher. The same piece as the rows under it (D-751), with the icon of «Profile» (D-756)
+        # While you type in the field, the first row says what Return does with a name you have no conversation with
+        # ("Open the profile of “name”"), as the first row of Discord's or Slack's switcher. The same piece as the rows
+        # under it, with the Profile icon
         self.profile_list, profile_rows = nav_list((
             ("profile", "sd-person-symbolic", ""),
         ), self.on_profile_row_activated)
@@ -586,10 +583,10 @@ class ChatSidebar:
         self.profile_separator.set_visible(False)
         fixed.append(self.profile_separator)
 
-        # D-751: the same piece as Requests · Users · Groups in Shared folders (sdlayout.nav_list)
+        # The same piece as Requests, Users and Groups in Shared folders (sdlayout.nav_list)
         self.nav_list, rows = nav_list((
             ("following", "sd-users-symbolic", _("Following")),
-            ("discover", "sd-fl-people-search-symbolic", _("Discover")),  # D-756
+            ("discover", "sd-fl-people-search-symbolic", _("Discover")),
             ("rooms", "sd-fl-chat-multiple-symbolic", _("Rooms")),
             ("requests", "sd-fl-mail-inbox-arrow-down-symbolic", _("Message requests"))
         ), self.on_nav_row_activated)
@@ -602,8 +599,8 @@ class ChatSidebar:
         fixed.append(self.nav_list)
         fixed.append(self._section_separator())
 
-        # «Open»: the people whose profile or folders you have open, as vertical tabs (they were tabs of Users,
-        # D-472): ✕ closes one, Ctrl+Tab goes through them, and each remembers where you were
+        # "Open": the people whose profile or folders you have open, as vertical tabs. ✕ closes one, Ctrl+Tab goes
+        # through them, and each remembers where you were
         self.open_header = self._section_header(_("Opened"))
         column.append(self.open_header)
         self.open_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, visible=True)
@@ -611,7 +608,7 @@ class ChatSidebar:
         self.open_list.connect("row-activated", self.on_open_row_activated)
         column.append(self.open_list)
 
-        # Your conversations: the pinned ones first, with a pin, and no title of their own (Víctor, 16-12)
+        # Your conversations: the pinned ones first, with a pin, and no title of their own
         self.unread_button = Gtk.ToggleButton(valign=Gtk.Align.CENTER, visible=True,
                                               tooltip_text=_("Show only the conversations with unread messages"))
         unread_content = Gtk.Box(spacing=6, visible=True)
@@ -714,8 +711,8 @@ class ChatSidebar:
 
         row = Gtk.ListBoxRow(visible=True)
         row.sd_username = username
-        # D-830: the picture and the name on the columns of the conversations under it (12 px into the pill, the
-        # name 20 px after the picture); they were 4 px to the right and 4 to the left
+        # The picture and the name line up with the conversations under it (12 px into the pill, the name 20 px after
+        # the picture)
         add_css_class(row, "sd-open-row")
         box = Gtk.Box(spacing=12, visible=True)
         avatar = PersonAvatar(username, status=core.users.statuses.get(username, UserStatus.OFFLINE))
@@ -724,7 +721,7 @@ class ChatSidebar:
         row.sd_dot = avatar.dot
         row.sd_texts = Gtk.Label(label=username, xalign=0, hexpand=True, ellipsize=3, visible=True)
         box.append(row.sd_texts)
-        # D-792: a red ⊘ after the name of someone you banned, as in the conversations
+        # A red ⊘ after the name of someone you banned, as in the conversations
         from pynicotine.gtkgui.sdusers import banned_mark  # pylint: disable=import-outside-toplevel
         row.sd_ban_icon = banned_mark(row.sd_texts)
         row.sd_texts = row.sd_ban_icon.get_parent()  # the strip hides the name and its ⊘ together
@@ -751,7 +748,7 @@ class ChatSidebar:
         if userbrowses is not None and getattr(userbrowses, "widget", None) is not None:
             for username, page in userbrowses.pages.items():
                 if getattr(page, "sd_from_chat", False):
-                    # D-771: lent to the card beside a chat, not opened by you
+                    # lent to the card beside a chat, not opened by you
                     continue
 
                 names.append(username)
@@ -795,24 +792,23 @@ class ChatSidebar:
             else:
                 remove_css_class(row, "sd-current")
 
-    # A strip of pictures on a small screen (D-697) #
+    # A strip of pictures on a small screen #
 
     def _get_list_width(self, is_private):
 
         if self.is_compact:
-            # The same strip on both sides (D-623)
+            # The same strip on both sides
             from pynicotine.gtkgui.sdchatcompact import ChatCompact  # pylint: disable=import-outside-toplevel
             return ChatCompact.RAIL_WIDTH
 
         if is_private and not self._is_roomy:
-            # D-761: one narrower width for every page of Social, not whatever each page leaves (it went 450,
-            # 423, 350 physical px between Following, Discover and someone's page at 125 % on 1366×768)
+            # One narrower width for every page of Social, instead of whatever each page happens to leave
             return self.EXPLORE_WIDTH
 
         return self.INBOX_WIDTH if is_private else self.EXPLORE_WIDTH
 
     def _on_width_tick(self, widget, _clock):
-        """D-761: the list is 360 when the window has room for every page of Social beside it, 280 when not."""
+        """The list is 360 px when the window has room for every page of Social beside it, 280 when not."""
 
         root = widget.get_root()
 
@@ -840,23 +836,23 @@ class ChatSidebar:
         room_count = getattr(row, "sd_room_count", None)
 
         if room_count is not None:
-            # D-760: in the strip a number beside a room's icon would read as unread messages, as the badge of a
-            # conversation; it's how many people are in it, so it goes with the name
+            # In the strip a number beside a room's icon would read as unread messages; it's how many people are in it,
+            # so it goes with the name
             room_count.set_visible(room_count.sd_shown and not room_count.sd_hovered and not self.is_compact)
 
         # Without the name beside the picture, it says who it is when the pointer is over it
         row.set_tooltip_text(name if self.is_compact else None)
 
     def on_explore_clicked(self, *_args):
-        """D-697: the whole list of rooms, until you choose one (or there's room for it anyway)."""
+        """The whole list of rooms, until you choose one (or there's room for both anyway)."""
 
         self.compact.keep_expanded()
         self.set_compact(False)
 
     def set_compact(self, is_compact):
-        """D-697: the list of conversations as a strip of their pictures (with the unread count), as Windows'
-        NavigationView in «compact» mode: the search, the filters and the names go, and come back with room. On
-        the Rooms side, the list of all rooms goes behind a 🔍, so the people in the room fit beside it."""
+        """The list of conversations as a strip of their pictures (with the unread count), as Windows' NavigationView in
+        compact mode: the search, the filters and the names go, and come back when there's room. On the Rooms side,
+        the list of all rooms goes behind a search button, so the people in the room fit beside it."""
 
         if is_compact == self.is_compact:
             return
@@ -872,7 +868,7 @@ class ChatSidebar:
         for widget in (self.titles_box, self.search_row):
             widget.set_visible(not is_compact)
 
-        # D-748: «New message» is in the first row now, after the field: it stays where it is
+        # "New message" is in the first row, after the field: it stays where it is
 
         self.filter_scroll.set_visible(is_private and not is_compact)
         self.width_strut.set_size_request(self._get_list_width(is_private) - CARD_BORDERS, -1)
@@ -881,7 +877,7 @@ class ChatSidebar:
         self.explore_button.set_visible(not is_private and is_compact)
         self.rooms_scrolled.set_visible(not is_compact)
         self.new_room_label.set_visible(not is_compact)
-        self.new_room_button.set_vexpand(is_compact)  # still at the bottom, where it was
+        self.new_room_button.set_vexpand(is_compact)  # still at the bottom
         self.new_room_button.set_valign(Gtk.Align.END if is_compact else Gtk.Align.FILL)
         self.new_room_button.set_tooltip_text(_("New room") if is_compact else None)
 
@@ -889,9 +885,9 @@ class ChatSidebar:
             self._set_row_compact(row, name)
 
         self.private_hint.set_visible(bool(self.private_hint.get_text()) and not is_compact)
-        self._update_profile_row()  # D-782: the strip has no field, so no row for it either
+        self._update_profile_row()  # the strip has no field, so no row for it either
 
-        # D-748: the rows on top and «Open» keep only their icon or picture; the titles go
+        # The rows on top and "Open" keep only their icon or picture; the titles go
         for row in self.nav_rows.values():
             self._set_row_compact(row, row.sd_texts.get_label())
 
@@ -906,7 +902,7 @@ class ChatSidebar:
         self.archived_label.set_visible(not is_compact)
         self.archived_count.set_visible(not is_compact)
 
-    # For the narrow window (D-579) #
+    # For the narrow window #
 
     def get_current_key(self):
         return self._current()
@@ -928,13 +924,13 @@ class ChatSidebar:
     def on_pages_changed(self, notebook, *_args):
 
         if notebook is getattr(self.window.chatrooms, "widget", None) and self.rooms_directory_shown:
-            # A room was chosen (or entered): its conversation instead of the directory (D-748)
+            # A room was chosen (or entered): its conversation instead of the directory
             self.show_room_conversation()
 
         GLib.idle_add(self._refresh_idle)
         GLib.idle_add(self.update_directory)
 
-    # All Rooms, on the left (D-356) #
+    # All Rooms, on the left #
 
     def request_room_list(self, force=False):
 
@@ -950,8 +946,8 @@ class ChatSidebar:
         core.chatrooms.request_room_list()
         self._wait_for_room_list()
 
-    # D-596: the server sends the list when you log in. Until it comes, «Getting…» with the progress ring, not
-    # «when you're connected»; if it doesn't come, say so, with «Try again»
+    # The server sends the list when you log in. Until it comes, "Getting…" with a progress ring; if it doesn't come,
+    # say so, with "Try again"
     ROOM_LIST_TIMEOUT = 20
 
     def _wait_for_room_list(self, update=True):
@@ -1023,9 +1019,8 @@ class ChatSidebar:
         self._fill_suggestions()
 
     def _fill_directory(self):
-        """D-777: one list of every room, in the box of 360 px on the left. The rooms you pinned on top (D-668), with
-        the pin and no title of their own, as conversations (D-748); under each name, in grey, its users and why it
-        may interest you."""
+        """One list of every room, in the 360 px box on the left. The rooms you pinned on top, with a pin and no title
+        of their own, as conversations; under each name, in grey, its users and why it may interest you."""
 
         list_box = self.directory_list
         selected = list_box.get_selected_row()
@@ -1089,9 +1084,9 @@ class ChatSidebar:
         self._select_room(selected_name)
 
     def _room_reasons(self, pinned_rooms):
-        """Why each room may interest you (D-538, D-541, D-547), and its chip: «Been there» for the rooms you pinned,
-        are in or were in (newest first), «Similar» for the ones whose name is in what you share (more of your
-        folders first). Returns (reasons, groups, order)."""
+        """Why each room may interest you, and its chip: "Been there" for the rooms you pinned, are in or were in
+        (newest first), "Similar" for the ones whose name is in what you share (more of your folders first). Returns
+        (reasons, groups, order)."""
 
         from pynicotine.gtkgui.sdprofile import format_when  # pylint: disable=import-outside-toplevel
 
@@ -1174,10 +1169,9 @@ class ChatSidebar:
     ROOM_PREVIEW_LINES = 40
 
     def _show_room_detail(self, row):
-        """D-777: the chosen room on the right, as the short head of Discover and Following (D-776): the room's
-        circle, its name, a grey line with what we know and Join · Pin under it. Soulseek says nothing of a room
-        until you join it: under the head, what you saw there last time, if it's in your logs (what the room shows
-        when you join), else the line that says so, under the head and not in the middle of an empty box."""
+        """The chosen room on the right, as the short head of Discover and Following: the room's circle, its name, a
+        grey line with what we know, and Join and Pin under it. Soulseek says nothing about a room until you join it,
+        so under the head goes what you saw there last time, if it's in your logs, or else a line that says so."""
 
         detail = self.room_detail
 
@@ -1274,7 +1268,7 @@ class ChatSidebar:
         from pynicotine.gtkgui.widgets.sdbubbles import BubbleChatView  # pylint: disable=import-outside-toplevel
 
         if self._room_preview is None:
-            # D-751: the bubbles of a room, with the names, read only (no box to write in)
+            # The bubbles of a room, with the names, read only (no box to write in)
             self._room_preview = BubbleChatView(self.room_detail.view, show_names=True)
             # The pictures start on the line of the title above, 16 px from the card's edge
             self._room_preview._base_right_margin = 0  # pylint: disable=protected-access
@@ -1327,8 +1321,8 @@ class ChatSidebar:
         popover.popup()
 
     def on_toggle_room_pin_action(self, _action, parameter):
-        """D-668: a pinned room stays on top of the list of rooms, and you're in it again when you open
-        Digsikah, even if you left it."""
+        """A pinned room stays on top of the list of rooms, and you join it again when you open Digsikah, even if you
+        left it."""
 
         room_name = parameter.get_string()
         pinned_rooms = config.sections["souldigger"]["pinned_rooms"]
@@ -1347,8 +1341,8 @@ class ChatSidebar:
         return False
 
     def _directory_filter(self, row):
-        # D-755: the field at the top of Social filters the rooms too (there's no second field for them); D-777: and
-        # within the chip that's chosen
+        # The field at the top of Social filters the rooms too (there's no second field for them), within the chosen
+        # chip
         chip = self.rooms_card.current_chip if self.rooms_card is not None else "all"
 
         if chip != "all" and getattr(row, "sd_group", None) != chip:
@@ -1437,8 +1431,8 @@ class ChatSidebar:
         core.chatrooms.show_room(room_name, is_private=is_private)
 
     def show_directory(self):
-        """«Rooms» on the left (D-748), or «All Rooms» from elsewhere (a menu): the directory in the middle, with
-        its field ready."""
+        """Rooms on the left, or All Rooms from elsewhere (a menu): the directory in the middle, with its field
+        ready."""
 
         self.rooms_directory_shown = True
         self.window.change_main_page(self.window.chatrooms_page)
@@ -1447,7 +1441,7 @@ class ChatSidebar:
         self.update_directory()
         self.refresh()
 
-        self.search_entry.grab_focus()  # D-755: the field at the top finds the rooms
+        self.search_entry.grab_focus()  # the field at the top finds the rooms
 
     def show_room_conversation(self):
         """A room chosen on the left: its conversation instead of the directory."""
@@ -1456,12 +1450,12 @@ class ChatSidebar:
             self.rooms_directory_shown = False
             self.update_directory()
 
-    # Busy rooms, on the right while you're in none (D-356) #
+    # Busy rooms, on the right while you're in none #
 
     def _ensure_suggestions(self):
-        """D-777 (replaces the tiles of D-538/D-547): the same layout as Discover. On the left, a box of 360 px with
-        «Rooms», «New room», the chips All · Been there · Similar and the list of rooms; on the right, the chosen
-        room. When the window has no room for both, the list stays and one click joins (D-572)."""
+        """The same layout as Discover. On the left, a 360 px box with Rooms, New room, the chips All, Been there and
+        Similar, and the list of rooms; on the right, the chosen room. When the window has no room for both, the list
+        stays and one click joins."""
 
         if self.suggestions is not None:
             return
@@ -1509,14 +1503,14 @@ class ChatSidebar:
         self.room_join_label = Gtk.Label(visible=True)
         join_content.append(self.room_join_label)
         join_button.set_child(join_content)
-        add_css_class(join_button, "suggested-action")  # D-400: the thing to do here
+        add_css_class(join_button, "suggested-action")  # the thing to do here
         join_button.connect("clicked", self.on_room_join_clicked)
         detail.actions.append(join_button)
         detail.actions.append(pin_button)
         self._detail_room = None
         self._room_preview = None
 
-        # D-572: the chosen room is a side column: on a narrow window it goes, and one click on a room joins it
+        # The chosen room is a side column: in a narrow window it hides, and one click on a room joins it
         self.room_detail_holder = side_column(detail.widget, LIST_WIDTH, on_change=self._on_room_detail_hidden)
         self.suggestions.append(self.room_detail_holder)
         self._rows_boxes["chatrooms"].append(self.suggestions)
@@ -1541,18 +1535,18 @@ class ChatSidebar:
     def update_directory(self):
 
         if getattr(self.window.chatrooms, "widget", None) is None:
-            # Closing: the notebook is already gone (PC log, 12-12)
+            # Closing: the notebook is already gone
             return False
 
         no_rooms = self.window.chatrooms.get_n_pages() <= 0 or self.rooms_directory_shown
         self._ensure_suggestions()
 
-        # D-579: in a narrow window, hidden while the list is shown instead
+        # In a narrow window, hidden while the list is shown instead
         shows_detail = self.narrow.shows_detail("chatrooms")
 
         if self.suggestions is not None:
             if no_rooms and not self._suggestions_wanted:
-                # D-538: the room you've just left is now one of «Your rooms»
+                # The room you've just left is now one of "Your rooms"
                 self._fill_suggestions()
 
             self._suggestions_wanted = no_rooms
@@ -1563,7 +1557,7 @@ class ChatSidebar:
         return False
 
     def _update_rooms_directory_visible(self):
-        """D-777: the number of rooms is on the chip «All rooms»."""
+        """The number of rooms is on the "All rooms" chip."""
 
     def _refresh_idle(self):
         self.refresh()
@@ -1588,9 +1582,8 @@ class ChatSidebar:
     def _current(self):
 
         window = self.window
-        # The page being shown: the window sets its current_page_id only after the chrome has moved this list
-        # into the new page and refreshed it, so in that refresh it still named the page before (PC, 16-12:
-        # «Following» stayed marked after opening a conversation from the list)
+        # The page being shown: the window sets its current_page_id only after the chrome has moved this list into the
+        # new page and refreshed it, so during that refresh it still names the previous page
         chrome = getattr(window, "sd_chrome", None)
         page_id = getattr(chrome, "current_page_id", None) or window.current_page_id
 
@@ -1600,7 +1593,7 @@ class ChatSidebar:
         notebook = window.tabs[page_id]
 
         if getattr(notebook, "widget", None) is None:
-            # Closing: the notebook is already gone (PC log, 12-12)
+            # Closing: the notebook is already gone
             return None
 
         current_page = notebook.get_current_page()
@@ -1637,7 +1630,7 @@ class ChatSidebar:
 
         rooms = []
         for room_name, page in window.chatrooms.pages.items():
-            # D-315: bold with new messages you haven't seen; the accent dot if someone wrote your name
+            # Bold with new messages you haven't seen; the accent dot if someone wrote your name
             state = (room_name in muted_rooms, page.container in unread_rooms,
                      bool(unread_rooms.get(page.container)))
             has_mention = has_mention or state[2]
@@ -1661,7 +1654,7 @@ class ChatSidebar:
 
         for username, page in window.privatechat.pages.items():
             if core.privatechat.is_chat_request(username):
-                # D-319: in their own row, in grey, without counts
+                # In their own row, in grey, without counts
                 if list_filter == "all" and (not filter_text or filter_text in username.lower()):
                     requests.append(("user", username, False, page))
                 continue
@@ -1679,18 +1672,18 @@ class ChatSidebar:
 
             users.append(("user", username, unread, page))
 
-        # D-656 (replaces the order «unread first» of D-520): Pinned on top, then every conversation by its last
-        # message, the newest first; the unread ones stand out in bold with their number, in their place
+        # Pinned on top, then every conversation by its last message, newest first; unread ones stand out in bold with
+        # their number, in their place
         users.sort(key=lambda item: (item[1] not in pinned_chats, -self._get_last_moment(item[3])))
 
-        # D-748: «Message requests» is a row on top of the list; its requests show first, when it's open
+        # "Message requests" is a row on top of the list; its requests show first when it's open
         if requests and self._requests_expanded:
             users[0:0] = requests
 
         archived = self._get_archived(open_names)
 
         if archive_view:
-            # D-656, D-673: the archived conversations, newest first; one opens and comes back to the list
+            # The archived conversations, newest first; opening one brings it back to the list
             users = [("archived", name, value, None) for name, value in archived
                      if not filter_text or filter_text in name.lower()]
             requests = []
@@ -1700,7 +1693,7 @@ class ChatSidebar:
             users += [("archived", name, value, None) for name, value in archived if filter_text in name.lower()]
 
             if self._found_text == filter_text:
-                # D-656: and the messages that say it, in every conversation (also the archived ones)
+                # and the messages that contain it, in every conversation (archived ones too)
                 users += [("found", name, value, None) for name, value in self._found]
 
         self._fill(self.rooms_list, ("room",), rooms, current)
@@ -1725,9 +1718,8 @@ class ChatSidebar:
 
             groups.add(row.sd_group)
 
-        # D-656: «Pinned» and «Conversations» only when something is pinned; «Archived» over the archived ones
-        # found by name
-        self._show_group_headers = False  # D-748: «Conversations» is the title; a pin marks the pinned ones
+        # "Pinned" and "Conversations" only when something is pinned; "Archived" over the archived ones found by name
+        self._show_group_headers = False  # "Conversations" is the title; a pin marks the pinned ones
         self._show_archived_header = "archived" in groups or "found" in groups
 
         self.private_list.invalidate_headers()
@@ -1760,7 +1752,7 @@ class ChatSidebar:
         self._summaries["private"] = " · ".join(summary)
         self._show_summary()
 
-        # D-562: only «Unread» has a number; on «Following» it looked like unread messages too
+        # Only "Unread" has a number; on "Following" it would look like unread messages too
         count_label = self.filter_buttons["unread"][1]
         count_label.set_text(humanize(num_unread_users))
         count_label.set_visible(bool(num_unread_users))
@@ -1771,9 +1763,8 @@ class ChatSidebar:
         elif users:
             hint = ""
         elif filter_text:
-            # D-755: with the rooms open, Return enters a room (the directory says so), not a conversation.
-            # D-782: otherwise the row on top says what Return does (the profile; it used to promise a conversation
-            # here, which D-750 had stopped opening)
+            # With the rooms open, Return enters a room (the directory says so), not a conversation. Otherwise the row
+            # on top says what Return does
             hint = _("No conversation with that name.")
         elif list_filter == "unread":
             hint = _("You've read everything.")
@@ -1784,8 +1775,7 @@ class ChatSidebar:
 
         self._update_profile_row()
         self.private_hint.set_text(hint)
-        # Recorregut 16-12: in the strip of pictures (D-697) the sentence was squeezed into a column a few words
-        # wide; the strip only shows pictures, and the sentence comes back with the list
+        # In the strip of pictures there's no room for the sentence; it comes back with the list
         self.private_hint.set_visible(bool(hint) and not self.is_compact)
 
         _button, badge = self.side_buttons["private"]
@@ -1812,8 +1802,7 @@ class ChatSidebar:
         self.summary_label.set_visible(bool(text))
 
     def _private_list_header(self, row, before):
-        """«Pinned» and «Conversations» (D-656, replace «Unread» and «Already read» of D-520/D-562), and
-        «Archived» over the archived conversations found by name."""
+        """The titles Pinned and Conversations, and Archived over the archived conversations found by name."""
 
         group = getattr(row, "sd_group", None)
 
@@ -1884,8 +1873,8 @@ class ChatSidebar:
 
             elif kind == "room":
                 num_users, (is_muted, is_unread, is_mentioned) = value
-                # Repàs 70331ee (D-787): «2 users», as the list of rooms says it. A bare grey number at the end of a row
-                # of the list on the left reads as messages waiting, as the unread count of a conversation
+                # "2 users", as the list of rooms says it. A bare grey number at the end of a row on the left would read
+                # as messages waiting
                 text = ngettext("%(num)s user", "%(num)s users", num_users) % {
                     "num": humanize(num_users)} if num_users else ""
                 if count_label.get_text() != text:
@@ -1946,7 +1935,7 @@ class ChatSidebar:
         row.set_child(box)
 
         if kind == "requests":
-            # «Message Requests · 3» (D-319): opens and closes the list of requests below it
+            # "Message Requests · 3": opens and closes the list of requests below it
             dot = Gtk.Image(icon_name="sd-chevron-right-symbolic", visible=True)
             box.append(dot)
             row.sd_texts = Gtk.Label(label=_("Message requests"), xalign=0, hexpand=True, ellipsize=3, visible=True)
@@ -1964,19 +1953,19 @@ class ChatSidebar:
         if kind == "room":
             is_private = getattr(page, "is_private", False)
             icon = Gtk.Image(icon_name="sd-myshares-symbolic" if is_private else "sd-chat-symbolic", visible=True)
-            # D-830: the icon and the name on the columns of Following · Discover · Rooms above (18 px icon, the
-            # text 12 px after it); the name started 6 px before theirs
+            # The icon and the name line up with Following, Discover and Rooms above (18 px icon, the text 12 px after
+            # it)
             add_css_class(icon, "sd-room-row-icon")
             box.set_spacing(12)
             box.append(icon)
             if name == core.chatrooms.GLOBAL_ROOM_NAME:
-                # D-315: the feed of all public rooms says what it is
+                # The feed of all public rooms says what it is
                 icon.set_from_icon_name("sd-globe-symbolic")
                 label = _("All public rooms")
             else:
                 label = name
 
-            # D-760: the name goes in the strip too (D-697), as the conversations' names: it was cut to «…»
+            # The name goes in the strip too, as the conversations' names
             row.sd_texts = Gtk.Label(label=label, xalign=0, hexpand=True, ellipsize=3, visible=True)
             box.append(row.sd_texts)
             row.sd_mute_icon = Gtk.Image(icon_name="sd-alert-off-symbolic", visible=False,
@@ -1996,9 +1985,8 @@ class ChatSidebar:
             count_label.sd_hovered = False
             self._set_row_compact(row, label)
         else:
-            # As the conversations of Windows 11 chats (D-354): the name and the hour of the last message,
-            # and below it, the last message
-            # D-520: their picture (the initial on their colour) with the status dot, as Teams and WhatsApp
+            # As the conversations of Windows 11 chat apps: the name and the time of the last message, and below it, the
+            # last message. Their picture (the initial on their colour) with the status dot, as in Teams and WhatsApp
             avatar = PersonAvatar(name, status=UserStatus.OFFLINE)
             box.append(avatar.widget)
             dot = avatar.dot
@@ -2008,10 +1996,10 @@ class ChatSidebar:
             name_label = Gtk.Label(label=name, xalign=0, hexpand=True, ellipsize=3, visible=True)
             add_css_class(name_label, "sd-inbox-name")
             top.append(name_label)
-            # D-792: a red ⊘ after the name of someone you banned
+            # A red ⊘ after the name of someone you banned
             from pynicotine.gtkgui.sdusers import banned_mark  # pylint: disable=import-outside-toplevel
             row.sd_ban_icon = banned_mark(name_label)
-            # D-656: a pinned conversation says it beside the hour, as in WhatsApp
+            # A pinned conversation says so beside the time, as in WhatsApp
             row.sd_pin_icon = Gtk.Image(icon_name="sd-fl-pin-symbolic", visible=False, tooltip_text=_("Pinned"))
             add_css_class(row.sd_pin_icon, "sd-pin-icon")
             top.append(row.sd_pin_icon)
@@ -2048,7 +2036,7 @@ class ChatSidebar:
             close_button.set_tooltip_text(_("Leave room"))
             close_button.set_action_name("sdchat.leave-room")
         else:
-            # D-656: «Close» becomes «Archive»: it was the same thing (it comes back when they write)
+            # "Close" is called "Archive": the conversation comes back when they write
             close_button.set_icon_name("sd-fl-archive-symbolic")
             close_button.set_tooltip_text(_("Archive conversation"))
             close_button.set_action_name("sdchat.close-chat")
@@ -2081,8 +2069,8 @@ class ChatSidebar:
             return
 
         if last_message is None:
-            # Coherència 17-12 (22): a conversation you opened and nobody wrote in yet has the same two lines as the
-            # rest, with a grey «No messages yet», instead of a taller row with only the name
+            # A conversation you opened and nobody wrote in yet has the same two lines as the rest, with a grey "No
+            # messages yet"
             ChatSidebar._set_preview(row, None, "", None)
             return
 
@@ -2091,8 +2079,7 @@ class ChatSidebar:
 
     @staticmethod
     def _set_preview(row, moment, message, name, username=None):
-        """The preview of a row; for an archived one (D-656), from the line of its log
-        («2026-12-14 20:38:01 [name] text»)."""
+        """The preview of a row; for an archived one, from the line of its log ("2026-12-14 20:38:01 [name] text")."""
 
         if name is not None and message:
             start = message.find(" [")
@@ -2133,15 +2120,15 @@ class ChatSidebar:
     def on_row_leave(self, _controller, count_label, close_button):
         count_label.sd_hovered = False
         close_button.set_visible(False)
-        # D-760: a room's count stays hidden in the strip
+        # A room's count stays hidden in the strip
         count_label.set_visible(count_label.sd_shown and not (self.is_compact and count_label in self._room_counts()))
 
     def _room_counts(self):
         return {getattr(row, "sd_room_count", None) for row, _labels in self._rows.values()}
 
     def _show_person_in_chat(self, username, mode):
-        """D-693: right-click › Profile or Folders on a conversation opens it, with that in the card beside it
-        (D-530), instead of taking you to Users. Without room for the card, sd_show_person goes to Users."""
+        """Right click › Profile or Folders on a conversation opens it, with that in the card beside it. Without room
+        for the card, sd_show_person goes to their full page."""
 
         core.privatechat.show_user(username)
         page = self.window.privatechat.pages.get(username)
@@ -2160,7 +2147,7 @@ class ChatSidebar:
         if kind == "room":
             menu = create_room_menu(name)
         else:
-            # The person's menu, the same everywhere (D-332), and «Close Conversation»
+            # The person's menu, the same everywhere, and "Close Conversation"
             if self.person_menu is None:
                 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu  # pylint: disable=import-outside-toplevel
                 self.person_menu = UserPopupMenu(self.window.application, tab_name="privatechat")
@@ -2174,7 +2161,7 @@ class ChatSidebar:
             menu.append_section(None, self.person_menu.model)
 
             if kind == "user":
-                # D-656: Pin to top and Archive, as in WhatsApp
+                # Pin to top and Archive, as in WhatsApp
                 close_section = Gio.Menu()
                 is_pinned = name in config.sections["souldigger"]["pinned_chats"]
                 item = _menu_item(_("Unpin") if is_pinned else _("Pin to top"))
@@ -2203,8 +2190,8 @@ class ChatSidebar:
 
     @staticmethod
     def on_close_chat_action(_action, parameter):
-        """D-656: archive a conversation (it was «Close»: the same thing). It's not deleted: it's under
-        «Archived», and comes back by itself when that person writes to you."""
+        """Archive a conversation. It isn't deleted: it's under "Archived", and comes back by itself when that person
+        writes to you."""
 
         username = parameter.get_string()
         pinned_chats = config.sections["souldigger"]["pinned_chats"]
@@ -2215,7 +2202,7 @@ class ChatSidebar:
         core.privatechat.remove_user(username)
 
     def on_toggle_pin_action(self, _action, parameter):
-        """D-656: pinned conversations stay on top, in the order you pinned them is not kept: by last message."""
+        """Pinned conversations stay on top, sorted by last message (the order you pinned them in isn't kept)."""
 
         username = parameter.get_string()
         pinned_chats = config.sections["souldigger"]["pinned_chats"]
@@ -2229,8 +2216,8 @@ class ChatSidebar:
         self.refresh()
 
     def _get_archived(self, open_names):
-        """D-656: the conversations with a saved log that aren't in the list: [(name, (time, last line))],
-        newest first. They come from the same place as the old «Closed conversations» window."""
+        """The conversations with a saved log that aren't in the list: [(name, (time, last line))], newest first. They
+        come from the same place as Nicotine+'s "Closed conversations"."""
 
         chat_history = getattr(self.window.application, "chat_history", None)
         list_view = getattr(chat_history, "list_view", None)
@@ -2252,8 +2239,8 @@ class ChatSidebar:
         return archived
 
     def _auto_archive(self):
-        """D-656: a conversation where there's only your automatic message to someone who doesn't share
-        (D-042), and no answer for «chat_auto_archive_days» days, archives itself. Checked every 10 minutes."""
+        """A conversation where there's only your automatic message to someone who doesn't share, with no answer for
+        chat_auto_archive_days days, archives itself. Checked every 10 minutes."""
 
         now = time.time()
 
@@ -2289,11 +2276,11 @@ class ChatSidebar:
                 core.privatechat.remove_user(username)
 
     def on_search_room_action(self, _action, parameter):
-        """D-845: search only among the people in this room (it was «In a room» in the scope of Search)."""
+        """Search only among the people in this room."""
         self.window.search.search_in_room(parameter.get_string())
 
     def on_toggle_mute_action(self, _action, parameter):
-        """D-316: you stay in a muted room, but it only tells you when someone writes your name."""
+        """You stay in a muted room, but it only notifies you when someone writes your name."""
 
         room_name = parameter.get_string()
         muted_rooms = config.sections["souldigger"]["muted_rooms"]
@@ -2331,7 +2318,7 @@ class ChatSidebar:
         else:
             core.privatechat.show_user(name)
 
-        # D-579: in a narrow window, the one chosen shows instead of the list (also the one already open)
+        # In a narrow window the chosen one shows instead of the list (also the one already open)
         self.narrow.show_detail()
 
     # Search and new room #
@@ -2348,19 +2335,19 @@ class ChatSidebar:
         users_view = getattr(self.window, "sd_users", None)
 
         if users_view is not None and self.active_page_id == "userbrowse":
-            # D-486: on Following, what you write filters the people you follow too
+            # On Following, what you write filters the people you follow too
             users_view.on_query_changed()
 
         if len(self._filter_text) >= 3:
-            # D-656: inside the messages too, once you stop typing for a moment
+            # Inside the messages too, once you stop typing for a moment
             self._text_search_timer_id = GLib.timeout_add(350, self._search_messages)
 
     MAX_FOUND = 20
     SEARCH_LINES = 5000
 
     def _search_messages(self):
-        """D-656: the newest message that says the text, in each conversation with a saved log (also the archived
-        ones), newest first; at most MAX_FOUND conversations and the last SEARCH_LINES lines of each."""
+        """The newest message containing the text, in each conversation with a saved log (archived ones too), newest
+        first; at most MAX_FOUND conversations and the last SEARCH_LINES lines of each."""
 
         self._text_search_timer_id = None
         text = self._filter_text
@@ -2391,8 +2378,8 @@ class ChatSidebar:
         return self.rooms_directory_shown and self.active_page_id == "chatrooms"
 
     def _update_profile_row(self):
-        """D-782: «Open the profile of “name”» on top while you type a name you have no conversation with
-        (Return opens the conversation when you have one, and its row is already in the list)."""
+        """While you type a name you have no conversation with, a row on top offers to open their profile (when you have
+        one, its row is already in the list)."""
 
         text = self.search_entry.get_text().strip()
         shown = bool(text) and not self.is_compact and not self._return_opens_room() \
@@ -2417,7 +2404,7 @@ class ChatSidebar:
         self.window.userbrowse.sd_open_person(username)
 
     def on_search_activate(self, entry):
-        """Opens the conversation with the name in the field, or their profile (D-750)."""
+        """Opens the conversation with the name in the field, or their profile."""
 
         text = entry.get_text().strip()
 
@@ -2425,16 +2412,14 @@ class ChatSidebar:
             return
 
         if self._return_opens_room():
-            # D-755: with the rooms open, Return enters the room with that name (or creates it), as the field of
-            # the rooms did
+            # With the rooms open, Return enters the room with that name (or creates it)
             self.rooms_directory_shown = False
             entry.set_text("")
             core.chatrooms.show_room(text)
             return
 
-        # D-750: the field finds, «New message» writes. Return does the same wherever you are: the conversation
-        # with that user if you have one, otherwise their profile in «Opened» (no empty conversation only to
-        # look at someone). It used to open the conversation, or the profile on Following (a hidden mode)
+        # The field finds, "New message" writes. Return does the same wherever you are: the conversation with that user
+        # if you have one, otherwise their profile under Open (no empty conversation just to look at someone)
         if text in self.window.privatechat.pages:
             core.privatechat.show_user(text)
         else:
@@ -2443,8 +2428,8 @@ class ChatSidebar:
         entry.set_text("")
 
     def on_new_room(self, *_args):
-        """D-661: public or private, as SoulseekQt. A public room exists as soon as someone enters it, so
-        anyone can find it in the list; a private one, only the people you add."""
+        """Public or private, as in SoulseekQt. A public room exists as soon as someone enters it, so anyone can find it
+        in the list; a private one, only the people you add."""
 
         from pynicotine.gtkgui.widgets.dialogs import EntryDialog
 
@@ -2494,7 +2479,7 @@ def create_chat_header(name, username=None, on_name_clicked=None):
 
     header = Gtk.Box(spacing=8, visible=True)
     add_css_class(header, "sd-chat-header")
-    # D-546: the line under it is the line of the whole screen (the list and the card beside it follow it)
+    # The line under it is the line of the whole screen (the list and the card beside it follow it)
     add_header_reference(header)
 
     name_label = Gtk.Label(label=name, xalign=0, ellipsize=3, visible=True)
@@ -2508,12 +2493,12 @@ def create_chat_header(name, username=None, on_name_clicked=None):
         header.append(count_label)
         return header, count_label
 
-    # D-520: in a conversation, their picture and, below the name, «Online now · Spain»
+    # In a conversation, their picture and, below the name, "Online now · Spain"
     add_css_class(header, "sd-chat-header-person")
     header.sd_avatar = PersonAvatar(username, size="small", status=UserStatus.OFFLINE)
     header.append(header.sd_avatar.widget)
 
-    # D-625: name and status fit in the 48 px header, beside a 32 px picture
+    # Name and status fit in the 48 px header, beside a 32 px picture
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER, visible=True)
     name_button = Gtk.Button(child=name_label, has_frame=False, halign=Gtk.Align.START, visible=True,
                              tooltip_text=_("View profile"))
@@ -2552,7 +2537,7 @@ def create_room_menu(room_name):
     target = GLib.Variant("s", room_name)
 
     if room_name != core.chatrooms.GLOBAL_ROOM_NAME:
-        # D-845: search only among the people in this room (useful in the rooms of a genre)
+        # Search only among the people in this room (useful in rooms about a genre)
         search_section = Gio.Menu()
         item = _menu_item(_("Search in this room"))
         item.set_action_and_target_value("sdchat.search-room", target)
@@ -2564,13 +2549,13 @@ def create_room_menu(room_name):
         item.set_action_and_target_value("sdchat.toggle-mute", target)
         menu.append_item(item)
 
-        # D-668: pinned rooms are on top of the list of rooms and always joined at startup
+        # Pinned rooms are on top of the list of rooms and always joined at startup
         is_pinned = room_name in config.sections["souldigger"]["pinned_rooms"]
         item = _menu_item(_("Unpin") if is_pinned else _("Pin to top"))
         item.set_action_and_target_value("sdchat.toggle-room-pin", target)
         menu.append_item(item)
 
-        # D-321: a check box. The action is made again for the room of each menu (a pinned room always is)
+        # A check box. The action is created again for the room of each menu (a pinned room always is)
         if _ACTIONS and not is_pinned:
             action = Gio.SimpleAction.new_stateful(
                 "rejoin", None, GLib.Variant("b", room_name in config.sections["server"]["autojoin"]))
@@ -2585,8 +2570,8 @@ def create_room_menu(room_name):
 
 
 class RoomTabs:
-    """D-520: the rooms you're in, as tabs on top of the conversation (as Windows Terminal and the browsers).
-    The ✕ of each tab leaves the room; + finds another one."""
+    """The rooms you're in, as tabs on top of the conversation (as in Windows Terminal and browsers). The ✕ of each tab
+    leaves the room; + finds another one."""
 
     def __init__(self, sidebar):
 
@@ -2594,11 +2579,10 @@ class RoomTabs:
         self.widget = Gtk.Box(visible=True)
         add_css_class(self.widget, "sd-room-tabs")
 
-        # D-737: the tabs sit on the line again, as the TabView of Windows 11 (Terminal, Edge): the strip is a
-        # shade apart and the chosen tab opens into the conversation, with no line under it. The line and the
-        # shade are drawn by each piece of the strip (the start, the tabs that aren't chosen, the empty end and
-        # the ···), not by the whole bar, so the chosen tab can leave them out: with Mica the box is see-through
-        # and a tab painted on top couldn't hide them
+        # The tabs sit on the line, as Windows 11's TabView (Terminal, Edge): the strip is a shade apart and the chosen
+        # tab opens into the conversation, with no line under it. The line and the shade are drawn by each piece of the
+        # strip (the start, the tabs that aren't chosen, the empty end and the ···), not by the whole bar, so the chosen
+        # tab can leave them out: with Mica the box is see-through and a tab painted on top couldn't hide them
         lead = Gtk.Box(visible=True)
         add_css_class(lead, "sd-room-tabs-fill")
         add_css_class(lead, "sd-room-tabs-start")
@@ -2613,10 +2597,9 @@ class RoomTabs:
                                       vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True)
         self.widget.append(scrolled)
 
-        # D-663: the tabs ARE the header of the room (one row, as the header of a conversation): the room's
-        # own row with its name again under the tabs is hidden, and its ··· comes here. D-667: no «149 users»
-        # (it's in «In the room · 149» beside it, and why you aren't in it is on the room's card) and no «+»
-        # (the list of rooms on the left is where you join one; in a narrow window, ← goes back to it)
+        # The tabs are the header of the room (one row, as the header of a conversation): the room's own row with its
+        # name is hidden, and its ··· comes here. No "149 users" (it's in "In the room · 149" beside it) and no "+" (the
+        # list of rooms on the left is where you join one; in a narrow window, back returns to it)
         self.more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
                                           valign=Gtk.Align.START, has_frame=False, visible=True)
         add_css_class(self.more_button, "sd-chat-more")
@@ -2758,9 +2741,9 @@ ROOM_GREETINGS = (
 
 
 class RoomIntro:
-    """D-528 (replaces the card on top of the conversation of D-526): the room's card on top of the people in it,
-    in the column on the right: who's there, «Wall» and «Say hello», whom you know among them and its wall.
-    Soulseek doesn't keep what was said in a room, so this is what a room you've just joined shows."""
+    """The room's card on top of the people in it, in the column on the right: who's there, the room wall and "Say
+    hello", and whom you know among them. Soulseek doesn't keep what was said in a room, so this is what a room
+    you've just joined shows."""
 
     MAX_WALL_LINES = 3
     MAX_KNOWN = 5
@@ -2948,14 +2931,14 @@ class RoomIntro:
     def on_say_hello(self, *_args):
 
         message_entry = self.room_page.chatrooms.message_entry
-        # D-662: in English, as the message to leechers (D-042): a room gathers people of any language. One of
-        # a few, so it doesn't read as a bot; it stays in the field to change it before sending
+        # In English, as the message to leechers, because a room gathers people of any language. One of a few, so it
+        # doesn't read as a bot; it stays in the field so you can change it before sending
         message_entry.set_text(random.choice(ROOM_GREETINGS))
         message_entry.grab_focus()
         message_entry.set_position(-1)
 
 
-# D-530: in a room, someone's Profile and Folders in the column on the right, and «Users · Resources» #
+# In a room, someone's Profile and Folders in the column on the right #
 
 WALL_STOP_WORDS = {
     # Words that say nothing about what someone is looking for, in the languages of the rooms
@@ -3010,7 +2993,7 @@ class _OwnFolderWords:
 ROOM_STOP_WORDS = {"room", "rooms", "chat", "lovers", "lover", "mixes", "mix", "tunes", "friends", "club", "official",
                    "zone", "place", "world", "fans", "sala", "salon"}
 MIN_FOLDERS_FOR_ROOM = 3
-MIN_USERS_FOR_ROOM = 5  # D-541: a room of one or two users is practically empty
+MIN_USERS_FOR_ROOM = 5  # a room of one or two users is practically empty
 
 
 class _OwnShareWords:
@@ -3044,10 +3027,10 @@ class _OwnShareWords:
 
 
 def rooms_like_your_shares(rooms, skip=()):
-    """D-538, D-541, D-547: rooms with at least MIN_USERS_FOR_ROOM users whose name is in what you share: at least
-    half of the words of their name, both when there are two (leaving out «room», «lovers»…) are in the paths of at
-    least MIN_FOLDERS_FOR_ROOM of your folders; of names that differ only in capitals, the busiest one.
-    rooms: [(users, name, is_private)]. Returns [(name, word, number of folders)], more of your folders first."""
+    """Rooms with at least MIN_USERS_FOR_ROOM users whose name is in what you share: at least half of the words of their
+    name (both when there are two, leaving out "room", "lovers"…) are in the paths of at least MIN_FOLDERS_FOR_ROOM
+    of your folders. Of names that differ only in capitals, the busiest one. rooms: [(users, name, is_private)].
+    Returns [(name, word, number of folders)], most of your folders first."""
 
     counts = _OwnShareWords.get()
 
@@ -3057,7 +3040,7 @@ def rooms_like_your_shares(rooms, skip=()):
     found = []
     seen = {name.lower() for name in skip}
 
-    # The busiest first: of «Dance» and «dance», only the one with more users stays (D-541)
+    # The busiest first: of "Dance" and "dance", only the one with more users stays
     for users, room_name, _is_private in sorted(rooms, key=lambda item: -item[0]):
         if users < MIN_USERS_FOR_ROOM or room_name.lower() in seen:
             continue
@@ -3071,7 +3054,7 @@ def rooms_like_your_shares(rooms, skip=()):
             continue
 
         if len(words) == 2 and len(matched) < 2:
-            # D-547: a name of two words needs both («Hip Hop» and «Trip-Hop» came out only for «hop»)
+            # A two-word name needs both words ("Hip Hop" and "Trip-Hop" would otherwise match on "hop" alone)
             continue
 
         num_folders, word = max(matched)
@@ -3297,7 +3280,7 @@ class RoomMemberView:
         add_css_class(top, "sd-room-member-bar")
         back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER,
                                  tooltip_text=_("Back to the room's users"))
-        add_css_class(back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
+        add_css_class(back_button, "sd-back-arrow")  # the arrow narrows while pressed
         add_css_class(back_button, "flat")
         back_button.connect("clicked", lambda *_args: self.show_mode("card"))
         top.append(back_button)
