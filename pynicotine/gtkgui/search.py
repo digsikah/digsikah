@@ -66,6 +66,7 @@ from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import factorize
 from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
+from pynicotine.utils import human_length
 from pynicotine.utils import human_size
 from pynicotine.utils import human_speed
 
@@ -1659,10 +1660,14 @@ class Search:  # pylint: disable=too-many-public-methods
                         "header_info": _("What the other person's program says about the file. A FLAC can be an MP3 "
                                          "in disguise: when the download finishes, Digsikah can check it and mark "
                                          "it “FLAC checked” or “Suspicious FLAC”.")},
-            "speed": {"column_type": "text", "title": _("Queue · Speed"), "position": 3, "width": 170,
+            # D-846: Duration, as in Browse (same width, after Quality): a version «extended» or a «radio edit»
+            # stands apart at once; a folder or album row says the length of the whole disc
+            "length": {"column_type": "text", "position": 3, "width": 64, "use_markup": True,
+                       "text_callback": self.get_length_text, "sensitive_column": None},
+            "speed": {"column_type": "text", "title": _("Queue · Speed"), "position": 4, "width": 170,
                       "use_markup": True, "text_callback": self.get_queue_speed_text, "sensitive_column": None},
             "row_action": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
-                           "position": 4, "width": 130, "label_callback": self.get_row_action,
+                           "position": 5, "width": 130, "label_callback": self.get_row_action,
                            "click_callback": self.on_row_action,
                            "css_classes": ("sd-row-download", "sd-row-request")},
             "user": hidden,
@@ -1671,8 +1676,7 @@ class Search:  # pylint: disable=too-many-public-methods
             "private": hidden,
             "folder": hidden,
             "file_type": hidden,
-            "downloading": hidden,
-            "length": hidden
+            "downloading": hidden
         }
 
     def get_album_title_text(self, tree_view, row):
@@ -1865,6 +1869,31 @@ class Search:  # pylint: disable=too-many-public-methods
         text = escape_markup(tree_view.get_row_value(row, "size") or "", quote=False)
 
         if text and tree_view.get_row_value(row, "filename") and not tree_view.get_row_value(row, "public_data"):
+            text = f"<span alpha='{get_locked_alpha()}'>{text}</span>"
+
+        return text
+
+    @staticmethod
+    def get_length_text(tree_view, row):
+        """D-846: «3:45» on a file; on a folder or album row, the length of the whole disc, only when every file
+        said its own (a total of some of them would be wrong). Empty when the other program doesn't send it."""
+
+        file_data = tree_view.get_row_value(row, "file_data")
+
+        if isinstance(file_data, SdAlbumGroup):
+            row = file_data.sources.get(file_data.best_source[1]) if file_data.best_source else None
+
+            if row is None:
+                return ""
+
+        if isinstance(file_data, SdAlbumGroup) or not tree_view.get_row_value(row, "filename"):
+            seconds = getattr(row, "sd_length", 0)
+            text = human_length(seconds) if seconds > 0 and not getattr(row, "sd_length_unknown", False) else ""
+            return escape_markup(text, quote=False)
+
+        text = escape_markup(tree_view.get_row_value(row, "length") or "", quote=False)
+
+        if text and not tree_view.get_row_value(row, "public_data"):
             text = f"<span alpha='{get_locked_alpha()}'>{text}</span>"
 
         return text
@@ -2886,8 +2915,16 @@ class Search:  # pylint: disable=too-many-public-methods
             # Its folder row shows what its files add up to (PC test of b858993); only its visible cells redraw
             parent_iterator.sd_size = getattr(parent_iterator, "sd_size", 0) + (row[14] or 0)
 
+            # D-846: and its length, unless a file didn't say its own
+            if (row[16] or 0) > 0:
+                parent_iterator.sd_length = getattr(parent_iterator, "sd_length", 0) + row[16]
+
+            elif row[7].rpartition(".")[2].lower() in sdsources.AUDIO_EXTENSIONS:
+                # A cover or a .cue doesn't count; a song without length does
+                parent_iterator.sd_length_unknown = True
+
             for cell in parent_iterator.cells:
-                if cell.column_id == "size":
+                if cell.column_id in {"size", "length"}:
                     cell.update()
 
             if not is_public and self.sd_albums and not getattr(parent_iterator, "sd_has_locked", False):
