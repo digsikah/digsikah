@@ -1410,7 +1410,7 @@ class Search:  # pylint: disable=too-many-public-methods
             # D-813 (Víctor, 17-12): every lossless format, not only FLAC (WAV, AIFF, ALAC…)
             ("flac", _("Lossless")),
             ("mp3_320", _("MP3 320")),
-            # Víctor (19-12): «Free slot» didn't say what it does; it shows who can start sending to you now
+            # D-839 (Víctor, 19-12): «Free slot» didn't say what it does; it shows who can start sending to you now
             ("free_slot", _("No queue")),
             ("hide_owned", _("Hide what I have")),
             ("flac_24", _("24-bit"))

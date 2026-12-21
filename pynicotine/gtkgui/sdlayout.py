@@ -572,7 +572,7 @@ _menu_tooltips = {"installed": False}
 
 
 def hide_tooltips_under_open_menus():
-    """Víctor (Search, 19-12): «Search scope» stayed on top of its own open menu. On Windows a button's tooltip
+    """D-840 (Víctor, Search, 19-12): «Search scope» stayed on top of its own open menu. On Windows a button's tooltip
     goes away when its flyout opens. For every menu and flyout of the program at once (D-751), not button by
     button: while a popover is on the screen, the widget it hangs from has no tooltip, and gets it back when the
     popover closes. Popovers that are themselves a tooltip (tooltip_above) are left alone."""
