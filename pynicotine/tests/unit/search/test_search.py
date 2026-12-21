@@ -73,7 +73,7 @@ class SearchTest(TestCase):
         self.assertIn("mp3", search.excluded_words)
 
     def test_language_quotes(self):
-        """D-548: the help writes «exact phrase» with the quotes of each language; they work as "…"."""
+        """The help writes "exact phrase" with the quotes of each language; they work as straight quotes."""
 
         for text in ("«kind of blue» -live", "„kind of blue“ -live", "“kind of blue” -live"):
             core.search.do_search(text, SEARCH_MODE)
@@ -83,7 +83,7 @@ class SearchTest(TestCase):
             self.assertIn("live", search.excluded_words)
 
     def test_hidden_search(self):
-        """A Discover search (D-379) adds no history and is gone once removed."""
+        """A Discover search adds no history and is gone once removed."""
 
         from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
 

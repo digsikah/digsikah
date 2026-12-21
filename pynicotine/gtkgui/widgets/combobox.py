@@ -185,8 +185,8 @@ class ComboBox:
         self.widget.append(self.dropdown)
 
         if has_dropdown:
-            # Pendents 21-12 (2): as WinUI's editable ComboBox, one field with the ⌄ inside it, at the end, without
-            # a box of its own; the accent line of the focus goes under the whole field (CSS .sd-editable-combo)
+            # Like WinUI's editable ComboBox, one field with the ⌄ inside it, at the end, without a box of its own; the
+            # accent line of the focus goes under the whole field (CSS .sd-editable-combo)
             add_css_class(self.widget, "sd-editable-combo")
         else:
             toggle_button = next(iter(self.dropdown))
@@ -590,8 +590,8 @@ class ComboBox:
                     else:
                         split_key = text
 
-                    # Digsikah (D-107, D-184): the list only opens for «@name» and «/command», not for
-                    # every word you type; «@vin» completes «vinil_bcn» too, keeping the @
+                    # The list only opens for "@name" and "/command", not for every word you type; "@vin" completes
+                    # "vinil_bcn" too, keeping the @
                     if self.sd_prefix_only and not split_key.startswith(("@", "/")):
                         break
 

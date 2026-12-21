@@ -181,8 +181,8 @@ def cap_field(widget):
 
 
 def with_shortcut(text, shortcut):
-    """U-2: a tooltip that teaches the shortcut, as Windows does: «Settings (Ctrl+,)». The keys are written
-    as in Help › Keyboard shortcuts."""
+    """A tooltip that teaches the shortcut, as Windows does: "Settings (Ctrl+,)". The keys are written as in Help ›
+    Keyboard shortcuts."""
 
     return f"{text} ({shortcut})" if shortcut else text
 

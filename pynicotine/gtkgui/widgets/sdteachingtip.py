@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-554: teaching tips, as WinUI's TeachingTip. A small bubble that points at a control the first time you
-see it, with a title, one or two lines and ✕. It shows only once: closing it is saved, so it never comes back.
-It takes the place of long texts that were always there, as «How do locks work?»."""
+"""Teaching tips, like WinUI's TeachingTip. A small bubble that points at a control the first time you see it, with a
+title, one or two lines and ✕. It shows only once: closing it is saved, so it never comes back. It takes the place
+of long texts that would always be there, such as How do locks work?."""
 
 from gi.repository import GLib
 from gi.repository import Gtk

@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-829: the accent line of the chosen tab slides to the new one, as the selection indicator of WinUI's
-NavigationView (NavigationView.cpp, PlayIndicatorAnimations): in the first third of 600 ms the line stretches
-from the old tab until it reaches the far edge of the new one (it speeds up), and in the rest it shrinks into
-the new tab (it slows down). The line of each tab is still the CSS one; while it slides, the host gets the
-class sd-sliding (the CSS hides the line of the chosen tab) and this piece draws the moving line over it.
-With the animations of Windows off (D-443) nothing slides: the line jumps, as before."""
+"""The accent line of the chosen tab slides to the new one, like the selection indicator of WinUI's NavigationView
+(NavigationView.cpp, PlayIndicatorAnimations): in the first third of 600 ms the line stretches from the old tab
+until it reaches the far edge of the new one (it speeds up), and in the rest it shrinks into the new tab (it slows
+down). The line of each tab is still the CSS one; while it slides, the host gets the class sd-sliding (the CSS
+hides the line of the chosen tab) and this piece draws the moving line over it. With the animations of Windows off
+nothing slides: the line jumps."""
 
 from gi.repository import GLib
 from gi.repository import Graphene

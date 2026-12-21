@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The guided tour's spotlight: the window is dimmed and the part the bubble talks about stays lit, in a
-rounded hole. The dim is black, as WinUI's «smoke» behind a ContentDialog, but darker (55 % in dark mode, 40 % in
-light; the CSS of .sd-spotlight), or the lit part doesn't stand out in dark mode. The hole moves from
-one stop to the next, and the dim fades in and out, with the animations of Windows (D-443): with them off it jumps.
+"""The guided tour's spotlight: the window is dimmed and the part the bubble talks about stays lit, in a rounded
+hole. The dim is black, like WinUI's smoke behind a ContentDialog, but darker (55 % in dark mode, 40 % in light;
+the CSS of .sd-spotlight), or the lit part doesn't stand out in dark mode. The hole moves from one stop to the
+next, and the dim fades in and out, with the animations of Windows: with them off it jumps.
 
 It is one fill with a hole (even-odd rule), so the cairo renderer of Windows draws it in one pass. Clicks on the
 dim do nothing; inside the hole they reach what is lit."""
@@ -18,7 +18,7 @@ from pynicotine.gtkgui.widgets.sdslide import EASE_SHRINK
 
 MOVE_DURATION = 0.25   # seconds
 FADE_DURATION = 0.167  # as WinUI's fade of a ContentDialog's smoke
-RADIUS = 8             # D-123: corners of windows and flyouts
+RADIUS = 8  # Corners of windows and flyouts
 PADDING = 4            # the hole is a little larger than what it lights
 
 

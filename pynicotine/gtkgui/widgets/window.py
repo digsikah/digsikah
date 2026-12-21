@@ -19,7 +19,7 @@ class Window:
     DWMWA_USE_IMMERSIVE_DARK_MODE = 20
 
     active_dialogs = []  # Class variable keeping dialog objects alive
-    sd_backdrop = False  # Digsikah: Mica can be put behind this window (only the main window, D-132)
+    sd_backdrop = False  # Mica can be put behind this window (only the main window)
     activation_token = None
 
     def __init__(self, widget):
@@ -65,8 +65,8 @@ class Window:
     }
 
     def _set_up_windows_focus_visuals(self):
-        """Digsikah (D-297): the focus frame only appears after moving with the keyboard, as in
-        Windows 11. GTK shows it when a window opens and after any key."""
+        """The focus frame only appears after moving with the keyboard, as in Windows 11. GTK shows it when a window
+        opens and after any key."""
 
         self._sd_last_key_moves_focus = False
 

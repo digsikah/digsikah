@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Add the cover of an album when it finishes downloading and has none (D-433, I-081), from MusicBrainz and its
-Cover Art Archive (free and open databases of music). Off by default: it sends the artist and album names to
-MusicBrainz. It never replaces nor deletes anything: if the folder already has a picture, it does nothing.
+"""Add the cover of an album when it finishes downloading and has none, from MusicBrainz and its Cover Art Archive
+(free and open databases of music). Off by default: it sends the artist and album names to MusicBrainz. It never
+replaces nor deletes anything: if the folder already has a picture, it does nothing.
 
 MusicBrainz asks for at most one request per second and a name that says who's asking; both are kept here."""
 
@@ -35,8 +35,8 @@ USER_AGENT = f"Digsikah/{__version__} ( https://github.com/digsikah/digsikah )"
 MIN_SCORE = 90
 REQUEST_INTERVAL = 1.1
 TIMEOUT = 15
-# Security review 19-12 (D-836): what comes from the internet is checked before it's used or saved. A
-# MusicBrainz id is a UUID; an answer is never bigger than 10 MB; the file saved as cover.jpg is a JPEG or a PNG
+# What comes from the internet is checked before it's used or saved. A MusicBrainz id is a UUID; an answer is never
+# bigger than 10 MB; the file saved as cover.jpg is a JPEG or a PNG
 RELEASE_ID_PATTERN = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 MAX_RESPONSE_SIZE = 10 * 1024 * 1024
 

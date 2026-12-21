@@ -162,8 +162,8 @@ class UserBrowse:
             self.remove_user(username)
 
     def sd_show_saved(self, username: str) -> bool:
-        """D-771: their saved list (D-114), without asking them for it: the card beside a chat shows it as soon
-        as it opens. False if there's no list of theirs from the last 30 days."""
+        """Their saved list, without asking them for it: the card beside a chat shows it as soon as it opens. False
+        if there's no list of theirs from the last 30 days."""
 
         if sdbrowsecache.get_saved_time(username) is None:
             return False
@@ -569,7 +569,7 @@ class UserBrowse:
         })
 
     def _list_failed(self, username: str, is_offline: bool = False) -> None:
-        """They can't be reached: show the last list we saw, if it's recent (D-114)."""
+        """They can't be reached: show the last list we saw, if it's recent."""
 
         browsed_user = self.users.get(username)
         saved_time = sdbrowsecache.get_saved_time(username)

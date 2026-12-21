@@ -1,12 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the guided tour of 9 stops (D-153, D-192, D-286, D-617; mockup W-Visita).
+"""The guided tour of 9 stops.
 
-A small bubble per area of the screen, with «Skip the Tour», «Back» and
-«Next». The rest of the window is dimmed and the area it talks about stays lit (sdspotlight); the bubble points
-at it with its tail, as WinUI's TeachingTip.
-"""
+A small bubble per area of the screen, with Skip the Tour, Back and Next. The rest of the window is dimmed and the
+area it talks about stays lit (sdspotlight); the bubble points at it with its tail, like WinUI's TeachingTip."""
 
 from gi.repository import Gdk
 from gi.repository import Gtk
@@ -27,8 +25,8 @@ class GuidedTour:
         self.targets = []
         self._moving = False
 
-        # D-617: brought up to date with the structure frozen at D-595 (Discover and the profiles in Users,
-        # back and forward, the account menu, the add-on for fake FLACs, the status bar of D-553)
+        # Discover and the profiles in Users, back and forward, the account menu, the add-on for fake FLACs, the status
+        # bar
         self.stops = (
             (self._main_tabs, None, _("The main tabs"),
              _("Here are the sections of the program. Each tab remembers where you left off. To go back to where "

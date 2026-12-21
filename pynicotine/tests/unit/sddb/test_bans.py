@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Bans with a duration, a note and two switches (D-019, D-022), kept in the database."""
+"""Bans with a duration, a note and two switches, kept in the database."""
 
 import os
 import shutil
@@ -89,8 +89,7 @@ class BansTest(TestCase):
         self.assertNotIn("dj_ghost77", config.sections["server"]["banlist"])
 
     def test_ip_ban_ends_with_the_ban(self):
-        """«Veta també la seva IP» (D-175): the IP ban goes away with the ban, but IP
-        bans made elsewhere stay."""
+        """Also ban their IP: the IP ban goes away with the ban, but IP bans made elsewhere stay."""
 
         db = core.souldigger.db
         ipblocklist = config.sections["server"]["ipblocklist"]

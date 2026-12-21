@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Rules for people who don't share (D-041, D-042, D-176, D-177)."""
+"""Rules for people who don't share."""
 
 import os
 import shutil
@@ -88,7 +88,7 @@ class LeechRulesTest(TestCase):
 
         core.leechrules.user_stats("leecher", 3, source="peer")
 
-        # The real reason, not «File not shared.» (D-807)
+        # The real reason, not "File not shared."
         self.assertEqual(self.uploads.cleared, [([transfer], "Share at least 10 files")])
         self.assertTrue(core.leechrules.is_denied("leecher"))
         self.assertEqual(self.messages, [("leecher", "Hey, Soulseek works because we all share. Share at least 10 "

@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""«Switch source» (D-592): who else has the same album folder, with every file you still need, in the same
-quality or better. Only finds and sorts: changing the source is always the user's choice (D-082). Without GTK,
-so it can be tested on its own."""
+"""Switch source: who else has the same album folder, with every file you still need, in the same quality or better.
+Only finds and sorts: changing the source is always the user's choice. Without GTK, so it can be tested on its
+own."""
 
 import re
 
@@ -132,7 +132,7 @@ def find_sources(wanted, responses, exclude_users=()):
         not source["has_free_slot"], source["queue_length"], -source["speed"], source["username"].lower()))
 
 
-# The same album from several users, in one row of the search (D-593) #
+# The same album from several users, in one row of the search #
 
 AUDIO_EXTENSIONS = LOSSLESS_EXTENSIONS | {"mp3", "ogg", "oga", "m4a", "aac", "opus", "wma", "mpc"}
 

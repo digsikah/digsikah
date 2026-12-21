@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The cover of an album that finishes without one, from MusicBrainz (D-433). Never replaces a picture, and
-never asks MusicBrainz while it's off. The network is replaced by a fake one here."""
+"""The cover of an album that finishes without one, from MusicBrainz. Never replaces a picture, and never asks
+MusicBrainz while it's off. The network is replaced by a fake one here."""
 
 import json
 import os
@@ -99,7 +99,7 @@ class CoversTest(TestCase):
         self.assertTrue(self.covers._queue.empty())  # pylint: disable=protected-access
 
     def test_what_comes_from_the_internet_is_checked(self):
-        """Security review 19-12 (D-836): a strange id isn't put in an address, and only a picture is saved."""
+        """A strange id isn't put in an address, and only a picture is saved."""
 
         self.assertIsNone(sdcovers.find_release(
             "Stereolab", "Dots and Loops",

@@ -41,8 +41,8 @@ class SettingsAlignTest(TestCase):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
 
     def test_controls_of_a_group_end_on_one_column(self):
-        """D-683 (Víctor): in a group of Settings, every switch, list and button ends on the same column, also
-        when a card of the group has the ˅ of its options or the › of a link."""
+        """In a group of Settings, every switch, list and button ends on the same column, also when a card of the
+        group has the ˅ of its options or the › of a link."""
 
         self.assertNotIn("error", self.results, msg=self.results.get("error"))
         self.assertGreater(len(self.results), 5, msg="the sections of Settings weren't visited")
@@ -53,8 +53,7 @@ class SettingsAlignTest(TestCase):
                     self.assertEqual(len(set(group)), 1, msg=f"the controls end at {group}")
 
     def test_controls_of_a_page_end_on_one_column(self):
-        """D-797 (Víctor, 17-12: «Per pàgina sencera»): the groups of one page end on the same column too, so
-        nothing jumps 36 px from one group to the next."""
+        """The groups of one page end on the same column too, so nothing jumps 36 px from one group to the next."""
 
         for section_id, groups in self.results.items():
             with self.subTest(section=section_id):

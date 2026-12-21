@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Browse keeps the last list of each person for 30 days, to show it when they can't be reached (D-114)."""
+"""Browse keeps the last list of each person for 30 days, to show it when they can't be reached."""
 
 import os
 import shutil
@@ -57,7 +57,7 @@ class BrowseCacheTest(TestCase):
         sdbrowsecache.prune()
 
     def test_number_of_files_of_the_saved_list(self):
-        """D-549: «They share» shows it in grey while they're away."""
+        """They share shows it in grey while they're away."""
 
         # pylint: disable=protected-access
         UserBrowse._run_task_save_disk(sdbrowsecache.get_path("laia_m"), {"music\\Album": []}, {})

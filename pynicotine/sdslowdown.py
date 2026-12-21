@@ -1,19 +1,17 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: «Frena les pujades» (D-051, D-053, D-054, D-179).
+"""Slow down uploads.
 
 Three cases in which uploads go slower. Downloads are never touched.
 
-- With a schedule: every day, between two hours (9:00 to 18:00 by default).
+- With a schedule: every day, between two times (9:00 to 18:00 by default).
 - With a fullscreen app (a game, a video). Windows only.
 - On battery (Windows and Linux).
 
-All three are off by default. Each one has its own limit in kB/s; 0 means
-«Pausa les pujades» (no new uploads start, and the ones running crawl at
-1 kB/s so that the other side doesn't give up). When more than one case is
-active, the lowest limit wins.
-"""
+All three are off by default. Each one has its own limit in kB/s; 0 means pause uploads (no new uploads start, and
+the ones running crawl at 1 kB/s so that the other side doesn't give up). When more than one case is active, the
+lowest limit wins."""
 
 import os
 import sys

@@ -1,16 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah (D-294, PC review R6): Snap Layouts on Windows 11.
+"""Snap Layouts on Windows 11.
 
-Our title bar is drawn by GTK, so Windows doesn't know where the maximize button is and doesn't
-show the Snap Layouts menu when you hover it. As Microsoft explains for apps with their own title
-bar, the window answers WM_NCHITTEST with HTMAXBUTTON over the button. From then on the button gets
-non-client messages instead of GTK's, so here we also draw its hover and pressed states and
-maximize or restore on click.
+Our title bar is drawn by GTK, so Windows doesn't know where the maximize button is and doesn't show the Snap
+Layouts menu when you hover it. As Microsoft explains for apps with their own title bar, the window answers
+WM_NCHITTEST with HTMAXBUTTON over the button. From then on the button gets non-client messages instead of GTK's,
+so here we also draw its hover and pressed states and maximize or restore on click.
 
-Anything that fails leaves the window as it was: the button keeps working as a normal GTK button.
-"""
+Anything that fails leaves the window as it was: the button keeps working as a normal GTK button."""
 
 import sys
 
@@ -131,8 +129,8 @@ class SnapLayouts:
         if not success:
             return False
 
-        # From physical pixels of the client area to GTK's surface units, whatever scale each side uses
-        # (PC review of 2f251d1, R1: the zone fell on the theme button at 125 %)
+        # From physical pixels of the client area to GTK's surface units, whatever scale each side uses (otherwise the
+        # zone fell on the theme button at 125 %)
         surface = self.window.get_surface()
         rect = self.rect_type()
         self.user32.GetClientRect(self.hwnd, rect)

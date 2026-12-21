@@ -87,7 +87,7 @@ class UserInfo:
             except Exception:
                 picture = None
 
-            # Digsikah: «About Me», then the rules and sections this person may see (D-341)
+            # About Me, then the rules and sections this person may see
             from pynicotine.sdprofiletext import build_profile_text
             description = build_profile_text(requesting_username)
 
@@ -214,8 +214,8 @@ class UserInfo:
     def _user_info_response(self, msg: UserInfoResponse) -> None:
         core.send_message_to_network_thread(RemoveAllowedResponse(UserInfoResponse, msg.username))
 
-        # Digsikah (security review, D-619): a profile can be up to 448 MB. Before the screens see it, a text
-        # that is too long is cut, and a picture that could hang or close the program is left out
+        # A profile can be up to 448 MB. Before the screens see it, a text that is too long is cut, and a picture that
+        # could hang or close the program is left out
         from pynicotine import sdsafety  # pylint: disable=import-outside-toplevel
 
         msg.description = sdsafety.limit_text(msg.description, sdsafety.MAX_PROFILE_TEXT)

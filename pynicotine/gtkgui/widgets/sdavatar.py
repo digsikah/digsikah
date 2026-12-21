@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-520: a person in the Chat, as the round PersonPicture of Windows 11: their initial on a soft colour that
-is always the same for the same name, and a dot with their status at the bottom right."""
+"""A person in the Chat, like the round PersonPicture of Windows 11: their initial on a soft colour that is always
+the same for the same name, and a dot with their status at the bottom right."""
 
 import zlib
 
@@ -12,7 +12,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
 
-NUM_COLOURS = 12  # D-562: with 6, names side by side often shared one
+NUM_COLOURS = 12  # With 6, names side by side often shared one
 STATUS_CLASSES = {
     UserStatus.ONLINE: "sd-online",
     UserStatus.AWAY: "sd-absent",
@@ -21,8 +21,8 @@ STATUS_CLASSES = {
 
 
 def get_initial(username):
-    """The letter on a picture with no photo: the first letter or digit of the name, so «"seb512"» shows «S»
-    and not a quote mark (PC test of e0f5d4a)."""
+    """The letter on a picture with no photo: the first letter or digit of the name, so a name in quotes shows its
+    first letter and not a quote mark."""
 
     for character in username or "":
         if character.isalnum():

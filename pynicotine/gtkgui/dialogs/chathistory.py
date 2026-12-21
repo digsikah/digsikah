@@ -39,7 +39,7 @@ class ChatHistory(Dialog):
             application=application,
             content_box=self.container,
             show_callback=self.on_show,
-            title=_("Closed conversations"),  # D-496: one «History» in Digsikah, the avatar's
+            title=_("Closed conversations"),  # One History in Digsikah, the avatar's
             width=960,
             height=700
         )
@@ -128,7 +128,7 @@ class ChatHistory(Dialog):
             lines = deque(lines, read_num_lines)
 
             if lines:
-                # D-656: the newest line, also when 25 are read to find the name (it took the oldest of them)
+                # The newest line, also when 25 are read to find the name
                 try:
                     latest_message = lines[-1].decode("utf-8")
 

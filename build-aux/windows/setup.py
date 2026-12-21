@@ -283,16 +283,16 @@ def add_translations() -> None:
 
     add_files(
         folder_path=os.path.join(SYS_BASE_PATH, "share/locale"), output_path="share/locale",
-        # GTK's folders are named by language only: «es», not «es_ES» (D-506: emoji chooser in Spanish)
+        # GTK's folders are named by language only: "es", not "es_ES" (otherwise the emoji chooser isn't translated)
         starts_with=tuple({i[0].split("_", maxsplit=1)[0] for i in pynicotine.i18n.LANGUAGES}), ends_with="gtk40.mo",
         recursive=True
     )
 
 
 def add_licenses() -> None:
-    """Digsikah (D-575): the texts of the licenses next to Digsikah.exe, so that Settings › About can show
-    them without Internet (pynicotine/sdlegal.py looks for these names). THIRD-PARTY-NOTICES.txt, with the
-    libraries of this build, is added afterwards by third_party_notices.py."""
+    """The texts of the licenses next to Digsikah.exe, so that Settings › About can show them without Internet
+    (pynicotine/sdlegal.py looks for these names). THIRD-PARTY-NOTICES.txt, with the libraries of this build, is
+    added afterwards by third_party_notices.py."""
 
     from pynicotine import sdlegal  # noqa: E402  # pylint: disable=import-outside-toplevel
 
@@ -320,7 +320,7 @@ def add_licenses() -> None:
 # GTK
 add_gtk()
 
-# Licenses (D-575)
+# Licenses
 add_licenses()
 
 # Translations

@@ -31,7 +31,7 @@ EXPECTED = {
         ["main", "search", "searches", 0], ["main", "userbrowse", "someone", "profile", 1],
         ["main", "search", "searches", 0]],
     "chat-your-history": [
-        # History › your profile first (D-509), then the chat
+        # History › your profile first, then the chat
         ["main", "private", 0], ["own-profile", "history", "", 1], ["own-profile", "profile", "", 1],
         ["main", "private", 0]],
     "someones-profile-history-between-you": [
@@ -75,8 +75,8 @@ EXPECTED = {
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class BackTest(TestCase):
-    """D-517: each jump from one place to another goes back to the exact place it came from (the section, its
-    tab and view, or the section of Settings, the topic of Help, the page of your profile)."""
+    """Each jump from one place to another goes back to the exact place it came from (the section, its tab and view,
+    or the section of Settings, the topic of Help, the page of your profile)."""
 
     @classmethod
     def setUpClass(cls):

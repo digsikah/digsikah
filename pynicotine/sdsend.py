@@ -1,13 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: «Send Them a Folder» (D-093, in the v1 by D-286).
+"""Send Them a Folder.
 
-Built on Nicotine+'s «Upload Folder To User»: you choose one of the folders you
-share and its files go to that person's queue. Locked files only go if they
-already have access. The other person decides: Digsikah only accepts files
-from the people in your groups (D-260); other programs have their own option.
-"""
+Built on Nicotine+'s Upload Folder To User: you choose one of the folders you share and its files go to that
+person's queue. Locked files only go if they already have access. The other person decides: Digsikah only accepts
+files from the people in your groups; other programs have their own option."""
 
 import os
 
@@ -33,8 +31,8 @@ def _iter_shared_files(folder_path):
 
 
 def get_folder_sizes(folder_path):
-    """Size of each folder inside, from the scanned shares (Shared Folders, PC review of 2f251d1, R5).
-    Only shared files count; a folder with nothing scanned has no size."""
+    """Size of each folder inside, from the scanned shares. Only shared files count; a folder with nothing scanned
+    has no size."""
 
     sizes = {}
 
@@ -47,8 +45,8 @@ def get_folder_sizes(folder_path):
     for destination in ("public_files", "buddy_files", "trusted_files"):
         files = core.shares.share_dbs.get(destination) or {}
 
-        # A Database of the scan, not a dict: no items(). Only the paths are read, and the sizes of the
-        # ones inside (PC test of 45d9feb: selecting a folder closed Digsikah)
+        # A Database of the scan, not a dict: no items(), and calling it closed the program. Only the paths are read,
+        # and the sizes of the ones inside
         for file_path in files:
             if not file_path.startswith(prefix):
                 continue

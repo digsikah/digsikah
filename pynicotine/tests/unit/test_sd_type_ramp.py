@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Type ramp (D-533): text sizes come from the --sd-fs-* variables, so the size picked in Settings ›
-Appearance (D-199, D-214) moves all the text at once and the hierarchy stays the same; weights are 400
-and 600, as the Windows 11 type ramp (no 700)."""
+"""Type ramp: text sizes come from the --sd-fs-* variables, so the size picked in Settings › Appearance moves all the
+text at once and the hierarchy stays the same; weights are 400 and 600, as in the Windows 11 type ramp (no 700)."""
 
 import os
 import re
@@ -24,7 +23,7 @@ GLYPHS = {
     ".sd-person-avatar.sd-person-avatar-small", ".sd-person-avatar.sd-person-avatar-large"
 }
 
-# D-540: the chat bubbles use the ramp too (they were pending when it was set)
+# The chat bubbles use the ramp too
 PENDING = set()
 
 

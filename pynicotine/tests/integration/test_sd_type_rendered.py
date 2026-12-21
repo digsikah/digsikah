@@ -1,10 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Type ramp (D-533), as it is really drawn: every text of the sections, the floating menus, Settings, Help, the
-guided tour and a dialog has a size and weight of the ramp. test_sd_type_ramp checks the CSS; this one also sees
-the texts that take no size from it (repàs de jerarquia, 14-12: the popovers were at GTK's 13,3 px, and the title
-of the dialogs at 14 px bold 700)."""
+"""Type ramp, as it is really drawn: every text of the sections, the floating menus, Settings, Help, the guided tour
+and a dialog has a size and weight of the ramp. test_sd_type_ramp checks the CSS; this one also sees the texts
+that take no size from it (popovers at GTK's 13.3 px, dialog titles at 14 px bold 700)."""
 
 import json
 import os
@@ -19,7 +18,7 @@ DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "te
 CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
-# Size (px at the Normal size and 100 %) and weight of the ramp. 13: the tabs at the top (--sd-fs-tab, D-469)
+# Size (px at the Normal size and 100 %) and weight of the ramp. 13: the tabs at the top (--sd-fs-tab)
 RAMP = {(12, 400), (12, 600), (13, 400), (13, 600), (14, 400), (14, 600), (20, 600), (28, 600)}
 # Letters inside a shape of fixed size: they follow the shape, not the text (as GLYPHS in test_sd_type_ramp)
 GLYPH_CLASSES = {"sd-person-avatar", "sd-profile-picture-empty", "sd-me-initial", "sd-me-header-initial",

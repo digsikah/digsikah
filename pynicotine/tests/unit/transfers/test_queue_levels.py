@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: upload queue levels (D-045, D-046, D-180)."""
+"""Upload queue levels."""
 
 import os
 import shutil
@@ -107,7 +107,7 @@ class QueueLevelsTest(TestCase):
         self.assertEqual(self.take_all(), ["privileged", "anna", "marta_k"])
 
     def test_groups_without_queue_limits(self):
-        """D-180: optional, off by default."""
+        """Optional, off by default."""
 
         config.sections["souldigger"]["groups_no_limits"] = False
         self.assertTrue(core.uploads.queue_limits_apply("marta_k"))

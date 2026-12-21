@@ -57,7 +57,7 @@ class TransferStatus(StrEnum):
     CONNECTION_TIMEOUT = "Connection timeout"
     DOWNLOAD_FOLDER_ERROR = "Download folder error"
     LOCAL_FILE_ERROR = "Local file error"
-    NOT_ENOUGH_SHARED_FILES = "Not enough shared files"  # Digsikah (D-176)
+    NOT_ENOUGH_SHARED_FILES = "Not enough shared files"
 
 
 @dataclass(slots=True, eq=False)

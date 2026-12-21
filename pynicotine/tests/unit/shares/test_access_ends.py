@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Security review 19-12 (D-833): access to a locked file ends when it should. A download
-that is queued or running when access ends still finishes (D-027), but a finished or
-cancelled row in Uploads must not keep the access open."""
+"""Access to a locked file ends when it should. A download that is queued or running when access ends still finishes,
+but a finished or cancelled row in Uploads must not keep the access open."""
 
 import os
 import shutil
@@ -93,7 +92,7 @@ class AccessEndsTest(TestCase):
         self.assertFalse(self.is_shared())
 
     def test_queued_upload_still_finishes(self):
-        """D-027: access that ends while the download waits in the queue doesn't stop it."""
+        """Access that ends while the download waits in the queue doesn't stop it."""
 
         grant_id = core.souldigger.db.grant(self.song_path, username="friend")
         transfer = self.add_upload(TransferStatus.QUEUED)

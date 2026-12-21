@@ -2,21 +2,20 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah (D-575): THIRD-PARTY-NOTICES.txt for the Windows build.
+"""THIRD-PARTY-NOTICES.txt for the Windows build.
 
-Runs in the MSYS2 shell after setup.py has frozen the program. It looks at every library (.dll, .pyd, .exe)
-inside the frozen folder, asks pacman which MSYS2 package it comes from, and writes, for each package, its
-version, license, website and where its source code is (the LGPL asks for it). The license files that MSYS2
-keeps for each package are copied too. The result goes to the «licenses» folder next to Digsikah.exe,
-where Settings › About › Third-party licenses finds it (pynicotine/sdlegal.py).
+Runs in the MSYS2 shell after setup.py has frozen the program. It looks at every library (.dll, .pyd, .exe) inside
+the frozen folder, asks pacman which MSYS2 package it comes from, and writes, for each package, its version,
+license, website and where its source code is (the LGPL asks for it). The license files that MSYS2 keeps for each
+package are copied too. The result goes to the "licenses" folder next to Digsikah.exe, where Settings › About ›
+Third-party licenses finds it (pynicotine/sdlegal.py).
 
     python3 build-aux/windows/third_party_notices.py [frozen folder]
 
-With --addon, the same for an add-on's folder (build-aux/windows/addon.py): its own header, and without
-Python and cx_Freeze, which come with the program.
+With --addon, the same for an add-on's folder (build-aux/windows/addon.py): its own header, and without Python and
+cx_Freeze, which come with the program.
 
-    python3 build-aux/windows/third_party_notices.py --addon <add-on folder>
-"""
+    python3 build-aux/windows/third_party_notices.py --addon <add-on folder>"""
 
 import os
 import shutil

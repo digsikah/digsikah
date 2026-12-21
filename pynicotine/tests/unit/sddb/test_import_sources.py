@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Where the data comes from: a Nicotine+ folder or backup, and SoulseekQt (W-Importa, D-245)."""
+"""Where the data comes from: a Nicotine+ folder or backup, and SoulseekQt."""
 
 import copy
 import json
@@ -154,7 +154,7 @@ class NicotineSourceTest(TestCase):
         self.assertEqual(items["download_folders"].total, 1)  # The incomplete folder is Nicotine+'s default
         self.assertEqual(items["downloads"].total, 1)
         self.assertEqual(items["wishes"].total, 1)
-        self.assertEqual(items["rooms"].total, 1)  # «nicotine» isn't brought over (D-353)
+        self.assertEqual(items["rooms"].total, 1)  # "nicotine" isn't brought over
         self.assertEqual(items["options"].total, 2)        # portrange and uploadslots
         self.assertIn("profile", items)
 

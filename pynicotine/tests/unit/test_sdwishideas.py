@@ -8,7 +8,7 @@ from pynicotine import sdwishideas
 
 
 class WishIdeasTest(TestCase):
-    """D-632: ideas for wishes from searches that found (almost) nothing and unfinished downloads."""
+    """Ideas for wishes from searches that found (almost) nothing and unfinished downloads."""
 
     def setUp(self):
         config.sections.setdefault("souldigger", {})

@@ -1,13 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah (D-609): how long the whole computer has been idle, and whether Windows is locked.
+"""How long the whole computer has been idle, and whether Windows is locked.
 
-Nicotine+ only counted clicks and keys inside its own window, so with the program in the tray you
-were always «Away» after 15 minutes, even while using the computer. On Windows, the system knows
-the time since the last mouse or keyboard input (GetLastInputInfo), and a locked session (Win+L)
-has no input desktop (OpenInputDesktop fails). Elsewhere, AVAILABLE is False and the old timer stays.
-"""
+Nicotine+ only counted clicks and keys inside its own window, so with the program in the tray you were always Away
+after 15 minutes, even while using the computer. On Windows, the system knows the time since the last mouse or
+keyboard input (GetLastInputInfo), and a locked session (Win+L) has no input desktop (OpenInputDesktop fails).
+Elsewhere, AVAILABLE is False and the old timer stays."""
 
 import sys
 

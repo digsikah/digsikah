@@ -1,13 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: «you already have it» and «better quality» in search results (D-061).
+"""You already have it and better quality in search results.
 
-What you have = your shares (all of them, also locked and invisible) and the
-downloads that finished. A result is yours when a file with the same title has
-the same length (2 seconds either way) or, without lengths, the same size.
-If yours is worse (e.g. MP3 and the result is FLAC), it's «better quality».
-"""
+What you have = your shares (all of them, also locked and invisible) and the downloads that finished. A result is
+yours when a file with the same title has the same length (2 seconds either way) or, without lengths, the same
+size. If yours is worse (e.g. MP3 and the result is FLAC), it's "better quality"."""
 
 import os
 import re
@@ -38,7 +36,7 @@ ALAC_MIN_BITRATE = 600
 
 
 def is_lossless(basename, bitrate=None):
-    """FLAC, WAV, AIFF, ALAC… (D-813). An .m4a only counts if its bitrate says it's ALAC."""
+    """FLAC, WAV, AIFF, ALAC... An .m4a only counts if its bitrate says it's ALAC."""
 
     _name, dot, extension = basename.rpartition(".")
     extension = extension.lower() if dot else ""

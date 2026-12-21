@@ -8,7 +8,7 @@ from pynicotine.utils import split_message_lines
 
 
 class SplitLinesTest(TestCase):
-    """D-371: a pasted text with line breaks goes out line by line."""
+    """A pasted text with line breaks goes out line by line."""
 
     def test_one_line(self):
         self.assertEqual(split_message_lines("hola", 4), ["hola"])
@@ -24,7 +24,7 @@ class SplitLinesTest(TestCase):
 
 
 class RoomSpamTest(TestCase):
-    """D-371: drawings made of letters and endless texts in rooms."""
+    """Drawings made of letters and endless texts in rooms."""
 
     def test_normal_message(self):
         self.assertFalse(is_room_spam("Algú té el primer disc de Stereolab en FLAC?"))

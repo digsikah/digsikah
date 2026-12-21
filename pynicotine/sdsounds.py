@@ -1,12 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Notification sounds (D-137, D-427).
+"""Notification sounds.
 
-«Discreet (Windows 11)» is the notification sound of Windows itself, the one each person has chosen in
-their Windows. «Retro (2000s)» are our own sounds: synthesized here, note by note, so they belong to
-nobody else. They are written once as small WAV files in the temporary folder and played from there.
-"""
+Discreet (Windows 11) is the notification sound of Windows itself, the one each person has chosen in their
+Windows. Retro (2000s) are our own sounds: synthesized here, note by note, so they belong to nobody else. They are
+written once as small WAV files in the temporary folder and played from there."""
 
 import math
 import os
@@ -40,7 +39,7 @@ def get_pack():
     pack = config.sections["souldigger"].get("sound_pack")
 
     if pack not in {DISCREET, RETRO, NONE}:
-        # Before D-427 there was only a switch
+        # Older versions only had a switch
         pack = DISCREET if config.sections["notifications"].get("notification_popup_sound", True) else NONE
 
     return pack

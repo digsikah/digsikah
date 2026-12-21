@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""«Switch source» (D-592, maquette captures/millores-1412/1): for a download that is stuck, who else has the
-same album folder, with every file you still need, in the same quality or better, sorted by who gives it to you
-first. One click moves the files there and takes the old ones off the list. Never on its own (D-082)."""
+"""Switch source: for a download that is stuck, who else has the same album folder, with every file you still need,
+in the same quality or better, sorted by who gives it to you first. One click moves the files there and takes the
+old ones off the list. Never on its own."""
 
 from gi.repository import GLib
 from gi.repository import Gtk
@@ -138,7 +138,7 @@ class SwitchSourceDialog(Dialog):
             close_callback=self.on_close
         )
 
-        # As the other ContentDialogs (D-297): no title bar, only a strip to move it
+        # Like the other ContentDialogs: no title bar, only a strip to move it
         self.widget.set_titlebar(Gtk.WindowHandle(child=Gtk.Box(height_request=16)))
 
         for css_class in ("dialog", "messagedialog", "sd-content-dialog"):

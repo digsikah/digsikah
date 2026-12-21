@@ -19,7 +19,7 @@ def _read_glyph(icon_name):
 
 
 class SettingsIconsTest(TestCase):
-    """D-504: in Settings, no option repeats the icon of another option or of a section of the sidebar."""
+    """In Settings, no option repeats the icon of another option or of a section of the sidebar."""
 
     def test_no_icon_repeats(self):
 

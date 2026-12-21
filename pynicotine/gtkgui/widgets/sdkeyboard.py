@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Keyboard and screen readers, the way Windows 11 does them (D-545).
+"""Keyboard and screen readers, the way Windows 11 does them.
 
 GTK has its own habits that Windows apps don't share. This puts the Windows ones everywhere, once, for
 every widget made after install():
@@ -109,11 +109,10 @@ def _on_reading_key(_controller, keyval, _keycode, state, scrolled):
 
 
 class ReadingArea(Gtk.Box):
-    """A page of text to read (Help). It is a stop of Tab itself, before the links inside it, and the
-    arrows, Page Up/Down, Space, Home and End scroll it, as a reading pane in Windows. Before, Tab
-    jumped from the list of topics to the links at the end of the page, and the text in between
-    couldn't be scrolled without a mouse. GTK only stops at a box when nothing inside it can have the
-    focus, so it has its own way of moving the focus."""
+    """A page of text to read (Help). It is a stop of Tab itself, before the links inside it, and the arrows, Page
+    Up/Down, Space, Home and End scroll it, as a reading pane in Windows. Otherwise Tab jumps from the list of
+    topics to the links at the end of the page, and the text in between can't be scrolled without a mouse. GTK
+    only stops at a box when nothing inside it can have the focus, so it has its own way of moving the focus."""
 
     __gtype_name__ = "DigsikahReadingArea"
 
