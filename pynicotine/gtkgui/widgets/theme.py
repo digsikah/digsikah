@@ -1315,6 +1315,14 @@ def decorate_menu_icons(popover):
         has_icons = False
 
         for button in buttons:
+            arrow = button.get_last_child()
+
+            if arrow is not None and arrow.get_css_name() == "arrow":
+                # The › of a submenu, at the right edge and not right after the text, as in Windows
+                arrow.set_hexpand(True)
+                arrow.set_halign(Gtk.Align.END)
+                arrow.set_margin_start(24)
+
             for css_class in button.get_css_classes():
                 if css_class.startswith("sd-mi-"):
                     button.remove_css_class(css_class)

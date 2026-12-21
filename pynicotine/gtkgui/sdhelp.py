@@ -612,7 +612,10 @@ class HelpDialog:
             label_box = Gtk.Box(spacing=12, margin_start=8)  # The row is 36 px (CSS)
             label_box.append(Gtk.Image(icon_name=TOPIC_ICONS.get(topic_id, "sd-info-symbolic")))
             label_box.append(_label(title, wrap=False))
-            row = Gtk.ListBoxRow(child=label_box)
+            row_overlay = Gtk.Overlay(child=label_box)
+            row_overlay.add_overlay(Gtk.Box(css_classes=["sd-pill"], halign=Gtk.Align.START, valign=Gtk.Align.CENTER,
+                                            can_target=False))
+            row = Gtk.ListBoxRow(child=row_overlay)
             row.topic_id = topic_id
             self.sidebar.append(row)
 

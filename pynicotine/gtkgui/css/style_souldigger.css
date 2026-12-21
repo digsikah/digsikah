@@ -926,7 +926,7 @@ window.sd-content-dialog .dialog-vbox { padding-top: 8px; }
 label.sd-dialog-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); margin-bottom: 4px; }
 window.sd-content-dialog .dialog-action-box.sd-dialog-footer { margin-top: 24px; }
 window.sd-content-dialog .sd-dialog-footer > box { border-spacing: 8px; }
-window.sd-content-dialog .sd-dialog-footer button { min-height: 32px; min-width: 120px; }
+window.sd-content-dialog .sd-dialog-footer button { min-height: 32px; min-width: 96px; }  /* 120 with its padding */
 window.sd-content-dialog .sd-dialog-footer .dialog-action-area { margin: 0; padding: 0; }
 .sd-dialog-footer {
     padding: 24px;
@@ -1087,7 +1087,7 @@ menubutton.suggested-action > button:checked { background-color: color-mix(in sr
 .sd-ban-options row:not(:last-child) { box-shadow: inset 0 -1px var(--sd-l2); }
 .sd-ban-options, .sd-ban-options row { background: none; }
 .sd-ban-options { box-shadow: inset 0 1px var(--sd-l2), inset 0 -1px var(--sd-l2); }
-.sd-ban-dialog button { min-width: 120px; }
+.sd-ban-dialog button { min-width: 96px; }  /* 120 with its padding */
 .sd-ban-dialog .sd-segmented button { min-width: 0; }
 .sd-preview-bar {
     padding: 4px 12px;
@@ -1239,6 +1239,7 @@ button.sd-maintab:checked {
     background-repeat: no-repeat;
 }
 button.sd-maintab.sd-has-news:not(:checked) { color: var(--sd-accent); }
+.sd-maintab-room { font-weight: 600; opacity: 0; }
 .sd-tab-sep {
     min-width: 1px;
     margin: 9px 0 13px 0;
@@ -1387,14 +1388,14 @@ button.sd-undo-button { color: var(--sd-accent); font-weight: 600; }
 button.sd-new-results {
     min-height: 24px;
     padding: 0 12px;
-    margin: 0 0 4px 0;
+    margin: 0 16px 24px 16px;  /* room for its shadow, which a revealer would cut */
     border-radius: 12px;
     background-color: var(--sd-accent);
     color: var(--sd-onA);
     font-size: var(--sd-fs-list);
-    box-shadow: none;
+    box-shadow: var(--sd-e1);  /* it floats over the rows */
 }
-button.sd-new-results:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
+button.sd-new-results:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, var(--sd-card)); }
 
 /* Wishes inside Search */
 .sd-wishes-header { min-height: 24px; border-bottom: 1px solid var(--sd-l1); }
@@ -1479,6 +1480,7 @@ headerbar.sd-tour-dim { filter: brightness(0.6); }
 /* Help is text to read through: Body (14), like Settings, not the dense size of the lists. The title of each point is
    Body Strong (14 semibold); the page and section titles stay as they were */
 .sd-help-page { font-size: var(--sd-fs-body); }
+.sd-help-page button { font-size: var(--sd-fs-list); }  /* the same buttons as in Settings */
 .sd-help-key { font-family: monospace; color: var(--sd-t00); }
 /* "What happened?" looks like a text field (not a faint line, almost an empty area): the frame of an entry, on the
    scrolled window around it, with the accent line at the bottom while you type */
@@ -1804,8 +1806,12 @@ list.sd-settings-sidebar > row { min-height: 36px; padding: 0; }
 .sd-settings-card > box { min-height: 43px; }
 image.sd-scope-icon.sd-scope-narrow { color: var(--sd-accent); }
 /* A long message shown cut with "...", looking like the other fields */
-button.sd-text-preview { min-height: 30px; padding: 0 8px; background-color: var(--sd-card); border: 1px solid var(--sd-l3); box-shadow: none; font-weight: normal; }
-button.sd-text-preview:hover { background-color: var(--sd-hover); }
+/* A field with a long text, cut while you don't edit it: it looks like every other field */
+button.sd-text-preview {
+    min-height: 32px; padding: 0 10px; border: none; font-weight: normal; background-color: var(--sd-ctl);
+    box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -1px var(--sd-input-stroke);
+}
+button.sd-text-preview:hover { background-color: var(--sd-ctl-hover); }
 /* No lines between panels, only space. Nicotine+'s border helper classes draw them (e.g. a vertical line between the
    conversation and In the Room) */
 .sd-main .border-top, .sd-main .border-bottom { border-top-width: 0; border-bottom-width: 0; }
@@ -1902,6 +1908,7 @@ label.sd-switch-state { color: var(--sd-t0); font-size: var(--sd-fs-body); }
 button.sd-settings-link { padding: 0; margin: 0; border: none; box-shadow: none; background: none; border-radius: 4px; font-weight: normal; }
 button.sd-settings-link:hover { background-color: var(--sd-hover); }
 button.sd-settings-link:focus-visible { outline-offset: -2px; }  /* the card would cut it outside */
+.sd-shrinkable button:focus-visible { outline-offset: -2px; }  /* the bar that can shrink would cut it too */
 button.sd-settings-link:active { background-color: var(--sd-ctl-press); }
 button.sd-settings-link image { -gtk-icon-size: 16px; }
 .sd-settings-nav > entry, .sd-settings-nav > searchentry { min-height: 32px;  /* Like every field */ border-radius: 4px; }

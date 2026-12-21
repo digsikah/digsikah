@@ -185,7 +185,8 @@ class ReportErrorDialog(Dialog):
 
         super().__init__(
             application=application,
-            content_box=sd_content_dialog_box(_("Report an error"), box, (open_button, copy_button, cancel_button)),
+            content_box=sd_content_dialog_box(
+                _("Report an error"), box, (open_button, copy_button, cancel_button), even_buttons=False),
             default_button=open_button,
             show_callback=self.update_preview,
             title=_("Report an error"),
