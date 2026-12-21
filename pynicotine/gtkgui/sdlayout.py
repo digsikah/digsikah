@@ -568,6 +568,62 @@ def tooltip_above(widget):
     return popover
 
 
+_menu_tooltips = {"installed": False}
+
+
+def hide_tooltips_under_open_menus():
+    """Víctor (Search, 19-12): «Search scope» stayed on top of its own open menu. On Windows a button's tooltip
+    goes away when its flyout opens. For every menu and flyout of the program at once (D-751), not button by
+    button: while a popover is on the screen, the widget it hangs from has no tooltip, and gets it back when the
+    popover closes. Popovers that are themselves a tooltip (tooltip_above) are left alone."""
+
+    if _menu_tooltips["installed"]:
+        return
+
+    from gi.repository import GObject  # pylint: disable=import-outside-toplevel
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    _menu_tooltips["installed"] = True
+    hidden = set()
+
+    def on_map(widget, *_args):
+        if not isinstance(widget, Gtk.Popover) or widget.has_css_class("sd-tooltip-above"):
+            return True
+
+        owner = widget.get_parent()
+
+        if owner is None:
+            return True
+
+        child = owner.get_first_child()
+
+        while child is not None:
+            # The tooltip that shows above some buttons is a popover of its own
+            if child is not widget and isinstance(child, Gtk.Popover) and child.has_css_class("sd-tooltip-above"):
+                child.popdown()
+
+            child = child.get_next_sibling()
+
+        if owner.get_has_tooltip():
+            owner.set_has_tooltip(False)
+            hidden.add(owner)
+
+        return True
+
+    def on_unmap(widget, *_args):
+        if isinstance(widget, Gtk.Popover):
+            owner = widget.get_parent()
+
+            if owner in hidden:
+                hidden.discard(owner)
+                owner.set_has_tooltip(True)
+
+        return True
+
+    GObject.add_emission_hook(Gtk.Widget, "map", on_map)
+    GObject.add_emission_hook(Gtk.Widget, "unmap", on_unmap)
+
+
 class ContextualCommands:
     """D-553 (3): a contextual command bar, as Windows 11's File Explorer. The commands that act on what you select
     are always there and greyed out until something is selected (coherència 17-12: they used to appear and hide,

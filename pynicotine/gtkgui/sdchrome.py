@@ -26,6 +26,7 @@ from gi.repository import Gtk
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.transfers import TransferStatus
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import animated_icon
 from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
@@ -79,6 +80,7 @@ class SouldiggerChrome:
 
         self.window = window
         self.snap_layouts = None
+        sdlayout.hide_tooltips_under_open_menus()
         self.group_buttons = {}
         self.group_badges = {}
         self.group_dots = {}
@@ -918,7 +920,6 @@ class SouldiggerChrome:
             if getattr(page, "sd_person_pane", None) is not None:
                 page.sd_sync_person_pane()
 
-        from pynicotine.gtkgui import sdlayout  # pylint: disable=import-outside-toplevel
         sdlayout.emit_compact(is_compact)
 
     def _create_tab_row(self):
@@ -1097,9 +1098,7 @@ class SouldiggerChrome:
         add_css_class(me_popover, "menu")
         add_css_class(me_popover, "sd-me-popover")
         self.me_button = Gtk.MenuButton(popover=me_popover, valign=Gtk.Align.CENTER, tooltip_text=_("Your profile"))
-        # The avatar's tooltip goes away while its menu is open (PC test of c633575: it stayed, cut by the menu)
-        me_popover.connect("show", lambda *_args: self.me_button.set_has_tooltip(False))
-        me_popover.connect("closed", lambda *_args: self.me_button.set_has_tooltip(True))
+        # The avatar's tooltip goes away while its menu is open (PC test of c633575): sdlayout does it for all menus
         # D-727: the picture seems to go from the button to the account card, without two pictures at once
         me_popover.connect("show", self._on_me_menu_shown)
         me_popover.connect("closed", self._on_me_menu_closed)
