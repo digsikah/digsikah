@@ -1,19 +1,17 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the frame of the main window, as in the mockup (B-Win11, fase 4).
+"""The frame of the main window.
 
-- Title bar: logo, «Digsikah», «BETA» and the window buttons.
-- A row of top tabs that group Nicotine+'s pages (D-154):
-  Search · Transfers (Downloads + Uploads) · Chat (Private + Rooms) · Browse ·
-  Users (Following + Profiles) · My Shares. Interests is Discover, which is for v2.
-- At the end of the row: light/dark, Settings and ··· (Help, About, Quit) (D-131, D-156).
-- Each page keeps its own toolbar under the row; pages that share a tab get a
-  switcher at the start of it («Downloads 7 | Uploads 6»).
+- Title bar: logo, "Digsikah", "BETA" and the window buttons.
+- A row of top tabs that group Nicotine+'s pages: Search, Transfers (Downloads and Uploads), Social (Users,
+Private Chat and Chat Rooms) and Shared folders.
+- At the end of the row: the downloads folder, the bell, Settings and your account.
+- Each page keeps its own toolbar under the row; pages that share a tab get a switcher at the start of it
+("Downloads 7 | Uploads 6").
 
-Nicotine+'s notebook stays underneath, without its own tabs, so that everything that
-changes pages (notifications, shortcuts, links) keeps working.
-"""
+Nicotine+'s notebook stays underneath, without its own tabs, so that everything that changes pages (notifications,
+shortcuts, links) keeps working."""
 
 import os
 import sys
@@ -41,8 +39,8 @@ from pynicotine.utils import open_folder_path
 
 
 def migrate_social_config():
-    """D-748: «Chat» and «Users» are one tab now, «Social». The tab order and the start screen saved before keep
-    working: Social takes the place of whichever of the two came first."""
+    """Chat and Users are one tab, Social. A tab order and start screen saved with the two separate keep working:
+    Social takes the place of whichever of the two came first."""
 
     section = config.sections["souldigger"]
     order = []
@@ -68,12 +66,12 @@ class SouldiggerChrome:
         ("search", _("Search"), "sd-search-symbolic", ("search",), ()),
         ("transfers", _("Transfers"), "sd-transfers-symbolic", ("downloads", "uploads"),
          (_("Downloads"), _("Uploads"))),
-        # D-748: Chat and Users are one section, «Social»: one list on the left (the people you follow, Discover,
-        # rooms, your conversations and the rooms you're in) and what you choose on the right
+        # Chat and Users are one section, Social: one list on the left (the people you follow, Discover, rooms, your
+        # conversations and the rooms you're in) and what you choose on the right
         ("social", _("Social"), "sd-users-symbolic", ("private", "chatrooms", "userbrowse"), ()),
         ("myshares", _("My shares"), "sd-shared-folder-symbolic", ("myshares",), ())
     )
-    # Discover: v2 (D-218). Profiles: in Users (W-Usuaris, D-303). The old Users page: inside Users › People (D-472)
+    # Nicotine+'s Interests and old Users pages are covered by Social
     HIDDEN_PAGES = ("interests", "userinfo", "userlist")
 
     def __init__(self, window):
@@ -90,12 +88,12 @@ class SouldiggerChrome:
         self.last_page_of_group = {}
         self.sub_buttons = {}   # page_id: {page_id: (button, count label)}
         self.current_page_id = None
-        self.speed_buttons = []  # ↓ and ↑ of the status bar (D-695)
+        self.speed_buttons = []  # the download and upload speeds of the status bar
         self._updating = False
-        self.me_menu = self.me_button = self.me_initial = self.me_dot = None  # your profile icon (D-358)
-        self.me_header = self.me_header_initial = self.me_header_name = None  # the account card (D-494)
-        self.me_header_avatar = None  # D-727: grows as the menu opens
-        self.me_picture = self.me_header_picture = None  # D-713: your picture, round
+        self.me_menu = self.me_button = self.me_initial = self.me_dot = None  # your profile icon
+        self.me_header = self.me_header_initial = self.me_header_name = None  # the account card
+        self.me_header_avatar = None  # grows as the menu opens
+        self.me_picture = self.me_header_picture = None  # your picture, round
         self.me_header_dot = None
 
         for group_id, _label, _icon, page_ids, _sub_labels in self.GROUPS:
@@ -106,7 +104,7 @@ class SouldiggerChrome:
 
         migrate_social_config()
 
-        # Social opens where you were last (D-317, D-748)
+        # Social opens where you were last
         if config.sections["souldigger"].get("chat_side") in {"private", "chatrooms", "userbrowse"}:
             self.last_page_of_group["social"] = config.sections["souldigger"]["chat_side"]
 
@@ -118,21 +116,21 @@ class SouldiggerChrome:
         self._arrange_status_bar()
         self._arrange_empty_states()
 
-        # The small player, above the status bar (D-092, D-420)
+        # The small player, above the status bar
         from pynicotine.gtkgui import sdspectrogramview
         from pynicotine.gtkgui.sdplayer import MiniPlayer
         window.sd_player = MiniPlayer(window, self.status_bar)
         sdspectrogramview.install(window.application)
 
-        # The download speed of the last 3 minutes, next to it at the bottom (D-455)
+        # The download speed of the last 3 minutes, next to it at the bottom
         from pynicotine.gtkgui.widgets.sdspeedgraph import SpeedGraph
         self.speed_graph = SpeedGraph(window.download_status_label.get_parent())
 
-        # «Copied» after a copy from a menu (D-450)
+        # "Copied" after a copy from a menu
         from pynicotine.gtkgui.widgets.sdcopy import CopiedToast
         self.copied_toast = CopiedToast(self.status_bar)
 
-        # Ctrl+Shift+P: type what you want to do (D-454). Created the first time
+        # Ctrl+Shift+P: type what you want to do. Created the first time
         from pynicotine.gtkgui.widgets.accelerator import Accelerator
         self.command_palette = None
         Accelerator("<Primary><Shift>p", window.widget, self.on_command_palette)
@@ -146,19 +144,19 @@ class SouldiggerChrome:
         window.sd_users.install(window.userbrowse)
 
         window.notebook.widget.set_show_tabs(False)
-        # 8 px more air on both sides of every page, so that their 12 px margins become 20 (Víctor, 12-12:
-        # «everything too tight at the sides»); the tab row and the status bar follow in the CSS
+        # 8 px more space on both sides of every page, so their 12 px margins become 20; the tab row and the status bar
+        # follow in the CSS
         from pynicotine.gtkgui.sdlayout import NOTEBOOK_MARGIN  # pylint: disable=import-outside-toplevel
         window.notebook.widget.set_margin_start(NOTEBOOK_MARGIN)
         window.notebook.widget.set_margin_end(NOTEBOOK_MARGIN)
 
-        # D-375: the same 20 px above the first row and below the last box (Víctor: the same at the four sides)
+        # The same 20 px above the first row and below the last box, so the four sides match
         window.notebook.widget.set_margin_top(NOTEBOOK_MARGIN)
         window.notebook.widget.set_margin_bottom(NOTEBOOK_MARGIN)
         self._create_offline_banner()
 
-        # 12 px in the whole main window, as in the mockups. Without it, buttons, fields, drop-downs and
-        # trees took the 14 px of the dialogs (about 15 px on the PC at 125 %; PC test M1)
+        # 12 px in the whole main window. Without it, buttons, fields, drop-downs and trees take the 14 px of the
+        # dialogs (about 15 px on Windows at 125 %)
         add_css_class(window.widget, "sd-main")
 
         for page_id in self.HIDDEN_PAGES:
@@ -172,12 +170,11 @@ class SouldiggerChrome:
 
         self._timer_id = GLib.timeout_add_seconds(1, self.update_counts)
 
-    # Not connected (U-1, D-415) #
+    # Not connected #
 
     def _create_offline_banner(self):
-        """A discreet grey strip at the top of every section while you're not connected, with «Connect»,
-        and «Reconnecting…» while it tries, as W-Estats › Not connected. Until now only the status bar
-        (and Search) said it."""
+        """A discreet grey strip at the top of every section while you're not connected, with "Connect", and
+        "Reconnecting…" while it tries."""
 
         from pynicotine.events import events  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlayout import EDGE  # pylint: disable=import-outside-toplevel
@@ -205,7 +202,7 @@ class SouldiggerChrome:
         for event_name in ("server-login", "server-disconnect", "server-reconnect"):
             events.connect(event_name, self.update_offline_banner)
 
-        # D-612: the strip also says when another program uses the port
+        # The strip also says when another program uses the port
         events.connect("sd-listen-port", self.on_listen_port)
         self.port_notice_dismissed = None
 
@@ -360,26 +357,25 @@ class SouldiggerChrome:
         for widget in (logo, name_label, beta_label):
             brand.append(widget)
 
-        # ← back from Settings, as Windows 11 apps do when Settings is inside the window
-        # D-779: there from the start, greyed out until there's somewhere to go back to (it only showed after
-        # the first jump, so the logo and the name moved then)
+        # Back from Settings, as Windows 11 apps do when Settings is inside the window. Always there, greyed out until
+        # there's somewhere to go back to, so the logo and the name next to it never move
         self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", valign=Gtk.Align.CENTER,
                                       tooltip_text=_("Back"), visible=True, sensitive=False)
-        add_css_class(self.back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
+        add_css_class(self.back_button, "sd-back-arrow")  # the arrow narrows while pressed
         add_css_class(self.back_button, "sd-titlebar-back")
         self.back_button.connect("clicked", lambda *_args: self.go_back())
         self.header_bar.pack_start(self.back_button)
 
-        # D-480: one way back for the whole program. Each jump from one place to another (a profile from
-        # the chat, someone's folders from Search, a transfer from the bell…) is remembered; ← in the title
-        # bar, Alt+Left, Esc and the mouse's back button go back to where you were. Choosing a section in
-        # the tab bar yourself starts again, as nothing is «behind» it.
-        # D-517: a real stack of places. A place is a section of the tab bar with its tab and its view
-        # (("main", page, tab, state)), or what takes the place of the content, Settings, Help and your
-        # profile, with its section, topic or page (("overlay", name, state)). Settings › Privacy › «Your
-        # profile» and back is Settings › Privacy again, not the section that was under Settings
+        # One way back for the whole program. Each jump from one place to another (a profile from the chat, someone's
+        # folders from Search, a transfer from the bell…) is remembered; the back button in the title bar, Alt+Left, Esc
+        # and the mouse's back button go back to where you were. Choosing a section in the tab bar yourself starts
+        # again, as nothing is "behind" it.
+        # A place is a section of the tab bar with its tab and its view (("main", page, tab, state)), or what takes the
+        # place of the content, Settings, Help and your profile, with its section, topic or page (("overlay", name,
+        # state)). Settings › Privacy › "Your profile" and back is Settings › Privacy again, not the section that was
+        # under Settings
         self.back_stack = []
-        self.forward_stack = []  # D-591: Alt+Right and the mouse's forward button undo a back
+        self.forward_stack = []  # Alt+Right and the mouse's forward button undo a back
         self._current_main_page = None
         self._navigating_by_tab = False
         self._going_back = False
@@ -393,14 +389,14 @@ class SouldiggerChrome:
     # Settings in the main window (B-Config) #
 
     def show_settings(self, settings_widget, name="settings"):
-        """Settings, and Help (D-417), take the place of the content, with ← in the title bar."""
+        """Settings and Help take the place of the content, with a back button in the title bar."""
 
         if self.content_stack is None:
             main_content = self._get_content()
             self._set_content(None)
 
-            # D-572: not homogeneous, so the section underneath doesn't set the minimum width of Settings or
-            # Help, nor them the section's
+            # Not homogeneous, so the section underneath doesn't set the minimum width of Settings or Help, nor they the
+            # section's
             self.content_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE,
                                            transition_duration=83, hhomogeneous=False)
             self.content_stack.add_named(main_content, "main")
@@ -413,7 +409,7 @@ class SouldiggerChrome:
 
         if previous_name != name:
             if previous_name != "main":
-                # Settings › Help, Settings › your profile…: back comes here again (D-517)
+                # Settings › Help, Settings › your profile…: back comes here again
                 self._push_place(self._overlay_place(previous_name))
 
             elif not self._left_overlay and self.window.notebook.get_current_page() is not None:
@@ -431,9 +427,8 @@ class SouldiggerChrome:
         previous_name = self.content_stack.get_visible_child_name()
 
         if previous_name != "main":
-            # Leaving Settings, Help or your profile for somewhere else: back comes here again (D-517). When
-            # it's the jump itself that changes the section, the section under Settings isn't a place you
-            # were, so that one isn't remembered
+            # Leaving Settings, Help or your profile for somewhere else: back comes here again. When the jump itself
+            # changes the section, the section under Settings isn't a place you were, so it isn't remembered
             self._push_place(self._overlay_place(previous_name))
 
             if not self._going_back and not self._left_overlay:
@@ -448,10 +443,10 @@ class SouldiggerChrome:
         return False
 
     def register_overlay_place(self, name, label, get_state, show_state):
-        """Settings, Help and your profile say how to find their section, topic or page again (D-517)."""
+        """Settings, Help and your profile say how to find their section, topic or page again."""
         self.overlay_places[name] = (label, get_state, show_state)
 
-    # Back (D-480) #
+    # Back #
 
     def _install_back_shortcuts(self):
 
@@ -470,7 +465,7 @@ class SouldiggerChrome:
 
         # The back button of the mouse: 8 on Linux, 4 on Windows (GTK gives XBUTTON1 the number 4 there)
         back_buttons = {8, 4} if sys.platform == "win32" else {8}
-        forward_buttons = {9, 5} if sys.platform == "win32" else {9}  # D-591
+        forward_buttons = {9, 5} if sys.platform == "win32" else {9}
         click = Gtk.GestureClick(button=0, propagation_phase=Gtk.PropagationPhase.CAPTURE)
         click.connect("pressed", self.on_mouse_back, back_buttons)
         click.connect("pressed", self.on_mouse_forward, forward_buttons)
@@ -485,7 +480,7 @@ class SouldiggerChrome:
         secondary_page = tab.get_current_page() if isinstance(tab, IconNotebook) else None
         state = None
 
-        # A section with views of its own (Users, Shared folders) says which one was showing
+        # A section with views of its own (Social, Shared folders) says which one was showing
         if hasattr(tab, "sd_get_place_state"):
             try:
                 state = tab.sd_get_place_state()
@@ -512,7 +507,7 @@ class SouldiggerChrome:
         if self._going_back or self._navigating_by_tab:
             return
 
-        # A new jump: what you had gone back from isn't «forward» anymore, as in a browser (D-591)
+        # A new jump: what you had gone back from isn't "forward" any more, as in a browser
         self.forward_stack.clear()
 
         if self.back_stack and self.back_stack[-1] == place:
@@ -522,8 +517,8 @@ class SouldiggerChrome:
         del self.back_stack[:-20]
 
     def remember_current_place(self):
-        """A jump inside the same section (Discover or Following › someone, someone › someone else): the
-        section doesn't change, so on_main_page_switched() doesn't see it. Whoever jumps says it (D-590)."""
+        """A jump inside the same section (Discover or Following › someone, someone › someone else): the section
+        doesn't change, so on_main_page_switched() doesn't see it, and whoever jumps reports it."""
 
         if self._is_settings_visible():
             return
@@ -536,7 +531,7 @@ class SouldiggerChrome:
 
     def _local_back(self):
         """Back inside what you're looking at first, as Alt+Left does: the folders you came from in someone's
-        Folders, as File Explorer (D-379, D-590)."""
+        Folders, as in File Explorer."""
 
         if self._is_settings_visible():
             return False
@@ -577,8 +572,8 @@ class SouldiggerChrome:
             return
 
         if self._is_settings_visible() and not self._going_back:
-            # A jump to a section from Settings, Help or your profile (the bell, the palette…): the section
-            # takes the place of them, and back comes to them again (D-517)
+            # A jump to a section from Settings, Help or your profile (the bell, the palette…): the section takes their
+            # place, and back returns to them
             self.hide_settings()
 
         if self._navigating_by_tab:
@@ -586,8 +581,8 @@ class SouldiggerChrome:
             self.forward_stack.clear()
 
         elif not self._left_overlay:
-            # Under Settings or in the middle of a jump out of it, the section that was under it isn't a place
-            # you were: the place to go back to is Settings itself, remembered when it closed
+            # Under Settings, or in the middle of a jump out of it, the section that was under it isn't a place you
+            # were: the place to go back to is Settings itself, remembered when it closed
             self._push_place(self._main_place(previous_page))
 
         self.update_back_button()
@@ -617,7 +612,7 @@ class SouldiggerChrome:
 
         if (secondary_page is not None and isinstance(tab, IconNotebook)
                 and tab.page_num(secondary_page) < 0):
-            # The tab was closed (a search, someone's tab): skip it, as the docstring says (D-590)
+            # The tab was closed (a search, someone's tab): skip it, as the docstring says
             return False
 
         if self._is_settings_visible():
@@ -645,7 +640,7 @@ class SouldiggerChrome:
         return self._main_place(page) if page is not None else None
 
     def go_forward(self):
-        """Undoes a back: the place you went back from (D-591). No button for it, as Windows Settings."""
+        """Undoes a back: the place you went back from. There's no button for it, as in Windows Settings."""
 
         if not self.forward_stack:
             return False
@@ -671,7 +666,7 @@ class SouldiggerChrome:
     def go_back(self):
 
         if self._is_settings_visible():
-            # A page with pages of its own goes back inside first: History › your profile (D-509)
+            # A page with pages of its own goes back inside first: History › your profile
             handler = self.settings_back_handlers.get(self.content_stack.get_visible_child_name())
 
             if handler is not None and handler():
@@ -724,8 +719,8 @@ class SouldiggerChrome:
             text = _("Back")
 
         else:
-            # Coherència 17-12 (19): always there and greyed out with nowhere to go back to, as the ← of Windows 11
-            # Settings; it used to appear and hide, and the logo and the name beside it moved
+            # Always there, and greyed out with nowhere to go back to, as the back button of Windows 11 Settings, so the
+            # logo and the name beside it don't move
             self.back_button.set_tooltip_text(_("Back"))
             self.back_button.set_sensitive(False)
             self.back_button.set_visible(True)
@@ -767,7 +762,7 @@ class SouldiggerChrome:
             return
 
         if self._local_back():
-            # The mouse's back button does what Alt+Left does: the folder you came from first (D-590)
+            # The mouse's back button does what Alt+Left does: the folder you came from first
             gesture.set_state(Gtk.EventSequenceState.CLAIMED)
 
         elif self.can_go_back():
@@ -784,7 +779,7 @@ class SouldiggerChrome:
             window.connect("notify::maximized", lambda *_args: GLib.idle_add(self._translate_window_buttons))
             self.header_bar.connect("map", lambda *_args: GLib.idle_add(self._translate_window_buttons))
 
-            # Snap Layouts when you hover the maximize button, as in Windows 11 (R6)
+            # Snap Layouts when you hover the maximize button, as in Windows 11
             from pynicotine.gtkgui.sdsnap import SnapLayouts
             self.snap_layouts = SnapLayouts(window, self.header_bar)
 
@@ -830,7 +825,7 @@ class SouldiggerChrome:
     # Top tabs #
 
     def get_ordered_groups(self):
-        """D-324: the classic order of SoulseekQt by default, changed in Settings › Appearance."""
+        """SoulseekQt's order by default, changed in Settings › Appearance."""
 
         order = config.sections["souldigger"].get("tab_order") or []
         position = {group_id: index for index, group_id in enumerate(order)}
@@ -854,7 +849,7 @@ class SouldiggerChrome:
             button = self.group_buttons[group_id]
             self.tabs_box.append(button)
 
-            # D-395: the icon of the first tab on the same line as the logo and the boxes of the section
+            # The icon of the first tab lines up with the logo and the boxes of the section
             if index:
                 button.remove_css_class("sd-first-maintab")
             else:
@@ -865,8 +860,8 @@ class SouldiggerChrome:
     is_compact_tabs = False
 
     def _update_tab_tooltips(self):
-        """U-2: each top tab teaches its shortcut, Ctrl+1…6 in the order you see them. In a narrow
-        window the name goes to the tooltip too (D-401)."""
+        """Each top tab teaches its shortcut, Ctrl+1, Ctrl+2… in the order you see them. In a narrow window the name
+        goes to the tooltip too."""
 
         for index, (group_id, *_rest) in enumerate(self.get_ordered_groups()):
             button = self.group_buttons.get(group_id)
@@ -879,7 +874,7 @@ class SouldiggerChrome:
             button.set_tooltip_text(with_shortcut(label.get_label(), shortcut) if self.is_compact_tabs or shortcut
                                     else None)
 
-    # Narrow window (D-401) #
+    # Narrow window #
 
     COMPACT_WIDTH = 1008  # Windows' breakpoint between «small» and «medium» windows, in effective px
 
@@ -928,9 +923,9 @@ class SouldiggerChrome:
         add_css_class(self.tab_row, "sd-tabrow")
         self.tabs_box = Gtk.Box()
 
-        # D-401: the tabs don't set the window's minimum width, so it can be made narrow (Snap, half a
-        # screen); below 1008 px they keep only their icon (watch_width)
-        # D-829: the accent line under the chosen tab slides to the new one, as WinUI's NavigationView
+        # The tabs don't set the window's minimum width, so it can be made narrow (Snap, half a screen); below 1008 px
+        # they keep only their icon (watch_width). The accent line under the chosen tab slides to the new one, as in
+        # WinUI's NavigationView
         self.tabs_line = SlidingLine(self.tabs_box, self._get_tab_line_rect)
         self.active_group_id = None
         tabs_scroller = Gtk.ScrolledWindow(child=self.tabs_line.widget, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
@@ -945,14 +940,13 @@ class SouldiggerChrome:
             content.append(label_widget)
             self.group_labels[group_id] = label_widget
 
-            # D-456 (the pie on the Transfers tab) was taken out (D-636, Víctor, card 14-12): the number of
-            # files downloading says almost the same, with less movement in the bar
+            # The number of files downloading is enough on the Transfers tab; no progress pie, so the bar moves less
 
             badge = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
             add_css_class(badge, "sd-badge")
             content.append(badge)
 
-            # D-560: a room that mentions you puts a small dot on the tab, instead of painting its name
+            # A room that mentions you puts a small dot on the tab, instead of painting its name
             dot = Gtk.Box(visible=False, valign=Gtk.Align.CENTER)
             add_css_class(dot, "sd-unseen-dot")
             content.append(dot)
@@ -965,7 +959,7 @@ class SouldiggerChrome:
             self.group_buttons[group_id] = button
             self.group_badges[group_id] = badge
 
-        # Drop search results on Transfers to download them (D-089, D-431)
+        # Drop search results on Transfers to download them
         from pynicotine.gtkgui.sddragresults import add_drop_target  # pylint: disable=import-outside-toplevel
         add_drop_target(self.group_buttons["transfers"],
                         on_dropped=lambda: self.window.change_main_page(self.window.downloads_page))
@@ -980,27 +974,24 @@ class SouldiggerChrome:
         self.theme_button.connect("clicked", self.on_toggle_theme)
 
         self.settings_button = settings_button = Gtk.Button(tooltip_text=with_shortcut(_("Settings"), "Ctrl+,"))
-        # D-747: the gear turns while the pointer is over it, as the Settings icon of Windows 11
+        # The gear turns while the pointer is over it, as the Settings icon of Windows 11
         settings_button.set_child(animated_icon(Gtk.Image(icon_name="sd-settings-symbolic"), "sd-anim-gear",
                                                 settings_button))
         settings_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Settings")])
         settings_button.set_action_name("app.preferences")
 
-        # D-470: light and dark mode at the top of the ··· menu (Víctor, card 12-12), not as a button in the
-        # bar, as PowerToys and Terminal. The item says what it changes to, as the button used to
+        # Light and dark mode belong in Settings and the command palette, as in PowerToys and Terminal
         theme_action = Gio.SimpleAction(name="sd-toggle-theme")
         theme_action.connect("activate", self.on_toggle_theme)
         self.window.application.add_action(theme_action)
         self.theme_menu_section = Gio.Menu()
 
-        # D-637: no ··· menu (it only had Help, About and Quit) and, after trying it, no «?» button either
-        # (Víctor, 14-12: «ja se sap que això està a Config, i deixem la barra més neta»). Help: F1, Settings ›
-        # About › Help and keyboard shortcuts, and the command palette
+        # No ··· menu and no Help button: Help is F1, Settings › About and the command palette, and the bar stays clean
 
-        # The downloads folder in one click, as in SoulseekQt (D-311)
+        # The downloads folder in one click, as in SoulseekQt
         self.downloads_folder_button = Gtk.Button(tooltip_text=_("Open the downloads folder"))
-        # D-747: the front of the folder opens a little more while the pointer is over it. Two pieces of the same
-        # Fluent icon, one on top of the other; at rest they look as sd-folder-open
+        # The front of the folder opens a little while the pointer is over it. Two pieces of the same Fluent icon, one
+        # on top of the other; at rest they look as sd-folder-open
         folder_icon = Gtk.Overlay(child=Gtk.Image(icon_name="sd-folder-open-back-symbolic"))
         folder_front = Gtk.Image(icon_name="sd-folder-open-front-symbolic")
         add_css_class(folder_front, "sd-anim-folder-front")
@@ -1012,18 +1003,17 @@ class SouldiggerChrome:
         add_css_class(self.downloads_folder_button, "sd-icon-button")
         end_box.append(self.downloads_folder_button)
 
-        # The bell (D-150)
+        # The bell
         from pynicotine.gtkgui.sdbell import ActivityBell
         self.bell = ActivityBell(self.window)
         end_box.append(self.bell.button)
 
-        # The theme button isn't in the bar any more (D-470); it stays as the state the command palette reads
+        # The theme button isn't in the bar; it stays as the state the command palette reads
         add_css_class(settings_button, "sd-icon-button")
         end_box.append(settings_button)
 
-        # You, at the top right (D-358): your initial and a status dot. Its menu takes you to your profile,
-        # history and statistics, and changes your status. «My Profile» leaves the ··· menu.
-        # D-467: apart from the tools, after a thin line, as the account in Windows apps
+        # You, at the top right: your initial and a status dot. Its menu takes you to your profile, history and
+        # statistics, and changes your status. Set apart from the tools by a thin line, as the account in Windows apps
         account_separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         add_css_class(account_separator, "sd-bar-sep")
         add_css_class(account_separator, "sd-tabrow-separator")
@@ -1032,8 +1022,8 @@ class SouldiggerChrome:
 
         self.tab_row.append(end_box)
 
-        # The flyouts of the top bar open 8 px under its bottom line, as in Windows 11 (Víctor, 12-12:
-        # the Activity box touched the line). Each popover gets its offset just before it shows.
+        # The flyouts of the top bar open 8 px under its bottom line, as in Windows 11. Each popover gets its offset
+        # just before it shows.
         for button in (self.bell.button, self.me_button):
             popover = button.get_popover()
 
@@ -1076,11 +1066,11 @@ class SouldiggerChrome:
             action.connect("activate", self.on_show_own_page, page_id)
             application.add_action(action)
 
-        # D-494: a popover of our own, not a menu model: a custom child in Gtk.PopoverMenu showed up empty on
-        # Windows, and attaching it again froze the program (PC tests of 195fb9c and 01c2aae)
+        # A popover of our own, not a menu model: a custom child in Gtk.PopoverMenu shows up empty on Windows, and
+        # attaching it again freezes the program
         self.me_menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(self.me_menu, "sd-me-menu")
-        # «Status ›» slides to its own page inside the same menu, as the submenus of Windows 11 (D-511)
+        # "Status ›" slides to its own page inside the same menu, as the submenus of Windows 11
         self.me_status_menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(self.me_status_menu, "sd-me-menu")
         self.me_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, transition_duration=167,
@@ -1090,7 +1080,7 @@ class SouldiggerChrome:
         me_popover = Gtk.Popover(child=self.me_stack, has_arrow=False)
         me_popover.connect("closed", lambda *_args: self.me_stack.set_visible_child_name("main"))
 
-        # The status, chosen from the avatar's menu and from «● Connected» in the status bar (D-161, D-498)
+        # The status, chosen from the avatar's menu and from "● Connected" in the status bar
         self.status_action = Gio.SimpleAction.new_stateful(
             "sd-status", GLib.VariantType.new("s"), GLib.Variant("s", "online"))
         self.status_action.connect("change-state", self.on_status_chosen)
@@ -1098,14 +1088,14 @@ class SouldiggerChrome:
         add_css_class(me_popover, "menu")
         add_css_class(me_popover, "sd-me-popover")
         self.me_button = Gtk.MenuButton(popover=me_popover, valign=Gtk.Align.CENTER, tooltip_text=_("Your profile"))
-        # The avatar's tooltip goes away while its menu is open (PC test of c633575): sdlayout does it for all menus
-        # D-727: the picture seems to go from the button to the account card, without two pictures at once
+        # The picture seems to move from the button to the account card, without two pictures at once. (sdlayout hides
+        # the avatar's tooltip while its menu is open, as for every menu)
         me_popover.connect("show", self._on_me_menu_shown)
         me_popover.connect("closed", self._on_me_menu_closed)
 
-        # D-738: a click outside the menu closes it, as any Windows flyout (PC test: it stayed open). The same
-        # workaround as Nicotine+'s own popovers (widgets/popover.py, GTK issue 4529): on Windows the popover can
-        # catch the clicks outside its card, so a click on the popover that did not land on its content closes it
+        # A click outside the menu closes it, as any Windows flyout. The same workaround as Nicotine+'s own popovers
+        # (widgets/popover.py, GTK issue 4529): on Windows the popover can catch the clicks outside its card, so a click
+        # on the popover that did not land on its content closes it
         self.me_clicked_content = False
 
         def on_click_popover(*_args):
@@ -1129,9 +1119,9 @@ class SouldiggerChrome:
         self.window.widget.connect(
             "notify::is-active", lambda window, *_args: window.is_active() or me_popover.popdown())
 
-        # D-494: the account card on top of the menu, as in Windows 11's Start menu and PowerToys. D-511: your
-        # initial with the status dot, as the avatar, your name and «Show your profile», which says what a click
-        # does, as the account menus of Microsoft's apps
+        # The account card on top of the menu, as in Windows 11's Start menu and PowerToys: your initial with the status
+        # dot, as the avatar, your name and "Show your profile", which says what a click does, as the account menus of
+        # Microsoft's apps
         self.me_header = Gtk.Button(hexpand=True)
         add_css_class(self.me_header, "flat")
         add_css_class(self.me_header, "sd-me-header")
@@ -1141,8 +1131,8 @@ class SouldiggerChrome:
         self.me_header_initial = Gtk.Label(xalign=0.5, valign=Gtk.Align.CENTER)
         add_css_class(self.me_header_initial, "sd-me-header-initial")
         initial_overlay.set_child(self.me_header_initial)
-        # D-713: your picture, cut round from the same square copy as your profile, over the initial
-        self.me_header_picture = self._round_picture(40)  # D-726
+        # Your picture, cut round from the same square copy as your profile, over the initial
+        self.me_header_picture = self._round_picture(40)
         initial_overlay.add_overlay(self.me_header_picture)
         self.me_header_dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.END)
         add_css_class(self.me_header_dot, "sd-me-dot")
@@ -1194,10 +1184,9 @@ class SouldiggerChrome:
         return self.me_button
 
     def _on_me_menu_shown(self, *_args):
-        """D-727: as the menu opens, the picture of the button fades and shrinks while the one of the account card
-        grows from the same corner (167 ms, as Windows 11's flyouts). D-738: under it your initial in its circle
-        shows again, with the status dot. The CSS transitions do it; with the animations of Windows off, GTK
-        changes it at once."""
+        """As the menu opens, the button's picture fades and shrinks while the account card's grows from the same
+        corner (167 ms, as Windows 11's flyouts). Under it your initial in its circle shows again, with the status
+        dot. The CSS transitions do it; with Windows' animations off, GTK changes it at once."""
 
         add_css_class(self.me_button, "sd-me-open")
         remove_css_class(self.me_header_avatar, "sd-shown")
@@ -1238,9 +1227,9 @@ class SouldiggerChrome:
 
     @staticmethod
     def _small_picture_texture(picture_path, frame):
-        """D-725: the 512 px copy shrunk ONCE, with the best filter (HYPER: averages every pixel), to the exact pixels
-        the circle takes on the screen (its size × the screen's scale). Left to GTK, 512 → 22 px would be redrawn
-        at every frame with a plain linear filter, which skips pixels: grainy, with jagged edges."""
+        """The 512 px copy, shrunk once with the best filter (HYPER averages every pixel) to the exact pixels the
+        circle takes on screen (its size × the screen's scale). Left to GTK, 512 → 22 px would be redrawn at every
+        frame with a plain linear filter, which skips pixels: grainy, with jagged edges."""
 
         from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
         from gi.repository import GdkPixbuf  # pylint: disable=import-outside-toplevel
@@ -1281,8 +1270,8 @@ class SouldiggerChrome:
         status_text = {UserStatus.ONLINE: _("Connected"), UserStatus.AWAY: _("Away")}.get(status, _("Disconnected"))
         self.me_button.set_tooltip_text(f"{username} · {status_text}" if username else _("Your profile"))
 
-        # Your account on top (it opens your profile), then your status and Disconnect (D-511). History and
-        # Statistics are inside your profile now (D-509)
+        # Your account on top (it opens your profile), then your status and Disconnect. History and Statistics are
+        # inside your profile
         self.me_header_initial.set_text(get_initial(username))
         self.me_header_name.set_text(username or _("Your profile"))
         self._update_me_pictures()
@@ -1365,8 +1354,8 @@ class SouldiggerChrome:
         action.set_state(value)
 
     def _me_menu_item(self, label, icon_name, action_name=None, trailing=None, has_page=False):
-        """A row of the avatar's menu, as a menu item: its icon and name, and on the right its shortcut, or
-        its value and › when it opens a page (D-511)."""
+        """A row of the avatar's menu, as a menu item: its icon and name, and on the right its shortcut, or its value
+        and › when it opens a page."""
 
         content = Gtk.Box(spacing=12)
         content.append(Gtk.Image(icon_name=icon_name))
@@ -1418,7 +1407,7 @@ class SouldiggerChrome:
             self._set_active_group(self.group_of_page.get(self.current_page_id))
 
             if self._is_settings_visible():
-                # D-517: the tab of the section under Settings shows that section, as starting again
+                # The tab of the section under Settings shows that section, as starting again
                 self._navigating_by_tab = True
                 self.hide_settings()
                 self._navigating_by_tab = False
@@ -1439,7 +1428,7 @@ class SouldiggerChrome:
                 self._navigating_by_tab = False
 
     def select_group_num(self, num):
-        """Ctrl+1…6: the main tabs, in order."""
+        """Ctrl+1, Ctrl+2…: the main tabs, in order."""
 
         groups = self.get_ordered_groups()
 
@@ -1501,7 +1490,7 @@ class SouldiggerChrome:
         set_dark_mode(not is_dark)
         self.update_theme_button()
 
-    # Light and dark change at once, as in Windows 11 and its apps (D-339: no fade) #
+    # Light and dark change at once, as in Windows 11 and its apps (no fade) #
 
     def _get_content(self):
         return self.window.widget.get_child()
@@ -1530,24 +1519,24 @@ class SouldiggerChrome:
             theme_section.append(_("Light mode") if is_dark else _("Dark mode"), "app.sd-toggle-theme")
 
     def _align_toolbars(self):
-        """The fields and buttons of each page's top bar start where the card under them starts
-        (12 px from the window edge), as in the mockup."""
+        """The fields and buttons of each page's top bar start where the card under them starts (12 px from the
+        window edge)."""
 
         for tab in self.window.tabs.values():
             toolbar_content = next(iter(tab.toolbar), None)
 
             if toolbar_content is not None and tab.toolbar in (
                     self.window.search_toolbar, self.window.userbrowse_toolbar):
-                # D-500: the bars of Search and Users are in the row of their tabs, which gives the air
-                # (search.py, userbrowse.py)
+                # The bars of Search and Social are in the row of their tabs, which gives the spacing (search.py,
+                # userbrowse.py)
                 continue
 
             if toolbar_content is not None:
                 toolbar_content.set_margin_start(12)
                 toolbar_content.set_margin_end(12)
 
-                # D-373: the first row 12 px under the tabs (the page already starts there) and 12 px
-                # above the card, the same in every section (it was 6 and 6, the .ui's)
+                # The first row 12 px under the tabs (the page already starts there) and 12 px above the card, the same
+                # in every section
                 toolbar_content.set_margin_top(0)
                 toolbar_content.set_margin_bottom(12)
 
@@ -1565,7 +1554,7 @@ class SouldiggerChrome:
                 if tab is None:
                     continue
 
-                # Text 24 px from the window edge, as in the mockup (PC review M7)
+                # Text 24 px from the window edge
                 switcher = Gtk.Box(valign=Gtk.Align.CENTER)
                 add_css_class(switcher, "sd-subtabs")
                 add_css_class(switcher, "sd-selector-bar")
@@ -1609,8 +1598,8 @@ class SouldiggerChrome:
         self.status_bar.prepend(status_button)
         add_css_class(status_button, "sd-status-button")
 
-        # D-553 (7): short, «📁 1,771 files · 🔒 1», with the whole sentence in the tooltip. The
-        # folder icon says whose files they are (yours, shared), since there's no verb any more
+        # Short ("📁 1,771 files · 🔒 1"), with the whole sentence in the tooltip. The folder icon says whose files they
+        # are (yours, shared)
         self.shares_summary_label = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
         add_css_class(self.shares_summary_label, "sd-shares-summary")
         self.shares_summary_label.append(Gtk.Image(icon_name="sd-shared-folder-symbolic", pixel_size=12))
@@ -1624,13 +1613,13 @@ class SouldiggerChrome:
         self.shares_summary_label.append(self.shares_locked_box)
         self.status_bar.insert_child_after(self.shares_summary_label, status_button)
 
-        # A click takes you to Shared folders, where those files and locks are (B-Win11, D-692)
+        # A click takes you to Shared folders, where those files and locks are
         shares_click = Gtk.GestureClick()
         shares_click.connect("released", lambda *_args: window.change_main_page(window.myshares.page))
         self.shares_summary_label.add_controller(shares_click)
         self.shares_summary_label.set_cursor_from_name("pointer")
 
-        # What the current page sums up, e.g. «9 albums» in Transfers (D-334)
+        # What the current page sums up, e.g. "9 albums" in Transfers
         self.page_summary_label = Gtk.Label(xalign=1, visible=False, margin_end=12)
         add_css_class(self.page_summary_label, "sd-shares-summary")
         self.status_bar.insert_child_after(self.page_summary_label, self.shares_summary_label)
@@ -1638,11 +1627,11 @@ class SouldiggerChrome:
         connections_button = window.download_status_button.get_parent().get_first_child()
 
         if connections_button is not window.download_status_button:
-            # Not in the mockup; still in the transfer statistics
+            # Not in the status bar; still in the transfer statistics
             connections_button.set_visible(False)
 
-        # B-Win11 status bar (D-298): status · what you share · ↓ speed ↑ speed. No log lines
-        # («Rescan complete…», privileges), and no button for the log pane.
+        # The status bar: status, what you share, download and upload speed. No log lines ("Rescan complete…",
+        # privileges), and no button for the log pane.
         window.status_label.get_parent().set_visible(False)
         window.user_status_label.set_text(_("Disconnected"))
         self.shares_summary_label.set_hexpand(True)
@@ -1658,9 +1647,9 @@ class SouldiggerChrome:
             if icon is not None:
                 icon.set_from_icon_name(icon_name)
 
-        # D-695 (Víctor): ↓ opens Downloads and ↑ Uploads, instead of Nicotine+'s speed limit menu (KiB/s and an
-        # «alternative limit» found nowhere else). The limits are in Settings › Downloads and Uploads. The same
-        # icon and label move into a plain button; the menu button stays, hidden, for the code that updates it
+        # The download speed opens Downloads and the upload speed Uploads, instead of Nicotine+'s speed limit menu
+        # (KiB/s and an "alternative limit" found nowhere else). The limits are in Settings › Downloads and Uploads. The
+        # same icon and label move into a plain button; the menu button stays, hidden, for the code that updates it
         for menu_button, page, tooltip in (
                 (window.download_status_button, window.downloads_page, _("Downloads")),
                 (window.upload_status_button, window.uploads_page, _("Uploads"))):
@@ -1673,7 +1662,7 @@ class SouldiggerChrome:
             child = content.get_first_child()
 
             while child is not None:
-                # The icon's tooltip was bound to the menu button's («Downloading (Speed / Active Users)»)
+                # The icon's tooltip was bound to the menu button's ("Downloading (Speed / Active Users)")
                 child.set_tooltip_text(None)
                 child = child.get_next_sibling()
 
@@ -1702,8 +1691,8 @@ class SouldiggerChrome:
     downloads_folder_link = None
 
     def _arrange_empty_states(self):
-        """W-Buides (D-299): Nicotine+'s empty pages (128 px grey icon and a big title) become
-        the mockup's: 44 px icon in --t3, 14 px title and a short explanation."""
+        """Nicotine+'s empty pages (128 px grey icon and a big title) become ours: 44 px icon in --t3, 14 px title
+        and a short explanation."""
 
         empty_states = {
             "downloads": (
@@ -1769,7 +1758,7 @@ class SouldiggerChrome:
                 add_css_class(text_label, "sd-empty-text")
                 self.empty_text_labels[page_id] = text_label
 
-            # As in W-Buides: inside a card, with the main action under the text
+            # Inside a card, with the main action under the text
             card = outer_box.get_parent()
 
             if isinstance(card, Gtk.Box):
@@ -1785,8 +1774,8 @@ class SouldiggerChrome:
                 text_box.append(link)
 
             if page_id == "uploads":
-                # Repàs de Transferències 17-12 (1): with uploads in the history, the list is empty because you
-                # cleared it: a link to History, where they still are (as «Open the folder» in Downloads)
+                # With uploads in the history, the list is empty because you cleared it: a link to History, where they
+                # still are (as "Open the folder" in Downloads)
                 self.uploads_history_link = link = Gtk.Button(label=_("Open History"), halign=Gtk.Align.CENTER,
                                                               visible=False)
                 add_css_class(link, "flat")
@@ -1808,8 +1797,8 @@ class SouldiggerChrome:
         actions = {
             "downloads": (_("Make your first search"), "sd-search-symbolic",
                           lambda *_args: window.change_main_page(window.search_page)),
-            # Only while you share nothing (U-8): the same as the banner of the 30 days. No button to lock
-            # things: no need to push people to do it (Víctor, 12-12)
+            # Only while you share nothing: the same as the banner of the 30 days. No button to lock things: there's no
+            # need to push people to do it
             "uploads": (_("Share a folder"), "sd-shared-folder-symbolic",
                         lambda *_args: window.application.on_preferences(page_id="shares")),
             "chatrooms": (_("All Rooms"), "sd-globe-symbolic",
@@ -1833,7 +1822,7 @@ class SouldiggerChrome:
         return button
 
     def update_empty_texts(self):
-        """Texts with real data, as in W-Buides: your downloads folder, how many files you share."""
+        """Texts with real data: your downloads folder, how many files you share."""
 
         text_label = self.empty_text_labels.get("downloads")
 
@@ -1875,8 +1864,7 @@ class SouldiggerChrome:
                 history_link.set_visible(bool(num_uploaded))
 
             if num_uploaded:
-                # Repàs de Transferències 17-12 (1): «Nobody has downloaded anything from you yet» wasn't true
-                # after clearing the list
+                # "Nobody has downloaded anything from you yet" wouldn't be true after clearing the list
                 if title_label is not None:
                     title_label.set_text(_("No uploads in the list"))
 
@@ -1951,8 +1939,7 @@ class SouldiggerChrome:
         num_locked = len(shares.share_dbs.get("buddy_files", {}))
         minimum = core.leechrules.get_minimum() if core.leechrules is not None else 0
 
-        # D-553 (7): the short line, and the detail in the tooltip, one fact per line
-        # Repàs b3942a4: «1 file», not «1 files»
+        # The short line, and the detail in the tooltip, one fact per line. "1 file", not "1 files"
         files_text = ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
         tooltip_lines = [ngettext("You share %(num)s file", "You share %(num)s files", num_files) % {
             "num": humanize(num_files)}]
@@ -1970,7 +1957,7 @@ class SouldiggerChrome:
         self.shares_locked_box.set_visible(bool(num_locked))
         self.shares_summary_label.set_tooltip_text("\n".join(tooltip_lines))
 
-        # D-596: during the first scan, «0 files» isn't true yet; «Scanned folders: …» beside it says what's going on
+        # During the first scan, "0 files" isn't true yet; "Scanned folders: …" beside it says what's going on
         is_scanning = getattr(shares, "_scanner_process", None) is not None
         self.shares_summary_label.set_visible(bool(num_files) or not is_scanning)
 
@@ -2022,7 +2009,7 @@ class SouldiggerChrome:
 
         unread_main_pages = window.notebook.unread_pages
 
-        # Chat: number of private conversations with new messages, as in the mockup
+        # Chat: number of private conversations with new messages
         num_unread_chats = len(getattr(window.privatechat, "unread_pages", ()))
 
         num_downloading = 0
@@ -2041,15 +2028,15 @@ class SouldiggerChrome:
                 badge.set_visible(True)
 
             elif group_id == "transfers" and num_downloading:
-                # Only the files downloading right now (Víctor, 12-12; it can be turned off)
+                # Only the files downloading right now (it can be turned off)
                 badge.set_text(str(num_downloading))
                 badge.set_visible(True)
             else:
                 badge.set_visible(False)
 
             if group_id == "social":
-                # D-560: rooms only reach this tab when they mention you (chatrooms.py), and then with a dot;
-                # the number of private conversations already says there's something to read
+                # Rooms only reach this tab when they mention you (chatrooms.py), and then with a dot; the number of
+                # private conversations already says there's something to read
                 self.group_dots[group_id].set_visible(has_news and not num_unread_chats)
                 remove_css_class(button, "sd-has-news")
 
@@ -2060,17 +2047,17 @@ class SouldiggerChrome:
 
         self.update_shares_summary()
 
-        # Downloads 7 | Uploads 6. D-568: only what is on its way (downloading, waiting or in the queue), as a
-        # browser's download manager; finished, failed, denied or paused ones don't count
+        # Downloads 7 | Uploads 6: only what is on its way (downloading, waiting or in the queue), as a browser's
+        # download manager; finished, failed, denied or paused ones don't count
         on_their_way = {TransferStatus.TRANSFERRING, TransferStatus.QUEUED, TransferStatus.QUEUED_PRIORITIZED,
                         TransferStatus.QUEUED_PRIVILEGED, TransferStatus.GETTING_STATUS}
-        # D-640 (Víctor, card 14-12): and the ones that finished in the last hour, so at a glance you see what
-        # you've done lately too; they leave the count on their own once the hour has passed
+        # Plus the ones that finished in the last hour, so at a glance you see what you've done lately too; they leave
+        # the count on their own once the hour has passed
         recent_since = time.time() - 3600
 
         def count(page):
-            # Repàs de Transferències 17-12 (11): albums (folders of a person), as the status bar («42 albums»)
-            # and the rows of the list; it counted files («17»), another unit beside it
+            # Albums (folders of one person), as the status bar ("42 albums") and the rows of the list, not files: one
+            # unit in one place
             albums = set()
 
             for transfer in page.transfer_list:
@@ -2097,8 +2084,7 @@ class SouldiggerChrome:
                 if count:
                     count_label.set_text(str(count))
                     count_label.set_visible(True)
-                    # Recorregut 16-12 (18): «Uploads 1» with every row «Finished» didn't say what it counts
-                    # (D-640: what's on its way, and what finished in the last hour)
+                    # Says what it counts: what's on its way, and what finished in the last hour
                     count_label.set_tooltip_text(
                         ngettext("%(num)s album on its way or finished in the last hour",
                                  "%(num)s albums on their way or finished in the last hour", count)
