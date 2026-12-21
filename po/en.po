@@ -9603,7 +9603,7 @@ msgid "MP3 320"
 msgstr ""
 
 #: pynicotine/gtkgui/search.py:1217 pynicotine/gtkgui/search.py:1346
-msgid "Free slot"
+msgid "No queue"
 msgstr ""
 
 #: pynicotine/gtkgui/search.py:1218 pynicotine/gtkgui/userbrowse.py:851

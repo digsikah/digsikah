@@ -10469,8 +10469,8 @@ msgid "MP3 320"
 msgstr "MP3 320"
 
 #: pynicotine/gtkgui/search.py:1332 pynicotine/gtkgui/search.py:1461
-msgid "Free slot"
-msgstr "Freier Slot"
+msgid "No queue"
+msgstr "Ohne Warteschlange"
 
 #: pynicotine/gtkgui/search.py:1333 pynicotine/gtkgui/userbrowse.py:1178
 msgid "Hide what I have"
@@ -19708,8 +19708,8 @@ msgstr "Gerade hat niemand sonst diesen Ordner"
 msgid "Try again later, or do a full search to look for other versions."
 msgstr "Versuch es später erneut oder starte eine vollständige Suche nach anderen Versionen."
 
-msgid "Now (free slot)"
-msgstr "Jetzt (freier Platz)"
+msgid "Now (no queue)"
+msgstr "Jetzt (ohne Warteschlange)"
 
 msgid "Queue: %s ahead"
 msgstr "Warteschlange: %s davor"

@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Starts Digsikah, searches, and gets results from two people: the second sends, in one message, many folders
+that make up albums (the same disc in two folders of theirs). Each file can then take three rows (the album,
+its folder and itself), and the ids saved for the message ran out: two rows shared one id and Digsikah closed
+(PC, «papa gumbo», 19-12). Writes, as JSON, the error if there is one and how many rows the list has. Run by
+test_sd_search_rows.py; also useful by hand: python3 sd_search_rows_probe.py out.json [args]."""
+
+import json
+import os
+import sys
+import types
+
+
+def main():
+
+    output_path = sys.argv[1]
+    sys.argv = ["souldigger"] + sys.argv[2:]
+
+    import gi  # pylint: disable=import-outside-toplevel
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+
+    results = {"errors": []}
+    original_init = mainwindow.MainWindow.__init__
+
+    def init(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+        window = self
+
+        def search_and_answer():
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+            from pynicotine.search import SearchMode  # pylint: disable=import-outside-toplevel
+            from pynicotine.slskmessages import SharedFile  # pylint: disable=import-outside-toplevel
+            from pynicotine.slskmessages import FileAttributes  # pylint: disable=import-outside-toplevel
+
+            core.search.do_search("papa gumbo", SearchMode.GLOBAL)
+            token = core.search._token  # pylint: disable=protected-access
+            page = window.search.pages.get(token)
+
+            def answer(username, folders):
+                files = [
+                    SharedFile(1, f"{folder}\\{number:02d} - Papa Gumbo.flac", 30_000_000 + number, None,
+                               FileAttributes(length=200 + number, sample_rate=44100, bit_depth=16))
+                    for folder in folders for number in range(1, 2)
+                ]
+                msg = types.SimpleNamespace(
+                    username=username, token=token, slot_available=True, upload_speed=500000,
+                    num_queued_uploads=0, public_files=files, private_files=[],
+                    addr=types.SimpleNamespace(ip="1.2.3.4"), unknown=None)
+                page.file_search_response(msg)
+
+            try:
+                answer("first", ["@@a\\Music\\Single Artist - Lone Record (2001)"])
+                # Each disc twice (a copy in another folder): every folder joins an album row
+                answer("second", [f"@@b\\{place}\\Papa Gumbo Band - Record {disc} (19{70 + disc})"
+                                  for disc in range(40) for place in ("Music", "Backup")])
+            except Exception as error:  # pylint: disable=broad-except
+                results["errors"].append(repr(error))
+
+            try:
+                view = page.tree_view
+                results["files"] = sum(1 for iterator in view.iterators.values()
+                                       if view.get_row_value(iterator, "filename"))
+            except Exception as error:  # pylint: disable=broad-except
+                results["errors"].append(repr(error))
+
+            results["albums"] = len(page.sd_album_rows)
+
+            with open(output_path, "w", encoding="utf-8") as file_handle:
+                json.dump(results, file_handle)
+            os._exit(0)  # pylint: disable=protected-access
+
+        GLib.timeout_add(2500, search_and_answer)
+
+    mainwindow.MainWindow.__init__ = init
+
+    from pynicotine import run  # pylint: disable=import-outside-toplevel
+    run()
+
+
+if __name__ == "__main__":
+    main()

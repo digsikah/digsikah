@@ -185,7 +185,9 @@ class ComboBox:
         self.widget.append(self.dropdown)
 
         if has_dropdown:
-            add_css_class(self.widget, "linked")
+            # Pendents 21-12 (2): as WinUI's editable ComboBox, one field with the ⌄ inside it, at the end, without
+            # a box of its own; the accent line of the focus goes under the whole field (CSS .sd-editable-combo)
+            add_css_class(self.widget, "sd-editable-combo")
         else:
             toggle_button = next(iter(self.dropdown))
             toggle_button.set_visible(False)

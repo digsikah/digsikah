@@ -348,6 +348,7 @@ class Transfers:
         self.sd_find_missing_visible = None
         self._finished_cache = None
         self._finished_cache_time = 0
+        self._ago_refreshed_at = 0
         self.sd_collapsed_albums = set()
 
         if self.sd_albums:
@@ -805,7 +806,7 @@ class Transfers:
         buttons = []
 
         if not self.window.application.isolated_mode:
-            buttons.append(("sd-folder-open-symbolic", _("_Open folder"), self.on_open_file_manager))
+            buttons.append(("sd-folder-open-symbolic", _("_Open folder"), self.on_sd_open_folder))
 
         buttons += [
             None,
@@ -905,6 +906,7 @@ class Transfers:
 
         self.create_undo_bar()
 
+        self._ago_refreshed_at = time.monotonic()
         self.update_album_summary()
         self.sd_summary_timer_id = GLib.timeout_add_seconds(1, self.update_album_summary)
 
@@ -1387,7 +1389,33 @@ class Transfers:
             sd_chrome.set_page_summary(text)
 
         self.update_show_chips()
+        self._refresh_finished_ago()
         return True
+
+    def _refresh_finished_ago(self):
+        """«Finished · 5 minutes ago» is worked out when a row is drawn, and a row was only drawn again when it
+        changed: an album row said «just now» while its file, drawn later, said «22 minutes ago» (Víctor,
+        Uploads, 19-12). Every 30 seconds the rows on the screen say it again."""
+
+        now = time.monotonic()
+
+        if now - self._ago_refreshed_at < 30:
+            return
+
+        self._ago_refreshed_at = now
+
+        for row in list(self.tree_view.iterators.values()):
+            cells = getattr(row, "cells", None)
+
+            if not cells:
+                continue
+
+            if getattr(self.tree_view.get_row_value(row, "transfer_data"), "status", None) != TransferStatus.FINISHED:
+                continue
+
+            for cell in list(cells):
+                if getattr(cell, "column_id", None) == "status":
+                    cell.update()
 
     def destroy(self):
 
@@ -2796,6 +2824,13 @@ class Transfers:
     def on_open_file_manager(self, *_args):
         # Implemented in subclasses
         raise NotImplementedError
+
+    def on_sd_open_folder(self, *_args):
+        """«Open folder» of the bar: on what is selected now. It went by what the last right-click menu had
+        taken, so with nothing right-clicked it did nothing (Víctor, Uploads, 19-12)."""
+
+        self.select_transfers()
+        self.on_open_file_manager()
 
     def on_browse_folder(self, *_args):
         # Implemented in subclasses

@@ -10,6 +10,7 @@ from gi.repository import Gtk
 
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import GAP
+from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdprofile import _get_database
 from pynicotine.gtkgui.sdprofile import _label
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -71,6 +72,15 @@ class PersonViews:
 
         self.username = username
         profile = users_view.person_profile
+
+        if (profile.username == username and getattr(profile, "sd_borrowed_by", None) is self.owner
+                and profile.widget.get_parent() is self.profile_holder):
+            # Already here, built for them (back to Social from another section, a new message): the section
+            # appears with it as it was, and it's brought up to date once, right after that first frame. Rebuilt
+            # at once it cost about 18 ms, often twice, each time Social was shown (21-12)
+            after_first_frame(self.profile_holder, self._refresh_profile_if_here, key=(self, "profile"))
+            return
+
         profile.sd_borrowed_by = self.owner
 
         if profile.widget.get_parent() is not self.profile_holder:
@@ -85,6 +95,19 @@ class PersonViews:
             users_view.show_person(username)
             profile.show(username)
         else:
+            profile.refresh()
+
+    def _refresh_profile_if_here(self):
+
+        users_view = getattr(self.window, "sd_users", None)
+
+        if users_view is None:
+            return
+
+        profile = users_view.person_profile
+
+        if (profile.username == self.username and getattr(profile, "sd_borrowed_by", None) is self.owner
+                and profile.widget.get_parent() is self.profile_holder and profile.widget.get_mapped()):
             profile.refresh()
 
     def take_folders(self, username, path=None):
