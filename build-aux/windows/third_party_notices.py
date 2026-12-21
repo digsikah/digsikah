@@ -46,7 +46,7 @@ def run(arguments):
 
 
 def parse_file_list(output):
-    """`pacman -Ql`: «package /path» lines → {file name in lower case: package}."""
+    """`pacman -Ql`: "package /path" lines → {file name in lower case: package}."""
 
     owners = {}
 
@@ -60,7 +60,7 @@ def parse_file_list(output):
 
 
 def parse_info(output):
-    """`pacman -Qi`: the «Key : value» lines of one package (values that go on in the next line are joined)."""
+    """`pacman -Qi`: the "Key : value" lines of one package (values that go on in the next line are joined)."""
 
     info = {}
     key = None

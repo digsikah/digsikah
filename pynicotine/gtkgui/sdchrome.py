@@ -215,7 +215,7 @@ class SouldiggerChrome:
         sdport.on_listen_port(wanted_port, actual_port)
 
         if actual_port is None:
-            # It won't connect by itself: «Connect» instead of «Reconnecting…» forever
+            # It won't connect by itself: "Connect" instead of "Reconnecting…" forever
             self.offline_connecting = False
 
         self.update_offline_banner()
@@ -235,7 +235,7 @@ class SouldiggerChrome:
         self.update_offline_banner()
         self.window.application.lookup_action("connect").activate()
 
-        # If it doesn't manage to connect, «Connect» comes back
+        # If it doesn't manage to connect, "Connect" comes back
         if self.offline_timer_id is not None:
             GLib.source_remove(self.offline_timer_id)
 
@@ -295,7 +295,7 @@ class SouldiggerChrome:
                 _("You're not connected. Searches, chats and transfers will continue when you connect."))
 
         if is_offline:
-            # The status bar says the same as the strip: «Reconnecting…» while it tries, not «Disconnected»
+            # The status bar says the same as the strip: "Reconnecting…" while it tries, not "Disconnected"
             self.window.user_status_label.set_text(_("Reconnecting…") if connecting else _("Disconnected"))
 
         # Who's online isn't known while you're not connected: the chats say what the strip says
@@ -384,7 +384,7 @@ class SouldiggerChrome:
         self._install_back_shortcuts()
         self.header_bar.pack_start(brand)
         self.content_stack = None
-        self.settings_back_handlers = {}  # name of a page shown with show_settings(): its own «back»
+        self.settings_back_handlers = {}  # name of a page shown with show_settings(): its own "back"
 
     # Settings in the main window (B-Config) #
 
@@ -555,7 +555,7 @@ class SouldiggerChrome:
 
     def _hide_speed_tooltips(self):
         """Going to another section hides their tooltip: on Windows it could stay on screen without the
-        pointer («Uploads» stuck at the bottom right in Search)."""
+        pointer ("Uploads" stuck at the bottom right in Search)."""
 
         for button in self.speed_buttons:
             if button.get_has_tooltip():
@@ -775,7 +775,7 @@ class SouldiggerChrome:
 
         if window.get_titlebar() is not self.header_bar:
             window.set_titlebar(self.header_bar)
-            # GTK names the window buttons in the language of Windows («Cerrar»): ours instead
+            # GTK names the window buttons in the language of Windows ("Cerrar"): ours instead
             window.connect("notify::maximized", lambda *_args: GLib.idle_add(self._translate_window_buttons))
             self.header_bar.connect("map", lambda *_args: GLib.idle_add(self._translate_window_buttons))
 
@@ -876,7 +876,7 @@ class SouldiggerChrome:
 
     # Narrow window #
 
-    COMPACT_WIDTH = 1008  # Windows' breakpoint between «small» and «medium» windows, in effective px
+    COMPACT_WIDTH = 1008  # Windows' breakpoint between "small" and "medium" windows, in effective px
 
     def _on_window_tick(self, *_args):
 
@@ -1299,7 +1299,7 @@ class SouldiggerChrome:
             self.me_stack.set_visible_child_name("main")
             return
 
-        # «Status   Connected ›»: the value on the right, as a Windows 11 settings row that opens a page
+        # "Status   Connected ›": the value on the right, as a Windows 11 settings row that opens a page
         status_item = self._me_menu_item(
             _("Status"), "sd-fl-person-clock-symbolic" if status == UserStatus.AWAY
             else "sd-fl-person-available-symbolic", trailing=status_text, has_page=True)
@@ -1505,7 +1505,7 @@ class SouldiggerChrome:
         is_dark = config.sections["ui"]["dark_mode"]
 
         if LIBADWAITA_API_VERSION:
-            # «System» can be dark too
+            # "System" can be dark too
             from gi.repository import Adw  # pylint: disable=no-name-in-module
             is_dark = Adw.StyleManager.get_default().get_dark()
 
@@ -1585,7 +1585,7 @@ class SouldiggerChrome:
         if sub_page_id != page_id:
             self.window.change_main_page(self.window.tabs[sub_page_id].page)
 
-    # Status bar: «● Connected · You share 4,212 files (38 locked) · minimum…» … ↓ ↑ #
+    # Status bar: "● Connected · You share 4,212 files (38 locked) · minimum…" … ↓ ↑ #
 
     def _arrange_status_bar(self):
 
@@ -1848,7 +1848,7 @@ class SouldiggerChrome:
                 button.set_visible(not num_files)
 
             if not num_files:
-                # «Your 0 files are already visible» made no sense
+                # "Your 0 files are already visible" made no sense
                 if title_label is not None:
                     title_label.set_text(_("You don't share anything yet"))
 

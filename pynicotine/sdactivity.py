@@ -138,7 +138,7 @@ class Activity:
 
         db.mark_activity_items_seen(item_ids)
 
-        # Later messages from that person start a new line, as after «Mark all as read»
+        # Later messages from that person start a new line, as after "Mark all as read"
         for username, (item_id, _count, _first) in list(self._pm_items.items()):
             if item_id in item_ids:
                 del self._pm_items[username]

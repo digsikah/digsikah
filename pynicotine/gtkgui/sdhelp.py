@@ -206,7 +206,7 @@ def get_topics():
                 "downloading from some folders…")),
              (_("Say hello and thank you"),
               _("A short message when you download a lot from someone is always appreciated.")),
-             # r/Soulseek «Sharing question»: beginners think they must share 24/7
+             # r/Soulseek "Sharing question": beginners think they must share 24/7
              (_("Share while you're on"),
               _("Nobody expects you to have it on all day: what matters is that you share while you download. "
                 "If you close it, anyone downloading from you is left halfway, so Digsikah stays in the tray."))
@@ -731,7 +731,7 @@ class HelpDialog:
 
     @staticmethod
     def _fold(text):
-        """Without case or accents, so «formats d'audio» finds «Formats d'àudio»."""
+        """Without case or accents, so "formats d'audio" finds "Formats d'àudio"."""
         return "".join(char for char in unicodedata.normalize("NFD", text.lower())
                        if unicodedata.category(char) != "Mn")
 

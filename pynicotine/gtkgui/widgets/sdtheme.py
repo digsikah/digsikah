@@ -141,7 +141,7 @@ def get_windows_dark_mode():
 
 
 def resolve_accent(accent):
-    """Nom d'accent, «windows» o #rrggbb → color #rrggbb."""
+    """Nom d'accent, "windows" o #rrggbb → color #rrggbb."""
 
     if accent == WINDOWS_ACCENT:
         return get_windows_accent() or ACCENTS[DEFAULT_ACCENT]
@@ -150,7 +150,7 @@ def resolve_accent(accent):
 
 
 def get_css(accent=DEFAULT_ACCENT, font_size=DEFAULT_FONT_SIZE):
-    """Retorna el CSS de l'accent i de la mida de lletra. «accent» és un nom de ACCENTS o un color #rrggbb."""
+    """Retorna el CSS de l'accent i de la mida de lletra. "accent" és un nom de ACCENTS o un color #rrggbb."""
 
     color_hex = resolve_accent(accent)
     light_accent = adjust_accent(color_hex, dark=False)

@@ -195,7 +195,7 @@ class MarkOfTheWebTest(TestCase):
 
 
 class BrowseCacheNamesTest(TestCase):
-    """On Windows «Laia» and «laia» are one file name: another user mustn't replace someone's saved list."""
+    """On Windows "Laia" and "laia" are one file name: another user mustn't replace someone's saved list."""
 
     def setUp(self):
         self.temp_path = tempfile.mkdtemp()

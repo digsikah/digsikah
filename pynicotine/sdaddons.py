@@ -85,7 +85,7 @@ def python_version():
 
 
 def _is_safe_member(name):
-    """No absolute paths and no «..»: everything stays inside the add-on's folder."""
+    """No absolute paths and no "..": everything stays inside the add-on's folder."""
 
     name = name.replace("\\", "/")
 
@@ -322,7 +322,7 @@ class Addons:
         self._activated.add(addon_id)
 
     def _release_dll_directory(self, addon_id):
-        """Windows keeps the «bin» folder open while it's a DLL folder, and then it can't be moved or deleted."""
+        """Windows keeps the "bin" folder open while it's a DLL folder, and then it can't be moved or deleted."""
 
         dll_directory = self._dll_directories.pop(addon_id, None)
 
@@ -413,7 +413,7 @@ class Addons:
         self._release_dll_directory(addon_id)
 
         try:
-            # Without the long-path prefix: rmtree joins names with os.sep, which is «/» in MSYS2's Python
+            # Without the long-path prefix: rmtree joins names with os.sep, which is "/" in MSYS2's Python
             shutil.rmtree(encode_path(addon_path, prefix=False))
 
         except FileNotFoundError:
@@ -434,7 +434,7 @@ class Addons:
     # Download #
 
     def download(self, addon_id, url=None):
-        """In a thread of its own. When it ends: «souldigger-addon-changed»."""
+        """In a thread of its own. When it ends: "souldigger-addon-changed"."""
 
         if addon_id in self._working:
             return

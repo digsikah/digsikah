@@ -47,7 +47,7 @@ def _card(*children, css_class="sd-wizard-note"):
 
 
 def last_import_text():
-    """«Last time: 11/12/2026, from Nicotine+», or "" if never."""
+    """"Last time: 11/12/2026, from Nicotine+", or "" if never."""
 
     value = config.sections["souldigger"].get("last_import") or ""
     when, _separator, source_name = value.partition("|")
@@ -75,7 +75,7 @@ class ImportDialog(Dialog):
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_bottom=16,
                           margin_start=24, margin_end=24)
         # The steps: the one you are on in semibold and the main text colour, the others grey (it showed
-        # «[Where from] › What you import › Done», with the brackets)
+        # "[Where from] › What you import › Done", with the brackets)
         self.steps_box = Gtk.Box(spacing=6)
         self.step_labels = []
 

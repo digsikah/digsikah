@@ -29,7 +29,7 @@ def _is_followed(username):
 
 
 def can_see(visibility, requesting_username, followed=None):
-    """None as the person means «as you see it yourself»: everything."""
+    """None as the person means "as you see it yourself": everything."""
 
     if requesting_username is None:
         return True
@@ -135,7 +135,7 @@ def add_recommended(selected, folders=None):
 
 
 def get_folder_title(folder_path):
-    """What others read for a recommended folder: its name, or «Artist - CD1» for a disc folder."""
+    """What others read for a recommended folder: its name, or "Artist - CD1" for a disc folder."""
 
     folder_path = os.path.normpath(folder_path)
     name = os.path.basename(folder_path)
@@ -175,7 +175,7 @@ def _list_block(title, items):
 
 
 def build_profile_text(requesting_username=None, followed=None):
-    """«About Me», then the blocks this person may see: where you live, the rules, the albums you
+    """"About Me", then the blocks this person may see: where you live, the rules, the albums you
     recommend, what you're looking for and the sections."""
 
     options = config.sections["souldigger"]
@@ -263,9 +263,9 @@ def _get_block_titles(kind):
 
 
 def split_profile_text(text):
-    """Someone else's profile text, read back: («the rest of the text», {kind: [items]}). Finds the blocks
-    that Digsikah writes: a title and a «· item» per line («rules», «recommended», «wishes»),
-    «Where I live: …» («city», one item) and the last «Title: text» lines («sections», [(title, text)])."""
+    """Someone else's profile text, read back: ("the rest of the text", {kind: [items]}). Finds the blocks
+    that Digsikah writes: a title and a "· item" per line ("rules", "recommended", "wishes"),
+    "Where I live: …" ("city", one item) and the last "Title: text" lines ("sections", [(title, text)])."""
 
     found = {}
     rest = []
@@ -319,7 +319,7 @@ def _read_sections(block):
 
         if (not separator or not title or not text or len(title) > MAX_SECTION_TITLE
                 or text.startswith("//") or title.startswith("·")):
-            # A link («https://…») or a line without a title: it's ordinary text
+            # A link ("https://…") or a line without a title: it's ordinary text
             return []
 
         sections.append((title, text))
@@ -328,7 +328,7 @@ def _read_sections(block):
 
 
 def split_rules(text):
-    """(«the rest of the text», [rules]): the other blocks stay in the text."""
+    """("the rest of the text", [rules]): the other blocks stay in the text."""
 
     rest = []
     rules = []
@@ -363,7 +363,7 @@ def _wish_words(query):
 
 def find_wish_matches(wishes, folders):
     """For each wish, the folders of someone's list where all its words are (as a Soulseek search, with
-    «-word» to leave out). folders: {folder path: [file names]}. Returns [(wish, [folder paths])] in the
+    "-word" to leave out). folders: {folder path: [file names]}. Returns [(wish, [folder paths])] in the
     order of the wishes, only those with something."""
 
     matches = []

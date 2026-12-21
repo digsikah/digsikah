@@ -536,7 +536,7 @@ class MainWindow(Window):
         is_active = self.is_active()
 
         if config.sections["notifications"].get("sd_dnd"):
-            # Digsikah: «Do not disturb» silences everything, the flashing taskbar icon too
+            # Digsikah: "Do not disturb" silences everything, the flashing taskbar icon too
             enabled = False
 
         try:
@@ -1355,7 +1355,7 @@ class MainWindow(Window):
 
         action = sdidle.decide(
             is_online=(status == UserStatus.ONLINE),
-            # «Away» chosen by hand (saved in the config) is never undone by the computer
+            # "Away" chosen by hand (saved in the config) is never undone by the computer
             is_auto_away=(self.auto_away and not config.sections["server"]["away"]),
             away_minutes=config.sections["server"]["autoaway"],
             idle_seconds=sdidle.get_idle_seconds(), locked=sdidle.is_session_locked()

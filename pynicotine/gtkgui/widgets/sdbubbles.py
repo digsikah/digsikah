@@ -347,7 +347,7 @@ class BubbleChatView:
             return None
 
         if message_type in (MessageType.ACTION, MessageType.COMMAND) or not username:
-            # «* name does something», and what the program says: a line of its own, in the middle
+            # "* name does something", and what the program says: a line of its own, in the middle
             if message_type == MessageType.ACTION and username:
                 message = f"* {username} {message.removeprefix('* ')}"
 

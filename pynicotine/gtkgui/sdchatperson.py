@@ -29,7 +29,7 @@ CONVERSATION_MIN_WIDTH = 440
 
 
 def split_soulseek_url(url):
-    """«slsk://user/Music/Album/» → («user», «Music\\Album\\»), as Users opens it."""
+    """"slsk://user/Music/Album/" → ("user", "Music\\Album\\"), as Users opens it."""
 
     import urllib.parse  # pylint: disable=import-outside-toplevel
 
@@ -226,7 +226,7 @@ class ChatPersonPane:
     # Profile and folders #
 
     def show_mode(self, mode, path=None):
-        """«profile» shows the card as it is; «folders» (a link to one of their folders) opens their list, at that
+        """"profile" shows the card as it is; "folders" (a link to one of their folders) opens their list, at that
         folder if there's one."""
 
         if mode == "folders":
@@ -316,7 +316,7 @@ class ChatPersonPane:
         self.first_moment = first_moment
 
         if self.widget.get_mapped():
-            # A new status: «Show their folders» when they connect, «they're offline» when they leave
+            # A new status: "Show their folders" when they connect, "they're offline" when they leave
             self._update()
 
     def _line(self, icon_name, title, subtitle, folder_path=None):

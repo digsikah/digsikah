@@ -510,7 +510,7 @@ class PrivateChat:
         if status is None:
             status = core.users.statuses.get(self.username, UserStatus.OFFLINE)
 
-        # While you're not connected, «Reconnecting…» instead of a status nobody knows
+        # While you're not connected, "Reconnecting…" instead of a status nobody knows
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
         text = describe_person_status(status, self.window)
 
@@ -528,7 +528,7 @@ class PrivateChat:
     def server_disconnect(self):
         self.offline_message = False
         self.chat_view.update_user_tags()
-        # The strip at the top updates it again once it knows «Reconnecting…» or «You're not connected»
+        # The strip at the top updates it again once it knows "Reconnecting…" or "You're not connected"
         self.update_sd_status()
 
     def clear(self):

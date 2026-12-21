@@ -42,7 +42,7 @@ def get_num_active_wishes():
 
 
 def get_turns_text(num_wishes=None):
-    """«We search for one wish every 12 minutes, taking turns: with 5, each one every hour.»"""
+    """The line that says how often wishes are searched: one every 12 minutes, taking turns."""
 
     if num_wishes is None:
         num_wishes = get_num_active_wishes()
@@ -177,7 +177,7 @@ class WishDialog(Dialog):
         return entry
 
     def on_changed(self, *_args):
-        # A record needs its title; the artist helps to tell it apart, but some records have none («Various»)
+        # A record needs its title; the artist helps to tell it apart, but some records have none ("Various")
         self.save_button.set_sensitive(bool(self.title_entry.get_text().strip()
                                             and record_query(self.artist_entry.get_text(),
                                                              self.title_entry.get_text())))

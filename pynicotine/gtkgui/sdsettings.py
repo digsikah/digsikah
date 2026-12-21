@@ -873,7 +873,7 @@ class SouldiggerSettings:
             Row("switch", _("On a schedule"),
                 _("Every day, during these hours, uploads are limited to the speed you choose. Downloads aren't "
                   "affected"), "souldigger", "slowdown_schedule"),
-            # Windows' time picker, not a text field with «For example, 09:00» under it
+            # Windows' time picker, not a text field with "For example, 09:00" under it
             Row("time", _("From"), "", "souldigger", "slowdown_schedule_from",
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("time", _("To"), "", "souldigger", "slowdown_schedule_to",
@@ -1439,7 +1439,7 @@ class SouldiggerSettings:
     @staticmethod
     def _get_page_intros():
         """What each section is for and the Help page that explains it, as at the top of every page of
-        PowerToys' settings (SettingsPageControl: a sentence and «Learn more» links)."""
+        PowerToys' settings (SettingsPageControl: a sentence and "Learn more" links)."""
 
         return {
             "general": (_("How Digsikah starts and closes, its language, the small player and updates"), None),
@@ -1709,7 +1709,7 @@ class SouldiggerSettings:
             return 0, 0
 
     def _create_time_picker(self, row):
-        """«[09] : [00]», hours and minutes side by side in one control, as Windows' TimePicker."""
+        """"[09] : [00]", hours and minutes side by side in one control, as Windows' TimePicker."""
 
         hours, minutes = self._parse_time(row.get_value())
         minute_values = sorted(set(range(0, 60, 5)) | {minutes})
@@ -1967,12 +1967,12 @@ class SouldiggerSettings:
 
     @staticmethod
     def _create_long_text(row):
-        """A long message: the field shows it cut with «…», and you edit it in place
+        """A long message: the field shows it cut with "…", and you edit it in place
         when you click it. Enter, Esc or clicking elsewhere shows it whole again."""
 
         stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=True)
-        # An empty text looks empty, with a grey hint, not «—»
-        # Empty, it shows the field's example in grey, or nothing (no «Click to type»)
+        # An empty text looks empty, with a grey hint, not "—"
+        # Empty, it shows the field's example in grey, or nothing (no "Click to type")
         preview_label = Gtk.Label(label=row.widget.get_text() or row.placeholder or "", ellipsize=3, xalign=0,
                                   max_width_chars=28, width_chars=28)
 

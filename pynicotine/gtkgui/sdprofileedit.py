@@ -113,7 +113,7 @@ class RowsEditor:
         return values
 
     def is_valid(self):
-        """«More about me» needs both: a title without text, or a text without a title, can't be read as a row by
+        """"More about me" needs both: a title without text, or a text without a title, can't be read as a row by
         others (sdprofiletext._read_sections). The empty one is marked in red."""
 
         valid = True
@@ -152,7 +152,7 @@ class RowsEditor:
 
 
 class ProfileForm:
-    """The fields of «Edit profile» and what they hold; the dialog only places them."""
+    """The fields of "Edit profile" and what they hold; the dialog only places them."""
 
     def __init__(self, own_profile, on_changed):
 
@@ -215,7 +215,7 @@ class ProfileForm:
         self.recommended_content.append(self.add_button)
         self._fill_recommended()
 
-        # «Looking for» is written in Wishes: here the same chips others see, and the way there
+        # "Looking for" is written in Wishes: here the same chips others see, and the way there
         from pynicotine.gtkgui.sdprofile import chips  # pylint: disable=import-outside-toplevel
 
         wishes = get_profile_wishes()
@@ -255,8 +255,8 @@ class ProfileForm:
 
     @staticmethod
     def everyone_badge():
-        """«About me» and the picture: every Soulseek program shows them, so they can't be hidden. A grey lock
-        and «Everyone» where the others have their dropdown, with the reason in the tooltip."""
+        """"About me" and the picture: every Soulseek program shows them, so they can't be hidden. A grey lock
+        and "Everyone" where the others have their dropdown, with the reason in the tooltip."""
 
         badge = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER,
                         tooltip_text=_("Every Soulseek program shows it, so it can't be hidden"))

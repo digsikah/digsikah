@@ -98,7 +98,7 @@ class CountryPicker:
         return self.button
 
     def set_codes(self, codes):
-        """From outside (a quick filter, «Clear all»): no on_changed."""
+        """From outside (a quick filter, "Clear all"): no on_changed."""
 
         self.codes = [code.upper() for code in codes if len(code) == 2 and code.isalpha()]
         self._update_button()

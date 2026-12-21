@@ -38,8 +38,8 @@ class FollowingPage(RecordRows):
 
         self.users = users_view
         self.window = users_view.window
-        self.mode = "following"          # or «banned»
-        self.view = "news"               # the tab on the right: «news» or «downloaded»
+        self.mode = "following"          # or "banned"
+        self.view = "news"               # the tab on the right: "news" or "downloaded"
         self.selected_username = None
         self.rows = {}                   # username: list row
         self.suggested = set()
@@ -76,7 +76,7 @@ class FollowingPage(RecordRows):
         # Right: the chosen person, as in Discover
         content, _card = add_person_card(self, self.container)
 
-        # «New folders · Downloaded from them», where Discover has «Records you don't have · You both have it»
+        # "New folders · Downloaded from them", where Discover has "Records you don't have · You both have it"
         tabs = self.view_tabs = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, halign=Gtk.Align.START,
                                         visible=False)
         add_css_class(tabs, "sd-subtabs")
@@ -503,6 +503,6 @@ class FollowingPage(RecordRows):
         self._repeated_names = {name for name in names if names.count(name) > 1}
 
         for item, folder in zip(items, downloaded):
-            # You have it: no «Download»
+            # You have it: no "Download"
             self.folder_list.append(self._create_folder_row(username, item, line=time_ago(folder["finished_at"]),
                                                             can_download=False))

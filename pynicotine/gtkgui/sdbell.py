@@ -42,7 +42,7 @@ def _bold(text):
 
 
 def _song_name(virtual_path):
-    """«Artist\\Album\\01 Teardrop.flac» → «01 Teardrop»: what you'd recognise, without the folders."""
+    """"Artist\\Album\\01 Teardrop.flac" → "01 Teardrop": what you'd recognise, without the folders."""
 
     name = virtual_path.replace("/", "\\").rpartition("\\")[2]
     stem, dot, _extension = name.rpartition(".")
@@ -183,7 +183,7 @@ class ActivityBell:
 
     def on_bell_hovered(self, *_args):
 
-        # Crossed out with «Do not disturb» it stays still: it's silenced
+        # Crossed out with "Do not disturb" it stays still: it's silenced
         if self.ring_timer_id is not None or is_do_not_disturb() or not animations_enabled():
             return
 
@@ -439,7 +439,7 @@ class ActivityBell:
     MAX_SONGS_TOOLTIP = 20
 
     def _create_songs_label(self, item):
-        """«Wanted: Teardrop, Angel and 3 more» under a notice of uploads denied; all of them on hover.
+        """"Wanted: Teardrop, Angel and 3 more" under a notice of uploads denied; all of them on hover.
         Not on the summary line of a group, which is about people."""
 
         if item["kind"] != "leech" or item.get("is_group"):
@@ -604,7 +604,7 @@ class ActivityBell:
                 _("%(user)s shares %(num)s files: uploads denied") % {
                     "user": bold(data.get("user", "")), "num": humanize(data.get("files", 0))},
                 # A denied upload isn't in Uploads: their profile, where you can let them through or ban them.
-                # «Card» (fitxa) is the pane beside a private chat, not this
+                # "Card" (fitxa) is the pane beside a private chat, not this
                 _("%s · open their profile") % when,
                 lambda: self.show_person(data.get("user", ""))
             )

@@ -402,7 +402,7 @@ if LIBADWAITA_API_VERSION:
 
     if (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20):
         def on_dark_mode_media_query(style_manager, *_args):
-            # PROVA Digsikah: fa que «@media (prefers-color-scheme: dark)» del nostre CSS
+            # PROVA Digsikah: fa que "@media (prefers-color-scheme: dark)" del nostre CSS
             # segueixi el mode fosc de libadwaita (el triat a Aspecte o el del sistema)
             color_scheme = (
                 Gtk.InterfaceColorScheme.DARK if style_manager.get_dark() else Gtk.InterfaceColorScheme.LIGHT
@@ -435,7 +435,7 @@ def _check_windows_dark_mode():
 
 def set_dark_mode(enabled):
 
-    # Digsikah: «Light» stays light even if Windows is dark
+    # Digsikah: "Light" stays light even if Windows is dark
     force_light = not enabled and config.sections["ui"].get("sd_theme") == "light"
 
     if not enabled and not force_light:
@@ -529,7 +529,7 @@ def load_bundled_fonts():
     """Makes the fonts that travel with Digsikah available to the program alone (nothing is installed)."""
 
     if sys.platform == "win32":
-        # PC check of 657f358: with DirectWrite alone the flags still showed «SA». Pango on Windows also
+        # PC check of 657f358: with DirectWrite alone the flags still showed "SA". Pango on Windows also
         # measures and shapes fonts through GDI (by their name), and GDI didn't know this one: it is also
         # given to GDI, for this program alone (FR_PRIVATE), as an installed font would be
         try:
@@ -1202,7 +1202,7 @@ def _windows_accelerator_text(text):
 def _on_popover_show(popover, *_args):
 
     if not isinstance(popover, Gtk.Popover):
-        # The hook is on the «show» signal of every widget
+        # The hook is on the "show" signal of every widget
         return True
 
     # A flyout opened from a button lines up with the button on the side where there's room, so it never touches the

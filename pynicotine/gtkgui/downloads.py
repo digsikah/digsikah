@@ -38,7 +38,7 @@ class Downloads(Transfers):
 
     @staticmethod
     def _sd_day_month(when):
-        """«11 January», in the user's language (strftime would use the system's)."""
+        """"11 January", in the user's language (strftime would use the system's)."""
 
         months = (
             _("%s January"), _("%s February"), _("%s March"), _("%s April"), _("%s May"), _("%s June"),
@@ -624,7 +624,7 @@ class Downloads(Transfers):
             self._sd_refuse_programs(programs)
 
     def _sd_refuse_programs(self, file_paths):
-        """«song.mp3.exe» is a program, not a song: say so, and offer its folder, where Windows warns before
+        """"song.mp3.exe" is a program, not a song: say so, and offer its folder, where Windows warns before
         it runs it (the download carries the mark of the web)."""
 
         from pynicotine.gtkgui.widgets.dialogs import MessageDialog  # pylint: disable=import-outside-toplevel

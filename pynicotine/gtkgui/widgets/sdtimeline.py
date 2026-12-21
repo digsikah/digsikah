@@ -19,7 +19,7 @@ NUM_SLOTS = 24 * 60 // SLOT_MINUTES
 
 
 def parse_time(value):
-    """«09:00» → 540 minutes. None if it isn't a time."""
+    """"09:00" → 540 minutes. None if it isn't a time."""
 
     hours, _separator, minutes = str(value or "").partition(":")
 
@@ -44,7 +44,7 @@ def is_minute_inside(minute, start, end):
 class ScheduleTimeline:
 
     def __init__(self, get_times):
-        """get_times() returns («HH:MM», «HH:MM») of the schedule."""
+        """get_times() returns ("HH:MM", "HH:MM") of the schedule."""
 
         self.get_times = get_times
 

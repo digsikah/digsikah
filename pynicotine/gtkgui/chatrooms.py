@@ -1312,7 +1312,7 @@ class ChatRoom:
             add_header_line(self.users_container, self.users_container.get_first_child())
 
         if is_global:
-            # Nobody is «in» the feed of all public rooms: the conversation takes the whole width
+            # Nobody is "in" the feed of all public rooms: the conversation takes the whole width
             self.users_container.set_visible(False)
             add_css_class(self.chat_container, "sd-chat-private")
 
@@ -1393,7 +1393,7 @@ class ChatRoom:
                 # picked when the row is drawn
                 column.set_cell_data_func(column.get_cells()[0], self._sd_country_cell_data)
 
-        # The count goes in «In the Room · 7»; its box and the frame around the list go away
+        # The count goes in "In the Room · 7"; its box and the frame around the list go away
         count_box = self.users_label.get_parent()
         (count_box if count_box is not self.users_description_label.get_parent() else self.users_label).set_visible(
             False)
@@ -1445,7 +1445,7 @@ class ChatRoom:
         self.users_container.insert_child_after(bar, self.sd_welcome.widget)
         self.sd_room_views_bar = bar
 
-        # What «Users» shows: the filter and the list, all that comes after the bar
+        # What "Users" shows: the filter and the list, all that comes after the bar
         self.sd_people_widgets = []
         child = bar.get_next_sibling()
 
@@ -1471,7 +1471,7 @@ class ChatRoom:
             self.sd_show_room_view(None)
 
     def sd_show_room_view(self, view):
-        """view: «member», or None for the one chosen under the room's card («people» or «resources»)."""
+        """view: "member", or None for the one chosen under the room's card ("people" or "resources")."""
 
         if self.sd_member_view is None:
             return
@@ -1535,7 +1535,7 @@ class ChatRoom:
         self.sd_filter_chip_codes = []
         self.sd_filter_queued = False
 
-        # Below the «In the room · 39» row, above the list
+        # Below the "In the room · 39" row, above the list
         while header.get_parent() is not None and header.get_parent() is not self.users_container:
             header = header.get_parent()
 
@@ -1732,7 +1732,7 @@ class ChatRoom:
             self.users_description_label.set_label(_("In the room · %s") % humanize(user_count))
 
         if self.sd_header_count is not None and not self.is_global:
-            # Not «0 users» while you aren't in it: why you aren't
+            # Not "0 users" while you aren't in it: why you aren't
             self.sd_header_count.set_text(
                 self.sd_absence_text()
                 or ngettext("%(num)s user", "%(num)s users", user_count) % {"num": humanize(user_count)})

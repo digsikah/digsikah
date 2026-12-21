@@ -24,8 +24,8 @@ def _settings():
 
 
 def _key(text):
-    # Without the « - » between artist and record, so «Talk Talk - Spirit of Eden» is the wish
-    # «Talk Talk Spirit of Eden»
+    # Without the " - " between artist and record, so "Talk Talk - Spirit of Eden" is the wish
+    # "Talk Talk Spirit of Eden"
     return " ".join(word for word in text.lower().split() if word != "-")
 
 
@@ -51,7 +51,7 @@ def dismiss(term):
 
 
 def folder_query(virtual_path):
-    """«@@m\\Miles Davis\\Kind of Blue (1959)\\01 - So What.flac» → «Miles Davis - Kind of Blue»."""
+    """"@@m\\Miles Davis\\Kind of Blue (1959)\\01 - So What.flac" → "Miles Davis - Kind of Blue"."""
 
     parts = [part for part in virtual_path.replace("/", "\\").split("\\") if part]
 
@@ -66,7 +66,7 @@ def folder_query(virtual_path):
 
     words = [_YEAR.sub("", folder).strip(" -_")]
 
-    # The artist from the folder above, unless it's the share itself (@@…) or already in the name. With « - »
+    # The artist from the folder above, unless it's the share itself (@@…) or already in the name. With " - "
     # between them, so the window of the wish knows which is the artist and which the record
     if len(parts) >= 3 and not parts[-3].startswith("@@") and _key(parts[-3]) not in _key(folder):
         words.insert(0, parts[-3] + " -")
@@ -75,7 +75,7 @@ def folder_query(virtual_path):
 
 
 def get_ideas(database, wishes, now=None):
-    """[(kind, query, detail, timestamp)], kind «search» or «download», newest first."""
+    """[(kind, query, detail, timestamp)], kind "search" or "download", newest first."""
 
     now = int(now or time.time())
     taken = {_key(row["query"]) for row in wishes} | set(_settings()["wish_ideas_dismissed"])

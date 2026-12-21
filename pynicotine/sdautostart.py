@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: start with Windows, as other Windows programs do, with a value in the current user's «Run»
+"""Digsikah: start with Windows, as other Windows programs do, with a value in the current user's "Run"
 key (no administrator needed). Only in the Windows program; elsewhere the option isn't offered."""
 
 import sys

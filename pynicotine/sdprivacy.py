@@ -112,7 +112,7 @@ def anonymize(text, own_username=None, usernames=(), windows_username=None, room
     text = WINDOWS_PATH_PATTERN.sub(lambda match: _anonymize_path(match[0]), text)
     text = UNIX_PATH_PATTERN.sub(lambda match: _anonymize_path(match[0]), text)
 
-    # Longest names first, so that «ana» doesn't eat part of «anabel»
+    # Longest names first, so that "ana" doesn't eat part of "anabel"
     for name in sorted(names, key=len, reverse=True):
         text = re.sub(r"(?<![\w])" + re.escape(name) + r"(?![\w])", names[name], text)
 
@@ -454,7 +454,7 @@ def delete_data(paths, delete_function=shutil.rmtree, register=atexit.register):
 # New versions #
 
 def parse_version(version):
-    """«v0.2.0», «0.2.0b1» → comparable tuple. A test version goes before the normal one."""
+    """"v0.2.0", "0.2.0b1" → comparable tuple. A test version goes before the normal one."""
 
     match = re.match(r"v?(\d+)\.(\d+)(?:\.(\d+))?(?:[-.]?(a|b|beta|rc)\.?(\d*))?", version.strip())
 

@@ -27,7 +27,7 @@ def main():  # pylint: disable=too-many-statements
 
     results = {}
     named_controls = (Gtk.Switch, Gtk.DropDown, Gtk.SpinButton, Gtk.Entry, Gtk.SearchEntry, Gtk.Scale)
-    # What the CSS draws a focus ring around (style_souldigger.css, «Focus de teclat»)
+    # What the CSS draws a focus ring around (style_souldigger.css, "Focus de teclat")
     ring_names = {"button", "switch", "checkbutton", "tab", "row", "child", "scale", "text", "entry",
                   "modelbutton", "spinbutton", "textview", "scrolledwindow"}
 

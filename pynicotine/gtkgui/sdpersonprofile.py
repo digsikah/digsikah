@@ -84,8 +84,8 @@ def get_artist_counts(username, users_view=None):
     counts = Counter()
 
     for folder_path, files in folders.items():
-        # The same rules as your own artists: «Artist - Album», or the folder above if it can be an artist (never
-        # «[VA]», «OST», a genre such as «jazz»…)
+        # The same rules as your own artists: "Artist - Album", or the folder above if it can be an artist (never
+        # "[VA]", "OST", a genre such as "jazz"…)
         artist, _album = _artist_and_album_from_path(folder_path + "\\_")
 
         if artist and files:
@@ -459,7 +459,7 @@ class PersonProfileView:
         users_view = self.users_view
         status = users_view._get_status(username)  # pylint: disable=protected-access
 
-        # While you're not connected, «Reconnecting…» instead of a status nobody knows
+        # While you're not connected, "Reconnecting…" instead of a status nobody knows
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
         status_text = describe_person_status(status, getattr(users_view, "window", None))
 
@@ -563,7 +563,7 @@ class PersonProfileView:
 
         row = self._build_beside_buttons(username)
         child = row.get_first_child()
-        child.set_hexpand(True)  # «Follow» takes the width the others leave; the bell and ··· stay square
+        child.set_hexpand(True)  # "Follow" takes the width the others leave; the bell and ··· stay square
 
         while (child := child.get_next_sibling()) is not None:
             child.set_hexpand(False)
@@ -777,7 +777,7 @@ class PersonProfileView:
                 fact.append(new_label(value, css_classes=("sd-person-fact-value",), ellipsize=False))
             else:
                 value.set_valign(Gtk.Align.CENTER)
-                remove_css_class(value, "sd-body")  # «Not measured yet»: grey and 12, as the rest of the line
+                remove_css_class(value, "sd-body")  # "Not measured yet": grey and 12, as the rest of the line
                 fact.append(value)
 
             if detail:
@@ -1206,7 +1206,7 @@ class PersonProfileView:
 
     def on_folder_clicked(self, _button, folder_path):
 
-        # The path ends with «\\»: Folders opens that folder with no file chosen
+        # The path ends with "\\": Folders opens that folder with no file chosen
         path = (folder_path + "\\") if folder_path else None
         pane = self.get_chat_pane()
 

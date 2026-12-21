@@ -27,7 +27,7 @@ NOTICE = "notice"     # everything else
 SAMPLE_RATE = 22050
 
 # Notes in Hz, length in seconds. Square waves with a soft fade, as the chat programs of the 2000s
-RETRO_MESSAGE_NOTES = [(784, 0.07), (0, 0.02), (1175, 0.11)]       # G5 › D6: «blip-blop»
+RETRO_MESSAGE_NOTES = [(784, 0.07), (0, 0.02), (1175, 0.11)]       # G5 › D6: "blip-blop"
 RETRO_NOTICE_NOTES = [(659, 0.06), (880, 0.06), (1319, 0.14)]       # E5 A5 E6: a short arpeggio
 
 _sound_paths = {}

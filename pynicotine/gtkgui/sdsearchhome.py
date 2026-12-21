@@ -320,13 +320,13 @@ class WishesFlyout:
         new_content.append(Gtk.Label(label=_("New")))
         new_button.set_child(new_content)
         add_css_class(new_button, "flat")
-        add_css_class(new_button, "sd-link")  # as «Mark all as read» of the bell
+        add_css_class(new_button, "sd-link")  # as "Mark all as read" of the bell
         new_button.connect("clicked", self.on_new_wish)
         header.append(new_button)
 
-        # «···» with Import and Export, as the old page of Wishes had
+        # "···" with Import and Export, as the old page of Wishes had
         from pynicotine.gtkgui.widgets.popupmenu import PopupMenu  # pylint: disable=import-outside-toplevel
-        # Flat as «New» beside it (it kept a frame: the class doesn't reach the button inside a MenuButton)
+        # Flat as "New" beside it (it kept a frame: the class doesn't reach the button inside a MenuButton)
         menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("More"),
                                      has_frame=False)
         wishes_data = searches.wishes_data
@@ -354,7 +354,7 @@ class WishesFlyout:
         save_row = Gtk.ListBoxRow(tooltip_text=_("What will count as found is shown before saving it"))
         save_line = Gtk.Box(spacing=12)
         add_css_class(save_line, "sd-wish-idea")
-        # A search, as the ideas from searches (build_idea_row): «+ New» beside the title is the wish by hand
+        # A search, as the ideas from searches (build_idea_row): "+ New" beside the title is the wish by hand
         save_line.append(Gtk.Image(icon_name="sd-search-symbolic", valign=Gtk.Align.CENTER))
         save_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         save_texts.append(new_label(_("Save this search as a wish")))
@@ -518,7 +518,7 @@ class WishesFlyout:
         while (child := self.ideas_list.get_row_at_index(0)) is not None:
             self.ideas_list.remove(child)
 
-        # The searches that found little are ideas in «Recent searches» already (a small ☆ on their chip); here
+        # The searches that found little are ideas in "Recent searches" already (a small ☆ on their chip); here
         # only the downloads you didn't finish
         ideas = [idea for idea in sdwishideas.get_ideas(wishes_data.get_database() if wishes_data else None, wishes)
                  if idea[0] == "download"]

@@ -51,7 +51,7 @@ def _icon_label(icon_name, label):
 
 
 def _conversation_time(moment):
-    """The hour today, else «Yesterday», the day of the week or the date: the time of a conversation in the list."""
+    """The hour today, else "Yesterday", the day of the week or the date: the time of a conversation in the list."""
 
     if time.localtime(moment)[:3] == time.localtime()[:3]:
         return time.strftime("%H:%M", time.localtime(moment))
@@ -739,7 +739,7 @@ class ChatSidebar:
         return row
 
     def _refresh_social(self, current):
-        """The rows of Social that aren't conversations or rooms: the nav rows and «Open»."""
+        """The rows of Social that aren't conversations or rooms: the nav rows and "Open"."""
 
         window = self.window
         userbrowses = getattr(window, "userbrowse", None)
@@ -873,7 +873,7 @@ class ChatSidebar:
         self.filter_scroll.set_visible(is_private and not is_compact)
         self.width_strut.set_size_request(self._get_list_width(is_private) - CARD_BORDERS, -1)
 
-        # Rooms: the list of all rooms goes (🔍 brings it back) and «New room» keeps only its ＋
+        # Rooms: the list of all rooms goes (🔍 brings it back) and "New room" keeps only its ＋
         self.explore_button.set_visible(not is_private and is_compact)
         self.rooms_scrolled.set_visible(not is_compact)
         self.new_room_label.set_visible(not is_compact)
@@ -1013,7 +1013,7 @@ class ChatSidebar:
         self._room_list_requested = 0
         self._stop_waiting_for_room_list()
 
-        # The list says «open now»: it isn't known while you're not connected, and comes again when you are
+        # The list says "open now": it isn't known while you're not connected, and comes again when you are
         self.server_rooms = []
         self._fill_directory()
         self._fill_suggestions()
@@ -1105,7 +1105,7 @@ class ChatSidebar:
         for room_name in core.chatrooms.joined_rooms:
             groups[room_name] = "visited"
             order[room_name] = -1e10
-            reasons.pop(room_name, None)    # «You're in» says it
+            reasons.pop(room_name, None)    # "You're in" says it
 
         public_rooms = [item for item in self.server_rooms if not item[2]]
 
@@ -1365,7 +1365,7 @@ class ChatSidebar:
             if num_rooms else ""
         self._show_summary()
 
-        # «You're in» on the rooms you're in: one click takes you to their tab
+        # "You're in" on the rooms you're in: one click takes you to their tab
         row = self.directory_list.get_first_child()
         num_visible = 0
 
@@ -2060,7 +2060,7 @@ class ChatSidebar:
 
     @staticmethod
     def _update_preview(row, page):
-        """«You: see you later» and «22:56», from the last message of the conversation."""
+        """"You: see you later" and "22:56", from the last message of the conversation."""
 
         chat_view = getattr(page, "chat_view", None)
         last_message = getattr(chat_view, "sd_last_message", None)
@@ -2110,7 +2110,7 @@ class ChatSidebar:
     def on_row_enter(self, _controller, _x, _y, count_label, close_button):
 
         if self.is_compact:
-            # A strip of pictures: no room for «Archive», the right click has it
+            # A strip of pictures: no room for "Archive", the right click has it
             return
 
         count_label.sd_hovered = True
@@ -2474,7 +2474,7 @@ class ChatSidebar:
 
 
 def create_chat_header(name, username=None, on_name_clicked=None):
-    """«indie  7 people» at the top of a room or a conversation. In a conversation, the
+    """"indie  7 people" at the top of a room or a conversation. In a conversation, the
     name is a link to the person's profile."""
 
     header = Gtk.Box(spacing=8, visible=True)
@@ -2531,7 +2531,7 @@ def _on_rejoin_changed(action, value, room_name):
 
 
 def create_room_menu(room_name):
-    """«Mute Room» and «Leave Room», for the right click on a room and the ··· of its header."""
+    """"Mute Room" and "Leave Room", for the right click on a room and the ··· of its header."""
 
     menu = Gio.Menu()
     target = GLib.Variant("s", room_name)
@@ -2854,7 +2854,7 @@ class RoomIntro:
         if joined_room is None or self.widget is None:
             return False
 
-        # «39 users · 32 online · Sharing 11,212,000 files»
+        # "39 users · 32 online · Sharing 11,212,000 files"
         num_users = len(joined_room.users)
         num_online = num_files = 0
 
@@ -2873,7 +2873,7 @@ class RoomIntro:
         if num_files:
             parts.append(ngettext("Sharing %s file", "Sharing %s files", num_files) % humanize(num_files))
 
-        # Not «0 users · 0 online» while you aren't in it: why you aren't, and nothing to press
+        # Not "0 users · 0 online" while you aren't in it: why you aren't, and nothing to press
         absence = self.room_page.sd_absence_text(long=True)
         self.summary_label.set_text(absence or " · ".join(parts))
         self.buttons.set_sensitive(absence is None)
@@ -3107,7 +3107,7 @@ def _resource_icon(icon_name):
 
 
 class RoomResources:
-    """«Resources» of a room: what the wall asks for that you have, the folders shared in the room, and who
+    """"Resources" of a room: what the wall asks for that you have, the folders shared in the room, and who
     shares most. What makes a room useful on Soulseek is finding music and people, not only talking."""
 
     MAX_WALL = 3
@@ -3260,7 +3260,7 @@ class RoomResources:
 
 
 class RoomMemberView:
-    """Someone in the room, with «← · their name · Profile | Folders», in the column on the right: you can look
+    """Someone in the room, with "← · their name · Profile | Folders", in the column on the right: you can look
     at what they share and download it while you follow the room."""
 
     def __init__(self, room_page):

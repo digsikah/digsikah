@@ -62,7 +62,7 @@ class DeleteDataDialog(Dialog):
             text.append(_label(" · ".join(details), "dim-label"))
 
             # Each folder on a line of its own, cut in the middle if it doesn't fit (the whole path in the tooltip):
-            # a long path wrapped badly, with a line that ended in «C:»
+            # a long path wrapped badly, with a line that ended in "C:"
             for path in paths:
                 text.append(_label(path, "dim-label", wrap=False, ellipsize=Pango.EllipsizeMode.MIDDLE,
                                    tooltip_text=path, width_chars=20, max_width_chars=60))

@@ -59,7 +59,7 @@ class ImportNicotineTest(TestCase):
         result = import_nicotine(self.db, self.sections, ["Stereolab Dots and Loops"])
         names = group_names()
 
-        # Buddies → «Segueixes», with the note and the switch
+        # Buddies → "Segueixes", with the note and the switch
         self.assertEqual(self.db.get_following(), ["laia_m", "pere.k"])
         self.assertEqual(self.db.get_person("laia_m")["private_note"], "la del vinil")
         self.assertEqual(self.db.get_person("laia_m")["notify_status"], 1)

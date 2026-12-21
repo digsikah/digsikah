@@ -14,7 +14,7 @@ from pynicotine.sdsources import AUDIO_EXTENSIONS
 
 MAX_ENTRIES_LOOKED_AT = 200000
 
-# Files that are a placeholder of a file in the cloud (OneDrive «Files On-Demand»)
+# Files that are a placeholder of a file in the cloud (OneDrive "Files On-Demand")
 FILE_ATTRIBUTE_OFFLINE = 0x1000
 FILE_ATTRIBUTE_RECALL_ON_OPEN = 0x40000
 FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS = 0x400000

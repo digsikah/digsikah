@@ -197,7 +197,7 @@ class RecordWishesTest(WishesTestBase):
 
         self.assertTrue(folder_matches("@@m\\miles_davis-bitches_brew-1970", "Miles Davis", "Bitches Brew"))
         self.assertTrue(folder_matches("@@m\\Miles Davis\\Bitches Brew\\CD2", "Miles Davis", "Bitches Brew"))
-        # The artist alone is not the album: this is what made «pink floyd» found at once
+        # The artist alone is not the album: this is what made "pink floyd" found at once
         self.assertFalse(folder_matches("@@m\\Pink Floyd\\Live at Pompeii", "Pink Floyd", "The Wall"))
         self.assertTrue(file_matches("@@m\\bjork\\Post\\05 Hyperballad.flac", "Björk", "Hyperballad"))
         self.assertFalse(file_matches("@@m\\Hyperballad fans\\01.flac", "Björk", "Hyperballad"))

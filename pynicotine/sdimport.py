@@ -729,8 +729,8 @@ class SoulseekQtData:
     following: list[str] = field(default_factory=list)
     notes: dict[str, str] = field(default_factory=dict)
     notify: list[str] = field(default_factory=list)
-    ignored: list[str] = field(default_factory=list)     # → ban, «I don't want to see their messages»
-    unshared: list[str] = field(default_factory=list)    # → ban, «Can't download anything from me»
+    ignored: list[str] = field(default_factory=list)     # → ban, "I don't want to see their messages"
+    unshared: list[str] = field(default_factory=list)    # → ban, "Can't download anything from me"
     wishes: list[str] = field(default_factory=list)
 
 
@@ -827,7 +827,7 @@ def parse_soulseekqt(data: bytes) -> SoulseekQtData:
         if username and note:
             result.notes[username] = note
 
-    # The «ignored» item links to every ignored user; the «unshared» one is linked from them
+    # The "ignored" item links to every ignored user; the "unshared" one is linked from them
     for key, _value in tables.get("is_ignored", [])[:1]:
         result.ignored = unique(users.get(linked_key) for linked_key in links.get(key, []))
 

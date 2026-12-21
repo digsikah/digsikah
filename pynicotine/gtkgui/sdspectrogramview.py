@@ -25,7 +25,7 @@ FREQUENCY_LINES = (5000, 10000, 15000, 20000, 40000)
 
 
 def install(application):
-    """The «app.sd-spectrogram» action of the menus."""
+    """The "app.sd-spectrogram" action of the menus."""
 
     if application.lookup_action(ACTION_NAME) is not None:
         return

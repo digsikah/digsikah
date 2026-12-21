@@ -78,7 +78,7 @@ def match_offered_language(system_language: str | None) -> str:
 
 
 def get_system_language() -> str | None:
-    """The language of Windows (or of the desktop elsewhere), as «ca_ES»."""
+    """The language of Windows (or of the desktop elsewhere), as "ca_ES"."""
 
     if sys.platform == "win32":
         import ctypes
@@ -215,8 +215,8 @@ def _is_catalan() -> bool:
 
 
 def _takes_apostrophe(name: str) -> bool:
-    """As Catalan does with any word: before a vowel or a mute h («d'anna», «d'Hugo», «d'Ivan»), except a
-    semivowel i or u that opens a syllable («de Iago», «de Uaxactun», as «de iogurt» and «de hiena»)."""
+    """As Catalan does with any word: before a vowel or a mute h ("d'anna", "d'Hugo", "d'Ivan"), except a
+    semivowel i or u that opens a syllable ("de Iago", "de Uaxactun", as "de iogurt" and "de hiena")."""
 
     word = name.lower()
 
@@ -233,7 +233,7 @@ def _takes_apostrophe(name: str) -> bool:
 
 
 def elide_before_name(text: str, name: str) -> str:
-    """In Catalan, «de» right before a user name becomes «d'» when the name starts with a vowel or a mute h.
+    """In Catalan, "de" right before a user name becomes "d'" when the name starts with a vowel or a mute h.
     The other languages, and names that start with a number or a sign, stay as they are."""
 
     if not name or not _is_catalan() or not _takes_apostrophe(name):

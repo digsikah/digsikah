@@ -19,7 +19,7 @@ GENERIC_FOLDER_NAMES = frozenset((
 GENERIC_COPY_PATTERN = re.compile(r"^(.*?)\s*(?:\(\d+\)|[-–]?\s*(?:copy|còpia|copia|kopie|copie)(?:\s*\(\d+\))?)$",
                                   re.IGNORECASE)
 NO_WORDS_PATTERN = re.compile(r"^[\W\d_]*$")
-# «CD1», «Disc 2», «Disk 1 - Live»: the name that counts is the album folder above
+# "CD1", "Disc 2", "Disk 1 - Live": the name that counts is the album folder above
 DISC_FOLDER_PATTERN = re.compile(r"^\s*(?:cd|disc|disk|dvd|vinyl|side|cara)\s*[\da-d]\b", re.IGNORECASE)
 
 
@@ -40,7 +40,7 @@ def is_confusing_folder_name(name):
 
 
 def album_folder_name(folder_path):
-    """The name that says what the album is: for «…\\Album\\CD1», «Album»."""
+    """The name that says what the album is: for "…\\Album\\CD1", "Album"."""
 
     name = os.path.basename(folder_path.rstrip("\\/"))
 

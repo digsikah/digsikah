@@ -109,15 +109,15 @@ def _time_ago(timestamp):
     return _("%s ago") % human_duration_approx(seconds)
 
 
-# A folder that only says which disc of a record it is: «CD2», «Disc 1», «Disk 3», «CD 01», «Vol. 2», «Part 1»,
-# «Side A»
+# A folder that only says which disc of a record it is: "CD2", "Disc 1", "Disk 3", "CD 01", "Vol. 2", "Part 1",
+# "Side A"
 DISC_FOLDER_PATTERN = re.compile(
     r"^\s*[\[(]?\s*(cd|disc|disk|disco|disque|vol(ume)?|part|side|lp|ep)\s*\.?\s*[-_]?\s*"
     r"([0-9]{1,3}|[a-d]|[ivx]{1,4})\s*[\])]?\s*$",
     re.IGNORECASE)
 
 
-# «01 », «01. », «01 - », «A1 » at the start of a song's name
+# "01 ", "01. ", "01 - ", "A1 " at the start of a song's name
 TRACK_NUMBER_PATTERN = re.compile(r"^\s*([a-d]?[0-9]{1,3})\s*[.\-_)]*\s+")
 
 
@@ -588,7 +588,7 @@ class Transfers:
             album_transfers = self.get_album_transfers(row) if self.sd_albums else []
 
             if album_transfers:
-                # The album row says the quality of its files, «24 bits» in accent too
+                # The album row says the quality of its files, "24 bits" in accent too
                 first = album_transfers[0]
                 return format_quality(first.virtual_path.rpartition("\\")[2], self._get_attributes(first),
                                       markup=True)
@@ -926,7 +926,7 @@ class Transfers:
         content.append(undo_button)
         undo_box.append(content)
 
-        # A bar that empties while «Undo» is possible
+        # A bar that empties while "Undo" is possible
         self.sd_undo_progress = Gtk.ProgressBar(fraction=1)
         add_css_class(self.sd_undo_progress, "sd-undo-progress")
         undo_box.append(self.sd_undo_progress)
@@ -945,7 +945,7 @@ class Transfers:
         return core.downloads.transfers if self.type == "download" else core.uploads.transfers
 
     def _commit_clear(self, transfers):
-        """Really clear them, once «Undo» is no longer possible."""
+        """Really clear them, once "Undo" is no longer possible."""
 
         core_transfers = self._get_core_transfers()
         transfers = [transfer for transfer in transfers
@@ -961,7 +961,7 @@ class Transfers:
 
     def clear_with_undo(self, transfers=None, statuses=None):
         """Clear transfers (all, of some statuses, or the given ones). They disappear
-        from the list at once, and stay in Digsikah for a few seconds, for «Undo»."""
+        from the list at once, and stay in Digsikah for a few seconds, for "Undo"."""
 
         if transfers is None:
             transfers = self._get_core_transfers().values()
@@ -1227,7 +1227,7 @@ class Transfers:
         return True
 
     def get_find_missing_button(self, _view, row):
-        """Album rows with missing files: «Find Missing». Only downloads (in Uploads the column stays empty)."""
+        """Album rows with missing files: "Find Missing". Only downloads (in Uploads the column stays empty)."""
 
         if self.type != "download":
             return "", None
@@ -1746,11 +1746,11 @@ class Transfers:
         artist = None
 
         if " - " in album and is_artist_name(album.partition(" - ")[0]):
-            # «Artist - Album» in the folder's own name
+            # "Artist - Album" in the folder's own name
             artist, _separator, album = album.partition(" - ")
 
         elif len(parts) >= 2 and not parts[-2].startswith("@@") and is_artist_name(parts[-2]):
-            # The folder above, if it can be an artist: never «1. EURODANCE» or «V.A»
+            # The folder above, if it can be an artist: never "1. EURODANCE" or "V.A"
             artist = parts[-2]
 
         album = LEADING_YEAR_PATTERN.sub("", album).strip() or album
@@ -1787,7 +1787,7 @@ class Transfers:
         folder_name = folder_parts[-1] if folder_parts else ""
 
         if len(folder_parts) >= 2 and DISC_FOLDER_PATTERN.match(folder_name):
-            # «from the folder The Wall\CD2», not «CD2» alone
+            # "from the folder The Wall\CD2", not "CD2" alone
             folder_name = "\\".join(folder_parts[-2:])
         details = "   ·   ".join(part for part in (
             username_text, _("from the folder %s") % folder_name if folder_name else None) if part)

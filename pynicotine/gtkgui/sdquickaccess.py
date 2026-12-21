@@ -42,7 +42,7 @@ def _row(icon_name, title):
 
 def _tile(icon_name, label):
     """A button with the icon above a short label, as the tiles of Windows 11's quick settings: long labels
-    wrap to a second line instead of being cut with «…»."""
+    wrap to a second line instead of being cut with "…"."""
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=4, margin_bottom=4)
     icon = Gtk.Image(icon_name=icon_name)
@@ -188,7 +188,7 @@ class QuickAccess:
             label, icon_name = ((_("Back online"), "sd-fl-person-available-symbolic") if status == UserStatus.AWAY
                                 else (_("Away"), "sd-fl-person-clock-symbolic"))
 
-        # While it already tries again on its own, «Connect» does nothing new (as the strip)
+        # While it already tries again on its own, "Connect" does nothing new (as the strip)
         self.away_button.set_sensitive(status != UserStatus.OFFLINE or not getattr(
             getattr(self.application.window, "sd_chrome", None), "offline_connecting", False))
         self.away_label.set_label(label)

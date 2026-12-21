@@ -21,7 +21,7 @@ LICENSE_NAMES = {
     "GPL-3.0-or-later": "GPL 3.0+", "MIT": "MIT", "CC-BY-4.0": "CC BY 4.0", "CC-BY-SA-4.0": "CC BY-SA 4.0"
 }
 
-# The license files, by SPDX identifier: their name in the «licenses» folder of the Windows version
+# The license files, by SPDX identifier: their name in the "licenses" folder of the Windows version
 # and in the repository (COPYING for the GPL, the rest in LICENSES/)
 LICENSE_FILES = {
     "GPL-3.0-or-later": ("COPYING.txt", "COPYING"),

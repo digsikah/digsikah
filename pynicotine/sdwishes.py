@@ -44,7 +44,7 @@ AUDIO_EXTENSIONS = LOSSLESS_EXTENSIONS | {"mp3", "ogg", "opus", "m4a", "aac", "w
 KIND_TEXT = "text"    # Any folder with all its words (as Soulseek)
 KIND_ALBUM = "album"  # A folder whose name has the title, with the artist somewhere in the path
 KIND_TRACK = "track"  # A file whose name has the title, with the artist somewhere in the path
-KIND_ANY = "any"      # Written by hand («album or song»): either
+KIND_ANY = "any"      # Written by hand ("album or song"): either
 KINDS = (KIND_TEXT, KIND_ALBUM, KIND_TRACK, KIND_ANY)
 
 _NOT_WORD = re.compile(r"[\W_]+")
@@ -54,14 +54,14 @@ _YEAR = re.compile(r"^\s*(?:19|20)\d\d\s*$")
 
 
 def _plain(text):
-    """Without case or accents: «Björk» and «bjork» are the same."""
+    """Without case or accents: "Björk" and "bjork" are the same."""
 
     text = unicodedata.normalize("NFKD", text.casefold())
     return "".join(char for char in text if not unicodedata.combining(char))
 
 
 def record_words(text):
-    """The words that must be there, without what's in brackets («(1970)», «[FLAC]»)."""
+    """The words that must be there, without what's in brackets ("(1970)", "[FLAC]")."""
     return frozenset(word for word in _NOT_WORD.split(_plain(_BRACKETS.sub(" ", text))) if word)
 
 
@@ -80,14 +80,14 @@ def _folder_parts(folder_path):
     parts = [part for part in folder_path.replace("/", "\\").split("\\") if part and not part.startswith("@@")]
 
     if len(parts) >= 2 and DISC_FOLDER_PATTERN.match(parts[-1]):
-        # «Album\\CD1»: the album is the folder above
+        # "Album\\CD1": the album is the folder above
         return parts[:-1], parts[-1]
 
     return parts, None
 
 
 def guess_record(folder_path):
-    """(artist, album) from a folder: «Miles Davis - Bitches Brew (1970)» or «Miles Davis\\Bitches Brew»."""
+    """(artist, album) from a folder: "Miles Davis - Bitches Brew (1970)" or "Miles Davis\\Bitches Brew"."""
 
     parts, _disc = _folder_parts(folder_path)
 
@@ -99,7 +99,7 @@ def guess_record(folder_path):
     artist, separator, title = name.partition(" - ")
 
     if separator and artist and not _YEAR.match(artist):
-        # «Artist - 1970 - Album»
+        # "Artist - 1970 - Album"
         year, separator, rest = title.partition(" - ")
 
         if separator and _YEAR.match(year):
@@ -108,14 +108,14 @@ def guess_record(folder_path):
         return artist.strip(), title.strip()
 
     if separator:
-        # «1970 - Album»
+        # "1970 - Album"
         name = title.strip()
 
     return parent, name
 
 
 def guess_track(virtual_path):
-    """(artist, song) from a file: «01 - So What.flac» in «Miles Davis - Kind of Blue», or «Artist - Song.mp3»."""
+    """(artist, song) from a file: "01 - So What.flac" in "Miles Davis - Kind of Blue", or "Artist - Song.mp3"."""
 
     folder_path, _separator, basename = virtual_path.replace("/", "\\").rpartition("\\")
     name = basename.rpartition(".")[0] or basename
@@ -170,7 +170,7 @@ def guess_wish_from_records(text, records):
 
 
 def split_text(text):
-    """A search text as (artist, title), for a wish written by hand: «Artist - Album», or all of it as the title."""
+    """A search text as (artist, title), for a wish written by hand: "Artist - Album", or all of it as the title."""
 
     artist, separator, title = text.strip().partition(" - ")
 
@@ -254,7 +254,7 @@ def quality_for_file(file_path, attributes=None):
 
 
 def parse_wishes_text(text: str) -> list[str]:
-    """«Artist - Album» lines, a Discogs CSV export or a Digsikah CSV export."""
+    """"Artist - Album" lines, a Discogs CSV export or a Digsikah CSV export."""
 
     lines = text.lstrip("﻿").splitlines()
 
@@ -273,7 +273,7 @@ def parse_wishes_text(text: str) -> list[str]:
             if len(row) <= max(artist_index, title_index):
                 continue
 
-            # Discogs adds a number to artists with the same name: «Broadcast (2)»
+            # Discogs adds a number to artists with the same name: "Broadcast (2)"
             artist = row[artist_index].strip()
 
             if artist.endswith(")") and " (" in artist and artist.rpartition(" (")[2][:-1].isdigit():
@@ -327,7 +327,7 @@ def is_unlocked_only(row):
 
 
 def get_label(row):
-    """How a wish is called on screen: «Miles Davis — Bitches Brew», or its text."""
+    """How a wish is called on screen: "Miles Davis — Bitches Brew", or its text."""
 
     if get_kind(row) == KIND_TEXT:
         return row["query"]

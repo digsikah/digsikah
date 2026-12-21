@@ -597,7 +597,7 @@ def open_editor(application, source_path, on_done):
 
 
 def edit_profile_picture(application, on_done):
-    """«Change the picture…»: the editor with your picture, or first choose one if you have none."""
+    """"Change the picture…": the editor with your picture, or first choose one if you have none."""
 
     def on_edited(*args):
         _update_account_button(application)  # The round picture at the top right too

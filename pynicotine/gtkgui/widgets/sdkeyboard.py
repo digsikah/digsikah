@@ -17,7 +17,7 @@ every widget made after install():
   widget, and Narrator reads the inner button, which has the focus).
 - ReadingArea: a page of text (Help) is a stop of Tab, and the arrows scroll it.
 - label_control(): a switch, a list to choose from or a field in a row is read with the title of its row
-  («Start with Windows, toggle switch, on») and not as a bare «toggle switch»."""
+  ("Start with Windows, toggle switch, on") and not as a bare "toggle switch"."""
 
 from gi.repository import GLib
 from gi.repository import GObject
@@ -34,10 +34,10 @@ def _accessible_list(widgets):
 
 
 def label_control(control, title_label, subtitle_label=None):
-    """The controls in «control» (or itself) are named by the title of their row and described by the
-    line under it (one that already has its own name, marked with «sd_named», is only described).
-    A button with its own text («Change…») keeps it as its name, and gets the title as its
-    description («Change…, button, Downloads folder»)."""
+    """The controls in "control" (or itself) are named by the title of their row and described by the
+    line under it (one that already has its own name, marked with "sd_named", is only described).
+    A button with its own text ("Change…") keeps it as its name, and gets the title as its
+    description ("Change…, button, Downloads folder")."""
 
     if not hasattr(Gtk, "AccessibleList"):  # GTK 4.14
         return
@@ -221,7 +221,7 @@ def _on_realize(widget, *_args):
             widget.set_focusable(False)
 
     elif isinstance(widget, (Gtk.Entry, Gtk.SearchEntry)) and not has_name(widget):
-        # A field with only its grey hint («Search users») is read with that hint, as Windows does
+        # A field with only its grey hint ("Search users") is read with that hint, as Windows does
         placeholder = widget.get_placeholder_text()
 
         if placeholder:

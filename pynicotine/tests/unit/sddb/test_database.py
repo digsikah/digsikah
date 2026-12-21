@@ -212,7 +212,7 @@ class AccessTest(DatabaseTestCase):
                          Access.ALLOWED)
 
     def test_similar_folder_name_is_not_inside(self):
-        """«Inèdits 2» is not inside «Inèdits»: comparing text would say it is."""
+        """"Inèdits 2" is not inside "Inèdits": comparing text would say it is."""
         self.assertEqual(self.db.check_access("anna", self.inedits + " 2" + os.sep + "a.flac"), Access.ALLOWED)
 
     def test_wildcards_are_not_wildcards(self):

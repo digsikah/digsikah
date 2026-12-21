@@ -120,9 +120,9 @@ class UserBrowses(IconNotebook):
     # Top bar #
 
     def _sd_arrange_toolbar(self):
-        """«[👤 vinil_bcn ◉] [Navega] [🕘]  12.480 files · 38 locked   Profile  Follow  Message | You downloaded
-        3 albums from them». One list at a time, without tabs: the 🕘 button switches between the open
-        lists and keeps «Save List» and «Open List»."""
+        """"[👤 vinil_bcn ◉] [Navega] [🕘]  12.480 files · 38 locked   Profile  Follow  Message | You downloaded
+        3 albums from them". One list at a time, without tabs: the 🕘 button switches between the open
+        lists and keeps "Save List" and "Open List"."""
 
         # 12 px from the edges, lined up with the cards under it
         toolbar_box = self.window.userbrowse_title.get_parent()
@@ -173,7 +173,7 @@ class UserBrowses(IconNotebook):
         sdlayout.connect_compact(on_compact)
         on_compact(sdlayout.is_compact())
 
-        # «Open List» goes in the 🕘 menu
+        # "Open List" goes in the 🕘 menu
         for widget in self.window.userbrowse_end:
             widget.set_visible(False)
 
@@ -414,7 +414,7 @@ class UserBrowses(IconNotebook):
         self.sd_home_page = page
         self.set_current_page(page)
         self._sd_update_home_tab()
-        GLib.idle_add(self._sd_show_tab_bar)  # «Your users» is ready once Users has been built
+        GLib.idle_add(self._sd_show_tab_bar)  # "Your users" is ready once Users has been built
 
     def sd_show_home(self):
 
@@ -481,7 +481,7 @@ class UserBrowses(IconNotebook):
         return False
 
     def sd_open_person(self, username, subpage="profile", switch_page=True):
-        """Their tab in Users, on «Profile», without asking for their list."""
+        """Their tab in Users, on "Profile", without asking for their list."""
 
         own_username = core.users.login_username or config.sections["server"]["login"]
         users_view = getattr(self.window, "sd_users", None)
@@ -548,7 +548,7 @@ class UserBrowses(IconNotebook):
         entry.set_icon_tooltip_text(Gtk.EntryIconPosition.SECONDARY,
                                     _("Uses Digsikah") if uses_souldigger else None)
 
-        # «12.480 files · 38 locked»
+        # "12.480 files · 38 locked"
         browsed_user = core.userbrowse.users.get(username)
         stats_text = ""
 
@@ -1889,7 +1889,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                     self.path_bar.add(button)     # pylint: disable=no-member
 
     def _sd_populate_path_bar(self, folder_path_split):
-        """«D:\\Música › Stereolab › Dots and Loops (1997)»: the drive goes with the first folder, and the
+        """"D:\\Música › Stereolab › Dots and Loops (1997)": the drive goes with the first folder, and the
         folder you're in is bold. Each part opens that folder."""
 
         num_parts = len(folder_path_split)
@@ -1928,7 +1928,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def _get_folder_files(self, browsed_user, folder_path):
         """Files of a folder. In Digsikah, a folder with locked and unlocked files arrives
-        as two (the locked ones in a «[locked]» sibling) and is shown as one."""
+        as two (the locked ones in a "[locked]" sibling) and is shown as one."""
 
         files = browsed_user.public_folders.get(folder_path)
 
@@ -2067,7 +2067,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_owned_folders = {}
 
     def _get_sd_folder_summary(self, folder_path):
-        """«FLAC · 12 files», the format most of its files have."""
+        """"FLAC · 12 files", the format most of its files have."""
 
         entry = self.sd_folder_info.get(folder_path)
 
@@ -2099,7 +2099,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 name = name[:-len(LOCKED_FOLDER_SUFFIX)]
 
             if check_owned:
-                # «you have it» on an album when you have every file right inside it
+                # "you have it" on an album when you have every file right inside it
                 own_files = self._get_folder_files(browsed_user, folder_path) or ()
                 self.sd_owned_folders[folder_path] = OWNED if own_files and all(
                     core.ownedfiles.check(file_data.path, file_data.size, file_data.attributes) == OWNED

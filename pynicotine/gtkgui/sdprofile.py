@@ -135,7 +135,7 @@ def long_text(text, selectable=False):
 # The profile as a sheet: the same pieces in your profile and in someone else's #
 
 def section_header(title, note=None):
-    """A section title and, at the right, a grey word (who sees it, «3 of 5»)."""
+    """A section title and, at the right, a grey word (who sees it, "3 of 5")."""
 
     header = Gtk.Box(spacing=8)
     header.append(new_label(title, css_classes=("sd-profile-card-title",), hexpand=True, ellipsize=False, wrap=True))
@@ -147,7 +147,7 @@ def section_header(title, note=None):
 
 
 def sections_grid(sections):
-    """«More about me» as name and value in two columns (key–value, as RateYourMusic and Last.fm)."""
+    """"More about me" as name and value in two columns (key–value, as RateYourMusic and Last.fm)."""
 
     grid = Gtk.Grid(column_spacing=12, row_spacing=4)
     add_css_class(grid, "sd-profile-sheet")
@@ -166,7 +166,7 @@ def sections_grid(sections):
 
 
 def chips(items):
-    """«Looking for»: one chip per Wish, side by side as long as they fit."""
+    """"Looking for": one chip per Wish, side by side as long as they fit."""
 
     flow_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=6, row_spacing=6,
                            max_children_per_line=12, halign=Gtk.Align.START, valign=Gtk.Align.START)
@@ -368,7 +368,7 @@ def parse_rules(text):
 
 
 def parse_sections(text):
-    """«More about me»: one «Title: text» per line."""
+    """"More about me": one "Title: text" per line."""
 
     sections = []
 
@@ -422,8 +422,8 @@ def _folder_of(virtual_path):
 
 
 def _artist_and_album_from_path(virtual_path):
-    """Without tags: «Artist - Album» in the folder name, or the folder above the album if it can be an
-    artist (never «V.A» or «2. TROPICAL BASS»)."""
+    """Without tags: "Artist - Album" in the folder name, or the folder above the album if it can be an
+    artist (never "V.A" or "2. TROPICAL BASS")."""
 
     parts = _split_path(virtual_path)
 
@@ -446,7 +446,7 @@ def _artist_and_album_from_path(virtual_path):
 
 def read_folder_artist(file_path):
     """The album artist (or the artist) in the tags of a file; "" for compilations (then the folder name isn't
-    used either: «[2020] VA» isn't an artist); None when the file has no artist tags or can't be read."""
+    used either: "[2020] VA" isn't an artist); None when the file has no artist tags or can't be read."""
 
     from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
     from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
@@ -464,7 +464,7 @@ def read_folder_artist(file_path):
             return value
 
         if value:
-            # «Various Artists» as album artist: the track artist would only give one of many
+            # "Various Artists" as album artist: the track artist would only give one of many
             return ""
 
     return None
@@ -499,7 +499,7 @@ def format_when(timestamp, now=None):
 
 
 def describe_result(row):
-    """The «Result» column, and its colour: ok, red, accent or dim."""
+    """The "Result" column, and its colour: ok, red, accent or dim."""
 
     result = row["result"]
     reason = row["reason"] if "reason" in row.keys() else None
@@ -541,7 +541,7 @@ def own_artists_pending():
 
 def get_own_top_artists(limit, on_read=None):
     """Files per artist in your shares: the artist from the tags of one file per folder (read in a thread;
-    on_read is called when it's done), or «Artist - Album» in the folder name. Folders without either don't
+    on_read is called when it's done), or "Artist - Album" in the folder name. Folders without either don't
     count, so compilations and genre folders don't show up as artists. Used by the profile and by Discover."""
 
     file_paths = getattr(core.shares, "file_path_index", None) if core.shares is not None else None
@@ -793,7 +793,7 @@ class HistoryData:
             people.items(), key=lambda item: (-item[1][0], -self.num_refused_by_user[item[0]], item[0]))[:8]
 
         # Formats and hours from the paths and times. Artists, albums and genres come from the tags of the
-        # files (OwnProfileView.tags): a folder name is never taken as an artist («Playlists», «music»)
+        # files (OwnProfileView.tags): a folder name is never taken as an artist ("Playlists", "music")
         formats = Counter()
         hours = [0] * 24
 
@@ -1202,7 +1202,7 @@ class OwnProfileView:
             frame.set_halign(Gtk.Align.CENTER)  # centred, with the name and the status line under it
             left.append(frame)
         else:
-            # The circle with your initial, and «Add a picture» under it
+            # The circle with your initial, and "Add a picture" under it
             left.append(self._build_no_picture(username, preview))
 
         # Name, where you are, since when and who you follow: one group, 4 px apart
@@ -1432,7 +1432,7 @@ class OwnProfileView:
         return True
 
     def _empty_section(self, text, link_text, card_id):
-        """«Say who you are and what you like. Write it»: the grey phrase and its link, on one line while it fits."""
+        """"Say who you are and what you like. Write it": the grey phrase and its link, on one line while it fits."""
 
         flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=4, row_spacing=0,
                            max_children_per_line=2, min_children_per_line=1, homogeneous=False,
@@ -1503,7 +1503,7 @@ class OwnProfileView:
 
     @staticmethod
     def _dash_link(text, callback):
-        """«All statistics ›»: a link with its chevron, at the right of a header."""
+        """"All statistics ›": a link with its chevron, at the right of a header."""
 
         content = Gtk.Box(spacing=4)
         content.append(Gtk.Label(label=text))
@@ -1534,7 +1534,7 @@ class OwnProfileView:
 
     @staticmethod
     def _tile_content(title, value=None, value_detail=None, lines=(), extra=None, strong_title=False):
-        """Title and ›, the number (with its size beside it, after «·», on the same baseline), then grey lines."""
+        """Title and ›, the number (with its size beside it, after "·", on the same baseline), then grey lines."""
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         head = Gtk.Box(spacing=8)
@@ -1576,7 +1576,7 @@ class OwnProfileView:
 
     @staticmethod
     def _tile_flyout(content, popover_content):
-        """A tile that opens a flyout (Fluent's Flyout) with the whole list, as «Artists» and «Formats»."""
+        """A tile that opens a flyout (Fluent's Flyout) with the whole list, as "Artists" and "Formats"."""
 
         popover = Gtk.Popover(child=popover_content)
         add_css_class(popover, "sd-dash-flyout")
@@ -1649,7 +1649,7 @@ class OwnProfileView:
         return box
 
     def _build_people_tile(self, data):
-        """«Users who downloaded from you»: how many, from how many countries and their flags; the hover says
+        """"Users who downloaded from you": how many, from how many countries and their flags; the hover says
         the first countries, a click opens Statistics (where the countries are)."""
 
         usernames = {row["username"] for row in data.rows if row["result"] in DONE_RESULTS}
@@ -1759,7 +1759,7 @@ class OwnProfileView:
         return content
 
     def _build_artist_ranking(self, data):
-        """«Artists downloaded most from you»: from the artist tag of the files, as in «All statistics»."""
+        """"Artists downloaded most from you": from the artist tag of the files, as in "All statistics"."""
 
         artists, _albums = self._get_tag_artists_and_albums(data)
 
@@ -1941,7 +1941,7 @@ class OwnProfileView:
             self.refresh()
 
     def show_shares(self):
-        """«All your collection»: the Shares section."""
+        """"All your collection": the Shares section."""
 
         window = self.users_view.window
         self.users_view.hide_own_profile()
@@ -1978,7 +1978,7 @@ class OwnProfileView:
         return box
 
     def _count_genres(self, data):
-        """(genres, total files) from the tags, «Rock» and «rock» together; None while the tags are read."""
+        """(genres, total files) from the tags, "Rock" and "rock" together; None while the tags are read."""
 
         done = [row for row in data.rows if row["result"] in DONE_RESULTS and row["local_path"]]
         missing = [row["local_path"] for row in done if row["local_path"] not in self.tags]
@@ -2053,7 +2053,7 @@ class OwnProfileView:
 
     def on_edit_changed(self, *_args):
 
-        # «Save» only when something changed; the preview a moment after you stop typing
+        # "Save" only when something changed; the preview a moment after you stop typing
         if self.edit_form is None:
             return
 
@@ -2118,7 +2118,7 @@ class OwnProfileView:
         self.on_open_wishes()
 
     def _ask_discard(self, then):
-        """Leaving «Edit profile» with changes: save them, leave them or keep editing (as Windows 11's apps)."""
+        """Leaving "Edit profile" with changes: save them, leave them or keep editing (as Windows 11's apps)."""
 
         def on_response(_dialog, response_id, _data):
 
@@ -2242,7 +2242,7 @@ class OwnProfileView:
 
         self.history_box.append(tiles)
 
-        # «Who downloads most from you» is on Statistics only, not twice
+        # "Who downloads most from you" is on Statistics only, not twice
         body = Gtk.Box(spacing=12, vexpand=True)
         body.append(self._build_history_list(data, is_up))
         self.history_box.append(body)
@@ -2530,7 +2530,7 @@ class OwnProfileView:
         }
 
     def _get_stats_groups(self):
-        """The cards of each column, in the order chosen in «Customize»."""
+        """The cards of each column, in the order chosen in "Customize"."""
 
         order = self._get_stats_order()
         return [(group_id, sorted(block_ids, key=order.index)) for group_id, block_ids in self.STATS_GROUPS]
@@ -2893,7 +2893,7 @@ class OwnProfileView:
                 artists[artist] += 1
 
             if not album:
-                # Without an album tag, the folder name without «[2002]» in front
+                # Without an album tag, the folder name without "[2002]" in front
                 album = LEADING_YEAR_PATTERN.sub("", os.path.basename(os.path.dirname(row["local_path"]))).strip()
 
             if album:
@@ -2931,7 +2931,7 @@ class OwnProfileView:
                 artist = next((value.strip() for value in (tag.artist, tag.albumartist)
                                if is_artist_name((value or "").strip())), None)
                 album = LEADING_YEAR_PATTERN.sub("", (tag.album or "").strip()).strip()
-                # As written in the tag («UK Garage»); only a genre all in lower case gets capitals
+                # As written in the tag ("UK Garage"); only a genre all in lower case gets capitals
                 if genre and genre == genre.lower():
                     genre = " ".join(word[:1].upper() + word[1:] for word in genre.split())
 
@@ -3056,7 +3056,7 @@ def group_repeated(rows, count):
 
 
 def _when_label(times, **kwargs):
-    """When it happened; for a repeated refusal «2 times, the last yesterday 23:22», every time on hover."""
+    """When it happened; for a repeated refusal "2 times, the last yesterday 23:22", every time on hover."""
 
     if len(times) <= 1:
         return new_label(format_when(times[0]), **kwargs)

@@ -128,7 +128,7 @@ class WishesData:
         return database.get_wishes() if database is not None else []
 
     def get_status_text(self, row, in_list=False):
-        """in_list: for the list of the «Wishes» flyout, where a click opens the wish (and searches it again)."""
+        """in_list: for the list of the "Wishes" flyout, where a click opens the wish (and searches it again)."""
 
         state = row["state"]
 
@@ -161,7 +161,7 @@ class WishesData:
             sources = core.wishes.get_sources(row["query"])
 
             if not sources:
-                # Found in an earlier session: who had it went away with that session's results. «Search again» under
+                # Found in an earlier session: who had it went away with that session's results. "Search again" under
                 # a lit star read as a contradiction; a click on the row (or the tab, already open) searches it again
                 if in_list:
                     return _("Found · open it to see who has it")

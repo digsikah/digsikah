@@ -46,13 +46,13 @@ class FolderArtistTest(TestCase):
         self.assertEqual(set(found.values()), {"Pink Floyd"})
 
     def test_artist_with_loose_songs(self):
-        """«Kormac» with songs in it and an album folder inside: the folder is the artist."""
+        """"Kormac" with songs in it and an album folder inside: the folder is the artist."""
 
         found = self.guess("C:\\Music\\ELECTROSWING\\Kormac", "C:\\Music\\ELECTROSWING\\Kormac\\[2016] Doorways")
         self.assertEqual(set(found.values()), {"Kormac"})
 
     def test_artist_with_loose_songs_beside_other_artists(self):
-        """«1. DRUM'N'BASS\\Bru-C» with two songs, beside «1. DRUM'N'BASS\\Netsky\\[2012] 2»."""
+        """"1. DRUM'N'BASS\\Bru-C" with two songs, beside "1. DRUM'N'BASS\\Netsky\\[2012] 2"."""
 
         found = self.guess("C:\\Music\\BASS\\1. DRUM'N'BASS\\Bru-C",
                            "C:\\Music\\BASS\\1. DRUM'N'BASS\\Netsky\\[2012] 2",
@@ -73,7 +73,7 @@ class FolderArtistTest(TestCase):
 
     def test_genre_folder_holding_artists_is_not_an_artist(self):
         """Synthwave\\Kavinsky (loose songs) beside Synthwave\\Perturbator\\[2016] The Uncanny Valley: both are
-        artists, «Synthwave» isn't."""
+        artists, "Synthwave" isn't."""
 
         found = self.guess("/home/me/Music/Synthwave/Kavinsky",
                            "/home/me/Music/Synthwave/Perturbator/[2016] The Uncanny Valley")
@@ -103,7 +103,7 @@ class AutoLikesTest(TestCase):
         self.assertEqual(removed, ["netsky"])
 
     def test_removed_elsewhere_is_remembered(self):
-        """Removed in the profile or the old «Interests»: it stops being auto and doesn't come back."""
+        """Removed in the profile or the old "Interests": it stops being auto and doesn't come back."""
 
         to_add, _to_remove, auto, removed = plan_auto_likes(["Netsky"], [], ["netsky"], [])
         self.assertEqual((to_add, auto, removed), ([], [], ["netsky"]))

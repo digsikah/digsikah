@@ -34,7 +34,7 @@ from pynicotine.utils import natural_sort_key
 
 
 class Row(GObject.Object):
-    """One row of the list. Works as TreeView's «iterator»."""
+    """One row of the list. Works as TreeView's "iterator"."""
 
     def __init__(self, values, parent=None):
 
@@ -98,7 +98,7 @@ class _Cell:
 
             self.button_label.set_visible(bool(label))
 
-            # Optional icon before the text, e.g. the magnifier of «Find Missing»
+            # Optional icon before the text, e.g. the magnifier of "Find Missing"
             icon_name = icon_name[0] if icon_name else None
             self.button_image.set_visible(bool(icon_name))
             self.button_image.set_from_icon_name(icon_name)
@@ -188,7 +188,7 @@ class _Cell:
                 self.end_image.set_from_icon_name(end_icon_name or None)
 
             if self.tag_label is not None:
-                # Bordered pill after the text, e.g. «you have it» in search results
+                # Bordered pill after the text, e.g. "you have it" in search results
                 tag_text, tag_class, *tag_icon = column_data["tag_callback"](view, row)
                 tag_icon_name = tag_icon[0] if tag_icon and tag_text else None
                 self.tag_label.set_visible(bool(tag_text))
@@ -424,7 +424,7 @@ class ColumnTreeView:
         self._row_sorter = Gtk.TreeListRowSorter.new(self._sorter)
         self.sort_model = Gtk.SortListModel(model=self.tree_model, sorter=self._row_sorter)
 
-        # Optional filter on root rows (e.g. «Show: Incomplete Albums»); children follow their root row
+        # Optional filter on root rows (e.g. "Show: Incomplete Albums"); children follow their root row
         self._root_filter_callback = None
         self.hidden_rows = set()
         self._filter = Gtk.CustomFilter.new(self._filter_tree_row)
@@ -765,7 +765,7 @@ class ColumnTreeView:
         min_width = self._get_title_min_width(column.get_title())
 
         if (self._columns.get(column.get_id()) or {}).get("column_type") == "number":
-            # Size: never narrower than its longest figure («999,9 MB»), with its padding and the room after it
+            # Size: never narrower than its longest figure ("999,9 MB"), with its padding and the room after it
             figure_width, _figure_height = self.widget.create_pango_layout("999,9 MB").get_pixel_size()
             min_width = max(min_width, figure_width + round(28 * get_ui_scale()))
 
@@ -1252,7 +1252,7 @@ class ColumnTreeView:
             return
 
         if cell.column_data.get("pass_widget"):
-            # E.g. «···», which opens the row's menu next to the button
+            # E.g. "···", which opens the row's menu next to the button
             callback(self, cell.row, _button)
             return
 
@@ -1448,7 +1448,7 @@ class ColumnTreeView:
         self._filter.changed(Gtk.FilterChange.DIFFERENT)
 
     def set_hidden_rows(self, rows):
-        """Hide these rows and their children (e.g. while «Undo» can still bring them back)."""
+        """Hide these rows and their children (e.g. while "Undo" can still bring them back)."""
 
         self.hidden_rows = set(rows)
         self.refilter()

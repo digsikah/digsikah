@@ -19,7 +19,7 @@ WIDTH = 560
 
 
 def _normalize(text):
-    """«Pausa», «pausa» and «páusa» are the same; accents don't count, as in Windows search."""
+    """"Pausa", "pausa" and "páusa" are the same; accents don't count, as in Windows search."""
 
     text = unicodedata.normalize("NFKD", text.casefold())
     return "".join(char for char in text if not unicodedata.combining(char))
@@ -117,7 +117,7 @@ class CommandPalette:
              lambda: chrome.on_show_own_page(None, None, "stats")),
             (_("Rescan shares"), "sd-shared-folder-symbolic", "Ctrl+Shift+R", _("My shares"),
              lambda: application.lookup_action("rescan-shares").activate()),
-            # «Light mode» or «Dark mode», as the button at the top says
+            # "Light mode" or "Dark mode", as the button at the top says
             (chrome.theme_button.get_tooltip_text() or _("Dark mode"), chrome.theme_button.get_icon_name(), None,
              "", chrome.on_toggle_theme),
             (_("Settings"), "sd-settings-symbolic", "Ctrl+,", "", application.on_preferences),

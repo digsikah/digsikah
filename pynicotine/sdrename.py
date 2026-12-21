@@ -63,7 +63,7 @@ def from_display(pattern):
 
 
 def clean_name(name, username=None):
-    """The original name without the usual junk. «03_stereolab-brakhage» › «03 stereolab-brakhage»."""
+    """The original name without the usual junk. "03_stereolab-brakhage" › "03 stereolab-brakhage"."""
 
     for junk_re in _JUNK_RES:
         name = junk_re.sub(" ", name)
@@ -117,7 +117,7 @@ def render(pattern, values, needs):
     parts = []
 
     for part in re.split(r"[\\/]", text):
-        # «2004 - Album» without a year must not become « - Album»
+        # "2004 - Album" without a year must not become " - Album"
         part = re.sub(r"\s+", " ", part).strip(" -·")
 
         if part:

@@ -23,7 +23,7 @@ def _copied_box():
 
 
 def copy_with_button(button, text):
-    """Copies the text and turns the button into ✓ «Copied» for a moment, keeping its width."""
+    """Copies the text and turns the button into ✓ "Copied" for a moment, keeping its width."""
 
     clipboard.copy_text(text, notify=False)
 
@@ -44,7 +44,7 @@ def copy_with_button(button, text):
 
 
 class CopiedToast:
-    """The «Copied» note above the status bar, after a copy from a menu."""
+    """The "Copied" note above the status bar, after a copy from a menu."""
 
     def __init__(self, anchor):
 

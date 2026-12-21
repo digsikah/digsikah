@@ -47,7 +47,7 @@ class AccessibilityTest(TestCase):
         self.assertNotIn("error", self.results, msg=self.results.get("error"))
 
     def test_every_control_has_a_name(self):
-        """Narrator reads «Start with Windows, toggle switch», never a bare «button» or «toggle switch»"""
+        """Narrator reads "Start with Windows, toggle switch", never a bare "button" or "toggle switch"."""
 
         for place, result in self.results.items():
             if place != "error":

@@ -28,7 +28,7 @@ class AwayTest(TestCase):
         self.assertEqual(sdidle.decide(False, True, 15, 2, False), "back")
         self.assertIsNone(sdidle.decide(False, True, 15, 2, True))        # still locked
         self.assertIsNone(sdidle.decide(False, True, 15, 600, False))     # still away from the computer
-        self.assertIsNone(sdidle.decide(False, False, 15, 0, False))      # «Away» chosen by hand
+        self.assertIsNone(sdidle.decide(False, False, 15, 0, False))      # "Away" chosen by hand
 
     def test_unknown_idle_time(self):
 

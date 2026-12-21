@@ -28,7 +28,7 @@ def _small_label(text, css_class="sd-t2", **kwargs):
 
 
 class RenamePatterns:
-    """The patterns and the tag buttons. The preview is a widget of its own, below the «no tags» switch."""
+    """The patterns and the tag buttons. The preview is a widget of its own, below the "no tags" switch."""
 
     def __init__(self):
 

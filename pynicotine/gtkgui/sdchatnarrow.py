@@ -37,7 +37,7 @@ class ChatNarrow:
         self.window.widget.add_tick_callback(self.on_tick)
 
     def place_back_button(self, switcher_row):
-        """Before «Messages | Rooms», in the first row of the page that is shown."""
+        """Before "Messages | Rooms", in the first row of the page that is shown."""
 
         parent = self.back_button.get_parent()
 
@@ -127,7 +127,7 @@ class ChatNarrow:
         self.back_button.set_tooltip_text(_("Back to the list"))
 
     def has_detail(self, page_id):
-        """A conversation open; on the rooms' side there's always one: a room, or «Find a room» in none."""
+        """A conversation open; on the rooms' side there's always one: a room, or "Find a room" in none."""
 
         if page_id == "chatrooms":
             return True

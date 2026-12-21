@@ -302,7 +302,7 @@ class MyShares:
 
         # No spacing between the strut and the tools: every first row starts on the edge of its box
         self.top_bar = top_bar = Gtk.Box(spacing=0)
-        top_bar.add_css_class("sd-compact-bar")  # 26 px buttons, as in the mockup
+        top_bar.add_css_class("sd-compact-bar")  # 26 px buttons
 
         # Files and Access are one screen: Access sits under the folder tree, as the navigation pane of File Explorer
         self.access_view = None     # None: a folder; "requests", "people" or "groups": that list of Access
@@ -380,7 +380,7 @@ class MyShares:
         self.watch_label = _label(_("Automatic rescan"), css_classes=("dim-label",))
         watch_box.append(self.watch_label)
 
-        # If the rescan fails, the dot turns red, the reason goes to the tooltip and «Try again» shows
+        # If the rescan fails, the dot turns red, the reason goes to the tooltip and "Try again" shows
         self.watch_retry = Gtk.Button(label=_("Try again"), visible=False, valign=Gtk.Align.CENTER)
         with_icon(self.watch_retry, "sd-retry-symbolic")
         self.watch_retry.add_css_class("flat")
@@ -539,7 +539,7 @@ class MyShares:
             % {"num": humanize(folder_count)} if folder_count else _("Rescanning…"))
 
     def update_watch_state(self, successful):
-        """«● Automatic rescan» in green, or in red with the reason when the last rescan failed."""
+        """"● Automatic rescan" in green, or in red with the reason when the last rescan failed."""
 
         self.watch_spinner.set_spinning(False)
         self.watch_spinner.set_visible(False)
@@ -667,7 +667,7 @@ class MyShares:
         file_scroll = Gtk.ScrolledWindow(child=self.file_view, vexpand=True)
         add_unselect_on_empty_click(file_scroll, self.file_selection)
 
-        # Bottom bar: «Posa candau»
+        # Bottom bar: "Posa candau"
         self.selection_label = _label(css_classes=("heading",), ellipsize=False)
         # One drop-down with the three levels of the lock, and the people and groups of what you chose in a panel of its
         # own, as "Manage access" in OneDrive
@@ -1508,7 +1508,7 @@ class MyShares:
         self.up_button.set_sensitive(bool(self.current_folder and root_path and self.current_folder != root_path))
 
     def _populate_crumbs(self, folder_path):
-        """«D:\\Música › Stereolab»: the shared folder, then the subfolders; the last one in bold."""
+        """"D:\\Música › Stereolab": the shared folder, then the subfolders; the last one in bold."""
 
         child = self.crumb_box.get_first_child()
 
@@ -1586,7 +1586,7 @@ class MyShares:
         popover.popup()
 
     def _describe_who(self, path, database):
-        """The «Qui ho pot baixar» column: Tothom, N persones, Grup «x», Ningú encara."""
+        """The "Qui ho pot baixar" column: Tothom, N persones, Grup "x", Ningú encara."""
 
         if database is None:
             return PathMode.PUBLIC, _("Everyone")
@@ -1974,7 +1974,7 @@ class MyShares:
         return origins
 
     def _describe_origin(self, path, is_folder, origins):
-        """«laia_m · 3 nov.»; «—» when we don't know (made by you, or downloaded with another program)."""
+        """"laia_m · 3 nov."; "—" when we don't know (made by you, or downloaded with another program)."""
 
         database = get_database()
 
@@ -2306,7 +2306,7 @@ class MyShares:
         self._fill_access_popover()
 
     def show_access_panel(self):
-        """From the right-click menu and from the «Who can download it» column."""
+        """From the right-click menu and from the "Who can download it" column."""
 
         if self._is_details_shown() and len(self._get_selected_paths()) == 1:
             if self.details_access_entry is not None:
@@ -2446,7 +2446,7 @@ class MyShares:
             self._give_access(username=name)
 
     def _give_access(self, username=None, group_id=None):
-        """Gives access to everything selected. Something open to everyone gets the «On request» lock first:
+        """Gives access to everything selected. Something open to everyone gets the "On request" lock first:
         giving access to something nobody needs access to would do nothing."""
 
         database = get_database()
@@ -2641,7 +2641,7 @@ class MyShares:
         return button
 
     def go_to_path(self, path):
-        """Opens the folder where something is and selects it, as «Open file location» in Windows."""
+        """Opens the folder where something is and selects it, as "Open file location" in Windows."""
 
         is_root = path in self.root_paths
         folder_path = path if is_root else os.path.dirname(path)
@@ -2882,7 +2882,7 @@ class MyShares:
                             # The title of an empty state is the same everywhere
                             css_classes=("sd-empty-title",), wrap=True)
         head.append(head_title)
-        # With locks already on, the first step isn't «Lock something» any more, nor
+        # With locks already on, the first step isn't "Lock something" any more, nor
         # the button: what's missing is that someone asks, or a group
         database = get_database()
         has_locks = database is not None and any(
@@ -3390,7 +3390,7 @@ class MyShares:
         self._fill_group_detail(row.sd_key)
 
     def _where(self, path):
-        """«musica › Electrònica»: the folder where it is, from the shared folder (as the details pane)."""
+        """"musica › Electrònica": the folder where it is, from the shared folder (as the details pane)."""
 
         root_path = self._get_root_path(path)
         parent_path = os.path.dirname(path)
@@ -3444,7 +3444,7 @@ class MyShares:
         return content
 
     def _give_more_box(self, box, granted_paths, username=None, group_id=None):
-        """«Give access to something else»: one of your locked things they don't have yet, and «Give access»."""
+        """"Give access to something else": one of your locked things they don't have yet, and "Give access"."""
 
         database = get_database()
         rows = [row for row in self._get_locked_rows(database)
@@ -4072,7 +4072,7 @@ class MyShares:
 
     @staticmethod
     def _describe_item(path):
-        """« · carpeta · 14 fitxers · 612 MB» or « · 18 MB»."""
+        """" · carpeta · 14 fitxers · 612 MB" or " · 18 MB"."""
 
         encoded_path = encode_path(path, prefix=False)
 

@@ -48,7 +48,7 @@ def format_time(seconds):
 
 
 def describe_file(file_path):
-    """«Title» and «Artist · Album · FLAC» (or «MP3 320»), from the tags; the file name if there are none.
+    """"Title" and "Artist · Album · FLAC" (or "MP3 320"), from the tags; the file name if there are none.
     Also the length of the song from the file, in case the player can't tell it."""
 
     title = artist = album = None

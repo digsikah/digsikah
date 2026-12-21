@@ -118,7 +118,7 @@ def _get_own_library():
 
 
 def _capitalize(name):
-    """Each word with a capital («chase & status» → «Chase & Status»), for a like whose spelling we don't know."""
+    """Each word with a capital ("chase & status" → "Chase & Status"), for a like whose spelling we don't know."""
     return " ".join(word[:1].upper() + word[1:] for word in name.split())
 
 
@@ -214,7 +214,7 @@ class RecordRows:
         add_css_class(button, "flat")
         add_css_class(button, "sd-discover-group")
         button.update_property([Gtk.AccessibleProperty.LABEL], [f"{title}, {number.get_text()}"])
-        # An int: «boolean or undefined» goes as a number to GTK (a bool gave a GLib warning)
+        # An int: "boolean or undefined" goes as a number to GTK (a bool gave a GLib warning)
         button.update_state([Gtk.AccessibleState.EXPANDED], [int(is_open)])
         button.connect("clicked", self.on_group_clicked, order)
         row = Gtk.ListBoxRow(child=button, activatable=False, selectable=False)
@@ -256,7 +256,7 @@ class RecordRows:
         return album
 
     def _create_folder_row(self, username, item, line=None, can_download=None):
-        """line: a grey line under the name («2 h ago»). can_download: False for what you already have."""
+        """line: a grey line under the name ("2 h ago"). can_download: False for what you already have."""
 
         # With the name stretched to the card's right edge, the format and the size would end far away from the name on
         # a wide screen. Per row and not around the list, so the empty, waiting and error screens stay in the middle of
@@ -304,7 +304,7 @@ class RecordRows:
         texts.append(title)
 
         if _normalize(album) in self._repeated_names:
-            # Where it is, in grey: «Music › 2023», cut at the start if it's long, as File Explorer's paths
+            # Where it is, in grey: "Music › 2023", cut at the start if it's long, as File Explorer's paths
             parents = [part for part in _split(item["folder"])[:-1] if not part.startswith("@@")]
 
             if parents:
@@ -421,7 +421,7 @@ class DiscoverPage(RecordRows):
         self.artist_matches = {}  # username: {like: files of it they share}
         self._likes_to_search = []
         self._hidden_searches = {}      # token: like
-        self._searched_names = {}       # like key: «Parov Stelar», for artists that aren't among your likes
+        self._searched_names = {}       # like key: "Parov Stelar", for artists that aren't among your likes
         self._search_timer_id = None
         self._merge_timer_id = None
         self._search_users = {}         # token: usernames that answered
@@ -755,7 +755,7 @@ class DiscoverPage(RecordRows):
             else:
                 chip.set_tooltip_text(_("Added by you"))
 
-            # Not among your artists either: at least each word with a capital («chase & status»)
+            # Not among your artists either: at least each word with a capital ("chase & status")
             chip.append(Gtk.Label(label=names.get(item) or _capitalize(item)))
             remove_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Remove"))
             add_css_class(remove_button, "flat")
@@ -1430,7 +1430,7 @@ class DiscoverPage(RecordRows):
         self.open_button.set_visible(has_person)
         self.profile_holder.set_visible(has_person)
 
-        # «Records you don't have | You both have it» only once there is something to compare
+        # "Records you don't have | You both have it" only once there is something to compare
         self.view_tabs.set_visible(False)
 
         if not has_person:
@@ -1448,7 +1448,7 @@ class DiscoverPage(RecordRows):
 
         self._fill_folders()
 
-    LIST_TIMEOUT = 60  # seconds: «A long list can take a minute»
+    LIST_TIMEOUT = 60  # seconds: "A long list can take a minute"
 
     def _start_list_timer(self, username):
         """If their list hasn't come after a minute, say they can't be reached, with "Try again", instead of

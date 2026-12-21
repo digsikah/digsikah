@@ -155,8 +155,8 @@ class I18nTest(TestCase):
 
         allowed_files = {
             "pynicotine/__init__.py",                  # copyright lines (credits)
-            "pynicotine/gtkgui/sdimportdialog.py",     # «Bring Your Data» from Nicotine+
-            "pynicotine/gtkgui/sdwizard.py",           # «Coming from Nicotine+?»
+            "pynicotine/gtkgui/sdimportdialog.py",     # "Bring Your Data" from Nicotine+
+            "pynicotine/gtkgui/sdwizard.py",           # "Coming from Nicotine+?"
             "pynicotine/sdimport.py",                  # finds Nicotine+ on the computer
             "pynicotine/gtkgui/widgets/theme.py",      # internal icon theme name
             "pynicotine/gtkgui/widgets/trayicon.py"    # internal Windows class name
@@ -255,7 +255,7 @@ class I18nTest(TestCase):
                         tree = ast.parse(file_handle.read())
 
                     for node in ast.walk(tree):
-                        # Lower case «souldigger» is an internal name (settings section, events): not shown
+                        # Lower case "souldigger" is an internal name (settings section, events): not shown
                         if (isinstance(node, ast.Constant) and isinstance(node.value, str)
                                 and "Souldigger" in node.value):
                             offending.append((relative_path, node.lineno, node.value))
@@ -321,13 +321,13 @@ class I18nTest(TestCase):
         "November", "December", "Vorbis", "Picard", "Opus"
     }
 
-    # Texts that name a section on purpose: «In Shared folders», «open Access requests»
+    # Texts that name a section on purpose: "In Shared folders", "open Access requests"
     ALLOWED_TITLE_TEXTS = {"In Shared folders", "%s · open Access requests", "Click to see why, in Shared folders"}
 
     @classmethod
     def _is_title_case(cls, text):
         """A short label (no full sentence) with an inner word in capitals that isn't a name. Each part
-        after «:», «·», «›» or «→» starts again, and quoted names (“Likes”) don't count."""
+        after ":", "·", "›" or "→" starts again, and quoted names (“Likes”) don't count."""
 
         import re
 

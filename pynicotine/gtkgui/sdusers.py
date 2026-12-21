@@ -169,7 +169,7 @@ def set_alert(username, notify):
 
 
 def toggle_follow(username):
-    """The «Follow» / «Following» button does the same everywhere: follow, or stop following."""
+    """The "Follow" / "Following" button does the same everywhere: follow, or stop following."""
 
     if is_following(username):
         unfollow(username)
@@ -178,7 +178,7 @@ def toggle_follow(username):
 
 
 def show_follow_state(button, username):
-    """The button shows if you follow them, as on their profile: «Following» (click to stop) or «Follow».
+    """The button shows if you follow them, as on their profile: "Following" (click to stop) or "Follow".
     The button's child is a box with an icon and a label."""
 
     child = button.get_child()
@@ -247,7 +247,7 @@ class UsersView:
         self.person_profile = PersonProfileView(self)
         Accelerator("Escape", self.person_profile.widget, self.on_person_profile_escape)
 
-        # Inside a tab, the tab says whose it is: no «← Users › name» row
+        # Inside a tab, the tab says whose it is: no "← Users › name" row
         self.person_profile.widget.get_first_child().set_visible(False)
 
         # What's yours (profile, history, statistics) isn't in Users. The avatar at the top right opens it in place of
@@ -301,7 +301,7 @@ class UsersView:
         after_first_frame(self.widget, self.refresh_list)
 
     def show_user(self, username, switch_page=True):
-        """Someone's profile, opened from anywhere: their tab in Users, on «Profile»."""
+        """Someone's profile, opened from anywhere: their tab in Users, on "Profile"."""
 
         own_username = core.users.login_username or config.sections["server"]["login"]
 
@@ -419,7 +419,7 @@ class UsersView:
 
         toolbar.append(tabs)
 
-        # In «Banned users», a way back to the people you follow
+        # In "Banned users", a way back to the people you follow
         back_content = Gtk.Box(spacing=8)
         back_content.append(Gtk.Image(icon_name="sd-arrow-left-symbolic", css_classes=["sd-back-arrow"]))
         back_content.append(Gtk.Label(label=_("Banned users")))
@@ -454,7 +454,7 @@ class UsersView:
         self.view_buttons["banned"].set_active(True)
 
     def on_forget_recent(self, *_args):
-        """The names under «Username» (Down key), browsed lately."""
+        """The names under "Username" (Down key), browsed lately."""
 
         from pynicotine.gtkgui.sdbrowsehome import forget_browsed  # pylint: disable=import-outside-toplevel
 
@@ -601,7 +601,7 @@ class UsersView:
         return [row["username"] for row in database.get_bans()]
 
     def _load_relationships(self, database):
-        """Groups and access of everyone at once, for the «Relationship» column."""
+        """Groups and access of everyone at once, for the "Relationship" column."""
 
         self._group_names = {}
         self._access = {}
@@ -658,7 +658,7 @@ class UsersView:
         return None
 
     def _relationship_text(self, username, database):
-        """One short line: the ban in «Banned People»; groups and access everywhere else."""
+        """One short line: the ban in "Banned People"; groups and access everywhere else."""
 
         if self.view_id == "banned" and database is not None:
             # A whole sentence, as the line has no column title over it

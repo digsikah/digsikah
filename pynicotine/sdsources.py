@@ -13,7 +13,7 @@ _BRACKETS = re.compile(r"[\(\[\{][^\)\]\}]*[\)\]\}]")
 
 
 def split_path(virtual_path):
-    """«@@abc\\Music\\Album\\01 - Song.flac» → («@@abc\\Music\\Album», «01 - Song», «flac»)."""
+    """"@@abc\\Music\\Album\\01 - Song.flac" → ("@@abc\\Music\\Album", "01 - Song", "flac")."""
 
     folder_path, _separator, basename = virtual_path.replace("/", "\\").rpartition("\\")
     name, dot, extension = basename.rpartition(".")
@@ -25,15 +25,15 @@ def split_path(virtual_path):
 
 
 def title_words(name):
-    """The words of a track name without its number: «01. Angel» and «Massive Attack - 01 - Angel» both have
-    «angel» (and the second also the artist), so the shorter one is found in the longer one."""
+    """The words of a track name without its number: "01. Angel" and "Massive Attack - 01 - Angel" both have
+    "angel" (and the second also the artist), so the shorter one is found in the longer one."""
 
     return frozenset(word for word in _NOT_WORD.split(name.lower()) if word and not word.isdigit())
 
 
 def search_term_for(folder_path):
-    """The words to search for an album: the last two folders («Artist» and «Album»), without what's in
-    brackets («(1998)», «[FLAC]»), which other people often leave out."""
+    """The words to search for an album: the last two folders ("Artist" and "Album"), without what's in
+    brackets ("(1998)", "[FLAC]"), which other people often leave out."""
 
     parts = [part for part in folder_path.replace("/", "\\").split("\\") if part and not part.startswith("@@")]
     words = []
@@ -147,9 +147,9 @@ def _folder_words(name):
 
 def album_group_key(folder_path, num_tracks):
     """The key that puts the same album from different users together: the album folder's name, cleaned (case,
-    punctuation and spaces don't count), and its number of tracks. A different edition («Legacy Edition») has a
-    different name or number of tracks, so it stays apart. Disc folders («CD1») go with their album's name;
-    names that say nothing («New folder», «01») are never put together. None when it can't be grouped."""
+    punctuation and spaces don't count), and its number of tracks. A different edition ("Legacy Edition") has a
+    different name or number of tracks, so it stays apart. Disc folders ("CD1") go with their album's name;
+    names that say nothing ("New folder", "01") are never put together. None when it can't be grouped."""
 
     from pynicotine.sdcollection import DISC_FOLDER_PATTERN  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollection import is_confusing_folder_name  # pylint: disable=import-outside-toplevel
@@ -175,7 +175,7 @@ def album_group_key(folder_path, num_tracks):
 
 
 def album_group_title(folder_path):
-    """«Miles Davis — Kind of Blue (1959)» from «…\\Miles Davis - Kind of Blue (1959)», and «Album · CD1»."""
+    """"Miles Davis — Kind of Blue (1959)" from "…\\Miles Davis - Kind of Blue (1959)", and "Album · CD1"."""
 
     from pynicotine.sdcollection import DISC_FOLDER_PATTERN  # pylint: disable=import-outside-toplevel
 

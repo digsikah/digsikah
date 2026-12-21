@@ -55,7 +55,7 @@ def is_available():
 
 
 def can_show(file_path):
-    """True if «View spectrogram» makes sense for this file."""
+    """True if "View spectrogram" makes sense for this file."""
 
     if not file_path:
         return False

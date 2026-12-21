@@ -134,7 +134,7 @@ class ListCard:
 
 def two_line_row(icon_name, title, line, tags=()):
     """A row of the template: a 32 px round icon (the place of a picture), the title over a grey line, and small
-    widgets (a «You're in» tag, a pin) after the title. Returns (row, title label, grey line label)."""
+    widgets (a "You're in" tag, a pin) after the title. Returns (row, title label, grey line label)."""
 
     row = Gtk.ListBoxRow(visible=True)
     box = Gtk.Box(spacing=10, margin_top=8, margin_bottom=8, visible=True)

@@ -90,7 +90,7 @@ def is_mp3_cut(file_path):
 
 
 def _add_frozen_library_path():
-    """In the Windows program, the sound library of FLAC Detective (libsndfile-1.dll) is in the «lib» folder,
+    """In the Windows program, the sound library of FLAC Detective (libsndfile-1.dll) is in the "lib" folder,
     and soundfile looks for it by name in PATH."""
 
     if not getattr(sys, "frozen", False):

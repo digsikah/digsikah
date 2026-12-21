@@ -27,12 +27,12 @@ import os
 import struct
 import sys
 
-# Characters that change the direction of the text after them (Unicode «bidi» controls). In a file name they
+# Characters that change the direction of the text after them (Unicode "bidi" controls). In a file name they
 # hide the real extension. The marks U+200E/U+200F stay: they're used in Arabic and Hebrew names
 BIDI_CONTROLS = ("\u202a", "\u202b", "\u202c", "\u202d", "\u202e", "\u2066", "\u2067", "\u2068", "\u2069")
 _BIDI_TABLE = str.maketrans(dict.fromkeys(BIDI_CONTROLS))
 
-# Names Windows keeps for devices: «nul.mp3» can be made with the long path prefix, but then Explorer
+# Names Windows keeps for devices: "nul.mp3" can be made with the long path prefix, but then Explorer
 # can't open it or delete it
 WINDOWS_RESERVED_NAMES = frozenset({
     "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$",
@@ -40,7 +40,7 @@ WINDOWS_RESERVED_NAMES = frozenset({
     *(f"LPT{number}" for number in "0123456789¹²³")
 })
 
-# What Windows runs, or uses to run something, when the file is opened (double click or «Open file»)
+# What Windows runs, or uses to run something, when the file is opened (double click or "Open file")
 PROGRAM_EXTENSIONS = frozenset({
     "ade", "adp", "app", "appref-ms", "appx", "appxbundle", "application", "bat", "cab", "chm", "cmd", "com",
     "cpl", "crt", "diagcab", "dll", "exe", "gadget", "hlp", "hta", "inf", "ins", "iso", "isp", "img", "jar",
@@ -67,12 +67,12 @@ def strip_bidi_controls(text):
 
 
 def is_reserved_name(name):
-    """«con», «Nul.mp3», «com1.tar.gz»: Windows reads them as devices, whatever comes after the first dot."""
+    """"con", "Nul.mp3", "com1.tar.gz": Windows reads them as devices, whatever comes after the first dot."""
     return name.split(".", 1)[0].rstrip(" ").upper() in WINDOWS_RESERVED_NAMES
 
 
 def get_extension(file_path):
-    """«C:\\x\\Song.MP3.exe» › «exe». Without the dots and spaces Windows ignores at the end."""
+    """"C:\\x\\Song.MP3.exe" › "exe". Without the dots and spaces Windows ignores at the end."""
 
     basename = strip_bidi_controls(os.path.basename(file_path.replace("\\", os.sep))).rstrip(". ")
     _name, dot, extension = basename.rpartition(".")
@@ -95,7 +95,7 @@ def is_safe_link(uri):
 
 
 def mark_as_downloaded(file_path_encoded):
-    """The mark of the web (a «Zone.Identifier» stream beside the file), as browsers write it. Only on
+    """The mark of the web (a "Zone.Identifier" stream beside the file), as browsers write it. Only on
     Windows, and only where the disk can hold it (NTFS): elsewhere nothing happens."""
 
     if sys.platform != "win32":
@@ -112,7 +112,7 @@ def mark_as_downloaded(file_path_encoded):
 
 
 def limit_text(text, max_length):
-    """The text, cut with «…» if it's longer than max_length characters."""
+    """The text, cut with "…" if it's longer than max_length characters."""
 
     if not text or len(text) <= max_length:
         return text

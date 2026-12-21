@@ -57,7 +57,7 @@ def _get_waiting_statuses():
 
 
 def describe_transfers(transfers):
-    """«2 in progress at 1.2 MB/s · 5 waiting», for the downloads or the uploads."""
+    """"2 in progress at 1.2 MB/s · 5 waiting", for the downloads or the uploads."""
 
     from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
 

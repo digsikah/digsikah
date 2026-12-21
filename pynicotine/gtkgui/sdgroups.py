@@ -78,7 +78,7 @@ class GroupsList:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=12, margin_end=12,
                       margin_top=12, margin_bottom=12)
 
-        # «👥 Amics · 4 people          Rename…  Delete»
+        # "👥 Amics · 4 people          Rename…  Delete"
         title_row = Gtk.Box(spacing=8)
         title_row.append(Gtk.Image(icon_name="system-users-symbolic"))
         title_row.append(_label(group["name"], css_classes=("heading",)))
@@ -118,7 +118,7 @@ class GroupsList:
 
         box.append(opens_box)
 
-        # Its people, each with ✕, and «Add Person…»
+        # Its people, each with ✕, and "Add Person…"
         people_row = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=6, row_spacing=6,
                                  max_children_per_line=20, hexpand=True)
         people_label = _label(_("People"), css_classes=("dim-label",))

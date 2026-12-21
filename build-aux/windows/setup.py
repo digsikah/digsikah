@@ -308,7 +308,7 @@ def add_licenses() -> None:
                      output_path=os.path.join("licenses", file_name))
 
     # LGPL, PSF and Apache cover no file of the repository, so REUSE wants them out of LICENSES/; they live
-    # in build-aux/windows/licenses/ as «LICENSE.<name>.txt» (a name REUSE leaves alone) and keep their name
+    # in build-aux/windows/licenses/ as "LICENSE.<name>.txt" (a name REUSE leaves alone) and keep their name
     licenses_path = os.path.join(PROJECT_PATH, "build-aux", "windows", "licenses")
 
     for file_name in sorted(os.listdir(licenses_path)):

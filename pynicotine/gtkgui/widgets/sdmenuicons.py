@@ -37,7 +37,7 @@ MENU_ICONS = {
     "Search _Again": "sd-search-symbolic",
     "Find another source": "sd-search-symbolic",
     "Why isn't it downloading?": "sd-fl-book-question-mark-symbolic",  # An explanation, like Help
-    "Show in their folders": "sd-browse-symbolic",  # as «Folders», where it takes you
+    "Show in their folders": "sd-browse-symbolic",  # as "Folders", where it takes you
 
     # Remove
     "Remove from list": "sd-remove-symbolic",

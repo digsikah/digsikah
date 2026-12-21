@@ -143,7 +143,7 @@ class StateView:
             self.widget.remove_css_class("sd-state-error")
 
     def show_empty(self, title, text="", icon_name=None, button_label=None, callback=None, primary=False):
-        """primary: the button is the thing to do here (accent), as «Save as wish» when a search finds nothing."""
+        """primary: the button is the thing to do here (accent), as "Save as wish" when a search finds nothing."""
 
         self._set(icon_name, False, title, text, button_label, callback)
 

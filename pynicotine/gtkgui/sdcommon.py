@@ -20,7 +20,7 @@ def get_database():
 
 
 def new_label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False, hexpand=False):
-    """A label that wraps anywhere in a word, or else is cut with «…» at the end."""
+    """A label that wraps anywhere in a word, or else is cut with "…" at the end."""
 
     widget = Gtk.Label(label=text, xalign=xalign, wrap=wrap, hexpand=hexpand)
 

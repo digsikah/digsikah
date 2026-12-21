@@ -391,7 +391,7 @@ _LOCAL_DATE_ORDER = []
 
 
 def _get_local_date_order():
-    """«dmy», «mdy» or «ymd»: the order of the date of the system's language, as the logs write it."""
+    """"dmy", "mdy" or "ymd": the order of the date of the system's language, as the logs write it."""
 
     if not _LOCAL_DATE_ORDER:
         text = time.strftime("%x", (2033, 11, 22, 0, 0, 0, 0, 1, -1))
@@ -462,7 +462,7 @@ class ChatView(TextView):
         self.sd_time_tag = self.textbuffer.create_tag(scale=0.86)
         self.sd_own_tag = self.textbuffer.create_tag(weight=600)
 
-        # «Today», «Yesterday», «Tuesday»… in the middle, between days
+        # "Today", "Yesterday", "Tuesday"… in the middle, between days
         self.sd_day_tag = self.textbuffer.create_tag(
             justification=Gtk.Justification.CENTER, pixels_above_lines=round(18 * scale),
             pixels_below_lines=round(2 * scale), scale=0.86, weight=600)
@@ -628,7 +628,7 @@ class ChatView(TextView):
 
     @staticmethod
     def sd_day_text(moment, now=None):
-        """«Today», «Yesterday», the day of the week in the last week, or the date."""
+        """"Today", "Yesterday", the day of the week in the last week, or the date."""
 
         now = time.time() if now is None else now
         day = time.localtime(moment)
@@ -665,7 +665,7 @@ class ChatView(TextView):
         author = (room_name, username)
 
         if is_action or not username:
-            # «* name does something» and the messages of the program: a line of their own
+            # "* name does something" and the messages of the program: a line of their own
             text = f"* {username} {message.removeprefix('* ')}" if is_action and username else message
             lines.append([(text, self.sd_auto_tag if not is_action else self.sd_quote_tag)])
             self.sd_group = None if day is None else (None, 0, day)

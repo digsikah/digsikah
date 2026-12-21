@@ -38,7 +38,7 @@ if sys.platform == "win32":
 
 DESKTOP_SWITCHDESKTOP = 0x0100
 
-# The idle time that counts as «back at the computer» after an automatic «Away»
+# The idle time that counts as "back at the computer" after an automatic "Away"
 BACK_SECONDS = 10
 
 
@@ -74,9 +74,9 @@ def is_session_locked():
 
 
 def decide(is_online, is_auto_away, away_minutes, idle_seconds, locked):
-    """What the automatic «Away» should do now: "away", "back" or None (nothing).
+    """What the automatic "Away" should do now: "away", "back" or None (nothing).
 
-    A manual «Away» (is_online False and is_auto_away False) is never touched. «Never» (0 minutes)
+    A manual "Away" (is_online False and is_auto_away False) is never touched. "Never" (0 minutes)
     also turns off going away when Windows is locked."""
 
     if away_minutes <= 0:

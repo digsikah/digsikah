@@ -60,7 +60,7 @@ class NotificationTargetsTest(TestCase):
         for place in NOTIFICATION_PLACES:
             self.assertEqual(parse_target(make_target(place, "marta_vinils")), (place, "marta_vinils"))
 
-        # A name with «:» stays whole
+        # A name with ":" stays whole
         self.assertEqual(parse_target(make_target("person", "dj:ghost")), ("person", "dj:ghost"))
         self.assertEqual(parse_target("somewhere:else"), (None, ""))
         self.assertEqual(parse_target(None), (None, ""))
@@ -77,8 +77,8 @@ class NotificationTargetsTest(TestCase):
                 self.assertIn(required, keywords, f"{file_path}:{line}: {method}() without {required}=")
 
     def test_one_notice_per_wish(self):
-        """«Wish found» (sdactivity) is the only pop-up for a wish: the search page's own «Wishlist Results
-        Found» came on top of it, without its switch, and again with each batch of new results."""
+        """"Wish found" (sdactivity) is the only pop-up for a wish: the search page's own "Wishlist Results
+        Found" came on top of it, without its switch, and again with each batch of new results."""
 
         methods = {method for _file_path, _line, method, _keywords in _get_notification_calls()}
         self.assertNotIn("show_search_notification", methods)

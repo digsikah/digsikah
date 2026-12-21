@@ -32,13 +32,13 @@ NOT_ARTIST_WORDS = frozenset((
     "favoritos", "playlist", "playlists", "radio", "podcasts", "samples", "tracks"
 ))
 NUMBERED_FOLDER_PATTERN = re.compile(r"^\s*\d+\s*[.)\-_]\s*")
-# «[2020] VA», «(2018) V.A.», «2016 - Various»: a year or a number in front doesn't make it an artist
+# "[2020] VA", "(2018) V.A.", "2016 - Various": a year or a number in front doesn't make it an artist
 LEADING_YEAR_PATTERN = re.compile(r"^\s*(?:[\[(]\s*\d+\s*[\])]|\d{4}\s*[-–.]?)\s*")
 COMPILATION_WORD_PATTERN = re.compile(r"(?:^|[\s\[\]()_.-])(?:v\.?\s?a\.?|various|varios|diversos)(?:$|[\s\[\]()_.-])",
                                       re.IGNORECASE)
-# «[2011] Cross The Line», «(1997) Aquarium», «2013 - Zeitgeist»: an album folder, so the folder above is the artist
+# "[2011] Cross The Line", "(1997) Aquarium", "2013 - Zeitgeist": an album folder, so the folder above is the artist
 YEAR_ALBUM_PATTERN = re.compile(r"^\s*(?:[\[(]\s*(?:19|20)\d{2}\s*[\])]|(?:19|20)\d{2}\s*[-–.]\s)")
-# «Artist\Album» without a year: the folder above counts as the artist only if it doesn't hold many albums
+# "Artist\Album" without a year: the folder above counts as the artist only if it doesn't hold many albums
 # (a genre folder holds many artists; an artist rarely has this many albums shared)
 MAX_ALBUMS_PER_ARTIST = 15
 
@@ -52,7 +52,7 @@ def is_artist_name(name):
         return False
 
     if name.startswith("[") and name.endswith("]"):
-        # «[VA]», «[breaks-lounge-trip-hop-nu jazz]»: a label for the folder, not an artist
+        # "[VA]", "[breaks-lounge-trip-hop-nu jazz]": a label for the folder, not an artist
         return False
 
     name = LEADING_YEAR_PATTERN.sub("", name).strip()
@@ -64,7 +64,7 @@ def is_artist_name(name):
 
 
 def artist_from_folder_name(folder_name):
-    """«Artist - Album» → Artist, or None: a folder name alone isn't taken as an artist."""
+    """"Artist - Album" → Artist, or None: a folder name alone isn't taken as an artist."""
 
     if " - " not in folder_name:
         return None
@@ -137,15 +137,15 @@ def guess_folder_artists(music_folders, share_roots):
                     YEAR_ALBUM_PATTERN.match(name)
                     or (len(siblings) <= MAX_ALBUMS_PER_ARTIST
                         and not any(albums_in.get(sibling.casefold()) for sibling in siblings))):
-                # «[2011] Album» is an album, so the folder above is its artist. Without a year, only if the
+                # "[2011] Album" is an album, so the folder above is its artist. Without a year, only if the
                 # folders beside it are albums, not artists with albums of their own (then it's a genre)
                 artist = parent_name
 
             elif (is_inside_a_share(path) and is_artist_name(name) and not YEAR_ALBUM_PATTERN.match(name)
                   and (has_year_albums(path)
                        or any(albums_in.get(sibling.casefold()) for sibling in siblings if sibling != path))):
-                # «Kormac» with loose songs and «[2016] Doorways» inside, or «Bru-C» with loose songs beside
-                # «Chase & Status\[2011] No More Idols»: the folder is an artist
+                # "Kormac" with loose songs and "[2016] Doorways" inside, or "Bru-C" with loose songs beside
+                # "Chase & Status\[2011] No More Idols": the folder is an artist
                 artist = name
 
         found[folder] = LEADING_YEAR_PATTERN.sub("", artist).strip() if artist else None
@@ -175,7 +175,7 @@ def plan_auto_likes(top_artists, likes, auto, removed):
 
     for key in list(auto):
         if key not in likes:
-            # Removed somewhere else (your profile, the old «Interests»): it doesn't come back by itself
+            # Removed somewhere else (your profile, the old "Interests"): it doesn't come back by itself
             auto.remove(key)
 
             if key not in removed:

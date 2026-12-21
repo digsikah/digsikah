@@ -33,7 +33,7 @@ SPI_GETHIGHCONTRAST = 0x0042
 SPI_GETCLIENTAREAANIMATION = 0x1042
 HCF_HIGHCONTRASTON = 0x00000001
 
-# For the tests outside Windows: the colours of the «Night sky» contrast theme
+# For the tests outside Windows: the colours of the "Night sky" contrast theme
 TEST_COLORS = {
     COLOR_WINDOW: "#000000", COLOR_WINDOWTEXT: "#ffffff", COLOR_HIGHLIGHT: "#d6b4fd",
     COLOR_HIGHLIGHTTEXT: "#2b2b2b", COLOR_BTNFACE: "#000000", COLOR_BTNTEXT: "#ffee32",
@@ -158,7 +158,7 @@ def _apply():
         _state["reduced_motion"] = reduced_motion
         settings = Gtk.Settings.get_default()
 
-        # «prefers-reduced-motion» of the theme, and the animations of GTK itself (popovers, spinners, scrolling)
+        # "prefers-reduced-motion" of the theme, and the animations of GTK itself (popovers, spinners, scrolling)
         if hasattr(settings.props, "gtk_interface_reduced_motion"):
             settings.props.gtk_interface_reduced_motion = (
                 Gtk.ReducedMotion.REDUCE if reduced_motion else Gtk.ReducedMotion.NO_PREFERENCE)

@@ -206,7 +206,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
             # Discover is in Social, next to the users you follow
 
-            # The old «Wishlist» button: the «★ Wishes» flyout replaces it
+            # The old "Wishlist" button: the "★ Wishes" flyout replaces it
             self.window.search_end.get_first_child().set_visible(False)
 
             # Without this, the empty box left 6 px more space at the right of "Search" than at the left of the tabs
@@ -323,8 +323,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.pages_button_container.prepend(add_button)
         self.pages_button.set_visible(False)
 
-        # «+» right after the last tab, as in Windows Terminal, Edge and Notepad. The notebook always puts
-        # its action widget at the far end, so «+» floats over the notebook, after the last tab; the action
+        # "+" right after the last tab, as in Windows Terminal, Edge and Notepad. The notebook always puts
+        # its action widget at the far end, so "+" floats over the notebook, after the last tab; the action
         # widget keeps an empty place of its size, for when the tabs fill the row
         self.pages_button_container.remove(add_button)
         add_css_class(add_button, "sd-search-add-floating")
@@ -412,7 +412,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         start = int(min(last_tab_end + 4, place.get_x()) if last_tab_end else place.get_x())
         top = int(place_y + (place_height - button_height) / 2)
 
-        # Positions on screen: not scaled again for Windows (at 150 % the «+» fell far from the tabs)
+        # Positions on screen: not scaled again for Windows (at 150 % the "+" fell far from the tabs)
         if button.get_margin_start() != start:
             set_margin_unscaled(button, "start", start)
 
@@ -497,7 +497,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         entry.props.secondary_icon_tooltip_text = with_shortcut(_("Search"), _("Enter"))
         entry.props.secondary_icon_activatable = True
 
-        # «Everyone» and the field 12 px from the edge, like the tabs and the list
+        # "Everyone" and the field 12 px from the edge, like the tabs and the list
         search_bar = window.search_toolbar.get_first_child()
         search_bar.set_margin_start(12)
         search_bar.set_margin_end(12)
@@ -606,7 +606,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         return True
 
     def sd_update_filters_proxy(self):
-        """«Filters 2» next to the field shows the filters of the open search."""
+        """"Filters 2" next to the field shows the filters of the open search."""
 
         button = getattr(self, "sd_filters_button", None)
 
@@ -1500,7 +1500,7 @@ class Search:  # pylint: disable=too-many-public-methods
         header.append(title)
         self.sd_clear_filters_button = Gtk.Button(label=_("Clear all"), valign=Gtk.Align.CENTER)
         add_css_class(self.sd_clear_filters_button, "flat")
-        add_css_class(self.sd_clear_filters_button, "sd-link")  # as «New» of Wishes and «Mark all as read»
+        add_css_class(self.sd_clear_filters_button, "sd-link")  # as "New" of Wishes and "Mark all as read"
         self.sd_clear_filters_button.connect("clicked", self.on_clear_undo_filters)
         header.append(self.sd_clear_filters_button)
         panel.append(header)
@@ -1685,7 +1685,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.on_refilter()
 
     def _update_lossless_label(self):
-        """«Lossless», or what the menu picked: «FLAC», «Lossless · 24-bit», «FLAC · 24-bit»."""
+        """"Lossless", or what the menu picked: "FLAC", "Lossless · 24-bit", "FLAC · 24-bit"."""
 
         chip = getattr(self, "sd_lossless_chip", None)
 
@@ -1781,7 +1781,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_updating_chips = False
 
     def _reset_lossless_menu(self):
-        """The ˅ of «Lossless» shows what the filters say (also after a quick filter or «Clear all»)."""
+        """The ˅ of "Lossless" shows what the filters say (also after a quick filter or "Clear all")."""
 
         if getattr(self, "sd_lossless_format_action", None) is None:
             return
@@ -1982,7 +1982,7 @@ class Search:  # pylint: disable=too-many-public-methods
         folder_path = file_data.path if file_data is not None else ""
 
         if folder_path.startswith("@@"):
-            # Nicotine+ and Digsikah send «@@shareid\folder»: the id means nothing to people
+            # Nicotine+ and Digsikah send "@@shareid\folder": the id means nothing to people
             folder_path = folder_path.partition("\\")[2]
 
         country_code = (tree_view.get_row_value(row, "country") or "").rpartition("-")[2].upper()
@@ -2050,8 +2050,8 @@ class Search:  # pylint: disable=too-many-public-methods
         self.on_download_files()
 
     def _sd_download_album(self, album_iterator):
-        """«Download» on an album row: the whole folder of who gives it first, in its own folder, as
-        «Download folder» does."""
+        """"Download" on an album row: the whole folder of who gives it first, in its own folder, as
+        "Download folder" does."""
 
         album = self.tree_view.get_row_value(album_iterator, "file_data")
         username = self.tree_view.get_row_value(album_iterator, "user")
@@ -2117,8 +2117,8 @@ class Search:  # pylint: disable=too-many-public-methods
         file_data = tree_view.get_row_value(row, "file_data")
 
         if isinstance(file_data, SdAlbumGroup):
-            # A size, as every row of the column («2 users» broke it): the size of
-            # the copy that «Download» takes, the one whose quality and queue the row shows. Its users are counted
+            # A size, as every row of the column ("2 users" broke it): the size of
+            # the copy that "Download" takes, the one whose quality and queue the row shows. Its users are counted
             # beside the title
             best_row = file_data.sources.get(file_data.best_source[1]) if file_data.best_source else None
             folder_size = getattr(best_row, "sd_size", 0)
@@ -2486,7 +2486,7 @@ class Search:  # pylint: disable=too-many-public-methods
             if tab_changed and is_wish:
                 self.window.update_title()
 
-                # Digsikah: no pop-up here. «Wish found» (sdactivity) already tells you once, with its own switch
+                # Digsikah: no pop-up here. "Wish found" (sdactivity) already tells you once, with its own switch
                 # and the wish's results as the place to go; this one came on top of it, and again each time the
                 # page got new results while you weren't looking
 
@@ -2558,7 +2558,7 @@ class Search:  # pylint: disable=too-many-public-methods
             if locked_a != locked_b:
                 return int(locked_a) - int(locked_b)
 
-            # «01, 02… 13» for everyone. They came in the order each person's client
+            # "01, 02… 13" for everyone. They came in the order each person's client
             # sends them, and some send them backwards (ShuuNii's went from 13 to 01, elmanetES's from 01 to 13)
             name_a = view.get_row_value(row_a, "filename")
             name_b = view.get_row_value(row_b, "filename")
@@ -2735,7 +2735,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         username = view.get_row_value(folder_iterator, "user")
         banned, stars = self.get_person_order(username)
-        # Who gives it first, but a lossless copy before an MP3: «Download» and the quality shown are the same
+        # Who gives it first, but a lossless copy before an MP3: "Download" and the quality shown are the same
         # copy, so the row never promises a FLAC and downloads an MP3
         order = (banned, not is_lossless, view.get_row_value(folder_iterator, "in_queue_data"),
                  -view.get_row_value(folder_iterator, "speed_data"), stars)
@@ -3213,7 +3213,7 @@ class Search:  # pylint: disable=too-many-public-methods
             user_child_iterators.appendleft(iterator)
 
         if self.sd_folded:
-            # Folded with «Collapse all»: the new rows come folded too
+            # Folded with "Collapse all": the new rows come folded too
             expand_user = expand_folder = False
             self.sd_albums_to_open.clear()
 
@@ -3583,7 +3583,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self._sd_collapse_albums()
 
         if self.sd_folded:
-            # A filter or a new grouping rebuilds the list: it stays as «Collapse all» left it
+            # A filter or a new grouping rebuilds the list: it stays as "Collapse all" left it
             self.tree_view.collapse_all_rows()
 
         self.initialized = True
@@ -3793,7 +3793,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self.select_result(iterator)
 
     def get_count_text(self):
-        """«2,500+»: the results you see, with «+» if there are more (filtered out, or past the maximum)."""
+        """"2,500+": the results you see, with "+" if there are more (filtered out, or past the maximum)."""
 
         max_limit = config.sections["searches"]["max_displayed_results"]
         is_more = self.num_results_found >= max_limit or self.num_results_found > self.num_results_visible
@@ -3928,7 +3928,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 unlocked_action.set_enabled(self._sd_get_locked_file() is not None)
 
     def _sd_get_locked_file(self):
-        """The file of «Tell me when it's unlocked»: one locked file, right-clicked alone."""
+        """The file of "Tell me when it's unlocked": one locked file, right-clicked alone."""
 
         rows = list(self.tree_view.get_selected_rows())
 
