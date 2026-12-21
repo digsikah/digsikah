@@ -4,6 +4,9 @@
 from gi.repository import Graphene
 from gi.repository import Gsk
 from gi.repository import Gtk
+from gi.repository import Pango
+
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 
 
 class Clamp(Gtk.Widget):
@@ -68,6 +71,45 @@ class Clamp(Gtk.Widget):
         if self.child is not None:
             self.child.unparent()
             self.child = None
+
+
+def readable_text(label, letters=60):
+    """The label of a text in sentences, in lines of 60 letters at most, the limit of the Windows typography guidelines:
+    in longer ones the eye loses the start of the next line. (With the label's own max-width-chars, which counts wide
+    letters, the lines came out much longer, and longer still when the row was tall enough for two.)"""
+
+    cache = {}
+
+    def get_maximum():
+        # As wide as the narrowest stretch of 60 letters in the text, so no line can hold more
+        layout = label.get_layout().copy()
+        key = (layout.get_text(), layout.get_context().get_font_description().to_string(), label.get_scale_factor())
+
+        if key not in cache:
+            cache.clear()
+            cache[key] = _get_narrowest_stretch(layout, letters)
+
+        return cache[key]
+
+    return Clamp(tie_label_words(label), 0, start=True, maximum_callback=get_maximum)
+
+
+def _get_narrowest_stretch(layout, letters):
+
+    layout.set_width(-1)
+    index = 0
+    positions = []
+
+    for letter in layout.get_text():
+        positions.append(layout.index_to_pos(index).x)
+        index += len(letter.encode("utf-8"))
+
+    positions.append(layout.index_to_pos(index).x)
+
+    if len(positions) <= letters + 1:
+        return positions[-1] // Pango.SCALE + 2
+
+    return min(end - start for start, end in zip(positions, positions[letters:])) // Pango.SCALE
 
 
 class PageColumn(Clamp):

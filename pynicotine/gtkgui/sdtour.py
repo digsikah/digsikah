@@ -9,6 +9,7 @@ area it talks about stays lit (sdspotlight); the bubble points at it with its ta
 from gi.repository import Gdk
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdspotlight import PADDING
 from pynicotine.gtkgui.widgets.sdspotlight import Spotlight
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -63,8 +64,19 @@ class GuidedTour:
         self.spotlight = Spotlight(window.widget, titlebar=getattr(chrome, "header_bar", None))
         self._create_popover()
 
+        # The keys are the tour's wherever the focus is: the page of a stop can take it (Search puts it in its field)
+        self.key_controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.NONE)
+        self.key_controller.connect("key-pressed", self.on_key_pressed)
+        window.widget.add_controller(self.key_controller)
+
+        # With the focus in the bubble, which is a surface of its own, the window doesn't get them
+        popover_key_controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        popover_key_controller.connect("key-pressed", self.on_key_pressed)
+        self.popover.add_controller(popover_key_controller)
+
     def destroy(self):
 
+        self.window.widget.remove_controller(self.key_controller)
         self._clear_targets()
         self.spotlight.hide()
 
@@ -94,6 +106,7 @@ class GuidedTour:
         self.title_label = Gtk.Label(xalign=0, wrap=True, max_width_chars=36)
         add_css_class(self.title_label, "sd-tour-title")
         self.text_label = Gtk.Label(xalign=0, wrap=True, max_width_chars=36, width_chars=36)
+        tie_label_words(self.text_label)
 
         self.dots_box = Gtk.Box(spacing=4, homogeneous=True)
         self.dots = []
@@ -156,6 +169,7 @@ class GuidedTour:
 
     def start(self):
         self.index = 0
+        self.key_controller.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         self.spotlight.show()
         self.show_stop()
 
@@ -239,8 +253,12 @@ class GuidedTour:
         self.next_button.grab_focus()
         self._moving = False
 
+    def _stop_keys(self):
+        self.key_controller.set_propagation_phase(Gtk.PropagationPhase.NONE)
+
     def finish(self):
 
+        self._stop_keys()
         self._clear_targets()
         self.spotlight.hide()
         self._moving = True
@@ -248,6 +266,40 @@ class GuidedTour:
         self._moving = False
 
     # Events #
+
+    def on_key_pressed(self, _controller, keyval, _keycode, state):
+        """Return and → go on, ← goes back, Escape skips the tour, and Tab moves between its buttons. Nothing else
+        reaches the program under it: Ctrl+2 would change the section and leave the bubble pointing at another."""
+
+        if keyval == Gdk.KEY_Escape:
+            self.finish()
+
+        elif keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_space):
+            focus_widget = self.window.widget.get_focus()
+
+            if isinstance(focus_widget, Gtk.Button) and focus_widget.is_ancestor(self.popover):
+                return False
+
+            self.on_next()
+
+        elif keyval == Gdk.KEY_Right:
+            self.on_next()
+
+        elif keyval == Gdk.KEY_Left:
+            self.on_back()
+
+        elif keyval in (Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab):
+            focus_widget = self.window.widget.get_focus()
+
+            if focus_widget is not None and focus_widget.is_ancestor(self.popover):
+                return False
+
+            self.next_button.grab_focus()
+
+        elif keyval == Gdk.KEY_F4 and state & Gdk.ModifierType.ALT_MASK:
+            return False
+
+        return True
 
     def on_next(self, *_args):
 
@@ -271,5 +323,6 @@ class GuidedTour:
 
         # Escape closes the bubble: that's skipping the tour
         if not self._moving:
+            self._stop_keys()
             self._clear_targets()
             self.spotlight.hide()

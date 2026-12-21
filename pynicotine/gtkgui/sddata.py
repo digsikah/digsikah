@@ -12,6 +12,7 @@ from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdcopy import copy_with_button
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import human_size
 from pynicotine.utils import open_uri
@@ -23,6 +24,7 @@ def _label(text, css_class=None, wrap=True, **kwargs):
 
     if wrap:
         label.set_max_width_chars(70)
+        tie_label_words(label)
 
     if css_class:
         add_css_class(label, css_class)

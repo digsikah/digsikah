@@ -10,10 +10,12 @@ from pynicotine.shares import LOCK_LIMIT
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdfindpage import FindEntry
 from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
 from pynicotine.gtkgui.widgets.sdfindpage import show_found
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
 from pynicotine.utils import open_uri
@@ -54,6 +56,9 @@ def _keycaps(shortcut):
 def _label(text, css_class=None, wrap=True, **kwargs):
 
     label = Gtk.Label(label=text, xalign=0, wrap=wrap, max_width_chars=70, **kwargs)
+
+    if wrap:
+        tie_label_words(label)
 
     if css_class:
         add_css_class(label, css_class)
@@ -618,7 +623,7 @@ class HelpDialog:
             page.append(_label(title, "sd-wizard-title"))
 
             if intro:
-                page.append(_label(intro))
+                page.append(readable_text(_label(intro)))
 
             if topic_id == "soulseek":
                 # The guided tour goes inside the page, not in a bar at the top
@@ -641,7 +646,7 @@ class HelpDialog:
                         item.append(_label(item_text))
                     else:
                         item.append(_label(item_title, "sd-wizard-field-title"))
-                        item.append(_label(item_text))
+                        item.append(readable_text(_label(item_text)))
 
                     page.append(item)
                     # In Keyboard shortcuts the title is the keys: the text says what they do
@@ -687,7 +692,7 @@ class HelpDialog:
         add_css_class(box, "sd-wizard-note")
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
         text_box.append(_label(title, "sd-wizard-field-title"))
-        text_box.append(_label(text))
+        text_box.append(readable_text(_label(text)))
         button = Gtk.Button(label=button_label, valign=Gtk.Align.CENTER)
         button.connect("clicked", callback)
         box.append(text_box)

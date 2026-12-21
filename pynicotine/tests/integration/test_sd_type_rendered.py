@@ -55,6 +55,27 @@ class TypeRenderedTest(TestCase):
         self.assertFalse([page for page in self.results if page.endswith("-error")], self.results)
         self.assertGreater(len(self.results), 10)
 
+    def test_lines_to_read_have_60_letters_at_most(self):
+        """The limit of the Windows typography guidelines, in the pages with texts to read."""
+
+        for page in ("settings", "help"):
+            for text in self.results[page]:
+                for line in text["lines"]:
+                    with self.subTest(page=page, line=line):
+                        self.assertLessEqual(len(line.strip()), 60)
+
+    def test_no_word_is_left_alone(self):
+        """Neither at the end of a line, when it opens a sentence, nor in the last line."""
+
+        for page in ("settings", "help"):
+            for text in self.results[page]:
+                for line, next_line in zip(text["lines"], text["lines"][1:]):
+                    with self.subTest(page=page, line=line, next_line=next_line):
+                        self.assertNotRegex(line, r"[.!?…:] \S{1,12} $")
+
+                        if next_line is text["lines"][-1] and len(next_line.strip()) <= 16:
+                            self.assertRegex(next_line.strip(), r"\s")
+
     def test_every_text_is_drawn_with_a_size_of_the_ramp(self):
 
         wrong = set()

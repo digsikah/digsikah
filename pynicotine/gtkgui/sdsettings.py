@@ -33,6 +33,7 @@ from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdsettingskeywords import get_option_keywords
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdfindpage import FindEntry
 from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
@@ -1261,7 +1262,7 @@ class SouldiggerSettings:
                     label=_("For those who want to control everything. If you don't touch anything, it already "
                             "works well."), xalign=0, wrap=True, margin_bottom=8)
                 add_css_class(advanced_note, "sd-t2")
-                advanced_box.append(advanced_note)
+                advanced_box.append(readable_text(advanced_note))
                 box.append(advanced_box)
                 card = last_card = None
 
@@ -1447,7 +1448,7 @@ class SouldiggerSettings:
         intro = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_bottom=8)
         label = Gtk.Label(label=description, xalign=0, wrap=True)
         add_css_class(label, "sd-t2")
-        intro.append(label)
+        intro.append(readable_text(label))
 
         if topic_id is not None:
             from pynicotine.gtkgui.sdhelp import get_topics  # pylint: disable=import-outside-toplevel
@@ -1471,10 +1472,15 @@ class SouldiggerSettings:
             return row.widget
 
         if row.kind == "note":
-            label = Gtk.Label(label=row.title, xalign=0, wrap=True, margin_start=16, margin_end=16, margin_top=16,
-                              margin_bottom=16)  # the same 16 px all round as the other cards
+            label = Gtk.Label(label=row.title, xalign=0, wrap=True)
             add_css_class(label, "sd-t2")
-            return label
+            note = readable_text(label)
+
+            # The same 16 px all round as the other cards
+            for set_margin in (note.set_margin_start, note.set_margin_end, note.set_margin_top, note.set_margin_bottom):
+                set_margin(16)
+
+            return note
 
         box = Gtk.Box(spacing=16, margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
@@ -1504,7 +1510,7 @@ class SouldiggerSettings:
                 subtitle.set_ellipsize(2)  # Pango.EllipsizeMode.MIDDLE
                 subtitle.set_tooltip_text(row.subtitle)
 
-            texts.append(subtitle)
+            texts.append(readable_text(subtitle))
             row.subtitle_label = subtitle
 
         page_icon = getattr(row, "page_icon", None)

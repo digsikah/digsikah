@@ -29,6 +29,7 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -76,6 +77,9 @@ def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False):
     if ellipsize and not wrap:
         label.set_ellipsize(Pango.EllipsizeMode.END)
         sdlayout.full_text_when_cut(label)
+
+    if wrap:
+        tie_label_words(label)
 
     for css_class in css_classes:
         label.add_css_class(css_class)

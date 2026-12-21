@@ -11,6 +11,7 @@ Error: a warning icon, what happened, what may be the cause, and Try again when 
 
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 
@@ -102,6 +103,7 @@ class StateView:
         add_css_class(self.title, "sd-empty-title")
         self.text = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=50)
         add_css_class(self.text, "sd-empty-text")
+        tie_label_words(self.text)
         # A list of two-line rows waits with grey rows of its own shape, not a table's
         self.skeleton = _create_two_line_skeleton() if two_line_skeleton else _create_skeleton()
         self.button = Gtk.Button(visible=False, halign=Gtk.Align.CENTER, margin_top=4)

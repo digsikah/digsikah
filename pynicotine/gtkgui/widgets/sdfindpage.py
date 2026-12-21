@@ -10,6 +10,7 @@ from gi.repository import Gtk
 from pynicotine import sdfind
 from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -167,10 +168,13 @@ class FindPage:
         title = Gtk.Label(xalign=0, wrap=True)
         add_css_class(title, "sd-settings-row-title")
         texts.append(title)
-        text = Gtk.Label(xalign=0, wrap=True, max_width_chars=70, visible=bool(entry.text))
+        text = Gtk.Label(xalign=0, wrap=True, max_width_chars=70)
         add_css_class(text, "sd-t2")
         add_css_class(text, "sd-small")
-        texts.append(text)
+
+        if entry.text:
+            texts.append(readable_text(text))
+
         box.append(texts)
 
         chevron = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
