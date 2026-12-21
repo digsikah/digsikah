@@ -1285,6 +1285,7 @@ class Search:  # pylint: disable=too-many-public-methods
                                  "sd_music_only": bool(config.sections["searches"]["sd_music_only"])}
         self.sd_held_rows = []
         # The same album from several users in one row
+        self.sd_album_keys = sdsources.AlbumKeys()
         self.sd_folder_keys = {}      # user + folder: album key
         self.sd_folder_qualities = {}  # user + folder: (rank, file name, attributes) of its best audio file
         # user + folder: [(file name, attributes, other formats)] when it mixes formats, most files first
@@ -1969,6 +1970,8 @@ class Search:  # pylint: disable=too-many-public-methods
                          "text_callback": self.get_album_title_text, "sensitive_column": None,
                          # Cut in the middle: a long path keeps the user at the start and the album at the end
                          "ellipsize": Pango.EllipsizeMode.MIDDLE,
+                         "start_icon_callback": self.get_flag_icon, "start_icon_classes": ("sd-cell-flag",),
+                         "start_icon_tooltip_callback": self.get_flag_tooltip,
                          "end_icon_column": "private", "tooltip_callback": get_locked_file_tooltip,
                          "tag_callback": self._get_owned_tag, "tag_classes": ("sd-cell-tag-accent",)},
             "size": {"position": 1, "width": 100, "sensitive_column": None, "use_markup": True,
@@ -1997,9 +2000,30 @@ class Search:  # pylint: disable=too-many-public-methods
             "downloading": hidden
         }
 
+    @staticmethod
+    def get_flag_icon(tree_view, row):
+        """The flag before the user of a folder row, as in the lists of users."""
+
+        if (tree_view.get_row_value(row, "filename")
+                or isinstance(tree_view.get_row_value(row, "file_data"), SdAlbumGroup)):
+            return None, None
+
+        return tree_view.get_row_value(row, "country") or None, "sd-cell-flag"
+
+    def get_flag_tooltip(self, tree_view, row):
+
+        icon_name, _css_class = self.get_flag_icon(tree_view, row)
+
+        if not icon_name:
+            return None
+
+        country_code = icon_name[-2:].upper()
+        country_name = core.network_filter.COUNTRIES.get(country_code)
+        return f"{country_name} ({country_code})" if country_name else _("Unknown country")
+
     def get_album_title_text(self, tree_view, row):
-        """File rows: the file name. Folder rows: user, country and folder. People you banned: at the end, dimmed,
-        with "you banned them"."""
+        """File rows: the file name. Folder rows: user and folder, after the flag of their country. People you banned:
+        at the end, dimmed, with "you banned them"."""
 
         filename = tree_view.get_row_value(row, "filename")
         username = tree_view.get_row_value(row, "user")
@@ -2034,11 +2058,9 @@ class Search:  # pylint: disable=too-many-public-methods
             # Nicotine+ and Digsikah send "@@shareid\folder": the id means nothing to people
             folder_path = folder_path.partition("\\")[2]
 
-        country_code = (tree_view.get_row_value(row, "country") or "").rpartition("-")[2].upper()
-        details = "   ".join(part for part in (country_code if country_code != "XX" else "", folder_path) if part)
         text = (f"<span weight='600'>{escape_markup(username, quote=False)}</span>"
                 # 70 % rather than 60 %, to keep 5:1 contrast on the grey album row in both light and dark
-                f"    <span alpha='70%'>{escape_markup(details, quote=False)}</span>")
+                f"    <span alpha='70%'>{escape_markup(folder_path, quote=False)}</span>")
 
         if not is_banned and not tree_view.get_row_value(row, "public_data"):
             # Only locked files in this folder: dimmed like its files, and at the end of the list
@@ -2049,7 +2071,7 @@ class Search:  # pylint: disable=too-many-public-methods
             banned_text = escape_markup(_("you banned them"), quote=False)
             text = (f"<span alpha='45%'><span weight='600'>{escape_markup(username, quote=False)}</span>"
                     f"   <span size='small'>{banned_text}</span>"
-                    f"    {escape_markup(details, quote=False)}</span>")
+                    f"    {escape_markup(folder_path, quote=False)}</span>")
 
         return text
 
@@ -2638,7 +2660,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 and config.sections["searches"].get("sd_group_same_album", True))
 
     def _sd_note_album_keys(self, username, result_list):
-        """Which album each folder of this user is: its name and number of tracks (sdsources.album_group_key).
+        """Which album each folder of this user is: its name, number of tracks and year (sdsources.AlbumKeys).
         Always noted, so the switch in Settings can put them together afterwards too."""
 
         folders = {}
@@ -2673,7 +2695,7 @@ class Search:  # pylint: disable=too-many-public-methods
                     basename, attributes, [extension.upper() for extension, _value in ordered[1:]])
             else:
                 self.sd_folder_formats.pop(user_folder_path, None)
-            key = sdsources.album_group_key(folder_path, num_tracks)
+            key = self.sd_album_keys.get(folder_path, num_tracks)
 
             if key is not None:
                 self.sd_folder_keys[user_folder_path] = key
@@ -3624,6 +3646,7 @@ class Search:  # pylint: disable=too-many-public-methods
         if stored_results:
             self.all_data.clear()
             self.num_results_found = 0
+            self.sd_album_keys.clear()
             self.sd_folder_keys.clear()
             self.sd_folder_qualities.clear()
             self.sd_folder_formats.clear()

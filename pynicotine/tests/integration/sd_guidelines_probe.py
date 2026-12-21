@@ -61,6 +61,20 @@ def main():
             while shown_dialogs:
                 shown_dialogs.pop().close()
 
+        def show_access_with_people(view_id):
+            from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+
+            database = core.souldigger.db
+
+            if not database.get_groups():
+                database.grant("/music/Locked", username="someone")
+                database.grant("/music/Locked", group_id=database.create_group("Friends"))
+                database.add_access_request("someone", ["/music/Locked too"])
+                window.myshares.refresh_access()
+                window.myshares.refresh_requests()
+
+            window.myshares.show_access_view(view_id)
+
         def show_message():
             from pynicotine.gtkgui.widgets.dialogs import OptionDialog  # pylint: disable=import-outside-toplevel
             return OptionDialog(
@@ -99,6 +113,9 @@ def main():
             ("access-people", lambda: window.myshares.show_access_view("people")),
             ("access-groups", lambda: window.myshares.show_access_view("groups")),
             ("access-requests", lambda: window.myshares.show_access_view("requests")),
+            ("access-people-filled", lambda: show_access_with_people("people")),
+            ("access-groups-filled", lambda: show_access_with_people("groups")),
+            ("access-requests-filled", lambda: show_access_with_people("requests")),
             ("bell", chrome.bell.button.popup),
             ("account", lambda: (chrome.bell.button.popdown(), chrome.me_button.popup())),
             ("settings", lambda: (chrome.me_button.popdown(), application.on_preferences()))

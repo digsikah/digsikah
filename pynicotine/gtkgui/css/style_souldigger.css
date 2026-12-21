@@ -1663,6 +1663,7 @@ columnview.sd-browse-tree > listview > row:selected {
 }
 image.sd-cell-start-icon { color: var(--sd-t0); }
 image.sd-cell-start-icon.sd-red { color: var(--sd-red); }
+image.sd-cell-start-icon.sd-cell-flag { -gtk-icon-size: 20px; }  /* As the flags of the country lists, 20 × 14 */
 image.sd-cell-end-icon { color: var(--sd-accent); -gtk-icon-size: 12px; }
 .sd-browse-files columnview, .sd-browse-files columnview > listview { background: transparent; }
 columnview.sd-browse-tree expander { -gtk-icon-size: 12px; color: var(--sd-t2); min-width: 16px; }
@@ -3073,13 +3074,11 @@ list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; marg
 /* ===== Your profile: sheet on the left, three boxes with a 48 px header on the right ===== */
 .sd-profile-left > separator { margin: 0; }
 /* The picture is a circle everywhere (no square around it); the square is only the editor's frame */
-.sd-profile-picture-frame { border-radius: 9999px; background-color: var(--sd-l2); }
+.sd-profile-picture-frame { border-radius: 9999px; }  /* no background: the colour of an initial would change over it */
 label.sd-profile-initial {
     border-radius: 9999px;
     font-size: var(--sd-fs-title);
     font-weight: 600;
-    color: var(--sd-t0);
-    background-color: var(--sd-l2);
 }
 label.sd-profile-initial.sd-profile-initial-small { font-size: var(--sd-fs-subtitle); }
 label.sd-profile-initial.sd-profile-initial-large { font-size: 48px; }  /* 128 px circle */
@@ -3168,13 +3167,12 @@ menubutton.sd-me-button > button .sd-me-picture { transition: opacity 167ms ease
 menubutton.sd-me-button.sd-me-open > button .sd-me-picture { opacity: 0; transform: scale(0.8); }
 .sd-me-header-avatar { opacity: 0; transform: translate(8px, -8px) scale(0.6); }
 .sd-me-header-avatar.sd-shown { opacity: 1; transform: none; transition: opacity 167ms ease-out, transform 200ms cubic-bezier(0, 0, 0, 1); }
-/* Your stars and note beside a chat, at the foot of Between you two under a line: small, grey, a real field as tall as
-   the stars (24 px) */
+/* Your stars and note beside a chat, at the foot of Between you two under a line: their title, and under it the stars
+   and a real field as tall as them (24 px) */
 box.sd-private-footer {
     padding: 8px 16px;
     box-shadow: inset 0 1px var(--sd-l2);
 }
-box.sd-private-footer > image { color: var(--sd-t3); }
 box.sd-private-footer button.sd-rating-star { min-height: 24px; min-width: 24px; }
 box.sd-private-footer entry.sd-note-entry {
     min-height: 24px;
@@ -3286,8 +3284,9 @@ box.sd-social-row-strut { min-height: 28px; padding: 2px 0; min-width: 0; }
 /* The profile beside a chat, short, over their folders: the numbers and what's between you as lines of text (the number
    white and semibold, the rest grey), the stars and note on a line of their own */
 label.sd-person-fact-value { font-weight: 600; color: var(--sd-t00); }
-box.sd-private-line > image { color: var(--sd-t3); }
 box.sd-private-line button.sd-rating-star { min-height: 24px; min-width: 24px; }
+/* The first star, 16 px inside its 24, on the line of the title */
+box.sd-private-line box.sd-rating-stars, box.sd-private-footer box.sd-rating-stars { margin-left: -4px; }
 box.sd-private-line entry.sd-note-entry {
     min-height: 24px;
     padding: 0 8px;
