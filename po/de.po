@@ -21619,3 +21619,63 @@ msgstr "Diese Suche als Wunsch speichern"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "What will count as found is shown before saving it"
 msgstr "Vor dem Speichern siehst du, was als gefunden zählt"
+
+#: pynicotine/gtkgui/search.py
+msgid "Clear all"
+msgstr "Alle löschen"
+
+#: pynicotine/gtkgui/search.py
+msgid "Words"
+msgstr "Wörter"
+
+#: pynicotine/gtkgui/search.py
+msgid "Must have"
+msgstr "Muss enthalten"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. live|remaster"
+msgstr "z. B. live|remaster"
+
+#: pynicotine/gtkgui/search.py
+msgid "Without"
+msgstr "Ohne"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. karaoke"
+msgstr "z. B. Karaoke"
+
+#: pynicotine/gtkgui/search.py
+msgid "Type"
+msgstr "Typ"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. flac wav"
+msgstr "z. B. flac wav"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. >10m <1g"
+msgstr "z. B. >10m <1g"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. >6:00"
+msgstr "z. B. >6:00"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. 320"
+msgstr "z. B. 320"
+
+#: pynicotine/gtkgui/search.py
+msgid "Who shares it"
+msgstr "Wer es teilt"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. ES FR"
+msgstr "z. B. ES FR"
+
+#: pynicotine/gtkgui/search.py
+msgid "No queue: they can send it to you now"
+msgstr "Ohne Warteschlange: kann dir sofort geschickt werden"
+
+#: pynicotine/gtkgui/search.py
+msgid "Only files without a lock"
+msgstr "Nur Dateien ohne Schloss"

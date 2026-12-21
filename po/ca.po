@@ -20232,3 +20232,63 @@ msgstr "Desa aquesta cerca com a desig"
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "What will count as found is shown before saving it"
 msgstr "Abans de desar-lo veuràs què comptarà com a trobat"
+
+#: pynicotine/gtkgui/search.py
+msgid "Clear all"
+msgstr "Esborra-ho tot"
+
+#: pynicotine/gtkgui/search.py
+msgid "Words"
+msgstr "Paraules"
+
+#: pynicotine/gtkgui/search.py
+msgid "Must have"
+msgstr "Ha de tenir"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. live|remaster"
+msgstr "p. ex. live|remaster"
+
+#: pynicotine/gtkgui/search.py
+msgid "Without"
+msgstr "Sense"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. karaoke"
+msgstr "p. ex. karaoke"
+
+#: pynicotine/gtkgui/search.py
+msgid "Type"
+msgstr "Tipus"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. flac wav"
+msgstr "p. ex. flac wav"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. >10m <1g"
+msgstr "p. ex. >10m <1g"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. >6:00"
+msgstr "p. ex. >6:00"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. 320"
+msgstr "p. ex. 320"
+
+#: pynicotine/gtkgui/search.py
+msgid "Who shares it"
+msgstr "Qui ho comparteix"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. ES FR"
+msgstr "p. ex. ES FR"
+
+#: pynicotine/gtkgui/search.py
+msgid "No queue: they can send it to you now"
+msgstr "Sense cua: te'l poden enviar ara mateix"
+
+#: pynicotine/gtkgui/search.py
+msgid "Only files without a lock"
+msgstr "Només fitxers sense candau"

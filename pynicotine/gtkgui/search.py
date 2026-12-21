@@ -184,6 +184,14 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_filters_tab = None
             self.window.search_title.append(self.sd_filters_button)
 
+            # D-849: the same flyout as Wishes and the bell (D-801): 4 px under the button, no arrow
+            self.sd_filters_popover = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.BOTTOM,
+                                                  halign=Gtk.Align.START)
+            self.sd_filters_popover.set_offset(0, 4)
+            add_css_class(self.sd_filters_popover, "sd-wishes-flyout")
+            self.sd_filters_popover.set_parent(self.sd_filters_button)
+            self.sd_filters_popover.connect("closed", lambda *_args: self.sd_filters_button.set_active(False))
+
             # Víctor, 12-12: the scope, the field, «Filters» and «Search» the same height and 8 px apart
             self.window.search_title.set_spacing(8)
             self._sd_arrange_search_field()
@@ -622,15 +630,25 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.sd_filters_count.set_label(str(num_filters))
         self.sd_filters_count.set_visible(num_filters > 0)
 
-        if button.get_active() != tab.filters_button.get_active():
+        if getattr(tab, "sd_filters_panel", None) is None and button.get_active() != tab.filters_button.get_active():
             button.set_active(tab.filters_button.get_active())
 
     def _sd_on_filters_proxy_toggled(self, button):
+        """D-849: «Filters N» opens the filters of the open search in a flyout, as «Wishes» opens its own."""
 
         tab = self.sd_filters_tab
+        panel = getattr(tab, "sd_filters_panel", None)
 
-        if tab is not None and tab.filters_button.get_active() != button.get_active():
-            tab.filters_button.set_active(button.get_active())
+        if not button.get_active() or panel is None:
+            self.sd_filters_popover.popdown()
+            return
+
+        if panel.get_parent() is not None and panel.get_parent() is not self.sd_filters_popover:
+            panel.get_parent().remove(panel)
+
+        self.sd_filters_popover.set_child(panel)
+        self.sd_filters_popover.popup()
+        tab.filter_include_combobox.grab_focus()
 
     def update_search_tab_count(self, page):
         """«stereolab dots and loops  214», as in the mockup."""
@@ -1461,6 +1479,107 @@ class Search:  # pylint: disable=too-many-public-methods
         add_css_class(save_button, "flat")
         save_button.connect("clicked", self.on_save_quick_filter)
         self.clear_undo_filters_button.get_parent().append(save_button)
+        self.sd_save_quick_button = save_button
+        self._sd_build_filters_panel()
+
+    def _sd_build_filters_panel(self):
+        """D-849 (Víctor: «botons i selectors tots malament, falta estructura»): the filters of a search in a flyout
+        of 360 px under «Filters N», as the flyouts of Wishes and of the bell (D-801), in groups with a title
+        and a label before each field, instead of Nicotine+'s row of 7 fields without names. The fields are the
+        same (D-842 combo boxes), moved here; the two icon buttons (slot, lock) are check boxes with words."""
+
+        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, width_request=360)
+        add_css_class(panel, "sd-filters-flyout-box")
+
+        header = Gtk.Box(spacing=8, margin_start=16, margin_end=12, margin_top=12, margin_bottom=4)
+        title = Gtk.Label(label=_("Filters"), xalign=0, hexpand=True)
+        add_css_class(title, "sd-subtitle")
+        header.append(title)
+        self.sd_clear_filters_button = Gtk.Button(label=_("Clear all"), valign=Gtk.Align.CENTER)
+        add_css_class(self.sd_clear_filters_button, "flat")
+        add_css_class(self.sd_clear_filters_button, "sd-link")  # as «New» of Wishes and «Mark all as read»
+        self.sd_clear_filters_button.connect("clicked", self.on_clear_undo_filters)
+        header.append(self.sd_clear_filters_button)
+        panel.append(header)
+
+        grid = Gtk.Grid(column_spacing=12, row_spacing=8, margin_start=16, margin_end=16, margin_top=8)
+        row_number = 0
+
+        def add_group(text):
+            nonlocal row_number
+            label = Gtk.Label(label=text, xalign=0, margin_top=8 if row_number else 0)
+            add_css_class(label, "sd-body-strong")
+            grid.attach(label, 0, row_number, 2, 1)
+            row_number += 1
+
+        def add_field(text, container, example):
+            nonlocal row_number
+            label = Gtk.Label(label=text, xalign=0, width_chars=12, max_width_chars=16, wrap=True)
+            add_css_class(label, "sd-t2")
+            parent = container.get_parent()
+
+            if isinstance(parent, Gtk.FlowBoxChild):
+                parent.set_child(None)
+            else:
+                parent.remove(container)
+
+            container.set_hexpand(True)
+            grid.attach(label, 0, row_number, 1, 1)
+            grid.attach(container, 1, row_number, 1, 1)
+            label.set_mnemonic_widget(container)
+            entry = next((child for child in self._sd_iter_children(container) if isinstance(child, Gtk.Entry)),
+                         None)
+
+            if entry is not None:
+                # The label says what it is; the empty field shows an example (the tooltips keep the long help).
+                # No icon in front: the label says it, and they were of different families (Víctor, 19-12)
+                entry.set_placeholder_text(example)
+                entry.set_icon_from_icon_name(Gtk.EntryIconPosition.PRIMARY, None)
+
+            row_number += 1
+
+        def add_check(text, toggle_button):
+            nonlocal row_number
+            check = Gtk.CheckButton(label=text)
+            toggle_button.bind_property("active", check, "active",
+                                        GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
+            toggle_button.bind_property("visible", check, "visible", GObject.BindingFlags.SYNC_CREATE)
+            grid.attach(check, 0, row_number, 2, 1)
+            row_number += 1
+
+        add_group(_("Words"))
+        add_field(_("Must have"), self.filter_include_container, _("e.g. live|remaster"))
+        add_field(_("Without"), self.filter_exclude_container, _("e.g. karaoke"))
+        add_group(_("File"))
+        add_field(_("Type"), self.filter_file_type_container, _("e.g. flac wav"))
+        add_field(_("Size"), self.filter_file_size_container, _("e.g. >10m <1g"))
+        add_field(_("Duration"), self.filter_length_container, _("e.g. >6:00"))
+        add_field(_("Bitrate"), self.filter_bitrate_container, _("e.g. 320"))
+        add_group(_("Who shares it"))
+        add_field(_("Country"), self.filter_country_container, _("e.g. ES FR"))
+        add_check(_("No queue: they can send it to you now"), self.filter_slot_available_button)
+        add_check(_("Only files without a lock"), self.filter_public_files_button)
+        panel.append(grid)
+
+        footer = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, halign=Gtk.Align.END)
+        self.sd_save_quick_button.get_parent().remove(self.sd_save_quick_button)
+        remove_css_class(self.sd_save_quick_button, "flat")
+        self.sd_save_quick_button.set_valign(Gtk.Align.CENTER)
+        footer.append(self.sd_save_quick_button)
+        panel.append(footer)
+
+        self.sd_filters_panel = panel
+        self.filters_container.set_visible(False)
+
+    @staticmethod
+    def _sd_iter_children(widget):
+
+        child = widget.get_first_child()
+
+        while child is not None:
+            yield child
+            yield from Search._sd_iter_children(child)
+            child = child.get_next_sibling()
 
     def on_filter_chip_toggled(self, chip, chip_id):
 
@@ -1935,6 +2054,13 @@ class Search:  # pylint: disable=too-many-public-methods
             self.sd_wish_bar.destroy()
             self.sd_wish_bar = None
 
+        popover = getattr(self.searches, "sd_filters_popover", None)
+
+        if popover is not None and popover.get_child() is getattr(self, "sd_filters_panel", None):
+            # D-849: the flyout is shared by the searches; it mustn't keep a closed search's filters
+            popover.popdown()
+            popover.set_child(None)
+
         if self.sd_hold_timer_id is not None:
             GLib.source_remove(self.sd_hold_timer_id)
             self.sd_hold_timer_id = None
@@ -1968,6 +2094,12 @@ class Search:  # pylint: disable=too-many-public-methods
         else:
             tooltip_text = _("Restore Filters")
             icon_name = "edit-undo-symbolic"
+
+        clear_button = getattr(self, "sd_clear_filters_button", None)
+
+        if clear_button is not None:
+            # D-849: «Clear all», or «Restore» right after clearing them, as the icon button did
+            clear_button.set_label(_("Clear all") if self.filters_undo == self.FILTERS_EMPTY else _("Restore"))
 
         if self.clear_undo_filters_icon.get_icon_name() == icon_name:
             return
