@@ -910,7 +910,7 @@ class SouldiggerSettings:
                 _("How much space one user's waiting files can take up, all added together"), "transfers",
                 "queuelimit", options=[
                     # The value you have, even if it isn't one of ours, with its unit
-                    (value, f"{value // 1024} GB" if value >= 1024 and not value % 1024 else f"{value} MB")
+                    (value, f"{value // 1024} GB" if value >= 1024 and not value % 1024 else f"{humanize(value)} MB")
                     for value in sorted({256, 512, 1024, 2048, 5120, config.sections["transfers"]["queuelimit"]})]),
             Row("switch", _("Small files skip the queue"),
                 _("Those under 100 kB (covers, .cue, .log) don't queue"), "souldigger", "small_files_now"),

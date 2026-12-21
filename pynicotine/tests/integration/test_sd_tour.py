@@ -11,7 +11,7 @@ from unittest.mock import Mock
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class TourKeysTest(TestCase):
-    """The keys belong to the guided tour, also when the page of a stop takes the focus (Search puts it in its field)."""
+    """The keys belong to the guided tour, also when the page of a stop takes the focus, as Search does."""
 
     def setUp(self):
 

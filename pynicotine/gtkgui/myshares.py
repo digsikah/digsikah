@@ -35,7 +35,6 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
-from pynicotine.sddb import path_is_inside
 from pynicotine.shares import LOCK_LIMIT
 from pynicotine.shares import count_personal_documents
 from pynicotine.shares import PermissionLevel
@@ -2892,7 +2891,7 @@ class MyShares:
         has_locks = database is not None and any(
             PathMode(rule["mode"]) != PathMode.PUBLIC for rule in database.get_path_rules())
         head.append(_label(_("Nobody has asked you for your locked files yet. This is where you decide who can "
-                             "download them.") if has_locks
+                             "download them.") if has_locks and not database.get_access_requests(None)
                            else _("This is where you decide who can download what you've locked."),
                            css_classes=("sd-empty-text",), wrap=True))
 
@@ -3266,12 +3265,13 @@ class MyShares:
         locked_without_access = []
 
         if database is not None:
-            granted_paths = {grant["path"] for grant in database.get_grants()}
+            granted_paths = {database.normalize_path(grant["path"]) for grant in database.get_grants()}
             locked_files = (core.shares.share_dbs.get("buddy_files") or {}) if core.shares is not None else {}
 
             for file_path in locked_files:
-                if not any(path_is_inside(file_path, granted_path, database.case_insensitive_paths)
-                           for granted_path in granted_paths):
+                normalized_path = database.normalize_path(file_path)
+
+                if not any(database.is_inside(normalized_path, granted_path) for granted_path in granted_paths):
                     locked_without_access.append(os.path.basename(file_path))
 
         if len(locked_without_access) == 1:

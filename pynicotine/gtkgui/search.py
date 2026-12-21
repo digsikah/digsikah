@@ -48,6 +48,7 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
@@ -365,8 +366,12 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         overlay = self.sd_add_overlay
         placeholder = self.sd_add_placeholder
         button = self.sd_add_button
-        button_width, button_height = (button.measure(orientation, -1)[1]
-                                       for orientation in (Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL))
+        # Without the margins that put it in its place, which GTK counts too: with them, the empty place at the end grew
+        # with each tab, until it hid them behind arrows with half of the row free
+        button_width = (button.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+                        - button.get_margin_start() - button.get_margin_end())
+        button_height = (button.measure(Gtk.Orientation.VERTICAL, -1)[1]
+                         - button.get_margin_top() - button.get_margin_bottom())
 
         if placeholder.get_size_request()[0] != button_width:
             # Already measured in real pixels: not scaled again for Windows (at 150 % and 175 % the row of
@@ -1305,9 +1310,9 @@ class Search:  # pylint: disable=too-many-public-methods
             self.update_sd_fold_button()
             sdlayout.tooltip_above(self.sd_fold_button)
             self._create_filter_chips()
-            self._create_new_results_pill()
             self._create_state_view()
             self._sd_put_toolbar_in_card()
+            self._create_new_results_pill()
 
         # Popup menus
         self.popup_menu_users = UserPopupMenu(self.window.application, tab_name="search")
@@ -2733,6 +2738,7 @@ class Search:  # pylint: disable=too-many-public-methods
         view = self.tree_view
         album = view.get_row_value(album_iterator, "file_data")
         album.sources[user_folder_path] = folder_iterator
+        folder_iterator.sd_album_iterator = album_iterator
         quality = getattr(folder_iterator, "sd_quality", None)
         is_lossless = quality is not None and quality[0][0]
 
@@ -2841,6 +2847,7 @@ class Search:  # pylint: disable=too-many-public-methods
     # "Searching…", "No results" and "Nothing matches the filters", as in the rest of the program #
 
     QUIET_SECONDS = 20
+    NEW_RESULTS_PILL_TOP = 32  # the names of the columns, 24 px, and 8 more
 
     def _sd_put_toolbar_in_card(self):
         """The quick filters and "214 results · 38 users" act on the results, so they go inside the results box as
@@ -2988,12 +2995,35 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.sd_new_results_revealer = Gtk.Revealer(
             child=self.sd_new_results_button, reveal_child=False,
-            transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
-        list_box = self.tree_container.get_parent()
-        list_box.get_parent().insert_child_after(self.sd_new_results_revealer, list_box.get_prev_sibling())
+            transition_type=Gtk.RevealerTransitionType.CROSSFADE, halign=Gtk.Align.CENTER, valign=Gtk.Align.START)
+
+        # It floats over the first rows: above the list, it pushed the whole box down each time it came and went
+        card = self.tree_container.get_parent()
+        card_parent = card.get_parent()
+        previous_widget = card.get_prev_sibling()
+        overlay = Gtk.Overlay(hexpand=True, vexpand=True, visible=True)
+        card_parent.remove(card)
+        card_parent.insert_child_after(overlay, previous_widget)
+        overlay.set_child(card)
+        overlay.add_overlay(self.sd_new_results_revealer)
+        overlay.connect("get-child-position", self._on_place_new_results_pill)
+        # Hidden, it still has its place, and the rows under it are to be clicked
+        self.sd_new_results_revealer.bind_property("reveal-child", self.sd_new_results_revealer, "can-target",
+                                                   GObject.BindingFlags.SYNC_CREATE)
 
         # Once you scroll the results, new ones wait
         self.tree_container.get_vadjustment().connect("value-changed", self.on_results_scrolled)
+
+    def _on_place_new_results_pill(self, overlay, widget, rectangle):
+        """In the middle, 8 px under the names of the columns, wherever they are: the bars over them come and go."""
+
+        is_ok, place = self.tree_container.compute_bounds(overlay)
+        width, height = (widget.measure(orientation, -1)[1]
+                         for orientation in (Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL))
+        rectangle.x = (overlay.get_width() - width) // 2
+        rectangle.y = int(place.get_y() if is_ok else 0) + int(self.NEW_RESULTS_PILL_TOP * get_ui_scale())
+        rectangle.width, rectangle.height = width, height
+        return True
 
     def _start_holding_soon(self):
         """The first results go in straight away; a few seconds later, new ones wait."""
@@ -3202,9 +3232,17 @@ class Search:  # pylint: disable=too-many-public-methods
                 # A cover or a .cue doesn't count; a song without length does
                 parent_iterator.sd_length_unknown = True
 
-            for cell in parent_iterator.cells:
-                if cell.column_id in {"size", "length"}:
-                    cell.update()
+            # Its album row too, which was drawn before the folder had any file
+            size_iterators = [parent_iterator]
+            album_iterator = getattr(parent_iterator, "sd_album_iterator", None)
+
+            if album_iterator is not None:
+                size_iterators.append(album_iterator)
+
+            for size_iterator in size_iterators:
+                for cell in size_iterator.cells:
+                    if cell.column_id in {"size", "length"}:
+                        cell.update()
 
             if not is_public and self.sd_albums and not getattr(parent_iterator, "sd_has_locked", False):
                 # The folder gets its "Request access", also when it has free files too
@@ -3700,7 +3738,7 @@ class Search:  # pylint: disable=too-many-public-methods
             for username in islice(self.selected_users, 20):
                 popup = UserPopupMenu(self.window.application, username=username, tab_name="search")
                 self.add_popup_menu_user(popup, username)
-                self.popup_menu_users.add_items((">" + username, popup))
+                self.popup_menu_users.add_items((">" + username.replace("_", "__"), popup))
                 self.popup_menu_users.update_model()
             return
 

@@ -937,7 +937,14 @@ class SouldiggerChrome:
             content = Gtk.Box(spacing=8)
             content.append(Gtk.Image(icon_name=icon_name))
             label_widget = Gtk.Label(label=label)
-            content.append(label_widget)
+            # The name of the chosen tab is in semibold, which is wider: each one always has the room of its semibold
+            # name, so the tabs don't move when you go from one to another
+            room_label = Gtk.Label(label=label, accessible_role=Gtk.AccessibleRole.PRESENTATION)
+            add_css_class(room_label, "sd-maintab-room")
+            label_overlay = Gtk.Overlay(child=room_label)
+            label_overlay.add_overlay(label_widget)
+            label_widget.bind_property("visible", label_overlay, "visible")
+            content.append(label_overlay)
             self.group_labels[group_id] = label_widget
 
             # The number of files downloading is enough on the Transfers tab; no progress pie, so the bar moves less

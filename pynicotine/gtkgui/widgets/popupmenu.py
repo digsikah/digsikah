@@ -538,7 +538,8 @@ def user_actions_item(user_menu, username=None):
     menu is already about the person, straight in it."""
 
     if SOULDIGGER_THEME_ENABLED:
-        return (">" + username, user_menu) if username else ("@", user_menu)
+        # A single _ would be taken as the mark of an access key
+        return (">" + username.replace("_", "__"), user_menu) if username else ("@", user_menu)
 
     return (">" + _("User Actions"), user_menu)
 

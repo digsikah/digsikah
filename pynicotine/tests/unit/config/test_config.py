@@ -67,3 +67,19 @@ class ConfigTest(TestCase):
         # Reset
         config.sections["server"]["login"] = "user123"
         config.write_configuration()
+
+    def test_length_column_is_shown_once(self):
+        """The Duration column of Search used to be hidden: it's shown to who has it saved like that, only once."""
+
+        columns = config.sections["columns"]["sd_file_search"]
+        columns["length"] = {"visible": False, "width": 0}
+        config.sections["transfers"]["sd_length_column_shown"] = False
+        config._migrate_config()  # pylint: disable=protected-access
+        self.assertEqual(columns["length"], {"visible": True})
+
+        # Hidden by the person
+        columns["length"]["visible"] = False
+        config._migrate_config()  # pylint: disable=protected-access
+        self.assertFalse(columns["length"]["visible"])
+
+        del columns["length"]
