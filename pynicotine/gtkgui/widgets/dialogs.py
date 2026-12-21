@@ -524,7 +524,7 @@ class MessageDialog(Window):
                 add_css_class(button, "sd-primary")
 
                 if response_type != self.destructive_response_id:
-                    # Windows 11: Enter does the main answer («Quit»), not «No» (PC review)
+                    # Windows 11: Enter does the main answer («Quit»), not «No»
                     if GTK_API_VERSION >= 4:
                         widget.set_default_widget(button)  # pylint: disable=no-member
                     else:

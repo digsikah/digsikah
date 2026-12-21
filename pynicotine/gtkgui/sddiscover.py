@@ -324,7 +324,7 @@ class RecordRows:
             # The group header says why; the reason stays under the pointer
             title.set_tooltip_text(f"{item['folder']}\n{item['reason']}")
 
-        # Recorregut dd554e3: the same width in every row, but it can shrink in a narrow window (at 1366 px the
+        # The same width in every row, but it can shrink in a narrow window (at 1366 px the
         # window grew wider than the screen)
         from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth  # pylint: disable=import-outside-toplevel
         name_column = ShrinkableWidth(texts, FOLDER_NAME_WIDTH, FOLDER_NAME_MIN_WIDTH)
@@ -403,7 +403,7 @@ class DiscoverPage(RecordRows):
         self._failed_offline = {}  # username: whether they were offline when their list failed
         self.comparisons = {}            # username: comparison
         self.selected_username = None
-        # Recorregut dd554e3 (6): whether you opened the one on the right yourself. If it opened by itself (the
+        # Whether you opened the one on the right yourself. If it opened by itself (the
         # first of the list), entering Discover opens the first of the list again: the list is sorted again
         # while you're away, and the one that opened by itself ended up far down (MadTiger972)
         self._picked_by_you = False
@@ -906,7 +906,7 @@ class DiscoverPage(RecordRows):
         adjustment = self.people_scrolled.get_vadjustment()
 
         if not found or adjustment.get_page_size() <= 0:
-            # Recorregut dd554e3 (6): right after entering, the list isn't laid out yet and this gave up
+            # Right after entering, the list isn't laid out yet and this gave up
             self._scroll_tries = getattr(self, "_scroll_tries", 0) + 1
 
             if self._scroll_tries < 10:
@@ -1434,7 +1434,7 @@ class DiscoverPage(RecordRows):
         self.view_tabs.set_visible(False)
 
         if not has_person:
-            # The standard empty screen, nothing on top (PC review V5)
+            # The standard empty screen, nothing on top
             self._fill_folders()
             return
 

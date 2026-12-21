@@ -713,7 +713,7 @@ def get_peak_hours(hours):
 
 class ProportionalStrip(Gtk.Widget):
     """The bar of formats: one coloured piece per format, as wide as its share. Made of widgets, not drawn
-    with cairo: the Windows build has no cairo for Python, and drawing made Digsikah close (PC review)."""
+    with cairo: the Windows build has no cairo for Python, and drawing made Digsikah close."""
 
     __gtype_name__ = "DigsikahProportionalStrip"
 
@@ -2242,7 +2242,7 @@ class OwnProfileView:
 
         self.history_box.append(tiles)
 
-        # «Who downloads most from you» is on Statistics only, not twice (PC review V8)
+        # «Who downloads most from you» is on Statistics only, not twice
         body = Gtk.Box(spacing=12, vexpand=True)
         body.append(self._build_history_list(data, is_up))
         self.history_box.append(body)
@@ -2846,7 +2846,7 @@ class OwnProfileView:
             top.append((_("Others"), others))
 
         if untagged:
-            # As one more row, so the percentages add up to 100 (PC review of c901ac4)
+            # As one more row, so the percentages add up to 100
             top.append((_("No genre tag"), untagged))
 
         maximum = max((count for _genre, count in top), default=1)

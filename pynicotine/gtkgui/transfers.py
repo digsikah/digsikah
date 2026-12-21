@@ -1750,7 +1750,7 @@ class Transfers:
             artist, _separator, album = album.partition(" - ")
 
         elif len(parts) >= 2 and not parts[-2].startswith("@@") and is_artist_name(parts[-2]):
-            # The folder above, if it can be an artist: never «1. EURODANCE» or «V.A» (PC review of 94f50aa)
+            # The folder above, if it can be an artist: never «1. EURODANCE» or «V.A»
             artist = parts[-2]
 
         album = LEADING_YEAR_PATTERN.sub("", album).strip() or album
@@ -2048,7 +2048,7 @@ class Transfers:
         status = transfer.status or ""
         translated_status = self.get_status_text(transfer, status)
         size = transfer.size
-        # Only a file that is moving has a speed: a finished one keeps its last speed in core (PC review E4)
+        # Only a file that is moving has a speed: a finished one keeps its last speed in core
         speed = transfer.speed if transfer.status == TransferStatus.TRANSFERRING else 0
         elapsed = transfer.time_elapsed
         left = transfer.time_left

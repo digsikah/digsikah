@@ -302,7 +302,7 @@ class MyShares:
 
         # No spacing between the strut and the tools: every first row starts on the edge of its box
         self.top_bar = top_bar = Gtk.Box(spacing=0)
-        top_bar.add_css_class("sd-compact-bar")  # 26 px buttons, as in the mockup (PC test M3)
+        top_bar.add_css_class("sd-compact-bar")  # 26 px buttons, as in the mockup
 
         # Files and Access are one screen: Access sits under the folder tree, as the navigation pane of File Explorer
         self.access_view = None     # None: a folder; "requests", "people" or "groups": that list of Access
@@ -380,7 +380,7 @@ class MyShares:
         self.watch_label = _label(_("Automatic rescan"), css_classes=("dim-label",))
         watch_box.append(self.watch_label)
 
-        # U-9: if the rescan fails, the dot turns red, the reason goes to the tooltip and «Try again» shows
+        # If the rescan fails, the dot turns red, the reason goes to the tooltip and «Try again» shows
         self.watch_retry = Gtk.Button(label=_("Try again"), visible=False, valign=Gtk.Align.CENTER)
         with_icon(self.watch_retry, "sd-retry-symbolic")
         self.watch_retry.add_css_class("flat")
@@ -539,7 +539,7 @@ class MyShares:
             % {"num": humanize(folder_count)} if folder_count else _("Rescanning…"))
 
     def update_watch_state(self, successful):
-        """U-9: «● Automatic rescan» in green, or in red with the reason when the last rescan failed."""
+        """«● Automatic rescan» in green, or in red with the reason when the last rescan failed."""
 
         self.watch_spinner.set_spinning(False)
         self.watch_spinner.set_visible(False)
@@ -581,7 +581,7 @@ class MyShares:
         factory.connect("bind", self._bind_folder_row)
 
         folder_list = Gtk.ListView(model=self.folder_selection, factory=factory)
-        # U-6: type to jump to a folder, as in File Explorer
+        # Type to jump to a folder, as in File Explorer
         sdlayout.add_type_ahead(
             folder_list, lambda: len(self.folder_paths),
             lambda position: os.path.basename(self.folder_paths[position][1].rstrip(os.sep)),
@@ -855,7 +855,7 @@ class MyShares:
         icon = Gtk.Image(icon_name="sd-folder-symbolic")
         label = _label()
         label.set_hexpand(True)
-        label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)  # U-3: long paths are cut in the middle
+        label.set_ellipsize(Pango.EllipsizeMode.MIDDLE)  # long paths are cut in the middle
         lock_icon = Gtk.Image(icon_name="sd-lock-symbolic")
         lock_icon.add_css_class("sd-tree-lock")
         box.append(expander)
@@ -2882,7 +2882,7 @@ class MyShares:
                             # The title of an empty state is the same everywhere
                             css_classes=("sd-empty-title",), wrap=True)
         head.append(head_title)
-        # Recorregut dd554e3 (new 3): with locks already on, the first step isn't «Lock something» any more, nor
+        # With locks already on, the first step isn't «Lock something» any more, nor
         # the button: what's missing is that someone asks, or a group
         database = get_database()
         has_locks = database is not None and any(

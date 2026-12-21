@@ -248,7 +248,7 @@ class Row:
         self.callback = callback
         self.sensitive = sensitive
         self.link = link  # "page": goes to another place in Digsikah (›); "web": opens the browser (↗)
-        self.placeholder = placeholder  # U-19: the grey hint of a field is an example, or nothing
+        self.placeholder = placeholder  # the grey hint of a field is an example, or nothing
         self.widget = None
 
     changed_callback = None
@@ -742,7 +742,7 @@ class SouldiggerSettings:
             Row("switch", _("Slow down anyone who downloads a lot without sharing anything"),
                 _("It only affects users who share no files. It's separate from the minimum"),
                 "souldigger", "heavy_downloaders"),
-            # One sentence per row, not split between the title and the line under it (PC review V9)
+            # One sentence per row, not split between the title and the line under it
             Row("choice", _("How many files they can download first"),
                 _("What someone who shares nothing can download from you before the rule applies"),
                 "souldigger", "heavy_downloaders_files",
@@ -873,7 +873,7 @@ class SouldiggerSettings:
             Row("switch", _("On a schedule"),
                 _("Every day, during these hours, uploads are limited to the speed you choose. Downloads aren't "
                   "affected"), "souldigger", "slowdown_schedule"),
-            # U-17: Windows' time picker, not a text field with «For example, 09:00» under it
+            # Windows' time picker, not a text field with «For example, 09:00» under it
             Row("time", _("From"), "", "souldigger", "slowdown_schedule_from",
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("time", _("To"), "", "souldigger", "slowdown_schedule_to",
@@ -903,7 +903,7 @@ class SouldiggerSettings:
             Row("choice", _("Maximum in queue per user"),
                 _("How much space one user's waiting files can take up, all added together"), "transfers",
                 "queuelimit", options=[
-                    # The value you have, even if it isn't one of ours, with its unit (PC review V10)
+                    # The value you have, even if it isn't one of ours, with its unit
                     (value, f"{value // 1024} GB" if value >= 1024 and not value % 1024 else f"{value} MB")
                     for value in sorted({256, 512, 1024, 2048, 5120, config.sections["transfers"]["queuelimit"]})]),
             Row("switch", _("Small files skip the queue"),
@@ -1502,7 +1502,7 @@ class SouldiggerSettings:
         texts.append(title)
 
         if row.kind == "folder":
-            # U-3: as in Windows 11 › Settings › Storage, the path on the line under the title, cut in the
+            # As in Windows 11 › Settings › Storage, the path on the line under the title, cut in the
             # middle if it doesn't fit, and the whole path in the tooltip. The button stays on the right
             row.widget = Gtk.Label(xalign=0, ellipsize=2, max_width_chars=70)  # Pango.EllipsizeMode.MIDDLE
             add_css_class(row.widget, "sd-t2")
@@ -1518,7 +1518,7 @@ class SouldiggerSettings:
             add_css_class(subtitle, "sd-small")
 
             if row.callback == self.on_open_logs:  # pylint: disable=comparison-with-callable
-                # A path (U-3): one line, cut in the middle, whole in the tooltip
+                # A path: one line, cut in the middle, whole in the tooltip
                 subtitle.set_wrap(False)
                 subtitle.set_ellipsize(2)  # Pango.EllipsizeMode.MIDDLE
                 subtitle.set_tooltip_text(row.subtitle)
@@ -1578,7 +1578,7 @@ class SouldiggerSettings:
                 self.sd_wrap_rows.append((box, control))
 
         if row.sensitive is not None:
-            # Rows that depend on a switch above are greyed out while it's off (PC review C4)
+            # Rows that depend on a switch above are greyed out while it's off
             row.row_box = box
             box.set_sensitive(bool(row.sensitive()))
 
@@ -1621,7 +1621,7 @@ class SouldiggerSettings:
             if row.key == "sd_accent":
                 return self._create_swatches(row, values, current)
 
-            # Side by side only when the choices are short; long ones squeezed the title (PC test)
+            # Side by side only when the choices are short; long ones squeezed the title
             if len(row.options) <= 3 and sum(len(str(label)) for _value, label in row.options) <= 40:
                 segmented = self._create_segmented(row, values, current)
 
@@ -1670,7 +1670,7 @@ class SouldiggerSettings:
             return self._create_time_picker(row)
 
         if row.kind == "folder":
-            # The path is under the title (U-3)
+            # The path is under the title
             button = Gtk.Button(label=_("Change…"))
             button.connect("clicked", self.on_change_folder, row)
             return button
@@ -1691,7 +1691,7 @@ class SouldiggerSettings:
             return button
 
         if row.kind == "label":
-            # Not selectable: it came up highlighted when opening the section (PC review C8)
+            # Not selectable: it came up highlighted when opening the section
             row.widget = Gtk.Label(label=str(row.get_value()))
             add_css_class(row.widget, "sd-t2")
             return row.widget
@@ -1709,7 +1709,7 @@ class SouldiggerSettings:
             return 0, 0
 
     def _create_time_picker(self, row):
-        """U-17: «[09] : [00]», hours and minutes side by side in one control, as Windows' TimePicker."""
+        """«[09] : [00]», hours and minutes side by side in one control, as Windows' TimePicker."""
 
         hours, minutes = self._parse_time(row.get_value())
         minute_values = sorted(set(range(0, 60, 5)) | {minutes})
@@ -1967,12 +1967,12 @@ class SouldiggerSettings:
 
     @staticmethod
     def _create_long_text(row):
-        """A long message (PC review E8): the field shows it cut with «…», and you edit it in place
+        """A long message: the field shows it cut with «…», and you edit it in place
         when you click it. Enter, Esc or clicking elsewhere shows it whole again."""
 
         stack = Gtk.Stack(hhomogeneous=True, vhomogeneous=True)
-        # An empty text looks empty, with a grey hint, not «—» (PC review C6)
-        # U-19: empty, it shows the field's example in grey, or nothing (no «Click to type»)
+        # An empty text looks empty, with a grey hint, not «—»
+        # Empty, it shows the field's example in grey, or nothing (no «Click to type»)
         preview_label = Gtk.Label(label=row.widget.get_text() or row.placeholder or "", ellipsize=3, xalign=0,
                                   max_width_chars=28, width_chars=28)
 

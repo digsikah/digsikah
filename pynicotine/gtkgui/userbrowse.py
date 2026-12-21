@@ -1313,7 +1313,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                                                                   "Ctrl+F"))
 
         if self.sd_layout:
-            # U-6: type to jump to a folder or a file, as in File Explorer
+            # Type to jump to a folder or a file, as in File Explorer
             sdlayout.add_column_view_type_ahead(self.folder_tree_view, "folder")
             sdlayout.add_column_view_type_ahead(self.file_list_view, "filename")
 
@@ -1539,7 +1539,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 if (private and self.sd_layout and current_path.endswith(LOCKED_FOLDER_SUFFIX)
                         and current_path[:-len(LOCKED_FOLDER_SUFFIX)] in iterators):
                     # Locked files of a folder that also has unlocked ones: one row, not two,
-                    # with the lock because part of it is locked (PC test)
+                    # with the lock because part of it is locked
                     parent = iterators[current_path[:-len(LOCKED_FOLDER_SUFFIX)]]
                     self.folder_tree_view.set_row_value(parent, "lock_icon_data", "sd-lock-symbolic")
                     continue

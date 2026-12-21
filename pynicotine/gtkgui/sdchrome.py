@@ -555,7 +555,7 @@ class SouldiggerChrome:
 
     def _hide_speed_tooltips(self):
         """Going to another section hides their tooltip: on Windows it could stay on screen without the
-        pointer (PC test of f3f69df, «Uploads» stuck at the bottom right in Search)."""
+        pointer («Uploads» stuck at the bottom right in Search)."""
 
         for button in self.speed_buttons:
             if button.get_has_tooltip():
@@ -775,7 +775,7 @@ class SouldiggerChrome:
 
         if window.get_titlebar() is not self.header_bar:
             window.set_titlebar(self.header_bar)
-            # GTK names the window buttons in the language of Windows («Cerrar»): ours instead (PC review E10)
+            # GTK names the window buttons in the language of Windows («Cerrar»): ours instead
             window.connect("notify::maximized", lambda *_args: GLib.idle_add(self._translate_window_buttons))
             self.header_bar.connect("map", lambda *_args: GLib.idle_add(self._translate_window_buttons))
 
@@ -1150,7 +1150,7 @@ class SouldiggerChrome:
         header_box.append(header_texts)
         self.me_header.set_child(header_box)
         # The same way as History and Statistics, which open fine on Windows: the action, then the menu closes
-        # (PC test of 8b7d813: a click on the name only closed the menu)
+        # (a click on the name only closed the menu)
         self.me_header.set_action_name("app.sd-my-profile")
         self.me_header.connect("clicked", lambda *_args: self.me_button.popdown())
 
@@ -1676,7 +1676,7 @@ class SouldiggerChrome:
                     add_css_class(button, css_class)
 
             button.connect("clicked", self._on_speed_button_clicked, page)
-            # PC test of f3f69df: its tooltip stayed stuck at the bottom right after going to another section.
+            # Its tooltip stayed stuck at the bottom right after going to another section.
             # Off from the click until the pointer leaves the button, as a menu does with its tooltip
             leave = Gtk.EventControllerMotion()
             leave.connect("leave", lambda controller: controller.get_widget().set_has_tooltip(True))
@@ -1765,7 +1765,7 @@ class SouldiggerChrome:
                 add_css_class(card, "sd-empty-card")
 
             if page_id == "downloads":
-                # The folder by its name, and a link that opens it; the whole path goes to the tooltip (U-7)
+                # The folder by its name, and a link that opens it; the whole path goes to the tooltip
                 self.downloads_folder_link = link = Gtk.Button(label=_("Open the folder"), halign=Gtk.Align.CENTER)
                 add_css_class(link, "flat")
                 add_css_class(link, "sd-link")
@@ -1827,7 +1827,7 @@ class SouldiggerChrome:
         text_label = self.empty_text_labels.get("downloads")
 
         if text_label is not None and core.downloads is not None:
-            # The folder by its name, not the whole path inside the sentence (U-7)
+            # The folder by its name, not the whole path inside the sentence
             folder_path = os.path.normpath(core.downloads.get_default_download_folder())
             folder_name = os.path.basename(folder_path.rstrip(os.sep)) or folder_path
             text_label.set_text(
@@ -1848,7 +1848,7 @@ class SouldiggerChrome:
                 button.set_visible(not num_files)
 
             if not num_files:
-                # «Your 0 files are already visible» made no sense (U-8)
+                # «Your 0 files are already visible» made no sense
                 if title_label is not None:
                     title_label.set_text(_("You don't share anything yet"))
 

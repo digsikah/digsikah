@@ -38,7 +38,7 @@ def load(scope, path):
                         .replace("GtkFontButton", "GtkFontDialogButton"))
 
             if GTK_API_VERSION >= 4:
-                # Digsikah: margins and sizes follow the Windows scale (PC test of 64c4f7a)
+                # Digsikah: margins and sizes follow the Windows scale
                 from pynicotine.gtkgui.widgets.theme import scale_ui_xml
                 ui_content = scale_ui_xml(ui_content)
 

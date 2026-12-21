@@ -323,7 +323,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.pages_button_container.prepend(add_button)
         self.pages_button.set_visible(False)
 
-        # U-10: «+» right after the last tab, as in Windows Terminal, Edge and Notepad. The notebook always puts
+        # «+» right after the last tab, as in Windows Terminal, Edge and Notepad. The notebook always puts
         # its action widget at the far end, so «+» floats over the notebook, after the last tab; the action
         # widget keeps an empty place of its size, for when the tabs fill the row
         self.pages_button_container.remove(add_button)
@@ -357,7 +357,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         self.widget.connect("page-removed", self._sd_on_page_removed)
         self.on_new_search_tab()
 
-        # Ctrl+T opens a new search, as in a web browser (PC review E1)
+        # Ctrl+T opens a new search, as in a web browser
         Accelerator("<Primary>t", self.window.search_page, self.on_new_search_tab)
 
     def _sd_place_add_button(self, *_args):
@@ -497,7 +497,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         entry.props.secondary_icon_tooltip_text = with_shortcut(_("Search"), _("Enter"))
         entry.props.secondary_icon_activatable = True
 
-        # «Everyone» and the field 12 px from the edge, like the tabs and the list (PC test M5)
+        # «Everyone» and the field 12 px from the edge, like the tabs and the list
         search_bar = window.search_toolbar.get_first_child()
         search_bar.set_margin_start(12)
         search_bar.set_margin_end(12)
@@ -1471,7 +1471,7 @@ class Search:  # pylint: disable=too-many-public-methods
         if isinstance(flow_box, Gtk.FlowBox):
             flow_box.set_min_children_per_line(1)
 
-        # Same 12 px from the edge as the list below (PC test M5)
+        # Same 12 px from the edge as the list below
         chips_row.set_margin_start(12)
         chips_row.set_margin_end(0)  # it ends where the list ends
         self.update_quick_filter_chips()
@@ -1982,7 +1982,7 @@ class Search:  # pylint: disable=too-many-public-methods
         folder_path = file_data.path if file_data is not None else ""
 
         if folder_path.startswith("@@"):
-            # Nicotine+ and Digsikah send «@@shareid\folder»: the id means nothing to people (PC test)
+            # Nicotine+ and Digsikah send «@@shareid\folder»: the id means nothing to people
             folder_path = folder_path.partition("\\")[2]
 
         country_code = (tree_view.get_row_value(row, "country") or "").rpartition("-")[2].upper()
@@ -2117,7 +2117,7 @@ class Search:  # pylint: disable=too-many-public-methods
         file_data = tree_view.get_row_value(row, "file_data")
 
         if isinstance(file_data, SdAlbumGroup):
-            # Recorregut dd554e3 (new 2): a size, as every row of the column («2 users» broke it): the size of
+            # A size, as every row of the column («2 users» broke it): the size of
             # the copy that «Download» takes, the one whose quality and queue the row shows. Its users are counted
             # beside the title
             best_row = file_data.sources.get(file_data.best_source[1]) if file_data.best_source else None
@@ -2126,7 +2126,7 @@ class Search:  # pylint: disable=too-many-public-methods
                                  quote=False) if folder_size else ""
 
         if not tree_view.get_row_value(row, "filename"):
-            # Folder rows (PC test of b858993): what their files add up to, so a folded folder says its size as an
+            # Folder rows: what their files add up to, so a folded folder says its size as an
             # album row says its users
             folder_size = getattr(row, "sd_size", 0)
             return escape_markup(human_size(folder_size, config.sections["ui"]["file_size_unit"]),
@@ -2558,7 +2558,7 @@ class Search:  # pylint: disable=too-many-public-methods
             if locked_a != locked_b:
                 return int(locked_a) - int(locked_b)
 
-            # Recorregut dd554e3 (new 1): «01, 02… 13» for everyone. They came in the order each person's client
+            # «01, 02… 13» for everyone. They came in the order each person's client
             # sends them, and some send them backwards (ShuuNii's went from 13 to 01, elmanetES's from 01 to 13)
             name_a = view.get_row_value(row_a, "filename")
             name_b = view.get_row_value(row_b, "filename")
@@ -3188,7 +3188,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if user_folder_child_iterators is not None:
             user_folder_child_iterators.appendleft(iterator)
-            # Its folder row shows what its files add up to (PC test of b858993); only its visible cells redraw
+            # Its folder row shows what its files add up to; only its visible cells redraw
             parent_iterator.sd_size = getattr(parent_iterator, "sd_size", 0) + (row[14] or 0)
 
             # and its length, unless a file didn't give its own
