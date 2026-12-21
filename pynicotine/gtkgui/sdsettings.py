@@ -504,7 +504,7 @@ class SouldiggerSettings:
     LONG_TEXT_KEYS = {"leecher_message", "autoreply", "lock_message", "unlock_message"}
     RESTORABLE_TEXT_KEYS = {"leecher_message", "lock_message", "unlock_message"}
 
-    CONTENT_WIDTH = 1000  # Windows 11 Settings keeps its cards about this wide
+    CONTENT_WIDTH = 840  # D-853: centred with air on both sides also at 1366 px (1.000 filled it)
 
     def __init__(self, application):
 
