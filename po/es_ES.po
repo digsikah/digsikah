@@ -8607,8 +8607,8 @@ msgstr ""
 "del artista y del álbum. Nunca sustituye una imagen que ya esté"
 
 #: pynicotine/gtkgui/sdsettings.py:732
-msgid "Speed and queue"
-msgstr "Velocidad y cola"
+msgid "Speed and order"
+msgstr "Velocidad y orden"
 
 #: pynicotine/gtkgui/sdsettings.py:733
 msgid "Upload limit"
@@ -8616,11 +8616,11 @@ msgstr "Límite de subida"
 
 #: pynicotine/gtkgui/sdsettings.py:734
 msgid ""
-"The maximum speed. To lower it at certain times, in full screen or on "
-"battery, see “Throttle Uploads” below"
+"The maximum for all uploads together. To throttle them only at certain times,"
+" see “Throttle uploads” further down"
 msgstr ""
-"La velocidad máxima. Para frenarlas a ciertas horas, en pantalla completa o "
-"con batería, mira «Frenar las subidas» abajo"
+"El máximo para todas las subidas juntas. Para frenarlas solo en ciertos "
+"momentos, mira «Frenar las subidas», más abajo"
 
 #: pynicotine/gtkgui/sdsettings.py:737
 msgid "Queue order"
@@ -8628,11 +8628,11 @@ msgstr "Orden de la cola"
 
 #: pynicotine/gtkgui/sdsettings.py:738
 msgid ""
-"Who goes first when people are waiting. Soulseek's privileged users always go"
-" first"
+"Who goes first when users are waiting. Privileged users (those who donated to"
+" Soulseek) always go ahead"
 msgstr ""
-"Quién va primero cuando hay usuarios esperando. Los usuarios privilegiados de"
-" Soulseek siempre van primero"
+"Quién pasa primero cuando hay usuarios esperando. Los privilegiados (los que "
+"han hecho un donativo a Soulseek) siempre pasan delante"
 
 #: pynicotine/gtkgui/sdsettings.py:740
 msgid "Privileged, then your groups, then the rest"
@@ -8643,8 +8643,8 @@ msgid "Privileged, then everyone else"
 msgstr "Privilegiados, después todos los demás"
 
 #: pynicotine/gtkgui/sdsettings.py:743
-msgid "Within each level"
-msgstr "Dentro de cada nivel"
+msgid "How the queue is shared out"
+msgstr "Cómo se reparte la cola"
 
 #: pynicotine/gtkgui/sdsettings.py:744
 msgid ""
@@ -8701,11 +8701,11 @@ msgstr "Con pantalla completa"
 
 #: pynicotine/gtkgui/sdsettings.py:763
 msgid ""
-"When you play a game or watch a video in full screen. When you exit, "
-"everything goes back to normal"
+"When you play a game or watch a video in full screen. When you exit, uploads "
+"go back to normal speed"
 msgstr ""
-"Si juegas o ves un vídeo en pantalla completa. Cuando sales, todo vuelve a la"
-" normalidad"
+"Si juegas o ves un vídeo en pantalla completa. Cuando sales, las subidas "
+"vuelven a la velocidad normal"
 
 #: pynicotine/gtkgui/sdsettings.py:766
 msgid "Limit in full screen"
@@ -8717,11 +8717,11 @@ msgstr "Con batería"
 
 #: pynicotine/gtkgui/sdsettings.py:770
 msgid ""
-"On a laptop that isn't plugged in. When you plug it in, everything goes back "
-"to normal"
+"On a laptop that isn't plugged in. When you plug it in, uploads go back to "
+"normal speed"
 msgstr ""
-"En un portátil que no está enchufado. Cuando lo enchufas, todo vuelve a la "
-"normalidad"
+"En un portátil que no está enchufado. Cuando lo enchufas, las subidas vuelven"
+" a la velocidad normal"
 
 #: pynicotine/gtkgui/sdsettings.py:772
 msgid "Limit on battery"
@@ -8744,11 +8744,10 @@ msgid "Maximum in queue per user"
 msgstr "Máximo en cola por usuario"
 
 #: pynicotine/gtkgui/sdsettings.py:779
-msgid ""
-"How much one person can have waiting, adding up the size of all their files"
+msgid "How much space one user's waiting files can take up, all added together"
 msgstr ""
-"Cuánto puede tener esperando un mismo usuario, sumando el tamaño de todos sus"
-" archivos"
+"Cuánto puede ocupar lo que tiene esperando un mismo usuario, sumando todos "
+"sus archivos"
 
 #: pynicotine/gtkgui/sdsettings.py:784
 msgid "Small files skip the queue"

@@ -148,7 +148,7 @@ OPTION_ICONS = {
     "Add the cover of an album if it's missing": "sd-fl-image-symbolic",
     'Upload limit': "sd-fl-gauge-symbolic",
     'Queue order': "sd-fl-arrow-sort-symbolic",
-    'Within each level': "sd-fl-text-number-list-ltr-symbolic",
+    'How the queue is shared out': "sd-fl-text-number-list-ltr-symbolic",
     'On a schedule': "sd-fl-calendar-clock-symbolic",
     'In full screen': "sd-full-screen-symbolic",
     'On battery': "sd-battery-symbolic",
@@ -862,18 +862,19 @@ class SouldiggerSettings:
 
         uploads = [
             # A page whose later cards have a group title starts with one too (D-342)
-            group(_("Speed and queue")),
+            group(_("Speed and order")),
             Row("choice", _("Upload limit"),
-                _("The maximum speed. To lower it at certain times, in full screen or on battery, see “Throttle "
-                  "Uploads” below"), get=lambda: _get_limit("upload"),
+                _("The maximum for all uploads together. To throttle them only at certain times, see “Throttle "
+                  "uploads” further down"), get=lambda: _get_limit("upload"),
                 set=lambda value: _set_limit("upload", value), apply=_apply_limits, options=speeds),
             Row("choice", _("Queue order"),
-                _("Who goes first when people are waiting. Soulseek's privileged users always go first"),
+                _("Who goes first when users are waiting. Privileged users (those who donated to Soulseek) always go "
+                  "ahead"),
                 "souldigger", "queue_order",
                 options=[("levels", _("Privileged, then your groups, then the rest")),
                          ("privileged", _("Privileged, then everyone else"))]),
             ADVANCED,
-            Row("choice", _("Within each level"),
+            Row("choice", _("How the queue is shared out"),
                 _("Round robin: each person gets one file, then the next person, so someone who queues 300 files "
                   "doesn't make everyone wait"), "transfers", "fifoqueue",
                 options=[(False, _("Round robin")), (True, _("First come, first served"))]),
@@ -889,27 +890,27 @@ class SouldiggerSettings:
             # D-451: the hours of the schedule on a bar of the whole day
             Row("custom", "", callback=lambda: self.schedule_timeline.widget,
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
-            Row("choice", _("Limit during those hours"), _("Downloads aren't affected"),
+            Row("choice", _("Limit during those hours"), "",
                 "souldigger", "slowdown_schedule_speed",
                 options=slow_speeds, sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("switch", _("In full screen"),
-                _("When you play a game or watch a video in full screen. When you exit, everything goes back to "
-                  "normal"),
+                _("When you play a game or watch a video in full screen. When you exit, uploads go back to normal "
+                  "speed"),
                 "souldigger", "slowdown_fullscreen"),
-            Row("choice", _("Limit in full screen"), _("Downloads aren't affected"),
+            Row("choice", _("Limit in full screen"), "",
                 "souldigger", "slowdown_fullscreen_speed",
                 options=slow_speeds, sensitive=lambda: config.sections["souldigger"]["slowdown_fullscreen"]),
             Row("switch", _("On battery"),
-                _("On a laptop that isn't plugged in. When you plug it in, everything goes back to normal"),
+                _("On a laptop that isn't plugged in. When you plug it in, uploads go back to normal speed"),
                 "souldigger", "slowdown_battery"),
-            Row("choice", _("Limit on battery"), _("Downloads aren't affected"),
+            Row("choice", _("Limit on battery"), "",
                 "souldigger", "slowdown_battery_speed",
                 options=slow_speeds, sensitive=lambda: config.sections["souldigger"]["slowdown_battery"]),
             group(_("Slots and queue")),
             Row("choice", _("Upload slots per user"), _("How many files the same person can download at once"),
                 "souldigger", "upload_slots_per_user", options=[(value, str(value)) for value in (1, 2, 3, 4, 5)]),
             Row("choice", _("Maximum in queue per user"),
-                _("How much one person can have waiting, adding up the size of all their files"), "transfers",
+                _("How much space one user's waiting files can take up, all added together"), "transfers",
                 "queuelimit", options=[
                     # The value you have, even if it isn't one of ours, with its unit (PC review V10)
                     (value, f"{value // 1024} GB" if value >= 1024 and not value % 1024 else f"{value} MB")
