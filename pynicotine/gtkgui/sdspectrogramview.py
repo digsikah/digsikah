@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""«View spectrogram» (D-432): right click on a finished FLAC or MP3 in Downloads, or on a song in Shared
-folders. Only with the FLAC Detective add-on, which brings what it needs to read the sound."""
+"""View spectrogram: right click on a finished FLAC or MP3 in Downloads, or on a song in Shared folders. Only with
+the FLAC Detective add-on, which brings what it needs to read the sound."""
 
 import os
 import threading

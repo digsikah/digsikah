@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The spectrogram (D-432) shows where the sound of a song stops: a FLAC made from an MP3 has nothing above
-about 16 kHz. It only works with numpy and soundfile (the FLAC Detective add-on)."""
+"""The spectrogram shows where the sound of a song stops: a FLAC made from an MP3 has nothing above about 16 kHz. It
+only works with numpy and soundfile (the FLAC Detective add-on)."""
 
 import os
 import shutil

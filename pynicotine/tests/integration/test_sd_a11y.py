@@ -18,7 +18,7 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class AccessibilityTest(TestCase):
-    """D-545: everything can be reached with Tab and named by a screen reader, as in Windows 11."""
+    """Everything can be reached with Tab and named by a screen reader, as in Windows 11."""
 
     @classmethod
     def setUpClass(cls):

@@ -1,11 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""A bar of the 24 hours of the day that shows when a schedule applies (D-451), as the Timeline of PowerToys'
-LightSwitch: the hours in the accent colour, a mark for now, and 0:00, 6:00, 12:00 and 18:00 under it.
+"""A bar of the 24 hours of the day that shows when a schedule applies, like the Timeline of PowerToys' LightSwitch:
+the hours in the accent colour, a mark for now, and 0:00, 6:00, 12:00 and 18:00 under it.
 
-Made of 96 slots of 15 minutes that share the width equally, so it needs no drawing and takes the colours of
-the theme. A slot is lit when most of it is inside the schedule."""
+Made of 96 slots of 15 minutes that share the width equally, so it needs no drawing and takes the colours of the
+theme. A slot is lit when most of it is inside the schedule."""
 
 import time
 

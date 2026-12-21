@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-813: «Lossless» means every lossless format, not only FLAC."""
+"""Lossless means every lossless format, not only FLAC."""
 
 from unittest import TestCase
 

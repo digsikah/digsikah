@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-810: warn about personal documents in a shared folder, and leave them out if you say so."""
+"""Warn about personal documents in a shared folder, and leave them out if you say so."""
 
 import os
 import shutil

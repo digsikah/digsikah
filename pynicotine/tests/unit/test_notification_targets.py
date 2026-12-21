@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Every Windows notification takes you somewhere when clicked (D-388). «X is downloading from
-you» went nowhere (PC test, 12-12)."""
+"""Every Windows notification takes you somewhere when clicked, including X is downloading from you."""
 
 import ast
 import os

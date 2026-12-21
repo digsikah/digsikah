@@ -1,11 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Digsikah, searches, and gets results from two people: the second sends, in one message, many folders
-that make up albums (the same disc in two folders of theirs). Each file can then take three rows (the album,
-its folder and itself), and the ids saved for the message ran out: two rows shared one id and Digsikah closed
-(PC, «papa gumbo», 19-12). Writes, as JSON, the error if there is one and how many rows the list has. Run by
-test_sd_search_rows.py; also useful by hand: python3 sd_search_rows_probe.py out.json [args]."""
+"""Starts Digsikah, searches, and gets results from two people: the second sends, in one message, many folders that
+make up albums (the same disc in two folders of theirs). Each file can then take three rows (the album, its folder
+and itself), and the ids saved for the message ran out: two rows shared one id and the program closed. Writes, as
+JSON, the error if there is one and how many rows the list has. Run by test_sd_search_rows.py; also useful by
+hand: python3 sd_search_rows_probe.py out.json [args]."""
 
 import json
 import os

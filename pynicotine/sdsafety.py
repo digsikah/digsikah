@@ -1,28 +1,27 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: protection against what other users send on purpose to do harm (security review 14-12, D-619).
+"""Protection against what other users send on purpose to do harm.
 
 What Nicotine+ already protects (checked in the code): download paths can't leave the download folder
-(utils.safe_path_join), messages have a maximum size and compressed lists can't grow without limit
-(slskproto, slskmessages), and only files in the list of shared files can be uploaded (shares.file_is_shared).
+(utils.safe_path_join), messages have a maximum size and compressed lists can't grow without limit (slskproto,
+slskmessages), and only files in the list of shared files can be uploaded (shares.file_is_shared).
 
 What is added here:
 
-- Names: the characters that turn text around (U+202E…) are taken out of file names, so that
-  «song[U+202E]3pm.exe» can't look like «songexe.mp3»; the names Windows keeps for devices
-  (CON, NUL, COM1…) get a «_» in front (utils.clean_file).
+- Names: the characters that turn text around (U+202E...) are taken out of file names, so that
+  "song[U+202E]3pm.exe" can't look like "songexe.mp3"; the names Windows reserves for devices
+  (CON, NUL, COM1...) get a "_" in front (utils.clean_file).
 - Programs: is_program() tells the files that Windows would run when they're opened (.exe, .scr, .bat,
-  .lnk…). Digsikah doesn't open them itself: it shows them in their folder.
+  .lnk...). Digsikah doesn't open them itself: it shows them in their folder.
 - The mark of the web: on Windows every download is marked as coming from the internet, as browsers do, so
   that Windows warns (SmartScreen) before it runs a program from Soulseek, and Office opens documents in
   Protected View.
-- Links: only web, e-mail and slsk:// links are opened. A «file://» link in a chat could run a program or
+- Links: only web, e-mail and slsk:// links are opened. A file:// link in a chat could run a program or
   send your Windows password hash to another computer.
 - Profiles: a profile text is cut at MAX_PROFILE_TEXT characters, and a picture is only shown if it's a
   PNG, JPEG, GIF, BMP or WebP of a sensible size (a 30,000 × 30,000 PNG weighs little but needs 3.6 GB to
-  be shown).
-"""
+  be shown)."""
 
 import os
 import struct

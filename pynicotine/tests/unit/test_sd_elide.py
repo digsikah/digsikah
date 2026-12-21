@@ -9,7 +9,7 @@ from pynicotine.i18n import elide_before_name
 
 
 class ElideBeforeNameTest(TestCase):
-    """Víctor, 17-12: «d'anna», not «de anna», in Catalan only."""
+    """Catalan elides the preposition before a vowel: d'anna, not de anna. Only in Catalan."""
 
     def test_catalan(self):
 

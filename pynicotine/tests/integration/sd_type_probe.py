@@ -3,8 +3,8 @@
 
 """Starts Digsikah, visits the sections, the menus that float (popovers), Settings, Help, the guided tour and a
 dialog, and writes, as JSON, the size and weight that every text is really drawn with. Run by
-test_sd_type_rendered.py. The CSS test (test_sd_type_ramp) can't see a text that takes no size from the CSS at all:
-the popovers came out at the size of GTK (13,3 px), out of the ramp (repàs de jerarquia, 14-12)."""
+test_sd_type_rendered.py. The CSS test (test_sd_type_ramp) can't see a text that takes no size from the CSS at
+all, such as popovers at GTK's own 13.3 px."""
 
 import json
 import os

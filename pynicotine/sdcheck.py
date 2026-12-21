@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: check the files when they finish downloading (D-083, D-084, D-187).
+"""Check the files when they finish downloading.
 
 Two checks, in a thread of their own so that the window never waits:
 
@@ -9,12 +9,11 @@ Two checks, in a thread of their own so that the window never waits:
   header says. MP3: the Xing/Info header says how many bytes the file has. FLAC:
   it can't be read to the end.
 - Fake FLAC (MP3 or other lossy files saved as FLAC), with FLAC Detective
-  (MIT, D-220), if it's installed. AUTHENTIC = checked; SUSPICIOUS or
+  (MIT), if it's installed. AUTHENTIC = checked; SUSPICIOUS or
   FAKE_CERTAIN = suspect; anything else = not checked.
 
-Results: "ok", "suspect", "broken" or "not_checked". They go to the transfer
-history (check_result) and to the «souldigger-file-checked» event.
-"""
+Results: "ok", "suspect", "broken" or "not_checked". They go to the transfer history (check_result) and to the
+"souldigger-file-checked" event."""
 
 import os
 import queue

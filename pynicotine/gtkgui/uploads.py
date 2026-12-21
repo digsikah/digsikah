@@ -114,7 +114,7 @@ class Uploads(Transfers):
         upload_bandwidth_text = f"{upload_bandwidth} ( {active_users} )"
 
         if SOULDIGGER_THEME_ENABLED:
-            # B-Win11: only the speed («1,2 MB/s»); the number of people is in Transfers
+            # Only the speed ("1,2 MB/s"); the number of people is in Transfers
             upload_bandwidth_text = upload_bandwidth
 
         if self.window.upload_status_label.get_text() == upload_bandwidth_text:

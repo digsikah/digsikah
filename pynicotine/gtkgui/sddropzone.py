@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Drag a folder from File Explorer onto My shares to share it (D-089, D-428), as in the W-Comparticions
-mockup: while you hold it over the page, a dashed frame says «Drop it to share it», with the folder, how
-many files it has and how much it takes."""
+"""Drag a folder from File Explorer onto My shares to share it: while you hold it over the page, a dashed frame says
+Drop it to share it, with the folder, how many files it has and how much space it takes."""
 
 import os
 import time

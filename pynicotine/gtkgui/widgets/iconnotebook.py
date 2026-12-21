@@ -418,8 +418,8 @@ class IconNotebook:
         self._update_pages_button_visibility()
 
     def _update_pages_button_visibility(self):
-        """The ˅ with all the tabs only shows when there are enough tabs to need it, or unread ones (PC review of
-        4720ae9: a lone ˅ next to two tabs looked like a leftover)."""
+        """The ˅ with all the tabs only shows when there are enough tabs to need it, or unread ones: a lone ˅ next to
+        two tabs looks like a leftover."""
 
         self.pages_button_container.set_visible(
             self.parent_page is not None and (bool(self.unread_pages) or self.get_n_pages() >= 5))

@@ -18,7 +18,7 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class SearchRowsTest(TestCase):
-    """Many folders that make up albums, in one message, don't run out of row ids (crash of 19-12)."""
+    """Many folders that make up albums, in one message, don't run out of row ids."""
 
     @classmethod
     def setUpClass(cls):

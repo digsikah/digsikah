@@ -257,7 +257,7 @@ class Plugin(BasePlugin):
                 "group": _CommandGroup.SEARCH_FILES,
                 "parameters": ["<user>", "<query>"]
             }
-            # Digsikah (D-367): no /plugin or /plugins, there are no Nicotine+ plugins to manage
+            # No /plugin or /plugins: there are no Nicotine+ plugins to manage
         }
 
     # Application Commands #

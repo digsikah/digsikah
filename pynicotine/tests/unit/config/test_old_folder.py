@@ -11,7 +11,7 @@ from pynicotine.config import Config
 
 
 class OldFolderTest(TestCase):
-    """D-701: the data folder of Souldigger (the old name) becomes Digsikah's, without losing anything."""
+    """The data folder of Souldigger (the old name) becomes Digsikah's, without losing anything."""
 
     def setUp(self):
         self.temp_path = tempfile.mkdtemp()

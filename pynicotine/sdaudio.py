@@ -1,15 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Sound for the small player (D-092, D-420).
+"""Sound for the small player.
 
-On Windows it uses Media Foundation (MFPlay), which comes with Windows itself: nothing is added to the
-program, and it plays what Windows plays (MP3, M4A/AAC, FLAC, ALAC, WAV; Opus and Ogg with Windows'
-extensions). Elsewhere it uses GStreamer if it's installed. Without either, the player isn't offered.
+On Windows it uses Media Foundation (MFPlay), which comes with Windows itself: nothing is added to the program,
+and it plays what Windows plays (MP3, M4A/AAC, FLAC, ALAC, WAV; Opus and Ogg with Windows' extensions). Elsewhere
+it uses GStreamer if it's installed. Without either, the player isn't offered.
 
-Every backend has the same small interface: open(), play(), pause(), get_state(), get_position(),
-get_duration(), seek() and set_volume(). Times are in seconds, the volume goes from 0 to 1.
-"""
+Every backend has the same small interface: open(), play(), pause(), get_state(), get_position(), get_duration(),
+seek() and set_volume(). Times are in seconds, the volume goes from 0 to 1."""
 
 import os
 import sys

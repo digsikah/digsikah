@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""A small graph of the download speed of the last 3 minutes (D-455), as the SpeedGraph of Files: next to
-the download speed at the bottom of the window, only while something has been downloading. Drawn as
-pixels (the Windows build has no cairo for Python)."""
+"""A small graph of the download speed of the last 3 minutes, like the SpeedGraph of Files: next to the download
+speed at the bottom of the window, only while something has been downloading. Drawn as pixels (the Windows build
+has no cairo for Python)."""
 
 from collections import deque
 

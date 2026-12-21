@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the license and the licenses of others, inside the program (D-267, D-573).
+"""The license and the licenses of others, inside the program.
 
-«Read the license» shows the GPL without Internet. «Third-party licenses» lists the work of other people that
-travels with Digsikah, each with its license, and the full list of the libraries of the Windows version."""
+Read the license shows the GPL without Internet. Third-party licenses lists the work of other people that travels
+with Digsikah, each with its license, and the full list of the libraries of the Windows version."""
 
 from gi.repository import Gtk
 

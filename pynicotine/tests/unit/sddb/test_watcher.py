@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Folder watcher (D-151), and locks that follow moved folders (D-030)."""
+"""Folder watcher, and locks that follow moved folders."""
 
 import os
 import shutil

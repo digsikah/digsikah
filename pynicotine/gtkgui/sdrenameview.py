@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Settings › Transfers › «Clean up the names of what you download» (D-086, D-429), as in B-Config:
-the folder and file patterns, buttons to add each tag, «Restore», and a preview before and after."""
+"""Settings › Transfers › Clean up the names of what you download: the folder and file patterns, buttons to add each
+tag, Restore, and a preview before and after."""
 
 from gi.repository import Gtk
 

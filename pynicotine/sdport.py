@@ -1,12 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah (D-612): the port Digsikah really listens on.
+"""The port Digsikah really listens on.
 
-If another program (SoulseekQt, Nicotine+…) already uses the chosen port, the network thread tries
-the next free ones (slskproto._bind_listen_port) and tells us with the «sd-listen-port» event, from
-the main thread. The port check and Settings › Connection use the port it really got.
-"""
+If another program (SoulseekQt, Nicotine+...) already uses the chosen port, the network thread tries the next free
+ones (slskproto._bind_listen_port) and tells us with the "sd-listen-port" event, from the main thread. The port
+check and Settings › Connection use the port it really got."""
 
 from pynicotine.config import config
 

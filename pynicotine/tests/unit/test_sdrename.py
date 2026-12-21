@@ -8,7 +8,7 @@ from pynicotine import sdrename
 
 
 class RenameNamesTest(TestCase):
-    """D-589: names made from tags must be names Windows can create."""
+    """Names made from tags must be names Windows can create."""
 
     def setUp(self):
         self.old_section = config.sections.get("souldigger")

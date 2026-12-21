@@ -1,13 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the new folders of the people you follow (D-381, D-387).
+"""The new folders of the people you follow.
 
-Soulseek never says when someone adds folders. Once a day, while they're connected, we ask for the
-list of each person you follow, one at a time and spaced out, and compare it with the last one we
-saved: the folders that weren't there are their news, shown at the top of Users. A list you open
-yourself in Browse counts too. The first list of a person is only the starting point.
-"""
+Soulseek never says when someone adds folders. Once a day, while they're connected, we ask for the list of each
+person you follow, one at a time and spaced out, and compare it with the last one we saved: the folders that
+weren't there are their news, shown at the top of Users. A list you open yourself in Browse counts too. The first
+list of a person is only the starting point."""
 
 import time
 

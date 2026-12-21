@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Every dialog is created with arguments it accepts. A wrong keyword (parent= instead of
-application=) closed the program when pressing «Follow Someone» (PC test, 12-12)."""
+"""Every dialog is created with arguments it accepts. A wrong keyword (parent= instead of application=) closes the
+program when the dialog opens."""
 
 import ast
 import os

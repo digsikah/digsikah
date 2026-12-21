@@ -1,12 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The spectrogram of a song (D-432, I-080), as Spek shows it: time from left to right, frequency from bottom to
-top, and how loud each frequency is in color. A real FLAC usually reaches 20-22 kHz; an MP3 saved as FLAC stops
-flat at 16-19 kHz.
+"""The spectrogram of a song, as Spek shows it: time from left to right, frequency from bottom to top, and how loud
+each frequency is in color. A real FLAC usually reaches 20-22 kHz; an MP3 saved as FLAC stops flat at 16-19 kHz.
 
-It needs numpy and soundfile, which come with the FLAC Detective add-on (D-366, D-367). Without them,
-«View spectrogram» doesn't show up."""
+It needs numpy and soundfile, which come with the FLAC Detective add-on. Without them, View spectrogram doesn't
+show up."""
 
 import os
 

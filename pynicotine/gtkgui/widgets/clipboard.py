@@ -22,7 +22,7 @@ _copy_listeners = []
 
 
 def add_copy_listener(callback):
-    """Digsikah (D-450): told after each copy, to say «Copied»."""
+    """Told after each copy, to say Copied."""
     _copy_listeners.append(callback)
 
 

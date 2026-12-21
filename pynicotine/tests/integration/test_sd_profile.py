@@ -19,7 +19,7 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class ProfileTest(TestCase):
-    """D-600 and D-601: what closed the program on the PC, done in the real window."""
+    """What once closed the program, done in the real window."""
 
     @classmethod
     def setUpClass(cls):

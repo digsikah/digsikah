@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Opens every section of Settings and writes, as JSON, where the controls of each card end, group by group
-(D-683). Run by test_sd_settings_align.py."""
+"""Opens every section of Settings and writes, as JSON, where the controls of each card end, group by group. Run by
+test_sd_settings_align.py."""
 
 import json
 import os

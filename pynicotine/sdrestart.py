@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Close Digsikah and open it again, e.g. after changing the language (D-389). The new copy starts
-once the old one has saved everything (transfers, settings) and is gone."""
+"""Close Digsikah and open it again, e.g. after changing the language. The new copy starts once the old one has saved
+everything (transfers, settings) and is gone."""
 
 import subprocess
 import sys

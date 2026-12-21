@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""«Send Them a Folder» (D-093, D-286)."""
+"""Send Them a Folder."""
 
 import os
 

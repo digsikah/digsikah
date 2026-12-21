@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The health of your collection (D-555): which folder names say nothing about the music in them."""
+"""The health of your collection: which folder names say nothing about the music in them."""
 
 from unittest import TestCase
 

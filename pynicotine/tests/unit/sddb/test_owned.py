@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""«You already have it» and «better quality» in search results (D-061)."""
+"""You already have it and better quality in search results."""
 
 from unittest import TestCase
 

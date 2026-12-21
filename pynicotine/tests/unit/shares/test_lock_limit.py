@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-806: at most half of what you share, in bytes, can have a lock."""
+"""At most half of what you share, in bytes, can have a lock."""
 
 import os
 import shutil

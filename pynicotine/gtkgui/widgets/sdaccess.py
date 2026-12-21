@@ -3,13 +3,13 @@
 
 """Windows accessibility settings that GTK does not follow on its own.
 
-D-442: contrast themes (Settings › Accessibility › Contrast themes). The program takes the colours
-of the theme chosen in Windows, as Windows apps do.
-D-443: animation effects (Settings › Accessibility › Visual effects › Animation effects). When they are
-off, nothing moves.
+Contrast themes (Settings › Accessibility › Contrast themes): the program takes the colours of the theme chosen in
+Windows, as Windows apps do.
+Animation effects (Settings › Accessibility › Visual effects › Animation effects): when they are off, nothing
+moves.
 
-Both are checked every 5 seconds, so a change in Windows arrives without restarting.
-SOULDIGGER_HIGH_CONTRAST=1 and SOULDIGGER_REDUCED_MOTION=1 force them, for the tests."""
+Both are checked every 5 seconds, so a change in Windows arrives without restarting. SOULDIGGER_HIGH_CONTRAST=1
+and SOULDIGGER_REDUCED_MOTION=1 force them, for the tests."""
 
 import os
 import sys

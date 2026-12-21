@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-632: ideas for wishes the program already knows, shown next to the wishlist. No GTK here.
+"""Ideas for wishes the program already knows, shown next to the wishlist. No GTK here.
 
-Two sources: your searches that found nothing or almost nothing (noted a minute after you search), and the
-folders you started downloading and that never finished."""
+Two sources: your searches that found nothing or almost nothing (noted a minute after you search), and the folders
+you started downloading and that never finished."""
 
 import re
 import time

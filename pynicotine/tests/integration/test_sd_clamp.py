@@ -10,8 +10,8 @@ from unittest import TestCase
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class ClampTest(TestCase):
-    """D-410: a long page keeps its bottom margin. The clamp measures its height for the width it gets,
-    so wrapped text never pushes the end of the page out of the scrolled area."""
+    """A long page keeps its bottom margin. The clamp measures its height for the width it gets, so wrapped text
+    never pushes the end of the page out of the scrolled area."""
 
     def test_height_follows_width(self):
 

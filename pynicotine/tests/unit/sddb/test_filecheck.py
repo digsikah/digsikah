@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Checking files when they finish downloading (D-083, D-084, D-187)."""
+"""Checking files when they finish downloading."""
 
 import os
 import shutil

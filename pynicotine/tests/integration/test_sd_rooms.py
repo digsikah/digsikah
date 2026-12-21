@@ -11,7 +11,7 @@ from unittest.mock import patch
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         "The chat module needs a display")
 class RoomsLikeYourSharesTest(TestCase):
-    """D-541, D-547: «Like what you share» in «Find a room»."""
+    """Like what you share in Find a room."""
 
     def rooms(self, counts, rooms):
 

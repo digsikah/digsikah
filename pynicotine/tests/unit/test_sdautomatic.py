@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-609 (away from the whole computer), D-612 (port in use), D-613 (Music folder suggestion)."""
+"""Away from the whole computer, port in use, and the Music folder suggestion."""
 
 import os
 import tempfile

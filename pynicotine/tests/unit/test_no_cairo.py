@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Nothing is drawn with cairo from Python. The Windows build has no cairo for Python, and the bar of formats
-in Statistics made Digsikah close («Couldn't find foreign struct converter for 'cairo.Context'», PC test,
-12-12)."""
+"""Nothing is drawn with cairo from Python. The Windows build has no cairo for Python, and drawing with it closes the
+program ("Couldn't find foreign struct converter for 'cairo.Context'")."""
 
 import os
 
