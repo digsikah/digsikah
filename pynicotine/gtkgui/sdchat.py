@@ -23,6 +23,7 @@ from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.sdlayout import add_header_line
 from pynicotine.gtkgui.sdlayout import add_header_reference
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import nav_list
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.sdlayout import side_column
@@ -701,12 +702,12 @@ class ChatSidebar:
 
         row = Gtk.ListBoxRow(visible=True)
         row.sd_username = username
-        # The picture and the name line up with the conversations under it (12 px into the pill, the name 20 px after
-        # the picture)
+        # The picture lines up with the conversations under it, and the name with every other name of the list (14 px
+        # after a 32 px picture is where the sections' names start)
         add_css_class(row, "sd-open-row")
         box = Gtk.Box(spacing=12, visible=True)
-        avatar = PersonAvatar(username, status=core.users.statuses.get(username, UserStatus.OFFLINE))
-        avatar.widget.set_margin_end(8)
+        avatar = PersonAvatar(username, size="small", status=core.users.statuses.get(username, UserStatus.OFFLINE))
+        avatar.widget.set_margin_end(2)
         box.append(avatar.widget)
         row.sd_dot = avatar.dot
         row.sd_texts = Gtk.Label(label=username, xalign=0, hexpand=True, ellipsize=3, visible=True)
@@ -1977,7 +1978,8 @@ class ChatSidebar:
         else:
             # As the conversations of Windows 11 chat apps: the name and the time of the last message, and below it, the
             # last message. Their picture (the initial on their colour) with the status dot, as in Teams and WhatsApp
-            avatar = PersonAvatar(name, status=UserStatus.OFFLINE)
+            avatar = PersonAvatar(name, size="small", status=UserStatus.OFFLINE)
+            box.set_spacing(2)  # with the 12 px of the style, the name starts where the sections' names do
             box.append(avatar.widget)
             dot = avatar.dot
             texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER,
@@ -1999,7 +2001,7 @@ class ChatSidebar:
             add_css_class(row.sd_time_label, "sd-small")
             top.append(row.sd_time_label)
             texts.append(top)
-            row.sd_preview_label = Gtk.Label(xalign=0, ellipsize=3, visible=False)
+            row.sd_preview_label = full_text_when_cut(Gtk.Label(xalign=0, ellipsize=3, visible=False))
             add_css_class(row.sd_preview_label, "sd-inbox-preview")
             add_css_class(row.sd_preview_label, "sd-t2")
             add_css_class(row.sd_preview_label, "sd-small")
@@ -2092,7 +2094,6 @@ class ChatSidebar:
             message = _("No messages yet")
 
         row.sd_preview_label.set_text(message)
-        row.sd_preview_label.set_tooltip_text(message if len(message) > 40 else None)
         row.sd_preview_label.set_visible(True)
 
         row.sd_time_label.set_text(_conversation_time(moment) if moment is not None else "")
@@ -2767,7 +2768,7 @@ class RoomIntro:
         add_css_class(note, "sd-t2")
         self.widget.append(note)
 
-        buttons = Gtk.Box(spacing=8, homogeneous=True)
+        buttons = Gtk.Box(spacing=8)
         self.buttons = buttons
 
         for label, callback in ((_("Wall"), self.on_wall), (_("Say hello"), self.on_say_hello)):

@@ -759,7 +759,7 @@ class Transfers:
             "sd_more": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
                         "position": 4, "width": 40, "label_callback": self._get_sd_more_button,
                         "click_callback": self._on_sd_more_clicked, "pass_widget": True,
-                        "css_classes": ("sd-row-more",)},
+                        "css_classes": ("sd-row-more",), "button_tooltip": _("More")},
             "percent": {"title": _("Progress"), "position": 5, "width": 100,
                         "progress_class_callback": self._get_progress_class},
             # A finished one says when it finished in Status; here only the speed of what is moving

@@ -18,7 +18,7 @@ CONVERSATION_PAGE_IDS = ("private", "chatrooms")
 class ChatCompact:
 
     # Effective px the strip of pictures takes, about: the picture and the air around it
-    RAIL_WIDTH = 72
+    RAIL_WIDTH = 64
     # Effective px more than when it became a strip, before the whole list comes back: it doesn't flicker
     SLACK = 32
 

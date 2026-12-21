@@ -1182,7 +1182,8 @@ class ColumnTreeView:
                 cell.widget.add_css_class(css_class)
 
         elif column_type == "button":
-            button = Gtk.Button(halign=Gtk.Align.END, valign=Gtk.Align.CENTER)
+            button = Gtk.Button(halign=Gtk.Align.END, valign=Gtk.Align.CENTER,
+                                tooltip_text=column_data.get("button_tooltip"))
             add_css_class(button, "sd-row-button")
 
             for css_class in column_data.get("css_classes", ()):
