@@ -117,18 +117,18 @@ OPTION_ICONS = {
     'Tab order': "sd-drag-handle-symbolic",
     'Shared folders': "sd-fl-folder-people-symbolic",
     'Share documents too': "sd-fl-document-person-symbolic",
-    'Minimum files to download from you': "sd-fl-document-multiple-symbolic",
+    'Minimum shared files to download': "sd-fl-document-multiple-symbolic",
     'Grace period to get started': "sd-fl-hourglass-half-symbolic",
     'Automatically accept people in your groups': "sd-fl-people-symbolic",
-    'Accept people who already downloaded from you without problems': "sd-folder-arrow-up-symbolic",
+    'Accept users who already downloaded a file from you': "sd-folder-arrow-up-symbolic",
     'Ignore repeated requests from the same user for 24 h': "sd-fl-gavel-symbolic",
     'Rescan shares every day': "sd-fl-folder-sync-symbolic",
-    'Folder tree when opening': "sd-fl-text-bullet-list-tree-symbolic",
+    'How the folder tree opens': "sd-fl-text-bullet-list-tree-symbolic",
     'Slow down anyone who downloads a lot without sharing anything': "sd-prohibited-symbolic",
-    'Files downloaded without sharing': "sd-fl-number-symbol-symbolic",
+    'How many files they can download first': "sd-fl-number-symbol-symbolic",
     'What happens then': "sd-fl-branch-symbolic",
-    "Message for people who don't share": "sd-fl-chat-warning-symbolic",
-    'Message when someone tries to download something locked': "sd-lock-symbolic",
+    "Message for users below the minimum": "sd-fl-chat-warning-symbolic",
+    'Message when someone tries to download a locked file': "sd-lock-symbolic",
     'Message when you give access': "sd-lock-open-symbolic",
     'Let other Digsikah users find me': "sd-fl-people-search-symbolic",
     'Download folder': "sd-folder-symbolic",
@@ -139,16 +139,16 @@ OPTION_ICONS = {
     'Who can send you folders': "sd-fl-person-available-symbolic",
     'Download limit': "sd-fl-top-speed-symbolic",
     'Ask before downloading a big folder': "sd-fl-resize-large-symbolic",
-    'Tell me if I wait too long in a queue': "sd-fl-timer-symbolic",
+    'Tell me if a download waits too long in a queue': "sd-fl-timer-symbolic",
     'Skip junk files when you download a folder': "sd-fl-filter-dismiss-symbolic",
-    'Remove finished ones automatically': "sd-fl-broom-symbolic",
+    'Clear finished ones automatically': "sd-fl-broom-symbolic",
     'Check the files when they finish': "sd-fl-document-checkmark-symbolic",
     'Clean up the names of what you download': "sd-fl-rename-symbolic",
     'If it has no tags, clean up the original name': "sd-fl-tag-symbolic",
     "Add the cover of an album if it's missing": "sd-fl-image-symbolic",
     'Upload limit': "sd-fl-gauge-symbolic",
     'Queue order': "sd-fl-arrow-sort-symbolic",
-    'Within each level': "sd-fl-text-number-list-ltr-symbolic",
+    'How the queue is shared out': "sd-fl-text-number-list-ltr-symbolic",
     'On a schedule': "sd-fl-calendar-clock-symbolic",
     'In full screen': "sd-full-screen-symbolic",
     'On battery': "sd-battery-symbolic",
@@ -160,7 +160,7 @@ OPTION_ICONS = {
     'Clear the search history': "sd-fl-history-dismiss-symbolic",
     'Mark what you already have': "sd-fl-checkmark-circle-symbolic",
     'Quick filters': "sd-filter-symbolic",
-    'Maximum results per search': "sd-fl-list-symbolic",
+    'Maximum results you send per search': "sd-fl-list-symbolic",
     'Set me as away automatically': "sd-fl-person-clock-symbolic",
     "Automatic reply when you're away": "sd-arrow-reply-symbolic",
     'Watched words': "sd-eye-symbolic",
@@ -192,10 +192,10 @@ OPTION_ICONS = {
     'Open the port automatically (UPnP)': "sd-fl-router-symbolic",
     'Connect only through': "sd-fl-arrow-routing-symbolic",
     'Port': "sd-fl-serial-port-symbolic",
-    'Backup': "sd-fl-archive-symbolic",
+    'Last backup': "sd-fl-archive-symbolic",
     'Make a backup every week': "sd-fl-calendar-week-start-symbolic",
     'Backup folder': "sd-fl-folder-zip-symbolic",
-    'How many backups to keep': "sd-fl-document-copy-symbolic",
+    'How many backups are kept': "sd-fl-document-copy-symbolic",
     'Save private chats': "sd-fl-chat-history-symbolic",
     'Save chat rooms': "sd-fl-people-chat-symbolic",
     'Save the transfer history': "sd-fl-book-clock-symbolic",
@@ -711,58 +711,63 @@ class SouldiggerSettings:
         shares = [
             group(_("What you share")),
             Row("button", _("Shared folders"),
-                _("You can add more and put locks on them in My Shares"), button=_("Go there"),
+                _("Choose which folders you share and put locks on them"), button=_("Go there"),
                 callback=self.on_show_my_shares, link="page"),
             # D-810: some accounts browse everyone's shares looking for personal documents
             Row("switch", _("Share documents too"),
-                _("PDF, Word, Excel… They could be personal, like ID scans or bills. Books aren't affected"),
+                _("PDF, Word, Excel… like album booklets. Make sure none of them are personal"),
                 "souldigger", "share_documents", apply=lambda *_args: core.shares.rescan_shares()),
             group(_("Rules")),
-            Row("choice", _("Minimum files to download from you"),
-                _("Anyone who shares fewer can't download anything from you, and you have to meet it too to download "
-                  "(after the grace period). With 0, there's no minimum, as in Soulseek"),
+            Row("choice", _("Minimum shared files to download"),
+                _("Anyone who shares fewer can't download anything from you. It applies to you too, after the grace "
+                  "period. With 0, there's no minimum, as in Soulseek"),
                 "souldigger", "min_shared_files", options=[(value, str(value)) for value in (0, 5, 10, 20, 50, 100)]),
             Row("choice", _("Grace period to get started"),
-                _("For the first few days after installing Digsikah, you can download even if you share less than "
-                  "the minimum. It only affects you"), "souldigger", "own_minimum_grace_days",
+                _("For the first few days, you can download even if you share less than the minimum. It only affects "
+                  "you"), "souldigger", "own_minimum_grace_days",
                 options=[(0, _("None"))] + [(value, _("%s days") % value) for value in (7, 14, 30, 60)]),
             group(_("Access requests")),
             # D-708: the rules are settings, so they live here (they were a view of Access, D-338); Access ›
             # Requests has the way here
             Row("switch", _("Automatically accept people in your groups"),
-                _("Anyone in a group can download what you opened to that group without asking. Following someone "
-                  "doesn't give them access."), "souldigger", "requests_accept_groups"),
-            Row("switch", _("Accept people who already downloaded from you without problems"),
-                _("Useful for trusted people who aren't in any group yet."), "souldigger",
+                _("They can download what you opened to their group without asking. Following someone doesn't give "
+                  "them access"), "souldigger", "requests_accept_groups"),
+            Row("switch", _("Accept users who already downloaded a file from you"),
+                _("Useful for trusted users who aren't in any group yet"), "souldigger",
                 "requests_accept_downloaded"),
             Row("switch", _("Ignore repeated requests from the same user for 24 h"),
-                _("So nobody can pester you."), "souldigger", "requests_ignore_repeats"),
+                _("If someone asks for the same thing more than once a day, you only see the first request"),
+                "souldigger", "requests_ignore_repeats"),
             ADVANCED,
             Row("switch", _("Rescan shares every day"),
-                _("Changes are also detected while the program is open"), "transfers", "rescan_shares_daily",
+                _("It runs at midnight, in case a change was missed. While the program is open, changes show up right "
+                  "away"), "transfers", "rescan_shares_daily",
                 apply=core.shares.start_rescan_daily_timer),
-            Row("choice", _("Folder tree when opening"), _("In Shared folders"), "souldigger", "myshares_tree",
+            Row("choice", _("How the folder tree opens"),
+                _("In the Shared folders section"), "souldigger", "myshares_tree",
                 options=[("folded", _("Collapsed")), ("remember", _("As I left it"))]),
             group(_("People who don't share")),
             Row("switch", _("Slow down anyone who downloads a lot without sharing anything"),
-                _("An optional rule, on top of the minimum"), "souldigger", "heavy_downloaders"),
+                _("It only affects users who share no files. It's separate from the minimum"),
+                "souldigger", "heavy_downloaders"),
             # One sentence per row, not split between the title and the line under it (PC review V9)
-            Row("choice", _("Files downloaded without sharing"),
-                _("How many files someone who shares nothing can download from you before this rule applies"),
+            Row("choice", _("How many files they can download first"),
+                _("What someone who shares nothing can download from you before the rule applies"),
                 "souldigger", "heavy_downloaders_files",
                 options=[(value, ngettext("%s file", "%s files", value) % value) for value in (20, 50, 100, 200, 500)],
                 sensitive=lambda: config.sections["souldigger"]["heavy_downloaders"]),
             Row("choice", _("What happens then"), "", "souldigger", "heavy_downloaders_action",
                 options=[("slow", _("Slow them down")), ("deny", _("Don't let them download"))],
                 sensitive=lambda: config.sections["souldigger"]["heavy_downloaders"]),
-            Row("text", _("Message for people who don't share"),
+            Row("text", _("Message for users below the minimum"),
                 # xgettext:no-python-format
-                _("In English, so everyone can understand it. %files% is the minimum"), "souldigger",
+                _("In English, so everyone can understand it. It's sent only once. %files% is the minimum"),
+                "souldigger",
                 "leecher_message"),
             # D-325
             group(_("Automatic lock messages")),
-            Row("text", _("Message when someone tries to download something locked"),
-                _("In English, so everyone can understand it. It's sent once a day at most"), "souldigger",
+            Row("text", _("Message when someone tries to download a locked file"),
+                _("In English, so everyone can understand it. Once a day per user at most"), "souldigger",
                 "lock_message"),
             Row("text", _("Message when you give access"),
                 # xgettext:no-python-format
@@ -784,18 +789,19 @@ class SouldiggerSettings:
             group(_("Where and how")),
             Row("folder", _("Download folder"), "", "transfers", "downloaddir"),
             # D-565: as SoulseekQt, a song downloaded on its own goes in a folder named as the one it comes from
-            Row("choice", _("Where what you download is saved"),
-                _("A whole folder always keeps its name. This says where the songs you download one by one go"),
+            Row("choice", _("Where single songs go"),
+                _("The ones you download one by one. Whole folders are always saved with their own name"),
                 "transfers", "sd_download_layout",
-                options=[("origin", _("Inside the folder it comes from")),
+                options=[("origin", _("In a folder named like the original one")),
                          ("flat", _("Loose in the download folder")),
                          ("user", _("In a folder for each user"))]),
             Row("switch", _("Also share what you download"),
-                _("Recommended: this way the network works better for everyone"), "transfers",
+                _("Others will be able to download it from you too. That way music spreads and the network works "
+                  "better"), "transfers",
                 "sd_share_downloads", set=core.shares.set_share_downloads),
             # D-607: the «clear finished» everyone uses in SoulseekQt
-            Row("switch", _("Remove finished ones automatically"),
-                _("Finished downloads disappear from the list. The files are never touched"), "transfers",
+            Row("switch", _("Clear finished ones automatically"),
+                _("They disappear from the list when they finish. The files stay on your disk"), "transfers",
                 "autoclear_downloads"),
             ADVANCED,
             # 14-12 (Víctor): the search field of the list is off by default
@@ -804,9 +810,9 @@ class SouldiggerSettings:
                 _("To find a download quickly when you have a lot of them. Ctrl+F takes you to it"), "souldigger",
                 "transfers_search_field", apply=self._update_transfers_search),
             # D-650 (Víctor, 14-12): off by default, as in Soulseek and Nicotine+
-            Row("switch", _("One row for a song alone"),
-                _("When only one song of a folder is in the list, it's shown in a single row instead of the folder "
-                  "with the song under it. Also in Uploads"), "souldigger",
+            Row("switch", _("One row for single songs"),
+                _("If only one song of a folder is in the list, it's shown without the folder above it. Also in "
+                  "Uploads"), "souldigger",
                 "transfers_single_file_row", apply=self._update_transfers_single_row),
             group(_("Folders")),
             # D-614: empty = «.incomplete» inside the download folder; the row shows the real folder
@@ -814,22 +820,22 @@ class SouldiggerSettings:
                 _("When they finish, they're moved to the download folder automatically"), "transfers",
                 "incompletedir", get=lambda: core.downloads.get_incomplete_download_folder()),
             Row("folder", _("Folder for files you're sent"),
-                _("Where the folders that others send you are saved"), "transfers", "uploaddir"),
-            group(_("While downloading")),
+                _("When someone sends you files or folders directly, they're saved here"), "transfers", "uploaddir"),
+            group(_("While you download")),
             Row("choice", _("Download limit"),
                 _("To keep part of your connection free. Without a limit, downloads go as fast as they can"),
                 get=lambda: _get_limit("download"), set=lambda value: _set_limit("download", value),
                 apply=_apply_limits, options=speeds),
             Row("choice", _("Ask before downloading a big folder"),
-                _("If a folder has more files than this, we ask you before starting and tell you its size"),
+                _("If it has more files than this, it asks you before starting and tells you its size"),
                 "transfers", "sd_large_folder_files",
                 options=[(0, _("Never"))] + [(value, _("%s files") % value) for value in (200, 500, 1000, 2000)]),
-            Row("choice", _("Tell me if I wait too long in a queue"),
-                _("We suggest looking for another source. We never change the source on our own: you decide"),
+            Row("choice", _("Tell me if a download waits too long in a queue"),
+                _("It offers to look for it from another user. It never changes it on its own"),
                 "transfers", "sd_stuck_queue_hours",
                 options=[(0, _("Never"))] + [(value, _("After %s h") % value) for value in (1, 3, 6, 12, 24)]),
             Row("switch", _("Skip junk files when you download a folder"),
-                _("Useless shortcuts and files created by Windows or macOS. Covers, .cue and .log files are still "
+                _("Shortcuts and hidden files created by Windows or macOS. Covers, .cue and .log files are still "
                   "downloaded"), "transfers", "enablefilters",
                 apply=core.downloads.update_download_filters),
             group(_("When a download finishes")),
@@ -840,34 +846,35 @@ class SouldiggerSettings:
                 "sd_check_files"),
             # D-086, D-429: names from the tags, with a preview (B-Config)
             Row("switch", _("Clean up the names of what you download"),
-                _("Gives tidy names to folders and files, from their tags, and removes the junk sharers leave in "
-                  "them. When it's off, the original names are kept"), "souldigger", "rename_enabled"),
+                _("Gives tidy names to folders and files from their tags, and removes the junk sharers leave in them. "
+                  "When it's off, the original names are kept"), "souldigger", "rename_enabled"),
             Row("custom", "", callback=lambda: rename_patterns.widget, sensitive=_renaming),
             Row("switch", _("If it has no tags, clean up the original name"),
-                _("Removes things like [FLAC], [320], (www…), usernames and underscores, and leaves a single space "
-                  "between words"), "souldigger", "rename_clean_untagged", sensitive=_renaming,
+                _("Removes [FLAC], [320], (www…), usernames and underscores, and leaves a single space between words"),
+                "souldigger", "rename_clean_untagged", sensitive=_renaming,
                 apply=rename_patterns.preview.update),
             Row("custom", "", callback=lambda: rename_patterns.preview.widget, sensitive=_renaming),
             # D-433: asks MusicBrainz, so it's off until you turn it on
             Row("switch", _("Add the cover of an album if it's missing"),
-                _("Looks for it on MusicBrainz, a free music database, with the artist and album names. It never "
+                _("Looks for it on MusicBrainz, an open music database, with the artist and album names. It never "
                   "replaces a picture that's already there"), "souldigger", "covers_enabled")
         ]
 
         uploads = [
             # A page whose later cards have a group title starts with one too (D-342)
-            group(_("Speed and queue")),
+            group(_("Speed and order")),
             Row("choice", _("Upload limit"),
-                _("The maximum speed. To lower it at certain times, in full screen or on battery, see “Throttle "
-                  "Uploads” below"), get=lambda: _get_limit("upload"),
+                _("The maximum for all uploads together. To throttle them only at certain times, see “Throttle "
+                  "uploads” further down"), get=lambda: _get_limit("upload"),
                 set=lambda value: _set_limit("upload", value), apply=_apply_limits, options=speeds),
             Row("choice", _("Queue order"),
-                _("Who goes first when people are waiting. Soulseek's privileged users always go first"),
+                _("Who goes first when users are waiting. Privileged users (those who donated to Soulseek) always go "
+                  "ahead"),
                 "souldigger", "queue_order",
                 options=[("levels", _("Privileged, then your groups, then the rest")),
                          ("privileged", _("Privileged, then everyone else"))]),
             ADVANCED,
-            Row("choice", _("Within each level"),
+            Row("choice", _("How the queue is shared out"),
                 _("Round robin: each person gets one file, then the next person, so someone who queues 300 files "
                   "doesn't make everyone wait"), "transfers", "fifoqueue",
                 options=[(False, _("Round robin")), (True, _("First come, first served"))]),
@@ -883,27 +890,27 @@ class SouldiggerSettings:
             # D-451: the hours of the schedule on a bar of the whole day
             Row("custom", "", callback=lambda: self.schedule_timeline.widget,
                 sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
-            Row("choice", _("Limit during those hours"), _("Downloads aren't affected"),
+            Row("choice", _("Limit during those hours"), "",
                 "souldigger", "slowdown_schedule_speed",
                 options=slow_speeds, sensitive=lambda: config.sections["souldigger"]["slowdown_schedule"]),
             Row("switch", _("In full screen"),
-                _("When you play a game or watch a video in full screen. When you exit, everything goes back to "
-                  "normal"),
+                _("When you play a game or watch a video in full screen. When you exit, uploads go back to normal "
+                  "speed"),
                 "souldigger", "slowdown_fullscreen"),
-            Row("choice", _("Limit in full screen"), _("Downloads aren't affected"),
+            Row("choice", _("Limit in full screen"), "",
                 "souldigger", "slowdown_fullscreen_speed",
                 options=slow_speeds, sensitive=lambda: config.sections["souldigger"]["slowdown_fullscreen"]),
             Row("switch", _("On battery"),
-                _("On a laptop that isn't plugged in. When you plug it in, everything goes back to normal"),
+                _("On a laptop that isn't plugged in. When you plug it in, uploads go back to normal speed"),
                 "souldigger", "slowdown_battery"),
-            Row("choice", _("Limit on battery"), _("Downloads aren't affected"),
+            Row("choice", _("Limit on battery"), "",
                 "souldigger", "slowdown_battery_speed",
                 options=slow_speeds, sensitive=lambda: config.sections["souldigger"]["slowdown_battery"]),
             group(_("Slots and queue")),
             Row("choice", _("Upload slots per user"), _("How many files the same person can download at once"),
                 "souldigger", "upload_slots_per_user", options=[(value, str(value)) for value in (1, 2, 3, 4, 5)]),
             Row("choice", _("Maximum in queue per user"),
-                _("How much one person can have waiting, adding up the size of all their files"), "transfers",
+                _("How much space one user's waiting files can take up, all added together"), "transfers",
                 "queuelimit", options=[
                     # The value you have, even if it isn't one of ours, with its unit (PC review V10)
                     (value, f"{value // 1024} GB" if value >= 1024 and not value % 1024 else f"{value} MB")
@@ -918,31 +925,34 @@ class SouldiggerSettings:
         search = [
             group(_("Search history")),
             Row("switch", _("Save the search history"),
-                _("Recent searches appear when you type in the search bar"), "searches", "enable_history",
+                _("They show up in “Recent searches”, at the start of Search, and when you type in the search bar"),
+                "searches", "enable_history",
                 apply=self.on_populate_search_history),
             Row("button", _("Clear the search history"), "", button=_("Delete"), callback=self.on_clear_history),
             group(_("Results")),
             # D-766: the chip of the results starts as this says
             Row("switch", _("Start with “Only music” on"),
-                _("Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip "
-                  "shows them"), "searches", "sd_music_only"),
+                _("Hides pictures, videos and other files that aren't audio from the results. A click on the chip "
+                  "shows them again"), "searches", "sd_music_only"),
             # D-061
             Row("switch", _("Mark what you already have"),
-                _("In the results, “you have it” on files you already share or downloaded, and “↑ better quality” "
-                  "when theirs is better than yours"), "searches", "sd_mark_owned"),
+                _("In the results, it puts “you have it” on what you already share or downloaded, and “↑ better "
+                  "quality” if theirs is better"), "searches", "sd_mark_owned"),
             # D-593
             Row("switch", _("Put the same album together"),
-                _("The same album from several users goes in one row, with who gives it to you first. A different "
-                  "edition, or a different number of tracks, stays apart"), "searches", "sd_group_same_album",
+                _("The same album from several users shows up in one row. When you download it, it picks the "
+                  "best-quality copy and then the one that arrives first. If the edition or the number of tracks "
+                  "changes, it stays apart"), "searches", "sd_group_same_album",
                 apply=self.on_regroup_searches),
             # D-060
             Row("button", _("Quick filters"),
-                _("Saved from the filters of a search with “Save as quick filter”. They show up as chips under the "
-                  "search bar; right-click one to remove it"), button=_("Delete all"),
+                _("The ones you saved with “Save as quick filter”. They show up as chips under the search bar. To "
+                  "remove one, right-click it"), button=_("Delete all"),
                 callback=self.on_clear_quick_filters),
             ADVANCED,
-            Row("choice", _("Maximum results per search"),
-                _("More results take longer to arrive and use more memory"), "searches", "maxresults",
+            Row("choice", _("Maximum results you send per search"),
+                _("How many of your files someone can see, at most, when they search for something you have"),
+                "searches", "maxresults",
                 options=[(value, str(value)) for value in (100, 300, 500, 1000)])
         ]
 
@@ -1103,7 +1113,7 @@ class SouldiggerSettings:
         ]
 
         # U-18: when the last one was made, as Windows Backup does
-        self.backup_row = Row("button", _("Backup"), self._get_last_backup_text(), button=_("Make a backup now"),
+        self.backup_row = Row("button", _("Last backup"), self._get_last_backup_text(), button=_("Make a backup now"),
                               callback=self.on_backup_now)
         self.reset_sizes_row = Row(
             "button", _("Reset window and column sizes"),
@@ -1112,13 +1122,13 @@ class SouldiggerSettings:
         tools = [
             group(_("Backup")),
             Row("switch", _("Make a backup every week"),
-                _("Saves your groups, the permissions you've given, wishes, bans and notes about users. Files "
-                  "and shares are not included"), "souldigger", "backup_weekly"),
+                _("Saves your groups, the permissions you've given, wishes, bans and notes about users. Your music "
+                  "and shared folders aren't included"), "souldigger", "backup_weekly"),
             Row("folder", _("Backup folder"),
                 _("Tip: if you choose your Google Drive, OneDrive or Dropbox folder, the backup is uploaded to the "
                   "cloud automatically"), get=core.souldigger.get_backup_folder, section="souldigger",
                 key="backup_folder"),
-            Row("choice", _("How many backups to keep"), _("When there are more, we delete the oldest one"),
+            Row("choice", _("How many backups are kept"), _("When there are more, the oldest one is deleted"),
                 "souldigger", "backup_keep", options=[(value, str(value)) for value in (2, 4, 8, 12)]),
             self.backup_row,
             group(_("Logs")),
@@ -1129,8 +1139,8 @@ class SouldiggerSettings:
             Row("button", _("Logs folder"), _get_logs_folder(), button=_("Open"), callback=self.on_open_logs,
                 link="web"),
             Row("switch", _("Save an error log"),
-                _("Only what the program does, never chats. 7 days, and only on this computer. If something fails, "
-                  "“Report an error” can add it"), "logging", "sd_error_log"),
+                _("Only what the program does, never chats. It's kept 7 days, and only on this computer. If something "
+                  "fails, “Report an error” can add it"), "logging", "sd_error_log"),
             group(_("Your data")),
             Row("button", _("Import data from another program"),
                 " · ".join(text for text in (
@@ -2678,9 +2688,10 @@ class SouldiggerSettings:
             last_backup_time = None
 
         if not last_backup_time:
-            return _("No backup yet")
+            return _("You haven't made one yet")
 
-        return _("Last backup: %s") % format_when(last_backup_time)
+        when = format_when(last_backup_time)
+        return when[:1].upper() + when[1:]
 
     def on_addon_button(self, _button, row):
 

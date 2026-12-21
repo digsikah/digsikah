@@ -3838,29 +3838,33 @@ msgstr "Accepter automatiquement les utilisateurs de vos groupes"
 
 #: pynicotine/gtkgui/myshares.py:2054
 msgid ""
-"Anyone in a group can download what you opened to that group without asking. "
-"Following someone doesn't give them access."
+"They can download what you opened to their group without asking. Following "
+"someone doesn't give them access"
 msgstr ""
-"Un membre d'un groupe télécharge ce que vous avez donné à ce groupe sans "
-"demander. Suivre quelqu'un ne lui donne aucun accès."
+"Ils peuvent télécharger ce que vous avez ouvert à leur groupe sans demander. "
+"Suivre quelqu'un ne lui donne pas accès"
 
 #: pynicotine/gtkgui/myshares.py:2056
-msgid "Accept people who already downloaded from you without problems"
-msgstr "Accepter ceux qui ont déjà téléchargé chez vous sans problème"
+msgid "Accept users who already downloaded a file from you"
+msgstr "Accepter ceux qui ont déjà téléchargé un fichier chez vous"
 
 #: pynicotine/gtkgui/myshares.py:2057
-msgid "Useful for trusted people who aren't in any group yet."
+msgid "Useful for trusted users who aren't in any group yet"
 msgstr ""
 "Pratique pour les utilisateurs de confiance qui ne sont encore dans aucun "
-"groupe."
+"groupe"
 
 #: pynicotine/gtkgui/myshares.py:2058
 msgid "Ignore repeated requests from the same user for 24 h"
 msgstr "Ignorer les demandes répétées du même utilisateur pendant 24 h"
 
 #: pynicotine/gtkgui/myshares.py:2059
-msgid "So nobody can pester you."
-msgstr "Pour que personne ne puisse vous harceler."
+msgid ""
+"If someone asks for the same thing more than once a day, you only see the "
+"first request"
+msgstr ""
+"Si quelqu'un demande la même chose plusieurs fois par jour, vous ne voyez que"
+" la première demande"
 
 #: pynicotine/gtkgui/myshares.py:2077
 msgid ""
@@ -8349,9 +8353,8 @@ msgid "Shared folders"
 msgstr "Dossiers partagés"
 
 #: pynicotine/gtkgui/sdsettings.py:606
-msgid "You can add more and put locks on them in My Shares"
-msgstr ""
-"Vous pouvez en ajouter d'autres et les verrouiller dans Dossiers partagés"
+msgid "Choose which folders you share and put locks on them"
+msgstr "Choisissez les dossiers que vous partagez et verrouillez-les"
 
 #: pynicotine/gtkgui/sdsettings.py:606
 msgid "Go there"
@@ -8362,18 +8365,17 @@ msgid "Rules"
 msgstr "Règles"
 
 #: pynicotine/gtkgui/sdsettings.py:609
-msgid "Minimum files to download from you"
-msgstr "Minimum de fichiers pour télécharger chez vous"
+msgid "Minimum shared files to download"
+msgstr "Minimum de fichiers partagés pour télécharger"
 
 #: pynicotine/gtkgui/sdsettings.py:610
 msgid ""
-"Anyone who shares fewer can't download anything from you, and you have to "
-"meet it too to download (after the grace period). With 0, there's no minimum,"
-" as in Soulseek"
+"Anyone who shares fewer can't download anything from you. It applies to you "
+"too, after the grace period. With 0, there's no minimum, as in Soulseek"
 msgstr ""
-"Celui qui en partage moins ne peut rien télécharger chez vous, et vous devez "
-"aussi le respecter pour télécharger (après le délai de grâce). Avec 0, il n'y"
-" a pas de minimum, comme sur Soulseek"
+"Ceux qui en partagent moins ne peuvent rien télécharger chez vous. Cela vous "
+"concerne aussi, après le délai de grâce. Avec 0, il n'y a pas de minimum, "
+"comme sur Soulseek"
 
 #: pynicotine/gtkgui/sdsettings.py:613
 msgid "Grace period to get started"
@@ -8381,12 +8383,11 @@ msgstr "Délai de grâce pour démarrer"
 
 #: pynicotine/gtkgui/sdsettings.py:614
 msgid ""
-"For the first few days after installing Digsikah, you can download even if "
-"you share less than the minimum. It only affects you"
+"For the first few days, you can download even if you share less than the "
+"minimum. It only affects you"
 msgstr ""
-"Les premiers jours après l'installation de Digsikah, vous pouvez "
-"télécharger même si vous partagez moins que le minimum. Cela ne concerne que "
-"vous"
+"Les premiers jours, vous pouvez télécharger même si vous partagez moins que "
+"le minimum. Cela ne concerne que vous"
 
 #: pynicotine/gtkgui/sdsettings.py:616 pynicotine/gtkgui/sdsettings.py:884
 msgid "None"
@@ -8412,17 +8413,20 @@ msgid "Rescan shares every day"
 msgstr "Réanalyser les dossiers partagés chaque jour"
 
 #: pynicotine/gtkgui/sdsettings.py:624
-msgid "Changes are also detected while the program is open"
+msgid ""
+"It runs at midnight, in case a change was missed. While the program is open, "
+"changes show up right away"
 msgstr ""
-"Les changements sont aussi détectés pendant que le programme est ouvert"
+"Il a lieu à minuit, au cas où un changement aurait échappé. Quand le "
+"programme est ouvert, les changements apparaissent tout de suite"
 
 #: pynicotine/gtkgui/sdsettings.py:626
-msgid "Folder tree when opening"
-msgstr "Arborescence à l'ouverture"
+msgid "How the folder tree opens"
+msgstr "Comment s'ouvre l'arborescence"
 
 #: pynicotine/gtkgui/sdsettings.py:626
-msgid "In Shared folders"
-msgstr "Dans Dossiers partagés"
+msgid "In the Shared folders section"
+msgstr "Dans la section Dossiers partagés"
 
 #: pynicotine/gtkgui/sdsettings.py:627
 msgid "Collapsed"
@@ -8441,18 +8445,22 @@ msgid "Slow down anyone who downloads a lot without sharing anything"
 msgstr "Freiner ceux qui téléchargent beaucoup sans rien partager"
 
 #: pynicotine/gtkgui/sdsettings.py:630
-msgid "An optional rule, on top of the minimum"
-msgstr "Une règle facultative, en plus du minimum"
+msgid ""
+"It only affects users who share no files. It's separate from the minimum"
+msgstr ""
+"Ne concerne que ceux qui ne partagent aucun fichier. C'est indépendant du "
+"minimum"
 
 #: pynicotine/gtkgui/sdsettings.py:632
-msgid "Files downloaded without sharing"
-msgstr "Fichiers téléchargés sans partager"
+msgid "How many files they can download first"
+msgstr "Combien de fichiers ils peuvent télécharger avant"
 
 #: pynicotine/gtkgui/sdsettings.py:633
 msgid ""
-"How many files someone who shares nothing can download from you before this "
-"rule applies"
-msgstr "Combien de fichiers quelqu'un qui ne partage rien peut télécharger chez vous avant que cette règle s'applique"
+"What someone who shares nothing can download from you before the rule applies"
+msgstr ""
+"Ceux que peut télécharger chez vous quelqu'un qui ne partage rien avant que "
+"la règle s'applique"
 
 #: pynicotine/gtkgui/sdsettings.py:635
 #, python-format
@@ -8467,35 +8475,38 @@ msgstr "Ce qui se passe alors"
 
 #: pynicotine/gtkgui/sdsettings.py:638
 msgid "Slow them down"
-msgstr "Le ralentir"
+msgstr "Le freiner"
 
 #: pynicotine/gtkgui/sdsettings.py:638
 msgid "Don't let them download"
 msgstr "Ne pas le laisser télécharger"
 
 #: pynicotine/gtkgui/sdsettings.py:640
-msgid "Message for people who don't share"
-msgstr "Message pour ceux qui ne partagent pas"
+msgid "Message for users below the minimum"
+msgstr "Message pour ceux qui n'atteignent pas le minimum"
 
 #: pynicotine/gtkgui/sdsettings.py:642
 #, no-python-format
-msgid "In English, so everyone can understand it. %files% is the minimum"
-msgstr "En anglais, pour que tout le monde comprenne. %files% est le minimum"
+msgid ""
+"In English, so everyone can understand it. It's sent only once. %files% is "
+"the minimum"
+msgstr ""
+"En anglais, pour que tout le monde le comprenne. Envoyé une seule fois. "
+"%files% est le minimum"
 
 #: pynicotine/gtkgui/sdsettings.py:645
 msgid "Automatic lock messages"
 msgstr "Messages automatiques du verrou"
 
 #: pynicotine/gtkgui/sdsettings.py:646
-msgid "Message when someone tries to download something locked"
-msgstr ""
-"Message quand quelqu'un essaie de télécharger quelque chose de verrouillé"
+msgid "Message when someone tries to download a locked file"
+msgstr "Message quand quelqu'un veut télécharger un fichier verrouillé"
 
 #: pynicotine/gtkgui/sdsettings.py:647
-msgid "In English, so everyone can understand it. It's sent once a day at most"
+msgid "In English, so everyone can understand it. Once a day per user at most"
 msgstr ""
-"En anglais, pour que tout le monde le comprenne. Envoyé une fois par jour au "
-"plus"
+"En anglais, pour que tout le monde le comprenne. Au plus une fois par jour et"
+" par utilisateur"
 
 #: pynicotine/gtkgui/sdsettings.py:649
 msgid "Message when you give access"
@@ -8533,8 +8544,12 @@ msgid "Also share what you download"
 msgstr "Partager aussi ce que vous téléchargez"
 
 #: pynicotine/gtkgui/sdsettings.py:673
-msgid "Recommended: this way the network works better for everyone"
-msgstr "Recommandé : ainsi le réseau fonctionne mieux pour tout le monde"
+msgid ""
+"Others will be able to download it from you too. That way music spreads and "
+"the network works better"
+msgstr ""
+"Les autres pourront aussi le télécharger chez vous. Ainsi la musique circule "
+"et le réseau fonctionne mieux"
 
 #: pynicotine/gtkgui/sdsettings.py:675
 msgid "Number on the Transfers tab"
@@ -8558,8 +8573,10 @@ msgid "Folder for files you're sent"
 msgstr "Dossier de ce qu'on vous envoie"
 
 #: pynicotine/gtkgui/sdsettings.py:684
-msgid "Where the folders that others send you are saved"
-msgstr "Où sont enregistrés les dossiers qu'on vous envoie"
+msgid "When someone sends you files or folders directly, they're saved here"
+msgstr ""
+"Quand quelqu'un vous envoie directement des fichiers ou des dossiers, ils "
+"sont enregistrés ici"
 
 #: pynicotine/gtkgui/sdsettings.py:685
 msgid "Who can send you folders"
@@ -8582,8 +8599,8 @@ msgid "People in my groups"
 msgstr "Les utilisateurs de mes groupes"
 
 #: pynicotine/gtkgui/sdsettings.py:690
-msgid "While downloading"
-msgstr "Pendant le téléchargement"
+msgid "While you download"
+msgstr "Pendant que vous téléchargez"
 
 #: pynicotine/gtkgui/sdsettings.py:691
 msgid "Download limit"
@@ -8603,11 +8620,11 @@ msgstr "Demander avant de télécharger un gros dossier"
 
 #: pynicotine/gtkgui/sdsettings.py:696
 msgid ""
-"If a folder has more files than this, we ask you before starting and tell you"
-" its size"
+"If it has more files than this, it asks you before starting and tells you its"
+" size"
 msgstr ""
-"Si un dossier contient plus de fichiers que cela, nous vous demandons avant "
-"de commencer et indiquons sa taille"
+"S'il contient plus de fichiers que cela, il vous demande avant de commencer "
+"et vous indique sa taille"
 
 #: pynicotine/gtkgui/sdsettings.py:698 pynicotine/gtkgui/sdsettings.py:702
 #: pynicotine/gtkgui/sdsettings.py:817 pynicotine/gtkgui/sdsettings.py:889
@@ -8615,16 +8632,15 @@ msgid "Never"
 msgstr "Jamais"
 
 #: pynicotine/gtkgui/sdsettings.py:699
-msgid "Tell me if I wait too long in a queue"
-msgstr "Me prévenir si j'attends trop longtemps dans une file"
+msgid "Tell me if a download waits too long in a queue"
+msgstr "Me prévenir si un téléchargement attend trop longtemps dans une file"
 
 #: pynicotine/gtkgui/sdsettings.py:700
 msgid ""
-"We suggest looking for another source. We never change the source on our own:"
-" you decide"
+"It offers to look for it from another user. It never changes it on its own"
 msgstr ""
-"Nous vous proposons de chercher une autre source. Nous ne changeons jamais "
-"de source de nous-mêmes : c'est vous qui décidez"
+"Il vous propose de le chercher chez un autre utilisateur. Il ne le change "
+"jamais de lui-même"
 
 #: pynicotine/gtkgui/sdsettings.py:702
 #, python-format
@@ -8637,25 +8653,26 @@ msgstr "Ignorer les fichiers inutiles lors du téléchargement d'un dossier"
 
 #: pynicotine/gtkgui/sdsettings.py:704
 msgid ""
-"Useless shortcuts and files created by Windows or macOS. Covers, .cue and "
-".log files are still downloaded"
+"Shortcuts and hidden files created by Windows or macOS. Covers, .cue and .log"
+" files are still downloaded"
 msgstr ""
-"Raccourcis et fichiers créés par Windows ou le Mac qui ne servent à rien. Les"
-" pochettes et les fichiers .cue et .log sont téléchargés"
+"Raccourcis et fichiers cachés créés par Windows ou le Mac. Les pochettes et "
+"les .cue et .log sont bien téléchargés"
 
 #: pynicotine/gtkgui/sdsettings.py:707
 msgid "When a download finishes"
 msgstr "À la fin d'un téléchargement"
 
 #: pynicotine/gtkgui/sdsettings.py:708
-msgid "Remove finished ones automatically"
-msgstr "Retirer automatiquement ceux qui sont terminés"
+msgid "Clear finished ones automatically"
+msgstr "Effacer automatiquement les terminés"
 
 #: pynicotine/gtkgui/sdsettings.py:709
-msgid "Finished downloads disappear from the list. The files are never touched"
+msgid ""
+"They disappear from the list when they finish. The files stay on your disk"
 msgstr ""
-"Les téléchargements terminés disparaissent de la liste. Les fichiers ne sont "
-"jamais touchés"
+"Ils disparaissent de la liste une fois terminés. Les fichiers restent sur le "
+"disque"
 
 #: pynicotine/gtkgui/sdsettings.py:711
 msgid "Check the files when they finish"
@@ -8671,9 +8688,12 @@ msgstr "Nettoyer les noms de ce que vous téléchargez"
 
 #: pynicotine/gtkgui/sdsettings.py:716
 msgid ""
-"Gives tidy names to folders and files, from their tags, and removes the junk "
+"Gives tidy names to folders and files from their tags, and removes the junk "
 "sharers leave in them. When it's off, the original names are kept"
-msgstr "Donne des noms propres aux dossiers et aux fichiers à partir de leurs étiquettes, et retire ce que les utilisateurs qui partagent y laissent. Désactivé, les noms d'origine sont conservés"
+msgstr ""
+"Donne des noms propres aux dossiers et aux fichiers à partir de leurs "
+"étiquettes, et retire ce que les utilisateurs qui partagent y laissent. "
+"Désactivé, les noms d'origine sont conservés"
 
 #: pynicotine/gtkgui/sdsettings.py:719
 msgid "If it has no tags, clean up the original name"
@@ -8681,11 +8701,11 @@ msgstr "Sans étiquettes, nettoyer le nom d'origine"
 
 #: pynicotine/gtkgui/sdsettings.py:720
 msgid ""
-"Removes things like [FLAC], [320], (www…), usernames and underscores, and "
-"leaves a single space between words"
+"Removes [FLAC], [320], (www…), usernames and underscores, and leaves a single"
+" space between words"
 msgstr ""
-"Retire des éléments comme [FLAC], [320], (www…), les noms d'utilisateur et "
-"les tirets bas, et laisse une seule espace entre les mots"
+"Retire [FLAC], [320], (www…), les noms d'utilisateur et les tirets bas, et "
+"laisse une seule espace entre les mots"
 
 #: pynicotine/gtkgui/sdsettings.py:725
 msgid "Add the cover of an album if it's missing"
@@ -8693,15 +8713,15 @@ msgstr "Ajouter la pochette d'un album s'il n'en a pas"
 
 #: pynicotine/gtkgui/sdsettings.py:726
 msgid ""
-"Looks for it on MusicBrainz, a free music database, with the artist and album"
-" names. It never replaces a picture that's already there"
+"Looks for it on MusicBrainz, an open music database, with the artist and "
+"album names. It never replaces a picture that's already there"
 msgstr ""
 "La cherche sur MusicBrainz, une base de données musicale libre, avec les noms"
 " de l'artiste et de l'album. Elle ne remplace jamais une image déjà présente"
 
 #: pynicotine/gtkgui/sdsettings.py:732
-msgid "Speed and queue"
-msgstr "Vitesse et file d'attente"
+msgid "Speed and order"
+msgstr "Vitesse et ordre"
 
 #: pynicotine/gtkgui/sdsettings.py:733
 msgid "Upload limit"
@@ -8709,11 +8729,11 @@ msgstr "Limite d'envoi"
 
 #: pynicotine/gtkgui/sdsettings.py:734
 msgid ""
-"The maximum speed. To lower it at certain times, in full screen or on "
-"battery, see “Throttle Uploads” below"
+"The maximum for all uploads together. To throttle them only at certain times,"
+" see “Throttle uploads” further down"
 msgstr ""
-"La vitesse maximale. Pour les freiner à certaines heures, en plein écran ou "
-"sur batterie, voyez « Freiner les envois » ci-dessous"
+"Le maximum pour tous les envois ensemble. Pour les freiner seulement à "
+"certains moments, voyez « Freiner les envois », plus bas"
 
 #: pynicotine/gtkgui/sdsettings.py:737
 msgid "Queue order"
@@ -8721,11 +8741,11 @@ msgstr "Ordre de la file"
 
 #: pynicotine/gtkgui/sdsettings.py:738
 msgid ""
-"Who goes first when people are waiting. Soulseek's privileged users always go"
-" first"
+"Who goes first when users are waiting. Privileged users (those who donated to"
+" Soulseek) always go ahead"
 msgstr ""
-"Qui passe en premier quand des utilisateurs attendent. Les utilisateurs "
-"privilégiés de Soulseek passent toujours en premier"
+"Qui passe en premier quand des utilisateurs attendent. Les privilégiés (ceux "
+"qui ont fait un don à Soulseek) passent toujours devant"
 
 #: pynicotine/gtkgui/sdsettings.py:740
 msgid "Privileged, then your groups, then the rest"
@@ -8736,8 +8756,8 @@ msgid "Privileged, then everyone else"
 msgstr "Privilégiés, puis tous les autres"
 
 #: pynicotine/gtkgui/sdsettings.py:743
-msgid "Within each level"
-msgstr "Dans chaque niveau"
+msgid "How the queue is shared out"
+msgstr "Comment la file est répartie"
 
 #: pynicotine/gtkgui/sdsettings.py:744
 msgid ""
@@ -8794,11 +8814,11 @@ msgstr "En plein écran"
 
 #: pynicotine/gtkgui/sdsettings.py:763
 msgid ""
-"When you play a game or watch a video in full screen. When you exit, "
-"everything goes back to normal"
+"When you play a game or watch a video in full screen. When you exit, uploads "
+"go back to normal speed"
 msgstr ""
-"Si vous jouez ou regardez une vidéo en plein écran. Quand vous en sortez, "
-"tout redevient normal"
+"Si vous jouez ou regardez une vidéo en plein écran. Quand vous en sortez, les"
+" envois reprennent leur vitesse normale"
 
 #: pynicotine/gtkgui/sdsettings.py:766
 msgid "Limit in full screen"
@@ -8810,11 +8830,11 @@ msgstr "Sur batterie"
 
 #: pynicotine/gtkgui/sdsettings.py:770
 msgid ""
-"On a laptop that isn't plugged in. When you plug it in, everything goes back "
-"to normal"
+"On a laptop that isn't plugged in. When you plug it in, uploads go back to "
+"normal speed"
 msgstr ""
-"Sur un portable qui n'est pas branché. Quand vous le branchez, tout redevient"
-" normal"
+"Sur un portable qui n'est pas branché. Quand vous le branchez, les envois "
+"reprennent leur vitesse normale"
 
 #: pynicotine/gtkgui/sdsettings.py:772
 msgid "Limit on battery"
@@ -8837,11 +8857,10 @@ msgid "Maximum in queue per user"
 msgstr "Maximum en file d'attente par utilisateur"
 
 #: pynicotine/gtkgui/sdsettings.py:779
-msgid ""
-"How much one person can have waiting, adding up the size of all their files"
+msgid "How much space one user's waiting files can take up, all added together"
 msgstr ""
-"Ce qu'un même utilisateur peut avoir en attente, en additionnant la taille de"
-" tous ses fichiers"
+"La taille que peut occuper ce qu'un même utilisateur a en attente, tous ses "
+"fichiers additionnés"
 
 #: pynicotine/gtkgui/sdsettings.py:784
 msgid "Small files skip the queue"
@@ -8872,10 +8891,12 @@ msgid "Save the search history"
 msgstr "Enregistrer l'historique des recherches"
 
 #: pynicotine/gtkgui/sdsettings.py:794
-msgid "Recent searches appear when you type in the search bar"
+msgid ""
+"They show up in “Recent searches”, at the start of Search, and when you type "
+"in the search bar"
 msgstr ""
-"Les dernières recherches s'affichent quand vous tapez dans la barre de "
-"recherche"
+"Elles apparaissent dans « Recherches récentes », au début de Recherche, et "
+"quand vous tapez dans la barre de recherche"
 
 #: pynicotine/gtkgui/sdsettings.py:796
 msgid "Clear the search history"
@@ -8892,12 +8913,11 @@ msgstr "Marquer ce que vous avez déjà"
 
 #: pynicotine/gtkgui/sdsettings.py:800
 msgid ""
-"In the results, “you have it” on files you already share or downloaded, and "
-"“↑ better quality” when theirs is better than yours"
+"In the results, it puts “you have it” on what you already share or "
+"downloaded, and “↑ better quality” if theirs is better"
 msgstr ""
-"Dans les résultats, « vous l'avez déjà » sur les fichiers que vous partagez "
-"ou avez téléchargés, et « ↑ meilleure qualité » quand le sien est meilleur "
-"que le vôtre"
+"Dans les résultats, affiche « vous l'avez déjà » sur ce que vous partagez ou "
+"avez téléchargé, et « ↑ meilleure qualité » si le sien est meilleur"
 
 #: pynicotine/gtkgui/sdsettings.py:803
 msgid "Quick filters"
@@ -8905,25 +8925,28 @@ msgstr "Filtres rapides"
 
 #: pynicotine/gtkgui/sdsettings.py:804
 msgid ""
-"Saved from the filters of a search with “Save as quick filter”. They show up "
-"as chips under the search bar; right-click one to remove it"
+"The ones you saved with “Save as quick filter”. They show up as chips under "
+"the search bar. To remove one, right-click it"
 msgstr ""
-"Enregistrés depuis les filtres d'une recherche avec « Enregistrer comme "
-"filtre rapide ». Ils apparaissent sous la barre de recherche ; faites un "
-"clic droit sur l'un d'eux pour le retirer"
+"Ceux que vous avez enregistrés avec « Enregistrer comme filtre rapide ». Ils "
+"apparaissent sous la barre de recherche. Pour en retirer un, faites un clic "
+"droit dessus"
 
 #: pynicotine/gtkgui/sdsettings.py:805
 msgid "Delete all"
 msgstr "Tout supprimer"
 
 #: pynicotine/gtkgui/sdsettings.py:808
-msgid "Maximum results per search"
-msgstr "Nombre maximum de résultats par recherche"
+msgid "Maximum results you send per search"
+msgstr "Nombre maximum de résultats que vous envoyez par recherche"
 
 #: pynicotine/gtkgui/sdsettings.py:809
-msgid "More results take longer to arrive and use more memory"
+msgid ""
+"How many of your files someone can see, at most, when they search for "
+"something you have"
 msgstr ""
-"Plus de résultats mettent plus de temps à arriver et prennent plus de mémoire"
+"Combien de vos fichiers quelqu'un peut voir, au plus, quand il cherche "
+"quelque chose que vous avez"
 
 #: pynicotine/gtkgui/sdsettings.py:815
 msgid "Set me as away automatically"
@@ -9322,11 +9345,11 @@ msgstr "Faire une sauvegarde chaque semaine"
 #: pynicotine/gtkgui/sdsettings.py:949
 msgid ""
 "Saves your groups, the permissions you've given, wishes, bans and notes about"
-" users. Files and shares are not included"
+" users. Your music and shared folders aren't included"
 msgstr ""
 "Enregistre vos groupes, les autorisations données, les souhaits, les "
-"bannissements et les notes sur les utilisateurs. Les fichiers et les partages"
-" ne sont pas inclus"
+"bannissements et les notes sur les utilisateurs. La musique et les dossiers "
+"partagés n'y sont pas"
 
 #: pynicotine/gtkgui/sdsettings.py:951
 msgid "Backup folder"
@@ -9341,12 +9364,12 @@ msgstr ""
 "la sauvegarde part toute seule dans le cloud"
 
 #: pynicotine/gtkgui/sdsettings.py:955
-msgid "How many backups to keep"
+msgid "How many backups are kept"
 msgstr "Nombre de sauvegardes conservées"
 
 #: pynicotine/gtkgui/sdsettings.py:955
-msgid "When there are more, we delete the oldest one"
-msgstr "Quand il y en a plus, nous supprimons la plus ancienne"
+msgid "When there are more, the oldest one is deleted"
+msgstr "Quand il y en a plus, la plus ancienne est supprimée"
 
 #: pynicotine/gtkgui/sdsettings.py:958
 msgid "Logs"
@@ -9386,12 +9409,12 @@ msgstr "Enregistrer un journal des erreurs"
 
 #: pynicotine/gtkgui/sdsettings.py:966
 msgid ""
-"Only what the program does, never chats. 7 days, and only on this computer. "
-"If something fails, “Report an error” can add it"
+"Only what the program does, never chats. It's kept 7 days, and only on this "
+"computer. If something fails, “Report an error” can add it"
 msgstr ""
-"Seulement ce que fait le programme, jamais les discussions. 7 jours, et "
-"seulement sur cet ordinateur. En cas de problème, « Signaler une erreur » "
-"peut l'ajouter"
+"Seulement ce que fait le programme, jamais les discussions. Il est conservé 7"
+" jours, et seulement sur cet ordinateur. En cas de problème, « Signaler une "
+"erreur » peut l'ajouter"
 
 #: pynicotine/gtkgui/sdsettings.py:968
 msgid "Your data"
@@ -9774,13 +9797,12 @@ msgid "Enter a new password for your Soulseek account:"
 msgstr "Saisissez un nouveau mot de passe pour votre compte Soulseek :"
 
 #: pynicotine/gtkgui/sdsettings.py:2249
-msgid "No backup yet"
-msgstr "Aucune sauvegarde pour l'instant"
+msgid "You haven't made one yet"
+msgstr "Vous n'en avez encore fait aucune"
 
 #: pynicotine/gtkgui/sdsettings.py:2251
-#, python-format
-msgid "Last backup: %s"
-msgstr "Dernière sauvegarde : %s"
+msgid "Last backup"
+msgstr "Dernière sauvegarde"
 
 #: pynicotine/gtkgui/sdsettings.py:2282
 msgid "We couldn't ask GitHub. Check your connection and try again later."
@@ -19277,8 +19299,15 @@ msgstr "Changer"
 msgid "Put the same album together"
 msgstr "Regrouper le même album"
 
-msgid "The same album from several users goes in one row, with who gives it to you first. A different edition, or a different number of tracks, stays apart"
-msgstr "Le même album de plusieurs utilisateurs apparaît sur une seule ligne, avec celui qui vous le donne en premier. Une autre édition, ou un autre nombre de pistes, reste à part"
+msgid ""
+"The same album from several users shows up in one row. When you download it, "
+"it picks the best-quality copy and then the one that arrives first. If the "
+"edition or the number of tracks changes, it stays apart"
+msgstr ""
+"Le même album de plusieurs utilisateurs apparaît sur une seule ligne. Au "
+"téléchargement, il choisit la copie de meilleure qualité, puis celle qui "
+"arrive le plus vite. Si l'édition ou le nombre de pistes change, il reste à "
+"part"
 
 msgid "Edit profile"
 msgstr "Modifier le profil"
@@ -19586,16 +19615,20 @@ msgid "When you open a downloaded song. The first time, we ask you"
 msgstr "Quand vous ouvrez un morceau téléchargé. La première fois, nous vous le demandons"
 
 #: souldigger D-635-639
-msgid "Where what you download is saved"
-msgstr "Où est enregistré ce que vous téléchargez"
+msgid "Where single songs go"
+msgstr "Où vont les morceaux isolés"
 
 #: souldigger D-635-639
-msgid "A whole folder always keeps its name. This says where the songs you download one by one go"
-msgstr "Un dossier entier garde toujours son nom. Ceci indique où vont les morceaux que vous téléchargez un par un"
+msgid ""
+"The ones you download one by one. Whole folders are always saved with their "
+"own name"
+msgstr ""
+"Ceux que vous téléchargez un par un. Les dossiers entiers gardent toujours "
+"leur nom"
 
 #: souldigger D-635-639
-msgid "Inside the folder it comes from"
-msgstr "Dans le dossier d'origine"
+msgid "In a folder named like the original one"
+msgstr "Dans un dossier portant le nom de celui d'origine"
 
 #: souldigger D-635-639
 msgid "Loose in the download folder"
@@ -19652,12 +19685,16 @@ msgid "from the folder %s"
 msgstr "du dossier %s"
 
 #: souldigger D-650
-msgid "One row for a song alone"
-msgstr "Une seule ligne pour un morceau seul"
+msgid "One row for single songs"
+msgstr "Une seule ligne pour les morceaux isolés"
 
 #: souldigger D-650
-msgid "When only one song of a folder is in the list, it's shown in a single row instead of the folder with the song under it. Also in Uploads"
-msgstr "Quand un seul morceau d’un dossier est dans la liste, il s’affiche sur une seule ligne au lieu du dossier avec le morceau en dessous. Aussi dans Envois"
+msgid ""
+"If only one song of a folder is in the list, it's shown without the folder "
+"above it. Also in Uploads"
+msgstr ""
+"Si un seul morceau d'un dossier est dans la liste, il s'affiche sans le "
+"dossier au-dessus. Aussi dans Envois"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "After %s days"
@@ -20696,8 +20733,12 @@ msgid "Start with “Only music” on"
 msgstr "Commencer avec « Musique uniquement » activé"
 
 #: pynicotine/gtkgui/search.py
-msgid "Pictures, videos and other files that aren't audio are hidden in the results. A click on the chip shows them"
-msgstr "Les images, les vidéos et les autres fichiers qui ne sont pas de l'audio sont masqués dans les résultats. Un clic sur l'étiquette les affiche"
+msgid ""
+"Hides pictures, videos and other files that aren't audio from the results. A "
+"click on the chip shows them again"
+msgstr ""
+"Masque dans les résultats les images, les vidéos et les autres fichiers qui "
+"ne sont pas de l'audio. Un clic sur l'étiquette les affiche de nouveau"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Nobody has asked you for your locked files yet. This is where you decide who can download them."
@@ -21111,8 +21152,11 @@ msgid "Share documents too"
 msgstr "Partager aussi les documents"
 
 #: pynicotine/gtkgui
-msgid "PDF, Word, Excel… They could be personal, like ID scans or bills. Books aren't affected"
-msgstr "PDF, Word, Excel… Ils peuvent être personnels, comme une pièce d'identité scannée ou des factures. Les livres ne sont pas concernés"
+msgid ""
+"PDF, Word, Excel… like album booklets. Make sure none of them are personal"
+msgstr ""
+"PDF, Word, Excel… comme les livrets des albums. Veillez à n'en partager aucun"
+" de personnel"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
