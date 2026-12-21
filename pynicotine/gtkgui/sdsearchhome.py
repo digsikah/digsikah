@@ -375,6 +375,26 @@ class WishesFlyout:
         self.filter_entry.connect("search-changed", self.refresh)
         box.append(self.filter_entry)
 
+        # D-848: «Save this search» lives here, not as a second ☆ button in the bar of the results (Víctor: two
+        # buttons with the same star a few pixels apart, doing different things). Only with a search open
+        self.save_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True,
+                                     margin_start=4, margin_end=4, visible=False)
+        add_css_class(self.save_list, "sd-wish-ideas")
+        self.save_list.connect("row-activated", self.on_save_search)
+        save_row = Gtk.ListBoxRow(tooltip_text=_("What will count as found is shown before saving it"))
+        save_line = Gtk.Box(spacing=12)
+        add_css_class(save_line, "sd-wish-idea")
+        # A search, as the ideas from searches (build_idea_row): «+ New» beside the title is the wish by hand
+        save_line.append(Gtk.Image(icon_name="sd-search-symbolic", valign=Gtk.Align.CENTER))
+        save_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
+        save_texts.append(_label(_("Save this search as a wish")))
+        self.save_term = _label(css_classes=("sd-caption", "sd-t2"))
+        save_texts.append(self.save_term)
+        save_line.append(save_texts)
+        save_row.set_child(save_line)
+        self.save_list.append(save_row)
+        box.append(self.save_list)
+
         self.wishes_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True,
                                        margin_start=4, margin_end=4)
         add_css_class(self.wishes_list, "sd-wish-ideas")
@@ -489,6 +509,12 @@ class WishesFlyout:
         wishes, active = self._get_wishes()
         self.update_button(active)
 
+        page = self._get_open_search()
+        self.save_list.set_visible(page is not None)
+
+        if page is not None:
+            self.save_term.set_label(page.text)
+
         self.filter_entry.set_visible(len(active) > self.FILTER_FROM or bool(self.filter_entry.get_text()))
         filter_text = self.filter_entry.get_text().strip().lower()
         shown = [row for row in active if filter_text in get_label(row).lower()
@@ -537,6 +563,31 @@ class WishesFlyout:
         from pynicotine.gtkgui.sdwishdialog import open_for_text  # pylint: disable=import-outside-toplevel
         self.popover.popdown()
         open_for_text(self.searches.window, query)
+
+    def _get_open_search(self):
+        """The search tab you're on, if it can become a wish (not already one, not of a room or a user)."""
+
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.search import SearchMode  # pylint: disable=import-outside-toplevel
+
+        container = self.searches.get_current_page()
+        page = next((tab for tab in self.searches.pages.values() if tab.container is container), None)
+
+        if page is None or page.mode not in {SearchMode.GLOBAL, SearchMode.BUDDIES} or not page.text:
+            return None
+
+        if core.search.is_wish(page.text):
+            return None
+
+        return page
+
+    def on_save_search(self, *_args):
+
+        page = self._get_open_search()
+        self.popover.popdown()
+
+        if page is not None:
+            page.on_add_wish()
 
     def on_new_wish(self, *_args):
         from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel

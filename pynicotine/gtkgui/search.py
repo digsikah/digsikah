@@ -1267,6 +1267,8 @@ class Search:  # pylint: disable=too-many-public-methods
             summary_separator = self.sd_summary_separator = Gtk.Separator(
                 orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
             add_css_class(summary_separator, "sd-summary-sep")
+            # D-848: nothing after it now that «Save as wish» is in the flyout of «Wishes»
+            summary_separator.set_visible(False)
             self.add_wish_button.get_parent().insert_child_after(summary_separator, summary_box)
 
             # D-687 (Víctor, 15-12): the same button as in Transfers to fold or open all the albums at once, right
@@ -2693,7 +2695,7 @@ class Search:  # pylint: disable=too-many-public-methods
             self.sd_summary_spinner.set_visible(still_arriving)
             self.sd_summary_spinner.set_spinning(still_arriving)
             self.sd_summary_label.set_visible(self.num_results_found > 0)
-            self.sd_summary_separator.set_visible(self.num_results_found > 0)
+            self.sd_summary_separator.set_visible(False)  # D-848
 
     def _get_excluded_phrase(self):
         """D-811: the phrase the server excludes from results that this search contains, if any."""
@@ -3341,8 +3343,13 @@ class Search:  # pylint: disable=too-many-public-methods
             # D-674: a wish has its own bar on top (with «Remove wish» in its ···), so the button would say it
             # twice
             wish_bar = getattr(self, "sd_wish_bar", None)
-            has_bar = wish_bar is not None and wish_bar.update()
-            self.add_wish_button.set_visible(not has_bar)
+
+            if wish_bar is not None:
+                wish_bar.update()
+
+            # D-848: saving a search as a wish is in the flyout of «Wishes» at the top («Save this search as a
+            # wish»): one way in, not a second ☆ button a few pixels from it
+            self.add_wish_button.set_visible(False)
 
             if getattr(self, "sd_state", None) is not None:
                 # Saved as a wish from «No results»: that screen no longer offers to save it (container test)

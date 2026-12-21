@@ -16172,3 +16172,11 @@ msgstr ""
 #, python-format
 msgid "Room: %s"
 msgstr ""
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Save this search as a wish"
+msgstr ""
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "What will count as found is shown before saving it"
+msgstr ""

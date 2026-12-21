@@ -18662,3 +18662,11 @@ msgstr "Bilatu gela honetan"
 #, python-format
 msgid "Room: %s"
 msgstr "Gela: %s"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Save this search as a wish"
+msgstr "Gorde bilaketa hau nahi gisa"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "What will count as found is shown before saving it"
+msgstr "Gorde aurretik ikusiko duzu zer hartuko den aurkitutzat"

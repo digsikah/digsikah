@@ -20547,3 +20547,11 @@ msgstr "Buscar en esta sala"
 #, python-format
 msgid "Room: %s"
 msgstr "Sala: %s"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Save this search as a wish"
+msgstr "Guardar esta búsqueda como deseo"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "What will count as found is shown before saving it"
+msgstr "Antes de guardarlo verás qué contará como encontrado"
