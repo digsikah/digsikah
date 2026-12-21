@@ -83,11 +83,17 @@ def main():
             else:
                 open_expanders(child)
 
+    def get_card_icons(widget):
+        if widget.has_css_class("sd-settings-row-icon"):
+            return [widget.get_icon_name()]
+
+        return [icon for child in children(widget) for icon in get_card_icons(child)]
+
     def measure(page, root):
         column = page.get_child().get_child()  # the viewport's child
         margins = column.child.get_margin_start() + column.child.get_margin_end()
         page_start, page_end = get_ends(page, root)
-        result = {"cards": [], "spaces": [], "options": [],
+        result = {"cards": [], "spaces": [], "options": [], "icons": [],
                   "wide": column._get_maximum(1700) - margins,  # pylint: disable=protected-access
                   "narrow": column._get_maximum(700) - margins}  # pylint: disable=protected-access
 
@@ -97,6 +103,7 @@ def main():
                     card_start, card_end = get_ends(child, root)
                     result["cards"].append((card_start - page_start, card_end - card_start, page_end - card_end))
                     measured = measure_card(child, root)
+                    result["icons"] += get_card_icons(child)
 
                     if measured is not None and measured["space"] is not None:
                         result["spaces"].append(measured["space"])

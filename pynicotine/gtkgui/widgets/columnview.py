@@ -1111,8 +1111,8 @@ class ColumnTreeView:
 
         if column_type in {"text", "number"}:
             label = Gtk.Label(
-                xalign=1 if column_type == "number" else 0, ellipsize=Pango.EllipsizeMode.END,
-                single_line_mode=True)
+                xalign=1 if column_type == "number" else 0,
+                ellipsize=column_data.get("ellipsize", Pango.EllipsizeMode.END), single_line_mode=True)
 
             if column_type == "number" or column_data.get("tabular"):
                 add_css_class(label, "numeric")

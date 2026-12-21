@@ -22,6 +22,7 @@ from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
@@ -1928,6 +1929,8 @@ class Search:  # pylint: disable=too-many-public-methods
             # button always visible
             "filename": {"title": _("File"), "expander_column": True, "use_markup": True, "position": 0,
                          "text_callback": self.get_album_title_text, "sensitive_column": None,
+                         # Cut in the middle: a long path keeps the user at the start and the album at the end
+                         "ellipsize": Pango.EllipsizeMode.MIDDLE,
                          "end_icon_column": "private", "tooltip_callback": get_locked_file_tooltip,
                          "tag_callback": self._get_owned_tag, "tag_classes": ("sd-cell-tag-accent",)},
             "size": {"position": 1, "width": 100, "sensitive_column": None, "use_markup": True,

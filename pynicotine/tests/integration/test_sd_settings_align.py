@@ -54,6 +54,13 @@ class SettingsAlignTest(TestCase):
                 self.assertTrue(all(16 <= space <= 18 for space in result["spaces"]),
                                 msg=f"the space after the controls is {result['spaces']}")
 
+    def test_no_card_repeats_an_icon(self):
+        """An option without an icon of its own gets that of its section, and looks like the next one without it."""
+
+        icons = [icon for result in self.results.values() for icon in result["icons"]]
+        self.assertGreater(len(icons), 50)
+        self.assertEqual(sorted({icon for icon in icons if icons.count(icon) > 1}), [])
+
     def test_options_under_a_card_end_under_its_control(self):
 
         self.assertTrue(any(result["options"] for result in self.results.values()), msg="no card with ˅ was measured")
