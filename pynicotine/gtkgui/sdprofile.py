@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Your own profile, with the history and the statistics of uploads and downloads (D-336,
-mockups «El meu perfil», W-Historial and W-Estadístiques)."""
+"""Your own profile, with the history and the statistics of uploads and downloads."""
 
 import os
 import threading
@@ -53,7 +52,7 @@ AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "a
 
 
 def get_user_country(username):
-    """D-837: the country now if Soulseek told us, otherwise the last one we saw (kept in the database)."""
+    """The country now if Soulseek told us, otherwise the last one we saw (kept in the database)."""
 
     if core.souldigger is not None:
         return core.souldigger.get_country(username)
@@ -77,14 +76,14 @@ def _card(title=None, spacing=8):
     add_css_class(card, "sd-profile-card")
 
     if title is not None:
-        # D-751: the title of a box is the same everywhere (14, semibold), as Discover, Locks and Access
+        # The title of a box is the same everywhere (14, semibold), as in Discover, Locks and Access
         card.append(new_label(title, css_classes=("sd-box-title",)))
 
     return card
 
 
 def _section(title=None, spacing=6):
-    """A block inside the profile card on the left (D-529): a title and its content, no card of its own."""
+    """A block inside the profile card on the left: a title and its content, without a card of its own."""
 
     section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing)
     add_css_class(section, "sd-profile-section")
@@ -100,8 +99,8 @@ LONG_TEXT_CHARS = 320
 
 
 def long_text(text, selectable=False):
-    """A text that can be long («About me»): only its beginning in the narrow card, with «Show more» (D-529).
-    Cut by hand: a label with a number of lines and «…» asks for its whole width and would widen the card."""
+    """A text that can be long (About me): only its beginning in the narrow card, with "Show more". Cut by hand: a
+    label with a number of lines and an ellipsis asks for its whole width and would widen the card."""
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     label = new_label(text, wrap=True)
@@ -133,7 +132,7 @@ def long_text(text, selectable=False):
     return box
 
 
-# The profile as a sheet (D-602): the same pieces in your profile and in someone else's #
+# The profile as a sheet: the same pieces in your profile and in someone else's #
 
 def section_header(title, note=None):
     """A section title and, at the right, a grey word (who sees it, «3 of 5»)."""
@@ -198,8 +197,7 @@ def album_row(title, tooltip=None):
 
 
 def numbers_grid(rows):
-    """The numbers of a profile, two by two, at the end of the card (D-602). A value None is a grey bar while it
-    arrives (D-596)."""
+    """The numbers of a profile, two by two, at the end of the card. A value of None is a grey bar while it arrives."""
 
     grid = Gtk.Grid(column_spacing=12, row_spacing=10, column_homogeneous=True)
 
@@ -218,9 +216,8 @@ def numbers_grid(rows):
 
 
 def no_picture(username, small=False, size=None):
-    """No picture: the initial in a circle as big as the picture's circle (D-729: the picture is round
-    everywhere; it was a circle inside a square, D-713). Returns the box and the column inside it, to add «Add a
-    picture» under the circle."""
+    """No picture: the initial in a circle as big as the picture's circle. Returns the box and the column inside it,
+    to add "Add a picture" under the circle."""
 
     if size is None:
         size = 48 if small else 96
@@ -245,7 +242,7 @@ def no_picture(username, small=False, size=None):
 
 
 def rule_row(text):
-    """A rule of a profile, with a ✓ before it (D-713; it was a bar of accent colour)."""
+    """A rule of a profile, with a ✓ before it."""
 
     row = Gtk.Box(spacing=8)
     add_css_class(row, "sd-profile-rule-row")
@@ -257,8 +254,8 @@ def rule_row(text):
 
 
 def get_since_texts():
-    """«On Digsikah since December 2026», one text per month: in Catalan, French or Italian the month changes the
-    words before it («des del gener», «des de l'abril»), so it can't be a month put in one sentence (D-713)."""
+    """The text "On Digsikah since December 2026", one per month: in Catalan, French or Italian the month changes the
+    words before it ("des del gener", "des de l'abril"), so it can't be a month dropped into one sentence."""
 
     return (
         _("On Digsikah since January %(year)s"), _("On Digsikah since February %(year)s"),
@@ -290,8 +287,8 @@ def collection_pending():
 
 
 def summarize_collection(file_paths, get_size=os.path.getsize):
-    """D-713, «Your collection»: files and their size, folders, albums (folders with music) and the formats of
-    the music files, the most first."""
+    """Your collection: files and their size, folders, albums (folders with music) and the formats of the music
+    files, the most common first."""
 
     folders = set()
     albums = set()
@@ -399,7 +396,7 @@ def show_not_shared(application):
 
 
 def _bar(fraction, css_class=None):
-    """A thin bar, as in the mockups (3 px, rounded), filled up to a fraction."""
+    """A thin rounded bar (3 px), filled up to a fraction."""
 
     level = Gtk.LevelBar(min_value=0, max_value=1, value=max(0.0, min(1.0, fraction)), valign=Gtk.Align.CENTER,
                          hexpand=True)
@@ -474,7 +471,7 @@ def read_folder_artist(file_path):
 
 
 def format_when(timestamp, now=None):
-    """«today 03:58», «yesterday 23:05», «Mon 20:15», or the date, as in W-Historial."""
+    """The time of a history row: "today 03:58", "yesterday 23:05", "Mon 20:15", or the date."""
 
     if not timestamp:
         return "—"
@@ -517,7 +514,7 @@ def describe_result(row):
         return _("Banned"), "red"
 
     if result == "denied":
-        # D-675/D-739: denying is the lock's job, not an error: grey, as the rest of the row
+        # A refusal is the lock doing its job, not an error: grey, as the rest of the row
         if reason == "no_share":
             return _("Denied · doesn't share"), "dim"
 
@@ -581,7 +578,7 @@ def get_own_top_artists(limit, on_read=None):
         artist = _FOLDER_ARTISTS.get(folder_path)
 
         if artist is None:
-            # D-608: no tags, so the names of the folders («Artist\\[2011] Album», «Artist - Album»)
+            # No tags, so the names of the folders ("Artist\\[2011] Album", "Artist - Album")
             artist = from_names.get(folder_path)
 
         if artist:
@@ -605,7 +602,7 @@ def _get_share_roots():
 
 
 def _get_folder_name_artists(folders):
-    """The artist each folder has from its name and the one above it (D-608); kept until your shares change."""
+    """The artist each folder has from its name and the one above it; kept until your shares change."""
 
     music_folders = [folder_path for folder_path, (_count, audio_file) in folders.items() if audio_file is not None]
     key = (len(music_folders), hash(frozenset(music_folders)))
@@ -618,10 +615,10 @@ def _get_folder_name_artists(folders):
 
 
 def get_collection_health(on_read=None):
-    """D-555: of the folders with music in your shares, the ones without artist tags, the ones we don't
-    recognise (no tags, and the folder names say no artist either, D-608: they don't count for your tastes) and
-    the ones with a name that says nothing. None while the tags are still being read (on_read is called when
-    they are) or when nothing is shared."""
+    """Of the folders with music in your shares: the ones without artist tags, the ones we don't recognise (no tags,
+    and the folder names say no artist either, so they don't count for your tastes) and the ones with a name that
+    says nothing. None while the tags are still being read (on_read is called when they are) or when nothing is
+    shared."""
 
     get_own_top_artists(0, on_read=on_read)
 
@@ -694,8 +691,8 @@ def _folder_artists_read(found):
 
 
 def get_peak_hours(hours):
-    """The busiest hours, in colour; the rest grey (W-Estadístiques). With only a few hours used, only the
-    busiest one: otherwise every bar was coloured (PC review of c901ac4)."""
+    """The busiest hours in colour, the rest grey. With only a few hours used, only the busiest one, or every bar
+    would be coloured."""
 
     maximum = max(hours, default=0)
 
@@ -809,8 +806,8 @@ class HistoryData:
         self.formats = formats.most_common()
         self.hours = hours
 
-        # D-837: the country we last saw for each person (kept in the database), not only who is connected now;
-        # whoever we don't know is counted apart, so the percentages are of every file
+        # The country we last saw for each person (kept in the database), not only for who is connected now; people
+        # whose country we don't know are counted apart, so the percentages are of every file
         countries = Counter()
         files_by_user = Counter(row["username"] for row in done)
         self.num_unknown_country_files = 0
@@ -839,16 +836,15 @@ class HistoryData:
 
 
 class OwnProfileView:
-    """Your profile as a dashboard (D-509): who you are, your activity of the last 30 days and what others
-    read, with «Show all» to History and Statistics («Your profile › History»; ← goes back to it)."""
+    """Your profile as a dashboard: who you are, your activity of the last 30 days and what others read, with "Show
+    all" to History and Statistics ("Your profile › History"; back returns to it)."""
 
-    CONTENT_WIDTH = 1000  # as Windows 11 Settings (D-345)
-    # D-398: History and Statistics as wide as Profile, so nothing jumps between them. D-713: the profile is a
-    # dashboard of two columns and three boxes of four tiles, as wide as the approved mockup; «Edit profile» is
-    # a form and stays as Settings
+    CONTENT_WIDTH = 1000  # as Windows 11 Settings
+    # History and Statistics are as wide as the profile, so nothing jumps between them. The profile is a dashboard of
+    # two columns and three boxes of four tiles; "Edit profile" is a form and stays as Settings
     WIDE_CONTENT_WIDTH = 1320
     STATS_BLOCKS = ("genres", "artists", "people", "formats", "countries", "hours")
-    # D-385: two columns by theme, so cards of different heights leave no holes
+    # Two columns by theme, so cards of different heights leave no holes
     STATS_GROUPS = (("music", ("artists", "genres", "formats")), ("people", ("people", "countries", "hours")))
 
     def __init__(self, users_view):
@@ -868,27 +864,26 @@ class OwnProfileView:
         self._before_person = (self.direction, self.period)
         self.edit_form = None
         self._preview_timer = None
-        self.dashboard_period = "30"       # D-713: the period of «Statistics» on your profile
-        self.history_only_refused = False  # D-713: «Denied requests» opens History with only those
+        self.dashboard_period = "30"  # the period of Statistics on your profile
+        self.history_only_refused = False  # "Denied requests" opens History with only those
 
-        # D-760: the same EDGE from the window as the boxes of every section (D-622, D-623); it was 12, so on a
-        # small screen the cards were 12-15 px from the edge and 20-25 everywhere else
+        # The same EDGE from the window as the boxes of every section
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=EDGE, margin_end=EDGE,
                               margin_bottom=EDGE, hexpand=True, vexpand=True)
         add_css_class(self.widget, "sd-own-profile")
 
-        # Reading pages: no wider than a readable column, centred (D-345), the tabs above lined up with it
-        self.toolbar_clamp = Clamp(shrinkable(self._build_toolbar()), self.WIDE_CONTENT_WIDTH)  # D-401
+        # Reading pages: no wider than a readable column, centred, with the tabs above lined up with it
+        self.toolbar_clamp = Clamp(shrinkable(self._build_toolbar()), self.WIDE_CONTENT_WIDTH)
         self.widget.append(self.toolbar_clamp)
 
         self.stack = Gtk.Stack(hexpand=True, vexpand=True, transition_type=Gtk.StackTransitionType.CROSSFADE)
-        # D-739: the row as tall as its content (the taller of the two columns), at the top of the page; what the
-        # window has left over stays under it, not inside the tiles
+        # The row is as tall as its content (the taller of the two columns), at the top of the page; what the window has
+        # left over stays under it, not inside the tiles
         self.profile_box = Gtk.Box(spacing=12, hexpand=True, valign=Gtk.Align.START)
         self.history_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         self.stats_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
-        # D-572: the two columns of Statistics go one under the other when the window is made as narrow as
-        # they allow, so it fits in half a screen
+        # The two columns of Statistics go one under the other when the window is made as narrow as they allow, so it
+        # fits in half a screen
         self.sd_stats_columns = None
         self.sd_stats_stacked = False
         from pynicotine.gtkgui.sdlayout import wrap_when_squeezed  # pylint: disable=import-outside-toplevel
@@ -909,17 +904,17 @@ class OwnProfileView:
         toolbar = Gtk.Box(spacing=8, margin_top=8)
         add_css_class(toolbar, "sd-own-profile-bar")
 
-        # D-509: no tabs. On the dashboard, its title; on History and Statistics, the path back to it
-        # («Your profile › History»), as a BreadcrumbBar and as «Users › name» in someone else's profile
+        # No tabs. On the dashboard, its title; on History and Statistics, the path back to it ("Your profile ›
+        # History"), as a BreadcrumbBar and as "Social › name" in someone else's profile
         self.crumb_box = Gtk.Box(valign=Gtk.Align.CENTER)
         add_css_class(self.crumb_box, "sd-own-profile-crumb")
         toolbar.append(self.crumb_box)
         toolbar.append(Gtk.Box(hexpand=True))
 
-        # No «N files uploaded · size» summary here: the tiles right below say the same, and with it the
-        # title was cut to «Esta…» and glued to the buttons (Víctor, 13-12: things that don't breathe)
+        # No "N files uploaded · size" summary here: the tiles right below say the same, and the title would be cut and
+        # squeezed against the buttons
 
-        # D-385: «Customize» in sight (which cards, in what order), only on Statistics
+        # "Customize" (which cards, in what order), only on Statistics
         self.customize_button = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=_("Choose the cards to show"))
         customize_content = Gtk.Box(spacing=8)
         customize_content.append(Gtk.Image(icon_name="sd-settings-symbolic"))
@@ -927,7 +922,7 @@ class OwnProfileView:
         self.customize_button.set_child(customize_content)
         self.customize_button.connect("clicked", self.on_stats_customize)
 
-        # D-355: «Export CSV», on Statistics and History
+        # "Export CSV", on Statistics and History
         self.stats_menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
                                                 valign=Gtk.Align.CENTER)
         add_css_class(self.stats_menu_button, "sd-icon-button")
@@ -939,8 +934,8 @@ class OwnProfileView:
             (("up", _("Uploads")), ("down", _("Downloads"))), self.direction, self.on_direction_toggled)
         toolbar.append(self.direction_box)
 
-        # No «Period:» before the choice: «7 days · 30 days · 1 year · All time» already says it, and with it the
-        # title of Statistics was cut to «Estadísti…» in the 1,000 px of the page, on every screen
+        # No "Period:" before the choice: "7 days · 30 days · 1 year · All time" already says it, and the label would
+        # cut the title of Statistics
         self.period_box_spacer = Gtk.Box(width_request=8)
         toolbar.append(self.period_box_spacer)
 
@@ -951,7 +946,7 @@ class OwnProfileView:
         toolbar.append(self.customize_button)
         toolbar.append(self.stats_menu_button)
 
-        # D-660: «Edit profile» saves or not from the bar, always in sight however far down you are
+        # "Edit profile" saves or cancels from the bar, always in sight however far down you are
         self.edit_actions = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
         self.edit_save_button = Gtk.Button(label=_("_Save"), use_underline=True, sensitive=False)
         add_css_class(self.edit_save_button, "suggested-action")
@@ -989,7 +984,7 @@ class OwnProfileView:
 
         self.edit_actions.set_visible(self.page_id == "edit")
 
-        # The title lined up with the page under it (D-713: «Edit profile» is narrower)
+        # The title lined up with the page under it ("Edit profile" is narrower)
         maximum = self.CONTENT_WIDTH if self.page_id == "edit" else self.WIDE_CONTENT_WIDTH
 
         if self.toolbar_clamp.maximum != maximum:
@@ -1004,7 +999,7 @@ class OwnProfileView:
 
         if page_id is not None:
             if page_id == "edit" and self.page_id != "edit":
-                self.edit_form = None  # D-660: always start from what's saved
+                self.edit_form = None  # always start from what's saved
 
             if page_id != "history":
                 self.history_only_refused = False
@@ -1012,7 +1007,7 @@ class OwnProfileView:
             self.page_id = page_id
 
         if history_filter is not None:
-            # D-510: «Show all in your history» from someone's profile: their rows, from the beginning
+            # "Show all in your history" from someone's profile: their rows, from the beginning
             self.history_filter = history_filter
             self.period = "all"
 
@@ -1029,8 +1024,8 @@ class OwnProfileView:
         self.refresh()
 
     def go_back(self):
-        """← and Esc on History and Statistics go back to the dashboard first (D-509); opened from someone's
-        «Between you two» (D-510), back to their profile, without their filter."""
+        """Back and Esc on History and Statistics return to the dashboard first; opened from someone's "Between you
+        two", to their profile, without their filter."""
 
         if self.opened_from_person:
             self.opened_from_person = False
@@ -1050,7 +1045,7 @@ class OwnProfileView:
         return True
 
     def get_place_state(self):
-        """D-517: the page you were on, and the filters, to come back to it."""
+        """The page you were on, and the filters, to come back to it."""
         return (self.page_id, self.history_filter, self.direction, self.period, self.opened_from_person,
                 getattr(self, "_before_person", None))
 
@@ -1067,7 +1062,7 @@ class OwnProfileView:
         self.show(page_id, direction=direction)
 
     def show_person_history(self, username, direction):
-        """D-510: your History with only what you and this person exchanged."""
+        """Your History with only what you and this person exchanged."""
 
         self._before_person = (self.direction, self.period)
         self.history_only_refused = False
@@ -1141,7 +1136,7 @@ class OwnProfileView:
             self.period = period
             self.refresh()
 
-    # Profile (D-713) #
+    # Profile #
 
     DASHBOARD_RECENT = 5
     DASHBOARD_TOP = 3
@@ -1152,16 +1147,16 @@ class OwnProfileView:
         return (("7", _("Last 7 days")), ("30", _("Last 30 days")), ("365", _("Last year")), ("all", _("All time")))
 
     def _fill_profile(self):
-        """D-713: on the left who you are, as a sheet; on the right three boxes with a 48 px header (D-625):
-        Statistics of a period you choose, your collection as it is now and your latest activity. Both
-        columns end at the same height, and what the window has left over stays under them."""
+        """On the left who you are, as a sheet; on the right three boxes with a 48 px header: Statistics for a period
+        you choose, your collection as it is now and your latest activity. Both columns end at the same height,
+        and what the window has left over stays under them."""
 
         clear_box(self.profile_box)
         username = core.users.login_username or config.sections["server"]["login"] or "—"
 
         left = self._build_profile_card(username)
         column = FixedColumn(left)
-        column.set_valign(Gtk.Align.FILL)  # D-713: the card ends where the boxes on the right end
+        column.set_valign(Gtk.Align.FILL)  # the card ends where the boxes on the right end
         self.profile_box.append(column)
 
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
@@ -1174,8 +1169,8 @@ class OwnProfileView:
         right.append(self._build_stats_box(up_data, down_data, database))
         right.append(self._build_collection_box())
         recent = self._build_recent_box(database)
-        # D-713/D-739: when the card on the left is taller, only the last box grows to end at the same height
-        # (its rows stay at the top); the tiles never stretch
+        # When the card on the left is taller, only the last box grows to end at the same height (its rows stay at the
+        # top); the tiles never stretch
         recent.set_vexpand(True)
         recent.sd_dash_content.set_vexpand(True)
         right.append(recent)
@@ -1184,15 +1179,15 @@ class OwnProfileView:
     # The card on the left #
 
     def _build_profile_card(self, username, preview=False):
-        """Who you are and what others read (D-602, D-713). As preview (D-660, «Edit profile»), without what
-        edits it, the phrases of the empty sections and the numbers."""
+        """Who you are and what others read. As a preview (in "Edit profile"), without what edits it, the hints of
+        the empty sections and the numbers."""
 
         left = _card(spacing=16)
         add_css_class(left, "sd-profile-left")
         left.set_size_request(320, -1)
         left.set_hexpand(False)
 
-        # D-729: round, as everywhere (the editor's square frame gives the same circle)
+        # Round, as everywhere (the editor's square frame gives the same circle)
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
 
         picture_path = config.sections["userinfo"]["pic"]
@@ -1204,7 +1199,7 @@ class OwnProfileView:
             picture.set_content_fit(Gtk.ContentFit.COVER)
             add_css_class(picture, "sd-profile-picture")
             frame = PictureFrame(picture)
-            frame.set_halign(Gtk.Align.CENTER)  # D-742: centred, with the name and the status line under it
+            frame.set_halign(Gtk.Align.CENTER)  # centred, with the name and the status line under it
             left.append(frame)
         else:
             # The circle with your initial, and «Add a picture» under it
@@ -1212,7 +1207,7 @@ class OwnProfileView:
 
         # Name, where you are, since when and who you follow: one group, 4 px apart
         identity = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        name_row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)  # D-742: centred under the picture
+        name_row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)  # centred under the picture
         name_label = new_label(username, css_classes=("sd-user-card-name",))
         name_row.append(name_label)
         status = core.users.login_status if core.users is not None else UserStatus.OFFLINE
@@ -1223,7 +1218,7 @@ class OwnProfileView:
         name_row.append(dot)
         identity.append(name_row)
 
-        # D-602: «Barcelona, Spain · Online now», the same line as in someone else's profile (D-507)
+        # "Barcelona, Spain · Online now", the same line as in someone else's profile
         from pynicotine.sdprofiletext import get_city  # pylint: disable=import-outside-toplevel
 
         status_text = {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
@@ -1231,7 +1226,7 @@ class OwnProfileView:
         country = core.network_filter.COUNTRIES.get(country_code) \
             if country_code and core.network_filter is not None else None
         place = ", ".join(part for part in (get_city(), country) if part)
-        place = format_country(country_code, place) if country else place  # D-655: «🇪🇸 Barcelona, Spain»
+        place = format_country(country_code, place) if country else place  # "🇪🇸 Barcelona, Spain"
 
         if place:
             status_text = f"{place} · {status_text}"
@@ -1253,12 +1248,12 @@ class OwnProfileView:
             following_row.set_halign(Gtk.Align.CENTER)
             identity.append(following_row)
 
-        # D-742: everything above the first line is centred under the picture, as the account card of Windows
-        # Settings; the sections under the line start at the left
+        # Everything above the first line is centred under the picture, as the account card of Windows Settings; the
+        # sections under the line start at the left
         left.append(identity)
 
         if not preview:
-            # D-713: one button that edits everything, the picture too (no pencil on the picture)
+            # One button that edits everything, the picture too (no pencil on the picture)
             edit_button = Gtk.Button(child=self._icon_and_label("sd-edit-symbolic", _("Edit profile")),
                                      halign=Gtk.Align.CENTER)
             edit_button.connect("clicked", self.on_edit_profile)
@@ -1272,7 +1267,7 @@ class OwnProfileView:
         if preview:
             return left
 
-        # D-713: only the numbers others see of you; what you share is in «Your collection»
+        # Only the numbers others see of you; what you share is in Your collection
         left.append(Gtk.Separator())
         own_stats = core.users.watched.get(username) if core.users is not None else None
         upload_speed = own_stats.stats.upload_speed if own_stats is not None else 0
@@ -1300,12 +1295,12 @@ class OwnProfileView:
         return left
 
     def _build_no_picture(self, username, preview):
-        """D-713: no picture yet, your initial in a circle and «Add a picture», which opens the picture editor."""
+        """No picture yet: your initial in a circle and "Add a picture", which opens the picture editor."""
 
         from pynicotine.gtkgui.sdpicturedialog import PictureFrame  # pylint: disable=import-outside-toplevel
 
         box, inner = no_picture(username, size=PictureFrame.SIZE)
-        box.set_halign(Gtk.Align.CENTER)  # D-742
+        box.set_halign(Gtk.Align.CENTER)
 
         if not preview:
             add_button = Gtk.Button(label=_("Add a picture"), halign=Gtk.Align.CENTER)
@@ -1327,7 +1322,7 @@ class OwnProfileView:
         return row
 
     def _build_following_row(self):
-        """D-567, D-713: «You follow 2 users ›», a link to Users › Following, with the icon of the facts."""
+        """A link to Social › Following ("You follow 2 users ›"), with the icon of the facts."""
 
         num_following = len(self.users_view.get_following())
 
@@ -1353,9 +1348,9 @@ class OwnProfileView:
         return button
 
     def _build_text_blocks(self, box, preview=False):
-        """D-713: what others read, as sections with a title at 12: About me, More about me, My rules (one ✓ per
-        rule), Albums I recommend and Looking for. An empty section says what goes there and has a link to its
-        card in «Edit profile»; in the preview, an empty section doesn't show."""
+        """What others read, as sections with a title at 12: About me, More about me, My rules (one ✓ per rule),
+        Albums I recommend and Looking for. An empty section says what goes there and links to its card in "Edit
+        profile"; in the preview, an empty section doesn't show."""
 
         from pynicotine.sdprofiletext import get_profile_wishes, get_recommended, get_rules, get_sections
         from pynicotine.sdprofiletext import MAX_RECOMMENDED  # pylint: disable=import-outside-toplevel
@@ -1423,7 +1418,7 @@ class OwnProfileView:
         wishes = get_profile_wishes()
 
         if wishes:
-            # By default «Looking for» is yours alone (D-100): then it says «Only me», as any other section
+            # By default "Looking for" is yours alone: then it says "Only me", as any other section
             section = _section(spacing=4)
             note = self._visibility_note(options.get("profile_wishes_visible", "nobody"))
             section.append(section_header(_("Looking for"), note or _("From your Wishes")))
@@ -1454,7 +1449,7 @@ class OwnProfileView:
         return flow
 
     def show_edit_card(self, card_id):
-        """«Edit profile», scrolled to one card (D-713: the links of the empty sections)."""
+        """Opens "Edit profile", scrolled to one card (the links of the empty sections)."""
 
         self.show("edit")
         GLib.idle_add(self._scroll_to_edit_card, card_id)
@@ -1476,11 +1471,11 @@ class OwnProfileView:
         card.grab_focus()
         return False
 
-    # The boxes on the right (D-713) #
+    # The boxes on the right #
 
     def _dash_box(self, icon_name, title, controls=()):
-        """A box with its 48 px header (D-625): the 20 px icon, the title and, at the right, its controls; a line
-        under the header and the content 16 px from it."""
+        """A box with its 48 px header: the 20 px icon, the title and, at the right, its controls; a line under the
+        header and the content 16 px from it."""
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(box, "sd-card")
@@ -1498,7 +1493,7 @@ class OwnProfileView:
             header.append(control)
 
         box.append(header)
-        # D-739: as tall as what it holds (an empty state that expands mustn't stretch the box either)
+        # As tall as what it holds (an empty state that expands mustn't stretch the box either)
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, vexpand=False)
         add_css_class(content, "sd-dash-content")
         box.append(content)
@@ -1523,7 +1518,7 @@ class OwnProfileView:
     @staticmethod
     def _tiles(max_per_line=4):
         """Tiles of the same size side by side, 4 in a row (2 for the rankings). A grid, not a flow box: a flow box
-        put the fourth tile alone in a second row as soon as one title was long."""
+        puts the fourth tile alone in a second row as soon as one title is long."""
 
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, row_spacing=12)
         grid.sd_columns = max_per_line
@@ -1574,7 +1569,7 @@ class OwnProfileView:
 
     def _tile_button(self, content, callback, tooltip=None):
 
-        button = Gtk.Button(child=content, tooltip_text=tooltip)  # D-739: as tall as the tallest of its row
+        button = Gtk.Button(child=content, tooltip_text=tooltip)  # as tall as the tallest of its row
         add_css_class(button, "sd-dash-tile")
         button.connect("clicked", lambda *_args: callback())
         return button
@@ -1590,7 +1585,7 @@ class OwnProfileView:
         return button
 
     def _empty_box(self, content, icon_name, title, text, button=None):
-        """D-713: an empty box says what will be there and, if something is needed, what to do."""
+        """An empty box says what will be there and, if something is needed, what to do."""
 
         state = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER,
                         valign=Gtk.Align.CENTER, vexpand=True)
@@ -1647,7 +1642,7 @@ class OwnProfileView:
         content.append(tiles)
 
         rankings = self._tiles(max_per_line=2)
-        # D-741 (Víctor): what they download from you, artists and genres; who, in «All statistics»
+        # What they download from you, artists and genres; who, in "All statistics"
         self._add_tile(rankings, self._build_artist_ranking(up_data))
         self._add_tile(rankings, self._build_genre_ranking(up_data))
         content.append(rankings)
@@ -1662,7 +1657,7 @@ class OwnProfileView:
         num_unknown = 0
 
         for username in usernames:
-            # D-837: the country we last saw (kept in the database), not only who is connected now
+            # The country we last saw (kept in the database), not only for who is connected now
             country_code = get_user_country(username)
 
             if country_code:
@@ -1679,15 +1674,15 @@ class OwnProfileView:
                 "num": humanize(len(countries))})
 
         if num_unknown:
-            # D-837: honest, the users whose country we don't know yet aren't hidden in «from N countries»
+            # The users whose country we don't know yet aren't hidden in "from N countries"
             lines.append(ngettext("%(num)s with no known country", "%(num)s with no known country",
                                   num_unknown) % {"num": humanize(num_unknown)})
 
         if countries:
             top = countries.most_common()
-            # D-739: the flags as the pictures of the country lists (FlagKit), not as emojis: the emoji font of
-            # Windows has no flags and showed the letters («GB», D-655)
-            extra = Gtk.Box(spacing=6)  # 4 px under «from N countries», as every line of a tile (D-623)
+            # The flags as the pictures of the country lists (FlagKit), not as emojis: Windows' emoji font has no flags
+            # and shows the letters ("GB")
+            extra = Gtk.Box(spacing=6)  # 4 px under "from N countries", as every line of a tile
             add_css_class(extra, "sd-dash-flags")
 
             for code, _count in top[:self.DASHBOARD_FLAGS]:
@@ -1711,7 +1706,7 @@ class OwnProfileView:
             lambda: self.show_from_dashboard("stats", "up"), tooltip=tooltip)
 
     def _build_denied_tile(self, data):
-        """«Denied requests»: most are from users who don't share, not from the lock (Víctor, D-713)."""
+        """Denied requests: most are from users who don't share, not from the lock."""
 
         reasons = Counter(row["reason"] for row in data.rows if row["result"] in REFUSED_RESULTS)
         lines = []
@@ -1817,7 +1812,7 @@ class OwnProfileView:
         return False
 
     def show_from_dashboard(self, page_id, direction, only_refused=False):
-        """A tile of Statistics: the same period on History or Statistics (D-713)."""
+        """A tile of Statistics: the same period on History or Statistics."""
 
         self.period = self.dashboard_period
         self.history_filter = ""
@@ -1977,7 +1972,7 @@ class OwnProfileView:
             return box
 
         grid = history_grid(rows, self.users_view.window.application, show_username=True, repeats=repeats)
-        grid.set_row_spacing(12)  # D-739: rows of 28 px, as in the final mockup (A10)
+        grid.set_row_spacing(12)  # rows of 28 px
         grid.set_valign(Gtk.Align.START)
         content.append(grid)
         return box
@@ -2006,13 +2001,13 @@ class OwnProfileView:
 
     @staticmethod
     def _visibility_note(value):
-        """Next to a title, only when it isn't «Everyone» (D-602)."""
+        """Next to a title, only when it isn't "Everyone"."""
         return {"following": _("People I follow"), "nobody": _("Only me")}.get(value)
 
     def on_edit_profile(self, *_args):
         self.show("edit")
 
-    # Edit profile (D-660) #
+    # Edit profile #
 
     PREVIEW_WIDTH = 320
 
@@ -2146,8 +2141,8 @@ class OwnProfileView:
         ).present()
 
     def save_profile(self, about, city, rules, sections, recommended, visibility):
-        """What «Edit profile» saves, all at once (D-602). The rules and «More about me» come as lists, row by row
-        (D-660); an old text is still read line by line."""
+        """What "Edit profile" saves, all at once. The rules and "More about me" come as lists, row by row; an old
+        text is still read line by line."""
 
         config.sections["userinfo"]["descr"] = repr(about.strip())
         options = config.sections["souldigger"]
@@ -2171,7 +2166,7 @@ class OwnProfileView:
 
     def on_recommended_folder_selected(self, selected, _data):
 
-        # The folder chooser gives a list of paths, never a single one (it closed the program, 13-12, D-600)
+        # The folder chooser gives a list of paths, never a single one
         from pynicotine.sdprofiletext import add_recommended  # pylint: disable=import-outside-toplevel
 
         result = add_recommended(selected)
@@ -2204,7 +2199,7 @@ class OwnProfileView:
 
     def on_choose_picture(self, *_args):
 
-        # D-406: the editor cuts a small copy to the shape of the profile
+        # The editor cuts a small copy to the shape of the profile
         from pynicotine.gtkgui.sdpicturedialog import edit_profile_picture  # pylint: disable=import-outside-toplevel
         edit_profile_picture(self.users_view.window.application, self.refresh)
 
@@ -2231,7 +2226,7 @@ class OwnProfileView:
             (_("Files uploaded") if is_up else _("Files downloaded"), humanize(data.num_files), None),
             (_("Data sent") if is_up else _("Data received"), human_size(data.num_bytes), None),
             (_("Different people"), humanize(data.num_people), None),
-            (refused_title, refused_value, None)  # D-675: not red
+            (refused_title, refused_value, None)  # not red
         ):
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             add_css_class(tile, "sd-card")
@@ -2271,7 +2266,7 @@ class OwnProfileView:
             position.set_width_chars(2)
             line.append(position)
 
-            # D-464: a name is not a link; its menu opens with a right click, as everywhere
+            # A name is not a link; its menu opens with a right click, as everywhere
             name_label = new_label(username)
             name_label.set_size_request(120, -1)
             add_person_menu(name_label, self.users_view.window.application, lambda username=username: username)
@@ -2310,12 +2305,12 @@ class OwnProfileView:
         header = Gtk.Box(spacing=12, margin_start=16, margin_end=12, margin_top=8, margin_bottom=8)
         header.append(new_label(_("All Uploads") if is_up else _("All Downloads"),
                                 css_classes=("sd-box-title",), hexpand=True))
-        # D-751: «Search…» as every field of the program, 240 px as the other fields inside a box
+        # "Search…" as every field of the program, 240 px as the other fields inside a box
         search_entry = Gtk.SearchEntry(placeholder_text=_("Search for a user or a file"), text=self.history_filter)
         add_css_class(search_entry, "sd-panel-search")
         search_entry.set_size_request(240, -1)
 
-        # D-713: «Denied requests» of your profile opens here with only those; a toggle, to see everything again
+        # "Denied requests" on your profile opens here with only those; a toggle shows everything again
         refused_button = Gtk.ToggleButton(label=_("Only denied"), active=self.history_only_refused and is_up,
                                           valign=Gtk.Align.CENTER, visible=is_up)
         add_css_class(refused_button, "sd-history-refused")
@@ -2363,8 +2358,7 @@ class OwnProfileView:
         card.append(scroll)
 
         if not rows:
-            # Repàs 17-12 (D-553, D-751): the empty state of every other box (icon, title, what will be here), not
-            # a grey line at the top; with Downloads it was an empty label
+            # The empty state of every other box (icon, title, what will be here), not a grey line at the top
             empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
             self._empty_box(empty, "sd-fl-history-symbolic", _("Nothing in this period"),
                             _("Downloads and uploads will show up here as they happen."))
@@ -2401,7 +2395,7 @@ class OwnProfileView:
         label.sd_username = None
         list_item.set_child(label)
 
-        # The person's menu on any cell of the row, as in every list with names (D-332, D-463)
+        # The person's menu on any cell of the row, as in every list with names
         add_person_menu(label, self.users_view.window.application, lambda: label.sd_username)
 
     def _bind_history_cell(self, _factory, list_item, key):
@@ -2436,8 +2430,8 @@ class OwnProfileView:
 
     @staticmethod
     def _history_file_text(virtual_path):
-        """«Aphex Twin - Xtal.flac» or «Bootlegs/Live 1996.flac», as in W-Historial: the file name
-        alone («01 - Track.flac») says little."""
+        """The file with its folder ("Aphex Twin - Xtal.flac", "Bootlegs/Live 1996.flac"): the file name alone ("01 -
+        Track.flac") says little."""
 
         parts = _split_path(virtual_path)
 
@@ -2467,7 +2461,7 @@ class OwnProfileView:
         self.stats_box.append(self._build_figures(data, is_up, artists))
 
         if data.num_files < 5:
-            # Kind, not empty: what fills these blocks (D-355)
+            # Kind, not empty: what fills these blocks
             note = Gtk.Box(spacing=8)
             add_css_class(note, "sd-card")
             add_css_class(note, "sd-profile-card")
@@ -2548,8 +2542,8 @@ class OwnProfileView:
         return order + [block_id for block_id in self.STATS_BLOCKS if block_id not in order]
 
     def _build_figures(self, data, is_up, artists):
-        """Files, size, different artists and different users, as in History. The favourite hour is on the
-        hours card (D-385)."""
+        """Files, size, different artists and different users, as in History. The favourite hour is on the hours
+        card."""
 
         tiles = Gtk.Box(spacing=12, homogeneous=True)
 
@@ -2604,8 +2598,8 @@ class OwnProfileView:
 
     @staticmethod
     def _item_menu(term, users=(), is_up=False):
-        """Search, and see who it came from or went to (D-355). No «Add to Wishes» (D-692): these are records
-        you already have, downloaded or shared, and a wish is a record you want (D-688)."""
+        """Search, and see who it came from or went to. No "Add to Wishes": these are records you already have,
+        downloaded or shared, and a wish is a record you want."""
 
         menu = Gio.Menu()
         menu.append(_("Search for “%s”") % term,
@@ -2638,13 +2632,13 @@ class OwnProfileView:
         card = _card(_("Where they download from") if is_up else _("Where you download from"))
 
         if not data.countries:
-            # The country is known once Soulseek gives the person's address (W-Estadístiques)
+            # The country is known once Soulseek gives the person's address
             card.append(new_label(_("No countries yet: they show up as Soulseek tells us where people connect "
                                     "from."), css_classes=("sd-t2",), wrap=True))
             return card
 
-        # D-837: the name of the country with its flag (as the profiles, D-655), not its two letters; the files of
-        # people whose country we don't know are a line of their own, so the percentages add up to every file
+        # The name of the country with its flag, as in the profiles, not its two letters; the files of people whose
+        # country we don't know get a line of their own, so the percentages add up to every file
         country_names = core.network_filter.COUNTRIES if core.network_filter is not None else {}
         lines = [(format_country(country_code, country_names.get(country_code, country_code)), count)
                  for country_code, count in data.countries]
@@ -2864,7 +2858,7 @@ class OwnProfileView:
                 card.append(line)
                 continue
 
-            # A genre: search for it, or find people who like it in Discover (D-355)
+            # A genre: search for it, or find people who like it in Discover
             menu = Gio.Menu()
             menu.append(_("Search for “%s”") % genre,
                         Gio.Action.print_detailed_name("sdstats.search", GLib.Variant("s", genre)))
@@ -2956,7 +2950,7 @@ class OwnProfileView:
         self.tags.update(found)
 
         if self.page_id in {"stats", "profile"} and self.widget.get_mapped():
-            # On the dashboard, the genres of «Your uploads» (D-509)
+            # On the dashboard, the genres of "Your uploads"
             self.refresh()
 
         return False
@@ -3032,8 +3026,8 @@ class OwnProfileView:
 
 
 def group_repeated(rows, count):
-    """D-773: in the summaries, the same file refused to the same user again (another attempt) is one row,
-    the newest, with every time it happened. Up to count rows; History keeps them all, one by one."""
+    """In the summaries, the same file refused to the same user again (another attempt) is one row, the newest, with
+    every time it happened. Up to count rows; History keeps them all, one by one."""
 
     grouped = []
     times_by_key = {}
@@ -3074,10 +3068,10 @@ def _when_label(times, **kwargs):
 
 
 def history_grid(rows, application=None, show_username=True, two_lines=False, repeats=None):
-    """Rows of the history in a summary (D-509, D-510): ↑ or ↓, the file, who, its size (or why it
-    failed) and when, as the columns of History. A grid: the columns line up, and in a narrow window the file
-    and the name give way first. two_lines (D-531, someone's profile, also in the narrow card beside a chat):
-    the size or why it failed and when go under the file, so neither is cut."""
+    """Rows of the history in a summary: up or down arrow, the file, who, its size (or why it failed) and when, as
+    the columns of History. A grid, so the columns line up, and in a narrow window the file and the name give way
+    first. two_lines (someone's profile, also in the narrow card beside a chat): the size or why it failed and
+    when go under the file, so neither is cut."""
 
     grid = Gtk.Grid(column_spacing=12, row_spacing=8)
     add_css_class(grid, "sd-dashboard-history")
