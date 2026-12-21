@@ -129,8 +129,9 @@ class WishDialog(Dialog):
         add_css_class(footer, "sd-dialog-footer")
         action_area = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END)
         add_css_class(action_area, "dialog-action-area")
-        action_area.append(cancel_button)
+        # The main button first and cancelling last, as in every dialog
         action_area.append(self.save_button)
+        action_area.append(cancel_button)
         footer.append(action_area)
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)

@@ -608,7 +608,7 @@ class SouldiggerSettings:
             is_wide = control.measure(Gtk.Orientation.HORIZONTAL, -1)[0] > self.WRAP_CONTROL_WIDTH * get_ui_scale()
             wrap = is_compact and is_wide
             box.set_orientation(Gtk.Orientation.VERTICAL if wrap else Gtk.Orientation.HORIZONTAL)
-            box.set_spacing(8 if wrap else 16)
+            box.set_spacing(8 if wrap else 24)
             control.set_halign(Gtk.Align.START if wrap else Gtk.Align.FILL)
 
     # Sections #
@@ -1482,16 +1482,18 @@ class SouldiggerSettings:
 
             return note
 
-        box = Gtk.Box(spacing=16, margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
+        # 24 px between the texts and the control, as a Windows 11 SettingsCard
+        box = Gtk.Box(spacing=24, margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         title = Gtk.Label(label=row.title, xalign=0, wrap=True)
         add_css_class(title, "sd-settings-row-title")
-        texts.append(title)
+        texts.append(readable_text(title))
 
         if row.kind == "folder":
             # As in Windows 11 › Settings › Storage, the path on the line under the title, cut in the
             # middle if it doesn't fit, and the whole path in the tooltip. The button stays on the right
-            row.widget = Gtk.Label(xalign=0, ellipsize=2, max_width_chars=70)  # Pango.EllipsizeMode.MIDDLE
+            row.widget = sdlayout.full_text_when_cut(
+                Gtk.Label(xalign=0, ellipsize=2, max_width_chars=70))  # Pango.EllipsizeMode.MIDDLE
             add_css_class(row.widget, "sd-t2")
             add_css_class(row.widget, "sd-small")
             self._set_folder_label(row)
@@ -1508,7 +1510,7 @@ class SouldiggerSettings:
                 # A path: one line, cut in the middle, whole in the tooltip
                 subtitle.set_wrap(False)
                 subtitle.set_ellipsize(2)  # Pango.EllipsizeMode.MIDDLE
-                subtitle.set_tooltip_text(row.subtitle)
+                sdlayout.full_text_when_cut(subtitle)
 
             texts.append(readable_text(subtitle))
             row.subtitle_label = subtitle
@@ -1555,6 +1557,7 @@ class SouldiggerSettings:
 
         if control is not None:
             control.set_valign(Gtk.Align.CENTER)
+            add_css_class(control, "sd-settings-control")
             box.append(control)
             # Narrator reads "Start with Windows, toggle switch, on", not a bare "toggle switch"
             sdkeyboard.label_control(control, title, getattr(row, "subtitle_label", None))
@@ -1964,7 +1967,8 @@ class SouldiggerSettings:
 
         if not row.widget.get_text():
             add_css_class(preview_label, "sd-t2")
-        preview_button = Gtk.Button(child=preview_label, tooltip_text=row.widget.get_text() or None)
+        sdlayout.full_text_when_cut(preview_label)
+        preview_button = Gtk.Button(child=preview_label)
         add_css_class(preview_button, "sd-text-preview")
         stack.add_child(preview_button)
         stack.add_child(row.widget)
@@ -1977,7 +1981,6 @@ class SouldiggerSettings:
                 preview_label.remove_css_class("sd-t2")
             else:
                 add_css_class(preview_label, "sd-t2")
-            preview_button.set_tooltip_text(text or None)
             stack.set_visible_child(preview_button)
 
         def edit(*_args):
@@ -2215,7 +2218,6 @@ class SouldiggerSettings:
 
         text = self._get_folder_text(row)
         row.widget.set_label(text)
-        row.widget.set_tooltip_text(text)
 
     def _update_bell(self):
         """The bell is crossed out with Do not disturb, and its switch shows the same."""

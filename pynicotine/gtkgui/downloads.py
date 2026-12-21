@@ -25,6 +25,7 @@ from pynicotine.gtkgui.popovers.downloadspeeds import DownloadSpeeds
 from pynicotine.gtkgui.transfers import Transfers
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.transfers import TransferStatus
@@ -137,7 +138,7 @@ class Downloads(Transfers):
         share_button.connect("clicked", self.on_share_folder)
 
         text_box.append(self.own_minimum_title)
-        text_box.append(self.own_minimum_text)
+        text_box.append(readable_text(self.own_minimum_text))
 
         for widget in (self.own_minimum_icon, text_box, share_button):
             self.own_minimum_banner.append(widget)
@@ -191,7 +192,7 @@ class Downloads(Transfers):
         self.stuck_title.add_css_class("sd-banner-title")
         self.stuck_text = Gtk.Label(xalign=0, wrap=True)
         text_box.append(self.stuck_title)
-        text_box.append(self.stuck_text)
+        text_box.append(readable_text(self.stuck_text))
 
         search_button = Gtk.Button(label=_("Find another source"), valign=Gtk.Align.CENTER)
         with_icon(search_button, "sd-search-symbolic")

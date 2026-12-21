@@ -13,7 +13,8 @@ from pynicotine.config import config
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.combobox import ComboBox
-from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
+from pynicotine.gtkgui.widgets.sdclamp import make_texts_readable
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.textview import TextView
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -63,6 +64,7 @@ class Dialog(Window):
 
         if content_box:
             content_box.set_vexpand(True)
+            make_texts_readable(content_box)
 
             if GTK_API_VERSION >= 4:
                 container.append(content_box)  # pylint: disable=no-member
@@ -446,8 +448,6 @@ class MessageDialog(Window):
             max_width_chars=60, selectable=selectable, visible=True
         )
 
-        tie_label_words(self.message_label)
-
         add_css_class(title_label, "title-2")
         add_css_class(action_box, "dialog-action-box")
         add_css_class(action_area, "dialog-action-area")
@@ -465,7 +465,7 @@ class MessageDialog(Window):
             box.append(message_area)                                  # pylint: disable=no-member
 
             message_area.append(title_label)                          # pylint: disable=no-member
-            message_area.append(self.message_label)                   # pylint: disable=no-member
+            message_area.append(readable_text(self.message_label))  # pylint: disable=no-member
             message_area.append(self.container)                       # pylint: disable=no-member
 
             action_box.append(action_area)                            # pylint: disable=no-member

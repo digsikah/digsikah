@@ -30,6 +30,7 @@ from pynicotine.gtkgui.sdlayout import side_column
 from pynicotine.gtkgui.sdlistdetail import two_line_row
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -304,7 +305,7 @@ class ChatSidebar:
         self.directory_hint = Gtk.Label(xalign=0, wrap=True, hexpand=True, visible=True)
         add_css_class(self.directory_hint, "sd-t2")
         add_css_class(self.directory_hint, "sd-small")
-        self.directory_hint_box.append(self.directory_hint)
+        self.directory_hint_box.append(readable_text(self.directory_hint))
         lists.append(self.directory_hint_box)
         self.directory_retry = Gtk.Button(label=_("Try again"), halign=Gtk.Align.START, visible=False,
                                           margin_start=8, margin_top=2)
@@ -344,7 +345,7 @@ class ChatSidebar:
         self.private_hint = Gtk.Label(xalign=0, wrap=True, visible=False, margin_start=16, margin_end=16,
                                       margin_top=8)
         add_css_class(self.private_hint, "sd-t2")
-        lists.append(self.private_hint)
+        lists.append(readable_text(self.private_hint))
 
         # "Archived", a row at the end of your conversations
         self.archived_button = Gtk.Button(visible=True)
@@ -2759,14 +2760,14 @@ class RoomIntro:
         texts.append(name_label)
         self.summary_label = Gtk.Label(xalign=0, wrap=True)
         add_css_class(self.summary_label, "sd-t2")
-        texts.append(self.summary_label)
+        texts.append(readable_text(self.summary_label))
         top.append(texts)
         self.widget.append(top)
 
         note = Gtk.Label(label=_("Soulseek doesn't keep what was said in a room: you'll see the messages from now "
                                  "on."), xalign=0, wrap=True)
         add_css_class(note, "sd-t2")
-        self.widget.append(note)
+        self.widget.append(readable_text(note))
 
         buttons = Gtk.Box(spacing=8)
         self.buttons = buttons
@@ -3245,7 +3246,7 @@ class RoomResources:
             hint = Gtk.Label(label=_("Nothing yet. When someone shares a folder here, or asks on the wall for "
                                      "something you have, you'll see it here."), xalign=0, wrap=True)
             add_css_class(hint, "sd-t2")
-            content.append(hint)
+            content.append(readable_text(hint))
 
         return False
 

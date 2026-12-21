@@ -1,0 +1,157 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Starts Digsikah, visits every section, floating menu, page of Settings and Help, step of the guided tour and dialog,
+and writes, as JSON, what breaks the Windows guidelines in each one (sd_guidelines_audit). Run by
+test_sd_guidelines.py; also useful by hand: python3 -m pynicotine.tests.integration.sd_guidelines_probe out.json"""
+
+import json
+import os
+import sys
+
+
+def main():
+
+    output_path = sys.argv[1]
+    sys.argv = ["souldigger"] + sys.argv[2:]
+
+    import gi  # pylint: disable=import-outside-toplevel
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+    from pynicotine.tests.integration.sd_guidelines_audit import audit  # pylint: disable=import-outside-toplevel
+
+    results = {}
+    shown_dialogs = []
+
+    def get_open_popovers(widget):
+        child = widget.get_first_child()
+
+        while child is not None:
+            if isinstance(child, Gtk.Popover) and child.get_mapped():
+                yield child
+
+            yield from get_open_popovers(child)
+            child = child.get_next_sibling()
+
+    def measure():
+        problems = []
+
+        for window in Gtk.Window.list_toplevels():
+            if window.get_visible():
+                problems += audit(window)
+
+                for popover in get_open_popovers(window):
+                    problems += audit(popover)
+
+        return problems
+
+    def get_places(window):
+        application = window.application
+        chrome = window.sd_chrome
+
+        def show_dialog(create):
+            close_dialogs()
+            dialog = create()
+            dialog.present()
+            shown_dialogs.append(dialog)
+
+        def close_dialogs():
+            while shown_dialogs:
+                shown_dialogs.pop().close()
+
+        def show_message():
+            from pynicotine.gtkgui.widgets.dialogs import OptionDialog  # pylint: disable=import-outside-toplevel
+            return OptionDialog(
+                application=application, title="Clear the finished downloads?",
+                message="They go out of the list. The files stay where they are on this computer, and in History you "
+                        "can still see what you downloaded and from whom.",
+                buttons=[("cancel", "Cancel"), ("ok", "Clear")])
+
+        def get_dialogs():
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.dialogs.ban import BanDialog
+            from pynicotine.gtkgui.sddata import DeleteDataDialog
+            from pynicotine.gtkgui.sddata import ReportErrorDialog
+            from pynicotine.gtkgui.sdimportdialog import ImportDialog
+            from pynicotine.gtkgui.sdnews import WhatsNewDialog
+            from pynicotine.gtkgui.sdwishdialog import WishDialog
+
+            return (("message", show_message), ("ban", lambda: BanDialog(application, "someone")),
+                    ("delete-data", lambda: DeleteDataDialog(application)),
+                    ("report", lambda: ReportErrorDialog(application)), ("import", lambda: ImportDialog(application)),
+                    ("news", lambda: WhatsNewDialog(application)), ("wish", lambda: WishDialog(window)))
+
+        yield from (
+            ("downloads", lambda: window.change_main_page(window.downloads_page)),
+            ("downloads-notices", lambda: [banner.set_visible(True) for banner in (
+                window.downloads.own_minimum_banner, window.downloads.stuck_banner) if banner is not None]),
+            ("uploads", lambda: window.change_main_page(window.uploads_page)),
+            ("search", lambda: window.change_main_page(window.search_page)),
+            ("wishes", window.search.show_wishes),
+            ("following", lambda: window.change_main_page(window.userbrowse_page)),
+            ("discover", lambda: window.sd_users.view_buttons["discover"].set_active(True)),
+            ("rooms", lambda: window.change_main_page(window.chatrooms_page)),
+            ("chat", lambda: window.privatechat.show_user("someone")),
+            ("files", lambda: window.change_main_page(window.myshares_ui.page)),
+            ("files-health", lambda: window.myshares.health_banner.set_visible(True)),
+            ("access-people", lambda: window.myshares.show_access_view("people")),
+            ("access-groups", lambda: window.myshares.show_access_view("groups")),
+            ("access-requests", lambda: window.myshares.show_access_view("requests")),
+            ("bell", chrome.bell.button.popup),
+            ("account", lambda: (chrome.bell.button.popdown(), chrome.me_button.popup())),
+            ("settings", lambda: (chrome.me_button.popdown(), application.on_preferences()))
+        )
+
+        for section_id in list(application.sd_settings.sidebar_rows):
+            yield f"settings-{section_id}", lambda section_id=section_id: application.sd_settings.show_section(
+                section_id)
+
+        from pynicotine.gtkgui import sdhelp  # pylint: disable=import-outside-toplevel
+
+        for topic_id in sdhelp.TOPIC_ICONS:
+            yield f"help-{topic_id}", lambda topic_id=topic_id: application.show_help(topic_id)
+
+        yield "tour", lambda: (window.change_main_page(window.downloads_page), application.start_tour())
+        yield "tour-2", lambda: application.sd_tour.on_next()
+        yield "tour-3", lambda: application.sd_tour.on_next()
+
+        for name, create in get_dialogs():
+            yield f"dialog-{name}", lambda create=create: show_dialog(create)
+
+    original_init = mainwindow.MainWindow.__init__
+
+    def init(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+        places = get_places(self)
+        state = {"place": None}
+
+        def step():
+            if state["place"] is not None:
+                results.setdefault(state["place"], []).extend(measure())
+
+            try:
+                state["place"], show = next(places)
+                show()
+
+            except StopIteration:
+                with open(output_path, "w", encoding="utf-8") as file_handle:
+                    json.dump(results, file_handle, ensure_ascii=False)
+                os._exit(0)  # pylint: disable=protected-access
+
+            except Exception as error:  # pylint: disable=broad-except
+                results.setdefault(state["place"], []).append(["error", repr(error)])
+
+            return True
+
+        GLib.timeout_add(700, step)
+
+    mainwindow.MainWindow.__init__ = init
+
+    from pynicotine import run  # pylint: disable=import-outside-toplevel
+    run()
+
+
+if __name__ == "__main__":
+    main()

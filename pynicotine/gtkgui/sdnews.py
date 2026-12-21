@@ -148,7 +148,7 @@ class WhatsNewDialog(Dialog):
             content_box=content,
             default_button=ok_button,
             title=_("What's new in Digsikah"),
-            width=560,
+            width=548,
             resizable=False
         )
 

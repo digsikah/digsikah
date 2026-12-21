@@ -20,6 +20,7 @@ from pynicotine.core import core
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import FlexColumn
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdprofile import _artist_and_album_from_path
 from pynicotine.gtkgui.sdcommon import clear_box
@@ -890,7 +891,8 @@ class PersonProfileView:
         content.append(figures)
 
         if not rows:
-            content.append(new_label(_("You haven't exchanged any files yet."), css_classes=("sd-t2",), wrap=True))
+            content.append(readable_text(new_label(
+                _("You haven't exchanged any files yet."), css_classes=("sd-t2",), wrap=True)))
             return box
 
         recent, repeats = group_repeated(rows, 2)
@@ -907,8 +909,9 @@ class PersonProfileView:
         likes = [] if counts else [like for like in self.interests.get(username, []) if like.strip()][:12]
 
         if not counts and not likes:
-            content.append(new_label(_("Open their Folders to see the artists they share most and the ones you have "
-                                       "in common."), css_classes=("sd-t2",), wrap=True))
+            content.append(readable_text(new_label(
+                _("Open their Folders to see the artists they share most and the ones you have in common."),
+                css_classes=("sd-t2",), wrap=True)))
             return box
 
         from pynicotine.gtkgui.sddiscover import _create_wrap_box  # pylint: disable=import-outside-toplevel
@@ -935,10 +938,11 @@ class PersonProfileView:
         if likes:
             note = (_("From their interests on Soulseek. In color, the ones you have too.") if has_common
                     else _("From their interests on Soulseek."))
-            content.append(new_label(note, css_classes=("sd-t2",), wrap=True))
+            content.append(readable_text(new_label(note, css_classes=("sd-t2",), wrap=True)))
 
         elif has_common:
-            content.append(new_label(_("In color, the ones you have too."), css_classes=("sd-t2",), wrap=True))
+            content.append(readable_text(new_label(
+                _("In color, the ones you have too."), css_classes=("sd-t2",), wrap=True)))
 
         return box
 
@@ -977,7 +981,7 @@ class PersonProfileView:
                 add_css_class(spinner, "sd-inline-spinner")
                 row.append(spinner)
 
-            row.append(new_label(text, css_classes=("sd-t2",), wrap=True))
+            row.append(readable_text(new_label(text, css_classes=("sd-t2",), wrap=True)))
 
             if no_answer:
                 retry = Gtk.Button(label=_("Try again"), valign=Gtk.Align.CENTER)
@@ -1091,10 +1095,11 @@ class PersonProfileView:
         else:
             box = card = _card(_("Things you're looking for"))
 
-        card.append(new_label(ngettext("They have %(num)s thing from your Wishes.",
+        card.append(readable_text(new_label(
+            ngettext("They have %(num)s thing from your Wishes.",
                                        "They have %(num)s things from your Wishes.",
                                        len(matches)) % {"num": humanize(len(matches))},
-                              css_classes=("sd-t2",), wrap=True))
+            css_classes=("sd-t2",), wrap=True)))
 
         for wish, folder_paths in matches[:8]:
             line = Gtk.Box(spacing=8)

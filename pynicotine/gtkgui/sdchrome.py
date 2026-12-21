@@ -29,6 +29,7 @@ from pynicotine.gtkgui.sdlayout import animated_icon
 from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -193,7 +194,7 @@ class SouldiggerChrome:
         self.offline_button = Gtk.Button(label=_("Connect"), valign=Gtk.Align.CENTER)
         self.offline_button.connect("clicked", self.on_offline_connect)
 
-        for widget in (self.offline_icon, self.offline_spinner, self.offline_label, self.offline_button):
+        for widget in (self.offline_icon, self.offline_spinner, readable_text(self.offline_label), self.offline_button):
             banner.append(widget)
 
         notebook = self.window.notebook.widget
@@ -1754,8 +1755,9 @@ class SouldiggerChrome:
 
             if text_label is not None:
                 text_label.set_text(text)
-                text_label.set_max_width_chars(66)
                 add_css_class(text_label, "sd-empty-text")
+                text_box.remove(text_label)
+                text_box.insert_child_after(readable_text(text_label, centred=True), title_label)
                 self.empty_text_labels[page_id] = text_label
 
             # Inside a card, with the main action under the text

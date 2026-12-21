@@ -513,7 +513,7 @@ class BubbleChatView:
     @staticmethod
     def _create_label(text, wrap=True, markup=None):
 
-        label = Gtk.Label(xalign=0, wrap=wrap, wrap_mode=Pango.WrapMode.WORD_CHAR, max_width_chars=58)
+        label = Gtk.Label(xalign=0, wrap=wrap, wrap_mode=Pango.WrapMode.WORD_CHAR, max_width_chars=52)
 
         if markup is not None:
             label.set_markup(markup)

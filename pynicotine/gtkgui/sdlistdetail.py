@@ -9,6 +9,7 @@ from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
@@ -200,7 +201,7 @@ class DetailCard:
         texts.append(self.title)
         self.line = Gtk.Label(xalign=0, wrap=True, visible=True)
         add_css_class(self.line, "sd-t2")
-        texts.append(self.line)
+        texts.append(readable_text(self.line))
         texts.append(Gtk.Box(vexpand=True, visible=True))
         self.actions = Gtk.Box(spacing=8, visible=True)
         texts.append(self.actions)
@@ -221,7 +222,7 @@ class DetailCard:
         self.section.append(section_header)
         self.section_text = Gtk.Label(xalign=0, wrap=True, visible=True)
         add_css_class(self.section_text, "sd-t2")
-        self.section.append(self.section_text)
+        self.section.append(readable_text(self.section_text))
         self.view = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True, margin_top=8,
                                        visible=False)
         add_css_class(self.view, "sd-template-view")

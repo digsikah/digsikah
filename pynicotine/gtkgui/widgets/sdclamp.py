@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from gi.repository import GObject
 from gi.repository import Graphene
 from gi.repository import Gsk
 from gi.repository import Gtk
@@ -73,7 +74,7 @@ class Clamp(Gtk.Widget):
             self.child = None
 
 
-def readable_text(label, letters=60):
+def readable_text(label, letters=60, centred=False):
     """The label of a text in sentences, in lines of 60 letters at most, the limit of the Windows typography guidelines:
     in longer ones the eye loses the start of the next line. (With the label's own max-width-chars, which counts wide
     letters, the lines came out much longer, and longer still when the row was tall enough for two.)"""
@@ -81,35 +82,70 @@ def readable_text(label, letters=60):
     cache = {}
 
     def get_maximum():
-        # As wide as the narrowest stretch of 60 letters in the text, so no line can hold more
         layout = label.get_layout().copy()
         key = (layout.get_text(), layout.get_context().get_font_description().to_string(), label.get_scale_factor())
 
         if key not in cache:
             cache.clear()
-            cache[key] = _get_narrowest_stretch(layout, letters)
+            cache[key] = _get_reading_width(layout, letters)
 
-        return cache[key]
+        return cache[key] + label.get_margin_start() + label.get_margin_end()
 
-    return Clamp(tie_label_words(label), 0, start=True, maximum_callback=get_maximum)
+    clamp = Clamp(tie_label_words(label), 0, start=not centred, maximum_callback=get_maximum)
+    # A hidden text takes its place with it, and the space the box leaves around it
+    label.bind_property("visible", clamp, "visible", GObject.BindingFlags.SYNC_CREATE)
+    return clamp
 
 
-def _get_narrowest_stretch(layout, letters):
+def make_texts_readable(box):
+    """The same for every text that wraps already inside a box, such as the body of a dialog. Not for the whole text of
+    a license, which comes with lines of its own."""
+
+    child = box.get_first_child()
+
+    while child is not None:
+        next_child = child.get_next_sibling()
+
+        if not isinstance(child, Gtk.Label):
+            if not isinstance(child, Clamp):
+                make_texts_readable(child)
+
+        elif isinstance(box, Gtk.Box) and child.get_wrap() and child.get_ellipsize() == Pango.EllipsizeMode.NONE \
+                and len(child.get_text()) < 2000:
+            previous_child = child.get_prev_sibling()
+            box.remove(child)
+            box.insert_child_after(readable_text(child, centred=child.get_justify() == Gtk.Justification.CENTER),
+                                   previous_child)
+
+        child = next_child
+
+
+def _get_reading_width(layout, letters):
+    """The widest the text can be with no line over that many letters."""
 
     layout.set_width(-1)
-    index = 0
-    positions = []
+    text = layout.get_text()
+    longest = max(len(line) for line in text.split("\n"))
+    width = layout.get_size()[0]
 
-    for letter in layout.get_text():
-        positions.append(layout.index_to_pos(index).x)
-        index += len(letter.encode("utf-8"))
+    if longest <= letters:
+        return width // Pango.SCALE + 2
 
-    positions.append(layout.index_to_pos(index).x)
+    letter_width = width // longest
+    text = text.encode("utf-8")
+    width = letter_width * (letters + 4)
 
-    if len(positions) <= letters + 1:
-        return positions[-1] // Pango.SCALE + 2
+    while width > letter_width * letters // 2:
+        layout.set_width(width)
+        lines = (layout.get_line_readonly(number) for number in range(layout.get_line_count()))
 
-    return min(end - start for start, end in zip(positions, positions[letters:])) // Pango.SCALE
+        if all(len(text[line.start_index:line.start_index + line.length].decode("utf-8").rstrip()) <= letters
+               for line in lines):
+            break
+
+        width -= letter_width // 2
+
+    return width // Pango.SCALE
 
 
 class PageColumn(Clamp):
@@ -317,7 +353,6 @@ class WidthWatcher(Gtk.Widget):
         self._idle_id = None
         child.set_parent(self)
         # Hiding the child (Following without anyone picked) hides the watcher too, with its box spacing
-        from gi.repository import GObject
         child.bind_property("visible", self, "visible", GObject.BindingFlags.SYNC_CREATE)
 
     def do_get_request_mode(self):

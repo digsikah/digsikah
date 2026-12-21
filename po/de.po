@@ -9603,7 +9603,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:1140 pynicotine/gtkgui/sdsettings.py:2104
 msgid "Restore this section"
-msgstr "Diesen Abschnitt zurücksetzen"
+msgstr "Abschnitt zurücksetzen"
 
 #: pynicotine/gtkgui/sdsettings.py:1170
 msgid ""

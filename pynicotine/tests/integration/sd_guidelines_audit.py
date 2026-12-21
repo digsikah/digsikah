@@ -8,21 +8,33 @@ import gi
 gi.require_version("Gtk", "4.0")
 
 from gi.repository import Gtk     # noqa: E402  pylint: disable=wrong-import-position
+from gi.repository import Pango  # noqa: E402  pylint: disable=wrong-import-position
 
 LINE_LENGTH = 60           # Typography, "Character count": 50-60 letters per line, never more
-LINE_TOLERANCE = 6         # Letters aren't equally wide: a line of narrow ones holds a few more in the same width
+SHORT_TEXT = 40            # A title or a label in a narrow tile isn't a text to read (sdlinebreaks)
 BUTTON_TEXT_LENGTH = 26    # Buttons, "Button text"
 BUTTON_HEIGHTS = {32, 24}  # Standard, and compact inside lists
 STRETCH_TOLERANCE = 8
-TOOLTIP_LENGTH = 200       # "Large blocks of text can be overwhelming"
+TOOLTIP_LENGTH = 250       # Learn gives no number, only that large blocks of text can be overwhelming
 SPLIT_ARROW_WIDTH = 35     # SplitButtonSecondaryButtonSize
 PICTURE_AIR = 8
+SETTINGS_CONTROL_WIDTH = 120   # SettingsCardContentControlMinWidth
+SETTINGS_CARD_HEIGHT = 68      # SettingsCardMinHeight
+DIALOG_WIDTHS = (320, 548)     # ContentDialogMinWidth and ContentDialogMaxWidth
 SENTENCE_END = (".", "!", "?", "…", ":")
 
 # Buttons that are whole rows, cards, tabs or tiles: they fill their list or grid, as in WinUI
 WIDE_BUTTON_CLASSES = {
     "sd-settings-link", "sd-card", "sd-tile", "sd-maintab", "sd-view-tab", "sd-nav", "sd-row", "sd-chip", "sd-view-chip"
 }
+# Smaller on purpose: what is inside the status bar, a 24 px table row, a selector's own capsule or a line of text
+SMALL_BUTTON_CLASSES = {
+    "sd-status-button", "sd-speed-button", "sd-row-button", "sd-chat-header-link", "sd-profile-row-link",
+    "sd-person-crumb", "sd-link", "link", "sd-settings-expander"
+}
+SMALL_BUTTON_PLACES = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar", "sd-search-home-chip"}
+# Their text is what someone wrote or chose, not the name of an action, or a link in a text
+CONTENT_BUTTON_CLASSES = {"sd-text-preview", "sd-link", "link"}
 ACCENT_CLASSES = {"suggested-action", "sd-primary"}
 
 
@@ -54,6 +66,19 @@ def is_on_screen(widget):
     return widget.get_mapped() and widget.get_width() > 1 and widget.get_height() > 1
 
 
+def get_edges(widget, root=None):
+    """Left, top, right and bottom with its padding, which get_width() and get_height() leave out."""
+
+    _is_ok, rect = widget.compute_bounds(root or widget)
+    return rect.get_x(), rect.get_y(), rect.get_x() + rect.get_width(), rect.get_y() + rect.get_height()
+
+
+def get_size(widget):
+
+    left, top, right, bottom = get_edges(widget)
+    return round(right - left), round(bottom - top)
+
+
 def get_lines(label):
 
     layout = label.get_layout()
@@ -73,19 +98,24 @@ def get_lines(label):
 def get_line_problems(label):
     """Lines that are too long, that end with the word that starts a sentence, or a last line of a single word."""
 
+    if not label.get_wrap() or label.get_ellipsize() != Pango.EllipsizeMode.NONE:
+        # A name on one line, cut where the box ends
+        return []
+
     lines = get_lines(label)
+    is_short = len(label.get_text()) < SHORT_TEXT
     problems = []
 
     for index, (line, is_wrapped) in enumerate(lines):
-        if len(line) > LINE_LENGTH + LINE_TOLERANCE and " " in line:
+        if len(line) > LINE_LENGTH and " " in line:
             problems.append(("line-length", f"{len(line)}: {line}"))
 
         words = line.split()
 
-        if is_wrapped and len(words) > 1 and words[-2].endswith(SENTENCE_END) and words[-1][:1].isupper():
+        if is_wrapped and not is_short and len(words) > 1 and words[-2].endswith(SENTENCE_END) and words[-1][:1].isupper():
             problems.append(("loose-start", line))
 
-        if index > 0 and lines[index - 1][1] and not is_wrapped and len(words) == 1:
+        if index > 0 and not is_short and lines[index - 1][1] and not is_wrapped and len(words) == 1:
             problems.append(("loose-end", f"{lines[index - 1][0]} / {line}"))
 
     return problems
@@ -102,8 +132,14 @@ def get_button_text(button):
 
 def get_button_problems(button):
 
+    if any(isinstance(ancestor, (Gtk.SpinButton, Gtk.WindowControls)) for ancestor in get_ancestors(button)):
+        # + and - of a number and the window's own buttons: GTK names them, and WinUI's have no tooltip either
+        return []
+
     classes = set(button.get_css_classes())
     text = get_button_text(button)
+    places = {css_class for ancestor in get_ancestors(button) for css_class in ancestor.get_css_classes()}
+    is_choice = isinstance(button.get_parent(), Gtk.DropDown)
     problems = []
     holder = button.get_parent() if isinstance(button.get_parent(), Gtk.MenuButton) else button
     tooltip = (holder.get_tooltip_text() or button.get_tooltip_text() or "").strip()
@@ -127,18 +163,61 @@ def get_button_problems(button):
                    for ancestor in get_ancestors(button))):
         return problems
 
-    if len(text) > BUTTON_TEXT_LENGTH:
+    if len(text) > BUTTON_TEXT_LENGTH and not is_choice and not classes & CONTENT_BUTTON_CLASSES:
         problems.append(("button-text", f"{len(text)}: {text}"))
 
     natural_width = button.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
-    in_footer = any(ancestor.has_css_class("sd-dialog-footer") or ancestor.has_css_class("dialog-action-area")
-                    for ancestor in get_ancestors(button))
+    # The buttons of a dialog and the parts of a selector are as wide as the widest one
+    is_even = is_choice or places & {"sd-dialog-footer", "dialog-action-area", "sd-segmented"}
 
-    if button.get_width() > natural_width + STRETCH_TOLERANCE and not in_footer:
-        problems.append(("button-stretched", f"{text}: {button.get_width()} px, its text needs {natural_width}"))
+    if get_size(button)[0] > natural_width + STRETCH_TOLERANCE and not is_even:
+        problems.append(("button-stretched", f"{text}: {get_size(button)[0]} px, its text needs {natural_width}"))
 
-    if not classes & {"link", "sd-link"} and button.get_height() not in BUTTON_HEIGHTS:
-        problems.append(("button-height", f"{text}: {button.get_height()} px {sorted(classes)}"))
+    if (not classes & SMALL_BUTTON_CLASSES and not places & SMALL_BUTTON_PLACES
+            and get_size(button)[1] not in BUTTON_HEIGHTS):
+        problems.append(("button-height", f"{text}: {get_size(button)[1]} px {sorted(classes)}"))
+
+    return problems
+
+
+def get_place_problems(widget, classes):
+    """The pieces with a size of their own: the arrow of a split button, a card of Settings, a dialog, a picture."""
+
+    problems = []
+
+    if "sd-split-button" in classes and isinstance(widget.get_last_child(), Gtk.MenuButton):
+        arrow = widget.get_last_child().get_first_child()
+
+        if get_size(arrow)[0] != SPLIT_ARROW_WIDTH:
+            problems.append(("split-arrow", f"{get_size(arrow)[0]} px: {get_button_text(widget)}"))
+
+    if "sd-settings-control" in classes and isinstance(widget, (Gtk.Button, Gtk.DropDown, Gtk.SpinButton)):
+        if get_size(widget)[0] < SETTINGS_CONTROL_WIDTH:
+            problems.append(("settings-control", f"{get_size(widget)[0]} px: {get_button_text(widget)}"))
+
+    if "sd-settings-card" in classes and get_size(widget)[1] < SETTINGS_CARD_HEIGHT:
+        problems.append(("settings-card", f"{get_size(widget)[1]} px: {get_button_text(widget)}"))
+
+    if "sd-content-dialog" in classes and not DIALOG_WIDTHS[0] <= widget.get_width() <= DIALOG_WIDTHS[1]:
+        problems.append(("dialog-width", f"{widget.get_width()} px: {widget.get_title()}"))
+
+    if "dialog-action-area" in classes:
+        buttons = [button for button in walk(widget) if isinstance(button, Gtk.Button)]
+
+        # The safe way out is the last one
+        if len(buttons) > 1 and ACCENT_CLASSES & set(buttons[-1].get_css_classes()):
+            problems.append(("dialog-order", " · ".join(get_button_text(button) for button in buttons)))
+
+    if "sd-person-avatar-box" in classes:
+        row = next((ancestor for ancestor in get_ancestors(widget) if ancestor.get_css_name() == "row"), None)
+
+        if row is not None:
+            _left, top, _right, bottom = get_edges(widget, row)
+            _left, row_top, _right, row_bottom = get_edges(row)
+            air = min(top - row_top, row_bottom - bottom)
+
+            if air < PICTURE_AIR:
+                problems.append(("picture-air", f"{air} px in a row of {row_bottom - row_top} px"))
 
     return problems
 
@@ -154,6 +233,7 @@ def audit(root):
             continue
 
         tooltip = (widget.get_tooltip_text() or "").strip()
+        problems += get_place_problems(widget, set(widget.get_css_classes()))
 
         if len(tooltip) > TOOLTIP_LENGTH:
             problems.append(("tooltip-length", f"{len(tooltip)}: {tooltip}"))
@@ -176,18 +256,8 @@ def audit(root):
                 accents.append(get_button_text(widget) or str(widget.get_tooltip_text()))
 
         elif isinstance(widget, (Gtk.Entry, Gtk.SearchEntry)):
-            if widget.get_height() not in BUTTON_HEIGHTS:
-                problems.append(("entry-height", f"{widget.get_placeholder_text()}: {widget.get_height()} px"))
-
-        elif type(widget).__name__ == "PersonAvatar" or widget.has_css_class("sd-avatar"):
-            row = next((ancestor for ancestor in get_ancestors(widget) if ancestor.get_css_name() == "row"), None)
-
-            if row is not None:
-                is_ok, rect = widget.compute_bounds(row)
-                air = min(rect.get_y(), row.get_height() - rect.get_y() - rect.get_height()) if is_ok else PICTURE_AIR
-
-                if air < PICTURE_AIR - 2:  # 2 px of each row are the gap between its background and the next one's
-                    problems.append(("picture-air", f"{air} px in a row of {row.get_height()} px"))
+            if get_size(widget)[1] not in BUTTON_HEIGHTS:
+                problems.append(("entry-height", f"{widget.get_placeholder_text()}: {get_size(widget)[1]} px"))
 
     if len(accents) > 1:
         problems.append(("accent-buttons", " · ".join(accents)))

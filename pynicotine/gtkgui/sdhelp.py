@@ -643,9 +643,9 @@ class HelpDialog:
                         item = Gtk.Box(spacing=12)
                         add_css_class(item, "sd-help-item")
                         item.append(_keycaps(item_title))
-                        item.append(_label(item_text))
+                        item.append(readable_text(_label(item_text)))
                     else:
-                        item.append(_label(item_title, "sd-wizard-field-title"))
+                        item.append(readable_text(_label(item_title, "sd-wizard-field-title")))
                         item.append(readable_text(_label(item_text)))
 
                     page.append(item)
@@ -691,7 +691,7 @@ class HelpDialog:
         box = Gtk.Box(spacing=12, margin_top=8)
         add_css_class(box, "sd-wizard-note")
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-        text_box.append(_label(title, "sd-wizard-field-title"))
+        text_box.append(readable_text(_label(title, "sd-wizard-field-title")))
         text_box.append(readable_text(_label(text)))
         button = Gtk.Button(label=button_label, valign=Gtk.Align.CENTER)
         button.connect("clicked", callback)

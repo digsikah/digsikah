@@ -118,7 +118,7 @@ class ImportDialog(Dialog):
                 _("Import your data"), content, (self.bring_button, self.continue_button, self.cancel_button),
                 start_buttons=(self.back_button,)),
             title=_("Import your data"),
-            width=640,
+            width=548,
             height=600
         )
         sd_content_dialog_finish(self)

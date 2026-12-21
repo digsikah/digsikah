@@ -8,6 +8,7 @@ from gi.repository import Gtk
 
 from pynicotine import sdrename
 from pynicotine.config import config
+from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
 SAMPLE_FOLDER = "[FLAC] stereolab__dots_and_loops (1997) www.musicz.ru"
@@ -124,9 +125,9 @@ class RenamePreview:
         grid.attach(self.after_file, 1, 3, 1, 1)
         self.widget.append(grid)
 
-        self.widget.append(_small_label(
-            _("Only the names of files and folders change: tags are never touched. Characters Windows doesn't "
-              "accept are replaced."), wrap=True))
+        self.widget.append(readable_text(_small_label(
+            _("Only the names of files and folders change: tags are never touched. Characters Windows doesn't accept "
+              "are replaced."), wrap=True)))
         self.update()
 
     def update(self, *_args):

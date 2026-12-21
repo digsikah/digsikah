@@ -8,6 +8,7 @@ from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
@@ -66,8 +67,9 @@ class DeleteDataDialog(Dialog):
             # Each folder on a line of its own, cut in the middle if it doesn't fit (the whole path in the tooltip):
             # a long path wrapped badly, with a line that ended in "C:"
             for path in paths:
-                text.append(_label(path, "dim-label", wrap=False, ellipsize=Pango.EllipsizeMode.MIDDLE,
-                                   tooltip_text=path, width_chars=20, max_width_chars=60))
+                text.append(full_text_when_cut(_label(
+                    path, "dim-label", wrap=False, ellipsize=Pango.EllipsizeMode.MIDDLE, width_chars=20,
+                    max_width_chars=60)))
             row = Gtk.Box(spacing=12)
             row.append(check)
             row.append(text)
@@ -97,7 +99,7 @@ class DeleteDataDialog(Dialog):
             content_box=sd_content_dialog_box(_("Delete my data"), box, (delete_button, cancel_button)),
             default_button=cancel_button,
             title=_("Delete my data"),
-            width=600,
+            width=548,
             resizable=False
         )
         sd_content_dialog_finish(self)
@@ -187,7 +189,7 @@ class ReportErrorDialog(Dialog):
             default_button=open_button,
             show_callback=self.update_preview,
             title=_("Report an error"),
-            width=640,
+            width=548,
             resizable=False
         )
         sd_content_dialog_finish(self)

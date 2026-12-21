@@ -369,7 +369,7 @@ class PictureDialog(Dialog):
             content_box=content,
             default_button=self.save_button,
             title=_("Profile picture"),
-            width=560,
+            width=548,
             resizable=False
         )
 
