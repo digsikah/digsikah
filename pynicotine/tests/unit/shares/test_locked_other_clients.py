@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah prototype: what does a user of another client (SoulseekQt,
+"""What does a user of another client (SoulseekQt,
 Nicotine+) see and get when one big shared folder has some locked albums and
 some locked single files inside it?"""
 

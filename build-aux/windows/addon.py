@@ -2,20 +2,18 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: makes the FLAC Detective add-on (D-366, D-367, D-399).
+"""Makes the FLAC Detective add-on for Digsikah.
 
-Runs in MSYS2 (ucrt64) AFTER the program is frozen, so that none of this goes
-into the program itself. The result, build/Digsikah-FLAC-Detective-<version>-x86_64.zip,
-has what pynicotine/sdaddons.py expects:
+Runs in MSYS2 (ucrt64) AFTER the program is frozen, so that none of this goes into the program itself. The result,
+build/Digsikah-FLAC-Detective-<version>-x86_64.zip, has what pynicotine/sdaddons.py expects:
 
 - addon.json
-- site-packages/: FLAC Detective (PyPI, without its AI model and its own window)
-  and what it needs (numpy, scipy, soundfile, mutagen, rich… from MSYS2)
-- bin/: the DLLs all of them need, found by reading their import tables,
-  and libsndfile-1.dll, which soundfile loads by name
+- site-packages/: FLAC Detective (PyPI, without its AI model and its own window) and what it needs
+  (numpy, scipy, soundfile, mutagen, rich… from MSYS2)
+- bin/: the DLLs all of them need, found by reading their import tables, and libsndfile-1.dll,
+  which soundfile loads by name
 - licenses/: THIRD-PARTY-NOTICES.txt and the license texts of the MSYS2 packages
-  (D-575, made by third_party_notices.py --addon)
-"""
+  (made by third_party_notices.py --addon)"""
 
 import hashlib
 import json
@@ -235,7 +233,7 @@ def main():
 
     copy_dlls()
 
-    # D-575: the licenses travel with the add-on, as they do with the program
+    # The licenses travel with the add-on, as they do with the program
     subprocess.check_call([sys.executable, os.path.join(CURRENT_PATH, "third_party_notices.py"), "--addon",
                            STAGING_PATH])
 
@@ -260,8 +258,8 @@ def main():
 
     print(f"Add-on: {zip_path} ({os.path.getsize(zip_path) // (1024 * 1024)} MB)")
 
-    # Security review (D-619): its SHA-256 goes beside Digsikah.exe (before the installer and the portable
-    # zip are made), and the program only installs this same zip (HASHES_FILE_NAME in pynicotine/sdaddons.py)
+    # Its SHA-256 goes beside Digsikah.exe (before the installer and the portable zip are made), and the program only
+    # installs this same zip (HASHES_FILE_NAME in pynicotine/sdaddons.py)
     with open(zip_path, "rb") as zip_file:
         zip_hash = hashlib.sha256(zip_file.read()).hexdigest()
 

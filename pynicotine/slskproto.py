@@ -408,7 +408,7 @@ class NetworkThread(Thread):
 
         MAX_SOCKETS = 512
 
-    # Digsikah (D-612): how many ports to try, from the chosen one, when it is in use
+    # How many ports to try, starting with the chosen one, when it is in use
     SD_PORT_ATTEMPTS = 20
     SD_PORT_IN_USE_ERRORS = {errno.EADDRINUSE, errno.EACCES, getattr(errno, "WSAEADDRINUSE", 10048),
                              getattr(errno, "WSAEACCES", 10013)}
@@ -581,9 +581,9 @@ class NetworkThread(Thread):
         ip_address = self._interface_address or self._find_local_ip_address()
         wanted_port = self._listen_port
 
-        # Digsikah (D-612): if another program (SoulseekQt, Nicotine+…) already uses the port, it used
-        # to stay disconnected without saying why (only in the hidden log). Now it tries the next free
-        # ports; UPnP opens the one it gets, and the strip at the top says what happened.
+        # Another program (SoulseekQt, Nicotine+…) may already be using the port. Rather than staying disconnected with
+        # the reason only in the log, try the next free ports. UPnP opens the one we get, and the strip at the top says
+        # what happened.
         bound_port = None
         interface_gone = False
 
@@ -599,7 +599,7 @@ class NetworkThread(Thread):
                           "different port. Error: %(error)s"), {"port": port, "error": error})
 
                 if port == wanted_port and getattr(error, "errno", None) not in self.SD_PORT_IN_USE_ERRORS:
-                    # Not «in use» (e.g. the address is gone): another port won't help
+                    # Not "in use" (e.g. the address is gone): another port won't help
                     self._set_server_timer(use_fixed_timeout=True)
                     self._listen_port = None
                     return False
@@ -1502,7 +1502,7 @@ class NetworkThread(Thread):
                 # Soulseek client major version
                 # NS and SoulseekQt use 157, Soulseek.NET and slskd use 170
                 # 160 is reserved for Nicotine+, so Digsikah uses 177, the
-                # number for experimental clients, until it gets its own (D-576)
+                # number for experimental clients, until it gets its own
                 major_version=177,
 
                 # Soulseek client minor version

@@ -164,9 +164,8 @@ class Uploads(Transfers):
 
     # Privileges #
 
-    # Digsikah: the queue has three levels (D-045): Soulseek's privileged users,
-    # then people in your groups, then the rest. «Com Soulseek»: only the first and
-    # the last. Inside each level, by turns (D-046) or in order of arrival.
+    # The queue has three levels: Soulseek's privileged users, then people in your groups, then the rest. With "Like
+    # Soulseek" there are only the first and the last. Inside each level, uploads go by turns or in order of arrival.
     LEVEL_PRIVILEGED = 0
     LEVEL_GROUPS = 1
     LEVEL_REST = 2
@@ -258,7 +257,7 @@ class Uploads(Transfers):
         return bool(self.active_users or self.queued_users)
 
     def queue_limits_apply(self, username: str) -> bool:
-        """Digsikah (D-180): optionally, no queue limits for your groups."""
+        """Optionally, no queue limits for your groups."""
         return not (config.sections["souldigger"]["groups_no_limits"] and self.is_in_my_groups(username))
 
     def is_queue_limit_reached(self, username: str):
@@ -298,7 +297,7 @@ class Uploads(Transfers):
             return False
 
         if core.slowdown is not None and core.slowdown.is_paused():
-            # «Pausa les pujades» (D-179)
+            # Uploads are paused
             return False
 
         if not enforce_limits:
@@ -358,7 +357,7 @@ class Uploads(Transfers):
         slowdown_limit = core.slowdown.get_limit() if core.slowdown is not None else None
 
         if slowdown_limit is not None:
-            # «Frena les pujades» (D-179): the lowest limit wins, for all uploads together
+            # Uploads are slowed down: the lowest limit wins, for all uploads together
             slowdown_limit = slowdown_limit or core.slowdown.PAUSED_SPEED
 
             if speed_limit <= 0 or not limit_by_total or slowdown_limit < speed_limit:
@@ -414,18 +413,17 @@ class Uploads(Transfers):
         super()._activate_transfer(transfer, token)
         self._user_update_counters.pop(username, None)
 
-        # With more than one place per person (D-050), they go to the back
-        # of the line for their next file
+        # With more than one place per person, they go to the back of the line for their next file
         self._update_user_counter(username)
 
     @staticmethod
     def get_upload_slots_per_user() -> int:
-        """How many files one person can download from you at the same time (D-050)."""
+        """How many files one person can download from you at the same time."""
         return max(int(config.sections["souldigger"]["upload_slots_per_user"] or 1), 1)
 
     @staticmethod
     def is_small_file(size: int) -> bool:
-        """Files under 100 kB (covers, .cue, .log) don't wait in the queue (D-050)."""
+        """Files under 100 kB (covers, .cue, .log) don't wait in the queue."""
         return config.sections["souldigger"]["small_files_now"] and 0 <= size < 100 * 1024
 
     def _update_transfer(self, transfer: Transfer, update_parent: bool = True) -> None:
@@ -505,7 +503,7 @@ class Uploads(Transfers):
 
         for failed_uploads in self.failed_users.copy().values():
             for upload in failed_uploads.copy().values():
-                # Stuck uploads go to the end of the queue and are tried again (D-049)
+                # Stuck uploads go to the end of the queue and are tried again
                 if upload.status not in {TransferStatus.CONNECTION_TIMEOUT, TransferStatus.CONNECTION_CLOSED}:
                     continue
 
@@ -516,7 +514,7 @@ class Uploads(Transfers):
     def _check_queue_upload_allowed(self, username: str, ip_address: str, virtual_path: str, msg: QueueUpload):
 
         if core.souldigger is not None:
-            # D-837: the country of whoever downloads from you, kept for the Statistics (not the address)
+            # The country of whoever downloads from you, kept for the Statistics (not the address)
             core.souldigger.remember_country(username, ip_address)
 
         # Is user allowed to download?
@@ -530,7 +528,7 @@ class Uploads(Transfers):
             if reject_reason:
                 reject_message += f" ({reject_reason})"
 
-            # Digsikah: in the history of uploads (D-336)
+            # In the history of uploads
             events.emit("souldigger-upload-refused", username, virtual_path, None, None, "banned", "banned")
             return False, reject_message, real_path, size
 
@@ -599,7 +597,7 @@ class Uploads(Transfers):
             # No queued uploads to start right now
             return upload_candidate, has_active_uploads
 
-        # Only the highest level that has someone waiting (D-045)
+        # Only the highest level that has someone waiting
         group_members = self._get_group_members()
         user_levels = {
             username: self.get_queue_level(username, group_members) for username in self._user_update_counters}
@@ -632,8 +630,7 @@ class Uploads(Transfers):
         return upload_candidate, has_active_uploads
 
     def get_queue_position(self, upload: Transfer) -> int:
-        """Position in our queue, with the levels (D-045): everything queued by people
-        in a higher level goes first."""
+        """Position in our queue, with the levels: everything queued by people in a higher level goes first."""
 
         username = upload.username
         group_members = self._get_group_members()
@@ -764,8 +761,8 @@ class Uploads(Transfers):
 
     @staticmethod
     def _notifies_uploads() -> bool:
-        """Digsikah (D-699): «Someone downloads from you» has its own switch, off by default. It was always
-        on, and for someone who shares a lot it was the most frequent notice, with nothing to do about it."""
+        """The notice "Someone downloads from you" has its own switch, off by default. For someone who shares a lot
+        it would be the most frequent notice, with nothing to do about it."""
 
         from pynicotine.sdactivity import is_kind_enabled  # pylint: disable=import-outside-toplevel
         return config.sections["notifications"]["notification_popup_queued_upload"] and is_kind_enabled("upload")
@@ -1133,7 +1130,7 @@ class Uploads(Transfers):
             core.leechrules.upload_queued(username)
 
         if self.is_small_file(size):
-            # Doesn't wait in the queue (D-050)
+            # Doesn't wait in the queue
             self._check_upload_queue(upload_candidate=transfer)
 
         self._check_upload_queue()

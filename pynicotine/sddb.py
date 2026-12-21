@@ -1,22 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah's own database (decision D-152).
+"""Digsikah's own database.
 
-One SQLite file, souldigger.db, in the data folder. It keeps the data that
-grows and that relates to each other: people, groups, locks per path,
-access grants, access requests, bans, transfer history, wishes, tags and the
+One SQLite file, souldigger.db, in the data folder. It keeps the data that grows and that relates to each other:
+people, groups, locks per path, access grants, access requests, bans, transfer history, wishes, tags and the
 activity center. The config file only keeps options.
 
-Rules (see documentacio/fitxa-dades.md):
+Rules:
 - One connection, writes inside transactions.
-- Paths are compared in Python, never with LIKE ("_" and "%" are wildcards
-  in SQL, and folder names have them).
-- On Windows, paths don't distinguish upper and lower case, so they are
-  stored normalized.
-- The weekly backup (D-155) uses SQLite's backup command, never a plain copy
-  of a file that may be half written.
-"""
+- Paths are compared in Python, never with LIKE ("_" and "%" are wildcards in SQL, and folder names
+  have them).
+- On Windows, paths don't distinguish upper and lower case, so they are stored normalized.
+- The weekly backup uses SQLite's backup command, never a plain copy of a file that may be
+  half written."""
 
 import json
 import os
@@ -40,12 +37,12 @@ from pynicotine.utils import encode_path
 DATABASE_FILE_NAME = "souldigger.db"
 BACKUP_FILE_PREFIX = "souldigger-"
 BACKUP_FILE_SUFFIX = ".db"
-BACKUP_INTERVAL = 7 * 24 * 60 * 60           # D-155: once a week
+BACKUP_INTERVAL = 7 * 24 * 60 * 60           # Once a week
 MAINTENANCE_INTERVAL = 60 * 60               # Check expiries and the backup every hour
-ACTIVITY_DAYS = 30                           # D-150: the activity center keeps 30 days
-REQUEST_EXPIRY_DAYS = 30                     # D-025: unanswered requests expire after 30 days
-DENIED_WAIT_DAYS = 7                         # D-031: after a "no", wait 7 days before asking again
-PUBLIC_NOTE_MAX_LENGTH = 80                  # D-032
+ACTIVITY_DAYS = 30                           # The activity center keeps 30 days
+REQUEST_EXPIRY_DAYS = 30                     # Unanswered requests expire after 30 days
+DENIED_WAIT_DAYS = 7                         # After a "no", wait 7 days before asking again
+PUBLIC_NOTE_MAX_LENGTH = 80
 DAY = 24 * 60 * 60
 
 
@@ -61,7 +58,7 @@ class Access(str, Enum):
     ALLOWED = "allowed"                  # Public, or the person has a grant
     LOCKED = "locked"                    # Locked, and no grant: it becomes an access request
     INVISIBLE = "invisible"              # Invisible, and no grant: they don't even see it
-    WAIT = "wait"                        # Denied less than 7 days ago (D-031)
+    WAIT = "wait"                        # Denied less than DENIED_WAIT_DAYS ago
     BANNED = "banned"                    # Banned with "Can't download anything from me"
 
 
@@ -213,15 +210,14 @@ SCHEMA_MIGRATIONS = (
     CREATE INDEX activity_time ON activity(time);
     """,
 
-    # Version 2: the name of what was asked for, with its real case (on Windows,
-    # paths are stored without case), for the screens and the messages (D-222)
+    # Version 2: the name of what was asked for, with its real case (on Windows, paths are stored without case), for the
+    # screens and the messages
     """
     ALTER TABLE access_request_items ADD COLUMN name TEXT;
     """,
 
-    # Version 3: public notes (D-032) get their own table, so that a thing can have a
-    # note without having its own lock rule (it keeps inheriting the lock of the
-    # folder above it). path_rules.public_note is no longer used.
+    # Version 3: public notes get their own table, so that a thing can have a note without having its own lock rule (it
+    # keeps inheriting the lock of the folder above it). path_rules.public_note is no longer used.
     """
     CREATE TABLE public_notes (
         path       TEXT PRIMARY KEY,
@@ -233,24 +229,23 @@ SCHEMA_MIGRATIONS = (
     UPDATE path_rules SET public_note = NULL;
     """,
 
-    # Version 4: wishes (D-068) get a minimum quality, and remember where the
-    # automatic download came from, to know when it's whole
+    # Version 4: wishes get a minimum quality, and remember where the automatic download came from, to know when it's
+    # whole
     """
     ALTER TABLE wishes ADD COLUMN min_quality TEXT NOT NULL DEFAULT 'any';
     ALTER TABLE wishes ADD COLUMN source_user TEXT;
     ALTER TABLE wishes ADD COLUMN source_folder TEXT;
     """,
 
-    # Version 5: why an upload didn't happen, for the history (D-336): 'no_share' (shares
-    # less than the minimum, D-041), 'locked' (asked for something locked), 'banned', or
-    # 'them' (cancelled on their side)
+    # Version 5: why an upload didn't happen, for the history: 'no_share' (shares less than the minimum), 'locked'
+    # (asked for something locked), 'banned', or 'them' (cancelled on their side)
     """
     ALTER TABLE transfer_history ADD COLUMN reason TEXT;
     """,
 
-    # Version 6: the folders of the people you follow, to know which ones are new (D-381, D-387).
-    # The first list of a person is the starting point (is_new = 0); folders that show up in the
-    # following daily lists are new. followed_scans says when we last looked at each person's list.
+    # Version 6: the folders of the people you follow, to know which ones are new. The first list of a person is the
+    # starting point (is_new = 0); folders that show up in the following daily lists are new. followed_scans says when
+    # we last looked at each person's list.
     """
     CREATE TABLE followed_folders (
         username    TEXT NOT NULL,
@@ -267,16 +262,16 @@ SCHEMA_MIGRATIONS = (
     );
     """,
 
-    # Version 7: when we last saw each person you follow connected (D-491). Soulseek doesn't say it:
-    # it's only what this program saw, so it's empty if the program was closed.
+    # Version 7: when we last saw each person you follow connected. Soulseek doesn't say it: it's only what this program
+    # saw, so it's empty if the program was closed.
     """
     ALTER TABLE people ADD COLUMN last_seen_at INTEGER;
     """,
 
-    # Version 8: a wish is a record (an album or a song) that you want, not a search text (D-688). The query is
-    # still the key and what is searched. kind: 'text' (old wishes, any folder with its words), 'album' (a folder
-    # whose name has the title), 'track' (a file whose name has the title) or 'any' (either). unlocked_only: it
-    # only counts as found when someone has it without a lock.
+    # Version 8: a wish is a record (an album or a song) that you want, not a search text. The query is still the key
+    # and what is searched. kind: 'text' (old wishes, any folder with its words), 'album' (a folder whose name has the
+    # title), 'track' (a file whose name has the title) or 'any' (either). unlocked_only: it only counts as found when
+    # someone has it without a lock.
     """
     ALTER TABLE wishes ADD COLUMN artist TEXT NOT NULL DEFAULT '';
     ALTER TABLE wishes ADD COLUMN title TEXT NOT NULL DEFAULT '';
@@ -284,9 +279,9 @@ SCHEMA_MIGRATIONS = (
     ALTER TABLE wishes ADD COLUMN unlocked_only INTEGER NOT NULL DEFAULT 0;
     """,
 
-    # Version 9: the country of each person we exchanged files with (D-837). Nicotine+ only keeps it in memory
-    # while they're connected and watched, so after a restart the Statistics lost almost every country. Only the
-    # two letters of the country are kept, never the address.
+    # Version 9: the country of each person we exchanged files with. Nicotine+ only keeps it in memory while they're
+    # connected and watched, so the Statistics would lose almost every country after a restart. Only the two letters of
+    # the country are kept, never the address.
     """
     CREATE TABLE user_countries (
         username     TEXT PRIMARY KEY,
@@ -507,7 +502,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
     def is_inside(self, path: str, folder_path: str) -> bool:
         return path_is_inside(path, folder_path, self.case_insensitive_paths)
 
-    # People (D-014, D-065, D-172) #
+    # People #
 
     def get_person(self, username: str) -> sqlite3.Row | None:
         return self._query_one("SELECT * FROM people WHERE username = ?", (username,))
@@ -528,7 +523,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         with self.transaction() as connection:
             connection.execute(
                 "UPDATE people SET following = 0, followed_at = NULL WHERE username = ?", (username,))
-            # Their folders were only kept to find the new ones (D-381)
+            # Their folders were only kept to find the new ones
             connection.execute("DELETE FROM followed_folders WHERE username = ?", (username,))
             connection.execute("DELETE FROM followed_scans WHERE username = ?", (username,))
 
@@ -551,7 +546,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             connection.execute("UPDATE people SET stars = ? WHERE username = ?", (stars, username))
 
     def set_last_seen(self, username: str, seen_at: int | None = None) -> None:
-        """The last time this program saw the person connected (D-491)."""
+        """The last time this program saw the person connected."""
 
         with self.transaction() as connection:
             self._ensure_person(connection, username)
@@ -565,7 +560,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                 "UPDATE people SET souldigger = ?, souldigger_seen_at = ? WHERE username = ?",
                 (int(uses_souldigger), _now() if uses_souldigger else None, username))
 
-    # Groups (D-016, D-026) #
+    # Groups #
 
     def create_group(self, name: str) -> int:
 
@@ -633,7 +628,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         return [row["group_id"] for row in self._query(
             "SELECT group_id FROM group_members WHERE username = ?", (username,))]
 
-    # Locks per path (D-010, D-015, D-020, D-032, D-171) #
+    # Locks per path #
 
     def set_path_mode(self, path: str, mode: PathMode | str, public_note: str | None = None) -> None:
         """Changing the lock never removes the public note. public_note: set a note
@@ -650,7 +645,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             if public_note is not None:
                 self.set_public_note(path, public_note)
 
-    # Public notes (D-032) #
+    # Public notes #
 
     def set_public_note(self, path: str, note: str | None) -> None:
         """Up to 80 characters. An empty note removes it."""
@@ -717,8 +712,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         return best["path"], PathMode(best["mode"]), self.get_public_note(best["path"])
 
     def get_paths_with_rules(self) -> set[str]:
-        """Every path that has a rule, an access or a request: what has to follow a
-        folder that is moved or renamed (D-030)."""
+        """Every path that has a rule, an access or a request: what has to follow a folder that is moved or renamed."""
 
         paths = set()
 
@@ -728,9 +722,8 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         return paths
 
     def move_path(self, old_path: str, new_path: str) -> int:
-        """A folder or file was moved or renamed: its rules, accesses and requests go
-        with it, and so do those of everything inside it (D-030). Returns how many
-        rows changed."""
+        """A folder or file was moved or renamed: its rules, accesses and requests go with it, and so do those of
+        everything inside it. Returns how many rows changed."""
 
         old_path = self.normalize_path(old_path)
         new_path = self.normalize_path(new_path)
@@ -756,7 +749,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
         return num_changed
 
-    # Access grants (D-016, D-018, D-027, D-030) #
+    # Access grants #
 
     def grant(self, path: str, username: str | None = None, group_id: int | None = None,
               expires_at: int | None = None, single_use: bool = False, request_id: int | None = None) -> int:
@@ -778,8 +771,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             connection.execute("DELETE FROM grants WHERE id = ?", (grant_id,))
 
     def get_grants(self, path: str | None = None) -> list[sqlite3.Row]:
-        """Who has access, for «Qui té accés» (D-018). With a path, only the
-        grants that cover it."""
+        """Who has access. With a path, only the grants that cover it."""
 
         rows = self._query(
             """SELECT gr.*, g.name AS group_name FROM grants gr LEFT JOIN groups g ON g.id = gr.group_id
@@ -794,9 +786,8 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
     def get_granted_paths(self, username: str, now: int | None = None, include_groups: bool = True) -> list[str]:
         """Every path this person has access to right now, alone or through a group.
 
-        include_groups=False: only what was given to the person. With the rule
-        «Accepta automàticament la gent dels teus grups» off, what's given to a
-        group goes through a request too (D-227)."""
+        include_groups=False: only what was given to the person. When people in your groups aren't accepted
+        automatically, what's given to a group goes through a request too."""
 
         if now is None:
             now = _now()
@@ -824,8 +815,8 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         return None
 
     def must_wait_until(self, username: str, path: str, now: int | None = None) -> int | None:
-        """If this person was denied this path (or a folder around it) less than
-        7 days ago, the time when they can ask again (D-031)."""
+        """If this person was denied this path (or a folder around it) less than DENIED_WAIT_DAYS ago, the time when
+        they can ask again."""
 
         if now is None:
             now = _now()
@@ -880,13 +871,12 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         with self.transaction() as connection:
             connection.execute("UPDATE grants SET used_at = ? WHERE id = ?", (now, grant["id"]))
 
-    # Access requests (D-011, D-017, D-023 to D-025, D-031) #
+    # Access requests #
 
     def add_access_request(self, username: str, paths: list[str], message: str | None = None,
                            names: list[str] | None = None) -> int:
-        """A request can ask for several things (D-024). If the person already has a
-        pending request, the new paths are added to it. names: how to show each
-        path (its real name), if it's not the last part of the path."""
+        """A request can ask for several things. If the person already has a pending request, the new paths are added
+        to it. names: how to show each path (its real name), if it's not the last part of the path."""
 
         normalized_paths = [self.normalize_path(path) for path in paths]
 
@@ -919,8 +909,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         return self._query_one("SELECT * FROM access_requests WHERE id = ?", (request_id,))
 
     def was_requested_since(self, username: str, path: str, since: int) -> bool:
-        """True if this person asked for this path after `since` (for «Ignora
-        peticions repetides del mateix usuari durant 24 h»)."""
+        """True if this person asked for this path after `since`, to ignore repeated requests."""
 
         return self._query_one(
             """SELECT 1 FROM access_request_items i JOIN access_requests r ON r.id = i.request_id
@@ -946,8 +935,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
     def answer_access_request(self, request_id: int, granted_paths: list[str], reply: str | None = None,
                               expires_at: int | None = None, single_use: bool = False) -> None:
-        """What's in granted_paths gets access; everything else in the request is
-        saved as denied (D-024)."""
+        """What's in granted_paths gets access; everything else in the request is saved as denied."""
 
         granted = {self.normalize_path(path) for path in granted_paths}
 
@@ -972,7 +960,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                 "UPDATE access_requests SET state = 'answered', answered_at = ?, reply = ? WHERE id = ?",
                 (_now(), reply or None, request_id))
 
-    # Requests you sent (W-DemanaAcces) #
+    # Requests you sent #
 
     def add_sent_request(self, username: str, virtual_path: str) -> int:
         with self.transaction() as connection:
@@ -988,7 +976,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
     def get_sent_requests(self) -> list[sqlite3.Row]:
         return self._query("SELECT * FROM sent_requests ORDER BY created_at DESC")
 
-    # Bans (D-019, D-022, D-035, D-175) #
+    # Bans #
 
     def ban(self, username: str, expires_at: int | None = None, note: str | None = None,
             hide_messages: bool = False, block_downloads: bool = True, ip_address: str | None = None) -> None:
@@ -1028,7 +1016,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             "SELECT username, ip_address FROM bans WHERE ip_address IS NOT NULL "
             "AND (expires_at IS NULL OR expires_at > ?)", (_now(),))}
 
-    # Transfer history (D-100) #
+    # Transfer history #
 
     def add_transfer(self, direction: str, username: str, virtual_path: str, result: str,
                      local_path: str | None = None, size: int | None = None, quality: str | None = None,
@@ -1044,7 +1032,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                  finished_at if finished_at is not None else _now(), result, int(locked), check_result,
                  reason)).lastrowid
 
-    # Countries (D-837) #
+    # Countries #
 
     def set_user_country(self, username: str, country_code: str) -> None:
 
@@ -1067,7 +1055,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             "GROUP BY username ORDER BY last_at DESC LIMIT ?", (limit,))]
 
     def get_download_sources(self) -> list[tuple[str, int, int, int]]:
-        """D-549: who you downloaded from, newest first: (username, folders, files, when the last one finished)."""
+        """Who you downloaded from, newest first: (username, folders, files, when the last one finished)."""
 
         sources = {}
 
@@ -1084,7 +1072,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                       key=lambda source: -source[3])
 
     def get_downloaded_folders(self, username: str) -> list[dict]:
-        """D-781: the folders you downloaded from someone, newest first: folder, files, size, quality, when."""
+        """The folders you downloaded from someone, newest first: folder, files, size, quality, when."""
 
         folders = {}
 
@@ -1105,7 +1093,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         return list(folders.values())
 
     def get_history(self, direction: str, since: int | None = None) -> list[sqlite3.Row]:
-        """Everything of one direction since a time, newest first, for Historial and Estadístiques (D-336)."""
+        """Everything of one direction since a time, newest first, for History and Statistics."""
 
         if since is None:
             return self._query("SELECT * FROM transfer_history WHERE direction = ? ORDER BY finished_at DESC, id DESC",
@@ -1116,7 +1104,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             "ORDER BY finished_at DESC, id DESC", (direction, since))
 
     def set_check_result(self, local_path: str, check_result: str) -> None:
-        """Result of checking a downloaded file (D-187), on its latest history entry."""
+        """Result of checking a downloaded file, on its latest history entry."""
 
         with self.transaction() as connection:
             connection.execute(
@@ -1152,7 +1140,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             (username, reason, since, until))]
 
     def count_all_finished(self, direction: str) -> int:
-        """Every file we uploaded ('up') or downloaded ('down'), for your own profile (D-336)."""
+        """Every file we uploaded ('up') or downloaded ('down'), for your own profile."""
 
         row = self._query_one(
             "SELECT COUNT(*) AS num FROM transfer_history WHERE direction = ? AND result = 'done'", (direction,))
@@ -1167,8 +1155,8 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         return row["num"]
 
     def summarize_people(self) -> dict[str, tuple[int, int]]:
-        """For the list in Users (D-380), in one go: username: (albums we downloaded from them, files they
-        downloaded from us). An album is a folder with at least one finished file."""
+        """For the list in Users, in one go: username: (albums we downloaded from them, files they downloaded from
+        us). An album is a folder with at least one finished file."""
 
         albums = {}
         files_up = {}
@@ -1186,7 +1174,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         return {username: (len(albums.get(username, ())), files_up.get(username, 0))
                 for username in set(albums) | set(files_up)}
 
-    # New folders of the people you follow (D-381, D-387) #
+    # New folders of the people you follow #
 
     def get_followed_scan_time(self, username: str) -> int | None:
 
@@ -1235,7 +1223,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             """SELECT username, COUNT(*) AS num FROM followed_folders
                WHERE is_new = 1 AND first_seen >= ? GROUP BY username""", (since,))}
 
-    # Wishes (D-068) #
+    # Wishes #
 
     def add_wish(self, query: str, auto_download: bool = False, created_at: int | None = None) -> bool:
         """Returns False if the wish already existed."""
@@ -1268,7 +1256,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                 (state, state, now, state, now, query))
 
     def set_wish_record(self, query: str, artist: str, title: str, kind: str, unlocked_only: bool) -> None:
-        """What the wish is (D-688): its artist, its album or song, and whether it must come without a lock."""
+        """What the wish is: its artist, its album or song, and whether it must come without a lock."""
 
         with self.transaction() as connection:
             connection.execute(
@@ -1309,7 +1297,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
         return self._query("SELECT * FROM wishes WHERE state = ? ORDER BY created_at DESC", (state,))
 
-    # Tags, such as «Per escoltar» (D-090) #
+    # Tags, such as "To listen to" #
 
     def add_tag(self, local_path: str, tag: str) -> None:
         with self.transaction() as connection:
@@ -1320,7 +1308,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         return [row["local_path"] for row in self._query(
             "SELECT local_path FROM tags WHERE tag = ? ORDER BY added_at DESC", (tag,))]
 
-    # Activity center (D-150) #
+    # Activity center #
 
     def add_activity(self, kind: str, data: str) -> int:
         with self.transaction() as connection:
@@ -1332,7 +1320,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             connection.execute("UPDATE activity SET seen = 1 WHERE seen = 0")
 
     def mark_activity_items_seen(self, activity_ids) -> None:
-        """D-561: only these (the one you opened, or a group of them)."""
+        """Only these (the one you opened, or a group of them)."""
 
         activity_ids = [int(activity_id) for activity_id in activity_ids]
 
@@ -1381,7 +1369,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
         return removed
 
-    # Backups (D-155) #
+    # Backups #
 
     @staticmethod
     def list_backups(folder_path: str) -> list[str]:
@@ -1482,13 +1470,13 @@ class Digsikah:
         self._notified_locked_downloads = set()
         self._refused_uploads = set()
         self.watcher = None
-        self._seen_online = set()  # people you follow that are connected now (D-491)
-        self._countries = None  # D-837: username → country code, kept in the database (loaded at start)
-        self._country_asked = {}  # D-837: username → when we last asked Soulseek for their address
+        self._seen_online = set()  # people you follow that are connected now
+        self._countries = None  # username: country code, kept in the database (loaded at start)
+        self._country_asked = {}  # username: when we last asked Soulseek for their address
         self._country_timer_id = None
 
         if "shares" in core.enabled_components:
-            # Watcher of the shared folders (D-151)
+            # Watcher of the shared folders
             from pynicotine.sdwatcher import FolderWatcher
             self.watcher = FolderWatcher()
 
@@ -1510,16 +1498,16 @@ class Digsikah:
         ):
             events.connect(event_name, callback)
 
-    # Being found by other Digsikah users (D-172, D-173) #
+    # Being found by other Digsikah users #
 
     PUBLIC_INTEREST = "digsikah"
-    OLD_PUBLIC_INTEREST = "souldigger"  # D-701: the test versions added it; it goes away at login
+    OLD_PUBLIC_INTEREST = "souldigger"  # added by the test versions; it goes away at login
 
     def _server_login(self, msg) -> None:
 
         if msg.success:
             self.sync_following()
-            # D-837: the countries the history doesn't know yet, once the login has settled
+            # The countries the history doesn't know yet, once the login has settled
             events.cancel_scheduled(self._country_timer_id)
             self._country_timer_id = events.schedule(delay=30, callback=self.ask_missing_countries)
 
@@ -1572,7 +1560,7 @@ class Digsikah:
         if person is not None and person["following"]:
             self.db.unfollow(username)
 
-    # «Last seen» of the people you follow (D-491) #
+    # "Last seen" of the people you follow #
 
     def _is_followed(self, username: str) -> bool:
 
@@ -1613,14 +1601,14 @@ class Digsikah:
         events.cancel_scheduled(self._country_timer_id)
         self._country_timer_id = None
 
-    # Countries (D-837) #
+    # Countries #
 
     COUNTRY_BATCH = 100        # addresses asked at a time
     COUNTRY_RETRY_AFTER = 6 * 3600  # someone offline is asked again after this
 
     def _user_country(self, username: str, country_code: str) -> None:
-        """Nicotine+ only keeps the country while the person is connected and watched. We keep the last one
-        we've seen, so the Statistics still know it tomorrow (D-837). Only the country, never the address."""
+        """Nicotine+ only keeps the country while the person is connected and watched. We keep the last one we've
+        seen, so the Statistics still know it tomorrow. Only the country, never the address."""
 
         if not country_code or not username or (core.users is not None and username == core.users.login_username):
             return
@@ -1680,7 +1668,7 @@ class Digsikah:
         return self.get_countries().get(username) or None
 
     def ask_missing_countries(self) -> None:
-        """The history from before D-837 has no countries: ask Soulseek for the address of those people, a batch
+        """History saved by earlier versions has no countries: ask Soulseek for the address of those people, a batch
         at a time. Whoever is connected answers with their address; whoever isn't is asked again later."""
 
         self._country_timer_id = None
@@ -1727,8 +1715,8 @@ class Digsikah:
         return person["last_seen_at"] if person is not None else None
 
     def set_public_interest(self, enabled: bool) -> None:
-        """The public interest «souldigger», to find other users of Digsikah. Off by
-        default (D-173): by default there is only the hidden marker."""
+        """The public interest that lets other users of Digsikah find you. Off by default: by default there is only
+        the hidden marker."""
 
         config.sections["souldigger"]["public_interest"] = enabled
         config.write_configuration()
@@ -1744,8 +1732,7 @@ class Digsikah:
             core.send_message_to_server(RemoveThingILike(self.PUBLIC_INTEREST))
 
     def user_seen_with_marker(self, username: str) -> None:
-        """Remember who uses Digsikah. The marker can be faked: it never gives
-        access to anything (D-172)."""
+        """Remember who uses Digsikah. The marker can be faked: it never gives access to anything."""
 
         if self.db is not None and self.db.is_open:
             person = self.db.get_person(username)
@@ -1789,7 +1776,7 @@ class Digsikah:
         old_portable_end = os.path.join("portable", "data", "backups")
 
         if not folder_path or (is_portable and os.path.normpath(folder_path).endswith(old_portable_end)):
-            # Also a portable copy saved with the absolute path of an older folder (PC review E5)
+            # Also a portable copy saved with the absolute path of an older folder
             folder_path = config.sections["souldigger"]["backup_folder"] = self.get_default_backup_folder()
 
         folder_path = folder_path.replace("${NICOTINE_DATA_HOME}", config.data_folder_path)
@@ -1824,8 +1811,7 @@ class Digsikah:
             self.db = None
 
     def _download_finished(self, username: str, virtual_path: str, local_path: str, size: int | None) -> None:
-        """Every finished download goes to the history, which stays when
-        Transferències is cleaned (D-100)."""
+        """Every finished download goes to the history, which stays when Transfers is cleaned."""
 
         if self.db is not None:
             self.db.add_transfer("down", username, virtual_path, "done", local_path=local_path, size=size)
@@ -1845,11 +1831,10 @@ class Digsikah:
         if not is_locked:
             return
 
-        # «Accés una vegada» is spent when a download finishes. The rest of what was
-        # queued still finishes (D-027).
+        # Single-use access is spent when a download finishes. The rest of what was queued still finishes.
         self.db.use_grant(username, real_path)
 
-        # D-033: a discreet note in the activity center, once a day per person and folder
+        # A discreet note in the activity center, once a day per person and folder
         folder_path = os.path.dirname(real_path)
         key = (username, folder_path, time.strftime("%Y-%m-%d"))
 
@@ -1861,8 +1846,8 @@ class Digsikah:
 
     def _upload_refused(self, username: str, virtual_path: str, real_path: str | None, size: int | None,
                         result: str, reason: str) -> None:
-        """Uploads that didn't happen, for the history (D-336). A client can ask for the same file
-        again and again: once a day per person and file is enough."""
+        """Uploads that didn't happen, for the history. A client can ask for the same file again and again: once a
+        day per person and file is enough."""
 
         if self.db is None:
             return
@@ -1898,13 +1883,13 @@ class Digsikah:
             removed = {}
 
         if removed.get("bans") and core.network_filter is not None:
-            # Bans that expired (D-019) also leave the copy in the config file
+            # Bans that expired also leave the copy in the config file
             core.network_filter.sync_bans_with_database()
 
         if config.sections["souldigger"]["backup_weekly"] and self.is_backup_due():
             self.backup_now()
 
-        self.ask_missing_countries()  # D-837
+        self.ask_missing_countries()
 
     def is_backup_due(self, now: float | None = None) -> bool:
 
@@ -1925,7 +1910,7 @@ class Digsikah:
         return now - last_backup_time >= BACKUP_INTERVAL
 
     def backup_now(self) -> str | None:
-        """«Fes una còpia ara». Returns the path of the copy, or None if it failed."""
+        """Makes a backup right away. Returns the path of the copy, or None if it failed."""
 
         if self.db is None:
             return None

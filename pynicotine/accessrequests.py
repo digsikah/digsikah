@@ -1,16 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: access requests for locked files (D-011, D-017, D-023 to D-025, D-031).
+"""Access requests for locked files.
 
-Any Soulseek client (SoulseekQt, Nicotine+, slskd...) can see locked files
-when browsing, and tries to download them like any other file. We deny the
-download, and treat the attempt itself as an access request, so it also works
-for people who don't use Digsikah. The person is told once a day by private
-message, and again when access is given (D-222).
+Any Soulseek client (SoulseekQt, Nicotine+, slskd...) can see locked files when browsing, and tries to download
+them like any other file. We deny the download, and treat the attempt itself as an access request, so it also
+works for people who don't use Digsikah. The person is told once a day by private message, and again when access
+is given.
 
-Requests are kept in Digsikah's database (pynicotine/sddb.py).
-"""
+Requests are kept in Digsikah's database (pynicotine/sddb.py)."""
 
 import time
 
@@ -23,7 +21,7 @@ from pynicotine.sddb import PathMode
 from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 from pynicotine.transfers import TransferStatus
 
-# D-222. In English, since people of any client receive them.
+# In English, since people of any client receive them
 REQUEST_RECEIVED_MESSAGE = ("Hey! The files you tried to download are locked. I've received your access "
                             "request and I'll tell you here if I unlock them for you. Cheers!")
 ACCESS_GRANTED_MESSAGE = "Hey! I've unlocked «%item%» for you. Try downloading it again. Cheers!"
@@ -34,12 +32,12 @@ HOUR = 3600
 # Don't send the "request received" message to the same person more than once a day
 MESSAGE_INTERVAL = DAY
 
-# «Ignora peticions repetides del mateix usuari durant 24 h»
+# "Ignore repeated requests from the same user for 24 h"
 REPEAT_INTERVAL = DAY
 
 
 class GrantDuration:
-    """How long access lasts (W-Peticions). The last one used is remembered."""
+    """How long access lasts. The last one used is remembered."""
 
     ONCE = "once"
     WEEK = "week"
@@ -62,7 +60,7 @@ class AccessRequests:
     MAX_USERNAMES_PER_ADDRESS = 5
     MAX_MESSAGES_PER_HOUR = 30
 
-    # D-710: after this, a request you sent with no answer says «No answer · you can try again»
+    # After this, a request you sent with no answer says "No answer · you can try again"
     SENT_NO_ANSWER_DAYS = 7
 
     def __init__(self):
@@ -118,7 +116,7 @@ class AccessRequests:
             return
 
         if database.must_wait_until(username, real_path, now=now) is not None:
-            # Denied less than 7 days ago (D-031)
+            # Denied less than DENIED_WAIT_DAYS ago
             log.add_debug("Access request of %s for %s ignored: denied less than 7 days ago", (username, real_path))
             return
 
@@ -130,8 +128,8 @@ class AccessRequests:
             log.add_debug("Access request of %s ignored: too many usernames from address %s", (username, ip_address))
             return
 
-        # What's asked for is what the lock is on: the locked folder, or the file
-        # itself (W-Peticions). Keep its real name for the screens and messages.
+        # What's asked for is what the lock is on: the locked folder, or the file itself. Keep its real name for the
+        # screens and messages.
         name = self._get_real_name(real_path, rule_path, database)
         request_id = database.add_access_request(username, [rule_path], names=[name])
 
@@ -162,14 +160,14 @@ class AccessRequests:
 
     @staticmethod
     def _should_accept_automatically(username: str, database) -> bool:
-        """Automatic rules of W-Peticions (D-017)."""
+        """Automatic rules for the requests you receive."""
 
         options = config.sections["souldigger"]
 
         if options["requests_accept_downloaded"] and database.has_downloaded_from_me(username):
             return True
 
-        # «Accepta qui comparteixi més de…» needs their real share list, which
+        # Accepting whoever shares more than a minimum needs their real share list, which
         # will come with the user statistics: not done yet.
         return False
 
@@ -195,9 +193,8 @@ class AccessRequests:
 
     def answer(self, request_id: int, granted_paths: list[str], duration: str = GrantDuration.WEEK,
                reply: str | None = None) -> None:
-        """Give access to what's in granted_paths; everything else in the request
-        is denied (D-024). The reply, if any, arrives as a private message whether
-        access is given or not (D-023)."""
+        """Give access to what's in granted_paths; everything else in the request is denied. The reply, if any,
+        arrives as a private message whether access is given or not."""
 
         database = self._get_database()
 
@@ -234,7 +231,7 @@ class AccessRequests:
 
         events.emit("access-request-removed", request_id)
 
-    # Requests you send (D-710) #
+    # Requests you send #
 
     def mark_locked_download(self, username: str, virtual_path: str) -> None:
         """The screens that know a file is locked (search results, Discover) say so before downloading it."""
@@ -254,12 +251,12 @@ class AccessRequests:
 
     @staticmethod
     def get_parts(virtual_path: str) -> list[str]:
-        """The folders and the file of a path you asked for, without the «[locked]» of Digsikah's lists."""
+        """The folders and the file of a path you asked for, without the "[locked]" of Digsikah's lists."""
         return [part.removesuffix(LOCKED_FOLDER_SUFFIX) for part in virtual_path.split("\\")[1:] if part]
 
     def _download_not_shared(self, username: str, virtual_path: str) -> None:
-        """Downloading something locked is what asks for it (D-031). The answer of who shares it is the same
-        «File not shared» as for something they don't share, so it's a request only if we knew it was locked."""
+        """Downloading something locked is what asks for it. The answer of who shares it is the same "File not
+        shared" as for something they don't share, so it's a request only if we knew it was locked."""
 
         key = (username, virtual_path)
 
@@ -284,8 +281,8 @@ class AccessRequests:
         events.emit("sent-request-changed", username)
 
     def _message_user(self, msg, queued_message: bool = False) -> None:  # pylint: disable=unused-argument
-        """«Hey! I've unlocked «…» for you» (D-562: an automatic message) says a request you sent was accepted.
-        Only what it names counts: the message can be changed, and a denial sends nothing."""
+        """The automatic message about unlocked files says that a request you sent was accepted. Only what it names
+        counts: the message can be changed, and a denial sends nothing."""
 
         if msg.message_id is None or core.users is None or msg.username == core.users.login_username:
             return
@@ -296,7 +293,7 @@ class AccessRequests:
             return
 
         text = msg.message.casefold()
-        # What goes between «», as «%item%» in the message of who unlocked it
+        # What goes between the guillemets, as %item% in ACCESS_GRANTED_MESSAGE
         quoted = {chunk.split("»")[0].strip() for chunk in text.split("«")[1:]}
 
         for request in database.get_sent_requests():
@@ -333,7 +330,7 @@ class AccessRequests:
 
     @staticmethod
     def retry_sent_request(username: str, virtual_path: str) -> int:
-        """«Download it now»: the downloads of that folder that didn't happen, again."""
+        """Downloads again what didn't arrive from that folder."""
 
         folder_path = virtual_path.rpartition("\\")[0]
         downloads = {
@@ -347,8 +344,7 @@ class AccessRequests:
         return len(downloads)
 
     def deny(self, request_id: int, reply: str | None = None) -> None:
-        """Deny everything in the request. The person has to wait 7 days to ask
-        for the same again (D-031)."""
+        """Deny everything in the request. The person has to wait DENIED_WAIT_DAYS to ask for the same again."""
         self.answer(request_id, [], reply=reply)
 
     def get_pending(self):
