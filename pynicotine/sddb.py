@@ -1471,6 +1471,9 @@ class Digsikah:
     __slots__ = ("db", "watcher", "_maintenance_timer_id", "_notified_locked_downloads", "_refused_uploads",
                  "_seen_online", "_countries", "_country_asked", "_country_timer_id")
 
+    MAX_REFUSED_UPLOADS_PER_DAY = 5000
+    MAX_REFUSED_PATH_LENGTH = 1024
+
     def __init__(self):
 
         self.db = None
@@ -1864,10 +1867,19 @@ class Digsikah:
         if self.db is None:
             return
 
+        # Someone banned can ask for names that don't exist, as long as they want
+        virtual_path = virtual_path[:self.MAX_REFUSED_PATH_LENGTH]
         key = (username, virtual_path, result, time.strftime("%Y-%m-%d"))
 
         if key in self._refused_uploads:
             return
+
+        if len(self._refused_uploads) >= self.MAX_REFUSED_UPLOADS_PER_DAY:
+            # Yesterday's aren't needed any more
+            self._refused_uploads = {other_key for other_key in self._refused_uploads if other_key[3] == key[3]}
+
+            if len(self._refused_uploads) >= self.MAX_REFUSED_UPLOADS_PER_DAY:
+                return
 
         self._refused_uploads.add(key)
         self.db.add_transfer("up", username, virtual_path, result, local_path=real_path, size=size,

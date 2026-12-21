@@ -1,14 +1,20 @@
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import zlib
+
 from unittest import TestCase
 
+from pynicotine.slskmessages import MAX_RESPONSE_FILES
+from pynicotine.slskmessages import MIN_EXPANSION_LIMIT
 from pynicotine.slskmessages import AckNotifyPrivileges
 from pynicotine.slskmessages import AddRoomMember
 from pynicotine.slskmessages import CancelRoomMembership
 from pynicotine.slskmessages import CancelRoomOwnership
 from pynicotine.slskmessages import ChangePassword
 from pynicotine.slskmessages import FileSearch
+from pynicotine.slskmessages import FileSearchResponse
+from pynicotine.slskmessages import FolderContentsResponse
 from pynicotine.slskmessages import GetPeerAddress
 from pynicotine.slskmessages import GetUserStatus
 from pynicotine.slskmessages import JoinGlobalRoom
@@ -23,8 +29,10 @@ from pynicotine.slskmessages import RoomType
 from pynicotine.slskmessages import SayChatroom
 from pynicotine.slskmessages import SetStatus
 from pynicotine.slskmessages import SetWaitPort
+from pynicotine.slskmessages import SharedFileListResponse
 from pynicotine.slskmessages import UnwatchUser
 from pynicotine.slskmessages import WatchUser
+from pynicotine.slskmessages import max_expanded_size
 from pynicotine.slskmessages import pack_bool
 from pynicotine.slskmessages import pack_int32
 from pynicotine.slskmessages import pack_ip
@@ -333,3 +341,49 @@ class RemoveRoomMemberMessageTest(TestCase):
         # Assert
         self.assertEqual(obj.room_name, "room7")
         self.assertEqual(obj.username, "admin")
+
+
+class CompressedMessageLimitsTest(TestCase):
+    """A small compressed message that expands to gigabytes hung the program: anyone who gets one of our
+    searches can answer it."""
+
+    FILE = b"\x01" + pack_uint32(1) + b"a" + bytes(8) + pack_uint32(0) + pack_uint32(0)
+
+    @staticmethod
+    def _parse(msg_class, content, allowed_ids=None):
+        return msg_class.unpack(
+            MessageParser(memoryview(zlib.compress(content)), source="user", allowed_ids=allowed_ids))
+
+    def _search_response(self, num_files):
+        return (pack_string("user") + pack_uint32(7) + pack_uint32(num_files) + self.FILE * num_files
+                + b"\x01" + pack_uint32(1) + pack_uint32(1) + pack_uint32(0))
+
+    def _folder_response(self, num_files):
+        return (pack_uint32(7) + pack_string("dir") + pack_uint32(1) + pack_string("dir")
+                + pack_uint32(num_files) + self.FILE * num_files)
+
+    def test_normal_responses(self):
+
+        self.assertEqual(len(self._parse(FileSearchResponse, self._search_response(5000), {7}).public_files), 5000)
+
+        folders = self._parse(FolderContentsResponse, self._folder_response(5000), {"userdir"}).folders
+        self.assertEqual(len(folders[0][1]), 5000)
+
+    def test_too_many_files(self):
+
+        for msg_class, content, allowed_ids in (
+            (FileSearchResponse, self._search_response(MAX_RESPONSE_FILES + 1), {7}),
+            (FolderContentsResponse, self._folder_response(MAX_RESPONSE_FILES + 1), {"userdir"})
+        ):
+            with self.subTest(msg_class=msg_class.__name__), self.assertRaises(ValueError):
+                self._parse(msg_class, content, allowed_ids)
+
+    def test_expansion(self):
+
+        # A real list, even a very repetitive one, stays far below the proportion
+        self.assertEqual(max_expanded_size(100, 2 ** 31), MIN_EXPANSION_LIMIT)
+        self.assertEqual(max_expanded_size(10 * 1024 ** 2, 2 ** 31), 2000 * 1024 ** 2)
+        self.assertEqual(max_expanded_size(100 * 1024 ** 2, 2 ** 31), 2 ** 31)
+
+        with self.assertRaises(ValueError):
+            self._parse(SharedFileListResponse, bytes(MIN_EXPANSION_LIMIT + 1))

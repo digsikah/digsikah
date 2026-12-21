@@ -29,6 +29,8 @@ REQUEST_RECEIVED_MESSAGE = ("Hey! The files you tried to download are locked. I'
 ACCESS_GRANTED_MESSAGE = "Hey! I've unlocked «%item%» for you. Try downloading it again. Cheers!"
 ACCESS_GRANTED_SEVERAL_ITEMS = "what you asked for"
 
+HOUR = 3600
+
 # Don't send the "request received" message to the same person more than once a day
 MESSAGE_INTERVAL = DAY
 
@@ -53,7 +55,12 @@ class GrantDuration:
 
 
 class AccessRequests:
-    __slots__ = ("_last_message_times", "_locked_downloads")
+    __slots__ = ("_last_message_times", "_locked_downloads", "_address_usernames")
+
+    # Anyone can say they have any username: without these limits, a single computer could fill the list of
+    # requests, and make us send a message to thousands of people
+    MAX_USERNAMES_PER_ADDRESS = 5
+    MAX_MESSAGES_PER_HOUR = 30
 
     # D-710: after this, a request you sent with no answer says «No answer · you can try again»
     SENT_NO_ANSWER_DAYS = 7
@@ -61,6 +68,7 @@ class AccessRequests:
     def __init__(self):
 
         self._last_message_times: dict[str, float] = {}
+        self._address_usernames: dict[str, dict[str, float]] = {}
         self._locked_downloads: set[tuple[str, str]] = set()
         events.connect("locked-file-requested", self._locked_file_requested)
         events.connect("download-not-shared", self._download_not_shared)
@@ -74,7 +82,28 @@ class AccessRequests:
 
         return None
 
-    def _locked_file_requested(self, username: str, _virtual_path: str, real_path: str) -> None:
+    def _is_address_limit_reached(self, username: str, ip_address: str | None) -> bool:
+        """Too many different usernames asked for something from the same address in a day."""
+
+        if not ip_address:
+            return False
+
+        current_time = time.monotonic()
+        usernames = {
+            name: request_time for name, request_time in self._address_usernames.get(ip_address, {}).items()
+            if current_time - request_time < DAY
+        }
+        is_reached = username not in usernames and len(usernames) >= self.MAX_USERNAMES_PER_ADDRESS
+
+        if not is_reached:
+            usernames[username] = current_time
+
+        self._address_usernames[ip_address] = usernames
+        return is_reached
+
+    def _locked_file_requested(
+        self, username: str, _virtual_path: str, real_path: str, ip_address: str | None = None
+    ) -> None:
 
         database = self._get_database()
 
@@ -95,6 +124,10 @@ class AccessRequests:
 
         if (options["requests_ignore_repeats"]
                 and database.was_requested_since(username, rule_path, now - REPEAT_INTERVAL)):
+            return
+
+        if self._is_address_limit_reached(username, ip_address):
+            log.add_debug("Access request of %s ignored: too many usernames from address %s", (username, ip_address))
             return
 
         # What's asked for is what the lock is on: the locked folder, or the file
@@ -146,6 +179,12 @@ class AccessRequests:
         last_message_time = self._last_message_times.get(username)
 
         if last_message_time is not None and current_time - last_message_time < MESSAGE_INTERVAL:
+            return
+
+        num_recent_messages = sum(
+            1 for message_time in self._last_message_times.values() if current_time - message_time < HOUR)
+
+        if num_recent_messages >= self.MAX_MESSAGES_PER_HOUR:
             return
 
         self._last_message_times[username] = current_time

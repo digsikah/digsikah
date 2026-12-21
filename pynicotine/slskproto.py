@@ -17,8 +17,10 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from enum import StrEnum
 from errno import ENOTCONN, EWOULDBLOCK
+from ipaddress import IPv4Address
 from queue import Empty, SimpleQueue
 from random import randint
+from secrets import randbelow
 from selectors import (
     DefaultSelector,
     EVENT_READ,
@@ -101,8 +103,6 @@ from pynicotine.slskmessages import (
     UserInfoResponse,
     UserStatus,
     WatchUser,
-    increment_token,
-    initial_token,
     pack_uint8,
     pack_uint32
 )
@@ -141,6 +141,9 @@ class PeerConnection(Connection):
     init: PeerInit | None = None
     pierce_token: int | None = None
     has_post_init_activity: bool = False
+    # Digsikah: we connected to the address the server gave us for this user, or they answered with the
+    # token that only they received through the server
+    is_verified: bool = False
 
 
 @dataclass(slots=True, eq=False)
@@ -368,6 +371,7 @@ class NetworkThread(Thread):
     USER_ADDRESS_TTL = 1800                      # 30 minutes
     CONNECTION_BACKLOG_LENGTH = 65535            # OS limit can be lower
     MAX_INCOMING_MESSAGE_SIZE_448M = 469762048   # 448 MiB, to leave headroom for large shares
+    MAX_INCOMING_MESSAGE_SIZE_64M = 67108864     # 64 MiB, Digsikah: a profile (pictures over 16 MiB aren't shown)
     MAX_INCOMING_MESSAGE_SIZE_16M = 16777216     # 16 MiB
     MAX_INCOMING_MESSAGE_SIZE_1M = 1048576       # 1 MiB
     MAX_INCOMING_MESSAGE_SIZE_16K = 16384        # 16 KiB
@@ -408,6 +412,10 @@ class NetworkThread(Thread):
     SD_PORT_ATTEMPTS = 20
     SD_PORT_IN_USE_ERRORS = {errno.EADDRINUSE, errno.EACCES, getattr(errno, "WSAEADDRINUSE", 10048),
                              getattr(errno, "WSAEACCES", 10013)}
+
+    # Digsikah: a single computer could use up all connections, and stop our downloads and searches.
+    # Enough for several people behind the same address (VPN, shared connections)
+    MAX_INCOMING_CONNS_PER_ADDRESS = 64
 
     def __init__(self, portmapper: PortMapper | None):
 
@@ -455,7 +463,6 @@ class NetworkThread(Thread):
         self._last_cycle_time = 0
 
         self._conns: dict[socket, Connection] = {}
-        self._indirect_token = initial_token()
 
         self._file_init_msgs = {}
         self._file_download_msgs = {}
@@ -866,6 +873,12 @@ class NetworkThread(Thread):
         if init_key in self._username_init_msgs:
             init = self._username_init_msgs[init_key]
 
+            if self._has_verified_only_message([msg]) and self._is_unverified_init(init):
+                log.add_conn("Existing connection may not be with user %s, sending message of type '%s' to "
+                             "the address from the server", (username, type(msg).__name__))
+                del self._username_init_msgs[init_key]
+                init = None
+
         if init is None and conn_type != ConnectionType.FILE and username in self._pending_init_msgs:
             # Check if we have a pending PeerInit message (currently requesting user IP address)
             for pending_init in self._pending_init_msgs[username]:
@@ -933,6 +946,21 @@ class NetworkThread(Thread):
 
         conn_type = init.conn_type
 
+        if self._has_verified_only_message(init.outgoing_msgs):
+            existing_init = self._get_verified_init(username, conn_type, addr)
+
+            if existing_init is not None:
+                self._username_init_msgs[(conn_type, username)] = existing_init
+                existing_init.outgoing_msgs += init.outgoing_msgs
+                init.outgoing_msgs = []
+
+                if existing_init.sock is not None and self._conns[existing_init.sock].is_established:
+                    self._process_conn_messages(existing_init)
+
+                return
+
+            self._username_init_msgs.pop((conn_type, username), None)
+
         if not self._add_init_message(init):
             log.add_conn("Direct connection of type %s to user %s (%s) requested, "
                          "but existing connection already exists", (conn_type, username, addr))
@@ -966,6 +994,61 @@ class NetworkThread(Thread):
         log.add_conn("Direct connection of type %s to user %s failed: %s",
                      (conn_type, username, error))
 
+    # Digsikah: who is at the other end #
+
+    # Whoever connects to us tells us their username, and nothing in the protocol proves it. That's enough for
+    # what everyone can see, but not for files that only some people can see. The server does know where each
+    # user is: a connection is verified when it's with the address the server gives for that username.
+
+    def _is_peer_verified(self, conn: PeerConnection, username: str) -> bool:
+
+        if conn.is_verified:
+            return True
+
+        user_address = self._user_addresses.get(username)
+        return user_address is not None and user_address.addr.ip == conn.addr.ip
+
+    @staticmethod
+    def _has_verified_only_message(msgs) -> bool:
+        return any(getattr(msg, "verified_only", False) for msg in msgs)
+
+    def _is_unverified_init(self, init: PeerInit) -> bool:
+
+        if init.sock is None:
+            # Our own attempt to connect
+            return False
+
+        conn = self._conns.get(init.sock)
+        return conn is None or not self._is_peer_verified(conn, init.target_username)
+
+    def _get_verified_init(self, username: str, conn_type, addr: Address) -> PeerInit | None:
+        """A connection with this user that exists, or that we're trying to establish."""
+
+        init = self._username_init_msgs.get((conn_type, username))
+
+        if init is not None and not self._is_unverified_init(init):
+            return init
+
+        for conn in self._conns.values():
+            if (isinstance(conn, PeerConnection) and conn.init is not None and conn.is_established
+                    and conn.init.conn_type == conn_type and conn.init.target_username == username
+                    and (conn.is_verified or conn.addr.ip == addr.ip)):
+                conn.is_verified = True
+                conn.init.sock = conn.sock
+                return conn.init
+
+        return None
+
+    def _create_indirect_token(self) -> int:
+        """A token that can't be guessed: whoever answers with it takes the place of the user we want to
+        connect to. Consecutive numbers let anyone we had connected to guess the next one."""
+
+        while True:
+            token = randbelow(0x7FFFFFFF) + 1
+
+            if token not in self._indirect_token_init_msgs:
+                return token
+
     def _connect_to_peer_indirect(self, init) -> None:
         """Send a message to the server to ask the peer to connect to us
         (indirect connection)"""
@@ -973,7 +1056,7 @@ class NetworkThread(Thread):
         username = init.target_username
         conn_type = init.conn_type
 
-        init.indirect_token = self._indirect_token = increment_token(self._indirect_token)
+        init.indirect_token = self._create_indirect_token()
         init.indirect_request_time = time.monotonic()
 
         self._indirect_token_init_msgs[init.indirect_token] = init
@@ -1005,7 +1088,7 @@ class NetworkThread(Thread):
 
         self._process_conn_messages(init)
 
-    def _replace_existing_connection(self, init: PeerInit) -> None:
+    def _replace_existing_connection(self, conn: PeerConnection, init: PeerInit) -> None:
 
         username = init.target_username
         conn_type = init.conn_type
@@ -1013,7 +1096,14 @@ class NetworkThread(Thread):
         if username == self._login_username:
             return
 
-        prev_init = self._username_init_msgs.pop((conn_type, username), None)
+        prev_init = self._username_init_msgs.get((conn_type, username))
+
+        if (prev_init is not None and self._has_verified_only_message(prev_init.outgoing_msgs)
+                and not self._is_peer_verified(conn, username)):
+            # Digsikah: messages waiting for the real user must not go to whoever connects meanwhile
+            return
+
+        self._username_init_msgs.pop((conn_type, username), None)
 
         if prev_init is None or prev_init.sock is None:
             return
@@ -1759,6 +1849,7 @@ class NetworkThread(Thread):
 
             init = self._indirect_token_init_msgs.pop(pierce_token)
             previous_sock = init.sock
+            conn.is_verified = True
             is_direct_conn_in_progress = (
                 previous_sock is not None and not self._conns[previous_sock].is_established
             )
@@ -1802,7 +1893,7 @@ class NetworkThread(Thread):
             self._set_tcp_buffer_size(conn.sock, conn_type)
 
             init = msg
-            self._replace_existing_connection(init)
+            self._replace_existing_connection(conn, init)
 
         self._emit_network_message_event(msg)
         return init
@@ -1881,6 +1972,13 @@ class NetworkThread(Thread):
 
     # Peer Connection #
 
+    def _is_address_limit_reached(self, address: str) -> bool:
+        """Digsikah: too many incoming connections from the same address. Not for addresses of the local
+        network: some routers show their own address for everyone who connects from outside."""
+
+        num_conns = sum(1 for conn in self._conns.values() if conn.addr.ip == address)
+        return num_conns >= self.MAX_INCOMING_CONNS_PER_ADDRESS and not IPv4Address(address).is_private
+
     def _accept_incoming_peer_connections(self) -> None:
 
         while self._num_sockets < self.MAX_SOCKETS:
@@ -1901,6 +1999,11 @@ class NetworkThread(Thread):
                 if incoming_sock is not None:
                     self._close_socket(incoming_sock)
 
+                continue
+
+            if self._is_address_limit_reached(incoming_addr[0]):
+                log.add_conn("Too many connections from address %s, closing the new one", incoming_addr[0])
+                self._close_socket(incoming_sock)
                 continue
 
             io_events = EVENT_READ
@@ -1956,7 +2059,8 @@ class NetworkThread(Thread):
             addr=addr,
             io_events=io_events,
             init=init,
-            pierce_token=pierce_token
+            pierce_token=pierce_token,
+            is_verified=True
         )
 
         sock.setblocking(False)
@@ -2003,7 +2107,8 @@ class NetworkThread(Thread):
 
             elif msg_class is SharedFileListResponse or msg_class is UserInfoResponse:
                 # Larger limit since these responses can contain large file lists or user pictures
-                max_msg_size = self.MAX_INCOMING_MESSAGE_SIZE_448M
+                max_msg_size = (self.MAX_INCOMING_MESSAGE_SIZE_64M if msg_class is UserInfoResponse
+                                else self.MAX_INCOMING_MESSAGE_SIZE_448M)
 
                 if conn.init.target_username not in self._allowed_message_responses[msg_class]:
                     # Since these responses tend to be large, close the connection when receiving
@@ -2045,6 +2150,9 @@ class NetworkThread(Thread):
 
                 if msg_class is FileSearchResponse:
                     search_result_received = True
+
+                elif msg is not None:
+                    msg.is_verified = self._is_peer_verified(conn, conn.init.target_username)
 
                 self._emit_network_message_event(msg)
             else:
