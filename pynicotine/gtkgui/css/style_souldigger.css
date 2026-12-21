@@ -492,6 +492,20 @@ button.sd-menuitem:checked {
 }
 popover.menu separator { margin: 4px 0; background-color: var(--sd-l2); }
 
+/* Pendents 21-12 (17): an option of a menu where only one can be chosen («Everyone / People I follow…») has no
+   circles, as WinUI's RadioMenuFlyoutItem: a small dot (glyph E915, «Bullet») by the chosen one, nothing by the rest.
+   GTK drew an empty circle by each one, as in a form. A menu item that is on or off keeps its check */
+popover.menu modelbutton radio, popover.menu modelbutton radio:hover {
+    border: none;
+    box-shadow: none;
+    background: none;
+    -gtk-icon-source: none;
+    -gtk-icon-transform: none;
+}
+popover.menu modelbutton radio:checked {
+    background-image: radial-gradient(circle closest-side, currentColor 36%, transparent 44%);
+}
+
 /* D-679: icones Fluent de 16 px a les ordres habituals dels menús (widgets/sdmenuicons.py). GTK 4 no dibuixa
    la icona d'un element amb text: la posa aquest CSS. A la pàgina on n'hi ha alguna, totes les files deixen
    el buit (sd-mi-pad) perquè el text comenci a la mateixa columna, com a Windows */
@@ -783,6 +797,34 @@ entry:disabled { color: var(--sd-td); }
 entry > text > placeholder, spinbutton > text > placeholder,
 .dim-label, .dimmed { color: var(--sd-t2); opacity: 1; }
 entry > image { color: var(--sd-t2); }
+
+/* Editable ComboBox (widgets/combobox.py; pendents 21-12, 2): one field, as WinUI's. The box is the field; the text
+   and the ⌄ go inside it without a look of their own. The ⌄ only gets a soft background on hover, 4 px from the edges,
+   as ComboBoxEditable's DropDownGlyph */
+.sd-editable-combo {
+    min-height: 32px;
+    border-radius: 4px;
+    background-color: var(--sd-ctl);
+    box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -1px var(--sd-input-stroke);
+}
+.sd-editable-combo:hover { background-color: var(--sd-ctl-hover); }
+.sd-editable-combo:focus-within {
+    background-color: var(--sd-input-active);
+    box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-accent);
+}
+.sd-editable-combo > entry, .sd-editable-combo > entry:hover, .sd-editable-combo > entry:focus-within {
+    background: transparent;
+    box-shadow: none;
+    padding-right: 0;
+}
+.sd-editable-combo > dropdown, .sd-editable-combo > dropdown > button {
+    background: transparent;
+    box-shadow: none;
+    border: none;
+}
+.sd-editable-combo > dropdown > button { min-width: 24px; min-height: 24px; margin: 4px; padding: 0 4px; border-radius: 4px; }
+.sd-editable-combo > dropdown > button:hover { background-color: var(--sd-hover); }
+.sd-editable-combo > dropdown > button:active { background-color: var(--sd-press); }
 
 /* Cercador dins d'una llista: 26 px (D-206) */
 entry.sd-listsearch { min-height: 26px; font-size: var(--sd-fs-list); }
@@ -1422,7 +1464,15 @@ popover.sd-tour-popover > contents { padding: 16px 16px 12px 16px; }
 .sd-tour-title { font-weight: 600; font-size: var(--sd-fs-subtitle); color: var(--sd-t00); }
 .sd-tour-dot { min-height: 3px; border-radius: 2px; background-color: var(--sd-l1); }
 .sd-tour-dot.sd-tour-dot-done { background-color: var(--sd-accent); }
-.sd-tour-target { outline: 2px solid var(--sd-accent); outline-offset: -2px; border-radius: 8px; }
+/* The guided tour's spotlight (widgets/sdspotlight.py): how dark the dim is goes in «color». The title bar, which
+   has no stops, is dimmed as much with a filter */
+.sd-spotlight { color: rgba(0, 0, 0, 0.4); }
+headerbar { transition: filter 167ms cubic-bezier(0.1, 0.9, 0.2, 1); }
+headerbar.sd-tour-dim { filter: brightness(0.6); }
+@media (prefers-color-scheme: dark) {
+    .sd-spotlight { color: rgba(0, 0, 0, 0.55); }
+    headerbar.sd-tour-dim { filter: brightness(0.45); }
+}
 .sd-wizard-page .linked > button:checked { background-color: var(--sd-accent); color: var(--sd-onA); }
 
 /* Help (D-153, W-Estats) and data dialogs (W-Dades) */
