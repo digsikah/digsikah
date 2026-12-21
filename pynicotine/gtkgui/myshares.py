@@ -30,6 +30,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.application import GTK_API_VERSION
+from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
@@ -77,14 +78,6 @@ GIVE_ACCESS_LABELS = {
     GrantDuration.MONTH: _("Give access for 30 days"),
     GrantDuration.FOREVER: _("Give access forever")
 }
-
-
-def _get_database():
-
-    if core.souldigger is not None and core.souldigger.db is not None and core.souldigger.db.is_open:
-        return core.souldigger.db
-
-    return None
 
 
 def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False):
@@ -174,7 +167,7 @@ def _real_name(path):
     """Paths are stored without case on Windows. Show the real name if the file
     or folder is still there."""
 
-    database = _get_database()
+    database = get_database()
 
     if database is None or not database.case_insensitive_paths:
         return os.path.basename(path.rstrip("\\/")) or path
@@ -1064,7 +1057,7 @@ class MyShares:
     def refresh_folders(self):
 
         selected_path = self.current_folder
-        database = _get_database()
+        database = get_database()
         self.folder_paths = []
         self.root_paths = []
         self.folder_expanders = {}
@@ -1290,7 +1283,7 @@ class MyShares:
         if not self.file_selection.is_selected(position):
             self.file_selection.select_item(position, True)
 
-        database = _get_database()
+        database = get_database()
 
         if database is None:
             return
@@ -1652,7 +1645,7 @@ class MyShares:
         # the bar and «Who has access…» keep working on it
         selected_paths = set(self._get_selected_paths()) if hasattr(self, "file_selection") else set()
         self.file_rows = []
-        database = _get_database()
+        database = get_database()
         origins = self._get_origins(database)
 
         if self.current_folder:
@@ -2011,7 +2004,7 @@ class MyShares:
     def _describe_origin(self, path, is_folder, origins):
         """«laia_m · 3 nov.»; «—» when we don't know (made by you, or downloaded with another program)."""
 
-        database = _get_database()
+        database = get_database()
 
         if database is None:
             return "—"
@@ -2057,7 +2050,7 @@ class MyShares:
 
     def on_preview_clicked(self, *_args):
 
-        database = _get_database()
+        database = get_database()
         people = set()
 
         if database is not None:
@@ -2097,7 +2090,7 @@ class MyShares:
         self.path_hint.set_text(_("View only: nothing can be changed here") if active
                                 else _("Select the checkboxes to choose more than one"))
 
-        database = _get_database()
+        database = get_database()
         ban = database.get_ban(self.preview_as) if active and self.preview_as and database is not None else None
 
         if ban is not None and ban["block_downloads"]:
@@ -2117,7 +2110,7 @@ class MyShares:
             return
 
         path = paths[0]
-        database = _get_database()
+        database = get_database()
         note = database.get_public_note(path) if database is not None else None
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=8, margin_end=8,
@@ -2150,7 +2143,7 @@ class MyShares:
 
     def on_note_saved(self, _button, path, note):
 
-        database = _get_database()
+        database = get_database()
 
         if database is not None:
             database.set_public_note(path, note)
@@ -2200,7 +2193,7 @@ class MyShares:
 
         selected_paths = self._get_selected_paths()
         num_selected = len(selected_paths)
-        self.action_bar.set_sensitive(_get_database() is not None)
+        self.action_bar.set_sensitive(get_database() is not None)
 
         # D-551 (4): «11 folders», «3 folders · 5 files» with nothing selected; «2 selected» and the commands
         num_folders = sum(1 for row in self.file_rows if row["is_folder"])
@@ -2258,7 +2251,7 @@ class MyShares:
     def _selected_lock_mode(self, selected_paths):
         """PathMode of everything selected, or None if they're different (or nothing is selected)."""
 
-        database = _get_database()
+        database = get_database()
 
         if database is None or not selected_paths:
             return None
@@ -2270,7 +2263,7 @@ class MyShares:
     def _selected_grants(selected_paths):
         """The grants that cover any of the selected things, once each."""
 
-        database = _get_database()
+        database = get_database()
 
         if database is None:
             return []
@@ -2362,7 +2355,7 @@ class MyShares:
         """The people and groups of what you chose (D-709), in the popover of the bar or in the details
         pane (D-734). Returns the field to add someone."""
 
-        database = _get_database()
+        database = get_database()
 
         if database is None or not selected_paths:
             return None
@@ -2467,7 +2460,7 @@ class MyShares:
     def on_access_panel_add(self, entry):
 
         name = entry.get_text().strip()
-        database = _get_database()
+        database = get_database()
 
         if not name or database is None:
             return
@@ -2484,7 +2477,7 @@ class MyShares:
         """Gives access to everything selected. Something open to everyone gets the «On request» lock first:
         giving access to something nobody needs access to would do nothing."""
 
-        database = _get_database()
+        database = get_database()
         selected_paths = self._get_selected_paths()
 
         if database is None or not selected_paths:
@@ -2507,7 +2500,7 @@ class MyShares:
 
     def on_access_panel_remove(self, _button, grant_id):
 
-        database = _get_database()
+        database = get_database()
 
         if database is not None:
             database.revoke_grant(grant_id)
@@ -2526,7 +2519,7 @@ class MyShares:
 
     def _apply_lock(self, level, group_id=None, keep_invisible=True):
 
-        database = _get_database()
+        database = get_database()
         selected_paths = self._get_selected_paths()
 
         if database is None or not selected_paths:
@@ -2697,7 +2690,7 @@ class MyShares:
 
     def _fill_details_summary(self):
 
-        database = _get_database()
+        database = get_database()
         rows = self._locked_rows_inside(database) if database is not None else []
 
         self.details_icon.set_from_icon_name("sd-lock-symbolic")
@@ -2772,7 +2765,7 @@ class MyShares:
 
     def _fill_details_item(self, path):
 
-        database = _get_database()
+        database = get_database()
         is_folder = os.path.isdir(encode_path(path, prefix=False))
 
         self.details_icon.set_from_icon_name("sd-folder-symbolic" if is_folder else "sd-document-symbolic")
@@ -2875,7 +2868,7 @@ class MyShares:
     def on_details_lock_changed(self, dropdown, _param, modes):
 
         mode = modes[dropdown.get_selected()]
-        database = _get_database()
+        database = get_database()
         paths = self._get_selected_paths()
 
         if database is None or len(paths) != 1 or database.get_effective_rule(paths[0])[1] == mode:
@@ -2886,7 +2879,7 @@ class MyShares:
 
     def on_details_note_saved(self, entry, path):
 
-        database = _get_database()
+        database = get_database()
         note = entry.get_text().strip() or None
 
         if database is None or note == database.get_public_note(path):
@@ -2920,7 +2913,7 @@ class MyShares:
         head.append(head_title)
         # Recorregut dd554e3 (new 3): with locks already on, the first step isn't «Lock something» any more, nor
         # the button: what's missing is that someone asks, or a group
-        database = _get_database()
+        database = get_database()
         has_locks = database is not None and any(
             PathMode(rule["mode"]) != PathMode.PUBLIC for rule in database.get_path_rules())
         head.append(_label(_("Nobody has asked you for your locked files yet. This is where you decide who can "
@@ -3292,7 +3285,7 @@ class MyShares:
         if not hasattr(self, "access_detail_stack"):
             return
 
-        database = _get_database()
+        database = get_database()
         self.access_people, self.access_groups = self._collect_access(database)
         self.groups_list.refresh()
 
@@ -3442,7 +3435,7 @@ class MyShares:
     def _access_thing_row(self, grant, sub_parts, remove_tooltip=None, remove_callback=None):
         """A locked thing in the detail: its lock, its name (a link to it, D-709), where it is and how."""
 
-        database = _get_database()
+        database = get_database()
         path = self._real_path(grant["path"])
         mode = database.get_path_mode(path) if database is not None else None
 
@@ -3484,7 +3477,7 @@ class MyShares:
     def _give_more_box(self, box, granted_paths, username=None, group_id=None):
         """«Give access to something else»: one of your locked things they don't have yet, and «Give access»."""
 
-        database = _get_database()
+        database = get_database()
         rows = [row for row in self._get_locked_rows(database)
                 if database is not None and database.normalize_path(row["path"]) not in granted_paths]
         content = self._access_section(box, _("Give access to something else"))
@@ -3659,7 +3652,7 @@ class MyShares:
 
         def on_add(*_args):
             username = entry.get_text().strip()
-            database = _get_database()
+            database = get_database()
 
             if username and database is not None:
                 database.add_group_member(group["id"], username)
@@ -3676,7 +3669,7 @@ class MyShares:
     def _real_path(self, path):
         """Grants keep paths without case on Windows: the real path, from the shared folders down."""
 
-        database = _get_database()
+        database = get_database()
 
         if database is None:
             return path
@@ -3733,7 +3726,7 @@ class MyShares:
 
     def on_remove_access(self, _button, grant_ids):
 
-        database = _get_database()
+        database = get_database()
 
         if database is not None:
             for grant_id in grant_ids:
@@ -3744,7 +3737,7 @@ class MyShares:
 
     def on_remove_from_group(self, _button, group_id, username):
 
-        database = _get_database()
+        database = get_database()
 
         if database is not None:
             database.remove_group_member(group_id, username)
@@ -3801,7 +3794,7 @@ class MyShares:
         if not hasattr(self, "request_list"):
             return
 
-        database = _get_database()
+        database = get_database()
         pending = database.get_access_requests("pending") if database is not None else []
 
         _clear(self.request_list)
@@ -3897,7 +3890,7 @@ class MyShares:
         _clear(self.request_detail)
         _clear(self.request_header)
         self.request_item_switches = {}
-        database = _get_database()
+        database = get_database()
 
         if request_id is None or database is None:
             return
@@ -4142,7 +4135,7 @@ class MyShares:
 
     def on_follow(self, username, request_id):
 
-        database = _get_database()
+        database = get_database()
 
         if database is not None:
             database.follow(username)

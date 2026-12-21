@@ -11,7 +11,7 @@ from gi.repository import Gtk
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import after_first_frame
-from pynicotine.gtkgui.sdprofile import _label
+from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
@@ -327,10 +327,10 @@ class ChatPersonPane:
         add_css_class(icon, "sd-chat-intro-icon")
         line.append(icon)
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
-        texts.append(_label(title))
+        texts.append(new_label(title))
 
         if subtitle:
-            texts.append(_label(subtitle, css_classes=("sd-t2", "sd-small")))
+            texts.append(new_label(subtitle, css_classes=("sd-t2", "sd-small")))
 
         line.append(texts)
 

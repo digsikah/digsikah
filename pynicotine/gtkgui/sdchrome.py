@@ -1896,8 +1896,8 @@ class SouldiggerChrome:
     def _count_finished_uploads():
 
         try:
-            from pynicotine.gtkgui.sdusers import _get_database  # pylint: disable=import-outside-toplevel
-            database = _get_database()
+            from pynicotine.gtkgui.sdcommon import get_database  # pylint: disable=import-outside-toplevel
+            database = get_database()
             return database.count_all_finished("up") if database is not None else 0
 
         except Exception:  # pylint: disable=broad-except

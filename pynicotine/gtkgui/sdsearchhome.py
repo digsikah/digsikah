@@ -6,7 +6,6 @@ searches as chips (one click searches again), your wishes at a glance and a line
 
 from gi.repository import GLib
 from gi.repository import Gtk
-from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.gtkgui import sdlayout
@@ -14,34 +13,11 @@ from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import humanize
+from pynicotine.gtkgui.sdcommon import clear_box
+from pynicotine.gtkgui.sdcommon import new_label
 
 MAX_RECENT = 16
 CONTENT_WIDTH = 720  # D-631: a search is short; 1000 px made the field too long to read (measure)
-
-
-def _label(text="", css_classes=(), xalign=0, hexpand=False, wrap=False):
-
-    label = Gtk.Label(label=text, xalign=xalign, hexpand=hexpand, wrap=wrap)
-
-    if wrap:
-        label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-    else:
-        label.set_ellipsize(Pango.EllipsizeMode.END)
-
-    for css_class in css_classes:
-        add_css_class(label, css_class)
-
-    return label
-
-
-def _clear(box):
-
-    child = box.get_first_child()
-
-    while child is not None:
-        next_child = child.get_next_sibling()
-        box.remove(child)
-        child = next_child
 
 
 def _link(text, callback):
@@ -86,7 +62,7 @@ class SearchHome:
         # It was a big empty box with a small sentence and the tip in its top left corner
         from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
         self.empty_state = StateView(icon_name="sd-search-symbolic")
-        empty_tip = _label(css_classes=("sd-t2",), wrap=True)
+        empty_tip = new_label(css_classes=("sd-t2",), wrap=True)
         empty_tip.set_justify(Gtk.Justification.CENTER)
         empty_tip.set_xalign(0.5)
         empty_tip.set_max_width_chars(60)
@@ -114,7 +90,7 @@ class SearchHome:
         self.chips = _create_wrap_box()
         add_css_class(self.chips, "sd-search-home-chips")
         self.recent_card.append(self.chips)
-        self.recent_empty = _label(css_classes=("sd-t2",), wrap=True)
+        self.recent_empty = new_label(css_classes=("sd-t2",), wrap=True)
         add_css_class(self.recent_empty, "sd-search-home-empty")
         self.recent_card.append(self.recent_empty)
         content.append(self.recent_card)
@@ -124,7 +100,7 @@ class SearchHome:
         tips = Gtk.Box(spacing=6)
         add_css_class(tips, "sd-search-home-tip")
         tips.append(Gtk.Image(icon_name="sd-info-symbolic", valign=Gtk.Align.START))
-        tips.append(_label(
+        tips.append(new_label(
             _("How to search: \"exact phrase\" for words together, -word to leave a word out, *ord for part of a "
               "word. More in Help (F1)"), css_classes=("sd-t2",), wrap=True, hexpand=True))
         content.append(tips)
@@ -179,7 +155,7 @@ class SearchHome:
         add_css_class(card, "sd-search-home-card")
 
         title_row = Gtk.Box(spacing=8)
-        title_row.append(_label(title, css_classes=("sd-box-title",), hexpand=True))  # D-751
+        title_row.append(new_label(title, css_classes=("sd-box-title",), hexpand=True))  # D-751
         card.append(title_row)
         return card, title_row
 
@@ -190,7 +166,7 @@ class SearchHome:
 
     def _refresh_recent(self):
 
-        _clear(self.chips)
+        clear_box(self.chips)
         history_enabled = config.sections["searches"]["enable_history"]
         history = [str(term) for term in config.sections["searches"]["history"]][:MAX_RECENT] \
             if history_enabled else []
@@ -207,7 +183,7 @@ class SearchHome:
             # D-516: a clock, as the recent searches of Windows' search; a soft ✕ that darkens on hover or focus
             search_content = Gtk.Box(spacing=6)
             search_content.append(Gtk.Image(icon_name="sd-history-symbolic"))
-            search_content.append(_label(term))
+            search_content.append(new_label(term))
             search_button.set_child(search_content)
             add_css_class(search_button, "flat")
             search_button.connect("clicked", self.on_search_again, term)
@@ -216,7 +192,7 @@ class SearchHome:
             if idea is not None:
                 num_results = idea
                 add_css_class(chip, "sd-search-home-chip-idea")
-                search_content.append(_label(
+                search_content.append(new_label(
                     "· " + (_("no results") if not num_results else
                             ngettext("%(num)s result", "%(num)s results", num_results) % {
                                 "num": humanize(num_results)}),
@@ -341,7 +317,7 @@ class WishesFlyout:
         add_css_class(box, "sd-wishes-flyout-box")
 
         header = Gtk.Box(spacing=8, margin_start=16, margin_end=12, margin_top=12, margin_bottom=4)
-        header.append(_label(_("Wishes"), css_classes=("sd-subtitle",), hexpand=True))
+        header.append(new_label(_("Wishes"), css_classes=("sd-subtitle",), hexpand=True))
 
         # D-688: a wish by hand (artist and album or song)
         new_button = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=_("New wish"))
@@ -387,8 +363,8 @@ class WishesFlyout:
         # A search, as the ideas from searches (build_idea_row): «+ New» beside the title is the wish by hand
         save_line.append(Gtk.Image(icon_name="sd-search-symbolic", valign=Gtk.Align.CENTER))
         save_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-        save_texts.append(_label(_("Save this search as a wish")))
-        self.save_term = _label(css_classes=("sd-caption", "sd-t2"))
+        save_texts.append(new_label(_("Save this search as a wish")))
+        self.save_term = new_label(css_classes=("sd-caption", "sd-t2"))
         save_texts.append(self.save_term)
         save_line.append(save_texts)
         save_row.set_child(save_line)
@@ -400,16 +376,16 @@ class WishesFlyout:
         add_css_class(self.wishes_list, "sd-wish-ideas")
         self.wishes_list.connect("row-activated", self.on_wish_activated)
         box.append(self.wishes_list)
-        self.wishes_empty = _label(_("A wish is a record or a song you want. Right-click a result and choose “Wish "
-                                     "for this album…”, or press “New”, and we'll keep searching for it."),
-                                   css_classes=("sd-t2",), wrap=True)
+        self.wishes_empty = new_label(_("A wish is a record or a song you want. Right-click a result and choose “Wish "
+                                        "for this album…”, or press “New”, and we'll keep searching for it."),
+                                      css_classes=("sd-t2",), wrap=True)
         self.wishes_empty.set_max_width_chars(44)
         self.wishes_empty.set_margin_start(16)
         self.wishes_empty.set_margin_end(16)
         box.append(self.wishes_empty)
 
         self.ideas_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=8)
-        ideas_title = _label(_("Ideas · what you didn't find"), css_classes=("sd-body-strong",))
+        ideas_title = new_label(_("Ideas · what you didn't find"), css_classes=("sd-body-strong",))
         ideas_title.set_margin_start(16)
         self.ideas_box.append(ideas_title)
         self.ideas_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, margin_start=4, margin_end=4)
@@ -418,7 +394,7 @@ class WishesFlyout:
         box.append(self.ideas_box)
 
         # How often each one is searched: the server sets the pace, and it's better to say it (D-688)
-        self.turns_label = _label(css_classes=("sd-t2", "sd-caption"), wrap=True)
+        self.turns_label = new_label(css_classes=("sd-t2", "sd-caption"), wrap=True)
         self.turns_label.set_max_width_chars(48)
         self.turns_label.set_margin_start(16)
         self.turns_label.set_margin_end(16)
@@ -532,8 +508,8 @@ class WishesFlyout:
             add_css_class(icon, "accent" if row["state"] == FOUND else "sd-t2")
             line.append(icon)
             texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-            texts.append(_label(get_label(row)))
-            status = _label(wishes_data.get_status_text(row, in_list=True), css_classes=("sd-caption",))
+            texts.append(new_label(get_label(row)))
+            status = new_label(wishes_data.get_status_text(row, in_list=True), css_classes=("sd-caption",))
             add_css_class(status, "accent" if row["state"] == FOUND else "sd-t2")
             texts.append(status)
             line.append(texts)

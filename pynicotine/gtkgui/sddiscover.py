@@ -138,7 +138,7 @@ def _create_wrap_box():
                            max_children_per_line=30)
 
 
-class _PersonBlock:
+class PersonBlock:
     """D-776: what the profile view needs from the card it's shown in (as the card beside a chat, sdchatperson):
     its widget, and «short» for the head of the profile alone."""
 
@@ -154,6 +154,44 @@ class _PersonBlock:
 
         if self.page.selected_username:
             core.userbrowse.browse_user(self.page.selected_username, path=path)
+
+
+def add_person_card(page, parent):
+    """The card of the chosen person on the right of Discover and Following: the short head of their profile,
+    with ⛶ in the top corner to open them at full width. Sets page.person_block, person_views, profile_holder
+    and open_button. Returns (the box that holds the profile, the card), to add the page's own tabs to one of them."""
+
+    from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
+
+    card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+    add_css_class(card, "sd-card")
+    add_css_class(card, "sd-discover-person")
+    # Only its minimum width counts, so Social's list beside it keeps 360 px whatever the card holds
+    parent.append(Gtk.ScrolledWindow(child=card, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                     vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=False,
+                                     hexpand=True, vexpand=True))
+
+    page.person_block = PersonBlock(page, card)
+    page.person_views = PersonViews(page.window, page.person_block)
+    page.profile_holder = page.person_views.profile_holder
+    page.profile_holder.set_vexpand(False)
+    page.profile_holder.set_visible(False)
+
+    content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+    content.append(page.profile_holder)
+
+    open_button = Gtk.Button(icon_name="sd-full-screen-symbolic", halign=Gtk.Align.END, valign=Gtk.Align.START,
+                             margin_top=12, margin_end=12, tooltip_text=_("Open at full width"), visible=False)
+    open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Open at full width")])
+    add_css_class(open_button, "flat")
+    add_css_class(open_button, "sd-chat-person-open")
+    open_button.connect("clicked", page.on_open_full)
+    page.open_button = open_button
+
+    overlay = Gtk.Overlay(child=content, hexpand=True, vexpand=True)
+    overlay.add_overlay(open_button)
+    card.append(overlay)
+    return content, card
 
 
 class RecordRows:
@@ -616,39 +654,7 @@ class DiscoverPage(RecordRows):
         # and the artists they share most (in colour the ones you have too: that's why they're here). What they
         # wrote, «Between you two», your stars and your note are in their whole profile, behind ⛶: here you came
         # to pick music, and the full card left room for 4 records on a 1366×768 screen
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        add_css_class(right, "sd-card")
-        add_css_class(right, "sd-discover-person")
-        # D-776: the card doesn't ask for its natural width, only its minimum, so the list of Social beside it
-        # keeps one width (it went from 298 to 333 px switching to «You both have it»: the box shared out the room
-        # by what each side would like)
-        body.append(Gtk.ScrolledWindow(child=right, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                       vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=False,
-                                       hexpand=True, vexpand=True))
-
-        from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
-        self.person_block = _PersonBlock(self, right)
-        self.person_views = PersonViews(self.window, self.person_block)
-        self.profile_holder = self.person_views.profile_holder
-        self.profile_holder.set_vexpand(False)
-        self.profile_holder.set_visible(False)
-
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-        content.append(self.profile_holder)
-
-        # ⛶ in the top corner, as beside a chat: the person at full width
-        open_button = Gtk.Button(icon_name="sd-full-screen-symbolic", halign=Gtk.Align.END, valign=Gtk.Align.START,
-                                 margin_top=12, margin_end=12, tooltip_text=_("Open at full width"), visible=False)
-        open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Open at full width")])
-        add_css_class(open_button, "flat")
-        add_css_class(open_button, "sd-chat-person-open")
-        open_button.connect("clicked", self.on_open_full)
-        self.open_button = open_button
-
-        overlay = Gtk.Overlay(child=content, hexpand=True, vexpand=True)
-        overlay.add_overlay(open_button)
-        right.append(overlay)
-        right = content
+        right, _card = add_person_card(self, body)
 
         # D-776: 16 px from the card's edge and 12 under the profile, as the blocks of the profile above
         tabs = self.view_tabs = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, halign=Gtk.Align.START)
@@ -1002,9 +1008,9 @@ class DiscoverPage(RecordRows):
     def _load_downloaders(self):
 
         from pynicotine.gtkgui.sdprofile import DONE_RESULTS  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdprofile import _get_database  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdcommon import get_database  # pylint: disable=import-outside-toplevel
 
-        database = _get_database()
+        database = get_database()
         counts = {}
 
         for row in database.get_history("up") if database is not None else []:

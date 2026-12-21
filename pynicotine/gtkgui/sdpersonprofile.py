@@ -23,10 +23,10 @@ from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import FlexColumn
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdprofile import _artist_and_album_from_path
+from pynicotine.gtkgui.sdcommon import clear_box
+from pynicotine.gtkgui.sdcommon import get_database
+from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.sdprofile import _card
-from pynicotine.gtkgui.sdprofile import _clear
-from pynicotine.gtkgui.sdprofile import _get_database
-from pynicotine.gtkgui.sdprofile import _label
 from pynicotine.gtkgui.sdprofile import _section
 from pynicotine.gtkgui.sdprofile import chips
 from pynicotine.gtkgui.sdprofile import numbers_grid
@@ -148,7 +148,7 @@ def _value_tile(title, value, detail=""):
     add_css_class(tile, "sd-dash-tile-static")
     # D-760: the title goes on two lines when the tile is narrow (four tiles in the card beside a chat, on a
     # 1366×768 screen), instead of «Velocitat de…»; word by word, never in the middle of one
-    title_label = _label(title, css_classes=("sd-t2",), wrap=True)
+    title_label = new_label(title, css_classes=("sd-t2",), wrap=True)
     title_label.set_wrap_mode(Pango.WrapMode.WORD)
     # The figures of a row stay on one line when only some titles take two
     title_label.set_vexpand(True)
@@ -162,12 +162,12 @@ def _value_tile(title, value, detail=""):
 
     baseline = getattr(Gtk.Align, "BASELINE_FILL", Gtk.Align.BASELINE)
     value_row = Gtk.Box(spacing=8)
-    value_label = _label(value, css_classes=("sd-profile-tile-value",), ellipsize=False)
+    value_label = new_label(value, css_classes=("sd-profile-tile-value",), ellipsize=False)
     value_label.set_valign(baseline)
     value_row.append(value_label)
 
     if detail:
-        detail_label = _label(detail, css_classes=("sd-body", "sd-t2"))
+        detail_label = new_label(detail, css_classes=("sd-body", "sd-t2"))
         detail_label.set_valign(baseline)
         value_row.append(detail_label)
 
@@ -213,7 +213,7 @@ class PersonProfileView:
         separator = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(separator, "sd-crumb-sep")
         toolbar.append(separator)
-        self.title_label = _label(css_classes=("sd-person-title",))
+        self.title_label = new_label(css_classes=("sd-person-title",))
         toolbar.append(self.title_label)
         # D-753: inside Social it has a list on its left, so it keeps next to it (sdclamp's rule for pages with a
         # sidebar, as Settings and Help), not centred
@@ -306,9 +306,9 @@ class PersonProfileView:
             self.show(username)
             return
 
-        _clear(self.page_box)
+        clear_box(self.page_box)
         self.title_label.set_label(username)
-        database = _get_database()
+        database = get_database()
         person = database.get_person(username) if database is not None else None
 
         description = self.users_view.descriptions.get(username)
@@ -422,7 +422,7 @@ class PersonProfileView:
             row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
             add_css_class(row, "sd-t2")  # D-675: a fact, grey as the line above (as in your own profile)
             row.append(Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START))
-            row.append(_label(_("Uses Digsikah"), css_classes=("sd-t2",), wrap=True))
+            row.append(new_label(_("Uses Digsikah"), css_classes=("sd-t2",), wrap=True))
             left.append(row)
 
         left.append(self._build_buttons(username))
@@ -431,7 +431,7 @@ class PersonProfileView:
     def _build_name_row(self, username):
 
         name_row = Gtk.Box(spacing=8)
-        name_row.append(_label(username, css_classes=("sd-user-card-name",)))
+        name_row.append(new_label(username, css_classes=("sd-user-card-name",)))
         uses_souldigger = core.souldigger is not None and core.souldigger.uses_souldigger(username)
 
         if uses_souldigger:
@@ -482,7 +482,7 @@ class PersonProfileView:
         place = ", ".join(part for part in (city, country) if part)
         place = format_country(country_code, place) if country else place  # D-655: «🇪🇸 Barcelona, Spain»
         status_text = " · ".join(part for part in (place, status_text, extra) if part)
-        status_label = _label(status_text, css_classes=("sd-t2",), wrap=True)
+        status_label = new_label(status_text, css_classes=("sd-t2",), wrap=True)
 
         if country_code:
             status_label.set_tooltip_text(_("The country comes from their address. With a VPN it may be another one."))
@@ -732,7 +732,7 @@ class PersonProfileView:
         not_measured = None
 
         if known and not speed:
-            not_measured = _label(_("Not measured yet"), css_classes=("sd-body", "sd-t2"))
+            not_measured = new_label(_("Not measured yet"), css_classes=("sd-body", "sd-t2"))
             not_measured.set_tooltip_text(_("The server measures it when someone downloads from them."))
 
         tiles = [
@@ -774,10 +774,10 @@ class PersonProfileView:
                 continue
 
             fact = Gtk.Box(spacing=4)
-            fact.append(_label(title, css_classes=("sd-t2",), ellipsize=False))
+            fact.append(new_label(title, css_classes=("sd-t2",), ellipsize=False))
 
             if isinstance(value, str):
-                fact.append(_label(value, css_classes=("sd-person-fact-value",), ellipsize=False))
+                fact.append(new_label(value, css_classes=("sd-person-fact-value",), ellipsize=False))
             else:
                 value.set_valign(Gtk.Align.CENTER)
                 remove_css_class(value, "sd-body")  # «Not measured yet»: grey and 12, as the rest of the line
@@ -785,7 +785,7 @@ class PersonProfileView:
 
             if detail:
                 # Ellipsized, so a long translation is cut at the end instead of widening the column
-                fact.append(_label(detail, css_classes=("sd-t2",)))
+                fact.append(new_label(detail, css_classes=("sd-t2",)))
 
             line.attach(fact, index % 2, index // 2, 1, 1)
             index += 1
@@ -808,16 +808,16 @@ class PersonProfileView:
 
         line = Gtk.Box(spacing=16)
         add_css_class(line, "sd-person-between-line")
-        line.append(_label(_("Between you two"), css_classes=("sd-list-strong",), ellipsize=False))
+        line.append(new_label(_("Between you two"), css_classes=("sd-list-strong",), ellipsize=False))
 
         for title, number, size in ((_("They downloaded"), len(done_up), sum(row["size"] or 0 for row in done_up)),
                                     (_("You downloaded"), num_albums, sum(row["size"] or 0 for row in done_down))):
             fact = Gtk.Box(spacing=4)
-            fact.append(_label(title, css_classes=("sd-t2",), ellipsize=False))
-            fact.append(_label(humanize(number), css_classes=("sd-person-fact-value",), ellipsize=False))
+            fact.append(new_label(title, css_classes=("sd-t2",), ellipsize=False))
+            fact.append(new_label(humanize(number), css_classes=("sd-person-fact-value",), ellipsize=False))
 
             if size:
-                fact.append(_label(human_size(size), css_classes=("sd-t2",), ellipsize=False))
+                fact.append(new_label(human_size(size), css_classes=("sd-t2",), ellipsize=False))
 
             line.append(fact)
 
@@ -885,7 +885,7 @@ class PersonProfileView:
         content.append(figures)
 
         if not rows:
-            content.append(_label(_("You haven't exchanged any files yet."), css_classes=("sd-t2",), wrap=True))
+            content.append(new_label(_("You haven't exchanged any files yet."), css_classes=("sd-t2",), wrap=True))
             return box
 
         recent, repeats = group_repeated(rows, 2)
@@ -902,8 +902,8 @@ class PersonProfileView:
         likes = [] if counts else [like for like in self.interests.get(username, []) if like.strip()][:12]
 
         if not counts and not likes:
-            content.append(_label(_("Open their Folders to see the artists they share most and the ones you have "
-                                    "in common."), css_classes=("sd-t2",), wrap=True))
+            content.append(new_label(_("Open their Folders to see the artists they share most and the ones you have "
+                                       "in common."), css_classes=("sd-t2",), wrap=True))
             return box
 
         from pynicotine.gtkgui.sddiscover import _create_wrap_box  # pylint: disable=import-outside-toplevel
@@ -930,10 +930,10 @@ class PersonProfileView:
         if likes:
             note = (_("From their interests on Soulseek. In color, the ones you have too.") if has_common
                     else _("From their interests on Soulseek."))
-            content.append(_label(note, css_classes=("sd-t2",), wrap=True))
+            content.append(new_label(note, css_classes=("sd-t2",), wrap=True))
 
         elif has_common:
-            content.append(_label(_("In color, the ones you have too."), css_classes=("sd-t2",), wrap=True))
+            content.append(new_label(_("In color, the ones you have too."), css_classes=("sd-t2",), wrap=True))
 
         return box
 
@@ -972,7 +972,7 @@ class PersonProfileView:
                 add_css_class(spinner, "sd-inline-spinner")
                 row.append(spinner)
 
-            row.append(_label(text, css_classes=("sd-t2",), wrap=True))
+            row.append(new_label(text, css_classes=("sd-t2",), wrap=True))
 
             if no_answer:
                 retry = Gtk.Button(label=_("Try again"), valign=Gtk.Align.CENTER)
@@ -1020,7 +1020,7 @@ class PersonProfileView:
         if quiet:
             stars_box.set_tooltip_text(_("Your rating (private)"))
         else:
-            stars_row.append(_label(_("Your rating (private)"), css_classes=("sd-t2",)))
+            stars_row.append(new_label(_("Your rating (private)"), css_classes=("sd-t2",)))
 
         card.append(stars_row)
 
@@ -1070,7 +1070,7 @@ class PersonProfileView:
 
         from pynicotine.sdprofiletext import find_wish_matches  # pylint: disable=import-outside-toplevel
 
-        database = _get_database()
+        database = get_database()
         wishes = [row["query"] for row in database.get_wishes() if row["state"] in {"pending", "found"}] \
             if database is not None else list(core.search.wishlist)
         matches = find_wish_matches(wishes, folders)
@@ -1086,10 +1086,10 @@ class PersonProfileView:
         else:
             box = card = _card(_("Things you're looking for"))
 
-        card.append(_label(ngettext("They have %(num)s thing from your Wishes.",
-                                    "They have %(num)s things from your Wishes.",
-                                    len(matches)) % {"num": humanize(len(matches))},
-                           css_classes=("sd-t2",), wrap=True))
+        card.append(new_label(ngettext("They have %(num)s thing from your Wishes.",
+                                       "They have %(num)s things from your Wishes.",
+                                       len(matches)) % {"num": humanize(len(matches))},
+                              css_classes=("sd-t2",), wrap=True))
 
         for wish, folder_paths in matches[:8]:
             line = Gtk.Box(spacing=8)
@@ -1102,8 +1102,8 @@ class PersonProfileView:
             button.set_hexpand(True)
             button.connect("clicked", self.on_folder_clicked, folder_paths[0])
             line.append(button)
-            line.append(_label(ngettext("%(num)s folder", "%(num)s folders", len(folder_paths))
-                               % {"num": humanize(len(folder_paths))}, css_classes=("sd-t2",), ellipsize=False))
+            line.append(new_label(ngettext("%(num)s folder", "%(num)s folders", len(folder_paths))
+                                  % {"num": humanize(len(folder_paths))}, css_classes=("sd-t2",), ellipsize=False))
             card.append(line)
 
         return box

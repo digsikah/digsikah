@@ -41,20 +41,15 @@ from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
 from pynicotine.utils import unescape
 from pynicotine.i18n import elide_before_name
+from pynicotine.gtkgui.sdcommon import clear_box
+from pynicotine.gtkgui.sdcommon import get_database
+from pynicotine.gtkgui.sdcommon import new_label
 
 DAY = 24 * 60 * 60
 PERIODS = (("7", 7 * DAY), ("30", 30 * DAY), ("365", 365 * DAY), ("all", None))
 DONE_RESULTS = {"done"}
 REFUSED_RESULTS = {"denied", "banned"}
 AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "aif", "aiff", "wma", "ape", "wv", "mpc"}
-
-
-def _get_database():
-
-    if core.souldigger is None:
-        return None
-
-    return core.souldigger.db
 
 
 def get_user_country(username):
@@ -66,22 +61,6 @@ def get_user_country(username):
     return core.users.countries.get(username) if core.users is not None else None
 
 
-def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False, hexpand=False):
-
-    label = Gtk.Label(label=text, xalign=xalign, wrap=wrap, hexpand=hexpand)
-
-    if wrap:
-        label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-
-    elif ellipsize:
-        label.set_ellipsize(Pango.EllipsizeMode.END)
-
-    for css_class in css_classes:
-        add_css_class(label, css_class)
-
-    return label
-
-
 def _children(box):
 
     child = box.get_first_child()
@@ -89,16 +68,6 @@ def _children(box):
     while child is not None:
         yield child
         child = child.get_next_sibling()
-
-
-def _clear(box):
-
-    child = box.get_first_child()
-
-    while child is not None:
-        next_child = child.get_next_sibling()
-        box.remove(child)
-        child = next_child
 
 
 def _card(title=None, spacing=8):
@@ -109,7 +78,7 @@ def _card(title=None, spacing=8):
 
     if title is not None:
         # D-751: the title of a box is the same everywhere (14, semibold), as Discover, Locks and Access
-        card.append(_label(title, css_classes=("sd-box-title",)))
+        card.append(new_label(title, css_classes=("sd-box-title",)))
 
     return card
 
@@ -121,7 +90,7 @@ def _section(title=None, spacing=6):
     add_css_class(section, "sd-profile-section")
 
     if title is not None:
-        section.append(_label(title, css_classes=("sd-profile-card-title",), ellipsize=False, wrap=True))
+        section.append(new_label(title, css_classes=("sd-profile-card-title",), ellipsize=False, wrap=True))
 
     return section
 
@@ -135,7 +104,7 @@ def long_text(text, selectable=False):
     Cut by hand: a label with a number of lines and «…» asks for its whole width and would widen the card."""
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-    label = _label(text, wrap=True)
+    label = new_label(text, wrap=True)
     label.set_selectable(selectable)
     box.append(label)
     lines = text.splitlines()
@@ -170,10 +139,10 @@ def section_header(title, note=None):
     """A section title and, at the right, a grey word (who sees it, «3 of 5»)."""
 
     header = Gtk.Box(spacing=8)
-    header.append(_label(title, css_classes=("sd-profile-card-title",), hexpand=True, ellipsize=False, wrap=True))
+    header.append(new_label(title, css_classes=("sd-profile-card-title",), hexpand=True, ellipsize=False, wrap=True))
 
     if note:
-        header.append(_label(note, css_classes=("sd-t2", "sd-small"), ellipsize=False))
+        header.append(new_label(note, css_classes=("sd-t2", "sd-small"), ellipsize=False))
 
     return header
 
@@ -186,13 +155,13 @@ def sections_grid(sections):
 
     for row, (title, text) in enumerate(sections):
         if title:
-            title_label = _label(title, css_classes=("sd-t2",), ellipsize=False, wrap=True)
+            title_label = new_label(title, css_classes=("sd-t2",), ellipsize=False, wrap=True)
             title_label.set_valign(Gtk.Align.START)
             title_label.set_max_width_chars(14)
             grid.attach(title_label, 0, row, 1, 1)
-            grid.attach(_label(text, wrap=True, hexpand=True), 1, row, 1, 1)
+            grid.attach(new_label(text, wrap=True, hexpand=True), 1, row, 1, 1)
         else:
-            grid.attach(_label(text, wrap=True, hexpand=True), 0, row, 2, 1)
+            grid.attach(new_label(text, wrap=True, hexpand=True), 0, row, 2, 1)
 
     return grid
 
@@ -220,7 +189,7 @@ def album_row(title, tooltip=None):
     icon = Gtk.Image(icon_name="sd-fl-album-symbolic", valign=Gtk.Align.CENTER)
     add_css_class(icon, "sd-accent")
     row.append(icon)
-    row.append(_label(title, hexpand=True))
+    row.append(new_label(title, hexpand=True))
 
     if tooltip:
         row.set_tooltip_text(tooltip)
@@ -236,12 +205,12 @@ def numbers_grid(rows):
 
     for index, (title, value) in enumerate(rows):
         cell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        cell.append(_label(title, css_classes=("sd-t2", "sd-small"), wrap=True))
+        cell.append(new_label(title, css_classes=("sd-t2", "sd-small"), wrap=True))
 
         if isinstance(value, Gtk.Widget):
             cell.append(value)
         else:
-            cell.append(_label(value, css_classes=("sd-profile-value",), wrap=True))
+            cell.append(new_label(value, css_classes=("sd-profile-value",), wrap=True))
 
         grid.attach(cell, index % 2, index // 2, 1, 1)
 
@@ -283,7 +252,7 @@ def rule_row(text):
     icon = Gtk.Image(icon_name="sd-checkmark-symbolic", valign=Gtk.Align.START)
     add_css_class(icon, "sd-t2")
     row.append(icon)
-    row.append(_label(text, wrap=True, hexpand=True))
+    row.append(new_label(text, wrap=True, hexpand=True))
     return row
 
 
@@ -1108,10 +1077,10 @@ class OwnProfileView:
 
     def _fill_crumb(self):
 
-        _clear(self.crumb_box)
+        clear_box(self.crumb_box)
 
         if self.page_id == "profile":
-            title = _label(_("Your profile"), css_classes=("sd-person-title", "sd-own-profile-title"))
+            title = new_label(_("Your profile"), css_classes=("sd-person-title", "sd-own-profile-title"))
             self.crumb_box.append(title)
             return
 
@@ -1125,7 +1094,7 @@ class OwnProfileView:
         add_css_class(separator, "sd-crumb-sep")
         self.crumb_box.append(separator)
         page_title = {"history": _("History"), "edit": _("Edit profile")}.get(self.page_id, _("Statistics"))
-        self.crumb_box.append(_label(page_title, css_classes=("sd-person-title",)))
+        self.crumb_box.append(new_label(page_title, css_classes=("sd-person-title",)))
 
     def refresh(self):
 
@@ -1151,7 +1120,7 @@ class OwnProfileView:
 
     def _load_data(self):
 
-        database = _get_database()
+        database = get_database()
         seconds = dict(PERIODS)[self.period]
         since = int(time.time() - seconds) if seconds else None
         rows = database.get_history(self.direction, since) if database is not None else []
@@ -1187,7 +1156,7 @@ class OwnProfileView:
         Statistics of a period you choose, your collection as it is now and your latest activity. Both
         columns end at the same height, and what the window has left over stays under them."""
 
-        _clear(self.profile_box)
+        clear_box(self.profile_box)
         username = core.users.login_username or config.sections["server"]["login"] or "—"
 
         left = self._build_profile_card(username)
@@ -1196,7 +1165,7 @@ class OwnProfileView:
         self.profile_box.append(column)
 
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
-        database = _get_database()
+        database = get_database()
         seconds = dict(PERIODS)[self.dashboard_period]
         since = int(time.time() - seconds) if seconds else None
         up_data = HistoryData(database.get_history("up", since) if database is not None else [], "up")
@@ -1244,7 +1213,7 @@ class OwnProfileView:
         # Name, where you are, since when and who you follow: one group, 4 px apart
         identity = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         name_row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)  # D-742: centred under the picture
-        name_label = _label(username, css_classes=("sd-user-card-name",))
+        name_label = new_label(username, css_classes=("sd-user-card-name",))
         name_row.append(name_label)
         status = core.users.login_status if core.users is not None else UserStatus.OFFLINE
         dot = Gtk.Box(valign=Gtk.Align.CENTER)
@@ -1267,11 +1236,11 @@ class OwnProfileView:
         if place:
             status_text = f"{place} · {status_text}"
 
-        status_label = _label(status_text, css_classes=("sd-t2",), wrap=True, xalign=0.5)
+        status_label = new_label(status_text, css_classes=("sd-t2",), wrap=True, xalign=0.5)
         status_label.set_justify(Gtk.Justification.CENTER)
         identity.append(status_label)
 
-        database = _get_database()
+        database = get_database()
         first_start = database.get_meta("first_start_at") if database is not None else None
 
         if first_start:
@@ -1323,8 +1292,8 @@ class OwnProfileView:
             icon = Gtk.Image(icon_name=icon_name)
             add_css_class(icon, "sd-t2")
             facts.attach(icon, 0, row_num, 1, 1)
-            facts.attach(_label(title, css_classes=("sd-t2",), hexpand=True), 1, row_num, 1, 1)
-            facts.attach(_label(value, xalign=1, css_classes=("sd-profile-value",), ellipsize=False), 2, row_num,
+            facts.attach(new_label(title, css_classes=("sd-t2",), hexpand=True), 1, row_num, 1, 1)
+            facts.attach(new_label(value, xalign=1, css_classes=("sd-profile-value",), ellipsize=False), 2, row_num,
                          1, 1)
 
         left.append(facts)
@@ -1354,7 +1323,7 @@ class OwnProfileView:
         icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER)
         add_css_class(icon, "sd-t2")
         row.append(icon)
-        row.append(_label(text, css_classes=("sd-t2",), wrap=True))
+        row.append(new_label(text, css_classes=("sd-t2",), wrap=True))
         return row
 
     def _build_following_row(self):
@@ -1372,7 +1341,7 @@ class OwnProfileView:
         icon = Gtk.Image(icon_name="sd-fl-people-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(icon, "sd-t2")
         content.append(icon)
-        content.append(_label(text, css_classes=("sd-accent",)))
+        content.append(new_label(text, css_classes=("sd-accent",)))
         chevron = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(chevron, "sd-t2")
         content.append(chevron)
@@ -1474,7 +1443,7 @@ class OwnProfileView:
                            max_children_per_line=2, min_children_per_line=1, homogeneous=False,
                            halign=Gtk.Align.START)
         add_css_class(flow, "sd-profile-empty-section")
-        flow.append(Gtk.FlowBoxChild(child=_label(text, css_classes=("sd-t2",), wrap=True), focusable=False,
+        flow.append(Gtk.FlowBoxChild(child=new_label(text, css_classes=("sd-t2",), wrap=True), focusable=False,
                                      halign=Gtk.Align.START))
         link = Gtk.Button(label=link_text, valign=Gtk.Align.BASELINE)
         add_css_class(link, "flat")
@@ -1522,7 +1491,7 @@ class OwnProfileView:
         icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER)
         add_css_class(icon, "sd-dash-icon")
         header.append(icon)
-        header.append(_label(title, css_classes=("sd-box-title", "sd-dash-title"), hexpand=True))
+        header.append(new_label(title, css_classes=("sd-box-title", "sd-dash-title"), hexpand=True))
 
         for control in controls:
             control.set_valign(Gtk.Align.CENTER)
@@ -1574,7 +1543,7 @@ class OwnProfileView:
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         head = Gtk.Box(spacing=8)
-        head.append(_label(title, css_classes=("sd-list-strong",) if strong_title else ("sd-t2",), hexpand=True))
+        head.append(new_label(title, css_classes=("sd-list-strong",) if strong_title else ("sd-t2",), hexpand=True))
         chevron = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(chevron, "sd-t2")
         head.append(chevron)
@@ -1583,20 +1552,20 @@ class OwnProfileView:
         if value is not None:
             baseline = getattr(Gtk.Align, "BASELINE_FILL", Gtk.Align.BASELINE)
             value_row = Gtk.Box(spacing=8)
-            value_row.append(_label(value, css_classes=("sd-profile-tile-value",), ellipsize=False,
-                                    hexpand=False))
+            value_row.append(new_label(value, css_classes=("sd-profile-tile-value",), ellipsize=False,
+                                       hexpand=False))
             value_row.get_first_child().set_valign(baseline)
 
             if value_detail:
                 for text in ("·", value_detail):
-                    detail = _label(text, css_classes=("sd-body", "sd-t2"))
+                    detail = new_label(text, css_classes=("sd-body", "sd-t2"))
                     detail.set_valign(baseline)
                     value_row.append(detail)
 
             content.append(value_row)
 
         for line in lines:
-            content.append(_label(line, css_classes=("sd-t2",)))
+            content.append(new_label(line, css_classes=("sd-t2",)))
 
         if extra is not None:
             content.append(extra)
@@ -1629,8 +1598,8 @@ class OwnProfileView:
         icon = Gtk.Image(icon_name=icon_name, halign=Gtk.Align.CENTER)
         add_css_class(icon, "sd-empty-icon")
         state.append(icon)
-        state.append(_label(title, css_classes=("sd-empty-title",), xalign=0.5, ellipsize=False))
-        text_label = _label(text, css_classes=("sd-empty-text",), xalign=0.5, wrap=True)
+        state.append(new_label(title, css_classes=("sd-empty-title",), xalign=0.5, ellipsize=False))
+        text_label = new_label(text, css_classes=("sd-empty-text",), xalign=0.5, wrap=True)
         text_label.set_justify(Gtk.Justification.CENTER)
         text_label.set_max_width_chars(70)
         state.append(text_label)
@@ -1727,8 +1696,8 @@ class OwnProfileView:
                 extra.append(flag)
 
             if len(top) > self.DASHBOARD_FLAGS:
-                extra.append(_label(f"+{len(top) - self.DASHBOARD_FLAGS}", css_classes=("sd-t2",),
-                                    ellipsize=False))
+                extra.append(new_label(f"+{len(top) - self.DASHBOARD_FLAGS}", css_classes=("sd-t2",),
+                                       ellipsize=False))
 
             country_names = core.network_filter.COUNTRIES if core.network_filter is not None else {}
             tooltip = "\n".join(
@@ -1770,7 +1739,7 @@ class OwnProfileView:
         content = self._tile_content(title, strong_title=True)
 
         if not lines:
-            content.append(_label(empty_text, css_classes=("sd-t2",), wrap=True))
+            content.append(new_label(empty_text, css_classes=("sd-t2",), wrap=True))
             return content
 
         grid = Gtk.Grid(column_spacing=12, row_spacing=8, margin_top=8)
@@ -1778,8 +1747,8 @@ class OwnProfileView:
         application = self.users_view.window.application
 
         for row_num, (name, fraction, value, is_person) in enumerate(lines):
-            grid.attach(_label(str(row_num + 1), css_classes=("sd-t2",)), 0, row_num, 1, 1)
-            name_label = _label(name)
+            grid.attach(new_label(str(row_num + 1), css_classes=("sd-t2",)), 0, row_num, 1, 1)
+            name_label = new_label(name)
             name_label.set_width_chars(12)
             name_label.set_max_width_chars(16)
 
@@ -1788,7 +1757,7 @@ class OwnProfileView:
 
             grid.attach(name_label, 1, row_num, 1, 1)
             grid.attach(_bar(fraction), 2, row_num, 1, 1)
-            value_label = _label(value, xalign=1, css_classes=("sd-t2",), ellipsize=False)
+            value_label = new_label(value, xalign=1, css_classes=("sd-t2",), ellipsize=False)
             grid.attach(value_label, 3, row_num, 1, 1)
 
         content.append(grid)
@@ -1865,7 +1834,7 @@ class OwnProfileView:
 
         if summary is None or not summary["files"]:
             if summary is None and collection_pending():
-                content.append(_label(_("Counting your shared files…"), css_classes=("sd-t2",)))
+                content.append(new_label(_("Counting your shared files…"), css_classes=("sd-t2",)))
                 return box
 
             add_button = Gtk.Button(label=_("Add a folder…"))
@@ -1904,21 +1873,21 @@ class OwnProfileView:
         content = self._tile_content(_("Artists"), humanize(len(artists)), lines=(
             _("the one you have most: %s") % artists[0][0],))
         flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        flyout.append(_label(_("The artists you have most"), css_classes=("sd-list-strong",)))
+        flyout.append(new_label(_("The artists you have most"), css_classes=("sd-list-strong",)))
         grid = Gtk.Grid(column_spacing=12, row_spacing=6)
         maximum = artists[0][1] or 1
 
         for row_num, (artist, count) in enumerate(artists[:10]):
-            grid.attach(_label(str(row_num + 1), css_classes=("sd-t2",)), 0, row_num, 1, 1)
-            name_label = _label(artist)
+            grid.attach(new_label(str(row_num + 1), css_classes=("sd-t2",)), 0, row_num, 1, 1)
+            name_label = new_label(artist)
             name_label.set_width_chars(18)
             name_label.set_max_width_chars(24)
             grid.attach(name_label, 1, row_num, 1, 1)
             level = _bar(count / maximum)
             level.set_size_request(96, -1)
             grid.attach(level, 2, row_num, 1, 1)
-            grid.attach(_label(ngettext("%(num)s file", "%(num)s files", count) % {"num": humanize(count)},
-                               xalign=1, css_classes=("sd-t2",), ellipsize=False), 3, row_num, 1, 1)
+            grid.attach(new_label(ngettext("%(num)s file", "%(num)s files", count) % {"num": humanize(count)},
+                                  xalign=1, css_classes=("sd-t2",), ellipsize=False), 3, row_num, 1, 1)
 
         flyout.append(grid)
         return self._tile_flyout(content, flyout)
@@ -1956,17 +1925,17 @@ class OwnProfileView:
                                      lines=(" · ".join(line_parts),) if line_parts else (), extra=strip)
 
         flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        flyout.append(_label(_("Your music files by format"), css_classes=("sd-list-strong",)))
+        flyout.append(new_label(_("Your music files by format"), css_classes=("sd-list-strong",)))
         grid = Gtk.Grid(column_spacing=12, row_spacing=6)
 
         for row_num, (name, count) in enumerate(formats):
-            grid.attach(_label(name), 0, row_num, 1, 1)
+            grid.attach(new_label(name), 0, row_num, 1, 1)
             level = _bar(count / total)
             level.set_size_request(120, -1)
             grid.attach(level, 1, row_num, 1, 1)
-            grid.attach(_label(percent(count), xalign=1, css_classes=("sd-t2",), ellipsize=False), 2, row_num, 1, 1)
-            grid.attach(_label(ngettext("%(num)s file", "%(num)s files", count) % {"num": humanize(count)},
-                               xalign=1, css_classes=("sd-t2",), ellipsize=False), 3, row_num, 1, 1)
+            grid.attach(new_label(percent(count), xalign=1, css_classes=("sd-t2",), ellipsize=False), 2, row_num, 1, 1)
+            grid.attach(new_label(ngettext("%(num)s file", "%(num)s files", count) % {"num": humanize(count)},
+                                  xalign=1, css_classes=("sd-t2",), ellipsize=False), 3, row_num, 1, 1)
 
         flyout.append(grid)
         return self._tile_flyout(content, flyout)
@@ -2057,11 +2026,11 @@ class OwnProfileView:
         preview_column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         preview_header = Gtk.Box(spacing=8)
         preview_header.append(Gtk.Image(icon_name="sd-eye-symbolic"))
-        preview_header.append(_label(_("How your profile looks"), css_classes=("sd-profile-edit-group",)))
+        preview_header.append(new_label(_("How your profile looks"), css_classes=("sd-profile-edit-group",)))
         preview_header.set_margin_top(16)
         preview_column.append(preview_header)
-        preview_column.append(_label(_("It changes while you write. Nothing is saved until you press Save."),
-                                     css_classes=("sd-t2", "sd-small"), wrap=True))
+        preview_column.append(new_label(_("It changes while you write. Nothing is saved until you press Save."),
+                                        css_classes=("sd-t2", "sd-small"), wrap=True))
         self.edit_preview_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=8)
         preview_column.append(self.edit_preview_box)
         preview_scrolled = Gtk.ScrolledWindow(child=preview_column, hscrollbar_policy=Gtk.PolicyType.NEVER,
@@ -2078,7 +2047,7 @@ class OwnProfileView:
         from pynicotine.gtkgui.sdprofileedit import ProfileForm  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdprofileedit import build_edit_cards  # pylint: disable=import-outside-toplevel
 
-        _clear(self.edit_cards_box)
+        clear_box(self.edit_cards_box)
         self.edit_form = ProfileForm(self, self.on_edit_changed)
         self.edit_form.on_open_wishes = self.on_edit_open_wishes
         cards = build_edit_cards(self.edit_form)
@@ -2131,7 +2100,7 @@ class OwnProfileView:
             options.update(saved)
             config.sections["userinfo"]["descr"] = saved_about
 
-        _clear(self.edit_preview_box)
+        clear_box(self.edit_preview_box)
         card.set_can_target(False)  # a picture of the card, not to be used
         self.edit_preview_box.append(card)
         return False
@@ -2250,7 +2219,7 @@ class OwnProfileView:
 
     def _fill_history(self):
 
-        _clear(self.history_box)
+        clear_box(self.history_box)
         data = self.data
         is_up = (self.direction == "up")
 
@@ -2267,8 +2236,8 @@ class OwnProfileView:
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             add_css_class(tile, "sd-card")
             add_css_class(tile, "sd-profile-tile")
-            tile.append(_label(title, css_classes=("sd-t2",)))
-            value_label = _label(value, css_classes=("sd-profile-tile-value",))
+            tile.append(new_label(title, css_classes=("sd-t2",)))
+            value_label = new_label(value, css_classes=("sd-profile-tile-value",))
 
             if css_class:
                 add_css_class(value_label, css_class)
@@ -2290,7 +2259,7 @@ class OwnProfileView:
         card.set_hexpand(False)
 
         if not data.top_people:
-            card.append(_label(_("Nothing in this period."), css_classes=("sd-t2",)))
+            card.append(new_label(_("Nothing in this period."), css_classes=("sd-t2",)))
             return card
 
         maximum = max(numbers[0] for _username, numbers in data.top_people) or 1
@@ -2298,12 +2267,12 @@ class OwnProfileView:
         for index, (username, (num_files, num_bytes)) in enumerate(data.top_people, start=1):
             line = Gtk.Box(spacing=12)
             add_css_class(line, "sd-stat-line")
-            position = _label(str(index), css_classes=("sd-t2",))
+            position = new_label(str(index), css_classes=("sd-t2",))
             position.set_width_chars(2)
             line.append(position)
 
             # D-464: a name is not a link; its menu opens with a right click, as everywhere
-            name_label = _label(username)
+            name_label = new_label(username)
             name_label.set_size_request(120, -1)
             add_person_menu(name_label, self.users_view.window.application, lambda username=username: username)
             line.append(name_label)
@@ -2320,12 +2289,12 @@ class OwnProfileView:
                 files_text = ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
                 text = f"{files_text} · {human_size(num_bytes)}"
 
-            line.append(_label(text, xalign=1, css_classes=("sd-t2",)))
+            line.append(new_label(text, xalign=1, css_classes=("sd-t2",)))
             card.append(line)
 
         if is_up and data.not_sharing:
-            note = _label(_("In red, people who don't share: they count as denied requests."),
-                          css_classes=("sd-t2", "sd-small"), wrap=True)
+            note = new_label(_("In red, people who don't share: they count as denied requests."),
+                             css_classes=("sd-t2", "sd-small"), wrap=True)
             note.set_max_width_chars(40)  # A wrapping text asks for its whole width: the card grew to 450 px
             note.set_margin_top(4)
             card.append(note)
@@ -2339,8 +2308,8 @@ class OwnProfileView:
         add_css_class(card, "sd-profile-history")
 
         header = Gtk.Box(spacing=12, margin_start=16, margin_end=12, margin_top=8, margin_bottom=8)
-        header.append(_label(_("All Uploads") if is_up else _("All Downloads"),
-                             css_classes=("sd-box-title",), hexpand=True))
+        header.append(new_label(_("All Uploads") if is_up else _("All Downloads"),
+                                css_classes=("sd-box-title",), hexpand=True))
         # D-751: «Search…» as every field of the program, 240 px as the other fields inside a box
         search_entry = Gtk.SearchEntry(placeholder_text=_("Search for a user or a file"), text=self.history_filter)
         add_css_class(search_entry, "sd-panel-search")
@@ -2428,7 +2397,7 @@ class OwnProfileView:
     def _setup_history_cell(self, _factory, list_item, _key):
 
         # No extra margin: the cell's own padding puts the text under its column title
-        label = _label()
+        label = new_label()
         label.sd_username = None
         list_item.set_child(label)
 
@@ -2490,7 +2459,7 @@ class OwnProfileView:
 
     def _fill_stats(self):
 
-        _clear(self.stats_box)
+        clear_box(self.stats_box)
         data = self.data
         is_up = (self.direction == "up")
         artists, albums = self._get_tag_artists_and_albums(data)
@@ -2503,7 +2472,7 @@ class OwnProfileView:
             add_css_class(note, "sd-card")
             add_css_class(note, "sd-profile-card")
             note.append(Gtk.Image(icon_name="sd-info-symbolic", valign=Gtk.Align.START))
-            note.append(_label(
+            note.append(new_label(
                 _("Not many uploads in this period yet: the statistics fill up as people download from you.")
                 if is_up else
                 _("Not many downloads in this period yet: the statistics fill up as you download."),
@@ -2531,7 +2500,7 @@ class OwnProfileView:
                 continue
 
             column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
-            title = _label(group_titles[group_id], css_classes=("sd-group-title",))
+            title = new_label(group_titles[group_id], css_classes=("sd-group-title",))
             title.set_margin_top(4)
             column.append(title)
 
@@ -2543,8 +2512,8 @@ class OwnProfileView:
             columns.append(column)
 
         if columns.get_first_child() is None:
-            note = _label(_("All the cards are hidden. Choose which ones to show with “Customize”."),
-                          css_classes=("sd-t2",), wrap=True)
+            note = new_label(_("All the cards are hidden. Choose which ones to show with “Customize”."),
+                             css_classes=("sd-t2",), wrap=True)
             note.set_margin_top(12)
             self.stats_box.append(note)
             return
@@ -2593,8 +2562,8 @@ class OwnProfileView:
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             add_css_class(tile, "sd-card")
             add_css_class(tile, "sd-profile-tile")
-            tile.append(_label(title, css_classes=("sd-t2",)))
-            tile.append(_label(value, css_classes=("sd-profile-tile-value",)))
+            tile.append(new_label(title, css_classes=("sd-t2",)))
+            tile.append(new_label(value, css_classes=("sd-profile-tile-value",)))
             tiles.append(tile)
 
         return tiles
@@ -2604,11 +2573,11 @@ class OwnProfileView:
         card = _card(_("Most downloaded artists") if is_up else _("Artists you download most"))
 
         if artists is None:
-            card.append(_label(_("Reading the tags of the files…"), css_classes=("sd-t2",)))
+            card.append(new_label(_("Reading the tags of the files…"), css_classes=("sd-t2",)))
             return card
 
         if not artists:
-            card.append(_label(_("Nothing in this period."), css_classes=("sd-t2",)))
+            card.append(new_label(_("Nothing in this period."), css_classes=("sd-t2",)))
             return card
 
         maximum = artists[0][1]
@@ -2619,15 +2588,15 @@ class OwnProfileView:
             card.append(self._clickable(line, self._item_menu(artist)))
 
         if albums:
-            title = _label(_("Top albums"), css_classes=("sd-box-title",))
+            title = new_label(_("Top albums"), css_classes=("sd-box-title",))
             title.set_margin_top(12)
             card.append(title)
 
             for album, times, num_bytes, artist, users in albums:
                 line = Gtk.Box(spacing=12)
-                line.append(_label(album, hexpand=True))
-                line.append(_label(ngettext("%(num)s time", "%(num)s times", times) % {"num": humanize(times)}
-                                   + " · " + human_size(num_bytes), css_classes=("sd-t2",), ellipsize=False))
+                line.append(new_label(album, hexpand=True))
+                line.append(new_label(ngettext("%(num)s time", "%(num)s times", times) % {"num": humanize(times)}
+                                      + " · " + human_size(num_bytes), css_classes=("sd-t2",), ellipsize=False))
                 term = f"{artist} {album}".strip()
                 card.append(self._clickable(line, self._item_menu(term, users=users, is_up=is_up)))
 
@@ -2670,8 +2639,8 @@ class OwnProfileView:
 
         if not data.countries:
             # The country is known once Soulseek gives the person's address (W-Estadístiques)
-            card.append(_label(_("No countries yet: they show up as Soulseek tells us where people connect "
-                                 "from."), css_classes=("sd-t2",), wrap=True))
+            card.append(new_label(_("No countries yet: they show up as Soulseek tells us where people connect "
+                                    "from."), css_classes=("sd-t2",), wrap=True))
             return card
 
         # D-837: the name of the country with its flag (as the profiles, D-655), not its two letters; the files of
@@ -2697,8 +2666,8 @@ class OwnProfileView:
 
         if any(data.hours):
             favourite_hour = max(range(24), key=lambda hour: data.hours[hour])
-            card.append(_label(_("Busiest hour: %s") % f"{favourite_hour}–{(favourite_hour + 1) % 24} h",
-                               css_classes=("sd-t2",)))
+            card.append(new_label(_("Busiest hour: %s") % f"{favourite_hour}–{(favourite_hour + 1) % 24} h",
+                                  css_classes=("sd-t2",)))
 
         card.append(self._build_hours(data, height=72))
         return card
@@ -2745,7 +2714,7 @@ class OwnProfileView:
         popover = Gtk.Popover(has_arrow=False)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=12, margin_end=12,
                       margin_top=12, margin_bottom=12)
-        box.append(_label(_("Cards to show, and their order"), css_classes=("sd-profile-card-title",)))
+        box.append(new_label(_("Cards to show, and their order"), css_classes=("sd-profile-card-title",)))
         names = {
             "genres": _("Genres"), "artists": _("Artists and top albums"), "people": _("People"),
             "formats": _("Formats"), "countries": _("Countries"), "hours": _("Hours")
@@ -2754,7 +2723,7 @@ class OwnProfileView:
         group_titles = self._get_stats_group_titles(self.direction == "up")
 
         for group_id, block_ids in self._get_stats_groups():
-            title = _label(group_titles[group_id], css_classes=("sd-t2",))
+            title = new_label(group_titles[group_id], css_classes=("sd-t2",))
             title.set_margin_top(8)
             box.append(title)
 
@@ -2848,12 +2817,12 @@ class OwnProfileView:
 
         line = Gtk.Box(spacing=12)
         add_css_class(line, "sd-stat-line")
-        name_label = _label(name)
+        name_label = new_label(name)
         name_label.set_width_chars(16)
         name_label.set_max_width_chars(16)
         line.append(name_label)
         line.append(_bar(fraction))
-        value = _label(value_text, xalign=1, css_classes=("sd-t2",), ellipsize=False)
+        value = new_label(value_text, xalign=1, css_classes=("sd-t2",), ellipsize=False)
         value.set_width_chars(9)
         line.append(value)
         return line
@@ -2864,14 +2833,14 @@ class OwnProfileView:
         done = [row for row in data.rows if row["result"] in DONE_RESULTS and row["local_path"]]
 
         if not done:
-            card.append(_label(_("Nothing in this period."), css_classes=("sd-t2",)))
+            card.append(new_label(_("Nothing in this period."), css_classes=("sd-t2",)))
             return card
 
         genres = self._count_genres(data)
 
         if genres is None:
             # Reading the tags takes a while: in a thread, and the page is drawn again when it's done
-            card.append(_label(_("Reading the genre tags of the files…"), css_classes=("sd-t2",)))
+            card.append(new_label(_("Reading the genre tags of the files…"), css_classes=("sd-t2",)))
             return card
 
         genres, total = genres
@@ -2903,7 +2872,7 @@ class OwnProfileView:
                         Gio.Action.print_detailed_name("sdstats.discover", GLib.Variant("s", genre)))
             card.append(self._clickable(line, menu))
 
-        note = _label(_("From the genre tag of the files."), css_classes=("sd-t2", "sd-small"), wrap=True)
+        note = new_label(_("From the genre tag of the files."), css_classes=("sd-t2", "sd-small"), wrap=True)
         note.set_margin_top(4)
         card.append(note)
         return card
@@ -2999,7 +2968,7 @@ class OwnProfileView:
         total = sum(count for _format, count in data.formats)
 
         if not total:
-            box.append(_label(_("Nothing in this period."), css_classes=("sd-t2",)))
+            box.append(new_label(_("Nothing in this period."), css_classes=("sd-t2",)))
             return box
 
         top = data.formats[:3]
@@ -3020,8 +2989,8 @@ class OwnProfileView:
             add_css_class(swatch, "sd-format-swatch")
             add_css_class(swatch, f"sd-format-{index}")
             item.append(swatch)
-            item.append(_label(name, ellipsize=False))
-            item.append(_label(f"{round(100 * count / total)} %", css_classes=("sd-t2",), ellipsize=False))
+            item.append(new_label(name, ellipsize=False))
+            item.append(new_label(f"{round(100 * count / total)} %", css_classes=("sd-t2",), ellipsize=False))
             legend.append(item)
 
         box.append(strip)
@@ -3055,8 +3024,8 @@ class OwnProfileView:
         axis = Gtk.Box(homogeneous=True)
 
         for hour in (0, 6, 12, 18, 23):
-            axis.append(_label(f"{hour} h", css_classes=("sd-t2", "sd-small"),
-                               xalign=0 if hour == 0 else (1 if hour == 23 else 0.5)))
+            axis.append(new_label(f"{hour} h", css_classes=("sd-t2", "sd-small"),
+                                  xalign=0 if hour == 0 else (1 if hour == 23 else 0.5)))
 
         box.append(axis)
         return box
@@ -3096,9 +3065,9 @@ def _when_label(times, **kwargs):
     """When it happened; for a repeated refusal «2 times, the last yesterday 23:22», every time on hover."""
 
     if len(times) <= 1:
-        return _label(format_when(times[0]), **kwargs)
+        return new_label(format_when(times[0]), **kwargs)
 
-    label = _label(ngettext("%(num)s time, the last %(when)s", "%(num)s times, the last %(when)s", len(times)) % {
+    label = new_label(ngettext("%(num)s time, the last %(when)s", "%(num)s times, the last %(when)s", len(times)) % {
         "num": humanize(len(times)), "when": format_when(times[0])}, **kwargs)
     label.set_tooltip_text("\n".join(format_when(timestamp) for timestamp in times))
     return label
@@ -3128,15 +3097,15 @@ def history_grid(rows, application=None, show_username=True, two_lines=False, re
         grid.attach(icon, column, row_num, 1, 1)
         column += 1
 
-        file_label = _label(OwnProfileView._history_file_text(row["virtual_path"]),  # pylint: disable=protected-access
-                            hexpand=True)
+        file_text = OwnProfileView._history_file_text(row["virtual_path"])  # pylint: disable=protected-access
+        file_label = new_label(file_text, hexpand=True)
         file_label.set_tooltip_text(row["virtual_path"])
         grid.attach(file_label, column, row_num, 1, 1)
         column += 1
 
         if show_username:
             username = row["username"]
-            name_label = _label(username, css_classes=("sd-t2",))
+            name_label = new_label(username, css_classes=("sd-t2",))
             name_label.set_max_width_chars(16)
 
             if application is not None:
@@ -3146,11 +3115,11 @@ def history_grid(rows, application=None, show_username=True, two_lines=False, re
             column += 1
 
         if row["result"] in DONE_RESULTS:
-            result_label = _label(human_size(row["size"]) if row["size"] else "—", xalign=1,
-                                  css_classes=("sd-t2",), ellipsize=False)
+            result_label = new_label(human_size(row["size"]) if row["size"] else "—", xalign=1,
+                                     css_classes=("sd-t2",), ellipsize=False)
         else:
             text, colour = describe_result(row)
-            result_label = _label(text, xalign=1, css_classes=(
+            result_label = new_label(text, xalign=1, css_classes=(
                 {"ok": "sd-ok", "red": "sd-red", "accent": "sd-accent"}.get(colour, "sd-t2"),))
             result_label.set_tooltip_text(text)
 
@@ -3172,23 +3141,23 @@ def _attach_two_line_row(grid, row_num, row, times):
     grid.attach(icon, 0, row_num, 1, 1)
 
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-    file_label = _label(OwnProfileView._history_file_text(row["virtual_path"]))  # pylint: disable=protected-access
+    file_label = new_label(OwnProfileView._history_file_text(row["virtual_path"]))  # pylint: disable=protected-access
     file_label.set_tooltip_text(row["virtual_path"])
     texts.append(file_label)
 
     details = Gtk.Box()
 
     if row["result"] in DONE_RESULTS:
-        result_label = _label(human_size(row["size"]) if row["size"] else "—", css_classes=("sd-t2",),
-                              ellipsize=False)
+        result_label = new_label(human_size(row["size"]) if row["size"] else "—", css_classes=("sd-t2",),
+                                 ellipsize=False)
     else:
         text, colour = describe_result(row)
-        result_label = _label(text, css_classes=(
+        result_label = new_label(text, css_classes=(
             {"ok": "sd-ok", "red": "sd-red", "accent": "sd-accent"}.get(colour, "sd-t2"),))
         result_label.set_tooltip_text(text)
 
     details.append(result_label)
-    details.append(_label(" · ", css_classes=("sd-t2",), ellipsize=False))
+    details.append(new_label(" · ", css_classes=("sd-t2",), ellipsize=False))
     details.append(_when_label(times, css_classes=("sd-t2",), ellipsize=False))
     texts.append(details)
     grid.attach(texts, 1, row_num, 1, 1)

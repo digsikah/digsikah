@@ -8,31 +8,16 @@ you write. Nothing changes until you save, except the picture, which has its own
 import os
 
 from gi.repository import Gtk
-from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import unescape
+from pynicotine.gtkgui.sdcommon import new_label
 
 VISIBILITY = ("everyone", "following", "nobody")
 MAX_RULES = 10
 MAX_SECTIONS = 8
-
-
-def _label(text, css_classes=(), wrap=False, hexpand=False):
-
-    label = Gtk.Label(label=text, xalign=0, wrap=wrap, hexpand=hexpand)
-
-    if wrap:
-        label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-    else:
-        label.set_ellipsize(Pango.EllipsizeMode.END)
-
-    for css_class in css_classes:
-        add_css_class(label, css_class)
-
-    return label
 
 
 def _icon_and_label(icon_name, text):
@@ -191,8 +176,8 @@ class ProfileForm:
                                        bottom_margin=8, left_margin=10, right_margin=10)
         add_css_class(self.about_view, "sd-report-text")
         self.about_view.get_buffer().set_text(unescape(config.sections["userinfo"]["descr"] or "").strip())
-        self.about_placeholder = _label(_("Who you are, what you share, what you like…"),
-                                        css_classes=("sd-t2",), wrap=True)
+        self.about_placeholder = new_label(_("Who you are, what you share, what you like…"),
+                                           css_classes=("sd-t2",), wrap=True)
         self.about_placeholder.set_valign(Gtk.Align.START)
         self.about_placeholder.set_margin_top(8)
         self.about_placeholder.set_margin_start(12)
@@ -224,7 +209,7 @@ class ProfileForm:
         add_css_class(self.add_button, "flat")
         add_css_class(self.add_button, "sd-profile-add")
         self.add_button.connect("clicked", self.on_add_recommended)
-        self.recommended_count = _label("", css_classes=("sd-t2", "sd-small"))
+        self.recommended_count = new_label("", css_classes=("sd-t2", "sd-small"))
         self.recommended_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self.recommended_content.append(self.recommended_box)
         self.recommended_content.append(self.add_button)
@@ -239,7 +224,7 @@ class ProfileForm:
         if wishes:
             self.wishes_content.append(chips(wishes))
         else:
-            self.wishes_content.append(_label(_("You have no Wishes yet."), css_classes=("sd-t2",), wrap=True))
+            self.wishes_content.append(new_label(_("You have no Wishes yet."), css_classes=("sd-t2",), wrap=True))
 
         wishes_button = Gtk.Button(child=_icon_and_label("sd-star-symbolic", _("Open Wishes")),
                                    halign=Gtk.Align.START)
@@ -310,8 +295,8 @@ class ProfileForm:
         self.picture_box.append(frame)
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.CENTER)
-        text_box.append(_label(_("The picture others see in your profile. It's shown round everywhere."),
-                               css_classes=("sd-t2",), wrap=True))
+        text_box.append(new_label(_("The picture others see in your profile. It's shown round everywhere."),
+                                  css_classes=("sd-t2",), wrap=True))
         change_button = Gtk.Button(child=_icon_and_label("sd-edit-symbolic", _("Change the picture…")),
                                    halign=Gtk.Align.START)
         change_button.connect("clicked", self.on_change_picture)
@@ -431,7 +416,7 @@ class ProfileForm:
 
 def group_title(text):
 
-    label = _label(text, css_classes=("sd-profile-edit-group",))
+    label = new_label(text, css_classes=("sd-profile-edit-group",))
     label.set_margin_top(16)
     label.set_margin_bottom(4)
     return label
@@ -452,10 +437,10 @@ def settings_card(icon_name, title, description=None, side=None, body=None):
     header.append(icon)
 
     text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-    text_box.append(_label(title, css_classes=("sd-profile-card-title",)))
+    text_box.append(new_label(title, css_classes=("sd-profile-card-title",)))
 
     if description:
-        text_box.append(_label(description, css_classes=("sd-t2", "sd-small"), wrap=True))
+        text_box.append(new_label(description, css_classes=("sd-t2", "sd-small"), wrap=True))
 
     header.append(text_box)
 

@@ -8,47 +8,15 @@ import time
 
 from gi.repository import Gdk
 from gi.repository import Gtk
-from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
+from pynicotine.gtkgui.sdcommon import clear_box
+from pynicotine.gtkgui.sdcommon import new_label
 
 MAX_RECENT = 8
-
-
-def _label(text="", css_classes=(), xalign=0, hexpand=False, wrap=False):
-
-    label = Gtk.Label(label=text, xalign=xalign, hexpand=hexpand, wrap=wrap)
-
-    if wrap:
-        label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-    else:
-        label.set_ellipsize(Pango.EllipsizeMode.END)
-
-    for css_class in css_classes:
-        add_css_class(label, css_class)
-
-    return label
-
-
-def _clear(box):
-
-    child = box.get_first_child()
-
-    while child is not None:
-        next_child = child.get_next_sibling()
-        box.remove(child)
-        child = next_child
-
-
-def _get_database():
-
-    if core.souldigger is None or core.souldigger.db is None or not core.souldigger.db.is_open:
-        return None
-
-    return core.souldigger.db
 
 
 def get_recent():
@@ -107,7 +75,7 @@ class BrowseHome:
         add_css_class(card, "sd-browse-home-card")
 
         title_row = Gtk.Box(spacing=8)
-        title_row.append(_label(title, css_classes=("sd-box-title",), hexpand=True))  # D-751
+        title_row.append(new_label(title, css_classes=("sd-box-title",), hexpand=True))  # D-751
         card.append(title_row)
 
         list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True)
@@ -132,14 +100,14 @@ class BrowseHome:
         avatar.set_tooltip_text({UserStatus.ONLINE: _("Online"), UserStatus.AWAY: _("Away")}.get(status, _("Offline")))
         content.append(avatar)
 
-        content.append(_label(username))
+        content.append(new_label(username))
 
         if core.souldigger is not None and core.souldigger.uses_souldigger(username):
             mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"))
             add_css_class(mark, "sd-users-mark")
             content.append(mark)
 
-        content.append(_label(detail, css_classes=("sd-t2", "numeric"), xalign=1, hexpand=True))
+        content.append(new_label(detail, css_classes=("sd-t2", "numeric"), xalign=1, hexpand=True))
 
         if on_remove is not None:
             remove_button = Gtk.Button(icon_name="window-close-symbolic", valign=Gtk.Align.CENTER,
@@ -160,7 +128,7 @@ class BrowseHome:
     def _empty_row(text):
 
         row = Gtk.ListBoxRow(activatable=False, selectable=False)
-        row.set_child(_label(text, css_classes=("sd-t2",), wrap=True))
+        row.set_child(new_label(text, css_classes=("sd-t2",), wrap=True))
         add_css_class(row, "sd-browse-home-empty")
         return row
 
@@ -200,7 +168,7 @@ class BrowseHome:
 
         from pynicotine.gtkgui.wishes import time_ago
 
-        _clear(self.recent_list)
+        clear_box(self.recent_list)
         recent = get_recent()
 
         for username, timestamp in recent:

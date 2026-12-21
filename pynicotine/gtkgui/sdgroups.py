@@ -11,19 +11,11 @@ new to a group, you lock it for the group in «Files and Locks»."""
 
 from gi.repository import Gtk
 
-from pynicotine.core import core
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
-
-
-def _get_database():
-
-    if core.souldigger is not None and core.souldigger.db is not None and core.souldigger.db.is_open:
-        return core.souldigger.db
-
-    return None
+from pynicotine.gtkgui.sdcommon import get_database
 
 
 def _label(text="", css_classes=(), wrap=False, hexpand=False):
@@ -70,7 +62,7 @@ class GroupsList:
         while (row := self.list_box.get_row_at_index(0)) is not None:
             self.list_box.remove(row)
 
-        database = _get_database()
+        database = get_database()
 
         if database is None:
             return
@@ -188,7 +180,7 @@ class GroupsList:
     def on_new_group_response(self, dialog, *_args):
 
         name = dialog.get_entry_value().strip()
-        database = _get_database()
+        database = get_database()
 
         if name and database is not None:
             database.get_or_create_group(name)
@@ -211,7 +203,7 @@ class GroupsList:
     def on_rename_response(self, dialog, _response_id, group_id):
 
         name = dialog.get_entry_value().strip()
-        database = _get_database()
+        database = get_database()
 
         if name and database is not None and database.get_group_id(name) is None:
             database.rename_group(group_id, name)
@@ -222,7 +214,7 @@ class GroupsList:
         from pynicotine.gtkgui.widgets.dialogs import OptionDialog  # pylint: disable=import-outside-toplevel
 
         def on_response(*_args):
-            database = _get_database()
+            database = get_database()
 
             if database is not None:
                 database.delete_group(group_id)
@@ -257,7 +249,7 @@ class GroupsList:
     def on_add_member_response(self, dialog, _response_id, group_id):
 
         username = dialog.get_entry_value().strip()
-        database = _get_database()
+        database = get_database()
 
         if username and database is not None:
             database.add_group_member(group_id, username)
@@ -265,7 +257,7 @@ class GroupsList:
 
     def on_remove_member(self, group_id, username):
 
-        database = _get_database()
+        database = get_database()
 
         if database is not None:
             database.remove_group_member(group_id, username)
@@ -273,7 +265,7 @@ class GroupsList:
 
     def on_revoke(self, grant_id):
 
-        database = _get_database()
+        database = get_database()
 
         if database is not None:
             database.revoke_grant(grant_id)

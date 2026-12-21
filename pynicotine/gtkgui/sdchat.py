@@ -2832,9 +2832,9 @@ class RoomIntro:
     def _get_known(self, joined_room):
         """[(username, why)] of the people here you follow or have exchanged music with."""
 
-        from pynicotine.gtkgui.sdprofile import _get_database  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdcommon import get_database  # pylint: disable=import-outside-toplevel
 
-        database = _get_database()
+        database = get_database()
         exchanged = database.summarize_people() if database is not None else {}
         login_username = core.users.login_username
         known = []

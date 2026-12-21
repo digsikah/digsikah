@@ -20,6 +20,7 @@ from pynicotine.gtkgui.sddiscover import MAX_FOLDERS
 from pynicotine.gtkgui.sddiscover import RecordRows
 from pynicotine.gtkgui.sddiscover import _artist_and_album
 from pynicotine.gtkgui.sddiscover import _normalize
+from pynicotine.gtkgui.sddiscover import add_person_card
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -30,24 +31,6 @@ from pynicotine.i18n import elide_before_name
 
 NEWS_DAYS = 30
 WEEK = 7 * 24 * 60 * 60
-
-
-class _PersonBlock:
-    """What the profile view needs from the card it's shown in (as sddiscover._PersonBlock): its widget, and
-    «short» for the head of the profile alone (D-776)."""
-
-    sd_short = True
-    first_moment = None
-
-    def __init__(self, page, widget):
-        self.page = page
-        self.widget = widget
-
-    def show_mode(self, _mode, path=None):
-        """A folder of theirs: at full width, in Social."""
-
-        if self.page.selected_username:
-            core.userbrowse.browse_user(self.page.selected_username, path=path)
 
 
 class FollowingPage(RecordRows):
@@ -92,35 +75,7 @@ class FollowingPage(RecordRows):
         self.container.append(self.list_card.widget)
 
         # Right: the chosen person, as in Discover (D-776)
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        add_css_class(right, "sd-card")
-        add_css_class(right, "sd-discover-person")
-        # The card asks for its minimum width only, so Social's list keeps 360 px (D-776)
-        self.container.append(Gtk.ScrolledWindow(child=right, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                                 vscrollbar_policy=Gtk.PolicyType.NEVER,
-                                                 propagate_natural_width=False, hexpand=True, vexpand=True))
-
-        from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
-        self.person_block = _PersonBlock(self, right)
-        self.person_views = PersonViews(self.window, self.person_block)
-        self.profile_holder = self.person_views.profile_holder
-        self.profile_holder.set_vexpand(False)
-        self.profile_holder.set_visible(False)
-
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-        content.append(self.profile_holder)
-
-        open_button = Gtk.Button(icon_name="sd-full-screen-symbolic", halign=Gtk.Align.END, valign=Gtk.Align.START,
-                                 margin_top=12, margin_end=12, tooltip_text=_("Open at full width"), visible=False)
-        open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Open at full width")])
-        add_css_class(open_button, "flat")
-        add_css_class(open_button, "sd-chat-person-open")
-        open_button.connect("clicked", self.on_open_full)
-        self.open_button = open_button
-
-        overlay = Gtk.Overlay(child=content, hexpand=True, vexpand=True)
-        overlay.add_overlay(open_button)
-        right.append(overlay)
+        content, _card = add_person_card(self, self.container)
 
         # «New folders · Downloaded from them», where Discover has «Records you don't have · You both have it»
         tabs = self.view_tabs = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, halign=Gtk.Align.START,
@@ -284,9 +239,9 @@ class FollowingPage(RecordRows):
 
     def refresh(self):
 
-        from pynicotine.gtkgui.sdusers import _get_database  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdcommon import get_database  # pylint: disable=import-outside-toplevel
 
-        database = _get_database()
+        database = get_database()
         following = self.users.get_following()
         query = self.users.get_query().lower()
         self._news = self._get_news(database)
@@ -483,17 +438,17 @@ class FollowingPage(RecordRows):
             return
 
         if self.mode == "banned":
-            from pynicotine.gtkgui.sdusers import _get_database  # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.sdcommon import get_database  # pylint: disable=import-outside-toplevel
 
-            coverage = self.users._relationship_text(username, _get_database())[0]  # pylint: disable=protected-access
+            coverage = self.users._relationship_text(username, get_database())[0]  # pylint: disable=protected-access
             self.folders_state.show_empty(_("You banned %s") % username, coverage,
                                           icon_name="sd-prohibited-symbolic", button_label=_("Remove ban"),
                                           callback=lambda: self.users.on_remove_ban(None, username))
             return
 
-        from pynicotine.gtkgui.sdusers import _get_database  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdcommon import get_database  # pylint: disable=import-outside-toplevel
 
-        database = _get_database()
+        database = get_database()
         is_following = username in self.users.get_following()
         news = self._news.get(username, []) if is_following else []
         downloaded = database.get_downloaded_folders(username) if database is not None else []

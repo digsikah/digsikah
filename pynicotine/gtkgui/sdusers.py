@@ -16,7 +16,6 @@ import time
 
 from gi.repository import GLib
 from gi.repository import Gtk
-from gi.repository import Pango
 
 from pynicotine.config import config
 from pynicotine.core import core
@@ -32,14 +31,8 @@ from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
-
-
-def _get_database():
-
-    if core.souldigger is not None and core.souldigger.db is not None and core.souldigger.db.is_open:
-        return core.souldigger.db
-
-    return None
+from pynicotine.gtkgui.sdcommon import get_database
+from pynicotine.gtkgui.sdcommon import new_label
 
 
 def get_ban_text(username, database=None):
@@ -47,7 +40,7 @@ def get_ban_text(username, database=None):
     in the list of banned users, the badge beside their name and its tooltip."""
 
     if database is None:
-        database = _get_database()
+        database = get_database()
 
     if database is None or not username:
         return None
@@ -119,7 +112,7 @@ def banned_mark(name_label):
 
 def is_following(username):
 
-    database = _get_database()
+    database = get_database()
     person = database.get_person(username) if database is not None else None
 
     return bool(person is not None and person["following"]) or username in core.buddies.users
@@ -128,7 +121,7 @@ def is_following(username):
 def follow(username):
     """Follow someone: the database's list, and Nicotine+'s buddy list for the connection alerts."""
 
-    database = _get_database()
+    database = get_database()
 
     if database is not None:
         person = database.get_person(username)
@@ -140,7 +133,7 @@ def follow(username):
 
 def unfollow(username):
 
-    database = _get_database()
+    database = get_database()
 
     if database is not None:
         database.unfollow(username)
@@ -152,7 +145,7 @@ def unfollow(username):
 def is_alerting(username):
     """If you get an alert when they come online, go away or go offline (D-677)."""
 
-    database = _get_database()
+    database = get_database()
     person = database.get_person(username) if database is not None else None
 
     if person is not None and person["notify_status"]:
@@ -165,7 +158,7 @@ def set_alert(username, notify):
     """Turn on or off the alert when they come online (D-677). Turning it on follows them, if you don't yet:
     the server only tells us about the people in the buddy list."""
 
-    database = _get_database()
+    database = get_database()
 
     if notify and not is_following(username):
         follow(username)
@@ -207,33 +200,6 @@ def show_follow_state(button, username):
         label.set_text(_("Follow"))
         # Only its icon when there's no room for the name (D-760): the name goes to the tooltip
         button.set_tooltip_text(None if label.get_visible() else label.get_text())
-
-
-def _label(text="", css_classes=(), xalign=0, ellipsize=True, wrap=False, hexpand=False):
-
-    label = Gtk.Label(label=text, xalign=xalign, wrap=wrap, hexpand=hexpand)
-
-    if wrap:
-        label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-
-    elif ellipsize:
-        label.set_ellipsize(Pango.EllipsizeMode.END)
-        sdlayout.full_text_when_cut(label)  # D-569
-
-    for css_class in css_classes:
-        add_css_class(label, css_class)
-
-    return label
-
-
-def _clear(box):
-
-    child = box.get_first_child()
-
-    while child is not None:
-        next_child = child.get_next_sibling()
-        box.remove(child)
-        child = next_child
 
 
 class UsersView:
@@ -623,7 +589,7 @@ class UsersView:
 
     def get_following(self):
 
-        database = _get_database()
+        database = get_database()
         usernames = set(core.buddies.users)
 
         if database is not None:
@@ -633,7 +599,7 @@ class UsersView:
 
     def _get_banned(self):
 
-        database = _get_database()
+        database = get_database()
 
         if database is None:
             return []
@@ -676,7 +642,7 @@ class UsersView:
             return
 
         # D-781: groups and access, for the grey line of banned people and their profile
-        self._load_relationships(_get_database())
+        self._load_relationships(get_database())
         self.following_page.refresh()
         self.rows = self.following_page.rows
 
@@ -797,7 +763,7 @@ class UsersView:
         icon = Gtk.Image(icon_name="sd-fl-people-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(icon, "sd-dash-icon")
         header.append(icon)
-        header.append(_label(_("Your relationship"), css_classes=("sd-box-title", "sd-dash-title"), hexpand=True))
+        header.append(new_label(_("Your relationship"), css_classes=("sd-box-title", "sd-dash-title"), hexpand=True))
         box.append(header)
 
         # Access to locked files
@@ -930,8 +896,8 @@ class UsersView:
         row.append(icon)
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-        texts.append(_label(title, css_classes=("heading",)))
-        texts.append(_label(text, wrap=True))
+        texts.append(new_label(title, css_classes=("heading",)))
+        texts.append(new_label(text, wrap=True))
         row.append(texts)
         row.append(button)
         return row
@@ -967,7 +933,7 @@ class UsersView:
 
     def on_star_clicked(self, _button, username, number):
 
-        database = _get_database()
+        database = get_database()
 
         if database is None:
             return
@@ -982,7 +948,7 @@ class UsersView:
     @staticmethod
     def on_note_changed(entry, username):
 
-        database = _get_database()
+        database = get_database()
 
         if database is None:
             return
