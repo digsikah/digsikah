@@ -416,8 +416,8 @@ class Search:
             self._send_peer_search_request(search)
 
     def do_hidden_search(self, search_term: str) -> int | None:
-        """Digsikah: a search with no tab and no history, for Discover (D-379). Its results come as the
-        «hidden-search-response» event, until remove_hidden_search() is called."""
+        """A search with no tab and no history, for Discover. Its results come as the "hidden-search-response" event,
+        until remove_hidden_search() is called."""
 
         if core.users.login_status == UserStatus.OFFLINE:
             return None
@@ -636,7 +636,7 @@ class Search:
         included_words = []
         excluded_words = []
 
-        # D-548: the help writes «exact phrase» with the quotes of each language, so they work as "…" too
+        # The help writes "exact phrase" with the quotation marks of each language, so they all work like straight ones
         for quote in ("«", "»", "“", "”", "„"):
             search_term = search_term.replace(quote, '"')
 
@@ -763,7 +763,7 @@ class Search:
 
     @staticmethod
     def get_followed_users() -> list[str]:
-        """«People I Follow» (D-064): Digsikah's follows, and Nicotine+ buddies."""
+        """The people you follow, and Nicotine+ buddies."""
 
         usernames = dict.fromkeys(core.buddies.users if core.buddies is not None else ())
         souldigger = getattr(core, "souldigger", None)
@@ -806,7 +806,7 @@ class Search:
         core.send_message_to_server(WishlistSearch(token=search.token, search_term=search_term))
 
     def search_wish_now(self, search: WishSearchRequest) -> None:
-        """Digsikah: «Search Now» for one wish (D-068)."""
+        """Searches for one wish right away."""
 
         search.is_ignored = False
         self._do_wishlist_search(search)
@@ -826,7 +826,7 @@ class Search:
             self.wishlist[term] = candidate
             nth_search += 1
 
-            # Digsikah: wishes we haven't found in 3 months, once a day (D-068)
+            # Wishes we haven't found in 3 months, checked once a day
             if candidate.auto_search and (core.wishes is None or core.wishes.should_search(term)):
                 search = candidate
                 break
@@ -1121,7 +1121,7 @@ class Search:
             return
 
         if core.leechrules is not None and core.leechrules.is_denied(username):
-            # D-807: someone we refused doesn't see files they can't download
+            # Someone we refused doesn't see files they can't download
             return
 
         local_username = core.users.login_username

@@ -97,7 +97,7 @@ class FileTypes:
     }
 
 
-# D-810: files that may be personal if someone shares a folder by mistake (ID scans, bills, work).
+# Files that may be personal if someone shares a folder by mistake (ID scans, bills, work).
 # Books (epub, mobi) are left out: sharing them is normal on Soulseek.
 PERSONAL_DOCUMENTS = frozenset({
     "csv", "doc", "docx", "odp", "ods", "odt", "oxps", "pdf", "ppt", "pptx", "rtf", "xls", "xlsx", "xps"
@@ -135,7 +135,7 @@ def count_personal_documents(folder_path, max_entries=20000):
 
 
 def get_share_filters():
-    """The share filters of the settings, plus personal documents if you don't share them (D-810)."""
+    """The share filters of the settings, plus personal documents if you don't share them."""
 
     share_filters = list(config.sections["transfers"]["share_filters"])
 
@@ -151,17 +151,16 @@ def get_share_filters():
 # the locked files of mixed folders.
 LOCKED_FOLDER_SUFFIX = " [locked]"
 
-# Digsikah (D-010, D-020): locked files ("buddy" database) are shown to everyone as
-# private folders, and invisible files ("trusted" database) are never shown to people
-# without access. These replace the "reveal" options of Nicotine+.
+# Locked files ("buddy" database) are shown to everyone as private folders, and invisible files ("trusted" database) are
+# never shown to people without access. These replace the "reveal" options of Nicotine+.
 REVEAL_LOCKED_FILES = True
 REVEAL_INVISIBLE_FILES = False
 
-# Permission level of the scanner → mode of the database (pynicotine.sddb.PathMode)
-# D-806 (Víctor, 17-12): at most this part of what you share, counted in bytes, can be locked
-# (any degree). It only stops new locks. Víctor would like it lower: change it here only.
+# At most this part of what you share, counted in bytes, can be locked (any degree).
+# It only stops new locks.
 LOCK_LIMIT = 0.5
 
+# Permission level of the scanner -> mode of the database (pynicotine.sddb.PathMode)
 PATH_MODES = {
     "public": "public",
     "buddy": "locked",
@@ -359,8 +358,8 @@ class Scanner:
         self.reveal_trusted_shares = reveal_trusted_shares
         self.num_previous_folders = num_previous_folders
         self.share_filters = share_filters
-        # Digsikah: path_levels come from the rules of the database (D-015), already
-        # normalized. On Windows, paths are compared without case (casefold_paths).
+        # path_levels come from the rules of the database, already normalized.
+        # On Windows, paths are compared without case (casefold_paths).
         self.casefold_paths = casefold_paths
         self.path_levels = {
             normalize_path(path, casefold_paths): level for path, level in (path_levels or {}).items()
@@ -981,7 +980,7 @@ class Shares:
 
         self.share_dbs = {}
         self.initialized = False
-        self.last_scan_error = ""  # Digsikah (U-9): why the last rescan failed, shown in Shared folders
+        self.last_scan_error = ""  # why the last rescan failed, shown in Shared folders
         self.compressed_shares = {
             PermissionLevel.PUBLIC: SharedFileListResponse(permission_level=PermissionLevel.PUBLIC),
             PermissionLevel.BUDDY: SharedFileListResponse(permission_level=PermissionLevel.BUDDY),
@@ -1039,7 +1038,7 @@ class Shares:
     DOWNLOADS_SHARE_NAME = "Downloads"
 
     def _share_downloads_by_default(self) -> None:
-        """Digsikah (D-085): what you download is shared, unless you say no.
+        """What you download is shared, unless you say no.
         Done once: if you take the folder out of your shares, it stays out."""
 
         transfers_config = config.sections["transfers"]
@@ -1057,7 +1056,7 @@ class Shares:
                    for _virtual_name, folder_path, *_unused in config.sections["transfers"]["shared"])
 
     def set_share_downloads(self, enabled: bool) -> None:
-        """The switch «Share what you download» (D-085)."""
+        """The switch "Share what you download"."""
 
         transfers_config = config.sections["transfers"]
         transfers_config["sd_share_downloads"] = enabled
@@ -1225,7 +1224,7 @@ class Shares:
             cls.close_shares(share_dbs)
             raise exception
 
-    # Digsikah access (D-015): who can download what #
+    # Access: who can download what #
 
     @staticmethod
     def _get_database():
@@ -1272,8 +1271,8 @@ class Shares:
 
         from pynicotine.sdimport import convert_friend_folders, parse_user_rows
 
-        # D-256: "Only Buddies" / "Only Trusted" locks give access to the "Friends" /
-        # "Trusted" group, as when the data comes from Nicotine+ (D-225)
+        # "Only Buddies" / "Only Trusted" locks give access to the "Friends" / "Trusted" group, as when the data is
+        # imported from Nicotine+
         group_keys = {PermissionLevel.BUDDY: "buddies", PermissionLevel.TRUSTED: "trusted"}
         buddies = parse_user_rows(config.sections["server"]["userlist"])
 
@@ -1297,8 +1296,8 @@ class Shares:
         config.write_configuration()
 
     def _move_buddy_shares_to_database(self) -> None:
-        """D-256: shared folders "for buddies" / "for trusted buddies" of Nicotine+ become
-        normal shared folders with a lock rule and access for the "Friends" / "Trusted" group."""
+        """Shared folders "for buddies" / "for trusted buddies" of Nicotine+ become normal shared folders with a lock
+        rule and access for the "Friends" / "Trusted" group."""
 
         transfers = config.sections["transfers"]
         database = self._get_database()
@@ -1366,7 +1365,7 @@ class Shares:
                 _file_name, size, *_unused = public_shared_files[real_path]
 
             else:
-                # Locked or invisible: only with access (D-016)
+                # Locked or invisible: only with access
                 for destination in ("buddy_files", "trusted_files"):
                     shared_files = self.share_dbs.get(destination)
 
@@ -1388,12 +1387,12 @@ class Shares:
 
     @staticmethod
     def _is_upload_in_queue(username: str, virtual_path: str) -> bool:
-        """Access that ends (or a single-use access that is spent) while a download is
-        queued or running doesn't stop it: what was started finishes (D-027).
+        """Access that ends (or a single-use access that is spent) while a download is queued or running doesn't stop
+        it: what was started finishes.
 
-        Security review 19-12 (D-833): only a download that is waiting or running counts. A finished or
-        cancelled row stays in Uploads (autoclear is off by default), and it used to keep the access open
-        for ever: a single-use access could be used again and again, and removing access did nothing."""
+        Only a download that is waiting or running counts. A finished or cancelled row stays in Uploads (autoclear
+        is off by default), and counting it would keep the access open for ever: a single-use access could be used
+        again and again, and removing access would do nothing."""
         return core.uploads is not None and core.uploads.is_upload_queued(username, virtual_path)
 
     def check_user_permission(self, username: str, ip_address: str | None = None):
@@ -1496,9 +1495,8 @@ class Shares:
         return virtual_name
 
     def file_is_locked(self, username: str, real_path: str) -> bool:
-        """Return True if a file is shared, but locked for this user: it has a
-        lock and the user has no access to it. Invisible files don't count,
-        since nobody without access can see them (D-020)."""
+        """Return True if a file is shared, but locked for this user: it has a lock and the user has no access to it.
+        Invisible files don't count, since nobody without access can see them."""
 
         is_file_shared, _size = self.file_is_shared(username, real_path, real_path)
 
@@ -1550,8 +1548,8 @@ class Shares:
             self.rescan_shares()
 
     def get_lock_usage(self, real_paths=()) -> tuple[int, int, int]:
-        """(locked bytes, total shared bytes, public bytes inside real_paths): what
-        D-806 needs to know before locking real_paths."""
+        """(locked bytes, total shared bytes, public bytes inside real_paths): what is needed to check LOCK_LIMIT
+        before locking real_paths."""
 
         database = self._get_database()
         candidates = []
@@ -1583,8 +1581,8 @@ class Shares:
         return locked_bytes, public_bytes + locked_bytes, to_lock_bytes
 
     def lock_exceeds_limit(self, real_paths, permission_level) -> bool:
-        """True if locking real_paths would put more than LOCK_LIMIT of your shares
-        under a lock (D-806). Opening things, or moving between lock degrees, never does."""
+        """True if locking real_paths would put more than LOCK_LIMIT of your shares under a lock. Opening things, or
+        moving between lock degrees, never does."""
 
         if permission_level is None or str(permission_level) == "public":
             return False
@@ -1622,8 +1620,8 @@ class Shares:
                 database.close()
 
     def get_num_shared_files(self) -> int:
-        """The number of files others see in your shares: public and locked ones
-        (locked things are always visible, D-228). Invisible ones don't count."""
+        """The number of files others see in your shares: public and locked ones (locked things are always visible).
+        Invisible ones don't count."""
 
         return len(self.share_dbs.get("public_files", {})) + len(self.share_dbs.get("buddy_files", {}))
 

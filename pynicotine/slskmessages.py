@@ -60,11 +60,11 @@ UINT64_PACK: Callable[[int], bytes] = Struct("<Q").pack
 SERVER_USERNAME = "server"
 ZLIB_COMPRESSION_LEVEL = 4
 
-# Digsikah prototype: value of the obsolete "unknown" field (always 0 in other
+# Value of the obsolete "unknown" field (always 0 in other
 # clients) in shared file list and search responses, to tell other Digsikah
 # clients that we use Digsikah. Other clients ignore the field. It can be faked,
 # so it must never give access to anything, only enable convenience features.
-SOULDIGGER_MARKER = 0x4447534B  # "DGSK", Digsikah's mark (D-701)
+SOULDIGGER_MARKER = 0x4447534B  # "DGSK", Digsikah's mark
 OLD_SOULDIGGER_MARKER = 0x534C4447  # "SLDG", the test versions called Souldigger: still recognised
 
 
@@ -415,8 +415,7 @@ class SetUploadLimit(InternalMessage):
 
 @dataclass(slots=True, eq=False, repr=False)
 class SetSlowedUsers(InternalMessage):
-    """Digsikah: upload speed limit for some users only, in KB/s (D-041, «Frena
-    qui baixa molt»). An empty set removes it."""
+    """Upload speed limit for some users only, in KB/s. An empty set removes it."""
 
     usernames: frozenset
     speed_limit: int
@@ -3361,7 +3360,7 @@ class SharedFileListResponse(PeerMessage):
     public_shares: Database | None = field(default=None, repr=False)
     buddy_shares: Database | None = field(default=None, repr=False)
     trusted_shares: Database | None = field(default=None, repr=False)
-    # Digsikah: loaded from a file, and when a kept list was saved (D-114)
+    # Loaded from a file, and when a kept list was saved
     sd_from_disk: bool = field(default=False, repr=False)
     sd_saved_time: float | None = field(default=None, repr=False)
 

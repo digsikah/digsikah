@@ -114,7 +114,7 @@ class Downloads(Transfers):
         self._download_queue_timer_id = None
         self._retry_connection_downloads_timer_id = None
         self._retry_io_downloads_timer_id = None
-        self._queue_full_retry_times = {}  # username: when we try again (D-178)
+        self._queue_full_retry_times = {}  # username: when we try again
         self._holding_limited_user = None
         self._queue_full_timer_id = None
         self._unverified_requests = {}  # username: requests to send us files, until we know where the user is
@@ -169,7 +169,7 @@ class Downloads(Transfers):
         self._retry_io_downloads_timer_id = events.schedule(
             delay=900, callback=self._retry_failed_io_downloads, repeat=True)
 
-        # Downloads rejected because the queue was full go back to the queue by themselves (D-178)
+        # Downloads rejected because the queue was full go back to the queue by themselves
         self._queue_full_timer_id = events.schedule(
             delay=60, callback=self._retry_queue_full_downloads, repeat=True)
 
@@ -285,7 +285,7 @@ class Downloads(Transfers):
 
         return incomplete_file_path, offset
 
-    # Albums arrive whole (D-081, D-266) #
+    # Albums arrive whole #
 
     ALBUM_STAGING_FOLDER = "Digsikah albums"
     ALBUM_STAGING_INFO = "souldigger-album.json"
@@ -377,7 +377,7 @@ class Downloads(Transfers):
         new_names = self._get_album_new_names(staging_folder_path, files) if sdrename.is_enabled() else {}
 
         if new_names.get(None):
-            # The album folder, from the tags (D-429), under the download folder (or where you chose)
+            # The album folder, from the tags, under the download folder (or where you chose)
             username = next(iter(files.values()), (None,))[0]
             root_folder_path = self.get_default_download_folder(username)
 
@@ -426,7 +426,7 @@ class Downloads(Transfers):
                 continue
 
             if new_names:
-                # So that Transfers still finds it (D-429)
+                # So that Transfers still finds it
                 sdrename.remember(username, virtual_path, final_file_path)
 
             self._file_downloaded_actions(username, final_file_path, notify=False)
@@ -440,7 +440,7 @@ class Downloads(Transfers):
 
     @staticmethod
     def _get_album_new_names(staging_folder_path, files):
-        """New names for the files kept aside, and under None the album folder (D-086, D-429)."""
+        """New names for the files kept aside, and under None the album folder."""
 
         new_names = {}
         folder_parts = None
@@ -503,7 +503,7 @@ class Downloads(Transfers):
 
             shutil.move(incomplete_file_path, encode_path(download_file_path))
 
-            # Security review (D-619): marked as coming from the internet, as browsers do
+            # Marked as coming from the internet, as browsers do
             sdsafety.mark_as_downloaded(encode_path(download_file_path))
 
         except OSError as error:
@@ -630,8 +630,7 @@ class Downloads(Transfers):
             return False
 
         if core.leechrules is not None and core.leechrules.own_downloads_blocked():
-            # Digsikah (D-176): you share less than your own minimum. It starts by
-            # itself when you reach it.
+            # You share less than your own minimum. It starts by itself when you reach it.
             self._abort_transfer(transfer, status=TransferStatus.NOT_ENOUGH_SHARED_FILES)
             return False
 
@@ -651,7 +650,7 @@ class Downloads(Transfers):
         return True
 
     def get_queue_full_retry_time(self, username: str) -> float | None:
-        """When downloads rejected by a full queue go back to the queue (D-178)."""
+        """When downloads rejected by a full queue go back to the queue."""
         return self._queue_full_retry_times.get(username)
 
     def _retry_queue_full_downloads(self) -> None:
@@ -676,7 +675,7 @@ class Downloads(Transfers):
     def _enqueue_limited_transfers(self, username: str) -> None:
 
         if username == self._holding_limited_user:
-            # Their queue is full right now: don't ask again straight away (D-178)
+            # Their queue is full right now: don't ask again straight away
             return
 
         self._queue_full_retry_times.pop(username, None)
@@ -716,8 +715,8 @@ class Downloads(Transfers):
 
     def _file_downloaded_actions(self, username: str, file_path: str, notify: bool = True) -> None:
 
-        # Digsikah (D-651, notification grouping): a file of a folder doesn't get a notice of its own; the
-        # folder gets one when it's whole. An album of 12 songs was 13 notices in a row
+        # A file of a folder doesn't get a notice of its own; the folder gets one when it's whole.
+        # Otherwise an album of 12 songs would be 13 notices in a row
         if notify and config.sections["notifications"]["notification_popup_file"]:
             core.notifications.show_download_notification(
                 _("%(file)s downloaded from %(user)s") % {
@@ -760,8 +759,8 @@ class Downloads(Transfers):
         events.emit("folder-download-finished", folder_path)
 
         if config.sections["notifications"]["notification_popup_folder"]:
-            # Digsikah: the folder's name, not its whole path (it was cut off), and a click selects the album
-            # in Downloads, as the bell's «Album finished» line does (D-692)
+            # The folder's name, not its whole path (it would be cut off), and a click selects the album in Downloads,
+            # as the bell's "Album finished" line does
             core.notifications.show_notification(
                 _("%(folder)s downloaded from %(user)s") % {
                     "user": username,
@@ -795,11 +794,11 @@ class Downloads(Transfers):
 
         staged = False
         is_album = not already_exists and self._is_album_download(transfer)
-        # D-086, D-429: with «Clean up the names», the whole album gets its new names when it's moved
+        # With "Clean up the names", the whole album gets its new names when it's moved
         rename_album = is_album and sdrename.is_enabled()
 
         if is_album and (rename_album or self._album_has_unfinished_files(transfer)):
-            # The album arrives whole (D-266)
+            # The album arrives whole
             download_file_path = self._stage_album_file(transfer, incomplete_file_path)
             staged = download_file_path is not None
 
@@ -833,7 +832,7 @@ class Downloads(Transfers):
             return
 
         if sdrename.is_enabled() and not self._is_album_download(transfer):
-            # A loose file: only its name changes (D-429)
+            # A loose file: only its name changes
             download_file_path = self._rename_loose_file(username, virtual_path, download_file_path)
 
         # Attempt to show notification and execute commands
@@ -881,7 +880,7 @@ class Downloads(Transfers):
         events.emit("clear-download", transfer, update_parent)
 
         if self._is_album_download(transfer):
-            # Taking files off the list: if the rest of the album is here, it moves (D-266)
+            # Taking files off the list: if the rest of the album is here, it moves
             self._move_album_when_whole(transfer.folder_path)
 
     def _delete_stale_incomplete_downloads(self) -> None:
@@ -987,8 +986,8 @@ class Downloads(Transfers):
             return False
 
         if transfers["uploadallowed"] in {2, 3}:
-            # Digsikah (D-260): the people in your groups. Following someone doesn't
-            # allow it (the old "Buddies" and "Trusted buddies" options mean this too)
+            # The people in your groups. Following someone doesn't allow it (the "Buddies" and "Trusted buddies" options
+            # of Nicotine+ mean this too)
             return core.uploads.is_in_my_groups(username)
 
         return False
@@ -1008,9 +1007,9 @@ class Downloads(Transfers):
         return safe_path_join(download_folder_path, *target_folders)
 
     def get_loose_file_folder(self, transfer):
-        """Digsikah (D-565): a file downloaded on its own (a song picked in Search) goes inside a folder with
-        the name of the folder it comes from, as in SoulseekQt; more songs of the same folder go to the same one.
-        «Everything in the same folder» and «A folder for each user» keep Nicotine+'s way."""
+        """A file downloaded on its own (a song picked in Search) goes inside a folder with the name of the folder it
+        comes from, as in SoulseekQt; more songs of the same folder go to the same one. "Everything in the same
+        folder" and "A folder for each user" keep Nicotine+'s way."""
 
         if config.sections["transfers"].get("sd_download_layout", "origin") == "origin":
             parent_folder_path = transfer.virtual_path.rpartition("\\")[0]
@@ -1038,8 +1037,8 @@ class Downloads(Transfers):
         folder_path = config.sections["transfers"]["incompletedir"]
 
         if not folder_path:
-            # Digsikah (D-614): on the same disk as the downloads; a folder starting with a dot is
-            # never shared (share filter «.*\\») and it's hidden in the Explorer
+            # On the same disk as the downloads; a folder starting with a dot is never shared (share filter ".*\\") and
+            # it's hidden in the Explorer
             download_folder_path = os.path.expandvars(config.sections["transfers"]["downloaddir"])
             folder_path = os.path.join(download_folder_path, self.INCOMPLETE_FOLDER_NAME)
 
@@ -1047,8 +1046,8 @@ class Downloads(Transfers):
 
     @staticmethod
     def _hide_folder(folder_path_encoded):
-        """Digsikah (D-614): the «.incomplete» folder doesn't show in the Explorer (as Windows does with
-        its own hidden folders). Only on Windows; elsewhere the dot already hides it."""
+        """The ".incomplete" folder doesn't show in the Explorer (as Windows does with its own hidden folders). Only
+        on Windows; elsewhere the dot already hides it."""
 
         if sys.platform != "win32":
             return
@@ -1117,7 +1116,7 @@ class Downloads(Transfers):
         renamed_file_path = sdrename.find(username, virtual_path)
 
         if renamed_file_path and os.stat(encode_path(renamed_file_path)).st_size == size:
-            # Downloaded before and renamed from its tags (D-429)
+            # Downloaded before and renamed from its tags
             return renamed_file_path, True
 
         basename = self.get_download_basename(virtual_path, download_folder_path)
@@ -1171,7 +1170,7 @@ class Downloads(Transfers):
             return file_path
 
         if not transfer.folder_path:
-            # Downloaded on its own before D-565, straight in the download folder
+            # Downloaded on its own by an earlier version, straight in the download folder
             old_file_path, old_file_exists = self.get_complete_download_file_path(
                 transfer.username, transfer.virtual_path, transfer.size)
 
@@ -1180,7 +1179,7 @@ class Downloads(Transfers):
 
         if transfer.status == TransferStatus.FINISHED:
             if self._is_album_download(transfer):
-                # Waiting aside for the rest of the album (D-266)
+                # Waiting aside for the rest of the album
                 staging_folder_path = self._get_album_staging_folder(transfer.folder_path)
                 staged_file_path, staged_file_exists = self.get_complete_download_file_path(
                     transfer.username, transfer.virtual_path, transfer.size, staging_folder_path)
@@ -1233,8 +1232,8 @@ class Downloads(Transfers):
         transfer = self.transfers.get(username + virtual_path)
 
         if not folder_path:
-            # D-565: a song picked on its own goes inside the folder it comes from. The folder was set here to the
-            # download folder, so the rule never applied (Víctor, PC 14-12)
+            # A song picked on its own goes inside the folder it comes from, so the folder is not set to the download
+            # folder here: that would skip the rule
             folder_path = self.get_loose_file_folder(
                 Transfer(username=username, virtual_path=virtual_path, folder_path="", size=0))
 
@@ -1489,7 +1488,7 @@ class Downloads(Transfers):
         username = msg.username
 
         if core.souldigger is not None and msg.addr is not None:
-            # D-837: the country of whoever sends you a file, kept for the Statistics (not the address)
+            # The country of whoever sends you a file, kept for the Statistics (not the address)
             core.souldigger.remember_country(username, msg.addr.ip)
 
         if self._must_verify_sender(msg):
@@ -1709,7 +1708,7 @@ class Downloads(Transfers):
             return
 
         if reason == TransferRejectReason.FILE_NOT_SHARED:
-            # Digsikah (D-710): if it was locked, this was an access request
+            # If it was locked, this was an access request
             events.emit("download-not-shared", username, virtual_path)
 
         if (reason in {TransferRejectReason.TOO_MANY_FILES, TransferRejectReason.TOO_MANY_MEGABYTES}
