@@ -805,7 +805,7 @@ class Transfers:
         buttons = []
 
         if not self.window.application.isolated_mode:
-            buttons.append(("sd-folder-open-symbolic", _("_Open folder"), self.on_open_file_manager))
+            buttons.append(("sd-folder-open-symbolic", _("_Open folder"), self.on_sd_open_folder))
 
         buttons += [
             None,
@@ -2796,6 +2796,13 @@ class Transfers:
     def on_open_file_manager(self, *_args):
         # Implemented in subclasses
         raise NotImplementedError
+
+    def on_sd_open_folder(self, *_args):
+        """«Open folder» of the bar: on what is selected now. It went by what the last right-click menu had
+        taken, so with nothing right-clicked it did nothing (Víctor, Uploads, 19-12)."""
+
+        self.select_transfers()
+        self.on_open_file_manager()
 
     def on_browse_folder(self, *_args):
         # Implemented in subclasses
