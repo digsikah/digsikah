@@ -1292,15 +1292,15 @@ menubutton.sd-icon-button > button:hover { background-color: var(--sd-hover); }
     font-weight: normal;
 }
 .sd-toolbar-actions button.sd-toolbar-button image { -gtk-icon-size: 16px; }
-/* Windows 11 SplitButton (one piece for "Clear finished ⌄" and "Give access ⌄"): one button in two parts, square where
-   they meet, with only a 1 px line between them; the ⌄ part is narrow, with a 12 px chevron */
+/* Windows 11 SplitButton (one piece for "Clear finished ⌄", "Give access ⌄" and "Lossless ⌄"): one button in two parts,
+   square where they meet, with only a 1 px line between them. The ⌄ part is 32 px wide whatever the height of the
+   button, as in WinUI, with a 12 px chevron in the middle */
 .sd-split-button > button { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .sd-split-button > menubutton > button {
-    min-width: 16px; padding: 0 8px; margin-left: 1px;  /* 32 px wide: square beside a 32 px button */
+    min-width: 16px; padding: 0 8px; margin-left: 1px;
     border-top-left-radius: 0; border-bottom-left-radius: 0;
 }
 .sd-split-button > menubutton > button image { -gtk-icon-size: 12px; }
-.sd-toolbar-actions .sd-split-button > menubutton > button { min-height: 28px; min-width: 0; padding: 0 4px; }
 .sd-toolbar-actions separator.sd-bar-sep { margin: 0 6px; }
 /* "Collapse all" isn't glued to the "Clear finished" button: 8 px, as between standard buttons */
 .sd-toolbar-actions button.sd-fold-all { margin-right: 8px; }
@@ -3421,7 +3421,7 @@ button.sd-back-arrow:active image, button:active image.sd-back-arrow { -gtk-icon
 .sd-chip-split > button.sd-chip { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .sd-chip-split > menubutton.sd-chip { padding: 0; box-shadow: none; min-height: 0; color: inherit; }
 .sd-chip-split > menubutton.sd-chip > button {
-    min-height: 24px; min-width: 0; padding: 0 4px; margin-left: 1px;
+    min-height: 24px;
     border-radius: 0 4px 4px 0;
     background-color: transparent;
     color: var(--sd-t0);

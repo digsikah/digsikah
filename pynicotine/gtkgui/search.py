@@ -490,6 +490,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         entry.set_tooltip_text(None)
         # "Search…", as every field; the one in mainwindow.ui isn't translated
         entry.set_placeholder_text(_("Search for an artist, an album or a song"))
+        window.user_search_entry.set_placeholder_text(_("Username…"))
         # No "Search" button right under the Search tab: an arrow inside the field, on the right, as the query button of
         # Windows' AutoSuggestBox. It does the same as Enter. The search tips stay under the field on the start page and
         # in Help (F1)
@@ -526,6 +527,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             history_button.set_visible(False)
             self.search_combobox.dropdown.set_size_request(width=1, height=-1)
             self.search_combobox.widget.remove_css_class("linked")
+            # Without its ⌄ it's a plain field, with the 10 px of every field between the arrow and the edge
+            self.search_combobox.widget.remove_css_class("sd-editable-combo")
 
     def _sd_move_bar(self, page):
 
