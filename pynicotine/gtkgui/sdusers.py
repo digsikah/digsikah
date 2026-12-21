@@ -1,16 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: Users (W-Usuaris, D-303; the whole width since D-380).
+"""Users: the people you follow, discover or banned.
 
-The first tab of Users (D-472, D-486): «Following / Discover / Banned / Browsed lately» and ···, filtered
-by the section's «Username» field. Below, the list the whole width: status, name, Digsikah mark, bell,
-your private note, what they share and your relationship (groups and access, or the ban), with Browse,
-Message and ··· on the row. A click opens their tab, on Profile.
+The first tab of Users: Following / Discover / Banned / Browsed lately and ···, filtered by the section's Username
+field. Below, a full-width list: status, name, Digsikah mark, bell, your private note, what they share and your
+relationship (groups and access, or the ban), with Browse, Message and ··· on the row. A click opens their tab, on
+Profile.
 
-It takes the place of Nicotine+'s buddy list and profile pages. Following is the Digsikah
-database's list (D-258), kept in step with Nicotine+'s buddy list, which still sends the connection
-alerts."""
+It takes the place of Nicotine+'s buddy list and profile pages. Following is the Digsikah database's list, kept in
+step with Nicotine+'s buddy list, which still sends the connection alerts."""
 
 import time
 
@@ -36,8 +35,8 @@ from pynicotine.gtkgui.sdcommon import new_label
 
 
 def get_ban_text(username, database=None):
-    """D-792: what the ban of this person covers, as one sentence, or None if they aren't banned. The same words
-    in the list of banned users, the badge beside their name and its tooltip."""
+    """What the ban of this person covers, as one sentence, or None if they aren't banned. The same words appear in
+    the list of banned users, the badge beside their name and its tooltip."""
 
     if database is None:
         database = get_database()
@@ -65,9 +64,8 @@ def get_ban_text(username, database=None):
 
 
 def banned_badge(username, database=None):
-    """D-792 (Víctor: «it's important to see at a glance that you banned this user»): «⊘ Banned» in red beside
-    their name, wherever their head is (their page, the card beside a chat, Discover, Following). None if they
-    aren't banned."""
+    """The red "⊘ Banned" badge beside their name, wherever their header is (their page, the card beside a chat,
+    Discover, Following), so a ban is visible at a glance. None if they aren't banned."""
 
     text = get_ban_text(username, database)
 
@@ -83,7 +81,7 @@ def banned_badge(username, database=None):
 
 
 def update_banned_mark(image, username, database=None):
-    """D-792: the small red ⊘ after a name in the lists of Social (conversations, Open, Following)."""
+    """The small red ⊘ after a name in the lists of Social (conversations, Open, Following)."""
 
     text = get_ban_text(username, database)
     image.set_visible(text is not None)
@@ -91,8 +89,8 @@ def update_banned_mark(image, username, database=None):
 
 
 def banned_mark(name_label):
-    """D-792: puts the (hidden) red ⊘ right after name_label, in a box that takes the label's place and its
-    stretch, so what comes after the name stays where it was whether the ⊘ shows or not. Returns the ⊘."""
+    """Puts the (hidden) red ⊘ right after name_label, in a box that takes the label's place and its stretch, so what
+    comes after the name stays where it was whether the ⊘ shows or not. Returns the ⊘."""
 
     image = Gtk.Image(icon_name="sd-prohibited-symbolic", valign=Gtk.Align.CENTER, visible=False)
     add_css_class(image, "sd-banned-mark")
@@ -143,7 +141,7 @@ def unfollow(username):
 
 
 def is_alerting(username):
-    """If you get an alert when they come online, go away or go offline (D-677)."""
+    """Whether you get an alert when they come online, go away or go offline."""
 
     database = get_database()
     person = database.get_person(username) if database is not None else None
@@ -155,8 +153,8 @@ def is_alerting(username):
 
 
 def set_alert(username, notify):
-    """Turn on or off the alert when they come online (D-677). Turning it on follows them, if you don't yet:
-    the server only tells us about the people in the buddy list."""
+    """Turn on or off the alert when they come online. Turning it on follows them if you don't yet: the server only
+    reports on the people in the buddy list."""
 
     database = get_database()
 
@@ -191,14 +189,14 @@ def show_follow_state(button, username):
         return
 
     if is_following(username):
-        # D-760: ✓, as the same button on their page and beside a chat (D-756: the person alone means «Profile»)
+        # ✓, as the same button on their page and beside a chat (the person icon alone means Profile)
         icon.set_from_icon_name("sd-checkmark-symbolic")
         label.set_text(_("Following"))
         button.set_tooltip_text(_("Click to stop following them"))
     else:
         icon.set_from_icon_name("sd-person-add-symbolic")
         label.set_text(_("Follow"))
-        # Only its icon when there's no room for the name (D-760): the name goes to the tooltip
+        # Only its icon when there's no room for the name: the name goes to the tooltip
         button.set_tooltip_text(None if label.get_visible() else label.get_text())
 
 
@@ -206,7 +204,7 @@ class UsersView:
 
     VIEWS = ("following", "banned")
 
-    SUGGESTIONS_MAXIMUM = 6  # D-549: «Suggested» (D-781)
+    SUGGESTIONS_MAXIMUM = 6  # Suggested people
 
     def __init__(self, window):
 
@@ -221,12 +219,11 @@ class UsersView:
         self._menu_user_popup = None
         self._group_names = {}      # username: [names of your groups they're in]
         self._access = {}           # username: (has access, expiry or None)
-        self.stats_received = set()  # usernames whose numbers the server has sent: a 0 is then a real 0 (D-730)
-        self.is_compact = False     # window under 1008 px (D-401)
+        self.stats_received = set()  # Usernames whose numbers the server has sent: a 0 is then a real 0
+        self.is_compact = False  # Window under 1008 px
 
-        # D-380: no list on the left and short card on the right any more. One bar on top and the
-        # list the whole width; a click opens their whole profile (D-372). No top margin: the page
-        # already starts under the tabs, as the other sections (D-375).
+        # One bar on top and the list across the whole width; a click opens their whole profile. No top margin: the page
+        # already starts under the tabs, as in the other sections.
         self.people_widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=12,
                                      margin_end=12, margin_bottom=12, margin_top=0, hexpand=True, vexpand=True)
         add_css_class(self.people_widget, "sd-users-view")
@@ -234,11 +231,8 @@ class UsersView:
 
         self.people_widget.append(self._build_toolbar())
 
-        # D-512: one list (following or banned) and Discover
-        # D-781: Following with the template of Discover and Rooms (D-776, D-777): the people in the list box of
-        # 360 px, with All · With news · Suggested, and the chosen person beside it, with their new folders and
-        # what you downloaded from them. It replaces the table and the side pane of D-633 («News from people you
-        # follow» is the chip and each person's tab; «You might want to follow» is «Suggested»)
+        # Following uses the same layout as Discover and Rooms: the people in the 360 px list box, with All · With news
+        # · Suggested, and the chosen person beside it, with their new folders and what you downloaded from them
         from pynicotine.gtkgui.sdfollowing import FollowingPage  # pylint: disable=import-outside-toplevel
         self.following_page = FollowingPage(self)
         self.rows = self.following_page.rows
@@ -246,9 +240,9 @@ class UsersView:
         self.view_stack.add_named(self.following_page.container, "people")
         self.people_widget.append(self.view_stack)
 
-        # D-472: Users and Browse are one section. This is its first tab («Your people»); each person you open
-        # is a tab of their own, with «Profile» and «Folders». The person's profile view is one, and goes into
-        # the tab you're looking at
+        # Users and Browse are one section. This is its first tab (Your people); each person you open gets a tab of
+        # their own, with Profile and Folders. There is one person profile view, and it goes into the tab you're looking
+        # at
         from pynicotine.gtkgui.sdpersonprofile import PersonProfileView
         self.person_profile = PersonProfileView(self)
         Accelerator("Escape", self.person_profile.widget, self.on_person_profile_escape)
@@ -256,8 +250,8 @@ class UsersView:
         # Inside a tab, the tab says whose it is: no «← Users › name» row
         self.person_profile.widget.get_first_child().set_visible(False)
 
-        # D-485: what's yours (profile, history, statistics) isn't in Users. The avatar at the top right opens
-        # it in the place of the content, with ← in the title bar, as Settings
+        # What's yours (profile, history, statistics) isn't in Users. The avatar at the top right opens it in place of
+        # the content, with ← in the title bar, like Settings
         from pynicotine.gtkgui.sdprofile import OwnProfileView
         self.own_profile = OwnProfileView(self)
         Accelerator("Escape", self.own_profile.widget, self.on_own_profile_escape)
@@ -296,14 +290,14 @@ class UsersView:
     # Page #
 
     def install(self, userbrowses):
-        """D-472: the «People» tab of Users, the first one, which can't be closed."""
+        """The People tab of Users, the first one, which can't be closed."""
 
         userbrowses.sd_install_home(self.widget)
         self.widget.connect("map", self.on_map)
 
     def on_map(self, *_args):
-        # The list was already built and kept up to date while you were away (queue_refresh): it's checked
-        # again right after the first frame, instead of before it (about 9 ms each time, 21-12)
+        # The list was already built and kept up to date while you were away (queue_refresh): it's checked again right
+        # after the first frame instead of before it (about 9 ms each time)
         after_first_frame(self.widget, self.refresh_list)
 
     def show_user(self, username, switch_page=True):
@@ -328,7 +322,7 @@ class UsersView:
         self.window.userbrowse.sd_show_home()
 
     def _go_back_first(self):
-        """D-480: if you came from another section (a profile from the chat…), Esc takes you back there"""
+        """If you came from another section (a profile from the chat, for example), Esc takes you back there"""
 
         chrome = getattr(self.window, "sd_chrome", None)
         return chrome is not None and bool(chrome.back_stack) and chrome.go_back()
@@ -338,8 +332,8 @@ class UsersView:
         borrowed_by = getattr(self.person_profile, "sd_borrowed_by", None)
 
         if borrowed_by is not None and self.person_profile.widget.is_ancestor(borrowed_by.widget):
-            # D-728: beside a private chat the profile is the first tab (there's no overview to go back to):
-            # Esc is left to the chat
+            # Beside a private chat the profile is the first tab (there's no overview to go back to): Esc is left to the
+            # chat
             return False
 
         if not self._go_back_first():
@@ -348,7 +342,7 @@ class UsersView:
         return True
 
     def show_own_profile(self, page_id=None, switch_page=True):
-        """D-485: Profile · History · Statistics, from the avatar, in the place of the content as Settings."""
+        """Profile · History · Statistics, from the avatar, in place of the content like Settings."""
 
         if not switch_page:
             return
@@ -359,14 +353,14 @@ class UsersView:
             return
 
         chrome.settings_back_handlers["own-profile"] = self.own_profile.go_back
-        # D-517: back from Settings, someone's profile… comes to the same page of yours
+        # Coming back from Settings, someone's profile and so on returns to the same page of yours
         chrome.register_overlay_place("own-profile", _("Your profile"), self.own_profile.get_place_state,
                                       self._show_own_place_state)
         chrome.show_settings(self.own_profile.widget, name="own-profile")
         self.own_profile.show(page_id or "profile")
 
     def show_following(self):
-        """D-567: «Following · N» on your profile leads here."""
+        """Following · N on your profile leads here."""
 
         self.hide_own_profile()
         self.window.userbrowse.sd_show_home()
@@ -388,7 +382,7 @@ class UsersView:
         chrome = getattr(self.window, "sd_chrome", None)
 
         if chrome is not None:
-            # D-517: Esc is back: History › your profile first (D-509), then where you were before
+            # Esc goes back: from History to your profile first, then where you were before
             chrome.go_back()
 
         elif not self.own_profile.go_back():
@@ -408,8 +402,8 @@ class UsersView:
         self.view_buttons = {}
         group_button = None
 
-        # D-512: only Following · Discover. Banned users open from ···; the names you browsed lately are under
-        # the «Username» field (Down key). «banned» is still a view of the selector, without a button
+        # Only Following · Discover. Banned users open from ···; the names you browsed lately are under the Username
+        # field (Down key). "banned" is still a view of the selector, without a button
         for view_id, title in (
             ("following", _("Following")),
             ("discover", _("Discover")),
@@ -435,8 +429,8 @@ class UsersView:
         self.banned_back_button.connect("clicked", lambda *_args: self.view_buttons["following"].set_active(True))
         toolbar.append(self.banned_back_button)
 
-        # D-486: one field for the whole section, «Username» above the tabs: it filters this list while you
-        # write, and Enter opens the person. Here only what's rarely used, in ···
+        # One field for the whole section, Username above the tabs: it filters this list as you type, and Enter opens
+        # the person. Only what's rarely used goes in ···
         more_button = self.more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
                                                         valign=Gtk.Align.CENTER)
         add_css_class(more_button, "sd-icon-button")
@@ -468,12 +462,12 @@ class UsersView:
         self.window.userbrowse.update_sd_recent_names()
 
     def on_compact_changed(self, is_compact):
-        """D-401: in a narrow window, the bar's buttons keep their icon (the name goes to the tooltip) and
-        the list keeps the person, the relationship and the actions."""
+        """In a narrow window, the bar's buttons keep their icon (the name goes to the tooltip) and the list keeps
+        the person, the relationship and the actions."""
 
         self.is_compact = is_compact
 
-    # D-549: «Suggested», the people you downloaded from and don't follow yet #
+    # Suggested: the people you downloaded from and don't follow yet #
 
     def get_suggestions(self, following, database):
 
@@ -505,20 +499,20 @@ class UsersView:
         userbrowses = getattr(self.window, "userbrowse", None)
 
         if userbrowses is not None:
-            userbrowses.sd_update_field_visibility()  # D-733
+            userbrowses.sd_update_field_visibility()
 
         if view_id == "discover":
             self._show_discover_view()
             return
 
         self._put_view_tabs_back()
-        # D-781: the way back is the ← in the header of the list now
+        # The way back is the ← in the header of the list
         self.banned_back_button.set_visible(False)
         self.following_page.set_mode(view_id)
         self.view_stack.set_visible_child_name("people")
         self.refresh_list()
 
-    # Discover (D-491): users with tastes like yours and what they have, instead of «Suggestions» #
+    # Discover: users with tastes like yours and what they have #
 
     def _show_discover_view(self):
 
@@ -528,8 +522,8 @@ class UsersView:
             self.discover_page = DiscoverPage(self.window.search)
             self.discover_page.content.set_visible(True)
 
-            # The section already has its margins. D-519: the same air under the boxes as in every section.
-            # D-622: your tastes are inside the left box now, so the boxes are the page's only row
+            # The section already has its margins, and the same space under the boxes as every section. Your tastes are
+            # inside the left box, so the boxes are the page's only row
             for child in self.discover_page.content:
                 child.set_margin_start(0)
                 child.set_margin_end(0)
@@ -551,14 +545,14 @@ class UsersView:
         self.view_buttons["discover"].set_active(True)
 
     def get_query(self):
-        """D-486: what you're writing in «Username», on this tab, filters the list."""
+        """What you type in Username, on this tab, filters the list."""
 
         userbrowses = self.window.userbrowse
 
         if userbrowses.get_current_page() != userbrowses.sd_home_page:
             return ""
 
-        # D-748: the field of Social, on top of the list
+        # The field of Social, on top of the list
         chrome = getattr(self.window, "sd_chrome", None)
         sidebar = getattr(chrome, "chat_sidebar", None)
 
@@ -636,12 +630,12 @@ class UsersView:
     def refresh_list(self):
 
         if self.view_id not in self.VIEWS:
-            # «Browsed lately» (D-472)
+            # Browsed lately
             if self.window.userbrowse.sd_home is not None:
                 self.window.userbrowse.sd_home.refresh()
             return
 
-        # D-781: groups and access, for the grey line of banned people and their profile
+        # Groups and access, for the grey line of banned people and their profile
         self._load_relationships(get_database())
         self.following_page.refresh()
         self.rows = self.following_page.rows
@@ -667,7 +661,7 @@ class UsersView:
         """One short line: the ban in «Banned People»; groups and access everywhere else."""
 
         if self.view_id == "banned" and database is not None:
-            # Repàs b3942a4: a whole sentence, now that the line has no column title over it (D-792: one helper)
+            # A whole sentence, as the line has no column title over it
             return get_ban_text(username, database) or "", ""
 
         groups = sorted(self._group_names.get(username, []), key=str.lower)
@@ -702,7 +696,7 @@ class UsersView:
 
     def on_user_country(self, username, _country_code):
 
-        # D-507: the country under the name of their profile
+        # The country under the name on their profile
         if username == self.selected_username:
             self.queue_refresh()
 
@@ -731,7 +725,7 @@ class UsersView:
             self.queue_refresh()
 
     def on_user_interests(self, msg):
-        """D-757: their «I like» list fills «Artists they share most» until you open their Folders."""
+        """Their I like list fills Artists they share most until you open their Folders."""
 
         self.person_profile.on_user_interests(msg)
 
@@ -754,10 +748,10 @@ class UsersView:
     def _build_relationship(self, username, database):
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        # D-751: a box as the others beside it («Between you two», «Artists…»), not a darker inset tile
+        # A box like the others beside it (Between you two, Artists...), not a darker inset tile
         add_css_class(box, "sd-card")
         add_css_class(box, "sd-relationship")
-        # D-751: a header as the other boxes of the profile (D-625, D-713): icon, title and the line under it
+        # A header like the other boxes of the profile: icon, title and the line under it
         header = Gtk.Box(spacing=12)
         add_css_class(header, "sd-dash-header")
         icon = Gtk.Image(icon_name="sd-fl-people-symbolic", valign=Gtk.Align.CENTER)
@@ -815,8 +809,8 @@ class UsersView:
         box.append(self._relationship_row("sd-key-symbolic", _("Access to locked files"), access_text,
                                           change_button))
 
-        # D-710: what you asked them for, and how it went. A denial isn't sent in Soulseek: after a week
-        # without an answer it says so, and that you can try again
+        # What you asked them for, and how it went. Soulseek sends no denial: after a week without an answer it says so,
+        # and that you can try again
         sent_row = self._build_sent_requests_row(username)
 
         if sent_row is not None:
@@ -826,11 +820,11 @@ class UsersView:
         ban = database.get_ban(username) if database is not None else None
 
         if ban is not None:
-            # D-792: the same sentence as the badge and the Banned list, without repeating «Banned:» under the title
+            # The same sentence as the badge and the Banned list, without repeating "Banned:" under the title
             ban_text = get_ban_text(username, database) + "."  # full sentence, as the Access row above
 
             ban_button = Gtk.Button(label=_("Remove ban"), valign=Gtk.Align.CENTER)
-            # D-521; D-756: ×, as the other «remove» buttons (person ✓ means «Online»)
+            # ×, like the other remove buttons (a person with ✓ means Online)
             with_icon(ban_button, "sd-dismiss-symbolic")
             ban_button.connect("clicked", self.on_remove_ban, username)
             title = _("Banned")
@@ -838,7 +832,7 @@ class UsersView:
             ban_text = _("If you ban them, you choose whether to stop them downloading from you, to stop seeing "
                          "their messages, or both. It can be temporary.")
             ban_button = Gtk.Button(label=_("Ban…"), valign=Gtk.Align.CENTER)
-            with_icon(ban_button, "sd-prohibited-symbolic")  # D-521
+            with_icon(ban_button, "sd-prohibited-symbolic")
             add_css_class(ban_button, "sd-ban-button")
             ban_button.connect("clicked", self.on_ban, username)
             title = _("Ban")
@@ -876,12 +870,12 @@ class UsersView:
 
         if granted_path is not None:
             button = Gtk.Button(label=_("Download it now"), valign=Gtk.Align.CENTER)
-            with_icon(button, "sd-arrow-download-symbolic")  # D-521
+            with_icon(button, "sd-arrow-download-symbolic")
             button.connect("clicked", lambda *_args: self.window.sd_chrome.bell.download_unlocked(
                 username, granted_path))
         else:
             button = Gtk.Button(label=_("Their folders"), valign=Gtk.Align.CENTER)
-            with_icon(button, "sd-folder-symbolic")  # D-521
+            with_icon(button, "sd-folder-symbolic")
             button.connect("clicked", lambda *_args: self.window.userbrowse.sd_open_person(username, "folders"))
 
         return self._relationship_row("sd-lock-symbolic", _("Access you asked for"), "\n".join(lines), button)
@@ -961,7 +955,7 @@ class UsersView:
             database.set_private_note(username, new_note or None)
 
     def on_change_access(self, *_args):
-        """Access and groups are managed in Shared Folders › Who Has Access (D-331)."""
+        """Access and groups are managed in Shared Folders › Who Has Access."""
 
         self.window.change_main_page(self.window.myshares_ui.page)
         self.window.myshares.show_groups()

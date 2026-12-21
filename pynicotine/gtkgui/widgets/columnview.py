@@ -1,17 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: a list built on Gtk.ColumnView with the same interface as TreeView (D-211).
+"""A list built on Gtk.ColumnView with the same interface as TreeView.
 
-GtkTreeView can't do the selection pill, the 1 + 3 px progress, rows with buttons
-inside or screen readers, and it's deprecated since GTK 4.10. This class keeps
-TreeView's methods (add_row, get_row_value, set_row_values, iterators, select_row,
-expand_row…), so that Transfers and Search can switch to it without rewriting them.
+GtkTreeView can't do the selection pill, the 1 + 3 px progress bar, rows with buttons inside or screen readers,
+and it's deprecated since GTK 4.10. This class keeps TreeView's methods (add_row, get_row_value, set_row_values,
+iterators, select_row, expand_row...), so that Transfers and Search can use it without being rewritten.
 
-- An «iterator» is a Row object. Rows keep their values in a list, in column order.
+- An "iterator" is a Row object. Rows keep their values in a list, in column order.
 - Trees: each row has a Gio.ListStore of children, shown with Gtk.TreeListModel.
-- Sorting: Gtk.SortListModel with the column's sorter, then the default sort column.
-"""
+- Sorting: Gtk.SortListModel with the column's sorter, then the default sort column."""
 
 import time
 import weakref
@@ -114,7 +112,7 @@ class _Cell:
 
             value = None
         elif column_data.get("icon_callback") is not None:
-            # Virtual icon column: the callback says which icon this row has, e.g. «›» on folders (D-566)
+            # Virtual icon column: the callback says which icon this row has, e.g. "›" on folders
             value = column_data["icon_callback"](view, row)
         else:
             value = row.values[view.column_index[self.column_id]]
@@ -164,11 +162,11 @@ class _Cell:
                 target.set_attributes(attributes)
 
             if self.start_image is not None:
-                # Icon before the text that changes with the row, e.g. a folder among files (D-379)
+                # Icon before the text that changes with the row, e.g. a folder among files
                 start_icon_class = None
 
                 if column_data.get("start_icon_callback"):
-                    # (icon, CSS class) or (None, None), e.g. the error icon of a failed transfer (D-682)
+                    # (icon, CSS class) or (None, None), e.g. the error icon of a failed transfer
                     start_icon_name, start_icon_class = column_data["start_icon_callback"](view, row)
                 else:
                     start_icon_name = row.values[view.column_index[column_data["start_icon_column"]]]
@@ -244,7 +242,7 @@ class _Cell:
         is_group = view.has_tree and children is not None and children.get_n_items() > 0
 
         if is_group and view.flatten_single_child_groups and children.get_n_items() == 1:
-            # D-646: a folder with only one file is shown as that file, in one row
+            # A folder with only one file is shown as that file, in one row
             is_group = False
 
         if self.expander is not None:
@@ -295,7 +293,7 @@ def add_unselect_on_empty_click(scrolled_window, selection):
     scrolled_window.add_controller(gesture)
 
 
-# D-678: the lists that are open, so «Reset window and column sizes» can reach them
+# The lists that are open, so Reset window and column sizes can reach them
 LIVE_COLUMN_VIEWS = weakref.WeakSet()
 
 
@@ -313,8 +311,8 @@ def _forget_saved_widths(column_config):
 
 
 def reset_all_column_widths():
-    """D-678: every column of every list goes back to its usual width. The lists that are closed now take it
-    the next time they open; the open ones change at once."""
+    """Every column of every list goes back to its default width. Closed lists pick it up the next time they open;
+    open ones change at once."""
 
     _forget_saved_widths(config.sections["columns"])
 
@@ -355,13 +353,13 @@ class ColumnTreeView:
         self._resize_payers = []
         self._last_resize_press = (None, 0)
         self._resizable_column_ids = set()
-        self._default_widths = {}       # Width of each column before any drag, to go back to it (D-430)
-        self._compact_hidden = set()   # Columns hidden only while the window is narrow (D-421)
+        self._default_widths = {}  # Width of each column before any drag, to go back to it
+        self._compact_hidden = set()  # Columns hidden only while the window is narrow
         self.has_tree = has_tree
         self.column_index = {}
         self._columns = columns
-        # Own key: columns saved by Nicotine+ (or imported from it) would bring back its
-        # widths and hidden columns, e.g. the file type icons (PC test)
+        # Own key: columns saved by Nicotine+ (or imported from it) would bring back its widths and hidden columns, e.g.
+        # the file type icons
         self._widget_name = f"sd_{name}" if name else name
         self._secondary_name = secondary_name
         self._persistent_sort = persistent_sort
@@ -377,7 +375,7 @@ class ColumnTreeView:
         self._activate_row_callback = activate_row_callback
         self._select_row_callback = select_row_callback
         self.group_row_class = None
-        self.flatten_single_child_groups = False  # D-646: a group of one row is shown as that row
+        self.flatten_single_child_groups = False  # A group of one row is shown as that row
         self.default_sort_callback = None
         self._search_entry = search_entry  # type-to-search is not supported yet
         self._column_menu = None
@@ -415,8 +413,8 @@ class ColumnTreeView:
         self._sorter = Gtk.MultiSorter()
 
         if group_sort_callback is not None:
-            # Always first, whatever column and direction you sort by: e.g. folders before files, as in
-            # File Explorer (D-379). The callback returns a number; smaller goes first.
+            # Always first, whatever column and direction you sort by: e.g. folders before files, as in File Explorer.
+            # The callback returns a number; smaller goes first.
             self._sorter.append(Gtk.CustomSorter.new(
                 lambda row_a, row_b, *_args: self._compare_values(
                     group_sort_callback(row_a), group_sort_callback(row_b))))
@@ -435,7 +433,7 @@ class ColumnTreeView:
         if multi_select:
             self.selection = Gtk.MultiSelection(model=self.view_model)
 
-            # Drag the mouse over the rows to select several, as in SoulseekQt (Víctor, 12-12)
+            # Drag the mouse over the rows to select several, as in SoulseekQt
             self.widget.set_enable_rubberband(True)
         else:
             self.selection = Gtk.SingleSelection(model=self.view_model, autoselect=False, can_unselect=True)
@@ -451,8 +449,8 @@ class ColumnTreeView:
         self._vadjustment.connect("value-changed", self.on_vadjustment_changed)
         self.view_model.connect("items-changed", self.on_items_changed)
 
-        # On Windows the list could stay empty after rows arrived, or after coming back to a tab,
-        # until it was scrolled (PC test, 0.1.0b1). Anchor it again to the first row in those cases
+        # On Windows the list could stay empty after rows arrived, or after coming back to a tab, until it was scrolled.
+        # Anchor it again to the first row in those cases
         self._scroll_top_idle_id = None
         self.widget.connect("map", self.on_map)
 
@@ -473,7 +471,7 @@ class ColumnTreeView:
         self.widget.add_controller(click_controller)
         self.widget.sd_select_row_at = self.select_row_at
 
-        # A click on the empty space under the rows clears the selection, as in Windows (Víctor, 12-12)
+        # A click on the empty space under the rows clears the selection, as in Windows
         add_unselect_on_empty_click(parent, self.selection)
 
         Accelerator("<Primary>c", self.widget, self.on_copy_cell_data_accelerator)
@@ -551,45 +549,44 @@ class ColumnTreeView:
             width = column_data.get("width")
 
             if isinstance(width, int) and width > 0:
-                # Amplades de la maqueta, a l'escala de Windows (D-295). Les desades ja hi són.
-                # Les columnes amb text creixen també amb la mida del text de Windows (D-439)
+                # Default widths, at the Windows scale factor. Saved widths are already scaled. Text columns also grow
+                # with the Windows text size
                 text_scale = get_text_scale() if column_data.get("column_type") != "icon" else 1.0
                 width = round(width * get_ui_scale() * text_scale)
 
             if isinstance(width, int) and width > 0 and title and not column_data.get("hide_header"):
-                # D-396: never narrower than its title, in any language («Geschwindigkeit», «Avanzamento»):
-                # the text, the header's padding and room for the sort arrow; Size, never narrower than a figure
+                # Never narrower than its title, in any language ("Geschwindigkeit", "Avanzamento"): the text, the
+                # header's padding and room for the sort arrow. Size is never narrower than a figure
                 width = max(width, self._get_column_min_width(column))
 
             self._default_widths[column_id] = width
 
             if (self._persistent_widths and column_type != "icon"
                     and not column_data.get("expand_column")):
-                # D-430: the elastic column (File) takes what's left, so its width isn't kept: a width saved
-                # by an earlier version pushed the last columns out of the window for good
+                # The elastic column (File) takes what's left, so its width isn't kept: a width saved by an earlier
+                # version pushed the last columns out of the window for good
                 saved_width = properties.get("width")
 
                 if isinstance(saved_width, int) and saved_width > 0 and not (
                         isinstance(width, int) and width > 0 and saved_width > width * 4):
-                    # A width four times the usual one is a leftover of an earlier version, where narrowing File
-                    # gave all its space to the next column (14-12): that column goes back to its usual width
+                    # A width four times the default is a leftover of an earlier version, where narrowing File gave all
+                    # its space to the next column: that column goes back to its default width
                     width = saved_width
 
                     if title and not column_data.get("hide_header"):
-                        # Recorregut 16-12 (1): a narrow Size saved by an earlier version cut every size
-                        # («57,8 …») in Uploads. The same limit as when you drag its line (D-712)
+                        # A narrow Size column saved by an earlier version cut every size ("57,8 ...") in Uploads. Same
+                        # limit as when you drag its line
                         width = max(width, self._get_column_min_width(column))
 
             if isinstance(width, int) and width > 0:
                 column.set_fixed_width(width)
 
-            # D-430: GTK's own resizing is off, because it took the drag from ours (it runs first) and pushed the
-            # last columns out of the window. The lines between titles are dragged with _add_resize_grips()
+            # GTK's own resizing is off: it runs first, took the drag from ours and pushed the last columns out of the
+            # window. The lines between titles are dragged with _add_resize_grips()
             column.set_resizable(False)
 
-            # D-712 (Víctor, 15-12: «they act as one block»): every column with a title can be resized from the line
-            # on its right, Size included (D-657 had fixed it). The columns without a title (the ··· and row buttons)
-            # go with the column before them and have no line of their own
+            # Every column with a title can be resized from the line on its right, Size included. Columns without a
+            # title (the ··· and row buttons) go with the column before them and have no line of their own
             if title and not column_data.get("hide_header"):
                 self._resizable_column_ids.add(column_id)
 
@@ -630,7 +627,7 @@ class ColumnTreeView:
 
     # Column widths, as in Windows: drag the line between two titles #
 
-    RESIZE_GRIP_WIDTH = 6   # On each side of the line. GTK's own zone is 4 px each side: too thin (PC, 12-12)
+    RESIZE_GRIP_WIDTH = 6  # On each side of the line. GTK's own zone is 4 px each side, too thin to hit
 
     def _get_header(self):
 
@@ -679,14 +676,13 @@ class ColumnTreeView:
     def _get_line_owner(self, titles, index):
         """The column resized by the line on the left of the title at index, or None if that line isn't drawn: the
         nearest column with a title before it. A column without a title (···, a row button) has no line on its
-        left, and the line on its right belongs to the column with a title before it, as if it were part of it
-        (D-712: every line drawn can be dragged, and every column with a title has one)."""
+        left, and the line on its right belongs to the column with a title before it, as if it were part of it."""
 
         if index <= 0 or not titles[index][0].get_title():
             return None
 
-        # Something on its right must give the room (the last column with a title, D-430), or the line would push
-        # the last columns out of the view. The title on the right of the line is always one
+        # Something on its right must give the room (the last column with a title), or the line would push the last
+        # columns out of the view. The title on the right of the line is always one
         if not any(column.get_id() in self._resizable_column_ids for column, _title in titles[index:]):
             return None
 
@@ -716,9 +712,9 @@ class ColumnTreeView:
             if not success or not next_success:
                 continue
 
-            # The line is drawn between two titles, which have margins: measure from the line itself, not
-            # from the end of the title (D-411: the grip missed the line by 8 px and GTK's own, thinner one
-            # took over, which also sorted the column)
+            # The line is drawn between two titles, which have margins: measure from the line itself, not from the end
+            # of the title. Otherwise the grip misses the line by 8 px and GTK's own, thinner one takes over, which also
+            # sorts the column
             right_edge = bounds.get_x() + bounds.get_width()
             line_x = (right_edge + next_bounds.get_x()) / 2
 
@@ -731,7 +727,7 @@ class ColumnTreeView:
         GLib.idle_add(self._update_title_lines)
 
     def _update_title_lines(self):
-        """Only the lines that can be dragged are drawn: every line drawn is a handle (D-676, D-712)."""
+        """Only the lines that can be dragged are drawn: every line drawn is a handle."""
 
         # By visibility alone: right after the list is shown its titles may have no width yet
         header = self._get_header()
@@ -756,7 +752,7 @@ class ColumnTreeView:
         return False
 
     def _get_title_min_width(self, title):
-        """Never narrower than its title (D-396): the text, the header's padding and room for the sort arrow."""
+        """Never narrower than its title: the text, the header's padding and room for the sort arrow."""
 
         title_width, _title_height = self.widget.create_pango_layout(title or "").get_pixel_size()
         return max(round(32 * get_ui_scale()), title_width + round(36 * get_ui_scale()))
@@ -794,8 +790,8 @@ class ColumnTreeView:
                     width = round(next_bounds.get_x() - bounds.get_x())
 
             elif column.get_fixed_width() > 0:
-                # The last title: its own width leaves out its margins, so it seemed to have less than its
-                # minimum and could give nothing (Size couldn't grow in Transfers, D-712)
+                # The last title: its own width leaves out its margins, so it seemed to have less than its minimum and
+                # could give nothing
                 width = max(width, column.get_fixed_width())
 
             widths[column] = width
@@ -837,12 +833,10 @@ class ColumnTreeView:
         self._resize_column = resized_column
         self._resize_start_width = widths[resized_column]
         self._resize_min_width = self._get_column_min_width(resized_column)
-        # Before (D-430, D-712): the columns on the right of the line moved as a block and the last one paid.
-        # D-795 (Víctor, 17-12: «Size and Quality still move at the same time»): the line is a splitter between
-        # the two columns beside it, as the line between two panes. The column on its left grows or shrinks, the
-        # one on its right gives or takes the same room, and nothing else moves. Before, every column on its right
-        # moved as a block and the last ones paid, so widening File carried Size and Quality along and cut Status
-        # and Speed («2 of 5 · 4…»). When the column on the right is at its minimum, the line stops
+        # The line is a splitter between the two columns beside it, like the line between two panes. The column on its
+        # left grows or shrinks, the one on its right gives or takes the same room, and nothing else moves. Moving every
+        # column on the right as a block made widening File carry Size and Quality along and cut Status and Speed. When
+        # the column on the right is at its minimum, the line stops
         self._resize_payers = [(column, widths[column], self._get_column_min_width(column))
                                for column in self._get_resizable_columns_after(resized_column)[:1]]
         resized_column.set_fixed_width(self._resize_start_width)
@@ -886,15 +880,15 @@ class ColumnTreeView:
     def on_resize_end(self, *_args):
 
         if self._resize_column is not None:
-            # D-411: the widths are kept for the next time (they were only kept while the window was open)
+            # Widths are kept for the next time the window opens
             self._resize_column = None
             self._resize_payers = []
             self._restore_elastic_widths()
             self.save_columns()
 
     def _is_double_click(self, column):
-        """A second press on the same line within the double click time of the system. A gesture of its own
-        for it stopped the drag (D-430)."""
+        """A second press on the same line within the system's double click time. A separate gesture for it stopped
+        the drag."""
 
         now = time.monotonic()
         last_column, last_time = self._last_resize_press
@@ -908,7 +902,7 @@ class ColumnTreeView:
         return False
 
     def _reset_column_from_line(self, column):
-        """Double click on the line between two titles: that column goes back to its usual width (D-430)."""
+        """Double click on the line between two titles: that column goes back to its default width."""
 
         if column.get_expand():
             # The File column has no width of its own: the line belongs to the column on its right
@@ -943,8 +937,8 @@ class ColumnTreeView:
     @staticmethod
     def _set_header_cursor(header, cursor_name):
         """The ↔ cursor goes on the titles, not on the header: GTK's own header motion handler sets the header's
-        cursor back to none on every move when no column is resizable in GTK's way (D-430 turned that off), so the
-        cursor never showed (PC, 14-12). The cursor of the title under the pointer wins over the header's."""
+        cursor back to none on every move when no column is resizable in GTK's way, so the cursor never showed.
+        The cursor of the title under the pointer wins over the header's."""
 
         if cursor_name:
             header.add_css_class("sd-on-resize-line")
@@ -970,9 +964,9 @@ class ColumnTreeView:
         GLib.idle_add(self._align_number_titles)
 
     def _align_number_titles(self):
-        """The title of a column of numbers (Size) goes on the right, as its figures, as in the File Explorer:
-        the column reads as one block (Víctor, 14-12: «it looks aligned to the right, unlike the rest»). GTK has
-        no API for it, so it goes on the title GTK makes; each column keeps its own title when moved."""
+        """The title of a column of numbers (Size) is right-aligned like its figures, as in File Explorer, so the
+        column reads as one block. GTK has no API for it, so it goes on the title GTK makes; each column keeps its
+        own title when moved."""
 
         header = self._get_header()
         title = header.get_first_child() if header is not None else None
@@ -1005,8 +999,8 @@ class ColumnTreeView:
         GLib.idle_add(self._add_header_infos)
 
     def _add_header_infos(self):
-        """«Quality ⓘ» (W-Cerca): an info icon after the title, with its explanation on hover. GTK has no API for
-        widgets in a column title, so it goes inside the title GTK makes; without it, the title stays as is."""
+        """Adds an info icon after the title ("Quality ⓘ"), with its explanation on hover. GTK has no API for widgets
+        in a column title, so it goes inside the title GTK makes; without it, the title stays as is."""
 
         header = self.widget.get_first_child()
 
@@ -1085,7 +1079,7 @@ class ColumnTreeView:
             action_group.add_action(action)
             menu.append(title, f"columns.toggle-{column_id}")
 
-        # D-430: back to the widths of the mockup, after dragging the lines between the titles
+        # Back to the default widths, after dragging the lines between the titles
         action = Gio.SimpleAction(name="reset-widths")
         action.connect("activate", self.on_reset_column_widths)
         action_group.add_action(action)
@@ -1124,16 +1118,16 @@ class ColumnTreeView:
                 add_css_class(label, "numeric")
 
             if column_type == "number":
-                # 15-12 (Víctor: «Size and Quality look glued»): a right-aligned figure needs more room before
-                # the next column, which starts on the left, as the File Explorer leaves after Size
+                # A right-aligned figure needs more room before the next column, which starts on the left, as File
+                # Explorer leaves after Size
                 add_css_class(label, "sd-number-cell")
 
             cell.label = cell.widget = label
             label_holder = label
 
             if column_data.get("subtitle_callback"):
-                # D-728: a second, grey line under the text, as the two-line rows of a narrow list (the files
-                # beside a private chat: «FLAC · 16 bits · 6:08» under the name)
+                # A second, grey line under the text, as in the two-line rows of a narrow list (the files beside a
+                # private chat: "FLAC · 16 bits · 6:08" under the name)
                 label_holder = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
                 label_holder.append(label)
                 cell.subtitle_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, single_line_mode=True,
@@ -1145,7 +1139,7 @@ class ColumnTreeView:
             if (column_data.get("start_icon") or column_data.get("start_icon_column")
                     or column_data.get("start_icon_callback")
                     or column_data.get("end_icon_column") or column_data.get("tag_callback")):
-                # «🗀 Name 🔒», as in the folder trees of the mockups
+                # "🗀 Name 🔒", as in the folder trees
                 box = Gtk.Box(spacing=8)
 
                 if column_data.get("start_icon"):
@@ -1167,7 +1161,7 @@ class ColumnTreeView:
                     box.append(cell.end_image)
 
                 if column_data.get("tag_callback"):
-                    # D-649: a small icon and a grey text after the name, without a border
+                    # A small icon and a grey text after the name, without a border
                     cell.tag_image = Gtk.Image(visible=False, valign=Gtk.Align.CENTER)
                     add_css_class(cell.tag_image, "sd-cell-tag-icon")
                     box.append(cell.tag_image)
@@ -1313,7 +1307,7 @@ class ColumnTreeView:
 
         try:
             if isinstance(value_a, str) and isinstance(value_b, str):
-                # «2.» before «10.», as the Windows Explorer sorts names (PC review of 4720ae9)
+                # "2." before "10.", as Windows Explorer sorts names
                 if any(char.isdigit() for char in value_a) and any(char.isdigit() for char in value_b):
                     value_a = natural_sort_key(value_a)
                     value_b = natural_sort_key(value_b)
@@ -1332,7 +1326,7 @@ class ColumnTreeView:
     def _compare_default_rows(self, row_a, row_b, *_args):
 
         if self.default_sort_callback is not None:
-            # e.g. Search: who will download sooner first (D-065)
+            # e.g. Search: who will download sooner first
             result = self.default_sort_callback(row_a, row_b)
 
             if result:
@@ -1393,8 +1387,8 @@ class ColumnTreeView:
         self.sort_model.set_sorter(self._row_sorter)
 
     def set_compact_hidden(self, column_ids, hidden):
-        """D-421: in a narrow window, less useful columns step aside, as in Windows 11 apps. They come back
-        when there's room again, and the choice of visible columns that is saved doesn't change."""
+        """In a narrow window, less useful columns step aside, as in Windows 11 apps. They come back when there's
+        room again, and the saved choice of visible columns doesn't change."""
 
         for index in range(self.widget.get_columns().get_n_items()):
             column = self.widget.get_columns().get_item(index)
@@ -1607,9 +1601,9 @@ class ColumnTreeView:
         if store is None:
             return
 
-        # General review 14-12 (D-587): each removal on its own makes the sorted, filtered tree work out the
-        # whole list again (~1.5 ms with 3000 rows), so «Clear all» with 3000 transfers froze Digsikah for
-        # 10 s. Removals wait until the end of this round of the main loop and go out store by store.
+        # Each removal on its own makes the sorted, filtered tree work out the whole list again (~1.5 ms with 3000
+        # rows), so Clear all with 3000 transfers froze the program for 10 s. Removals wait until the end of this round
+        # of the main loop and go out store by store.
         pending = self._pending_removals.get(store)
 
         if pending is None:
@@ -1785,7 +1779,7 @@ class ColumnTreeView:
         self._set_all_expanded(True, max_depth=1)
 
     def is_any_root_row_expanded(self):
-        """D-687: whether a group at the top (an album, a user, a folder) is open."""
+        """Whether a group at the top (an album, a user, a folder) is open."""
 
         for index in range(self.root_store.get_n_items()):
             tree_row = self.tree_model.get_child_row(index)
@@ -1961,15 +1955,14 @@ class ColumnTreeView:
         return tree_row.get_item(), self.selection.is_selected(position)
 
     def select_row_at(self, pos_x, pos_y):
-        """Selects the row under the pointer, keeping the selection if the row is already in it.
-        The context menu calls it too: its click can arrive before ours (PC test, D-295)."""
+        """Selects the row under the pointer, keeping the selection if the row is already in it. The context menu
+        calls it too: its click can arrive before ours."""
 
         position = self.get_position_at(pos_x, pos_y)
 
         if position is None:
-            # On the empty space under the rows, as in File Explorer: nothing stays selected, and the menu
-            # (if the list has one for the empty space) only has what acts on the whole list (Víctor, 14-12:
-            # «Open folder» showed up there and did nothing)
+            # On the empty space under the rows, as in File Explorer: nothing stays selected, and the menu (if the list
+            # has one for the empty space) only has what acts on the whole list
             self.selection.unselect_all()
             return False
 
@@ -2017,11 +2010,10 @@ class _ColumnInfo:
 
 
 def format_quality(basename, attributes, markup=False):
-    """Format and quality, as in the mockup: "FLAC 24 bits · 96 kHz", "MP3 320 kbps" (D-186).
+    """Format and quality: "FLAC 24 bits · 96 kHz", "MP3 320 kbps".
 
-    With markup, "24 bits" (and more) goes in the accent colour. If the other client
-    sends no quality, only the format ("FLAC", "JPG"), or "—" without one (PC review of 2f251d1, R7:
-    it said «FLAC · —»)."""
+    With markup, "24 bits" (and more) goes in the accent colour. If the other client sends no quality, only the
+    format ("FLAC", "JPG"), or "—" without one."""
 
     _name, dot, extension = basename.rpartition(".")
     file_format = extension.upper() if dot and len(extension) <= 5 else ""
@@ -2054,7 +2046,7 @@ def format_quality(basename, attributes, markup=False):
     quality = escape_markup(quality, quote=False)
 
     if high_resolution:
-        # "FLAC 24 bits" in the accent colour, as in the mockup
+        # "FLAC 24 bits" in the accent colour
         bits, separator, rest = quality.partition(" · ")
         highlighted = f"{file_format} {bits}".strip()
         return f"<span foreground='{get_souldigger_accent_text_color()}'>{highlighted}</span>{separator}{rest}"
