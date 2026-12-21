@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+from unittest import skipIf
+from unittest import TestCase
+
+DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_flyouts_data")
+CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
+REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        reason="Needs a display (e.g. xvfb-run)")
+class FlyoutsTest(TestCase):
+    """The flyouts and menus of the main window open and close as many times as you like, and searching takes the
+    cursor out of the field."""
+
+    @classmethod
+    def setUpClass(cls):
+
+        os.makedirs(DATA_FOLDER_PATH, exist_ok=True)
+
+        with open(CONFIG_FILE, "w", encoding="utf-8") as file_handle:
+            file_handle.write("[server]\nlogin = 'flyoutstest'\npassw = 'x'\nauto_connect_startup = False\n"
+                              "[ui]\nwidth = 1280\nheight = 800\n[souldigger]\nwhats_new_enabled = False\n")
+
+        output_path = os.path.join(DATA_FOLDER_PATH, "flyouts.json")
+        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_flyouts_probe", output_path,
+                        f"--config={CONFIG_FILE}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
+                       timeout=180, check=False, cwd=REPO_PATH)
+
+        with open(output_path, encoding="utf-8") as file_handle:
+            cls.results = json.load(file_handle)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
+
+    def test_no_error(self):
+        self.assertEqual(self.results["errors"], [])
+
+    def test_buttons_open_their_flyout_every_time(self):
+
+        self.assertEqual(self.results["opened"], {"filters": [True] * 9, "wishes": [True] * 3})
+        self.assertGreater(self.results["menus"], 5)
+
+    def test_searching_takes_the_cursor_out_of_the_field(self):
+
+        self.assertEqual(self.results["focus"], {
+            "field after searching": False,
+            "list with the first results": True,
+            "field after a search without results": False,
+            "field after searching from another section": False
+        })
