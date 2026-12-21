@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the bell, the activity center (D-150, mockup B-Win11)."""
+"""The bell: the activity center."""
 
 import os
 import time
@@ -85,15 +85,15 @@ def get_day_label(timestamp):
     return time.strftime("%x", day)
 
 
-# D-747: how long the bell swings (the CSS animation sd-bell-ring lasts the same)
+# How long the bell swings (the CSS animation sd-bell-ring lasts the same)
 RING_MS = 600
 
 
 class ActivityBell:
     """A bell with a dot when there's something new, and the list of the last 30 days."""
 
-    # The same icon as the kind's switch in Settings › Notifications, one Fluent family (D-751). Uploads
-    # denied are a person prohibited, not the ⊘ that marks a banned person in Social
+    # The same icon as the kind's switch in Settings › Notifications, one Fluent family. Uploads denied are a person
+    # prohibited, not the ⊘ that marks a banned person in Social
     ICONS = {
         "request": "sd-fl-lock-shield-symbolic",
         "locked_download": "sd-fl-lock-shield-symbolic",
@@ -117,15 +117,15 @@ class ActivityBell:
         self.dot = Gtk.Box(halign=Gtk.Align.END, valign=Gtk.Align.START, visible=False)
         add_css_class(self.dot, "sd-bell-dot")
 
-        # The overlay as big as the icon, not the button: the dot sits on the bell's corner, as WinUI's
-        # InfoBadge, instead of floating at the corner of the button (Víctor, 12-12)
+        # The overlay as big as the icon, not the button: the dot sits on the bell's corner, like WinUI's InfoBadge,
+        # instead of floating at the corner of the button
         self.bell_image = Gtk.Image(icon_name="sd-activity-symbolic")
         add_css_class(self.bell_image, "sd-anim-bell-shape")
         overlay = Gtk.Overlay(child=self.bell_image, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
         overlay.add_overlay(self.dot)
         self.ring_timer_id = None
 
-        # Its right edge lines up with the bell, so it doesn't touch the edge of the window (Víctor, 12-12)
+        # Its right edge lines up with the bell, so it doesn't touch the edge of the window
         self.popover = Gtk.Popover(has_arrow=False, halign=Gtk.Align.END)
         self.popover.set_offset(0, 4)
         add_css_class(self.popover, "sd-activity-popover")
@@ -135,8 +135,8 @@ class ActivityBell:
                                      popover=self.popover)
         add_css_class(self.button, "sd-icon-button")
 
-        # D-747: the bell swings once, less each time, when the pointer comes in (not while it stays). Only the
-        # bell moves; the dot of new things stays in its corner, as WinUI's InfoBadge
+        # The bell swings once, less each time, when the pointer comes in (not while it stays). Only the bell moves; the
+        # dot of new things stays in its corner, like WinUI's InfoBadge
         motion = Gtk.EventControllerMotion()
         motion.connect("enter", self.on_bell_hovered)
         self.button.add_controller(motion)
@@ -147,7 +147,7 @@ class ActivityBell:
         title = Gtk.Label(label=_("Activity"), xalign=0, hexpand=True)
         add_css_class(title, "sd-subtitle")
         self.read_button = Gtk.Button(label=_("Mark all as read"), valign=Gtk.Align.CENTER)
-        with_icon(self.read_button, "sd-checkmark-symbolic")  # D-521
+        with_icon(self.read_button, "sd-checkmark-symbolic")
         add_css_class(self.read_button, "flat")
         add_css_class(self.read_button, "sd-link")
         self.read_button.connect("clicked", self.on_mark_all_read)
@@ -155,8 +155,8 @@ class ActivityBell:
         header.append(self.read_button)
         box.append(header)
 
-        # D-700: «Do not disturb» at hand, as in the Windows 11 notification center, so it isn't left on
-        # without noticing. The bell above is crossed out while it's on
+        # Do not disturb at hand, as in the Windows 11 notification center, so it isn't left on without noticing. The
+        # bell above is crossed out while it's on
         dnd_row = Gtk.Box(spacing=12, margin_start=16, margin_end=16, margin_bottom=8)
         dnd_label = Gtk.Label(label=_("Do not disturb"), xalign=0, hexpand=True)
         self.dnd_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
@@ -292,9 +292,9 @@ class ActivityBell:
             self.list_box.append(self._create_item(item, *self.get_item_text(item)))
 
     def group_items(self, items):
-        """D-561 (notification grouping, as Windows 11 and Android): the same kind of notice, one after another on
-        the same day, is one line with a summary that unfolds. Today only «uploads denied», the one that piles up:
-        once a day for each person, but many people. Returns [(day, [items])], a person only once in each group."""
+        """Notification grouping, as in Windows 11 and Android: the same kind of notice, one after another on the
+        same day, is one line with a summary that unfolds. Only uploads denied, the one that piles up: once a day
+        for each person, but many people. Returns [(day, [items])], a person only once in each group."""
 
         groups = []
 
@@ -346,7 +346,7 @@ class ActivityBell:
 
         chevron = Gtk.Image(icon_name="sd-chevron-down-symbolic")
         add_css_class(chevron, "sd-t2")
-        add_css_class(chevron, "sd-expander-chevron")  # D-825: turns over as it opens, as WinUI's Expander
+        add_css_class(chevron, "sd-expander-chevron")  # Turns over as it opens, like WinUI's Expander
         button.get_child().append(self._first_line_cell(chevron))
         button.set_tooltip_text(_("Show who"))
         box.append(button)
@@ -386,10 +386,9 @@ class ActivityBell:
 
     def _create_item(self, item, markup, detail, action, item_ids=None, show_dot=True, show_icon=True):
 
-        # A grid of fixed columns, as the Windows 11 notification center: unread dot | icon | texts | chevron.
-        # Dot, icon and chevron sit in the middle of the title's first line (20 px, Body 14/20), never in the
-        # middle of the whole row, so the three line up however many lines the texts take, and every text
-        # starts at the same x (Víctor, 19-12: «hi veig com kaos»)
+        # A grid of fixed columns, like the Windows 11 notification center: unread dot | icon | texts | chevron. Dot,
+        # icon and chevron sit in the middle of the title's first line (20 px, Body 14/20), never in the middle of the
+        # whole row, so the three line up however many lines the texts take, and every text starts at the same x
         row = Gtk.Box(spacing=12, margin_start=4, margin_end=4)
         lead = Gtk.Box(spacing=8)
 
@@ -472,7 +471,7 @@ class ActivityBell:
 
     def on_item_clicked(self, _button, action, item_ids, unseen_dot):
 
-        # D-561: what you open is read; the bell's dot goes out when nothing is left
+        # What you open is read; the bell's dot goes out when nothing is left
         if core.activity is not None:
             unseen_dot.remove_css_class("sd-unseen-dot")
             add_css_class(unseen_dot, "sd-seen-dot")
@@ -521,12 +520,12 @@ class ActivityBell:
                 _("%(user)s downloaded %(folder)s · locked") % {
                     "user": bold(data.get("user", "")), "folder": quoted(data.get("folder", ""))},
                 _("%s · open Uploads") % when,
-                # Their rows selected, as the Windows notice about an upload does (D-388)
+                # Their rows selected, as the Windows notice about an upload does
                 lambda username=data.get("user", ""): self.show_uploads_of(username)
             )
 
         if kind == "access_granted":
-            # D-710: a request you sent, accepted
+            # A request you sent, accepted
             return (
                 _("%(user)s unlocked %(folder)s for you") % {
                     "user": bold(data.get("user", "")), "folder": quoted(data.get("folder", ""))},
@@ -541,7 +540,7 @@ class ActivityBell:
             if num_users:
                 text += ", " + escape(ngettext("%s user has it", "%s users have it", num_users) % humanize(num_users))
 
-            # D-674: straight to the wish's results, which is where you download it from
+            # Straight to the wish's results, which is where you download it from
             return (text, _("%s · see the results") % when,
                     lambda query=data.get("query", ""): window.search.open_wish(query) if query
                     else window.search.show_wishes())
@@ -557,8 +556,8 @@ class ActivityBell:
             folder_path = data.get("path", "")
 
             if folder_path and not self._is_album_in_downloads(folder_path) and os.path.isdir(encode_path(folder_path)):
-                # PC test of b858993: cleared from the list, a click opened Downloads and said nothing. The album
-                # is on the disk: the line says so and opens its folder
+                # Cleared from the list, a click would open Downloads and say nothing. The album is on the disk: the
+                # line says so and opens its folder
                 return (
                     _("Album finished: %s") % bold(data.get("folder", "")),
                     _("%s · open the folder") % when,
@@ -640,8 +639,8 @@ class ActivityBell:
         return any(transfer.folder_path == folder_path for transfer in core.downloads.transfers.values())
 
     def show_download_folder(self, folder_path):
-        """Downloads, with the album selected and in sight, as a notice about an upload does with that
-        person's rows (D-388). If it was cleared from the list, just Downloads."""
+        """Downloads, with the album selected and in sight, as a notice about an upload does with that person's rows.
+        If it was cleared from the list, just Downloads."""
 
         window = self.window
         window.change_main_page(window.downloads_page)

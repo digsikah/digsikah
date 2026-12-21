@@ -1,26 +1,23 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Bring data from Nicotine+ into Digsikah's database (D-224, D-225).
+"""Bring data from Nicotine+ into Digsikah's database.
 
-Only adds what's missing: something that already exists in the database is
-never overwritten. The program the data comes from is never touched: this
-module only reads.
+Only adds what's missing: something that already exists in the database is never overwritten. The program the data
+comes from is never touched: this module only reads.
 
-How each thing is converted (D-225):
-- buddy → «Segueixes», with its note and its "notify me" switch
+How each thing is converted:
+- buddy → Following, with its note and its "notify me" switch
 - trusted and prioritized buddies → groups with those names
-- banned → ban forever with «No em pot baixar res»
-- ignored → ban with «No vull veure els seus missatges»
+- banned → permanent ban with "Can't download anything from me"
+- ignored → ban with "I don't want to see their messages"
 - banned or ignored IP address → the ban of that person gets the IP
 - folders shared with buddies or trusted buddies → Invisible (or locked, if
   Nicotine+ showed them to everyone) + access for the matching group
-- wishlist → wishes, pending, without «Baixa automàticament»
+- wishlist → wishes, pending, without automatic download
 
-It also finds Nicotine+ (its own folder, another folder or a backup), says
-what there is to bring and writes the parts that live in the config file
-(W-Importa). The screen is gtkgui/sdimportdialog.py.
-"""
+It also finds Nicotine+ (its own folder, another folder or a backup), says what there is to bring and writes the
+parts that live in the config file. The screen is gtkgui/sdimportdialog.py."""
 
 import json
 import os
@@ -41,10 +38,10 @@ class ImportResult:
     folders: int = 0
     wishes: int = 0
     skipped: int = 0                                          # Already in the database
-    missing_folders: list[str] = field(default_factory=list)  # «Carpeta perduda»
+    missing_folders: list[str] = field(default_factory=list)  # Missing folder
     unknown_ip_addresses: list[str] = field(default_factory=list)  # Banned IPs without a username
-    groups_no_limits: bool = False                            # Turn on D-180 (it was on for buddies)
-    upload_allowed: int | None = None                         # transfers › uploadallowed to set (D-260)
+    groups_no_limits: bool = False  # Turn on no queue limits for groups (it was on for buddies)
+    upload_allowed: int | None = None  # transfers › uploadallowed to set
 
 
 def group_names() -> dict[str, str]:
@@ -110,10 +107,9 @@ def load_nicotine_wishlist(file_path: str) -> list[str]:
 
 def convert_friend_folders(db: SouldiggerDatabase, entries, buddies, result: ImportResult | None = None,
                            folder_exists=None) -> None:
-    """Folders that were only for buddies or trusted buddies in Nicotine+ (D-225, D-256):
-    a lock rule plus access for the "Friends" or "Trusted" group, with those people in it.
-    entries: (key, real folder path, mode), key "buddies" or "trusted". Call it inside a
-    transaction. Folders that already have a rule are left as they are."""
+    """Folders that were only for buddies or trusted buddies in Nicotine+: a lock rule plus access for the "Friends"
+    or "Trusted" group, with those people in it. entries: (key, real folder path, mode), key "buddies" or
+    "trusted". Call it inside a transaction. Folders that already have a rule are left as they are."""
 
     names = group_names()
     group_ids = {}
@@ -149,9 +145,9 @@ def convert_friend_folders(db: SouldiggerDatabase, entries, buddies, result: Imp
 
 def import_nicotine(db: SouldiggerDatabase, sections: dict, wishlist_terms: list[str] | None = None,
                     folder_exists=os.path.isdir, keys: set[str] | None = None) -> ImportResult:
-    """sections: the Nicotine+ config, as config.sections. keys: what was chosen
-    («following», «groups», «bans», «shares», «wishes»); None is everything. Everything
-    is written in one transaction: if something fails, nothing is imported."""
+    """sections: the Nicotine+ config, as config.sections. keys: what was chosen ("following", "groups", "bans",
+    "shares", "wishes"); None is everything. Everything is written in one transaction: if something fails, nothing
+    is imported."""
 
     keys = {"following", "groups", "bans", "shares", "wishes"} if keys is None else keys
 
@@ -236,17 +232,17 @@ def import_nicotine(db: SouldiggerDatabase, sections: dict, wishlist_terms: list
         if "shares" in keys:
             convert_friend_folders(db, entries, buddies, result=result, folder_exists=folder_exists)
 
-        # "Buddies first in the queue" and "No queue limits for buddies" (D-256): with
-        # Digsikah, groups go first (D-045), so buddies go to the "Friends" group
+        # "Buddies first in the queue" and "No queue limits for buddies": in Digsikah groups go first, so buddies go to
+        # the "Friends" group
         if "following" in keys and (transfers.get("preferfriends") or transfers.get("friendsnolimits")):
             for username, *_unused in buddies:
                 if db.add_group_member(group_id("buddies"), username):
                     result.groups[names["buddies"]] += 1
 
-        # The caller turns on "No queue limits for your groups" (D-180)
+        # The caller turns on "No queue limits for your groups"
         result.groups_no_limits = bool(transfers.get("friendsnolimits"))
 
-        # Who can send you files (D-260): "Buddies" or "Trusted buddies" → your groups
+        # Who can send you files: "Buddies" or "Trusted buddies" → your groups
         if "uploadallowed" in transfers:
             result.upload_allowed = 0 if transfers["uploadallowed"] in {0, 1} else 3
 
@@ -260,10 +256,10 @@ def import_nicotine(db: SouldiggerDatabase, sections: dict, wishlist_terms: list
     return result
 
 
-# Where the data comes from (W-Importa) #
+# Where the data comes from #
 
 NICOTINE_OPTIONS = {
-    # Options that mean the same in Digsikah. The rest stay out (D-224)
+    # Options that mean the same in Digsikah. The rest stay out
     "server": ("portrange", "upnp", "autoaway", "autoreply", "interface"),
     "transfers": ("usernamesubfolders", "share_filters", "uploadbandwidth", "use_upload_speed_limit",
                   "uploadlimit", "uploadlimitalt", "use_download_speed_limit", "downloadlimit",
@@ -454,7 +450,7 @@ def is_nicotine_running() -> bool:
     return False
 
 
-# What can be brought, and how much of it (W-Importa, «Què et portes») #
+# What can be brought, and how much of it #
 
 @dataclass(slots=True)
 class ImportItem:
@@ -555,7 +551,7 @@ def summarize_nicotine(db: SouldiggerDatabase, source: NicotineSource, defaults:
     add(ImportItem("wishes", total=len(wishes),
                    new=sum(1 for term in wishes if term.lower() not in existing_wishes)))
 
-    # «nicotine» was the room Nicotine+ joined by itself: not brought over (D-353)
+    # "nicotine" was the room Nicotine+ joined by itself: not brought over
     rooms = [room for room in server.get("autojoin") or [] if isinstance(room, str) and room and room != "nicotine"]
     add(ImportItem("rooms", total=len(rooms)))
 
@@ -585,11 +581,10 @@ def get_wishlist_terms(source: NicotineSource) -> list[str]:
 
 def apply_nicotine_config(target: dict, source: NicotineSource, keys: set[str], defaults: dict,
                           folder_exists=os.path.isdir) -> dict:
-    """Writes into Digsikah's config (target = config.sections) the chosen items that live
-    there. Only adds what's missing; options and folders overwrite, because they were chosen.
-    Shared folders that don't exist on this computer are left out: sharing them would stop
-    every rescan with «Shares Not Available». The «Done!» page names them.
-    Returns counts for the «Done!» page."""
+    """Writes into Digsikah's config (target = config.sections) the chosen items that live there. Only adds what's
+    missing; options and folders overwrite, because they were chosen. Shared folders that don't exist on this
+    computer are left out: sharing them would stop every rescan with Shares Not Available. The Done! page names
+    them. Returns counts for the Done! page."""
 
     server = source.sections.get("server", {})
     transfers = source.sections.get("transfers", {})
@@ -605,8 +600,7 @@ def apply_nicotine_config(target: dict, source: NicotineSource, keys: set[str], 
         existing_names = {folder[0] for folder in target["transfers"]["shared"]}
         count = 0
 
-        # Folders for buddies are added as normal shares; their lock and group come from
-        # convert_friend_folders (D-225)
+        # Folders for buddies are added as normal shares; their lock and group come from convert_friend_folders
         for list_name in ("shared", "buddyshared", "trustedshared"):
             for folder in transfers.get(list_name) or []:
                 if not isinstance(folder, (list, tuple)) or len(folder) < 2 or not isinstance(folder[1], str):
@@ -675,8 +669,8 @@ def apply_nicotine_config(target: dict, source: NicotineSource, keys: set[str], 
 
 
 def add_pending_downloads(downloads, rows) -> int:
-    """Puts back in the queue the downloads that hadn't finished. Their half-downloaded files
-    continue where they were if the «Incomplete» folder is brought too."""
+    """Puts back in the queue the downloads that hadn't finished. Their half-downloaded files continue where they
+    were if the Incomplete folder is brought too."""
 
     from pynicotine.transfers import TransferStatus
 
@@ -699,8 +693,8 @@ def add_pending_downloads(downloads, rows) -> int:
 
 def bring_nicotine(db: SouldiggerDatabase, target: dict, defaults: dict, source: NicotineSource, keys: set[str],
                    downloads=None, now: float | None = None, folder_exists=os.path.isdir) -> tuple[ImportResult, dict]:
-    """Brings the chosen items: the database part in one transaction, then the config
-    part, then the downloads. Returns what was brought, for the «Done!» page."""
+    """Brings the chosen items: the database part in one transaction, then the config part, then the downloads.
+    Returns what was brought, for the Done! page."""
 
     import time
 
@@ -720,7 +714,7 @@ def bring_nicotine(db: SouldiggerDatabase, target: dict, defaults: dict, source:
     return result, done
 
 
-# SoulseekQt (D-245) #
+# SoulseekQt #
 
 SOULSEEKQT_TABLES = {"in_user_list", "user_note", "user", "is_ignored", "unshared", "user_online_alert",
                      "wish_list_item"}

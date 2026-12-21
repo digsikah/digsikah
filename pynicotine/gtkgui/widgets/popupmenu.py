@@ -188,8 +188,8 @@ class PopupMenu:
 
             if SOULDIGGER_THEME_ENABLED and isinstance(item[1], UserPopupMenu) and menuitem.get_attribute_value(
                     "icon", None) is None and GTK_API_VERSION >= 4:
-                # Coherència 17-12 (16): «name ›», a person's submenu (D-340), has the person's icon as Profile,
-                # so the menu doesn't mix rows with an icon and rows without
+                # "name ›", a person's submenu, has the person's icon like Profile, so the menu doesn't mix rows with an
+                # icon and rows without
                 menuitem.set_icon(Gio.ThemedIcon.new("sd-person-symbolic"))
 
             if (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20) and sys.platform == "darwin" and label == _("_Window"):
@@ -214,7 +214,7 @@ class PopupMenu:
 
     @staticmethod
     def _set_sd_icon(menuitem, *labels):
-        """D-679: the icon of a common command, drawn by theme.decorate_menu_icons."""
+        """The icon of a common command, drawn by theme.decorate_menu_icons."""
 
         if not SOULDIGGER_THEME_ENABLED or GTK_API_VERSION < 4:
             return
@@ -231,8 +231,7 @@ class PopupMenu:
     def _add_item_to_section(self, item):
 
         if item[0] == "@":
-            # Digsikah: another menu's items straight in this one, as a section, instead of a
-            # submenu such as «User Actions ›» (D-332)
+            # Another menu's items straight in this one, as a section, instead of a submenu such as User Actions ›
             self.model.append_item(Gio.MenuItem.new_section(label=None, section=item[1].model))
             self.submenus.append(item[1])
             self.menu_section = None
@@ -308,8 +307,8 @@ class PopupMenu:
         self.menu_section = None
 
     def _hide_tooltip_under_menu(self, pos_x, pos_y, menu):
-        """Digsikah (PC review E3): the row's tooltip (a path in two lines) stayed over the first item
-        of the menu. Off while the menu is open."""
+        """The row's tooltip (a path in two lines) stayed over the first item of the menu. Off while the menu is
+        open."""
 
         widget = self.parent.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT) if self.parent is not None else None
 
@@ -372,7 +371,7 @@ class PopupMenu:
 
         if select_row_at is not None and pos_x is not None and pos_y is not None:
             if not select_row_at(pos_x, pos_y):  # pylint: disable=not-callable
-                # The empty space of a list: its own menu, if it has one, or none (14-12)
+                # The empty space of a list: its own menu, if it has one, or none
                 empty_menu = getattr(self.parent, "sd_empty_area_menu", None)
 
                 if empty_menu is None:
@@ -499,7 +498,7 @@ class FilePopupMenu(PopupMenu):
     def _setup_file_menu(self):
 
         if SOULDIGGER_THEME_ENABLED:
-            # Windows menus don't have a grey title line («N files selected») (D-297)
+            # Windows menus don't have a grey title line ("N files selected")
             return
 
         self.add_items(
@@ -508,7 +507,7 @@ class FilePopupMenu(PopupMenu):
         )
 
     def set_accel_label(self, item_id, accel):
-        """Shortcut shown in grey on the right of a menu item, as in Windows 11 (D-297)."""
+        """Shortcut shown in grey on the right of a menu item, as in Windows 11."""
 
         item = self.items.get(item_id)
 
@@ -535,8 +534,8 @@ class FilePopupMenu(PopupMenu):
 
 
 def user_actions_item(user_menu, username=None):
-    """«User Actions ›» in Nicotine+. In Digsikah, in a menu about files, «name ›» with the person's
-    items (Víctor, 12-12, on D-332); where the menu is already about the person, straight in it."""
+    """User Actions › in Nicotine+. In Digsikah, in a menu about files, "name ›" with the person's items; where the
+    menu is already about the person, straight in it."""
 
     if SOULDIGGER_THEME_ENABLED:
         return (">" + username, user_menu) if username else ("@", user_menu)
@@ -553,12 +552,12 @@ class UserPopupMenu(PopupMenu):
                          connect_events=connect_events)
 
         self.username = username
-        # Items of the place the menu is in, first: «Select all their transfers» in Transfers (14-12)
+        # Items of the place the menu is in, first: Select all their transfers in Transfers
         self.leading_items = leading_items
         self.tab_name = tab_name
         self.popup_menu_private_rooms = None
-        # D-693: in the chat, Profile and Folders open beside the conversation or the room, as a click does
-        # (D-530), instead of taking you to Users. Called with (username, "profile" or "folders")
+        # In the chat, Profile and Folders open beside the conversation or the room, as a click does, instead of taking
+        # you to Users. Called with (username, "profile" or "folders")
         self.sd_show_in_chat = None
 
         if tab_name != "private_rooms":
@@ -587,7 +586,6 @@ class UserPopupMenu(PopupMenu):
         if self.tab_name != "userbrowse":
             self.add_items(("#" + _("_Browse Files"), self.on_browse_user))
 
-        # Digsikah (D-093, D-286)
         self.add_items(
             ("#" + _("Send them a _folder…"), self.on_send_folder),
             ("#" + _("_Gift privilege days…"), self.on_gift_privileges)
@@ -609,13 +607,13 @@ class UserPopupMenu(PopupMenu):
         )
 
     def _setup_souldigger_user_menu(self):
-        """The same short menu for a person everywhere (D-332, D-647): Folders · Message · Profile · Follow ·
-        ─ · what the page adds (Transfers: «Select all their transfers») · ─ · Ban… and, if you have private
-        rooms, «Invite to Private Room ›». Without the item that leads where you already are. Send them a folder,
-        Gift privilege days and Copy name are in the ··· of their profile (Víctor, 14-12: too many options)."""
+        """The same short menu for a person everywhere: Folders · Message · Profile · Follow · ─ · what the page adds
+        (Transfers: Select all their transfers) · ─ · Ban... and, if you have private rooms, Invite to Private
+        Room ›. Without the item that leads where you already are. Send them a folder, Gift privilege days and
+        Copy name are in the ··· of their profile, to keep this one short."""
 
         if self.tab_name != "userbrowse":
-            self.add_items(("#" + _("Folders"), self.on_browse_user))  # D-523: as the tab it opens
+            self.add_items(("#" + _("Folders"), self.on_browse_user))  # Like the tab it opens
 
         if self.tab_name != "privatechat":
             self.add_items(("#" + _("Message"), self.on_send_message))
@@ -626,7 +624,7 @@ class UserPopupMenu(PopupMenu):
         self.add_items(("#" + _("Follow"), self.on_toggle_follow))
 
         if self.tab_name == "userlist":
-            # D-677: in the ··· of each person in Users, beside Follow
+            # In the ··· of each person in Users, beside Follow
             self.add_items(("$" + _("Alert me when they come online"), self.on_toggle_alert))
 
         if self.leading_items:
@@ -991,8 +989,8 @@ _person_menus = {}
 
 
 def popup_person_menu(application, widget, username, pos_x, pos_y, tab_name=None):
-    """The person's menu, the same everywhere (D-332), at the pointer over any widget, e.g. a name in a
-    list that has no menu of its own (History, Statistics, Home…)."""
+    """The person's menu, the same everywhere, at the pointer over any widget, e.g. a name in a list that has no menu
+    of its own (History, Statistics, Home...)."""
 
     if not username:
         return
@@ -1016,8 +1014,8 @@ def popup_person_menu(application, widget, username, pos_x, pos_y, tab_name=None
 
 
 def add_person_menu(widget, application, get_username, tab_name=None):
-    """Right click (or a long press) on the widget opens the person's menu (D-332). get_username() says
-    whose: the widget can be a cell that shows another row later."""
+    """Right click (or a long press) on the widget opens the person's menu. get_username() says whose: the widget can
+    be a cell that shows another row later."""
 
     def on_pressed(gesture, _num_press, pos_x, pos_y):
         username = get_username()

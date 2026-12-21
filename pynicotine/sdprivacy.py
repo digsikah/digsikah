@@ -1,16 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: privacy and data (D-269, D-271 to D-273, D-280).
+"""Privacy and data.
 
-* The log for errors: what the program does (never chats, messages or
-  searches), one file per day, kept 7 days, only on this computer.
-* «Report an Error»: the report with the log made anonymous before anyone
-  sees it. Nothing is sent by itself.
-* «Delete My Data»: what can be deleted, where it is and how much it takes.
-  Your music is never touched.
-* New versions: asks Digsikah's GitHub releases, not Nicotine+'s PyPI.
-"""
+* The error log: what the program does (never chats, messages or searches), one file per day, kept 7 days, only on
+this computer.
+* Report an Error: the report with the log made anonymous before anyone sees it. Nothing is sent by itself.
+* Delete My Data: what can be deleted, where it is and how much space it takes. Your music is never touched.
+* New versions: asks Digsikah's GitHub releases, not Nicotine+'s PyPI."""
 
 import atexit
 import glob
@@ -36,7 +33,7 @@ ISSUES_URL = f"https://github.com/{REPOSITORY}/issues/new"
 DISCUSSIONS_URL = f"https://github.com/{REPOSITORY}/discussions"
 RELEASES_API_URL = f"https://api.github.com/repos/{REPOSITORY}/releases?per_page=20"
 RELEASES_URL = f"https://github.com/{REPOSITORY}/releases"
-DONATION_URL = ""  # GitHub Sponsors: empty until Víctor opens it (D-264)
+DONATION_URL = ""  # GitHub Sponsors: empty until the account exists
 
 ERROR_LOG_DAYS = 7
 REPORT_LOG_LINES = 200
@@ -45,14 +42,14 @@ UPDATE_CHECK_INTERVAL = 24 * 60 * 60
 
 IP_PATTERN = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?:[0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{1,4}\b")
 WINDOWS_PATH_PATTERN = re.compile(r"(?<![\w])(?:[A-Za-z]:\\|\\\\)[^\n\"'<>|*?]*")
-# Soulseek's own paths (D-577): «@@abcde\Artist\Album\01 Song.flac», as others see your files and you see theirs
+# Soulseek's own paths ("@@abcde\Artist\Album\01 Song.flac"), as others see your files and you see theirs
 VIRTUAL_PATH_PATTERN = re.compile(
     r"@@[^\s\\\"'<>|*?]*\\(?:[^\n\"'<>|*?]*?\.[A-Za-z0-9]{1,5}(?=[\s,;)]|$)|[^\n\"'<>|*?]*)", re.M)
 UNIX_PATH_PATTERN = re.compile(r"(?<![\w.:/\]])/[^\s/\"'<>|*?]+(?:/[^\n/\"'<>|*?]*)*")
 FILE_END_PATTERN = re.compile(r"^(.*?)(\.[A-Za-z0-9]{1,5})(?=[\s,;)]|$)(.*)$", re.S)
 
 
-# Making the log anonymous (D-273) #
+# Making the log anonymous #
 
 def _anonymize_path(path):
     """D:\\Music\\Album\\01 Song.flac → D:\\[folder]\\[folder]\\[file].flac. A path can have
@@ -80,7 +77,7 @@ def _anonymize_path(path):
 
 
 def _anonymize_virtual_path(path):
-    """@@abcde\\Artist\\Album\\01 Song.flac → @@[folder]\\[folder]\\[folder]\\[file].flac (D-577)."""
+    """@@abcde\\Artist\\Album\\01 Song.flac → @@[folder]\\[folder]\\[folder]\\[file].flac."""
     return "@@" + _anonymize_path("\\\\" + path[2:])[2:]
 
 
@@ -138,7 +135,7 @@ def get_known_usernames():
 
     usernames.update(row[0] for row in config.sections["server"]["userlist"] if row)
 
-    # D-577: also the people in the rooms you're in, whose names the log can mention
+    # Also the people in the rooms you're in, whose names the log can mention
     if core.chatrooms is not None:
         for room in core.chatrooms.joined_rooms.values():
             usernames.update(room.users)
@@ -148,7 +145,7 @@ def get_known_usernames():
 
 
 def get_known_rooms():
-    """Rooms the program knows about, to replace them in the report (D-577)."""
+    """Rooms the program knows about, to replace them in the report."""
 
     rooms = set(config.sections["server"].get("autojoin") or [])
 
@@ -183,7 +180,7 @@ def build_report(description, log_lines=None, own_username=None, usernames=(), e
     return "\n".join(parts)
 
 
-# The log for errors (D-273) #
+# The error log #
 
 class ErrorLog:
 
@@ -269,7 +266,7 @@ class ErrorLog:
         events.disconnect("log-message", self._log_message)
 
 
-# Delete my data (D-268, D-271) #
+# Delete my data #
 
 def _folder_size(path):
 
@@ -313,7 +310,7 @@ def _is_protected(path, protected_paths):
     if path in (os.path.abspath(os.sep), os.path.expanduser("~")):
         return True
 
-    # D-614: the «.incomplete» folder inside the download folder only holds half-downloaded files
+    # The ".incomplete" folder inside the download folder only holds half-downloaded files
     if not config.sections["transfers"]["incompletedir"]:
         incomplete = os.path.normpath(os.path.abspath(os.path.join(
             _expand(config.sections["transfers"]["downloaddir"]), ".incomplete")))
@@ -355,7 +352,7 @@ def get_data_items():
     logging = config.sections["logging"]
     log_paths = [_expand(logging[key]) for key in ("privatelogsdir", "roomlogsdir", "transferslogsdir",
                                                    "debuglogsdir")]
-    # D-614: empty means «.incomplete» inside the download folder
+    # Empty means ".incomplete" inside the download folder
     incomplete_path = (core.downloads.get_incomplete_download_folder() if core.downloads is not None else
                        _expand(config.sections["transfers"]["incompletedir"] or
                                os.path.join(config.data_folder_path, "incomplete")))
@@ -429,9 +426,8 @@ def delete_data(paths, delete_function=shutil.rmtree, register=atexit.register):
                 os.remove(path)
 
             elif not _is_own_folder(path):
-                # Security review 19-12 (D-834): a folder you chose yourself for the backups or the logs (Settings
-                # suggests your OneDrive) holds other things too. Only Digsikah's own files go, never the folder:
-                # before, «Delete My Data» deleted the whole folder, with everything in it
+                # A folder you chose yourself for the backups or the logs (Settings suggests your OneDrive) holds other
+                # things too. Only Digsikah's own files go, never the folder itself
                 for name in os.listdir(path):
                     file_path = os.path.join(path, name)
 
@@ -455,7 +451,7 @@ def delete_data(paths, delete_function=shutil.rmtree, register=atexit.register):
     return safe_paths
 
 
-# New versions (D-150, D-269, D-280) #
+# New versions #
 
 def parse_version(version):
     """«v0.2.0», «0.2.0b1» → comparable tuple. A test version goes before the normal one."""
@@ -476,8 +472,8 @@ def is_test_version(version):
 
 
 def pick_new_version(releases, current_version=SOULDIGGER_VERSION, include_tests=None):
-    """The newest release newer than ours, or None. Test versions (pre-releases) are only
-    offered to who already has one, or asked for them (D-280)."""
+    """The newest release newer than ours, or None. Test versions (pre-releases) are only offered to people who
+    already have one, or asked for them."""
 
     current = parse_version(current_version)
 

@@ -31,14 +31,14 @@ class I18nTest(TestCase):
         self.assertTrue(po_file_found)
 
     def test_complete_languages(self):
-        """Digsikah (D-296): a language we offer must never mix in English. Every text in the
-        .po of each offered language has to be translated and checked (no empty or fuzzy entries)."""
+        """A language we offer must never mix in English. Every text in the .po of each offered language has to be
+        translated and checked (no empty or fuzzy entries)."""
 
         from pynicotine.i18n import OFFERED_LANGUAGES
 
         for language, _name in OFFERED_LANGUAGES:
             if language == "en":
-                # English is the source text itself (D-389)
+                # English is the source text itself
                 continue
 
             po_path = os.path.join(BASE_PATH, "po", f"{language}.po")
@@ -49,8 +49,8 @@ class I18nTest(TestCase):
             self.assertNotIn("fuzzy", output, f"{language}.po: {output}")
 
     def test_only_complete_languages_are_used(self):
-        """Digsikah (D-296, D-312): the program never runs in a half-translated language. «Same as
-        the system» (""), English or a language that isn't complete becomes the default one."""
+        """The program never runs in a half-translated language. Same as the system (""), English or a language that
+        isn't complete becomes the default one."""
 
         from pynicotine.i18n import DEFAULT_LANGUAGE
         from pynicotine.i18n import OFFERED_LANGUAGES
@@ -65,7 +65,7 @@ class I18nTest(TestCase):
         self.assertEqual(DEFAULT_LANGUAGE, "en")
 
     def test_first_language_follows_the_system(self):
-        """Digsikah (D-389): the first time, the language of Windows if we offer it, otherwise English."""
+        """The first time, the Windows language if we offer it, otherwise English."""
 
         from pynicotine.i18n import match_offered_language
 
@@ -77,8 +77,8 @@ class I18nTest(TestCase):
             self.assertEqual(match_offered_language(system_language), expected, system_language)
 
     def test_language_lists_only_offer_complete_languages(self):
-        """Digsikah (D-296): no language list shows the ~20 languages inherited from Nicotine+.
-        Only i18n.py may use LANGUAGES (all the .po files); the rest uses OFFERED_LANGUAGES."""
+        """No language list shows the ~20 languages inherited from Nicotine+. Only i18n.py may use LANGUAGES (all the
+        .po files); the rest uses OFFERED_LANGUAGES."""
 
         import ast
 
@@ -105,17 +105,16 @@ class I18nTest(TestCase):
         self.assertFalse(offending, offending)
 
     def test_no_nicotine_name_in_translations(self):
-        """Digsikah (D-294): the program never calls itself Nicotine+, in any language we offer.
-        The name may only appear in a text that talks about Nicotine+ itself (its English text names
-        it too) and comes from one of these places: bringing your data over from it, the credits,
-        the first-run assistant. Entries left in the .po files by files that no longer exist (the
-        classic windows of Nicotine+ and its Linux files, D-532) aren't shown anywhere."""
+        """The program never calls itself Nicotine+, in any language we offer. The name may only appear in a text
+        that talks about Nicotine+ itself (its English text names it too) and comes from one of these places:
+        bringing your data over from it, the credits, the first-run assistant. Entries left in the .po files by
+        files that no longer exist (the classic windows of Nicotine+ and its Linux files) aren't shown anywhere."""
 
         from pynicotine.i18n import OFFERED_LANGUAGES
 
         allowed_sources = (
             "pynicotine/gtkgui/sdimportdialog.py", "pynicotine/gtkgui/sdsettings.py", "pynicotine/gtkgui/sdwizard.py",
-            "pynicotine/gtkgui/sdchrome.py"  # D-612: names the other program that uses the port
+            "pynicotine/gtkgui/sdchrome.py"  # Names the other program that uses the port
         )
         offending = []
 
@@ -123,14 +122,14 @@ class I18nTest(TestCase):
             os.path.join(BASE_PATH, "po", "en.po")) if msgstr}
 
         for language, _name in OFFERED_LANGUAGES:
-            # English (D-389) is the source text itself: the texts of any .po, with their msgid as the translation
+            # English is the source text itself: the texts of any .po, with their msgid as the translation
             po_language = "ca" if language == "en" else language
 
             for entry in self._read_po_entries(os.path.join(BASE_PATH, "po", f"{po_language}.po")):
                 sources, msgid, msgstr = entry
 
                 if language == "en":
-                    # Shown as written in the code, or as po/en.po adapts it (D-392)
+                    # Shown as written in the code, or as po/en.po adapts it
                     msgstr = english.get(msgid, msgid)
 
                 if "Nicotine" not in msgstr:
@@ -147,10 +146,9 @@ class I18nTest(TestCase):
         self.assertFalse(offending, offending)
 
     def test_no_nicotine_name_in_code(self):
-        """Digsikah (D-294): texts that aren't translated, written straight in the code (.py) or
-        in the windows (.ui), never say «Nicotine» either. Comments and docstrings don't count.
-        Allowed: the credits and the licence, bringing your data over from Nicotine+, and internal
-        names nobody sees."""
+        """Texts that aren't translated, written straight in the code (.py) or in the windows (.ui), never say
+        Nicotine either. Comments and docstrings don't count. Allowed: the credits and the licence, bringing your
+        data over from Nicotine+, and internal names nobody sees."""
 
         import ast
         from xml.etree import ElementTree
@@ -163,13 +161,12 @@ class I18nTest(TestCase):
             "pynicotine/gtkgui/widgets/theme.py",      # internal icon theme name
             "pynicotine/gtkgui/widgets/trayicon.py"    # internal Windows class name
         }
-        # D-552/D-553: in these files only the translated texts may name Nicotine+ (About: credits and
-        # «Original project»; test_no_nicotine_name_in_translations checks those). A text written
-        # straight in the code, such as the version line «0.1.0b1 · Nicotine+ 3.4.0» of
-        # Settings › Updates, is shown as is and is caught.
+        # In these files only the translated texts may name Nicotine+ (About: credits and Original project;
+        # test_no_nicotine_name_in_translations checks those). A text written straight in the code, such as the version
+        # line "0.1.0b1 · Nicotine+ 3.4.0" of Settings › Updates, is shown as is and is caught.
         gettext_only_files = {
             "pynicotine/gtkgui/sdsettings.py",
-            "pynicotine/gtkgui/sdchrome.py"  # D-612: «Another program (such as SoulseekQt or Nicotine+)…»
+            "pynicotine/gtkgui/sdchrome.py"  # "Another program (such as SoulseekQt or Nicotine+)..."
         }
         offending = []
 
@@ -220,9 +217,9 @@ class I18nTest(TestCase):
         self.assertFalse(offending, offending)
 
     def test_no_old_name(self):
-        """D-701: the program is called Digsikah. The old name, Souldigger, is never shown: not in
-        any language we offer, not in a text written straight in the code or in the windows, not in
-        the installer. Only the code that brings the old data folder over knows it (config.py)."""
+        """The program is called Digsikah. The old name, Souldigger, is never shown: not in any language we offer,
+        not in a text written straight in the code or in the windows, not in the installer. Only the code that
+        brings the old data folder over knows it (config.py)."""
 
         import ast
         import re
@@ -278,9 +275,9 @@ class I18nTest(TestCase):
         self.assertFalse(offending, offending)
 
     def test_english_sentence_case(self):
-        """Digsikah (D-392): English is written as Windows 11 writes it, with sentence-style
-        capitalization: «Add folder», not «Add Folder». A text in title case has to be either rewritten
-        in the code (our own texts) or adapted in po/en.po (texts inherited from Nicotine+)."""
+        """English is written as Windows 11 writes it, with sentence-style capitalization: Add folder, not Add
+        Folder. A text in title case has to be either rewritten in the code (our own texts) or adapted in po/en.po
+        (texts inherited from Nicotine+)."""
 
         english = {}
 

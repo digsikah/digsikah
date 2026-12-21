@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Digsikah, visits every section and writes, as JSON, where the big boxes of each one start and
-end (D-373). Run by test_sd_layout.py; also useful by hand: python3 sd_layout_probe.py out.json [args]."""
+"""Starts Digsikah, visits every section and writes, as JSON, where the big boxes of each one start and end. Run by
+test_sd_layout.py; also useful by hand: python3 sd_layout_probe.py out.json [args]."""
 
 import json
 import os
@@ -22,7 +22,7 @@ def main():
 
     box_classes = {"sd-card", "card", "sd-list-card", "sd-wish-card", "sd-chat-card", "sd-empty-card", "sd-home-page",
                    "sd-segmented", "sd-selector-bar", "sd-chat-sidebar", "sd-wishes-bar"}
-    # D-674: «★ Wishes» at the end of Search's first row is sized as a selector (a 2 px capsule around the button)
+    # ★ Wishes at the end of Search's first row is sized as a selector (a 2 px capsule around the button)
     row_classes = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar"}
     row_types = (Gtk.Button, Gtk.Entry, Gtk.MenuButton, Gtk.ColumnView, Gtk.DropDown)
     results = {}
@@ -36,7 +36,7 @@ def main():
         left, top = rect.get_x(), rect.get_y()
         right, bottom = left + rect.get_width(), top + rect.get_height()
 
-        # D-401: a row that doesn't fit is cut at the end (sdlayout.shrinkable): what is cut isn't on screen
+        # A row that doesn't fit is cut at the end (sdlayout.shrinkable): what is cut isn't on screen
         ancestor = widget.get_parent()
 
         while ancestor is not None and ancestor is not root:
@@ -116,7 +116,7 @@ def main():
             classes = widget.get_css_classes()
 
             if "sd-titlebar-back" in classes and logo is None and widget.get_mapped():
-                # Coherència 17-12 (19): the ← is always there now, before the logo: its icon starts the line
+                # The ← is always there, before the logo: its icon starts the line
                 logo = bounds(widget.get_first_child() or widget, window.widget)
 
             elif "sd-logo" in classes and logo is None:
@@ -145,7 +145,7 @@ def main():
 
             return links
 
-        # D-402: every button with only an icon has a name (its tooltip), for keyboards and screen readers
+        # Every button with only an icon has a name (its tooltip), for keyboards and screen readers
         unnamed = []
 
         for widget in walk(window.widget):
@@ -156,8 +156,8 @@ def main():
                     and widget.get_icon_name() not in {"pan-start-symbolic", "pan-end-symbolic"}):
                 unnamed.append(widget.get_icon_name())
 
-        # D-407: the tabs inside a section go in the first row of the page, outside every card, at the left
-        # edge (as «Downloads | Uploads» in Transfers)
+        # The tabs inside a section go in the first row of the page, outside every card, at the left edge (like
+        # Downloads | Uploads in Transfers)
         selector_bars = []
 
         for widget in walk(window.notebook.widget):
@@ -172,7 +172,7 @@ def main():
                 if {"sd-card", "sd-chat-sidebar", "sd-chat-card"} & set(ancestor.get_css_classes()):
                     in_card = True
 
-                # D-500: in Users, the views of the open tab go at the end of the row of tabs
+                # In Users, the views of the open tab go at the end of the row of tabs
                 if ancestor.get_css_name() == "header" and isinstance(ancestor.get_parent(), Gtk.Notebook):
                     in_tab_row = True
 
@@ -182,18 +182,18 @@ def main():
             before = widget.get_prev_sibling()
 
             if rect and before is not None and before.get_visible() and before.has_css_class("sd-narrow-back"):
-                # D-579: in a narrow window, ← back to the list starts the row, at the edge, before the tabs
+                # In a narrow window, ← back to the list starts the row, at the edge, before the tabs
                 rect = bounds(before, window.widget)
 
             if rect:
                 selector_bars.append({"x": rect[0], "in_card": in_card, "in_tab_row": in_tab_row})
 
-        # U-1: while you're not connected, a strip at the top of every section, above the first row
+        # While you're not connected, a strip at the top of every section, above the first row
         banner = next((bounds(widget, window.widget) for widget in walk(window.widget)
                        if widget.has_css_class("sd-offline-banner")), None)
 
-        # D-622 (D-500): where the section's main box starts. Notices, filters and titles go inside it or in the
-        # first row, so this line is the same in every section
+        # Where the section's main box starts. Notices, filters and titles go inside it or in the first row, so this
+        # line is the same in every section
         box_top = None
 
         for widget in walk(window.notebook.widget):
@@ -207,7 +207,7 @@ def main():
             if rect and rect[2] - rect[0] > 20 and rect[3] - rect[1] > 20:
                 box_top = rect[1] if box_top is None else min(box_top, rect[1])
 
-        # D-625: every box header is 48 px; its line is the pixel under them, at the same height in every box
+        # Every box header is 48 px; its line is the pixel under them, at the same height in every box
         header_lines = []
 
         for widget in walk(window.notebook.widget):
@@ -235,7 +235,7 @@ def main():
             "left_chain": chain(leftmost), "top_chain": chain(topmost),
             "logo": logo, "first_tab": first_tab, "unnamed": sorted(set(unnamed)),
             "selector_bars": selector_bars, "offline_banner": banner,
-            # D-401: how narrow the window can be made on this page (Snap, half a screen)
+            # How narrow the window can be made on this page (Snap, half a screen)
             "min_width": window.notebook.get_current_page().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
             if window.notebook.get_current_page() is not None else 0,
             "fractional": sorted({value for edge in edges for value in edge if value != int(value)}),
@@ -253,21 +253,21 @@ def main():
         original_init(self, *args, **kwargs)
         pages = [("transfers", self.downloads_page), ("uploads", self.uploads_page),
                  ("chat", self.private_page),
-                 # D-625: with a conversation open, its header beside the list's
+                 # With a conversation open, its header beside the list's
                  ("chat-person", self.private_page, lambda: self.privatechat.show_user("someone")),
                  ("rooms", self.chatrooms_page), ("search", self.search_page),
                  ("users", self.userlist_page), ("browse", self.userbrowse_page),
                  ("myshares", self.myshares_ui.page),
-                 # D-519: the views with a list on the left and a box on the right, as the others
+                 # The views with a list on the left and a box on the right, like the others
                  ("discover", self.userbrowse_page,
                   lambda: self.sd_users.view_buttons["discover"].set_active(True)),
-                 # D-622: with every notice that can show between the first row and the box
+                 # With every notice that can show between the first row and the box
                  ("transfers-notices", self.downloads_page, lambda: [
                      banner.set_visible(True) for banner in (self.downloads.own_minimum_banner,
                                                              self.downloads.stuck_banner) if banner is not None]),
                  ("wishes", self.search_page, self.search.show_wishes),
                  ("myshares-health", self.myshares_ui.page, lambda: self.myshares.health_banner.set_visible(True)),
-                 # D-772: Users and Requests of Access, chosen under the folder tree
+                 # Users and Requests of Access, chosen under the folder tree
                  ("access", self.myshares_ui.page, lambda: self.myshares.show_access_view("people")),
                  ("access-requests", self.myshares_ui.page, lambda: self.myshares.show_access_view("requests")),
                  ("banned", self.userbrowse_page,
@@ -285,7 +285,7 @@ def main():
                     json.dump(results, file_handle)
                 os._exit(0)  # pylint: disable=protected-access
 
-            # As choosing the section in the tab bar: nothing to go back to, so no ← before the logo (D-480)
+            # Like choosing the section in the tab bar: nothing to go back to, so no ← before the logo
             self.sd_chrome._navigating_by_tab = True  # pylint: disable=protected-access
             self.change_main_page(pages[index][1])
             self.sd_chrome._navigating_by_tab = False  # pylint: disable=protected-access

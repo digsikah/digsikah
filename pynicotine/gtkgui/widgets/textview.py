@@ -442,17 +442,17 @@ class ChatView(TextView):
         self.widget.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
 
     def _set_up_columns(self):
-        """Messages grouped by person, as in Teams and the other Windows 11 chats (D-354): the name and the hour
-        on top, then what they wrote; the messages that follow from the same person within a few minutes go
-        below without the name again. A line with the day between days, and a reading width."""
+        """Messages grouped by person, as in Teams and other Windows 11 chats: the name and the time on top, then
+        what they wrote; the messages that follow from the same person within a few minutes go below without the
+        name again. A line with the day between days, and a reading width."""
 
         from pynicotine.gtkgui.widgets.theme import get_ui_scale
 
         scale = get_ui_scale()
         self.sd_scale = scale
 
-        # D-481: the text starts 16 px from the edge of the card, as the header above it (it was 10 px and
-        # looked stuck to the edge). The margins of a text view are on screen, so they follow the scale here.
+        # The text starts 16 px from the edge of the card, like the header above it. The margins of a text view are on
+        # screen, so they follow the scale here.
         self.sd_side_margin = round(16 * scale)
         self.widget.set_left_margin(self.sd_side_margin)
         self.widget.set_right_margin(self.sd_side_margin)
@@ -470,8 +470,8 @@ class ChatView(TextView):
             justification=Gtk.Justification.CENTER, pixels_above_lines=round(18 * scale),
             pixels_below_lines=round(2 * scale), scale=0.86, weight=600)
 
-        # D-107: a message that mentions you, on a band of the accent colour; watched words in the accent
-        # colour; D-108: the quoted part of a reply («> name: text») in grey; automatic messages say so
+        # A message that mentions you, on a band of the accent colour; watched words in the accent colour; the quoted
+        # part of a reply ("> name: text") in grey; automatic messages say so
         self.sd_mention_tag = self.textbuffer.create_tag()
         self.sd_keyword_tag = self.textbuffer.create_tag(weight=600)
         self.sd_quote_tag = self.textbuffer.create_tag(style=Pango.Style.ITALIC)
@@ -487,14 +487,14 @@ class ChatView(TextView):
         self.sd_group = None
         self.sd_last_message = None
 
-        # Reading width: lines no longer go from one side of the window to the other
+        # Reading width: lines don't go from one side of the window to the other
         self.sd_width_idle_id = None
         self.scrollable.get_hadjustment().connect("notify::page-size", self._on_sd_width_changed)
 
         self.sd_columns = True
         self._update_sd_tag_colors()
 
-        # D-459: «go to the end» and «@» arrows when you've scrolled up to read
+        # Go to the end and @ arrows when you've scrolled up to read
         from pynicotine.gtkgui.widgets.sdchatarrows import ChatArrows
         self.sd_arrows = ChatArrows(self)
 
@@ -528,7 +528,7 @@ class ChatView(TextView):
         band.alpha = 0.14
         self.sd_mention_tag.props.paragraph_background_rgba = band
 
-        # --sd-t3 of each theme. Light-mode review (D-570): the fixed #959595 of dark was 2.9:1 on the light card
+        # --sd-t3 of each theme. A fixed #959595 was 2.9:1 on the light card
         from pynicotine.gtkgui.widgets.theme import get_souldigger_semantic_color
 
         grey = Gdk.RGBA()
@@ -596,8 +596,8 @@ class ChatView(TextView):
 
     @staticmethod
     def _sd_get_time(timestamp, timestamp_string):
-        """The moment of a message: now, its timestamp, or the date and hour written in the log. The logs
-        use the date of the system's language («12/12/2026 13:48:41» on Windows), or 2026-12-12."""
+        """The moment of a message: now, its timestamp, or the date and time written in the log. The logs use the
+        date format of the system's language (12/12/2026 13:48:41 on Windows), or 2026-12-12."""
 
         if timestamp_string is None:
             return timestamp or time.time()
@@ -704,13 +704,13 @@ class ChatView(TextView):
             yield from line
 
     def add_divider(self, text):
-        """«While you were away» in the middle, in the accent colour (D-109)."""
+        """A While you were away line in the middle, in the accent colour."""
 
         self._insert_line([(text, self.sd_away_tag)])
         self.sd_group = None
 
     def get_message_for_current_pos(self):
-        """(name, message) of the line under the pointer of the last right click, for «Reply» (D-108)."""
+        """(name, message) of the line under the pointer of the last right click, for Reply."""
 
         if not self.sd_columns:
             return None, None
@@ -773,8 +773,7 @@ class ChatView(TextView):
         return [word.strip() for word in config.sections["words"]["keywords"] if word.strip()]
 
     def _sd_generate_message(self, message, tag, message_type):
-        """The message, with the quote of a reply in grey (D-108) and watched words in the accent colour
-        (D-107)."""
+        """The message, with the quote of a reply in grey and watched words in the accent colour."""
 
         if message.startswith("> ") and "\n" in message:
             quote, _newline, message = message.partition("\n")
@@ -784,7 +783,7 @@ class ChatView(TextView):
             yield ("\n", tag)
 
         if message.startswith(AUTOMATIC_MESSAGE_PREFIX):
-            # «[Automatic Message] Hey!…»: said in grey, in your language, before the text that was sent
+            # "[Automatic Message] Hey!...": said in grey, in your language, before the text that was sent
             message = message[len(AUTOMATIC_MESSAGE_PREFIX):]
             yield (_("Automatic message") + " · ", self.sd_auto_tag)
 
@@ -938,7 +937,7 @@ class ChatView(TextView):
             # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 
-            # D-464: a name is not a link; its menu opens only with a right click, as in every list
+            # A name is not a link; its menu opens only with a right click, as in every list
             self.user_tags[username] = self.create_tag(
                 primary_callback=None if SOULDIGGER_THEME_ENABLED else self.username_event,
                 secondary_callback=self.username_event, callback_arg=username
@@ -960,7 +959,7 @@ class ChatView(TextView):
         color = USER_STATUS_COLORS.get(status)
 
         if self.sd_columns:
-            # As in the mockup W-Xat: names in the text colour and semibold, yours in the accent colour
+            # Names in the text colour and semibold, yours in the accent colour
             tag = self.user_tags[username]
             self.set_tag_color(tag, None)
             tag.props.weight = 600
