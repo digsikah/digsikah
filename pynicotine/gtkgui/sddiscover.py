@@ -23,6 +23,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -810,6 +811,7 @@ class DiscoverPage(RecordRows):
             return
 
         settings = config.sections["souldigger"]
+        before = (settings["likes_auto_migrated"], list(settings["likes_auto"]), list(settings["likes_removed"]))
 
         if not settings["likes_auto_migrated"]:
             # Before D-608, «likes_seeded» said what had been offered once, also what was gone without anyone
@@ -829,7 +831,10 @@ class DiscoverPage(RecordRows):
         for artist in to_add:
             self.add_like(artist)
 
-        config.write_configuration()
+        if to_add or to_remove or before != (
+                settings["likes_auto_migrated"], settings["likes_auto"], settings["likes_removed"]):
+            # Only when something changed: it was written every time Discover was shown (21-12)
+            config.write_configuration()
 
         if to_add or to_remove:
             self.on_refresh()
@@ -843,7 +848,8 @@ class DiscoverPage(RecordRows):
 
     def on_map(self, *_args):
 
-        self.seed_likes()
+        # Your artists follow your shares (D-608); checked right after the first frame, not before it (21-12)
+        after_first_frame(self.container, self.seed_likes)
 
         if not self.similar_users:
             self.on_refresh()
