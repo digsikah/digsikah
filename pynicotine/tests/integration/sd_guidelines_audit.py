@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Goes through every widget on screen and returns what breaks the Windows 11 guidelines that can be measured. The values
-come from Microsoft Learn (Typography, Buttons, Tooltips, Color) and from WinUI's own control templates."""
+"""Goes through every widget on screen and returns what breaks the Windows 11 guidelines that can be measured.
+The values come from Microsoft Learn (Typography, Buttons, Tooltips, Color) and from WinUI's own control templates."""
 
 import gi
 gi.require_version("Gtk", "4.0")
@@ -117,7 +117,8 @@ def get_line_problems(label):
 
         words = line.split()
 
-        if is_wrapped and not is_short and len(words) > 1 and words[-2].endswith(SENTENCE_END) and words[-1][:1].isupper():
+        if (is_wrapped and not is_short and len(words) > 1 and words[-2].endswith(SENTENCE_END)
+                and words[-1][:1].isupper()):
             problems.append(("loose-start", line))
 
         if index > 0 and not is_short and lines[index - 1][1] and not is_wrapped and len(words) == 1 \
@@ -204,7 +205,8 @@ def get_place_problems(widget, classes):
     if "sd-settings-card" in classes and get_size(widget)[1] < SETTINGS_CARD_HEIGHT:
         problems.append(("settings-card", f"{get_size(widget)[1]} px: {get_button_text(widget)}"))
 
-    if "sd-content-dialog" in classes and not DIALOG_WIDTHS[0] <= widget.get_width() / get_ui_scale() <= DIALOG_WIDTHS[1]:
+    if ("sd-content-dialog" in classes
+            and not DIALOG_WIDTHS[0] <= widget.get_width() / get_ui_scale() <= DIALOG_WIDTHS[1]):
         problems.append(("dialog-width", f"{widget.get_width()} px: {widget.get_title()}"))
 
     if "dialog-action-area" in classes:

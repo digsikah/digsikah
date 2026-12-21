@@ -1097,8 +1097,8 @@ class PersonProfileView:
 
         card.append(readable_text(new_label(
             ngettext("They have %(num)s thing from your Wishes.",
-                                       "They have %(num)s things from your Wishes.",
-                                       len(matches)) % {"num": humanize(len(matches))},
+                     "They have %(num)s things from your Wishes.",
+                     len(matches)) % {"num": humanize(len(matches))},
             css_classes=("sd-t2",), wrap=True)))
 
         for wish, folder_paths in matches[:8]:

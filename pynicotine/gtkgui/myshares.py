@@ -3461,7 +3461,7 @@ class MyShares:
         if not rows:
             content.append(readable_text(_label(
                 _("They already have everything you've locked.") if username
-                                  else _("The group already opens everything you've locked."),
+                else _("The group already opens everything you've locked."),
                 css_classes=("sd-t2",), wrap=True)))
             return
 
