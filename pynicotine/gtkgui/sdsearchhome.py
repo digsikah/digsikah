@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Search before searching (D-361): instead of an empty frame with a sentence in the middle, your last
-searches as chips (one click searches again), your wishes at a glance and a line of search tips."""
+"""Search before searching: instead of an empty frame with a sentence in the middle, your last searches as chips (one
+click searches again), your wishes at a glance and a line of search tips."""
 
 from gi.repository import GLib
 from gi.repository import Gtk
@@ -17,7 +17,7 @@ from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 
 MAX_RECENT = 16
-CONTENT_WIDTH = 720  # D-631: a search is short; 1000 px made the field too long to read (measure)
+CONTENT_WIDTH = 720  # A search is short; 1000 px made the field too long to read
 
 
 def _link(text, callback):
@@ -40,26 +40,23 @@ class SearchHome:
                                       visible=True)
         self.widget = scrolled
 
-        # D-516 (Víctor, 13-12, option A): a column in the middle, as wide as Settings' cards, one card under the
-        # other (it used to go from edge to edge and looked crude on a big screen)
+        # A column in the middle, as wide as Settings' cards, one card under the other: edge to edge looked crude on a
+        # big screen
         from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=GAP)
         add_css_class(content, "sd-browse-home")
         add_css_class(content, "sd-search-home")
-        # Recorregut 16-12 (4): since the field went to the first row (D-736), the column starts on the left,
-        # under «Everyone» and the field, where the results start too; centred, it floated away from the field
-        # Recorregut dd554e3 (4): and it ends where the field ends, so the field and «Recent searches» read as
-        # one column (it went 190 px further). The left keeps the 16 px of every card inside the big box,
-        # which Víctor wanted around the start page too (12-12)
+        # The field is in the first row, so the column starts on the left, under Everyone and the field, where the
+        # results start too; centred, it floated away from the field. It ends where the field ends, so the field and
+        # Recent searches read as one column. The left keeps the 16 px of every card inside the big box
         self.content = content
         self.clamp = Clamp(content, CONTENT_WIDTH, start=True, maximum_callback=self._get_column_width)
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         page.append(self.clamp)
 
-        # D-798 (Víctor, 17-12: «A · Pantalla buida»): before your first search, the empty screen of the rest of
-        # the program (icon, title, a sentence, as Downloads), in the middle of the box, with the tip under it.
-        # It was a big empty box with a small sentence and the tip in its top left corner
+        # Before your first search, the same empty screen as the rest of the program (icon, title, a sentence, as in
+        # Downloads), in the middle of the box, with the tip under it
         from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
         self.empty_state = StateView(icon_name="sd-search-symbolic")
         empty_tip = new_label(css_classes=("sd-t2",), wrap=True)
@@ -74,12 +71,11 @@ class SearchHome:
         scrolled.set_child(page)
         self._column_width = None
 
-        # D-736: the field stays in the first row of the section (no hero search any more, D-548), so the start
-        # page is what helps you search: your last searches and how to search
-        # Last searches, as chips
-        # Coherència 17-12 (18): «Recent searches» is the title of the box itself (its 48 px header with «Clear» and
-        # the line, D-625, put by install_header), not a card inside a big empty box; the chips start 16 px from the
-        # box's edge, as the content of every box with a header (Access, the details pane)
+        # The field stays in the first row of the section, so the start page is what helps you search: your last
+        # searches and how to search.
+        # Last searches, as chips. Recent searches is the title of the box itself (its 48 px header with Clear and the
+        # line, set by install_header), not a card inside a big empty box; the chips start 16 px from the box's edge, as
+        # the content of every box with a header (Access, the details pane)
         self.recent_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         add_css_class(self.recent_card, "sd-search-home-recent")
         self.clear_button = _link(_("Clear"), self.on_clear_history)
@@ -95,8 +91,7 @@ class SearchHome:
         self.recent_card.append(self.recent_empty)
         content.append(self.recent_card)
 
-        # How to search, in one line, as the ⓘ of the field
-        # D-516: small and grey, a hint and not a block
+        # How to search, in one line, like the ⓘ of the field: small and grey, a hint and not a block
         tips = Gtk.Box(spacing=6)
         add_css_class(tips, "sd-search-home-tip")
         tips.append(Gtk.Image(icon_name="sd-info-symbolic", valign=Gtk.Align.START))
@@ -111,7 +106,7 @@ class SearchHome:
         scrolled.connect("map", self.refresh)
 
     def install_header(self, box):
-        """The 48 px header of the box the start page is in (coherència 17-12, 18)."""
+        """The 48 px header of the box the start page is in."""
 
         header, _title = sdlayout.card_header(box, _("Recent searches"))
         header.append(self.clear_button)
@@ -155,7 +150,7 @@ class SearchHome:
         add_css_class(card, "sd-search-home-card")
 
         title_row = Gtk.Box(spacing=8)
-        title_row.append(new_label(title, css_classes=("sd-box-title",), hexpand=True))  # D-751
+        title_row.append(new_label(title, css_classes=("sd-box-title",), hexpand=True))
         card.append(title_row)
         return card, title_row
 
@@ -171,7 +166,7 @@ class SearchHome:
         history = [str(term) for term in config.sections["searches"]["history"]][:MAX_RECENT] \
             if history_enabled else []
 
-        # D-674: a recent search that found little (an idea for a wish, D-632) has a small ☆ to wish for it
+        # A recent search that found little (an idea for a wish) has a small ☆ to wish for it
         ideas = self._get_search_ideas() if history else {}
 
         for term in history:
@@ -180,7 +175,7 @@ class SearchHome:
             idea = ideas.get(" ".join(term.lower().split()))
 
             search_button = Gtk.Button(tooltip_text=_("Search again"))
-            # D-516: a clock, as the recent searches of Windows' search; a soft ✕ that darkens on hover or focus
+            # A clock, like the recent searches of Windows search; a soft ✕ that darkens on hover or focus
             search_content = Gtk.Box(spacing=6)
             search_content.append(Gtk.Image(icon_name="sd-history-symbolic"))
             search_content.append(new_label(term))
@@ -225,7 +220,7 @@ class SearchHome:
                 _("Type an artist, a record or a song above. Your searches will show up here, so you can repeat "
                   "them with one click."))
 
-        # D-798: with no searches, the empty screen in the middle instead of the list and the tip at the top
+        # With no searches, the empty screen in the middle instead of the list and the tip at the top
         self.recent_empty.set_visible(False)
         self.recent_card.set_visible(bool(history))
         self.tips.set_visible(bool(history))
@@ -252,7 +247,7 @@ class SearchHome:
                 if kind == "search"}
 
     def on_wish_term(self, _button, term):
-        # D-688: the window of the wish, to say what record it is
+        # The wish dialog, to say what record it is
         from pynicotine.gtkgui.sdwishdialog import open_for_text  # pylint: disable=import-outside-toplevel
         open_for_text(self.searches.window, term, search_text=term)
 
@@ -273,13 +268,13 @@ class SearchHome:
 
 
 class WishesFlyout:
-    """D-674 (discreet version): your wishes, a click away and out of the way. A flat «★ Wishes N» button at the
-    end of the row of searches (the star lights up when one has been found) opens a flyout, as the one of
-    downloads in Edge: the wishes, found ones first; a click opens one as a tab of results (with the wish's own
-    bar). A new wish comes from «Save as wish» in the results or from the ☆ of a recent search that found little.
-    Under the wishes, the downloads you didn't finish, as ideas."""
+    """Your wishes, a click away and out of the way. A flat ★ Wishes N button at the end of the row of searches (the
+    star lights up when one has been found) opens a flyout, like Edge's downloads: the wishes, found ones first; a
+    click opens one as a tab of results (with the wish's own bar). A new wish comes from Save as wish in the
+    results or from the ☆ of a recent search that found little. Under the wishes, the downloads you didn't finish,
+    as ideas."""
 
-    WIDTH = 340  # D-801: as the bell's flyout
+    WIDTH = 340  # Like the bell's flyout
     FILTER_FROM = 10  # with more wishes than this, a field to find one
     MAX_HEIGHT = 480
 
@@ -296,16 +291,15 @@ class WishesFlyout:
         add_css_class(self.button_count, "sd-t2")
         button_content.append(self.button_count)
 
-        # Coherència 17-12 (8): a standard button, as the other commands of a first row («New message», «Clear
-        # finished», «Add folder»); it was a text tab without a background
+        # A standard button, like the other commands of a first row (New message, Clear finished, Add folder)
         self.toggle = Gtk.ToggleButton(child=button_content, valign=Gtk.Align.CENTER,
                                        tooltip_text=_("What we keep searching for you"))
         self.button = Gtk.Box(visible=True, valign=Gtk.Align.CENTER)
         add_css_class(self.button, "sd-wishes-bar")
         self.button.append(self.toggle)
 
-        # D-801 (Víctor: «queda com sobreposat i no queda ben integrat»): the same flyout as the bell's, its right
-        # edge on the button's, 4 px under it, 340 px wide, the title as «Activity» and the rows as its items
+        # The same flyout as the bell's: its right edge on the button's, 4 px under it, 340 px wide, the title like
+        # Activity and the rows as its items
         self.popover = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.BOTTOM, halign=Gtk.Align.END)
         self.popover.set_offset(0, 4)
         add_css_class(self.popover, "sd-wishes-flyout")
@@ -319,7 +313,7 @@ class WishesFlyout:
         header = Gtk.Box(spacing=8, margin_start=16, margin_end=12, margin_top=12, margin_bottom=4)
         header.append(new_label(_("Wishes"), css_classes=("sd-subtitle",), hexpand=True))
 
-        # D-688: a wish by hand (artist and album or song)
+        # A wish by hand (artist and album or song)
         new_button = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=_("New wish"))
         new_content = Gtk.Box(spacing=6)
         new_content.append(Gtk.Image(icon_name="sd-add-symbolic"))
@@ -351,8 +345,8 @@ class WishesFlyout:
         self.filter_entry.connect("search-changed", self.refresh)
         box.append(self.filter_entry)
 
-        # D-848: «Save this search» lives here, not as a second ☆ button in the bar of the results (Víctor: two
-        # buttons with the same star a few pixels apart, doing different things). Only with a search open
+        # Save this search lives here, not as a second ☆ button in the bar of the results (two buttons with the same
+        # star a few pixels apart, doing different things). Only with a search open
         self.save_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True,
                                      margin_start=4, margin_end=4, visible=False)
         add_css_class(self.save_list, "sd-wish-ideas")
@@ -393,7 +387,7 @@ class WishesFlyout:
         self.ideas_box.append(self.ideas_list)
         box.append(self.ideas_box)
 
-        # How often each one is searched: the server sets the pace, and it's better to say it (D-688)
+        # How often each one is searched: the server sets the pace, and it's better to say it
         self.turns_label = new_label(css_classes=("sd-t2", "sd-caption"), wrap=True)
         self.turns_label.set_max_width_chars(48)
         self.turns_label.set_margin_start(16)

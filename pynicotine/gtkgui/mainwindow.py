@@ -63,7 +63,7 @@ from pynicotine.utils import open_folder_path
 
 class MainWindow(Window):
 
-    sd_backdrop = True  # D-132: Mica, if turned on in the experimental features
+    sd_backdrop = True  # Mica, if turned on in the experimental features
 
     def __init__(self, application):
 
@@ -71,9 +71,9 @@ class MainWindow(Window):
         self.current_page_id = ""
 
         if SOULDIGGER_THEME_ENABLED:
-            # Before any widget of the window exists: at 125 % on Windows, the margins and spacing set in
-            # code have to follow the scale too. It used to start with the CSS, after the window was built,
-            # so the pages kept 8 + 12 px where the CSS had grown (PC test: 2 px off in Users and My Shares)
+            # Before any widget of the window exists: at 125 % on Windows, the margins and spacing set in code have to
+            # follow the scale too. Applied only with the CSS, after the window was built, pages kept 8 + 12 px where
+            # the CSS had grown
             install_px_scaling()
             install_accessible_names()
             install_popover_rules()
@@ -333,7 +333,7 @@ class MainWindow(Window):
         self.connect_tab_signals()
 
         if GTK_API_VERSION >= 4 and SOULDIGGER_THEME_ENABLED:
-            # Digsikah: title bar, top tabs and toolbars as in the mockup (fase 4)
+            # Title bar, top tabs and toolbars
             from pynicotine.gtkgui.sdchrome import SouldiggerChrome
 
             if self.current_page_id:
@@ -343,8 +343,8 @@ class MainWindow(Window):
             self.notebook.widget.set_vexpand(True)
             self.sd_chrome = SouldiggerChrome(self)
 
-            # D-621: a picture brought from Nicotine+ goes to 512 × 512 before anyone asks for it, and a 3:2 copy
-            # from before D-713 becomes square (once: False); the round avatar shows it right away
+            # A picture brought from Nicotine+ goes to 512 × 512 before anyone asks for it, and an old 3:2 copy becomes
+            # square (once: False); the round avatar shows it right away
             # pylint: disable-next=import-outside-toplevel
             from pynicotine.gtkgui.sdpicturedialog import make_own_copy_if_needed
             GLib.idle_add(lambda: make_own_copy_if_needed() and self.sd_chrome.update_me_button() and False)
@@ -371,8 +371,8 @@ class MainWindow(Window):
         self.set_title(pynicotine.__application_name__)
         self.widget.set_default_icon_name(pynicotine.__application_id__)
 
-        # Mida de la maqueta en obrir el primer cop (D-295): 1100 × 720, sense maximitzar, a l'escala de Windows.
-        # També un sol cop per a qui ja tenia la mida de Nicotine+ (maximitzada) desada
+        # Default size on first start: 1100 × 720, not maximized, at the Windows scale. Also applied once for anyone who
+        # had Nicotine+'s (maximized) size saved
         if not config.sections["souldigger"]["window_size_set"]:
             ui_scale = get_ui_scale()
             config.sections["ui"]["width"] = round(1100 * ui_scale)
@@ -493,7 +493,7 @@ class MainWindow(Window):
             else:
                 notification_text = _("Private Message from %(user)s") % {"user": username}
 
-            # Digsikah (D-314): the taskbar icon flashes for private messages, unless it never should
+            # The taskbar icon flashes for private messages, unless it never should
             self.set_urgency_hint(config.sections["souldigger"].get("taskbar_flash", "mentions") != "never")
 
         elif self.chatrooms.highlighted_rooms:
@@ -516,8 +516,8 @@ class MainWindow(Window):
                     "room": room_name
                 }
 
-            # Digsikah (D-314): in a busy room the icon flashed all the time. Only when someone writes
-            # your name, unless you chose otherwise
+            # In a busy room the icon would flash all the time. Only when someone writes your name, unless you chose
+            # otherwise
             flash = config.sections["souldigger"].get("taskbar_flash", "mentions")
             self.set_urgency_hint(flash == "all" or (flash == "mentions" and mention_type == MentionType.SELF))
 
@@ -547,9 +547,9 @@ class MainWindow(Window):
             pass
 
     def reset_window_size(self):
-        """D-678: the window goes back to its first size (1100 × 720 at the scale of Windows, D-295), not
-        maximized, and on Windows also back to the middle of the main screen: a rescue when it's too small or
-        out of the screen, e.g. after unplugging a second monitor."""
+        """The window goes back to its first size (1100 × 720 at the Windows scale), not maximized, and on Windows
+        also back to the middle of the main screen: a rescue when it's too small or off screen, e.g. after
+        unplugging a second monitor."""
 
         ui_scale = get_ui_scale()
         width = round(1100 * ui_scale)
@@ -704,7 +704,7 @@ class MainWindow(Window):
     # Primary Menus #
 
     def set_up_menu(self):
-        # Digsikah: no hamburger menu of Nicotine+; the title bar is SouldiggerChrome's (D-532)
+        # No Nicotine+ hamburger menu; the title bar is SouldiggerChrome's
         return
 
     def on_menu(self, *_args):
@@ -933,7 +933,7 @@ class MainWindow(Window):
 
             tab_label = self.notebook.get_tab_label(tab.page)
             tab_label.set_start_icon_name(tab_icon_name)
-            # Digsikah (D-324): the order is changed in Settings › Appearance, not by dragging
+            # The order is changed in Settings › Appearance, not by dragging
             self.notebook.set_tab_reorderable(tab.page, not SOULDIGGER_THEME_ENABLED)
             self.set_tab_expand(tab.page)
 
@@ -950,7 +950,7 @@ class MainWindow(Window):
         self.set_active_header_bar(page.id)
 
         if getattr(self, "sd_chrome", None) is not None:
-            # D-480: remember where you were, to go back
+            # Remember where you were, to go back
             self.sd_chrome.on_main_page_switched(page)
 
     def on_page_reordered(self, *_args):
@@ -1006,8 +1006,8 @@ class MainWindow(Window):
         current_page_num = notebook.get_current_page_num()
 
         if self.sd_chrome is not None:
-            # Digsikah (U-5, D-418): only the tabs you can see (the searches, not «Wishes» or «Discover»),
-            # and from the last one back to the first, as in a web browser
+            # Only the tabs you can see (the searches, not Wishes or Discover), and from the last one back to the first,
+            # as in a web browser
             shown_pages = []
 
             for page_num in range(num_pages):
@@ -1047,7 +1047,7 @@ class MainWindow(Window):
         """Alt+1-9 or Ctrl+1-9 - change main tab."""
 
         if self.sd_chrome is not None:
-            # Digsikah (D-298): Ctrl+1…6 are the 6 tabs of the mockup, not Nicotine+'s views
+            # Ctrl+1...6 are the 6 top tabs, not Nicotine+'s views
             return self.sd_chrome.select_group_num(tab_num)
 
         visible_pages = []
@@ -1068,11 +1068,11 @@ class MainWindow(Window):
     def change_main_page(self, page):
 
         if getattr(self, "sd_chrome", None) is not None:
-            # D-517: going to a section from Settings, Help or your profile closes them, and back returns there
+            # Going to a section from Settings, Help or your profile closes them, and back returns there
             self.sd_chrome.before_main_page_change()
 
         if page is self.userlist_page and self.sd_users is not None:
-            # D-472: the old Users page is the «People» tab of Users now
+            # The old Users page is the People tab of Users
             self.userbrowse.sd_show_home()
             return
 
@@ -1133,7 +1133,7 @@ class MainWindow(Window):
         start_page = config.sections["souldigger"].get("start_page", "last")
 
         if start_page != "last":
-            # Digsikah: the start screen chosen in Settings › General (the Chat on the side seen last, D-317)
+            # The start screen chosen in Settings › General (for the Chat, the side seen last)
             start_pages = {"search": "search", "transfers": "downloads", "downloads": "downloads",
                            "browse": "userbrowse", "users": "userbrowse", "myshares": "myshares",
                            "chat": config.sections["souldigger"].get("chat_side") or "private",
@@ -1216,7 +1216,7 @@ class MainWindow(Window):
             status_text = _("Offline")
 
         if SOULDIGGER_THEME_ENABLED and status != UserStatus.AWAY:
-            # B-Win11: «Connectat» / «Desconnectat», as in the status menu of the mockup
+            # Connected / Disconnected, as in the status menu
             status_text = _("Connected") if status == UserStatus.ONLINE else _("Disconnected")
 
             if status == UserStatus.OFFLINE and getattr(getattr(self, "sd_chrome", None), "offline_connecting", False):
@@ -1261,7 +1261,7 @@ class MainWindow(Window):
         has_text = bool(entry.get_text_length())
 
         if SOULDIGGER_THEME_ENABLED and entry is self.search_entry:
-            # W-Cerca: the arrow (D-466) stays; there's no clear icon
+            # The arrow stays; there's no clear icon
             return
 
         entry.props.secondary_icon_name = "edit-clear-symbolic" if has_text else ""
@@ -1274,7 +1274,7 @@ class MainWindow(Window):
                 entry.set_text("")
                 return
 
-            # D-466: the arrow at the right searches, as Enter
+            # The arrow at the right searches, like Enter
             self.on_search()
             return
 
@@ -1324,7 +1324,7 @@ class MainWindow(Window):
     def create_away_timer(self):
 
         if sdidle.AVAILABLE:
-            # D-609: on Windows, the idle time of the whole computer decides (see _sd_check_idle)
+            # On Windows, the idle time of the whole computer decides (see _sd_check_idle)
             self._sd_start_idle_check()
             return
 
@@ -1340,8 +1340,8 @@ class MainWindow(Window):
         events.cancel_scheduled(self.away_timer_id)
 
     def _sd_start_idle_check(self):
-        """D-609: every 5 s, look at the idle time of the whole computer and whether Windows is locked.
-        Nicotine+ only counted clicks and keys inside this window, so from the tray you always went away."""
+        """Every 5 s, look at the idle time of the whole computer and whether Windows is locked. Nicotine+ only
+        counted clicks and keys inside this window, so from the tray you were always away."""
 
         if self.sd_idle_timer_id is None:
             self.sd_idle_timer_id = events.schedule(delay=5, callback=self._sd_check_idle, repeat=True)
@@ -1545,8 +1545,8 @@ class MainWindow(Window):
         self.scan_progress_button.set_tooltip_text(_("Retry"))
 
         if self.sd_chrome is not None:
-            # Digsikah (U-9): one state, told in one place. The status bar says it and takes you to Shared
-            # folders, where the dot turns red with the reason and «Try again»
+            # One state, told in one place. The status bar says it and takes you to Shared folders, where the dot turns
+            # red with the reason and Try again
             self.scan_progress_label.set_label(_("Shares not updated"))
             self.scan_progress_container.set_tooltip_text(_("Click to see why, in Shared folders"))
             self.scan_progress_stack.set_visible(False)
@@ -1568,15 +1568,15 @@ class MainWindow(Window):
             core.uploads.cancel_shutdown()
             return
 
-        # D-498 (D-161): «● Connected» opens the status menu, with the same choices as the avatar's, instead of
-        # setting you as away with one click
+        # Connected opens the status menu, with the same choices as the avatar's, instead of setting you as away with
+        # one click
         status = core.users.login_status
         menu = Gio.Menu()
 
         if status == UserStatus.OFFLINE:
             menu.append(_("Connect"), "app.connect")
         else:
-            # D-511: the same choices as «Status ›» in the avatar's menu, with a mark on yours
+            # The same choices as Status › in the avatar's menu, with a mark on yours
             choices = Gio.Menu()
             choices.append(_("Connected"), "app.sd-status::online")
             choices.append(_("Away"), "app.sd-status::away")

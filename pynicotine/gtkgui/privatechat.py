@@ -35,7 +35,7 @@ from pynicotine.slskmessages import UserStatus
 
 
 class _ConversationUserMenu(UserPopupMenu):
-    """D-653: in a conversation, Profile and Folders open in the card beside it when it's open."""
+    """In a conversation, Profile and Folders open in the card beside it when it's open."""
 
     def __init__(self, *args, page=None, **kwargs):
         self.sd_page = page
@@ -103,7 +103,7 @@ class PrivateChats(IconNotebook):
         self.freeze()
 
     def on_sd_send_folder(self, username):
-        """📎 in the chat bar: «Send Them a Folder…» (D-093), as in the person's menu."""
+        """📎 in the chat bar: Send Them a Folder..., as in the person's menu."""
 
         page = self.pages.get(username)
 
@@ -373,7 +373,7 @@ class PrivateChat:
         self.offline_message = False
 
         if SOULDIGGER_THEME_ENABLED:
-            # D-480: the conversation in bubbles, as WhatsApp
+            # The conversation in bubbles, as in phone messaging apps
             from pynicotine.gtkgui.widgets.sdbubbles import BubbleChatView  # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.widgets.sdbubbles import BubbleSearchBar  # pylint: disable=import-outside-toplevel
 
@@ -411,7 +411,7 @@ class PrivateChat:
         self.sd_person_pane = self.sd_pane_button = None
 
         if SOULDIGGER_THEME_ENABLED:
-            # As in the mockup W-Xat (D-295): a header with the person, the conversation in a card
+            # A header with the person, the conversation in a card
             from pynicotine.gtkgui.sdchat import create_chat_header
 
             header, self.sd_status_label = create_chat_header(
@@ -422,7 +422,7 @@ class PrivateChat:
             content.prepend(header)
             add_css_class(content, "sd-chat-card")
             add_css_class(content, "sd-chat-private")
-            # D-520 (replaces D-515): the conversation takes the width between the inbox and the person's card
+            # The conversation takes the width between the inbox and the person's card
             self.help_button.set_visible(False)
 
         self.popup_menu_user_chat = _ConversationUserMenu(
@@ -499,7 +499,7 @@ class PrivateChat:
         self.chat_view.prepend_log_lines(log_lines, login_username=config.sections["server"]["login"])
 
     def update_sd_status(self, status=None):
-        """«jovenanu23  Online now» in the header, as in the mockup W-Xat."""
+        """The name and "Online now" in the header."""
 
         if self.sd_status_label is None:
             return
@@ -514,10 +514,10 @@ class PrivateChat:
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
         text = describe_person_status(status, self.window)
 
-        # D-520: «Online now · Spain», the country from their address (D-507)
+        # "Online now · Spain", the country from their address
         country_code = core.users.countries.get(self.username)
         country = core.network_filter.COUNTRIES.get(country_code) if country_code else None
-        country = format_country(country_code, country)  # D-655: «🇸🇦 Saudi Arabia»
+        country = format_country(country_code, country)  # "🇸🇦 Saudi Arabia"
 
         if country and core.users.login_status != UserStatus.OFFLINE:
             text = f"{text} · {country}"
@@ -563,8 +563,8 @@ class PrivateChat:
         menu.actions[_("Reply")].set_enabled(bool(self.chat_view.get_message_for_current_pos()[0]))
 
     def _sd_add_person_pane(self, header):
-        """D-528 (replaces the card on top of D-525): the conversation keeps a comfortable width for reading,
-        READING_WIDTH, and the user's card on its right takes the rest of the width."""
+        """The conversation keeps a comfortable width for reading, READING_WIDTH, and the user's card on its right
+        takes the rest of the width."""
 
         from pynicotine.gtkgui.sdchatperson import CONVERSATION_MIN_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdchatperson import ChatPersonPane  # pylint: disable=import-outside-toplevel
@@ -574,8 +574,8 @@ class PrivateChat:
 
         self.sd_person_pane = ChatPersonPane(self.window, self.username)
         self.sd_person_pane.align_with_header(header)
-        # D-572: the card doesn't set the window's minimum width: it hides by itself when the conversation
-        # would be left narrower than CONVERSATION_MIN_WIDTH, also with Profile or Folders open in it
+        # The card doesn't set the window's minimum width: it hides by itself when the conversation would be narrower
+        # than CONVERSATION_MIN_WIDTH, also with Profile or Folders open in it
         self.sd_person_holder = side_column(self.sd_person_pane.widget, CONVERSATION_MIN_WIDTH,
                                             on_change=lambda _is_hidden: self.sd_sync_person_pane())
         self.container.append(self.sd_person_holder)
@@ -586,15 +586,15 @@ class PrivateChat:
         strut.set_size_request(READING_WIDTH, 0)
         self.sd_conversation.append(shrinkable(strut))
 
-        # D-728: the search field (hidden until Ctrl+F) asked for about 900 px and made the conversation wider
-        # than READING_WIDTH; it takes the width it's given
+        # The search field (hidden until Ctrl+F) asked for about 900 px and made the conversation wider than
+        # READING_WIDTH; it takes the width it's given
         entry = getattr(self.search_bar, "entry", None)
 
         if entry is not None:
             entry.set_max_width_chars(24)
 
-        # D-658: the card is always there (no button to hide it: without it the conversation got too wide).
-        # Only a window too narrow for both hides it (D-572)
+        # The card is always there (no button to hide it: without it the conversation got too wide). Only a window too
+        # narrow for both hides it
 
         if hasattr(self.chat_view, "link_callback"):
             self.chat_view.link_callback = self.on_sd_link
@@ -605,10 +605,9 @@ class PrivateChat:
 
     def sd_sync_person_pane(self):
 
-        chosen = True  # D-658
+        chosen = True
 
-        # D-572 (replaces the 1008 px of D-401, which the card itself kept the window from reaching): it hides
-        # by itself when the conversation would be too narrow beside it, and comes back when there's room
+        # It hides by itself when the conversation would be too narrow beside it, and comes back when there's room
         self.sd_person_pane.widget.set_visible(chosen)
         visible = chosen and not self.sd_person_holder.sd_hidden_by_width
         # Without the card, the conversation takes the whole width
@@ -616,7 +615,7 @@ class PrivateChat:
 
         if (self.username not in core.users.countries and core.users.login_status != UserStatus.OFFLINE
                 and not getattr(self, "sd_country_asked", False)):
-            # D-507: the country comes from their address, as in the rooms and their profile
+            # The country comes from their address, as in the rooms and their profile
             self.sd_country_asked = True
             core.users.request_ip_address(self.username)
 
@@ -632,7 +631,7 @@ class PrivateChat:
         self.sd_person_pane.refresh(first_moment=first_moment)
 
     def on_sd_link(self, url):
-        """D-530: a folder of theirs, from a link in the chat, opens in the card beside it."""
+        """A folder of theirs, from a link in the chat, opens in the card beside it."""
 
         from pynicotine.gtkgui.sdchatperson import split_soulseek_url  # pylint: disable=import-outside-toplevel
 
@@ -647,7 +646,7 @@ class PrivateChat:
         return True
 
     def sd_show_person(self, mode):
-        """D-530: with the card beside the chat, their profile and folders open in it; without it, in Users."""
+        """With the card beside the chat, their profile and folders open in it; without it, in Users."""
 
         pane = getattr(self, "sd_person_pane", None)
 
@@ -661,9 +660,9 @@ class PrivateChat:
             core.userbrowse.browse_user(self.username)
 
     def _sd_add_header_actions(self, header):
-        """··· on the right of the header. D-653: no Profile and Folders
-        buttons here: with the card open they repeated its selector. The name and ··· › Profile / Folders open
-        them, in the card when it's open, in Users when it isn't."""
+        """··· on the right of the header. No Profile and Folders buttons here: with the card open they would repeat
+        its selector. The name and ··· › Profile / Folders open them, in the card when it's open, in Users when it
+        isn't."""
 
         more_button = Gtk.Button(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER)
         add_css_class(more_button, "flat")
@@ -732,7 +731,7 @@ class PrivateChat:
     def _show_notification(self, text, mention_type, mention_keyword):
 
         if core.privatechat.is_chat_request(self.username):
-            # D-319: message requests wait quietly in their own row, with no count, flashing or notifications
+            # Message requests wait quietly in their own row, with no count, flashing or notifications
             return
 
         is_buddy = (self.username in core.buddies.users)
@@ -798,7 +797,7 @@ class PrivateChat:
         if not is_outgoing_message:
             self._show_notification(message, mention_type, mention_keyword)
 
-        # D-109: also what arrives while you're away, under a line «While you were away»
+        # Also what arrives while you're away, under a While you were away line
         is_away = core.users.login_status == UserStatus.AWAY
 
         if not is_outgoing_message and (not is_new_message or is_away):

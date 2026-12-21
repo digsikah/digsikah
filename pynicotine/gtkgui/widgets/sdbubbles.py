@@ -1,11 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Private conversations in bubbles (D-480), as WhatsApp and the other chats of the phone: yours on the right
-with a soft tint of the accent colour (the same as the chosen piece of a segmented control), the other
-person's on the left in grey. Messages that follow from the same person within a few minutes go together, and
-the hour goes small inside each bubble. Rooms too (D-526), with each person's picture and name in colour on
-the first bubble of a group; only the feed of all public rooms keeps its rows (ChatView).
+"""Conversations in bubbles, as in phone messaging apps: yours on the right with a soft tint of the accent colour
+(the same as the chosen piece of a segmented control), the other person's on the left in grey. Messages that
+follow from the same person within a few minutes go together, and the time goes small inside each bubble. Rooms
+too, with each person's picture and name in colour on the first bubble of a group; only the feed of all public
+rooms keeps its rows (ChatView).
 
 It answers to what PrivateChat asks of a ChatView, so the rest of the private chat doesn't change."""
 
@@ -33,7 +33,7 @@ from pynicotine.utils import open_uri
 # Messages of the same person closer than this go in the same group
 GROUP_SECONDS = 300
 
-# Side margin of the conversation: the same as the header above it (D-481)
+# Side margin of the conversation: the same as the header above it
 SIDE_MARGIN = 16
 
 # Further up than this from the end counts as reading old messages
@@ -42,7 +42,7 @@ BOTTOM_MARGIN = 48
 # Short messages put the hour on the same line, as WhatsApp does
 SHORT_MESSAGE = 42
 
-# The room for the picture beside a group of bubbles in a room (D-526): a small PersonAvatar
+# The room for the picture beside a group of bubbles in a room: a small PersonAvatar
 AVATAR_WIDTH = 32
 
 # The oldest bubbles go away beyond this, so a long conversation doesn't slow the window down
@@ -79,7 +79,7 @@ class BubbleChatView:
     def __init__(self, parent, message_entry=None, username_event=None, show_names=False):
 
         self.message_entry = message_entry
-        self.show_names = show_names   # D-526: in a room, who says what
+        self.show_names = show_names  # In a room, who says what
         self.username_event = username_event
         self.scrollable = parent
         self.sd_columns = True
@@ -88,7 +88,7 @@ class BubbleChatView:
         self.status_users = {}
 
         self.entries = []
-        self.transfer_entries = []     # D-525: what you sent each other, between the messages
+        self.transfer_entries = []  # What you sent each other, between the messages
         self.group = None
         self.pressed_bubble = None
         self.pressed_url = None
@@ -100,7 +100,7 @@ class BubbleChatView:
         self.widget.set_left_margin(margin)
         self.widget.set_right_margin(margin)
 
-        # D-525: the person's card on top of the conversation, the messages at the bottom
+        # The person's card on top of the conversation, the messages at the bottom
         self.intro_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=SIDE_MARGIN,
                                  margin_end=SIDE_MARGIN)
         self.widget.set_vexpand(True)
@@ -120,18 +120,18 @@ class BubbleChatView:
         gesture.connect("pressed", self.on_pressed)
         self.widget.add_controller(gesture)
 
-        # PC test of e8d6889: the right edge of the bubbles lines up with the end of the box you write in, not
-        # with the send arrow beside it (the two columns share an edge, as on a grid)
+        # The right edge of the bubbles lines up with the end of the box you write in, not with the send arrow beside it
+        # (the two columns share an edge, as on a grid)
         self._base_right_margin = margin
         self.link_callback = None
         self.widget.add_tick_callback(self._align_with_entry)
 
-        # D-459: «go to the end» and «@» arrows when you've scrolled up to read
+        # Go to the end and @ arrows when you've scrolled up to read
         from pynicotine.gtkgui.widgets.sdchatarrows import ChatArrows  # pylint: disable=import-outside-toplevel
         self.sd_arrows = ChatArrows(self)
 
     def _align_with_entry(self, *_args):
-        """Their bubbles start where the box you write in starts, and yours end where it ends (Víctor, 14-12)."""
+        """Their bubbles start where the box you write in starts, and yours end where it ends."""
 
         entry = getattr(self.message_entry, "sd_field", None) or getattr(self.message_entry, "widget",
                                                                          self.message_entry)
@@ -249,7 +249,7 @@ class BubbleChatView:
             self.rebuild()
 
     def add_divider(self, text):
-        """«While you were away» across the conversation, in the accent colour (D-109)."""
+        """A While you were away line across the conversation, in the accent colour."""
 
         entry = ("divider", None, None, text, None)
         self.entries.append(entry)
@@ -277,7 +277,7 @@ class BubbleChatView:
             self.sd_last_message = (moment, username, message, message_type)
 
     def add_event(self, text):
-        """D-526: «kondenado joined the room · You follow them», small in a pill in the middle."""
+        """A small pill in the middle: someone joined the room, and whether you follow them."""
 
         entry = ("event", time.time(), None, text, None)
         self.entries.append(entry)
@@ -375,7 +375,7 @@ class BubbleChatView:
         only_link = len(links) == 1 and message.strip() == links[0]
 
         if only_link:
-            # D-526: a folder or a file someone shares by its link is a card with «Open», not a long address
+            # A folder or a file someone shares by its link is a card with Open, not a long address
             bubble = self._create_link_card(moment, username, message, links[0], is_own)
         else:
             bubble = self._create_bubble(moment, username, message, message_type, is_first)
@@ -407,21 +407,21 @@ class BubbleChatView:
 
     def on_link_card_clicked(self, _button, url):
 
-        # D-530: the chat can show the folder beside it; if not, Users opens it
+        # The chat can show the folder beside it; if not, Users opens it
         if self.link_callback is None or not self.link_callback(url):  # pylint: disable=not-callable
             open_uri(url)
 
     @staticmethod
     def _is_own(username, message_type):
 
-        # Before logging in there's no login name yet, and the log is read then: your messages are the LOCAL
-        # ones, or the ones with the name of the account in the configuration (PC test of 039f7dd)
+        # Before logging in there's no login name yet, and the log is read then: your messages are the LOCAL ones, or
+        # the ones with the account name in the configuration
         login_username = core.users.login_username if core.users is not None else None
         return (message_type == MessageType.LOCAL
                 or username in {login_username, config.sections["server"]["login"]} - {None, ""})
 
     def _create_link_card(self, moment, username, message, url, is_own, indent=False):
-        """«Tales of the Inexpressible · eexeen's folder · 04:01  [Open]» for a slsk:// link (D-526)."""
+        """A card for a slsk:// link: the folder's name, whose it is, the time and Open."""
 
         parts = urllib.parse.unquote(url[len("slsk://"):]).split("/")
         owner = parts[0]
@@ -467,7 +467,7 @@ class BubbleChatView:
 
     @staticmethod
     def _create_transfer_card(moment, direction, title, subtitle):
-        """D-525: «Bill Evans – Sunday at the Village Vanguard · They downloaded · 7 files · 412 MB ✓», on the
+        """A card for what someone downloaded from the other, with the album, the count, the size and a ✓, on the
         side of whoever sent it."""
 
         is_own = (direction == "up")
@@ -542,7 +542,7 @@ class BubbleChatView:
         name_label = None
 
         if self.show_names and is_first and not is_own and username:
-            # D-526: the name in the colour of their picture, as in a group of WhatsApp
+            # The name in the colour of their picture, as in group chats
             from pynicotine.gtkgui.widgets.sdavatar import get_colour_index  # pylint: disable=import-outside-toplevel
 
             name_label = self._create_label(username, wrap=False)
@@ -552,7 +552,7 @@ class BubbleChatView:
             bubble.append(name_label)
 
         if text.startswith("> ") and "\n" in text:
-            # D-108: the quote of a reply, in a box above the answer
+            # The quote of a reply, in a box above the answer
             quote, _newline, text = text.partition("\n")
             quoted_name, separator, quoted_text = quote[2:].partition(": ")
 
@@ -578,13 +578,13 @@ class BubbleChatView:
         is_automatic = text.startswith(AUTOMATIC_MESSAGE_PREFIX)
 
         if is_automatic:
-            # «[Automatic Message] Hey!…»: said in grey, in your language, above the text that was sent
+            # "[Automatic Message] Hey!...": said in grey, in your language, above the text that was sent
             text = text[len(AUTOMATIC_MESSAGE_PREFIX):]
             automatic_label = self._create_label(_("Automatic message"), wrap=False)
             add_css_class(automatic_label, "sd-bubble-automatic")
             bubble.append(automatic_label)
 
-        # Security review (D-619): a label with a whole book in it hangs the window
+        # A label with a whole book in it hangs the window
         text = sdsafety.limit_text(text, sdsafety.MAX_SHOWN_MESSAGE)
         text_label = self._create_label(text, markup=self._get_markup(text, message_type))
         text_label.connect("activate-link", self.on_activate_link)
@@ -610,7 +610,7 @@ class BubbleChatView:
 
     @staticmethod
     def _get_markup(text, message_type):
-        """The text with its links, and the watched words in the accent colour (D-107)."""
+        """The text with its links, and the watched words in the accent colour."""
 
         # pylint: disable=protected-access
         keywords = ChatView._sd_get_keywords() if message_type == MessageType.HILITE else []
@@ -698,7 +698,7 @@ class BubbleChatView:
         return self.pressed_url
 
     def get_message_for_current_pos(self):
-        """(name, message) of the bubble under the pointer of the last click, for «Reply» (D-108)."""
+        """(name, message) of the bubble under the pointer of the last click, for Reply."""
 
         if self.pressed_bubble is None:
             return None, None

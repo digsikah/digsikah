@@ -285,7 +285,7 @@ class Application:
             ("accel.save", ["<Primary>s"]),
             ("accel.download-to", ["<Primary>Return"]),
             ("accel.file-properties", ["<Alt>Return"]),
-            # D-694: no Ctrl+S / Ctrl+T beside Pause and Try again in Transfers' menu
+            # No Ctrl+S / Ctrl+T beside Pause and Try again in Transfers' menu
             ("accel.retry-transfer", []),
             ("accel.abort-transfer", [])
         ):
@@ -296,7 +296,7 @@ class Application:
         from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 
         if SOULDIGGER_THEME_ENABLED:
-            # The shortcuts dialog shows Ctrl+1…6, the 6 tabs (D-298)
+            # The shortcuts dialog shows Ctrl+1...6, the 6 tabs
             self._set_accels_for_action("accel.change-main-tab-start", ["<Primary>1"])
             self._set_accels_for_action("accel.change-main-tab-end", ["<Primary>6"])
 
@@ -333,11 +333,11 @@ class Application:
                            target=None):
 
         if target and not action:
-            # Digsikah (D-388): every notification takes you somewhere when clicked
+            # Every notification takes you somewhere when clicked
             action, action_target = "app.sd-notification-activated", target
 
         if config.sections["notifications"].get("sd_dnd"):
-            # Digsikah: «Do Not Disturb», it waits in the bell (W-Avisos)
+            # Do Not Disturb: it waits in the bell
             return
 
         if title is None:
@@ -346,7 +346,7 @@ class Application:
         title = title.strip()
         message = message.strip()
 
-        # The retro sounds are ours; the discreet ones are the notification's own (D-137, D-427)
+        # The retro sounds are ours; the discreet ones are the notification's own
         from pynicotine import sdsounds  # pylint: disable=import-outside-toplevel
         sdsounds.play(sdsounds.MESSAGE if action in {"app.private-chat-notification-activated",
                                                      "app.chatroom-notification-activated"} else sdsounds.NOTICE)
@@ -418,7 +418,7 @@ class Application:
     def _show_upload_notification(self, message, title=None, username=None):
 
         if username:
-            # Someone is downloading from you: Uploads, on that person's rows (D-388)
+            # Someone is downloading from you: Uploads, on that person's rows
             self._show_notification(message, title, target=make_target("uploads", username))
             return
 
@@ -467,8 +467,8 @@ class Application:
             message = _("You are still uploading files. Do you really want to exit?")
             option_label = _("Wait for uploads to finish")
         else:
-            # 15-12 (Víctor): the text doesn't repeat the title; it says what quitting means,
-            # which is also what sets it apart from staying in the tray
+            # The text doesn't repeat the title; it says what quitting means, which is also what sets it apart from
+            # staying in the tray
             message = _("You'll stop sharing and won't receive messages until you open it again.")
             option_label = None
 
@@ -557,7 +557,7 @@ class Application:
         core.users.request_check_privileges(should_open_url=True)
 
     def on_preferences(self, *_args, page_id=None):
-        """Settings in 12 sections (D-126, D-190). Nicotine+'s preferences window is gone (D-327, D-532)."""
+        """Settings in 12 sections. Nicotine+'s preferences window is gone."""
 
         if page_id == "ignored-users":
             # Bans are in Users › People › Banned people
@@ -612,7 +612,7 @@ class Application:
     def on_fast_configure(self, *_args, invalid_password=False, invalid_username=False):
 
         if self.fast_configure is None:
-            # The first-run assistant in 4 steps (D-153)
+            # The first-run assistant in 4 steps
             from pynicotine.gtkgui.sdwizard import SouldiggerWizard
             self.fast_configure = SouldiggerWizard(self)
 
@@ -628,7 +628,7 @@ class Application:
         self.start_tour()
 
     def on_sd_my_profile(self, *_args):
-        """Digsikah: your own profile, history and statistics (D-336)."""
+        """Your own profile, history and statistics."""
 
         users_view = getattr(self.window, "sd_users", None)
 
@@ -636,7 +636,7 @@ class Application:
             users_view.show_own_profile()
 
     def start_tour(self):
-        """Digsikah: the guided tour of 8 stops (D-192, D-286)."""
+        """The guided tour of 8 stops."""
 
         chrome = getattr(self.window, "sd_chrome", None)
 
@@ -650,7 +650,7 @@ class Application:
         self.sd_tour.start()
 
     def show_help(self, topic_id=None):
-        """Digsikah: the basic help, F1 (D-153)."""
+        """The basic help, F1."""
 
         if self.sd_help is None:
             from pynicotine.gtkgui.sdhelp import HelpDialog
@@ -664,25 +664,25 @@ class Application:
         self.sd_help.present()
 
     def show_report_error(self, extra=None):
-        """Digsikah: «Report an Error» (D-273)."""
+        """Report an Error."""
 
         from pynicotine.gtkgui.sddata import ReportErrorDialog
         ReportErrorDialog(self, extra=extra).present()
 
     def show_import(self, done_callback=None):
-        """Digsikah: «Bring Your Data» from Nicotine+ or SoulseekQt (W-Importa)."""
+        """Bring Your Data from Nicotine+ or SoulseekQt."""
 
         from pynicotine.gtkgui.sdimportdialog import ImportDialog
         ImportDialog(self, done_callback=done_callback).present()
 
     def show_delete_data(self):
-        """Digsikah: «Delete My Data» (D-271)."""
+        """Delete My Data."""
 
         from pynicotine.gtkgui.sddata import DeleteDataDialog
         DeleteDataDialog(self).present()
 
     def on_keyboard_shortcuts(self, *_args):
-        # The keyboard shortcuts are a topic of the help (D-153)
+        # The keyboard shortcuts are a topic of the help
         self.show_help()
 
     def on_chat_history(self, *_args):
@@ -693,14 +693,14 @@ class Application:
         sd_chrome = getattr(self.window, "sd_chrome", None)
 
         if sd_chrome is not None:
-            # All Rooms on the right of the Chat, not in a dialog (D-335)
+            # All Rooms on the right of the Chat, not in a dialog
             sd_chrome.chat_sidebar.show_directory()
             return
 
         self.room_list.present()
 
     def on_transfer_statistics(self, *_args):
-        """Your profile › Statistics (D-485); Nicotine+'s statistics window is gone (D-532)."""
+        """Your profile › Statistics; Nicotine+'s statistics window is gone."""
 
         users_view = getattr(self.window, "sd_users", None)
 
@@ -711,11 +711,11 @@ class Application:
         self.show_report_error()
 
     def on_wishlist(self, *_args):
-        # Wishes are inside Search (D-068)
+        # Wishes are inside Search
         self.window.search.show_wishes()
 
     def on_about(self, *_args):
-        # Settings › About, the designed screen; Nicotine+ is credited there (D-330)
+        # Settings › About; Nicotine+ is credited there
         self.on_preferences(page_id="about")
 
     def on_chatroom_notification_activated(self, _action, room_variant):
@@ -745,7 +745,7 @@ class Application:
         self._open_notification_target(target_variant.get_string())
 
     def _open_notification_target(self, target):
-        """Digsikah (D-388): the place each kind of notification leads to."""
+        """The place each kind of notification leads to."""
 
         place, argument = parse_target(target)
         window = self.window
@@ -758,7 +758,7 @@ class Application:
 
         elif place == "downloads":
             if argument and window.sd_chrome is not None:
-                # A finished album: selected and in sight, as the bell's line does (D-692)
+                # A finished album: selected and in sight, as the bell's line does
                 window.sd_chrome.bell.show_download_folder(argument)
             else:
                 window.change_main_page(window.downloads_page)
@@ -784,14 +784,14 @@ class Application:
                 open_uri(argument)
 
         elif place == "activity":
-            # A summary of several notices (D-651): the bell's list, where they are one by one
+            # A summary of several notices: the bell's list, where they are one by one
             if window.sd_chrome is not None:
                 window.sd_chrome.bell.popover.popup()
 
         return place
 
     def select_upload_rows(self, username):
-        """Their first row in Uploads, selected and in sight (D-388). Also for the bell's lines about uploads."""
+        """Their first row in Uploads, selected and in sight. Also for the bell's lines about uploads."""
 
         tree_view = self.window.uploads.tree_view
 
@@ -897,7 +897,7 @@ class Application:
         self.on_preferences(page_id="ignored-users")
 
     def on_quick_access(self, *_args):
-        """A left click on the tray icon (D-452). With the classic look, it shows or hides the window."""
+        """A left click on the tray icon. With the classic look, it shows or hides the window."""
 
         from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED  # pylint: disable=import-outside-toplevel
 
@@ -948,7 +948,7 @@ class Application:
         loop, error = data
 
         if response_id == "sd_report":
-            # Digsikah (D-273): the same dialog as «Report an Error», with the error in it
+            # The same dialog as Report an Error, with the error in it
             from pynicotine.gtkgui.sddata import ReportErrorDialog
 
             report_dialog = ReportErrorDialog(self, extra=error)
@@ -1138,7 +1138,7 @@ class Application:
             self.window.minimize()
             return
 
-        # D-448: what's new, once, after an update
+        # What's new, once, after an update
         from pynicotine.gtkgui import sdnews
         GLib.timeout_add(800, lambda: sdnews.show_if_updated(self) and False)
 
