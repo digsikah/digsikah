@@ -58,7 +58,7 @@ from pynicotine.utils import open_file_path
 from pynicotine.utils import open_folder_path
 from pynicotine.utils import natural_sort_key
 
-# D-572: the files are never narrower than this beside the folder tree; with less room the tree hides
+# The files are never narrower than this beside the folder tree; with less room the tree hides
 FILES_MIN_WIDTH = 360
 
 
@@ -117,25 +117,25 @@ class UserBrowses(IconNotebook):
         ):
             events.connect(event_name, callback)
 
-    # Digsikah: top bar of the mockup (W-Navega) #
+    # Top bar #
 
     def _sd_arrange_toolbar(self):
         """«[👤 vinil_bcn ◉] [Navega] [🕘]  12.480 files · 38 locked   Profile  Follow  Message | You downloaded
         3 albums from them». One list at a time, without tabs: the 🕘 button switches between the open
         lists and keeps «Save List» and «Open List»."""
 
-        # 12 px from the edges, lined up with the cards under it (it was 6, the .ui's)
+        # 12 px from the edges, lined up with the cards under it
         toolbar_box = self.window.userbrowse_title.get_parent()
         toolbar_box.set_margin_start(12)
         toolbar_box.set_margin_end(12)
 
-        # U-15, D-462: the main field of the first row grows up to a readable width, as in every section
+        # The main field of the first row grows up to a readable width, as in every section
         entry = self.window.userbrowse_entry
         entry.set_width_chars(22)
         entry.set_hexpand(True)
         self.window.userbrowse_title.set_hexpand(True)
         self.window.userbrowse_title.set_halign(Gtk.Align.FILL)
-        entry.set_placeholder_text(_("Search for a user"))  # D-732; the one in mainwindow.ui could stay in English
+        entry.set_placeholder_text(_("Search for a user"))  # the one in mainwindow.ui isn't translated
         add_css_class(entry, "sd-browse-entry")
 
         # The ▾ of the entry: its recent names go in the 🕘 menu
@@ -143,20 +143,20 @@ class UserBrowses(IconNotebook):
         combobox_button.set_visible(False)
         remove_css_class(self.userbrowse_combobox.widget, "linked")
 
-        # D-466: no «Browse» button right under the «Browse» tab: an arrow inside the field, at the right, as the
-        # query button of Windows' AutoSuggestBox. It does the same as Enter
+        # No "Browse" button right under the Browse tab: an arrow inside the field, on the right, as the query button of
+        # Windows' AutoSuggestBox. It does the same as Enter
         from pynicotine.gtkgui.sdlayout import with_shortcut  # pylint: disable=import-outside-toplevel
         entry.props.secondary_icon_name = "sd-arrow-right-symbolic"
         entry.props.secondary_icon_tooltip_text = with_shortcut(_("Browse"), _("Enter"))
         entry.props.secondary_icon_activatable = True
 
-        # D-486: no 🕘 button. «Open a saved list…» is in the ··· of «Your people»; «Save list» in the tab's menu
-        # and Ctrl+S. The names you browsed lately show under the field with the Down key, as in Search
+        # No history button. "Open a saved list…" is in the ··· of "Your people"; "Save list" in the tab's menu and
+        # Ctrl+S. The names you browsed lately show under the field with the Down key, as in Search
         self.sd_stats_label = Gtk.Label(valign=Gtk.Align.CENTER, margin_start=12, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(self.sd_stats_label, "sd-toolbar-summary")
         self.window.userbrowse_title.append(self.sd_stats_label)  # pylint: disable=no-member
 
-        # D-486: on «Your people», what you write filters the list
+        # On "Your people", what you write filters the list
         entry.connect("changed", self.on_sd_entry_changed)
         self.update_sd_recent_names()
 
@@ -164,8 +164,8 @@ class UserBrowses(IconNotebook):
         from pynicotine.gtkgui.widgets.sdclamp import cap_field_width  # pylint: disable=import-outside-toplevel
         field_width = self.sd_field_width = cap_field_width(self.userbrowse_combobox.widget, FIELD_MAX_WIDTH)
 
-        # D-500/D-401: the field shares its row with the tabs and the bar of the open tab, so in a narrow window
-        # it gives up some width first
+        # The field shares its row with the tabs and the bar of the open tab, so in a narrow window it gives up some
+        # width first
         def on_compact(is_compact):
             field_width.maximum = FIELD_MAX_WIDTH * 2 // 3 if is_compact else FIELD_MAX_WIDTH
             field_width.queue_resize()
@@ -180,7 +180,7 @@ class UserBrowses(IconNotebook):
         self.sd_header = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER, visible=False)
         self.sd_follow_button = None
 
-        # «Profile» is a sub-tab of the person's tab now (D-472)
+        # "Profile" is a sub-tab of the person's tab
         for icon_name, label, callback in (
             ("sd-person-add-symbolic", _("Follow"), self.on_sd_follow),
             ("sd-chat-symbolic", _("Message"), self.on_sd_message)
@@ -211,13 +211,13 @@ class UserBrowses(IconNotebook):
 
         self.window.userbrowse_end.append(self.sd_header)  # pylint: disable=no-member
 
-        # One tab per person, like the searches: name, ✕ and the same right click (D-333)
+        # One tab per person, like the searches: name, ✕ and the same right click
         add_css_class(self.widget, "sd-search-tabs")
         self.widget.connect("switch-page", self.on_sd_switch_page)
 
     def _sd_arrange_home(self):
-        """D-472: Browse's lists (browsed lately, saved lists) are views of Users › People now. The empty frame
-        that showed while no list was open never shows: the «People» tab is always there."""
+        """Browse's lists (browsed lately, saved lists) are views of Social. The empty frame that would show while no
+        list is open never shows: the people tab is always there."""
 
         from pynicotine.gtkgui.sdbrowsehome import BrowseHome
 
@@ -234,8 +234,8 @@ class UserBrowses(IconNotebook):
         self.sd_home = BrowseHome(self.window)
 
     def _sd_join_first_row(self):
-        """D-500: «Username», the tabs and the bar of the open tab (Following · Discover… or Profile · Folders) in
-        one row, so the box below starts at the same height as in every section"""
+        """The username field, the tabs and the bar of the open tab (Following, Discover… or Profile, Folders) in one
+        row, so the box below starts at the same height as in every section."""
 
         window = self.window
         toolbar = window.userbrowse_toolbar
@@ -270,7 +270,7 @@ class UserBrowses(IconNotebook):
         # The header of the tabs leaves 8 px at its end: 4 more, and the bar ends where the box under it ends
         end_box = Gtk.Box(valign=Gtk.Align.CENTER, margin_end=4)
         self.widget.set_action_widget(end_box, Gtk.PackType.END)
-        # D-401: in a narrow window, what doesn't fit is cut at the end instead of widening the window
+        # In a narrow window, what doesn't fit is cut at the end instead of widening the window
         end_box.append(sdlayout.shrinkable(row_end))
         end_box.append(pages_button_container)
 
@@ -292,20 +292,20 @@ class UserBrowses(IconNotebook):
         toolbar_box.set_margin_bottom(0)
         toolbar_box.set_margin_end(8)
 
-        # The selector of the open tab (Following · Discover… or Profile · Folders) starts the row, as «Searches |
-        # Wishes» in Search and the selector of every section (Víctor, 13-12: «hauria de tenir consonància»)
+        # The selector of the open tab (Following, Discover… or Profile, Folders) starts the row, as "Searches | Wishes"
+        # in Search and the selector of every section
         self.sd_selector_holder = Gtk.Box(valign=Gtk.Align.CENTER)
         toolbar_box.prepend(self.sd_selector_holder)
 
-        # D-549: the ··· of «Your users» goes right beside the field it belongs with, not alone at the far end
+        # The ··· of "Your users" goes right beside the field it belongs with, not alone at the far end
         self.sd_after_field_holder = Gtk.Box(valign=Gtk.Align.CENTER, margin_start=4)
         toolbar_box.insert_child_after(self.sd_after_field_holder, window.userbrowse_title)
 
-        # D-549: «Your users» alone is not a tab, as «New search ×» in Search
+        # "Your users" alone is not a tab, as "New search ×" in Search
         self.widget.connect("page-added", self._sd_update_home_tab)
         self.widget.connect("page-removed", self._sd_update_home_tab)
 
-        # D-401: in a narrow window, what doesn't fit is cut at the end instead of widening the window
+        # In a narrow window, what doesn't fit is cut at the end instead of widening the window
         toolbar_parent = toolbar_box.get_parent()
         toolbar_parent.remove(toolbar_box)
         toolbar_parent.append(sdlayout.shrinkable(toolbar_box))
@@ -313,8 +313,8 @@ class UserBrowses(IconNotebook):
         toolbar_box.set_margin_start(sdlayout.PAGE_MARGIN - 4)
 
     def _sd_show_tab_bar(self, page_container=None):
-        """The selector of the open tab starts the first row, and the rest of its bar (···, Follow, Message)
-        goes at the end of it (D-500)."""
+        """The selector of the open tab starts the first row, and the rest of its bar (···, Follow, Message) goes at
+        the end of it."""
 
         holder = self.sd_tab_bar_holder
 
@@ -351,8 +351,8 @@ class UserBrowses(IconNotebook):
         self.sd_update_field_visibility(page_container)
 
     def sd_update_field_visibility(self, page_container=None):
-        """D-733: in Discover the field filtered nothing (it only opened a name with Enter), so it hides there.
-        To open someone by name, Following is one click away."""
+        """In Discover the field would filter nothing (it only opens a name with Enter), so it hides there. To open
+        someone by name, Following is one click away."""
 
         if self.sd_field_width is None:
             return
@@ -401,8 +401,8 @@ class UserBrowses(IconNotebook):
         holder.append(widget)
 
     def sd_install_home(self, widget):
-        """«Your users», the first tab of Users (D-472, D-486): the people you follow, suggestions, bans and browsed
-        lately. It can't be closed or moved, as «Wishes» in Search."""
+        """The first tab of Social's people: the people you follow, suggestions, bans and browsed lately. It can't be
+        closed or moved, as Wishes in Search."""
 
         page = Gtk.Box(visible=True, hexpand=True, vexpand=True)
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=True)
@@ -432,7 +432,7 @@ class UserBrowses(IconNotebook):
         return page
 
     def sd_get_place_state(self):
-        """D-517: back comes to the same view: Following or Discover, and Profile or Folders of a person."""
+        """Back returns to the same view: Following or Discover, and Profile or Folders of a person."""
 
         users_view = getattr(self.window, "sd_users", None)
         current = self.get_current_page()
@@ -457,8 +457,8 @@ class UserBrowses(IconNotebook):
                     break
 
     def _sd_remember_place(self, container):
-        """Discover or Following › someone, someone › someone else: a jump inside Users, that back must
-        remember too (D-590). From another section, the section change already remembers it."""
+        """Discover or Following › someone, someone › someone else: a jump inside the section, which back must
+        remember too. From another section, the section change already remembers it."""
 
         chrome = getattr(self.window, "sd_chrome", None)
 
@@ -469,7 +469,7 @@ class UserBrowses(IconNotebook):
         chrome.remember_current_place()
 
     def sd_local_back(self):
-        """The mouse's back button in someone's Folders: the folder you came from first, as Alt+Left (D-590)."""
+        """The mouse's back button in someone's Folders: the folder you came from first, as Alt+Left."""
 
         current = self.get_current_page()
 
@@ -487,7 +487,7 @@ class UserBrowses(IconNotebook):
         users_view = getattr(self.window, "sd_users", None)
 
         if username == own_username and subpage != "folders" and users_view is not None:
-            # D-485: what's yours opens from the avatar, not as a tab of Users
+            # What's yours opens from the avatar, not as a tab here
             users_view.show_own_profile(subpage, switch_page=switch_page)
             return
 
@@ -496,7 +496,7 @@ class UserBrowses(IconNotebook):
         if page is None:
             page = self._sd_create_page(username)
 
-        # D-771: opened by you now, so it goes under «Opened» in Social
+        # opened by you now, so it goes under "Open" in Social
         page.sd_from_chat = False
 
         if switch_page:
@@ -562,8 +562,8 @@ class UserBrowses(IconNotebook):
 
         self.sd_stats_label.set_text(stats_text)
 
-        # Follow / Message, and «You downloaded 3 albums from them». On «Profile» the card already has
-        # Follow and Message, and «Between you two» what you downloaded: only on «Folders» (as D-413)
+        # Follow, Message, and "You downloaded 3 albums from them". On Profile the card already has Follow and Message,
+        # and "Between you two" what you downloaded: only on Folders
         page = self.pages.get(username)
         is_profile = page is not None and getattr(page, "sd_subpage", None) != "folders"
         self.sd_header.set_visible(not is_own_list and not is_profile)
@@ -607,7 +607,7 @@ class UserBrowses(IconNotebook):
         GLib.idle_add(self.update_sd_header)
 
     def update_sd_recent_names(self):
-        """The names you browsed lately, under «Username» with the Down key (D-486)."""
+        """The names you browsed lately, under the username field with the Down key."""
 
         from pynicotine.gtkgui.sdbrowsehome import get_recent  # pylint: disable=import-outside-toplevel
 
@@ -718,7 +718,7 @@ class UserBrowses(IconNotebook):
             page.set_indeterminate_progress()
 
         if switch_page:
-            # «Browse files» from anywhere: their tab in Users, on «Folders» (D-472); opened by you (D-771)
+            # "Browse files" from anywhere: their tab in Social, on Folders, opened by you
             page.sd_from_chat = False
             page.sd_select("folders")
 
@@ -790,7 +790,7 @@ class UserBrowses(IconNotebook):
             self.set_user_status(page.container, username, UserStatus.OFFLINE)
 
             if page.refreshing and username != config.sections["server"]["login"]:
-                # The answer won't come now: «Reconnecting…» instead of waiting for ever
+                # The answer won't come now: "Reconnecting…" instead of waiting for ever
                 page.shared_file_list_failed()
 
     def server_login(self, msg):
@@ -846,7 +846,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.active_folder_path = None
         self.selected_files = {}
 
-        # D-379, as File Explorer: the folders inside the one you're in, before its files
+        # As in File Explorer: the folders inside the one you're in, before its files
         self.sd_folder_info = {}       # folder path: [files, size, length, Counter of formats, locked]
         self.sd_folder_children = {}   # folder path: set of the folder paths right inside it
         self.sd_back_history = []      # folders you came from, for ← and Alt+←
@@ -862,7 +862,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.info_bar = InfoBar(parent=self.info_bar_container, button=self.retry_button)
         self.path_bar_container.get_hadjustment().connect("changed", self.on_path_bar_scroll)
 
-        # Digsikah: lists of the mockup (W-Navega), with Gtk.ColumnView
+        # Lists with Gtk.ColumnView
         list_view_class = get_list_view_class()
         self.sd_layout = list_view_class is ColumnTreeView
         self.sd_hide_owned = False
@@ -986,7 +986,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 "length_data": {"data_type": GObject.TYPE_UINT},
                 "file_attributes_data": {"data_type": GObject.TYPE_PYOBJECT},
 
-                # Digsikah (D-379): a folder among the files: its icon, its whole path and its lock
+                # A folder among the files: its icon, its whole path and its lock
                 "sd_icon_data": {"data_type": GObject.TYPE_STRING},
                 "sd_folder_data": {"data_type": GObject.TYPE_STRING},
                 "sd_lock_data": {"data_type": GObject.TYPE_STRING}
@@ -1088,11 +1088,11 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self._sd_arrange_page()
             self._sd_add_subpages()
 
-    # D-472: each person in Users is a tab with «Profile» and «Folders» #
+    # Each person is a tab with Profile and Folders #
 
     def _sd_add_subpages(self):
-        """«Profile | Folders» at the top of the tab. The profile goes into the tab you're looking at: there's only
-        one. Your own list (see it as others do, from Shared folders) has only its folders (D-485)."""
+        """The Profile | Folders selector at the top of the tab. The profile goes into the tab you're looking at:
+        there's only one. Your own list (seeing it as others do, from Shared folders) has only its folders."""
 
         is_own = (self.username == (core.users.login_username or config.sections["server"]["login"]))
         subpages = ((("profile", _("Profile")),) if not is_own else ()) + (("folders", _("Folders")),)
@@ -1127,10 +1127,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_subpage_stack.add_named(overlay, "folders")
         self.sd_folders_widget = overlay
 
-        # D-530: when the tab is shown again, it takes back what a private chat borrowed
+        # When the tab is shown again, it takes back what a private chat borrowed
         self.container.connect("map", lambda *_args: self.sd_show_subpage())
 
-        # D-500: the bar goes at the end of the section's first row while the tab is open
+        # The bar goes at the end of the section's first row while the tab is open
         self.sd_tab_bar = header
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
@@ -1151,7 +1151,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         parent.append(widget)
 
     def sd_lend_folders(self, holder):
-        """D-530: the folders go into the card beside a private chat, and come back when this tab is shown."""
+        """The folders go into the card beside a private chat, and come back when this tab is shown."""
 
         folders = self.sd_folders_widget
 
@@ -1162,7 +1162,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_subpage_stack.remove(folders)
         holder.append(folders)
         self.sd_folders_lent_to = holder
-        # D-572: beside a chat there's little room: the buttons over the files keep only their icon
+        # Beside a chat there's little room: the buttons over the files keep only their icon
         self._set_sd_compact_breadcrumb(True)
         self._set_sd_files_beside(True)
 
@@ -1181,8 +1181,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
     SD_BESIDE_HIDDEN_COLUMNS = ("quality", "length", "row_action")
 
     def _set_sd_files_beside(self, is_beside):
-        """D-728: beside a chat the files have two columns, Name and Size, and each row two lines: the name, and
-        under it in grey its quality and duration, as a list on a phone. Back in Users, the columns come back."""
+        """Beside a chat the files have two columns, Name and Size, and each row two lines: the name, and under it in
+        grey its quality and duration, as a list on a phone. Back on the full page, the columns come back."""
 
         if not self.sd_layout or not hasattr(self.file_list_view, "set_compact_hidden"):
             return
@@ -1240,7 +1240,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             return
 
         if not self.container.get_mapped():
-            # D-530: a chat may be showing them; they're taken back when this tab is shown
+            # A chat may be showing them; they're taken back when this tab is shown
             return
 
         self.sd_return_folders()
@@ -1265,10 +1265,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             person_profile.refresh()
 
     def _sd_arrange_page(self):
-        """Layout of the mockup (W-Navega): two cards. Left: «Search in vinil_bcn's list  Ctrl+F» and the
-        folders. Right: «D:\\Música › Stereolab › Dots and Loops (1997)», «Hide What I Have», «Download
-        Folder», and the files. The counters, «Expand All», «Save» and «Refresh» of the old toolbar go
-        (Ctrl+\\, the 🕘 menu, F5 and the «Browse» button do the same)."""
+        """Two cards. Left: the search field and the folders. Right: the path, "Hide What I Have", "Download Folder",
+        and the files. The counters, "Expand All", "Save" and "Refresh" of Nicotine+'s toolbar go (Ctrl+Backslash, the
+        menu, F5 and the Browse button do the same)."""
 
         content_box = self.info_bar_container.get_parent()
         toolbar_box = self.path_bar_container.get_parent()
@@ -1298,8 +1297,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         # Left card
         self.search_entry.set_placeholder_text(_("Search in %s's list") % self.username)
         self.search_entry.set_hexpand(True)
-        # D-751: as the field over your own folders' tree: the tree sets its width (256, as Shared folders), not
-        # the 24 characters of Nicotine+'s field (it made this tree 334 px wide)
+        # As the field over your own folders' tree: the tree sets its width (256, as Shared folders), not the 24
+        # characters of Nicotine+'s field
         self.search_entry.set_width_chars(-1)
         self.search_entry.set_max_width_chars(-1)
 
@@ -1307,7 +1306,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                                 self.search_entry.set_margin_bottom):
             margin_function(0)
 
-        # D-625: the field sits in the 48 px header of the box (8 + 32 + 8); 12 px at the sides, as every list box
+        # The field sits in the 48 px header of the box (8 + 32 + 8); 12 px at the sides, as every list box
         search_box = Gtk.Overlay(child=self.search_entry, margin_start=12, margin_end=12, margin_top=8)
         # The shortcut is in the tooltip, as every shortcut of the program and as in File Explorer
         self.search_entry.set_tooltip_text(sdlayout.with_shortcut(self.search_entry.get_placeholder_text() or "",
@@ -1323,9 +1322,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         left_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=show_tree)
         add_css_class(left_card, "sd-card")
-        # D-514: in a side panel the field stays open (alone in its row, the 🔍 of D-503 looked lost)
+        # In a side panel the field stays open
         left_card.append(search_box)
-        # D-546: the field of the tree ends on the same line as the path bar beside it
+        # The field of the tree ends on the same line as the path bar beside it
         sdlayout.add_header_line(left_card, search_box, min_space=8)
         self.folder_tree_container.set_margin_top(4)
         left_card.append(self.folder_tree_container)
@@ -1337,13 +1336,13 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         add_css_class(path_header, "sd-breadcrumb-bar")
         sdlayout.add_header_reference(path_header)
 
-        # As File Explorer (D-379): show or hide the folder tree, ← back and ↑ to the folder above
+        # As in File Explorer: show or hide the folder tree, back and up to the folder above
         nav_box = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER)
         self.sd_tree_button = Gtk.ToggleButton(icon_name="sd-panel-left-symbolic", active=show_tree,
                                                tooltip_text=_("Show the folder tree"))
         self.sd_back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=_("Back (Alt+Left)"),
                                          sensitive=False)
-        add_css_class(self.sd_back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
+        add_css_class(self.sd_back_button, "sd-back-arrow")  # the arrow narrows while pressed
         self.sd_up_button = Gtk.Button(icon_name="sd-arrow-up-symbolic",
                                        tooltip_text=_("Up to the folder above (Alt+Up)"), sensitive=False)
 
@@ -1381,20 +1380,18 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             path_header.append(self.sd_download_folder_button)
 
         self.file_list_container.set_vexpand(True)
-        # The .ui asked for 450 px, more than half a small window (D-572)
+        # The .ui asks for 450 px, more than half a small window
         self.file_list_container.set_size_request(-1, -1)
 
         right_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(right_card, "sd-card")
         add_css_class(right_card, "sd-browse-files")
-        # D-572: in a narrow box the two buttons keep only their icon, as a CommandBar
+        # In a narrow box the two buttons keep only their icon, as a CommandBar
         self.sd_compact_breadcrumb = False
         right_card.add_tick_callback(self._on_sd_files_card_tick)
         right_card.append(path_header)
 
-        # A folder without files of its own (the top of someone's list, most of the time): say so
-        # instead of an empty list (PC review of 2f251d1, R8)
-        # Now that the folders inside show up too (D-379), only a really empty folder gets here (D-404)
+        # A folder without files or folders of its own: say so instead of an empty list
         empty_state = StateView("sd-folder-symbolic")
         empty_state.show_empty(_("This folder is empty"), _("It has no files or folders inside."))
         empty = empty_state.widget
@@ -1407,15 +1404,14 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL, position=int(256 * get_ui_scale()),
                           wide_handle=True, vexpand=True, margin_start=12, margin_end=12, margin_bottom=12)
         add_css_class(paned, "sd-myshares-paned")
-        # D-572: the tree is a side column: it hides by itself when the files would be left narrower than
-        # FILES_MIN_WIDTH (a narrow window, or the folders in the card beside a private chat), as the
-        # navigation pane of File Explorer
+        # The tree is a side column: it hides by itself when the files would be left narrower than FILES_MIN_WIDTH (a
+        # narrow window, or the folders in the card beside a private chat), as the navigation pane of File Explorer
         self.sd_tree_holder = sdlayout.side_column(left_card, FILES_MIN_WIDTH, on_change=self._on_sd_tree_fits)
         paned.set_start_child(self.sd_tree_holder)
         paned.set_shrink_start_child(False)
         paned.set_end_child(right_card)
         paned.set_shrink_end_child(False)
-        # D-404: while their list comes, or if it doesn't, the common state screen instead of an empty paned
+        # While their list comes, or if it doesn't, the common state screen instead of an empty paned
         self.sd_state = StateView("sd-folder-symbolic")
         state_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, margin_start=12, margin_end=12,
                              margin_bottom=12)
@@ -1495,8 +1491,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if self.expand_button.get_active() and not self.sd_layout:
             self.folder_tree_view.expand_all_rows()
         else:
-            # Folded, as Shared Folders (D-326): a list of thousands of files opened whole was hard to read
-            # (PC review of 2f251d1, R8)
+            # Folded, as Shared Folders: a list of thousands of files opened whole is hard to read
             self.folder_tree_view.expand_root_rows()
 
         self.select_search_match_folder()
@@ -1512,7 +1507,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         private_template = _("[PRIVATE]  %s")
 
         if SOULDIGGER_THEME_ENABLED:
-            # «Album (locked)» instead of «[PRIVATE]  Album [locked]» (PC test, D-295)
+            # "Album (locked)" instead of "[PRIVATE]  Album [locked]"
             private_template = _("%s (locked)")
         has_files_template = _("%s  ·")
 
@@ -1560,7 +1555,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                         subfolder = subfolder[:-len(LOCKED_FOLDER_SUFFIX)]
 
                     if self.sd_layout:
-                        # As in the mockup: «Rareses 🔒», the lock in the accent colour
+                        # "Rarities 🔒", the lock in the accent colour
                         lock_icon_name = "sd-lock-symbolic"
                     else:
                         subfolder = private_template % subfolder
@@ -1610,9 +1605,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
     def shared_file_list(self, msg):
 
         if self.username not in core.userbrowse.users:
-            # D-601: a list asked for in the background (Discover, the news of people you follow, the minimum to
-            # download) while only their profile is open: this page didn't ask for it. It closed the program
-            # (PC, 13-12 20:29)
+            # A list asked for in the background (Discover, the news of people you follow, the minimum to download)
+            # while only their profile is open: this page didn't ask for it, and must not show it
             return
 
         is_empty = (not msg.public_folders and not msg.private_folders)
@@ -1625,7 +1619,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_page_stack.set_visible_child_name("state" if is_empty else "list")
 
             if is_empty:
-                # D-553 (4): what you can do about it, too
+                # What you can do about it, too
                 self.sd_state.show_empty(
                     _("Their list is empty"),
                     _("Either they aren't sharing anything, or they share it only with some people."),
@@ -1636,11 +1630,11 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             saved_day = time.strftime("%x", time.localtime(msg.sd_saved_time))
 
             if core.users.statuses.get(self.username, UserStatus.OFFLINE) != UserStatus.OFFLINE:
-                # D-771: shown without asking them (beside a chat): the copy we kept, and ⟳ asks for the new one
+                # Shown without asking them (beside a chat): the copy we kept, and refresh asks for the new one
                 self.info_bar.show_info_message(_("This is the copy of their list from %s.") % saved_day)
                 self.retry_button.set_label(_("Refresh"))
             else:
-                # They can't be reached: this is the list we kept (D-114)
+                # They can't be reached: this is the list we kept
                 self.info_bar.show_info_message(
                     _("They can't be reached right now. This is their list from %s.") % saved_day)
                 self.retry_button.set_label(_("Retry"))
@@ -1682,7 +1676,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             retry_enabled = False
 
         elif self.sd_page_stack is not None and self.folder_tree_view.is_empty():
-            # D-556: the same plain words as «Why isn't it downloading?»
+            # The same plain words as "Why isn't it downloading?"
             from pynicotine.gtkgui.sdstatus import describe_unreachable  # pylint: disable=import-outside-toplevel
 
             title, error_message = describe_unreachable(self.username, is_offline)
@@ -1699,7 +1693,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                               "a closed listening port or temporary connectivity issue")
 
         if self.sd_page_stack is not None and self.folder_tree_view.is_empty():
-            # Nothing to show yet: say it in the middle, with «Try again» (D-404)
+            # Nothing to show yet: say so in the middle, with "Try again"
             self.sd_state.show_error(_("Couldn't get their list"), error_message,
                                      retry_callback=self.on_refresh if retry_enabled else None)
             self.sd_page_stack.set_visible_child_name("state")
@@ -1735,7 +1729,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         if (self.sd_page_stack is not None and 0.0 < fraction < 1.0 and self.folder_tree_view.is_empty()
                 and self.sd_page_stack.get_visible_child_name() == "state"):
-            # D-596: once their list is on its way, how much of it has come, as the bar does on top of a list
+            # Once their list is on its way, how much of it has come, as the bar on top of a list does
             percent = int(fraction * 100)
 
             if percent != getattr(self, "sd_last_percent", None):
@@ -1753,7 +1747,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.info_bar.set_visible(False)
 
         if self.sd_page_stack is not None and self.folder_tree_view.is_empty():
-            # The first time: the progress ring in the middle, instead of the bar (D-404)
+            # The first time: the progress ring in the middle, instead of the bar
             self.sd_state.show_waiting(_("Asking for %s's list…") % self.username,
                                        _("A long list can take a minute."), skeleton=True)
             self.sd_page_stack.set_visible_child_name("state")
@@ -1826,7 +1820,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if hasattr(self, "sd_download_folder_button"):
             self.sd_download_folder_button.set_sensitive(bool(folder_path))
 
-            # Not at the top of the list: it would download the whole collection (R8)
+            # Not at the top of the list: it would download the whole collection
             self.sd_download_folder_button.set_visible("\\" in folder_path.strip("\\"))
 
         folder_path_split = folder_path.split("\\")
@@ -1902,8 +1896,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         first_part = 2 if num_parts > 2 and folder_path_split[0].endswith(":") else 1
 
         if getattr(self, "sd_compact_breadcrumb", False) and num_parts > first_part:
-            # D-728: beside the chat there's room only for the folder you're in (← and ↑ go out of it); a long
-            # name ends in «…», as in File Explorer, instead of being cut at its start
+            # Beside the chat there's room only for the folder you're in (back and up go out of it); a long name ends in
+            # an ellipsis, as in File Explorer, instead of being cut at its start
             label = Gtk.Label(label=folder_path_split[-1], ellipsize=Pango.EllipsizeMode.END, xalign=0)
             button = Gtk.Button(child=label, valign=Gtk.Align.CENTER, tooltip_text=folder_path_split[-1])
             add_css_class(button, "flat")
@@ -1961,7 +1955,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             return
 
         if self.sd_layout and self.active_folder_path and folder_path and not self._sd_going_back:
-            # ← goes back to where you were, as File Explorer (D-379)
+            # Back goes to where you were, as in File Explorer
             self.sd_back_history.append(self.active_folder_path)
             del self.sd_back_history[:-50]
 
@@ -2003,7 +1997,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             file_attributes = file_data.attributes
 
             if hide_owned and core.ownedfiles.check(basename, size, file_attributes) == OWNED:
-                # «Hide What I Have» (mockup W-Navega)
+                # "Hide What I Have"
                 continue
 
             h_size = human_size(size, config.sections["ui"]["file_size_unit"])
@@ -2025,7 +2019,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.file_list_view.unfreeze()
         self.select_search_match_files()
 
-    # Folders among the files, as File Explorer (D-379) #
+    # Folders among the files, as in File Explorer #
 
     def _sd_index_folders(self, browsed_user):
         """Every folder's files, size, length and formats, counting what's inside it, and the folders right
@@ -2135,7 +2129,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def _get_sd_file_icon_name(basename):
-        """A note for music and a page for the rest, so names line up under the folders (D-379)."""
+        """A note for music and a page for the rest, so names line up under the folders."""
 
         if basename.rpartition(".")[2].lower() in FileTypes.AUDIO:
             return "sd-music-note-symbolic"
@@ -2143,7 +2137,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         return "sd-document-symbolic"
 
     def _sd_open_folder(self, folder_path, focus_list=True):
-        """Opens a folder from the list, the path or the buttons, and keeps the tree on it (D-379)."""
+        """Opens a folder from the list, the path or the buttons, and keeps the tree on it."""
 
         iterator = self.folder_tree_view.iterators.get(folder_path)
 
@@ -2170,8 +2164,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
                 break
         else:
-            # No folder to go back to: Alt+Left goes on to the back of the whole program, to where you came
-            # from (Search, the chat…), instead of doing nothing (D-590)
+            # No folder to go back to: Alt+Left goes on to the program-wide back, to where you came from (Search, the
+            # chat…), instead of doing nothing
             self._update_sd_navigation_buttons()
             return False
 
@@ -2217,7 +2211,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_hide_owned_button.set_tooltip_text(hide_label if is_compact else None)
             self.sd_download_folder_label.set_visible(not is_compact)
             self.sd_download_folder_button.set_tooltip_text(_("Download the folder") if is_compact else None)
-            # D-728: alone, the icon says «folder» too: a folder with an arrow down
+            # Alone, the icon says "folder" too: a folder with an arrow down
             self.sd_download_folder_icon.set_from_icon_name(
                 "sd-folder-arrow-down-symbolic" if is_compact else "sd-arrow-download-symbolic")
             self.sd_download_folder_button.update_property(
@@ -2227,7 +2221,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.populate_path_bar(self.active_folder_path or "")
 
     def _on_sd_tree_fits(self, is_hidden):
-        """D-572: while the tree doesn't fit, its button can't show it."""
+        """While the tree doesn't fit, its button can't show it."""
 
         self.sd_tree_button.set_sensitive(not is_hidden)
 
@@ -2259,7 +2253,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.selected_files[basename] = file_size
 
     def _get_selected_sd_folders(self):
-        """Folders selected among the files (D-379)."""
+        """Folders selected among the files."""
 
         if not self.sd_layout:
             return []
@@ -2588,10 +2582,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     # Callbacks (file_list_view) #
 
-    # Digsikah: file list of the mockup (W-Navega) #
+    # File list #
 
     def _get_sd_file_column_overrides(self):
-        """Columns of the mockup: File, Size, Quality, Duration, and «↓ Download» on hover."""
+        """Columns: File, Size, Quality, Duration, and Download on hover."""
 
         is_own_list = (self.username == config.sections["server"]["login"])
         return {
@@ -2599,7 +2593,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             "filename": {"title": _("Name"), "use_markup": True, "text_callback": self._get_sd_file_name_text,
                          "tag_callback": self._get_sd_owned_tag, "start_icon_column": "sd_icon_data",
                          "end_icon_column": "sd_lock_data", "subtitle_callback": self._get_sd_file_subtitle},
-            # Widths of the mockup (W-Navega); the rest goes to the file name
+            # Fixed widths; the rest goes to the file name
             "size": {"column_type": "text", "width": 80},
             "quality": {"column_type": "text", "width": 170, "use_markup": True,
                         "text_callback": self._get_sd_quality_text},
@@ -2608,7 +2602,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                            "position": 1001, "width": 110, "default_visible": not is_own_list,
                            "label_callback": self._get_sd_row_action, "click_callback": self._on_sd_row_action,
                            "css_classes": ("sd-row-download",)},
-            # D-566: a discreet «›» at the end of a folder row: you can go into it (double click)
+            # A discreet "›" at the end of a folder row: you can go into it (double click)
             "sd_chevron": {"virtual": True, "column_type": "icon", "title": "", "hide_header": True,
                            "position": 1002, "width": 36, "css_classes": ("sd-row-chevron",),
                            "icon_callback": lambda view, row: "sd-chevron-right-symbolic"
@@ -2616,7 +2610,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         }
 
     def _get_sd_sort_group(self, row):
-        """Folders first, whatever you sort by (D-379)."""
+        """Folders first, whatever you sort by."""
         return 0 if row.values[self.file_list_view.column_index["sd_folder_data"]] else 1
 
     @staticmethod
@@ -2636,7 +2630,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             tree_view.get_row_value(row, "file_attributes_data"))
 
     def _get_sd_file_name_text(self, tree_view, row):
-        """«01 - Brakhage.flac  ja el tens», dimmed when you already have it (D-061)."""
+        """A file name, dimmed when you already have it."""
 
         text = escape_markup(tree_view.get_row_value(row, "filename") or "", quote=False)
 
@@ -2646,7 +2640,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         return text
 
     def _get_sd_owned_tag(self, tree_view, row):
-        """«you have it» as a bordered pill after the name (mockup W-Navega)."""
+        """The pill after the name that says you already have it."""
 
         if self.username != config.sections["server"]["login"] and self._get_sd_owned_state(tree_view, row) == OWNED:
             return _("you have it"), None, "sd-checkmark-symbolic"
@@ -2672,7 +2666,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
     def _on_sd_row_action(self, tree_view, row):
 
         if self._is_sd_folder_row(tree_view, row):
-            # A folder's «Download»: everything inside it, as «Download Folder» does (D-379)
+            # A folder's Download: everything inside it, as "Download Folder" does
             self._download_folders_recursive([tree_view.get_row_value(row, "sd_folder_data")])
             return
 
@@ -2730,7 +2724,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         selected_folders = self._get_selected_sd_folders() if include_folders else []
 
         if selected_folders:
-            # Folders selected among the files: everything inside them (D-379)
+            # Folders selected among the files: everything inside them
             self._download_folders_recursive(selected_folders)
 
             if not self.selected_files:
@@ -2808,8 +2802,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         lock_popup_menu = PopupMenu(self.window.application)
         lock_popup_menu.add_items(
-            # Digsikah (D-010, D-020): the buddy level holds locked files, and the
-            # trusted level invisible files. Access is given per person or group.
+            # Digsikah: the buddy level holds locked files, and the trusted level invisible files. Access is given per
+            # person or group.
             ("#" + _("_Everyone"), callback, PermissionLevel.PUBLIC),
             ("#" + _("_Locked"), callback, PermissionLevel.BUDDY),
             ("#" + _("_Hidden"), callback, PermissionLevel.TRUSTED),
@@ -2950,7 +2944,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
     def on_file_row_activated(self, tree_view, iterator, _column_id):
 
         if self.sd_layout and iterator is not None and self._is_sd_folder_row(tree_view, iterator):
-            # Double click or Enter on a folder: go inside, as in File Explorer (D-379)
+            # Double click or Enter on a folder: go inside, as in File Explorer
             self._sd_open_folder(tree_view.get_row_value(iterator, "sd_folder_data"))
             return
 
@@ -2976,7 +2970,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         """BackSpace, \backslash - focus selection back parent folder"""
 
         if self.sd_layout:
-            # As File Explorer (D-379): to the folder above
+            # As in File Explorer: to the folder above
             return self._on_sd_up()
 
         self.folder_tree_view.grab_focus()
@@ -3180,7 +3174,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
     def on_close(self, *_args):
 
         if self.username not in core.userbrowse.users:
-            # A tab with only their profile (D-472): there's no list to forget
+            # A tab with only their profile: there's no list to forget
             self.userbrowses.remove_user(self.username)
             return
 
@@ -3216,7 +3210,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         """Ctrl+F - Find."""
 
         if self.sd_layout and not self.sd_tree_button.get_active():
-            # The search field is above the tree: show it again (D-379)
+            # The search field is above the tree: show it again
             self.sd_tree_button.set_active(True)
 
         if self.search_button.get_sensitive():
