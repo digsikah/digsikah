@@ -1220,6 +1220,8 @@ def _on_popover_show(popover, *_args):
             middle = bounds.get_x() + bounds.get_width() / 2
             popover.set_halign(Gtk.Align.END if middle > root.get_width() / 2 else Gtk.Align.START)
 
+    _shape_as_flyout(popover, parent, has_pointing_to)
+
     # Shortcuts in menus: Ctrl+Shift+D, as everywhere in Windows. GTK fills them in a moment later
     _fix_accelerators(popover)
     GLib.idle_add(_fix_accelerators, popover)
@@ -1230,6 +1232,33 @@ def _on_popover_show(popover, *_args):
 
     _play_popover_entrance(popover)
     return True
+
+
+TAILED_POPOVERS = ("sd-tour-popover", "sd-teaching-tip")
+
+
+def _shape_as_flyout(popover, parent, has_pointing_to):
+    """Pendents 21-12 (6): the flyouts and menus of Windows 11 have no arrow pointing at their button; only the
+    teaching tips (and the guided tour, which is made of them) have a tail. GTK puts the arrow by default, so a
+    flyout that forgot has_arrow=False had it and the next one didn't. A flyout opened from a button is 4 px away
+    from it, as WinUI's (the wishes and the bell already were)."""
+
+    if any(popover.has_css_class(css_class) for css_class in TAILED_POPOVERS):
+        return
+
+    if popover.get_has_arrow():
+        popover.set_has_arrow(False)
+
+    if has_pointing_to or parent is None or popover.get_offset() != (0, 0):
+        return
+
+    position = popover.get_position()
+
+    if position == Gtk.PositionType.BOTTOM:
+        popover.set_offset(0, 4)
+
+    elif position == Gtk.PositionType.TOP:
+        popover.set_offset(0, -4)
 
 
 def _play_popover_entrance(popover):

@@ -4,12 +4,15 @@
 """Digsikah: the guided tour of 9 stops (D-153, D-192, D-286, D-617; mockup W-Visita).
 
 A small bubble per area of the screen, with «Skip the Tour», «Back» and
-«Next». The area it talks about gets an outline in the accent color.
+«Next». The rest of the window is dimmed and the area it talks about stays lit (sdspotlight); the bubble points
+at it with its tail, as WinUI's TeachingTip.
 """
 
 from gi.repository import Gdk
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.widgets.sdspotlight import PADDING
+from pynicotine.gtkgui.widgets.sdspotlight import Spotlight
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 
@@ -59,11 +62,13 @@ class GuidedTour:
                "Help (F1)."))
         )
 
+        self.spotlight = Spotlight(window.widget, titlebar=getattr(chrome, "header_bar", None))
         self._create_popover()
 
     def destroy(self):
 
         self._clear_targets()
+        self.spotlight.hide()
 
         if self.popover.get_parent() is not None:
             self.popover.unparent()
@@ -153,13 +158,10 @@ class GuidedTour:
 
     def start(self):
         self.index = 0
+        self.spotlight.show()
         self.show_stop()
 
     def _clear_targets(self):
-
-        for widget in self.targets:
-            remove_css_class(widget, "sd-tour-target")
-
         self.targets = []
 
     def show_stop(self):
@@ -172,9 +174,7 @@ class GuidedTour:
 
         self._clear_targets()
         self.targets = [widget for widget in get_targets() if widget.get_visible()]
-
-        for widget in self.targets:
-            add_css_class(widget, "sd-tour-target")
+        self.spotlight.light(self.targets)
 
         num_stops = len(self.stops)
         self.counter_label.set_label(_("Guided tour · %(num)s of %(total)s") % {
@@ -221,12 +221,21 @@ class GuidedTour:
         if left is None:
             left, top, right, bottom = 0, 0, parent.get_width(), 0
 
+        # The tail touches the edge of the lit hole, not the control inside it
+        if right > left:
+            left, top, right, bottom = left - PADDING, top - PADDING, right + PADDING, bottom + PADDING
+
         rectangle = Gdk.Rectangle()
         rectangle.x, rectangle.y = int(left), int(top)
         rectangle.width, rectangle.height = max(1, int(right - left)), max(1, int(bottom - top))
 
         is_bottom = (top > parent.get_height() / 2)
         self.popover.set_position(Gtk.PositionType.TOP if is_bottom else Gtk.PositionType.BOTTOM)
+
+        # On the right half of the window the bubble grows to the left, so it isn't cut by the window's edge
+        # (the account button, the bell, Settings); the tail still points at the middle of what is lit
+        is_right = ((left + right) / 2 > parent.get_width() * 0.75)
+        self.popover.set_halign(Gtk.Align.END if is_right else Gtk.Align.FILL)
         self.popover.set_pointing_to(rectangle)
         self.popover.popup()
         self.next_button.grab_focus()
@@ -235,6 +244,7 @@ class GuidedTour:
     def finish(self):
 
         self._clear_targets()
+        self.spotlight.hide()
         self._moving = True
         self.popover.popdown()
         self._moving = False
@@ -264,3 +274,4 @@ class GuidedTour:
         # Escape closes the bubble: that's skipping the tour
         if not self._moving:
             self._clear_targets()
+            self.spotlight.hide()
