@@ -1567,7 +1567,16 @@ class Search:  # pylint: disable=too-many-public-methods
         add_field(_("Duration"), self.filter_length_container, _("e.g. >6:00"))
         add_field(_("Bitrate"), self.filter_bitrate_container, _("e.g. 320"))
         add_group(_("Who shares it"))
-        add_field(_("Country"), self.filter_country_container, _("e.g. ES FR"))
+        # D-851: the country picker shared with Discover (flag and name, several at once), not a field for codes;
+        # it writes the codes into Nicotine+'s country filter, which stays hidden
+        from pynicotine.gtkgui.widgets.sdcountrypicker import CountryPicker  # pylint: disable=import-outside-toplevel
+        self.sd_country_picker = CountryPicker(self.on_country_picked, get_counts=self._get_result_countries)
+        country_label = Gtk.Label(label=_("Country"), xalign=0, width_chars=12, max_width_chars=16, wrap=True)
+        add_css_class(country_label, "sd-t2")
+        self.sd_country_picker.widget.set_hexpand(True)
+        grid.attach(country_label, 0, row_number, 1, 1)
+        grid.attach(self.sd_country_picker.widget, 1, row_number, 1, 1)
+        row_number += 1
         add_check(_("No queue: they can send it to you now"), self.filter_slot_available_button)
         add_check(_("Only files without a lock"), self.filter_public_files_button)
         panel.append(grid)
@@ -1581,6 +1590,23 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.sd_filters_panel = panel
         self.filters_container.set_visible(False)
+
+    def on_country_picked(self, codes):
+        self.filter_country_combobox.set_text(" ".join(codes))
+        self.on_refilter()
+
+    def _get_result_countries(self):
+        """D-851: how many users of these results are from each country, for the top of the picker."""
+
+        users = {}
+
+        for row in self.all_data:
+            code = (row[1] or "").rpartition("-")[2].upper()
+
+            if len(code) == 2 and code != "XX":
+                users.setdefault(code, set()).add(row[0])
+
+        return {code: len(usernames) for code, usernames in users.items()}
 
     @staticmethod
     def _sd_iter_children(widget):
@@ -1751,6 +1777,10 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self._reset_lossless_menu()
         self._update_lossless_label()
+
+        if getattr(self, "sd_country_picker", None) is not None:
+            country_text = str(self.filters.get("filtercc", (None, ""))[1] or "")
+            self.sd_country_picker.set_codes(code for code in country_text.split() if not code.startswith("!"))
 
         current = self._get_quick_filter_values()
 

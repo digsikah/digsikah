@@ -21278,3 +21278,38 @@ msgstr "Résolution"
 #: pynicotine/gtkgui/search.py
 msgid "Choose the format and the resolution"
 msgstr "Choisis le format et la résolution"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "Any country"
+msgstr "Tous les pays"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "Filter by country"
+msgstr "Filtrer par pays"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "Find a country"
+msgstr "Chercher un pays"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "In this list"
+msgstr "Dans cette liste"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "Every country"
+msgstr "Tous les pays"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "Nobody from these countries"
+msgstr "Personne de ces pays"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "Nobody found is from these countries, or we don't know their country yet. Pick other countries, or clear the chip."
+msgstr "Personne parmi les gens trouvés n'est de ces pays, ou on ne connaît pas encore leur pays. Choisis d'autres pays ou efface la puce."
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+#, python-format
+msgid "%s country"
+msgid_plural "%s countries"
+msgstr[0] "%s pays"
+msgstr[1] "%s pays"

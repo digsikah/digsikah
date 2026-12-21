@@ -3448,3 +3448,17 @@ button.sd-back-arrow:active image, button:active image.sd-back-arrow { -gtk-icon
 .sd-chip-split > menubutton.sd-chip.sd-on > button { background-color: var(--sd-accent); color: var(--sd-onA); box-shadow: none; }
 .sd-chip-split > menubutton.sd-chip.sd-on > button:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
 .sd-chip-split > menubutton.sd-chip > button image { -gtk-icon-size: 12px; }
+/* D-851: the country picker, one line per country (36 px, as a menu item); its button as the fields beside it */
+box.sd-country-row { min-height: 36px; }
+menubutton.sd-country-picker > button { padding: 0 8px; }
+/* As a chip (Discover): one frame, on the button inside, 24 px as the other chips; filled with the accent when it
+   filters, as a chip that is on */
+menubutton.sd-chip.sd-country-picker { padding: 0; min-height: 0; box-shadow: none; background: none; }
+menubutton.sd-chip.sd-country-picker > button {
+    min-height: 24px; padding: 0 8px; border-radius: 4px;
+    background-color: transparent; color: var(--sd-t0); box-shadow: inset 0 0 0 1px var(--sd-l3);
+    font-size: var(--sd-fs-list);
+}
+menubutton.sd-chip.sd-country-picker > button:hover { background-color: var(--sd-hover); }
+menubutton.sd-chip.sd-country-picker.sd-on > button { background-color: var(--sd-accent); color: var(--sd-onA); box-shadow: none; }
+menubutton.sd-chip.sd-country-picker image { -gtk-icon-size: 12px; }

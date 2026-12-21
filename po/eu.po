@@ -18750,3 +18750,38 @@ msgstr "Bereizmena"
 #: pynicotine/gtkgui/search.py
 msgid "Choose the format and the resolution"
 msgstr "Aukeratu formatua eta bereizmena"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "Any country"
+msgstr "Edozein herrialde"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "Filter by country"
+msgstr "Iragazi herrialdearen arabera"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "Find a country"
+msgstr "Bilatu herrialde bat"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "In this list"
+msgstr "Zerrenda honetan"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "Every country"
+msgstr "Herrialde guztiak"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "Nobody from these countries"
+msgstr "Herrialde hauetako inor ez"
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+msgid "Nobody found is from these countries, or we don't know their country yet. Pick other countries, or clear the chip."
+msgstr "Aurkitu ditugunetako inor ez da herrialde hauetakoa, edo oraindik ez dakigu haien herrialdea. Aukeratu beste herrialde batzuk edo garbitu txipa."
+
+#: pynicotine/gtkgui/widgets/sdcountrypicker.py
+#, python-format
+msgid "%s country"
+msgid_plural "%s countries"
+msgstr[0] "Herrialde %s"
+msgstr[1] "%s herrialde"

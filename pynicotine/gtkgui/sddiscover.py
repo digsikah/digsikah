@@ -589,6 +589,14 @@ class DiscoverPage(RecordRows):
         self.tastes_button.set_halign(Gtk.Align.START)
         tastes_source_row = Gtk.Box(margin_start=16, margin_end=16, margin_top=8, margin_bottom=8)  # D-830
         tastes_source_row.append(self.tastes_button)
+        tastes_source_row.append(Gtk.Box(hexpand=True))
+
+        # D-851: the same country picker as the filters of Search, as a chip: only the people of these countries
+        from pynicotine.gtkgui.widgets.sdcountrypicker import CountryPicker  # pylint: disable=import-outside-toplevel
+        self.country_picker = CountryPicker(self.on_countries_picked, get_counts=self._get_people_countries,
+                                            chip=True)
+        self.country_picker.set_codes(config.sections["souldigger"]["discover_countries"])
+        tastes_source_row.append(self.country_picker.widget)
         left.append(tastes_source_row)
         left.append(self.tastes_area)
         left.append(Gtk.Separator())
@@ -1156,7 +1164,13 @@ class DiscoverPage(RecordRows):
 
     def _update_people_empty(self):
 
-        if core.users.login_status == UserStatus.OFFLINE:
+        if config.sections["souldigger"]["discover_countries"] and self.similar_users:
+            # D-851: the chip «Country» left nobody: say so, not «Looking for people…»
+            self._set_empty(self.people_empty, _("Nobody from these countries"),
+                            _("Nobody found is from these countries, or we don't know their country yet. "
+                              "Pick other countries, or clear the chip."))
+
+        elif core.users.login_status == UserStatus.OFFLINE:
             self._set_empty(self.people_empty, _("You're not connected"),
                             _("When you're connected, you'll see people with tastes like yours here."))
 
@@ -1188,6 +1202,35 @@ class DiscoverPage(RecordRows):
         self._restart_wait(0, None)
         self._merge_people()
 
+    def on_countries_picked(self, codes):
+        config.sections["souldigger"]["discover_countries"] = codes
+        self._fill_people()
+
+    def _get_people_countries(self):
+        """How many of the people found are from each country (the ones we know: D-837)."""
+
+        from pynicotine.gtkgui.sdprofile import get_user_country  # pylint: disable=import-outside-toplevel
+
+        counts = {}
+
+        for username, _rating in self.similar_users:
+            code = (get_user_country(username) or "").upper()
+
+            if code:
+                counts[code] = counts.get(code, 0) + 1
+
+        return counts
+
+    def _is_in_countries(self, username):
+
+        codes = config.sections["souldigger"]["discover_countries"]
+
+        if not codes:
+            return True
+
+        from pynicotine.gtkgui.sdprofile import get_user_country  # pylint: disable=import-outside-toplevel
+        return (get_user_country(username) or "").upper() in codes
+
     def _fill_people(self):
 
         selected = self.selected_username
@@ -1196,8 +1239,11 @@ class DiscoverPage(RecordRows):
         while (row := self.people_list.get_row_at_index(0)) is not None:
             self.people_list.remove(row)
 
-        people = sorted(self.similar_users, key=lambda user: (
+        people = sorted((user for user in self.similar_users if self._is_in_countries(user[0])), key=lambda user: (
             -len(self.comparisons.get(user[0], {}).get("common_artists", ())), -user[1]))
+
+        if not people and self.similar_users:
+            self._update_people_empty()
 
         # D-550: without tastes, the list only has who downloads from you: the title says so
         only_downloaders = bool(people) and all(

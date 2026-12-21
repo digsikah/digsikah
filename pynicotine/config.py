@@ -370,6 +370,7 @@ class Config:
                 "stats_curious_hidden": False,
                 "discover_artist_hits": {},  # D-844: artist key: people who answered its last background search
                 "discover_recent": [],  # D-844: artists searched in the last rounds of Discover (they wait)
+                "discover_countries": [],  # D-851: the countries picked on the chip «Country» of Discover
                 "likes_names": {},  # «Parov Stelar» for «parov stelar»: the server keeps likes in lower case
                 "room_history": {},  # D-538: room name: [last time you were there, last user, last message]
                 "search_home_side_wishes": True,  # D-632: your wishes beside the start of Search
