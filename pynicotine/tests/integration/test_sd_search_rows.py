@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+from unittest import skipIf
+from unittest import TestCase
+
+DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_search_rows_data")
+CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
+REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        reason="Needs a display (e.g. xvfb-run)")
+class SearchRowsTest(TestCase):
+    """Many folders that make up albums, in one message, don't run out of row ids (crash of 19-12)."""
+
+    @classmethod
+    def setUpClass(cls):
+
+        os.makedirs(DATA_FOLDER_PATH, exist_ok=True)
+
+        with open(CONFIG_FILE, "w", encoding="utf-8") as file_handle:
+            file_handle.write("[server]\nlogin = 'rowstest'\npassw = 'x'\nauto_connect_startup = False\n"
+                              "[ui]\nwidth = 1280\nheight = 800\n")
+
+        output_path = os.path.join(DATA_FOLDER_PATH, "rows.json")
+        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_search_rows_probe", output_path,
+                        f"--config={CONFIG_FILE}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
+                       timeout=120, check=False, cwd=REPO_PATH)
+
+        with open(output_path, encoding="utf-8") as file_handle:
+            cls.results = json.load(file_handle)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
+
+    def test_no_error(self):
+        self.assertEqual(self.results["errors"], [])
+
+    def test_every_file_is_in_the_list(self):
+        # 1 folder of 1 file from the first person, 80 folders of 1 file from the second
+        self.assertEqual(self.results["files"], 81)
+
+    def test_the_copies_make_albums(self):
+        self.assertEqual(self.results["albums"], 40)

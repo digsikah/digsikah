@@ -375,11 +375,12 @@ class MyShares:
         self.root_button = Gtk.MenuButton(child=root_content, tooltip_text=_("Shared folder"), visible=False)
         self.root_button.set_create_popup_func(self._update_root_menu)
 
-        # Coherència 17-12 (8): the commands of a first row are standard buttons in every section, as «New message»
-        # (a WinUI CommandBar has no accent button). The accent is for the main button of a form, a dialog, an empty
-        # screen or of what you selected (D-360: «With Permission» while something is selected)
+        # D-838 (Víctor, 19-12: it is the call to action of the section, and he wants it in accent): «Add folder» is
+        # an accent button again, as D-360 had it before the coherence review of 17-12 (D-780, 8). One accent button
+        # per screen (D-360): while something is selected the accent passes to the lock, never both at once
         self.add_folder_button = add_folder_button = Gtk.Button(
             child=self._icon_and_label("sd-folder-add-symbolic", _("Add folder")))
+        add_folder_button.add_css_class("suggested-action")
         add_folder_button.connect("clicked", self.on_add_folder)
         files_tools.append(add_folder_button)
 
@@ -2226,12 +2227,13 @@ class MyShares:
         self.access_button.set_sensitive(num_selected > 0)
         self.note_button.set_sensitive(num_selected == 1)
 
-        # One accent button (D-360): the lock while something is selected («Add folder» is a standard button of
-        # the first row, coherència 17-12)
+        # One accent button (D-360, D-838): the lock while something is selected, «Add folder» the rest of the time
         if num_selected:
             self.lock_button.add_css_class("suggested-action")
+            self.add_folder_button.remove_css_class("suggested-action")
         else:
             self.lock_button.remove_css_class("suggested-action")
+            self.add_folder_button.add_css_class("suggested-action")
 
         # D-709: the button says the lock of what you chose; «Lock» if they're different
         mode = self._selected_lock_mode(selected_paths)

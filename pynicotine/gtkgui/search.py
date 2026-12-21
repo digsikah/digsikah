@@ -1425,7 +1425,8 @@ class Search:  # pylint: disable=too-many-public-methods
             # D-813 (Víctor, 17-12): every lossless format, not only FLAC (WAV, AIFF, ALAC…)
             ("flac", _("Lossless")),
             ("mp3_320", _("MP3 320")),
-            ("free_slot", _("Free slot")),
+            # D-839 (Víctor, 19-12): «Free slot» didn't say what it does; it shows who can start sending to you now
+            ("free_slot", _("No queue")),
             ("hide_owned", _("Hide what I have")),
             ("flac_24", _("24-bit"))
         ):
@@ -1568,7 +1569,7 @@ class Search:  # pylint: disable=too-many-public-methods
             parts.append("-" + str(values["filterout"]))
 
         for filter_id, label in (
-            ("filterslot", _("Free slot")),
+            ("filterslot", _("No queue")),
             ("filterpublic", _("Public")),
             ("sd_hide_owned", _("Not mine")),
             ("sd_music_only", _("Only music"))
@@ -2049,7 +2050,9 @@ class Search:  # pylint: disable=too-many-public-methods
         # lists before inserting the rows, we need to decrement the new row ids to preserve the
         # correct sort order. We don't know how many folder parent rows will be added yet (if
         # any), so set the end row id to the maximum possible number of new rows.
-        end_row_id = self.row_id = self.row_id + (len(result_list) * 2) + 1
+        # Digsikah: three per file, not two. With album rows (D-593) a file can bring its album, its folder
+        # and itself; with two the ids ran out, two rows shared one and Digsikah closed (PC, 19-12)
+        end_row_id = self.row_id = self.row_id + (len(result_list) * 3) + 1
 
         for file_data in reversed(result_list):
             if self.num_results_found >= config.sections["searches"]["max_displayed_results"]:
