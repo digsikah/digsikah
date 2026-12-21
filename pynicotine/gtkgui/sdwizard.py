@@ -1,12 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the first-run assistant in 4 steps (D-153; mockup W-Assistent).
+"""The first-run assistant in 4 steps.
 
-Your account, your folders, locks (optional) and how it looks, then «All set!»
-with a summary, the port check and the offer of the guided tour (D-192, D-286).
-Everything here can be changed later in Settings.
-"""
+Your account, your folders, locks (optional) and how it looks, then All set! with a summary, the port check and
+the offer of the guided tour. Everything here can be changed later in Settings."""
 
 import os
 import threading
@@ -72,7 +70,7 @@ class SouldiggerWizard(Dialog):
         self.wants_tour = False
         self._updating = False
         self._port_timer_id = None
-        self.music_suggestion = None   # D-613: (Music folder, local music files) or None
+        self.music_suggestion = None  # (Music folder, local music files) or None
 
         content = Gtk.Box(vexpand=True, hexpand=True)
         add_css_class(content, "sd-wizard")
@@ -81,7 +79,7 @@ class SouldiggerWizard(Dialog):
 
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
 
-        # «Step 1 of 4» above the content, in grey, as in mockup 4 (PC review A2)
+        # "Step 1 of 4" above the content, in grey
         self.step_label = _label("", "dim-label", wrap=False)
         add_css_class(self.step_label, "sd-wizard-step-count")
         right.append(self.step_label)
@@ -145,7 +143,7 @@ class SouldiggerWizard(Dialog):
         self.step_rows = []
         names = (_("Your account"), _("Your folders"), _("Locks (optional)"), _("Appearance"))
 
-        # As in mockup 4: only the names, with the current step marked (no numbers or ✓, PC review A3)
+        # Only the names, with the current step marked (no numbers or ✓)
         for name in names:
             row = Gtk.Box(spacing=8)
             add_css_class(row, "sd-wizard-step")
@@ -201,7 +199,7 @@ class SouldiggerWizard(Dialog):
         page.append(_label(_("Hi!"), "sd-wizard-title"))
         page.append(_label(_("In a few minutes, you'll be ready to share music and discover new music.")))
 
-        # Only complete languages (D-296): with just one, there is nothing to choose
+        # Only complete languages: with just one, there is nothing to choose
         self.languages = list(OFFERED_LANGUAGES)
         self.language_dropdown = Gtk.DropDown.new_from_strings([name for _code, name in self.languages])
         self.language_dropdown.set_halign(Gtk.Align.START)
@@ -228,8 +226,8 @@ class SouldiggerWizard(Dialog):
         page.append(self._field(_("Username"), self.username_entry))
         page.append(self._field(_("Password"), self.password_entry))
 
-        # W-Importa: an offer to bring the data of Nicotine+, if it's on this computer. Compact and under
-        # the form, so that the step fits without scrolling (PC review A4)
+        # An offer to bring the data of Nicotine+, if it's on this computer. Compact and under the form, so that the
+        # step fits without scrolling
         self.import_card = Gtk.Box(spacing=12)
         add_css_class(self.import_card, "sd-wizard-note")
         import_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
@@ -270,7 +268,7 @@ class SouldiggerWizard(Dialog):
             config.sections["ui"]["language"] = self.languages[selected][0]
             config.write_configuration()
 
-            # D-389: the assistant starts again in the new language
+            # The assistant starts again in the new language
             from pynicotine.gtkgui.sdsettings import ask_to_restart  # pylint: disable=import-outside-toplevel
             ask_to_restart(self.application)
 
@@ -362,7 +360,7 @@ class SouldiggerWizard(Dialog):
             empty.append(choose_button)
             self.shares_box.append(empty)
 
-        # D-613: the Music folder of Windows, as a suggestion you press (never shared by itself)
+        # The Windows Music folder, as a suggestion you press (never shared by itself)
         suggestion = self.music_suggestion
 
         if suggestion is not None and not is_already_shared(suggestion[0], [path for _name, path in shares]):
@@ -525,7 +523,7 @@ class SouldiggerWizard(Dialog):
         page.append(_label(_("Locks (optional)"), "sd-wizard-title"))
 
         page.append(_label(_("What's a lock for?"), "sd-wizard-field-title"))
-        # D-808: no trades (r/Soulseek moderators' etiquette); a lock is sharing with trust
+        # No trades, as r/Soulseek's moderators ask; a lock is sharing with trust
         page.append(_label(_("You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and "
                              "share them only with people you trust. Everything else stays open to everyone.")))
 
@@ -595,7 +593,7 @@ class SouldiggerWizard(Dialog):
 
         accents = accent_labels()
         self.accent_names = accents
-        # Small circles in one row, with a ring round the chosen one, as in Settings and mockup 23 (PC review A7)
+        # Small circles in one row, with a ring round the chosen one, as in Settings
         flow = Gtk.Box(spacing=8, halign=Gtk.Align.START)
         add_css_class(flow, "sd-swatches")
         self.accent_buttons = {}
@@ -791,7 +789,7 @@ class SouldiggerWizard(Dialog):
         self.update_port_text()
         self._cancel_port_timer()
         self._port_timer_id = GLib.timeout_add_seconds(20, self._port_check_timed_out)
-        core.port_checker.check_status(sdport.get_port())  # D-612
+        core.port_checker.check_status(sdport.get_port())
 
     def _cancel_port_timer(self):
 

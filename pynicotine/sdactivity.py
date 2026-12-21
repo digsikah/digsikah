@@ -1,12 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: the activity center, the bell (D-150, W-Avisos).
+"""The activity center, the bell.
 
-Everything worth knowing goes to the bell, and stays there 30 days. The
-switches of Settings › Notifications only decide what also pops up in
-Windows. With «Do Not Disturb», nothing pops up: it waits in the bell.
-"""
+Everything worth knowing goes to the bell, and stays there 30 days. The switches of Settings › Notifications only
+decide what also pops up in Windows. With Do Not Disturb, nothing pops up: it waits in the bell."""
 
 import json
 import os
@@ -17,13 +15,13 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.notifications import make_target
 
-# Kinds of things, and whether they pop up in Windows by default (W-Avisos)
+# Kinds of things, and whether they pop up in Windows by default
 KIND_DEFAULTS = {
     "request": True,      # Access requests
     "wish": True,         # Wishes found
     "pm": True,           # Private messages
-    "room": True,         # Someone writes your name in a room (D-702)
-    "upload": False,      # Someone starts downloading from you (D-699: it's in Uploads anyway)
+    "room": True,  # Someone writes your name in a room
+    "upload": False,  # Someone starts downloading from you (it's in Uploads anyway)
     "done": True,         # Albums finished
     "big": False,         # Someone downloads a lot from you at once
     "send": True,         # Someone wants to send you a folder
@@ -46,8 +44,8 @@ def is_do_not_disturb():
 class Activity:
     __slots__ = ("_pm_items", "_leech_days", "_leech_held", "_leech_timer_id")
 
-    # D-651 (notification grouping): after a «Leecher blocked» notice, the next ones wait this long and come
-    # together as one. They arrive minutes apart, so a short wait wouldn't join them
+    # Notification grouping: after a Leecher blocked notice, the next ones wait this long and come together as one. They
+    # arrive minutes apart, so a short wait wouldn't join them
     LEECH_NOTICE_WINDOW = 30 * 60
 
     def __init__(self):
@@ -130,7 +128,7 @@ class Activity:
             events.emit("souldigger-activity-seen")
 
     def mark_seen(self, item_ids):
-        """D-561: opening one notification puts out its dot, and the bell's when none is left."""
+        """Opening one notification puts out its dot, and the bell's when none is left."""
 
         db = self.db
         item_ids = set(item_ids)
@@ -168,7 +166,7 @@ class Activity:
             title=_("%s asks you for access") % request["username"], target=make_target("requests"))
 
     def access_granted(self, username, virtual_path, folder):
-        """D-710: someone opened what you asked for. In the bell and, with «Access requests» on, a pop-up."""
+        """Someone opened what you asked for. In the bell and, with Access requests on, a pop-up."""
 
         self.add("access_granted", user=username, path=virtual_path, folder=folder)
 
@@ -184,7 +182,7 @@ class Activity:
         from pynicotine.sdwishes import get_label  # pylint: disable=import-outside-toplevel
 
         row = self.db.get_wish(query) if self.db is not None else None
-        # D-688: who has it as you asked (without a lock, if you asked for that)
+        # Who has it as you asked (without a lock, if you asked for that)
         sources = core.wishes.get_sources(query, usable_for=row) if core.wishes is not None else []
         num_users = len({source.username for source in sources})
         label = get_label(row) if row is not None else query
@@ -198,7 +196,7 @@ class Activity:
 
         from pynicotine.sdwishes import get_label  # pylint: disable=import-outside-toplevel
 
-        # D-688: «Artist — Album», as «Wish found» says it, not the text we search with
+        # "Artist — Album", as Wish found says it, not the text we search with
         row = self.db.get_wish(query) if self.db is not None else None
         label = get_label(row) if row is not None else query
         self.add("wish_done", query=query, label=label)
@@ -217,7 +215,7 @@ class Activity:
                      folder=folder_path.rpartition("\\")[2])
 
     def _message_user(self, msg, queued_message=False):  # pylint: disable=unused-argument
-        """Private messages sent while you weren't connected (W-Avisos: «while you were away»)."""
+        """Private messages sent while you weren't connected."""
 
         if msg.is_new_message or msg.username == core.users.login_username:
             return

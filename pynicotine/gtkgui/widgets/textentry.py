@@ -97,8 +97,8 @@ class MessageEntry:
         self.set_spell_check_enabled(enable_spell_check)
 
     def _sd_arrange_composer(self, attach_callback):
-        """📎 and 🙂 inside the field, at its start, and ➤ to send after it (Víctor, 14-12: outside the field
-        they looked as if they floated). The bubbles of the conversation line up with the field's two edges."""
+        """📎 and 🙂 inside the field, at its start, and ➤ to send after it: outside the field they looked as if they
+        floated. The bubbles of the conversation line up with the field's two edges."""
 
         self.attach_callback = attach_callback
         self.widget.props.primary_icon_name = None
@@ -140,7 +140,7 @@ class MessageEntry:
         self.container.prepend(field)
         self.container.append(send_button)
 
-        # D-108: «Replying to laia_m: …  ✕» above the field. The row moves into a vertical box.
+        # "Replying to laia_m: ...  ✕" above the field. The row moves into a vertical box.
         row = Gtk.Box(spacing=4)
         child = self.container.get_first_child()
 
@@ -168,7 +168,7 @@ class MessageEntry:
         self.container.append(row)
 
     def reply_to(self, username, message):
-        """D-108: answer one message. What's sent starts with «> name: the beginning of it»."""
+        """Answer one message. What's sent starts with "> name: the beginning of it"."""
 
         if self.sd_reply_bar is None or not username:
             return
@@ -195,8 +195,8 @@ class MessageEntry:
             self.attach_callback(self.entity)
 
     def _on_sd_emoji(self, *_args):
-        """The emoji chooser of GTK. The action belongs to the text inside the field, not to the field: asked
-        of the field, nothing happened (Víctor, 13-12: «els emojis no funcionen»)."""
+        """The GTK emoji chooser. The action belongs to the text inside the field, not to the field: asked of the
+        field, nothing happens."""
 
         self.widget.grab_focus_without_selecting()
         text = self.widget.get_delegate() if isinstance(self.widget, Gtk.Editable) else self.widget
@@ -269,8 +269,8 @@ class MessageEntry:
 
         if (container is not None and entity is not None and entity == self.entity
                 and self.container.get_parent() is container):
-            # Digsikah: already there (back to the same chat from another section): taking it out and putting it
-            # back cost about 4 ms each time Social was shown (21-12), and the text and placeholder are the same
+            # Already there (back to the same chat from another section): taking it out and putting it back cost about 4
+            # ms each time Social was shown, and the text and placeholder are the same
             self.chat_view = chat_view
             return
 
@@ -305,7 +305,7 @@ class MessageEntry:
         self.widget.set_position(-1)
 
         if SOULDIGGER_THEME_ENABLED and self.send_message_callback is not None and entity:
-            # «Write to indie… Type @ to mention someone», as in the mockup (only in rooms, D-107)
+            # "Write to indie... Type @ to mention someone" (only in rooms)
             placeholder = _("Message %s…") % entity
 
             if entity in core.chatrooms.joined_rooms:
@@ -322,7 +322,7 @@ class MessageEntry:
 
         if key == self.sd_completions_key:
             # The same names as the last time (back to the same chat, from another section): nothing to rebuild.
-            # Rebuilding them cost about 6 ms each time Social was shown (21-12)
+            # Rebuilding them cost about 6 ms each time Social was shown
             return
 
         self.sd_completions_key = key
@@ -345,7 +345,7 @@ class MessageEntry:
 
     def set_completion_popup_enabled(self, enabled, min_length):
 
-        # Digsikah: always, but only for «@name» and «/command» (D-107, D-184)
+        # Always, but only for "@name" and "/command"
         enabled = enabled or self.combobox.sd_prefix_only
         self.enable_completion_popup = enabled
         self.min_completion_key_length = min_length
@@ -399,7 +399,7 @@ class MessageEntry:
                 text = text[1:]
 
             if self.sd_reply is not None:
-                # D-108: the quote on a first line with «>», so other programs show it too
+                # The quote on a first line with ">", so other programs show it too
                 text = f"{self.sd_reply}\n{text}"
                 self.clear_reply()
 
@@ -470,7 +470,7 @@ class MessageEntry:
         last_word = text[:i].split(" ")[-1]
 
         if last_word.startswith("@"):
-            # «@vin» + Tab → «@vinil_bcn» (D-107)
+            # "@vin" + Tab → "@vinil_bcn"
             last_word = last_word[1:]
 
         last_word_len = len(last_word)

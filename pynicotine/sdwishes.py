@@ -1,17 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Digsikah: wishes (D-068).
+"""Wishes.
 
-The wishlist of Nicotine+ keeps doing the searches. This component keeps the
-state of each wish in Digsikah's database (Pending, Found, Downloaded,
-Discarded), remembers who has it, downloads it automatically when the wish
-says so, and searches wishes that we haven't found in 3 months once a day.
+The wishlist of Nicotine+ keeps doing the searches. This component keeps the state of each wish in Digsikah's
+database (Pending, Found, Downloaded, Discarded), remembers who has it, downloads it automatically when the wish
+says so, and searches once a day for wishes that we haven't found in 3 months.
 
-D-688: a wish is a record you want (an album or a song, with its artist), not a search text. It is found when a
-folder (or a file) is that record, in the quality you asked for and, if you want, without a lock. Old wishes and
-imported lists stay as a search text, as in Soulseek.
-"""
+A wish is a record you want (an album or a song, with its artist), not a search text. It is found when a folder
+(or a file) is that record, in the quality you asked for and, if you want, without a lock. Old wishes and imported
+lists stay as a search text, as in Soulseek."""
 
 import csv
 import io
@@ -42,7 +40,7 @@ QUALITIES = (QUALITY_ANY, QUALITY_MP3_320, QUALITY_FLAC)
 
 AUDIO_EXTENSIONS = LOSSLESS_EXTENSIONS | {"mp3", "ogg", "opus", "m4a", "aac", "wma", "mpc"}
 
-# What a wish is (D-688). Old wishes are a search text; new ones are a record you want.
+# What a wish is. Old wishes are a search text; new ones are a record you want.
 KIND_TEXT = "text"    # Any folder with all its words (as Soulseek)
 KIND_ALBUM = "album"  # A folder whose name has the title, with the artist somewhere in the path
 KIND_TRACK = "track"  # A file whose name has the title, with the artist somewhere in the path
@@ -143,10 +141,9 @@ def record_query(artist, title):
 
 
 def guess_wish_from_records(text, records):
-    """A wish from a search and the folders it found: (kind, artist, title). The record whose artist and title
-    are among the searched words; else, if the searched words hold an artist the results have («papa gumbo»
-    found folders of Papa Gumbo), that artist, and the other words as the title (PC review 19-12: the whole
-    search went to «Album» and «Artist» stayed empty); else the text split at « - »."""
+    """A wish from a search and the folders it found: (kind, artist, title). The record whose artist and title are
+    among the searched words; else, if the searched words hold an artist the results have ("papa gumbo" found
+    folders of Papa Gumbo), that artist, and the other words as the title; else the text split at " - "."""
 
     text_words = record_words(text)
     artists = {}
@@ -224,7 +221,7 @@ class WishSource:
     upload_speed: int = 0
 
     def sort_key(self):
-        # Without lock first, then free slot or shorter queue, then faster (as D-065)
+        # Without lock first, then free slot or shorter queue, then faster (as in search results)
         return (self.locked, not self.slot_available, self.num_queued_uploads, -self.upload_speed)
 
 
@@ -308,7 +305,7 @@ def parse_wishes_text(text: str) -> list[str]:
 
 
 def get_kind(row):
-    """Rows from before D-688 (or without the columns) are a search text."""
+    """Rows from older versions (or without the columns) are a search text."""
 
     if row is None:
         return KIND_TEXT
@@ -448,13 +445,13 @@ class Wishes:
     # What the screen does #
 
     def add(self, query, auto_download=False, min_quality=QUALITY_ANY, search_now=True):
-        """A search text as a wish (as Soulseek; old wishes and imports). Returns False if it was already one."""
+        """A search text as a wish (as in Soulseek; old wishes and imports). Returns False if it was already one."""
         return self._add(query, auto_download, min_quality, search_now)
 
     def add_record(self, artist, title, kind=KIND_ANY, min_quality=QUALITY_ANY, unlocked_only=False,
                    auto_download=False, search_now=True, search_text=None):
-        """D-688: a record you want (an album or a song). Returns its query, or None. search_text: the search it
-        comes from, kept as what is searched if it has every word of the record (so its tab becomes the wish's)."""
+        """A record you want (an album or a song). Returns its query, or None. search_text: the search it comes from,
+        kept as what is searched if it has every word of the record (so its tab becomes the wish's)."""
 
         artist = " ".join(artist.split())
         title = " ".join(title.split())
@@ -592,7 +589,7 @@ class Wishes:
         self._emit_changed(query)
 
     def get_status(self, row):
-        """D-688: (users who have it as asked, users who only have it with a lock)."""
+        """(users who have it as asked, users who only have it with a lock)."""
 
         sources = self.get_sources(row["query"], row["min_quality"])
         users = {source.username for source in sources if not source.locked}
@@ -672,7 +669,7 @@ class Wishes:
         log.add_transfer(_("Downloading wish %(wish)s from user %(user)s"), {"wish": query, "user": source.username})
         self._emit_changed(query)
 
-    # Slow wishes (D-068) #
+    # Slow wishes #
 
     def should_search(self, query, now=None):
         """Wishes we haven't found in 3 months are searched once a day."""
@@ -746,7 +743,7 @@ class Wishes:
             return
 
         if not usable:
-            # D-688: only with a lock, and it was wanted without one: we keep searching, and say who has it
+            # Only with a lock, and it was wanted without one: we keep searching, and say who has it
             self._emit_changed(query)
             return
 
@@ -782,7 +779,7 @@ class Wishes:
                     continue
 
             else:
-                # D-688: the record itself, not any folder with its words («pink floyd» isn't «The Wall»)
+                # The record itself, not any folder with its words ("pink floyd" isn't The Wall)
                 if folder_path not in matching_folders:
                     matching_folders[folder_path] = kind != KIND_TRACK and folder_matches(folder_path, artist, title)
 
@@ -878,7 +875,7 @@ class Wishes:
     # Import and export #
 
     def import_wishes(self, wishes, auto_download=False):
-        """Only adds what's missing (as D-242). Returns how many were added."""
+        """Only adds what's missing. Returns how many were added."""
 
         db = self.db
 

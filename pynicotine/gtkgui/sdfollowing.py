@@ -1,10 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""D-781: Social › Following with the template of Discover and Rooms (D-776, D-777): the people you follow in the
-list box of 360 px, with the chips All · With news · Suggested, and the chosen person on the right, with the short
-head of their profile and, under it, their new folders and what you downloaded from them. Banned people use the
-same page."""
+"""Social › Following, with the same layout as Discover and Rooms: the people you follow in the 360 px list box, with
+the chips All · With news · Suggested, and the chosen person on the right, with the short header of their profile
+and, under it, their new folders and what you downloaded from them. Banned people use the same page."""
 
 import time
 from types import SimpleNamespace
@@ -51,10 +50,10 @@ class FollowingPage(RecordRows):
 
         self.container = Gtk.Box(spacing=12, hexpand=True, vexpand=True)
 
-        # Left: the people, as the rooms of Rooms (D-777)
+        # Left: the people, like the rooms in Rooms
         back_button = self.back_button = Gtk.Button(icon_name="sd-arrow-left-symbolic", visible=False,
                                                     tooltip_text=_("Back to the users you follow"))
-        add_css_class(back_button, "sd-back-arrow")  # D-825: the arrow narrows while pressed
+        add_css_class(back_button, "sd-back-arrow")  # The arrow narrows while pressed
         back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to the users you follow")])
         add_css_class(back_button, "flat")
         add_css_class(back_button, "sd-icon-button")
@@ -66,15 +65,15 @@ class FollowingPage(RecordRows):
                    ("news", _("With news"), _("They added folders in the last 30 days")),
                    ("suggested", _("Suggested"), _("Users you downloaded music from and don't follow yet"))],
             on_chip=self.on_chip)
-        # Repàs b3942a4 (D-751): ← goes before the title, as in Shared folders and in the title bar, not at the end
+        # ← goes before the title, as in Shared folders and in the title bar, not at the end
         self.list_card.header.reorder_child_after(back_button, None)
         self.chips_row = next(iter(self.list_card.chips.values())).get_parent()
         self.list_card.list.connect("row-selected", self.on_row_selected)
-        # A click picks someone; double click or Enter opens them at full width, as a room is entered (D-777)
+        # A click picks someone; double click or Enter opens them at full width, as a room is entered
         self.list_card.list.connect("row-activated", self.on_row_activated)
         self.container.append(self.list_card.widget)
 
-        # Right: the chosen person, as in Discover (D-776)
+        # Right: the chosen person, as in Discover
         content, _card = add_person_card(self, self.container)
 
         # «New folders · Downloaded from them», where Discover has «Records you don't have · You both have it»
@@ -221,15 +220,14 @@ class FollowingPage(RecordRows):
         row, title, _line = sdlistdetail.two_line_row("sd-users-symbolic", username, line, tags=tags)
 
         if self.mode != "banned":
-            # D-792: a red ⊘ right after the name of someone you banned, as in the conversations (in «Banned
-            # users» they all are)
+            # A red ⊘ right after the name of someone you banned, as in the conversations (in Banned users they all are)
             # pylint: disable-next=import-outside-toplevel
             from pynicotine.gtkgui.sdusers import banned_mark, update_banned_mark
             update_banned_mark(banned_mark(title), username)
 
         box = row.get_child()
         box.remove(box.get_first_child())
-        # The avatar of the chat, with their status (D-550), in the place of the round icon
+        # The chat's avatar, with their status, in place of the round icon
         avatar = PersonAvatar(username, size="small", status=core.users.statuses.get(username)).widget
         avatar.set_valign(Gtk.Align.CENTER)
         box.prepend(avatar)
@@ -279,7 +277,7 @@ class FollowingPage(RecordRows):
         if self.selected_username not in self.rows:
             self._show_person(None)
 
-        # As Discover (D-550): the first one opens by itself, so the right side is never empty
+        # Like Discover: the first one opens by itself, so the right side is never empty
         if self.selected_username is None and people and self.container.get_mapped():
             lst.select_row(lst.get_row_at_index(0))
 
@@ -317,12 +315,12 @@ class FollowingPage(RecordRows):
                              _("Once a day, while they're online, we check the list of each person you follow and "
                                "show the folders they add here."), icon_name="sd-folder-symbolic")
         else:
-            # W-Buides: nobody followed yet (D-751: no «chat» since Social)
+            # Empty state: nobody followed yet
             state.show_empty(_("You don't follow anyone yet"),
                              _("You can follow someone from a conversation, from search results or from their "
                                "profile. Discover shows users with tastes like yours, and who downloads a lot from "
                                "you."), icon_name="sd-users-symbolic", button_label=_("Discover"),
-                             callback=self.users.show_discover, primary=True)  # D-360: the only thing to do here
+                             callback=self.users.show_discover, primary=True)  # The only thing to do here
 
     def on_row_selected(self, _list_box, row):
 
@@ -370,7 +368,7 @@ class FollowingPage(RecordRows):
         self.view_tabs.set_visible(False)
 
         if not has_person:
-            # The list says why it's empty; the box beside it says nothing (D-777)
+            # The list says why it's empty; the box beside it says nothing
             return
 
         self.person_views.take_profile(username)

@@ -114,7 +114,7 @@ class Downloads(Transfers):
         self.init_transfers(core.downloads.transfers.values())
         self.update_own_minimum_banner()
 
-    # Digsikah: the minimum of shared files also applies to you (W-Leecher, D-176, D-177) #
+    # The minimum of shared files also applies to you #
 
     def _create_own_minimum_banner(self):
 
@@ -131,9 +131,9 @@ class Downloads(Transfers):
         self.own_minimum_title = Gtk.Label(xalign=0, wrap=True)
         self.own_minimum_title.add_css_class("sd-banner-title")
         self.own_minimum_text = Gtk.Label(xalign=0, wrap=True)
-        # Not in the accent colour: the empty page's «Search for the First Time» already is (D-360)
+        # Not in the accent colour: the empty page's Search for the First Time already is
         share_button = Gtk.Button(label=_("Share a folder"), valign=Gtk.Align.CENTER)
-        with_icon(share_button, "sd-folder-add-symbolic")  # D-521
+        with_icon(share_button, "sd-folder-add-symbolic")
         share_button.connect("clicked", self.on_share_folder)
 
         text_box.append(self.own_minimum_title)
@@ -146,8 +146,8 @@ class Downloads(Transfers):
         self.toolbar.get_parent().insert_child_after(self.own_minimum_banner, self.toolbar)
 
     def _put_notices_in_card(self):
-        """D-622 (D-500): the notices go inside the list's box, as its top strip, so the box starts at the
-        same height as in every section, with or without a notice (as an InfoBar on top of its content)."""
+        """The notices go inside the list's box, as its top strip, so the box starts at the same height as in every
+        section, with or without a notice (like an InfoBar on top of its content)."""
 
         if GTK_API_VERSION < 4 or self.own_minimum_banner is None:
             return
@@ -169,7 +169,7 @@ class Downloads(Transfers):
             page_box.remove(child)
             card.append(child)
 
-    # Stuck queue (D-082): after 6 h without moving, a notice and the user decides #
+    # Stuck queue: after 6 h without moving, a notice and the user decides #
 
     def _create_stuck_banner(self):
 
@@ -194,7 +194,7 @@ class Downloads(Transfers):
         text_box.append(self.stuck_text)
 
         search_button = Gtk.Button(label=_("Find another source"), valign=Gtk.Align.CENTER)
-        with_icon(search_button, "sd-search-symbolic")  # D-521
+        with_icon(search_button, "sd-search-symbolic")
         search_button.connect("clicked", self.on_find_another_source)
         wait_button = Gtk.Button(label=_("Keep waiting"), valign=Gtk.Align.CENTER)
         wait_button.add_css_class("flat")
@@ -307,7 +307,7 @@ class Downloads(Transfers):
         self.check_stuck_queues()
 
     def on_find_another_source(self, *_args):
-        """Who else has the same album (D-592). The files stay in the queue until the user switches."""
+        """Who else has the same album. The files stay in the queue until the user switches."""
 
         if self.stuck_album is None:
             return
@@ -317,7 +317,7 @@ class Downloads(Transfers):
         self.switch_source(transfers)
 
     def switch_source(self, transfers):
-        """D-592: who else has the same album, in one click; the full search is in its footer."""
+        """Who else has the same album, in one click; the full search is in its footer."""
 
         from pynicotine.gtkgui.sdswitchsource import SwitchSourceDialog  # pylint: disable=import-outside-toplevel
 
@@ -430,7 +430,7 @@ class Downloads(Transfers):
         download_bandwidth_text = f"{download_bandwidth} ( {active_users} )"
 
         if SOULDIGGER_THEME_ENABLED:
-            # B-Win11: only the speed («1,2 MB/s»); the number of people is in Transfers
+            # Only the speed ("1,2 MB/s"); the number of people is in Transfers
             download_bandwidth_text = download_bandwidth
 
         if self.window.download_status_label.get_text() == download_bandwidth_text:
@@ -545,15 +545,15 @@ class Downloads(Transfers):
         self._sd_open_files()
 
     def _sd_open_in_player(self):
-        """D-638 (Víctor, card 14-12): a song, with the small player on, asks the first time where to open it, as
-        Windows' «How do you want to open this file?»; with «Remember» it doesn't ask again (Settings › General ›
-        Player). True if the player took it or the question is on the screen."""
+        """A song, with the small player on, asks the first time where to open it, like Windows' How do you want to
+        open this file?; with Remember it doesn't ask again (Settings › General › Player). True if the player took
+        it or the question is on the screen."""
 
         if not SOULDIGGER_THEME_ENABLED or getattr(self.window, "sd_player", None) is None:
             return False
 
         from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
-        # 15-12 (Víctor): the first time it asks even if the small player is off; choosing it turns it on
+        # The first time it asks even if the small player is off; choosing it turns it on
         file_path = sdplayer.get_playable_download(self.selected_transfers, even_if_off=True)
 
         if not file_path:
@@ -599,7 +599,7 @@ class Downloads(Transfers):
                       "it later in Settings › General › Player."),
             option_label=_("Remember my choice"),
             buttons=[
-                ("player", _("Small player")),  # the first one is the main answer (D-297)
+                ("player", _("Small player")),  # The first one is the main answer
                 ("system", _("Windows program"))
             ],
             callback=on_response
@@ -614,7 +614,7 @@ class Downloads(Transfers):
             file_path = core.downloads.get_current_download_file_path(transfer)
 
             if sdsafety.is_program(file_path):
-                # Security review (D-619): a program from Soulseek is never run from here
+                # A program from Soulseek is never run from here
                 programs.append(file_path)
                 continue
 

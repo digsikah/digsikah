@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The text others read in your profile, with each block for whoever may see it (D-341)."""
+"""The text others read in your profile, with each block for whoever may see it."""
 
 import os
 import shutil
@@ -83,7 +83,7 @@ class ProfileTextTest(TestCase):
         self.assertEqual(split_rules("Hi!\n\nNo rules here:\nreally"), ("Hi!\n\nNo rules here:\nreally", []))
 
     def test_city_wishes_and_recommended_go_in_the_text(self):
-        """D-507, D-100 and D-490: each block with who sees it, and read back by another Digsikah."""
+        """Each block with who sees it, and read back by another Digsikah."""
 
         from pynicotine.sdprofiletext import split_profile_text
 
@@ -96,7 +96,7 @@ class ProfileTextTest(TestCase):
         options["profile_recommended"] = [album_path, os.path.join(self.temp_path, "Not shared")]
         core.souldigger.db.add_wish("Broadcast BBC sessions")
 
-        # «Looking for» is only for you by default (W-Perfils)
+        # Looking for is only for you by default
         text = build_profile_text("stranger")
         self.assertNotIn("Broadcast", text)
 
@@ -106,7 +106,7 @@ class ProfileTextTest(TestCase):
         self.assertEqual(blocks["recommended"], ["Zuckerzeit"])
         self.assertEqual(blocks["wishes"], ["Broadcast BBC sessions"])
         self.assertEqual(blocks["rules"], ["Ask before a whole discography."])
-        # D-602: «More about me», the last «Title: text» lines, comes back as two columns
+        # More about me, the last "Title: text" lines, comes back as two columns
         self.assertEqual(rest, "Vinyl rips from Barcelona.")
         self.assertEqual(blocks["sections"], [("Looking for", "Japanese jazz")])
 
@@ -114,7 +114,7 @@ class ProfileTextTest(TestCase):
         self.assertNotIn("city", split_profile_text(build_profile_text("stranger"))[1])
 
     def test_more_about_me_is_only_the_last_block(self):
-        """D-602: a profile of one paragraph, or a link alone, is never taken for «More about me»."""
+        """A profile of one paragraph, or a link alone, is never taken for More about me."""
 
         from pynicotine.sdprofiletext import split_profile_text
 
@@ -125,7 +125,7 @@ class ProfileTextTest(TestCase):
                          ("Hi!", {"sections": [("Labels", "Warp, Stax"), ("Gear", "Technics")]}))
 
     def test_wishes_found_in_someone_elses_list(self):
-        """D-487: all the words of the wish in the folder or its files, «-word» left out."""
+        """All the words of the wish in the folder or its files, "-word" left out."""
 
         from pynicotine.sdprofiletext import find_wish_matches
 
@@ -142,7 +142,7 @@ class ProfileTextTest(TestCase):
         ])
 
     def test_last_seen_of_people_you_follow(self):
-        """D-491: kept when they leave, or when we do; nothing for people you don't follow."""
+        """Kept when they leave, or when we do; nothing for people you don't follow."""
 
         from types import SimpleNamespace
         from pynicotine.slskmessages import UserStatus
@@ -161,7 +161,7 @@ class ProfileTextTest(TestCase):
         self.assertIsNone(souldigger.get_last_seen("stranger"))
 
     def test_empty_profile_says_souldigger(self):
-        """D-508: only when nothing at all would be sent, and it can be turned off."""
+        """Only when nothing at all would be sent, and it can be turned off."""
 
         config.sections["userinfo"]["descr"] = ""
         config.sections["souldigger"]["profile_rules"] = []
@@ -173,7 +173,7 @@ class ProfileTextTest(TestCase):
         self.assertNotIn("Digsikah", build_profile_text("stranger"))
 
     def test_add_recommended_from_the_folder_chooser(self):
-        """D-600: the folder chooser gives a list of paths; a single path made the program close (13-12)."""
+        """The folder chooser gives a list of paths; a single path made the program close."""
 
         from pynicotine.sdprofiletext import MAX_RECOMMENDED
         from pynicotine.sdprofiletext import add_recommended
@@ -212,7 +212,7 @@ class ProfileTextTest(TestCase):
         self.assertEqual(blocks["recommended"][:2], names[:2])
 
     def test_strange_profile_texts_round_trip(self):
-        """D-600: what you write is what others read, with quotes, backslashes, emoji and long texts."""
+        """What you write is what others read, with quotes, backslashes, emoji and long texts."""
 
         from pynicotine.sdprofiletext import split_profile_text
 

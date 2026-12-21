@@ -154,32 +154,31 @@ class Core:
             events.connect("schedule-quit", self._schedule_quit)
 
         if "souldigger" in enabled_components:
-            # Digsikah's own database (D-152). Before the other components,
-            # so that its data is ready when they start.
+            # Digsikah's own database. Before the other components, so that its data is ready when they start.
             from pynicotine.sddb import Digsikah
             self.souldigger = Digsikah()
 
         if "leechrules" in enabled_components:
-            # Digsikah's rules for people who don't share (D-041, D-042, D-176, D-177)
+            # Rules for people who don't share
             from pynicotine.sdleech import LeechRules
             self.leechrules = LeechRules()
 
         if "slowdown" in enabled_components:
-            # Digsikah: «Frena les pujades» (D-051, D-053, D-054, D-179)
+            # Slow down uploads
             from pynicotine.sdslowdown import UploadSlowdown
             self.slowdown = UploadSlowdown()
 
         if "filechecker" in enabled_components:
-            # Digsikah: check the files when they finish (D-083, D-084, D-187)
+            # Check the files when they finish
             from pynicotine.sdcheck import FileChecker
             self.filechecker = FileChecker()
 
-            # Digsikah: the cover of an album that finishes without one, from MusicBrainz (D-433)
+            # The cover of an album that finishes without one, from MusicBrainz
             from pynicotine.sdcovers import Covers
             self.covers = Covers()
 
         if "ownedfiles" in enabled_components:
-            # Digsikah: «you already have it» in search results (D-061)
+            # "You already have it" in search results
             from pynicotine.sdowned import OwnedFiles
             self.ownedfiles = OwnedFiles()
 
@@ -258,28 +257,27 @@ class Core:
             self.accessrequests = AccessRequests()
 
         if "wishes" in enabled_components and "search" in enabled_components:
-            # Digsikah: wishes with states and automatic download (D-068).
-            # After "search", to only get the results it accepts.
+            # Wishes with states and automatic download. After "search", to only get the results it accepts.
             from pynicotine.sdwishes import Wishes
             self.wishes = Wishes()
 
         if "activity" in enabled_components:
-            # Digsikah: the activity center, the bell (D-150)
+            # The activity center, the bell
             from pynicotine.sdactivity import Activity
             self.activity = Activity()
 
         if "follownews" in enabled_components and "userbrowse" in enabled_components:
-            # Digsikah: the new folders of the people you follow, once a day (D-381, D-387)
+            # The new folders of the people you follow, once a day
             from pynicotine.sdfollownews import FollowNews
             self.follownews = FollowNews()
 
         if "privacy" in enabled_components:
-            # Digsikah: the log for errors and new versions on GitHub (D-269, D-273)
+            # The error log and new versions on GitHub
             from pynicotine.sdprivacy import Privacy
             self.privacy = Privacy()
 
         if "addons" in enabled_components:
-            # Digsikah: our own add-ons, such as FLAC Detective (D-366, D-367, D-399)
+            # Our own add-ons, such as FLAC Detective
             from pynicotine.sdaddons import Addons
             self.addons = Addons()
 
