@@ -119,9 +119,11 @@ class ReadingArea(Gtk.Box):
     def __init__(self, **kwargs):
         super().__init__(focusable=True, **kwargs)
         self.add_css_class("sd-reading-area")
+        self.scrolled = None
 
     def set_scrolled(self, scrolled):
 
+        self.scrolled = scrolled
         controller = Gtk.EventControllerKey()
         controller.connect("key-pressed", _on_reading_key, scrolled)
         self.add_controller(controller)
@@ -146,6 +148,19 @@ class ReadingArea(Gtk.Box):
 
         return any(child.get_visible() and child.child_focus(direction) for child in children)
 
+    def _focus_page(self):
+        """The page is taller than what you see: scrolling to it, as GTK does, would jump to its end."""
+
+        viewport = self.scrolled.get_child() if self.scrolled is not None else None
+
+        if not isinstance(viewport, Gtk.Viewport):
+            return self.grab_focus()
+
+        viewport.set_scroll_to_focus(False)
+        has_focus = self.grab_focus()
+        viewport.set_scroll_to_focus(True)
+        return has_focus
+
     def do_focus(self, direction):  # pylint: disable=arguments-differ
 
         forward = direction == Gtk.DirectionType.TAB_FORWARD
@@ -162,14 +177,14 @@ class ReadingArea(Gtk.Box):
         if focus_child is None:
             # Coming in: first the page, or, backwards, its last link
             if forward:
-                return self.grab_focus() or self._focus_children(direction)
+                return self._focus_page() or self._focus_children(direction)
 
-            return self._focus_children(direction) or self.grab_focus()
+            return self._focus_children(direction) or self._focus_page()
 
         if focus_child.child_focus(direction) or self._focus_children(direction, after=focus_child):
             return True
 
-        return False if forward else self.grab_focus()
+        return False if forward else self._focus_page()
 
 
 def has_name(widget):

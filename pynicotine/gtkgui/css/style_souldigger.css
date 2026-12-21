@@ -285,7 +285,7 @@ gridview > child:focus-visible { border-radius: 4px; outline-offset: -3px; }
 
 /* A reading area (Help) and an area that scrolls with the keyboard (the chat) also show the frame when you reach them
    with Tab, like Windows' ScrollViewer; otherwise the focus seems lost */
-.sd-reading-area:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: 4px; border-radius: 4px; }
+.sd-reading-area:focus:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: 4px; border-radius: 4px; }
 /* Only the scrolled page itself: GTK also gives :focus-visible to everything around the control that has the focus */
 scrolledwindow:focus:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: -2px; border-radius: 4px; }
 
@@ -602,6 +602,9 @@ columnview > header.sd-on-resize-line > button:hover label { color: inherit; }
 /* 24 px rows */
 columnview > listview > row { min-height: 24px; padding: 0; border-radius: 0; color: var(--sd-t0); border-top: 1px solid var(--sd-l1); }
 columnview > listview > row > cell { padding: 0 8px; }
+/* Under the names of the columns, 4 px of air that leave with the first rows, and one line instead of two */
+columnview > header + listview { padding-top: 4px; }
+columnview > header + listview > row:first-child { border-top-color: transparent; }
 /* Figures on the right (Size) leave 12 px more before the next column, and so does their title */
 columnview label.sd-number-cell, columnview > header > button .sd-number-title { margin-right: 12px; }
 columnview > listview > row:hover    { background-color: var(--sd-hover); }

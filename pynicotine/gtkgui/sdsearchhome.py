@@ -11,6 +11,7 @@ from pynicotine.config import config
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import humanize
@@ -299,8 +300,8 @@ class WishesFlyout:
         add_css_class(self.button, "sd-wishes-bar")
         self.button.append(self.toggle)
 
-        # The same flyout as the bell's: its right edge on the button's, 4 px under it, 340 px wide, the title like
-        # Activity and the rows as its items
+        # The same flyout as the bell's: its right edge on the button's, 4 px under it, 340 px wide and
+        # the rows as the items of Activity
         self.popover = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.BOTTOM, halign=Gtk.Align.END)
         self.popover.set_offset(0, 4)
         add_css_class(self.popover, "sd-wishes-flyout")
@@ -311,11 +312,13 @@ class WishesFlyout:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, width_request=self.WIDTH)
         add_css_class(box, "sd-wishes-flyout-box")
 
+        # Without a title: the button that opens it already says "Wishes"
+        set_name(self.popover, _("Wishes"))
         header = Gtk.Box(spacing=8, margin_start=16, margin_end=12, margin_top=12, margin_bottom=4)
-        header.append(new_label(_("Wishes"), css_classes=("sd-subtitle",), hexpand=True))
 
         # A wish by hand (artist and album or song)
-        new_button = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=_("New wish"))
+        new_button = Gtk.Button(halign=Gtk.Align.START, valign=Gtk.Align.CENTER, hexpand=True,
+                                tooltip_text=_("New wish"))
         new_content = Gtk.Box(spacing=6)
         new_content.append(Gtk.Image(icon_name="sd-add-symbolic"))
         new_content.append(Gtk.Label(label=_("New")))

@@ -47,6 +47,7 @@ from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.widgets.sdclickaway import get_focused_field
 from pynicotine.gtkgui.widgets.sdclickaway import leave_field
+from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
@@ -193,6 +194,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
                                                   halign=Gtk.Align.START)
             self.sd_filters_popover.set_offset(0, 4)
             add_css_class(self.sd_filters_popover, "sd-wishes-flyout")
+            set_name(self.sd_filters_popover, _("Filters"))
             self.sd_filters_popover.set_parent(self.sd_filters_button)
             self.sd_filters_popover.connect("closed", lambda *_args: self.sd_filters_button.set_active(False))
 
@@ -1542,8 +1544,9 @@ class Search:  # pylint: disable=too-many-public-methods
         add_css_class(panel, "sd-filters-flyout-box")
 
         header = Gtk.Box(spacing=8, margin_start=16, margin_end=12, margin_top=12, margin_bottom=4)
-        title = Gtk.Label(label=_("Filters"), xalign=0, hexpand=True)
-        add_css_class(title, "sd-subtitle")
+        # Without a title: the button that opens it already says "Filters". The first group takes its place
+        title = Gtk.Label(label=_("Words"), xalign=0, hexpand=True)
+        add_css_class(title, "sd-body-strong")
         header.append(title)
         self.sd_clear_filters_button = Gtk.Button(label=_("Clear all"), valign=Gtk.Align.CENTER)
         add_css_class(self.sd_clear_filters_button, "flat")
@@ -1552,7 +1555,7 @@ class Search:  # pylint: disable=too-many-public-methods
         header.append(self.sd_clear_filters_button)
         panel.append(header)
 
-        grid = Gtk.Grid(column_spacing=12, row_spacing=8, margin_start=16, margin_end=16, margin_top=8)
+        grid = Gtk.Grid(column_spacing=12, row_spacing=8, margin_start=16, margin_end=16)
         row_number = 0
 
         def add_group(text):
@@ -1597,7 +1600,6 @@ class Search:  # pylint: disable=too-many-public-methods
             grid.attach(check, 0, row_number, 2, 1)
             row_number += 1
 
-        add_group(_("Words"))
         add_field(_("Must have"), self.filter_include_container, _("e.g. live|remaster"))
         add_field(_("Without"), self.filter_exclude_container, _("e.g. karaoke"))
         add_group(_("File"))
