@@ -49,6 +49,12 @@ def main():
         control = widgets[-1] if len(widgets) > 1 and not widgets[-1].get_hexpand() else None
         return control, chevron
 
+    def get_card_texts(widget):
+        if widget.has_css_class("sd-card-text"):
+            return [widget] if widget.get_visible() else []
+
+        return [label for child in children(widget) for label in get_card_texts(child)]
+
     def measure_card(card, root):
         box = row_box(card)
 
@@ -57,7 +63,11 @@ def main():
 
         control, chevron = last_widgets(box)
         _start, card_end = get_ends(card, root)
-        result = {"space": None, "options": []}
+        result = {"space": None, "options": [], "texts": []}
+
+        if control is not None and box.get_orientation() == Gtk.Orientation.HORIZONTAL:
+            # From where the lines of the description can end to the control
+            result["texts"] = [get_ends(control, root)[0] - get_ends(label, root)[1] for label in get_card_texts(box)]
 
         if chevron is not None:
             # Its drawing, 16 px in the middle of the button
@@ -93,7 +103,7 @@ def main():
         column = page.get_child().get_child()  # the viewport's child
         margins = column.child.get_margin_start() + column.child.get_margin_end()
         page_start, page_end = get_ends(page, root)
-        result = {"cards": [], "spaces": [], "options": [], "icons": [],
+        result = {"cards": [], "spaces": [], "options": [], "icons": [], "texts": [],
                   "wide": column._get_maximum(1700) - margins,  # pylint: disable=protected-access
                   "narrow": column._get_maximum(700) - margins}  # pylint: disable=protected-access
 
@@ -104,6 +114,9 @@ def main():
                     result["cards"].append((card_start - page_start, card_end - card_start, page_end - card_end))
                     measured = measure_card(child, root)
                     result["icons"] += get_card_icons(child)
+
+                    if measured is not None:
+                        result["texts"] += measured["texts"]
 
                     if measured is not None and measured["space"] is not None:
                         result["spaces"].append(measured["space"])

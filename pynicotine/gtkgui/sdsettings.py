@@ -33,7 +33,7 @@ from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdsettingskeywords import get_option_keywords
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
-from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdfindpage import FindEntry
 from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
@@ -1270,7 +1270,7 @@ class SouldiggerSettings:
                     label=_("For those who want to control everything. If you don't touch anything, it already "
                             "works well."), xalign=0, wrap=True, margin_bottom=8)
                 add_css_class(advanced_note, "sd-t2")
-                advanced_box.append(readable_text(advanced_note))
+                advanced_box.append(card_text(advanced_note))
                 box.append(advanced_box)
                 card = last_card = None
 
@@ -1456,7 +1456,7 @@ class SouldiggerSettings:
         intro = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_bottom=8)
         label = Gtk.Label(label=description, xalign=0, wrap=True)
         add_css_class(label, "sd-t2")
-        intro.append(readable_text(label))
+        intro.append(card_text(label))
 
         if topic_id is not None:
             from pynicotine.gtkgui.sdhelp import get_topics  # pylint: disable=import-outside-toplevel
@@ -1482,7 +1482,7 @@ class SouldiggerSettings:
         if row.kind == "note":
             label = Gtk.Label(label=row.title, xalign=0, wrap=True)
             add_css_class(label, "sd-t2")
-            note = readable_text(label)
+            note = card_text(label)
 
             # The same 16 px all round as the other cards
             for set_margin in (note.set_margin_start, note.set_margin_end, note.set_margin_top, note.set_margin_bottom):
@@ -1495,7 +1495,7 @@ class SouldiggerSettings:
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         title = Gtk.Label(label=row.title, xalign=0, wrap=True)
         add_css_class(title, "sd-settings-row-title")
-        texts.append(readable_text(title))
+        texts.append(card_text(title))
 
         if row.kind == "folder":
             # As in Windows 11 › Settings › Storage, the path on the line under the title, cut in the
@@ -1508,9 +1508,7 @@ class SouldiggerSettings:
             texts.append(row.widget)
 
         if row.subtitle or row.kind == "addon":
-            # The accent colour's explanation in two short lines
-            subtitle = Gtk.Label(label=row.subtitle, xalign=0, wrap=True,
-                                 max_width_chars=40 if row.key == "sd_accent" else 70)
+            subtitle = Gtk.Label(label=row.subtitle, xalign=0, wrap=True, max_width_chars=70)
             add_css_class(subtitle, "sd-t2")
             add_css_class(subtitle, "sd-small")
 
@@ -1520,7 +1518,7 @@ class SouldiggerSettings:
                 subtitle.set_ellipsize(2)  # Pango.EllipsizeMode.MIDDLE
                 sdlayout.full_text_when_cut(subtitle)
 
-            texts.append(readable_text(subtitle))
+            texts.append(card_text(subtitle))
             row.subtitle_label = subtitle
 
         page_icon = getattr(row, "page_icon", None)

@@ -10,7 +10,7 @@ from gi.repository import Gtk
 from pynicotine import sdfind
 from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
-from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -167,13 +167,13 @@ class FindPage:
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         title = Gtk.Label(xalign=0, wrap=True)
         add_css_class(title, "sd-settings-row-title")
-        texts.append(readable_text(title))
+        texts.append(card_text(title))
         text = Gtk.Label(xalign=0, wrap=True, max_width_chars=70)
         add_css_class(text, "sd-t2")
         add_css_class(text, "sd-small")
 
         if entry.text:
-            texts.append(readable_text(text))
+            texts.append(card_text(text))
 
         box.append(texts)
 

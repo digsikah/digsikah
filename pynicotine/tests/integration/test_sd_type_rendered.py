@@ -56,10 +56,16 @@ class TypeRenderedTest(TestCase):
         self.assertGreater(len(self.results), 10)
 
     def test_lines_to_read_have_60_letters_at_most(self):
-        """The limit of the Windows typography guidelines, in the pages with texts to read."""
+        """The limit of the Windows typography guidelines, in the pages with texts to read. The descriptions of
+        Settings are as wide as their card instead, as in a SettingsCard (test_sd_settings_align)."""
+
+        self.assertFalse(any(text["card_text"] for text in self.results["help"]))
 
         for page in ("settings", "help"):
             for text in self.results[page]:
+                if text["card_text"]:
+                    continue
+
                 for line in text["lines"]:
                     with self.subTest(page=page, line=line):
                         self.assertLessEqual(len(line.strip()), 60)

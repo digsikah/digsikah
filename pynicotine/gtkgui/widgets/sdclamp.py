@@ -97,6 +97,16 @@ def readable_text(label, letters=60, centred=False):
     return clamp
 
 
+def card_text(label):
+    """The label of a text in Settings, as wide as its card lets it: up to the control, as the description of a
+    SettingsCard. These texts are one or two sentences next to a control, looked up and not read one after another, and
+    cut at 60 letters they left half of the card empty."""
+
+    label.add_css_class("sd-card-text")
+    label.set_hexpand(True)
+    return tie_label_words(label)
+
+
 def make_texts_readable(box):
     """The same for every text that wraps already inside a box, such as the body of a dialog. Not for the whole text of
     a license, which comes with lines of its own."""

@@ -109,10 +109,12 @@ def get_line_problems(label):
 
     lines = get_lines(label)
     is_short = len(label.get_text()) < SHORT_TEXT
+    # Beside its control, a description of Settings is as wide as its card, as in SettingsCard (test_sd_settings_align)
+    is_card_text = label.has_css_class("sd-card-text")
     problems = []
 
     for index, (line, is_wrapped) in enumerate(lines):
-        if len(line) > LINE_LENGTH and " " in line:
+        if len(line) > LINE_LENGTH and " " in line and not is_card_text:
             problems.append(("line-length", f"{len(line)}: {line}"))
 
         words = line.split()

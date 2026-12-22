@@ -74,7 +74,7 @@ def main():
 
                 texts.append({"text": widget.get_text()[:40], "px": round(size, 1),
                               "weight": int(description.get_weight()), "classes": sorted(classes),
-                              "lines": get_lines(widget)})
+                              "card_text": widget.has_css_class("sd-card-text"), "lines": get_lines(widget)})
 
         return texts
 
