@@ -117,6 +117,10 @@ def get_line_problems(label):
     if is_card_text and label.get_width() > CARD_TEXT_WIDTH:
         problems.append(("card-text-width", f"{label.get_width()} px: {label.get_text()}"))
 
+    if is_card_text and label.has_css_class("sd-small") and label.get_width() == CARD_TEXT_WIDTH and len(lines) > 1:
+        # A description says what the option does in one line; the details go to Help
+        problems.append(("card-text-lines", label.get_text()))
+
     for index, (line, is_wrapped) in enumerate(lines):
         if len(line) > LINE_LENGTH and " " in line and not is_card_text:
             problems.append(("line-length", f"{len(line)}: {line}"))

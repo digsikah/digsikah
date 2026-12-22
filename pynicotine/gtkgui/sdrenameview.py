@@ -126,8 +126,7 @@ class RenamePreview:
         self.widget.append(grid)
 
         self.widget.append(card_text(_small_label(
-            _("Only the names of files and folders change: tags are never touched. Characters Windows doesn't accept "
-              "are replaced."), wrap=True)))
+            _("Only the names change, never the tags. Characters Windows doesn't accept are replaced."), wrap=True)))
         self.update()
 
     def update(self, *_args):

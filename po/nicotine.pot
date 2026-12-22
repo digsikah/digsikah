@@ -7363,9 +7363,7 @@ msgid "After"
 msgstr ""
 
 #: pynicotine/gtkgui/sdrenameview.py:128
-msgid ""
-"Only the names of files and folders change: tags are never touched. "
-"Characters Windows doesn't accept are replaced."
+msgid "Only the names change, never the tags. Characters Windows doesn't accept are replaced."
 msgstr ""
 
 #: pynicotine/gtkgui/sdrequestlib.py:107 pynicotine/gtkgui/transfers.py:848
@@ -7663,9 +7661,7 @@ msgid "Check for new versions"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:569
-msgid ""
-"Once a day, on GitHub. It only lets you know: it doesn't download or install "
-"anything unless you say so"
+msgid "Once a day, on GitHub. It only lets you know: nothing is installed unless you say so"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:572
@@ -7709,9 +7705,7 @@ msgid "Tell me about beta versions too"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:584
-msgid ""
-"Test versions with new features before anyone else. They may have bugs. As "
-"always, it only lets you know: it never installs anything on its own."
+msgid "Test versions, before anyone else. They may have bugs. They're never installed on their own"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:589 pynicotine/gtkgui/sdwizard.py:550
@@ -7739,9 +7733,7 @@ msgid "Accent color"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:593
-msgid ""
-"Used on the active tab, progress bars and locks. We automatically make it "
-"lighter or darker so text is always readable"
+msgid "We make it lighter or darker so text is always readable"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:596
@@ -8137,9 +8129,7 @@ msgid "Within each level"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:744
-msgid ""
-"Round robin: each person gets one file, then the next person, so someone who "
-"queues 300 files doesn't make everyone wait"
+msgid "Round robin: one file per user each time, so whoever asks for 300 doesn't make everyone wait"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:746
@@ -8159,9 +8149,7 @@ msgid "On a schedule"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:749
-msgid ""
-"Every day, during these hours, uploads are limited to the speed you choose. "
-"Downloads aren't affected"
+msgid "Every day, during these hours, uploads slow down to the limit you choose"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:752
@@ -8335,9 +8323,7 @@ msgid "Watched words"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:823
-msgid ""
-"Separated by commas. A message containing one of them is highlighted and "
-"notifies you, just like when someone mentions you with @"
+msgid "Separated by commas. Messages with one of them stand out and notify you, as with @"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:827
@@ -8345,9 +8331,7 @@ msgid "Separate messages from strangers"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:828
-msgid ""
-"Messages from people you don't follow and who aren't in your groups wait in "
-"“Message requests”, without notifications, until you reply"
+msgid "From people you don't follow or have in a group: they wait in “Message requests”, silently"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:831
@@ -8391,9 +8375,7 @@ msgid "Send pasted text line by line"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:844
-msgid ""
-"A text with several lines goes out as several messages (up to 4 in a room "
-"and 8 in private), instead of one long line"
+msgid "A text with several lines goes out as separate messages: up to 4 in a room and 8 in private"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:846
@@ -8405,9 +8387,7 @@ msgid "Read all public rooms at once"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:851
-msgid ""
-"Adds “All public rooms” to your rooms: the messages of every room as they're "
-"written. You can read them, but not reply from there"
+msgid "Adds “All public rooms” to your rooms. You can read them there, but not reply"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:856
@@ -8565,16 +8545,11 @@ msgid ""
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:918
-msgid ""
-"Everything also goes to the bell, for 30 days. When someone downloads "
-"something locked, there's only a discreet note in the bell, without a sound "
-"or a Windows notification."
+msgid "Everything also goes to the bell, for 30 days. Downloads of locked files only show up there"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:923
-msgid ""
-"Your Soulseek username. It can't be changed: if you want another one, you "
-"have to create a new account"
+msgid "Your name on Soulseek. It can't be changed: for another one, you need a new account"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:926 pynicotine/gtkgui/sdwizard.py:225
@@ -8618,9 +8593,7 @@ msgid "Connect only through"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:937
-msgid ""
-"A network interface or a VPN, by name. If it goes down, Digsikah "
-"disconnects instead of continuing without it. Empty: any"
+msgid "A network or VPN, by name. If it goes down, Digsikah disconnects. Empty: any"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:939
@@ -8654,9 +8627,7 @@ msgid "Backup folder"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:952
-msgid ""
-"Tip: if you choose your Google Drive, OneDrive or Dropbox folder, the backup "
-"is uploaded to the cloud automatically"
+msgid "Tip: if you choose your Google Drive, OneDrive or Dropbox folder, it goes to the cloud too"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:955
@@ -8718,9 +8689,7 @@ msgid "Import data from another program"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:971
-msgid ""
-"From Nicotine+ or SoulseekQt: the people you follow, bans, folders and "
-"wishes. Only what's missing is added"
+msgid "From Nicotine+ or SoulseekQt: users, bans, folders and wishes. Only what's missing is added"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:973 pynicotine/gtkgui/sdwizard.py:235
@@ -8728,9 +8697,7 @@ msgid "Import…"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:975
-msgid ""
-"Settings, database, backups and logs on this computer. Your music is never "
-"touched"
+msgid "Settings, data, backups and logs on this computer. Your music is never touched"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:976
@@ -9037,9 +9004,7 @@ msgid ""
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:2191
-msgid ""
-"Nothing to try right now. New features that still need testing will appear "
-"here, turned off, so you can try them before they're part of Digsikah."
+msgid "Nothing to try right now. New features being tested will appear here, turned off"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:2217

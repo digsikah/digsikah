@@ -68,6 +68,10 @@ class GuidelinesTest(TestCase):
         for language, places in self.results.items():
             for place, problems in places.items():
                 for rule, what in problems:
+                    if rule == "card-text-lines" and place == "settings-about":
+                        # The license, the donations and the systems it runs on: texts to read, not options
+                        continue
+
                     if rule == "accent-buttons" and place in ACCENT_PENDING:
                         continue
 

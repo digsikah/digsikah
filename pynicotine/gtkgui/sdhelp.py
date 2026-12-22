@@ -260,8 +260,10 @@ def get_topics():
              ("*lab", _("Part of a word: put an asterisk in front and it also finds words that contain it, like "
                         "“Stereolab”.")),
              (_("The same album from several users"),
-              _("It shows up in a single row, with how many users have it and who will give it to you first. Open "
-                "the row to choose a user. You can turn it off in Settings › Search.")),
+              _("It shows up in a single row, with how many users have it and who will give it to you first. Open the "
+                "row to choose a user. When you download it, it picks the best-quality copy and then the one that "
+                "arrives first. If the edition or the number of tracks changes, it stays apart. You can turn it off in "
+                "Settings › Search.")),
              (_("They can be combined"),
               _('For example: "tender buttons" -live. The Soulseek network only understands separate words '
                 "and the hyphen; Digsikah does the exact phrase by filtering the results.")),

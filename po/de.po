@@ -3825,12 +3825,8 @@ msgid "Automatically accept people in your groups"
 msgstr "Benutzer aus deinen Gruppen automatisch akzeptieren"
 
 #: pynicotine/gtkgui/myshares.py:2054
-msgid ""
-"They can download what you opened to their group without asking. Following "
-"someone doesn't give them access"
-msgstr ""
-"Sie können ohne Anfrage herunterladen, was du ihrer Gruppe geöffnet hast. "
-"Jemandem zu folgen gibt keinen Zugriff"
+msgid "They can download what's open to their group. Following someone doesn't give them access"
+msgstr "Sie laden, was ihrer Gruppe offensteht. Jemandem zu folgen gibt keinen Zugriff"
 
 #: pynicotine/gtkgui/myshares.py:2056
 msgid "Accept users who already downloaded a file from you"
@@ -7864,12 +7860,8 @@ msgid "After"
 msgstr "Nachher"
 
 #: pynicotine/gtkgui/sdrenameview.py:128
-msgid ""
-"Only the names of files and folders change: tags are never touched. "
-"Characters Windows doesn't accept are replaced."
-msgstr ""
-"Nur die Namen von Dateien und Ordnern ändern sich: Die Tags werden nie "
-"angefasst. Zeichen, die Windows nicht akzeptiert, werden ersetzt."
+msgid "Only the names change, never the tags. Characters Windows doesn't accept are replaced."
+msgstr "Nur die Namen ändern sich, nie die Tags. Zeichen, die Windows nicht erlaubt, werden ersetzt."
 
 #: pynicotine/gtkgui/sdrequestlib.py:107 pynicotine/gtkgui/transfers.py:848
 msgid "All"
@@ -8135,12 +8127,8 @@ msgid "Open hidden in the tray"
 msgstr "Versteckt im Infobereich starten"
 
 #: pynicotine/gtkgui/sdsettings.py:549
-msgid ""
-"Connects and shares without opening the window. If you open it yourself, it "
-"shows as usual"
-msgstr ""
-"Verbindet sich und teilt, ohne das Fenster zu öffnen. Wenn du es selbst "
-"öffnest, erscheint es wie gewohnt"
+msgid "Connects and shares without opening the window. If you open it yourself, it shows as usual"
+msgstr "Verbindet sich und teilt im Hintergrund. Wenn du es selbst öffnest, erscheint es wie immer"
 
 #: pynicotine/gtkgui/sdsettings.py:551 pynicotine/gtkgui/sdsettings.py:552
 #: pynicotine/gtkgui/sdwizard.py:205
@@ -8194,12 +8182,8 @@ msgid "Check for new versions"
 msgstr "Nach neuen Versionen suchen"
 
 #: pynicotine/gtkgui/sdsettings.py:569
-msgid ""
-"Once a day, on GitHub. It only lets you know: it doesn't download or install "
-"anything unless you say so"
-msgstr ""
-"Einmal am Tag, auf GitHub. Es sagt es dir nur: Es lädt nichts herunter und "
-"installiert nichts, wenn du es nicht sagst"
+msgid "Once a day, on GitHub. It only lets you know: nothing is installed unless you say so"
+msgstr "Einmal am Tag, auf GitHub. Du bekommst nur Bescheid: Ohne dein Ja wird nichts installiert"
 
 #: pynicotine/gtkgui/sdsettings.py:572
 msgid "Once, the first time Digsikah opens after an update"
@@ -8242,12 +8226,8 @@ msgid "Tell me about beta versions too"
 msgstr "Auch über Testversionen informieren"
 
 #: pynicotine/gtkgui/sdsettings.py:584
-msgid ""
-"Test versions with new features before anyone else. They may have bugs. As "
-"always, it only lets you know: it never installs anything on its own."
-msgstr ""
-"Testversionen mit den Neuerungen vor allen anderen. Sie können Fehler haben. "
-"Wie immer sagt es dir nur Bescheid: Es installiert nichts von selbst."
+msgid "Test versions, before anyone else. They may have bugs. They're never installed on their own"
+msgstr "Testversionen vor allen anderen. Sie können Fehler haben. Nichts installiert sich von selbst"
 
 #: pynicotine/gtkgui/sdsettings.py:589 pynicotine/gtkgui/sdwizard.py:550
 msgid "Theme"
@@ -8274,12 +8254,8 @@ msgid "Accent color"
 msgstr "Akzentfarbe"
 
 #: pynicotine/gtkgui/sdsettings.py:593
-msgid ""
-"Used on the active tab, progress bars and locks. We automatically make it "
-"lighter or darker so text is always readable"
-msgstr ""
-"Wird für den aktiven Tab, die Fortschrittsbalken und das Schloss verwendet. "
-"Wir machen sie selbst heller oder dunkler, damit der Text immer lesbar ist"
+msgid "We make it lighter or darker so text is always readable"
+msgstr "Wir machen sie heller oder dunkler, damit Text immer lesbar bleibt"
 
 #: pynicotine/gtkgui/sdsettings.py:596
 msgid "Font size"
@@ -8334,24 +8310,16 @@ msgid "Minimum shared files to download"
 msgstr "Mindestanzahl geteilter Dateien zum Herunterladen"
 
 #: pynicotine/gtkgui/sdsettings.py:610
-msgid ""
-"Anyone who shares fewer can't download anything from you. It applies to you "
-"too, after the grace period. With 0, there's no minimum, as in Soulseek"
-msgstr ""
-"Wer weniger teilt, kann nichts bei dir herunterladen. Nach der Schonfrist "
-"gilt das auch für dich. Mit 0 gibt es kein Minimum, wie bei Soulseek"
+msgid "Those who share fewer can't download from you. It applies to you too. With 0, no minimum"
+msgstr "Wer weniger teilt, kann bei dir nichts herunterladen. Das gilt auch für dich. 0: kein Minimum"
 
 #: pynicotine/gtkgui/sdsettings.py:613
 msgid "Grace period to get started"
 msgstr "Schonfrist zum Start"
 
 #: pynicotine/gtkgui/sdsettings.py:614
-msgid ""
-"For the first few days, you can download even if you share less than the "
-"minimum. It only affects you"
-msgstr ""
-"In den ersten Tagen kannst du herunterladen, auch wenn du weniger als das "
-"Minimum teilst. Das betrifft nur dich"
+msgid "The first few days, you can download even if you share less. It only affects you"
+msgstr "In den ersten Tagen kannst du auch herunterladen, wenn du weniger teilst. Gilt nur für dich"
 
 #: pynicotine/gtkgui/sdsettings.py:616 pynicotine/gtkgui/sdsettings.py:884
 msgid "None"
@@ -8378,12 +8346,8 @@ msgid "Rescan shares every day"
 msgstr "Freigegebene Ordner täglich neu einlesen"
 
 #: pynicotine/gtkgui/sdsettings.py:624
-msgid ""
-"It runs at midnight, in case a change was missed. While the program is open, "
-"changes show up right away"
-msgstr ""
-"Läuft um Mitternacht, falls eine Änderung übersehen wurde. Solange das "
-"Programm offen ist, siehst du Änderungen sofort"
+msgid "It runs at midnight. While the program is open, changes already show up right away"
+msgstr "Läuft um Mitternacht. Solange das Programm offen ist, siehst du Änderungen sofort"
 
 #: pynicotine/gtkgui/sdsettings.py:626
 msgid "How the folder tree opens"
@@ -8507,12 +8471,8 @@ msgid "Also share what you download"
 msgstr "Auch teilen, was du herunterlädst"
 
 #: pynicotine/gtkgui/sdsettings.py:673
-msgid ""
-"Others will be able to download it from you too. That way music spreads and "
-"the network works better"
-msgstr ""
-"Andere können es dann auch bei dir herunterladen. So verbreitet sich Musik "
-"und das Netz funktioniert besser"
+msgid "Others can download it from you too. That way music spreads and the network works better"
+msgstr "Andere können es auch bei dir laden. So verbreitet sich Musik und das Netz läuft besser"
 
 #: pynicotine/gtkgui/sdsettings.py:675
 msgid "Number on the Transfers tab"
@@ -8545,12 +8505,8 @@ msgid "Who can send you folders"
 msgstr "Wer dir Ordner schicken darf"
 
 #: pynicotine/gtkgui/sdsettings.py:686
-msgid ""
-"When someone sends you something you didn't ask for. Never people you've "
-"banned"
-msgstr ""
-"Wenn dir jemand etwas schickt, ohne dass du darum gebeten hast. Nie die, die "
-"du gesperrt hast"
+msgid "When someone sends you something you didn't ask for. Never people you've banned"
+msgstr "Wenn dir jemand ungefragt etwas schickt. Nie die, die du gesperrt hast"
 
 #: pynicotine/gtkgui/sdsettings.py:688 pynicotine/gtkgui/sdsettings.py:833
 msgid "Nobody"
@@ -8569,12 +8525,8 @@ msgid "Download limit"
 msgstr "Download-Limit"
 
 #: pynicotine/gtkgui/sdsettings.py:692
-msgid ""
-"To keep part of your connection free. Without a limit, downloads go as fast "
-"as they can"
-msgstr ""
-"Um einen Teil der Verbindung frei zu lassen. Ohne Grenze laden sie so schnell"
-" wie möglich herunter"
+msgid "To keep part of your connection free. Without a limit, downloads go as fast as they can"
+msgstr "Damit ein Teil der Verbindung frei bleibt. Ohne Grenze laden sie so schnell wie möglich"
 
 #: pynicotine/gtkgui/sdsettings.py:695
 msgid "Ask before downloading a big folder"
@@ -8615,12 +8567,8 @@ msgid "Skip junk files when you download a folder"
 msgstr "Beim Herunterladen eines Ordners Müll-Dateien überspringen"
 
 #: pynicotine/gtkgui/sdsettings.py:704
-msgid ""
-"Shortcuts and hidden files created by Windows or macOS. Covers, .cue and .log"
-" files are still downloaded"
-msgstr ""
-"Verknüpfungen und versteckte Dateien von Windows oder dem Mac. Cover sowie "
-".cue- und .log-Dateien werden trotzdem heruntergeladen"
+msgid "Shortcuts and hidden files from Windows or macOS. Covers, .cue and .log are still downloaded"
+msgstr "Verknüpfungen und versteckte Dateien von Windows/Mac. Cover, .cue und .log kommen mit"
 
 #: pynicotine/gtkgui/sdsettings.py:707
 msgid "When a download finishes"
@@ -8642,45 +8590,32 @@ msgid "Check the files when they finish"
 msgstr "Dateien nach dem Herunterladen prüfen"
 
 #: pynicotine/gtkgui/sdsettings.py:712
-msgid "Tells you if a file is cut short or can't be opened and, if you install the FLAC Detective add-on, if a FLAC looks like a converted MP3. It never deletes anything on its own"
-msgstr "Sagt dir, ob eine Datei abgeschnitten ist oder sich nicht öffnen lässt, und – wenn du die Erweiterung FLAC Detective installierst – ob ein FLAC wie ein umgewandeltes MP3 aussieht. Es löscht nie etwas von selbst"
+msgid "Tells you if a file is cut short or can't be opened. It never deletes anything on its own"
+msgstr "Sagt dir, ob eine Datei abgeschnitten ist oder nicht aufgeht. Löscht nie etwas von selbst"
 
 #: pynicotine/gtkgui/sdsettings.py:715
 msgid "Clean up the names of what you download"
 msgstr "Namen deiner Downloads aufräumen"
 
 #: pynicotine/gtkgui/sdsettings.py:716
-msgid ""
-"Gives tidy names to folders and files from their tags, and removes the junk "
-"sharers leave in them. When it's off, the original names are kept"
-msgstr ""
-"Gibt Ordnern und Dateien ordentliche Namen aus ihren Tags und entfernt den "
-"Müll, den Teilende darin hinterlassen. Ausgeschaltet bleiben die "
-"Originalnamen"
+msgid "Tidy names from the tags, without the junk others add. When it's off, the originals are kept"
+msgstr "Ordentliche Namen aus den Tags, ohne Müll. Ausgeschaltet bleiben die Originalnamen"
 
 #: pynicotine/gtkgui/sdsettings.py:719
 msgid "If it has no tags, clean up the original name"
 msgstr "Ohne Tags den Originalnamen aufräumen"
 
 #: pynicotine/gtkgui/sdsettings.py:720
-msgid ""
-"Removes [FLAC], [320], (www…), usernames and underscores, and leaves a single"
-" space between words"
-msgstr ""
-"Entfernt [FLAC], [320], (www…), Benutzernamen und Unterstriche und lässt nur "
-"ein Leerzeichen zwischen Wörtern"
+msgid "Removes [FLAC], [320], (www…), usernames, underscores and extra spaces"
+msgstr "Entfernt [FLAC], [320], (www…), Benutzernamen, Unterstriche und überzählige Leerzeichen"
 
 #: pynicotine/gtkgui/sdsettings.py:725
 msgid "Add the cover of an album if it's missing"
 msgstr "Cover eines Albums hinzufügen, wenn es fehlt"
 
 #: pynicotine/gtkgui/sdsettings.py:726
-msgid ""
-"Looks for it on MusicBrainz, an open music database, with the artist and "
-"album names. It never replaces a picture that's already there"
-msgstr ""
-"Sucht es bei MusicBrainz, einer offenen Musikdatenbank, mit den Namen von "
-"Künstler und Album. Ein vorhandenes Bild wird nie ersetzt"
+msgid "Looks for it on MusicBrainz, by artist and album. It never replaces a picture already there"
+msgstr "Sucht es bei MusicBrainz, nach Künstler und Album. Ein vorhandenes Bild wird nie ersetzt"
 
 #: pynicotine/gtkgui/sdsettings.py:732
 msgid "Speed and order"
@@ -8691,24 +8626,16 @@ msgid "Upload limit"
 msgstr "Upload-Limit"
 
 #: pynicotine/gtkgui/sdsettings.py:734
-msgid ""
-"The maximum for all uploads together. To throttle them only at certain times,"
-" see “Throttle uploads” further down"
-msgstr ""
-"Das Maximum für alle Uploads zusammen. Um sie nur zu bestimmten Zeiten zu "
-"bremsen, siehe „Uploads bremsen“ weiter unten"
+msgid "The maximum for all uploads together. For certain times only, see “Throttle uploads” below"
+msgstr "Das Maximum für alle Uploads zusammen. Für bestimmte Zeiten: siehe „Uploads bremsen“"
 
 #: pynicotine/gtkgui/sdsettings.py:737
 msgid "Queue order"
 msgstr "Reihenfolge der Warteschlange"
 
 #: pynicotine/gtkgui/sdsettings.py:738
-msgid ""
-"Who goes first when users are waiting. Privileged users (those who donated to"
-" Soulseek) always go ahead"
-msgstr ""
-"Wer zuerst drankommt, wenn Benutzer warten. Privilegierte (die an Soulseek "
-"gespendet haben) kommen immer vor"
+msgid "Privileged users (those who donated to Soulseek) always go first"
+msgstr "Privilegierte (die an Soulseek gespendet haben) kommen immer zuerst dran"
 
 #: pynicotine/gtkgui/sdsettings.py:740
 msgid "Privileged, then your groups, then the rest"
@@ -8723,12 +8650,8 @@ msgid "How the queue is shared out"
 msgstr "Wie die Warteschlange aufgeteilt wird"
 
 #: pynicotine/gtkgui/sdsettings.py:744
-msgid ""
-"Round robin: each person gets one file, then the next person, so someone who "
-"queues 300 files doesn't make everyone wait"
-msgstr ""
-"Abwechselnd: Jeder Benutzer bekommt eine Datei, dann der nächste, damit "
-"jemand, der 300 will, nicht alle warten lässt"
+msgid "Round robin: one file per user each time, so whoever asks for 300 doesn't make everyone wait"
+msgstr "Abwechselnd: je Benutzer eine Datei, damit niemand mit 300 Dateien alle warten lässt"
 
 #: pynicotine/gtkgui/sdsettings.py:746
 msgid "Round robin"
@@ -8747,12 +8670,8 @@ msgid "On a schedule"
 msgstr "Nach Zeitplan"
 
 #: pynicotine/gtkgui/sdsettings.py:749
-msgid ""
-"Every day, during these hours, uploads are limited to the speed you choose. "
-"Downloads aren't affected"
-msgstr ""
-"Jeden Tag werden Uploads in diesen Stunden auf die gewählte Grenze gebremst. "
-"Downloads bleiben unberührt"
+msgid "Every day, during these hours, uploads slow down to the limit you choose"
+msgstr "Jeden Tag werden Uploads in diesen Stunden auf die gewählte Grenze gebremst"
 
 #: pynicotine/gtkgui/sdsettings.py:752
 msgid "From"
@@ -8776,12 +8695,8 @@ msgid "In full screen"
 msgstr "Bei Vollbild"
 
 #: pynicotine/gtkgui/sdsettings.py:763
-msgid ""
-"When you play a game or watch a video in full screen. When you exit, uploads "
-"go back to normal speed"
-msgstr ""
-"Wenn du im Vollbild spielst oder ein Video schaust. Wenn du es verlässt, "
-"laufen Uploads wieder normal schnell"
+msgid "While you play or watch a video in full screen. Afterwards, they go back to normal speed"
+msgstr "Während du im Vollbild spielst oder ein Video schaust. Danach geht es normal weiter"
 
 #: pynicotine/gtkgui/sdsettings.py:766
 msgid "Limit in full screen"
@@ -8792,12 +8707,8 @@ msgid "On battery"
 msgstr "Im Akkubetrieb"
 
 #: pynicotine/gtkgui/sdsettings.py:770
-msgid ""
-"On a laptop that isn't plugged in. When you plug it in, uploads go back to "
-"normal speed"
-msgstr ""
-"Auf einem Laptop, der nicht am Strom hängt. Wenn du ihn einsteckst, laufen "
-"Uploads wieder normal schnell"
+msgid "While your laptop isn't plugged in. When you plug it in, they go back to normal speed"
+msgstr "Solange der Laptop nicht am Strom hängt. Danach geht es normal weiter"
 
 #: pynicotine/gtkgui/sdsettings.py:772
 msgid "Limit on battery"
@@ -8838,12 +8749,8 @@ msgid "Your groups have no queue limit"
 msgstr "Deine Gruppen haben kein Warteschlangen-Limit"
 
 #: pynicotine/gtkgui/sdsettings.py:787
-msgid ""
-"People in your groups can queue as much as they want, without the maximum per"
-" user"
-msgstr ""
-"Benutzer aus deinen Gruppen können so viel anstellen, wie sie wollen, ohne "
-"das Maximum pro Benutzer"
+msgid "People in your groups can queue as much as they want, without the maximum per user"
+msgstr "Benutzer aus deinen Gruppen können so viel anstellen, wie sie wollen, ohne Maximum"
 
 #: pynicotine/gtkgui/sdsettings.py:792
 msgid "Search history"
@@ -8854,12 +8761,8 @@ msgid "Save the search history"
 msgstr "Suchverlauf speichern"
 
 #: pynicotine/gtkgui/sdsettings.py:794
-msgid ""
-"They show up in “Recent searches”, at the start of Search, and when you type "
-"in the search bar"
-msgstr ""
-"Sie erscheinen unter „Letzte Suchen“ am Anfang von Suche und wenn du in die "
-"Suchleiste tippst"
+msgid "They show up in “Recent searches”, in Search, and when you type in the search bar"
+msgstr "Sie stehen unter „Letzte Suchen“ und erscheinen, wenn du in die Suchleiste tippst"
 
 #: pynicotine/gtkgui/sdsettings.py:796
 msgid "Clear the search history"
@@ -8875,25 +8778,16 @@ msgid "Mark what you already have"
 msgstr "Markieren, was du schon hast"
 
 #: pynicotine/gtkgui/sdsettings.py:800
-msgid ""
-"In the results, it puts “you have it” on what you already share or "
-"downloaded, and “↑ better quality” if theirs is better"
-msgstr ""
-"Zeigt in den Ergebnissen „hast du schon“ bei dem, was du schon teilst oder "
-"heruntergeladen hast, und „↑ bessere Qualität“, wenn das des anderen besser "
-"ist"
+msgid "Puts “you have it” on what you share or downloaded, and “↑ better quality” if theirs is better"
+msgstr "Zeigt „hast du schon“ bei dem, was du hast, und „↑ bessere Qualität“, wenn es besser ist"
 
 #: pynicotine/gtkgui/sdsettings.py:803
 msgid "Quick filters"
 msgstr "Schnellfilter"
 
 #: pynicotine/gtkgui/sdsettings.py:804
-msgid ""
-"The ones you saved with “Save as quick filter”. They show up as chips under "
-"the search bar. To remove one, right-click it"
-msgstr ""
-"Die du mit „Als Schnellfilter speichern“ gespeichert hast. Sie erscheinen "
-"unter der Suchleiste. Zum Entfernen klicke mit der rechten Maustaste darauf"
+msgid "The ones you saved show up under the search bar. To remove one, right-click it"
+msgstr "Deine gespeicherten stehen unter der Suchleiste. Zum Entfernen klicke sie rechts an"
 
 #: pynicotine/gtkgui/sdsettings.py:805
 msgid "Delete all"
@@ -8945,26 +8839,16 @@ msgid "Watched words"
 msgstr "Beobachtete Wörter"
 
 #: pynicotine/gtkgui/sdsettings.py:823
-msgid ""
-"Separated by commas. A message containing one of them is highlighted and "
-"notifies you, just like when someone mentions you with @"
-msgstr ""
-"Durch Kommas getrennt. Eine Nachricht, die eines davon enthält, wird "
-"hervorgehoben und benachrichtigt dich, genau wie wenn dich jemand mit @ "
-"erwähnt"
+msgid "Separated by commas. Messages with one of them stand out and notify you, as with @"
+msgstr "Durch Kommas getrennt. Nachrichten damit fallen auf und benachrichtigen dich, wie bei @"
 
 #: pynicotine/gtkgui/sdsettings.py:827
 msgid "Separate messages from strangers"
 msgstr "Nachrichten von Unbekannten trennen"
 
 #: pynicotine/gtkgui/sdsettings.py:828
-msgid ""
-"Messages from people you don't follow and who aren't in your groups wait in "
-"“Message requests”, without notifications, until you reply"
-msgstr ""
-"Nachrichten von Benutzern, denen du nicht folgst und die in keiner deiner "
-"Gruppen sind, warten ohne Benachrichtigung in „Nachrichtenanfragen“, bis du "
-"antwortest"
+msgid "From people you don't follow or have in a group: they wait in “Message requests”, silently"
+msgstr "Wem du nicht folgst und wer in keiner Gruppe ist, landet still in „Nachrichtenanfragen“"
 
 #: pynicotine/gtkgui/sdsettings.py:831
 msgid "Show who joins and leaves rooms"
@@ -9008,12 +8892,8 @@ msgid "Send pasted text line by line"
 msgstr "Eingefügten Text Zeile für Zeile senden"
 
 #: pynicotine/gtkgui/sdsettings.py:844
-msgid ""
-"A text with several lines goes out as several messages (up to 4 in a room and"
-" 8 in private), instead of one long line"
-msgstr ""
-"Ein Text mit mehreren Zeilen wird als mehrere Nachrichten gesendet (bis zu 4 "
-"in einem Raum und 8 privat) statt als eine lange Zeile"
+msgid "A text with several lines goes out as separate messages: up to 4 in a room and 8 in private"
+msgstr "Mehrere Zeilen gehen als einzelne Nachrichten raus: bis zu 4 im Raum und 8 privat"
 
 #: pynicotine/gtkgui/sdsettings.py:846
 msgid "Accept invitations to private rooms"
@@ -9024,8 +8904,8 @@ msgid "Read all public rooms at once"
 msgstr "Alle öffentlichen Räume gleichzeitig lesen"
 
 #: pynicotine/gtkgui/sdsettings.py:851
-msgid "Adds “All public rooms” to your rooms: the messages of every room as they're written. You can read them, but not reply from there"
-msgstr "Fügt „Alle öffentlichen Räume“ zu deinen Räumen hinzu: die Nachrichten aller Räume, während sie geschrieben werden. Du kannst sie lesen, aber dort nicht antworten"
+msgid "Adds “All public rooms” to your rooms. You can read them there, but not reply"
+msgstr "Fügt „Alle öffentlichen Räume“ zu deinen Räumen hinzu. Nur zum Lesen, ohne Antworten"
 
 #: pynicotine/gtkgui/sdsettings.py:856
 msgid "What Digsikah sends"
@@ -9076,12 +8956,8 @@ msgid "Say that I use Digsikah when my profile is empty"
 msgstr "Sagen, dass ich Digsikah nutze, wenn mein Profil leer ist"
 
 #: pynicotine/gtkgui/sdsettings.py:871
-msgid ""
-"Others read “I use Digsikah, a client for the Soulseek network.” Only if "
-"you haven't written anything"
-msgstr ""
-"Andere lesen „Ich nutze Digsikah, einen Client für das Soulseek-Netzwerk.“ "
-"Nur wenn du nichts geschrieben hast"
+msgid "Others read “I use Digsikah, a client for the Soulseek network.”"
+msgstr "Andere lesen „Ich nutze Digsikah, einen Client für das Soulseek-Netzwerk.“"
 
 #: pynicotine/gtkgui/sdsettings.py:876
 msgid "In general"
@@ -9214,22 +9090,12 @@ msgstr ""
 " Benutzer nach dem anderen, und zeigen das Neue oben unter Benutzer"
 
 #: pynicotine/gtkgui/sdsettings.py:918
-msgid ""
-"Everything also goes to the bell, for 30 days. When someone downloads "
-"something locked, there's only a discreet note in the bell, without a sound "
-"or a Windows notification."
-msgstr ""
-"Alles kommt auch 30 Tage lang in die Glocke. Wenn jemand etwas Verschlossenes"
-" holt, gibt es nur einen dezenten Hinweis in der Glocke, ohne Ton und ohne "
-"Windows-Benachrichtigung."
+msgid "Everything also goes to the bell, for 30 days. Downloads of locked files only show up there"
+msgstr "Alles kommt auch 30 Tage in die Glocke. Downloads mit Schloss stehen nur dort"
 
 #: pynicotine/gtkgui/sdsettings.py:923
-msgid ""
-"Your Soulseek username. It can't be changed: if you want another one, you "
-"have to create a new account"
-msgstr ""
-"Dein Soulseek-Benutzername. Er lässt sich nicht ändern: Wenn du einen anderen"
-" willst, musst du ein neues Konto anlegen"
+msgid "Your name on Soulseek. It can't be changed: for another one, you need a new account"
+msgstr "Dein Name bei Soulseek. Nicht änderbar: Für einen anderen brauchst du ein neues Konto"
 
 #: pynicotine/gtkgui/sdsettings.py:926 pynicotine/gtkgui/sdwizard.py:225
 msgid "Password"
@@ -9276,12 +9142,8 @@ msgid "Connect only through"
 msgstr "Nur verbinden über"
 
 #: pynicotine/gtkgui/sdsettings.py:937
-msgid ""
-"A network interface or a VPN, by name. If it goes down, Digsikah "
-"disconnects instead of continuing without it. Empty: any"
-msgstr ""
-"Eine Netzwerkschnittstelle oder ein VPN, nach Namen. Fällt es aus, trennt "
-"Digsikah die Verbindung, statt ohne weiterzumachen. Leer: beliebig"
+msgid "A network or VPN, by name. If it goes down, Digsikah disconnects. Empty: any"
+msgstr "Netzwerk oder VPN, nach Namen. Fällt es aus, trennt sich Digsikah. Leer: beliebig"
 
 #: pynicotine/gtkgui/sdsettings.py:939
 msgid "Port"
@@ -9304,25 +9166,16 @@ msgid "Make a backup every week"
 msgstr "Jede Woche eine Sicherung machen"
 
 #: pynicotine/gtkgui/sdsettings.py:949
-msgid ""
-"Saves your groups, the permissions you've given, wishes, bans and notes about"
-" users. Your music and shared folders aren't included"
-msgstr ""
-"Speichert deine Gruppen, die Berechtigungen, die du gegeben hast, Wünsche, "
-"Sperren und Notizen zu Benutzern. Musik und freigegebene Ordner sind nicht "
-"dabei"
+msgid "Groups, permissions, wishes, bans and notes. Your music and shared folders aren't included"
+msgstr "Gruppen, Berechtigungen, Wünsche, Sperren, Notizen. Ohne Musik und freigegebene Ordner"
 
 #: pynicotine/gtkgui/sdsettings.py:951
 msgid "Backup folder"
 msgstr "Ordner für Sicherungen"
 
 #: pynicotine/gtkgui/sdsettings.py:952
-msgid ""
-"Tip: if you choose your Google Drive, OneDrive or Dropbox folder, the backup "
-"is uploaded to the cloud automatically"
-msgstr ""
-"Tipp: Wenn du deinen Google-Drive-, OneDrive- oder Dropbox-Ordner wählst, "
-"landet die Sicherung von selbst in der Cloud"
+msgid "Tip: if you choose your Google Drive, OneDrive or Dropbox folder, it goes to the cloud too"
+msgstr "Tipp: Im Ordner von Google Drive, OneDrive oder Dropbox landet sie auch in der Cloud"
 
 #: pynicotine/gtkgui/sdsettings.py:955
 msgid "How many backups are kept"
@@ -9369,12 +9222,8 @@ msgid "Save an error log"
 msgstr "Ein Fehlerprotokoll speichern"
 
 #: pynicotine/gtkgui/sdsettings.py:966
-msgid ""
-"Only what the program does, never chats. It's kept 7 days, and only on this "
-"computer. If something fails, “Report an error” can add it"
-msgstr ""
-"Nur was das Programm tut, nie Chats. Es wird 7 Tage aufbewahrt, und nur auf "
-"diesem Computer. Wenn etwas schiefgeht, kann „Fehler melden“ es anhängen"
+msgid "Only what the program does, never chats. It's kept 7 days, and only on this computer"
+msgstr "Nur was das Programm tut, nie Chats. Es bleibt 7 Tage, und nur auf diesem Computer"
 
 #: pynicotine/gtkgui/sdsettings.py:968
 msgid "Your data"
@@ -9385,24 +9234,16 @@ msgid "Import data from another program"
 msgstr "Daten aus einem anderen Programm übernehmen"
 
 #: pynicotine/gtkgui/sdsettings.py:971
-msgid ""
-"From Nicotine+ or SoulseekQt: the people you follow, bans, folders and "
-"wishes. Only what's missing is added"
-msgstr ""
-"Aus Nicotine+ oder SoulseekQt: die Benutzer, denen du folgst, Sperren, Ordner"
-" und Wünsche. Nur Fehlendes wird hinzugefügt"
+msgid "From Nicotine+ or SoulseekQt: users, bans, folders and wishes. Only what's missing is added"
+msgstr "Aus Nicotine+ oder SoulseekQt: Benutzer, Sperren, Ordner und Wünsche. Nur was fehlt"
 
 #: pynicotine/gtkgui/sdsettings.py:973 pynicotine/gtkgui/sdwizard.py:235
 msgid "Import…"
 msgstr "Übernehmen…"
 
 #: pynicotine/gtkgui/sdsettings.py:975
-msgid ""
-"Settings, database, backups and logs on this computer. Your music is never "
-"touched"
-msgstr ""
-"Einstellungen, Datenbank, Sicherungen und Protokolle dieses Computers. Deine "
-"Musik wird nie angerührt"
+msgid "Settings, data, backups and logs on this computer. Your music is never touched"
+msgstr "Einstellungen, Daten, Sicherungen und Protokolle dieses Computers. Nie deine Musik"
 
 #: pynicotine/gtkgui/sdsettings.py:976
 msgid "Delete my data…"
@@ -9554,12 +9395,8 @@ msgid "Something doesn't work?"
 msgstr "Funktioniert etwas nicht?"
 
 #: pynicotine/gtkgui/sdsettings.py:1024
-msgid ""
-"We prepare a report you can read before sending it. Nothing is sent "
-"automatically"
-msgstr ""
-"Wir erstellen einen Bericht, den du vor dem Senden lesen kannst. Nichts wird "
-"von selbst gesendet"
+msgid "We prepare a report you can read before sending it. Nothing is sent automatically"
+msgstr "Wir bereiten einen Bericht vor, den du vor dem Senden liest. Nichts wird von selbst gesendet"
 
 #: pynicotine/gtkgui/sdsettings.py:1025
 msgid "Report an error…"
@@ -9630,11 +9467,8 @@ msgstr ""
 "sind"
 
 #: pynicotine/gtkgui/sdsettings.py:1175
-msgid ""
-"Your upload limit, who goes first in the queue and when to throttle uploads"
-msgstr ""
-"Dein Upload-Limit, wer in der Warteschlange zuerst drankommt und wann Uploads"
-" gebremst werden"
+msgid "Your upload limit, who goes first in the queue and when to throttle uploads"
+msgstr "Dein Upload-Limit, wer zuerst drankommt und wann Uploads gebremst werden"
 
 #: pynicotine/gtkgui/sdsettings.py:1176
 msgid "Your search history and how results are shown"
@@ -9742,13 +9576,8 @@ msgstr ""
 "Berechtigungen, Wünsche und Notizen) bleiben unverändert."
 
 #: pynicotine/gtkgui/sdsettings.py:2191
-msgid ""
-"Nothing to try right now. New features that still need testing will appear "
-"here, turned off, so you can try them before they're part of Digsikah."
-msgstr ""
-"Gerade gibt es nichts auszuprobieren. Neue Funktionen, die noch getestet "
-"werden müssen, erscheinen hier ausgeschaltet, damit du sie ausprobieren "
-"kannst, bevor sie Teil von Digsikah werden."
+msgid "Nothing to try right now. New features being tested will appear here, turned off"
+msgstr "Gerade gibt es nichts zu testen. Neue Funktionen im Test erscheinen hier, ausgeschaltet"
 
 #: pynicotine/gtkgui/sdsettings.py:2217
 msgid "Enter a new password for your Soulseek account:"
@@ -19204,12 +19033,8 @@ msgid "Third-party licenses"
 msgstr "Lizenzen Dritter"
 
 #: pynicotine/gtkgui/sdsettings.py:872
-msgid ""
-"Icons, flags, country data and the libraries that Digsikah carries, each "
-"with its license"
-msgstr ""
-"Symbole, Flaggen, Länderdaten und die Bibliotheken, die Digsikah enthält, "
-"jeweils mit ihrer Lizenz"
+msgid "Icons, flags, country data and libraries in Digsikah, each with its license"
+msgstr "Symbole, Flaggen, Länderdaten und Bibliotheken in Digsikah, jeweils mit ihrer Lizenz"
 
 #: pynicotine/gtkgui/sdsettings.py:872
 msgid "Show"
@@ -19720,15 +19545,8 @@ msgstr "Wechseln"
 msgid "Put the same album together"
 msgstr "Gleiches Album zusammenfassen"
 
-msgid ""
-"The same album from several users shows up in one row. When you download it, "
-"it picks the best-quality copy and then the one that arrives first. If the "
-"edition or the number of tracks changes, it stays apart"
-msgstr ""
-"Das gleiche Album von mehreren Benutzern steht in einer Zeile. Beim "
-"Herunterladen wird die Kopie mit der besten Qualität gewählt, dann die, die "
-"am schnellsten kommt. Ändert sich die Ausgabe oder die Anzahl der Titel, "
-"bleibt es getrennt"
+msgid "The same album from several users shows up in one row. It downloads the best copy"
+msgstr "Das gleiche Album mehrerer Benutzer steht in einer Zeile. Geladen wird die beste Kopie"
 
 msgid "Edit profile"
 msgstr "Profil bearbeiten"
@@ -19791,16 +19609,16 @@ msgid "Install an add-on from a file"
 msgstr "Erweiterung aus einer Datei installieren"
 
 #: Digsikah add-ons (D-367, D-399)
-msgid "For tests, before it's published: the add-on's .zip, also as GitHub Actions gives it to you"
-msgstr "Für Tests, bevor sie veröffentlicht ist: die .zip-Datei der Erweiterung, auch so, wie GitHub Actions sie dir gibt"
+msgid "To try it before it's published: the .zip, also as GitHub Actions gives it to you"
+msgstr "Zum Testen vor der Veröffentlichung: die .zip-Datei, auch so, wie GitHub Actions sie gibt"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "Choose file…"
 msgstr "Datei auswählen…"
 
 #: Digsikah add-ons (D-367, D-399)
-msgid "Checks whether the FLACs you download are real or come from an MP3 or another lossy file. It takes up about 50 MB and is downloaded from GitHub"
-msgstr "Prüft, ob die FLAC-Dateien, die du herunterlädst, echt sind oder aus einer MP3 oder einer anderen verlustbehafteten Datei stammen. Sie belegt etwa 50 MB und wird von GitHub heruntergeladen"
+msgid "Checks whether your FLACs come from an MP3. It takes up about 50 MB, from GitHub"
+msgstr "Prüft, ob deine FLACs aus einer MP3 stammen. Etwa 50 MB, wird von GitHub geladen"
 
 #: Digsikah add-ons (D-367, D-399)
 msgid "Downloading and installing…"
@@ -19882,8 +19700,8 @@ msgstr "Klicke ihn unter Übertragungen mit der rechten Maustaste an und wähle 
 msgid "The same album from several users"
 msgstr "Dasselbe Album von mehreren Benutzern"
 
-msgid "It shows up in a single row, with how many users have it and who will give it to you first. Open the row to choose a user. You can turn it off in Settings › Search."
-msgstr "Es erscheint in einer einzigen Zeile, mit der Zahl der Benutzer, die es haben, und wer es dir zuerst gibt. Öffne die Zeile, um einen Benutzer zu wählen. Du kannst das unter Einstellungen › Suche ausschalten."
+msgid "It shows up in a single row, with how many users have it and who will give it to you first. Open the row to choose a user. When you download it, it picks the best-quality copy and then the one that arrives first. If the edition or the number of tracks changes, it stays apart. You can turn it off in Settings › Search."
+msgstr "Es erscheint in einer einzigen Zeile, mit der Zahl der Benutzer, die es haben, und wer es dir zuerst gibt. Öffne die Zeile, um einen Benutzer zu wählen. Beim Herunterladen wird die Kopie mit der besten Qualität gewählt, dann die, die am schnellsten kommt. Ändert sich die Ausgabe oder die Anzahl der Titel, bleibt es getrennt. Du kannst das unter Einstellungen › Suche ausschalten."
 
 msgid "With the FLAC Detective add-on (Settings › Tools › Add-ons), it runs this check automatically when each download finishes, if “Check the files when they finish” is on in Settings › Downloads. Without the add-on, it only checks that no file is cut off."
 msgstr "Mit der Erweiterung FLAC Detective (Einstellungen › Werkzeuge › Erweiterungen) macht es diese Prüfung von selbst, wenn ein Download fertig ist, sofern „Dateien nach dem Herunterladen prüfen“ unter Einstellungen › Downloads eingeschaltet ist. Ohne die Erweiterung prüft es nur, dass keine Datei abgeschnitten ist."
@@ -20040,12 +19858,8 @@ msgid "Where single songs go"
 msgstr "Wohin einzelne Songs kommen"
 
 #: souldigger D-635-639
-msgid ""
-"The ones you download one by one. Whole folders are always saved with their "
-"own name"
-msgstr ""
-"Die du einzeln herunterlädst. Ganze Ordner werden immer mit ihrem eigenen "
-"Namen gespeichert"
+msgid "The ones you download one by one. Whole folders are always saved with their own name"
+msgstr "Die du einzeln herunterlädst. Ganze Ordner behalten immer ihren eigenen Namen"
 
 #: souldigger D-635-639
 msgid "In a folder named like the original one"
@@ -20110,12 +19924,8 @@ msgid "One row for single songs"
 msgstr "Eine Zeile für einzelne Songs"
 
 #: souldigger D-650
-msgid ""
-"If only one song of a folder is in the list, it's shown without the folder "
-"above it. Also in Uploads"
-msgstr ""
-"Wenn nur ein Song eines Ordners in der Liste ist, erscheint er ohne den "
-"Ordner darüber. Auch bei Uploads"
+msgid "If only one song of a folder is in the list, the folder isn't shown above it. Also in Uploads"
+msgstr "Ist nur ein Song eines Ordners da, erscheint er ohne den Ordner darüber. Auch bei Uploads"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "After %s days"
@@ -20166,8 +19976,8 @@ msgid "Unpin"
 msgstr "Lösen"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "When the only thing in a conversation is your automatic message to someone who doesn't share, and they don't answer. It comes back if they write to you"
-msgstr "Wenn in einer Unterhaltung nur deine automatische Nachricht an jemanden steht, der nichts teilt, und keine Antwort kommt. Sie kommt zurück, wenn die Person dir schreibt"
+msgid "If there's only your automatic message and no answer. It comes back if they write to you"
+msgstr "Wenn nur deine automatische Nachricht drinsteht. Kommt zurück, wenn man dir schreibt"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "New room"
@@ -20552,7 +20362,7 @@ msgstr "Benutzername oder Gruppe"
 
 #: pynicotine/gtkgui/sdsettings.py:1035
 msgid "When someone asks you for access to locked files, or unlocks something you asked for"
-msgstr "Wenn dich jemand um Zugriff auf verschlossene Dateien bittet oder dir etwas öffnet, das du angefragt hast"
+msgstr "Wenn jemand Zugriff auf verschlossene Dateien möchte oder dir welchen gibt"
 
 #: pynicotine/gtkgui/myshares.py:642 pynicotine/gtkgui/myshares.py:909
 msgid "Who has access…"
@@ -21088,8 +20898,8 @@ msgid "Join one from “Rooms” on the left, or create one with “New room”.
 msgstr "Tritt einem über „Räume“ links bei oder erstelle einen mit „Neuer Raum“."
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "Once a day, while they're online, we check their list, one person at a time, and show what's new in Social › Following"
-msgstr "Einmal am Tag, solange sie verbunden sind, sehen wir uns ihre Liste an, einen Benutzer nach dem anderen, und zeigen das Neue unter Social › Folge ich"
+msgid "Once a day, we check the lists of those who are online. What's new is in Social › Following"
+msgstr "Einmal am Tag sehen wir die Listen derer durch, die online sind. Neues: Social › Folge ich"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "No conversation with that name."
@@ -21108,8 +20918,8 @@ msgid "Reset window and column sizes"
 msgstr "Fenster- und Spaltengröße zurücksetzen"
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "If a column got too narrow or the window doesn't fit on the screen, everything goes back to its original size"
-msgstr "Wenn eine Spalte zu schmal geworden ist oder das Fenster nicht auf den Bildschirm passt, kehrt alles zur ursprünglichen Größe zurück"
+msgid "If a column is too narrow or the window doesn't fit, everything goes back to its first size"
+msgstr "Ist eine Spalte zu schmal oder das Fenster zu groß, bekommt alles wieder die Anfangsgröße"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Done: the window and all columns are back to their original size"
@@ -21154,12 +20964,8 @@ msgid "Start with “Only music” on"
 msgstr "Mit „Nur Musik“ eingeschaltet beginnen"
 
 #: pynicotine/gtkgui/search.py
-msgid ""
-"Hides pictures, videos and other files that aren't audio from the results. A "
-"click on the chip shows them again"
-msgstr ""
-"Blendet Bilder, Videos und andere Dateien, die kein Audio sind, in den "
-"Ergebnissen aus. Ein Klick auf das Etikett zeigt sie wieder"
+msgid "Hides what isn't audio, like pictures and videos. A click on the chip shows it again"
+msgstr "Blendet aus, was kein Audio ist, etwa Bilder. Ein Klick auf das Etikett zeigt es wieder"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Nobody has asked you for your locked files yet. This is where you decide who can download them."
@@ -21573,11 +21379,8 @@ msgid "Share documents too"
 msgstr "Auch Dokumente teilen"
 
 #: pynicotine/gtkgui
-msgid ""
-"PDF, Word, Excel… like album booklets. Make sure none of them are personal"
-msgstr ""
-"PDF, Word, Excel… wie die Booklets von Alben. Achte darauf, dass nichts "
-"Persönliches dabei ist"
+msgid "PDF, Word, Excel… like album booklets. Make sure none of them are personal"
+msgstr "PDF, Word, Excel… wie die Booklets von Alben. Achte darauf, dass nichts Privates dabei ist"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
