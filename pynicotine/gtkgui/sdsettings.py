@@ -726,7 +726,7 @@ class SouldiggerSettings:
                 "souldigger", "share_documents", apply=lambda *_args: core.shares.rescan_shares()),
             group(_("Rules")),
             Row("choice", _("Minimum shared files to download"),
-                _("Those who share fewer can't download from you. It applies to you too. With 0, no minimum"),
+                _("Those who share fewer can't download from you. Same for you after the grace period. 0: none"),
                 "souldigger", "min_shared_files", options=[(value, str(value)) for value in (0, 5, 10, 20, 50, 100)]),
             Row("choice", _("Grace period to get started"),
                 _("The first few days, you can download even if you share less. It only affects "
@@ -937,7 +937,7 @@ class SouldiggerSettings:
                 _("Hides what isn't audio, like pictures and videos. A click on the chip shows it "
                   "again"), "searches", "sd_music_only"),
             Row("switch", _("Mark what you already have"),
-                _("Puts “you have it” on what you share or downloaded, and “↑ better quality” if theirs is "
+                _("Puts “you have it” on what you have, and “↑ better quality” if the other user's copy is "
                   "better"), "searches", "sd_mark_owned"),
             Row("switch", _("Put the same album together"),
                 _("The same album from several users shows up in one row. It downloads the best "
@@ -968,7 +968,7 @@ class SouldiggerSettings:
                   "@"), get=_get_watched_words, set=_set_watched_words,
                 placeholder="Stereolab, Broadcast"),
             Row("choice", _("Archive unanswered automatic messages"),
-                _("If there's only your automatic message and no answer. It comes back if they write to "
+                _("Conversations with only your automatic message. They come back if the person writes to "
                   "you"), "souldigger",
                 "chat_auto_archive_days",
                 options=[(0, _("Never"))] + [(value, _("After %s days") % value) for value in (7, 30, 90)]),

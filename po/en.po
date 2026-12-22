@@ -7642,7 +7642,7 @@ msgid "Minimum shared files to download"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:467
-msgid "Those who share fewer can't download from you. It applies to you too. With 0, no minimum"
+msgid "Those who share fewer can't download from you. Same for you after the grace period. 0: none"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:470
@@ -8128,7 +8128,7 @@ msgid "Mark what you already have"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:629
-msgid "Puts “you have it” on what you share or downloaded, and “↑ better quality” if theirs is better"
+msgid "Puts “you have it” on what you have, and “↑ better quality” if the other user's copy is better"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:632
@@ -15170,7 +15170,7 @@ msgid "Unpin"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "If there's only your automatic message and no answer. It comes back if they write to you"
+msgid "Conversations with only your automatic message. They come back if the person writes to you"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py

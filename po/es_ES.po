@@ -8245,8 +8245,8 @@ msgid "Minimum shared files to download"
 msgstr "Mínimo de archivos compartidos para descargar"
 
 #: pynicotine/gtkgui/sdsettings.py:610
-msgid "Those who share fewer can't download from you. It applies to you too. With 0, no minimum"
-msgstr "Quien comparta menos no puede descargarte nada. También te afecta a ti. Con 0, sin mínimo"
+msgid "Those who share fewer can't download from you. Same for you after the grace period. 0: none"
+msgstr "Quien comparta menos no puede bajarte nada. A ti te afecta pasado el margen. 0: sin mínimo"
 
 #: pynicotine/gtkgui/sdsettings.py:613
 msgid "Grace period to get started"
@@ -8717,8 +8717,8 @@ msgid "Mark what you already have"
 msgstr "Marcar lo que ya tienes"
 
 #: pynicotine/gtkgui/sdsettings.py:800
-msgid "Puts “you have it” on what you share or downloaded, and “↑ better quality” if theirs is better"
-msgstr "Pone «ya lo tienes» en lo que compartes o has bajado, y «↑ más calidad» si el suyo es mejor"
+msgid "Puts “you have it” on what you have, and “↑ better quality” if the other user's copy is better"
+msgstr "Pone «ya lo tienes» en lo que ya tienes, y «↑ más calidad» si la copia del otro es mejor"
 
 #: pynicotine/gtkgui/sdsettings.py:803
 msgid "Quick filters"
@@ -18935,8 +18935,8 @@ msgid "Unpin"
 msgstr "Dejar de fijar"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "If there's only your automatic message and no answer. It comes back if they write to you"
-msgstr "Si solo está tu mensaje automático y no te contestan. Vuelve si te escriben"
+msgid "Conversations with only your automatic message. They come back if the person writes to you"
+msgstr "Las conversaciones donde solo está tu mensaje automático. Vuelven si te escriben"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "New room"

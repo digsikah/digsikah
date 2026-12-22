@@ -8279,8 +8279,8 @@ msgid "Minimum shared files to download"
 msgstr "Deskargatzeko gutxieneko fitxategi partekatuak"
 
 #: pynicotine/gtkgui/sdsettings.py:610
-msgid "Those who share fewer can't download from you. It applies to you too. With 0, no minimum"
-msgstr "Gutxiago partekatzen duenak ezin dizu deskargatu. Zuri ere eragiten dizu. 0: gutxienekorik ez"
+msgid "Those who share fewer can't download from you. Same for you after the grace period. 0: none"
+msgstr "Gutxiago partekatzen duenak ezin dizu deskargatu. Zuri ere bai, epea igarota. 0: bat ere ez"
 
 #: pynicotine/gtkgui/sdsettings.py:613
 msgid "Grace period to get started"
@@ -8749,8 +8749,8 @@ msgid "Mark what you already have"
 msgstr "Markatu dagoeneko duzuna"
 
 #: pynicotine/gtkgui/sdsettings.py:800
-msgid "Puts “you have it” on what you share or downloaded, and “↑ better quality” if theirs is better"
-msgstr "«baduzu» jartzen du daukazunean, eta «↑ kalitate hobea» bestearena hobea bada"
+msgid "Puts “you have it” on what you have, and “↑ better quality” if the other user's copy is better"
+msgstr "«baduzu» jartzen du daukazunean, eta «↑ kalitate hobea» bestearen kopia hobea bada"
 
 #: pynicotine/gtkgui/sdsettings.py:803
 msgid "Quick filters"
@@ -17026,8 +17026,8 @@ msgid "Unpin"
 msgstr "Kendu aingura"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "If there's only your automatic message and no answer. It comes back if they write to you"
-msgstr "Zure mezu automatikoa bakarrik badago, erantzunik gabe. Idazten badizute, itzultzen da"
+msgid "Conversations with only your automatic message. They come back if the person writes to you"
+msgstr "Zure mezu automatikoa bakarrik duten elkarrizketak. Idazten badizute, itzultzen dira"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "New room"
