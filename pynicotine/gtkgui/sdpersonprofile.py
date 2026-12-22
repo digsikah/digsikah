@@ -22,7 +22,6 @@ from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import FlexColumn
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.sdlayout import with_icon
-from pynicotine.gtkgui.sdprofile import _artist_and_album_from_path
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
@@ -38,6 +37,7 @@ from pynicotine.gtkgui.sdprofile import get_own_top_artists
 from pynicotine.gtkgui.sdprofile import group_repeated
 from pynicotine.gtkgui.sdprofile import history_grid
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdtastes import guess_library_artists
 from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.search import SearchMode
@@ -74,6 +74,9 @@ def get_browsed_folders(username, users_view=None):
     return folders or None
 
 
+_ARTIST_COUNTS = {}  # username: (size of their list, files per artist), for the last few people
+
+
 def get_artist_counts(username, users_view=None):
     """Files per artist in their list, if you've browsed it: the folder above each album."""
 
@@ -82,15 +85,22 @@ def get_artist_counts(username, users_view=None):
     if not folders:
         return None
 
-    counts = Counter()
+    size = (len(folders), sum(len(files) for files in folders.values()))
+    known_size, counts = _ARTIST_COUNTS.pop(username, (None, None))
 
-    for folder_path, files in folders.items():
+    if known_size != size:
         # The same rules as your own artists: "Artist - Album", or the folder above if it can be an artist (never
-        # "[VA]", "OST", a genre such as "jazz"…)
-        artist, _album = _artist_and_album_from_path(folder_path + "\\_")
+        # "[VA]", "OST", a genre such as "jazz", nor a folder with everything they have)
+        counts = Counter()
 
-        if artist and files:
-            counts[artist] += len(files)
+        for folder_path, artist in guess_library_artists(folders).items():
+            if artist and folders[folder_path]:
+                counts[artist] += len(folders[folder_path])
+
+    _ARTIST_COUNTS[username] = (size, counts)
+
+    while len(_ARTIST_COUNTS) > 10:
+        del _ARTIST_COUNTS[next(iter(_ARTIST_COUNTS))]
 
     return counts
 
@@ -654,15 +664,21 @@ class PersonProfileView:
             page.append(artists)
 
     def _build_private_footer(self, username, person, database, quiet_line=False):
-        """Your stars and note, only for you, at the foot of "Between you two" (it's your relationship), under a
-        line: the lock, the stars and a real field, small and grey, not a box of their own. The same in the card
+        """Your stars and note at the foot of "Between you two" (it's your relationship), under a line: what they are
+        and that only you see them, then the stars and a real field, not a box of their own. The same in the card
         beside a chat and on the whole page."""
 
-        footer = Gtk.Box(spacing=8)
+        footer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         add_css_class(footer, "sd-private-line" if quiet_line else "sd-private-footer")
-        footer.append(Gtk.Image(icon_name="sd-lock-symbolic", tooltip_text=_("Only for you"),
-                                valign=Gtk.Align.CENTER))
-        self._build_only_for_you(username, person, database, card=footer, quiet=True)
+        heading = Gtk.Box(spacing=8)
+        # Beside a chat, as "Between you two" on the line above it
+        heading.append(new_label(_("Your rating"), css_classes=(
+            "sd-list-strong" if quiet_line else "sd-body-strong",)))
+        heading.append(new_label(_("only you can see it"), css_classes=("sd-t2",)))
+        footer.append(heading)
+        line = Gtk.Box(spacing=8)
+        self._build_only_for_you(username, person, database, card=line, quiet=True)
+        footer.append(line)
         return footer
 
     def _build_beside_buttons(self, username):
@@ -1003,6 +1019,7 @@ class PersonProfileView:
         # The same stars and note as the card in Users, saved by themselves
         stars_row = Gtk.Box(spacing=8)
         stars_box = Gtk.Box(spacing=2)
+        add_css_class(stars_box, "sd-rating-stars")
         stars = (person["stars"] if person is not None else None) or 0
         star_buttons = []
         paint_stars = users_view._paint_stars  # pylint: disable=protected-access
@@ -1026,9 +1043,7 @@ class PersonProfileView:
         users_view._paint_stars(star_buttons, stars)  # pylint: disable=protected-access
         stars_row.append(stars_box)
 
-        if quiet:
-            stars_box.set_tooltip_text(_("Your rating (private)"))
-        else:
+        if not quiet:
             stars_row.append(new_label(_("Your rating (private)"), css_classes=("sd-t2",)))
 
         card.append(stars_row)

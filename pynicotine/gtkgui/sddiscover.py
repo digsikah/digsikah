@@ -13,6 +13,8 @@ Nothing is sent anywhere else, and nothing is kept on disk."""
 import os
 import random
 
+from collections import Counter
+
 from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
@@ -28,12 +30,19 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.sdcollection import DISC_FOLDER_PATTERN
 from pynicotine.sdowned import OWNED
+from pynicotine.sdtastes import artist_from_folder_name
+from pynicotine.sdtastes import guess_folder_artists
+from pynicotine.sdtastes import guess_library_artists
+from pynicotine.sdtastes import is_artist_name
 from pynicotine.sdtastes import like_key
+from pynicotine.sdtastes import mix_by_artist
 from pynicotine.sdtastes import pick_searched_artists
 from pynicotine.sdtastes import plan_auto_likes
 from pynicotine.sdtastes import remember_searched
 from pynicotine.sdtastes import SEARCH_POOL
+from pynicotine.slskmessages import GetUserStatus
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
 
@@ -55,10 +64,15 @@ SEEDED_LIKES = 10
 TOP_DOWNLOADERS = 15
 SEARCHED_LIKES = 10
 SEARCH_INTERVAL = 45     # seconds between two background searches
+# The first ones go one after the other, or for the first minute every row would name the same artist
+FIRST_SEARCHES = 3
+FIRST_SEARCH_INTERVAL = 4
 SEARCH_LIFETIME = 60     # seconds a background search keeps collecting answers
 # A popular artist brings thousands of answers in a minute: once there are enough people, the search stops
 MAX_USERS_PER_SEARCH = 30  # per artist, so the first artist doesn't fill the whole list
 MAX_PEOPLE = 50
+PEOPLE_PER_ARTIST = 8  # rows that name the same artist, while there are artists left to search
+STATUS_WAIT = 3  # seconds waiting to know who's connected, before opening someone anyway
 
 
 def _normalize(name):
@@ -69,9 +83,9 @@ def _split(folder_path):
     return [part for part in folder_path.replace("/", "\\").split("\\") if part and not part.endswith(":")]
 
 
-def _artist_and_album(folder_path):
-
-    from pynicotine.gtkgui.sdprofile import is_artist_name  # pylint: disable=import-outside-toplevel
+def _artist_and_album(folder_path, artists=None):
+    """artists: {folder: artist or None}, worked out from the whole list (sdtastes.guess_library_artists): there, a
+    folder with everything they have ("MP3 Muziek") isn't an artist. Without it, only the names of this path count."""
 
     parts = _split(folder_path)
 
@@ -79,17 +93,22 @@ def _artist_and_album(folder_path):
         return None, ""
 
     album = parts[-1]
+    parents = parts[:-1]
 
-    if " - " in album:
-        artist = album.partition(" - ")[0].strip()
+    if parents and DISC_FOLDER_PATTERN.match(album) and not parents[-1].startswith("@@"):
+        # "The Wall · CD1": "CD1" alone says nothing
+        album = f"{parents[-1]} · {album}"
+        parents = parents[:-1]
 
-        if is_artist_name(artist):
-            return artist, album
+    if artists is not None:
+        return artists.get(folder_path), album
 
-    if len(parts) >= 2 and is_artist_name(parts[-2]) and not parts[-2].startswith("@@"):
-        return parts[-2], album
+    artist = artist_from_folder_name(album)
 
-    return None, album
+    if artist is None and parents and is_artist_name(parents[-1]) and not parents[-1].startswith("@@"):
+        artist = parents[-1]
+
+    return artist, album
 
 
 def _get_own_library():
@@ -99,8 +118,13 @@ def _get_own_library():
     albums = set()
     file_paths = getattr(core.shares, "file_path_index", None) if core.shares is not None else None
 
-    for folder_path in {os.path.dirname(file_path) for file_path in file_paths or ()}:
-        artist, album = _artist_and_album(folder_path)
+    from pynicotine.gtkgui.sdprofile import get_share_roots  # pylint: disable=import-outside-toplevel
+
+    folder_paths = {os.path.dirname(file_path) for file_path in file_paths or ()}
+    folder_artists = guess_folder_artists(folder_paths, get_share_roots()) if folder_paths else {}
+
+    for folder_path in folder_paths:
+        artist, album = _artist_and_album(folder_path, folder_artists)
 
         if artist:
             artists.add(_normalize(artist))
@@ -411,6 +435,11 @@ class DiscoverPage(RecordRows):
         # while you're away, and the one that opened by itself ended up far down (MadTiger972)
         self._picked_by_you = False
         self._picking_by_itself = False
+        self._rows = {}  # username: their row
+        self._order = {}  # username: their place in the list
+        self._statuses = {}  # username: status, for the people Nicotine+ isn't watching
+        self._asked_statuses = set()
+        self._status_timer_id = None
         self.view = "only"
         self.own_library = None
         self._filling_people = False
@@ -455,7 +484,8 @@ class DiscoverPage(RecordRows):
             ("unban-user", self.on_ban_changed),
             ("ignore-user", self.on_ban_changed),
             ("unignore-user", self.on_ban_changed),
-            ("user-stats", self.on_user_stats)
+            ("user-stats", self.on_user_stats),
+            ("user-status", self.on_user_status)
         ):
             events.connect(event_name, callback)
 
@@ -637,6 +667,8 @@ class DiscoverPage(RecordRows):
 
         self.people_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         add_css_class(self.people_list, "sd-discover-people")
+        self.people_list.set_sort_func(lambda row, other_row: (
+            self._order.get(row.sd_username, 0) - self._order.get(other_row.sd_username, 0)))
         self.people_list.connect("row-selected", self.on_person_selected)
         self.people_empty = self._create_empty_state("sd-users-symbolic", "", "")
         self.people_list.set_placeholder(self.people_empty)
@@ -875,18 +907,103 @@ class DiscoverPage(RecordRows):
             # There's only one profile view: a chat or Social may have taken it while you were away
             self.person_views.take_profile(self.selected_username)
 
-        first_row = self.people_list.get_row_at_index(0)
-
         if self.selected_username is not None and self.people_list.get_selected_row() is None:
             self._show_person(None)
 
-        if first_row is not None and (self.selected_username is None or not self._picked_by_you):
-            self._select_by_itself(first_row)
+        self._open_first_connected()
 
         # The one you opened is always in sight in the list, also when the list was sorted again while you were away
         # (someone who downloads from you can end up far down)
         self._scroll_tries = 0
         GLib.idle_add(self._scroll_to_selected)
+
+    # Who's connected, and who opens by itself #
+
+    def _get_status(self, username):
+        return core.users.statuses.get(username, self._statuses.get(username))
+
+    def _is_connected(self, username):
+        """None while we don't know."""
+
+        status = self._get_status(username)
+
+        if status is not None:
+            return status != UserStatus.OFFLINE
+
+        if self._failed_offline.get(username):
+            return False
+
+        # Someone who has just answered a search is there
+        return True if username in self.artist_matches else None
+
+    def _request_missing_statuses(self):
+        """Ask the server, once, who of the list is connected: one small message per person."""
+
+        if core.users.login_status == UserStatus.OFFLINE:
+            return
+
+        for username in self._rows:
+            if self._get_status(username) is None and username not in self._asked_statuses:
+                self._asked_statuses.add(username)
+                core.send_message_to_server(GetUserStatus(username))
+
+                if self._status_timer_id is None:
+                    self._status_timer_id = GLib.timeout_add_seconds(STATUS_WAIT, self._on_status_timeout)
+
+    def _on_status_timeout(self):
+
+        self._status_timer_id = None
+        self._open_first_connected()
+        return False
+
+    def on_user_status(self, msg):
+
+        row = self._rows.get(msg.username)
+
+        if row is None:
+            return
+
+        self._statuses[msg.username] = msg.status
+        row.sd_avatar.set_status(msg.status)
+
+        if msg.status != UserStatus.OFFLINE and self._failed_offline.pop(msg.username, False):
+            # They're back: their list can be asked for again
+            if msg.username == self.selected_username:
+                self._retry_person(msg.username)
+            else:
+                self.libraries.pop(msg.username, None)
+
+        self._open_first_connected()
+
+    def _open_first_connected(self):
+        """The page is never half empty: the first person of the list who's connected opens by itself, until you pick
+        someone. Only when nobody is, the first one."""
+
+        if not self.container.get_mapped() or not self._rows:
+            return
+
+        selected = self.selected_username
+
+        if selected is not None and (
+                self._picked_by_you or self._is_connected(selected) or self.libraries.get(selected)):
+            return
+
+        usernames = sorted(self._rows, key=self._order.get)
+        connected = {username: self._is_connected(username) for username in usernames}
+        username = next((username for username in usernames if connected[username]), None)
+
+        if username is None and selected is None:
+            if self._status_timer_id is not None and None in connected.values():
+                # The answers are on their way
+                return
+
+            username = next((username for username in usernames if connected[username] is None), usernames[0])
+
+        if username is None:
+            return
+
+        self._select_by_itself(self._rows[username])
+        self._sort_people()
 
     def _select_by_itself(self, row):
 
@@ -935,11 +1052,18 @@ class DiscoverPage(RecordRows):
             self.on_refresh()
 
     def on_server_disconnect(self, *_args):
+
         self._stop_searching()
+        self._statuses.clear()
+        self._asked_statuses.clear()
+
+        for row in self._rows.values():
+            row.sd_avatar.set_status(None)
 
     def on_refresh(self, *_args):
 
         self._load_downloaders()
+        self._order.clear()
 
         if core.users.login_status == UserStatus.OFFLINE:
             self._merge_people()
@@ -1020,8 +1144,8 @@ class DiscoverPage(RecordRows):
         self._stop_searching()
         self.artist_matches = {}
         self._likes_to_search = self._pick_artists()
+        self._num_searched = 0
         self._search_next_like()
-        self._search_timer_id = GLib.timeout_add_seconds(SEARCH_INTERVAL, self._search_next_like)
 
     def _pick_artists(self):
         """A few artists from your whole collection each time, rarer ones first, and not the ones of the last rounds;
@@ -1073,18 +1197,25 @@ class DiscoverPage(RecordRows):
 
     def _search_next_like(self):
 
+        self._search_timer_id = None
+
         if not self._likes_to_search:
-            self._search_timer_id = None
             return False
 
         like = self._likes_to_search.pop(0)
+        self._num_searched += 1
         token = core.search.do_hidden_search(like)
 
         if token is not None:
             self._hidden_searches[token] = like
             GLib.timeout_add_seconds(SEARCH_LIFETIME, self._end_search, token)
 
-        return True
+        if self._likes_to_search:
+            self._search_timer_id = GLib.timeout_add_seconds(
+                FIRST_SEARCH_INTERVAL if self._num_searched < FIRST_SEARCHES else SEARCH_INTERVAL,
+                self._search_next_like)
+
+        return False
 
     def _end_search(self, token):
 
@@ -1094,11 +1225,18 @@ class DiscoverPage(RecordRows):
         if self._hidden_searches.pop(token, None) is not None:
             core.search.remove_hidden_search(token)
 
-        if not self._hidden_searches and not self._likes_to_search and not self.similar_users:
-            self._nobody_found = True
-            self._update_people_empty()
+        if not self._is_searching():
+            if self.similar_users:
+                # The people left out while there were artists to search
+                self._merge_people()
+            else:
+                self._nobody_found = True
+                self._update_people_empty()
 
         return False
+
+    def _is_searching(self):
+        return bool(self._hidden_searches or self._likes_to_search)
 
     def on_hidden_search_response(self, msg):
 
@@ -1126,8 +1264,13 @@ class DiscoverPage(RecordRows):
         if self._merge_timer_id is None:
             self._merge_timer_id = GLib.timeout_add(2000, self._on_merge_timer)
 
-    def _count_users(self, like):
-        return sum(1 for matches in self.artist_matches.values() if like in matches)
+    def _get_rarest_matches(self):
+        """{username: your artists they share, the ones fewest people share first}, for the grey line of each row, so
+        the rows don't all name the same artist."""
+
+        num_users = Counter(like for matches in self.artist_matches.values() for like in matches)
+        return {username: sorted(matches, key=lambda like: num_users[like])
+                for username, matches in self.artist_matches.items()}
 
     def _on_merge_timer(self):
 
@@ -1137,7 +1280,7 @@ class DiscoverPage(RecordRows):
 
     def _merge_people(self):
         """Everyone found, best first: each of your artists they share counts most, then how much they download
-        from you, then what the server said."""
+        from you, then what the server said. Those with the same score take turns by artist."""
 
         scores = {}
 
@@ -1153,10 +1296,18 @@ class DiscoverPage(RecordRows):
         scores.pop(core.users.login_username, None)
         ranked = sorted(scores.items(), key=lambda item: -item[1])
 
-        # Those who download from you always keep their place, however many share your artists
-        kept = [item for item in ranked if item[0] in self.downloaders]
-        others = [item for item in ranked if item[0] not in self.downloaders][:max(MAX_PEOPLE - len(kept), 0)]
-        self.similar_users = sorted(kept + others, key=lambda item: -item[1])
+        artists = {username: matches[0] for username, matches in self._get_rarest_matches().items()}
+        # Those who download from you always keep their place, however many share your artists, and so does everyone in
+        # the list once you've picked someone in it
+        kept = set(self.downloaders)
+
+        if self._picked_by_you and self.selected_username is not None:
+            kept.update(username for username in self._order if username in scores)
+
+        mixed = mix_by_artist(ranked, artists, PEOPLE_PER_ARTIST if self._is_searching() else None, keep=kept)
+        others = [username for username, _score in mixed if username not in kept]
+        shown = kept.union(others[:max(MAX_PEOPLE - len(kept), 0)])
+        self.similar_users = [item for item in mixed if item[0] in shown]
 
         if self.similar_users:
             self._nobody_found = False
@@ -1233,103 +1384,38 @@ class DiscoverPage(RecordRows):
         return (get_user_country(username) or "").upper() in codes
 
     def _fill_people(self):
+        """Brings the list up to date. The rows of the people who stay are kept, so the place you're looking at, the
+        chosen row and the keyboard focus don't move."""
 
-        selected = self.selected_username
+        people = [username for username, _rating in self.similar_users if self._is_in_countries(username)]
+        matches = self._get_rarest_matches()
         self._filling_people = True
 
-        while (row := self.people_list.get_row_at_index(0)) is not None:
-            self.people_list.remove(row)
+        for username in set(self._rows).difference(people):
+            self.people_list.remove(self._rows.pop(username))
 
-        people = sorted((user for user in self.similar_users if self._is_in_countries(user[0])), key=lambda user: (
-            -len(self.comparisons.get(user[0], {}).get("common_artists", ())), -user[1]))
+        for username in people:
+            row = self._rows.get(username)
 
-        if not people and self.similar_users:
-            self._update_people_empty()
+            if row is None:
+                row = self._rows[username] = self._create_person_row(username)
 
-        # Without tastes, the list only has who downloads from you: the title says so
-        only_downloaders = bool(people) and all(
-            username in self.downloaders and not self.artist_matches.get(username)
-            and not self.comparisons.get(username, {}).get("common_artists")
-            and username not in self._item_counts for username, _rating in people)
-        self.people_title.set_text(_("They download music from you") if only_downloaders
-                                   else _("People with similar tastes"))
+            self._update_person_row(row, matches.get(username))
 
-        for username, _rating in people:
-            row = Gtk.ListBoxRow()
-            row.sd_username = username
-            add_person_menu(row, self.window.application, lambda username=username: username)
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_start=12, margin_end=12,
-                          margin_top=8, margin_bottom=8)
-            top = Gtk.Box(spacing=6)
-            name = Gtk.Label(label=username, xalign=0, ellipsize=Pango.EllipsizeMode.END)
-            add_css_class(name, "sd-person-name")
-            top.append(name)
-            # A red ⊘ after the name of someone you banned, as in Following and the conversations (the same piece)
-            # pylint: disable-next=import-outside-toplevel
-            from pynicotine.gtkgui.sdusers import banned_mark, update_banned_mark
-            row.sd_ban_icon = banned_mark(name)
-            update_banned_mark(row.sd_ban_icon, username)
+        self._sort_people(people)
 
-            if username in core.users.souldigger_users:
-                top.append(Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah")))
+        for row in self._rows.values():
+            if row.get_parent() is None:
+                self.people_list.append(row)
 
-            comparison = self.comparisons.get(username)
-            # No coloured badge on the row: it could only say something for the people whose list you'd opened. The grey
-            # line under the name says why each one is here, as the last message under a conversation
-            matches = self.artist_matches.get(username)
-            item_likes = self._item_likes.get(username)
-            num_downloads = self.downloaders.get(username, 0)
-            names = config.sections["souldigger"]["likes_names"]
-
-            if comparison is not None and comparison["common_artists"]:
-                reason = _("You both have %s") % ", ".join(comparison["common_artists"][:4])
-
-            elif matches:
-                # "Parov Stelar" as on the chips, not "parov stelar". The rarest first (fewest people share it this
-                # round), so the rows don't all name the same artist
-                rare_first = sorted(matches, key=lambda like: self._count_users(like))
-                reason = _("Shares %s") % ", ".join(
-                    names.get(like) or self._searched_names.get(like) or _capitalize(like)
-                    for like in rare_first[:3])
-
-            elif item_likes:
-                # Soulseek said which of your likes they share: say it, not just "By Likes"
-                liked = [names.get(item) or _capitalize(item) for item in item_likes]
-                reason = _("Also likes: %s") % ", ".join(liked[:4])
-
-            elif num_downloads:
-                reason = ngettext("Has downloaded %s file from you", "Has downloaded %s files from you",
-                                  num_downloads) % humanize(num_downloads)
-            else:
-                # The server only says they're alike, and their artists come once you open their list. The same sentence
-                # on almost every row would say nothing: what we know (the files they share, as in Following) tells them
-                # apart
-                reason = self._get_shares_text(username) or _("Likes some of the same things as you")
-                row.sd_reason_is_fallback = True
-
-            box.append(top)
-            reason_label = Gtk.Label(label=reason, xalign=0, ellipsize=Pango.EllipsizeMode.END)
-            add_css_class(reason_label, "sd-t2")
-            box.append(reason_label)
-            row.sd_reason_label = reason_label
-
-            # The avatar of the chat, with their status when we know it
-            box.set_margin_start(0)
-            box.set_hexpand(True)
-            row_content = Gtk.Box(spacing=10, margin_start=12)
-            avatar = PersonAvatar(username, size="small", status=core.users.statuses.get(username)).widget
-            avatar.set_valign(Gtk.Align.CENTER)
-            row_content.append(avatar)
-            row_content.append(box)
-            row.set_child(row_content)
-            self.people_list.append(row)
-
-            if username == selected:
-                self.people_list.select_row(row)
+        if self.selected_username in self._rows and self.people_list.get_selected_row() is None:
+            self.people_list.select_row(self._rows[self.selected_username])
 
         self._filling_people = False
+        self._update_people_title()
         self._update_people_empty()
         self._request_missing_stats()
+        self._request_missing_statuses()
 
         if self.selected_username is None:
             # The box on the right says "Pick someone" only when there's someone to pick
@@ -1340,9 +1426,107 @@ class DiscoverPage(RecordRows):
             # it always shows someone of the list, or nobody
             self._show_person(None)
 
-        # The first one opens by itself on the right, so the page is never half empty
-        if self.selected_username is None and people and self.container.get_mapped():
-            self._select_by_itself(self.people_list.get_row_at_index(0))
+        self._open_first_connected()
+
+    def _sort_people(self, people=None):
+        """people: everyone in the list, best first. Once you've picked someone, the ones already in the list keep their
+        place and the new ones go after them; before, whoever opened by itself is the first."""
+
+        if people is None:
+            people = sorted(self._rows, key=self._order.get)
+
+        if self.selected_username is not None:
+            if self._picked_by_you:
+                people = sorted(people, key=lambda username: self._order.get(username, len(self._order)))
+            else:
+                people = sorted(people, key=lambda username: username != self.selected_username)
+
+        self._order = {username: index for index, username in enumerate(people)}
+        self.people_list.invalidate_sort()
+
+    def _update_people_title(self):
+
+        # Without tastes, the list only has who downloads from you: the title says so
+        only_downloaders = bool(self._rows) and all(
+            username in self.downloaders and not self.artist_matches.get(username)
+            and not (self.comparisons.get(username) or {}).get("common_artists")
+            and username not in self._item_counts for username in self._rows)
+        self.people_title.set_text(_("They download music from you") if only_downloaders
+                                   else _("People with similar tastes"))
+
+    def _create_person_row(self, username):
+
+        from pynicotine.gtkgui.sdusers import banned_mark  # pylint: disable=import-outside-toplevel
+
+        row = Gtk.ListBoxRow()
+        row.sd_username = username
+        add_person_menu(row, self.window.application, lambda: username)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, margin_end=12, margin_top=8,
+                      margin_bottom=8)
+        top = Gtk.Box(spacing=6)
+        name = Gtk.Label(label=username, xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        add_css_class(name, "sd-person-name")
+        top.append(name)
+        # A red ⊘ after the name of someone you banned, as in Following and the conversations (the same piece)
+        row.sd_ban_icon = banned_mark(name)
+        row.sd_logo = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"), visible=False)
+        top.append(row.sd_logo)
+        box.append(top)
+
+        # No coloured badge on the row: it could only say something for the people whose list you'd opened. The grey
+        # line under the name says why each one is here, as the last message under a conversation
+        row.sd_reason_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
+        add_css_class(row.sd_reason_label, "sd-t2")
+        box.append(row.sd_reason_label)
+
+        # The avatar of the chat, with their status when we know it
+        row_content = Gtk.Box(spacing=10, margin_start=12)
+        row.sd_avatar = PersonAvatar(username, size="small")
+        row_content.append(row.sd_avatar.widget)
+        row_content.append(box)
+        row.set_child(row_content)
+        return row
+
+    def _update_person_row(self, row, matches):
+        """matches: your artists they share, the rarest first."""
+
+        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+
+        username = row.sd_username
+        update_banned_mark(row.sd_ban_icon, username)
+        row.sd_logo.set_visible(username in core.users.souldigger_users)
+        row.sd_avatar.set_status(self._get_status(username))
+        row.sd_reason_is_fallback = False
+
+        common_artists = (self.comparisons.get(username) or {}).get("common_artists")
+        item_likes = self._item_likes.get(username)
+        num_downloads = self.downloaders.get(username, 0)
+        names = config.sections["souldigger"]["likes_names"]
+
+        if common_artists:
+            reason = _("You both have %s") % ", ".join(common_artists[:4])
+
+        elif matches:
+            # "Parov Stelar" as on the chips, not "parov stelar"
+            reason = _("Shares %s") % ", ".join(
+                names.get(like) or self._searched_names.get(like) or _capitalize(like) for like in matches[:3])
+
+        elif item_likes:
+            # Soulseek said which of your likes they share: say it, not just "By Likes"
+            liked = [names.get(item) or _capitalize(item) for item in item_likes]
+            reason = _("Also likes: %s") % ", ".join(liked[:4])
+
+        elif num_downloads:
+            reason = ngettext("Has downloaded %s file from you", "Has downloaded %s files from you",
+                              num_downloads) % humanize(num_downloads)
+        else:
+            # The server only says they're alike, and their artists come once you open their list. The same sentence on
+            # almost every row would say nothing: what we know (the files they share, as in Following) tells them
+            # apart
+            reason = self._get_shares_text(username) or _("Likes some of the same things as you")
+            row.sd_reason_is_fallback = True
+
+        row.sd_reason_label.set_text(reason)
 
     def _get_shares_text(self, username):
         """The grey line of Following ("They share 3,100 files"), or None while we don't know it."""
@@ -1502,7 +1686,12 @@ class DiscoverPage(RecordRows):
             "private": list(getattr(msg, "private_folders", []) or [])
         }
         self.comparisons[username] = self._compare(username)
-        self._fill_people()
+        row = self._rows.get(username)
+
+        if row is not None:
+            # Only their line: opening someone doesn't move the list
+            self._update_person_row(row, self._get_rarest_matches().get(username))
+            self._update_people_title()
 
         if username == self.selected_username:
             # Their artists on top come from this list
@@ -1522,6 +1711,10 @@ class DiscoverPage(RecordRows):
         if username == self.selected_username:
             self._fill_folders()
 
+            if is_offline:
+                # Someone who opened by itself and has just left: the next one who's connected
+                self._open_first_connected()
+
     def _compare(self, username):
 
         if self.own_library is None:
@@ -1530,6 +1723,8 @@ class DiscoverPage(RecordRows):
         own_artists, own_albums = self.own_library
         likes = {_normalize(item) for item in config.sections["interests"]["likes"]}
         library = self.libraries.get(username) or {}
+        folder_artists = guess_library_artists(
+            folder_path for key in ("public", "private") for folder_path, _files in library.get(key, ()))
         only = []
         common = []
         common_artists = {}
@@ -1542,7 +1737,7 @@ class DiscoverPage(RecordRows):
                 if not audio_files:
                     continue
 
-                artist, album = _artist_and_album(folder_path)
+                artist, album = _artist_and_album(folder_path, folder_artists)
                 artist_key = _normalize(artist) if artist else None
                 album_key = _normalize(album)
                 album_name_key = _normalize(album.partition(" - ")[2] or album)
@@ -1612,10 +1807,10 @@ class DiscoverPage(RecordRows):
 
         if comparison is None:
             # The same words as their Folders and "Why isn't it downloading?"
-            from pynicotine.gtkgui.sdstatus import describe_unreachable  # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.sdstatus import show_unreachable  # pylint: disable=import-outside-toplevel
 
-            title, text = describe_unreachable(username, self._failed_offline.get(username, False))
-            self.folders_empty.sd_state.show_error(title, text, retry_callback=lambda: self._retry_person(username))
+            show_unreachable(self.folders_empty.sd_state, username, self._failed_offline.get(username, False),
+                             lambda: self._retry_person(username))
             return
 
         self.view_tabs.set_visible(True)

@@ -145,11 +145,60 @@ def _folder_words(name):
     return " ".join(word for word in _NOT_WORD.split(name.lower()) if word)
 
 
+_YEAR = r"(?:19|20)\d\d"
+# Where people write the year of a record: "[2004] Album" and "Album (2004)"; "2004 - Album"; "Album - 2004";
+# "Artist - 2004 - Album". A number anywhere else is part of the name
+_YEAR_PATTERNS = tuple(re.compile(pattern) for pattern in (
+    rf"[(\[{{]\s*({_YEAR})\s*[)\]}}]",
+    rf"^[\W_]*({_YEAR})(?=[\W_])",
+    rf"(?<=[\W_])({_YEAR})[\W_]*$",
+    rf"(?<=[-–—])[\s_]*({_YEAR})[\s_]*(?=[-–—])"
+))
+_VARIOUS = r"(?:various(?:[\s_]+artists?)?|varios(?:[\s_]+artistas)?|diversos(?:[\s_]+artistes)?)"
+# "VA - Album", "V.A. Album", "[VA] Album", "Various Artists - Album", "Album (VA)". "Various" alone needs a dash or
+# brackets, since names start with it too ("Various Positions"), and VA is in capitals or has them too
+_VARIOUS_PATTERNS = tuple(re.compile(pattern) for pattern in (
+    rf"^[\W_]*(?:(?i:v\.?\s?a\.?|{_VARIOUS})[\s_]*[-–—)\]}}]|(?:VA|V\.\s?A\.?)(?=[\s_])"
+    r"|(?i:various[\s_]+artists)(?=[\s_]))",
+    rf"(?i:[-–—(\[{{][\s_]*(?:v\.?\s?a\.?|{_VARIOUS}))[\W_]*$"
+))
+
+
+def _split_album_name(name):
+    """(words of the name, year or ""), without the year and without "VA", which each person writes their own way.
+    They stay when there's nothing else in the name ("1984")."""
+
+    year = ""
+
+    for pattern in _YEAR_PATTERNS:
+        match = pattern.search(name)
+
+        if match is None:
+            continue
+
+        # The dash keeps apart what was on each side ("VA (2004) Album")
+        without_year = f"{name[:match.start()]} - {name[match.end():]}"
+
+        if _folder_words(without_year):
+            name, year = without_year, match.group(1)
+
+        break
+
+    for pattern in _VARIOUS_PATTERNS:
+        without_various = pattern.sub(" ", name, count=1)
+
+        if _folder_words(without_various):
+            name = without_various
+
+    return _folder_words(name), year
+
+
 def album_group_key(folder_path, num_tracks):
-    """The key that puts the same album from different users together: the album folder's name, cleaned (case,
-    punctuation and spaces don't count), and its number of tracks. A different edition ("Legacy Edition") has a
-    different name or number of tracks, so it stays apart. Disc folders ("CD1") go with their album's name;
-    names that say nothing ("New folder", "01") are never put together. None when it can't be grouped."""
+    """What says that two folders of different users are the same album: (the album folder's name, cleaned: case,
+    punctuation, spaces, the year and "VA" don't count; its number of tracks; the year, or "" if it doesn't say).
+    A different edition ("Legacy Edition") has a different name or number of tracks, so it stays apart, and so does
+    another year (AlbumKeys). Disc folders ("CD1") go with their album's name; names that say nothing ("New
+    folder", "01") are never put together. None when it can't be grouped."""
 
     from pynicotine.sdcollection import DISC_FOLDER_PATTERN  # pylint: disable=import-outside-toplevel
     from pynicotine.sdcollection import is_confusing_folder_name  # pylint: disable=import-outside-toplevel
@@ -160,18 +209,49 @@ def album_group_key(folder_path, num_tracks):
         return None
 
     name = parts[-1]
+    disc = ""
 
     if DISC_FOLDER_PATTERN.match(name):
         if len(parts) < 2 or is_confusing_folder_name(parts[-2]):
             return None
 
-        name = f"{parts[-2]}\\{name}"
+        name, disc = parts[-2], name
 
     elif is_confusing_folder_name(name):
         return None
 
-    words = _folder_words(name)
-    return (words, num_tracks) if words else None
+    words, year = _split_album_name(name)
+
+    if not words:
+        return None
+
+    return f"{words}\\{_folder_words(disc)}" if disc else words, num_tracks, year
+
+
+class AlbumKeys:
+    """The album each folder of a search goes to. Folders that don't say the year go with the first year seen for
+    that name; a second year is another record."""
+
+    def __init__(self):
+        self._first_years = {}
+
+    def get(self, folder_path, num_tracks):
+        """(name, number of tracks, year when it's another record of the same name), or None."""
+
+        key = album_group_key(folder_path, num_tracks)
+
+        if key is None:
+            return None
+
+        words, num_tracks, year = key
+
+        if not year or self._first_years.setdefault((words, num_tracks), year) == year:
+            return words, num_tracks, ""
+
+        return key
+
+    def clear(self):
+        self._first_years.clear()
 
 
 def album_group_title(folder_path):

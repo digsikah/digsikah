@@ -26,6 +26,7 @@ from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
@@ -230,6 +231,8 @@ def no_picture(username, small=False, size=None):
     initial = Gtk.Label(label=get_initial(username), halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
     initial.set_size_request(size, size)
     add_css_class(initial, "sd-profile-initial")
+    # The colour of their name, the same as in the lists beside it
+    add_css_class(initial, f"sd-person-colour-{get_colour_index(username or '')}")
 
     if size >= 128:
         add_css_class(initial, "sd-profile-initial-large")
@@ -591,7 +594,7 @@ def get_own_top_artists(limit, on_read=None):
 _FOLDER_NAME_ARTISTS = {"folders": None, "found": {}}
 
 
-def _get_share_roots():
+def get_share_roots():
 
     roots = []
 
@@ -609,7 +612,7 @@ def _get_folder_name_artists(folders):
     key = (len(music_folders), hash(frozenset(music_folders)))
 
     if _FOLDER_NAME_ARTISTS["folders"] != key:
-        _FOLDER_NAME_ARTISTS["found"] = guess_folder_artists(music_folders, _get_share_roots())
+        _FOLDER_NAME_ARTISTS["found"] = guess_folder_artists(music_folders, get_share_roots())
         _FOLDER_NAME_ARTISTS["folders"] = key
 
     return _FOLDER_NAME_ARTISTS["found"]

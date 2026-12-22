@@ -174,6 +174,9 @@ class _Cell:
                 self.start_image.set_visible(bool(start_icon_name))
                 self.start_image.set_from_icon_name(start_icon_name or None)
 
+                if column_data.get("start_icon_tooltip_callback"):
+                    self.start_image.set_tooltip_text(column_data["start_icon_tooltip_callback"](view, row))
+
                 for other_class in column_data.get("start_icon_classes", ()):
                     if other_class != start_icon_class:
                         self.start_image.remove_css_class(other_class)

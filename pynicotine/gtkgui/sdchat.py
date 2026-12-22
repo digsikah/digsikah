@@ -600,6 +600,13 @@ class ChatSidebar:
         self.open_list.connect("row-activated", self.on_open_row_activated)
         column.append(self.open_list)
 
+        # The rooms you're in go before your conversations: they're few, and under a long list of conversations you
+        # could be in a room without seeing it
+        self.joined_header = self._section_header(_("Rooms you're in"))
+        column.append(self.joined_header)
+        self.rooms_list.set_visible(True)
+        column.append(self.rooms_list)
+
         # Your conversations: the pinned ones first, with a pin, and no title of their own
         self.unread_button = Gtk.ToggleButton(valign=Gtk.Align.CENTER, visible=True,
                                               tooltip_text=_("Show only the conversations with unread messages"))
@@ -614,12 +621,6 @@ class ChatSidebar:
         self.conversations_header = self._section_header(_("Conversations"), self.unread_button)
         column.append(self.conversations_header)
         column.append(conversations)
-        column.append(self._section_separator())
-
-        self.joined_header = self._section_header(_("Rooms you're in"))
-        column.append(self.joined_header)
-        self.rooms_list.set_visible(True)
-        column.append(self.rooms_list)
 
         self.social_scrolled = Gtk.ScrolledWindow(child=column, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                                   vexpand=True, visible=True)

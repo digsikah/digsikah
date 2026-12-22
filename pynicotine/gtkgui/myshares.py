@@ -357,8 +357,8 @@ class MyShares:
         self.root_button = Gtk.MenuButton(child=root_content, tooltip_text=_("Shared folder"), visible=False)
         self.root_button.set_create_popup_func(self._update_root_menu)
 
-        # "Add folder" is the section's call to action, in the accent colour. Only one accent button per screen: while
-        # something is selected the accent goes to the lock button
+        # The accent colour goes to the button of the page you're on, one per screen: "Add folder" in your folders, the
+        # lock while something is selected, and the page's own button in Users and Groups (_update_accent)
         self.add_folder_button = add_folder_button = Gtk.Button(
             child=self._icon_and_label("sd-folder-add-symbolic", _("Add folder")))
         add_folder_button.add_css_class("suggested-action")
@@ -446,6 +446,7 @@ class MyShares:
         self.access_view = None
         self.content_stack.set_visible_child_name("folder")
         self._mark_access_nav()
+        self._update_accent()
 
         for position, (_depth, folder_path, _is_locked) in enumerate(self.folder_paths):
             if folder_path == self.current_folder:
@@ -2157,6 +2158,21 @@ class MyShares:
         return [self.file_rows[bitset.get_nth(index)]["path"] for index in range(bitset.get_size())
                 if bitset.get_nth(index) < len(self.file_rows)]
 
+    def _update_accent(self):
+        """One accent button per page: "Add folder", the lock while something is selected, or the page's own button in
+        Users, Groups and a request to answer."""
+
+        has_selection = hasattr(self, "file_selection") and bool(self._get_selected_paths())
+        page_has_its_own = self.access_view in {"people", "groups"} or (
+            self.access_view == "requests" and self.num_pending_requests > 0)
+
+        for button, is_main in ((self.add_folder_button, not has_selection and not page_has_its_own),
+                                (self.lock_button, has_selection)):
+            if is_main:
+                add_css_class(button, "suggested-action")
+            else:
+                button.remove_css_class("suggested-action")
+
     def on_file_selection_changed(self, *_args):
         self._sync_checks()
         self._update_action_bar()
@@ -2195,13 +2211,7 @@ class MyShares:
         self.access_button.set_sensitive(num_selected > 0)
         self.note_button.set_sensitive(num_selected == 1)
 
-        # One accent button: the lock while something is selected, "Add folder" the rest of the time
-        if num_selected:
-            self.lock_button.add_css_class("suggested-action")
-            self.add_folder_button.remove_css_class("suggested-action")
-        else:
-            self.lock_button.remove_css_class("suggested-action")
-            self.add_folder_button.add_css_class("suggested-action")
+        self._update_accent()
 
         # The button shows the lock of what you chose, or "Lock" if they differ
         mode = self._selected_lock_mode(selected_paths)
@@ -2401,7 +2411,11 @@ class MyShares:
         add_box = Gtk.Box(spacing=8)
         entry = Gtk.Entry(placeholder_text=_("Username or group"), hexpand=True)
         give_button = Gtk.Button(label=_("Give access"))
-        give_button.add_css_class("suggested-action")
+
+        if not in_details:
+            # In the pane beside your folders the accent is on the lock button
+            give_button.add_css_class("suggested-action")
+
         entry.connect("activate", self.on_access_panel_add)
         give_button.connect("clicked", lambda *_args: self.on_access_panel_add(entry))
         add_box.append(entry)
@@ -3141,6 +3155,7 @@ class MyShares:
     def _show_access_detail(self):
 
         view_id = self._current_access_view()
+        self._update_accent()
 
         if view_id == "requests":
             has_answers = self.answered_list.get_visible()

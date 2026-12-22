@@ -1679,10 +1679,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         elif self.sd_page_stack is not None and self.folder_tree_view.is_empty():
             # The same plain words as "Why isn't it downloading?"
-            from pynicotine.gtkgui.sdstatus import describe_unreachable  # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.sdstatus import show_unreachable  # pylint: disable=import-outside-toplevel
 
-            title, error_message = describe_unreachable(self.username, is_offline)
-            self.sd_state.show_error(title, error_message, retry_callback=self.on_refresh)
+            show_unreachable(self.sd_state, self.username, is_offline, self.on_refresh)
             self.sd_page_stack.set_visible_child_name("state")
             self.set_finished()
             return

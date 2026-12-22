@@ -17,8 +17,6 @@ DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "te
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 # Texts are as long as their language: English, and the ones that make the longest and most varied lines
 LANGUAGES = ("en", "ca", "de")
-# Two accent buttons on one screen, until it's decided which one is the main action
-ACCENT_PENDING = {"access-people", "access-groups"}
 
 
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
@@ -70,9 +68,6 @@ class GuidelinesTest(TestCase):
                 for rule, what in problems:
                     if rule == "card-text-lines" and place == "settings-about":
                         # The license, the donations and the systems it runs on: texts to read, not options
-                        continue
-
-                    if rule == "accent-buttons" and place in ACCENT_PENDING:
                         continue
 
                     with self.subTest(language=language, place=place, rule=rule):

@@ -8,6 +8,8 @@ import random
 from unittest import TestCase
 
 from pynicotine.sdtastes import guess_folder_artists
+from pynicotine.sdtastes import guess_library_artists
+from pynicotine.sdtastes import mix_by_artist
 from pynicotine.sdtastes import pick_searched_artists
 from pynicotine.sdtastes import plan_auto_likes
 from pynicotine.sdtastes import remember_searched
@@ -70,6 +72,21 @@ class FolderArtistTest(TestCase):
 
         # Loose songs and nothing else around: nothing says it's an artist
         self.assertEqual(self.guess("/home/me/Music/Bonobo"), {"/home/me/Music/Bonobo": None})
+
+    def test_someone_elses_list(self):
+        """A folder with everything they have isn't an artist, whether it's the one they share or one inside it."""
+
+        found = guess_library_artists([
+            "@@abc\\MP3 Muziek\\Adele",
+            "@@abc\\Music\\MP3 Muziek\\Abba",
+            "@@abc\\Music\\Radiohead\\[1997] OK Computer",
+            "@@abc\\Music\\Miles Davis - Kind of Blue",
+            "Music\\Portishead\\Dummy"])
+        self.assertEqual(list(found.values()), [None, None, "Radiohead", "Miles Davis", "Portishead"])
+
+        # A folder with more records than an artist would have
+        found = guess_library_artists([f"@@abc\\Music\\Spaanse Gitaristen\\Record {number}" for number in range(30)])
+        self.assertEqual(set(found.values()), {None})
 
     def test_genre_folder_holding_artists_is_not_an_artist(self):
         """Synthwave\\Kavinsky (loose songs) beside Synthwave\\Perturbator\\[2016] The Uncanny Valley: both are
@@ -156,3 +173,20 @@ class SearchedArtistsTest(TestCase):
 
         picked = pick_searched_artists(["Netsky"], ["Dub", "netsky"], {}, ["dub", "netsky"], random.Random(3))
         self.assertEqual(sorted(picked), ["Dub", "netsky"])
+
+
+class MixByArtistTest(TestCase):
+
+    ranked = [("both", 20)] + [(f"boris{number}", 10) for number in range(5)] + [
+        ("aqua0", 10), ("aqua1", 10), ("asked", 1)]
+    artists = {**{f"boris{number}": "boris" for number in range(5)}, "both": "boris", "aqua0": "aqua", "aqua1": "aqua"}
+
+    def test_artists_take_turns_and_the_best_stay_first(self):
+
+        self.assertEqual([username for username, _score in mix_by_artist(self.ranked, self.artists)],
+                         ["both", "boris0", "aqua0", "boris1", "aqua1", "boris2", "boris3", "boris4", "asked"])
+
+    def test_a_few_of_each_artist_while_searching(self):
+
+        self.assertEqual([username for username, _score in mix_by_artist(self.ranked, self.artists, 2, {"boris4"})],
+                         ["both", "boris0", "aqua0", "aqua1", "boris4", "asked"])

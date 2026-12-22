@@ -49,6 +49,19 @@ def describe_unreachable(username, is_offline=False):
             _("Their port may be closed, or they may have just left. Try again in a while."))
 
 
+def show_unreachable(state, username, is_offline, retry_callback):
+    """The screen (a StateView) of a list we couldn't get. Someone who's offline isn't an error: the grey folder, as
+    beside a chat, not the warning sign."""
+
+    title, text = describe_unreachable(username, is_offline)
+
+    if is_offline:
+        state.show_empty(title, text, icon_name="sd-folder-symbolic", button_label=_("Try again"),
+                         callback=retry_callback)
+    else:
+        state.show_error(title, text, retry_callback=retry_callback)
+
+
 def _get_waiting_statuses():
 
     from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel

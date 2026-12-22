@@ -5,6 +5,7 @@
 Without GTK, so it can be tested on its own; the reading of the tags is in gtkgui/sdprofile.get_own_top_artists
 and the chips in gtkgui/sddiscover."""
 
+import itertools
 import re
 
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
@@ -36,6 +37,8 @@ NUMBERED_FOLDER_PATTERN = re.compile(r"^\s*\d+\s*[.)\-_]\s*")
 LEADING_YEAR_PATTERN = re.compile(r"^\s*(?:[\[(]\s*\d+\s*[\])]|\d{4}\s*[-–.]?)\s*")
 COMPILATION_WORD_PATTERN = re.compile(r"(?:^|[\s\[\]()_.-])(?:v\.?\s?a\.?|various|varios|diversos)(?:$|[\s\[\]()_.-])",
                                       re.IGNORECASE)
+# "MP3 Muziek", "My FLACs": where someone keeps their files
+FORMAT_WORD_PATTERN = re.compile(r"(?:^|[\W_])(?:mp3s?|flacs?|m4a|wavs?|lossless|kbps)(?:$|[\W_])", re.IGNORECASE)
 # "[2011] Cross The Line", "(1997) Aquarium", "2013 - Zeitgeist": an album folder, so the folder above is the artist
 YEAR_ALBUM_PATTERN = re.compile(r"^\s*(?:[\[(]\s*(?:19|20)\d{2}\s*[\])]|(?:19|20)\d{2}\s*[-–.]\s)")
 # "Artist\Album" without a year: the folder above counts as the artist only if it doesn't hold many albums
@@ -57,7 +60,7 @@ def is_artist_name(name):
 
     name = LEADING_YEAR_PATTERN.sub("", name).strip()
 
-    if name.lower() in NOT_ARTIST_WORDS:
+    if name.lower() in NOT_ARTIST_WORDS or FORMAT_WORD_PATTERN.search(name):
         return False
 
     return bool(name) and not NOT_ARTIST_PATTERN.match(name) and not COMPILATION_WORD_PATTERN.search(name)
@@ -121,6 +124,9 @@ def guess_folder_artists(music_folders, share_roots):
     def has_year_albums(path):
         return any(YEAR_ALBUM_PATTERN.match(_name(child)) for child in albums_in.get(path.casefold(), ()))
 
+    # How many folders inside each one have albums of their own. Counted once: a list can have thousands side by side
+    num_nested = {parent: sum(1 for child in children if child.casefold() in albums_in)
+                  for parent, children in albums_in.items()}
     found = {}
 
     for folder, path in album_folders.items():
@@ -131,19 +137,19 @@ def guess_folder_artists(music_folders, share_roots):
             parent = _parent(path)
             parent_name = _name(parent)
 
-            siblings = albums_in.get(parent.casefold(), ())
+            num_siblings = len(albums_in.get(parent.casefold(), ()))
+            num_with_albums = num_nested.get(parent.casefold(), 0)
 
             if is_inside_a_share(parent) and is_artist_name(parent_name) and (
                     YEAR_ALBUM_PATTERN.match(name)
-                    or (len(siblings) <= MAX_ALBUMS_PER_ARTIST
-                        and not any(albums_in.get(sibling.casefold()) for sibling in siblings))):
+                    or (num_siblings <= MAX_ALBUMS_PER_ARTIST and not num_with_albums)):
                 # "[2011] Album" is an album, so the folder above is its artist. Without a year, only if the
                 # folders beside it are albums, not artists with albums of their own (then it's a genre)
                 artist = parent_name
 
             elif (is_inside_a_share(path) and is_artist_name(name) and not YEAR_ALBUM_PATTERN.match(name)
                   and (has_year_albums(path)
-                       or any(albums_in.get(sibling.casefold()) for sibling in siblings if sibling != path))):
+                       or num_with_albums > (1 if path.casefold() in albums_in else 0))):
                 # "Kormac" with loose songs and "[2016] Doorways" inside, or "Bru-C" with loose songs beside
                 # "Chase & Status\[2011] No More Idols": the folder is an artist
                 artist = name
@@ -151,6 +157,50 @@ def guess_folder_artists(music_folders, share_roots):
         found[folder] = LEADING_YEAR_PATTERN.sub("", artist).strip() if artist else None
 
     return found
+
+
+def guess_library_artists(folder_paths):
+    """The artist of each folder in someone else's list, with the rules of your own folders: {folder: artist or
+    None}. The first name of each path is the folder they share, "@@id\\Music\\…" or "Music\\…"."""
+
+    folder_paths = list(folder_paths)
+    roots = set()
+
+    for folder_path in folder_paths:
+        parts = folder_path.split("\\")
+        roots.add("\\".join(parts[:2 if parts[0].startswith("@@") else 1]))
+
+    return guess_folder_artists(folder_paths, roots)
+
+
+def mix_by_artist(ranked, artists, max_per_artist=None, keep=()):
+    """The people of Discover, best first, without rows and rows of the same artist: among people with the same score,
+    one of each artist in turn. ranked: [(username, score)], best first; artists: {username: the artist their row
+    names}, nothing for the others; max_per_artist: how many of each artist, or None for everyone; keep: usernames that
+    stay however many there are."""
+
+    mixed = []
+    num_shown = {}
+
+    for _score, same_score in itertools.groupby(ranked, key=lambda item: item[1]):
+        turns = {}
+
+        for item in same_score:
+            turns.setdefault(artists.get(item[0]), []).append(item)
+
+        for turn in itertools.zip_longest(*turns.values()):
+            for item in turn:
+                if item is None:
+                    continue
+
+                artist = artists.get(item[0])
+                num_shown[artist] = num_shown.get(artist, 0) + 1
+
+                if (artist is None or max_per_artist is None or num_shown[artist] <= max_per_artist
+                        or item[0] in keep):
+                    mixed.append(item)
+
+    return mixed
 
 
 def like_key(name):
