@@ -1822,7 +1822,7 @@ button.sd-text-preview:hover { background-color: var(--sd-ctl-hover); }
 .sd-main .border-start, .sd-main .border-end, .sd-main .border-start-dim, .sd-main .border-end-dim { box-shadow: none; }
 /* …and the cards clip what's inside, so a long room list ends at the rounded bottom with a margin */
 .sd-chat-card.sd-chat-people { padding-bottom: 8px; }
-/* "In the room · 39": centred in a 48 px header, like the room's tabs and the list of rooms beside it */
+/* "In the room · 39": centred in a 48 px header, like the room's name and the list of rooms beside it */
 .sd-chat-people > box.sd-box-header { min-height: 48px; }
 /* The search fields of the panels (Chat, Users, Shared Folders) are 24 px with a 12 px icon */
 searchentry.sd-panel-search { min-height: 24px; padding-top: 0; padding-bottom: 0; }
@@ -1841,13 +1841,12 @@ list.sd-chat-list button.sd-row-close:hover { background-color: var(--sd-hover);
 list.sd-chat-list > row.sd-unread label { font-weight: 600; }
 list.sd-chat-list > row.sd-muted label, list.sd-chat-list > row.sd-muted image { color: var(--sd-t3); }
 list.sd-chat-list image.sd-mute-icon { -gtk-icon-size: 12px; }
-label.sd-chat-hint { margin: 0 16px 8px 16px; color: var(--sd-t2); font-size: var(--sd-fs-list); }
 box.sd-chat-notice { margin: 12px 16px 8px 16px;  /* never touching the header line above */
     padding: 8px 12px; border-radius: 4px; background-color: var(--sd-hover); }
 box.sd-chat-notice label { font-size: var(--sd-fs-list); color: var(--sd-t0); }
 box.sd-chat-notice image { color: var(--sd-accent); margin-top: 2px; }
 box.sd-chat-notice button { min-height: 24px; padding: 0 12px; }
-menubutton.sd-chat-more > button { min-height: 24px; min-width: 24px; padding: 0; }
+menubutton.sd-chat-more > button { min-height: 32px; min-width: 32px; padding: 0; }  /* 32 x 32, as the ··· of a conversation */
 .sd-search-modes { margin-right: 8px; }
 .sd-order-preview { padding: 8px 8px; border-radius: 4px; background-color: var(--sd-win); border: 1px solid var(--sd-card-stroke); }
 .sd-order-preview-tab { padding: 0 8px; color: var(--sd-t0); font-size: var(--sd-fs-list); }
@@ -2746,7 +2745,7 @@ box.sd-search-home image.sd-search-home-star {
 .sd-person-avatar-dot.sd-offline { background-color: var(--sd-t3); }
 
 /* The header of the list ends on the conversation's line (sdlayout.add_header_line), and the field keeps 12 px under it */
-.sd-chat-title-row { margin: 0 12px; min-height: 48px; }  /* 12 px sides; the title centred in the 48 px header, like the tabs and In the room beside it */
+.sd-chat-title-row { margin: 0 12px; min-height: 48px; }  /* 12 px sides; the title centred in the 48 px header, like the conversation and In the room beside it */
 .sd-chat-sidebar .sd-chat-search-row { margin-top: 12px; }
 .sd-chat-title-row button.sd-chat-new-message { margin: 0; }
 label.sd-chat-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
@@ -2789,70 +2788,6 @@ list.sd-chat-list label.sd-chat-tag {
     color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00));
     background-color: color-mix(in srgb, var(--sd-accent) 16%, transparent);
 }
-
-/* The rooms you're in, as tabs above the conversation (the × leaves the room) */
-.sd-room-tabs {
-    /* One row of 49 px, like the header of a conversation. The tabs sit on its line, 4 px from the top: the shade of
-       the strip on those 4 px is painted here, and below them by each piece (see RoomTabs), so the chosen tab can open
-       into the conversation */
-    min-height: 49px;
-    padding-top: 4px;
-    background-image: linear-gradient(var(--sd-room-tabs-shade), var(--sd-room-tabs-shade));
-    background-size: 100% 4px;
-    background-position: top;
-    background-repeat: no-repeat;
-}
-.sd-room-tabs { --sd-room-tabs-shade: color-mix(in srgb, var(--sd-t00) 3%, transparent); }
-/* On the shade, --sd-l1 can't be seen (in dark #333 on #313131): the strip's line and the chosen tab's edge are
-   --sd-l2, as visible on the shade as --sd-l1 is on the box */
-.sd-room-tabs-fill, .sd-room-tab {
-    background-color: var(--sd-room-tabs-shade);
-    box-shadow: inset 0 -1px var(--sd-l2);
-}
-.sd-room-tabs-start { min-width: 12px; }
-.sd-room-tabs-end { padding: 0 12px 0 4px; }
-/* The ··· at the height of the titles of the other two boxes */
-.sd-room-tabs-end > menubutton.sd-chat-more { margin-top: 4px; }
-.sd-room-tab {
-    min-height: 24px;
-    /* The name at the height of the titles of the other two boxes; the tab goes on down to the line */
-    padding: 4px 4px 16px 12px;
-    border-radius: 6px 6px 0 0;
-    color: var(--sd-t2);
-    font-size: var(--sd-fs-list);
-}
-.sd-room-tab image { color: var(--sd-t2); }
-/* The shade of a tab that isn't chosen has square corners, so it joins its neighbours without notches; only
-   under the pointer and the chosen one are rounded */
-.sd-room-tab:not(.sd-current):not(:hover) { border-radius: 0; }
-/* A short divider between tabs, like the TabView of Windows 11 (Terminal, Explorer, Edge); not beside the tab that is
-   chosen or under the pointer */
-.sd-room-tab + .sd-room-tab {
-    background-image: linear-gradient(var(--sd-l2), var(--sd-l2));
-    background-size: 1px 16px;
-    background-position: left center;
-    background-repeat: no-repeat;
-}
-.sd-room-tab.sd-current, .sd-room-tab.sd-current + .sd-room-tab,
-.sd-room-tab:hover + .sd-room-tab { background-image: none; }
-.sd-room-tab:hover {
-    background-image: linear-gradient(var(--sd-hover), var(--sd-hover));
-    background-size: auto;
-}
-/* The chosen tab: no shade and no line under it (it is the conversation's own colour, also with Mica), an
-   edge on top and at the sides */
-.sd-room-tab.sd-current, .sd-room-tab.sd-current:hover {
-    background-color: transparent;
-    background-image: none;
-    color: var(--sd-t00);
-    box-shadow: inset 1px 0 var(--sd-l2), inset -1px 0 var(--sd-l2), inset 0 1px var(--sd-l2);
-}
-.sd-room-tab.sd-unread label.sd-room-tab-name { font-weight: 600; color: var(--sd-t00); }
-.sd-room-tab.sd-muted label { color: var(--sd-t3); }
-button.sd-room-tab-close { min-width: 22px; min-height: 22px; padding: 0; border-radius: 4px; }
-button.sd-room-tab-close image { -gtk-icon-size: 12px; }
-.sd-room-tab.sd-current button.sd-room-tab-close { background-color: color-mix(in srgb, var(--sd-t00) 6%, transparent); }
-button.sd-room-tab-close:hover { background-color: var(--sd-hover); }
 
 .sd-room-people-filter { margin: 0 12px 8px 12px; }
 

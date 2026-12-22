@@ -632,6 +632,7 @@ class ChatRoom:
         room_wall_button.connect("toggled", self.on_show_room_wall)
 
         self.sd_header_count = None
+        self.sd_header_icon = None
         self.sd_welcome = None
         self.sd_filter = None  # None (everyone), "followed" or a country code
         self.sd_hidden_rows = {}       # username: row values, for the people the filter leaves out
@@ -1244,12 +1245,18 @@ class ChatRoom:
         from pynicotine.gtkgui.sdchat import create_chat_header
 
         from pynicotine.gtkgui.sdchat import create_room_menu
+        from pynicotine.gtkgui.sdchat import get_room_icon_name
 
         is_global = (self.room_name == core.chatrooms.GLOBAL_ROOM_NAME)
-        header, self.sd_header_count = create_chat_header(_("All public rooms") if is_global else self.room_name)
+        header, self.sd_header_count = create_chat_header(
+            _("All public rooms") if is_global else self.room_name,
+            icon_name=get_room_icon_name(self.room_name, self.is_private))
+        self.sd_header_icon = header.sd_icon
+        # What the feed of all public rooms is (you can't write in it), or why you aren't in the room yet
+        self.sd_header_count.set_text(
+            _("Messages from all public rooms. You can only read them.") if is_global
+            else self.sd_absence_text() or "")
         self.chat_container.prepend(header)
-        # The tabs above are the header (name, people and ···); this row would repeat the name under them
-        header.set_visible(False)
 
         # ··· has the same items as a right click on the room in the left column
         more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"), valign=Gtk.Align.CENTER,
@@ -1262,13 +1269,6 @@ class ChatRoom:
         if not is_global and not config.sections["souldigger"]["room_hint_seen"]:
             # The first time, a line that explains that you keep getting the room's messages
             self._sd_add_room_hint(header)
-
-        if is_global:
-            # What this is, and that you can't write in it
-            hint = Gtk.Label(label=_("Messages from all public rooms. You can only read them."), xalign=0,
-                             wrap=True, visible=True)
-            add_css_class(hint, "sd-chat-hint")
-            self.chat_container.insert_child_after(hint, header)
 
         for widget in (self.activity_container, self.help_button, self.user_list_button):
             widget.set_visible(False)
@@ -1298,17 +1298,17 @@ class ChatRoom:
 
         self.users_description_label.set_label(_("In the room"))
 
-        # The conversation takes the whole width between the list of rooms and the people in it, and the rooms you're in
-        # are tabs on top of it. The room's card sits on top of the people in it. Soulseek doesn't keep what was said
-        # before you came, so a room you've just joined isn't empty
+        # The conversation takes the whole width between the list of rooms and the people in it, and its header is like
+        # the one of a private chat. The room's card sits on top of the people in it. Soulseek doesn't keep what was
+        # said before you came, so a room you've just joined isn't empty
         if not is_global:
             from pynicotine.gtkgui.sdchat import RoomIntro  # pylint: disable=import-outside-toplevel
 
             self.sd_welcome = RoomIntro(self)
-            # On top of the people in the room, under "In the room · 39"
+            # On top of the people in the room, under "In the room"
             self.users_container.insert_child_after(self.sd_welcome.widget, self.users_container.get_first_child())
 
-            # "In the room · 39" ends on the same line as the room's header beside it
+            # "In the room" ends on the same line as the room's header beside it
             from pynicotine.gtkgui.sdlayout import add_header_line  # pylint: disable=import-outside-toplevel
             add_header_line(self.users_container, self.users_container.get_first_child())
 
@@ -1536,7 +1536,7 @@ class ChatRoom:
         self.sd_filter_chip_codes = []
         self.sd_filter_queued = False
 
-        # Below the "In the room · 39" row, above the list
+        # Below the "In the room" row, above the list
         while header.get_parent() is not None and header.get_parent() is not self.users_container:
             header = header.get_parent()
 
@@ -1729,9 +1729,6 @@ class ChatRoom:
         user_count = len(self.users_list_view.iterators) + len(self.sd_hidden_rows)
         self.users_label.set_text(humanize(user_count))
 
-        if self.sd_header_count is not None:
-            self.users_description_label.set_label(_("In the room · %s") % humanize(user_count))
-
         if self.sd_header_count is not None and not self.is_global:
             # Not "0 users" while you aren't in it: why you aren't
             self.sd_header_count.set_text(
@@ -1909,12 +1906,21 @@ class ChatRoom:
         private_room = core.chatrooms.private_rooms.get(self.room_name)
 
         self.users_description_label.set_label(
-            _("In the room · %s") % humanize(len(msg.users)) if self.sd_header_count is not None
+            _("In the room") if self.sd_header_count is not None
             else _("Members") if self.is_private else _("Online"))
         self.add_room_member_button.set_visible(
             private_room is not None
             and (login_username == private_room.owner or login_username in private_room.operators)
         )
+
+        if self.sd_header_icon is not None:
+            # Whether it's private is only known for sure once you're in
+            from pynicotine.gtkgui.sdchat import get_room_icon_name  # pylint: disable=import-outside-toplevel
+            icon_name = get_room_icon_name(self.room_name, self.is_private)
+            self.sd_header_icon.set_from_icon_name(icon_name)
+
+            if self.sd_welcome is not None:
+                self.sd_welcome.icon.set_from_icon_name(icon_name)
 
         self.populate_room_users(msg.users)
 
@@ -1937,7 +1943,8 @@ class ChatRoom:
             return None
 
         if self.room_name in core.chatrooms.sd_revoked_rooms:
-            return (_("You were removed from this private room, or it was closed. You can close its tab.") if long
+            return (_("You were removed from this private room, or it was closed. To take it off "
+                      "your list, leave the room.") if long
                     else _("You're no longer a member"))
 
         if core.users.login_status == UserStatus.OFFLINE:

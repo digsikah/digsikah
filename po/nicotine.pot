@@ -960,11 +960,6 @@ msgstr ""
 msgid "Room Wall"
 msgstr ""
 
-#: pynicotine/gtkgui/chatrooms.py:1322 pynicotine/gtkgui/chatrooms.py:1476
-#, python-format
-msgid "In the room · %s"
-msgstr ""
-
 #: pynicotine/gtkgui/chatrooms.py:1326 pynicotine/gtkgui/myshares.py:1233
 #: pynicotine/gtkgui/sdgroups.py:96
 #, python-format
@@ -5773,7 +5768,7 @@ msgid "Wishes"
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py:360
-msgid "Close the search or chat tab"
+msgid "Close the search or the conversation, or leave the room"
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py:361

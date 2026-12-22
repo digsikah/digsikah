@@ -982,11 +982,6 @@ msgstr "Entendido"
 msgid "Room Wall"
 msgstr "Muro de la sala"
 
-#: pynicotine/gtkgui/chatrooms.py:1322 pynicotine/gtkgui/chatrooms.py:1476
-#, python-format
-msgid "In the room · %s"
-msgstr "En la sala · %s"
-
 #: pynicotine/gtkgui/chatrooms.py:1326 pynicotine/gtkgui/myshares.py:1233
 #: pynicotine/gtkgui/sdgroups.py:96
 #, python-format
@@ -6107,8 +6102,8 @@ msgid "Wishes"
 msgstr "Deseos"
 
 #: pynicotine/gtkgui/sdhelp.py:360
-msgid "Close the search or chat tab"
-msgstr "Cerrar la pestaña de búsqueda o de chat"
+msgid "Close the search or the conversation, or leave the room"
+msgstr "Cerrar la búsqueda o la conversación, o salir de la sala"
 
 #: pynicotine/gtkgui/sdhelp.py:361
 msgid "Next tab: searches, people in Users, conversations"
@@ -18265,8 +18260,8 @@ msgstr "Puede que tenga el puerto cerrado o que acabe de irse. Vuelve a intentar
 msgid "Their folders will be asked for as soon as you're connected."
 msgstr "Sus carpetas se pedirán en cuanto te conectes."
 
-msgid "You were removed from this private room, or it was closed. You can close its tab."
-msgstr "Te han quitado de esta sala privada, o se ha cerrado. Puedes cerrar su pestaña."
+msgid "You were removed from this private room, or it was closed. To take it off your list, leave the room."
+msgstr "Te han quitado de esta sala privada, o se ha cerrado. Para sacarla de tu lista, sal de la sala."
 
 msgid "You're no longer a member"
 msgstr "Ya no eres miembro"

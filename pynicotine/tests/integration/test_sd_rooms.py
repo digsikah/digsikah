@@ -37,3 +37,33 @@ class RoomsLikeYourSharesTest(TestCase):
         counts = {"dance": 4}
         rooms = [(3, "House", False), (8, "dance", False), (20, "Dance", False)]
         self.assertEqual(self.rooms(counts, rooms), ["Dance"])
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        "The chat module needs a display")
+class RoomHeaderTest(TestCase):
+    """The header of a room is like the one of a conversation."""
+
+    def test_same_header(self):
+
+        from pynicotine.gtkgui.sdchat import create_chat_header
+
+        room, room_info = create_chat_header("indie", icon_name="sd-chat-symbolic")
+        person, person_info = create_chat_header("anna", username="anna")
+
+        self.assertEqual(room.get_css_classes(), person.get_css_classes())
+        self.assertEqual(room.get_spacing(), person.get_spacing())
+        self.assertEqual(room_info.get_css_classes(), person_info.get_css_classes())
+        self.assertIs(room_info.get_parent(), room.get_last_child())
+        self.assertIs(person_info.get_parent(), person.get_last_child())
+
+    def test_icons(self):
+
+        from pynicotine.core import core
+        from pynicotine.gtkgui.sdchat import get_room_icon_name
+
+        with patch.object(core, "chatrooms") as chatrooms:
+            chatrooms.GLOBAL_ROOM_NAME = "Public "
+            self.assertEqual(get_room_icon_name("Public "), "sd-globe-symbolic")
+            self.assertEqual(get_room_icon_name("indie"), "sd-chat-symbolic")
+            self.assertEqual(get_room_icon_name("indie", is_private=True), "sd-myshares-symbolic")

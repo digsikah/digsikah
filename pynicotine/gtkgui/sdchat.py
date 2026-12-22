@@ -126,7 +126,6 @@ class ChatSidebar:
 
         self.side_buttons = {}
         self.switcher = self._create_switcher()
-        self.room_tabs = RoomTabs(self)
 
         # "Messages · 2 unread · 6 conversations" or "Explore rooms · 959 rooms open now" on top, as the title of the
         # list in the Mail and Teams apps
@@ -1716,7 +1715,6 @@ class ChatSidebar:
         self._show_archived_header = "archived" in groups or "found" in groups
 
         self.private_list.invalidate_headers()
-        self.room_tabs.update(rooms, current)
         self._refresh_social(current)
 
         requests_row = self.nav_rows.get("requests")
@@ -1945,15 +1943,13 @@ class ChatSidebar:
 
         if kind == "room":
             is_private = getattr(page, "is_private", False)
-            icon = Gtk.Image(icon_name="sd-myshares-symbolic" if is_private else "sd-chat-symbolic", visible=True)
+            icon = Gtk.Image(icon_name=get_room_icon_name(name, is_private), visible=True)
             # The icon and the name line up with Following, Discover and Rooms above (18 px icon, the text 12 px after
             # it)
             add_css_class(icon, "sd-room-row-icon")
             box.set_spacing(12)
             box.append(icon)
             if name == core.chatrooms.GLOBAL_ROOM_NAME:
-                # The feed of all public rooms says what it is
-                icon.set_from_icon_name("sd-globe-symbolic")
                 label = _("All public rooms")
             else:
                 label = name
@@ -2466,43 +2462,55 @@ class ChatSidebar:
             core.chatrooms.show_room(room_name, is_private=bool(dialog.get_option_value()))
 
 
-def create_chat_header(name, username=None, on_name_clicked=None):
-    """"indie  7 people" at the top of a room or a conversation. In a conversation, the
-    name is a link to the person's profile."""
+def get_room_icon_name(room_name, is_private=False):
+
+    if room_name == core.chatrooms.GLOBAL_ROOM_NAME:
+        # The feed of all public rooms says what it is
+        return "sd-globe-symbolic"
+
+    return "sd-myshares-symbolic" if is_private else "sd-chat-symbolic"
+
+
+def create_chat_header(name, username=None, on_name_clicked=None, icon_name=None):
+    """The same header for a conversation and a room: a round picture, the name and a grey line below it ("Online now ·
+    Spain", "7 users"). In a conversation, the name is a link to the person's profile; a room has an icon in place of
+    the picture. Returns (header, grey line)."""
 
     header = Gtk.Box(spacing=8, visible=True)
     add_css_class(header, "sd-chat-header")
+    add_css_class(header, "sd-chat-header-person")
     # The line under it is the line of the whole screen (the list and the card beside it follow it)
     add_header_reference(header)
 
     name_label = Gtk.Label(label=name, xalign=0, ellipsize=3, visible=True)
     add_css_class(name_label, "sd-chat-header-name")
 
-    count_label = Gtk.Label(xalign=0, hexpand=True, ellipsize=3, visible=True)
-    add_css_class(count_label, "sd-chat-header-info")
-
-    if username is None:
-        header.append(name_label)
-        header.append(count_label)
-        return header, count_label
-
-    # In a conversation, their picture and, below the name, "Online now · Spain"
-    add_css_class(header, "sd-chat-header-person")
-    header.sd_avatar = PersonAvatar(username, size="small", status=UserStatus.OFFLINE)
-    header.append(header.sd_avatar.widget)
+    info_label = Gtk.Label(xalign=0, hexpand=True, ellipsize=3, visible=True)
+    add_css_class(info_label, "sd-chat-header-info")
 
     # Name and status fit in the 48 px header, beside a 32 px picture
     texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER, visible=True)
-    name_button = Gtk.Button(child=name_label, has_frame=False, halign=Gtk.Align.START, visible=True,
-                             tooltip_text=_("View profile"))
-    add_css_class(name_button, "sd-chat-header-link")
-    name_button.connect("clicked", lambda *_args: (on_name_clicked() if on_name_clicked is not None
-                                                   else core.userinfo.show_user(username)))
-    texts.append(name_button)
-    texts.append(count_label)
+
+    if username is None:
+        header.sd_icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER, visible=True)
+        add_css_class(header.sd_icon, "sd-template-row-icon")
+        header.append(header.sd_icon)
+        texts.append(full_text_when_cut(name_label))
+    else:
+        header.sd_avatar = PersonAvatar(username, size="small", status=UserStatus.OFFLINE)
+        header.append(header.sd_avatar.widget)
+
+        name_button = Gtk.Button(child=name_label, has_frame=False, halign=Gtk.Align.START, visible=True,
+                                 tooltip_text=_("View profile"))
+        add_css_class(name_button, "sd-chat-header-link")
+        name_button.connect("clicked", lambda *_args: (on_name_clicked() if on_name_clicked is not None
+                                                       else core.userinfo.show_user(username)))
+        texts.append(name_button)
+
+    texts.append(info_label)
     header.append(texts)
 
-    return header, count_label
+    return header, info_label
 
 
 _ACTIONS = []
@@ -2562,168 +2570,6 @@ def create_room_menu(room_name):
     return menu
 
 
-class RoomTabs:
-    """The rooms you're in, as tabs on top of the conversation (as in Windows Terminal and browsers). The ✕ of each tab
-    leaves the room; + finds another one."""
-
-    def __init__(self, sidebar):
-
-        self.sidebar = sidebar
-        self.widget = Gtk.Box(visible=True)
-        add_css_class(self.widget, "sd-room-tabs")
-
-        # The tabs sit on the line, as Windows 11's TabView (Terminal, Edge): the strip is a shade apart and the chosen
-        # tab opens into the conversation, with no line under it. The line and the shade are drawn by each piece of the
-        # strip (the start, the tabs that aren't chosen, the empty end and the ···), not by the whole bar, so the chosen
-        # tab can leave them out: with Mica the box is see-through and a tab painted on top couldn't hide them
-        lead = Gtk.Box(visible=True)
-        add_css_class(lead, "sd-room-tabs-fill")
-        add_css_class(lead, "sd-room-tabs-start")
-        self.widget.append(lead)
-
-        self.tabs_box = Gtk.Box(visible=True)
-        self.filler = Gtk.Box(hexpand=True, visible=True)
-        add_css_class(self.filler, "sd-room-tabs-fill")
-        self.tabs_box.append(self.filler)
-        scrolled = Gtk.ScrolledWindow(child=self.tabs_box, hexpand=True, visible=True,
-                                      hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
-                                      vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True)
-        self.widget.append(scrolled)
-
-        # The tabs are the header of the room (one row, as the header of a conversation): the room's own row with its
-        # name is hidden, and its ··· comes here. No "149 users" (it's in "In the room · 149" beside it) and no "+" (the
-        # list of rooms on the left is where you join one; in a narrow window, back returns to it)
-        self.more_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
-                                          valign=Gtk.Align.START, has_frame=False, visible=True)
-        add_css_class(self.more_button, "sd-chat-more")
-        self.more_button.set_create_popup_func(
-            lambda button: button.set_menu_model(create_room_menu(self._current_name)) if self._current_name
-            else None)
-        end = Gtk.Box(visible=True)
-        add_css_class(end, "sd-room-tabs-fill")
-        add_css_class(end, "sd-room-tabs-end")
-        end.append(self.more_button)
-        self.widget.append(end)
-        self._current_name = None
-        add_header_reference(self.widget)
-
-        self._tabs = {}
-        self._order = []
-
-    def update(self, rooms, current):
-
-        names = [name for _kind, name, _value, _page in rooms]
-
-        if names != self._order:
-            while (tab := self.tabs_box.get_first_child()) is not None:
-                self.tabs_box.remove(tab)
-
-            self._tabs.clear()
-
-            for _kind, name, _value, page in rooms:
-                tab = self._create_tab(name, page)
-                self._tabs[name] = tab
-                self.tabs_box.append(tab)
-
-            self.tabs_box.append(self.filler)
-
-            self._order = names
-
-        current_page = None
-
-        current_name = None
-
-        for _kind, name, (_num_users, (is_muted, is_unread, is_mentioned)), page in rooms:
-            tab = self._tabs[name]
-            is_current = (current == ("room", name))
-
-            if is_current:
-                current_name = name
-
-            for css_class, enabled in (("sd-current", is_current), ("sd-unread", is_unread and not is_muted),
-                                       ("sd-muted", is_muted)):
-                if enabled:
-                    add_css_class(tab, css_class)
-                else:
-                    remove_css_class(tab, css_class)
-
-            tab.sd_dot.set_visible(is_mentioned)
-
-            if is_current:
-                current_page = page
-
-        self._current_name = current_name
-        self.more_button.set_visible(current_name is not None)
-
-        if current_page is not None:
-            self.place(current_page)
-
-    def place(self, page):
-        """The tabs go on top of the card of the room that is shown."""
-
-        container = getattr(page, "chat_container", None)
-
-        if container is None or self.widget.get_parent() is container:
-            return
-
-        if self.widget.get_parent() is not None:
-            self.widget.get_parent().remove(self.widget)
-
-        container.prepend(self.widget)
-
-    def _create_tab(self, name, page):
-
-        tab = Gtk.Box(spacing=8, visible=True, tooltip_text=name)
-        tab.sd_key = ("room", name)
-        add_css_class(tab, "sd-room-tab")
-
-        is_global = (name == core.chatrooms.GLOBAL_ROOM_NAME)
-        icon_name = "sd-globe-symbolic" if is_global else (
-            "sd-myshares-symbolic" if getattr(page, "is_private", False) else "sd-chat-symbolic")
-        tab.append(Gtk.Image(icon_name=icon_name, visible=True))
-        label = Gtk.Label(label=_("All public rooms") if is_global else name, ellipsize=3, max_width_chars=24,
-                          visible=True)
-        add_css_class(label, "sd-room-tab-name")
-        tab.append(label)
-
-        tab.sd_dot = Gtk.Box(valign=Gtk.Align.CENTER, visible=False, tooltip_text=_("Someone wrote your name"))
-        add_css_class(tab.sd_dot, "sd-dot")
-        add_css_class(tab.sd_dot, "sd-new")
-        tab.append(tab.sd_dot)
-
-        close_button = Gtk.Button(icon_name="window-close-symbolic", valign=Gtk.Align.CENTER, visible=True,
-                                  tooltip_text=_("Leave room"), action_name="sdchat.leave-room",
-                                  action_target=GLib.Variant("s", name))
-        add_css_class(close_button, "flat")
-        add_css_class(close_button, "sd-room-tab-close")
-        tab.append(close_button)
-
-        click = Gtk.GestureClick(button=0)
-        click.connect("released", self.on_tab_released, tab)
-        tab.add_controller(click)
-        return tab
-
-    def on_tab_released(self, gesture, _num_press, pos_x, pos_y, tab):
-
-        _kind, name = tab.sd_key
-        button = gesture.get_current_button()
-
-        if button == 2:
-            # The middle click closes a tab, as in the browsers
-            core.chatrooms.remove_room(name)
-
-        elif button == 3:
-            self.sidebar.on_row_right_click(gesture, 1, pos_x, pos_y, tab)
-
-        elif button == 1:
-            picked = tab.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT)
-
-            if picked is not None and (isinstance(picked, Gtk.Button) or picked.get_ancestor(Gtk.Button)):
-                return
-
-            core.chatrooms.show_room(name)
-
-
 ROOM_GREETINGS = (
     "Hi everyone! 👋",
     "Hey all, what are you listening to today?",
@@ -2751,9 +2597,10 @@ class RoomIntro:
         add_css_class(self.widget, "sd-room-card")
 
         top = Gtk.Box(spacing=12)
-        icon = Gtk.Image(icon_name="sd-chat-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(icon, "sd-room-card-icon")
-        top.append(icon)
+        self.icon = Gtk.Image(icon_name=get_room_icon_name(room_page.room_name, room_page.is_private),
+                              valign=Gtk.Align.CENTER)
+        add_css_class(self.icon, "sd-room-card-icon")
+        top.append(self.icon)
 
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         name_label = Gtk.Label(label=self.room_name, xalign=0, ellipsize=3)

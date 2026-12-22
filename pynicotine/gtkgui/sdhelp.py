@@ -444,7 +444,7 @@ def get_topics():
             ("Ctrl+F", _("Search inside the list you have open")),
             ("Ctrl+T", _("New Search")),
             ("Ctrl+Shift+W", _("Wishes")),
-            ("Ctrl+W", _("Close the search or chat tab")),
+            ("Ctrl+W", _("Close the search or the conversation, or leave the room")),
             ("Ctrl+Tab", _("Next tab: searches, people in Social, conversations")),
             ("Ctrl+Shift+Tab", _("Previous tab")),
             ("Del", _("Remove what you've selected from the list (Transfers)")),
