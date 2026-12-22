@@ -57,7 +57,7 @@ class TypeRenderedTest(TestCase):
 
     def test_lines_to_read_have_60_letters_at_most(self):
         """The limit of the Windows typography guidelines, in the pages with texts to read. The descriptions of
-        Settings are as wide as their card instead, as in a SettingsCard (test_sd_settings_align)."""
+        Settings have a width in pixels instead (test_sd_settings_align)."""
 
         self.assertFalse(any(text["card_text"] for text in self.results["help"]))
 

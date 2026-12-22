@@ -34,6 +34,7 @@ from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.sdsettingskeywords import get_option_keywords
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
 from pynicotine.gtkgui.widgets.sdclamp import card_text
+from pynicotine.gtkgui.widgets.sdclamp import card_width
 from pynicotine.gtkgui.widgets.sdfindpage import FindEntry
 from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
@@ -1505,7 +1506,7 @@ class SouldiggerSettings:
             add_css_class(row.widget, "sd-t2")
             add_css_class(row.widget, "sd-small")
             self._set_folder_label(row)
-            texts.append(row.widget)
+            texts.append(card_width(row.widget))
 
         if row.subtitle or row.kind == "addon":
             subtitle = Gtk.Label(label=row.subtitle, xalign=0, wrap=True, max_width_chars=70)
@@ -1518,7 +1519,7 @@ class SouldiggerSettings:
                 subtitle.set_ellipsize(2)  # Pango.EllipsizeMode.MIDDLE
                 sdlayout.full_text_when_cut(subtitle)
 
-            texts.append(card_text(subtitle))
+            texts.append(card_text(subtitle) if subtitle.get_wrap() else card_width(subtitle))
             row.subtitle_label = subtitle
 
         page_icon = getattr(row, "page_icon", None)

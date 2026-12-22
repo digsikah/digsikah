@@ -54,12 +54,17 @@ class SettingsAlignTest(TestCase):
                 self.assertTrue(all(16 <= space <= 18 for space in result["spaces"]),
                                 msg=f"the space after the controls is {result['spaces']}")
 
-    def test_descriptions_reach_the_control_of_their_card(self):
-        """As in a Windows 11 SettingsCard, 24 px before it. Cut at 60 letters they left half of the card empty."""
+    def test_descriptions_have_the_same_width_and_never_touch_the_control(self):
+        """540 px in every card: at 60 letters they left half of the card empty, and up to the control they ran too
+        close to it. Only beside a wide control are they narrower, and then they stop 24 px before it."""
 
-        spaces = [space for result in self.results.values() for space in result["texts"]]
-        self.assertGreater(len(spaces), 50)
-        self.assertTrue(all(abs(space - 24) <= 1 for space in spaces), msg=f"the spaces are {spaces}")
+        texts = [text for result in self.results.values() for text in result["texts"]]
+        self.assertGreater(len(texts), 50)
+        self.assertGreater(len([width for width, _space in texts if width == 540]), len(texts) // 2)
+
+        for width, space in texts:
+            self.assertGreaterEqual(space, 23)
+            self.assertTrue(width == 540 or (width < 540 and space <= 25), msg=f"{width} px, {space} to the control")
 
     def test_no_card_repeats_an_icon(self):
         """An option without an icon of its own gets that of its section, and looks like the next one without it."""

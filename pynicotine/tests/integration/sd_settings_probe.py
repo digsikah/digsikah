@@ -66,8 +66,10 @@ def main():
         result = {"space": None, "options": [], "texts": []}
 
         if control is not None and box.get_orientation() == Gtk.Orientation.HORIZONTAL:
-            # From where the lines of the description can end to the control
-            result["texts"] = [get_ends(control, root)[0] - get_ends(label, root)[1] for label in get_card_texts(box)]
+            # The width of each text, and the space from it to the control
+            for label in get_card_texts(box):
+                text_start, text_end = get_ends(label, root)
+                result["texts"].append((text_end - text_start, get_ends(control, root)[0] - text_end))
 
         if chevron is not None:
             # Its drawing, 16 px in the middle of the button

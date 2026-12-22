@@ -21,8 +21,9 @@ LAST_HYPHEN = re.compile("-(?=[^\\s<>\u2060-]{1,16}$)")
 MIN_LENGTH = 40
 
 
-def tie_words(text):
-    """No line ends with the word that has just opened a sentence, nor does the last one hold a word alone."""
+def tie_words(text, last_letters=0):
+    """No line ends with the word that has just opened a sentence, nor does the last one hold a word alone. If it has to
+    be longer, its last words stay together until they have that many letters."""
 
     if len(text) < MIN_LENGTH:
         return text
@@ -31,16 +32,33 @@ def tie_words(text):
         lambda match: match.group().replace(" ", NO_BREAK_SPACE).replace("-", "-" + WORD_JOINER), text)
     text = SHORT_PIECE.sub("-" + WORD_JOINER, text)
     text = LAST_HYPHEN.sub("-" + WORD_JOINER, text)
-    return LAST_WORD.sub(NO_BREAK_SPACE, text)
+    text = LAST_WORD.sub(NO_BREAK_SPACE, text)
+
+    while last_letters:
+        space = text.rfind(" ")
+        ending = text[space + 1:]
+
+        if space < 0 or len(ending) >= last_letters or "<" in ending or ">" in ending:
+            break
+
+        longer_ending = text[text.rfind(" ", 0, space) + 1:]
+
+        if len(longer_ending) > 2 * last_letters:
+            # It would leave a hole in the line above
+            break
+
+        text = text[:space] + NO_BREAK_SPACE + ending
+
+    return text
 
 
-def tie_label_words(label):
+def tie_label_words(label, last_letters=0):
     """The same for a label, now and each time its text changes. Returns the label."""
 
     def on_label_changed(*_args):
 
         text = label.get_label()
-        tied_text = tie_words(text)
+        tied_text = tie_words(text, last_letters)
 
         if tied_text != text:
             label.set_label(tied_text)

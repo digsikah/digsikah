@@ -1888,7 +1888,7 @@ treeview.view:selected:hover { background-color: color-mix(in srgb, var(--sd-acc
    px icons */
 .sd-settings-card > box, .sd-settings-card > button.sd-settings-link > box { min-height: 52px; }
 /* A card with only a note is as tall as the others: 68 px with the 16 px around it */
-.sd-settings-card > label.sd-card-text { min-height: 36px; }
+.sd-settings-card > * > label.sd-card-text { min-height: 36px; }
 /* The narrowest control of a SettingsCard is 120 px (SettingsCardContentControlMinWidth), with the button's own padding */
 dropdown.sd-settings-control, spinbutton.sd-settings-control { min-width: 120px; }
 button.sd-settings-control { min-width: 96px; }

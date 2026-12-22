@@ -22,6 +22,7 @@ TOOLTIP_LENGTH = 250       # Learn gives no number, only that large blocks of te
 SPLIT_ARROW_WIDTH = 35     # SplitButtonSecondaryButtonSize
 PICTURE_AIR = 8
 SETTINGS_CONTROL_WIDTH = 120   # SettingsCardContentControlMinWidth
+CARD_TEXT_WIDTH = 540
 SETTINGS_CARD_HEIGHT = 68      # SettingsCardMinHeight
 DIALOG_WIDTHS = (320, 548)     # ContentDialogMinWidth and ContentDialogMaxWidth
 SENTENCE_END = (".", "!", "?", "…", ":")
@@ -109,9 +110,12 @@ def get_line_problems(label):
 
     lines = get_lines(label)
     is_short = len(label.get_text()) < SHORT_TEXT
-    # Beside its control, a description of Settings is as wide as its card, as in SettingsCard (test_sd_settings_align)
+    # The texts of Settings have a width of their own, between a text to read and a whole SettingsCard
     is_card_text = label.has_css_class("sd-card-text")
     problems = []
+
+    if is_card_text and label.get_width() > CARD_TEXT_WIDTH:
+        problems.append(("card-text-width", f"{label.get_width()} px: {label.get_text()}"))
 
     for index, (line, is_wrapped) in enumerate(lines):
         if len(line) > LINE_LENGTH and " " in line and not is_card_text:

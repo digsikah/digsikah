@@ -27,3 +27,17 @@ class LineBreaksTest(TestCase):
 
     def test_short_texts_stay(self):
         self.assertEqual(tie_words("Fet. La còpia hi és"), "Fet. La còpia hi és")
+
+    def test_last_words_stay_together(self):
+
+        text = "Als resultats, posa una marca al que ja comparteixes, i una altra si el de l'altre és millor"
+        tied_text = tie_words(text, 18)
+        self.assertTrue(tied_text.endswith(" de\u00a0l'altre\u00a0és\u00a0millor"))
+        self.assertEqual(tie_words(tied_text, 18), tied_text)
+
+    def test_last_words_leave_links_and_long_words_alone(self):
+
+        text = "The settings of the network are explained in <a href='x'>the help</a> too"
+        self.assertEqual(tie_words(text, 40), tie_words(text))
+        text = "Die Einstellungen stehen unter Benachrichtigungseinstellungen jetzt"
+        self.assertEqual(tie_words(text, 18), tie_words(text))

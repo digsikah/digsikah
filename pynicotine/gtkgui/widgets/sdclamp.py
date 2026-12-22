@@ -97,14 +97,25 @@ def readable_text(label, letters=60, centred=False):
     return clamp
 
 
-def card_text(label):
-    """The label of a text in Settings, as wide as its card lets it: up to the control, as the description of a
-    SettingsCard. These texts are one or two sentences next to a control, looked up and not read one after another, and
-    cut at 60 letters they left half of the card empty."""
+CARD_TEXT_WIDTH = 540
+CARD_TEXT_LAST_LETTERS = 18
+
+
+def card_width(label):
+    """A line of a Settings card, no wider than its texts."""
 
     label.add_css_class("sd-card-text")
-    label.set_hexpand(True)
-    return tie_label_words(label)
+    clamp = Clamp(label, CARD_TEXT_WIDTH, start=True)
+    label.bind_property("visible", clamp, "visible", GObject.BindingFlags.SYNC_CREATE)
+    return clamp
+
+
+def card_text(label):
+    """The label of a text in Settings. It's one or two sentences next to a control, looked up and not read one after
+    another: at 60 letters it left half of the card empty, and up to the control, as in a SettingsCard, it ran too close
+    to it. So it's wider than a text to read, but always leaves free space before the control."""
+
+    return card_width(tie_label_words(label, CARD_TEXT_LAST_LETTERS))
 
 
 def make_texts_readable(box):
