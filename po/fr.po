@@ -21030,16 +21030,8 @@ msgid "Clear all"
 msgstr "Tout effacer"
 
 #: pynicotine/gtkgui/search.py
-msgid "Words"
-msgstr "Mots"
-
-#: pynicotine/gtkgui/search.py
 msgid "Must have"
 msgstr "Doit contenir"
-
-#: pynicotine/gtkgui/search.py
-msgid "e.g. live|remaster"
-msgstr "p. ex. live|remaster"
 
 #: pynicotine/gtkgui/search.py
 msgid "Without"
@@ -21048,6 +21040,90 @@ msgstr "Sans"
 #: pynicotine/gtkgui/search.py
 msgid "e.g. karaoke"
 msgstr "p. ex. karaoké"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. live"
+msgstr "p. ex. live"
+
+#: pynicotine/gtkgui/search.py
+msgid "Only users without a queue"
+msgstr "Seulement sans file d'attente"
+
+#: pynicotine/gtkgui/widgets/sdfilterchoice.py
+msgid "Any value"
+msgstr "Tout"
+
+#: pynicotine/gtkgui/widgets/sdfilterchoice.py
+msgid "Customize…"
+msgstr "Personnaliser…"
+
+#: pynicotine/gtkgui/search.py
+msgid "Images"
+msgstr "Images"
+
+#: pynicotine/gtkgui/search.py
+msgid "Videos"
+msgstr "Vidéos"
+
+#: pynicotine/gtkgui/search.py
+msgid "Documents"
+msgstr "Documents"
+
+#: pynicotine/gtkgui/search.py
+msgid "Compressed files"
+msgstr "Archives"
+
+#: pynicotine/gtkgui/search.py
+msgid "320 kbps or more"
+msgstr "320 kbps ou plus"
+
+#: pynicotine/gtkgui/search.py
+msgid "192 to 320 kbps"
+msgstr "De 192 à 320 kbps"
+
+#: pynicotine/gtkgui/search.py
+msgid "Under 192 kbps"
+msgstr "Moins de 192 kbps"
+
+#: pynicotine/gtkgui/search.py
+msgid "Over 50 MB"
+msgstr "Plus de 50 Mo"
+
+#: pynicotine/gtkgui/search.py
+msgid "20 to 50 MB"
+msgstr "De 20 à 50 Mo"
+
+#: pynicotine/gtkgui/search.py
+msgid "10 to 20 MB"
+msgstr "De 10 à 20 Mo"
+
+#: pynicotine/gtkgui/search.py
+msgid "5 to 10 MB"
+msgstr "De 5 à 10 Mo"
+
+#: pynicotine/gtkgui/search.py
+msgid "Up to 5 MB"
+msgstr "Jusqu'à 5 Mo"
+
+#: pynicotine/gtkgui/search.py
+msgid "Over 15 min"
+msgstr "Plus de 15 min"
+
+#: pynicotine/gtkgui/search.py
+msgid "8 to 15 min"
+msgstr "De 8 à 15 min"
+
+#: pynicotine/gtkgui/search.py
+msgid "5 to 8 min"
+msgstr "De 5 à 8 min"
+
+#: pynicotine/gtkgui/search.py
+msgid "2 to 5 min"
+msgstr "De 2 à 5 min"
+
+#: pynicotine/gtkgui/search.py
+msgid "Up to 2 min"
+msgstr "Jusqu'à 2 min"
 
 #: pynicotine/gtkgui/search.py
 msgid "Type"
@@ -21070,16 +21146,8 @@ msgid "e.g. 320"
 msgstr "p. ex. 320"
 
 #: pynicotine/gtkgui/search.py
-msgid "Who shares it"
-msgstr "Qui le partage"
-
-#: pynicotine/gtkgui/search.py
 msgid "e.g. ES FR"
 msgstr "p. ex. ES FR"
-
-#: pynicotine/gtkgui/search.py
-msgid "No queue: they can send it to you now"
-msgstr "Sans file d'attente : on peut te l'envoyer tout de suite"
 
 #: pynicotine/gtkgui/search.py
 msgid "Only files without a lock"

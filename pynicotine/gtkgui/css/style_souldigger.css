@@ -2997,6 +2997,10 @@ window.sd-mica tooltip { --sd-card: var(--sd-fly); background-color: var(--sd-fl
 popover.sd-wishes-flyout { font-size: var(--sd-fs-body); }
 /* The same flyout as the bell's (sd-activity-popover): no inner padding, the rows as its items */
 popover.sd-wishes-flyout > contents { padding: 0 0 12px 0; }
+/* The boxes and "Clear all" start where the fields above them do */
+.sd-filters-flyout-box button.sd-link { margin-left: -2px; }
+.sd-filters-flyout-box checkbutton { margin: 0; padding: 0; }
+.sd-filters-flyout-box checkbutton > check { margin: 0 8px 0 0; }
 popover.sd-wishes-flyout list.sd-wish-ideas > row { border-radius: 4px; padding: 0 12px; }
 .sd-search-home .sd-search-home-chip.sd-search-home-chip-idea {
     background-color: transparent;

@@ -27,7 +27,7 @@ def main():
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
-    results = {"errors": [], "opened": {}, "gaps": {}, "menus": 0, "focus": {}}
+    results = {"errors": [], "opened": {}, "gaps": {}, "filters": [], "menus": 0, "focus": {}}
     original_init = mainwindow.MainWindow.__init__
 
     def write_results():
@@ -116,6 +116,26 @@ def main():
                     results["gaps"][name] = popover.get_offset()[1]
                     button.set_active(False)
                     yield
+
+        # A filter picked in plain words, and one written by hand
+        choices = first.sd_filter_choices
+        choices["filterlength"].dropdown.set_selected(3)
+        yield
+        results["filters"].append(first.filters["filterlength"][1])
+        choices["filtersize"].dropdown.set_selected(len(choices["filtersize"].options) + 1)
+        yield
+        results["filters"].append(choices["filtersize"].widget.get_visible_child_name())
+        first.filter_file_size_combobox.set_text(">1m <10m")
+        first.on_refilter()
+        first.sd_reset_filter_choices()
+        results["filters"].append(choices["filtersize"].widget.get_visible_child_name())
+        first.on_clear_undo_filters()
+        yield
+        results["filters"].append([choice.widget.get_visible_child_name() for choice in choices.values()])
+        first.set_filters({"sd_lossless_format": (None, "flac")})
+        results["filters"].append(first.sd_extra_filters["sd_lossless_format"])
+        first.set_filters({})
+        yield
 
         # Every other one, section by section
         for tab in window.tabs.values():

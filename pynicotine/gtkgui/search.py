@@ -679,6 +679,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         if self.sd_filters_popover.get_child() is not panel:
             self.sd_filters_popover.set_child(panel)
 
+        tab.sd_reset_filter_choices()
         self.sd_filters_popover.popup()
         tab.filter_include_combobox.grab_focus()
 
@@ -1283,6 +1284,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_quick_chips = []
         self.sd_updating_chips = False
         # "Only music" starts on (Settings › Search, or a click on the chip, turns it off)
+        self.sd_filter_choices = {}
         self.sd_extra_filters = {"sd_lossless": False, "sd_hires": False, "sd_lossless_format": "",
                                  "sd_hide_owned": False,
                                  "sd_music_only": bool(config.sections["searches"]["sd_music_only"])}
@@ -1537,40 +1539,22 @@ class Search:  # pylint: disable=too-many-public-methods
         self._sd_build_filters_panel()
 
     def _sd_build_filters_panel(self):
-        """The filters of a search in a 360 px flyout under "Filters N", as the flyouts of Wishes and of the bell, in
-        groups with a title and a label before each field, instead of Nicotine+'s row of seven unnamed fields. The
-        fields are the same combo boxes, moved here; the two icon buttons (free slot, lock) are check boxes with
-        words."""
+        """The filters of a search in a 360 px flyout under "Filters N", as the flyouts of Wishes and of the bell: two
+        columns, each filter with its label above. Type, bitrate, size and duration are picked in plain words, and
+        "Customize…" keeps Nicotine+'s field for any condition. The two icon buttons (free slot, lock) are check boxes
+        with words."""
 
-        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, width_request=360)
+        from pynicotine.gtkgui.widgets.sdcountrypicker import CountryPicker  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sdfilterchoice import FilterChoice  # pylint: disable=import-outside-toplevel
+
+        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=360)
         add_css_class(panel, "sd-filters-flyout-box")
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12, column_homogeneous=True,
+                        margin_start=16, margin_end=16, margin_top=16, margin_bottom=16)
 
-        header = Gtk.Box(spacing=8, margin_start=16, margin_end=12, margin_top=12, margin_bottom=4)
-        # Without a title: the button that opens it already says "Filters". The first group takes its place
-        title = Gtk.Label(label=_("Words"), xalign=0, hexpand=True)
-        add_css_class(title, "sd-body-strong")
-        header.append(title)
-        self.sd_clear_filters_button = Gtk.Button(label=_("Clear all"), valign=Gtk.Align.CENTER)
-        add_css_class(self.sd_clear_filters_button, "flat")
-        add_css_class(self.sd_clear_filters_button, "sd-link")  # as "New" of Wishes and "Mark all as read"
-        self.sd_clear_filters_button.connect("clicked", self.on_clear_undo_filters)
-        header.append(self.sd_clear_filters_button)
-        panel.append(header)
+        def take(container, combobox, example):
+            """The field, out of the old row of filters. No icon in front: the label says what it is."""
 
-        grid = Gtk.Grid(column_spacing=12, row_spacing=8, margin_start=16, margin_end=16)
-        row_number = 0
-
-        def add_group(text):
-            nonlocal row_number
-            label = Gtk.Label(label=text, xalign=0, margin_top=8 if row_number else 0)
-            add_css_class(label, "sd-body-strong")
-            grid.attach(label, 0, row_number, 2, 1)
-            row_number += 1
-
-        def add_field(text, container, example):
-            nonlocal row_number
-            label = Gtk.Label(label=text, xalign=0, width_chars=12, max_width_chars=16, wrap=True)
-            add_css_class(label, "sd-t2")
             parent = container.get_parent()
 
             if isinstance(parent, Gtk.FlowBoxChild):
@@ -1579,52 +1563,63 @@ class Search:  # pylint: disable=too-many-public-methods
                 parent.remove(container)
 
             container.set_hexpand(True)
-            grid.attach(label, 0, row_number, 1, 1)
-            grid.attach(container, 1, row_number, 1, 1)
-            label.set_mnemonic_widget(container)
-            entry = next((child for child in self._sd_iter_children(container) if isinstance(child, Gtk.Entry)),
-                         None)
+            container.set_valign(Gtk.Align.CENTER)
+            combobox.entry.set_placeholder_text(example)
+            combobox.entry.set_icon_from_icon_name(Gtk.EntryIconPosition.PRIMARY, None)
+            combobox.entry.set_width_chars(6)
+            combobox.entry.set_max_width_chars(6)
+            return container
 
-            if entry is not None:
-                # The label says what it is; the empty field shows an example (the tooltips keep the long help). No icon
-                # in front: the label says it
-                entry.set_placeholder_text(example)
-                entry.set_icon_from_icon_name(Gtk.EntryIconPosition.PRIMARY, None)
+        def add_field(text, widget, focus_widget, column, row):
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            label = Gtk.Label(label=text, xalign=0, ellipsize=Pango.EllipsizeMode.END, mnemonic_widget=focus_widget)
+            add_css_class(label, "sd-t2")
+            box.append(label)
+            box.append(widget)
+            grid.attach(box, column, row, 1, 1)
 
-            row_number += 1
-
-        def add_check(text, toggle_button):
-            nonlocal row_number
+        def add_check(text, toggle_button, row):
             check = Gtk.CheckButton(label=text)
             toggle_button.bind_property("active", check, "active",
                                         GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
             toggle_button.bind_property("visible", check, "visible", GObject.BindingFlags.SYNC_CREATE)
-            grid.attach(check, 0, row_number, 2, 1)
-            row_number += 1
+            grid.attach(check, 0, row, 2, 1)
 
-        add_field(_("Must have"), self.filter_include_container, _("e.g. live|remaster"))
-        add_field(_("Without"), self.filter_exclude_container, _("e.g. karaoke"))
-        add_group(_("File"))
-        add_field(_("Type"), self.filter_file_type_container, _("e.g. flac wav"))
-        add_field(_("Size"), self.filter_file_size_container, _("e.g. >10m <1g"))
-        add_field(_("Duration"), self.filter_length_container, _("e.g. >6:00"))
-        add_field(_("Bitrate"), self.filter_bitrate_container, _("e.g. 320"))
-        add_group(_("Who shares it"))
+        for column, (text, container, combobox, example) in enumerate((
+            (_("Must have"), self.filter_include_container, self.filter_include_combobox, _("e.g. live")),
+            (_("Without"), self.filter_exclude_container, self.filter_exclude_combobox, _("e.g. karaoke"))
+        )):
+            add_field(text, take(container, combobox, example), combobox.entry, column, 0)
+
+        for index, (filter_id, text, container, example) in enumerate((
+            ("filtertype", _("Type"), self.filter_file_type_container, _("e.g. flac wav")),
+            ("filterbr", _("Bitrate"), self.filter_bitrate_container, _("e.g. 320")),
+            ("filtersize", _("Size"), self.filter_file_size_container, _("e.g. >10m <1g")),
+            ("filterlength", _("Duration"), self.filter_length_container, _("e.g. >6:00"))
+        )):
+            combobox = self._sd_get_filter_combobox(filter_id)
+            choice = self.sd_filter_choices[filter_id] = FilterChoice(
+                text, combobox, take(container, combobox, example), self._get_filter_options(filter_id),
+                lambda filter_id=filter_id: self._sd_on_filter_picked(filter_id))
+            add_field(text, choice.widget, choice.dropdown, index % 2, 1 + index // 2)
+
         # The country picker shared with Discover (flag and name, several at once), not a field for codes; it writes the
         # codes into Nicotine+'s country filter, which stays hidden
-        from pynicotine.gtkgui.widgets.sdcountrypicker import CountryPicker  # pylint: disable=import-outside-toplevel
-        self.sd_country_picker = CountryPicker(self.on_country_picked, get_counts=self._get_result_countries)
-        country_label = Gtk.Label(label=_("Country"), xalign=0, width_chars=12, max_width_chars=16, wrap=True)
-        add_css_class(country_label, "sd-t2")
-        self.sd_country_picker.widget.set_hexpand(True)
-        grid.attach(country_label, 0, row_number, 1, 1)
-        grid.attach(self.sd_country_picker.widget, 1, row_number, 1, 1)
-        row_number += 1
-        add_check(_("No queue: they can send it to you now"), self.filter_slot_available_button)
-        add_check(_("Only files without a lock"), self.filter_public_files_button)
+        self.sd_country_picker = CountryPicker(
+            self.on_country_picked, get_counts=self._get_result_countries, any_text=_("Any value"))
+        add_field(_("Country"), self.sd_country_picker.widget, self.sd_country_picker.widget, 0, 3)
+        add_check(_("Only users without a queue"), self.filter_slot_available_button, 4)
+        add_check(_("Only files without a lock"), self.filter_public_files_button, 5)
         panel.append(grid)
+        panel.append(Gtk.Separator())
 
-        footer = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, halign=Gtk.Align.END)
+        footer = Gtk.Box(spacing=8, margin_start=16, margin_end=16, margin_top=12)
+        self.sd_clear_filters_button = Gtk.Button(label=_("Clear all"), valign=Gtk.Align.CENTER, hexpand=True,
+                                                  halign=Gtk.Align.START)
+        add_css_class(self.sd_clear_filters_button, "flat")
+        add_css_class(self.sd_clear_filters_button, "sd-link")  # as "New" of Wishes and "Mark all as read"
+        self.sd_clear_filters_button.connect("clicked", self.on_clear_undo_filters)
+        footer.append(self.sd_clear_filters_button)
         self.sd_save_quick_button.get_parent().remove(self.sd_save_quick_button)
         remove_css_class(self.sd_save_quick_button, "flat")
         self.sd_save_quick_button.set_valign(Gtk.Align.CENTER)
@@ -1633,6 +1628,62 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.sd_filters_panel = panel
         self.filters_container.set_visible(False)
+
+    def _sd_get_filter_combobox(self, filter_id):
+        return {
+            "filtertype": self.filter_file_type_combobox,
+            "filterbr": self.filter_bitrate_combobox,
+            "filtersize": self.filter_file_size_combobox,
+            "filterlength": self.filter_length_combobox
+        }[filter_id]
+
+    @staticmethod
+    def _get_filter_options(filter_id):
+        """The conditions with words of their own, in order."""
+
+        return {
+            "filtertype": (
+                ("mp3", "MP3"),
+                ("flac", "FLAC"),
+                ("audio", _("Audio")),
+                ("image", _("Images")),
+                ("video", _("Videos")),
+                ("document text", _("Documents")),
+                ("archive", _("Compressed files"))
+            ),
+            "filterbr": (
+                (">=320", _("320 kbps or more")),
+                (">=192 <320", _("192 to 320 kbps")),
+                ("<192", _("Under 192 kbps"))
+            ),
+            "filtersize": (
+                (">50MiB", _("Over 50 MB")),
+                (">20MiB <=50MiB", _("20 to 50 MB")),
+                (">10MiB <=20MiB", _("10 to 20 MB")),
+                (">5MiB <=10MiB", _("5 to 10 MB")),
+                ("<=5MiB", _("Up to 5 MB"))
+            ),
+            "filterlength": (
+                (">15:00", _("Over 15 min")),
+                (">8:00 <=15:00", _("8 to 15 min")),
+                (">5:00 <=8:00", _("5 to 8 min")),
+                (">2:00 <=5:00", _("2 to 5 min")),
+                ("<=2:00", _("Up to 2 min"))
+            )
+        }[filter_id]
+
+    def _sd_on_filter_picked(self, filter_id):
+
+        if (filter_id == "filtertype"
+                and self.filter_file_type_combobox.get_text() in {"image", "video", "document text", "archive"}):
+            # "Only music" is on by default and would leave the list empty
+            self.sd_extra_filters["sd_music_only"] = False
+
+        self.on_refilter()
+
+    def sd_reset_filter_choices(self):
+        for choice in self.sd_filter_choices.values():
+            choice.reset()
 
     def on_country_picked(self, codes):
         self.filter_country_combobox.set_text(" ".join(codes))
@@ -1650,16 +1701,6 @@ class Search:  # pylint: disable=too-many-public-methods
                 users.setdefault(code, set()).add(row[0])
 
         return {code: len(usernames) for code, usernames in users.items()}
-
-    @staticmethod
-    def _sd_iter_children(widget):
-
-        child = widget.get_first_child()
-
-        while child is not None:
-            yield child
-            yield from Search._sd_iter_children(child)
-            child = child.get_next_sibling()
 
     def _create_lossless_split(self, chip):
         """The "Lossless" chip as a Windows SplitButton (the same piece as "Give access"): a click on the chip keeps
@@ -1812,6 +1853,9 @@ class Search:  # pylint: disable=too-many-public-methods
             "hide_owned": self.sd_extra_filters["sd_hide_owned"],
             "music_only": self.sd_extra_filters["sd_music_only"]
         }
+        for choice in self.sd_filter_choices.values():
+            choice.sync()
+
         self.sd_updating_chips = True
 
         for chip_id, active in states.items():
@@ -1862,7 +1906,7 @@ class Search:  # pylint: disable=too-many-public-methods
             bitrate = ""
 
         elif file_type:
-            parts.append(file_type.upper())
+            parts.append(dict(Search._get_filter_options("filtertype")).get(file_type, file_type.upper()))
 
         format_id = values.get("sd_lossless_format")
         format_name = next((name for key, name, _extensions in Search.LOSSLESS_FORMATS if key == format_id), None)
@@ -1877,11 +1921,16 @@ class Search:  # pylint: disable=too-many-public-methods
             parts.append(_("24-bit"))
 
         if bitrate:
-            parts.append(_("%s kbps") % bitrate)
+            words = dict(Search._get_filter_options("filterbr"))
+            parts.append(words.get(bitrate) or _("%s kbps") % bitrate)
 
-        for filter_id in ("filtersize", "filterlength", "filtercc"):
+        for filter_id in ("filtersize", "filterlength"):
             if values.get(filter_id):
-                parts.append(str(values[filter_id]))
+                condition = str(values[filter_id])
+                parts.append(dict(Search._get_filter_options(filter_id)).get(condition, condition))
+
+        if values.get("filtercc"):
+            parts.append(str(values["filtercc"]))
 
         if values.get("filterin"):
             parts.append("+" + str(values["filterin"]))
@@ -2401,7 +2450,9 @@ class Search:  # pylint: disable=too-many-public-methods
             combobox.set_text(h_value)
 
         for filter_id in self.SOULDIGGER_FILTERS:
-            self.sd_extra_filters[filter_id] = bool(stored_filters.get(filter_id, (False, False))[1])
+            value = stored_filters.get(filter_id, (False, False))[1]
+            # The format is a name ("flac"), the others are yes or no
+            self.sd_extra_filters[filter_id] = (value or "") if filter_id == "sd_lossless_format" else bool(value)
 
         self.populating_filters = False
 
@@ -4588,6 +4639,7 @@ class Search:  # pylint: disable=too-many-public-methods
     def on_clear_undo_filters(self, *_args):
 
         self.set_filters(self.filters_undo)
+        self.sd_reset_filter_choices()
 
         if not self.filters_button.get_active():
             self.tree_view.grab_focus()
