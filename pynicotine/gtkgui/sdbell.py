@@ -17,6 +17,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.sdactivity import is_do_not_disturb
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -145,7 +146,7 @@ class ActivityBell:
 
         # Taller than wide, like the Windows 11 notification panel; as wide as the flyouts of Wishes and Filters
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=360)
-        header = Gtk.Box(spacing=8, margin_start=16, margin_end=12, margin_top=12, margin_bottom=8)
+        header = Gtk.Box(spacing=8, margin_start=16, margin_end=8, margin_top=8, margin_bottom=8)
         title = Gtk.Label(label=_("Activity"), xalign=0, hexpand=True)
         add_css_class(title, "sd-subtitle")
         self.read_button = Gtk.Button(label=_("Mark all as read"), valign=Gtk.Align.CENTER)
@@ -155,20 +156,19 @@ class ActivityBell:
         self.read_button.connect("clicked", self.on_mark_all_read)
         header.append(title)
         header.append(self.read_button)
+
+        # Do not disturb at hand, as in the Windows 11 notification center. It's full of accent while it's on, and the
+        # bell of the top bar is crossed out, so it isn't left on without noticing
+        self.dnd_button = Gtk.ToggleButton(icon_name="sd-alert-off-symbolic", valign=Gtk.Align.CENTER,
+                                           tooltip_text=_("Do not disturb"))
+        set_name(self.dnd_button, _("Do not disturb"))
+        add_css_class(self.dnd_button, "flat")
+        add_css_class(self.dnd_button, "sd-icon-button")
+        self.dnd_button.connect("toggled", self.on_dnd_toggled)
+        header.append(self.dnd_button)
+
+        # The list scrolls under a line, so it's clear what stays and what moves
         box.append(header)
-
-        # Do not disturb at hand, as in the Windows 11 notification center, so it isn't left on without noticing. The
-        # bell above is crossed out while it's on
-        dnd_row = Gtk.Box(spacing=12, margin_start=16, margin_end=16, margin_top=4, margin_bottom=12)
-        dnd_label = Gtk.Label(label=_("Do not disturb"), xalign=0, hexpand=True)
-        self.dnd_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
-        self.dnd_switch.update_property([Gtk.AccessibleProperty.LABEL], [_("Do not disturb")])
-        self.dnd_switch.connect("notify::active", self.on_dnd_toggled)
-        dnd_row.append(dnd_label)
-        dnd_row.append(self.dnd_switch)
-        box.append(dnd_row)
-
-        # What scrolls passes under a line, instead of being cut right below the switch
         box.append(Gtk.Separator())
 
         self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4, margin_top=4)
@@ -221,8 +221,8 @@ class ActivityBell:
         self.bell_image.set_from_icon_name("sd-alert-off-symbolic" if is_dnd else "sd-activity-symbolic")
         self.button.set_tooltip_text(tooltip)
 
-        if self.dnd_switch.get_active() != is_dnd:
-            self.dnd_switch.set_active(is_dnd)
+        if self.dnd_button.get_active() != is_dnd:
+            self.dnd_button.set_active(is_dnd)
 
         if self.popover.get_visible():
             self.populate()
@@ -231,7 +231,7 @@ class ActivityBell:
 
     def on_dnd_toggled(self, *_args):
 
-        is_dnd = self.dnd_switch.get_active()
+        is_dnd = self.dnd_button.get_active()
 
         if is_dnd == is_do_not_disturb():
             return
@@ -284,9 +284,8 @@ class ActivityBell:
         for day, group in self.group_items(items):
             if day != current_day:
                 current_day = day
-                day_label = Gtk.Label(label=day, xalign=0, margin_start=12, margin_top=8, margin_bottom=2)
-                add_css_class(day_label, "sd-t3")
-                add_css_class(day_label, "sd-small")
+                day_label = Gtk.Label(label=day, xalign=0, margin_start=12, margin_top=8, margin_bottom=4)
+                add_css_class(day_label, "sd-body-strong")  # A group title
                 self.list_box.append(day_label)
 
             if len(group) > 1:

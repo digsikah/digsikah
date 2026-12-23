@@ -4118,7 +4118,7 @@ msgstr "Aktivität"
 
 #: pynicotine/gtkgui/sdbell.py:86
 msgid "Mark all as read"
-msgstr "Alles als gelesen markieren"
+msgstr "Als gelesen markieren"
 
 #: pynicotine/gtkgui/sdbell.py:121
 #, python-format

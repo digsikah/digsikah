@@ -4097,7 +4097,7 @@ msgstr "Jarduera"
 
 #: pynicotine/gtkgui/sdbell.py:86
 msgid "Mark all as read"
-msgstr "Markatu denak irakurritako gisa"
+msgstr "Markatu irakurrita"
 
 #: pynicotine/gtkgui/sdbell.py:121
 #, python-format

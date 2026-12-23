@@ -1269,6 +1269,9 @@ menubutton.sd-icon-button > button {
 }
 button.sd-icon-button:hover,
 menubutton.sd-icon-button > button:hover { background-color: var(--sd-hover); }
+/* An icon button that stays on (Do not disturb), like WinUI's ToggleButton */
+button.sd-icon-button:checked { background-color: var(--sd-accent); color: var(--sd-onA); }
+button.sd-icon-button:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
 
 /* Downloads 7 | Uploads 6 */
 .sd-subtabs { margin-right: 12px; }
