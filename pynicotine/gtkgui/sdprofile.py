@@ -10,6 +10,7 @@ import time
 from collections import Counter
 from collections import defaultdict
 
+from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
@@ -26,11 +27,14 @@ from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
+from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
@@ -2270,10 +2274,8 @@ class OwnProfileView:
             position.set_width_chars(2)
             line.append(position)
 
-            # A name is not a link; its menu opens with a right click, as everywhere
             name_label = new_label(username)
             name_label.set_size_request(120, -1)
-            add_person_menu(name_label, self.users_view.window.application, lambda username=username: username)
             line.append(name_label)
 
             is_leech = is_up and username in data.not_sharing
@@ -2289,7 +2291,9 @@ class OwnProfileView:
                 text = f"{files_text} · {human_size(num_bytes)}"
 
             line.append(new_label(text, xalign=1, css_classes=("sd-t2",)))
-            card.append(line)
+            card.append(self._clickable(
+                line, lambda widget, pos_x, pos_y, username=username: popup_person_menu(
+                    self.users_view.window.application, widget, username, pos_x, pos_y)))
 
         if is_up and data.not_sharing:
             note = new_label(_("In red, people who don't share: they count as denied requests."),
@@ -2583,7 +2587,7 @@ class OwnProfileView:
         for artist, count in artists:
             line = self._stat_line(artist, count / maximum,
                                    ngettext("%(num)s file", "%(num)s files", count) % {"num": humanize(count)})
-            card.append(self._clickable(line, self._item_menu(artist)))
+            card.append(self._clickable_with_menu(line, self._item_menu(artist)))
 
         if albums:
             title = new_label(_("Top albums"), css_classes=("sd-box-title",))
@@ -2596,34 +2600,58 @@ class OwnProfileView:
                 line.append(new_label(ngettext("%(num)s time", "%(num)s times", times) % {"num": humanize(times)}
                                       + " · " + human_size(num_bytes), css_classes=("sd-t2",), ellipsize=False))
                 term = f"{artist} {album}".strip()
-                card.append(self._clickable(line, self._item_menu(term, users=users, is_up=is_up)))
+                card.append(self._clickable_with_menu(line, self._item_menu(term, users=users, is_up=is_up)))
 
         return card
 
     @staticmethod
-    def _item_menu(term, users=(), is_up=False):
+    def _append_menu_item(menu, text, name, action, label=None):
+        """A menu item about something with a name ("Search for “%s”"), with the icon of its command."""
+
+        item = Gio.MenuItem.new(label or (text % name if "%s" in text else text), None)
+        item.set_action_and_target_value(action, GLib.Variant("s", name))
+        item.set_icon(Gio.ThemedIcon.new(get_menu_icon(text)))
+        menu.append_item(item)
+
+    def _item_menu(self, term, users=(), is_up=False):
         """Search, and see who it came from or went to. No "Add to Wishes": these are records you already have,
         downloaded or shared, and a wish is a record you want."""
 
         menu = Gio.Menu()
-        menu.append(_("Search for “%s”") % term,
-                    Gio.Action.print_detailed_name("sdstats.search", GLib.Variant("s", term)))
+        self._append_menu_item(menu, _("Search for “%s”"), term, "sdstats.search")
 
         for username in list(users)[:3]:
-            label = elide_before_name(
-                (_("View %s's profile") if is_up else _("View %s's folders")) % username, username)
-            action = "sdstats.profile" if is_up else "sdstats.browse"
-            menu.append(label, Gio.Action.print_detailed_name(action, GLib.Variant("s", username)))
+            text = _("View %s's profile") if is_up else _("View %s's folders")
+            self._append_menu_item(menu, text, username, "sdstats.profile" if is_up else "sdstats.browse",
+                                   label=elide_before_name(text % username, username))
 
         return menu
 
     @staticmethod
-    def _clickable(line, menu):
+    def _clickable(line, popup):
+        """A row that opens its menu: at the pointer with a right click, as everywhere, and under the row with a click
+        or the keyboard. popup(widget, pos_x, pos_y) opens it, without a point below the row."""
 
-        button = Gtk.MenuButton(child=line, menu_model=menu, always_show_arrow=False)
+        button = Gtk.Button(child=line)
         add_css_class(button, "flat")
         add_css_class(button, "sd-stat-row")
+        button.connect("clicked", lambda button: popup(button, None, None))
+
+        def on_pressed(gesture, pos_x, pos_y):
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+            popup(button, pos_x, pos_y)
+
+        right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
+        right_click.connect("pressed", lambda gesture, _num_press, pos_x, pos_y: on_pressed(gesture, pos_x, pos_y))
+        button.add_controller(right_click)
+
+        long_press = Gtk.GestureLongPress(touch_only=True)
+        long_press.connect("pressed", on_pressed)
+        button.add_controller(long_press)
         return button
+
+    def _clickable_with_menu(self, line, menu):
+        return self._clickable(line, lambda widget, pos_x, pos_y: popup_menu_at(widget, menu, pos_x, pos_y))
 
     def _build_formats_card(self, data):
 
@@ -2864,12 +2892,9 @@ class OwnProfileView:
                 continue
 
             # A genre: search for it, or find people who like it in Discover
-            menu = Gio.Menu()
-            menu.append(_("Search for “%s”") % genre,
-                        Gio.Action.print_detailed_name("sdstats.search", GLib.Variant("s", genre)))
-            menu.append(_("Find people who like it"),
-                        Gio.Action.print_detailed_name("sdstats.discover", GLib.Variant("s", genre)))
-            card.append(self._clickable(line, menu))
+            menu = self._item_menu(genre)
+            self._append_menu_item(menu, _("Find people who like it"), genre, "sdstats.discover")
+            card.append(self._clickable_with_menu(line, menu))
 
         note = new_label(_("From the genre tag of the files."), css_classes=("sd-t2", "sd-small"), wrap=True)
         note.set_margin_top(4)

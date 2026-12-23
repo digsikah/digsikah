@@ -12,6 +12,7 @@ import sys
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
+from gi.repository import Graphene
 from gi.repository import Gtk
 
 from pynicotine.config import config
@@ -989,7 +990,35 @@ class UserPopupMenu(PopupMenu):
 _person_menus = {}
 
 
-def popup_person_menu(application, widget, username, pos_x, pos_y, tab_name=None):
+def popup_menu_at(widget, model, pos_x=None, pos_y=None):
+    """Opens a menu at a point of a widget, or without a point, below the widget like the menu of a button. It's
+    forgotten when it closes."""
+
+    # A menu gets its final size a moment after it opens (the icons, a submenu). GTK only passes the new size on when
+    # the parent has a layout manager: on a label, the menu would stay too small, with scrollbars
+    parent = widget
+
+    while parent.get_layout_manager() is None and parent.get_parent() is not None:
+        parent = parent.get_parent()
+
+    popover = Gtk.PopoverMenu(menu_model=model, has_arrow=False, halign=Gtk.Align.START)
+    popover.set_parent(parent)
+
+    if pos_x is not None:
+        success, point = widget.compute_point(parent, Graphene.Point().init(pos_x, pos_y))
+
+        if success:
+            pos_x, pos_y = point.x, point.y
+
+        rectangle = Gdk.Rectangle()
+        rectangle.x, rectangle.y, rectangle.width, rectangle.height = int(pos_x), int(pos_y), 1, 1
+        popover.set_pointing_to(rectangle)
+
+    popover.connect("closed", lambda popover: GLib.idle_add(popover.unparent))
+    popover.popup()
+
+
+def popup_person_menu(application, widget, username, pos_x=None, pos_y=None, tab_name=None):
     """The person's menu, the same everywhere, at the pointer over any widget, e.g. a name in a list that has no menu
     of its own (History, Statistics, Home...)."""
 
@@ -1005,13 +1034,7 @@ def popup_person_menu(application, widget, username, pos_x, pos_y, tab_name=None
     menu.set_user(username)
     menu.toggle_user_items()
 
-    popover = Gtk.PopoverMenu(menu_model=menu.model, has_arrow=False, halign=Gtk.Align.START)
-    popover.set_parent(widget)
-    rectangle = Gdk.Rectangle()
-    rectangle.x, rectangle.y, rectangle.width, rectangle.height = int(pos_x), int(pos_y), 1, 1
-    popover.set_pointing_to(rectangle)
-    popover.connect("closed", lambda popover: GLib.idle_add(popover.unparent))
-    popover.popup()
+    popup_menu_at(widget, menu.model, pos_x, pos_y)
 
 
 def add_person_menu(widget, application, get_username, tab_name=None):

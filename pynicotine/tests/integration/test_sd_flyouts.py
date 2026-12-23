@@ -50,6 +50,14 @@ class FlyoutsTest(TestCase):
         self.assertEqual(self.results["opened"], {"filters": [True] * 9, "wishes": [True] * 3})
         self.assertGreater(self.results["menus"], 5)
 
+    def test_person_menu_on_a_label_fits(self):
+
+        self.assertEqual(len(self.results["person_menu"]), 2)
+
+        for needed, visible in self.results["person_menu"]:
+            self.assertGreater(needed, 50)
+            self.assertLessEqual(needed, visible)
+
     def test_searching_takes_the_cursor_out_of_the_field(self):
 
         self.assertEqual(self.results["focus"], {

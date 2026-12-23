@@ -69,6 +69,12 @@ MENU_ICONS = {
     "_Gift privilege days…": "sd-fl-gift-symbolic",
     "Gift privileges…": "sd-fl-gift-symbolic",
 
+    # Statistics
+    "Search for “%s”": "sd-search-symbolic",
+    "Find people who like it": "sd-fl-people-search-symbolic",  # as Discover, where it takes you
+    "View %s's profile": "sd-person-symbolic",
+    "View %s's folders": "sd-browse-symbolic",
+
     # Chat
     "Reply": "sd-arrow-reply-symbolic",
     "Find…": "sd-search-symbolic",
