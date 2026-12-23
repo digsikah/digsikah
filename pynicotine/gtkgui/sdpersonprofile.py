@@ -17,6 +17,7 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.core import core
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import FlexColumn
@@ -430,7 +431,7 @@ class PersonProfileView:
         if uses_souldigger:
             row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
             add_css_class(row, "sd-t2")  # a fact, grey as the line above (as in your own profile)
-            row.append(Gtk.Image(icon_name="sd-logo-symbolic", valign=Gtk.Align.START))
+            row.append(sdlayout.first_line_icon("sd-logo-symbolic"))
             row.append(new_label(_("Uses Digsikah"), css_classes=("sd-t2",), wrap=True))
             left.append(row)
 

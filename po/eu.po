@@ -18907,3 +18907,7 @@ msgid "%s result"
 msgid_plural "%s results"
 msgstr[0] "Emaitza %s"
 msgstr[1] "%s emaitza"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Delete them all"
+msgstr "Ezabatu guztiak"

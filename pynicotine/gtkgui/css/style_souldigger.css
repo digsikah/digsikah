@@ -1040,6 +1040,13 @@ button.sd-view-tab:checked {
     box-shadow: inset 0 0 0 1px var(--sd-l3);
 }
 .sd-chip image { -gtk-icon-size: 12px; }
+/* Segoe UI leaves more room above the letters than below, so in a box 24-28 px high the text looks a pixel low beside
+   its icon. A pixel up, without changing any size (WinUI does the same with the 5 above and 6 below of its buttons) */
+button.sd-chip label, box.sd-chip label, menubutton.sd-chip > button label,
+.sd-search-home-chips label { transform: translateY(-1px); }
+/* The icon at the start of a text of one or more lines (sdlayout.first_line_icon): as tall as the first line, 1.33 times
+   the size of the letter in Segoe UI, and level with its letters */
+image.sd-line-icon { min-height: 1.33em; transform: translateY(1px); }
 .sd-help-line { color: var(--sd-t2); }
 /* "ⓘ How do locks work?" explains itself on hover or with the keyboard focus */
 .sd-help-line:focus-visible { outline: 2px solid var(--sd-t00); outline-offset: 2px; border-radius: 4px; }
@@ -1843,8 +1850,8 @@ list.sd-chat-list > row.sd-muted label, list.sd-chat-list > row.sd-muted image {
 list.sd-chat-list image.sd-mute-icon { -gtk-icon-size: 12px; }
 box.sd-chat-notice { margin: 12px 16px 8px 16px;  /* never touching the header line above */
     padding: 8px 12px; border-radius: 4px; background-color: var(--sd-hover); }
-box.sd-chat-notice label { font-size: var(--sd-fs-list); color: var(--sd-t0); }
-box.sd-chat-notice image { color: var(--sd-accent); margin-top: 2px; }
+box.sd-chat-notice label, box.sd-chat-notice image { font-size: var(--sd-fs-list); color: var(--sd-t0); }
+box.sd-chat-notice image { color: var(--sd-accent); }
 box.sd-chat-notice button { min-height: 24px; padding: 0 12px; }
 menubutton.sd-chat-more > button { min-height: 32px; min-width: 32px; padding: 0; }  /* 32 x 32, as the ··· of a conversation */
 .sd-search-modes { margin-right: 8px; }
@@ -2665,6 +2672,8 @@ button.sd-me-item { padding: 8px 12px; border-radius: 4px; font-weight: normal; 
 .sd-search-home { margin-top: 16px; }  /* 16 px under the box's header line */
 .sd-search-home > .sd-search-home-recent > .sd-search-home-chips { margin: 0; }
 .sd-search-home > .sd-search-home-recent > label.sd-search-home-empty { margin: 0; }
+/* Delete them all, after the last chip; when it doesn't fit it starts the next line, its letters level with the chips */
+.sd-search-home-chips button.sd-link { min-height: 24px; margin-left: -2px; }
 .sd-search-home > .sd-search-home-tip { margin: 4px 0 0 0; }
 /* 4 px corners like everything inside a page and the 16 px of space of every card: 8 + the 8 of the rows inside; the
    title row only grows when Clear shows, so title → text is 8 px as in the other cards */
@@ -2682,9 +2691,11 @@ button.sd-me-item { padding: 8px 12px; border-radius: 4px; font-weight: normal; 
     box-shadow: none;
 }
 .sd-search-home .sd-search-home-chip:hover { background-color: color-mix(in srgb, var(--sd-t00) 12%, transparent); }
-.sd-search-home .sd-search-home-chip > button { border-radius: 16px; padding: 0 4px 0 12px; min-width: 0; }
+.sd-search-home .sd-search-home-chip > button { border-radius: 16px; padding: 0 2px 0 12px; min-width: 0; }
+/* The whole chip lights up; a second pill inside it, ending at the last letter, looked cut */
+.sd-search-home .sd-search-home-chip > button:first-child:hover { background-color: transparent; }
 .sd-search-home .sd-search-home-chip > button image { color: var(--sd-t2); -gtk-icon-size: 14px; }
-.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove { opacity: .45; border-radius: 12px; margin-right: 4px; }
+.sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove { min-width: 24px; padding: 0; opacity: .45; border-radius: 12px; margin-right: 4px; }
 .sd-search-home .sd-search-home-chip:hover > button.sd-search-home-chip-remove,
 .sd-search-home .sd-search-home-chip:focus-within > button.sd-search-home-chip-remove { opacity: .7; }
 .sd-search-home .sd-search-home-chip > button.sd-search-home-chip-remove:hover { opacity: 1; }
@@ -3001,6 +3012,10 @@ popover.sd-wishes-flyout list.sd-wish-ideas > row { border-radius: 4px; padding:
     background-color: transparent;
     border: 1px dashed color-mix(in srgb, var(--sd-t00) 28%, transparent);
 }
+/* Its dashed line is a real border: 1 px less inside at each side, so it's as tall as the other chips */
+.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button { min-height: 26px; }
+.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button.sd-search-home-chip-wish,
+.sd-search-home .sd-search-home-chip.sd-search-home-chip-idea > button.sd-search-home-chip-remove { min-height: 24px; }
 .sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish { padding: 0; min-width: 24px; min-height: 24px; border-radius: 12px; }
 .sd-search-home .sd-search-home-chip > button.sd-search-home-chip-wish image { color: var(--sd-accent); }
 

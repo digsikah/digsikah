@@ -16242,3 +16242,7 @@ msgid "%s country"
 msgid_plural "%s countries"
 msgstr[0] ""
 msgstr[1] ""
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Delete them all"
+msgstr ""

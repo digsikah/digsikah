@@ -14857,3 +14857,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdchat.py
 msgid "The last messages you have saved. Join to see what's being said now."
 msgstr ""
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Delete them all"
+msgstr ""

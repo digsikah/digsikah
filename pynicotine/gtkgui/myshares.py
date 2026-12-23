@@ -1811,7 +1811,7 @@ class MyShares:
         self.health_banner.add_css_class("sd-health")
         self.health_banner.add_css_class("sd-notice-strip")
 
-        icon = Gtk.Image(icon_name="dialog-information-symbolic", valign=Gtk.Align.START)
+        icon = sdlayout.first_line_icon("dialog-information-symbolic")
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True, valign=Gtk.Align.CENTER)
         title = Gtk.Label(label=_("The health of your collection"), xalign=0, wrap=True)
         title.add_css_class("sd-banner-title")
