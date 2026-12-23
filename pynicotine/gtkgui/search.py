@@ -49,6 +49,7 @@ from pynicotine.gtkgui.widgets.sdclickaway import get_focused_field
 from pynicotine.gtkgui.widgets.sdclickaway import leave_field
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 from pynicotine.gtkgui.widgets.sdstate import StateView
+from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
@@ -189,10 +190,10 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             self.sd_filters_tab = None
             self.window.search_title.append(self.sd_filters_button)
 
-            # The same flyout as Wishes and the bell: 4 px under the button, no arrow
+            # The same flyout as Wishes and the bell: 8 px under the button, no arrow
             self.sd_filters_popover = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.BOTTOM,
                                                   halign=Gtk.Align.START)
-            self.sd_filters_popover.set_offset(0, 4)
+            self.sd_filters_popover.set_offset(0, FLYOUT_GAP)
             add_css_class(self.sd_filters_popover, "sd-wishes-flyout")
             set_name(self.sd_filters_popover, _("Filters"))
             self.sd_filters_popover.set_parent(self.sd_filters_button)

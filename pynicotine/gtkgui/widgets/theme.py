@@ -1234,13 +1234,15 @@ def _on_popover_show(popover, *_args):
 
 
 TAILED_POPOVERS = ("sd-tour-popover", "sd-teaching-tip")
+FLYOUT_GAP = 8  # Between a button and its flyout (Windows guidelines, content basics)
+FIELD_LIST_GAP = 4  # Between a field and its own list, which belongs to it
 
 
 def _shape_as_flyout(popover, parent, has_pointing_to):
     """Windows 11 flyouts and menus have no arrow pointing at their button; only teaching tips (and the guided tour,
     which is made of them) have a tail. GTK puts the arrow by default, so it's removed here for every flyout
-    instead of relying on each one setting has_arrow=False. A flyout opened from a button is 4 px away from it, as
-    in WinUI."""
+    instead of relying on each one setting has_arrow=False. A flyout opened from a button is 8 px away from it; the
+    list of a drop-down field stays closer."""
 
     if any(popover.has_css_class(css_class) for css_class in TAILED_POPOVERS):
         return
@@ -1252,12 +1254,13 @@ def _shape_as_flyout(popover, parent, has_pointing_to):
         return
 
     position = popover.get_position()
+    gap = FIELD_LIST_GAP if isinstance(parent, (Gtk.DropDown, Gtk.ComboBox)) else FLYOUT_GAP
 
     if position == Gtk.PositionType.BOTTOM:
-        popover.set_offset(0, 4)
+        popover.set_offset(0, gap)
 
     elif position == Gtk.PositionType.TOP:
-        popover.set_offset(0, -4)
+        popover.set_offset(0, -gap)
 
 
 def _play_popover_entrance(popover):

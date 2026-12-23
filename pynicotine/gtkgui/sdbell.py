@@ -17,6 +17,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.sdactivity import is_do_not_disturb
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.sdlayout import animated_icon
@@ -128,7 +129,7 @@ class ActivityBell:
 
         # Its right edge lines up with the bell, so it doesn't touch the edge of the window
         self.popover = Gtk.Popover(has_arrow=False, halign=Gtk.Align.END)
-        self.popover.set_offset(0, 4)
+        self.popover.set_offset(0, FLYOUT_GAP)
         add_css_class(self.popover, "sd-activity-popover")
         self.popover.connect("notify::visible", self.on_popover_visible)
 
@@ -142,8 +143,8 @@ class ActivityBell:
         motion.connect("enter", self.on_bell_hovered)
         self.button.add_controller(motion)
 
-        # Narrower and taller, like the Windows 11 notification panel; 16 px inside on every side
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=340)
+        # Taller than wide, like the Windows 11 notification panel; as wide as the flyouts of Wishes and Filters
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=360)
         header = Gtk.Box(spacing=8, margin_start=16, margin_end=12, margin_top=12, margin_bottom=8)
         title = Gtk.Label(label=_("Activity"), xalign=0, hexpand=True)
         add_css_class(title, "sd-subtitle")
@@ -158,7 +159,7 @@ class ActivityBell:
 
         # Do not disturb at hand, as in the Windows 11 notification center, so it isn't left on without noticing. The
         # bell above is crossed out while it's on
-        dnd_row = Gtk.Box(spacing=12, margin_start=16, margin_end=16, margin_bottom=8)
+        dnd_row = Gtk.Box(spacing=12, margin_start=16, margin_end=16, margin_top=4, margin_bottom=12)
         dnd_label = Gtk.Label(label=_("Do not disturb"), xalign=0, hexpand=True)
         self.dnd_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
         self.dnd_switch.update_property([Gtk.AccessibleProperty.LABEL], [_("Do not disturb")])
@@ -167,7 +168,10 @@ class ActivityBell:
         dnd_row.append(self.dnd_switch)
         box.append(dnd_row)
 
-        self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4)
+        # What scrolls passes under a line, instead of being cut right below the switch
+        box.append(Gtk.Separator())
+
+        self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4, margin_top=4)
         scrolled = Gtk.ScrolledWindow(child=self.list_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                       propagate_natural_height=True, min_content_height=280,
                                       max_content_height=520)

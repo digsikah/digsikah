@@ -27,7 +27,7 @@ def main():
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
-    results = {"errors": [], "opened": {}, "menus": 0, "focus": {}}
+    results = {"errors": [], "opened": {}, "gaps": {}, "menus": 0, "focus": {}}
     original_init = mainwindow.MainWindow.__init__
 
     def write_results():
@@ -113,6 +113,7 @@ def main():
                     button.set_active(True)
                     yield
                     opened.append(popover.get_visible())
+                    results["gaps"][name] = popover.get_offset()[1]
                     button.set_active(False)
                     yield
 

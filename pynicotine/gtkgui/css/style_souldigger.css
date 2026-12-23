@@ -715,9 +715,9 @@ separator { background-color: var(--sd-l2); }
 
 /* ===== 8. WinUI SWITCHES: 40×20, dense 32×16 ===== */
 
-switch {
-    min-width: 40px;
-    min-height: 20px;
+switch {  /* With its border of 1 px, 40×20 */
+    min-width: 38px;
+    min-height: 18px;
     padding: 0;
     border-radius: 10px;
     border: 1px solid var(--sd-t2);
@@ -752,7 +752,7 @@ switch:disabled > slider { background-color: var(--sd-td); }
 switch:checked:disabled { background-color: var(--sd-accent-off); border-color: transparent; }
 switch:checked:disabled > slider { background-color: var(--sd-onA-off); }
 
-switch.sd-dense { min-width: 32px; min-height: 16px; border-radius: 8px; }
+switch.sd-dense { min-width: 30px; min-height: 14px; border-radius: 8px; }
 switch.sd-dense > slider { min-width: 10px; min-height: 10px; margin: 2px; }
 switch.sd-dense:hover > slider  { min-width: 12px; min-height: 12px; margin: 1px; }
 switch.sd-dense:active > slider { min-width: 14px; min-height: 12px; margin: 1px; }
@@ -1412,6 +1412,7 @@ list.sd-wish-sources { background-color: transparent; }
 
 /* The bell, the activity center */
 .sd-bell-dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: var(--sd-accent); margin-top: 1px; margin-right: 0; }
+popover.sd-activity-popover { font-size: var(--sd-fs-body); }  /* As the flyouts of Wishes and Filters */
 popover.sd-activity-popover > contents { padding: 0 0 8px 0; }
 button.sd-activity-item { padding: 8px 12px; border-radius: 4px; }
 button.sd-activity-item:hover { background-color: var(--sd-hover); }
