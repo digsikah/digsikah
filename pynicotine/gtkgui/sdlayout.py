@@ -599,12 +599,14 @@ class ContextualCommands:
             self.label.set_visible(bool(text))
 
 
-def animated_icon(icon, kind, button=None):
+def animated_icon(icon, kind, button=None, once_ms=None):
     """The icons of the top bar move according to what they are, as WinUI's AnimatedIcon (folder, bell, gear). The CSS
     does the movement; the box around the icon is what shrinks a little while the button is pressed, so the two
-    transforms don't fight. With Windows' animations off, nothing moves."""
+    transforms don't fight. With Windows' animations off, nothing moves. With once_ms the movement plays once, whole,
+    each time the pointer comes in, even if it leaves before the end."""
 
-    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from gi.repository import Gtk   # pylint: disable=import-outside-toplevel
 
     box = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, can_target=False)
     box.add_css_class("sd-anim-icon")
@@ -615,8 +617,21 @@ def animated_icon(icon, kind, button=None):
         # The class goes on and off from here, not with :hover in the CSS, so that with the animations off the icon
         # doesn't jump to its moved shape either (GTK only makes the transitions instant)
         motion = Gtk.EventControllerMotion()
-        motion.connect("enter", lambda *_args: animations_enabled() and box.add_css_class("sd-moving"))
-        motion.connect("leave", lambda *_args: box.remove_css_class("sd-moving"))
+
+        def on_enter(*_args):
+            if not animations_enabled() or box.has_css_class("sd-moving"):
+                return
+
+            box.add_css_class("sd-moving")
+
+            if once_ms is not None:
+                GLib.timeout_add(once_ms, box.remove_css_class, "sd-moving")
+
+        motion.connect("enter", on_enter)
+
+        if once_ms is None:
+            motion.connect("leave", lambda *_args: box.remove_css_class("sd-moving"))
+
         button.add_controller(motion)
 
     return box

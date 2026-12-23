@@ -38,6 +38,9 @@ from pynicotine.gtkgui.widgets.theme import set_dark_mode
 from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
 
+# The turn of the gear in style_souldigger.css (600 ms) and a few frames more, so that it isn't cut
+GEAR_MS = 650
+
 
 def migrate_social_config():
     """Chat and Users are one tab, Social. A tab order and start screen saved with the two separate keep working:
@@ -982,9 +985,9 @@ class SouldiggerChrome:
         self.theme_button.connect("clicked", self.on_toggle_theme)
 
         self.settings_button = settings_button = Gtk.Button(tooltip_text=with_shortcut(_("Settings"), "Ctrl+,"))
-        # The gear turns while the pointer is over it, as the Settings icon of Windows 11
+        # The gear turns by one tooth when the pointer comes in
         settings_button.set_child(animated_icon(Gtk.Image(icon_name="sd-settings-symbolic"), "sd-anim-gear",
-                                                settings_button))
+                                                settings_button, once_ms=GEAR_MS))
         settings_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Settings")])
         settings_button.set_action_name("app.preferences")
 
