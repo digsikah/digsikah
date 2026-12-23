@@ -89,7 +89,7 @@ class SouldiggerChrome:
         self.last_page_of_group = {}
         self.sub_buttons = {}   # page_id: {page_id: (button, count label)}
         self.current_page_id = None
-        self.speed_buttons = []  # the download and upload speeds of the status bar
+        self.status_link_buttons = []  # the pieces of the status bar that open a section
         self._updating = False
         self.me_menu = self.me_button = self.me_initial = self.me_dot = None  # your profile icon
         self.me_header = self.me_header_initial = self.me_header_name = None  # the account card
@@ -550,15 +550,30 @@ class SouldiggerChrome:
         if self._is_settings_visible() and not self._going_back:
             self.hide_settings()
 
-    def _on_speed_button_clicked(self, button, page):
+    def _on_status_link_clicked(self, button, page):
         button.set_has_tooltip(False)
         self.window.change_main_page(page)
 
-    def _hide_speed_tooltips(self):
+    def _add_status_link(self, button, page):
+        """A piece of the status bar that opens a section. They are all plain buttons with the arrow cursor: in Windows
+        the hand is only for links in a text."""
+
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-status-link")
+        button.connect("clicked", self._on_status_link_clicked, page)
+
+        # Its tooltip stayed stuck at the bottom right after going to another section.
+        # Off from the click until the pointer leaves the button, as a menu does with its tooltip
+        leave = Gtk.EventControllerMotion()
+        leave.connect("leave", lambda controller: controller.get_widget().set_has_tooltip(True))
+        button.add_controller(leave)
+        self.status_link_buttons.append(button)
+
+    def _hide_status_link_tooltips(self):
         """Going to another section hides their tooltip: on Windows it could stay on screen without the
         pointer ("Uploads" stuck at the bottom right in Search)."""
 
-        for button in self.speed_buttons:
+        for button in self.status_link_buttons:
             if button.get_has_tooltip():
                 button.set_has_tooltip(False)
                 button.set_has_tooltip(True)
@@ -567,7 +582,7 @@ class SouldiggerChrome:
 
         previous_page = self._current_main_page
         self._current_main_page = page
-        self._hide_speed_tooltips()
+        self._hide_status_link_tooltips()
 
         if previous_page is None or previous_page is page:
             return
@@ -1608,29 +1623,27 @@ class SouldiggerChrome:
 
         # Short ("📁 1,771 files · 🔒 1"), with the whole sentence in the tooltip. The folder icon says whose files they
         # are (yours, shared)
-        self.shares_summary_label = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
-        add_css_class(self.shares_summary_label, "sd-shares-summary")
-        self.shares_summary_label.append(Gtk.Image(icon_name="sd-shared-folder-symbolic", pixel_size=12))
+        shares_box = Gtk.Box(spacing=6)
+        shares_box.append(Gtk.Image(icon_name="sd-shared-folder-symbolic", pixel_size=12))
         self.shares_files_label = Gtk.Label(xalign=0)
-        self.shares_summary_label.append(self.shares_files_label)
+        shares_box.append(self.shares_files_label)
         self.shares_locked_box = Gtk.Box(spacing=6, visible=False)
         self.shares_locked_box.append(Gtk.Label(label="·"))
         self.shares_locked_box.append(Gtk.Image(icon_name="sd-lock-symbolic", pixel_size=12))
         self.shares_locked_label = Gtk.Label(xalign=0)
         self.shares_locked_box.append(self.shares_locked_label)
-        self.shares_summary_label.append(self.shares_locked_box)
-        self.status_bar.insert_child_after(self.shares_summary_label, status_button)
+        shares_box.append(self.shares_locked_box)
 
-        # A click takes you to Shared folders, where those files and locks are
-        shares_click = Gtk.GestureClick()
-        shares_click.connect("released", lambda *_args: window.change_main_page(window.myshares.page))
-        self.shares_summary_label.add_controller(shares_click)
-        self.shares_summary_label.set_cursor_from_name("pointer")
+        # A click takes you to Shared folders, where those files and locks are. As wide as its text, not as the empty
+        # space up to the speeds
+        self.shares_button = Gtk.Button(child=shares_box, halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
+        self._add_status_link(self.shares_button, window.myshares.page)
+        self.status_bar.insert_child_after(self.shares_button, status_button)
 
         # What the current page sums up, e.g. "9 albums" in Transfers
         self.page_summary_label = Gtk.Label(xalign=1, visible=False, margin_end=12)
-        add_css_class(self.page_summary_label, "sd-shares-summary")
-        self.status_bar.insert_child_after(self.page_summary_label, self.shares_summary_label)
+        add_css_class(self.page_summary_label, "sd-page-summary")
+        self.status_bar.insert_child_after(self.page_summary_label, self.shares_button)
 
         connections_button = window.download_status_button.get_parent().get_first_child()
 
@@ -1642,7 +1655,19 @@ class SouldiggerChrome:
         # privileges), and no button for the log pane.
         window.status_label.get_parent().set_visible(False)
         window.user_status_label.set_text(_("Disconnected"))
-        self.shares_summary_label.set_hexpand(True)
+        self.shares_button.set_hexpand(True)
+
+        # The scan is told in plain text (no text cursor over it); if it fails, a button takes its place
+        window.scan_progress_label.set_selectable(False)
+        self.scan_failed_button = Gtk.Button(
+            child=Gtk.Box(spacing=6), visible=False, valign=Gtk.Align.CENTER,
+            tooltip_text=_("Click to see why, in Shared folders"))
+        self.scan_failed_button.get_child().append(Gtk.Image(icon_name="dialog-error-symbolic", pixel_size=12))
+        self.scan_failed_button.get_child().append(Gtk.Label(label=_("Shares not updated")))
+        add_css_class(self.scan_failed_button, "error")
+        self._add_status_link(self.scan_failed_button, window.myshares.page)
+        window.scan_progress_container.get_parent().insert_child_after(
+            self.scan_failed_button, window.scan_progress_container)
         self._hide_log_pane_button(self.status_bar)
 
         for button, icon_name in ((window.download_status_button, "sd-arrow-download-symbolic"),
@@ -1675,21 +1700,13 @@ class SouldiggerChrome:
                 child = child.get_next_sibling()
 
             button = Gtk.Button(child=content, tooltip_text=tooltip, valign=Gtk.Align.CENTER)
-            add_css_class(button, "flat")
             add_css_class(button, "tabular")
-            add_css_class(button, "sd-speed-button")
 
             for css_class in menu_button.get_css_classes():
                 if css_class.startswith("sd-"):
                     add_css_class(button, css_class)
 
-            button.connect("clicked", self._on_speed_button_clicked, page)
-            # Its tooltip stayed stuck at the bottom right after going to another section.
-            # Off from the click until the pointer leaves the button, as a menu does with its tooltip
-            leave = Gtk.EventControllerMotion()
-            leave.connect("leave", lambda controller: controller.get_widget().set_has_tooltip(True))
-            button.add_controller(leave)
-            self.speed_buttons.append(button)
+            self._add_status_link(button, page)
             menu_button.get_parent().insert_child_after(button, menu_button)
             menu_button.set_visible(False)
 
@@ -1964,11 +1981,11 @@ class SouldiggerChrome:
 
         self.shares_locked_label.set_text(humanize(num_locked))
         self.shares_locked_box.set_visible(bool(num_locked))
-        self.shares_summary_label.set_tooltip_text("\n".join(tooltip_lines))
+        self.shares_button.set_tooltip_text("\n".join(tooltip_lines))
 
         # During the first scan, "0 files" isn't true yet; "Scanned folders: …" beside it says what's going on
         is_scanning = getattr(shares, "_scanner_process", None) is not None
-        self.shares_summary_label.set_visible(bool(num_files) or not is_scanning)
+        self.shares_button.set_visible(bool(num_files) or not is_scanning)
 
     def set_page_summary(self, text):
 

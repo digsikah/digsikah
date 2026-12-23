@@ -985,7 +985,6 @@ class MyShares:
         box = list_item.get_child()
         icon, label, note_icon, chip = list(box)
         box.sd_is_who = key == "who" and self.preview_as is None
-        box.set_cursor_from_name("pointer" if box.sd_is_who else None)
         box.set_tooltip_text(_("Who has access…") if box.sd_is_who else None)
         icon.set_visible(False)
         chip.set_visible(False)
