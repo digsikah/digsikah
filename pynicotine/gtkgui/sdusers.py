@@ -65,8 +65,8 @@ def get_ban_text(username, database=None):
 
 
 def banned_badge(username, database=None):
-    """The red "⊘ Banned" badge beside their name, wherever their header is (their page, the card beside a chat,
-    Discover, Following), so a ban is visible at a glance. None if they aren't banned."""
+    """The red "⊘ Banned" badge beside their name, in the big header of their page and of the card beside a chat, so
+    a ban is visible at a glance. None if they aren't banned."""
 
     text = get_ban_text(username, database)
 
@@ -82,7 +82,8 @@ def banned_badge(username, database=None):
 
 
 def update_banned_mark(image, username, database=None):
-    """The small red ⊘ after a name in the lists of Social (conversations, Open, Following)."""
+    """The small red ⊘ after a name in the lists of Social (conversations, Open, Following) and in the header of
+    Discover and Following."""
 
     text = get_ban_text(username, database)
     image.set_visible(text is not None)

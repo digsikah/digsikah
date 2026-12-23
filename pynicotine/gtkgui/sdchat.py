@@ -1161,8 +1161,8 @@ class ChatSidebar:
     ROOM_PREVIEW_LINES = 40
 
     def _show_room_detail(self, row):
-        """The chosen room on the right, as the short head of Discover and Following: the room's circle, its name, a
-        grey line with what we know, and Join and Pin under it. Soulseek says nothing about a room until you join it,
+        """The chosen room on the right, with the header of Discover and Following: the room's icon, its name, a grey
+        line with what we know, and Join and Pin at the end. Soulseek says nothing about a room until you join it,
         so under the head goes what you saw there last time, if it's in your logs, or else a line that says so."""
 
         detail = self.room_detail
@@ -1452,6 +1452,7 @@ class ChatSidebar:
         if self.suggestions is not None:
             return
 
+        from pynicotine.gtkgui.sdlistdetail import detail_width  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlistdetail import DetailCard  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlistdetail import ListCard  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlistdetail import LIST_WIDTH  # pylint: disable=import-outside-toplevel
@@ -1503,7 +1504,8 @@ class ChatSidebar:
         self._room_preview = None
 
         # The chosen room is a side column: in a narrow window it hides, and one click on a room joins it
-        self.room_detail_holder = side_column(detail.widget, LIST_WIDTH, on_change=self._on_room_detail_hidden)
+        self.room_detail_holder = side_column(detail_width(detail.widget), LIST_WIDTH,
+                                              on_change=self._on_room_detail_hidden)
         self.suggestions.append(self.room_detail_holder)
         self._rows_boxes["chatrooms"].append(self.suggestions)
         self._fill_directory()
@@ -2505,8 +2507,11 @@ def create_chat_header(name, username=None, on_name_clicked=None, icon_name=None
         add_css_class(name_button, "sd-chat-header-link")
         name_button.connect("clicked", lambda *_args: (on_name_clicked() if on_name_clicked is not None
                                                        else core.userinfo.show_user(username)))
-        texts.append(name_button)
+        header.sd_name_row = Gtk.Box(spacing=8, visible=True)
+        header.sd_name_row.append(name_button)
+        texts.append(header.sd_name_row)
 
+    header.sd_name_label = name_label
     texts.append(info_label)
     header.append(texts)
 

@@ -57,6 +57,48 @@ class RoomHeaderTest(TestCase):
         self.assertIs(room_info.get_parent(), room.get_last_child())
         self.assertIs(person_info.get_parent(), person.get_last_child())
 
+    def test_same_header_in_discover_and_rooms(self):
+        """The box on the right of Discover, Following and Rooms has that header too, and is never too wide."""
+
+        from gi.repository import Gdk, GLib, Gtk
+        from pynicotine.gtkgui.sddiscover import PersonHead
+        from pynicotine.gtkgui.sdlistdetail import DETAIL_MAX_WIDTH, DetailCard, detail_width
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale
+
+        head = PersonHead(lambda *_args: None)
+        detail = DetailCard()
+
+        self.assertEqual(head.widget.get_css_classes(), detail.header.get_css_classes())
+        self.assertFalse(detail.header.get_visible())
+
+        detail.show_item("indie", "167 users", "Join", "")
+        self.assertTrue(detail.header.get_visible())
+        self.assertEqual(detail.title.get_text(), "indie")
+
+        detail.show_nothing("Pick a room")
+        self.assertFalse(detail.header.get_visible())
+
+        # A big picture of theirs doesn't make the header taller
+        pixels = GLib.Bytes.new(bytes(1000 * 1000 * 3))
+        texture = Gdk.MemoryTexture.new(1000, 1000, Gdk.MemoryFormat.R8G8B8, pixels, 3000)
+        head.widget.set_visible(True)
+
+        with patch("pynicotine.gtkgui.sdusers.get_ban_text", return_value=None):
+            head.show_person("anna", status=None, line=("Online now", None), picture=None, buttons=Gtk.Box())
+            height = head.widget.measure(Gtk.Orientation.VERTICAL, -1)[1]
+            head.show_person("anna", status=None, line=("Online now", None),
+                             picture=Gtk.Picture(paintable=texture), buttons=Gtk.Box())
+
+        self.assertEqual(head.widget.measure(Gtk.Orientation.VERTICAL, -1)[1], height)
+
+        content = Gtk.Box()
+        box = detail_width(content)
+        window = Gtk.Window(child=box, default_width=DETAIL_MAX_WIDTH * 2)
+        window.present()
+        box.allocate(DETAIL_MAX_WIDTH * 2, 100, -1, None)
+        self.assertEqual(content.get_width(), int(DETAIL_MAX_WIDTH * get_ui_scale()))
+        window.destroy()
+
     def test_icons(self):
 
         from pynicotine.core import core

@@ -3071,7 +3071,7 @@ popover.sd-wishes-flyout list.sd-wish-ideas > row { margin-top: 2px; margin-bott
 /* The profile in the card beside a private chat, as wide as their folders. The square picture of 96 px (radius 4, like
    every picture of a profile), the tiles with a number that aren't buttons the same as the tiles of your own profile,
    and the artists as chips (in colour the ones you have too) */
-box.sd-chat-profile-picture { border-radius: 9999px; }  /* Round, as everywhere */
+box.sd-chat-profile-picture, overlay.sd-chat-profile-picture { border-radius: 9999px; }  /* Round, as everywhere */
 box.sd-chat-profile-picture label.sd-profile-picture-empty { font-size: 28px; }
 box.sd-chat-profile-picture label.sd-profile-initial { font-size: var(--sd-fs-title); }  /* 72 px circle, 28 */
 box.sd-dash-tile-static {
@@ -3250,12 +3250,10 @@ image.sd-template-row-icon {
     background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
     color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
 }
-box.sd-template-picture { background-color: var(--sd-l2); }  /* the room's circle, as the initial of someone with no picture */
-box.sd-template-picture image { color: var(--sd-t1); }
 
-/* Someone you banned, at a glance. Beside the name in every header of a person (their page, the card beside a chat,
-   Discover, Following): "⊘ Banned by you" in red on its tint, like WinUI's error InfoBadge; in the lists of Social, the
-   ⊘ alone after the name */
+/* Someone you banned, at a glance. Beside the name in the big headers of a person (their page, the card beside a chat):
+   "⊘ Banned by you" in red on its tint, like WinUI's error InfoBadge; in the lists of Social and
+   the 48 px header of Discover and Following, the ⊘ alone after the name */
 .sd-banned-badge {
     padding: 2px 8px;
     border-radius: 4px;

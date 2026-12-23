@@ -25,6 +25,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdstate import StateView
@@ -53,10 +54,6 @@ MAX_FOLDERS = 200
 LEFT_WIDTH = 360  # px at 100 %: the box of people
 FOLDER_NAME_WIDTH = 420  # px at 100 %: the name column of their folders
 FOLDER_NAME_MIN_WIDTH = 140  # how narrow it can get in a small window (160 squeezes Social's list at 1366 px)
-# A folder row is no wider than this. The name column stretches up to about 470 px (an "Artist — 1971 - Album" name fits
-# whole) and the format, the size and Download stay right after it, as the columns of File Explorer; what's left of a
-# wide card stays empty at the end
-FOLDER_ROW_MAX_WIDTH = 880
 # Below this card width (px at 100 %) the format and the size go under the name, so the name keeps the row
 FOLDER_ROWS_TWO_LINES_BELOW = 720
 SEEDED_LIKES = 10
@@ -168,9 +165,10 @@ class PersonBlock:
     sd_short = True
     first_moment = None
 
-    def __init__(self, page, widget):
+    def __init__(self, page, widget, head):
         self.page = page
         self.widget = widget
+        self.head = head
 
     def show_mode(self, _mode, path=None):
         """A folder of theirs: at full width, in Social."""
@@ -179,22 +177,100 @@ class PersonBlock:
             core.userbrowse.browse_user(self.page.selected_username, path=path)
 
 
+class PersonHead:
+    """The header of the card of the chosen person: the header of a conversation (picture, name and a grey line in
+    48 px, its line level with the box on the left) with their buttons on the right and ⛶, which opens them at full
+    width, at the end. There's one per card, brought up to date each time the profile is built."""
+
+    def __init__(self, on_open_full):
+
+        from pynicotine.gtkgui.sdchat import create_chat_header  # pylint: disable=import-outside-toplevel
+
+        self.widget, self.info_label = create_chat_header("", username="", on_name_clicked=on_open_full)
+        self.widget.set_visible(False)
+        self.avatar = self.widget.sd_avatar
+        self.name_label = self.widget.sd_name_label
+        self.info_label.set_has_tooltip(True)
+        self.info_label.connect("query-tooltip", self._on_info_tooltip)
+        self._info_tooltip = None
+
+        # Beside the name: whether they use Digsikah, and the red ⊘ of the lists if you banned them. The badge with its
+        # text, as on their page, left no room for the name at 1366 px
+        self.program_mark = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"),
+                                      valign=Gtk.Align.CENTER, visible=False)
+        add_css_class(self.program_mark, "sd-users-mark")
+        self.widget.sd_name_row.append(self.program_mark)
+        self.banned_mark = Gtk.Image(icon_name="sd-prohibited-symbolic", valign=Gtk.Align.CENTER, visible=False)
+        add_css_class(self.banned_mark, "sd-banned-mark")
+        self.widget.sd_name_row.append(self.banned_mark)
+
+        self.buttons = Gtk.Box(valign=Gtk.Align.CENTER)
+        self.widget.append(self.buttons)
+
+        self.open_button = Gtk.Button(icon_name="sd-full-screen-symbolic", valign=Gtk.Align.CENTER,
+                                      tooltip_text=_("Open at full width"))
+        self.open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Open at full width")])
+        add_css_class(self.open_button, "flat")
+        add_css_class(self.open_button, "sd-chat-person-open")
+        self.open_button.connect("clicked", on_open_full)
+        self.widget.append(self.open_button)
+
+    def _on_info_tooltip(self, label, _pos_x, _pos_y, _keyboard_mode, tooltip):
+        """The whole line if it's cut, and what there is to say about it."""
+
+        is_cut = label.get_layout().is_ellipsized()
+        text = "\n".join(part for part in (label.get_text() if is_cut else None, self._info_tooltip) if part)
+        tooltip.set_text(text)
+        return bool(text)
+
+    def show_person(self, username, status, line, picture, buttons):
+        """line: (text, tooltip or None). picture: theirs, or None for their initial."""
+
+        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
+
+        self.name_label.set_text(username)
+        self.avatar.set_username(username)
+        self.avatar.set_status(status)
+
+        if picture is None:
+            self.avatar.widget.set_child(self.avatar.label)
+        else:
+            # Over an empty 32 px box, so the size of the picture (it can be 1000 px) doesn't count
+            place = Gtk.Box()
+            place.set_size_request(32, 32)
+            frame = Gtk.Overlay(child=place, overflow=Gtk.Overflow.HIDDEN)
+            frame.add_overlay(picture)
+            add_css_class(frame, "sd-chat-profile-picture")
+            self.avatar.widget.set_child(frame)
+
+        text, self._info_tooltip = line
+        self.info_label.set_text(text)
+        self.program_mark.set_visible(core.souldigger is not None and core.souldigger.uses_souldigger(username))
+        update_banned_mark(self.banned_mark, username)
+
+        clear_box(self.buttons)
+        self.buttons.append(buttons)
+
+
 def add_person_card(page, parent):
-    """The card of the chosen person on the right of Discover and Following: the short head of their profile,
-    with ⛶ in the top corner to open them at full width. Sets page.person_block, person_views, profile_holder
-    and open_button. Returns (the box that holds the profile, the card), to add the page's own tabs to one of them."""
+    """The card of the chosen person on the right of Discover and Following: who they are in its header, then the short
+    head of their profile. Sets page.person_block, person_views, person_head and profile_holder. Returns (the box that
+    holds the profile, the card), to add the page's own tabs to one of them."""
 
     from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.sdlistdetail import detail_width  # pylint: disable=import-outside-toplevel
 
     card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
     add_css_class(card, "sd-card")
     add_css_class(card, "sd-discover-person")
     # Only its minimum width counts, so Social's list beside it keeps 360 px whatever the card holds
-    parent.append(Gtk.ScrolledWindow(child=card, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                     vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=False,
-                                     hexpand=True, vexpand=True))
+    parent.append(detail_width(Gtk.ScrolledWindow(
+        child=card, hscrollbar_policy=Gtk.PolicyType.NEVER, vscrollbar_policy=Gtk.PolicyType.NEVER,
+        propagate_natural_width=False, hexpand=True, vexpand=True)))
 
-    page.person_block = PersonBlock(page, card)
+    page.person_head = PersonHead(page.on_open_full)
+    card.append(page.person_head.widget)
+    page.person_block = PersonBlock(page, card, page.person_head)
     page.person_views = PersonViews(page.window, page.person_block)
     page.profile_holder = page.person_views.profile_holder
     page.profile_holder.set_vexpand(False)
@@ -202,18 +278,7 @@ def add_person_card(page, parent):
 
     content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
     content.append(page.profile_holder)
-
-    open_button = Gtk.Button(icon_name="sd-full-screen-symbolic", halign=Gtk.Align.END, valign=Gtk.Align.START,
-                             margin_top=12, margin_end=12, tooltip_text=_("Open at full width"), visible=False)
-    open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Open at full width")])
-    add_css_class(open_button, "flat")
-    add_css_class(open_button, "sd-chat-person-open")
-    open_button.connect("clicked", page.on_open_full)
-    page.open_button = open_button
-
-    overlay = Gtk.Overlay(child=content, hexpand=True, vexpand=True)
-    overlay.add_overlay(open_button)
-    card.append(overlay)
+    card.append(content)
     return content, card
 
 
@@ -282,14 +347,6 @@ class RecordRows:
     def _create_folder_row(self, username, item, line=None, can_download=None):
         """line: a grey line under the name ("2 h ago"). can_download: False for what you already have."""
 
-        # With the name stretched to the card's right edge, the format and the size would end far away from the name on
-        # a wide screen. Per row and not around the list, so the empty, waiting and error screens stay in the middle of
-        # the card
-        from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
-        return Clamp(self._build_folder_row(username, item, line, can_download), FOLDER_ROW_MAX_WIDTH, start=True)
-
-    def _build_folder_row(self, username, item, line, can_download):
-
         from pynicotine.gtkgui.widgets.columnview import format_quality  # pylint: disable=import-outside-toplevel
 
         # The icon on the line of the picture and the numbers above it, 16 px from the box
@@ -317,7 +374,7 @@ class RecordRows:
             # In a narrow card the format and the size go under the name, in grey, and the name has the whole row
             line = " · ".join(text for text in (line, quality_text, size_text) if text)
 
-        # The name column takes the room left in the row (no wider than FOLDER_ROW_MAX_WIDTH), so the format, the size
+        # The name column takes the room left in the row (the card stops at DETAIL_MAX_WIDTH), so the format, the size
         # and the button stay next to the name. It's the same width in every row, so they stay lined up; a longer name
         # is cut with an ellipsis (all of it under the pointer). max_width_chars=1 keeps the labels' natural width small
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=False, valign=Gtk.Align.CENTER)
@@ -1614,7 +1671,7 @@ class DiscoverPage(RecordRows):
 
         self.selected_username = username
         has_person = username is not None
-        self.open_button.set_visible(has_person)
+        self.person_head.widget.set_visible(has_person)
         self.profile_holder.set_visible(has_person)
 
         # "Records you don't have | You both have it" only once there is something to compare
