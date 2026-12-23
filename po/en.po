@@ -9713,10 +9713,8 @@ msgid "Save as wish"
 msgstr "Save list to disk"
 
 #: pynicotine/gtkgui/search.py:2518
-#, fuzzy
-#| msgid "Select User's Results"
-msgid "Select all their results"
-msgstr "Select user's results"
+msgid "Select their results"
+msgstr "Select theirs"
 
 #: pynicotine/gtkgui/search.py:2519
 msgid "Select User's Results"
@@ -9997,10 +9995,8 @@ msgid "about %s left"
 msgstr ""
 
 #: pynicotine/gtkgui/transfers.py:1816
-#, fuzzy
-#| msgid "Select User's Transfers"
-msgid "Select all their transfers"
-msgstr "Select user's transfers"
+msgid "Select their transfers"
+msgstr "Select theirs"
 
 #: pynicotine/gtkgui/transfers.py:1817
 msgid "Select User's Transfers"

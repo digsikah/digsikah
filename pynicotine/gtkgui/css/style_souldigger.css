@@ -466,6 +466,9 @@ list.sd-nav > row:selected {
 /* ===== 5. MENUS (right click, ···, flyouts) ===== */
 
 popover.menu > contents { padding: 4px; }
+/* libadwaita adds 6 px more around the rows. With them, a submenu covered twice as much of its menu as in Windows and
+   started a third of a row too low */
+popover.menu > contents > scrolledwindow > viewport > stack > box { padding: 0; }
 
 popover.menu modelbutton,
 button.sd-menuitem {
@@ -477,6 +480,8 @@ button.sd-menuitem {
     box-shadow: none;
 }
 popover.menu modelbutton:hover,  button.sd-menuitem:hover  { background-color: var(--sd-hover); }
+/* The row of an open submenu stays marked while the pointer is in the submenu (WinUI's SubMenuOpened state) */
+popover.menu modelbutton.sd-submenu-open { background-color: var(--sd-hover); }
 popover.menu modelbutton:active, button.sd-menuitem:active { background-color: var(--sd-press); color: color-mix(in srgb, var(--sd-t0) 78.6%, transparent); }
 popover.menu modelbutton:disabled, button.sd-menuitem:disabled { color: var(--sd-td); }
 popover.menu modelbutton accelerator, button.sd-menuitem .sd-accel { color: var(--sd-t2); font-size: var(--sd-fs-small); }
@@ -531,6 +536,7 @@ popover.menu modelbutton.sd-mi-fl-sign-out { background-image: -gtk-icontheme("s
 popover.menu modelbutton.sd-mi-fl-pin { background-image: -gtk-icontheme("sd-fl-pin-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-archive { background-image: -gtk-icontheme("sd-fl-archive-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-book-question-mark { background-image: -gtk-icontheme("sd-fl-book-question-mark-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-select-all { background-image: -gtk-icontheme("sd-fl-select-all-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-arrow-down { background-image: -gtk-icontheme("sd-folder-arrow-down-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-arrow-up { background-image: -gtk-icontheme("sd-folder-arrow-up-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-open { background-image: -gtk-icontheme("sd-folder-open-symbolic"); }

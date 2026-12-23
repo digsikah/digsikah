@@ -10478,8 +10478,8 @@ msgid "Save as wish"
 msgstr "Enregistrer comme souhait"
 
 #: pynicotine/gtkgui/search.py:2718
-msgid "Select all their results"
-msgstr "Sélectionner tous ses résultats"
+msgid "Select their results"
+msgstr "Sélectionner les siens"
 
 #: pynicotine/gtkgui/search.py:2719
 msgid "Select User's Results"
@@ -10719,8 +10719,8 @@ msgid "about %s left"
 msgstr "environ %s restants"
 
 #: pynicotine/gtkgui/transfers.py:1833
-msgid "Select all their transfers"
-msgstr "Sélectionner tous ses transferts"
+msgid "Select their transfers"
+msgstr "Sélectionner les siens"
 
 #: pynicotine/gtkgui/transfers.py:1834
 msgid "Select User's Transfers"
@@ -19724,7 +19724,7 @@ msgid "Save as wish: we'll keep searching for it"
 msgstr "Enregistrer comme souhait : nous continuerons à le chercher"
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
-msgstr "M'alerter quand l'utilisateur se connecte"
+msgstr "M'alerter à sa connexion"
 
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "Stop alerting me when they come online"
@@ -19768,7 +19768,7 @@ msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each 
 msgstr "Nous cherchons un souhait toutes les %(every)s, à tour de rôle : avec %(num)s, chacun environ toutes les %(each)s."
 
 msgid "Tell me when it's unlocked"
-msgstr "Me prévenir quand il n’est plus verrouillé"
+msgstr "Me prévenir au déverrouillage"
 
 msgid "Wish for this album…"
 msgstr "Souhaiter cet album…"

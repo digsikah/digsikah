@@ -3840,7 +3840,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         popup.add_items(
             ("", None),
-            ("#" + (_("Select all their results")
+            ("#" + (_("Select their results")
              if SOULDIGGER_THEME_ENABLED else _("Select User's Results")), self.on_select_user_results, username)
         )
         popup.update_model()

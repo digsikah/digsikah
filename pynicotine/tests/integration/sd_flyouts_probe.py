@@ -23,11 +23,13 @@ def main():
 
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
+    from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
-    results = {"errors": [], "opened": {}, "gaps": {}, "filters": [], "menus": 0, "focus": {}}
+    results = {"errors": [], "opened": {}, "gaps": {}, "filters": [], "menus": 0, "focus": {},
+               "submenu": {}}
     original_init = mainwindow.MainWindow.__init__
 
     def write_results():
@@ -47,9 +49,37 @@ def main():
 
             child = child.get_next_sibling()
 
+    def find_widgets(widget, css_name):
+
+        child = widget.get_first_child()
+
+        while child is not None:
+            if child.get_css_name() == css_name:
+                yield child
+
+            yield from find_widgets(child, css_name)
+            child = child.get_next_sibling()
+
+    def get_screen_rect(widget):
+        """Left, top, right and bottom of a widget on the screen, whatever window it's in."""
+
+        native = widget.get_native()
+        surface = native.get_surface()
+        transform = native.get_surface_transform()
+        _success, bounds = widget.compute_bounds(native)
+        left, top = bounds.get_x() + transform.x, bounds.get_y() + transform.y
+
+        while surface is not None and hasattr(surface, "get_position_x"):
+            left += surface.get_position_x()
+            top += surface.get_position_y()
+            surface = surface.get_parent()
+
+        return left, top, left + bounds.get_width(), top + bounds.get_height()
+
     def steps(window):
 
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.popupmenu import PopupMenu  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import FileAttributes  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import SharedFile  # pylint: disable=import-outside-toplevel
 
@@ -136,6 +166,36 @@ def main():
         results["filters"].append(first.sd_extra_filters["sd_lossless_format"])
         first.set_filters({})
         yield
+
+        # A menu with a submenu, opened by right click
+        submenu = PopupMenu(window.application)
+        submenu.add_items(("#" + "One", None), ("#" + "Two", None))
+        menu = PopupMenu(window.application, window.widget.get_child(), connect_events=False)
+        menu.add_items(("#" + "First", None), (">" + "More", submenu))
+        menu.update_model()
+        popover = menu.create_context_menu(window.widget.get_child())
+        rectangle = Gdk.Rectangle()
+        rectangle.x = rectangle.y = 200
+        popover.set_pointing_to(rectangle)
+        popover.popup()
+        yield
+        row = next(row for row in find_widgets(popover, "modelbutton") if any(find_widgets(row, "popover")))
+        row.emit("clicked")
+        yield
+        yield
+        nested = next(find_widgets(row, "popover"))
+        menu_rect, row_rect = get_screen_rect(popover.get_first_child()), get_screen_rect(row)
+        nested_rect = get_screen_rect(nested.get_first_child())
+        first_rect = get_screen_rect(next(find_widgets(nested, "modelbutton")))
+        results["submenu"] = {
+            "over the menu": menu_rect[2] - nested_rect[0],
+            "over the row": row_rect[2] - nested_rect[0],
+            "first row below": first_rect[1] - row_rect[1],
+            "row marked": row.has_css_class("sd-submenu-open")
+        }
+        popover.popdown()
+        yield
+        results["submenu"]["row marked after closing"] = row.has_css_class("sd-submenu-open")
 
         # Every other one, section by section
         for tab in window.tabs.values():

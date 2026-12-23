@@ -10431,8 +10431,8 @@ msgid "Save as wish"
 msgstr "Gorde nahi gisa"
 
 #: pynicotine/gtkgui/search.py:2718
-msgid "Select all their results"
-msgstr "Hautatu haren emaitza guztiak"
+msgid "Select their results"
+msgstr "Hautatu harenak"
 
 #: pynicotine/gtkgui/search.py:2719
 msgid "Select User's Results"
@@ -10672,8 +10672,8 @@ msgid "about %s left"
 msgstr "%s inguru falta da"
 
 #: pynicotine/gtkgui/transfers.py:1833
-msgid "Select all their transfers"
-msgstr "Hautatu haren transferentzia guztiak"
+msgid "Select their transfers"
+msgstr "Hautatu harenak"
 
 #: pynicotine/gtkgui/transfers.py:1834
 msgid "Select User's Transfers"

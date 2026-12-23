@@ -53,6 +53,18 @@ class FlyoutsTest(TestCase):
     def test_flyouts_open_8_px_away_from_their_button(self):
         self.assertEqual(self.results["gaps"], {"filters": 8, "wishes": 8})
 
+    def test_submenu_beside_its_row(self):
+        """As in WinUI: over the margin of the menu but not over the highlight of the row, with its first row level
+        with it."""
+
+        submenu = self.results["submenu"]
+
+        self.assertTrue(0 < submenu["over the menu"] <= 5, submenu)
+        self.assertLessEqual(submenu["over the row"], 0, submenu)
+        self.assertTrue(0 <= submenu["first row below"] <= 4, submenu)
+        self.assertTrue(submenu["row marked"])
+        self.assertFalse(submenu["row marked after closing"])
+
     def test_filters_in_plain_words(self):
         self.assertEqual(self.results["filters"], [">5:00 <=8:00", "field", "field", ["list"] * 4, "flac"])
 

@@ -553,7 +553,7 @@ class UserPopupMenu(PopupMenu):
                          connect_events=connect_events)
 
         self.username = username
-        # Items of the place the menu is in, first: Select all their transfers in Transfers
+        # Items of the place the menu is in, first: Select their transfers in Transfers
         self.leading_items = leading_items
         self.tab_name = tab_name
         self.popup_menu_private_rooms = None
@@ -609,7 +609,7 @@ class UserPopupMenu(PopupMenu):
 
     def _setup_souldigger_user_menu(self):
         """The same short menu for a person everywhere: Folders · Message · Profile · Follow · ─ · what the page adds
-        (Transfers: Select all their transfers) · ─ · Ban... and, if you have private rooms, Invite to Private
+        (Transfers: Select their transfers) · ─ · Ban... and, if you have private rooms, Invite to Private
         Room ›. Without the item that leads where you already are. Send them a folder, Gift privilege days and
         Copy name are in the ··· of their profile, to keep this one short."""
 

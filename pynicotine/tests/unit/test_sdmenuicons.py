@@ -67,7 +67,9 @@ class MenuIconsTest(TestCase):
             # Both make a wish: of the album, or of a locked song that comes true when unlocked
             "sd-star-symbolic",
             # Show in their folders opens their Folders, like Folders; Pin and Unpin are one command that toggles
-            "sd-browse-symbolic", "sd-fl-pin-symbolic"
+            "sd-browse-symbolic", "sd-fl-pin-symbolic",
+            # Every row of a person, in Transfers and in Search
+            "sd-fl-select-all-symbolic"
         }
         counts = {}
 

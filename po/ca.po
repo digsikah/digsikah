@@ -10348,8 +10348,8 @@ msgid "Save as wish"
 msgstr "Desa com a desig"
 
 #: pynicotine/gtkgui/search.py:2718
-msgid "Select all their results"
-msgstr "Selecciona tots els seus resultats"
+msgid "Select their results"
+msgstr "Selecciona els seus"
 
 #: pynicotine/gtkgui/search.py:2719
 msgid "Select User's Results"
@@ -10589,8 +10589,8 @@ msgid "about %s left"
 msgstr "en queden uns %s"
 
 #: pynicotine/gtkgui/transfers.py:1833
-msgid "Select all their transfers"
-msgstr "Selecciona totes les seves transferències"
+msgid "Select their transfers"
+msgstr "Selecciona les seves"
 
 #: pynicotine/gtkgui/transfers.py:1834
 msgid "Select User's Transfers"

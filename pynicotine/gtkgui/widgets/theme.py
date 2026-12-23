@@ -1238,6 +1238,7 @@ def _on_popover_show(popover, *_args):
 TAILED_POPOVERS = ("sd-tour-popover", "sd-teaching-tip")
 FLYOUT_GAP = 8  # Between a button and its flyout (Windows guidelines, content basics)
 FIELD_LIST_GAP = 4  # Between a field and its own list, which belongs to it
+SUBMENU_RISE = 2  # How far above its row a submenu starts, so its first row is level with it (WinUI, 3 px lower)
 
 
 def _shape_as_flyout(popover, parent, has_pointing_to):
@@ -1252,6 +1253,10 @@ def _shape_as_flyout(popover, parent, has_pointing_to):
     if popover.get_has_arrow():
         popover.set_has_arrow(False)
 
+    if parent is not None and parent.get_css_name() == "modelbutton":
+        _attach_submenu(popover, parent)
+        return
+
     if has_pointing_to or parent is None or popover.get_offset() != (0, 0):
         return
 
@@ -1263,6 +1268,18 @@ def _shape_as_flyout(popover, parent, has_pointing_to):
 
     elif position == Gtk.PositionType.TOP:
         popover.set_offset(0, -gap)
+
+
+def _attach_submenu(popover, row):
+    """A submenu goes beside its row, as in WinUI (CascadingMenuHelper): over the margin of its menu, up to the edge of
+    the row's highlight without covering it. GTK already places it there, and on the left when there's no room."""
+
+    popover.set_offset(0, -SUBMENU_RISE)
+    row.add_css_class("sd-submenu-open")
+
+    if not getattr(popover, "sd_submenu_attached", False):
+        popover.sd_submenu_attached = True
+        popover.connect("unmap", lambda *_args: row.remove_css_class("sd-submenu-open"))
 
 
 def _play_popover_entrance(popover):

@@ -2426,7 +2426,7 @@ class Transfers:
 
         popup.add_items(
             ("", None),
-            ("#" + (_("Select all their transfers")
+            ("#" + (_("Select their transfers")
              if SOULDIGGER_THEME_ENABLED else _("Select User's Transfers")), self.on_select_user_transfers, user)
         )
         popup.update_model()
@@ -2447,7 +2447,7 @@ class Transfers:
                     # What this section does with the person goes first, not last
                     popup = UserPopupMenu(
                         self.window.application, username=username, tab_name="transfers",
-                        leading_items=(("#" + _("Select all their transfers"), self.on_select_user_transfers,
+                        leading_items=(("#" + _("Select their transfers"), self.on_select_user_transfers,
                                         username),))
                     popup.update_model()
                     popup.toggle_user_items()

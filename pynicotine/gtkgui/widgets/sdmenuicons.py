@@ -81,6 +81,10 @@ MENU_ICONS = {
     "Unpin": "sd-fl-pin-symbolic",
     "Archive conversation": "sd-fl-archive-symbolic",
 
+    # Every row of that person in the list
+    "Select their results": "sd-fl-select-all-symbolic",
+    "Select their transfers": "sd-fl-select-all-symbolic",
+
     # Wishes
     "Wish for this album…": "sd-star-symbolic",
     "Tell me when it's unlocked": "sd-star-symbolic",
