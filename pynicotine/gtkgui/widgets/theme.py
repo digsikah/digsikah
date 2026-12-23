@@ -105,7 +105,8 @@ SOULDIGGER_CSS_PROVIDERS = []
 # Always on: GTK 4.20 is required at startup (gtkgui/__init__.py)
 SOULDIGGER_THEME_ENABLED = (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20)
 SOULDIGGER_ACCENT_PROVIDER = Gtk.CssProvider()
-SOULDIGGER_CSS_PROVIDERS.append(SOULDIGGER_ACCENT_PROVIDER)
+SOULDIGGER_FLYOUT_PROVIDER = Gtk.CssProvider()  # The colour of menus and flyouts with Mica (sdflyouttint.py)
+SOULDIGGER_CSS_PROVIDERS += [SOULDIGGER_ACCENT_PROVIDER, SOULDIGGER_FLYOUT_PROVIDER]
 _windows_accent_state = {"color": None, "timer_id": None}
 _ui_scale_state = {"scale": None}
 
@@ -657,6 +658,7 @@ def set_global_css():
 
     if SOULDIGGER_THEME_ENABLED and GTK_API_VERSION >= 4:
         add_provider_func(display, SOULDIGGER_ACCENT_PROVIDER, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        add_provider_func(display, SOULDIGGER_FLYOUT_PROVIDER, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         update_souldigger_css()
 
         # Contrast themes and animation effects of Windows

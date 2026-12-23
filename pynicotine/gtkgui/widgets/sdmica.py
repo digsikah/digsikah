@@ -97,6 +97,8 @@ def register(window):
 
         handlers.append((widget, widget.connect("notify::maximized", _guarded(window, _update_clip))))
         handlers.append((widget, widget.connect("notify::fullscreened", _guarded(window, _update_clip))))
+        # Back from the desktop, where the wallpaper may have changed
+        handlers.append((widget, widget.connect("notify::is-active", _guarded(window, _update_flyouts))))
         # The edge follows light and dark
         try:
             from gi.repository import Adw  # pylint: disable=import-outside-toplevel,no-name-in-module
@@ -212,6 +214,14 @@ def apply(window):
         print(f"Digsikah: Mica is not available (DwmSetWindowAttribute returned {result & 0xFFFFFFFF:#x})")
 
     _update_clip(window)
+    _update_flyouts(window)
+
+
+def _update_flyouts(window):
+    """Menus and flyouts follow the wallpaper too."""
+
+    from pynicotine.gtkgui.widgets import sdflyouttint  # pylint: disable=import-outside-toplevel
+    sdflyouttint.update(window.widget.has_css_class(CSS_CLASS))
 
 
 def _is_docked(window):

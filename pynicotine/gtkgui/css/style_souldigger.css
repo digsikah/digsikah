@@ -2974,6 +2974,8 @@ window.sd-mica .sd-card .sd-list-card, window.sd-mica .sd-card .sd-card { backgr
 /* Popovers and menus belong to the window in CSS but are opaque windows of their own: what's inside them keeps the
    solid colours */
 window.sd-mica popover { --sd-win: var(--sd-fly); --sd-card: var(--sd-fly); --sd-row2: var(--sd-fly); }
+/* The list of a drop-down field shows the colour of its flyout, which follows the wallpaper (sdflyouttint.py) */
+window.sd-mica popover listview { background-color: transparent; }
 window.sd-mica tooltip { --sd-card: var(--sd-fly); background-color: var(--sd-fly); }
 
 /* "★ Wishes N" at the end of the row of searches and its flyout, like Edge's downloads flyout; a recent search that
