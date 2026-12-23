@@ -118,7 +118,8 @@ def main():
             ("access-requests-filled", lambda: show_access_with_people("requests")),
             ("bell", chrome.bell.button.popup),
             ("account", lambda: (chrome.bell.button.popdown(), chrome.me_button.popup())),
-            ("settings", lambda: (chrome.me_button.popdown(), application.on_preferences()))
+            ("status", lambda: (chrome.me_button.popdown(), window.on_toggle_status())),
+            ("settings", lambda: (chrome.status_popover.popdown(), application.on_preferences()))
         )
 
         for section_id in list(application.sd_settings.sidebar_rows):

@@ -35,6 +35,7 @@ from pynicotine.gtkgui.widgets.sdslide import widget_rect
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_dark_mode
+from pynicotine.gtkgui.widgets.theme import windows_accelerator_text
 from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
 
@@ -92,6 +93,7 @@ class SouldiggerChrome:
         self.speed_buttons = []  # the download and upload speeds of the status bar
         self._updating = False
         self.me_menu = self.me_button = self.me_initial = self.me_dot = None  # your profile icon
+        self.status_popover = None  # the menu of "● Connected" in the status bar
         self.me_header = self.me_header_initial = self.me_header_name = None  # the account card
         self.me_header_avatar = None  # grows as the menu opens
         self.me_picture = self.me_header_picture = None  # your picture, round
@@ -1101,31 +1103,7 @@ class SouldiggerChrome:
         me_popover.connect("show", self._on_me_menu_shown)
         me_popover.connect("closed", self._on_me_menu_closed)
 
-        # A click outside the menu closes it, as any Windows flyout. The same workaround as Nicotine+'s own popovers
-        # (widgets/popover.py, GTK issue 4529): on Windows the popover can catch the clicks outside its card, so a click
-        # on the popover that did not land on its content closes it
-        self.me_clicked_content = False
-
-        def on_click_popover(*_args):
-            if not self.me_clicked_content:
-                me_popover.popdown()
-
-            self.me_clicked_content = False
-
-        def on_click_content(*_args):
-            self.me_clicked_content = True
-
-        for widget, callback in ((me_popover, on_click_popover), (self.me_stack.get_parent(), on_click_content)):
-            gesture_click = Gtk.GestureClick(button=0)
-            gesture_click.connect("pressed", callback)
-            if callback is on_click_content:
-                # Before the buttons of the menu take the click
-                gesture_click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
-            widget.add_controller(gesture_click)
-
-        # Going to another program closes it too, as Windows menus do
-        self.window.widget.connect(
-            "notify::is-active", lambda window, *_args: window.is_active() or me_popover.popdown())
+        self._close_as_flyout(me_popover)
 
         # The account card on top of the menu, as in Windows 11's Start menu and PowerToys: your initial with the status
         # dot, as the avatar, your name and "Show your profile", which says what a click does, as the account menus of
@@ -1190,6 +1168,37 @@ class SouldiggerChrome:
 
         self.update_me_button()
         return self.me_button
+
+    def _close_as_flyout(self, popover):
+        """A click outside the menu closes it, as any Windows flyout. The same workaround as Nicotine+'s own popovers
+        (widgets/popover.py, GTK issue 4529): on Windows the popover can catch the clicks outside its card, so a click
+        on the popover that did not land on its content closes it."""
+
+        clicked_content = False
+
+        def on_click_popover(*_args):
+            nonlocal clicked_content
+
+            if not clicked_content:
+                popover.popdown()
+
+            clicked_content = False
+
+        def on_click_content(*_args):
+            nonlocal clicked_content
+            clicked_content = True
+
+        for widget, callback in ((popover, on_click_popover), (popover.get_child().get_parent(), on_click_content)):
+            gesture_click = Gtk.GestureClick(button=0)
+            gesture_click.connect("pressed", callback)
+            if callback is on_click_content:
+                # Before the buttons of the menu take the click
+                gesture_click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+            widget.add_controller(gesture_click)
+
+        # Going to another program closes it too, as Windows menus do
+        self.window.widget.connect(
+            "notify::is-active", lambda window, *_args: window.is_active() or popover.popdown())
 
     def _on_me_menu_shown(self, *_args):
         """As the menu opens, the button's picture fades and shrinks while the account card's grows from the same
@@ -1329,7 +1338,16 @@ class SouldiggerChrome:
         self.me_status_menu.append(back)
         self.me_status_menu.append(Gtk.Separator())
 
+        self._add_status_items(self.me_status_menu, status)
+
+    def _add_status_items(self, menu, status):
+        """Each status with its dot in its own colour, and ✓ on yours, so the colour is not the only sign of it. The
+        same rows in the avatar's menu and in the status bar's."""
+
+        from pynicotine.slskmessages import UserStatus
+
         for value, label, dot_class in (("online", _("Connected"), "sd-online"), ("away", _("Away"), "sd-absent")):
+            is_current = (value == "away") == (status == UserStatus.AWAY)
             content = Gtk.Box(spacing=12)
             dot = Gtk.Box(valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
             add_css_class(dot, "sd-dot")
@@ -1338,14 +1356,54 @@ class SouldiggerChrome:
             content.append(dot)
             content.append(Gtk.Label(label=label, xalign=0, hexpand=True))
             check = Gtk.Image(icon_name="sd-checkmark-symbolic")
-            check.set_opacity(1 if (value == "away") == (status == UserStatus.AWAY) else 0)
+            check.set_opacity(1 if is_current else 0)
             content.append(check)
             button = Gtk.Button(child=content, action_name="app.sd-status",
-                                action_target=GLib.Variant("s", value))
+                                action_target=GLib.Variant("s", value), accessible_role=Gtk.AccessibleRole.RADIO)
+            # Screen readers say which one is yours
+            button.update_state([Gtk.AccessibleState.CHECKED], [int(is_current)])
             add_css_class(button, "flat")
             add_css_class(button, "sd-me-item")
-            button.connect("clicked", lambda *_args: self.me_button.popdown())
-            self.me_status_menu.append(button)
+            button.connect("clicked", self._close_status_menus)
+            menu.append(button)
+
+    def _close_status_menus(self, *_args):
+        """Not from the clicked row: a change of status may have already replaced it."""
+
+        self.me_button.popdown()
+
+        if self.status_popover is not None:
+            self.status_popover.popdown()
+
+    def show_status_menu(self, parent):
+        """The menu of "● Connected" in the status bar: the same rows as the avatar's menu, not a menu model, which
+        can't draw a dot in the colour of each status."""
+
+        from pynicotine.slskmessages import UserStatus
+
+        if self.status_popover is None:
+            menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            add_css_class(menu, "sd-me-menu")
+            self.status_popover = Gtk.Popover(child=menu, has_arrow=False, position=Gtk.PositionType.TOP)
+            add_css_class(self.status_popover, "menu")
+            add_css_class(self.status_popover, "sd-me-popover")
+            self.status_popover.set_parent(parent)
+            self._close_as_flyout(self.status_popover)
+
+        menu = self.status_popover.get_child()
+        status = core.users.login_status
+
+        while (child := menu.get_first_child()) is not None:
+            menu.remove(child)
+
+        if status == UserStatus.OFFLINE:
+            menu.append(self._me_menu_item(_("Connect"), "sd-fl-plug-connected-symbolic", "app.connect"))
+        else:
+            self._add_status_items(menu, status)
+            menu.append(Gtk.Separator())
+            menu.append(self._me_menu_item(_("Disconnect"), "sd-fl-sign-out-symbolic", "app.disconnect"))
+
+        self.status_popover.popup()
 
     def on_status_chosen(self, action, value):
 
@@ -1383,8 +1441,8 @@ class SouldiggerChrome:
             parsed, key, mods = Gtk.accelerator_parse(accels[0])
 
             if parsed:
-                accel_label = Gtk.Label(label=Gtk.accelerator_get_label(key, mods))
-                add_css_class(accel_label, "dim-label")
+                accel_label = Gtk.Label(label=windows_accelerator_text(Gtk.accelerator_get_label(key, mods)))
+                add_css_class(accel_label, "sd-me-accel")
                 accel_label.set_margin_start(12)
                 content.append(accel_label)
 
@@ -1394,7 +1452,7 @@ class SouldiggerChrome:
 
         if action_name:
             button.set_action_name(action_name)
-            button.connect("clicked", lambda *_args: self.me_button.popdown())
+            button.connect("clicked", self._close_status_menus)
 
         return button
 

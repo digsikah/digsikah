@@ -1570,30 +1570,7 @@ class MainWindow(Window):
 
         # Connected opens the status menu, with the same choices as the avatar's, instead of setting you as away with
         # one click
-        status = core.users.login_status
-        menu = Gio.Menu()
-
-        if status == UserStatus.OFFLINE:
-            menu.append(_("Connect"), "app.connect")
-        else:
-            # The same choices as Status › in the avatar's menu, with a mark on yours
-            choices = Gio.Menu()
-            choices.append(_("Connected"), "app.sd-status::online")
-            choices.append(_("Away"), "app.sd-status::away")
-            menu.append_section(None, choices)
-            disconnect = Gio.Menu()
-            disconnect.append(_("Disconnect"), "app.disconnect")
-            menu.append_section(None, disconnect)
-
-        popover = getattr(self, "sd_status_popover", None)
-
-        if popover is None:
-            self.sd_status_popover = popover = Gtk.PopoverMenu(position=Gtk.PositionType.TOP)
-            popover.set_has_arrow(False)  # Windows 11 flyouts have no arrow
-            popover.set_parent(self.user_status_button)
-
-        popover.set_menu_model(menu)
-        popover.popup()
+        self.sd_chrome.show_status_menu(self.user_status_button)
 
     # Exit #
 
@@ -1640,8 +1617,8 @@ class MainWindow(Window):
 
     def destroy(self):
 
-        if getattr(self, "sd_status_popover", None) is not None:
-            self.sd_status_popover.unparent()
+        if self.sd_chrome is not None and self.sd_chrome.status_popover is not None:
+            self.sd_chrome.status_popover.unparent()
 
         for tab in self.tabs.values():
             tab.destroy()
