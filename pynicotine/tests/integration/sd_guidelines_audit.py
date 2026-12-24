@@ -33,7 +33,7 @@ WIDE_BUTTON_CLASSES = {
 }
 # Smaller on purpose: what is inside the status bar, a 24 px table row, a selector's own capsule or a line of text
 SMALL_BUTTON_CLASSES = {
-    "sd-status-button", "sd-speed-button", "sd-row-button", "sd-chat-header-link", "sd-profile-row-link",
+    "sd-status-button", "sd-status-link", "sd-row-button", "sd-chat-header-link", "sd-profile-row-link",
     "sd-person-crumb", "sd-link", "link", "sd-settings-expander"
 }
 SMALL_BUTTON_PLACES = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar", "sd-search-home-chip"}

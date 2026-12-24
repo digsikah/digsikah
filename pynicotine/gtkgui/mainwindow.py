@@ -1482,6 +1482,9 @@ class MainWindow(Window):
 
     def shares_scanning(self, folder_count=None):
 
+        if self.sd_chrome is not None:
+            self.sd_chrome.scan_failed_button.set_visible(False)
+
         self.scan_progress_stack.set_visible(True)
 
         if folder_count is not None:
@@ -1523,6 +1526,9 @@ class MainWindow(Window):
         self.scan_progress_container.set_visible(not successful)
         self.scan_progress_spinner.stop()
 
+        if self.sd_chrome is not None:
+            self.sd_chrome.scan_failed_button.set_visible(False)
+
         if successful:
             return
 
@@ -1547,16 +1553,8 @@ class MainWindow(Window):
         if self.sd_chrome is not None:
             # One state, told in one place. The status bar says it and takes you to Shared folders, where the dot turns
             # red with the reason and Try again
-            self.scan_progress_label.set_label(_("Shares not updated"))
-            self.scan_progress_container.set_tooltip_text(_("Click to see why, in Shared folders"))
-            self.scan_progress_stack.set_visible(False)
-
-            if not getattr(self.scan_progress_container, "sd_scan_click", None):
-                self.scan_progress_container.sd_scan_click = click = Gtk.GestureClick()
-                click.connect("released", lambda *_args: self.change_main_page(self.myshares.page)
-                              if self.scan_progress_container.has_css_class("error") else None)
-                self.scan_progress_container.add_controller(click)
-                self.scan_progress_container.set_cursor_from_name("pointer")
+            self.sd_chrome.scan_failed_button.set_visible(True)
+            return
 
         self.scan_progress_container.set_visible(True)
 
