@@ -17077,3 +17077,9 @@ msgstr ""
 
 msgid "“My collection” isn't shown: now it's “Only me”."
 msgstr ""
+
+msgid "Only you can see these statistics."
+msgstr ""
+
+msgid "Choose what others see of your collection"
+msgstr ""

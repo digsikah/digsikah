@@ -19675,3 +19675,9 @@ msgstr "«Nire bilduma» jarraitzen duzun jendeak bakarrik ikusten du."
 
 msgid "“My collection” isn't shown: now it's “Only me”."
 msgstr "«Nire bilduma» ez da agertzen: orain «Ni bakarrik» da."
+
+msgid "Only you can see these statistics."
+msgstr "Estatistika hauek zuk bakarrik ikusten dituzu."
+
+msgid "Choose what others see of your collection"
+msgstr "Aukeratu zer erakutsi zure bildumatik"

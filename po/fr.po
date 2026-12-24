@@ -22184,3 +22184,9 @@ msgstr "Seules les personnes que vous suivez voient « Ma collection »."
 
 msgid "“My collection” isn't shown: now it's “Only me”."
 msgstr "« Ma collection » n'apparaît pas : c'est « Moi seul »."
+
+msgid "Only you can see these statistics."
+msgstr "Ces statistiques ne sont visibles que par vous."
+
+msgid "Choose what others see of your collection"
+msgstr "Choisir ce que vous montrez de votre collection"

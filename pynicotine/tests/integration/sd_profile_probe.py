@@ -166,7 +166,10 @@ def main():
             options = config.sections["souldigger"]
             options["profile_collection_visible"] = "nobody"
             core.shares.share_dbs["public_files"] = {"/m/Artist - Album/1.flac": ("", 1000, None, None)}
-            own.show("edit")
+            # Statistics says it's private, and its link goes where you choose what others see
+            own.show("stats")
+            own.stats_page.privacy_line.get_last_child().get_child().emit("clicked")
+            results["privacy_link"] = own.page_id
             form = own.edit_form
 
             def get_texts(widget):

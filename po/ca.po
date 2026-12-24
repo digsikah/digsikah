@@ -21261,3 +21261,9 @@ msgstr "«La meva col·lecció» només la veu qui segueixes."
 
 msgid "“My collection” isn't shown: now it's “Only me”."
 msgstr "«La meva col·lecció» no surt: ara és «Només jo»."
+
+msgid "Only you can see these statistics."
+msgstr "Aquestes estadístiques només les veus tu."
+
+msgid "Choose what others see of your collection"
+msgstr "Tria què ensenyes de la teva col·lecció"

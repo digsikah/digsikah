@@ -1427,7 +1427,7 @@ class OwnProfileView:
             if description:
                 section.append(long_text(description))
             else:
-                section.append(self._empty_section(_("Say who you are and what you like."), _("Write it"),
+                section.append(self.text_with_link(_("Say who you are and what you like."), _("Write it"),
                                                    "about"))
 
             sections_box.append(section)
@@ -1451,7 +1451,7 @@ class OwnProfileView:
                 section.append(rule_row(rule))
 
             if not rules:
-                section.append(self._empty_section(_("What you ask of those who download from you."),
+                section.append(self.text_with_link(_("What you ask of those who download from you."),
                                                    _("Add some"), "rules"))
 
             sections_box.append(section)
@@ -1472,7 +1472,7 @@ class OwnProfileView:
                 section.append(album_row(title, folder_path))
 
             if not recommended:
-                section.append(self._empty_section(_("None yet."), _("Add some"), "recommended"))
+                section.append(self.text_with_link(_("None yet."), _("Add some"), "recommended"))
 
             sections_box.append(section)
 
@@ -1497,7 +1497,7 @@ class OwnProfileView:
             if likes:
                 section.append(chips([get_like_name(key) for key in likes]))
             else:
-                section.append(self._empty_section(_("Artists and genres you like."), _("Add some"), "likes"))
+                section.append(self.text_with_link(_("Artists and genres you like."), _("Add some"), "likes"))
 
             sections_box.append(section)
 
@@ -1517,8 +1517,9 @@ class OwnProfileView:
         box.append(sections_box)
         return True
 
-    def _empty_section(self, text, link_text, card_id):
-        """"Say who you are and what you like. Write it": the grey phrase and its link, on one line while it fits."""
+    def text_with_link(self, text, link_text, card_id):
+        """"Say who you are and what you like. Write it": a grey phrase and the link to a card of "Edit profile", on one
+        line while they fit."""
 
         flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=4, row_spacing=0,
                            max_children_per_line=2, min_children_per_line=1, homogeneous=False,

@@ -21587,3 +21587,9 @@ msgstr "«Mi colección» solo la ve la gente a la que sigues."
 
 msgid "“My collection” isn't shown: now it's “Only me”."
 msgstr "«Mi colección» no sale: ahora es «Solo yo»."
+
+msgid "Only you can see these statistics."
+msgstr "Estas estadísticas solo las ves tú."
+
+msgid "Choose what others see of your collection"
+msgstr "Elige qué enseñas de tu colección"
