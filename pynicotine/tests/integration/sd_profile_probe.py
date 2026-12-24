@@ -168,8 +168,14 @@ def main():
             core.shares.share_dbs["public_files"] = {"/m/Artist - Album/1.flac": ("", 1000, None, None)}
             # Statistics says it's private, and its link goes where you choose what others see
             own.show("stats")
-            own.stats_page.privacy_line.get_last_child().get_child().emit("clicked")
-            results["privacy_link"] = own.page_id
+            own.privacy_link.emit("clicked")
+            results["privacy_link"] = [own.page_id]
+            own.go_back()
+            results["privacy_link"].append(own.page_id)
+            own.show("edit")
+            own.go_back()
+            results["privacy_link"].append(own.page_id)
+            own.show("edit")
             form = own.edit_form
 
             def get_texts(widget):

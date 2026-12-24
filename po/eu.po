@@ -19744,8 +19744,17 @@ msgstr "«Nire bilduma» jarraitzen duzun jendeak bakarrik ikusten du."
 msgid "“My collection” isn't shown: now it's “Only me”."
 msgstr "«Nire bilduma» ez da agertzen: orain «Ni bakarrik» da."
 
-msgid "Only you can see these statistics."
-msgstr "Estatistika hauek zuk bakarrik ikusten dituzu."
+msgid "Only you"
+msgstr "Zuk bakarrik"
 
-msgid "Choose what others see of your collection"
-msgstr "Aukeratu zer erakutsi zure bildumatik"
+msgid "Only you can see these statistics"
+msgstr "Estatistika hauek zuk bakarrik ikusten dituzu"
+
+msgid "If you want, your profile can show a summary of the music you share."
+msgstr "Nahi baduzu, zure profilak partekatzen duzun musikaren laburpena erakuts dezake."
+
+msgid "Who downloads from you, from where and at what time is never shown."
+msgstr "Inoiz ez da erakusten nork deskargatzen dizun, nongoa den eta zein ordutan."
+
+msgid "Choose what others see"
+msgstr "Aukeratu besteek zer ikusi"

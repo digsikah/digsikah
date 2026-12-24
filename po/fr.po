@@ -22264,8 +22264,17 @@ msgstr "Seules les personnes que vous suivez voient « Ma collection »."
 msgid "“My collection” isn't shown: now it's “Only me”."
 msgstr "« Ma collection » n'apparaît pas : c'est « Moi seul »."
 
-msgid "Only you can see these statistics."
-msgstr "Ces statistiques ne sont visibles que par vous."
+msgid "Only you"
+msgstr "Vous seul(e)"
 
-msgid "Choose what others see of your collection"
-msgstr "Choisir ce que vous montrez de votre collection"
+msgid "Only you can see these statistics"
+msgstr "Ces statistiques ne sont visibles que par vous"
+
+msgid "If you want, your profile can show a summary of the music you share."
+msgstr "Si vous le souhaitez, votre profil peut afficher un résumé de la musique que vous partagez."
+
+msgid "Who downloads from you, from where and at what time is never shown."
+msgstr "Qui télécharge chez vous, d'où et à quelle heure n'est jamais affiché."
+
+msgid "Choose what others see"
+msgstr "Choisir ce que voient les autres"
