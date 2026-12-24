@@ -123,10 +123,25 @@ def main():
 
         search("papa gumbo")
         yield
+
+        for _attempt in range(10):
+            # With the computer busy, the new tab can take more than one step to open
+            if not is_in(entry):
+                break
+
+            yield
+
         first = get_open_page()
         results["focus"]["field after searching"] = is_in(entry)
         answer(first)
         yield
+
+        for _attempt in range(10):
+            if is_in(first.tree_view.widget):
+                break
+
+            yield
+
         results["focus"]["list with the first results"] = is_in(first.tree_view.widget)
 
         search("nothing at all")

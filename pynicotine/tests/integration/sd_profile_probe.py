@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Starts Digsikah and does what once made it close: adds an album to Albums I recommend as the folder chooser gives
-it, writes a long profile, and gets someone's list in the background while only their profile is open. Writes, as
-JSON, the errors and the heights. Run by test_sd_profile.py."""
+it, writes a long profile, bans someone from History, and gets someone's list in the background while only their
+profile is open. Writes, as JSON, the errors and the heights. Run by test_sd_profile.py."""
 
 import json
 import os
@@ -66,6 +66,27 @@ def main():
                 results["column_height"] = column.measure(Gtk.Orientation.VERTICAL, column.get_width())[0]
                 results["box_height"] = own.profile_box.measure(
                     Gtk.Orientation.VERTICAL, max(own.profile_box.get_width(), 1000))[0]
+
+                # Banned from History: the name goes red and back on the row that is there
+                database = core.souldigger.db
+                database.add_transfer("up", "leecher", "Music\\Album\\01.flac", "denied", reason="no_share")
+                own.show("history")
+
+                def marked():
+                    return [label.sd_username for label in own._ban_signs if label.has_css_class("sd-red")]
+
+                marks = []
+                results["ban_marks"] = marks
+
+                while not any(label.sd_username for label in own._ban_signs) and GLib.MainContext.default().iteration():
+                    pass
+
+                marks.append(marked())
+                core.network_filter.ban_user("leecher")
+                marks.append(marked())
+                core.network_filter.unban_user("leecher")
+                marks.append(marked())
+                own.show("profile")
 
                 # Their profile open, their list asked for in the background (Discover...)
                 users.show_user("someone")

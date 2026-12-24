@@ -253,6 +253,8 @@ class IconNotebook:
     - Dropdown menu for unread tabs
     """
 
+    tab_label_class = TabLabel
+
     def __init__(self, window, parent, parent_page=None, switch_page_callback=None, reorder_page_callback=None):
 
         self.window = window
@@ -391,7 +393,7 @@ class IconNotebook:
         full_text = text
         text = (text[:25] + "…") if len(text) > 25 else text
 
-        self.tab_labels[page] = tab_label = TabLabel(
+        self.tab_labels[page] = tab_label = self.tab_label_class(
             text, full_text, close_button_visible=config.sections["ui"]["tabclosers"], close_callback=close_callback)
 
         if focus_callback:
@@ -543,6 +545,13 @@ class IconNotebook:
 
     def get_n_pages(self):
         return self.widget.get_n_pages()
+
+    def get_tab_pages(self):
+        """The pages with a tab in the row, in order."""
+
+        pages = [self.get_nth_page(page_num) for page_num in range(self.get_n_pages())]
+        return [page for page in pages if self.get_tab_label(page) is not None
+                and self.get_tab_label(page).container.get_parent().get_visible()]
 
     def get_nth_page(self, page_num):
         return self.widget.get_nth_page(page_num)

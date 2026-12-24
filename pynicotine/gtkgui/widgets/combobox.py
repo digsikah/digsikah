@@ -836,7 +836,12 @@ class ComboBox:
 
         # Cycle between items when pressing arrow keys inside text entry
         if GTK_API_VERSION >= 4:
-            current_position = self._positions.get(self.get_text(), -1)
+            text = self.get_text()
+            current_position = self._positions.get(text, -1)
+
+            if text and current_position == -1:
+                # Text of your own isn't replaced with an item of the list
+                return True
 
             if direction == "up":
                 new_position = max(0, current_position - 1)

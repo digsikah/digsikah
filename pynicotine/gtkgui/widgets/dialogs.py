@@ -390,12 +390,15 @@ class MessageDialog(Window):
                 super().__init__(*args, **kwargs)
 
     def __init__(self, application, title, message, callback=None, callback_data=None, long_message=None,
-                 buttons=None, destructive_response_id=None, selectable=False):
+                 buttons=None, destructive_response_id=None, selectable=False, button_icons=None):
+        """button_icons: {response: icon name}, only for a button that is known by its icon in the rest of the program
+        (the star of a wish). The others go without, as in Windows."""
 
         self.application = application
         self.callback = callback
         self.callback_data = callback_data
         self.destructive_response_id = destructive_response_id
+        self.button_icons = button_icons or {}
         self.container = Gtk.Box(hexpand=True, orientation=Gtk.Orientation.VERTICAL, spacing=6, visible=False)
         self.parent = None
         self.message_label = None
@@ -540,6 +543,11 @@ class MessageDialog(Window):
             # Set mnemonic widget before button label in order for screen reader to
             # read both labels
             button.set_label(button_label)
+
+            if SOULDIGGER_THEME_ENABLED and response_type in self.button_icons:
+                from pynicotine.gtkgui.sdlayout import with_icon  # pylint: disable=import-outside-toplevel
+                with_icon(button, self.button_icons[response_type])
+                button.get_child().set_halign(Gtk.Align.CENTER)
 
         return widget
 

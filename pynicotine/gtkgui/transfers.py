@@ -450,7 +450,9 @@ class Transfers:
         )
 
         if is_downloads:
-            self.popup_menu.add_items(("#" + _("Find another source"), self._on_sd_find_another_source))
+            # The second one only for what is locked, with the same words as in Search
+            self.popup_menu.add_items(("#" + _("Find another source"), self._on_sd_find_another_source),
+                                      ("=" + _("Tell me when it's unlocked"), self._on_sd_wish_unlocked))
 
         # The other ways to clear the list are under the arrow beside "Clear finished" (a split button, as in Windows
         # 11). A right click on the empty space under the rows shows nothing
@@ -521,6 +523,9 @@ class Transfers:
             # The text says "ask them in a message": the button that does it
             buttons.append(("message", _("Write to them")))
 
+        if self._is_refused_by_lock(transfer):
+            buttons.append(("wish", _("Save as wish")))
+
         buttons.append(("cancel", _("Close")))
         transfers = [transfer_i for transfer_i in self.selected_transfers
                      if transfer_i.status not in {TransferStatus.TRANSFERRING, TransferStatus.FINISHED}]
@@ -535,8 +540,11 @@ class Transfers:
             elif response_id == "message":
                 core.privatechat.show_user(transfer.username)
 
+            elif response_id == "wish":
+                self._sd_wish_for([transfer])
+
         MessageDialog(application=self.window.application, title=title, message=text, buttons=buttons,
-                      callback=on_response).present()
+                      button_icons={"wish": "sd-star-symbolic"}, callback=on_response).present()
 
     def _get_sd_status_tooltip(self, view, row):
         """Over the status of a download: why it isn't downloading, in a few words."""
@@ -561,6 +569,44 @@ class Transfers:
 
         if transfers:
             self.switch_source(transfers)
+
+    def _get_sd_locked_transfers(self):
+        """The selected downloads, if a lock stopped them all and they're from the same folder."""
+
+        transfers = list(self.selected_transfers)
+
+        if (not transfers or not all(self._is_refused_by_lock(transfer) for transfer in transfers)
+                or len({transfer.virtual_path.rpartition("\\")[0] for transfer in transfers}) > 1):
+            return []
+
+        return transfers
+
+    def _on_sd_wish_unlocked(self, *_args):
+
+        transfers = self._get_sd_locked_transfers()
+
+        if transfers:
+            self._sd_wish_for(transfers)
+
+    def _sd_wish_for(self, transfers):
+        """A wish that comes true when someone has it unlocked: the song, or the album of several files."""
+
+        from pynicotine import sdwishes  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
+
+        virtual_path = transfers[0].virtual_path
+
+        if len(transfers) == 1:
+            kind = sdwishes.KIND_TRACK
+            artist, title = sdwishes.guess_track(virtual_path)
+        else:
+            kind = sdwishes.KIND_ALBUM
+            artist, title = sdwishes.guess_record(virtual_path.rpartition("\\")[0])
+
+        min_quality = sdwishes.best_quality(
+            (transfer.virtual_path, transfer.file_attributes) for transfer in transfers)
+        WishDialog(self.window, kind=kind, artist=artist, title=title, unlocked_only=True,
+                   min_quality=min_quality).present()
 
     def _add_nicotine_popup_items(self):
 
@@ -630,14 +676,26 @@ class Transfers:
     @classmethod
     def _is_failed_transfer(cls, transfer):
         status = getattr(transfer, "status", None) if isinstance(transfer, Transfer) else None
-        return bool(status) and status not in cls.NOT_FAILED_STATUSES
+        return bool(status) and status not in cls.NOT_FAILED_STATUSES and not cls._is_refused_by_lock(transfer)
+
+    @staticmethod
+    def _is_refused_by_lock(transfer):
+        """A download that a lock stopped: what its owner chose, not a failure."""
+
+        from pynicotine.gtkgui.sdstatus import is_refused_by_lock  # pylint: disable=import-outside-toplevel
+        return isinstance(transfer, Transfer) and is_refused_by_lock(transfer)
 
     def _get_status_icon(self, view, row):
         """A failure says so in red with the error icon, as Windows marks an error (InfoBar "Error"). Only the
         status: not the whole row, nor the name. Yellow stays for warnings."""
 
-        if self._is_failed_transfer(view.get_row_value(row, "transfer_data")):
+        transfer = view.get_row_value(row, "transfer_data")
+
+        if self._is_failed_transfer(transfer):
             return "sd-error-circle-symbolic", "sd-red"
+
+        if self._is_refused_by_lock(transfer):
+            return "sd-lock-symbolic", None
 
         return None, None
 
@@ -1551,6 +1609,9 @@ class Transfers:
             if result == "ok" and is_flac:
                 return _("Finished · FLAC checked")
 
+        if self._is_refused_by_lock(transfer):
+            return _("Locked")
+
         if self.type == "upload" and status in {TransferStatus.QUEUED_PRIORITIZED, TransferStatus.QUEUED_PRIVILEGED}:
             return self.translate_status(TransferStatus.QUEUED) + " · " + self.get_upload_priority_text(transfer)
 
@@ -1823,6 +1884,10 @@ class Transfers:
         if num_finished == num_files:
             # "1 of 1 · 100 %" would repeat "Finished"
             return self.translate_status(TransferStatus.FINISHED)
+
+        if all(transfer.status == TransferStatus.FINISHED or self._is_refused_by_lock(transfer)
+               for transfer in child_transfers):
+            return _("%(finished)s of %(total)s · locked") % {"finished": num_finished, "total": num_files}
 
         if num_missing:
             # "9 of 11 · 2 missing" and the "Find Missing" button
@@ -2599,6 +2664,7 @@ class Transfers:
             (_("Pause") if is_downloads else _("Abort"), bool(statuses & running)),
             (_("Try again") if is_downloads else _("Retry"), bool(statuses - running - finished)),
             (_("Find another source"), bool(statuses - finished)),
+            (_("Tell me when it's unlocked"), is_downloads and bool(self._get_sd_locked_transfers())),
             (_("Why isn't it downloading?"), is_downloads and self._get_sd_unexplained_transfer()[0] is not None),
             # Only finished downloads can be opened; an album header opens its folder instead
             ("open_file", not is_downloads or bool(statuses & finished)),

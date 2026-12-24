@@ -1,0 +1,88 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+from unittest import skipIf
+from unittest import TestCase
+
+DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_search_tabs_data")
+CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
+REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        reason="Needs a display (e.g. xvfb-run)")
+class SearchTabsTest(TestCase):
+    """The tabs of the open searches: those that fit, the menu with the rest, and a search made again."""
+
+    @classmethod
+    def setUpClass(cls):
+
+        os.makedirs(DATA_FOLDER_PATH, exist_ok=True)
+
+        with open(CONFIG_FILE, "w", encoding="utf-8") as file_handle:
+            file_handle.write("[server]\nlogin = 'tabstest'\npassw = 'x'\nauto_connect_startup = False\n"
+                              "[ui]\nwidth = 1280\nheight = 800\n[souldigger]\nwhats_new_enabled = False\n")
+
+        output_path = os.path.join(DATA_FOLDER_PATH, "tabs.json")
+        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_search_tabs_probe", output_path,
+                        f"--config={CONFIG_FILE}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
+                       timeout=120, check=False, cwd=REPO_PATH)
+
+        with open(output_path, encoding="utf-8") as file_handle:
+            cls.results = json.load(file_handle)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
+
+    def test_no_error(self):
+        self.assertEqual(self.results["errors"], [])
+
+    def test_row(self):
+        """As tall as the field, 4 px apart, with "+N" and "+" before Wishes."""
+
+        row = self.results["all"]
+
+        self.assertFalse(self.results["add on the start page"])
+        self.assertEqual(row["current"], "tenth")
+        self.assertIn("tenth", row["shown"])
+        self.assertEqual(row["more"], f"+{10 - len(row['shown'])}")
+        self.assertGreaterEqual(len(row["shown"]), 4)
+
+        for (left, top, width, height), (next_left, *_rest) in zip(row["tabs"], row["tabs"][1:]):
+            self.assertEqual([top, height], [row["field"][1], 32])
+            self.assertEqual(next_left - left - width, 4)
+
+        self.assertLess(row["add"][0] + row["add"][2], row["wishes"][0])
+
+    def test_repeated_search_goes_back_to_its_tab(self):
+
+        repeated = self.results["repeated"]
+
+        self.assertTrue(self.results["hidden before"])
+        self.assertTrue(repeated["is current"])
+        self.assertEqual(repeated["num searches"], 10)
+        self.assertIn("first search", repeated["row"]["shown"])
+        self.assertTrue(repeated["close button"])
+        self.assertTrue(repeated["filters here"])
+        # The person who had answered counts once
+        self.assertEqual(repeated["tab"], "first search  4")
+
+    def test_repeating_a_full_search_makes_room(self):
+        self.assertEqual(self.results["full"], ["first search  4+", "first search  5"])
+
+    def test_every_search_can_be_reached(self):
+        self.assertEqual(len(set(self.results["cycled"])), 10)
+
+    def test_closing(self):
+
+        self.assertEqual(self.results["one left"]["shown"], ["first search"])
+        self.assertIsNone(self.results["one left"]["more"])
+        self.assertEqual(self.results["closed"], [0, False, True])
+        self.assertTrue(self.results["filters after closing all"])

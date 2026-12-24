@@ -276,9 +276,10 @@ def get_topics():
              (_("If an artist gives no results"),
               _("The Soulseek server hides some names. Search for the title of a song or an album and open the "
                 "folders of whoever has it. Digsikah tells you when this happens.")),
-             (_("If nobody has it now"),
+             (_("If nobody has it, or only locked"),
               _("Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when "
-                "someone has it. The people online change throughout the day."))
+                "someone has it. For something locked, right-click it and choose “Tell me when it's unlocked”. The "
+                "people online change throughout the day."))
          ])]),
         ("formats", _("Audio formats"),
          _("“Lossy” means the format throws away part of the sound to take less space; it can't be recovered. "
@@ -413,6 +414,12 @@ def get_topics():
               _("Your internet provider may share one IP address among several customers (it's called CGNAT, and "
                 "it's common on mobile and some fiber connections). Then no router setting will open the port. You "
                 "can ask your provider for your own public IP address, or use a VPN that lets you open ports.")),
+             # The port the VPN gives isn't read automatically yet, so it has to be typed in by hand
+             (_("With a VPN that opens ports"),
+              _("The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, "
+                "type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. "
+                "The number usually changes when you reconnect to the VPN: then you have to type in the new one. If "
+                "you stop using the VPN, turn UPnP back on.")),
              (_("If another program is using the port"),
               _("If another Soulseek program is open with the same port, Digsikah tells you in the strip at the "
                 "top and connects through the next free port."))
@@ -465,8 +472,8 @@ def get_topics():
                           "download it.")),
             (_("Share"), _("The folders you let others download.")),
             (_("Queue"), _("The waiting list to download from someone.")),
-            (_("Wishes"), _("A record or a song you want. Digsikah keeps searching for it on its own and tells you "
-                           "when someone has it as you asked.")),  # A record, not a text
+            (_("Wishes"), _("A record or a song you can't download yet: nobody has it, or only locked. Digsikah "
+                           "keeps searching for it on its own and tells you when someone has it as you asked.")),
             (_("Spectrogram"), _("A drawing of the frequencies of a sound. It helps spot fake FLACs.")),
             (_("Tags"), _("Data inside the file: artist, album, year…")),
             (_("Fake FLAC"), _("A lossy file converted to FLAC.")),

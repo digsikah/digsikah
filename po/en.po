@@ -16070,12 +16070,30 @@ msgstr ""
 msgid "The Soulseek server hides some names. Search for the title of a song or an album and open the folders of whoever has it. Digsikah tells you when this happens."
 msgstr ""
 
-#: pynicotine/gtkgui
-msgid "If nobody has it now"
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "only locked"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatus.py
+#, python-format
+msgid "%s has this file locked"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Their program got your request and said no. We can't tell if they've seen it: write to them to ask for access. Or save it as a wish, and we'll tell you when someone has it unlocked."
+msgstr ""
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · locked"
 msgstr ""
 
 #: pynicotine/gtkgui
-msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. The people online change throughout the day."
+msgid "If nobody has it, or only locked"
+msgstr ""
+
+#: pynicotine/gtkgui
+msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. For something locked, right-click it and choose “Tell me when it's unlocked”. The people online change throughout the day."
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py
@@ -16391,3 +16409,15 @@ msgstr "Your users and your chats"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "They're in one list, in Social › Users: the ones you follow and the ones you write to. The latest messages come first. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
 msgstr "They're in one list, in Social › Users: the ones you follow and the ones you write to. The latest messages come first. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
+
+#: pynicotine/gtkgui/search.py
+msgid "More open searches"
+msgstr "More open searches"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "With a VPN that opens ports"
+msgstr ""
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
+msgstr ""

@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Wishing for a record (an album or a song), with its conditions in sight before saving it. From a result (Wish for
-this album..., Tell me when it's unlocked), or by hand (New in the flyout of Wishes)."""
+"""Wishing for a record (an album or a song), with its conditions in sight before saving it. From a locked result
+(Tell me when it's unlocked), from a search that found nothing you can download, or by hand (New in the flyout of
+Wishes)."""
 
 from gi.repository import Gtk
 
@@ -206,12 +207,13 @@ class WishDialog(Dialog):
             self.window.search.update_wish_button(query)
 
 
-def open_for_text(window, text, search_text=None, records=()):
-    """Save as wish from a search or an idea: the record of a result if the search was for it (its artist and title
+def open_for_text(window, text, search_text=None, records=(), unlocked_only=False):
+    """Save as wish from a search: the record of a result if the search was for it (its artist and title
     are among the searched words), or the artist of the results it names; otherwise the text, split at " - " when
     it has one (sdwishes.guess_wish_from_records)."""
 
     from pynicotine.sdwishes import guess_wish_from_records  # pylint: disable=import-outside-toplevel
 
     kind, artist, title = guess_wish_from_records(text, records)
-    WishDialog(window, kind=kind, artist=artist, title=title, search_text=search_text).present()
+    WishDialog(window, kind=kind, artist=artist, title=title, search_text=search_text,
+               unlocked_only=unlocked_only).present()

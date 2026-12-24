@@ -89,9 +89,10 @@ def update_banned_mark(image, username, database=None):
     image.set_tooltip_text(_("Banned by you") + " · " + text if text else None)
 
 
-def banned_mark(name_label):
-    """Puts the (hidden) red ⊘ right after name_label, in a box that takes the label's place and its stretch, so what
-    comes after the name stays where it was whether the ⊘ shows or not. Returns the ⊘."""
+def name_with_banned_mark(name_label):
+    """A box with name_label and the (hidden) red ⊘ right after it, which takes the label's place, if it has one, and
+    its stretch, so what comes after the name stays where it was whether the ⊘ shows or not. Returns the box and
+    the ⊘."""
 
     image = Gtk.Image(icon_name="sd-prohibited-symbolic", valign=Gtk.Align.CENTER, visible=False)
     add_css_class(image, "sd-banned-mark")
@@ -106,6 +107,13 @@ def banned_mark(name_label):
     name_label.set_hexpand(False)
     holder.append(name_label)
     holder.append(image)
+    return holder, image
+
+
+def banned_mark(name_label):
+    """The ⊘ of name_with_banned_mark, for a name that is already in its row."""
+
+    _holder, image = name_with_banned_mark(name_label)
     return image
 
 
