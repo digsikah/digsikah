@@ -642,8 +642,7 @@ class SouldiggerSettings:
         general = [
             group(_("Start and window")),
             *([Row("switch", _("Start with Windows"),
-                   _("Digsikah opens automatically when you turn on the computer. With “Open hidden in the tray”, "
-                     "it starts sharing without showing the window"),
+                   _("When you turn on the computer, it opens on its own and starts sharing"),
                    get=sdautostart.is_enabled, set=sdautostart.set_enabled)] if sdautostart.is_available() else []),
             Row("choice", _("Start screen"), _("What you see when you open Digsikah"), "souldigger",
                 "start_page", options=start_pages),
@@ -658,8 +657,7 @@ class SouldiggerSettings:
                    options=languages, apply=lambda: ask_to_restart(self.application))] if len(languages) > 1 else []),
             *([group(_("Player")),
                Row("switch", _("Small player"),
-                   _("A thin bar at the bottom to listen to what you already have (downloads and shares) before "
-                     "deciding if it's worth it. No playlists or library: for that, your usual player"),
+                   _("A bar at the bottom to listen to what you already have, with no playlists or library"),
                    "souldigger", "player_enabled", apply=self._apply_player),
                # What "Open file" does with a song in Downloads
                Row("choice", _("Open songs with"),

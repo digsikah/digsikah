@@ -7621,9 +7621,7 @@ msgid "Start with Windows"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:414
-msgid ""
-"Digsikah opens automatically when you turn on the computer. With “Open "
-"hidden in the tray”, it starts sharing without showing the window"
+msgid "When you turn on the computer, it opens on its own and starts sharing"
 msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:417

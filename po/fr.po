@@ -8272,13 +8272,9 @@ msgid "Start with Windows"
 msgstr "Démarrer avec Windows"
 
 #: pynicotine/gtkgui/sdsettings.py:540
-msgid ""
-"Digsikah opens automatically when you turn on the computer. With “Open "
-"hidden in the tray”, it starts sharing without showing the window"
+msgid "When you turn on the computer, it opens on its own and starts sharing"
 msgstr ""
-"Digsikah s'ouvre tout seul quand vous allumez l'ordinateur. Avec "
-"« Démarrer masqué dans la zone de notification », il commence à partager "
-"sans afficher la fenêtre"
+"Quand vous allumez l'ordinateur, il s'ouvre tout seul et commence à partager"
 
 #: pynicotine/gtkgui/sdsettings.py:543
 msgid "Start screen"
@@ -8315,13 +8311,11 @@ msgstr "Digsikah redémarre pour la changer"
 
 #: pynicotine/gtkgui/sdsettings.py:556
 msgid ""
-"A thin bar at the bottom to listen to what you already have (downloads and "
-"shares) before deciding if it's worth it. No playlists or library: for that, "
-"your usual player"
+"A bar at the bottom to listen to what you already have, with no playlists or"
+" library"
 msgstr ""
-"Une fine barre en bas pour écouter ce que vous avez déjà (téléchargements et "
-"partages) avant de décider si cela en vaut la peine. Ni listes ni "
-"bibliothèque : pour cela, votre lecteur habituel"
+"Une barre en bas pour écouter ce que vous avez déjà, sans listes ni "
+"bibliothèque"
 
 #: pynicotine/gtkgui/sdsettings.py:559
 msgid "When a song ends"
@@ -8430,7 +8424,7 @@ msgstr "Couleur d'accentuation"
 
 #: pynicotine/gtkgui/sdsettings.py:593
 msgid "We make it lighter or darker so text is always readable"
-msgstr "Nous l'éclaircissons ou l'assombrissons pour que le texte reste lisible"
+msgstr "Nous l'ajustons pour que le texte reste lisible"
 
 #: pynicotine/gtkgui/sdsettings.py:596
 msgid "Font size"

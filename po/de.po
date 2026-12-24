@@ -8246,13 +8246,9 @@ msgid "Start with Windows"
 msgstr "Mit Windows starten"
 
 #: pynicotine/gtkgui/sdsettings.py:540
-msgid ""
-"Digsikah opens automatically when you turn on the computer. With “Open "
-"hidden in the tray”, it starts sharing without showing the window"
+msgid "When you turn on the computer, it opens on its own and starts sharing"
 msgstr ""
-"Digsikah öffnet sich von selbst, wenn du den Computer einschaltest. Mit "
-"„Versteckt im Infobereich starten“ beginnt es zu teilen, ohne das Fenster zu "
-"zeigen"
+"Öffnet sich beim Einschalten des Computers von selbst und beginnt zu teilen"
 
 #: pynicotine/gtkgui/sdsettings.py:543
 msgid "Start screen"
@@ -8289,13 +8285,11 @@ msgstr "Digsikah startet dafür neu"
 
 #: pynicotine/gtkgui/sdsettings.py:556
 msgid ""
-"A thin bar at the bottom to listen to what you already have (downloads and "
-"shares) before deciding if it's worth it. No playlists or library: for that, "
-"your usual player"
+"A bar at the bottom to listen to what you already have, with no playlists or"
+" library"
 msgstr ""
-"Eine schmale Leiste unten, um dir anzuhören, was du schon hast (Downloads und"
-" Freigaben), bevor du entscheidest, ob es sich lohnt. Keine Playlists und "
-"keine Bibliothek: dafür gibt es deinen üblichen Player"
+"Eine Leiste unten zum Anhören, was du schon hast, ohne Playlists und "
+"Bibliothek"
 
 #: pynicotine/gtkgui/sdsettings.py:559
 msgid "When a song ends"

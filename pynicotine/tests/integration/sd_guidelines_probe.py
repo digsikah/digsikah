@@ -20,6 +20,8 @@ def main():
     from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine import sdaudio  # pylint: disable=import-outside-toplevel
+    from pynicotine import sdautostart  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
     from pynicotine.tests.integration.sd_guidelines_audit import audit  # pylint: disable=import-outside-toplevel
 
@@ -192,6 +194,11 @@ def main():
 
     def init(self, *args, **kwargs):
         original_init(self, *args, **kwargs)
+
+        # The options that only exist in the Windows package, or with a way to play sound, are measured too. The pages
+        # of Settings are created after this
+        sdaudio.is_available = sdautostart.is_available = lambda: True
+        sdautostart.is_enabled = lambda: False  # the registry of Windows
         places = get_places(self)
         state = {"place": None}
 
