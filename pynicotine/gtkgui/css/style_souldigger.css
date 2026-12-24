@@ -1324,6 +1324,9 @@ button.sd-icon-button:checked:hover { background-color: color-mix(in srgb, var(-
     border-top-left-radius: 0; border-bottom-left-radius: 0;
 }
 .sd-split-button > menubutton > button image { -gtk-icon-size: 12px; }
+/* The accent is painted by the button inside. libadwaita also paints it here, behind, and covered the line between the
+   two parts except for its ends */
+.sd-split-button > menubutton { background: none; box-shadow: none; }
 .sd-toolbar-actions separator.sd-bar-sep { margin: 0 6px; }
 /* "Collapse all" isn't glued to the "Clear finished" button: 8 px, as between standard buttons */
 .sd-toolbar-actions button.sd-fold-all { margin-right: 8px; }
@@ -3416,3 +3419,44 @@ menubutton.sd-chip.sd-country-picker image { -gtk-icon-size: 12px; }
 }
 .sd-me-dot { --sd-dot-hollow: var(--sd-win); }
 .sd-person-avatar-dot { --sd-dot-hollow: var(--sd-card); }
+
+/* Download the folder: a field that opens a menu, with the arrow of the drop-downs, and the box with the files */
+menubutton.sd-field-button > button { min-height: 32px; padding: 0 12px 0 8px; font-weight: normal; }
+menubutton.sd-field-button > button image { -gtk-icon-size: 16px; }
+menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px; }
+.sd-download-files .sd-list-card { margin: 0; border: none; border-radius: 0 0 4px 4px; background-color: transparent; }
+.sd-download-files .sd-card-header spinner { min-width: 16px; min-height: 16px; }
+.sd-download-files treeview.view check,
+.sd-download-files checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; padding: 0; margin: 0; -gtk-icon-size: 12px; }
+.sd-download-files treeview.view > header > button.sd-icon-column { padding: 0; min-width: 0; }
+.sd-download-files treeview.view > header > button { border: none; letter-spacing: 0.03em; box-shadow: inset 0 -1px var(--sd-l3); }
+.sd-download-files treeview.view > header > button > box { box-shadow: none; font-size: var(--sd-fs-list); }
+.sd-download-files treeview.view > header > button label { font-size: var(--sd-fs-list); font-weight: normal; color: var(--sd-t2); opacity: 1; }
+.sd-download-files treeview.view > header > button:hover { background-color: var(--sd-hover); }
+.sd-download-files treeview.view > header > button:hover label { color: var(--sd-t0); }
+.sd-download-files treeview.view > header > button.sd-col-line {
+    background-image: linear-gradient(color-mix(in srgb, var(--sd-t00) 24%, transparent),
+                                      color-mix(in srgb, var(--sd-t00) 24%, transparent));
+    background-size: 1px 16px;
+    background-position: 0 center;
+    background-repeat: no-repeat;
+}
+.sd-download-files infobar { margin: 12px 16px; }
+.sd-download-files infobar.warning {
+    background-color: color-mix(in srgb, var(--sd-warn) 10%, var(--sd-card));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-warn) 35%, transparent);
+    border-radius: 4px;
+}
+.sd-download-files infobar > revealer > box { background-color: transparent; color: var(--sd-t0); }
+/* A split button in the band of a dialog: 120 px with its arrow, which keeps its own 35 */
+window.sd-content-dialog .sd-dialog-footer .sd-split-button { border-spacing: 0; }
+window.sd-content-dialog .sd-dialog-footer .sd-split-button > menubutton > button { min-width: 19px; }
+window.sd-content-dialog .sd-dialog-footer .sd-split-button > button { min-width: 60px; }
+/* Off, both parts look the same: libadwaita dims the main one once (--disabled-opacity), and without it nothing does */
+.sd-split-button > menubutton.suggested-action:disabled { filter: none; opacity: 1; }
+.sd-split-button > menubutton.suggested-action:disabled > button {
+    background-color: var(--sd-accent-off);
+    color: var(--sd-onA-off);
+    box-shadow: none;
+    filter: opacity(var(--disabled-opacity, 1));
+}

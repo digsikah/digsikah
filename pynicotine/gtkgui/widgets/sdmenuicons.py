@@ -35,6 +35,7 @@ MENU_ICONS = {
 
     # Transfers
     "Pause": "sd-pause-symbolic",
+    "Add them paused": "sd-pause-symbolic",
     "Abort": "sd-dismiss-symbolic",
     "Try again": "sd-retry-symbolic",
     "Retry": "sd-retry-symbolic",

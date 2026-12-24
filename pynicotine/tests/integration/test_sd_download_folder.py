@@ -51,5 +51,12 @@ class DownloadFolderTest(TestCase):
     def test_user_files(self):
         self.assertEqual(self.results["browse"], {"visible": True, "files": 1})
 
+    def test_choose_files(self):
+        """Files chosen, everything ticked, only some ticked, and whether they can be downloaded."""
+
+        self.assertEqual(self.results["choose"], [
+            ["waiting", True], ["waiting", False],
+            [4, True, False, True], [0, False, False, False], [1, False, True, True], [4, True, False, True]])
+
     def test_automatic_message_archives_itself(self):
         self.assertEqual(self.results["conversations left"], ["recent"])

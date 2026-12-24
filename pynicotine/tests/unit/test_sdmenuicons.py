@@ -67,7 +67,9 @@ class MenuIconsTest(TestCase):
             # Show in their folders opens their Folders, like Folders; Pin and Unpin are one command that toggles
             "sd-browse-symbolic", "sd-fl-pin-symbolic",
             # The link in a chat message, and the slsk:// link of a file
-            "sd-link-symbolic"
+            "sd-link-symbolic",
+            # Pause a download, and add downloads already paused
+            "sd-pause-symbolic"
         }
         counts = {}
 

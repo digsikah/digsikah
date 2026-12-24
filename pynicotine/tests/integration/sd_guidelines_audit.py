@@ -172,6 +172,10 @@ def get_button_problems(button):
     if tooltip and tooltip.rstrip(".") == text.rstrip("."):
         problems.append(("tooltip-repeats", text))
 
+    # A field that opens a menu is as wide as its form, like a drop-down; a column title, as its column
+    if "sd-field-button" in holder.get_css_classes() or isinstance(button.get_parent(), Gtk.TreeView):
+        return problems
+
     labels = [widget for widget in walk(button) if isinstance(widget, Gtk.Label)]
 
     # A row, a card or a tile that can be clicked: several texts, or one that isn't centred

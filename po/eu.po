@@ -19069,3 +19069,65 @@ msgstr "VPNak ataka-zenbaki bat ematen dizu, eta Digsikahk zenbaki bera erabili 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Various artists"
 msgstr "Hainbat artista"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Choose another folder…"
+msgstr "Aukeratu beste karpeta bat…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Use the usual folder"
+msgstr "Itzuli ohiko karpetara"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "More ways to download"
+msgstr "Deskargatzeko modu gehiago"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Add them paused"
+msgstr "Gehitu pausatuta"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Save location"
+msgstr "Non gordeko da"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Asking for the whole list…"
+msgstr "Zerrenda osoa eskatzen…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Rename Folder…"
+msgstr "Aldatu karpetaren izena…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Select only the ones from Search"
+msgstr "Hautatu Bilaketan aukeratutakoak soilik"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "Download %s folders"
+msgstr "Deskargatu %s karpeta"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "No file selected"
+msgstr "Ez dago fitxategirik hautatuta"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "You're not connected. These are only the files you had already found."
+msgstr "Ez zaude konektatuta. Hemen lehendik aurkitutako fitxategiak baino ez daude."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%s isn't connected. These are only the files you had already found."
+msgstr "%s ez dago konektatuta. Hemen lehendik aurkitutako fitxategiak baino ez daude."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%s hasn't sent the whole list. These are only the files you had already found."
+msgstr "%s erabiltzaileak ez du zerrenda osoa bidali. Hemen lehendik aurkitutako fitxategiak baino ez daude."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%(selected)s of %(num)s file"
+msgid_plural "%(selected)s of %(num)s files"
+msgstr[0] "%(selected)s / %(num)s fitxategi"
+msgstr[1] "%(selected)s / %(num)s fitxategi"

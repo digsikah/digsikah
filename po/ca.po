@@ -20658,3 +20658,65 @@ msgstr "La VPN et dona un número de port, i Digsikah ha de fer servir el mateix
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Various artists"
 msgstr "Diversos artistes"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Choose another folder…"
+msgstr "Tria una altra carpeta…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Use the usual folder"
+msgstr "Torna a la carpeta de sempre"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "More ways to download"
+msgstr "Més maneres de baixar"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Add them paused"
+msgstr "Afegeix-los en pausa"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Save location"
+msgstr "On es desa"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Asking for the whole list…"
+msgstr "Demanant la llista sencera…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Rename Folder…"
+msgstr "Canvia el nom de la carpeta…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Select only the ones from Search"
+msgstr "Marca només els triats a Cerca"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "Download %s folders"
+msgstr "Baixa %s carpetes"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "No file selected"
+msgstr "Cap fitxer marcat"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "You're not connected. These are only the files you had already found."
+msgstr "No tens connexió. Aquí només hi ha els fitxers que ja havies trobat."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%s isn't connected. These are only the files you had already found."
+msgstr "%s no té connexió ara. Aquí només hi ha els fitxers que ja havies trobat."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%s hasn't sent the whole list. These are only the files you had already found."
+msgstr "%s no ha enviat la llista sencera. Aquí només hi ha els fitxers que ja havies trobat."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%(selected)s of %(num)s file"
+msgid_plural "%(selected)s of %(num)s files"
+msgstr[0] "%(selected)s de %(num)s fitxer"
+msgstr[1] "%(selected)s de %(num)s fitxers"

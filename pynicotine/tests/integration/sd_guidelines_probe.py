@@ -86,6 +86,16 @@ def main():
                         "can still see what you downloaded and from whom.",
                 buttons=[("cancel", "Cancel"), ("ok", "Clear")])
 
+        def create_download_dialog():
+            from pynicotine.gtkgui.dialogs.download import Download  # pylint: disable=import-outside-toplevel
+            dialog = Download(application)
+            dialog.update_files([
+                ("someone", f"@@a\\Music\\A very long name of a folder with the whole works\\{disc}\\{number}.flac",
+                 30_000_000, None, True, "@@a\\Music\\A very long name of a folder with the whole works")
+                for disc in ("CD1", "CD2") for number in range(1, 20)], partial_files=False)
+            dialog.set_failed("someone", "@@a\\Music\\A very long name of a folder with the whole works\\CD1", True)
+            return dialog
+
         def get_dialogs():
             # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.dialogs.ban import BanDialog
@@ -98,7 +108,8 @@ def main():
             return (("message", show_message), ("ban", lambda: BanDialog(application, "someone")),
                     ("delete-data", lambda: DeleteDataDialog(application)),
                     ("report", lambda: ReportErrorDialog(application)), ("import", lambda: ImportDialog(application)),
-                    ("news", lambda: WhatsNewDialog(application)), ("wish", lambda: WishDialog(window)))
+                    ("news", lambda: WhatsNewDialog(application)), ("wish", lambda: WishDialog(window)),
+                    ("download", create_download_dialog))
 
         yield from (
             ("downloads", lambda: window.change_main_page(window.downloads_page)),

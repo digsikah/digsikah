@@ -20981,3 +20981,65 @@ msgstr "La VPN te da un número de puerto, y Digsikah tiene que usar el mismo. M
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Various artists"
 msgstr "Varios artistas"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Choose another folder…"
+msgstr "Elegir otra carpeta…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Use the usual folder"
+msgstr "Volver a la carpeta de siempre"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "More ways to download"
+msgstr "Más formas de descargar"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Add them paused"
+msgstr "Añadirlos en pausa"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Save location"
+msgstr "Dónde se guarda"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Asking for the whole list…"
+msgstr "Pidiendo la lista completa…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Rename Folder…"
+msgstr "Cambiar el nombre de la carpeta…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Select only the ones from Search"
+msgstr "Marcar solo los elegidos en Búsqueda"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "Download %s folders"
+msgstr "Descargar %s carpetas"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "No file selected"
+msgstr "Ningún archivo marcado"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "You're not connected. These are only the files you had already found."
+msgstr "No tienes conexión. Aquí solo están los archivos que ya habías encontrado."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%s isn't connected. These are only the files you had already found."
+msgstr "%s no está en línea. Aquí solo están los archivos que ya habías encontrado."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%s hasn't sent the whole list. These are only the files you had already found."
+msgstr "%s no ha enviado la lista completa. Aquí solo están los archivos que ya habías encontrado."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%(selected)s of %(num)s file"
+msgid_plural "%(selected)s of %(num)s files"
+msgstr[0] "%(selected)s de %(num)s archivo"
+msgstr[1] "%(selected)s de %(num)s archivos"

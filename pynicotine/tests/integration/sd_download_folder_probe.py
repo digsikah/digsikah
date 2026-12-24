@@ -55,7 +55,7 @@ def main():
         results["search"] = {
             "visible": dialog.is_visible(),
             "files": sum(folders[folder] for folders in dialog.num_files.values()),
-            "folder button": dialog.download_folder_button.chooser_button.get_mapped(),
+            "folder button": dialog.download_folder_button.widget.get_mapped(),
             "folder": bool(dialog.download_folder_button.get_path())
         }
         dialog.download()
@@ -76,6 +76,43 @@ def main():
 
         results["browse"] = {"visible": dialog.is_visible(), "files": dialog.num_files["second"]["@@b\\Music\\Disc"]}
         dialog.close()
+        yield
+
+    def choose_files(window):
+        """The rest of a folder arrives; then none, all and only the ones from Search."""
+
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.dialogs.download import Download  # pylint: disable=import-outside-toplevel
+        from pynicotine.slskmessages import UserStatus  # pylint: disable=import-outside-toplevel
+
+        folder = "@@c\\Music\\Another disc"
+        core.users.login_status = UserStatus.ONLINE
+        dialog = Download(window.application)
+        dialog.update_files([("third", f"{folder}\\1.flac", 1000, None, True, None)])
+        dialog.present()
+        yield
+
+        states = [("waiting", dialog.is_in_progress)]
+        dialog.folder_contents_response(types.SimpleNamespace(username="third", folder_path=folder, folders=[(folder, [
+            types.SimpleNamespace(path=f"{number}.flac", size=1000, attributes=None) for number in range(1, 5)])]))
+        states.append(("waiting", dialog.is_in_progress))
+
+        def add_state():
+            check = dialog.select_all_check
+            states.append((dialog.get_num_files()[0], check.get_active(), check.get_inconsistent(),
+                           dialog.download_button.get_sensitive()))
+
+        add_state()
+        dialog.select_all_check.activate()
+        add_state()
+        dialog.on_reset_selection()
+        add_state()
+        dialog.select_all_check.activate()
+        add_state()
+        dialog.close()
+        core.users.login_status = UserStatus.OFFLINE
+        results["choose"] = states
+        yield
 
     def other_dialogs(window):
         """The rest of the windows with buttons at the bottom open too."""
@@ -132,7 +169,7 @@ def main():
         def run_steps():
             """Each yield lets the program draw what was just opened."""
 
-            for step in (search_folder, browse_folder, other_dialogs, archive):
+            for step in (search_folder, browse_folder, choose_files, other_dialogs, archive):
                 try:
                     yield from step(self) or ()
                 except Exception as error:  # pylint: disable=broad-except
