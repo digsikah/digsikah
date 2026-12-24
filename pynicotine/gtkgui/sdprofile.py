@@ -1184,9 +1184,12 @@ class OwnProfileView:
                                      lambda: self.set_period("all"))
             right.append(box)
 
-        # When the card on the left is taller, the lists grow, with more rows, to end at the same height
+        # When the card on the left is taller, the artists and the genres grow, with more rows, to end at the same
+        # height. The covers of the collection don't grow: it only does when there are no more rows to show
+        has_more_rows = any(len([count for count in count_by(uploads, kind) if count.key is not None])
+                            > self.DASHBOARD_ROWS for kind in ("artist", "genre"))
         last = self._cards_grid()
-        last.set_vexpand(True)
+        last.set_vexpand(not has_more_rows)
         last.add_tile(self._build_collection_box())
         last.add_tile(self._build_recent_box())
         right.append(last)

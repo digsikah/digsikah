@@ -343,9 +343,11 @@ class RowList(Gtk.Stack):
 
 class FittingRows(Gtk.Widget):
     """Rows one under the other: as many as fit, and never fewer than min_rows. What a card gets when the one beside it
-    is taller is filled with more rows, not with a hole."""
+    is taller is filled with more rows, not with a hole, and what isn't enough for one more is shared among them."""
 
     __gtype_name__ = "SdStatsFittingRows"
+
+    MAX_EXTRA_HEIGHT = 16  # of a row: with few rows in a tall card, they'd be too far apart
 
     def __init__(self, row_height, min_rows):
 
@@ -377,12 +379,17 @@ class FittingRows(Gtk.Widget):
 
     def do_size_allocate(self, width, height, _baseline):
 
+        rows = list(self._get_rows())
         row_height = round(self.row_height * get_ui_scale())
+        num_visible = min(len(rows), height // row_height)
 
-        for index, row in enumerate(self._get_rows()):
+        if num_visible:
+            row_height = min(height // num_visible, row_height + round(self.MAX_EXTRA_HEIGHT * get_ui_scale()))
+
+        for index, row in enumerate(rows):
             top = index * row_height
             row.measure(Gtk.Orientation.VERTICAL, width)
-            row.set_child_visible(top + row_height <= height)
+            row.set_child_visible(index < num_visible)
             row.allocate(width, row_height, -1, Gsk.Transform().translate(Graphene.Point().init(0, top)))
 
     def do_dispose(self):
