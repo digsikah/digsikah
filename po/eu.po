@@ -1552,8 +1552,8 @@ msgid "Clear all uploads?"
 msgstr "Igoera guztiak garbitu?"
 
 #: pynicotine/gtkgui
-msgid "What hasn't finished stops downloading. The songs you already have stay on this computer. You can undo it right after."
-msgstr "Amaitu ez dena deskargatzeari utziko zaio. Dagoeneko dituzun abestiak ordenagailu honetan geratuko dira. Berehala desegin dezakezu."
+msgid "What hasn't finished stops, and no songs are deleted. You can undo it right after."
+msgstr "Amaitu ez dena gelditu egingo da, eta ez da abestirik ezabatuko. Berehala desegin dezakezu."
 
 #: pynicotine/gtkgui
 msgid "The uploads in progress stop. You can undo it right after."
@@ -19561,3 +19561,8 @@ msgstr "Ez da fitxategia aurkitu: lekuz aldatu, izenez aldatu edo ezabatu da"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "Ez da karpeta aurkitu: lekuz aldatu, izenez aldatu edo ezabatu da"
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
+msgstr "%(total)s abestitik %(num)sren kalitatea ezagutzen da: %(quality)s"

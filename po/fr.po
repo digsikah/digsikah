@@ -1567,8 +1567,8 @@ msgid "Clear all uploads?"
 msgstr "Effacer tous les envois ?"
 
 #: pynicotine/gtkgui
-msgid "What hasn't finished stops downloading. The songs you already have stay on this computer. You can undo it right after."
-msgstr "Ce qui n'est pas terminé cesse de se télécharger. Les morceaux que vous avez déjà restent sur cet ordinateur. Vous pouvez annuler juste après."
+msgid "What hasn't finished stops, and no songs are deleted. You can undo it right after."
+msgstr "Ce qui n'est pas terminé s'arrête et aucun morceau n'est supprimé. Vous pouvez annuler juste après."
 
 #: pynicotine/gtkgui
 msgid "The uploads in progress stop. You can undo it right after."
@@ -22070,3 +22070,8 @@ msgstr "Fichier introuvable : déplacé, renommé ou supprimé"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "Dossier introuvable : déplacé, renommé ou supprimé"
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
+msgstr "Qualité connue pour %(num)s morceaux sur %(total)s : %(quality)s"

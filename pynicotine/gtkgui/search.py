@@ -62,6 +62,8 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
+from pynicotine.gtkgui.widgets.columnview import explain_album_quality
+from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine import sdsources
 from pynicotine.sdowned import BETTER
@@ -72,6 +74,8 @@ from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
 from pynicotine.logfacility import log
 from pynicotine.search import SearchMode
 from pynicotine.sdsongs import is_song
+from pynicotine.sdsongs import note_song
+from pynicotine.sdsongs import summarize_songs
 from pynicotine.shares import FileTypes
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import UserStatus
@@ -102,7 +106,7 @@ class SdAlbumGroup:
         self.num_tracks = num_tracks
         self.sources = {}         # user + folder: its row
         self.best_source = None
-        self.best_quality = None  # (rank, file name, attributes)
+        self.best_quality = None  # (rank, AlbumQuality)
         self.path = ""            # the best source's folder: selecting the album row selects it
         self.attributes = None
         self.is_downloading = False
@@ -1493,7 +1497,7 @@ class Search:  # pylint: disable=too-many-public-methods
         # The same album from several users in one row
         self.sd_album_keys = sdsources.AlbumKeys()
         self.sd_folder_keys = {}      # user + folder: album key
-        self.sd_folder_qualities = {}  # user + folder: (rank, file name, attributes) of its best audio file
+        self.sd_folder_qualities = {}  # user + folder: (rank, AlbumQuality) of its best format
         # user + folder: [(file name, attributes, other formats)] when it mixes formats, most files first
         self.sd_folder_formats = {}
         self.sd_key_sources = {}      # album key: {user + folder} that are (or go) in the list
@@ -2243,7 +2247,7 @@ class Search:  # pylint: disable=too-many-public-methods
             "speed": {"column_type": "text", "title": _("Queue · Speed"), "position": 4, "width": 170,
                       "use_markup": True, "text_callback": self.get_queue_speed_text, "sensitive_column": None},
             "row_action": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
-                           "position": 5, "width": 130, "label_callback": self.get_row_action,
+                           "position": 5, "width": 130, "pinned": True, "label_callback": self.get_row_action,
                            "click_callback": self.on_row_action,
                            "css_classes": ("sd-row-download", "sd-row-request")},
             "user": hidden,
@@ -2409,6 +2413,16 @@ class Search:  # pylint: disable=too-many-public-methods
         show_download_note(results)
 
     @staticmethod
+    def get_row_quality(row, file_data):
+        """The AlbumQuality of an album or folder row, or None. A folder that mixes formats names the one with most
+        files first, then the others, not its best file alone."""
+
+        if isinstance(file_data, SdAlbumGroup):
+            return file_data.best_quality[1] if file_data.best_quality is not None else None
+
+        return getattr(row, "sd_formats", None)
+
+    @staticmethod
     def get_quality_text(tree_view, row):
 
         filename = tree_view.get_row_value(row, "filename")
@@ -2417,20 +2431,8 @@ class Search:  # pylint: disable=too-many-public-methods
         if not filename:
             # An album row shows its best quality, and each user's folder inside it, its own; so does a single user's
             # folder, so a folded list tells the same about every row
-            quality = (file_data.best_quality if isinstance(file_data, SdAlbumGroup)
-                       else getattr(row, "sd_quality", None))
-            formats = None if isinstance(file_data, SdAlbumGroup) else getattr(row, "sd_formats", None)
-
-            if formats is not None:
-                # A folder that mixes formats names the one with most files first, then the others ("MP3 320 kbps ·
-                # FLAC"), not its best file alone
-                basename, attributes, others = formats
-                return " · ".join([format_quality(basename, attributes, markup=True), *others])
-
-            if quality is None:
-                return ""
-
-            return format_quality(quality[1], quality[2], markup=True)
+            quality = Search.get_row_quality(row, file_data)
+            return format_album_quality(quality, markup=True) if quality is not None else ""
 
         if file_data is None:
             return ""
@@ -2944,29 +2946,15 @@ class Search:  # pylint: disable=too-many-public-methods
                 continue
 
             folder_path, _separator, basename = file_path.rpartition("\\")
-            extension = basename.rpartition(".")[2].lower()
-            rank = sdsources.quality_rank(extension, file_data.attributes)
-            num_tracks, best, formats = folders.get(folder_path, (0, None, {}))
+            note_song(folders.setdefault(folder_path, {}), basename, file_data.attributes)
 
-            if best is None or rank > best[0]:
-                best = (rank, basename, file_data.attributes)
-
-            # How many files of each format, and the first one of each, to say what the folder mostly is
-            num_format, first = formats.get(extension, (0, (basename, file_data.attributes)))
-            formats[extension] = (num_format + 1, first)
-            folders[folder_path] = (num_tracks + 1, best, formats)
-
-        for folder_path, (num_tracks, best, formats) in folders.items():
+        for folder_path, formats in folders.items():
             user_folder_path = username + folder_path
-            self.sd_folder_qualities[user_folder_path] = best
-
-            if len(formats) > 1:
-                ordered = sorted(formats.items(), key=lambda item: -item[1][0])
-                _num, (basename, attributes) = ordered[0][1]
-                self.sd_folder_formats[user_folder_path] = (
-                    basename, attributes, [extension.upper() for extension, _value in ordered[1:]])
-            else:
-                self.sd_folder_formats.pop(user_folder_path, None)
+            num_tracks = sum(entry[0] for entry in formats.values())
+            best_extension = max(formats, key=lambda extension: formats[extension][2])
+            self.sd_folder_qualities[user_folder_path] = (
+                formats[best_extension][2], summarize_songs({best_extension: formats[best_extension]}))
+            self.sd_folder_formats[user_folder_path] = summarize_songs(formats)
             key = self.sd_album_keys.get(folder_path, num_tracks)
 
             if key is not None:
@@ -4295,6 +4283,10 @@ class Search:  # pylint: disable=too-many-public-methods
     def on_quality_tooltip(self, treeview, iterator):
 
         file_data = treeview.get_row_value(iterator, "file_data")
+
+        if not treeview.get_row_value(iterator, "filename"):
+            quality = self.get_row_quality(iterator, file_data)
+            return explain_album_quality(quality) if quality is not None else None
 
         if not file_data or not file_data.attributes:
             return None

@@ -73,11 +73,10 @@ class QualityHistoryTest(TestCase):
                          {"m\\1.flac": "24/96000", "m\\2.flac": "16/44100", "m\\3.flac": None})
         self.assertIsNone(self.db.get_history("up")[0]["quality"])
 
-    def test_folder_says_the_quality_of_its_songs(self):
-        """Not of the cover, even if it's the last one to come."""
+    def test_folder_has_the_quality_of_its_files(self):
 
         self.db.add_transfer("down", "anna", "m\\A\\1.flac", "done", quality="16/44100", finished_at=1)
         self.db.add_transfer("down", "anna", "m\\A\\cover.jpg", "done", finished_at=2)
 
         folder = self.db.get_downloaded_folders("anna")[0]
-        self.assertEqual([folder["quality"], folder["quality_path"]], ["16/44100", "m\\A\\1.flac"])
+        self.assertEqual(folder["qualities"], [("m\\A\\cover.jpg", None), ("m\\A\\1.flac", "16/44100")])

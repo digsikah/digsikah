@@ -1551,8 +1551,8 @@ msgid "Clear all uploads?"
 msgstr "¿Limpiar todas las subidas?"
 
 #: pynicotine/gtkgui
-msgid "What hasn't finished stops downloading. The songs you already have stay on this computer. You can undo it right after."
-msgstr "Lo que no ha terminado deja de descargarse. Las canciones que ya tienes se quedan en este ordenador. Justo después puedes deshacerlo."
+msgid "What hasn't finished stops, and no songs are deleted. You can undo it right after."
+msgstr "Lo que no ha terminado se detiene y no se borra ninguna canción. Justo después puedes deshacerlo."
 
 #: pynicotine/gtkgui
 msgid "The uploads in progress stop. You can undo it right after."
@@ -21473,3 +21473,8 @@ msgstr "No se ha encontrado el archivo: se ha movido, renombrado o borrado"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "No se ha encontrado la carpeta: se ha movido, renombrado o borrado"
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
+msgstr "Se sabe la calidad de %(num)s de %(total)s canciones: %(quality)s"

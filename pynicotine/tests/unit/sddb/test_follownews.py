@@ -113,5 +113,5 @@ class DownloadedFoldersTest(TestCase):
         self.assertEqual([folder["folder"] for folder in folders], ["@@m\\Björk\\Homogenic", "@@m\\Björk\\Post"])
         self.assertEqual(folders[1]["num_files"], 3)
         self.assertEqual(folders[1]["size"], 30)
-        self.assertEqual(folders[1]["quality"], "16/44100")
+        self.assertEqual({quality for _path, quality in folders[1]["qualities"]}, {"16/44100"})
         self.assertEqual(folders[1]["finished_at"], 1002)

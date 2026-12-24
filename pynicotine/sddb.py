@@ -1090,7 +1090,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                       key=lambda source: -source[3])
 
     def get_downloaded_folders(self, username: str) -> list[dict]:
-        """The folders you downloaded from someone, newest first: folder, files, size, quality, when."""
+        """The folders you downloaded from someone, newest first: folder, files, size, (path, quality) of each, when."""
 
         folders = {}
 
@@ -1102,15 +1102,10 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             folder = folders.get(folder_path)
 
             if folder is None:
-                folder = folders[folder_path] = {"folder": folder_path, "num_files": 0, "size": 0,
-                                                 "quality": None, "quality_path": None,
+                folder = folders[folder_path] = {"folder": folder_path, "num_files": 0, "size": 0, "qualities": [],
                                                  "finished_at": row["finished_at"] or 0}
 
-            # The newest file can be the cover: the quality of the first song that has it, and its path for the format
-            if row["quality"] and not folder["quality"]:
-                folder["quality"] = row["quality"]
-                folder["quality_path"] = row["virtual_path"]
-
+            folder["qualities"].append((row["virtual_path"], row["quality"]))
             folder["num_files"] += 1
             folder["size"] += row["size"] or 0
 

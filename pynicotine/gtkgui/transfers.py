@@ -40,6 +40,8 @@ from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_souldigger_semantic_color
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
+from pynicotine.gtkgui.widgets.columnview import explain_album_quality
+from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
@@ -656,12 +658,14 @@ class Transfers:
     def _get_album_quality_text(self, transfers, markup=False):
         """As a folder in Search: the format with most songs first, then the others ("MP3 320 kbps · FLAC")."""
 
-        name, attributes, others = get_album_quality([
+        return format_album_quality(self._get_album_quality(transfers), markup=markup)
+
+    def _get_album_quality(self, transfers):
+        return get_album_quality([
             (transfer.virtual_path.rpartition("\\")[2], self._get_attributes(transfer)) for transfer in transfers])
-        return " · ".join([format_quality(name, attributes, markup=markup), *others])
 
     def _get_quality_tooltip(self, view, row):
-        """Only when a song doesn't say its quality: why."""
+        """Only when a song doesn't say its quality, why, or how many of an album do."""
 
         transfer = view.get_row_value(row, "transfer_data")
 
@@ -673,12 +677,15 @@ class Transfers:
         if not transfers:
             return None
 
-        name, attributes, _others = get_album_quality([
-            (transfer_i.virtual_path.rpartition("\\")[2], self._get_attributes(transfer_i))
-            for transfer_i in transfers])
+        quality = self._get_album_quality(transfers)
+        name = quality.name
+        explanation = explain_album_quality(quality)
+
+        if explanation is not None:
+            return explanation
 
         if self.type == "upload":
-            return explain_missing_quality(name, attributes)
+            return explain_missing_quality(name, quality.known_attributes)
 
         transfer = next(transfer_i for transfer_i in transfers
                         if transfer_i.virtual_path.rpartition("\\")[2] == name)
@@ -865,9 +872,9 @@ class Transfers:
             "status": {"position": 3, "width": 170, "use_markup": True, "text_callback": self.get_status_markup,
                        "start_icon_callback": self._get_status_icon, "start_icon_classes": ("sd-red",),
                        **({"tooltip_callback": self._get_sd_status_tooltip} if self.type == "download" else {})},
-            # The "···" right after the status, shown when the pointer is over the row
+            # The "···" at the right edge, shown when the pointer is over the row
             "sd_more": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
-                        "position": 4, "width": 40, "label_callback": self._get_sd_more_button,
+                        "position": 8, "width": 40, "pinned": True, "label_callback": self._get_sd_more_button,
                         "click_callback": self._on_sd_more_clicked, "pass_widget": True,
                         "css_classes": ("sd-row-more",), "button_tooltip": _("More")},
             "percent": {"title": _("Progress"), "position": 5, "width": 100,
@@ -877,7 +884,8 @@ class Transfers:
             # Uploads has the same last column (empty), so Size, Progress and Speed are in the same place in both tabs
             # and nothing jumps when you switch
             "find_missing": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
-                             "position": 7, "width": 170, "label_callback": self.get_find_missing_button,
+                             "position": 7, "width": 170, "pinned": True,
+                             "label_callback": self.get_find_missing_button,
                              "click_callback": self.on_find_missing_clicked,
                              "css_classes": ("sd-row-neutral",)},
             "user": hidden,
@@ -1050,6 +1058,11 @@ class Transfers:
         self.container.append(self.sd_undo_revealer)
 
         Accelerator("<Primary>z", self.container, self.on_undo_clear_accelerator)
+
+        # Delete takes away the rows you see selected, also when the focus is elsewhere: on a chip you have just
+        # clicked, or nowhere
+        for accelerator in ("Delete", "KP_Delete"):
+            Accelerator(accelerator, self.window.widget, self.on_window_delete_accelerator)
 
     def _get_core_transfers(self):
         return core.downloads.transfers if self.type == "download" else core.uploads.transfers
@@ -2852,6 +2865,24 @@ class Transfers:
         self.select_transfers()
         self.remove_selected_transfers()
         return True
+
+    def on_window_delete_accelerator(self, *_args):
+        """Delete, wherever the focus is in this page, except in a field or a menu."""
+
+        if self.window.current_page_id != self.transfer_page.id or not self.tree_view.widget.get_mapped():
+            return False
+
+        focus_widget = self.window.widget.get_focus()
+
+        if focus_widget is not None and (
+                isinstance(focus_widget, (Gtk.Editable, Gtk.TextView))
+                or focus_widget.get_ancestor(Gtk.Popover) is not None):
+            return False
+
+        if next(iter(self.tree_view.get_selected_rows()), None) is None:
+            return False
+
+        return self.on_remove_transfers_accelerator()
 
     def on_file_properties_accelerator(self, *_args):
         """Alt+Return - show file properties dialog."""

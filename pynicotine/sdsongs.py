@@ -4,6 +4,8 @@
 """The songs of a record: telling them from the covers and other files that come with it, reading their quality from the
 file, and which one speaks for the whole record."""
 
+from typing import NamedTuple
+
 from pynicotine.sdsources import quality_rank
 from pynicotine.shares import FileTypes
 from pynicotine.slskmessages import FileAttributes
@@ -40,21 +42,76 @@ def read_quality(file_path):
     return attributes if has_quality(attributes) else None
 
 
+class AlbumQuality(NamedTuple):
+    """What a whole record says of its quality. It's only given when that of every song of its main format is known:
+    one MP3 known to be 320 says nothing about the other sixteen."""
+
+    name: str                       # the song that speaks for the record
+    attributes: FileAttributes | None  # the quality that all its songs have
+    others: list[str]               # the other formats ("FLAC")
+    num_known: int = 0              # songs of the main format with a known quality…
+    num_songs: int = 0              # …out of these
+    known_attributes: FileAttributes | None = None  # the best quality known, also when it isn't that of all of them
+    mixed: dict[tuple, int] | None = None  # get_quality_key(): songs, when all are known and they aren't the same
+
+
+def get_quality_key(attributes):
+    """What tells two qualities apart: (bit depth, sample rate) or (None, bitrate, is VBR). The bitrate of a lossless
+    file says nothing, as each song has its own."""
+
+    if attributes.bit_depth and attributes.sample_rate:
+        return attributes.bit_depth, attributes.sample_rate
+
+    return None, attributes.bitrate, bool(attributes.vbr)
+
+
+def note_song(formats, name, attributes):
+    """Counts a song in formats, {extension: [songs, {quality key: songs}, rank, name, attributes]}, where the last
+    three are those of the best one."""
+
+    extension = name.rpartition(".")[2].lower()
+    rank = quality_rank(extension, attributes)
+    entry = formats.get(extension)
+
+    if entry is None:
+        entry = formats[extension] = [0, {}, rank, name, attributes]
+
+    elif rank > entry[2]:
+        entry[2:] = rank, name, attributes
+
+    entry[0] += 1
+
+    if has_quality(attributes):
+        key = get_quality_key(attributes)
+        entry[1][key] = entry[1].get(key, 0) + 1
+
+
+def summarize_songs(formats):
+    """The AlbumQuality of what note_song() counted."""
+
+    # The first format in alphabetical order wins a tie, so the row doesn't change with the order of the files
+    (_extension, entry), *others = sorted(formats.items(), key=lambda item: (-item[1][0], item[0]))
+    num_songs, counts, _rank, name, attributes = entry
+    num_known = sum(counts.values())
+    is_known = num_known == num_songs
+    return AlbumQuality(
+        name, attributes if is_known and len(counts) == 1 else None,
+        [extension.upper() for extension, _entry in others], num_known, num_songs, attributes,
+        counts if is_known and len(counts) > 1 else None)
+
+
 def get_album_quality(files):
-    """Which song speaks for an album, from its (name, attributes): the best one of the format with most songs. Returns
-    its name, its attributes and the other formats ("FLAC"). Pictures don't count, unless there's nothing else."""
+    """The quality of an album from its (name, attributes): that of the format with most songs. Pictures don't count,
+    unless there's nothing else."""
 
     formats = {}
 
     for name, attributes in files:
         if is_song(name):
-            formats.setdefault(name.rpartition(".")[2].lower(), []).append((name, attributes))
+            note_song(formats, name, attributes)
 
     if not formats:
         name, attributes = files[0]
-        return name, attributes, []
+        return AlbumQuality(name, attributes, [])
 
-    # The first format wins a tie, so the row doesn't change with the order of the files
-    (extension, songs), *others = sorted(formats.items(), key=lambda item: (-len(item[1]), item[0]))
-    name, attributes = max(songs, key=lambda song: quality_rank(extension, song[1]))
-    return name, attributes, [other_extension.upper() for other_extension, _songs in others]
+    return summarize_songs(formats)

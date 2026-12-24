@@ -41,6 +41,7 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
 from pynicotine.sdowned import OWNED
+from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsources import group_copies
 from pynicotine.sdsources import quality_rank
 from pynicotine.sdtastes import artist_from_folder_name
@@ -486,7 +487,7 @@ class RecordRows:
     def _create_folder_row(self, username, item, line=None, can_download=None):
         """line: a grey line under the name ("2 h ago"). can_download: False for what you already have."""
 
-        from pynicotine.gtkgui.widgets.columnview import format_quality  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.columnview import format_album_quality  # pylint: disable=import-outside-toplevel
 
         # The icon on the line of the picture and the numbers above it, 16 px from the box
         row = Gtk.Box(spacing=12, margin_start=16, margin_end=16, margin_top=6, margin_bottom=6)
@@ -499,8 +500,8 @@ class RecordRows:
         if item.get("quality") is not None:
             quality_text = item["quality"]
         elif item["audio_files"]:
-            first_audio = item["audio_files"][0]
-            quality_text = format_quality(first_audio.path, first_audio.attributes)
+            quality_text = format_album_quality(get_album_quality(
+                [(file_data.path, file_data.attributes) for file_data in item["audio_files"]]))
         else:
             quality_text = ngettext("%s file", "%s files", item.get("num_files", 0)) % humanize(
                 item.get("num_files", 0))

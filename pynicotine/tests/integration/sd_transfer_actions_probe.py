@@ -1,0 +1,203 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Starts Digsikah and presses Delete in Downloads and Uploads with the focus in several places, measures the ··· of
+their rows and draws the red button in each state, writing what happened as JSON. Run by
+test_sd_transfer_actions.py; also useful by hand: python3 sd_transfer_actions_probe.py out.json music_folder [args]."""
+
+import json
+import os
+import sys
+
+FOLDER = "Music\\The Band\\Record (1999)"
+FILES = ("1 - One.mp3", "2 - Two.mp3")
+
+
+def main():
+
+    output_path, music_folder_path = sys.argv[1:3]
+    sys.argv = ["souldigger"] + sys.argv[3:]
+
+    import gi  # pylint: disable=import-outside-toplevel
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+
+    results = {"errors": []}
+    original_init = mainwindow.MainWindow.__init__
+
+    def get_button(widget, css_class="toggle"):
+        """The first button you can see with this class."""
+
+        if isinstance(widget, Gtk.Button) and widget.get_mapped() and widget.has_css_class(css_class):
+            return widget
+
+        child = widget.get_first_child()
+
+        while child is not None:
+            button = get_button(child, css_class)
+
+            if button is not None:
+                return button
+
+            child = child.get_next_sibling()
+
+        return None
+
+    def press(window, key_name):
+        """As GTK does with a key: from the window to the widget with the focus, until a shortcut takes it."""
+
+        widget = window.widget.get_focus() or window.widget
+        path = [widget]
+
+        while widget is not window.widget:
+            widget = widget.get_parent()
+            path.append(widget)
+
+        keyval = Gdk.keyval_from_name(key_name)
+
+        for widget in reversed(path):
+            for shortcut in getattr(widget, "shortcut_controller", None) or ():
+                trigger = shortcut.get_trigger()
+
+                if (isinstance(trigger, Gtk.KeyvalTrigger) and trigger.get_keyval() == keyval
+                        and not trigger.get_modifiers()
+                        and shortcut.get_action().activate(Gtk.ShortcutActionFlags(0), widget, None)):
+                    return
+
+    def show_transfers(window):
+
+        # pylint: disable=import-outside-toplevel
+        from pynicotine.core import core
+        from pynicotine.slskmessages import FileAttributes
+        from pynicotine.transfers import Transfer
+        from pynicotine.transfers import TransferStatus
+
+        for page, component, tab in (
+            (window.downloads, core.downloads, window.downloads_page),
+            (window.uploads, core.uploads, window.uploads_page)
+        ):
+            window.change_main_page(tab)
+            yield
+
+            for basename, status in zip(FILES, (TransferStatus.FINISHED, "File not shared.")):
+                virtual_path = f"{FOLDER}\\{basename}"
+                transfer = Transfer(
+                    username="someone", virtual_path=virtual_path, folder_path=music_folder_path, size=10,
+                    status=status, file_attributes=FileAttributes())
+                component.transfers["someone" + virtual_path] = transfer
+                page.transfer_list = component.transfers.values()
+                page.update_model(transfer)
+
+            yield
+            view = page.tree_view
+            view.expand_all_rows()
+            yield
+
+            columns = view.widget.get_columns()
+            orders = [[column.get_id() for column in columns]]
+            # As when you drag the title of Size to the end
+            size_column = next(column for column in columns if column.get_id() == "size")
+            view.widget.insert_column(len(orders[0]) - 1, size_column)
+            yield
+            orders.append([column.get_id() for column in columns])
+            results[f"{page.type} last columns"] = [order[-2:] for order in orders]
+
+            button = get_button(view.widget, "sd-row-more")
+            image = button.get_child().get_first_child()
+            _is_valid, bounds = image.compute_bounds(button)
+            _is_valid, edge = button.compute_bounds(view.widget)
+            results[f"{page.type} more"] = [
+                button.get_width(), button.get_height(), bounds.get_x() + bounds.get_width() / 2,
+                view.widget.get_width() - edge.get_x() - edge.get_width()]
+            focus_places = {
+                "list": view.widget.grab_focus,
+                "nowhere": lambda window=window: window.widget.set_focus(None),
+                "button": get_button(window.widget).grab_focus
+            }
+
+            if page.sd_search_entry is not None:
+                page.sd_search_entry.set_visible(True)
+                focus_places["field"] = page.sd_search_entry.grab_focus
+
+            for place, set_focus in focus_places.items():
+                for key_name in ("Delete", "KP_Delete"):
+                    view.expand_all_rows()
+                    yield
+                    view.selection.select_all()
+                    set_focus()
+                    press(window, key_name)
+                    results[f"{page.type} {place} {key_name}"] = len(page.sd_pending_clear or ())
+                    page.on_undo_clear()
+                    yield
+
+            # Nothing selected
+            view.selection.unselect_all()
+            window.widget.set_focus(None)
+            press(window, "Delete")
+            results[f"{page.type} nothing"] = len(page.sd_pending_clear or ())
+
+            # Taken off the list for good: the file stays on the disk
+            view.selection.select_all()
+            press(window, "Delete")
+            page.finish_pending_clear()
+            yield
+            results[f"{page.type} left"] = len(component.transfers)
+
+        results["files"] = sorted(os.listdir(music_folder_path))
+
+    def show_red_button(window):
+
+        from pynicotine.gtkgui.widgets.theme import set_dark_mode  # pylint: disable=import-outside-toplevel
+
+        for is_dark in (True, False):
+            set_dark_mode(is_dark)
+
+            for classes in (["destructive-action"], ["destructive-action", "sd-primary", "suggested-action"]):
+                for state in (Gtk.StateFlags.NORMAL, Gtk.StateFlags.PRELIGHT, Gtk.StateFlags.ACTIVE):
+                    # A new one each time, so that no colour is on its way from another
+                    button = Gtk.Button(css_classes=classes, width_request=80)
+                    button.set_state_flags(state, True)
+                    test_window = Gtk.Window(child=button)
+                    test_window.present()
+                    yield
+
+                    snapshot = Gtk.Snapshot()
+                    Gtk.WidgetPaintable(widget=button).snapshot(snapshot, button.get_width(), button.get_height())
+                    texture = window.get_renderer().render_texture(snapshot.to_node(), None)
+                    pixels, stride = Gdk.TextureDownloader.new(texture).download_bytes()
+                    offset = (texture.get_height() // 2) * stride + (texture.get_width() // 2) * 4
+                    blue, green, red = pixels.get_data()[offset:offset + 3]
+                    results.setdefault("red", []).append(
+                        [is_dark, len(classes), state.value_nicks[0] if state else "normal", red, green, blue])
+                    test_window.destroy()
+
+    def init(self, *args, **kwargs):
+
+        original_init(self, *args, **kwargs)
+
+        def run_steps():
+
+            for step in (show_transfers, show_red_button):
+                try:
+                    yield from step(self if step is show_transfers else self.widget)
+                except Exception as error:  # pylint: disable=broad-except
+                    results["errors"].append(f"{step.__name__}: {error!r}")
+
+            with open(output_path, "w", encoding="utf-8") as file_handle:
+                json.dump(results, file_handle)
+            os._exit(0)  # pylint: disable=protected-access
+
+        steps = run_steps()
+        GLib.timeout_add(2500, lambda: GLib.timeout_add(300, lambda: next(steps, True) is None) and False)
+
+    mainwindow.MainWindow.__init__ = init
+
+    from pynicotine import run  # pylint: disable=import-outside-toplevel
+    run()
+
+
+if __name__ == "__main__":
+    main()

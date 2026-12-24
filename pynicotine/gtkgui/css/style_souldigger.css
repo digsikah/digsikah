@@ -331,7 +331,10 @@ button.suggested-action:disabled, button.sd-primary:disabled {
     box-shadow: none;
 }
 
+/* Only for what can't be undone. Red in every state, as the accent of the main button */
 button.destructive-action { background-color: var(--sd-red); color: var(--sd-onred); box-shadow: none; }
+button.destructive-action:hover  { background-color: color-mix(in srgb, var(--sd-red) 90%, transparent); }
+button.destructive-action:active { background-color: color-mix(in srgb, var(--sd-red) 80%, transparent); color: var(--sd-onA-press); }
 
 /* Subtle buttons: command bar (icon + text, no border), icon buttons and row buttons */
 button.flat, button.sd-cmd, button.sd-icon, button.sd-rowbtn, .action-area button {
@@ -1444,11 +1447,13 @@ columnview > listview > row:not(:hover):not(:selected) > cell:not(.sd-group-row)
 /* Downloads: "Show: All / Incomplete Albums" and the search field */
 .sd-show-bar { min-height: 32px; }
 .sd-show-label { font-size: var(--sd-fs-list); color: var(--sd-t2); }
-button.sd-row-more { background-color: transparent; box-shadow: none; min-width: 24px; padding: 0 4px; color: var(--sd-t2); }
+/* A square of 24 px with an icon of 16, like every icon button inside a row */
+button.sd-row-more { background-color: transparent; box-shadow: none; min-width: 24px; min-height: 24px; padding: 0; color: var(--sd-t2); }
 button.sd-row-more:hover { background-color: var(--sd-hover); }
 button.sd-row-neutral { background-color: transparent; color: var(--sd-t0); box-shadow: inset 0 0 0 1px var(--sd-l3); }
 button.sd-row-neutral:hover { background-color: var(--sd-hover); }
 button.sd-row-button image { -gtk-icon-size: 12px; }
+button.sd-row-button.sd-row-more image { -gtk-icon-size: 16px; }
 
 /* "✓ you have it" / "↑ better quality" next to a result's name: a small icon in the accent and a grey text, without a
    border */
@@ -2938,7 +2943,7 @@ flowboxchild.sd-room-tile-child { padding: 0; }
 flowboxchild.sd-room-tile-child:hover, flowboxchild.sd-room-tile-child:focus { background: none; }
 /* "›" at the end of a folder row of a table, as in Windows Settings: discreet, tertiary text colour */
 image.sd-row-chevron { color: var(--sd-t3); -gtk-icon-size: 12px; }
-/* The ··· of a row shows when the pointer is over the row, right after the status, like the download button of Browse */
+/* The ··· of a row shows when the pointer is over the row, at its right edge, like the download button of Browse */
 columnview > listview > row:not(:hover):not(:selected) button.sd-row-more { opacity: 0; }
 /* Discover without tastes, the box that asks for a few (16 px inside, like the cards of the profile) */
 .sd-discover-call { padding: 4px 0 0 0; }

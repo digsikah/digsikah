@@ -1492,7 +1492,6 @@ class MyShares:
             message=_("People won't see “%s” anymore. Nothing is deleted from your computer, and if you share it "
                       "again, its locks and access permissions will still be there.") % folder_path,
             buttons=[("cancel", _("_Cancel")), ("ok", _("Stop sharing"))],
-            destructive_response_id="ok",
             callback=on_response
         ).present()
 

@@ -12,10 +12,11 @@ from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdlayout import with_icon
-from pynicotine.gtkgui.widgets.columnview import format_quality
+from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdowned import OWNED
+from pynicotine.sdsongs import get_album_quality
 from pynicotine.utils import human_length
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
@@ -133,7 +134,8 @@ class RecordSongs:
         return " · ".join(text for text in (
             ngettext("%s song", "%s songs", len(songs)) % humanize(len(songs)),
             _("%s min") % humanize(num_minutes) if num_minutes else "",
-            format_quality(songs[0].path, songs[0].attributes) if songs else "",
+            format_album_quality(get_album_quality(
+                [(file_data.path, file_data.attributes) for file_data in songs])) if songs else "",
             human_size(sum(file_data.size for file_data in songs))) if text)
 
     def _create_song_row(self, file_data, is_owned, is_locked):
