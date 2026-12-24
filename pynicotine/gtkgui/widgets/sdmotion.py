@@ -41,6 +41,9 @@ class Motion:
     def is_running(self):
         return self._tick_id is not None
 
+    def is_older_than(self, seconds, now):
+        return now - self._started_at > seconds
+
     def start(self):
 
         self.progress = 0
@@ -64,7 +67,7 @@ class Motion:
         _running.discard(self)
         self.on_end()
 
-        if not _running and _waiting_callbacks:
+        if not _is_moving() and _waiting_callbacks:
             # After the last frame, not before it
             GLib.idle_add(_run_waiting_callbacks)
 
@@ -93,10 +96,22 @@ class Motion:
         return GLib.SOURCE_CONTINUE
 
 
+def _is_moving():
+
+    now = monotonic()
+
+    for motion in list(_running):
+        if motion.is_older_than(LONGEST_MOTION, now):
+            # Its widget was thrown away before it was ever shown, so it never got a frame
+            _running.discard(motion)
+
+    return bool(_running)
+
+
 def when_still(callback):
     """Runs callback now, or when what's moving gets there."""
 
-    if not _running:
+    if not _is_moving():
         callback()
         return
 

@@ -29,6 +29,11 @@ class MotionTest(TestCase):
 
     def setUp(self):
 
+        # What other tests left moving doesn't count
+        running = patch.object(sdmotion, "_running", set())
+        running.start()
+        self.addCleanup(running.stop)
+
         self.now = 100
         self.steps = []
         self.ends = 0
@@ -117,6 +122,16 @@ class MotionTest(TestCase):
 
         self.assertFalse(self.motion.is_running())
         self.assertEqual(self.ends, 1)
+
+        called = []
+        sdmotion.when_still(lambda: called.append(True))
+        self.assertEqual(called, [True])
+
+    def test_never_shown(self):
+        """A widget thrown away before its first frame doesn't hold back what waits."""
+
+        self.motion.start()
+        self.now += 2
 
         called = []
         sdmotion.when_still(lambda: called.append(True))
