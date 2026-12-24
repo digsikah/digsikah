@@ -7635,10 +7635,8 @@ msgstr[0] "%(num)s refusée"
 msgstr[1] "%(num)s refusées"
 
 #: pynicotine/gtkgui/sdprofile.py:1458
-msgid "In red, people who don't share: they count as denied requests."
-msgstr ""
-"En rouge, les utilisateurs qui ne partagent pas : ils comptent comme "
-"demandes refusées."
+msgid "In red, people who were denied a file because they don't share."
+msgstr "En rouge, les utilisateurs à qui un fichier a été refusé parce qu'ils ne partagent pas."
 
 #: pynicotine/gtkgui/sdprofile.py:1473
 msgid "All Uploads"
@@ -21418,3 +21416,10 @@ msgid "%s result"
 msgid_plural "%s results"
 msgstr[0] "%s résultat"
 msgstr[1] "%s résultats"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(num)s song isn't counted: its tags don't say the artist."
+msgid_plural "%(num)s songs aren't counted: their tags don't say the artist."
+msgstr[0] "%(num)s chanson n'est pas comptée : ses étiquettes n'indiquent pas l'artiste."
+msgstr[1] "%(num)s chansons ne sont pas comptées : leurs étiquettes n'indiquent pas l'artiste."
