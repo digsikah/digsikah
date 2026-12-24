@@ -1349,6 +1349,68 @@ msgstr "Incomplete folder contents (%(user)s)"
 msgid "Rename Folder"
 msgstr "Rename folder"
 
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Choose another folder…"
+msgstr "Choose another folder…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Use the usual folder"
+msgstr "Use the usual folder"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "More ways to download"
+msgstr "More ways to download"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Add them paused"
+msgstr "Add them paused"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Save location"
+msgstr "Save location"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Asking for the whole list…"
+msgstr "Asking for the whole list…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Rename Folder…"
+msgstr "Rename Folder…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Select only the ones from Search"
+msgstr "Select only the ones from Search"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "Download %s folders"
+msgstr "Download %s folders"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "No file selected"
+msgstr "No file selected"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "You're not connected. These are only the files you had already found."
+msgstr "You're not connected. These are only the files you had already found."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%s isn't connected. These are only the files you had already found."
+msgstr "%s isn't connected. These are only the files you had already found."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%s hasn't sent the whole list. These are only the files you had already found."
+msgstr "%s hasn't sent the whole list. These are only the files you had already found."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%(selected)s of %(num)s file"
+msgid_plural "%(selected)s of %(num)s files"
+msgstr[0] "%(selected)s of %(num)s file"
+msgstr[1] "%(selected)s of %(num)s files"
+
 #: pynicotine/gtkgui/dialogs/download.py:573
 #, python-format
 msgid "Enter new folder name for '%s':"
@@ -16425,65 +16487,3 @@ msgstr ""
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Various artists"
 msgstr "Various artists"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Choose another folder…"
-msgstr "Choose another folder…"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Use the usual folder"
-msgstr "Use the usual folder"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "More ways to download"
-msgstr "More ways to download"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Add them paused"
-msgstr "Add them paused"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Save location"
-msgstr "Save location"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Asking for the whole list…"
-msgstr "Asking for the whole list…"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Rename Folder…"
-msgstr "Rename Folder…"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Select only the ones from Search"
-msgstr "Select only the ones from Search"
-
-#: pynicotine/gtkgui/dialogs/download.py
-#, python-format
-msgid "Download %s folders"
-msgstr "Download %s folders"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "No file selected"
-msgstr "No file selected"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "You're not connected. These are only the files you had already found."
-msgstr "You're not connected. These are only the files you had already found."
-
-#: pynicotine/gtkgui/dialogs/download.py
-#, python-format
-msgid "%s isn't connected. These are only the files you had already found."
-msgstr "%s isn't connected. These are only the files you had already found."
-
-#: pynicotine/gtkgui/dialogs/download.py
-#, python-format
-msgid "%s hasn't sent the whole list. These are only the files you had already found."
-msgstr "%s hasn't sent the whole list. These are only the files you had already found."
-
-#: pynicotine/gtkgui/dialogs/download.py
-#, python-format
-msgid "%(selected)s of %(num)s file"
-msgid_plural "%(selected)s of %(num)s files"
-msgstr[0] "%(selected)s of %(num)s file"
-msgstr[1] "%(selected)s of %(num)s files"

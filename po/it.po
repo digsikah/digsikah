@@ -1322,6 +1322,68 @@ msgstr "Contenuto della cartella incompleto (%(user)s)"
 msgid "Rename Folder"
 msgstr "Rinomina la cartella"
 
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Choose another folder…"
+msgstr "Scegli un'altra cartella…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Use the usual folder"
+msgstr "Torna alla cartella abituale"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "More ways to download"
+msgstr "Altri modi di scaricare"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Add them paused"
+msgstr "Aggiungili in pausa"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Save location"
+msgstr "Dove si salva"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Asking for the whole list…"
+msgstr "Richiesta dell'elenco completo…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Rename Folder…"
+msgstr "Rinomina la cartella…"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "Select only the ones from Search"
+msgstr "Seleziona solo quelli scelti in Ricerca"
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "Download %s folders"
+msgstr "Scarica %s cartelle"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "No file selected"
+msgstr "Nessun file selezionato"
+
+#: pynicotine/gtkgui/dialogs/download.py
+msgid "You're not connected. These are only the files you had already found."
+msgstr "Non sei in linea. Qui ci sono solo i file che avevi già trovato."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%s isn't connected. These are only the files you had already found."
+msgstr "%s non è in linea. Qui ci sono solo i file che avevi già trovato."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%s hasn't sent the whole list. These are only the files you had already found."
+msgstr "%s non ha inviato l'elenco completo. Qui ci sono solo i file che avevi già trovato."
+
+#: pynicotine/gtkgui/dialogs/download.py
+#, python-format
+msgid "%(selected)s of %(num)s file"
+msgid_plural "%(selected)s of %(num)s files"
+msgstr[0] "%(selected)s di %(num)s file"
+msgstr[1] "%(selected)s di %(num)s file"
+
 #: pynicotine/gtkgui/dialogs/download.py:573
 #, python-format
 msgid "Enter new folder name for '%s':"
@@ -21484,65 +21546,3 @@ msgstr "La VPN ti dà un numero di porta e Digsikah deve usare lo stesso. Guarda
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Various artists"
 msgstr "Artisti vari"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Choose another folder…"
-msgstr "Scegli un'altra cartella…"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Use the usual folder"
-msgstr "Torna alla cartella abituale"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "More ways to download"
-msgstr "Altri modi di scaricare"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Add them paused"
-msgstr "Aggiungili in pausa"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Save location"
-msgstr "Dove si salva"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Asking for the whole list…"
-msgstr "Richiesta dell'elenco completo…"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Rename Folder…"
-msgstr "Rinomina la cartella…"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "Select only the ones from Search"
-msgstr "Seleziona solo quelli scelti in Ricerca"
-
-#: pynicotine/gtkgui/dialogs/download.py
-#, python-format
-msgid "Download %s folders"
-msgstr "Scarica %s cartelle"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "No file selected"
-msgstr "Nessun file selezionato"
-
-#: pynicotine/gtkgui/dialogs/download.py
-msgid "You're not connected. These are only the files you had already found."
-msgstr "Non sei in linea. Qui ci sono solo i file che avevi già trovato."
-
-#: pynicotine/gtkgui/dialogs/download.py
-#, python-format
-msgid "%s isn't connected. These are only the files you had already found."
-msgstr "%s non è in linea. Qui ci sono solo i file che avevi già trovato."
-
-#: pynicotine/gtkgui/dialogs/download.py
-#, python-format
-msgid "%s hasn't sent the whole list. These are only the files you had already found."
-msgstr "%s non ha inviato l'elenco completo. Qui ci sono solo i file che avevi già trovato."
-
-#: pynicotine/gtkgui/dialogs/download.py
-#, python-format
-msgid "%(selected)s of %(num)s file"
-msgid_plural "%(selected)s of %(num)s files"
-msgstr[0] "%(selected)s di %(num)s file"
-msgstr[1] "%(selected)s di %(num)s file"

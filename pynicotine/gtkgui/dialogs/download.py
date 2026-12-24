@@ -264,6 +264,10 @@ class Download(Dialog):
 
         self.select_all_check = Gtk.CheckButton(tooltip_text=_("Select All"), valign=Gtk.Align.CENTER)
         add_css_class(self.select_all_check, "sd-row-check")
+
+        if get_ui_scale() < 1.125:
+            add_css_class(self.select_all_check, "sd-at-100")
+
         self.select_all_check.connect("toggled", self.on_toggle_all)
         header.prepend(self.select_all_check)
 
@@ -305,7 +309,7 @@ class Download(Dialog):
         columns = {column.id: column for column in self.tree_view.widget.get_columns()}
         self.tree_view.widget.move_column_after(columns["selected"], None)
         self.tree_view.widget.set_expander_column(columns["name"])
-        columns["selected"].get_cells()[0].set_property("xpad", round(16 * get_ui_scale()))
+        columns["selected"].get_cells()[0].set_property("xpad", round(16 * get_ui_scale()) - 2)
         # In the middle: what tells subfolders apart is at the end of their names
         columns["name"].get_cells()[0].set_property("ellipsize", Pango.EllipsizeMode.MIDDLE)
         add_css_class(columns["incomplete"].get_button(), "sd-icon-column")

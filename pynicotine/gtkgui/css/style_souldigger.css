@@ -3426,8 +3426,10 @@ menubutton.sd-field-button > button image { -gtk-icon-size: 16px; }
 menubutton.sd-field-button > button image.sd-field-arrow { -gtk-icon-size: 12px; }
 .sd-download-files .sd-list-card { margin: 0; border: none; border-radius: 0 0 4px 4px; background-color: transparent; }
 .sd-download-files .sd-card-header spinner { min-width: 16px; min-height: 16px; }
-.sd-download-files treeview.view check,
+/* GTK always draws the boxes of a GtkTreeView at 20 px, at any scale: the one that selects everything follows them at
+   100 %; at 125 % its 16 px are those 20 */
 .sd-download-files checkbutton.sd-row-check > check { min-width: 16px; min-height: 16px; padding: 0; margin: 0; -gtk-icon-size: 12px; }
+.sd-download-files checkbutton.sd-row-check.sd-at-100 > check { min-width: 20px; min-height: 20px; border-radius: 6px; -gtk-icon-size: 14px; }
 .sd-download-files treeview.view > header > button.sd-icon-column { padding: 0; min-width: 0; }
 .sd-download-files treeview.view > header > button { border: none; letter-spacing: 0.03em; box-shadow: inset 0 -1px var(--sd-l3); }
 .sd-download-files treeview.view > header > button > box { box-shadow: none; font-size: var(--sd-fs-list); }
