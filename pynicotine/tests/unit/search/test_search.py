@@ -82,6 +82,32 @@ class SearchTest(TestCase):
             self.assertIn("kind of blue", search.included_words)
             self.assertIn("live", search.excluded_words)
 
+    def test_repeated_search(self):
+        """The same words in the same place are the same search; anything else is a new one."""
+
+        def search(*args, **kwargs):
+            core.search.do_search(*args, **kwargs)
+            return len(core.search.searches)
+
+        num_wishes = len(core.search.searches)
+
+        self.assertEqual(search("kind of blue", SearchMode.GLOBAL), num_wishes + 1)
+        token = core.search._token
+
+        self.assertEqual(search(" Kind of Blue ", SearchMode.GLOBAL), num_wishes + 1)
+        self.assertEqual(core.search._token, token)
+        self.assertEqual(config.sections["searches"]["history"][0], "kind of blue")
+
+        self.assertEqual(search("kind of blue -live", SearchMode.GLOBAL), num_wishes + 2)
+        self.assertEqual(search("kind of blue", SearchMode.BUDDIES), num_wishes + 3)
+        self.assertEqual(search("kind of blue", SearchMode.USER, users=["one"]), num_wishes + 4)
+        self.assertEqual(search("kind of blue", SearchMode.USER, users=["two"]), num_wishes + 5)
+        self.assertEqual(search("kind of blue", SearchMode.USER, users=["one"]), num_wishes + 5)
+
+        core.search.remove_search(token)
+        self.assertEqual(search("kind of blue", SearchMode.GLOBAL), num_wishes + 5)
+        self.assertNotIn(token, core.search.searches)
+
     def test_hidden_search(self):
         """A Discover search adds no history and is gone once removed."""
 

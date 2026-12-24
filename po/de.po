@@ -21939,3 +21939,7 @@ msgid "%(num)s song isn't counted: its tags don't say the artist."
 msgid_plural "%(num)s songs aren't counted: their tags don't say the artist."
 msgstr[0] "%(num)s Titel wird nicht gezählt: Seine Tags nennen keinen Künstler."
 msgstr[1] "%(num)s Titel werden nicht gezählt: Ihre Tags nennen keinen Künstler."
+
+#: pynicotine/gtkgui/search.py
+msgid "More open searches"
+msgstr "Weitere geöffnete Suchen"

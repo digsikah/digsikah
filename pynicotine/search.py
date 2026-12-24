@@ -371,9 +371,13 @@ class Search:
         # Validate search term and run it through plugins
         search_term, room, users = self._process_search_term(search_term, mode, room, users)
 
-        # Get a new search token
-        self._token = increment_token(self._token)
-        search = self._add_search(self._token, search_term, mode, room, users)
+        search = self._get_open_search(search_term, mode, room, users)
+        is_repeated = (search is not None)
+
+        if search is None:
+            # Get a new search token
+            self._token = increment_token(self._token)
+            search = self._add_search(self._token, search_term, mode, room, users)
 
         if config.sections["searches"]["enable_history"]:
             items = config.sections["searches"]["history"]
@@ -387,8 +391,24 @@ class Search:
             del items[self.SEARCH_HISTORY_LIMIT:]
             config.write_configuration()
 
-        events.emit("add-search", search.token, search, switch_page)
+        # With the same token, the results of a repeated search go to the tab it already has
+        events.emit("repeat-search" if is_repeated else "add-search", search.token, search, switch_page)
         self.send_search_request(search.token)
+
+    def _get_open_search(self, search_term: str, mode: SearchMode, room=None, users=None) -> SearchRequest | None:
+        """The open search with the same words, in the same place."""
+
+        term_sanitized, *_unused = self._sanitize_search_term(search_term)
+
+        for token, search in self.searches.items():
+            if token in self._hidden_tokens or isinstance(search, WishSearchRequest):
+                continue
+
+            if (search.term_sanitized.casefold() == term_sanitized.casefold() and search.mode == mode
+                    and search.room == room and set(search.users) == set(users or [])):
+                return search
+
+        return None
 
     def send_search_request(self, token: int) -> None:
 

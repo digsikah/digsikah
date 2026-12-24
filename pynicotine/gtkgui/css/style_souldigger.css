@@ -1332,24 +1332,6 @@ button.sd-search-button { min-height: 32px; padding: 0 16px; }
 
 /* Search tabs shaped as chips */
 notebook.sd-search-tabs > header { padding: 0 8px 0 4px; box-shadow: none; }
-notebook.sd-search-tabs > header > tabs > tab {
-    min-height: 28px;
-    margin: 8px 4px;
-    padding: 0 4px 0 12px;
-    font-size: var(--sd-fs-list);
-    color: var(--sd-t0);
-    font-weight: normal;
-    background-image: none;
-    box-shadow: inset 0 0 0 1px var(--sd-l3);
-}
-notebook.sd-search-tabs > header > tabs > tab:checked {
-    background-color: color-mix(in srgb, var(--sd-t0) 10%, transparent);
-    color: var(--sd-t00);
-    font-weight: normal;
-    box-shadow: inset 0 0 0 1px var(--sd-l4);
-}
-notebook.sd-search-tabs > header > tabs > tab:hover:not(:checked) { background-color: var(--sd-hover); }
-notebook.sd-search-tabs > header > tabs > tab button { min-height: 20px; min-width: 20px; padding: 0; }
 
 /* Buttons inside Search rows: Download on hover, Request access always */
 button.sd-row-button {
@@ -1524,7 +1506,6 @@ image.sd-scope-icon { color: var(--sd-t2); }
 button.sd-wish-button { min-height: 30px; padding: 0 12px;  /* 30 + its 1 px border = 32, like every button */ background-color: var(--sd-card); border: 1px solid var(--sd-l3); box-shadow: none; }
 button.sd-wish-button:hover { background-color: var(--sd-hover); }
 button.sd-wish-button.sd-on { color: var(--sd-accent); border-color: var(--sd-accent); }
-button.sd-search-add.sd-search-add-floating { min-height: 28px; min-width: 28px; padding: 0; }
 /* Empty screens */
 .sd-empty-state { margin: 24px; }
 /* The empty page inside a card, 12 px from the edges like the lists */
@@ -1748,14 +1729,6 @@ button.sd-ban-button:hover { background-color: color-mix(in srgb, var(--sd-red) 
 entry.sd-show-search { min-height: 32px; }
 entry.sd-show-search > image { -gtk-icon-size: 12px; }
 listview.sd-folder-tree > row { min-height: 36px; }
-notebook.sd-search-tabs > header > tabs > tab { min-height: 24px; padding-top: 0; padding-bottom: 0; margin: 8px 4px 10px 4px; }
-/* Same height for Wishes (no close button) and the searches (2 px apart on Windows otherwise) */
-notebook.sd-search-tabs > header > tabs > tab > box { min-height: 24px; }
-notebook.sd-search-tabs > header > tabs > tab label { min-height: 0; padding: 0; margin: 0; }
-notebook.sd-search-tabs > header > tabs > tab:checked {
-    background-color: transparent;
-    box-shadow: inset 0 0 0 1px var(--sd-t2);
-}
 .sd-lock-bar > button, .sd-lock-bar > menubutton > button { padding: 0 8px; }
 
 /* Without Nicotine+'s lines under the toolbars: the bars run on over the same background */
@@ -1936,12 +1909,6 @@ button.sd-settings-link image { -gtk-icon-size: 16px; }
 .sd-settings-nav > entry, .sd-settings-nav > searchentry { min-height: 32px;  /* Like every field */ border-radius: 4px; }
 list.sd-settings-sidebar > row { min-height: 36px; }  /* Like every one-line list */
 list.sd-settings-sidebar > row image { -gtk-icon-size: 18px; }
-/* The text and the ✕ of the tabs centred, with the same space on both sides, as in Windows 11 tabs (Terminal,
-   Explorer): 12 px before the text, and 12 px after the ✕ drawing */
-notebook.sd-search-tabs > header > tabs > tab { padding: 0 6px 0 12px; }
-notebook.sd-search-tabs > header > tabs > tab button { min-height: 20px; min-width: 20px; padding: 0; margin: 0 0 0 6px; border-radius: 4px; }
-notebook.sd-search-tabs > header > tabs > tab button image { -gtk-icon-size: 12px; }
-notebook.sd-search-tabs > header > tabs > tab button:hover { background-color: var(--sd-hover); }
 /* Your own profile, history and statistics */
 .sd-profile-card { padding: 16px; }
 label.sd-profile-card-title { font-weight: 600; color: var(--sd-t00); }
@@ -2130,14 +2097,48 @@ button.sd-person-crumb.sd-own-profile-crumb-first { margin-left: -8px; }
 flowbox.sd-dashboard-halves > flowboxchild { padding: 0; background: none; }  /* "inherit" painted the card twice (a lighter band) */
 flowbox.sd-dashboard-halves > flowboxchild:hover, flowbox.sd-dashboard-halves > flowboxchild:focus { background: none; }
 
-/* In Search, the tabs of the open searches are the first row: 12 px under the top bar (like the first row of every
-   section) and 12 px above the card */
-notebook.sd-search-tabs > header > tabs > tab { margin-top: 0; margin-bottom: 12px; }
-/* The tabs share their row with the search bar (32 px): centred in that row, and the 12 px down to the card come from
-   the header */
+/* The tabs of the open searches, in the row of the field: as tall as it, 4 px apart, with
+   the 12 px down to the card in the header. A soft fill and no border, so they aren't mistaken for the filters under
+   them; the open one is tinted with the accent colour */
 notebook.sd-search-tabs > header { padding-bottom: 12px; }
-notebook.sd-search-tabs > header > tabs > tab { margin-top: 4px; margin-bottom: 4px; }
-.sd-main button.sd-search-add.sd-search-add-floating { min-height: 24px; min-width: 24px; }
+notebook.sd-search-tabs > header > tabs { margin: 0; }
+notebook.sd-search-tabs > header > tabs > tab {
+    min-height: 32px;
+    min-width: 0;
+    padding: 0 12px;
+    margin: 0 4px 0 0;
+    border: none;
+    border-radius: 4px;
+    font-size: var(--sd-fs-list);
+    font-weight: normal;
+    color: var(--sd-t0);
+    background-image: none;
+    background-color: color-mix(in srgb, var(--sd-t00) 5%, transparent);
+    box-shadow: none;
+}
+notebook.sd-search-tabs > header > tabs > tab:hover { background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent); }
+notebook.sd-search-tabs > header > tabs > tab:checked {
+    font-weight: 600;
+    color: var(--sd-t00);
+    background-color: color-mix(in srgb, var(--sd-accent) 35%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-accent) 60%, transparent);
+}
+notebook.sd-search-tabs > header > tabs > tab > box { min-height: 32px; border-spacing: 8px; }
+notebook.sd-search-tabs > header > tabs > tab label { min-height: 0; padding: 0; margin: 0; }
+notebook.sd-search-tabs > header > tabs > tab label.sd-search-tab-count { font-size: var(--sd-fs-small); font-weight: normal; color: var(--sd-t2); }
+notebook.sd-search-tabs > header > tabs > tab:checked label.sd-search-tab-count { color: var(--sd-t0); }
+/* Its drawing 12 px from the edge, like the text on the other side */
+notebook.sd-search-tabs > header > tabs > tab button { min-height: 20px; min-width: 20px; padding: 0; margin: 0 -4px 0 0; border-radius: 4px; }
+notebook.sd-search-tabs > header > tabs > tab button image { -gtk-icon-size: 12px; }
+notebook.sd-search-tabs > header > tabs > tab button:hover { background-color: var(--sd-hover); }
+/* After the tabs: the searches that don't fit, and "+" */
+.sd-main button.sd-search-add { min-height: 32px; min-width: 32px; padding: 0; border-radius: 4px; }
+.sd-main button.sd-search-add image { -gtk-icon-size: 16px; }
+.sd-main menubutton.sd-search-more > button { min-height: 32px; min-width: 0; padding: 0 12px; border-radius: 4px; font-weight: normal; }
+.sd-main menubutton.sd-search-more image { -gtk-icon-size: 12px; }
+.sd-main menubutton.sd-search-more image.sd-search-more-changed { color: var(--sd-accent); }
+/* With the keyboard, the focus of a row of tabs is the notebook's own: the open tab shows it */
+notebook.sd-search-tabs:focus:focus-visible > header > tabs > tab:checked { outline: 2px solid var(--sd-t00); outline-offset: -2px; }
 
 /* The active segment doesn't repeat the line of the top tabs: it's filled with a soft accent tint and the text in the
    accent colour */
