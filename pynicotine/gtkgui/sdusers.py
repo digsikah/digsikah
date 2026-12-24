@@ -1,21 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Users: the people you follow, discover or banned.
+"""The people of Social: who you follow, who you banned, the profiles and the lists you browsed.
 
-The first tab of Users: Following / Discover / Banned / Browsed lately and ···, filtered by the section's Username
-field. Below, a full-width list: status, name, Digsikah mark, bell, your private note, what they share and your
-relationship (groups and access, or the ban), with Browse, Message and ··· on the row. A click opens their tab, on
-Profile.
+The list on the left of Users (sdchat.ChatSidebar) shows them with their conversations; this page holds Discover, the
+banned users and the profile of someone, and keeps the relationship with each one (follow, bell, private note, ban).
 
-It takes the place of Nicotine+'s buddy list and profile pages. Following is the Digsikah database's list, kept in
-step with Nicotine+'s buddy list, which still sends the connection alerts."""
+It takes the place of Nicotine+'s buddy list and profile pages. Those you follow are the Digsikah database's list, kept
+in step with Nicotine+'s buddy list, which still sends the connection alerts."""
 
 import time
 
 from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine import sdbrowsecache
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
@@ -82,8 +81,8 @@ def banned_badge(username, database=None):
 
 
 def update_banned_mark(image, username, database=None):
-    """The small red ⊘ after a name in the lists of Social (conversations, Open, Following) and in the header of
-    Discover and Following."""
+    """The small red ⊘ after a name in the lists of Social (conversations and opened profiles) and in the header of
+    Discover."""
 
     text = get_ban_text(username, database)
     image.set_visible(text is not None)
@@ -204,9 +203,7 @@ def show_follow_state(button, username):
 
 class UsersView:
 
-    VIEWS = ("following", "banned")
-
-    SUGGESTIONS_MAXIMUM = 6  # Suggested people
+    SUGGESTIONS_MAXIMUM = 6  # people you downloaded from and don't follow, in Discover
 
     def __init__(self, window):
 
@@ -216,11 +213,10 @@ class UsersView:
         self.selected_username = None
         self.descriptions = {}      # username: description from their profile
         self.pictures = {}          # username: picture bytes
-        self.rows = {}              # username: list row
+        self._saved_num_files = {}  # username: how many files the list of theirs saved on disk has
+        self._news = {}             # username: [(folder path, files, first seen)] of the last 30 days
         self._refresh_timer_id = None
         self._menu_user_popup = None
-        self._group_names = {}      # username: [names of your groups they're in]
-        self._access = {}           # username: (has access, expiry or None)
         self.stats_received = set()  # Usernames whose numbers the server has sent: a 0 is then a real 0
         self.is_compact = False  # Window under 1008 px
 
@@ -233,13 +229,13 @@ class UsersView:
 
         self.people_widget.append(self._build_toolbar())
 
-        # Following uses the same layout as Discover and Rooms: the people in the 360 px list box, with All · With news
-        # · Suggested, and the chosen person beside it, with their new folders and what you downloaded from them
-        from pynicotine.gtkgui.sdfollowing import FollowingPage  # pylint: disable=import-outside-toplevel
-        self.following_page = FollowingPage(self)
-        self.rows = self.following_page.rows
+        # The people you write to and follow are in Social's own list (sdchat), with their conversation beside it. This
+        # page has the other two: Discover and Banned users
+        from pynicotine.gtkgui.sdbanned import BannedPage  # pylint: disable=import-outside-toplevel
+        self.banned_page = BannedPage(self)
         self.view_stack = Gtk.Stack(hexpand=True, vexpand=True)
-        self.view_stack.add_named(self.following_page.container, "people")
+        self.view_stack.add_named(Gtk.Box(), "following")
+        self.view_stack.add_named(self.banned_page.container, "banned")
         self.people_widget.append(self.view_stack)
 
         # Users and Browse are one section. This is its first tab (Your people); each person you open gets a tab of
@@ -363,10 +359,13 @@ class UsersView:
 
     def show_following(self):
         """Following · N on your profile leads here."""
+        self.show_users("following")
+
+    def show_users(self, chip="all"):
+        """Your users and their conversations, in Social's list."""
 
         self.hide_own_profile()
-        self.window.userbrowse.sd_show_home()
-        self.view_buttons["following"].set_active(True)
+        self.window.sd_chrome.chat_sidebar.show_users(chip)
 
     def hide_own_profile(self):
 
@@ -404,8 +403,8 @@ class UsersView:
         self.view_buttons = {}
         group_button = None
 
-        # Only Following · Discover. Banned users open from ···; the names you browsed lately are under the Username
-        # field (Down key). "banned" is still a view of the selector, without a button
+        # Social's own selector is on screen, not this one. "following" is the place of your users, which are in
+        # Social's list; Banned users open from ···
         for view_id, title in (
             ("following", _("Following")),
             ("discover", _("Discover")),
@@ -420,16 +419,6 @@ class UsersView:
             group_button = group_button or button
 
         toolbar.append(tabs)
-
-        # In "Banned users", a way back to the people you follow
-        back_content = Gtk.Box(spacing=8)
-        back_content.append(Gtk.Image(icon_name="sd-arrow-left-symbolic", css_classes=["sd-back-arrow"]))
-        back_content.append(Gtk.Label(label=_("Banned users")))
-        self.banned_back_button = Gtk.Button(child=back_content, valign=Gtk.Align.CENTER, visible=False,
-                                             tooltip_text=_("Back to the users you follow"))
-        add_css_class(self.banned_back_button, "flat")
-        self.banned_back_button.connect("clicked", lambda *_args: self.view_buttons["following"].set_active(True))
-        toolbar.append(self.banned_back_button)
 
         # One field for the whole section, Username above the tabs: it filters this list as you type, and Enter opens
         # the person. Only what's rarely used goes in ···
@@ -453,6 +442,9 @@ class UsersView:
         self.window.application.lookup_action("load-shares-from-disk").activate()
 
     def on_show_banned(self, *_args):
+
+        self.hide_own_profile()
+        self.window.userbrowse.sd_show_home()
         self.view_buttons["banned"].set_active(True)
 
     def on_forget_recent(self, *_args):
@@ -469,23 +461,23 @@ class UsersView:
 
         self.is_compact = is_compact
 
-    # Suggested: the people you downloaded from and don't follow yet #
+    # The people you downloaded from and don't follow yet, for Discover #
 
-    def get_suggestions(self, following, database):
+    def get_suggestions(self, database):
+        """{username: (folders, files, last time)}."""
 
-        if database is None or self.view_id != "following":
-            return []
+        if database is None:
+            return {}
 
         own_username = core.users.login_username or config.sections["server"]["login"]
-        following = set(following)
-        banned = set(self._get_banned())
-        suggestions = []
+        skipped = set(self.get_following()).union(self._get_banned(), (own_username,))
+        suggestions = {}
 
         for username, num_folders, num_files, last_at in database.get_download_sources():
-            if username in following or username in banned or username == own_username:
+            if username in skipped:
                 continue
 
-            suggestions.append((username, num_folders, num_files, last_at))
+            suggestions[username] = (num_folders, num_files, last_at)
 
             if len(suggestions) >= self.SUGGESTIONS_MAXIMUM:
                 break
@@ -507,12 +499,11 @@ class UsersView:
             self._show_discover_view()
             return
 
-        self._put_view_tabs_back()
-        # The way back is the ← in the header of the list
-        self.banned_back_button.set_visible(False)
-        self.following_page.set_mode(view_id)
-        self.view_stack.set_visible_child_name("people")
-        self.refresh_list()
+        self.toolbar.set_visible(True)
+        self.view_stack.set_visible_child_name(view_id)
+
+        if view_id == "banned":
+            self.banned_page.refresh()
 
     # Discover: users with tastes like yours and what they have #
 
@@ -536,10 +527,6 @@ class UsersView:
         # The selector stays at the start of the section's first row (Users' own, userbrowse.py), as in every view
         self.toolbar.set_visible(False)
         self.view_stack.set_visible_child_name("discover")
-
-    def _put_view_tabs_back(self):
-
-        self.toolbar.set_visible(True)
 
     def show_discover(self):
 
@@ -565,8 +552,8 @@ class UsersView:
 
     def on_query_changed(self, *_args):
 
-        if self.view_id in self.VIEWS and self.widget.get_mapped():
-            self.refresh_list()
+        if self.view_id == "banned" and self.widget.get_mapped():
+            self.banned_page.refresh()
 
     def queue_refresh(self, *_args):
 
@@ -602,45 +589,25 @@ class UsersView:
 
         return [row["username"] for row in database.get_bans()]
 
-    def _load_relationships(self, database):
-        """Groups and access of everyone at once, for the "Relationship" column."""
-
-        self._group_names = {}
-        self._access = {}
-
-        if database is None:
-            return
-
-        groups = {row["id"]: row["name"] for row in database.get_groups()}
-
-        for group_id, name in groups.items():
-            for username in database.get_group_members(group_id):
-                self._group_names.setdefault(username, []).append(name)
-
-        for grant in database.get_grants():
-            usernames = [grant["username"]] if grant["username"] else (
-                database.get_group_members(grant["group_id"]) if grant["group_id"] in groups else [])
-
-            for username in usernames:
-                _has_access, expiry = self._access.get(username, (True, None))
-
-                if grant["expires_at"]:
-                    expiry = min(expiry or grant["expires_at"], grant["expires_at"])
-
-                self._access[username] = (True, expiry)
-
     def refresh_list(self):
 
-        if self.view_id not in self.VIEWS:
-            # Browsed lately
-            if self.window.userbrowse.sd_home is not None:
-                self.window.userbrowse.sd_home.refresh()
-            return
+        if core.users.login_status != UserStatus.OFFLINE:
+            self._watch_following()
 
-        # Groups and access, for the grey line of banned people and their profile
-        self._load_relationships(get_database())
-        self.following_page.refresh()
-        self.rows = self.following_page.rows
+        from pynicotine.gtkgui.sdpersonfolders import get_news  # pylint: disable=import-outside-toplevel
+        self._news = get_news(get_database())
+        self._saved_num_files.clear()
+
+        if self.view_id == "banned":
+            self.banned_page.refresh()
+
+    def get_news(self):
+        """{username: [(folder path, files, first seen)]} of the people you follow."""
+        return self._news
+
+    @staticmethod
+    def get_ban_text(username):
+        return get_ban_text(username) or ""
 
     def _get_status(self, username):
         return core.users.statuses.get(username, UserStatus.OFFLINE)
@@ -659,41 +626,30 @@ class UsersView:
 
         return None
 
-    def _relationship_text(self, username, database):
-        """One short line: the ban in "Banned People"; groups and access everywhere else."""
+    def get_saved_num_files(self, username):
+        """Those of the list of theirs saved on disk, read once until the list of users changes."""
 
-        if self.view_id == "banned" and database is not None:
-            # A whole sentence, as the line has no column title over it
-            return get_ban_text(username, database) or "", ""
+        if username not in self._saved_num_files:
+            self._saved_num_files[username] = sdbrowsecache.get_saved_num_files(username)
 
-        groups = sorted(self._group_names.get(username, []), key=str.lower)
-        has_access, expiry = self._access.get(username, (False, None))
-        parts = []
-
-        if groups:
-            parts.append(_("Group “%s”") % groups[0] if len(groups) == 1 else
-                         ngettext("%(num)s group", "%(num)s groups", len(groups)) % {"num": len(groups)})
-
-        if has_access:
-            parts.append(_("Access until %s") % GLib.DateTime.new_from_unix_local(expiry).format("%x")
-                         if expiry else _("Access"))
-
-        tooltip = ", ".join(groups)
-        return " · ".join(parts) or "—", tooltip
+        return self._saved_num_files[username]
 
     # Server events #
 
     def on_server_login(self, *_args):
 
+        self._watch_following()
+        self.queue_refresh()
+
+    def _watch_following(self):
+        """Their status and how much they share, for Social's list."""
+
         for username in self.get_following():
             core.users.watch_user(username, context="sdusers")
 
-        self.queue_refresh()
-
     def on_user_status(self, msg):
 
-        if (msg.username in self.rows or msg.username in self.following_page.suggested
-                or msg.username == self.selected_username):
+        if msg.username in self.banned_page.rows or msg.username == self.selected_username:
             self.queue_refresh()
 
     def on_user_country(self, username, _country_code):
@@ -706,8 +662,7 @@ class UsersView:
 
         self.stats_received.add(msg.username)
 
-        if (msg.username in self.rows or msg.username in self.following_page.suggested
-                or msg.username == self.selected_username):
+        if msg.username in self.banned_page.rows or msg.username == self.selected_username:
             self.queue_refresh()
 
     def on_user_info_response(self, msg):

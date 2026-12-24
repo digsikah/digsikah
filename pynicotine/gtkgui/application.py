@@ -560,11 +560,9 @@ class Application:
         """Settings in 12 sections. Nicotine+'s preferences window is gone."""
 
         if page_id == "ignored-users":
-            # Bans are in Users › People › Banned people
-            self.window.change_main_page(self.window.userlist_page)
-
+            # Bans are in Social › ··· › Banned users
             if self.window.sd_users is not None:
-                self.window.sd_users.view_buttons["banned"].set_active(True)
+                self.window.sd_users.on_show_banned()
             return
 
         if self.sd_settings is None:

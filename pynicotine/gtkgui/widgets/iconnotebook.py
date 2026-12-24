@@ -267,6 +267,7 @@ class IconNotebook:
         self.pages = {}
         self.tab_labels = {}
         self.unread_pages = {}
+        self.unread_counts = {}  # page: how many times it asked for attention
         self.recently_removed_pages = deque(maxlen=5)  # Low limit to prevent excessive server traffic
         self.scroll_x = self.scroll_y = 0
 
@@ -592,6 +593,8 @@ class IconNotebook:
 
     def _append_unread_page(self, page, is_important=False):
 
+        self.unread_counts[page] = self.unread_counts.get(page, 0) + 1
+
         # Remove existing page and move it to the end of the dict
         is_currently_important = self.unread_pages.pop(page, None)
 
@@ -614,6 +617,7 @@ class IconNotebook:
             return
 
         important_page_removed = self.unread_pages.pop(page)
+        self.unread_counts.pop(page, None)
         self.update_pages_menu_button()
 
         if hasattr(page, "read_callback"):

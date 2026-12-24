@@ -8,6 +8,7 @@
 # SPDX-FileCopyrightText: 2003-2004 Hyriand <hyriand@thegraveyard.org>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import random
 import time
 
 from gi.repository import Gdk
@@ -52,8 +53,6 @@ from pynicotine.utils import humanize
 from pynicotine.utils import human_speed
 
 # The column on the right while it shows someone's Profile or Folders
-MEMBER_VIEW_WIDTH = 820
-ROOM_CONVERSATION_MIN_WIDTH = 440
 
 
 class ChatRooms(IconNotebook):
@@ -634,13 +633,15 @@ class ChatRoom:
 
         self.sd_header_count = None
         self.sd_header_icon = None
-        self.sd_welcome = None
-        self.sd_filter = None  # None (everyone), "followed" or a country code
+        self.sd_people_header = None
+        self.sd_filter = None  # None (everyone), "known", "followed" or a country code
         self.sd_hidden_rows = {}       # username: row values, for the people the filter leaves out
         self.sd_filter_dropdown = None
         self.sd_room_view = "people"
         self.sd_room_views_bar = self.sd_resources = self.sd_member_view = None
+        self.sd_say_hello_button = None
         self.sd_people_widgets = []
+        self.sd_exchanged = (0, {})    # when it was read, and what you've exchanged with each person
 
         if SOULDIGGER_THEME_ENABLED:
             self._sd_arrange()
@@ -678,8 +679,14 @@ class ChatRoom:
                 "country_code": {
                     "column_type": "text",
                     "title": _("Country"),
-                    "width": 36,
-                    "hide_header": True,
+                    "width": 72,
+                    "sensitive_column": "is_unignored_data"
+                },
+                "speed": {
+                    "column_type": "number",
+                    "title": _("Speed"),
+                    "width": 136,
+                    "sort_column": "speed_data",
                     "sensitive_column": "is_unignored_data"
                 },
                 "files": {
@@ -832,6 +839,7 @@ class ChatRoom:
             flag_icon_name,
             username,
             stats.country_code or "",
+            human_speed(upload_speed) if upload_speed > 0 else "",
             h_num_files,
             upload_speed,
             num_files,
@@ -936,7 +944,8 @@ class ChatRoom:
         if username_weight != Pango.Weight.NORMAL:
             return _("%(username)s (%(role)s)") % {"username": username, "role": _("Room Operator")}
 
-        return username
+        reason = None if self.is_global else self._sd_get_known_reason(username)
+        return f"{username}\n{reason}" if reason else username
 
     def on_row_activated(self, _list_view, _path, _column):
 
@@ -1146,8 +1155,9 @@ class ChatRoom:
 
             self.users_list_view.set_row_values(
                 iterator,
-                column_ids=["status", "files", "files_data", "folders_data", "speed_data", "country", "country_code"],
-                values=[status_icon_name, empty_str, empty_int, empty_int, empty_int, empty_str, empty_str]
+                column_ids=["status", "files", "files_data", "folders_data", "speed", "speed_data", "country",
+                            "country_code"],
+                values=[status_icon_name, empty_str, empty_int, empty_int, empty_str, empty_int, empty_str, empty_str]
             )
         else:
             self.users_list_view.remove_row(iterator)
@@ -1223,18 +1233,12 @@ class ChatRoom:
         self.unread_room_wall_users.add(username)
         self.update_room_wall_label()
 
-        if self.sd_welcome is not None:
-            self.sd_welcome.queue_refresh()
-
         if self.sd_resources is not None:
             self.sd_resources.queue_refresh()
 
     def room_ticker_removed(self, msg):
         self.unread_room_wall_users.discard(msg.username)
         self.update_room_wall_label()
-
-        if self.sd_welcome is not None:
-            self.sd_welcome.queue_refresh()
 
         if self.sd_resources is not None:
             self.sd_resources.queue_refresh()
@@ -1277,41 +1281,41 @@ class ChatRoom:
         self.users_container.set_visible(True)
 
         # The people in the room don't set the window's minimum width: the column hides by itself when the conversation
-        # would be narrower than ROOM_CONVERSATION_MIN_WIDTH, and comes back when there's room
+        # would be narrower than CONVERSATION_MIN_WIDTH, and comes back when there's room
+        from pynicotine.gtkgui.sdchatperson import CONVERSATION_MAX_WIDTH  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdchatperson import CONVERSATION_MIN_WIDTH  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdchatperson import PANE_MIN_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlayout import side_column  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdlayout import split_in_half  # pylint: disable=import-outside-toplevel
 
         users_parent = self.users_container.get_parent()
         users_before = self.users_container.get_prev_sibling()
         users_parent.remove(self.users_container)
-        # 360 px like every side pane, whatever the names or the room's card in it; with its natural width it grew to
-        # ~480. The request counts the card's CSS margins (12 px before it, 12 px to the window's edge, as the side
-        # cards of a conversation), so the card is 336 px on screen
-        self.users_container.set_size_request(360 + 24, -1)
-        self.sd_users_holder = side_column(self.users_container, ROOM_CONVERSATION_MIN_WIDTH, fixed_width=True,
-                                           scroll_when_short=True)
+        # The conversation and the people take half of the width each, as a private chat and its card
+        self.users_container.set_hexpand(True)
+        self.users_container.set_size_request(PANE_MIN_WIDTH, -1)
+        self.sd_users_holder = side_column(self.users_container, CONVERSATION_MIN_WIDTH, scroll_when_short=True)
         users_parent.insert_child_after(self.sd_users_holder, users_before)
+        chat_paned = self.chat_container.get_parent()
+        chat_paned.set_end_child(None)
+        users_parent.remove(chat_paned)
+        users_parent.prepend(split_in_half(self.chat_container, None if is_global else self.sd_users_holder,
+                                           CONVERSATION_MAX_WIDTH))
         add_css_class(self.chat_container, "sd-chat-card")
+        add_css_class(self.chat_container, "sd-chat-private")
         add_css_class(self.users_container, "sd-chat-card")
         add_css_class(self.users_container, "sd-chat-people")
 
         for widget in (self.chat_container, self.users_container):
             widget.set_overflow(Gtk.Overflow.HIDDEN)
 
-        self.users_description_label.set_label(_("In the room"))
-
-        # The conversation takes the whole width between the list of rooms and the people in it, and its header is like
-        # the one of a private chat. The room's card sits on top of the people in it. Soulseek doesn't keep what was
-        # said before you came, so a room you've just joined isn't empty
         if not is_global:
-            from pynicotine.gtkgui.sdchat import RoomIntro  # pylint: disable=import-outside-toplevel
+            self._sd_add_people_header()
 
-            self.sd_welcome = RoomIntro(self)
-            # On top of the people in the room, under "In the room"
-            self.users_container.insert_child_after(self.sd_welcome.widget, self.users_container.get_first_child())
-
-            # "In the room" ends on the same line as the room's header beside it
-            from pynicotine.gtkgui.sdlayout import add_header_line  # pylint: disable=import-outside-toplevel
-            add_header_line(self.users_container, self.users_container.get_first_child())
+            # Soulseek doesn't keep what was said before you came, so a room you've just joined is empty
+            self.chat_view.set_empty_state(
+                _("No messages yet"),
+                _("Soulseek doesn't keep what was said in a room: you'll see the messages from now on."))
 
         if is_global:
             # Nobody is "in" the feed of all public rooms: the conversation takes the whole width
@@ -1362,15 +1366,52 @@ class ChatRoom:
         for hint in self.chatrooms.sd_room_hints:
             hint.set_visible(False)
 
-    def _sd_arrange_people(self):
-        """The header has In the Room · 214 and Files, no column headers and no flags: just the people with their
-        number of files. The wall of the room stays, as an icon."""
+    def _sd_add_people_header(self):
+        """"In the room" with the room's wall and "Say hello", like the header of someone's profile beside a private
+        chat."""
 
-        self.users_list_view.widget.set_headers_visible(False)
+        from pynicotine.gtkgui.sdlayout import card_header  # pylint: disable=import-outside-toplevel
+
+        old_header = self.room_wall_button.get_parent()
+        old_header.set_visible(False)
+        self.sd_people_header, _label = card_header(self.users_container, _("In the room"))
+
+        for button in (self.add_room_member_button, self.room_wall_button):
+            button.unparent()
+            button.set_valign(Gtk.Align.CENTER)
+            self.sd_people_header.append(button)
+
+        for css_class in ("circular", "image-button"):
+            self.add_room_member_button.remove_css_class(css_class)
+
+        # Text only, as the button beside it
+        self.room_wall_button.remove_css_class("flat")
+        self.room_wall_button.set_has_frame(True)
+        self.room_wall_label.get_prev_sibling().set_visible(False)
+        self.update_room_wall_label()
+
+        self.sd_say_hello_button = Gtk.Button(label=_("Say hello"), valign=Gtk.Align.CENTER, visible=True)
+        self.sd_say_hello_button.connect("clicked", self.on_sd_say_hello)
+        self.sd_people_header.append(self.sd_say_hello_button)
+
+    def on_sd_say_hello(self, *_args):
+
+        from pynicotine.gtkgui.sdchat import ROOM_GREETINGS  # pylint: disable=import-outside-toplevel
+
+        message_entry = self.chatrooms.message_entry
+        # In English, as the message to leechers, because a room gathers people of any language. One of a few, so it
+        # doesn't read as a bot; it stays in the field so you can change it before sending
+        message_entry.set_text(random.choice(ROOM_GREETINGS))
+        message_entry.grab_focus()
+        message_entry.set_position(-1)
+
+    def _sd_arrange_people(self):
+        """User · Country · Speed · Files, with the column headers of the other tables and no flags."""
 
         # One click on someone opens their profile; the right click keeps the full menu
         self.users_list_view.widget.set_activate_on_single_click(True)
         self.users_list_view.widget.set_tooltip_text(None)
+        add_css_class(self.users_list_view.widget, "sd-room-people")
 
         for column in self.users_list_view.widget.get_columns():
             column_id = getattr(column, "id", None)
@@ -1378,15 +1419,19 @@ class ChatRoom:
             if column_id == "country":
                 column.set_visible(False)
 
-            elif column_id == "files":
+            elif column_id != "status" and column_id != "user":
+                add_css_class(column.get_button(), "sd-col-line")
+
+            if column_id == "status":
+                continue
+
+            if column_id == "files":
                 # "0" in red: someone who shares nothing
                 column.set_cell_data_func(column.get_cells()[0], self._sd_files_cell_data)
-                # Only as wide as "999.999", so the names get the rest
                 column.set_expand(False)
 
             elif column_id == "user":
-                # The name takes all the room left and a long one ends in "...", as in every other list, instead of
-                # being cut short while the number of files has room to spare
+                # The name takes all the room left and a long one ends in "...", as in every other list
                 column.set_expand(True)
                 column.get_cells()[0].set_property("ellipsize", Pango.EllipsizeMode.END)
 
@@ -1395,33 +1440,12 @@ class ChatRoom:
                 # picked when the row is drawn
                 column.set_cell_data_func(column.get_cells()[0], self._sd_country_cell_data)
 
-        # The count goes in "In the Room · 7"; its box and the frame around the list go away
-        count_box = self.users_label.get_parent()
-        (count_box if count_box is not self.users_description_label.get_parent() else self.users_label).set_visible(
-            False)
         self.users_list_container.remove_css_class("sd-list-card")
         self.users_list_container.set_overflow(Gtk.Overflow.VISIBLE)
-        self.room_wall_label.set_visible(False)
-        self.room_wall_button.set_tooltip_text(_("Room Wall"))
-
-        files_label = Gtk.Label(label=_("Files"), hexpand=True, xalign=1)
-        add_css_class(files_label, "sd-t2")
-        self.users_description_label.get_parent().insert_child_after(files_label, self.users_description_label)
-        # Box title, like the room's name in the header beside it
-        add_css_class(self.users_description_label, "sd-box-title")
-
-        users_header = self.users_description_label.get_parent()
-
-        while users_header.get_parent() is not None and users_header.get_parent() is not self.users_container:
-            users_header = users_header.get_parent()
-
-        add_css_class(users_header, "sd-box-header")
-        users_header.set_margin_top(0)
-        users_header.set_margin_bottom(0)
 
         if not self.is_global:
-            self._sd_add_people_filter()
             self._sd_add_room_views()
+            self._sd_add_people_filter()
 
     # Users · Resources under the room's card, and someone's Profile and Folders in the column #
 
@@ -1430,50 +1454,43 @@ class ChatRoom:
         from pynicotine.gtkgui.sdchat import RoomMemberView  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdchat import RoomResources  # pylint: disable=import-outside-toplevel
 
-        if self.sd_welcome is None:
-            return
+        from pynicotine.gtkgui.sdlayout import selector_bar  # pylint: disable=import-outside-toplevel
 
-        bar = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.CENTER, visible=True)
-        add_css_class(bar, "sd-segmented")
+        bar, self.sd_view_buttons = selector_bar(
+            (("people", _("Users")), ("resources", _("Resources"))), self.on_sd_room_view_clicked)
+        bar.set_halign(Gtk.Align.START)
         add_css_class(bar, "sd-room-views")
-        group_button = None
+        add_css_class(bar, "sd-card-tabs")
+        # How many there are, not something new for you: the grey number of the tabs beside a private chat
+        count_label = self.sd_view_buttons["people"].sd_count
+        count_label.remove_css_class("sd-badge")
+        add_css_class(count_label, "sd-subtab-count")
+        self.sd_view_buttons["people"].set_active(True)
 
-        for view, title in (("people", _("Users")), ("resources", _("Resources"))):
-            button = Gtk.ToggleButton(label=title, group=group_button, active=(view == "people"), visible=True)
-            button.connect("toggled", self.on_sd_room_view_toggled, view)
-            bar.append(button)
-            group_button = group_button or button
-
-        self.users_container.insert_child_after(bar, self.sd_welcome.widget)
+        # Under the line of the header
+        self.users_container.insert_child_after(bar, self.sd_header_end())
         self.sd_room_views_bar = bar
-
-        # What "Users" shows: the filter and the list, all that comes after the bar
-        self.sd_people_widgets = []
-        child = bar.get_next_sibling()
-
-        while child is not None:
-            self.sd_people_widgets.append(child)
-            child = child.get_next_sibling()
+        # What "Users" shows: the filter (when it's added) and the list
+        self.sd_people_widgets = [self.users_list_container.get_parent()]
 
         self.sd_resources = RoomResources(self)
         self.users_container.append(self.sd_resources.widget)
         self.sd_member_view = RoomMemberView(self)
         self.users_container.append(self.sd_member_view.widget)
-        self.sd_member_strut = shrinkable(Gtk.Box(width_request=MEMBER_VIEW_WIDTH, height_request=0))
-        self.sd_member_strut.set_visible(False)
-        self.users_container.append(self.sd_member_strut)
-
         if hasattr(self.chat_view, "link_callback"):
             self.chat_view.link_callback = self.on_sd_link
 
-    def on_sd_room_view_toggled(self, button, view):
+    def sd_header_end(self):
+        """The line that ends the header of the people in the room."""
 
-        if button.get_active():
-            self.sd_room_view = view
-            self.sd_show_room_view(None)
+        return self.sd_people_header.get_next_sibling().get_next_sibling()
+
+    def on_sd_room_view_clicked(self, _button, view):
+        self.sd_room_view = view
+        self.sd_show_room_view(None)
 
     def sd_show_room_view(self, view):
-        """view: "member", or None for the one chosen under the room's card ("people" or "resources")."""
+        """view: "member", or None for the one chosen under the header ("people" or "resources")."""
 
         if self.sd_member_view is None:
             return
@@ -1481,17 +1498,19 @@ class ChatRoom:
         is_member = (view == "member")
         chosen = self.sd_room_view
 
-        for widget in (self.sd_welcome.widget, self.sd_room_views_bar):
+        header_line = self.sd_header_end()
+
+        for widget in (self.sd_people_header, header_line.get_prev_sibling(), header_line, self.sd_room_views_bar):
             widget.set_visible(not is_member)
+
+        for view_id, button in self.sd_view_buttons.items():
+            button.set_active(view_id == chosen)
 
         for widget in self.sd_people_widgets:
             widget.set_visible(not is_member and chosen == "people")
 
         self.sd_resources.widget.set_visible(not is_member and chosen == "resources")
         self.sd_member_view.widget.set_visible(is_member)
-        # Their folders need room: the column widens while they're shown, and the conversation narrows. It's the width
-        # it asks for, not a minimum, so the window can still be made narrow
-        self.sd_member_strut.set_visible(is_member)
 
     def sd_show_member(self, username, mode="profile", path=None):
 
@@ -1520,38 +1539,70 @@ class ChatRoom:
 
     def _sd_add_people_filter(self):
 
-        header = self.users_description_label.get_parent()
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, visible=True)
+        box = Gtk.Box(spacing=8, visible=True)
         add_css_class(box, "sd-room-people-filter")
 
         self.sd_filter_keys = [None]
         self.sd_filter_labels = []
-        self.sd_filter_dropdown = Gtk.DropDown(model=Gtk.StringList(), hexpand=True, visible=True,
+        self.sd_filter_dropdown = Gtk.DropDown(model=Gtk.StringList(), width_request=160, visible=True,
+                                               valign=Gtk.Align.CENTER,
                                                tooltip_text=_("Show only some of the people in the room"))
         self.sd_filter_handler = self.sd_filter_dropdown.connect("notify::selected", self.on_sd_filter_selected)
         box.append(self.sd_filter_dropdown)
 
-        # The countries with the most people, one click away (the same filter as the list above)
-        self.sd_filter_chips = Gtk.Box(spacing=6, visible=False)
-        box.append(self.sd_filter_chips)
-        self.sd_filter_chip_codes = []
+        # The people you know and the countries with the most people, one click away (the same filter as the list)
+        self.sd_filter_chips = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, visible=False)
+        box.append(shrinkable(self.sd_filter_chips))
+        self.sd_filter_chip_keys = []
         self.sd_filter_queued = False
 
-        # Below the "In the room" row, above the list
-        while header.get_parent() is not None and header.get_parent() is not self.users_container:
-            header = header.get_parent()
-
-        if self.sd_welcome is not None and self.sd_welcome.widget.get_parent() is self.users_container:
-            # Below the room's card
-            header = self.sd_welcome.widget
-
-        self.users_container.insert_child_after(box, header)
+        self.users_container.insert_child_after(box, self.sd_room_views_bar)
+        self.sd_people_widgets.insert(0, box)
         self._sd_update_filter_choices()
+
+    def _sd_get_exchanged(self):
+        """{username: (albums from them, files to them)}, read at most once a minute."""
+
+        from pynicotine.gtkgui.sdcommon import get_database  # pylint: disable=import-outside-toplevel
+
+        read_at, exchanged = self.sd_exchanged
+        now = time.monotonic()
+
+        if not read_at or now - read_at > 60:
+            database = get_database()
+            exchanged = database.summarize_people() if database is not None else {}
+            self.sd_exchanged = (now, exchanged)
+
+        return exchanged
+
+    def _sd_get_known_reason(self, username):
+        """Why you know someone: you follow them or have exchanged music. None if you don't."""
+
+        if username == core.users.login_username:
+            return None
+
+        if username in core.buddies.users:
+            return _("You follow them")
+
+        num_albums, num_files_up = self._sd_get_exchanged().get(username, (0, 0))
+
+        if num_albums:
+            return ngettext("You downloaded %(num)s album from them", "You downloaded %(num)s albums from them",
+                            num_albums) % {"num": humanize(num_albums)}
+
+        if num_files_up:
+            return ngettext("Has downloaded %s file from you", "Has downloaded %s files from you",
+                            num_files_up) % humanize(num_files_up)
+
+        return None
 
     def _sd_matches_filter(self, username, country_code):
 
         if self.sd_filter is None:
             return True
+
+        if self.sd_filter == "known":
+            return self._sd_get_known_reason(username) is not None
 
         if self.sd_filter == "followed":
             return username in core.buddies.users
@@ -1585,7 +1636,8 @@ class ChatRoom:
 
         num_followed = sum(1 for username in usernames
                            if username in core.buddies.users and username != core.users.login_username)
-        return len(usernames), num_followed, counts
+        num_known = sum(1 for username in usernames if self._sd_get_known_reason(username) is not None)
+        return len(usernames), num_known, num_followed, counts
 
     def _sd_update_filter_choices(self):
 
@@ -1598,10 +1650,14 @@ class ChatRoom:
         if self.sd_filter_dropdown is None or not hasattr(self, "users_list_view"):
             return False
 
-        num_people, num_followed, counts = self._sd_country_counts()
+        num_people, num_known, num_followed, counts = self._sd_country_counts()
         countries = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
         keys = [None]
         labels = [_("Everyone (%s)") % humanize(num_people)]
+
+        if num_known or self.sd_filter == "known":
+            keys.append("known")
+            labels.append(_("Users you know (%s)") % humanize(num_known))
 
         if num_followed or self.sd_filter == "followed":
             keys.append("followed")
@@ -1630,43 +1686,81 @@ class ChatRoom:
             with self.sd_filter_dropdown.handler_block(self.sd_filter_handler):
                 self.sd_filter_dropdown.set_selected(selected)
 
-        chip_codes = [country_code for country_code, num in countries[:4] if num > 1]
+        chip_keys = ["known"] if num_known else []
+        chip_keys += [country_code for country_code, num in countries[:4] if num > 1]
+        chip_counts = {**counts, "known": num_known}
 
-        if chip_codes != self.sd_filter_chip_codes:
-            self.sd_filter_chip_codes = chip_codes
+        if chip_keys != self.sd_filter_chip_keys:
+            self.sd_filter_chip_keys = chip_keys
             chips = self.sd_filter_chips
 
             while (chip := chips.get_first_child()) is not None:
                 chips.remove(chip)
 
-            for country_code in chip_codes:
+            for key in chip_keys:
                 content = Gtk.Box(spacing=6, visible=True)
-                content.append(Gtk.Label(label=country_code, visible=True))
+                content.append(Gtk.Label(label=_("You know") if key == "known" else key, visible=True))
                 count_label = Gtk.Label(visible=True)
                 add_css_class(count_label, "sd-t2")
                 content.append(count_label)
-                chip = Gtk.ToggleButton(child=content, visible=True,
-                                        tooltip_text=core.network_filter.COUNTRIES.get(country_code, country_code))
-                chip.sd_country_code = country_code
+                chip = Gtk.ToggleButton(child=content, visible=True)
+
+                if key != "known":
+                    chip.set_tooltip_text(core.network_filter.COUNTRIES.get(key, key))
+
+                chip.sd_key = key
                 chip.sd_count_label = count_label
                 add_css_class(chip, "sd-chip")
                 add_css_class(chip, "sd-view-chip")
-                chip.sd_handler = chip.connect("toggled", self.on_sd_filter_chip_toggled, country_code)
+                chip.sd_handler = chip.connect("toggled", self.on_sd_filter_chip_toggled, key)
                 chips.append(chip)
 
-            chips.set_visible(bool(chip_codes))
+            chips.set_visible(bool(chip_keys))
 
         chip = self.sd_filter_chips.get_first_child()
 
         while chip is not None:
-            chip.sd_count_label.set_text(humanize(counts.get(chip.sd_country_code, 0)))
+            chip.sd_count_label.set_text(humanize(chip_counts.get(chip.sd_key, 0)))
 
             with chip.handler_block(chip.sd_handler):
-                chip.set_active(self.sd_filter == chip.sd_country_code)
+                chip.set_active(self.sd_filter == chip.sd_key)
 
             chip = chip.get_next_sibling()
 
+        self._sd_update_summary()
         return False
+
+    def _sd_update_summary(self):
+        """"39 users · 32 online · sharing 11,212,000 files" under the room's name. While you aren't in it, why."""
+
+        joined_room = core.chatrooms.joined_rooms.get(self.room_name)
+        absence = self.sd_absence_text()
+        self.sd_say_hello_button.set_sensitive(absence is None)
+        self.sd_header_count.set_tooltip_text(self.sd_absence_text(long=True) if absence else None)
+
+        if absence or joined_room is None:
+            self.sd_header_count.set_text(absence or "")
+            return
+
+        num_users = len(self.users_list_view.iterators) + len(self.sd_hidden_rows)
+        num_online = num_files = 0
+
+        for username in joined_room.users:
+            if core.users.statuses.get(username, UserStatus.OFFLINE) != UserStatus.OFFLINE:
+                num_online += 1
+
+            watched_user = core.users.watched.get(username)
+
+            if watched_user is not None and watched_user.stats is not None:
+                num_files += watched_user.stats.num_files or 0
+
+        parts = [ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)},
+                 _("%s online") % humanize(num_online)]
+
+        if num_files:
+            parts.append(ngettext("Sharing %s file", "Sharing %s files", num_files) % humanize(num_files))
+
+        self.sd_header_count.set_text(" · ".join(parts))
 
     def on_sd_filter_selected(self, dropdown, *_args):
 
@@ -1675,8 +1769,8 @@ class ChatRoom:
         if 0 <= selected < len(self.sd_filter_keys):
             self.sd_set_filter(self.sd_filter_keys[selected])
 
-    def on_sd_filter_chip_toggled(self, chip, country_code):
-        self.sd_set_filter(country_code if chip.get_active() else None)
+    def on_sd_filter_chip_toggled(self, chip, key):
+        self.sd_set_filter(key if chip.get_active() else None)
 
     def sd_set_filter(self, key):
 
@@ -1731,15 +1825,17 @@ class ChatRoom:
         self.users_label.set_text(humanize(user_count))
 
         if self.sd_header_count is not None and not self.is_global:
-            # Not "0 users" while you aren't in it: why you aren't
-            self.sd_header_count.set_text(
-                self.sd_absence_text()
-                or ngettext("%(num)s user", "%(num)s users", user_count) % {"num": humanize(user_count)})
+            count_label = self.sd_view_buttons["people"].sd_count
+            count_label.set_text(humanize(user_count))
+            count_label.set_visible(user_count > 0)
+
+            absence = self.sd_absence_text()
+
+            if absence:
+                # Not "0 users" while you aren't in it: why you aren't
+                self.sd_header_count.set_text(absence)
 
         self._sd_queue_filter_choices()
-
-        if self.sd_welcome is not None:
-            self.sd_welcome.queue_refresh()
 
         if self.sd_resources is not None:
             self.sd_resources.queue_refresh()
@@ -1797,8 +1893,8 @@ class ChatRoom:
         column_values = []
 
         if upload_speed != self.users_list_view.get_row_value(iterator, "speed_data"):
-            column_ids.append("speed_data")
-            column_values.append(upload_speed)
+            column_ids.extend(("speed", "speed_data"))
+            column_values.extend((human_speed(upload_speed) if upload_speed > 0 else "", upload_speed))
 
         if num_files != self.users_list_view.get_row_value(iterator, "files_data"):
             h_num_files = humanize(num_files)
@@ -1807,8 +1903,8 @@ class ChatRoom:
             column_values.extend((h_num_files, num_files))
 
         if num_folders != self.users_list_view.get_row_value(iterator, "folders_data"):
-            column_ids.append("files_data")
-            column_values.append(num_files)
+            column_ids.append("folders_data")
+            column_values.append(num_folders)
 
         if column_ids:
             self.users_list_view.set_row_values(iterator, column_ids, column_values)
@@ -1919,9 +2015,6 @@ class ChatRoom:
             from pynicotine.gtkgui.sdchat import get_room_icon_name  # pylint: disable=import-outside-toplevel
             icon_name = get_room_icon_name(self.room_name, self.is_private)
             self.sd_header_icon.set_from_icon_name(icon_name)
-
-            if self.sd_welcome is not None:
-                self.sd_welcome.icon.set_from_icon_name(icon_name)
 
         self.populate_room_users(msg.users)
 

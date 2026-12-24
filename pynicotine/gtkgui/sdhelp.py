@@ -181,6 +181,11 @@ def get_topics():
              _("Right-click it in Transfers and choose “Why isn't it downloading?”: it tells you the reason in plain "
                "words. With “Find another source” you see the other users who have the same album, with the same "
                "quality or better, and you switch with one click. It never changes on its own.")),
+            (_("Your users and your chats"),
+             _("They're in one list, in Social › Users: the ones you follow and the ones you write to. The latest "
+               "messages come first. Pick one to see the chat and, beside it, their profile and their folders: the "
+               "new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned "
+               "users.")),
             (_("Chat rooms"),
              _("While you're in a room you'll get all its messages, even if you're looking at something else. When "
                "you leave it, you'll stop getting them. To leave, right-click the room in the list on the left, or "

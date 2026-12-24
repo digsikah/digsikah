@@ -1076,7 +1076,7 @@ class SouldiggerSettings:
                 notifications.append(Row(
                     "switch", _("Check for new folders from people you follow"),
                     _("Once a day, we check the lists of those who are online. What's new is in Social › "
-                      "Following"), "souldigger", "follow_news"))
+                      "Users"), "souldigger", "follow_news"))
                 notifications.append(ADVANCED)
 
             notifications.append(Row(

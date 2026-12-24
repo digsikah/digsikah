@@ -171,7 +171,7 @@ class SouldiggerChrome:
             if tab is not None:
                 tab.page.set_visible(False)
 
-        # Followed people are a page of their own here (Users › Following)
+        # Followed people are in Social › Users
         config.sections["ui"]["buddylistinchatrooms"] = "tab"
 
         self._timer_id = GLib.timeout_add_seconds(1, self.update_counts)
@@ -384,6 +384,7 @@ class SouldiggerChrome:
         self.forward_stack = []  # Alt+Right and the mouse's forward button undo a back
         self._current_main_page = None
         self._navigating_by_tab = False
+        self._replacing_page = False
         self._going_back = False
         self._left_overlay = False  # in the middle of a jump out of Settings, Help or your profile
         self.overlay_places = {}  # name of show_settings(): (label, get its state, show it again with a state)
@@ -523,7 +524,7 @@ class SouldiggerChrome:
         del self.back_stack[:-20]
 
     def remember_current_place(self):
-        """A jump inside the same section (Discover or Following › someone, someone › someone else): the section
+        """A jump inside the same section (Discover › someone, someone › someone else): the section
         doesn't change, so on_main_page_switched() doesn't see it, and whoever jumps reports it."""
 
         if self._is_settings_visible():
@@ -583,6 +584,13 @@ class SouldiggerChrome:
                 button.set_has_tooltip(False)
                 button.set_has_tooltip(True)
 
+    def replace_main_page(self, page):
+        """Another page instead of the current one, which had nothing to show: it isn't a place to go back to."""
+
+        self._replacing_page = True
+        self.window.change_main_page(page)
+        self._replacing_page = False
+
     def on_main_page_switched(self, page):
 
         previous_page = self._current_main_page
@@ -601,7 +609,7 @@ class SouldiggerChrome:
             self.back_stack.clear()
             self.forward_stack.clear()
 
-        elif not self._left_overlay:
+        elif not self._left_overlay and not self._replacing_page:
             # Under Settings, or in the middle of a jump out of it, the section that was under it isn't a place you
             # were: the place to go back to is Settings itself, remembered when it closed
             self._push_place(self._main_place(previous_page))

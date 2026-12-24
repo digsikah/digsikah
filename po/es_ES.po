@@ -6454,11 +6454,8 @@ msgid "People you follow"
 msgstr "Usuarios a los que sigues"
 
 #: pynicotine/gtkgui/sdimportdialog.py:242
-msgid ""
-"They go to “Following”, with your private notes and alerts for when they come"
-" online"
-msgstr ""
-"Pasan a «Sigues», con tus notas privadas y los avisos cuando se conectan"
+msgid "They go to Social › Users, with your private notes and alerts for when they come online"
+msgstr "Van a Social › Usuarios, con tus notas privadas y los avisos cuando se conectan"
 
 #: pynicotine/gtkgui/sdimportdialog.py:246
 msgid "Special lists"
@@ -19801,8 +19798,8 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr "Pestaña siguiente: búsquedas, usuarios abiertos, conversaciones"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Your conversations, the rooms and the people you follow, in one place. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
-msgstr "Tus conversaciones, las salas y los usuarios que sigues, en un solo lugar. Cada usuario se abre con su perfil y sus carpetas. Sigue a los que te gusten para ver qué hay de nuevo, y encuentra usuarios con tus gustos en Descubrir."
+msgid "At the top, Users, Discover and Rooms. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
+msgstr "Arriba, Usuarios, Descubrir y Salas. En Usuarios tienes a los que sigues y a los que escribes: elige uno para hablar con él, con su perfil y sus carpetas nuevas al lado del chat. En Descubrir encontrarás usuarios con tus gustos."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -19829,8 +19826,8 @@ msgid "Social: the same, at the top"
 msgstr "Social: lo mismo, arriba"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Conversations, Following, Discover and Rooms are at the top too. Conversations has your chats, the rooms you're in and the people you opened. The search field still finds them from anywhere in Social."
-msgstr "Conversaciones, Siguiendo, Descubrir y Salas también están arriba. En Conversaciones están tus chats, las salas en las que estás y los usuarios que has abierto. El campo de búsqueda los sigue encontrando desde cualquier lugar de Social."
+msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field finds users and rooms from anywhere in Social."
+msgstr "Usuarios, Descubrir y Salas también están arriba. En Usuarios están los que sigues y tus chats en una sola lista: elige uno para hablar con él, con su perfil y sus carpetas nuevas al lado del chat. El campo de búsqueda encuentra usuarios y salas desde cualquier lugar de Social."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -19861,8 +19858,8 @@ msgid "Join one from “Rooms” on the left, or create one with “New room”.
 msgstr "Entra en una desde «Salas», a la izquierda, o crea una con «Nueva sala»."
 
 #: pynicotine/gtkgui/sdsettings.py
-msgid "Once a day, we check the lists of those who are online. What's new is in Social › Following"
-msgstr "Una vez al día, miramos la lista de los conectados. Las novedades salen en Social › Siguiendo"
+msgid "Once a day, we check the lists of those who are online. What's new is in Social › Users"
+msgstr "Una vez al día, miramos la lista de los conectados. Las novedades salen en Social › Usuarios"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "No conversation with that name."
@@ -20908,3 +20905,70 @@ msgid "%(num)s song isn't counted: its tags don't say the artist."
 msgid_plural "%(num)s songs aren't counted: their tags don't say the artist."
 msgstr[0] "%(num)s canción no cuenta: sus etiquetas no dicen el artista."
 msgstr[1] "%(num)s canciones no cuentan: sus etiquetas no dicen el artista."
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+#, python-format
+msgid "%(num)s new folder"
+msgid_plural "%(num)s new folders"
+msgstr[0] "%(num)s carpeta nueva"
+msgstr[1] "%(num)s carpetas nuevas"
+
+#: pynicotine/gtkgui/sdchat.py
+#, python-format
+msgid "%(num)s user you don't know"
+msgid_plural "%(num)s users you don't know"
+msgstr[0] "%(num)s usuario que no conoces"
+msgstr[1] "%(num)s usuarios que no conoces"
+
+#: pynicotine/gtkgui/sdpersonfolders.py
+msgid "All folders"
+msgstr "Todas"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "All users"
+msgstr "Todos"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Back to your users"
+msgstr "Volver a tus usuarios"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Nobody here yet"
+msgstr "Todavía no hay nadie"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Other rooms"
+msgstr "Otras salas"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Profile open"
+msgstr "Perfil abierto"
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "The users you follow and the ones you write to show up here. Discover shows users with tastes like yours, and who downloads a lot from you."
+msgstr "Aquí salen los usuarios que sigues y a los que escribes. En Descubrir hay usuarios con gustos como los tuyos y los que te descargan mucho."
+
+#: pynicotine/gtkgui/chatrooms.py
+#, python-format
+msgid "Users you know (%s)"
+msgstr "Usuarios que conoces (%s)"
+
+#: pynicotine/gtkgui/chatrooms.py
+msgid "You know"
+msgstr "Que conoces"
+
+#: pynicotine/gtkgui/privatechat.py
+msgid "You haven't written to each other yet"
+msgstr "Todavía no os habéis escrito"
+
+#: pynicotine/gtkgui/privatechat.py
+msgid "What you write to each other shows up here."
+msgstr "Lo que os escribáis saldrá aquí."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "Your users and your chats"
+msgstr "Tus usuarios y tus chats"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "They're in one list, in Social › Users: the ones you follow and the ones you write to. The latest messages come first. Pick one to see the chat and, beside it, their profile and their folders: the new ones, what you downloaded from them, or all of them. The banned ones are in ··· › Banned users."
+msgstr "Están en una sola lista, en Social › Usuarios: los que sigues y a los que escribes. Los mensajes más recientes van primero. Elige uno para ver el chat y, al lado, su perfil y sus carpetas: las nuevas, lo que le has descargado o todas. Los vetados están en ··· › Usuarios vetados."

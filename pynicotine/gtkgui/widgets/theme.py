@@ -347,6 +347,10 @@ def _is_dark():
         from gi.repository import Adw as Adwaita  # pylint: disable=no-name-in-module
         return Adwaita.StyleManager.get_default().get_dark()
 
+    if (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20):
+        # What set_dark_mode() sets there, instead of the old property
+        return GTK_SETTINGS.props.gtk_interface_color_scheme == Gtk.InterfaceColorScheme.DARK
+
     return bool(GTK_SETTINGS.props.gtk_application_prefer_dark_theme)
 
 
@@ -915,7 +919,7 @@ USER_STATUS_COLORS = {
 
 
 # Rounded boxes: what's inside must not paint over their corners
-SD_ROUNDED_CLASSES = {"sd-card", "sd-list-card", "sd-chat-card", "sd-chat-sidebar", "sd-empty-card", "sd-wish-card"}
+SD_ROUNDED_CLASSES = {"sd-card", "sd-list-card", "sd-chat-card", "sd-empty-card", "sd-wish-card"}
 
 
 def add_css_class(widget, css_class):

@@ -107,7 +107,7 @@ def main():
             ("uploads", lambda: window.change_main_page(window.uploads_page)),
             ("search", lambda: window.change_main_page(window.search_page)),
             ("wishes", window.search.show_wishes),
-            ("following", lambda: window.change_main_page(window.userbrowse_page)),
+            ("users", lambda: window.change_main_page(window.userbrowse_page)),
             ("discover", lambda: window.sd_users.view_buttons["discover"].set_active(True)),
             ("rooms", lambda: window.change_main_page(window.chatrooms_page)),
             ("chat", lambda: window.privatechat.show_user("someone")),

@@ -24,6 +24,7 @@ from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.textentry import TextSearchBar
 from pynicotine.gtkgui.widgets.textview import AUTOMATIC_MESSAGE_PREFIX
 from pynicotine.gtkgui.widgets.textview import ChatView
+from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -94,6 +95,7 @@ class BubbleChatView:
         self.pressed_bubble = None
         self.pressed_url = None
         self.found_bubble = None
+        self.empty_state = None
 
         self.widget = _BubbleList()
         add_css_class(self.widget, "sd-bubbles")
@@ -284,6 +286,25 @@ class BubbleChatView:
         self.entries.append(entry)
         self._add_entry(entry)
 
+    def set_empty_state(self, title, text):
+        """What the conversation shows while it has nothing: a room you've just joined, someone you haven't written
+        to."""
+
+        self.empty_state = StateView("sd-chat-symbolic")
+        self.empty_state.show_empty(title, text)
+        self.empty_state.widget.set_vexpand(True)
+        self.content.insert_child_after(self.empty_state.widget, self.intro_box)
+        self._update_empty_state()
+
+    def _update_empty_state(self):
+
+        if self.empty_state is None:
+            return
+
+        is_empty = not (self.entries or self.transfer_entries)
+        self.empty_state.widget.set_visible(is_empty)
+        self.widget.set_visible(not is_empty)
+
     def rebuild(self):
 
         child = self.widget.get_first_child()
@@ -311,6 +332,8 @@ class BubbleChatView:
             self._add_entry(transfer)
             transfer = next(transfers, None)
 
+        self._update_empty_state()
+
     def clear(self):
 
         self.entries.clear()
@@ -320,6 +343,7 @@ class BubbleChatView:
     def _add_entry(self, entry):
 
         kind, moment, username, message, message_type = entry
+        self._update_empty_state()
         day = time.localtime(moment)[:3] if moment is not None else None
 
         if day is not None and (self.group is None or self.group[2] != day):

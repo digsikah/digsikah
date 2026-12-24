@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Digsikah and goes through the views of Social (Conversations, Following, Discover, Rooms), writing, as JSON,
+"""Starts Digsikah and goes through the views of Social (Users, Discover, Rooms), writing, as JSON,
 what each one shows. Run by test_sd_social.py; also useful by hand: python3 sd_social_probe.py out.json [args]."""
 
 import json
@@ -41,16 +41,17 @@ def main():
         steps = [
             ("start", lambda: (core.privatechat.show_user("someone"),
                                window.change_main_page(window.private_page))),
-            ("following", lambda: choose("following")),
-            ("following-again", lambda: choose("following")),
-            ("following-search", lambda: search("some")),
-            ("following-search-cleared", lambda: search("")),
             ("discover", lambda: choose("discover")),
+            ("discover-again", lambda: choose("discover")),
+            ("discover-search", lambda: search("some")),
+            ("discover-search-cleared", lambda: search("")),
             ("rooms", lambda: choose("rooms")),
-            ("back-to-chat", lambda: choose("chats")),
+            ("back-to-chat", lambda: choose("users")),
             ("person", lambda: window.userbrowse.sd_open_person("other")),
             ("rooms-from-person", lambda: choose("rooms")),
-            ("back-to-person", lambda: choose("chats"))
+            ("back-to-person", lambda: choose("users")),
+            ("banned", window.sd_users.on_show_banned),
+            ("back-from-banned", lambda: choose("users"))
         ]
 
         def record(name):

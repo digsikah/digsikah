@@ -1540,29 +1540,8 @@ label.sd-empty-text { font-size: var(--sd-fs-list); color: var(--sd-t2); }
 button.sd-empty-button { min-height: 32px; padding: 0 16px; }
 label.sd-empty-hint { color: var(--sd-t2); font-size: var(--sd-fs-body); margin: 24px; }
 
-/* Chat in three columns: list of rooms and conversations on the left */
-.sd-chat-sidebar {
-    min-width: 240px;
-    margin: 0 0 12px 12px;  /* The page already starts 12 px under the tabs */
-    padding: 0 0 12px 0;  /* the header row starts at the top, as in the other boxes */
-    border-radius: 8px;
-    background-color: var(--sd-card);
-    /* A real 1 px edge, like every .sd-card: the inset shadow drew under the list, so the rows were 1 px nearer the
-       edge than in Shared folders and the scrollbar went over the line */
-    border: 1px solid var(--sd-card-stroke);
-    box-shadow: var(--sd-card-shadow);
-}
-/* On a small screen, a strip of pictures (NavigationView compact), so the user's card fits beside */
-.sd-chat-sidebar.sd-chat-compact { min-width: 0; }
-.sd-chat-sidebar.sd-chat-compact button.sd-chat-new-message { margin-right: 0; }
-.sd-chat-sidebar entry.sd-chat-search, .sd-chat-sidebar searchentry.sd-chat-search { margin: 0 12px 8px 12px; }
-/* ✎ New message beside the people search field */
-.sd-chat-sidebar .sd-chat-search-row > searchentry.sd-chat-search { margin-right: 0; }
-.sd-chat-sidebar button.sd-chat-new-message { margin: 0 12px 8px 0; padding: 0; min-width: 32px; }
-.sd-chat-section { margin: 8px 12px 2px 16px; min-height: 24px; color: var(--sd-t2); font-size: var(--sd-fs-list); }
-.sd-chat-section > label { color: var(--sd-t2); font-size: var(--sd-fs-list); }
-.sd-chat-section button.sd-link-button { color: var(--sd-accent); min-height: 24px; padding: 0 4px; font-size: var(--sd-fs-list); }
-.sd-chat-section button.sd-icon-button { min-height: 24px; min-width: 24px; }
+/* Social's list of users and of rooms, beside a conversation: the page already starts 12 px under the tabs */
+.sd-social-users { margin: 0 0 12px 12px; }
 list.sd-chat-list { background-color: transparent; }
 /* Every one-line list has 36 px rows, Windows 11's standard density (tables of files: 24) */
 list.sd-chat-list > row {
@@ -1636,7 +1615,7 @@ button.sd-chat-header-link:hover .sd-chat-header-name { text-decoration: underli
 button.sd-composer-button { min-width: 32px; min-height: 32px; padding: 0; color: var(--sd-t2); }
 button.sd-composer-send { color: var(--sd-accent); }
 .sd-chat-card.sd-chat-private { margin-right: 12px; }
-.sd-chat-card.sd-chat-people { margin-right: 12px; }
+.sd-chat-card.sd-chat-people { margin-left: 0; margin-right: 12px; }  /* 12 px after the conversation, which has its own */
 /* The card's edge is an inset shadow, so the room's people list (opaque) painted over it: in light mode the right and
    left edges were cut along the list. 1 px in from both sides, as a real border would leave it */
 .sd-chat-card.sd-chat-people scrolledwindow.user-status { margin-left: 1px; margin-right: 1px; }
@@ -1839,8 +1818,6 @@ button.sd-text-preview:hover { background-color: var(--sd-ctl-hover); }
 .sd-main .border-start, .sd-main .border-end, .sd-main .border-start-dim, .sd-main .border-end-dim { box-shadow: none; }
 /* …and the cards clip what's inside, so a long room list ends at the rounded bottom with a margin */
 .sd-chat-card.sd-chat-people { padding-bottom: 8px; }
-/* "In the room · 39": centred in a 48 px header, like the room's name and the list of rooms beside it */
-.sd-chat-people > box.sd-box-header { min-height: 48px; }
 /* The search fields of the panels (Chat, Users, Shared Folders) are 24 px with a 12 px icon */
 searchentry.sd-panel-search { min-height: 24px; padding-top: 0; padding-bottom: 0; }
 searchentry.sd-panel-search > image { -gtk-icon-size: 12px; }
@@ -1862,7 +1839,7 @@ box.sd-chat-notice { margin: 12px 16px 8px 16px;  /* never touching the header l
     padding: 8px 12px; border-radius: 4px; background-color: var(--sd-hover); }
 box.sd-chat-notice label, box.sd-chat-notice image { font-size: var(--sd-fs-list); color: var(--sd-t0); }
 box.sd-chat-notice image { color: var(--sd-accent); }
-box.sd-chat-notice button { min-height: 24px; padding: 0 12px; }
+box.sd-chat-notice button { min-height: 32px; padding: 0 12px; }
 menubutton.sd-chat-more > button { min-height: 32px; min-width: 32px; padding: 0; }  /* 32 x 32, as the ··· of a conversation */
 .sd-search-modes { margin-right: 8px; }
 .sd-order-preview { padding: 8px 8px; border-radius: 4px; background-color: var(--sd-win); border: 1px solid var(--sd-card-stroke); }
@@ -2151,7 +2128,7 @@ notebook.sd-search-tabs > header > tabs > tab { margin-top: 4px; margin-bottom: 
 
 /* Windows 11 guidelines (Geometry): "in-page elements... 4px corner radius"; 8 px only for windows, menus, dialogs and
    notices. The big cards of the sections go from 8 to 4 px, like .sd-card */
-.sd-empty-card, .sd-chat-sidebar, .sd-chat-card { border-radius: 4px; }
+.sd-empty-card, .sd-chat-card { border-radius: 4px; }
 /* "16epx between surface and edge text" (Content layout and spacing): the text of a card, at 16 px */
 .sd-browse-home { margin: 16px; }
 
@@ -2751,14 +2728,6 @@ box.sd-search-home image.sd-search-home-star {
 .sd-person-avatar-dot { min-width: 10px; min-height: 10px; border-radius: 5px; box-shadow: 0 0 0 2px var(--sd-card); }
 .sd-person-avatar-dot.sd-online  { background-color: var(--sd-ok); }
 
-/* The header of the list ends on the conversation's line (sdlayout.add_header_line), and the field keeps 12 px under it */
-.sd-chat-title-row { margin: 0 12px; min-height: 48px; }  /* 12 px sides; the title centred in the 48 px header, like the conversation and In the room beside it */
-.sd-chat-sidebar .sd-chat-search-row { margin-top: 12px; }
-.sd-chat-title-row button.sd-chat-new-message { margin: 0; }
-label.sd-chat-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
-/* The title of the left box, like "In the room · 149" on the right (Box title, like sd-box-title) */
-label.sd-chat-summary { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
-.sd-chat-filters { margin: 0 12px 8px 12px; }
 label.sd-chat-group { margin: 12px 16px 4px 16px; font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t2); }
 /* Two lines (14 and 12) beside a 32 px picture, with 8 px above and below: Windows 11's two-line list item, as high as
    the rows of Following, Discover and Rooms beside it */
@@ -2796,11 +2765,29 @@ list.sd-chat-list label.sd-chat-tag {
     background-color: color-mix(in srgb, var(--sd-accent) 16%, transparent);
 }
 
-.sd-room-people-filter { margin: 0 12px 8px 12px; }
+.sd-room-people-filter { margin: 12px 16px 8px 16px; }
+/* User · Country · Speed · Files: the column headers of the other tables, and the 16 px of every card at the sides */
+treeview.sd-room-people { margin: 0 16px; background-color: transparent; }
+treeview.sd-room-people.view > header > button {
+    padding: 0 12px;  /* over the text of the cells */
+    border: none;
+    letter-spacing: 0.03em;
+    box-shadow: inset 0 -1px var(--sd-l3);
+}
+treeview.sd-room-people.view > header > button > box { padding-right: 0; box-shadow: none; }  /* its line and space, those of the other trees */
+treeview.sd-room-people.view > header > button.sd-col-line {
+    background-image: linear-gradient(color-mix(in srgb, var(--sd-t00) 24%, transparent),
+                                      color-mix(in srgb, var(--sd-t00) 24%, transparent));
+    background-size: 1px 16px;
+    background-position: 0 center;
+    background-repeat: no-repeat;
+}
+treeview.sd-room-people.view > header > button label { font-size: var(--sd-fs-list); font-weight: normal; color: var(--sd-t2); opacity: 1; }
+treeview.sd-room-people.view > header > button:hover { background-color: var(--sd-hover); }
+treeview.sd-room-people.view > header > button:hover label { color: var(--sd-t0); }
 
 /* Column titles of the cards at the top of the conversation */
 label.sd-chat-person-title { font-size: var(--sd-fs-list); font-weight: 600; color: var(--sd-t2); }
-.sd-chat-sidebar .sd-chat-search-row > searchentry.sd-chat-search { margin-right: 12px; }
 
 /* The user's card in a private chat, and the cards of folders between the messages */
 .sd-chat-person { padding: 0; }
@@ -2864,25 +2851,11 @@ label.sd-bubble-event {
     background-color: color-mix(in srgb, var(--sd-accent) 14%, transparent);
 }
 
-/* The room's card on top of the people in it */
-.sd-room-card {
-    margin: 12px;  /* not touching the header line above */
-    padding: 12px 16px;  /* On the scale of spaces, 4 px corners inside a page */
-    border-radius: 4px;
-    background-color: color-mix(in srgb, var(--sd-t00) 4%, transparent);
-}
-.sd-room-card-icon {
-    min-width: 40px;
-    min-height: 40px;
-    border-radius: 4px;
-    background-color: color-mix(in srgb, var(--sd-accent) 18%, transparent);
-    color: color-mix(in srgb, var(--sd-accent) 80%, var(--sd-t00));
-}
 label.sd-room-card-name { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 
 /* Profile · Folders beside a private chat; Users · Resources and someone's views in a room */
-.sd-room-views { margin: 0 12px 8px 12px; }
-.sd-room-resources { padding: 4px 12px 12px 12px; }
+.sd-room-views { margin: 12px 16px 0 16px; }
+.sd-room-resources { padding: 12px 16px 16px 16px; }
 .sd-room-resource {
     padding: 12px;
     border-radius: 4px;
@@ -2891,8 +2864,7 @@ label.sd-room-card-name { font-size: var(--sd-fs-body); font-weight: 600; color:
 }
 button.sd-room-resource-button { padding: 0; border-radius: 4px; }
 button.sd-room-resource-button:hover .sd-room-resource { background-color: var(--sd-tile-hover); }
-.sd-room-member-bar { margin: 0 16px 4px 8px; }
-.sd-room-member > stack { margin: 0 0 4px 0; }
+box.sd-room-member-bar { padding-left: 8px; }  /* the arrow, 8 px inside its button, on the line of the titles */
 
 /* The rooms while you're in none */
 .sd-room-directory { padding: 16px; }  /* The 16 px of every card */
@@ -3209,12 +3181,6 @@ button > .sd-anim-folder.sd-moving .sd-anim-folder-front { transform: translate(
     button:active > .sd-anim-icon, menubutton > button:active > .sd-anim-icon { transform: none; }
 }
 
-/* The list of Conversations in Social (Requests, Opened, Rooms you're in, Conversations). Group
-   titles like WinUI's NavigationView: 14 semibold (Body Strong) */
-box.sd-social-list { padding: 4px 0 8px 0; }
-/* The navigation stays and the rest scrolls under it; the two parts together keep the same space as one */
-box.sd-social-list.sd-social-fixed { padding-bottom: 0; }
-box.sd-social-list.sd-social-scrolling { padding-top: 0; }
 list.sd-social-nav > row { min-height: 36px; padding: 0 12px 0 16px; }
 /* The same row as the sections of Settings (its NavigationView): GTK adds the CSS border-spacing to the box's own 12
    px, so the text was 24 px from the icon; the icon is 18 px and as light as the text, and the chosen row is semibold.
@@ -3225,14 +3191,13 @@ list.sd-social-nav > row.sd-current > box > label { font-weight: 600; }
 list.sd-chat-list image.sd-room-row-icon { -gtk-icon-size: 18px; }
 /* Someone's picture has 8 px above and below, as the conversations, so it never touches the edges of the pill */
 list.sd-chat-list > row.sd-open-row { padding: 8px 12px; }
-box.sd-social-list label { font-size: var(--sd-fs-list); }
 box.sd-social-section { margin: 16px 12px 4px 16px; min-height: 24px; }
 box.sd-social-section.sd-first { margin-top: 8px; }  /* 12 from the box: at the height of a 48 px header */
 box.sd-social-section > label { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 box.sd-social-section button.sd-chip { min-height: 24px; padding: 0 8px; }
-separator.sd-social-separator { margin: 8px 12px 0 12px; background-color: var(--sd-l1); min-height: 1px; }
-box.sd-social-list button.sd-social-nav-button { min-height: 36px; padding: 0 12px; margin: 0 4px; border-radius: 4px; }
-box.sd-social-list button.sd-social-nav-button image { color: var(--sd-t2); }
+/* "Archived" at the end of the list of users */
+button.sd-social-nav-button { min-height: 36px; padding: 0 12px; margin: 0 4px; border-radius: 4px; }
+button.sd-social-nav-button image { color: var(--sd-t2); }
 box.sd-rooms-header { min-height: 48px; padding: 0 12px 0 16px; }
 label.sd-rooms-all-title { margin: 0 16px; }
 /* Social's first row (the views · Profile|Folders · field · New message) is as tall as the selector rows of the other sections, so

@@ -1,29 +1,24 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The user's card beside a private chat.
-
-The conversation keeps a comfortable width for reading and the user's card is on the right, with their profile and
-folders. The card is as wide as their folders need, so opening them doesn't move the conversation. Like the
-details pane of Teams, wider."""
+"""The user's card beside a private chat, with their profile and folders. The conversation and the card take half of the
+width each, so opening their folders doesn't move the conversation. Like the details pane of Teams, wider."""
 
 from gi.repository import Gtk
 
 from pynicotine.core import core
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.sdlayout import after_first_frame
-from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.sdlayout import card_header
+from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 
-# The conversation's natural width beside the card: narrow, like a chat on a phone, so the card has the room its folders
-# need; lines of about 60-75 characters are also the most comfortable to read
-READING_WIDTH = 600
+# A conversation and what's beside it take half of the width each, in private and in a room. The conversation stops
+# here, and on a wide window the card gets the rest, where their folders (the tree and the files side by side) need 760
+CONVERSATION_MAX_WIDTH = 800
 PANE_MIN_WIDTH = 300
-# The card's natural width, what their folders need (the tree and the files side by side); in a narrower window it
-# shrinks, and hides by itself when the conversation would be too narrow
-PANE_WIDTH = 760
 # Beside the card, the conversation is never narrower than this; with less room the card hides by itself
 CONVERSATION_MIN_WIDTH = 440
 
@@ -38,8 +33,8 @@ def split_soulseek_url(url):
 
 
 def mark_from_chat(window, username):
-    """A list opened by the card beside a chat isn't one you opened: it doesn't go under Opened in Social until you
-    open it at full width."""
+    """A list opened by the card beside a chat isn't one you opened: it isn't among your opened profiles until
+    you open it at full width."""
 
     page = window.userbrowse.pages.get(username)
 
@@ -146,82 +141,82 @@ class PersonViews:
 
 
 class ChatPersonPane:
-    """The user's card on the right of a private chat."""
+    """The user's card on the right of a private chat: their profile, and under it their new folders, what you
+    downloaded from them and everything they share. In a room (head_buttons, the place for them in chat_head), the
+    header that says who they are is the card's own."""
 
-    def __init__(self, window, username):
+    def __init__(self, window, username, chat_head, head_buttons=None):
 
         self.window = window
         self.username = username
+        self.chat_head = chat_head      # the header of the conversation (PersonHead), which says who they are
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-        add_css_class(self.widget, "sd-card")
         add_css_class(self.widget, "sd-chat-person")
         self.widget.set_size_request(PANE_MIN_WIDTH, -1)
-        # The conversation's card leaves GAP on its right; the same below and at the end
-        self.widget.set_margin_end(GAP)
-        self.widget.set_margin_bottom(GAP)
-
-        # One card, their profile on top and their folders under it, so a person who shares nothing doesn't leave an
-        # empty tab and the profile doesn't need filling
-        self.mode = "profile"
         self.first_moment = None
-        self.header = None
+        self.buttons = head_buttons
+
+        if head_buttons is None:
+            self._add_header()
 
         self.person_views = PersonViews(window, self)
         self.profile_holder = self.person_views.profile_holder
         self.folders_holder = self.person_views.folders_holder
         self.profile_holder.set_vexpand(False)
 
-        # Their folders, or what to do while there aren't any: load them, or why there aren't any
+        # All their folders, or what to do while there aren't any: load them, or why there aren't any
         from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
         self.folders_state = StateView("sd-folder-symbolic")
-        state_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, margin_start=16, margin_end=16,
-                             margin_bottom=16)
-        add_css_class(state_card, "sd-card")
-        state_card.append(self.folders_state.widget)
         self.folders_stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=True)
         self.folders_stack.add_named(self.folders_holder, "list")
-        self.folders_stack.add_named(state_card, "state")
+        self.folders_stack.add_named(self.folders_state.widget, "state")
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, vexpand=True)
-        content.append(self.profile_holder)
-        content.append(self.folders_stack)
-        self.stack = content
+        from pynicotine.gtkgui.sdpersonfolders import PersonFolders  # pylint: disable=import-outside-toplevel
+        self.folders = PersonFolders(username, window.sd_users, self.folders_stack,
+                                     on_all=self._update_folders, on_leave_all=self._return_folders)
 
-        # ⤢ in the top corner opens the person at full width, under Opened in Social
-        open_button = Gtk.Button(icon_name="sd-full-screen-symbolic", halign=Gtk.Align.END, valign=Gtk.Align.START,
-                                 margin_top=12, margin_end=12, tooltip_text=_("Open at full width"))
-        open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Open at full width")])
-        add_css_class(open_button, "flat")
-        add_css_class(open_button, "sd-chat-person-open")
-        open_button.connect("clicked", self.on_open_full)
-        self.open_button = open_button
-
-        overlay = Gtk.Overlay(child=content, hexpand=True, vexpand=True)
-        overlay.add_overlay(open_button)
-        # What it holds doesn't change the card's width: it goes in a frame that asks for nothing, and the card
-        # asks for PANE_WIDTH (its natural width, not a minimum: in a narrow window it shrinks)
-        self.widget.append(Gtk.ScrolledWindow(child=overlay, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
+        self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+        self.content.append(self.profile_holder)
+        self.content.append(self.folders.widget)
+        # What it holds doesn't change the card's width: it goes in a frame that asks for nothing
+        self.widget.append(Gtk.ScrolledWindow(child=self.content, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
                                               vscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True, vexpand=True))
-        # The card hides when what it needs doesn't fit (e.g. at 1366 px), instead of being cut on the right
+        # The card hides when what it needs doesn't fit, instead of being cut on the right
         self.widget.sd_min_width_func = self._get_content_min_width
-
-        from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
-        strut = Gtk.Box()
-        strut.set_size_request(PANE_WIDTH, 0)
-        self.widget.append(shrinkable(strut))
 
         # The views are one each: Users takes them back when it shows them, and this card takes them again
         # when it's shown. Their folders go back to Users while you're not looking at this chat
         self.widget.connect("map", self.on_map)
         self.widget.connect("unmap", self.on_unmap)
 
+    def _add_header(self):
+
+        add_css_class(self.widget, "sd-card")
+        # The conversation's card leaves GAP on its right; the same below and at the end
+        self.widget.set_margin_end(GAP)
+        self.widget.set_margin_bottom(GAP)
+
+        header, _title = card_header(self.widget, _("Profile"))
+        self.buttons = Gtk.Box(valign=Gtk.Align.CENTER)
+        header.append(self.buttons)
+
+        # ⛶ at the end opens the person at full width
+        open_button = Gtk.Button(icon_name="sd-full-screen-symbolic", valign=Gtk.Align.CENTER,
+                                 tooltip_text=_("Open at full width"))
+        open_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Open at full width")])
+        add_css_class(open_button, "flat")
+        add_css_class(open_button, "sd-chat-person-open")
+        open_button.connect("clicked", self.on_open_full)
+        header.append(open_button)
+
     def _get_content_min_width(self):
-        return self.stack.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+        return self.content.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
 
-    def align_with_header(self, header):
-        """The profile starts 16 px from the card's top, like the conversation's header."""
+    def show_buttons(self, buttons):
+        """Follow, the bell and ···, built again with the profile."""
 
-        self.header = header
+        clear_box(self.buttons)
+        self.buttons.append(buttons)
 
     # Profile and folders #
 
@@ -231,6 +226,7 @@ class ChatPersonPane:
 
         if mode == "folders":
             self._take_profile()
+            self.folders.view_buttons["all"][0].emit("clicked")
             self._take_folders(path)
             self.folders_stack.set_visible_child_name("list")
             return
@@ -238,7 +234,7 @@ class ChatPersonPane:
         self._update()
 
     def on_open_full(self, *_args):
-        """The person at full width, as a row of Opened."""
+        """The person at full width, as someone you opened."""
 
         self._return_folders()
         self.window.userbrowse.sd_open_person(self.username, subpage="profile")
@@ -246,7 +242,7 @@ class ChatPersonPane:
     def _update(self):
 
         self._take_profile()
-        self._update_folders()
+        self.folders.refresh()
 
     def _update_folders(self):
         """Their folders if their list is here (this session or the copy of the last 30 days), without asking them
@@ -318,30 +314,3 @@ class ChatPersonPane:
         if self.widget.get_mapped():
             # A new status: "Show their folders" when they connect, "they're offline" when they leave
             self._update()
-
-    def _line(self, icon_name, title, subtitle, folder_path=None):
-
-        line = Gtk.Box(spacing=12)
-        icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER)
-        add_css_class(icon, "sd-chat-intro-icon")
-        line.append(icon)
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
-        texts.append(new_label(title))
-
-        if subtitle:
-            texts.append(new_label(subtitle, css_classes=("sd-t2", "sd-small")))
-
-        line.append(texts)
-
-        if folder_path is None:
-            return line
-
-        # One click opens the folder in their Folders
-        button = Gtk.Button(child=line, tooltip_text=folder_path)
-        add_css_class(button, "flat")
-        add_css_class(button, "sd-chat-intro-link")
-        button.connect("clicked", self.on_folder_clicked, folder_path)
-        return button
-
-    def on_folder_clicked(self, _button, folder_path):
-        self.show_mode("folders", path=folder_path)

@@ -595,10 +595,9 @@ class PersonProfileView:
     # Beside a chat #
 
     def _build_beside(self, username, description, blocks, city, person, database):
-        """The profile in the card beside a private chat, as wide as their folders: who they are at the top,
-        their numbers in four tiles, then what's yours (between you, your note) and what's theirs (what you're
-        looking for, their albums, their new folders), and the artists they share most at the end. A box
-        with nothing to say isn't there."""
+        """The profile in the card beside a private chat or in a room: what they wrote, their numbers, then what's yours
+        (between you, your note) and what's theirs (what you're looking for, their albums), and the artists they share
+        most at the end. What has nothing to say isn't there."""
 
         page = self.page_box
         page.set_spacing(12)
@@ -620,20 +619,6 @@ class PersonProfileView:
             return
 
         folders = get_browsed_folders(username, self.users_view)
-
-        # Who: the square picture, and beside it the name, where and since when, and the buttons at its foot
-        top = Gtk.Box(spacing=16, vexpand=False)  # the spacer in it fills only the photo's height
-        picture = self._build_picture(username, size=72)  # 72, as the frame
-        frame = Gtk.Box(overflow=Gtk.Overflow.HIDDEN, valign=Gtk.Align.START, hexpand=False)
-        frame.set_size_request(72, 72)
-        add_css_class(frame, "sd-chat-profile-picture")
-        picture.set_hexpand(False)
-        picture.set_size_request(72, 72)
-        frame.append(picture)
-        top.append(frame)
-
-        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-        texts.append(self._build_name_row(username))
         first_moment = getattr(pane, "first_moment", None) if pane is not None else None
         first_text = None
 
@@ -641,11 +626,13 @@ class PersonProfileView:
             from pynicotine.gtkgui.widgets.textview import ChatView  # pylint: disable=import-outside-toplevel
             first_text = _("First message: %s") % ChatView.sd_day_text(first_moment)
 
-        texts.append(self._build_status_label(username, city, first_text))
-        texts.append(Gtk.Box(vexpand=True))
-        texts.append(self._build_beside_buttons(username))
-        top.append(texts)
-        page.append(top)
+        if pane is not None:
+            # Beside their conversation, who they are is in its header, and the buttons in the header of this card. In a
+            # room, both are in the header of the card
+            pane.chat_head.show_person(
+                username, status=self.users_view._get_status(username),  # pylint: disable=protected-access
+                line=self._get_status_line(username, city, first_text), picture=self._get_picture(username))
+            pane.show_buttons(self._build_beside_buttons(username))
 
         # What they wrote and their rules, without a box, as in your own profile
         page.append(self._build_about(username, description))
@@ -850,9 +837,11 @@ class PersonProfileView:
         done_down = [row for row in rows if row["direction"] == "down" and row["result"] == "done"]
         num_albums = len({row["virtual_path"].rpartition("\\")[0] for row in done_down if row["virtual_path"]})
 
-        line = Gtk.Box(spacing=16)
-        add_css_class(line, "sd-person-between-line")
+        from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
+
+        line = Gtk.Box(spacing=16, hexpand=True)
         line.append(new_label(_("Between you two"), css_classes=("sd-list-strong",), ellipsize=False))
+        size_labels = []
 
         for title, number, size in ((_("They downloaded"), len(done_up), sum(row["size"] or 0 for row in done_up)),
                                     (_("You downloaded"), num_albums, sum(row["size"] or 0 for row in done_down))):
@@ -861,12 +850,20 @@ class PersonProfileView:
             fact.append(new_label(humanize(number), css_classes=("sd-person-fact-value",), ellipsize=False))
 
             if size:
-                fact.append(new_label(human_size(size), css_classes=("sd-t2",), ellipsize=False))
+                size_labels.append(new_label(human_size(size), css_classes=("sd-t2",), ellipsize=False))
+                fact.append(size_labels[-1])
 
             line.append(fact)
 
+        # The line doesn't widen the card, which takes half of the width: without room for it all, the sizes go
+        row = Gtk.Box(spacing=16)
+        add_css_class(row, "sd-person-between-line")
+        space = shrinkable(line)
+        space.add_tick_callback(self._show_sizes_that_fit, line, size_labels, {"needed": 0})
+        row.append(space)
+
         if rows:
-            link = Gtk.Button(valign=Gtk.Align.CENTER, halign=Gtk.Align.END, hexpand=True)
+            link = Gtk.Button(valign=Gtk.Align.CENTER, halign=Gtk.Align.END)
             content = Gtk.Box(spacing=4)
             content.append(Gtk.Label(label=_("History")))
             content.append(Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER))
@@ -875,9 +872,27 @@ class PersonProfileView:
             add_css_class(link, "sd-link")
             add_css_class(link, "sd-dash-link")
             link.connect("clicked", self.on_show_history, username, rows[0]["direction"])
-            line.append(link)
+            row.append(link)
 
-        return line
+        return row
+
+    @staticmethod
+    def _show_sizes_that_fit(space, _clock, line, size_labels, state):
+
+        width = space.get_width()
+
+        if not size_labels or width <= 0:
+            return bool(size_labels)
+
+        if size_labels[0].get_visible():
+            state["needed"] = line.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+
+        fits = width >= state["needed"]
+
+        for label in size_labels:
+            label.set_visible(fits)
+
+        return True
 
     def _build_artist_chips(self, username):
         """The artists they share most as chips, without a box; nothing until something is known."""

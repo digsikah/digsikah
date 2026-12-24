@@ -381,6 +381,8 @@ class PrivateChat:
                 self.chat_view_container, message_entry=self.chats.message_entry,
                 username_event=self.username_event
             )
+            self.chat_view.set_empty_state(_("You haven't written to each other yet"),
+                                           _("What you write to each other shows up here."))
             self.search_bar = BubbleSearchBar(
                 self.chat_view, self.search_bar,
                 controller_widget=self.container, focus_widget=self.chats.message_entry,
@@ -412,11 +414,16 @@ class PrivateChat:
 
         if SOULDIGGER_THEME_ENABLED:
             # A header with the person, the conversation in a card
-            from pynicotine.gtkgui.sdchat import create_chat_header
+            from pynicotine.gtkgui.sddiscover import PersonHead
 
-            header, self.sd_status_label = create_chat_header(
-                username, username=username, on_name_clicked=lambda: self.sd_show_person("profile"))
-            self.sd_header_avatar = header.sd_avatar
+            self.sd_head = PersonHead(lambda *_args: self.sd_show_person("profile"))
+            self.sd_head.name_label.set_text(username)
+            self.sd_head.avatar.set_username(username)
+            self.sd_head.open_button.set_visible(False)  # in the card beside it
+            header = self.sd_head.widget
+            header.set_visible(True)
+            self.sd_status_label = self.sd_head.info_label
+            self.sd_header_avatar = self.sd_head.avatar
             self.update_sd_status()
             content = self.container.get_first_child()
             content.prepend(header)
@@ -443,7 +450,7 @@ class PrivateChat:
 
         if SOULDIGGER_THEME_ENABLED:
             self._sd_add_header_actions(header)
-            self._sd_add_person_pane(header)
+            self._sd_add_person_pane()
 
         self.popup_menu = PopupMenu(self.window.application, self.chat_view.widget, self.on_popup_menu_chat)
         self.popup_menu.add_items(
@@ -504,9 +511,6 @@ class PrivateChat:
         if self.sd_status_label is None:
             return
 
-        if getattr(self, "sd_person_pane", None) is not None:
-            self.sd_refresh_intro()
-
         if status is None:
             status = core.users.statuses.get(self.username, UserStatus.OFFLINE)
 
@@ -524,6 +528,10 @@ class PrivateChat:
 
         self.sd_status_label.set_text(text)
         self.sd_header_avatar.set_status(status)
+
+        if getattr(self, "sd_person_pane", None) is not None:
+            # With their card on screen, the line also says their city and when you first wrote to each other
+            self.sd_refresh_intro()
 
     def server_disconnect(self):
         self.offline_message = False
@@ -562,32 +570,28 @@ class PrivateChat:
         menu.actions[_("Copy Link")].set_enabled(bool(self.chat_view.get_url_for_current_pos()))
         menu.actions[_("Reply")].set_enabled(bool(self.chat_view.get_message_for_current_pos()[0]))
 
-    def _sd_add_person_pane(self, header):
-        """The conversation keeps a comfortable width for reading, READING_WIDTH, and the user's card on its right
-        takes the rest of the width."""
+    def _sd_add_person_pane(self):
+        """The conversation and the user's card on its right take half of the width each."""
 
+        from pynicotine.gtkgui.sdchatperson import CONVERSATION_MAX_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdchatperson import CONVERSATION_MIN_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdchatperson import ChatPersonPane  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdchatperson import READING_WIDTH  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdlayout import shrinkable  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdlayout import split_in_half  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlayout import side_column  # pylint: disable=import-outside-toplevel
 
-        self.sd_person_pane = ChatPersonPane(self.window, self.username)
-        self.sd_person_pane.align_with_header(header)
+        self.sd_person_pane = ChatPersonPane(self.window, self.username, self.sd_head)
         # The card doesn't set the window's minimum width: it hides by itself when the conversation would be narrower
         # than CONVERSATION_MIN_WIDTH, also with Profile or Folders open in it
         self.sd_person_holder = side_column(self.sd_person_pane.widget, CONVERSATION_MIN_WIDTH,
                                             on_change=lambda _is_hidden: self.sd_sync_person_pane())
+        # In a narrower window the conversation shrinks first
+        self.sd_conversation = self.container.get_first_child()
+        self.container.remove(self.sd_conversation)
+        self.container.append(split_in_half(self.sd_conversation, self.sd_person_holder, CONVERSATION_MAX_WIDTH))
         self.container.append(self.sd_person_holder)
 
-        # The conversation's natural width, which doesn't set a minimum: in a narrower window it shrinks first
-        self.sd_conversation = self.container.get_first_child()
-        strut = Gtk.Box(height_request=0)
-        strut.set_size_request(READING_WIDTH, 0)
-        self.sd_conversation.append(shrinkable(strut))
-
-        # The search field (hidden until Ctrl+F) asked for about 900 px and made the conversation wider than
-        # READING_WIDTH; it takes the width it's given
+        # The search field (hidden until Ctrl+F) asked for about 900 px and made the conversation wider
+        # than its half; it takes the width it's given
         entry = getattr(self.search_bar, "entry", None)
 
         if entry is not None:
@@ -609,9 +613,6 @@ class PrivateChat:
 
         # It hides by itself when the conversation would be too narrow beside it, and comes back when there's room
         self.sd_person_pane.widget.set_visible(chosen)
-        visible = chosen and not self.sd_person_holder.sd_hidden_by_width
-        # Without the card, the conversation takes the whole width
-        self.sd_conversation.set_hexpand(not visible)
 
         if (self.username not in core.users.countries and core.users.login_status != UserStatus.OFFLINE
                 and not getattr(self, "sd_country_asked", False)):

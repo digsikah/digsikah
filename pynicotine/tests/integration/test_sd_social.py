@@ -14,35 +14,36 @@ DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "te
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
 CHAT, PERSON = ["user", "someone"], ["person", "other"]
-FOLLOWING, DISCOVER, ROOMS = ["nav", "following"], ["nav", "discover"], ["nav", "rooms"]
+DISCOVER, ROOMS = ["nav", "discover"], ["nav", "rooms"]
 
-# (the view chosen in the first row, whether the list of conversations shows, the ← to it, what is open)
+# (the view chosen in the first row, whether the list of users shows, the ← to it, what is open)
 WIDE = {
-    "start": [["chats"], True, False, CHAT],
-    "following": [["following"], False, False, FOLLOWING],
-    "following-again": [["following"], False, False, FOLLOWING],
-    "following-search": [["following"], True, False, FOLLOWING],
-    "following-search-cleared": [["following"], False, False, FOLLOWING],
+    "start": [["users"], True, False, CHAT],
     "discover": [["discover"], False, False, DISCOVER],
+    "discover-again": [["discover"], False, False, DISCOVER],
+    "discover-search": [["discover"], True, False, DISCOVER],
+    "discover-search-cleared": [["discover"], False, False, DISCOVER],
     "rooms": [["rooms"], False, False, ROOMS],
-    "back-to-chat": [["chats"], True, False, CHAT],
-    "person": [["chats"], True, False, PERSON],
+    "back-to-chat": [["users"], True, False, CHAT],
+    "person": [["users"], True, False, PERSON],
     "rooms-from-person": [["rooms"], False, False, ROOMS],
-    "back-to-person": [["chats"], True, False, PERSON]
+    "back-to-person": [["users"], True, False, PERSON],
+    "banned": [["users"], True, False, ["nav", "banned"]],
+    "back-from-banned": [["users"], True, False, PERSON]
 }
-# In a narrow window the list and what's open take turns, and Conversations opens the list
+# In a narrow window the list and what's open take turns, and Users opens the list
 NARROW = {
     **WIDE,
-    "start": [["chats"], False, True, CHAT],
-    "following-search": [["following"], False, False, FOLLOWING],
-    "person": [["chats"], False, True, PERSON]
+    "start": [["users"], False, True, CHAT],
+    "person": [["users"], False, True, PERSON],
+    "banned": [["users"], False, True, ["nav", "banned"]]
 }
 
 
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class SocialTest(TestCase):
-    """The views of Social: one always chosen, the list only in Conversations, and back to what you had open."""
+    """The views of Social: one always chosen, the list only in Users, and back to what you had open."""
 
     def tearDown(self):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)

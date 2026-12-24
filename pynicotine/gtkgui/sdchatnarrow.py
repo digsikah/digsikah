@@ -5,7 +5,7 @@
 COLLAPSE_WIDTH the list on the left and the conversation take turns. With a conversation or a room open, only it
 shows, and ← at the start of the first row goes back to the list; choosing one there shows it again.
 
-The list is of Conversations: Following, Discover and Rooms take the whole page, in a window of any width."""
+Rooms does the same with its own list. Discover takes the whole page, in a window of any width."""
 
 from gi.repository import Gtk
 
@@ -89,23 +89,27 @@ class ChatNarrow:
         self.apply()
 
     def show_list(self):
-        """Conversations, chosen in the first row: in a narrow window, the list to choose one."""
+        """Users or Rooms, chosen in the first row: in a narrow window, the list to choose one."""
 
         self.last_current = self.sidebar.get_current_key()
         self.on_back()
 
     def update_list(self):
-        """The list comes and goes with what you type outside Conversations."""
+        """The list comes and goes with what you type in Discover."""
 
         if self.sidebar.widget.get_visible() != self.shows_list(self.sidebar.get_active_page_id()):
             self.apply()
 
     def shows_list(self, page_id):
 
-        if self.sidebar.get_view() != "chats":
+        if self.sidebar.get_view() != "users":
             return self.sidebar.shows_results()
 
         return not self.is_collapsed or self.is_showing_list or not self.has_detail(page_id)
+
+    def shows_rooms_list(self, is_choosing):
+        """is_choosing: you're not looking at the conversation of a room."""
+        return not self.is_collapsed or self.is_showing_list or is_choosing
 
     def shows_detail(self, page_id):
         return not self.is_collapsed or not self.shows_list(page_id)
@@ -118,13 +122,12 @@ class ChatNarrow:
 
         sidebar.widget.set_visible(show_list)
         # Alone, the list takes the whole width, with the page's air on its right as the conversation had
-        is_results = sidebar.get_view() != "chats"
+        is_results = sidebar.get_view() != "users"
         is_alone = show_list and (self.is_collapsed or (is_results and not sidebar.has_room_for_results()))
         sidebar.widget.set_hexpand(is_alone)
         sidebar.widget.set_margin_end(PAGE_MARGIN if is_alone else 0)
 
-        # The conversation of Messages; the rooms' side says itself what it shows (a room or Find a room). The page
-        # shown (a conversation, someone's profile) hides while the list shows
+        # The page shown (a conversation, someone's profile) hides while the list shows; Rooms does it by itself
         for box_page_id in ("private", "userbrowse"):
             rows_box = sidebar.get_rows_boxes().get(box_page_id)
 
@@ -141,13 +144,11 @@ class ChatNarrow:
 
         sidebar.update_directory()
 
-        self.back_button.set_visible(self.is_collapsed and not show_list and sidebar.get_view() == "chats")
+        view = sidebar.get_view()
+        shows_room = view == "rooms" and not self.is_showing_list and sidebar.get_current_key() != ("nav", "rooms")
+        self.back_button.set_visible(self.is_collapsed and (shows_room or (view == "users" and not show_list)))
         self.back_button.set_tooltip_text(_("Back to the list"))
 
-    def has_detail(self, page_id):
-        """A conversation open; on the rooms' side there's always one: a room, or "Find a room" in none."""
-
-        if page_id == "chatrooms":
-            return True
-
+    def has_detail(self, _page_id):
+        """A conversation or a profile open."""
         return self.sidebar.get_current_key() is not None

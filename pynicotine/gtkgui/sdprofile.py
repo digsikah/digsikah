@@ -1337,7 +1337,7 @@ class OwnProfileView:
         return row
 
     def _build_following_row(self):
-        """A link to Social › Following ("You follow 2 users ›"), with the icon of the facts."""
+        """A link to Social › Users, those you follow ("You follow 2 users ›"), with the icon of the facts."""
 
         num_following = len(self.users_view.get_following())
 

@@ -21,7 +21,7 @@ def main():
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
     box_classes = {"sd-card", "card", "sd-list-card", "sd-wish-card", "sd-chat-card", "sd-empty-card", "sd-home-page",
-                   "sd-segmented", "sd-selector-bar", "sd-chat-sidebar", "sd-wishes-bar"}
+                   "sd-segmented", "sd-selector-bar", "sd-wishes-bar"}
     # ★ Wishes at the end of Search's first row is sized as a selector (a 2 px capsule around the button)
     row_classes = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar"}
     row_types = (Gtk.Button, Gtk.Entry, Gtk.MenuButton, Gtk.ColumnView, Gtk.DropDown)
@@ -164,12 +164,17 @@ def main():
             if not widget.has_css_class("sd-selector-bar") or not widget.get_mapped():
                 continue
 
+            if widget.has_css_class("sd-card-tabs"):
+                # The lists of the card beside a conversation (their folders, the people in the room), not the views of
+                # the section
+                continue
+
             ancestor = widget.get_parent()
             in_card = False
             in_tab_row = False
 
             while ancestor is not None and ancestor is not window.notebook.widget:
-                if {"sd-card", "sd-chat-sidebar", "sd-chat-card"} & set(ancestor.get_css_classes()):
+                if {"sd-card", "sd-chat-card"} & set(ancestor.get_css_classes()):
                     in_card = True
 
                 # In Users, the views of the open tab go at the end of the row of tabs

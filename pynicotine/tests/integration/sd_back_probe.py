@@ -148,17 +148,17 @@ def main():
             # Jumps inside Users are remembered too
             ("discover-someone", [
                 (lambda: (by_tab(window.userbrowse_page), window.userbrowse.sd_show_home()), None),
-                (lambda: users.view_buttons["discover"].set_active(True), None),
+                (users.show_discover, None),
                 (lambda: users.show_user("someone"), None),
                 (back, None)]),
             ("someone-someone-else-closed", [
                 (lambda: (by_tab(window.userbrowse_page), window.userbrowse.sd_show_home()), None),
-                (lambda: users.view_buttons["following"].set_active(True), None),
+                (lambda: window.change_main_page(window.private_page), None),
                 (lambda: users.show_user("someone"), None),
                 (lambda: users.show_user("other"), None),
                 (back, None),
                 (lambda: users.show_user("other"), None),
-                # A closed tab is skipped: back goes to Following
+                # A closed tab is skipped: back goes to your users
                 (lambda: window.userbrowse.remove_user("someone"), None),
                 (back, None)]),
             ("search-folders-mouse-back", [

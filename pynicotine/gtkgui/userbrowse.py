@@ -434,7 +434,7 @@ class UserBrowses(IconNotebook):
         return page
 
     def sd_get_place_state(self):
-        """Back returns to the same view: Following or Discover, and Profile or Folders of a person."""
+        """Back returns to the same view: Discover or Banned users, and Profile or Folders of a person."""
 
         users_view = getattr(self.window, "sd_users", None)
         current = self.get_current_page()
@@ -459,7 +459,7 @@ class UserBrowses(IconNotebook):
                     break
 
     def _sd_remember_place(self, container):
-        """Discover or Following › someone, someone › someone else: a jump inside the section, which back must
+        """Discover › someone, someone › someone else: a jump inside the section, which back must
         remember too. From another section, the section change already remembers it."""
 
         chrome = getattr(self.window, "sd_chrome", None)

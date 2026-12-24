@@ -255,7 +255,7 @@ class ImportDialog(Dialog):
             return (_("Your account"), _("Username and password. You won't need to type them again"), item.detail)
 
         if key == "following":
-            return (_("People you follow"), _("They go to “Following”, with your private notes and alerts for when "
+            return (_("People you follow"), _("They go to Social › Users, with your private notes and alerts for when "
                                               "they come online"), str(item.total))
 
         if key == "groups":

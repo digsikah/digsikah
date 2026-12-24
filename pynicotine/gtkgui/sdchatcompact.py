@@ -5,7 +5,7 @@
 user's card don't fit side by side, and the card is always there: before it hides for lack of width, the list
 becomes a strip of pictures, as Windows' NavigationView goes from expanded to compact. With room again, the whole
 list comes back. In a narrower window still, the list and the conversation take turns and the card hides. In a
-room, the same for the people in it: the list of all rooms goes behind a 🔍."""
+room, the same for the people in it: the strip has the rooms you're in."""
 
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -27,11 +27,7 @@ class ChatCompact:
         self.sidebar = sidebar
         self.window = sidebar.window
         self.expand_at = 0
-        self.expanded_for = None    # 🔍 on the Rooms side: the whole list, until another room is chosen
         self.window.widget.add_tick_callback(self.on_tick)
-
-    def keep_expanded(self):
-        self.expanded_for = self.sidebar.get_current_key()
 
     def _get_card_holder(self):
         """The column on the right that has to stay: the user's card, or the people in the room."""
@@ -60,16 +56,13 @@ class ChatCompact:
 
         page_id = self.window.current_page_id
         current = sidebar.get_current_key()
+        list_widget = sidebar.rooms_card.widget if page_id == "chatrooms" else sidebar.widget
 
-        if self.expanded_for is not None and current != self.expanded_for:
-            self.expanded_for = None
-
-        # Only a conversation or a room has a column beside it that needs the room. On Following, Discover, the rooms'
-        # directory or someone's page, the whole list comes back
+        # Only a conversation or a room has a column beside it that needs the room. On Discover, on a room you aren't in
+        # or on someone's page, the whole list comes back
         if (sidebar.narrow.is_collapsed or page_id not in CONVERSATION_PAGE_IDS
-                or sidebar.get_active_page_id() != page_id or self.expanded_for is not None
-                or self._get_card_holder() is None
-                or (page_id == "chatrooms" and getattr(sidebar, "rooms_directory_shown", False))):
+                or sidebar.get_active_page_id() != page_id
+                or current is None or current[0] == "nav" or self._get_card_holder() is None):
             is_compact = False
 
         elif not is_compact:
@@ -79,7 +72,7 @@ class ChatCompact:
                 # Only if the strip leaves the card enough room: otherwise nothing is gained
                 parent = holder.get_parent()
                 scale = get_ui_scale()
-                freed = sidebar.widget.get_width() - round(self.RAIL_WIDTH * scale)
+                freed = list_widget.get_width() - round(self.RAIL_WIDTH * scale)
                 needed = holder.sd_min_when_hidden + round((_get_conversation_min() + GAP) * scale)
 
                 if parent is not None and freed > 0 and parent.get_width() + freed >= needed:
@@ -98,7 +91,7 @@ class ChatCompact:
                 # once the strip is drawn: right after it, the card is still hidden until it gets its room
                 parent = holder.get_parent()
                 needed = holder.sd_min_when_hidden + round((_get_conversation_min() + GAP) * get_ui_scale())
-                is_drawn = sidebar.widget.get_width() <= round((self.RAIL_WIDTH + self.SLACK) * get_ui_scale())
+                is_drawn = list_widget.get_width() <= round((self.RAIL_WIDTH + self.SLACK) * get_ui_scale())
 
                 if is_drawn and parent is not None and 0 < parent.get_width() < needed:
                     is_compact = False
@@ -110,7 +103,7 @@ class ChatCompact:
 
 
 def _get_conversation_min():
-    """The same for a private conversation and a room (CONVERSATION_MIN_WIDTH, ROOM_CONVERSATION_MIN_WIDTH)."""
+    """The same for a private conversation and a room."""
 
     from pynicotine.gtkgui.sdchatperson import CONVERSATION_MIN_WIDTH  # pylint: disable=import-outside-toplevel
     return CONVERSATION_MIN_WIDTH

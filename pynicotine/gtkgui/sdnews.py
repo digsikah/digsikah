@@ -24,9 +24,9 @@ def get_news():
              _("Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in "
                "Users, under the people who have access. What you choose shows its details on the right.")),
             (_("Social: the same, at the top"),
-             _("Conversations, Following, Discover and Rooms are at the top too. Conversations has your chats, the "
-               "rooms you're in and the people you opened. The search field still finds them from anywhere in "
-               "Social.")),
+             _("Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one "
+               "list: pick one to talk with them, with their profile and their new folders beside the chat. The "
+               "search field finds users and rooms from anywhere in Social.")),
         ]),
         # Replaces number 2 (Users and Browse, together), whose sections are gone
         (3, [

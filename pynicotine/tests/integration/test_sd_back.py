@@ -53,13 +53,14 @@ EXPECTED = {
         ["main", "chatrooms", 0], ["own-profile", "profile", "", 1], ["help", "privacy", 2],
         ["own-profile", "profile", "", 1], ["main", "chatrooms", 0]],
     "discover-someone": [
-        ["main", "userbrowse", "home", "following", 0], ["main", "userbrowse", "home", "discover", 0],
-        ["main", "userbrowse", "someone", "profile", 1], ["main", "userbrowse", "home", "discover", 0]],
+        # With nobody open, the profiles give their place to your users and chats
+        ["main", "private", 0], ["main", "userbrowse", "home", "discover", 1],
+        ["main", "userbrowse", "someone", "profile", 2], ["main", "userbrowse", "home", "discover", 1]],
     "someone-someone-else-closed": [
-        ["main", "userbrowse", "home", "discover", 0], ["main", "userbrowse", "home", "following", 0],
-        ["main", "userbrowse", "someone", "profile", 1], ["main", "userbrowse", "other", "profile", 2],
-        ["main", "userbrowse", "someone", "profile", 1], ["main", "userbrowse", "other", "profile", 2],
-        ["main", "userbrowse", "other", "profile", 2], ["main", "userbrowse", "home", "following", 0]],
+        ["main", "userbrowse", "home", "discover", 0], ["main", "private", 1],
+        ["main", "userbrowse", "someone", "profile", 2], ["main", "userbrowse", "other", "profile", 3],
+        ["main", "userbrowse", "someone", "profile", 2], ["main", "userbrowse", "other", "profile", 3],
+        ["main", "userbrowse", "other", "profile", 3], ["main", "private", 1]],
     "search-folders-mouse-back": [
         ["main", "search", "searches", 0], ["main", "userbrowse", "third", "folders", 1],
         ["main", "search", "searches", 0]],

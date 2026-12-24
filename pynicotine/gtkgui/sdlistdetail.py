@@ -123,6 +123,12 @@ class ListCard:
         self.chips_allowed = allowed
         self._update_chips_visibility()
 
+    def set_compact(self, is_compact):
+        """The list as a strip of pictures: the title, its button and the chips go."""
+
+        self.title.set_visible(not is_compact)
+        self.set_chips_allowed(not is_compact)
+
     def _update_chips_visibility(self):
         """Like the chips of Transfers: a chip with nothing in it is hidden, unless it's the one chosen, and a chip
         alone is no choice, so the row goes. Otherwise an empty Following shows All · With news · Suggested over

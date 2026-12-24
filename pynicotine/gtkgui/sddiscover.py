@@ -25,6 +25,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.sdbell import time_ago
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
@@ -223,8 +224,9 @@ class PersonHead:
         tooltip.set_text(text)
         return bool(text)
 
-    def show_person(self, username, status, line, picture, buttons):
-        """line: (text, tooltip or None). picture: theirs, or None for their initial."""
+    def show_person(self, username, status, line, picture, buttons=None):
+        """line: (text, tooltip or None). picture: theirs, or None for their initial. buttons: None for the header of a
+        conversation, whose buttons are in the card beside it."""
 
         from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
 
@@ -249,13 +251,15 @@ class PersonHead:
         update_banned_mark(self.banned_mark, username)
 
         clear_box(self.buttons)
-        self.buttons.append(buttons)
+
+        if buttons is not None:
+            self.buttons.append(buttons)
 
 
 def add_person_card(page, parent):
-    """The card of the chosen person on the right of Discover and Following: who they are in its header, then the short
-    head of their profile. Sets page.person_block, person_views, person_head and profile_holder. Returns (the box that
-    holds the profile, the card), to add the page's own tabs to one of them."""
+    """The card of the chosen person on the right of Discover and Banned users: who they are in its header, then the
+    short head of their profile. Sets page.person_block, person_views, person_head and profile_holder. Returns (the box
+    that holds the profile, the card), to add the page's own tabs to one of them."""
 
     from pynicotine.gtkgui.sdchatperson import PersonViews  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.sdlistdetail import detail_width  # pylint: disable=import-outside-toplevel
@@ -283,8 +287,8 @@ def add_person_card(page, parent):
 
 
 class RecordRows:
-    """The rows of someone's folders on the right of Discover and Following: group headers you can fold and one row
-    per folder. The page has view, _collapsed_groups, _repeated_names and _fill_folders()."""
+    """The rows of someone's folders on the right of Discover and beside a conversation: group headers you can fold and
+    one row per folder. The page has view, _collapsed_groups, _repeated_names and _fill_folders()."""
 
     def _create_group_row(self, order, title, count):
 
@@ -506,6 +510,7 @@ class DiscoverPage(RecordRows):
         self._collapsed_groups = set()  # the groups of "Only X has it" you folded
         self._nobody_found = False
         self.downloaders = {}  # username: files they downloaded from you
+        self.sources = {}  # username: (folders, files, last time), those you downloaded from and don't follow
         self._num_files = {}  # username: files they share, asked for the rows' grey line
         self.artist_matches = {}  # username: {like: files of it they share}
         self._likes_to_search = []
@@ -692,7 +697,7 @@ class DiscoverPage(RecordRows):
         body = Gtk.Box(spacing=12, vexpand=True, margin_start=12, margin_end=12, margin_bottom=12)
         self.content.append(body)
 
-        # Left: similar people, 360 px as the side boxes of Following, so the title, your tastes and "Look again" fit
+        # Left: similar people, 360 px as every side box, so the title, your tastes and "Look again" fit
         left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=LEFT_WIDTH, hexpand=False)
         add_css_class(left, "sd-card")
         # The title says what the list really has; the long explanation is its tooltip. The 48 px header of every box
@@ -1195,6 +1200,7 @@ class DiscoverPage(RecordRows):
                 counts[row["username"]] = counts.get(row["username"], 0) + 1
 
         self.downloaders = dict(sorted(counts.items(), key=lambda item: -item[1])[:TOP_DOWNLOADERS])
+        self.sources = self.window.sd_users.get_suggestions(database)
 
     def _start_searching(self):
 
@@ -1350,13 +1356,16 @@ class DiscoverPage(RecordRows):
         for username, count in self.downloaders.items():
             scores[username] = scores.get(username, 0) + min(count, 9)
 
+        for username, (num_folders, _num_files, _last_at) in self.sources.items():
+            scores[username] = scores.get(username, 0) + min(num_folders, 9)
+
         scores.pop(core.users.login_username, None)
         ranked = sorted(scores.items(), key=lambda item: -item[1])
 
         artists = {username: matches[0] for username, matches in self._get_rarest_matches().items()}
-        # Those who download from you always keep their place, however many share your artists, and so does everyone in
-        # the list once you've picked someone in it
-        kept = set(self.downloaders)
+        # Those who download from you, or you from them, always keep their place, however many share your artists, and
+        # so does everyone in the list once you've picked someone in it
+        kept = set(self.downloaders).union(self.sources)
 
         if self._picked_by_you and self.selected_username is not None:
             kept.update(username for username in self._order if username in scores)
@@ -1524,7 +1533,7 @@ class DiscoverPage(RecordRows):
         name = Gtk.Label(label=username, xalign=0, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(name, "sd-person-name")
         top.append(name)
-        # A red ⊘ after the name of someone you banned, as in Following and the conversations (the same piece)
+        # A red ⊘ after the name of someone you banned, as in the conversations (the same piece)
         row.sd_ban_icon = banned_mark(name)
         row.sd_logo = Gtk.Image(icon_name="sd-logo-symbolic", tooltip_text=_("Uses Digsikah"), visible=False)
         top.append(row.sd_logo)
@@ -1573,12 +1582,25 @@ class DiscoverPage(RecordRows):
             liked = [names.get(item) or _capitalize(item) for item in item_likes]
             reason = _("Also likes: %s") % ", ".join(liked[:4])
 
+        elif username in self.sources:
+            num_folders, num_files, last_at = self.sources[username]
+
+            if num_folders > 1 or num_files == 1:
+                reason = ngettext("You downloaded %(num)s folder from them", "You downloaded %(num)s folders from them",
+                                  num_folders) % {"num": humanize(num_folders)}
+            else:
+                reason = ngettext("You downloaded %(num)s file from them", "You downloaded %(num)s files from them",
+                                  num_files) % {"num": humanize(num_files)}
+
+            if last_at:
+                reason = f"{reason} · {time_ago(last_at)}"
+
         elif num_downloads:
             reason = ngettext("Has downloaded %s file from you", "Has downloaded %s files from you",
                               num_downloads) % humanize(num_downloads)
         else:
             # The server only says they're alike, and their artists come once you open their list. The same sentence on
-            # almost every row would say nothing: what we know (the files they share, as in Following) tells them
+            # almost every row would say nothing: what we know (the files they share, as in Users) tells them
             # apart
             reason = self._get_shares_text(username) or _("Likes some of the same things as you")
             row.sd_reason_is_fallback = True
@@ -1586,7 +1608,7 @@ class DiscoverPage(RecordRows):
         row.sd_reason_label.set_text(reason)
 
     def _get_shares_text(self, username):
-        """The grey line of Following ("They share 3,100 files"), or None while we don't know it."""
+        """The grey line of Users ("They share 3,100 files"), or None while we don't know it."""
 
         from pynicotine import sdbrowsecache  # pylint: disable=import-outside-toplevel
         browsed_user = core.userbrowse.users.get(username)
@@ -1846,7 +1868,7 @@ class DiscoverPage(RecordRows):
         username = self.selected_username
 
         # When the list on the left says why it's empty (looking for people, nobody found, not connected), this box says
-        # nothing more, as in Following and Rooms
+        # nothing more, as in Rooms
         self.folders_empty.set_visible(username is not None or self.people_list.get_row_at_index(0) is not None)
 
         if username is None:

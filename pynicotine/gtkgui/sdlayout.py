@@ -138,6 +138,54 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
     return holder
 
 
+def split_in_half(conversation, holder, maximum):
+    """A conversation and the column beside it, holder (side_column): each takes half of the width, the conversation
+    never more than maximum effective px, as lines longer than that are hard to read. Alone, while the column is hidden
+    or there isn't one, the conversation takes the whole width. Returns the widget that takes the conversation's place
+    in the row, before the holder."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+
+    last = [None]
+
+    def get_width():
+        """The conversation's width in pixels, or None for all of it."""
+
+        parent = clamp.get_parent()
+
+        if parent is None or holder is None or not holder.get_visible() or parent.get_width() <= 0:
+            return None
+
+        # The cards leave GAP before the conversation, between the two and at the end of the row; the first two are the
+        # conversation's own margins
+        gap = round(GAP * get_ui_scale())
+        return min((parent.get_width() - 3 * gap) // 2, round(maximum * get_ui_scale())) + 2 * gap
+
+    clamp = Clamp(conversation, 100000, start=True, maximum_callback=get_width)
+    clamp.set_vexpand(True)
+
+    # What it asks for has to be as wide as what it gets, whatever is in it
+    strut = Gtk.Box(height_request=0, visible=True)
+    strut.set_size_request(maximum, 0)
+    conversation.append(shrinkable(strut))
+
+    def on_tick(*_args):
+
+        width = get_width()
+
+        if width != last[0]:
+            last[0] = width
+            clamp.set_hexpand(width is None)
+            clamp.queue_resize()
+
+        return True
+
+    clamp.add_tick_callback(on_tick)
+    return clamp
+
+
 def wrap_when_squeezed(widget, callback, slack=32):
     """callback(True) when the window is made as narrow as widget allows, so it can stack its children and let the
     window shrink further; callback(False) when there are again slack px more than the width it had then. As a
