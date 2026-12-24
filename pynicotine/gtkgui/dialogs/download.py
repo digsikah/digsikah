@@ -50,6 +50,9 @@ class Download(Dialog):
             self.unselect_all_button
         ) = ui.load(scope=self, path="dialogs/download.ui")
 
+        # Taken now: the dialog puts its texts inside a column of their own, so the label leaves its row
+        download_folder_container = self.download_folder_label.get_parent()
+
         super().__init__(
             application=application,
             content_box=self.container,
@@ -76,7 +79,7 @@ class Download(Dialog):
         self.total_selected_size = 0
 
         self.download_folder_button = FileChooserButton(
-            self.download_folder_label.get_parent(), application=self.application,
+            download_folder_container, application=self.application,
             label=self.download_folder_label, end_button=self.download_folder_default_button,
             chooser_type="folder"
         )
