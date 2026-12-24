@@ -282,7 +282,8 @@ class Row:
 
         return config.sections[self.section][self.key]
 
-    def set_value(self, value):
+    def set_value(self, value, call_later=None):
+        """call_later(function): when to apply it, if not now."""
 
         if self.setter is not None:
             self.setter(value)
@@ -292,7 +293,10 @@ class Row:
         config.write_configuration()
 
         if self.apply is not None:
-            self.apply()
+            if call_later is not None:
+                call_later(self.apply)
+            else:
+                self.apply()
 
         if Row.changed_callback is not None:
             Row.changed_callback()
@@ -2019,10 +2023,16 @@ class SouldiggerSettings:
         add_css_class(box, "sd-segmented")
         group_button = None
 
+        def on_active_changed(button, _pspec, value):
+            if button.get_active():
+                row.set_value(value, call_later=box.call_when_there)
+
         for value, label in row.options:
             button = Gtk.ToggleButton(label=label, active=(value == current), group=group_button)
-            button.connect("toggled", lambda button, value: button.get_active() and row.set_value(value), value)
             box.append(button)
+            # After append(), so the piece is already on its way: it answers the click, and then the theme or the size
+            # of the text changes in the whole program
+            button.connect("notify::active", on_active_changed, value)
             group_button = group_button or button
 
         row.widget = box

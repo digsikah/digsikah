@@ -7,6 +7,7 @@ under the texts, and the buttons involved only paint their content. With the ani
 
 from time import monotonic
 
+from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Graphene
 from gi.repository import Gtk
@@ -17,6 +18,7 @@ from pynicotine.gtkgui.widgets.sdslide import widget_rect
 
 DURATION = 0.333                   # seconds, the longest of Windows' point to point movements
 EASE = bezier(0.55, 0.55, 0, 1)   # and their curve: it leaves at once and slows down for a long time
+ARRIVED = 2                        # px: with this left, nobody sees it isn't there yet
 MOVED_PAGE = 0.2        # the bar of Social is off the screen for a moment when it goes from one page to another
 
 
@@ -33,7 +35,8 @@ class SelectorBar(Gtk.Box):
         self._from_rect = None      # where the piece left from
         self.piece_rect = None      # where it is now, or None when it isn't sliding
         self._unmapped_at = 0
-        self._motion = Motion(self, DURATION, lambda _progress: self.queue_draw(), self._forget)
+        self._arrival_callback = None
+        self._motion = Motion(self, DURATION, self._on_step, self._forget)
         self.connect("unmap", self._on_unmap)
 
     def append(self, child):  # pylint: disable=arguments-differ
@@ -54,6 +57,29 @@ class SelectorBar(Gtk.Box):
 
         if self._chosen is not None and button is not self._chosen:
             self._start(button, None)
+
+    def call_when_there(self, callback):
+        """For what takes a while and would leave the piece frozen, such as painting the whole program in the other
+        theme: the piece answers the click at once, and callback() runs as it arrives. Now, if it isn't sliding. Only
+        the last one counts, if you choose again on the way."""
+
+        if self.is_sliding():
+            self._arrival_callback = callback
+        else:
+            callback()
+
+    def _on_step(self, _progress):
+
+        self.queue_draw()
+
+        if self._arrival_callback is None or self.piece_rect is None:
+            return
+
+        to_rect = widget_rect(self._chosen, self)
+
+        if to_rect is not None and abs(to_rect[0] - self.piece_rect[0]) < ARRIVED:
+            # The rest of the way takes 100 ms more and is under 2 px
+            self._finish()
 
     def _get_buttons(self):
 
@@ -108,6 +134,12 @@ class SelectorBar(Gtk.Box):
 
         self._from_button = self._from_rect = self.piece_rect = None
         self.queue_draw()
+
+        callback, self._arrival_callback = self._arrival_callback, None
+
+        if callback is not None:
+            # After the frame with the piece in its place
+            GLib.idle_add(_call_once, callback)
 
     def _update_rect(self):
         """Where the piece goes now. The places are asked for in every frame, as a number beside a name can come or go
@@ -166,6 +198,11 @@ class SelectorBar(Gtk.Box):
         snapshot.translate(point)
         button.snapshot_child(content, snapshot)
         snapshot.restore()
+
+
+def _call_once(callback):
+    callback()
+    return GLib.SOURCE_REMOVE
 
 
 def _reserve_semibold_room(button):

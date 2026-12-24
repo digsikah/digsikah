@@ -146,3 +146,61 @@ class FadeTest(WindowTest):
         label, is_fading = self._show("off")
         self.assertFalse(is_fading)
         self.assertEqual(label.get_opacity(), 1)
+
+
+@skipIf(not HAS_DISPLAY, "Needs GTK 4 and a display")
+class CallWhenThereTest(WindowTest):
+    """The piece of a selector answers the click, and what takes a while (another theme) comes as it arrives."""
+
+    def setUp(self):
+
+        from pynicotine.gtkgui.widgets.sdselector import SelectorBar
+
+        super().setUp()
+        self.selector = SelectorBar(homogeneous=True)
+        self.buttons = []
+        self.calls = []
+
+        for name in ("Light", "Dark", "System"):
+            button = Gtk.ToggleButton(label=name, group=self.buttons[0] if self.buttons else None,
+                                      active=(name == "Light"))
+            self.selector.append(button)
+            self.buttons.append(button)
+            button.connect("notify::active", self._on_active_changed, name)
+
+        self.box.append(self.selector)
+        self.window.present()
+        wait(400)
+
+    def _on_active_changed(self, button, _pspec, name):
+        if button.get_active():
+            self.selector.call_when_there(lambda: self.calls.append((name, self.selector.is_sliding())))
+
+    def test_after_the_piece(self):
+
+        self.buttons[1].set_active(True)
+        self.assertTrue(self.selector.is_sliding())
+        self.assertEqual(self.calls, [])
+        wait(900)
+        self.assertEqual(self.calls, [("Dark", False)])
+
+    def test_only_the_last_one(self):
+
+        self.buttons[1].set_active(True)
+        wait(80)
+        self.buttons[2].set_active(True)
+        wait(900)
+        self.assertEqual(self.calls, [("System", False)])
+
+    def test_the_page_is_left(self):
+        """It isn't lost if you go to another page on the way."""
+
+        self.buttons[1].set_active(True)
+        self.box.remove(self.selector)
+        wait(100)
+        self.assertEqual(self.calls, [("Dark", False)])
+
+    def test_animations_off(self):
+        self.settings.props.gtk_enable_animations = False
+        self.buttons[1].set_active(True)
+        self.assertEqual(self.calls, [("Dark", False)])
