@@ -75,7 +75,8 @@ class ProfileTest(TestCase):
         self.assertEqual(self.results["statistics_row"], [True, "stats"])
 
     def test_private_statistics_link_to_what_others_see(self):
-        self.assertEqual(self.results["privacy_link"], "edit")
+        """And back to Statistics from there; opened from the profile, back to the profile."""
+        self.assertEqual(self.results["privacy_link"], ["edit", "stats", "profile"])
 
     def test_collection_is_yours_until_you_say_who_sees_it(self):
         self.assertEqual(self.results["collection"],

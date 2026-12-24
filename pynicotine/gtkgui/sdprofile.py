@@ -795,6 +795,7 @@ class OwnProfileView:
         self.latest_covers = []
         self.history_filter = ""
         self.crumb_box = None
+        self.edit_return_filters = None  # the filters of Statistics, when "Edit profile" was opened from there
         self._history_rows = []
         self._ban_signs = []        # the names (or ⊘) of the page, to follow a ban without redrawing it
         self.stats_ban_marks = []   # those of Statistics, whose rows stay from one time to the next
@@ -940,8 +941,11 @@ class OwnProfileView:
         return button
 
     def on_choose_public(self, _button, popover):
+
+        filters = dict(self.stats_page.filters)
         popover.popdown()
         self.show_edit_card("collection")
+        self.edit_return_filters = filters
 
     def on_customize(self, button):
         self.stats_page.popup_customize(button)
@@ -1037,6 +1041,7 @@ class OwnProfileView:
         if page_id is not None:
             if page_id == "edit" and self.page_id != "edit":
                 self.edit_form = None  # always start from what's saved
+                self.edit_return_filters = None
 
             if page_id != "history":
                 self.history_only_refused = False
@@ -1086,11 +1091,27 @@ class OwnProfileView:
             return False
 
         if self.page_id == "edit" and self.edit_form is not None and self.edit_form.has_changes():
-            self._ask_discard(lambda: self.show("profile"))
+            self._ask_discard(self._leave_page)
             return True
 
-        self.show("profile")
+        self._leave_page()
         return True
+
+    def _leave_page(self):
+        """To the dashboard, or to Statistics as you left it if "Edit profile" was opened from there."""
+
+        filters, self.edit_return_filters = self.edit_return_filters, None
+
+        if self.page_id == "edit" and filters is not None:
+            self.show("stats", filters=filters)
+            return
+
+        self.show("profile")
+
+    def _on_crumb(self, *_args):
+        """"Your profile" in the path always goes there."""
+        self.edit_return_filters = None
+        self.go_back()
 
     def get_place_state(self):
         """The page you were on, and the filters, to come back to it."""
@@ -1131,7 +1152,7 @@ class OwnProfileView:
         add_css_class(crumb, "flat")
         add_css_class(crumb, "sd-person-crumb")
         add_css_class(crumb, "sd-own-profile-crumb-first")
-        crumb.connect("clicked", lambda *_args: self.go_back())
+        crumb.connect("clicked", self._on_crumb)
         self.crumb_box.append(crumb)
         separator = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(separator, "sd-crumb-sep")
@@ -2397,7 +2418,7 @@ class OwnProfileView:
 
         self.save_profile(**self.edit_form.get_values(), likes_before=self.edit_form.initial["likes"])
         self.edit_form = None
-        self.show("profile")
+        self._leave_page()
 
     def on_edit_open_wishes(self, *_args):
 

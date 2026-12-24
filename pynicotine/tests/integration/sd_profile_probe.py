@@ -169,7 +169,13 @@ def main():
             # Statistics says it's private, and its link goes where you choose what others see
             own.show("stats")
             own.privacy_link.emit("clicked")
-            results["privacy_link"] = own.page_id
+            results["privacy_link"] = [own.page_id]
+            own.go_back()
+            results["privacy_link"].append(own.page_id)
+            own.show("edit")
+            own.go_back()
+            results["privacy_link"].append(own.page_id)
+            own.show("edit")
             form = own.edit_form
 
             def get_texts(widget):
