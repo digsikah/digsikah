@@ -72,6 +72,25 @@ def main():
 
         results[name] = orders
 
+    def format_albums():
+        """Songs with different qualities, whose best one isn't that of the album."""
+
+        # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.columnview import format_album_quality
+        from pynicotine.sdsongs import get_album_quality
+        from pynicotine.slskmessages import FileAttributes
+
+        results["mixed"] = [
+            format_album_quality(get_album_quality([
+                (f"{number}.{extension}", FileAttributes(**attributes)) for number, attributes in enumerate(songs)]))
+            for extension, *songs in (
+                ("flac", {"bit_depth": 16, "sample_rate": 44100}, {"bit_depth": 24, "sample_rate": 96000}),
+                ("flac", {"bit_depth": 24, "sample_rate": 44100}, {"bit_depth": 24, "sample_rate": 96000}),
+                ("flac", {"bit_depth": 24, "sample_rate": 44100}, {"bitrate": 900}),
+                ("mp3", {"bitrate": 245, "vbr": 1}, {"bitrate": 251, "vbr": 1}),
+                ("mp3", {"bitrate": 245, "vbr": 1}, {"bitrate": 320})
+            )]
+
     def show_transfers(window):
 
         # pylint: disable=import-outside-toplevel
@@ -114,7 +133,9 @@ def main():
             # The quality of the other song arrives later
             component.transfers[f"someone{FOLDER}\\10 - Ten.mp3"].file_attributes = FileAttributes(bitrate=192)
             page.update_model(component.transfers[f"someone{FOLDER}\\10 - Ten.mp3"])
-            results[f"{page.type} quality"] = page.get_quality_markup(view, album)
+            results[f"{page.type} quality"] = [
+                page.get_quality_markup(view, album),
+                page._get_quality_tooltip(view, album)]  # pylint: disable=protected-access
             results[f"{page.type} qualities"] = sorted(
                 view.get_row_value(row, "quality") for row in view.iterators.values() if row.parent is not None)
             yield from add_orders(page.type, view, "filename")
@@ -202,6 +223,8 @@ def main():
         original_init(self, *args, **kwargs)
 
         def run_steps():
+
+            format_albums()
 
             for step in (show_transfers, show_search, show_folders, show_dialog):
                 try:

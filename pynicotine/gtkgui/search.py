@@ -62,7 +62,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
-from pynicotine.gtkgui.widgets.columnview import explain_partial_quality
+from pynicotine.gtkgui.widgets.columnview import explain_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine import sdsources
@@ -4286,7 +4286,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if not treeview.get_row_value(iterator, "filename"):
             quality = self.get_row_quality(iterator, file_data)
-            return explain_partial_quality(quality) if quality is not None else None
+            return explain_album_quality(quality) if quality is not None else None
 
         if not file_data or not file_data.attributes:
             return None

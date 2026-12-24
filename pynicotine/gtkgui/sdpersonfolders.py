@@ -16,11 +16,12 @@ from pynicotine.gtkgui.sddiscover import MAX_FOLDERS
 from pynicotine.gtkgui.sddiscover import RecordRows
 from pynicotine.gtkgui.sddiscover import _artist_and_album
 from pynicotine.gtkgui.sddiscover import _normalize
-from pynicotine.gtkgui.widgets.columnview import format_quality
+from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdquality import unpack_quality
+from pynicotine.sdsongs import get_album_quality
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 from pynicotine.i18n import elide_before_name
@@ -228,10 +229,8 @@ class PersonFolders(RecordRows):
     @staticmethod
     def _quality_text(folder):
 
-        if not folder["quality_path"]:
-            return None
-
-        return format_quality(folder["quality_path"], unpack_quality(folder["quality"]))
+        quality = get_album_quality([(path, unpack_quality(text)) for path, text in folder["qualities"]])
+        return format_album_quality(quality) if quality.num_known else None
 
     def _fill_news(self, username, news):
 

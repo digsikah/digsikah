@@ -1090,10 +1090,9 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                       key=lambda source: -source[3])
 
     def get_downloaded_folders(self, username: str) -> list[dict]:
-        """The folders you downloaded from someone, newest first: folder, files, size, quality, when."""
+        """The folders you downloaded from someone, newest first: folder, files, size, (path, quality) of each, when."""
 
         folders = {}
-        unknown = set()  # (folder, extension) with a file that doesn't say its quality
 
         for row in self._query(
                 "SELECT virtual_path, size, quality, finished_at FROM transfer_history "
@@ -1103,25 +1102,12 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             folder = folders.get(folder_path)
 
             if folder is None:
-                folder = folders[folder_path] = {"folder": folder_path, "num_files": 0, "size": 0,
-                                                 "quality": None, "quality_path": None,
+                folder = folders[folder_path] = {"folder": folder_path, "num_files": 0, "size": 0, "qualities": [],
                                                  "finished_at": row["finished_at"] or 0}
 
-            # The newest file can be the cover: the quality of the first song that has it, and its path for the format
-            if row["quality"] and not folder["quality"]:
-                folder["quality"] = row["quality"]
-                folder["quality_path"] = row["virtual_path"]
-
-            if not row["quality"]:
-                unknown.add((folder_path, row["virtual_path"].rpartition(".")[2].lower()))
-
+            folder["qualities"].append((row["virtual_path"], row["quality"]))
             folder["num_files"] += 1
             folder["size"] += row["size"] or 0
-
-        for folder_path, folder in folders.items():
-            # The quality of one song isn't said to be that of all of them: then only the format is known
-            if folder["quality"] and (folder_path, folder["quality_path"].rpartition(".")[2].lower()) in unknown:
-                folder["quality"] = None
 
         return list(folders.values())
 

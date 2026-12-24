@@ -40,7 +40,7 @@ from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_souldigger_semantic_color
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
-from pynicotine.gtkgui.widgets.columnview import explain_partial_quality
+from pynicotine.gtkgui.widgets.columnview import explain_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
@@ -679,13 +679,13 @@ class Transfers:
 
         quality = self._get_album_quality(transfers)
         name = quality.name
-        explanation = explain_partial_quality(quality)
+        explanation = explain_album_quality(quality)
 
         if explanation is not None:
             return explanation
 
         if self.type == "upload":
-            return explain_missing_quality(name, quality.attributes)
+            return explain_missing_quality(name, quality.known_attributes)
 
         transfer = next(transfer_i for transfer_i in transfers
                         if transfer_i.virtual_path.rpartition("\\")[2] == name)
@@ -1057,6 +1057,11 @@ class Transfers:
         self.container.append(self.sd_undo_revealer)
 
         Accelerator("<Primary>z", self.container, self.on_undo_clear_accelerator)
+
+        # Delete takes away the rows you see selected, also when the focus is elsewhere: on a chip you have just
+        # clicked, or nowhere
+        for accelerator in ("Delete", "KP_Delete"):
+            Accelerator(accelerator, self.window.widget, self.on_window_delete_accelerator)
 
     def _get_core_transfers(self):
         return core.downloads.transfers if self.type == "download" else core.uploads.transfers
@@ -2859,6 +2864,24 @@ class Transfers:
         self.select_transfers()
         self.remove_selected_transfers()
         return True
+
+    def on_window_delete_accelerator(self, *_args):
+        """Delete, wherever the focus is in this page, except in a field or a menu."""
+
+        if self.window.current_page_id != self.transfer_page.id or not self.tree_view.widget.get_mapped():
+            return False
+
+        focus_widget = self.window.widget.get_focus()
+
+        if focus_widget is not None and (
+                isinstance(focus_widget, (Gtk.Editable, Gtk.TextView))
+                or focus_widget.get_ancestor(Gtk.Popover) is not None):
+            return False
+
+        if next(iter(self.tree_view.get_selected_rows()), None) is None:
+            return False
+
+        return self.on_remove_transfers_accelerator()
 
     def on_file_properties_accelerator(self, *_args):
         """Alt+Return - show file properties dialog."""

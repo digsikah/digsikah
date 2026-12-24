@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+from unittest import skipIf
+from unittest import TestCase
+
+DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_delete_data")
+REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+MUSIC = ["1 - One.mp3", "2 - Two.mp3"]
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        reason="Needs a display (e.g. xvfb-run)")
+class DeleteTest(TestCase):
+    """Delete takes what is selected off the list, and what can't be undone is red."""
+
+    @classmethod
+    def setUpClass(cls):
+
+        config_path = os.path.join(DATA_FOLDER_PATH, "config")
+        output_path = os.path.join(DATA_FOLDER_PATH, "delete.json")
+        music_folder_path = os.path.join(DATA_FOLDER_PATH, "music")
+        os.makedirs(music_folder_path, exist_ok=True)
+
+        for basename in MUSIC:
+            with open(os.path.join(music_folder_path, basename), "wb") as file_handle:
+                file_handle.write(b"0123456789")
+
+        with open(config_path, "w", encoding="utf-8") as file_handle:
+            file_handle.write("[server]\nlogin = 'deletetest'\npassw = 'x'\nauto_connect_startup = False\n"
+                              "[ui]\nwidth = 1280\nheight = 800\n")
+
+        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_delete_probe", output_path,
+                        music_folder_path, f"--config={config_path}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
+                       timeout=120, check=False, cwd=REPO_PATH)
+
+        with open(output_path, encoding="utf-8") as file_handle:
+            cls.results = json.load(file_handle)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
+
+    def test_no_error(self):
+        self.assertEqual(self.results["errors"], [])
+
+    def test_delete_wherever_the_focus_is(self):
+        """In a field, Delete is for its text."""
+
+        for page in ("download", "upload"):
+            for place, num_files in (("list", 2), ("nowhere", 2), ("button", 2), ("field", 0)):
+                if (page, place) == ("upload", "field"):
+                    # Without a search field
+                    continue
+
+                for key_name in ("Delete", "KP_Delete"):
+                    with self.subTest(page=page, place=place, key=key_name):
+                        self.assertEqual(self.results[f"{page} {place} {key_name}"], num_files)
+
+            self.assertEqual(self.results[f"{page} nothing"], 0)
+
+    def test_files_stay_on_the_disk(self):
+
+        self.assertEqual([self.results["download left"], self.results["upload left"]], [0, 0])
+        self.assertEqual(self.results["files"], MUSIC)
+
+    def test_red_stays_red(self):
+
+        self.assertEqual(len(self.results["red"]), 12)
+
+        for is_dark, num_classes, state, red, green, blue in self.results["red"]:
+            with self.subTest(is_dark=is_dark, num_classes=num_classes, state=state):
+                self.assertGreater(red, max(green, blue) + 60)

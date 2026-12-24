@@ -118,7 +118,8 @@ class TreeView:
             self._selection.connect("changed", self.on_select_row, select_row_callback)
 
         if delete_accelerator_callback:
-            Accelerator("Delete", self.widget, self.on_delete_accelerator, delete_accelerator_callback)
+            for accelerator in ("Delete", "KP_Delete"):
+                Accelerator(accelerator, self.widget, self.on_delete_accelerator, delete_accelerator_callback)
 
         if search_entry:
             self.widget.set_search_entry(search_entry)

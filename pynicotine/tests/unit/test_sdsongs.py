@@ -48,7 +48,7 @@ class SongsTest(TestCase):
         quality = FileAttributes(bitrate=320)
         self.assertEqual(
             get_album_quality([("cover.jpg", FileAttributes()), ("2.mp3", quality)]),
-            ("2.mp3", quality, [], 1, 1, quality))
+            ("2.mp3", quality, [], 1, 1, quality, None))
 
     def test_one_song_does_not_speak_for_the_others(self):
         """The quality of an album is only said when that of every song of its format is known."""
@@ -56,7 +56,21 @@ class SongsTest(TestCase):
         quality = FileAttributes(bitrate=320)
         self.assertEqual(
             get_album_quality([("1.mp3", FileAttributes()), ("2.mp3", quality), ("3.mp3", None), ("a.flac", None)]),
-            ("2.mp3", None, ["FLAC"], 1, 3, quality))
+            ("2.mp3", None, ["FLAC"], 1, 3, quality, None))
+
+    def test_songs_with_different_qualities(self):
+        """The best one isn't that of the album."""
+
+        good, best = FileAttributes(bit_depth=16, sample_rate=44100), FileAttributes(bit_depth=24, sample_rate=96000)
+        quality = get_album_quality([("1.flac", good), ("2.flac", best), ("3.flac", good)])
+        self.assertIsNone(quality.attributes)
+        self.assertEqual(quality.mixed, {(16, 44100): 2, (24, 96000): 1})
+
+        # The bitrate of a lossless file is different in each song, and says nothing
+        quality = get_album_quality([
+            (f"{number}.flac", FileAttributes(bit_depth=16, sample_rate=44100, bitrate=900 + number))
+            for number in range(3)])
+        self.assertEqual((quality.attributes.bit_depth, quality.mixed), (16, None))
 
     def test_mixed_formats(self):
 
@@ -65,4 +79,4 @@ class SongsTest(TestCase):
         self.assertEqual((quality.name, quality.others), ("1.mp3", ["FLAC"]))
 
     def test_only_pictures(self):
-        self.assertEqual(get_album_quality([("cover.jpg", None)]), ("cover.jpg", None, [], 0, 0, None))
+        self.assertEqual(get_album_quality([("cover.jpg", None)]), ("cover.jpg", None, [], 0, 0, None, None))

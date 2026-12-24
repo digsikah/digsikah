@@ -157,7 +157,6 @@ class Uploads(Transfers):
                 ("cancel", _("_Cancel")),
                 ("ok", _("Clear All"))
             ],
-            destructive_response_id="ok",
             callback=self.on_clear_queued
         ).present()
 
@@ -174,7 +173,6 @@ class Uploads(Transfers):
                 ("cancel", _("_Cancel")),
                 ("ok", _("Clear All"))
             ],
-            destructive_response_id="ok",
             callback=self.on_clear_all_response
         ).present()
 

@@ -1552,8 +1552,8 @@ msgid "Clear all uploads?"
 msgstr "Igoera guztiak garbitu?"
 
 #: pynicotine/gtkgui
-msgid "What hasn't finished stops downloading. The songs you already have stay on this computer. You can undo it right after."
-msgstr "Amaitu ez dena deskargatzeari utziko zaio. Dagoeneko dituzun abestiak ordenagailu honetan geratuko dira. Berehala desegin dezakezu."
+msgid "What hasn't finished stops, and no songs are deleted. You can undo it right after."
+msgstr "Amaitu ez dena gelditu egingo da, eta ez da abestirik ezabatuko. Berehala desegin dezakezu."
 
 #: pynicotine/gtkgui
 msgid "The uploads in progress stop. You can undo it right after."

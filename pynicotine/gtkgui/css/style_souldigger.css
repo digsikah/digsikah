@@ -331,7 +331,10 @@ button.suggested-action:disabled, button.sd-primary:disabled {
     box-shadow: none;
 }
 
+/* Only for what can't be undone. Red in every state, as the accent of the main button */
 button.destructive-action { background-color: var(--sd-red); color: var(--sd-onred); box-shadow: none; }
+button.destructive-action:hover  { background-color: color-mix(in srgb, var(--sd-red) 90%, transparent); }
+button.destructive-action:active { background-color: color-mix(in srgb, var(--sd-red) 80%, transparent); color: var(--sd-onA-press); }
 
 /* Subtle buttons: command bar (icon + text, no border), icon buttons and row buttons */
 button.flat, button.sd-cmd, button.sd-icon, button.sd-rowbtn, .action-area button {

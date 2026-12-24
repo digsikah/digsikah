@@ -1549,8 +1549,8 @@ msgid "Clear all uploads?"
 msgstr "Pulire tutti gli upload?"
 
 #: pynicotine/gtkgui
-msgid "What hasn't finished stops downloading. The songs you already have stay on this computer. You can undo it right after."
-msgstr "Ciò che non è finito smette di scaricarsi. I brani che hai già restano su questo computer. Subito dopo puoi annullare."
+msgid "What hasn't finished stops, and no songs are deleted. You can undo it right after."
+msgstr "Ciò che non è finito si ferma e nessun brano viene eliminato. Subito dopo puoi annullare."
 
 #: pynicotine/gtkgui
 msgid "The uploads in progress stop. You can undo it right after."

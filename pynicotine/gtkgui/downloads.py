@@ -458,7 +458,6 @@ class Downloads(Transfers):
                 ("cancel", _("_Cancel")),
                 ("ok", _("Clear All"))
             ],
-            destructive_response_id="ok",
             callback=self.on_clear_queued
         ).present()
 
@@ -470,13 +469,11 @@ class Downloads(Transfers):
         OptionDialog(
             application=self.window.application,
             title=_("Clear all downloads?"),
-            message=_("What hasn't finished stops downloading. The songs you already have stay on this computer. "
-                      "You can undo it right after."),
+            message=_("What hasn't finished stops, and no songs are deleted. You can undo it right after."),
             buttons=[
                 ("cancel", _("_Cancel")),
                 ("ok", _("Clear All"))
             ],
-            destructive_response_id="ok",
             callback=self.on_clear_all_response
         ).present()
 

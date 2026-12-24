@@ -14,6 +14,8 @@ iterators, select_row, expand_row...), so that Transfers and Search can use it w
 import time
 import weakref
 
+from html import escape
+
 from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
@@ -33,6 +35,7 @@ from pynicotine.gtkgui.widgets.treeview import TreeView
 from pynicotine.i18n import elide_before_name
 from pynicotine.sdsongs import has_quality
 from pynicotine.sdsongs import is_song
+from pynicotine.slskmessages import FileAttributes
 from pynicotine.utils import get_decimal_separator
 from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
@@ -507,7 +510,8 @@ class ColumnTreeView:
         Accelerator("Right", self.widget, self.on_expand_row_accelerator)
 
         if delete_accelerator_callback:
-            Accelerator("Delete", self.widget, lambda *_args: delete_accelerator_callback(self))
+            for accelerator in ("Delete", "KP_Delete"):
+                Accelerator(accelerator, self.widget, lambda *_args: delete_accelerator_callback(self))
 
         self._restore_sort()
 
@@ -2214,6 +2218,11 @@ def format_quality(basename, attributes, markup=False):
             else:
                 quality = _("%(bitrate)s kbps") % {"bitrate": attributes.bitrate}
 
+    return _join_quality(file_format, quality, high_resolution, markup)
+
+
+def _join_quality(file_format, quality, high_resolution, markup):
+
     if not quality:
         return file_format or "—"
 
@@ -2221,10 +2230,9 @@ def format_quality(basename, attributes, markup=False):
         return f"{file_format} {quality}".strip()
 
     from pynicotine.gtkgui.widgets.theme import get_souldigger_accent_text_color
-    from html import escape as escape_markup
 
-    file_format = escape_markup(file_format, quote=False)
-    quality = escape_markup(quality, quote=False)
+    file_format = escape(file_format, quote=False)
+    quality = escape(quality, quote=False)
 
     if high_resolution:
         # "FLAC 24 bits" in the accent colour
@@ -2259,13 +2267,80 @@ def explain_missing_quality(basename, attributes, username=None, is_saved=True, 
 
 def format_album_quality(quality, markup=False):
     """An AlbumQuality in words, the format with most songs first: "MP3 320 kbps · FLAC". Only "MP3" while some of
-    its songs don't say theirs."""
+    its songs don't say theirs, and "FLAC 16–24 bits" when they don't have the same one."""
 
-    return " · ".join([format_quality(quality.name, quality.attributes, markup=markup), *quality.others])
+    if quality.mixed:
+        text = _format_mixed_quality(quality, markup)
+    else:
+        text = format_quality(quality.name, quality.attributes, markup=markup)
+
+    return " · ".join([text, *quality.others])
 
 
-def explain_partial_quality(quality):
-    """How many songs say theirs, when only some do. None if all or none of them do."""
+def _format_range(values):
+
+    lowest, highest = min(values), max(values)
+    return f"{lowest:g}" if lowest == highest else f"{lowest:g}–{highest:g}"
+
+
+def _format_mixed_quality(quality, markup):
+
+    file_format = quality.name.rpartition(".")[2].upper()
+    lossless = [key for key in quality.mixed if key[0]]
+
+    if not lossless:
+        bitrates = _format_range([bitrate for _bits, bitrate, _is_vbr in quality.mixed])
+        are_vbr = [is_vbr for _bits, _bitrate, is_vbr in quality.mixed]
+
+        if all(are_vbr):
+            text = _("~%(bitrate)s kbps · VBR") % {"bitrate": bitrates}
+        else:
+            text = ("~" if any(are_vbr) else "") + _("%(bitrate)s kbps") % {"bitrate": bitrates}
+
+        return _join_quality(file_format, text, False, markup)
+
+    if len(lossless) < len(quality.mixed):
+        # Bits for some songs and kbps for others can't be put together
+        return file_format
+
+    bit_depths = [bit_depth for bit_depth, _sample_rate in lossless]
+
+    if len(set(bit_depths)) > 1:
+        text = _("%(format)s %(bits)s-bit") % {"format": file_format, "bits": _format_range(bit_depths)}
+        return escape(text, quote=False) if markup else text
+
+    rates = _format_range([sample_rate / 1000 for _bit_depth, sample_rate in lossless])
+    return _join_quality(file_format, _("%(bits)s-bit · %(rate)s kHz") % {
+        "bits": bit_depths[0], "rate": rates.replace(".", get_decimal_separator())}, bit_depths[0] >= 24, markup)
+
+
+def _explain_mixed_quality(quality):
+    """One line for each quality, that of most songs first: "FLAC 16 bits · 44.1 kHz: 3 songs"."""
+
+    if len(quality.mixed) > 5:
+        # Every song of a VBR album has its own
+        return None
+
+    lines = []
+
+    for key, num_songs in sorted(
+            quality.mixed.items(), key=lambda item: (item[1], item[0][0] or 0, item[0][1] or 0), reverse=True):
+        if key[0]:
+            attributes = FileAttributes(bit_depth=key[0], sample_rate=key[1])
+        else:
+            attributes = FileAttributes(bitrate=key[1], vbr=int(key[2]))
+
+        songs = ngettext("%s song", "%s songs", num_songs) % humanize(num_songs)
+        lines.append(f"{format_quality(quality.name, attributes)}: {songs}")
+
+    return "\n".join(lines)
+
+
+def explain_album_quality(quality):
+    """How many songs say theirs, when only some do, or how many have each one. None if there's nothing to add."""
+
+    if quality.mixed:
+        return _explain_mixed_quality(quality)
 
     if not 0 < quality.num_known < quality.num_songs:
         return None

@@ -11,7 +11,7 @@ from gi.repository import Pango
 
 from pynicotine.core import core
 from pynicotine.events import events
-from pynicotine.gtkgui.widgets.columnview import explain_partial_quality
+from pynicotine.gtkgui.widgets.columnview import explain_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
@@ -229,7 +229,7 @@ class SwitchSourceDialog(Dialog):
             (virtual_path, attributes) for virtual_path, _size, attributes in source["files"].values()])
         quality = _label(width=self.COLUMNS[0][1])
         quality.set_markup(format_album_quality(album_quality, markup=True))
-        explanation = explain_partial_quality(album_quality)
+        explanation = explain_album_quality(album_quality)
 
         if explanation is not None:
             quality.set_tooltip_text(explanation)

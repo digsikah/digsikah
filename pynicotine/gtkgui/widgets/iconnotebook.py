@@ -472,7 +472,6 @@ class IconNotebook:
                 ("cancel", _("_Cancel")),
                 ("ok", _("Close All"))
             ],
-            destructive_response_id="ok",
             callback=self._on_remove_all_pages
         ).present()
 

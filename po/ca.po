@@ -1543,8 +1543,8 @@ msgid "Clear all uploads?"
 msgstr "Vols netejar totes les pujades?"
 
 #: pynicotine/gtkgui
-msgid "What hasn't finished stops downloading. The songs you already have stay on this computer. You can undo it right after."
-msgstr "El que no ha acabat es deixa de baixar. Les cançons que ja tens es queden en aquest ordinador. Just després ho pots desfer."
+msgid "What hasn't finished stops, and no songs are deleted. You can undo it right after."
+msgstr "El que no ha acabat s'atura i no s'esborra cap cançó. Just després ho pots desfer."
 
 #: pynicotine/gtkgui
 msgid "The uploads in progress stop. You can undo it right after."

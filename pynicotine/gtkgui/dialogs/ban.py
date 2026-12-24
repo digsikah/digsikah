@@ -122,7 +122,7 @@ class BanDialog(Dialog):
 
         # Buttons
         self.ban_button = Gtk.Button(label=_("Ban"))
-        self.ban_button.add_css_class("destructive-action")
+        self.ban_button.add_css_class("suggested-action")
         self.ban_button.connect("clicked", self.on_ban)
         cancel_button = Gtk.Button(label=_("Cancel"))
         cancel_button.connect("clicked", self.on_cancel)

@@ -61,6 +61,10 @@ class AlbumFilesTest(TestCase):
                 self.assertEqual(self.results[f"{name} partial"],
                                  ["MP3", "Quality known for 1 of 2 songs: MP3 320 kbps"])
 
+    def test_best_song_is_not_the_album(self):
+        self.assertEqual(self.results["mixed"], [
+            "FLAC 16–24-bit", "FLAC 24-bit · 44.1–96 kHz", "FLAC", "MP3 ~245–251 kbps · VBR", "MP3 ~245–320 kbps"])
+
     def test_colours_follow_the_theme(self):
 
         for name, colour in (("dark", "#ff8a80"), ("light", "#c42b1c")):
@@ -73,6 +77,7 @@ class AlbumFilesTest(TestCase):
 
         for name in ("download", "upload"):
             with self.subTest(name):
-                self.assertEqual(self.results[f"{name} quality"], "MP3 320 kbps")
+                self.assertEqual(self.results[f"{name} quality"],
+                                 ["MP3 192–320 kbps", "MP3 320 kbps: 1 song\nMP3 192 kbps: 1 song"])
                 self.assertEqual(self.results[f"{name} qualities"],
                                  ["JPG", "JPG", "LOG", "MP3 192 kbps", "MP3 320 kbps"])
