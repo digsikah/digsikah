@@ -295,6 +295,31 @@ def main():
         first.set_filters({})
         yield
 
+        # The number in "Filters 2" is what you see on, however many values each chip sets
+        def note_count(name):
+            results["filter_counts"][name] = [searches.sd_filters_count.get_label(), first.num_enabled_filters,
+                                              sum(chip.get_active() for chip in first.sd_chips.values())]
+
+        results["filter_counts"] = {}
+        first.sd_chips["music_only"].set_active(True)
+        note_count("music")
+        first.sd_chips["flac"].set_active(True)
+        note_count("lossless")
+        first.sd_lossless_format_action.change_state(GLib.Variant("s", "flac"))
+        note_count("flac")
+        first.sd_lossless_resolution_action.change_state(GLib.Variant("s", "24"))
+        note_count("flac 24")
+        first.sd_chips["mp3_320"].set_active(True)
+        note_count("mp3 320")
+        first.sd_chips["free_slot"].set_active(True)
+        first.sd_chips["hide_owned"].set_active(True)
+        note_count("all")
+        first.set_filters({"filtertype": (None, "mp3"), "filterbr": (None, ">=256")})
+        note_count("two fields")
+        first.set_filters({})
+        note_count("none")
+        yield
+
         # A drop-down is as wide as its longest option, whichever is chosen, and its list as wide as the field
         short, long = "#", "# # # # # # # # # # # # # # # # # # # #"
         dropdown = create_dropdown([short, long])

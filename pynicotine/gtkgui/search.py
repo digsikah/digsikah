@@ -4869,8 +4869,6 @@ class Search:  # pylint: disable=too-many-public-methods
             # Filters active, enable Clear Filters
             self.filters_undo = self.FILTERS_EMPTY
 
-        self.num_enabled_filters = 0
-
         # Add filters to history
         for filter_id, (_value, h_value) in filters.items():
             if not h_value:
@@ -4882,7 +4880,7 @@ class Search:  # pylint: disable=too-many-public-methods
             if filter_id not in self.SOULDIGGER_FILTERS:
                 self.push_history(filter_id, h_value)
 
-            self.num_enabled_filters += 1
+        self.num_enabled_filters = self._count_filters(filters)
 
         # Apply the new filters
         self.filters = filters
@@ -4896,6 +4894,25 @@ class Search:  # pylint: disable=too-many-public-methods
             return
 
         self._sd_apply_filters()
+
+    @staticmethod
+    def _count_filters(filters):
+        """The number in "Filters 2": as many as you see on. A chip is one filter, also when it sets several values:
+        "FLAC · 24-bit" (lossless, its format and its resolution) and "MP3 320" (type and bitrate)."""
+
+        enabled = {filter_id for filter_id, (_value, h_value) in filters.items() if h_value}
+
+        if not _shows_locked_results():
+            enabled.discard("filterpublic")
+
+        if enabled & {"sd_hires", "sd_lossless_format"}:
+            enabled -= {"sd_hires", "sd_lossless_format"}
+            enabled.add("sd_lossless")
+
+        if SOULDIGGER_THEME_ENABLED and filters["filtertype"][1] == "mp3" and filters["filterbr"][1] == ">=320":
+            enabled.discard("filterbr")
+
+        return len(enabled)
 
     def _sd_apply_filters(self):
 
