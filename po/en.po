@@ -16964,3 +16964,10 @@ msgstr "Folder not found: moved, renamed or deleted"
 #, python-format
 msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
 msgstr "Quality known for %(num)s of %(total)s songs: %(quality)s"
+
+#, python-format
+msgid "+%(num)s this month"
+msgstr "+%(num)s this month"
+
+msgid "The latest albums you added"
+msgstr "The latest albums you added"

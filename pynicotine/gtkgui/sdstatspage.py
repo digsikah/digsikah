@@ -4,6 +4,7 @@
 """Statistics: a board of cards about what others download from you, or what you download. All of it can be clicked,
 and then the whole page shows only that: an artist, a day, a country… A right click opens the menu of the thing."""
 
+from time import monotonic
 from typing import NamedTuple
 
 from gi.repository import Gdk
@@ -40,6 +41,7 @@ from pynicotine.gtkgui.widgets.sdboard import CardShape
 from pynicotine.gtkgui.widgets.sdboard import keep_page_scrolling
 from pynicotine.gtkgui.widgets.sdcharts import Bar
 from pynicotine.gtkgui.widgets.sdcharts import BarChart
+from pynicotine.gtkgui.widgets.sdcharts import FadingScroll
 from pynicotine.gtkgui.widgets.sdcharts import Glide
 from pynicotine.gtkgui.widgets.sdcharts import Meter
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
@@ -85,6 +87,18 @@ def add_context_click(widget, callback):
     long_press = Gtk.GestureLongPress(touch_only=True)
     long_press.connect("pressed", on_pressed)
     widget.add_controller(long_press)
+
+
+def show_from_start(view, model, adjustment, num_items):
+    """Other items in a list, from the first one. Left alone, a list that was scrolled keeps its place among the new
+    items, counted from the end of the old ones: it could open at the last ones."""
+
+    model.splice(0, model.get_n_items(), [])
+    adjustment.set_value(0)
+    model.splice(0, 0, [str(index) for index in range(num_items)])
+
+    if num_items and hasattr(view, "scroll_to"):
+        view.scroll_to(0, Gtk.ListScrollFlags.NONE, None)
 
 
 class Row(NamedTuple):
@@ -218,7 +232,7 @@ class RowList(Gtk.Stack):
         self.view = Gtk.ListView(model=Gtk.NoSelection(model=self.model), factory=factory, single_click_activate=True)
         add_css_class(self.view, "sd-stats-list")
         self.view.connect("activate", self._on_activate)
-        self.scrolled = Gtk.ScrolledWindow(child=self.view, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        self.scrolled = FadingScroll(child=self.view, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
         add_css_class(self.scrolled, "sd-stats-scroll")
         self.add_named(self.scrolled, "list")
 
@@ -256,9 +270,7 @@ class RowList(Gtk.Stack):
             for cell, list_item in self._cells:
                 self._show_cell(cell, list_item.get_position())
         else:
-            num_items = len(rows) + bool(note)
-            self.model.splice(0, self.model.get_n_items(), [str(index) for index in range(num_items)])
-            self.scrolled.get_vadjustment().set_value(0)
+            show_from_start(self.view, self.model, self.scrolled.get_vadjustment(), len(rows) + bool(note))
 
         self._fractions = {row.key: row.fraction for row in rows}
 
@@ -432,6 +444,7 @@ class Cover(Gtk.Widget):
                          accessible_role=Gtk.AccessibleRole.PRESENTATION)
         self.size = size
         self.is_backdrop = is_backdrop
+        self.can_shrink = False  # in columns of the same width, that must not keep the window from getting narrower
         self.key = None
         self.picture = None
         self.icon = None
@@ -490,13 +503,13 @@ class Cover(Gtk.Widget):
         if self.icon is not None:
             self.icon.set_visible(is_shown)
 
-    def do_measure(self, _orientation, _for_size):
+    def do_measure(self, orientation, _for_size):
 
         if self.icon is not None:
             self.icon.measure(Gtk.Orientation.HORIZONTAL, -1)
 
         size = round(self.size * get_ui_scale())
-        return size, size, -1, -1
+        return 0 if self.can_shrink and orientation == Gtk.Orientation.HORIZONTAL else size, size, -1, -1
 
     def do_size_allocate(self, width, height, _baseline):
 
@@ -671,8 +684,8 @@ class AlbumShelf(Gtk.Stack):
             for cell, list_item in self._cells:
                 self._show_cell(cell, list_item.get_position())
         else:
-            self.model.splice(0, self.model.get_n_items(), [str(index) for index in range(len(items))])
-            self.scrolled.get_hadjustment().set_value(0)
+            self._scroll.stop()
+            show_from_start(self.view, self.model, self.scrolled.get_hadjustment(), len(items))
 
         self._update_arrows()
 
@@ -725,9 +738,12 @@ class AlbumShelf(Gtk.Stack):
 
         adjustment = self.scrolled.get_hadjustment()
         item_width, num_seen = self._get_seen()
-        first = round(adjustment.get_value() / item_width) + step * num_seen
-        self._scroll.finish()
-        self._scroll.go(adjustment.get_value(), animate=False)
+        # From where it is, also if it was still moving or was moved with two fingers. Pressed again before it gets
+        # there, it goes on from where it was going
+        value = adjustment.get_value()
+        first = round((self._scroll.goal if self._scroll.is_moving else value) / item_width) + step * num_seen
+        self._scroll.stop()
+        self._scroll.go(value, animate=False)
         self._scroll.go(max(0, min(len(self.items) - num_seen, first)) * item_width)
 
 
@@ -832,7 +848,8 @@ class FormatTable(Gtk.Box):
                 row.append(content)
             else:
                 row = Gtk.Button(child=content, tooltip_text="\n".join((
-                    _("%s per file on average") % human_size(num_bytes // num_files), _("Click to see only this"))))
+                    _("%s per file on average") % human_size(num_bytes // num_files),
+                    *(() if key == selected else (_("Click to see only this"),)))))
                 add_css_class(row, "flat")
                 row.connect("clicked", lambda _button, key=key: self.on_click(key))
                 set_css_class(row, "sd-on", key == selected)
@@ -939,7 +956,7 @@ class Highlights(Gtk.Box):
         texts.append(line)
         content.append(texts)
         content.append(new_label(value, css_classes=("sd-t2",), ellipsize=False))
-        button = Gtk.Button(child=content, tooltip_text=_("Click to see only this"))
+        button = Gtk.Button(child=content, tooltip_text=None if is_selected else _("Click to see only this"))
         add_css_class(button, "flat")
         add_css_class(button, "sd-stats-highlight")
         set_css_class(button, "sd-on", is_selected)
@@ -1248,6 +1265,33 @@ class StatisticsPage:
             return True
 
         return False
+
+    def show_from_card(self, card_id=None):
+        """Where the page is when it opens: at a card, once it has its size, or at the top (also if it's hidden)."""
+
+        adjustment = self.scrolled.get_vadjustment()
+        adjustment.set_value(0)
+
+        if card_id is None or card_id in self.board.hidden:
+            return
+
+        started_at = monotonic()
+
+        def on_tick(*_args):
+
+            if monotonic() - started_at > 1:
+                return GLib.SOURCE_REMOVE
+
+            is_valid, bounds = self.board.cards[card_id].compute_bounds(self.content)
+
+            if (not self.widget.get_mapped() or not is_valid or bounds.get_height() <= 0
+                    or adjustment.get_upper() < bounds.get_y() + bounds.get_height()):
+                return GLib.SOURCE_CONTINUE
+
+            adjustment.set_value(bounds.get_y())
+            return GLib.SOURCE_REMOVE
+
+        self.widget.add_tick_callback(on_tick)
 
     def forget_period_filters(self):
         """A day, or being new, only mean something in their period."""
@@ -1565,8 +1609,10 @@ class StatisticsPage:
         return text % humanize(abs(change)), tooltip
 
     @staticmethod
-    def _join_tooltip(*lines):
-        return "\n".join(line for line in (*lines, _("Click to see only this")) if line)
+    def _join_tooltip(*lines, is_selected=False):
+        """With what a click does, except on what the page already is about."""
+
+        return "\n".join(line for line in (*lines, "" if is_selected else _("Click to see only this")) if line)
 
     def _fill_songs(self):
         """What comes from the tags: artists, genres and albums."""
@@ -1603,7 +1649,8 @@ class StatisticsPage:
                     value = format_percent(count.num_files, num_songs)
                     detail = f"{format_files(count.num_files)} · {users_text}"
 
-                rows.append(Row(count.key, count.key, count.num_files / maximum, value, self._join_tooltip(detail)))
+                rows.append(Row(count.key, count.key, count.num_files / maximum, value,
+                                self._join_tooltip(detail, is_selected=self.filters.get(kind) == count.key)))
 
             self._show_rows(kind, rows, note)
 
@@ -1647,7 +1694,8 @@ class StatisticsPage:
         return AlbumItem(
             key=count.key, album=album, title=album.title,
             artist=_("Various artists") if album.is_compilation else album.artist, value=texts[0],
-            tooltip=self._join_tooltip(f"{texts[1]} · {human_size(count.num_bytes)}"))
+            tooltip=self._join_tooltip(f"{texts[1]} · {human_size(count.num_bytes)}",
+                                       is_selected=self.filters.get("album") == count.key))
 
     def _fill_users(self):
 
@@ -1659,7 +1707,8 @@ class StatisticsPage:
             Row(count.key, count.key, count.num_files / maximum, format_files(count.num_files),
                 self._join_tooltip(" · ".join(text for text in (
                     get_country_name(countries[count.key]) if countries[count.key] else "",
-                    human_size(count.num_bytes), format_days(len(count.days))) if text)),
+                    human_size(count.num_bytes), format_days(len(count.days))) if text),
+                    is_selected=self.filters.get("username") == count.key),
                 username=count.key, country=countries[count.key])
             for count in counts
         ]
@@ -1676,7 +1725,8 @@ class StatisticsPage:
         rows = [
             Row(count.key, get_country_name(count.key), count.num_files / maximum,
                 format_percent(count.num_files, total),
-                self._join_tooltip(f"{format_files(count.num_files)} · {format_users(len(count.usernames))}"),
+                self._join_tooltip(f"{format_files(count.num_files)} · {format_users(len(count.usernames))}",
+                                   is_selected=self.filters.get("country") == count.key),
                 country=count.key)
             for count in known
         ]
@@ -1698,7 +1748,8 @@ class StatisticsPage:
         count = self.counts["country"][code]
         return self._join_tooltip(
             f"{get_country_name(code)} · {format_percent(count.num_files, self._num_country_files)}",
-            f"{format_files(count.num_files)} · {format_users(len(count.usernames))}")
+            f"{format_files(count.num_files)} · {format_users(len(count.usernames))}",
+            is_selected=self.filters.get("country") == code)
 
     def _get_metric(self, count):
 
@@ -1733,8 +1784,9 @@ class StatisticsPage:
 
             bars.append(Bar(
                 key, value, name=f"{name}: {self._format_metric(value)}",
-                tooltip="\n".join(line for line in (f"{name}: {self._format_metric(value)}", detail) if line),
-                axis_text=self._get_axis_text(index, key, len(buckets))))
+                tooltip=self._join_tooltip(f"{name}: {self._format_metric(value)}", detail,
+                                           is_selected=count is None or self.filters.get(kind) == key),
+                axis_text=self._get_axis_text(index, key, len(buckets)), is_empty=count is None))
 
         self.days_chart.set_bars(bars, self.filters.get(kind))
         average = sum(chart_bar.value for chart_bar in bars) / max(1, len(bars))
@@ -1775,9 +1827,10 @@ class StatisticsPage:
                 text = f"{format_key(key)}: {format_files(num_files)}"
                 axis_text = get_short_weekday_name(key) if kind == "weekday" else (
                     f"{key * 2} h" if key % 3 == 0 else "")
-                bars.append(Bar(key, num_files, name=text, tooltip="\n".join(line for line in (
-                    text, format_users(len(count.usernames)) if count is not None else "") if line),
-                    axis_text=axis_text, is_top=key == top))
+                bars.append(Bar(key, num_files, name=text, tooltip=self._join_tooltip(
+                    text, format_users(len(count.usernames)) if count is not None else "",
+                    is_selected=count is None or self.filters.get(kind) == key),
+                    axis_text=axis_text, is_top=key == top, is_empty=count is None))
 
             self.hours_charts[kind].set_bars(bars, self.filters.get(kind))
 

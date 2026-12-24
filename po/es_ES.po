@@ -19505,10 +19505,6 @@ msgid "All your history"
 msgstr "Todo el historial"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Show the users you follow"
-msgstr "Mostrar los usuarios que sigues"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Users who downloaded from you"
 msgstr "Usuarios que te han descargado"
 
@@ -21478,3 +21474,10 @@ msgstr "No se ha encontrado la carpeta: se ha movido, renombrado o borrado"
 #, python-format
 msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
 msgstr "Se sabe la calidad de %(num)s de %(total)s canciones: %(quality)s"
+
+#, python-format
+msgid "+%(num)s this month"
+msgstr "+%(num)s este mes"
+
+msgid "The latest albums you added"
+msgstr "Los últimos discos que has añadido"

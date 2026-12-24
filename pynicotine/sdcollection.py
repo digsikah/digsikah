@@ -1,11 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The health of your collection: folder names that say nothing about the music in them. Without GTK, so it can be
-tested on its own; the counting is in gtkgui/sdprofile.get_collection_health."""
+"""Your collection: how much there is, its latest albums, and the folder names that say nothing about the music in
+them. Without GTK, so it can be tested on its own; the reading is in gtkgui/sdprofile."""
 
 import os
 import re
+import sys
+import time
+
+from collections import Counter
+from typing import NamedTuple
+
+from pynicotine.utils import encode_path
+
+AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "aif", "aiff", "wma", "ape", "wv", "mpc"}
 
 # Folder names that say nothing about the music in them
 GENERIC_FOLDER_NAMES = frozenset((
@@ -49,3 +58,85 @@ def album_folder_name(folder_path):
         return parent_name or name
 
     return name
+
+
+class CollectionAlbum(NamedTuple):
+    """An album of your shares: its folder, or its folders if it has several discs."""
+
+    folder_path: str
+    folder_paths: tuple
+    file_path: str       # its first song, for the tags and the cover inside it
+    last_file_path: str
+    added_at: float
+
+
+def get_album_folder(folder_path):
+    """The folder of the whole album: for "…\\Album\\CD1", "…\\Album"."""
+
+    folder_path = folder_path.rstrip("\\/")
+    return os.path.dirname(folder_path) if DISC_FOLDER_PATTERN.match(os.path.basename(folder_path)) else folder_path
+
+
+def get_size_and_date(file_path):
+    """The size of a file and when it got to this disk. On Windows that is its creation date: copying a file keeps the
+    date it was modified, which can be years old."""
+
+    info = os.stat(encode_path(file_path))
+
+    if sys.platform == "win32":
+        return info.st_size, getattr(info, "st_birthtime", info.st_ctime)
+
+    return info.st_size, info.st_mtime
+
+
+def summarize_collection(file_paths, get_file_info=get_size_and_date):
+    """Files and their size, folders, albums (the latest first) and the formats of the music files, the most common
+    first. An album is as old as its first song here: one more song doesn't make it new."""
+
+    folders = set()
+    songs = {}
+    dates = {}
+    formats = Counter()
+    num_bytes = 0
+
+    for file_path in file_paths:
+        folder_path = os.path.dirname(file_path)
+        folders.add(folder_path)
+        basename = os.path.basename(file_path)
+        extension = basename.rpartition(".")[2].lower() if "." in basename else ""
+        album_path = None
+
+        if extension in AUDIO_EXTENSIONS:
+            album_path = get_album_folder(folder_path)
+            songs.setdefault(album_path, []).append(file_path)
+            formats[extension.upper()] += 1
+
+        try:
+            size, date = get_file_info(file_path)
+        except OSError:
+            continue
+
+        num_bytes += size
+
+        if album_path is not None:
+            dates[album_path] = min(date, dates.get(album_path, date))
+
+    albums = []
+
+    for album_path, album_songs in songs.items():
+        album_songs.sort()
+        albums.append(CollectionAlbum(
+            album_path, tuple(sorted({os.path.dirname(file_path) for file_path in album_songs} | {album_path})),
+            album_songs[0], album_songs[-1], dates.get(album_path, 0)))
+
+    albums.sort(key=lambda album: (-album.added_at, album.folder_path))
+
+    return {"files": len(file_paths), "bytes": num_bytes, "folders": len(folders), "albums": albums,
+            "formats": formats.most_common()}
+
+
+def count_added_this_month(albums, now=None):
+
+    today = time.localtime(now if now is not None else time.time())
+    month_start = time.mktime((today.tm_year, today.tm_mon, 1, 0, 0, 0, 0, 0, -1))
+    return sum(1 for album in albums if album.added_at >= month_start)

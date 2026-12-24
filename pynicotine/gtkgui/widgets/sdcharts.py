@@ -37,7 +37,7 @@ class Glide:
         self._started_at = 0
         self._tick_id = None
         # Off the screen there are no frames: it would stay halfway
-        widget.connect("unmap", lambda *_args: self.finish())
+        widget.connect("unmap", lambda *_args: self.is_moving and self.finish())
 
     def go(self, goal, animate=True):
 
@@ -56,12 +56,20 @@ class Glide:
         if self._tick_id is None:
             self._tick_id = self.widget.add_tick_callback(self._on_tick)
 
-    def finish(self):
+    @property
+    def is_moving(self):
+        return self._tick_id is not None
+
+    def stop(self):
+        """It stays where it is."""
 
         if self._tick_id is not None:
             self.widget.remove_tick_callback(self._tick_id)
             self._tick_id = None
 
+    def finish(self):
+
+        self.stop()
         self.value = self.goal
         self.on_change(self.value)
 
@@ -78,6 +86,52 @@ class Glide:
         self.value = self._start_value + (self.goal - self._start_value) * EASE(progress)
         self.on_change(self.value)
         return GLib.SOURCE_CONTINUE
+
+
+class FadingScroll(Gtk.ScrolledWindow):
+    """A list whose last row fades while there is more below. The list itself fades, instead of having the colour of
+    the card painted over it: with Mica the card is see-through, and that left a grey strip."""
+
+    __gtype_name__ = "SdFadingScroll"
+
+    HEIGHT = 40
+
+    def __init__(self, **kwargs):
+
+        super().__init__(**kwargs)
+
+        for signal_name in ("value-changed", "changed"):
+            self.get_vadjustment().connect(signal_name, lambda *_args: self.queue_draw())
+
+    def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
+
+        adjustment = self.get_vadjustment()
+        remaining = adjustment.get_upper() - adjustment.get_page_size() - adjustment.get_value()
+        width = self.get_width()
+        height = self.get_height()
+
+        if remaining < 1 or width <= 0 or height <= 0:
+            Gtk.ScrolledWindow.do_snapshot(self, snapshot)
+            return
+
+        # The fade goes away little by little as the end comes near
+        fade_height = min(self.HEIGHT * get_ui_scale(), height, remaining)
+        opaque = Gdk.RGBA(red=0, green=0, blue=0, alpha=1)
+        clear = Gdk.RGBA(red=0, green=0, blue=0, alpha=0)
+        bounds = Graphene.Rect().init(0, 0, width, height)
+        stops = []
+
+        for offset, colour in ((0, opaque), (1 - fade_height / height, opaque), (1, clear)):
+            stop = Gsk.ColorStop()
+            stop.offset = offset
+            stop.color = colour
+            stops.append(stop)
+
+        snapshot.push_mask(Gsk.MaskMode.ALPHA)
+        snapshot.append_linear_gradient(bounds, Graphene.Point().init(0, 0), Graphene.Point().init(0, height), stops)
+        snapshot.pop()
+        Gtk.ScrolledWindow.do_snapshot(self, snapshot)
+        snapshot.pop()
 
 
 class Meter(Gtk.Widget):
@@ -155,6 +209,7 @@ class Bar(NamedTuple):
     tooltip: "str | None" = None
     axis_text: str = ""     # under the bar; "" when it has none
     is_top: bool = False    # painted in the accent colour in a quiet chart
+    is_empty: bool = False  # nothing to filter by: it is only said
 
 
 class BarChart(Gtk.Widget):
@@ -207,7 +262,8 @@ class BarChart(Gtk.Widget):
             for css_class, is_set in (
                 ("sd-on", selected is not None and chart_bar.key == selected),
                 ("sd-dim", selected is not None and chart_bar.key != selected),
-                ("sd-top", chart_bar.is_top)
+                ("sd-top", chart_bar.is_top),
+                ("sd-empty", chart_bar.is_empty)
             ):
                 if is_set:
                     button.add_css_class(css_class)
@@ -246,8 +302,12 @@ class BarChart(Gtk.Widget):
             self.labels.append(label)
 
     def _on_clicked(self, _button, index):
+
         self._set_current(index)
-        self.on_click(self.bars[index].key)
+
+        if not self.bars[index].is_empty or self.buttons[index].has_css_class("sd-on"):
+            # Only an empty day would leave the whole page empty
+            self.on_click(self.bars[index].key)
 
     def _set_current(self, index):
 

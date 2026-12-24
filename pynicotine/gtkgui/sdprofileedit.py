@@ -116,9 +116,10 @@ class RowsEditor:
 
     def is_valid(self):
         """"More about me" needs both: a title without text, or a text without a title, can't be read as a row by
-        others (sdprofiletext._read_sections). The empty one is marked in red."""
+        others (sdprofiletext._read_sections). The empty one is marked in red, and the first one gets the cursor: it may
+        be off the screen."""
 
-        valid = True
+        first_empty = None
 
         for row in self.rows:
             texts = [entry.get_text().strip() for entry in row.entries]
@@ -127,11 +128,14 @@ class RowsEditor:
             for entry, text in zip(row.entries, texts):
                 if is_incomplete and not text:
                     add_css_class(entry, "error")
-                    valid = False
+                    first_empty = first_empty or entry
                 else:
                     remove_css_class(entry, "error")
 
-        return valid
+        if first_empty is not None:
+            first_empty.grab_focus()
+
+        return first_empty is None
 
     def on_add(self, *_args):
         entries = self.add_row()
@@ -211,7 +215,7 @@ class ProfileForm:
         add_css_class(self.add_button, "flat")
         add_css_class(self.add_button, "sd-profile-add")
         self.add_button.connect("clicked", self.on_add_recommended)
-        self.recommended_count = new_label("", css_classes=("sd-t2", "sd-small"))
+        self.recommended_count = new_label("", css_classes=("sd-t2", "sd-small"), ellipsize=False)
         self.recommended_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self.recommended_content.append(self.recommended_box)
         self.recommended_content.append(self.add_button)
@@ -532,7 +536,7 @@ def build_edit_cards(form):
 
     city_side = Gtk.Box(spacing=8)
     form.city_entry.set_hexpand(False)
-    form.city_entry.set_width_chars(22)
+    form.city_entry.set_width_chars(16)
     city_side.append(form.city_entry)
     city_side.append(form.visibility_dropdown("profile_city_visible"))
     cards["city"] = settings_card("sd-globe-symbolic", _("Where I live"),

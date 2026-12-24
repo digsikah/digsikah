@@ -125,8 +125,32 @@ def main():
             except Exception:  # pylint: disable=broad-except
                 results["errors"].append(traceback.format_exc())
 
-            GLib.timeout_add(500, finish)
+            GLib.timeout_add(500, choose_period)
             return False
+
+        def choose_period():
+            """The piece of the selector slides, and only then is the page, with the selector, made again."""
+
+            own = users.own_profile
+            users.show_own_profile("profile")
+            own.set_period("30")
+            context = GLib.MainContext.default()
+            results["selector"] = selector = []
+
+            def wait(milliseconds):
+                until = time.monotonic() + milliseconds / 1000
+
+                while time.monotonic() < until:
+                    context.iteration(False)
+
+            wait(1000)
+            selector_bar = own.dash_period_box
+            button = selector_bar.get_first_child()
+            button.set_active(True)
+            selector.append([own.period, selector_bar.is_sliding(), own.dash_period_box is selector_bar])
+            wait(2000)
+            selector.append([own.period, own.dash_period_box.is_sliding(), own.dash_period_box is selector_bar])
+            finish()
 
         def check_filters(own):
             """A click on an artist leaves only its files in the whole page, a second one brings everything back."""
@@ -156,6 +180,17 @@ def main():
             page.on_escape()
             look()
             seen.append(page.on_escape())
+
+            # A day with nothing isn't a filter, that would empty the page; one with files is
+            results["bars"] = []
+
+            for is_empty in (True, False):
+                chart = page.days_chart
+                index = next(index for index, chart_bar in enumerate(chart.bars) if chart_bar.is_empty is is_empty)
+                chart.buttons[index].emit("clicked")
+                results["bars"].append(bool(page.filters))
+
+            page.clear_filters()
             return seen
 
         def finish():

@@ -17594,10 +17594,6 @@ msgid "All your history"
 msgstr "Historia osoa"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Show the users you follow"
-msgstr "Erakutsi jarraitzen dituzun erabiltzaileak"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Users who downloaded from you"
 msgstr "Zuri deskargatu dizuten erabiltzaileak"
 
@@ -19566,3 +19562,10 @@ msgstr "Ez da karpeta aurkitu: lekuz aldatu, izenez aldatu edo ezabatu da"
 #, python-format
 msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
 msgstr "%(total)s abestitik %(num)sren kalitatea ezagutzen da: %(quality)s"
+
+#, python-format
+msgid "+%(num)s this month"
+msgstr "+%(num)s hilabete honetan"
+
+msgid "The latest albums you added"
+msgstr "Gehitu dituzun azken albumak"

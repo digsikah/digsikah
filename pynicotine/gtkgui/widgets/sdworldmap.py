@@ -223,7 +223,7 @@ class WorldMap(Gtk.Widget):
             if self.selected is not None and country.code != self.selected:
                 strength *= 0.4
 
-            snapshot.append_fill(country.path, winding, _mix(colours["land"], colours["full"], strength))
+            snapshot.append_fill(country.path, winding, mix(colours["land"], colours["full"], strength))
             snapshot.append_stroke(country.path, borders, colours["border"])
 
             if country.code in (self.selected, self.highlighted):
@@ -243,11 +243,18 @@ class WorldMap(Gtk.Widget):
         self._samples = {}
 
 
-def _mix(first, second, amount):
+def mix(first, second, amount):
+    """As color-mix() in CSS: each colour counts as much as it can be seen. Over Mica the land is a thin veil of white,
+    and mixed as a solid white it made the countries with the fewest files the brightest ones."""
 
+    first_weight = first.alpha * (1 - amount)
+    second_weight = second.alpha * amount
     colour = Gdk.RGBA()
-    colour.red = first.red + (second.red - first.red) * amount
-    colour.green = first.green + (second.green - first.green) * amount
-    colour.blue = first.blue + (second.blue - first.blue) * amount
-    colour.alpha = 1
+    colour.alpha = first_weight + second_weight
+
+    if colour.alpha > 0:
+        colour.red = (first.red * first_weight + second.red * second_weight) / colour.alpha
+        colour.green = (first.green * first_weight + second.green * second_weight) / colour.alpha
+        colour.blue = (first.blue * first_weight + second.blue * second_weight) / colour.alpha
+
     return colour

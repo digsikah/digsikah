@@ -517,8 +517,10 @@ class ChatSidebar:
         if chip is not None:
             self._archive_view = False
             self.users_card.chips[chip].set_active(True)
+            self.search_entry.set_text("")  # what was being searched would hide them
 
-        if self.get_view() != "users" or self._current() in {("nav", "banned"), ("nav", "following")}:
+        # None: another section is under your profile, and nothing of Social is shown
+        if self.get_view() != "users" or self._current() in {None, ("nav", "banned"), ("nav", "following")}:
             kind, name = self._last_chat or (None, None)
 
             if kind == "person" and name in window.userbrowse.pages:
