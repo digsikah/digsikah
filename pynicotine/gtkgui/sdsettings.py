@@ -166,6 +166,7 @@ OPTION_ICONS = {
     'Clear the search history': "sd-fl-history-dismiss-symbolic",
     'Start with “Only music” on': "sd-fl-music-note-2-symbolic",
     'Put the same album together': "sd-fl-stack-symbolic",
+    'Show country flags': "sd-fl-flag-symbolic",
     'Mark what you already have': "sd-fl-checkmark-circle-symbolic",
     'Quick filters': "sd-filter-symbolic",
     'Maximum results you send per search': "sd-fl-list-symbolic",
@@ -943,6 +944,10 @@ class SouldiggerSettings:
                 _("The same album from several users shows up in one row. It downloads the best "
                   "copy"), "searches", "sd_group_same_album",
                 apply=self.on_regroup_searches),
+            Row("switch", _("Show country flags"),
+                _("Before each user's name. With a VPN, it may not be their real country"),
+                "searches", "sd_show_flags",
+                apply=self.on_show_search_flags),
             Row("button", _("Quick filters"),
                 _("The ones you saved show up under the search bar. To remove one, right-click "
                   "it"), button=_("Delete all"),
@@ -2587,6 +2592,11 @@ class SouldiggerSettings:
         for page in self.application.window.search.pages.values():
             page.clear_model()
             page.update_model()
+
+    def on_show_search_flags(self):
+
+        for page in self.application.window.search.pages.values():
+            page.tree_view.update_cells()
 
     def on_clear_quick_filters(self):
 

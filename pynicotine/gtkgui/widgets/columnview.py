@@ -1491,6 +1491,14 @@ class ColumnTreeView:
         # Only needed by GtkTreeView in GTK 3
         pass
 
+    def update_cells(self):
+        """Draw the rows on screen again after an option changed how they look, keeping the scroll and what's open.
+        The rest are drawn when they come into view."""
+
+        for row in self.iterators.values():
+            for cell in tuple(row.cells):
+                cell.update()
+
     def set_show_expanders(self, show):
         # Expanders only show for rows with children
         self.has_tree = show

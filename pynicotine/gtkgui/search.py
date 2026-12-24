@@ -2004,7 +2004,11 @@ class Search:  # pylint: disable=too-many-public-methods
 
     @staticmethod
     def get_flag_icon(tree_view, row):
-        """The flag before the user of a folder row, as in the lists of users."""
+        """The flag before the user of a folder row, as in the lists of users. Off by default: with many results, the
+        colors of the flags draw more attention than the music."""
+
+        if not config.sections["searches"]["sd_show_flags"]:
+            return None, None
 
         if (tree_view.get_row_value(row, "filename")
                 or isinstance(tree_view.get_row_value(row, "file_data"), SdAlbumGroup)):
@@ -2024,7 +2028,7 @@ class Search:  # pylint: disable=too-many-public-methods
         return f"{country_name} ({country_code})" if country_name else _("Unknown country")
 
     def get_album_title_text(self, tree_view, row):
-        """File rows: the file name. Folder rows: user and folder, after the flag of their country. People you banned:
+        """File rows: the file name. Folder rows: user and folder (after the flag, if it shows). People you banned:
         at the end, dimmed, with "you banned them"."""
 
         filename = tree_view.get_row_value(row, "filename")

@@ -18498,6 +18498,12 @@ msgstr "Juntar el mismo álbum"
 msgid "The same album from several users shows up in one row. It downloads the best copy"
 msgstr "El mismo álbum de varios usuarios sale en una sola fila. Se descarga la mejor copia"
 
+msgid "Show country flags"
+msgstr "Mostrar las banderas de los países"
+
+msgid "Before each user's name. With a VPN, it may not be their real country"
+msgstr "Delante del nombre de cada usuario. Con una VPN, puede no ser su país real"
+
 msgid "Edit profile"
 msgstr "Editar el perfil"
 
@@ -20682,6 +20688,9 @@ msgstr "duplicados, repetidos, biblioteca"
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "group, duplicates, results"
 msgstr "agrupar, duplicados, disco, resultados"
+
+msgid "search, results, users, nationality"
+msgstr "búsqueda, resultados, usuarios, nacionalidad"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "absent, idle, inactive, status, lock"

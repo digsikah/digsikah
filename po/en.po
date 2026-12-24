@@ -15015,6 +15015,15 @@ msgstr ""
 msgid "The same album from several users"
 msgstr ""
 
+msgid "Show country flags"
+msgstr "Show country flags"
+
+msgid "Before each user's name. With a VPN, it may not be their real country"
+msgstr "Before each user's name. With a VPN, it may not be their real country"
+
+msgid "search, results, users, nationality"
+msgstr "search, results, users, nationality"
+
 msgid "It shows up in a single row, with how many users have it and who will give it to you first. Open the row to choose a user. When you download it, it picks the best-quality copy and then the one that arrives first. If the edition or the number of tracks changes, it stays apart. You can turn it off in Settings › Search."
 msgstr ""
 

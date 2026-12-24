@@ -50,3 +50,11 @@ class SearchRowsTest(TestCase):
 
     def test_the_copies_make_albums(self):
         self.assertEqual(self.results["albums"], 40)
+
+    def test_flags_only_with_the_option(self):
+
+        at_start, with_option, without_option = self.results["flags"]
+
+        self.assertEqual(at_start, 0)
+        self.assertGreater(with_option, 0)
+        self.assertEqual(without_option, 0)

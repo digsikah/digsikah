@@ -4,7 +4,7 @@
 """Starts Digsikah, searches, and gets results from two people: the second sends, in one message, many folders that
 make up albums (the same disc in two folders of theirs). Each file can then take three rows (the album, its folder
 and itself), and the ids saved for the message ran out: two rows shared one id and the program closed. Writes, as
-JSON, the error if there is one and how many rows the list has. Run by test_sd_search_rows.py; also useful by
+JSON, the error if there is one, how many rows the list has and how many show a flag. Run by test_sd_search_rows.py; also useful by
 hand: python3 sd_search_rows_probe.py out.json [args]."""
 
 import json
@@ -68,6 +68,27 @@ def main():
                 results["errors"].append(repr(error))
 
             results["albums"] = len(page.sd_album_rows)
+            window.change_main_page(window.search_page)
+            window.search.set_current_page(page.container)
+            GLib.timeout_add(1500, count_flags, page)
+
+        def count_flags(page):
+            """How many user rows on screen show a flag: as the program starts, with the option on, and off again."""
+
+            from pynicotine.config import config  # pylint: disable=import-outside-toplevel
+
+            view = page.tree_view
+
+            def get_num_flags():
+                return sum(cell.start_image.get_visible() for row in view.iterators.values() for cell in row.cells
+                           if cell.start_image is not None)
+
+            results["flags"] = [get_num_flags()]
+
+            for show in (True, False):
+                config.sections["searches"]["sd_show_flags"] = show
+                view.update_cells()
+                results["flags"].append(get_num_flags())
 
             with open(output_path, "w", encoding="utf-8") as file_handle:
                 json.dump(results, file_handle)

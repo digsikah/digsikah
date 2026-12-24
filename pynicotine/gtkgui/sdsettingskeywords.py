@@ -47,6 +47,7 @@ def get_option_keywords():
         _("Start with “Only music” on"): _("filter, audio, videos, images"),
         _("Mark what you already have"): _("duplicates, repeated, owned, library"),
         _("Put the same album together"): _("group, duplicates, results"),
+        _("Show country flags"): _("search, results, users, nationality"),
         _("Set me as away automatically"): _("absent, idle, inactive, status, lock"),
         _("Automatic reply when you're away"): _("message, answer, absent"),
         _("Watched words"): _("keywords, mentions, highlight, notify"),

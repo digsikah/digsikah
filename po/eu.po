@@ -16589,6 +16589,12 @@ msgstr "Bildu album bera"
 msgid "The same album from several users shows up in one row. It downloads the best copy"
 msgstr "Hainbat erabiltzaileren album bera errenkada bakarrean. Kopia onena deskargatzen da"
 
+msgid "Show country flags"
+msgstr "Erakutsi herrialdeetako banderak"
+
+msgid "Before each user's name. With a VPN, it may not be their real country"
+msgstr "Erabiltzaile bakoitzaren izenaren aurretik. VPN batekin, baliteke benetakoa ez izatea"
+
 msgid "Edit profile"
 msgstr "Editatu profila"
 
@@ -18772,6 +18778,9 @@ msgstr "bikoiztuak, errepikatuak, liburutegia"
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "group, duplicates, results"
 msgstr "taldekatu, bikoiztuak, diskoa, emaitzak"
+
+msgid "search, results, users, nationality"
+msgstr "bilaketa, emaitzak, erabiltzaileak, nazionalitatea"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "absent, idle, inactive, status, lock"
