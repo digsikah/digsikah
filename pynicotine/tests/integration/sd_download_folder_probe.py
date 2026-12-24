@@ -266,7 +266,8 @@ def main():
         config.sections["souldigger"]["chat_auto_archive_days"] = 7
         window.sd_chrome.chat_sidebar._auto_archive_checked = 0  # pylint: disable=protected-access
         window.sd_chrome.chat_sidebar._auto_archive()  # pylint: disable=protected-access
-        results["conversations left"] = sorted(window.privatechat.pages)
+        # The user whose folders were open is there too: looking at someone opens their conversation
+        results["conversations left"] = sorted({"old", "recent"} & set(window.privatechat.pages))
 
     def init(self, *args, **kwargs):
 

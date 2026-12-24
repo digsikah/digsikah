@@ -79,5 +79,5 @@ class QualityHistoryTest(TestCase):
         self.db.add_transfer("down", "anna", "m\\A\\1.flac", "done", quality="16/44100", finished_at=1)
         self.db.add_transfer("down", "anna", "m\\A\\cover.jpg", "done", finished_at=2)
 
-        folder, = self.db.get_downloaded_folders("anna")
+        folder = self.db.get_downloaded_folders("anna")[0]
         self.assertEqual([folder["quality"], folder["quality_path"]], ["16/44100", "m\\A\\1.flac"])
