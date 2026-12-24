@@ -16971,3 +16971,59 @@ msgstr "+%(num)s this month"
 
 msgid "The latest albums you added"
 msgstr "The latest albums you added"
+
+#: pynicotine/downloads.py
+#, python-format
+msgid "Download complete, moved to %s"
+msgstr "Download complete, moved to %s"
+
+#: pynicotine/downloads.py
+msgid "Album finished"
+msgstr "Album finished"
+
+#: pynicotine/downloads.py
+msgid "Song downloaded"
+msgstr "Song downloaded"
+
+#: pynicotine/downloads.py
+msgid "Songs downloaded"
+msgstr "Songs downloaded"
+
+#: pynicotine/downloads.py
+msgid "Download finished"
+msgstr "Download finished"
+
+#: pynicotine/downloads.py
+#, python-format
+msgid "%(num)s songs of %(folder)s, from %(user)s"
+msgstr "%(num)s songs of %(folder)s, from %(user)s"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Song downloaded: %s"
+msgstr "Song downloaded: %s"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%(num)s songs downloaded from: %(folder)s"
+msgstr "%(num)s songs downloaded from: %(folder)s"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Download finished: %s"
+msgstr "Download finished: %s"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Finished downloads"
+msgstr "Finished downloads"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When an album or the songs you picked have arrived"
+msgstr "When an album or the songs you picked have arrived"
+
+#: pynicotine/gtkgui/sdchrome.py
+#, python-format
+msgid "%(num)s folder on its way or finished in the last hour"
+msgid_plural "%(num)s folders on their way or finished in the last hour"
+msgstr[0] "%(num)s folder on its way or finished in the last hour"
+msgstr[1] "%(num)s folders on their way or finished in the last hour"

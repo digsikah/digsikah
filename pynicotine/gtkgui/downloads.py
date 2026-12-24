@@ -481,7 +481,7 @@ class Downloads(Transfers):
         download_callback, callback_args = data
         show_download_note(download_callback(*callback_args) or [])
 
-    def folder_download_finished(self, _folder_path):
+    def folder_download_finished(self, *_args):
         if self.window.current_page_id != self.transfer_page.id:
             self.window.notebook.request_tab_changed(self.transfer_page, is_important=True)
 

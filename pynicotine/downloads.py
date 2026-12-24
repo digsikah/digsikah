@@ -40,9 +40,12 @@ from pynicotine.logfacility import log
 from pynicotine.notifications import make_target
 from pynicotine.sddb import DatabaseError
 from pynicotine.sdquality import pack_quality
+from pynicotine.sdsongs import count_songs
 from pynicotine.sdsongs import has_quality
 from pynicotine.sdsongs import is_song
 from pynicotine.sdsongs import read_quality
+from pynicotine.sdtitles import get_folder_title
+from pynicotine.sdtitles import get_full_song_title
 from pynicotine.slskmessages import (
     AddAllowedResponse,
     ConnectionType,
@@ -79,9 +82,10 @@ from pynicotine.transfers import (
 )
 from pynicotine.utils import (
     REPLACEMENTCHAR,
-    execute_command,
     clean_file,
     encode_path,
+    execute_command,
+    humanize,
     safe_path_join,
     truncate_string_byte
 )
@@ -425,23 +429,24 @@ class Downloads(Transfers):
         log.add_transfer("Album not complete yet, keeping %s aside", staged_file_path)
         return staged_file_path
 
-    def _move_album_when_whole(self, folder_path: str) -> None:
+    def _move_album_when_whole(self, folder_path: str, last_transfer: Transfer | None = None) -> bool:
         """Move the files kept aside to the album's folder, once nothing else of the
-        album is on its way (or when the album is taken off the list: what's there)."""
+        album is on its way (or when the album is taken off the list: what's there).
+        last_transfer: the one that has just finished. True if something moved, and then it's been said."""
 
         if not folder_path:
-            return
+            return False
 
         if any(
             transfer.folder_path == folder_path and transfer.status != TransferStatus.FINISHED
             for transfer in self.transfers.values()
         ):
-            return
+            return False
 
         staging_folder_path = self._get_album_staging_folder(folder_path)
 
         if not os.path.isdir(encode_path(staging_folder_path)):
-            return
+            return False
 
         info = self._read_album_staging_info(staging_folder_path)
         destination = info.get("destination") or folder_path
@@ -487,9 +492,9 @@ class Downloads(Transfers):
             })
 
         if not moved_files:
-            return
+            return False
 
-        log.add_download(_("Album complete, moved to %s"), destination)
+        log.add_download(_("Download complete, moved to %s"), destination)
 
         for basename, final_file_path in moved_files:
             username, virtual_path, size = files.get(basename, (None, None, None))
@@ -509,7 +514,16 @@ class Downloads(Transfers):
         username = next(iter(files.values()), (None,))[0]
 
         if username:
-            self._folder_downloaded_actions(username, destination)
+            file_paths = {files[basename][1]: path for basename, path in moved_files if basename in files}
+
+            if last_transfer is not None:
+                file_paths.setdefault(last_transfer.virtual_path, None)
+
+            self._folder_downloaded_actions(
+                username, destination, file_paths,
+                last_transfer.num_folder_songs if last_transfer is not None else 0)
+
+        return True
 
     @staticmethod
     def _get_album_new_names(staging_folder_path, files):
@@ -812,7 +826,43 @@ class Downloads(Transfers):
                     "error": error
                 })
 
-    def _folder_downloaded_actions(self, username: str, folder_path: str) -> None:
+    def _has_all_folder_songs(self, username: str, virtual_paths: set[str], num_folder_songs: int) -> bool:
+        """If you asked for a whole folder and it's here: the files that have just arrived and those from before."""
+
+        folder_paths = {virtual_path.rpartition("\\")[0] for virtual_path in virtual_paths}
+
+        if num_folder_songs < 2 or len(folder_paths) != 1:
+            return False
+
+        finished_paths = virtual_paths | {
+            transfer.virtual_path for transfer in self.transfers.values()
+            if transfer.username == username and transfer.status == TransferStatus.FINISHED
+            and transfer.virtual_path.rpartition("\\")[0] in folder_paths
+        }
+        return count_songs(finished_paths) >= num_folder_songs
+
+    @staticmethod
+    def _get_folder_notice(username: str, name: str, num_songs: int, is_album: bool) -> tuple[str, str]:
+        """The title and the text of the notice: an album only if it's a whole one. name: that of the song or of the
+        folder."""
+
+        if is_album:
+            return _("Album finished"), _("%(folder)s downloaded from %(user)s") % {"folder": name, "user": username}
+
+        if num_songs == 1:
+            return _("Song downloaded"), _("%(file)s downloaded from %(user)s") % {
+                "file": name, "user": username}
+
+        if num_songs:
+            return _("Songs downloaded"), _("%(num)s songs of %(folder)s, from %(user)s") % {
+                "num": humanize(num_songs), "folder": name, "user": username}
+
+        return _("Download finished"), _("%(folder)s downloaded from %(user)s") % {"folder": name, "user": username}
+
+    def _folder_downloaded_actions(
+        self, username: str, folder_path: str, file_paths: dict[str, str | None], num_folder_songs: int = 0
+    ) -> None:
+        """Nothing else is on its way to this folder. file_paths: what has arrived, {virtual path: where it is}."""
 
         if not folder_path:
             return
@@ -829,18 +879,24 @@ class Downloads(Transfers):
                 if download.folder_path == folder_path:
                     return
 
-        events.emit("folder-download-finished", folder_path)
+        folder = os.path.basename(folder_path.rstrip("\\/")) or folder_path
+        songs = sorted(virtual_path for virtual_path in file_paths if is_song(virtual_path))
+        is_album = self._has_all_folder_songs(username, set(file_paths), num_folder_songs)
+
+        if len(songs) == 1 and not is_album:
+            title = get_full_song_title(songs[0], file_paths[songs[0]])
+        else:
+            title = get_folder_title(
+                next(iter(file_paths)).rpartition("\\")[0], [file_paths[song] for song in songs if file_paths[song]],
+                folder_name=folder)
+
+        events.emit("folder-download-finished", folder_path, len(songs), is_album, title)
 
         if config.sections["notifications"]["notification_popup_folder"]:
             # The folder's name, not its whole path (it would be cut off), and a click selects the album in Downloads,
-            # as the bell's "Album finished" line does
-            core.notifications.show_notification(
-                _("%(folder)s downloaded from %(user)s") % {
-                    "user": username,
-                    "folder": os.path.basename(folder_path.rstrip("\\/")) or folder_path
-                },
-                title=_("Folder Downloaded"), target=make_target("downloads", folder_path)
-            )
+            # as the bell's line does
+            title, text = self._get_folder_notice(username, title, len(songs), is_album)
+            core.notifications.show_notification(text, title=title, target=make_target("downloads", folder_path))
 
         command = config.sections["transfers"]["afterfolder"]
 
@@ -904,7 +960,7 @@ class Downloads(Transfers):
             )
 
             if rename_album and not self._album_has_unfinished_files(transfer):
-                self._move_album_when_whole(transfer.folder_path)
+                self._move_album_when_whole(transfer.folder_path, transfer)
 
             return
 
@@ -915,11 +971,10 @@ class Downloads(Transfers):
         # Attempt to show notification and execute commands
         self._file_downloaded_actions(username, download_file_path, notify=not self._is_album_download(transfer))
 
-        if self._is_album_download(transfer):
-            # The last file of the album: the rest comes along
-            self._move_album_when_whole(transfer.folder_path)
-
-        self._folder_downloaded_actions(username, transfer.folder_path)
+        # The last file of the album: the rest comes along
+        if not self._is_album_download(transfer) or not self._move_album_when_whole(transfer.folder_path, transfer):
+            self._folder_downloaded_actions(
+                username, transfer.folder_path, {virtual_path: download_file_path}, transfer.num_folder_songs)
 
         core.pluginhandler.download_finished_notification(username, virtual_path, download_file_path)
         events.emit("souldigger-download-finished", username, virtual_path, download_file_path, transfer.size,
@@ -957,8 +1012,9 @@ class Downloads(Transfers):
 
         events.emit("clear-download", transfer, update_parent)
 
-        if self._is_album_download(transfer):
-            # Taking files off the list: if the rest of the album is here, it moves
+        if self._is_album_download(transfer) and transfer.status != TransferStatus.FINISHED:
+            # Taking a missing file off the list: if the rest of the album is here, it moves. (One that is cleared by
+            # itself as it finishes isn't missing: _finish_transfer goes on with the album)
             self._move_album_when_whole(transfer.folder_path)
 
     def _delete_stale_incomplete_downloads(self) -> None:
@@ -1330,9 +1386,10 @@ class Downloads(Transfers):
         ))
 
     def enqueue_download(self, username: str, virtual_path: str, folder_path=None, size: int = 0, file_attributes=None,
-                         bypass_filter=False, paused=False) -> bool | None:
+                         bypass_filter=False, paused=False, num_folder_songs=0) -> bool | None:
         """True: added to the list. False: it was already there. None: it didn't stay in the list (left out by the
-        filters, or already on this computer, when those are cleared by themselves)."""
+        filters, or already on this computer, when those are cleared by themselves). num_folder_songs: the songs of its
+        folder, only when all of them are asked for."""
 
         transfer = self.transfers.get(username + virtual_path)
 
@@ -1349,6 +1406,7 @@ class Downloads(Transfers):
 
         if transfer is not None:
             # Duplicate download found, stop here
+            transfer.num_folder_songs = num_folder_songs or transfer.num_folder_songs
             return False
 
         transfer = Transfer(
@@ -1357,7 +1415,8 @@ class Downloads(Transfers):
             folder_path=folder_path,
             size=size,
             file_attributes=file_attributes or FileAttributes(),
-            status=TransferStatus.PAUSED
+            status=TransferStatus.PAUSED,
+            num_folder_songs=num_folder_songs
         )
         self._append_transfer(transfer)
 

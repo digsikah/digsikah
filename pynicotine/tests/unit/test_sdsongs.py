@@ -7,6 +7,7 @@ import tempfile
 from unittest import TestCase
 
 from pynicotine.sdsongs import get_album_quality
+from pynicotine.sdsongs import get_song_title
 from pynicotine.sdsongs import is_song
 from pynicotine.sdsongs import read_quality
 from pynicotine.slskmessages import FileAttributes
@@ -57,6 +58,14 @@ class SongsTest(TestCase):
         self.assertEqual(
             get_album_quality([("1.mp3", FileAttributes()), ("2.mp3", quality), ("3.mp3", None), ("a.flac", None)]),
             ("2.mp3", None, ["FLAC"], 1, 3, quality, None))
+
+    def test_song_title(self):
+
+        for path, title in (
+            ("Album\\01 - 07 - Boy on a String.flac", "Boy on a String"), ("3. Time.mp3", "Time"),
+            ("7 Rings.mp3", "7 Rings"), ("1979.mp3", "1979"), ("05 - .mp3", "05 - .mp3")
+        ):
+            self.assertEqual(get_song_title(path), title)
 
     def test_songs_with_different_qualities(self):
         """The best one isn't that of the album."""

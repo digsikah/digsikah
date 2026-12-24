@@ -143,7 +143,7 @@ class Covers:
         events.connect("folder-download-finished", self._folder_downloaded)
         events.connect("quit", self._quit)
 
-    def _folder_downloaded(self, folder_path):
+    def _folder_downloaded(self, folder_path, *_args):
 
         if not is_enabled() or not folder_path:
             return

@@ -41,6 +41,7 @@ from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.sdcollection import DISC_FOLDER_PATTERN
 from pynicotine.sdowned import OWNED
+from pynicotine.sdsongs import count_songs
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsources import group_copies
 from pynicotine.sdsources import quality_rank
@@ -604,6 +605,7 @@ class RecordRows:
 
         destination = core.downloads.get_folder_destination(username, item["folder"])
         results = []
+        num_songs = count_songs(file_data.path for file_data in item["files"]) if files is None else 0
 
         for file_data in files or item["files"]:
             if item["locked"] and core.accessrequests is not None:
@@ -612,7 +614,7 @@ class RecordRows:
 
             results.append(core.downloads.enqueue_download(
                 username, virtual_path="\\".join([item["folder"], file_data.path]), folder_path=destination,
-                size=file_data.size, file_attributes=file_data.attributes))
+                size=file_data.size, file_attributes=file_data.attributes, num_folder_songs=num_songs))
 
         button.set_sensitive(False)
 

@@ -47,6 +47,9 @@ from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.sdsongs import is_song
+from pynicotine.sdtitles import DISC_FOLDER_PATTERN
+from pynicotine.sdtitles import join_album_title
+from pynicotine.sdtitles import split_disc_folder
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import TransferRejectReason
 from pynicotine.transfers import Transfer
@@ -113,14 +116,6 @@ def _time_ago(timestamp):
         return _("just now")
 
     return _("%s ago") % human_duration_approx(seconds)
-
-
-# A folder that only says which disc of a record it is: "CD2", "Disc 1", "Disk 3", "CD 01", "Vol. 2", "Part 1",
-# "Side A"
-DISC_FOLDER_PATTERN = re.compile(
-    r"^\s*[\[(]?\s*(cd|disc|disk|disco|disque|vol(ume)?|part|side|lp|ep)\s*\.?\s*[-_]?\s*"
-    r"([0-9]{1,3}|[a-d]|[ivx]{1,4})\s*[\])]?\s*$",
-    re.IGNORECASE)
 
 
 # "01 ", "01. ", "01 - ", "A1 " at the start of a song's name
@@ -1877,16 +1872,9 @@ class Transfers:
         """Album row: the title ("Artist — Album") in normal weight, then in grey the user, the number of files (a
         folded album says how many it has) and the quality."""
 
-        from pynicotine.sdtastes import LEADING_YEAR_PATTERN  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdprofile import is_artist_name  # pylint: disable=import-outside-toplevel
 
-        parts = [part for part in folder_path.split("\\") if part]
-        disc = None
-
-        if len(parts) >= 2 and DISC_FOLDER_PATTERN.match(parts[-1]):
-            # "CD2" alone doesn't say which record: the folder above names it
-            disc = parts.pop()
-
+        parts, disc = split_disc_folder(folder_path)
         album = parts[-1] if parts else folder_path
         artist = None
 
@@ -1898,8 +1886,7 @@ class Transfers:
             # The folder above, if it can be an artist: never "1. EURODANCE" or "V.A"
             artist = parts[-2]
 
-        album = LEADING_YEAR_PATTERN.sub("", album).strip() or album
-        title = f"{LEADING_YEAR_PATTERN.sub('', artist).strip()} — {album}" if artist else album
+        title = join_album_title(artist, album, disc)
 
         if single_file_path and not artist and not disc and is_artist_name(album):
             # One song taken from the top of an artist's folder, not from an album: the row says the song, "Artist —
@@ -1911,10 +1898,7 @@ class Transfers:
                 song_artist, _separator, song_title = song.partition(" - ")
                 title = f"{song_artist.strip()} — {song_title.strip()}"
             else:
-                title = f"{album} — {song}"
-
-        if disc:
-            title = f"{title} · {disc}"
+                title = f"{title} — {song}"
 
         num_files_text = (ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
                           if num_files else None)
