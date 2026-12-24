@@ -32,6 +32,7 @@ def main():
         original_init(self, *args, **kwargs)
 
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
 
         window = self
         sidebar = window.sd_chrome.chat_sidebar
@@ -90,6 +91,17 @@ def main():
             """Whether the list of the page, the chosen person and ← show"""
             return [list_card.get_mapped(), page.person_column.get_mapped(), sidebar.narrow.back_button.get_mapped()]
 
+        def show_three_columns():
+            window.widget.set_default_size(round(1800 * get_ui_scale()), 720)
+            choose("discover")
+            window.sd_users.discover_page.record_songs.widget.set_visible(True)
+            # As with someone's records in it
+            window.sd_users.discover_page.person_main.set_size_request(440, -1)
+
+        def make_narrower_elsewhere():
+            window.change_main_page(window.search_page)
+            window.widget.set_default_size(round(1024 * get_ui_scale()), 720)
+
         # (name, what to do); what it leaves on screen is written after a moment
         steps = [
             ("start", lambda: (core.privatechat.show_user("someone"),
@@ -113,7 +125,12 @@ def main():
             ("banned", window.sd_users.on_show_banned),
             ("banned-person", sidebar.narrow.show_detail),
             ("banned-list", lambda: sidebar.narrow.back_button.emit("clicked")),
-            ("back-from-banned", lambda: choose("users"))
+            ("back-from-banned", lambda: choose("users")),
+            # Discover with its three columns, then the window made narrower in another section
+            ("three-columns", show_three_columns),
+            ("narrower-elsewhere", make_narrower_elsewhere),
+            ("discover-in-a-narrower-window", lambda: (window.change_main_page(window.private_page),
+                                                       choose("discover")))
         ]
 
         def record(name):
@@ -133,6 +150,13 @@ def main():
             if name in {"banned-person", "banned-list"}:
                 page = window.sd_users.banned_page
                 results[name] = get_columns(page, page.list_card.widget)
+
+            if name in {"three-columns", "narrower-elsewhere", "discover-in-a-narrower-window"}:
+                # Whether the songs show, and whether the window is as narrow as it was made
+                results[name] = [window.sd_users.discover_page.beside_holder.get_visible(),
+                                 window.widget.get_width() <= round(1024 * get_ui_scale())]
+                GLib.timeout_add(50, step)
+                return False
 
             # The smallest window that holds every step
             for index, orientation in enumerate((Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL)):

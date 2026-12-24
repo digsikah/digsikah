@@ -81,7 +81,10 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
     holder.sd_is_alone = False
     holder.sd_min_when_hidden = 0
     holder.sd_min_beside = 0
+    # The width of the parent when the column hid because the main content couldn't get narrower
+    squeezed = {"width": 0}
     waiting = {"frames": 0}
+    last_window = {"width": 0}
 
     def hide_until_it_fits():
         """Something else is about to take room beside the main content (a list that comes back): the column hides
@@ -148,6 +151,13 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
             # shrink to main_min, the column has to go, or the window could never get narrower
             is_hidden = width <= parent.measure(Gtk.Orientation.HORIZONTAL, -1)[0] + 1
 
+            if is_hidden:
+                squeezed["width"] = width
+
+        elif not is_hidden and holder.sd_hidden_by_width and width <= squeezed["width"]:
+            # The same width it didn't fit in: it would come back and hide again at every frame
+            is_hidden = True
+
         # The holder isn't drawn and takes no width; the column keeps what was chosen. While it's shown, it asks
         # for the column's minimum, so it isn't cut; set here, not by the column, so that a column that grows
         # (Folders in the card) hides instead of making the window wider
@@ -157,6 +167,9 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
         if is_hidden != holder.sd_hidden_by_width:
             holder.sd_hidden_by_width = is_hidden
             holder.sd_min_when_hidden = column_min if is_hidden else 0
+
+            if not is_hidden:
+                squeezed["width"] = 0
 
             if on_change is not None:
                 on_change(is_hidden)
@@ -169,6 +182,19 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
 
         if parent is not None:
             parent.add_tick_callback(on_tick)
+            parent.connect("map", on_map)
+            parent.connect("unmap", on_unmap)
+
+    def on_map(widget):
+        """The window can be narrower than when this page was last on screen (it doesn't tick meanwhile): shown as it
+        was, the page would make the window grow back to hold the column."""
+
+        if widget.get_root().get_width() < last_window["width"]:
+            hide_until_it_fits()
+
+    def on_unmap(widget):
+        if widget.get_root() is not None:
+            last_window["width"] = widget.get_root().get_width()
 
     holder.connect("notify::parent", on_parent)
     return holder
