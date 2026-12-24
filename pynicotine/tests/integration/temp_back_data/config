@@ -1,0 +1,381 @@
+[server]
+login = 'backtest'
+passw = 'x'
+auto_connect_startup = False
+server = ('server.slsknet.org', 2242)
+interface = 
+autosearch = []
+autoreply = 
+portrange = (2234, 2234)
+upnp = True
+userlist = []
+banlist = []
+ignorelist = []
+ipignorelist = {}
+ipblocklist = {}
+autojoin = []
+autoaway = 15
+away = False
+private_chatrooms = False
+
+[ui]
+width = 1090
+height = 710
+language = en
+dark_mode = False
+sd_accent = turquesa
+sd_font_size = normal
+sd_mica = False
+sd_animations = True
+sd_theme = system
+sd_theme_button = True
+sd_chat_details = True
+header_bar = True
+icontheme = 
+chatme = #908E8B
+chatremote = 
+chatlocal = 
+chatcommand = #908E8B
+chathilite = #5288CE
+urlcolor = #5288CE
+useronline = #16BB5C
+useraway = #C9AE13
+useroffline = #E04F5E
+usernamehotspots = True
+usernamestyle = bold
+textbg = 
+search = 
+inputcolor = 
+spellcheck = True
+exitdialog = 1
+tab_default = 
+tab_hilite = 
+tab_changed = 
+tab_select_previous = True
+tabmain = Top
+tabrooms = Top
+tabprivate = Top
+tabinfo = Top
+tabbrowse = Top
+tabsearch = Top
+globalfont = 
+textviewfont = 
+chatfont = 
+tabclosers = True
+searchfont = 
+listfont = 
+browserfont = 
+transfersfont = 
+last_tab_id = downloads
+modes_visible = {'search': True, 'downloads': True, 'uploads': True, 'userbrowse': True, 'userinfo': True, 'private': True, 'chatrooms': True, 'interests': True, 'myshares': True, 'userlist': True}
+modes_order = ['search', 'downloads', 'uploads', 'userbrowse', 'userinfo', 'private', 'userlist', 'chatrooms', 'interests', 'myshares']
+buddylistinchatrooms = tab
+trayicon = True
+startup_hidden = False
+filemanager = 
+speechenabled = False
+speechprivate = User %(user)s told you: %(message)s
+speechrooms = In room %(room)s, user %(user)s said: %(message)s
+speechcommand = flite -t $
+xposition = -1
+yposition = -1
+maximized = False
+reverse_file_paths = True
+file_size_unit = 
+
+[transfers]
+incompletedir = 
+downloaddir = /tmp/proves.LKSi/test_sd_back/Downloads/Digsikah
+uploaddir = /tmp/proves.LKSi/test_sd_back/Downloads/Digsikah/Received
+usernamesubfolders = False
+shared = [('Downloads', '/tmp/proves.LKSi/test_sd_back/Downloads/Digsikah')]
+buddyshared = []
+trustedshared = []
+locked_paths = {}
+sd_share_downloads = True
+sd_share_downloads_done = True
+sd_length_column_shown = True
+sd_check_files = True
+sd_stuck_queue_hours = 6
+sd_download_layout = origin
+sd_large_folder_files = 1000
+share_filters = ['.*', '.*\\', '@eaDir\\', '#recycle\\', '#snapshot\\', 'desktop.ini', 'Thumbs.db']
+uploadbandwidth = 50
+use_upload_speed_limit = unlimited
+uploadlimit = 1000
+uploadlimitalt = 100
+use_download_speed_limit = unlimited
+downloadlimit = 1000
+downloadlimitalt = 100
+preferfriends = False
+useupslots = True
+uploadslots = 3
+afterfinish = 
+afterfolder = 
+fifoqueue = False
+usecustomban = False
+limitby = True
+customban = Banned, don't bother retrying
+usecustomgeoblock = False
+customgeoblock = Sorry, your country is blocked
+queuelimit = 1024
+filelimit = 100
+reveal_buddy_shares = False
+reveal_trusted_shares = False
+friendsnolimits = False
+groupdownloads = folder_grouping
+groupuploads = folder_grouping
+geoblock = False
+geoblockcc = ['']
+remotedownloads = False
+uploadallowed = 3
+autoclear_downloads = False
+autoclear_uploads = False
+rescanonstartup = True
+rescan_shares_daily = True
+rescan_shares_hour = 0
+enablefilters = False
+downloadfilters = [['*.DS_Store', 1], ['*.exe', 1], ['*.msi', 1], ['desktop.ini', 1], ['Thumbs.db', 1]]
+download_doubleclick = 2
+upload_doubleclick = 2
+expand_downloads = all
+expand_uploads = all
+
+[userbrowse]
+expand_folders = True
+sd_recent = [['third', 1798129069], ['someone', 1798129054]]
+sd_show_tree = True
+
+[userinfo]
+descr = ''
+pic = 
+pic_source = 
+pic_crop = []
+picture_visible = True
+
+[souldigger]
+window_size_set = True
+profile_rules = []
+profile_sections = []
+profile_rules_visible = everyone
+profile_sections_visible = everyone
+profile_wishes_visible = nobody
+profile_recommended = []
+profile_recommended_visible = everyone
+profile_city = 
+profile_city_visible = everyone
+profile_default_line = True
+transfers_tab_count = True
+transfers_search_field = False
+transfers_single_file_row = False
+taskbar_flash = mentions
+muted_rooms = []
+pinned_chats = []
+pinned_rooms = []
+chat_auto_archive_days = 30
+chat_side = private
+room_hint_seen = False
+seen_tips = ['locks']
+separate_strangers = True
+room_spam_filter = True
+split_lines = True
+chat_requests = []
+room_joins = followed
+myshares_tree = folded
+collection_health_hidden = 
+myshares_show_tree = True
+myshares_expanded = []
+tab_order = ['transfers', 'social', 'search', 'myshares']
+backup_weekly = True
+backup_folder = /tmp/proves.LKSi/test_sd_back/Documents/Digsikah/Backups
+backup_keep = 4
+requests_accept_groups = True
+requests_accept_downloaded = False
+requests_ignore_repeats = True
+last_grant_duration = week
+watch_interval = 120
+public_interest = False
+stats_board_order = []
+stats_board_hidden = []
+likes_seeded = []
+likes_auto = []
+likes_removed = []
+likes_auto_migrated = False
+start_page = transfers
+nicotine_room_removed = True
+discover_artist_hits = {}
+discover_recent = []
+discover_countries = []
+likes_names = {}
+room_history = {}
+search_home_side_wishes = True
+wish_ideas_searches = []
+follow_news = True
+users_news_folded = False
+sound_pack = 
+rename_enabled = False
+rename_folder_pattern = {artist}\{year} - {album}
+rename_file_pattern = {track} - {title}
+rename_clean_untagged = True
+covers_enabled = False
+player_enabled = False
+player_end = stop
+player_volume = 70
+player_time_left = False
+player_open = ask
+whats_new_enabled = True
+whats_new_seen = 5
+experimental = {}
+check_updates = True
+beta_updates = False
+notified_version = 
+last_import = 
+min_shared_files = 10
+own_minimum_grace_days = 30
+leecher_message = Hey, Soulseek works because we all share. Share at least %files% files and my music is yours. Cheers!
+messaged_leechers = []
+lock_message = Hey! The files you tried to download are locked. I've received your access request and I'll tell you here if I unlock them for you. Cheers!
+unlock_message = Hey! I've unlocked «%item%» for you. Try downloading it again. Cheers!
+share_documents = True
+heavy_downloaders = True
+heavy_downloaders_files = 50
+heavy_downloaders_action = slow
+slow_upload_speed = 20
+queue_order = levels
+groups_no_limits = False
+upload_slots_per_user = 2
+small_files_now = True
+slowdown_schedule = False
+slowdown_schedule_from = 09:00
+slowdown_schedule_to = 18:00
+slowdown_schedule_speed = 50
+slowdown_fullscreen = False
+slowdown_fullscreen_speed = 50
+slowdown_battery = False
+slowdown_battery_speed = 20
+
+[words]
+censored = []
+autoreplaced = {'teh ': 'the ', 'taht ': 'that ', 'tihng': 'thing', 'youre': "you're", 'jsut': 'just', 'thier': 'their', 'tihs': 'this'}
+keywords = []
+censorwords = False
+replacewords = False
+watch_keywords = False
+tab = True
+dropdown = False
+characters = 3
+roomnames = False
+buddies = True
+roomusers = True
+commands = True
+
+[logging]
+debug = False
+debugmodes = []
+sd_error_log = True
+debuglogsdir = ${NICOTINE_DATA_HOME}/logs/debug
+logcollapsed = True
+transferslogsdir = ${NICOTINE_DATA_HOME}/logs/transfers
+rooms_timestamp = %X
+private_timestamp = %x %X
+log_timestamp = %x %X
+privatechat = True
+chatrooms = True
+transfers = False
+debug_file_output = False
+roomlogsdir = ${NICOTINE_DATA_HOME}/logs/rooms
+privatelogsdir = ${NICOTINE_DATA_HOME}/logs/private
+readroomlines = 200
+readprivatelines = 200
+private_chats = []
+rooms = []
+
+[chatrooms]
+user_list_visible = True
+
+[privatechat]
+store = True
+users = ['third']
+
+[columns]
+file_search = {}
+download = {}
+upload = {}
+sd_download = {}
+sd_upload = {}
+sd_file_search = {}
+user_browse = {}
+sd_user_browse = {}
+buddy_list = {}
+chat_room = {}
+
+[searches]
+expand_results = all
+group_searches = folder_grouping
+maxresults = 300
+enable_history = True
+history = []
+enablefilters = False
+filters_visible = False
+defilter = []
+sd_quick_filters = []
+sd_mark_owned = True
+sd_music_only = True
+sd_group_same_album = True
+sd_show_flags = False
+filtercc = []
+filterin = []
+filterout = []
+filtersize = []
+filterbr = []
+filtertype = []
+filterlength = []
+search_results = True
+max_displayed_results = 2500
+min_search_chars = 3
+private_search_results = True
+
+[urls]
+protocols = {}
+
+[interests]
+likes = []
+dislikes = []
+
+[players]
+npothercommand = 
+npplayer = mpris
+npformatlist = []
+npformat = 
+
+[notifications]
+notification_window_title = True
+notification_tab_colors = False
+notification_popup_sound = False
+notification_popup_file = True
+notification_popup_folder = True
+notification_popup_queued_upload = True
+notification_popup_private_message = True
+notification_popup_private_mention = True
+notification_popup_chatroom = False
+notification_popup_chatroom_mention = True
+notification_popup_wish = True
+sd_kinds = {}
+sd_dnd = False
+
+[plugins]
+enable = True
+enabled = ['core_commands']
+
+[ctcp]
+enable = True
+
+[statistics]
+since_timestamp = 1798129040
+started_downloads = 0
+completed_downloads = 0
+downloaded_size = 0
+started_uploads = 0
+completed_uploads = 0
+uploaded_size = 0
+
