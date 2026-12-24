@@ -23,6 +23,7 @@ from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.utils import TRANSLATE_PUNCTUATION
 from pynicotine.utils import humanize
@@ -681,8 +682,10 @@ class UserPopupMenu(PopupMenu):
 
         if is_following(self.username):
             unfollow(self.username)
+            show_note(_("You no longer follow %s") % self.username)
         else:
             follow(self.username)
+            show_note(_("You now follow %s") % self.username)
 
     def on_toggle_alert(self, action, state):
 

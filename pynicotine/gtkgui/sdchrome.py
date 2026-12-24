@@ -132,9 +132,9 @@ class SouldiggerChrome:
         from pynicotine.gtkgui.widgets.sdspeedgraph import SpeedGraph
         self.speed_graph = SpeedGraph(window.download_status_label.get_parent())
 
-        # "Copied" after a copy from a menu
-        from pynicotine.gtkgui.widgets.sdcopy import CopiedToast
-        self.copied_toast = CopiedToast(self.status_bar)
+        # "Copied", "3 files added to Downloads"... after a click that changes nothing else on the screen
+        from pynicotine.gtkgui.widgets.sdnote import Note
+        self.note = Note(self.status_bar)
 
         # Ctrl+Shift+P: type what you want to do. Created the first time
         from pynicotine.gtkgui.widgets.accelerator import Accelerator

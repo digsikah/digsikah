@@ -25,6 +25,7 @@ from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.infobar import InfoBar
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
+from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.treeview import TreeView
@@ -596,17 +597,19 @@ class Download(Dialog):
 
         files.sort(key=itemgetter(1))
 
-        for username, file_path, destination_folder_path, size, file_attributes in files:
+        results = [
             core.downloads.enqueue_download(
                 username, file_path, folder_path=destination_folder_path, size=size,
-                file_attributes=file_attributes, paused=paused
-            )
+                file_attributes=file_attributes, paused=paused)
+            for username, file_path, destination_folder_path, size, file_attributes in files
+        ]
 
         if self.download_callback is not None:
             self.download_callback(files)
 
         self.application.previous_download_folder = self.download_folder_button.get_path()
         self.close()
+        show_download_note(results)
 
     def set_in_progress(self):
 

@@ -10,6 +10,7 @@ from gi.repository import Gtk
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdwishes import KIND_ALBUM
 from pynicotine.sdwishes import KIND_ANY
@@ -198,6 +199,9 @@ class WishDialog(Dialog):
             auto_download=self.auto_check.get_active(), search_text=self.search_text)
 
         self.close()
+
+        if query:
+            show_note(_("Added to your Wishes"))
 
         if query and getattr(self.window, "search", None) is not None:
             self.window.search.update_wish_button(query)

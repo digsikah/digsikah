@@ -27,6 +27,7 @@ from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.infobar import InfoBar
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
+from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.textview import TextView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
@@ -893,7 +894,7 @@ class UserInfo:
             _success, picture_bytes = self.picture_data.save_to_bufferv(
                 type="png", option_keys=[], option_values=[])
 
-        core.userinfo.save_user_picture(file_path, picture_bytes)
+        show_saved_note(core.userinfo.save_user_picture(file_path, picture_bytes))
 
     def on_save_picture(self, *_args):
 

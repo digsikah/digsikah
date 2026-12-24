@@ -14,6 +14,7 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FileChooser
 from pynicotine.gtkgui.widgets.filechooser import FileChooserSave
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
+from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.logfacility import log
 from pynicotine.sdwishes import ACTIVE_STATES
@@ -229,6 +230,10 @@ class WishesData:
 
         except OSError as error:
             log.add(_("Cannot write %(path)s: %(error)s"), {"path": file_path, "error": error})
+            show_saved_note(False)
+            return
+
+        show_saved_note(True)
 
 
 class WishBar:
