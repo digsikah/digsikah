@@ -28,6 +28,7 @@ from pynicotine.gtkgui.widgets.theme import FILE_TYPE_ICON_LABELS
 from pynicotine.gtkgui.widgets.theme import SHARED_FOLDER_ICON_LABELS
 from pynicotine.gtkgui.widgets.theme import USER_STATUS_ICON_LABELS
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.utils import natural_sort_key
 
 
 # The lists that are open, so Reset window and column sizes can reach them
@@ -39,7 +40,7 @@ class TreeView:
     def __init__(self, window, parent, columns, has_tree=False, multi_select=False,
                  persistent_sort=False, persistent_widths=True, name=None, secondary_name=None,
                  activate_row_callback=None, focus_in_callback=None, select_row_callback=None,
-                 delete_accelerator_callback=None, search_entry=None):
+                 delete_accelerator_callback=None, search_entry=None, *, group_sort_callback=None):
 
         LIVE_TREE_VIEWS.add(self)
         self.window = window
@@ -66,6 +67,7 @@ class TreeView:
         self._sort_column = None
         self._sort_type = None
         self._persistent_sort = persistent_sort
+        self._group_sort_callback = group_sort_callback
         self._persistent_widths = persistent_widths
         self._columns_changed_handler = None
         self._last_redraw_time = 0
@@ -152,6 +154,12 @@ class TreeView:
 
         self.model = model_class()
         self.model.set_column_types(self._data_types)
+
+        if self._group_sort_callback is not None:
+            for column_id, column_data in self._columns.items():
+                if column_data.get("title") is not None:
+                    sort_column_id = self._column_ids[column_data.get("sort_column", column_id)]
+                    self.model.set_sort_func(sort_column_id, self._compare_grouped_rows, sort_column_id)
 
         if self._sort_column is not None and self._sort_type is not None:
             self.model.set_sort_column_id(self._sort_column, self._sort_type)
@@ -799,6 +807,27 @@ class TreeView:
 
     def on_delete_accelerator(self, _treeview, _state, callback):
         callback(self)
+
+    def _compare_grouped_rows(self, model, iterator_a, iterator_b, sort_column_id):
+        """As group_sort_callback of ColumnTreeView: the group with the smaller number first, whatever column and
+        direction you sort by; inside it, by the column."""
+
+        group_a = self._group_sort_callback(iterator_a)
+        group_b = self._group_sort_callback(iterator_b)
+
+        if group_a != group_b:
+            _column_id, sort_type = model.get_sort_column_id()
+            result = -1 if group_a < group_b else 1
+            return -result if sort_type == Gtk.SortType.DESCENDING else result
+
+        value_a = model.get_value(iterator_a, sort_column_id)
+        value_b = model.get_value(iterator_b, sort_column_id)
+
+        if isinstance(value_a, str) and isinstance(value_b, str):
+            value_a = natural_sort_key(value_a)
+            value_b = natural_sort_key(value_b)
+
+        return (value_a > value_b) - (value_a < value_b)
 
     def on_column_header_pressed(self, controller, _num_p, _pos_x, _pos_y, column_id, sort_column_id):
         """Reset sorting when column header has been pressed three times."""

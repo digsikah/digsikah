@@ -42,6 +42,8 @@ from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
+from pynicotine.sdsongs import get_album_quality
+from pynicotine.sdsongs import is_song
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import TransferRejectReason
 from pynicotine.transfers import Transfer
@@ -224,7 +226,8 @@ class Transfers:
             window, parent=self.tree_container, name=transfer_type,
             multi_select=True, persistent_sort=True, activate_row_callback=self.on_row_activated,
             delete_accelerator_callback=self.on_remove_transfers_accelerator,
-            **({"column_overrides": self.get_album_column_overrides()} if self.sd_albums else {}),
+            **({"column_overrides": self.get_album_column_overrides(),
+                "group_sort_callback": self._get_sort_group} if self.sd_albums else {}),
             columns={
                 # Visible columns
                 "user": {
@@ -635,16 +638,21 @@ class Transfers:
             album_transfers = self.get_album_transfers(row) if self.sd_albums else []
 
             if album_transfers:
-                # The album row says the quality of its files, "24 bits" in accent too
-                first = album_transfers[0]
-                return format_quality(first.virtual_path.rpartition("\\")[2], self._get_attributes(first),
-                                      markup=True)
+                # The album row says the quality of its songs, "24 bits" in accent too
+                return self._get_album_quality_text(album_transfers, markup=True)
 
             return escape_markup(view.get_row_value(row, "quality") or "", quote=False)
 
         # Every row says its quality, also when it's the same as its album's: an empty cell next to a song on its own
         # looks like missing data
         return format_quality(transfer.virtual_path.rpartition("\\")[2], self._get_attributes(transfer), markup=True)
+
+    def _get_album_quality_text(self, transfers, markup=False):
+        """As a folder in Search: the format with most songs first, then the others ("MP3 320 kbps · FLAC")."""
+
+        name, attributes, others = get_album_quality([
+            (transfer.virtual_path.rpartition("\\")[2], self._get_attributes(transfer)) for transfer in transfers])
+        return " · ".join([format_quality(name, attributes, markup=markup), *others])
 
     def _get_attributes(self, transfer):
         return _own_file_attributes(transfer) if self.type == "upload" else transfer.file_attributes
@@ -749,6 +757,15 @@ class Transfers:
                         self._finished_cache.setdefault(key, history_row["finished_at"])
 
         return self._finished_cache.get((transfer.username, transfer.virtual_path))
+
+    def _get_sort_group(self, row):
+        """Inside an album the songs go first and the covers and other files at the end, whatever you sort by."""
+
+        if row.parent is None or self.grouping_mode != "folder_grouping":
+            return 0
+
+        transfer = row.values[self.tree_view.column_index["transfer_data"]]
+        return int(isinstance(transfer, Transfer) and not is_song(transfer.virtual_path))
 
     def _compare_album_files(self, row_a, row_b):
         """The files of an album by name, as in the folder (they arrive in the order they were sent). Albums and
@@ -2037,6 +2054,12 @@ class Transfers:
                 column_ids.append("status")
                 column_values.append(album_status)
 
+            album_quality = self._get_album_quality_text(child_transfers)
+
+            if self.tree_view.get_row_value(iterator, "quality") != album_quality:
+                column_ids.append("quality")
+                column_values.append(album_quality)
+
         if self.sd_albums:
             # An album row is greyed out only when everyone in it is offline
             is_sensitive = any(child.status != TransferStatus.USER_LOGGED_OFF for child in child_transfers)
@@ -2186,6 +2209,13 @@ class Transfers:
                     self.get_percent(current_byte_offset, size),
                     self.get_size_text(current_byte_offset, size)
                 ))
+
+            quality = self.get_quality_text(transfer)
+
+            if self.tree_view.get_row_value(iterator, "quality") != quality:
+                # Read from the file when it finished, if the other client didn't send it
+                column_ids.append("quality")
+                column_values.append(quality)
 
             if column_ids:
                 self.tree_view.set_row_values(iterator, column_ids, column_values)
@@ -2815,7 +2845,7 @@ class Transfers:
             speed = 0
             file_path = transfer.virtual_path
             file_size = transfer.size
-            file_attributes = transfer.file_attributes
+            file_attributes = self._get_attributes(transfer)
             selected_size += file_size
 
             if file_attributes.length:

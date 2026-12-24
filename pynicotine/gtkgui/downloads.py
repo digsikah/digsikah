@@ -28,6 +28,7 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdsongs import get_album_quality
 from pynicotine.transfers import TransferStatus
 from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
@@ -329,9 +330,9 @@ class Downloads(Transfers):
         """Search the same album, with Free Slot and the same quality filters on."""
 
         search_term = self.get_album_name(folder_path).replace(" — ", " ")
-        transfer = transfers[0]
-        extension = transfer.virtual_path.rpartition(".")[2].lower()
-        attributes = transfer.file_attributes
+        name, attributes, _others = get_album_quality([
+            (transfer.virtual_path, transfer.file_attributes) for transfer in transfers])
+        extension = name.rpartition(".")[2].lower()
         chips = ["free_slot"]
 
         if extension == "flac":

@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import os
+import tempfile
+
+from unittest import TestCase
+
+from pynicotine.sdsongs import get_album_quality
+from pynicotine.sdsongs import is_song
+from pynicotine.sdsongs import read_quality
+from pynicotine.slskmessages import FileAttributes
+
+
+def write_mp3(file_path, num_frames=100):
+    """MPEG 1 Layer III, 320 kbps, 44.1 kHz: frames of 1044 bytes, silent."""
+
+    with open(file_path, "wb") as file_handle:
+        file_handle.write((b"\xff\xfb\xe0\x00" + bytes(1040)) * num_frames)
+
+
+class SongsTest(TestCase):
+
+    def test_is_song(self):
+
+        self.assertTrue(is_song("music\\Album\\01 - Song.MP3"))
+        self.assertFalse(is_song("music\\Album\\cover.jpg"))
+        self.assertFalse(is_song("music\\Album.flac\\cover"))
+
+    def test_quality_from_the_file(self):
+
+        with tempfile.TemporaryDirectory() as folder_path:
+            file_path = os.path.join(folder_path, "song.mp3")
+            write_mp3(file_path)
+            attributes = read_quality(file_path.encode())
+
+            self.assertEqual((attributes.bitrate, attributes.sample_rate), (320, 44100))
+            self.assertIsNone(attributes.bit_depth)
+
+            with open(file_path, "wb") as file_handle:
+                file_handle.write(b"not a song")
+
+            self.assertIsNone(read_quality(file_path.encode()))
+            self.assertIsNone(read_quality(os.path.join(folder_path, "missing.mp3").encode()))
+
+    def test_covers_do_not_speak_for_the_album(self):
+
+        quality = FileAttributes(bitrate=320)
+        self.assertEqual(
+            get_album_quality([("cover.jpg", FileAttributes()), ("1.mp3", FileAttributes()), ("2.mp3", quality)]),
+            ("2.mp3", quality, []))
+
+    def test_mixed_formats(self):
+
+        name, _attributes, others = get_album_quality([
+            ("a.flac", None), ("1.mp3", None), ("2.mp3", None), ("booklet.pdf", None)])
+        self.assertEqual((name, others), ("1.mp3", ["FLAC"]))
+
+    def test_only_pictures(self):
+        self.assertEqual(get_album_quality([("cover.jpg", None)]), ("cover.jpg", None, []))

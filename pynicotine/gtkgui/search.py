@@ -68,6 +68,7 @@ from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
 from pynicotine.logfacility import log
 from pynicotine.search import SearchMode
+from pynicotine.sdsongs import is_song
 from pynicotine.shares import FileTypes
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import UserStatus
@@ -1366,7 +1367,8 @@ class Search:  # pylint: disable=too-many-public-methods
             self.window, parent=self.tree_container, name="file_search",
             persistent_sort=True, multi_select=True, activate_row_callback=self.on_row_activated,
             focus_in_callback=self.on_refilter,
-            **({"column_overrides": self.get_album_column_overrides()} if self.sd_albums else {}),
+            **({"column_overrides": self.get_album_column_overrides(),
+                "group_sort_callback": self._get_sort_group} if self.sd_albums else {}),
             columns={
                 # Visible columns
                 "user": {
@@ -2885,6 +2887,15 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.sd_people[username] = order = (int(is_banned), -stars)
         return order
+
+    def _get_sort_group(self, row):
+        """Inside a folder the songs go first and the covers and other files at the end, whatever you sort by."""
+
+        if row.parent is None or self.grouping_mode != "folder_grouping":
+            return 0
+
+        filename = row.values[self.tree_view.column_index["filename"]]
+        return int(bool(filename) and not is_song(filename))
 
     def compare_result_groups(self, row_a, row_b):
         """Folders of results: who will download sooner first (free slot, shorter queue, faster), private stars break

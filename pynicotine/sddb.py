@@ -1132,6 +1132,15 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             "SELECT * FROM transfer_history WHERE direction = ? AND finished_at >= ? "
             "ORDER BY finished_at DESC, id DESC", (direction, since))
 
+    def set_missing_qualities(self, qualities: list[tuple[str, str, str]]) -> None:
+        """(username, virtual path, quality) of downloads read later from their files."""
+
+        with self.transaction() as connection:
+            connection.executemany(
+                "UPDATE transfer_history SET quality = ? WHERE direction = 'down' AND username = ? "
+                "AND virtual_path = ? AND result = 'done' AND quality IS NULL",
+                [(quality, username, virtual_path) for username, virtual_path, quality in qualities])
+
     def set_check_result(self, local_path: str, check_result: str) -> None:
         """Result of checking a downloaded file, on its latest history entry."""
 
