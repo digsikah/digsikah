@@ -37,6 +37,7 @@ from pynicotine.events import events
 from pynicotine.events import StopEventPropagation
 from pynicotine.logfacility import log
 from pynicotine.notifications import make_target
+from pynicotine.sdquality import pack_quality
 from pynicotine.slskmessages import (
     AddAllowedResponse,
     ConnectionType,
@@ -340,6 +341,7 @@ class Downloads(Transfers):
             info = self._read_album_staging_info(staging_folder_path)
             info["destination"] = transfer.folder_path
             info.setdefault("files", {})[basename] = [transfer.username, transfer.virtual_path, transfer.size]
+            info.setdefault("qualities", {})[basename] = pack_quality(transfer.file_attributes)
             self._write_album_staging_info(staging_folder_path, info)
 
         except OSError as error:
@@ -431,7 +433,8 @@ class Downloads(Transfers):
 
             self._file_downloaded_actions(username, final_file_path, notify=False)
             core.pluginhandler.download_finished_notification(username, virtual_path, final_file_path)
-            events.emit("souldigger-download-finished", username, virtual_path, final_file_path, size)
+            events.emit("souldigger-download-finished", username, virtual_path, final_file_path, size,
+                        info.get("qualities", {}).get(basename))
 
         username = next(iter(files.values()), (None,))[0]
 
@@ -845,7 +848,8 @@ class Downloads(Transfers):
         self._folder_downloaded_actions(username, transfer.folder_path)
 
         core.pluginhandler.download_finished_notification(username, virtual_path, download_file_path)
-        events.emit("souldigger-download-finished", username, virtual_path, download_file_path, transfer.size)
+        events.emit("souldigger-download-finished", username, virtual_path, download_file_path, transfer.size,
+                    pack_quality(transfer.file_attributes))
 
         log.add_download(
             _("Download finished: user %(user)s, file %(file)s"), {

@@ -9606,6 +9606,16 @@ msgstr "Ezin izan da abesti hau irakurri"
 msgid "%s kHz"
 msgstr "%s kHz"
 
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(format)s %(bits)s-bit"
+msgstr "%(format)s %(bits)s bit"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%s, unknown bits"
+msgstr "%s, bit ezezagunak"
+
 #: pynicotine/gtkgui/sdspectrogramview.py:169
 #: pynicotine/gtkgui/widgets/columnview.py:1679
 #, python-format

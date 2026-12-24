@@ -389,6 +389,13 @@ class DownloadsTest(TestCase):
                                             size=1)
 
         transfers = list(core.downloads.transfers.values())
+
+        for transfer, bit_depth in zip(transfers, (16, 24, 16)):
+            transfer.file_attributes = FileAttributes(bit_depth=bit_depth, sample_rate=44100)
+
+        qualities = {}
+        events.connect("souldigger-download-finished",
+                       lambda _user, path, _local_path, _size, quality: qualities.update({path[-6:]: quality}))
         self._finish_with_file(transfers[0])
         self._finish_with_file(transfers[1])
 
@@ -399,6 +406,7 @@ class DownloadsTest(TestCase):
         self._finish_with_file(transfers[2])
 
         self.assertEqual(sorted(os.listdir(destination)), ["01.mp3", "02.mp3", "03.mp3"])
+        self.assertEqual(qualities, {"01.mp3": "16/44100", "02.mp3": "24/44100", "03.mp3": "16/44100"})
         self.assertFalse(os.path.isdir(staging))
 
     def test_album_moves_when_missing_files_are_removed(self):

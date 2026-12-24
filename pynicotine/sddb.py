@@ -22,6 +22,7 @@ import sys
 import threading
 import time
 
+from collections.abc import Callable
 from contextlib import contextmanager
 from enum import Enum
 
@@ -29,6 +30,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
+from pynicotine.sdquality import get_shared_quality
 from pynicotine.slskmessages import AddThingILike
 from pynicotine.slskmessages import RemoveThingILike
 from pynicotine.slskmessages import UserStatus
@@ -1085,12 +1087,39 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
 
             if folder is None:
                 folder = folders[folder_path] = {"folder": folder_path, "num_files": 0, "size": 0,
-                                                 "quality": row["quality"], "finished_at": row["finished_at"] or 0}
+                                                 "quality": None, "quality_path": None,
+                                                 "finished_at": row["finished_at"] or 0}
+
+            # The newest file can be the cover: the quality of the first song that has it, and its path for the format
+            if row["quality"] and not folder["quality"]:
+                folder["quality"] = row["quality"]
+                folder["quality_path"] = row["virtual_path"]
 
             folder["num_files"] += 1
             folder["size"] += row["size"] or 0
 
         return list(folders.values())
+
+    def fill_missing_qualities(self, get_quality: Callable[[str], str | None]) -> int:
+        """Quality for the finished transfers that don't have it, from their file. Returns how many got one."""
+
+        found = []
+
+        for row in self._query(
+                "SELECT DISTINCT local_path FROM transfer_history "
+                "WHERE result = 'done' AND quality IS NULL AND local_path IS NOT NULL"):
+            quality = get_quality(row["local_path"])
+
+            if quality:
+                found.append((quality, row["local_path"]))
+
+        if found:
+            with self.transaction() as connection:
+                connection.executemany(
+                    "UPDATE transfer_history SET quality = ? "
+                    "WHERE local_path = ? AND result = 'done' AND quality IS NULL", found)
+
+        return len(found)
 
     def get_history(self, direction: str, since: int | None = None) -> list[sqlite3.Row]:
         """Everything of one direction since a time, newest first, for History and Statistics."""
@@ -1484,6 +1513,7 @@ class Digsikah:
             ("quit", self._quit),
             ("server-disconnect", self._server_disconnect),
             ("server-login", self._server_login),
+            ("shares-ready", self._shares_ready),
             ("souldigger-download-finished", self._download_finished),
             ("souldigger-upload-finished", self._upload_finished),
             ("souldigger-upload-refused", self._upload_refused),
@@ -1810,11 +1840,19 @@ class Digsikah:
             self.db.close()
             self.db = None
 
-    def _download_finished(self, username: str, virtual_path: str, local_path: str, size: int | None) -> None:
+    def _download_finished(self, username: str, virtual_path: str, local_path: str, size: int | None,
+                           quality: str | None = None) -> None:
         """Every finished download goes to the history, which stays when Transfers is cleaned."""
 
         if self.db is not None:
-            self.db.add_transfer("down", username, virtual_path, "done", local_path=local_path, size=size)
+            self.db.add_transfer("down", username, virtual_path, "done", local_path=local_path, size=size,
+                                 quality=quality)
+
+    def _shares_ready(self, _successful: bool) -> None:
+        """The quality of what the history has without it, if the file is still in your shared folders."""
+
+        if self.db is not None and core.shares is not None:
+            self.db.fill_missing_qualities(lambda path: get_shared_quality(core.shares.share_dbs, path))
 
     def _upload_finished(self, username: str, virtual_path: str, real_path: str, size: int | None) -> None:
 
@@ -1826,7 +1864,8 @@ class Digsikah:
             for destination in ("buddy_files", "trusted_files")
         )
 
-        self.db.add_transfer("up", username, virtual_path, "done", local_path=real_path, size=size, locked=is_locked)
+        self.db.add_transfer("up", username, virtual_path, "done", local_path=real_path, size=size, locked=is_locked,
+                             quality=get_shared_quality(core.shares.share_dbs, real_path) if core.shares else None)
 
         if not is_locked:
             return

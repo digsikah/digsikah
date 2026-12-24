@@ -16,8 +16,10 @@ from pynicotine.gtkgui.sddiscover import MAX_FOLDERS
 from pynicotine.gtkgui.sddiscover import RecordRows
 from pynicotine.gtkgui.sddiscover import _artist_and_album
 from pynicotine.gtkgui.sddiscover import _normalize
+from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdquality import unpack_quality
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 from pynicotine.i18n import elide_before_name
@@ -222,6 +224,12 @@ class PersonFolders(RecordRows):
                 "locked": False, "audio_files": audio_files, "files": files, "num_files": num_files,
                 "quality": quality or None, "reason": None}
 
+    @staticmethod
+    def _quality_text(folder):
+
+        attributes = unpack_quality(folder["quality"])
+        return format_quality(folder["quality_path"], attributes) if attributes is not None else None
+
     def _fill_news(self, username, news):
 
         if not news:
@@ -257,7 +265,7 @@ class PersonFolders(RecordRows):
                                           _("When you download from them, you'll see it here."))
             return
 
-        items = [self._item(folder["folder"], [], folder["num_files"], quality=folder["quality"],
+        items = [self._item(folder["folder"], [], folder["num_files"], quality=self._quality_text(folder),
                             size=folder["size"]) for folder in downloaded[:MAX_FOLDERS]]
         names = [_normalize(self._get_record_name(item)) for item in items]
         self._repeated_names = {name for name in names if names.count(name) > 1}

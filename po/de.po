@@ -9635,6 +9635,16 @@ msgstr "Dieser Titel konnte nicht gelesen werden"
 msgid "%s kHz"
 msgstr "%s kHz"
 
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(format)s %(bits)s-bit"
+msgstr "%(format)s %(bits)s Bit"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%s, unknown bits"
+msgstr "%s, Bit unbekannt"
+
 #: pynicotine/gtkgui/sdspectrogramview.py:169
 #: pynicotine/gtkgui/widgets/columnview.py:1679
 #, python-format

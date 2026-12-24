@@ -10362,6 +10362,16 @@ msgstr ""
 msgid "Gift Privileges"
 msgstr "Gift privileges"
 
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(format)s %(bits)s-bit"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%s, unknown bits"
+msgstr ""
+
 #: pynicotine/gtkgui/widgets/columnview.py:1520
 #, python-format
 msgid "%(bits)s-bit · %(rate)s kHz"

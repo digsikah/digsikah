@@ -26,6 +26,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import shrinkable
+from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
@@ -47,6 +48,7 @@ from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
 from pynicotine.utils import unescape
 from pynicotine.i18n import elide_before_name
+from pynicotine.sdquality import unpack_quality
 from pynicotine.sdstats import count_albums
 from pynicotine.sdstats import count_spellings
 from pynicotine.sdstats import format_percent
@@ -775,6 +777,13 @@ class ProportionalStrip(Gtk.Widget):
             piece.unparent()
 
 
+def get_quality_text(row):
+    """"FLAC 16-bit · 44.1 kHz", or nothing if it isn't known."""
+
+    attributes = unpack_quality(row["quality"])
+    return format_quality(row["virtual_path"].rpartition("\\")[2], attributes) if attributes is not None else ""
+
+
 class HistoryData:
     """Everything the two pages show, worked out once per direction and period."""
 
@@ -800,16 +809,13 @@ class HistoryData:
 
         # Formats and hours from the paths and times. Artists, albums and genres come from the tags of the
         # files (OwnProfileView.tags): a folder name is never taken as an artist ("Playlists", "music")
-        formats = Counter()
         hours = [0] * 24
 
         for row in done:
-            formats[self._get_format(row)] += 1
-
             if row["finished_at"]:
                 hours[time.localtime(row["finished_at"]).tm_hour] += 1
 
-        self.formats = formats.most_common()
+        self.formats = self._get_formats(done)
         self.hours = hours
 
         # The country we last saw for each person (kept in the database), not only for who is connected now; people
@@ -830,15 +836,31 @@ class HistoryData:
         self.num_country_files = sum(countries.values()) + self.num_unknown_country_files
 
     @staticmethod
-    def _get_format(row):
+    def _get_formats(rows):
+        """How many of each format, the most common first. Lossless ones by bits (FLAC 16-bit, FLAC 24-bit), which is
+        what sets them apart; the rest only by name, as their kbps are too many."""
 
-        quality = row["quality"] if "quality" in row.keys() else None
-        extension = os.path.splitext(row["virtual_path"])[1].lstrip(".").upper()
+        formats = Counter()
 
-        if quality:
-            return f"{extension} {quality}".strip()
+        for row in rows:
+            extension = os.path.splitext(row["virtual_path"])[1].lstrip(".").upper()
+            attributes = unpack_quality(row["quality"])
+            formats[extension, attributes.bit_depth if attributes is not None else None] += 1
 
-        return extension or _("Other")
+        with_bits = {extension for extension, bit_depth in formats if bit_depth}
+
+        def get_name(extension, bit_depth):
+
+            if bit_depth:
+                return _("%(format)s %(bits)s-bit") % {"format": extension, "bits": bit_depth}
+
+            if extension in with_bits:
+                # Beside "FLAC 16-bit", only "FLAC" would look like another format
+                return _("%s, unknown bits") % extension
+
+            return extension or _("Other")
+
+        return [(get_name(*key), count) for key, count in formats.most_common()]
 
 
 class OwnProfileView:
@@ -2901,13 +2923,14 @@ class OwnProfileView:
         try:
             with open(file_path, "w", encoding="utf-8-sig", newline="") as file_handle:
                 writer = csv.writer(file_handle)
-                writer.writerow(("date", "user", "file", "size", "result"))
+                writer.writerow(("date", "user", "file", "size", "quality", "result"))
 
                 for row in self.data.rows:
                     finished_at = row["finished_at"]
                     writer.writerow((
                         time.strftime("%Y-%m-%d %H:%M", time.localtime(finished_at)) if finished_at else "",
-                        row["username"], row["virtual_path"], row["size"] or 0, row["result"]))
+                        row["username"], row["virtual_path"], row["size"] or 0,
+                        get_quality_text(row), row["result"]))
 
         except OSError as error:
             log.add(_("Cannot write %(path)s: %(error)s"), {"path": file_path, "error": error})
