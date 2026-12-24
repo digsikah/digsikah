@@ -23,6 +23,12 @@ def main():
     results = {"errors": [], "searched": [], "fields": {}, "fields_after_down": {}}
     original_init = mainwindow.MainWindow.__init__
 
+    def type_letter(combobox, letter):
+
+        position = combobox.entry.get_position()
+        combobox.entry.get_buffer().insert_text(position, letter, -1)
+        combobox.entry.set_position(position + 1)
+
     def type_text(combobox, text):
         """One letter at a time where the cursor is, as the keyboard does."""
 
@@ -31,9 +37,7 @@ def main():
         entry.set_text("")
 
         for letter in text:
-            position = entry.get_position()
-            entry.get_buffer().insert_text(position, letter, -1)
-            entry.set_position(position + 1)
+            type_letter(combobox, letter)
 
     def get_state(combobox):
 
@@ -49,6 +53,7 @@ def main():
 
     def steps(window):
 
+        from pynicotine.config import config  # pylint: disable=import-outside-toplevel
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
 
         search = window.search
@@ -80,11 +85,21 @@ def main():
         field._on_entry_arrow_key_accelerator(field.entry, None, "down")
         yield 200
         results["after_down"] = get_state(field)["text"]
-        field._on_list_arrow_key_accelerator_gtk4(field._list_view, None, "up")
+        field._on_entry_arrow_key_accelerator(field.entry, None, "up")
         yield 200
         results["after_up"] = get_state(field)
 
+        # After the arrows, the keyboard is still in the field: typing goes on from the suggestion
+        field._on_entry_arrow_key_accelerator(field.entry, None, "down")
+        yield 200
+        results["focus_after_down"] = window.widget.get_focus().is_ancestor(field.entry)
+        type_letter(field, "x")
+        yield 600
+        results["typed_after_down"] = field.entry.get_text()
+
         # Enter, with the list open
+        type_text(field, "chin")
+        yield 600
         field.entry.emit("activate")
         yield 800
         results["after_enter"] = get_state(field)
@@ -112,9 +127,16 @@ def main():
         field.entry.emit("activate")
         yield 800
         results["with_symbols"] = {
-            "field": field.entry.get_text(), "tab": search.get_current_page() is not None and next(
-                page.text for page in search.pages.values() if page.container is search.get_current_page()),
+            "field": field.entry.get_text(),
+            "tab": [page.text for page in search.pages.values() if page.container is search.get_current_page()],
             "transmitted": list(core.search.searches.values())[-1].term_transmitted}
+
+        # The same search again, in the same tab
+        type_text(field, "AC/DC")
+        field.entry.emit("activate")
+        yield 800
+        results["repeated"] = {"field": field.entry.get_text(), "tabs": [page.text for page in search.pages.values()],
+                               "history": config.sections["searches"]["history"][:2]}
 
         # The other fields that share the widget
         window.search.user_search_combobox.set_visible(True)

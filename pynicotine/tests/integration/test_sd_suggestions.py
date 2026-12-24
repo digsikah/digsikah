@@ -59,8 +59,17 @@ class SuggestionsTest(TestCase):
         self.assertEqual(self.results["after_up"]["text"], "chin")
         self.assertTrue(self.results["after_up"]["open"])
 
+    def test_typing_goes_on_after_the_arrows(self):
+        self.assertTrue(self.results["focus_after_down"])
+        self.assertEqual(self.results["typed_after_down"], "chinese man remixx")
+
+    def test_repeating_a_search_keeps_it_in_the_field(self):
+        self.assertEqual(self.results["repeated"]["field"], "AC/DC")
+        self.assertEqual(self.results["repeated"]["tabs"].count("AC/DC"), 1)
+        self.assertEqual(self.results["repeated"]["history"].count("AC/DC"), 1)
+
     def test_enter_searches_the_typed_text_and_picking_searches_the_suggestion(self):
-        self.assertEqual(self.results["searched"], ["chin", "chi", "chinese man remix", "AC/DC"])
+        self.assertEqual(self.results["searched"], ["chin", "chi", "chinese man remix", "AC/DC", "AC/DC"])
 
     def test_the_list_does_not_cover_the_results(self):
         for moment, text in (("after_enter", "chin"), ("after_quick_enter", "chi"),
@@ -74,7 +83,7 @@ class SuggestionsTest(TestCase):
         self.assertEqual(set(self.results["fields_after_down"].values()), {"nobody"})
 
     def test_symbols_stay_as_typed_but_are_not_sent(self):
-        self.assertEqual(self.results["with_symbols"], {"field": "AC/DC", "tab": "AC/DC", "transmitted": "AC DC"})
+        self.assertEqual(self.results["with_symbols"], {"field": "AC/DC", "tab": ["AC/DC"], "transmitted": "AC DC"})
 
     def test_the_other_fields_keep_what_was_typed(self):
         self.assertEqual(self.results["fields"], dict.fromkeys(
