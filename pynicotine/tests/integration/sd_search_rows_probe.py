@@ -3,9 +3,11 @@
 
 """Starts Digsikah, searches, and gets results from two people: the second sends, in one message, many folders that
 make up albums (the same disc in two folders of theirs). Each file can then take three rows (the album, its folder
-and itself), and the ids saved for the message ran out: two rows shared one id and the program closed. Writes, as
-JSON, the error if there is one, how many rows the list has and how many show a flag. Run by
-test_sd_search_rows.py; also useful by hand: python3 sd_search_rows_probe.py out.json [args]."""
+and itself), and the ids saved for the message ran out: two rows shared one id and the program closed. Then more
+people answer once the list no longer moves by itself. Writes, as JSON, the error if there is one, how many rows the
+list has, how many show a flag, and the counts shown before and after "Show new results". Run by
+test_sd_search_rows.py; also useful by
+hand: python3 sd_search_rows_probe.py out.json [args]."""
 
 import json
 import os
@@ -68,6 +70,26 @@ def main():
                 results["errors"].append(repr(error))
 
             results["albums"] = len(page.sd_album_rows)
+
+            def get_counts():
+                return {
+                    "tab": window.search.tab_labels[page.container].get_text(),
+                    "summary": page.sd_summary_label.get_text(),
+                    "in_list": page.num_results_visible
+                }
+
+            try:
+                page._on_start_holding()  # pylint: disable=protected-access
+
+                for username in ("third", "fourth", "third"):
+                    answer(username, [f"@@c\\Music\\Papa Gumbo Band - Late {disc}" for disc in range(10)])
+
+                results["held"] = get_counts()
+                page.on_show_new_results()
+                results["shown"] = get_counts()
+            except Exception as error:  # pylint: disable=broad-except
+                results["errors"].append(repr(error))
+
             window.change_main_page(window.search_page)
             window.search.set_current_page(page.container)
             GLib.timeout_add(1500, count_flags, page)
