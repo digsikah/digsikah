@@ -231,8 +231,8 @@ class SouldiggerWizard(Dialog):
 
         page.append(self._field(_("Username"), self.username_entry))
         password_field = self._field(_("Password"), self.password_entry)
-        self.password_note = _label(_("Write it down: Soulseek can't recover it. And don't reuse one from another site: "
-                                      "it's sent without encryption."), "dim-label")
+        self.password_note = _label(_("Write it down: Soulseek can't recover it. And don't reuse one from another "
+                                      "site: it's sent without encryption."), "dim-label")
         password_field.append(self.password_note)
         page.append(password_field)
 

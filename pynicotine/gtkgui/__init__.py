@@ -106,6 +106,21 @@ def check_gtk_version(gtk_api_version, is_fallback=False):
     return None
 
 
+def _tell_installer_we_are_running():
+    """The installer looks for this name (AppMutex in digsikah.iss) and asks to quit Digsikah before replacing or
+    removing its files. Windows frees it when the program ends."""
+
+    if sys.platform != "win32" or not getattr(sys, "frozen", False):
+        return
+
+    if os.path.isdir(os.path.join(os.path.dirname(sys.executable), "portable")):
+        # The portable version isn't what the installer replaces
+        return
+
+    import ctypes
+    ctypes.windll.kernel32.CreateMutexW(None, False, "DigsikahRunning")
+
+
 def run(argv, hidden, ci_mode, isolated_mode, multi_instance):
     """Run Nicotine+ GTK GUI."""
 
@@ -201,6 +216,8 @@ def run(argv, hidden, ci_mode, isolated_mode, multi_instance):
 
     if not ci_mode and Gdk.Display.get_default() is None:
         return None
+
+    _tell_installer_we_are_running()
 
     from pynicotine.gtkgui.application import Application
     return Application(hidden, ci_mode, isolated_mode, multi_instance).run(argv)

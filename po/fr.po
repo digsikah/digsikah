@@ -22431,3 +22431,7 @@ msgstr "Notez-le : Soulseek ne peut pas le récupérer. Et n'en réutilisez pa
 
 msgid "You haven't signed in yet. To search and download, sign in or create your Soulseek account."
 msgstr "Vous n'êtes pas encore connecté. Pour chercher et télécharger, connectez-vous ou créez votre compte Soulseek."
+
+#: pynicotine/gtkgui/search.py
+msgid "To download a song, double-click it."
+msgstr "Pour télécharger un titre, double-cliquez dessus."

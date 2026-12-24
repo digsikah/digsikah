@@ -21547,3 +21547,7 @@ msgstr "Apunta-te-la: Soulseek no la pot recuperar. I no en facis servir cap d'u
 
 msgid "You haven't signed in yet. To search and download, sign in or create your Soulseek account."
 msgstr "Encara no has iniciat la sessió. Per cercar i baixar, inicia-la o crea el teu compte de Soulseek."
+
+#: pynicotine/gtkgui/search.py
+msgid "To download a song, double-click it."
+msgstr "Per baixar una cançó, fes-hi doble clic."

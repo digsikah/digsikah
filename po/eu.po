@@ -19912,3 +19912,7 @@ msgstr "Idatzi nonbait: Soulseek-ek ezin du berreskuratu. Eta ez erabili beste g
 
 msgid "You haven't signed in yet. To search and download, sign in or create your Soulseek account."
 msgstr "Oraindik ez duzu saioa hasi. Bilatzeko eta deskargatzeko, hasi saioa edo sortu zure Soulseek kontua."
+
+#: pynicotine/gtkgui/search.py
+msgid "To download a song, double-click it."
+msgstr "Abesti bat deskargatzeko, egin klik bikoitza haren gainean."

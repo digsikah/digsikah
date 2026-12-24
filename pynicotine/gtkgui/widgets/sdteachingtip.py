@@ -5,6 +5,7 @@
 title, one or two lines and ✕. It shows only once: closing it is saved, so it never comes back. It takes the place
 of long texts that would always be there, such as How do locks work?."""
 
+from gi.repository import Gdk
 from gi.repository import GLib
 from gi.repository import Gtk
 
@@ -17,9 +18,19 @@ def was_seen(tip_id):
     return tip_id in config.sections["souldigger"].get("seen_tips", [])
 
 
+def mark_as_seen(tip_id):
+
+    seen_tips = config.sections["souldigger"].setdefault("seen_tips", [])
+
+    if tip_id not in seen_tips:
+        seen_tips.append(tip_id)
+        config.write_configuration()
+
+
 class TeachingTip:
 
-    def __init__(self, tip_id, target, title, text, position=Gtk.PositionType.TOP):
+    def __init__(self, tip_id, target, title, text=None, position=Gtk.PositionType.TOP, get_area=None):
+        """get_area(): the part of the control it points at, (x, y, width, height). None: all of it."""
 
         self.tip_id = tip_id
         self.target = target
@@ -27,6 +38,7 @@ class TeachingTip:
         self.title = title
         self.text = text
         self.position = position
+        self.get_area = get_area
         self._pending = False
 
     def show_when_mapped(self):
@@ -72,23 +84,31 @@ class TeachingTip:
         title_row.append(close_button)
         content.append(title_row)
 
-        text = Gtk.Label(label=self.text, xalign=0, wrap=True, max_width_chars=36)
-        add_css_class(text, "sd-t2")
-        tie_label_words(text)
-        content.append(text)
+        if self.text:
+            text = Gtk.Label(label=self.text, xalign=0, wrap=True, max_width_chars=36)
+            add_css_class(text, "sd-t2")
+            tie_label_words(text)
+            content.append(text)
 
         popover.set_child(content)
         popover.set_parent(self.target)
+
+        if self.get_area is not None:
+            area = Gdk.Rectangle()
+            area.x, area.y, area.width, area.height = (int(value) for value in self.get_area())
+            popover.set_pointing_to(area)
+
         popover.connect("closed", self.on_closed)
         popover.popup()
         return False
 
+    def close(self):
+        """Once you do what it says, or the control moves away."""
+
+        if self.popover is not None:
+            self.popover.popdown()
+
     def on_closed(self, popover):
 
-        seen_tips = config.sections["souldigger"].setdefault("seen_tips", [])
-
-        if self.tip_id not in seen_tips:
-            seen_tips.append(self.tip_id)
-            config.write_configuration()
-
+        mark_as_seen(self.tip_id)
         GLib.idle_add(popover.unparent)
