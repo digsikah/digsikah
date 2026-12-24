@@ -883,6 +883,10 @@ msgstr ""
 msgid "Copy Link"
 msgstr "Copy link"
 
+#: pynicotine/gtkgui/transfers.py pynicotine/gtkgui/search.py pynicotine/gtkgui/userbrowse.py
+msgid "Copy slsk:// link"
+msgstr "Copy slsk:// link"
+
 #: pynicotine/gtkgui/chatrooms.py:701
 msgid "View Room Log"
 msgstr "View room log"
@@ -8977,16 +8981,12 @@ msgstr[0] "News from users you follow · %(num)s new folder"
 msgstr[1] "News from users you follow · %(num)s new folders"
 
 #: pynicotine/gtkgui/sdusers.py:443
-#, fuzzy
-#| msgid "Expand All"
 msgid "Expand"
-msgstr "Expand all"
+msgstr "Expand"
 
 #: pynicotine/gtkgui/sdusers.py:443
-#, fuzzy
-#| msgid "Collapse All"
 msgid "Collapse"
-msgstr "Collapse all"
+msgstr "Collapse"
 
 #: pynicotine/gtkgui/sdusers.py:453
 msgid ""
@@ -9712,10 +9712,6 @@ msgstr "Add wishes"
 msgid "Save as wish"
 msgstr "Save list to disk"
 
-#: pynicotine/gtkgui/search.py:2518
-msgid "Select their results"
-msgstr "Select theirs"
-
 #: pynicotine/gtkgui/search.py:2519
 msgid "Select User's Results"
 msgstr "Select user's results"
@@ -9993,10 +9989,6 @@ msgstr ""
 #, python-format
 msgid "about %s left"
 msgstr ""
-
-#: pynicotine/gtkgui/transfers.py:1816
-msgid "Select their transfers"
-msgstr "Select theirs"
 
 #: pynicotine/gtkgui/transfers.py:1817
 msgid "Select User's Transfers"

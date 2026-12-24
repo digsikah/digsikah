@@ -1379,8 +1379,11 @@ class Search:  # pylint: disable=too-many-public-methods
                 ("#" + "download_folders", self.on_download_folders),
                 ("#" + "download_files_to", self.on_download_files_to),
                 ("", None),
-                ("#" + _("Show in their folders"), self.on_browse_folder),  # The same words as in Transfers
-                ("#" + _("Copy Link"), self.on_copy_file_url),
+                ("#" + _("Show in their folders"), self.on_browse_folder)  # The same words as in Transfers
+            )
+            self.popup_menu.add_expand_item(self.tree_view)
+            self.popup_menu.add_items(
+                ("#" + _("Copy slsk:// link"), self.on_copy_file_url),
                 ("", None),
                 # A wish is a record you want; from a locked file, "tell me when someone has it unlocked"
                 ("=" + _("Tell me when it's unlocked"), self.on_wish_unlocked),
@@ -3840,8 +3843,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         popup.add_items(
             ("", None),
-            ("#" + (_("Select their results")
-             if SOULDIGGER_THEME_ENABLED else _("Select User's Results")), self.on_select_user_results, username)
+            ("#" + _("Select User's Results"), self.on_select_user_results, username)
         )
         popup.update_model()
         popup.toggle_user_items()
@@ -3858,7 +3860,14 @@ class Search:  # pylint: disable=too-many-public-methods
         if len(self.selected_users) > 1 or SOULDIGGER_THEME_ENABLED:
             for username in islice(self.selected_users, 20):
                 popup = UserPopupMenu(self.window.application, username=username, tab_name="search")
-                self.add_popup_menu_user(popup, username)
+
+                if SOULDIGGER_THEME_ENABLED:
+                    # Only the person's menu, the same everywhere
+                    popup.update_model()
+                    popup.toggle_user_items()
+                else:
+                    self.add_popup_menu_user(popup, username)
+
                 self.popup_menu_users.add_items((">" + username.replace("_", "__"), popup))
                 self.popup_menu_users.update_model()
             return
@@ -4088,6 +4097,8 @@ class Search:  # pylint: disable=too-many-public-methods
 
             if unlocked_action is not None:
                 unlocked_action.set_enabled(self._sd_get_locked_file() is not None)
+
+            menu.update_expand_item(self.tree_view)
 
     def _sd_get_locked_file(self):
         """The file of "Tell me when it's unlocked": one locked file, right-clicked alone."""

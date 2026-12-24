@@ -65,6 +65,9 @@ class FlyoutsTest(TestCase):
         self.assertTrue(submenu["row marked"])
         self.assertFalse(submenu["row marked after closing"])
 
+    def test_expand_and_collapse_a_group(self):
+        self.assertEqual(self.results["groups"], [[True, "expand"], [True, "collapse"], False, False])
+
     def test_filters_in_plain_words(self):
         self.assertEqual(self.results["filters"], [">5:00 <=8:00", "field", "field", ["list"] * 4, "flac"])
 

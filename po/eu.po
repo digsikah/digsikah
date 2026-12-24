@@ -868,6 +868,10 @@ msgstr "Erantzun"
 msgid "Copy Link"
 msgstr "Kopiatu esteka"
 
+#: pynicotine/gtkgui/transfers.py pynicotine/gtkgui/search.py pynicotine/gtkgui/userbrowse.py
+msgid "Copy slsk:// link"
+msgstr "Kopiatu slsk:// esteka"
+
 #: pynicotine/gtkgui/chatrooms.py:701
 msgid "View Room Log"
 msgstr "Ikusi gelaren erregistroa"
@@ -10430,10 +10434,6 @@ msgstr "Nahi-zerrendan"
 msgid "Save as wish"
 msgstr "Gorde nahi gisa"
 
-#: pynicotine/gtkgui/search.py:2718
-msgid "Select their results"
-msgstr "Hautatu harenak"
-
 #: pynicotine/gtkgui/search.py:2719
 msgid "Select User's Results"
 msgstr "Hautatu erabiltzailearen emaitzak"
@@ -10670,10 +10670,6 @@ msgstr "%(finished)s/%(total)s · %% %(percent)s"
 #, python-format
 msgid "about %s left"
 msgstr "%s inguru falta da"
-
-#: pynicotine/gtkgui/transfers.py:1833
-msgid "Select their transfers"
-msgstr "Hautatu harenak"
 
 #: pynicotine/gtkgui/transfers.py:1834
 msgid "Select User's Transfers"

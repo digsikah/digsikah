@@ -924,7 +924,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 ("#" + _("F_ile Properties"), self.on_file_properties, True),
                 ("", None),
                 ("#" + _("Copy _Folder Path"), self.on_copy_folder_path),
-                ("#" + _("Copy Folder _URL"), self.on_copy_folder_url),
+                ("#" + (_("Copy slsk:// link") if SOULDIGGER_THEME_ENABLED else _("Copy Folder _URL")),
+                 self.on_copy_folder_url),
                 ("", None),
                 user_actions_item(self.user_popup_menu, self.username)
             )
@@ -936,7 +937,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 ("#" + _("F_ile Properties"), self.on_file_properties, True),
                 ("", None),
                 ("#" + _("Copy _Folder Path"), self.on_copy_folder_path),
-                ("#" + _("Copy Folder _URL"), self.on_copy_folder_url),
+                ("#" + (_("Copy slsk:// link") if SOULDIGGER_THEME_ENABLED else _("Copy Folder _URL")),
+                 self.on_copy_folder_url),
                 ("", None),
                 user_actions_item(self.user_popup_menu, self.username)
             )
@@ -1017,7 +1019,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 ("#" + _("F_ile Properties"), self.on_file_properties),
                 ("", None),
                 ("#" + _("Copy _File Path"), self.on_copy_file_path),
-                ("#" + _("Copy File _URL"), self.on_copy_file_url),
+                ("#" + (_("Copy slsk:// link") if SOULDIGGER_THEME_ENABLED else _("Copy File _URL")),
+                 self.on_copy_file_url),
                 ("", None),
                 user_actions_item(self.user_popup_menu, self.username)
             )
@@ -1029,7 +1032,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                 ("#" + _("F_ile Properties"), self.on_file_properties),
                 ("", None),
                 ("#" + _("Copy _File Path"), self.on_copy_file_path),
-                ("#" + _("Copy File _URL"), self.on_copy_file_url),
+                ("#" + (_("Copy slsk:// link") if SOULDIGGER_THEME_ENABLED else _("Copy File _URL")),
+                 self.on_copy_file_url),
                 ("", None),
                 user_actions_item(self.user_popup_menu, self.username)
             )

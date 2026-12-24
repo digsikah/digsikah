@@ -876,6 +876,10 @@ msgstr "Répondre"
 msgid "Copy Link"
 msgstr "Copier le lien"
 
+#: pynicotine/gtkgui/transfers.py pynicotine/gtkgui/search.py pynicotine/gtkgui/userbrowse.py
+msgid "Copy slsk:// link"
+msgstr "Copier le lien slsk://"
+
 #: pynicotine/gtkgui/chatrooms.py:701
 msgid "View Room Log"
 msgstr "Afficher le journal du salon"
@@ -9771,11 +9775,11 @@ msgstr[1] "Nouveautés des utilisateurs que vous suivez · %(num)s nouveaux doss
 
 #: pynicotine/gtkgui/sdusers.py:459
 msgid "Expand"
-msgstr "Afficher"
+msgstr "Développer"
 
 #: pynicotine/gtkgui/sdusers.py:459
 msgid "Collapse"
-msgstr "Replier"
+msgstr "Réduire"
 
 #: pynicotine/gtkgui/sdusers.py:469
 msgid ""
@@ -10477,10 +10481,6 @@ msgstr "Dans les Souhaits"
 msgid "Save as wish"
 msgstr "Enregistrer comme souhait"
 
-#: pynicotine/gtkgui/search.py:2718
-msgid "Select their results"
-msgstr "Sélectionner les siens"
-
 #: pynicotine/gtkgui/search.py:2719
 msgid "Select User's Results"
 msgstr "Sélectionner les résultats de l'utilisateur"
@@ -10717,10 +10717,6 @@ msgstr "%(finished)s sur %(total)s · %(percent)s %%"
 #, python-format
 msgid "about %s left"
 msgstr "environ %s restants"
-
-#: pynicotine/gtkgui/transfers.py:1833
-msgid "Select their transfers"
-msgstr "Sélectionner les siens"
 
 #: pynicotine/gtkgui/transfers.py:1834
 msgid "Select User's Transfers"

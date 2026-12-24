@@ -1175,7 +1175,21 @@ def install_accessible_names():
 
 
 def _windows_accelerator_text(text):
-    """GTK writes "Shift+Ctrl+D"; Windows always orders the modifiers Ctrl, Alt, Shift."""
+    """GTK writes "Shift+Ctrl+D"; Windows always orders the modifiers Ctrl, Alt, Shift. The arrow keys are written as in
+    Help ("Alt+→"), as "Right" alone doesn't say it's a key."""
+
+    arrows = _px_scaling_state.get("arrow_names")
+
+    if arrows is None:
+        arrows = _px_scaling_state["arrow_names"] = {
+            Gtk.accelerator_get_label(key, 0): arrow
+            for key, arrow in ((Gdk.KEY_Left, "←"), (Gdk.KEY_Right, "→"), (Gdk.KEY_Up, "↑"), (Gdk.KEY_Down, "↓"))
+        }
+
+    prefix, separator, last_key = text.rpartition("+")
+
+    if last_key in arrows:
+        text = prefix + separator + arrows[last_key]
 
     names = _px_scaling_state.get("modifier_names")
 

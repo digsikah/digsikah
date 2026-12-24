@@ -68,8 +68,8 @@ class MenuIconsTest(TestCase):
             "sd-star-symbolic",
             # Show in their folders opens their Folders, like Folders; Pin and Unpin are one command that toggles
             "sd-browse-symbolic", "sd-fl-pin-symbolic",
-            # Every row of a person, in Transfers and in Search
-            "sd-fl-select-all-symbolic"
+            # The link in a chat message, and the slsk:// link of a file
+            "sd-link-symbolic"
         }
         counts = {}
 

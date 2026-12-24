@@ -29,7 +29,7 @@ def main():
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
     results = {"errors": [], "opened": {}, "gaps": {}, "filters": [], "menus": 0, "focus": {},
-               "submenu": {}}
+               "submenu": {}, "groups": []}
     original_init = mainwindow.MainWindow.__init__
 
     def write_results():
@@ -196,6 +196,29 @@ def main():
         popover.popdown()
         yield
         results["submenu"]["row marked after closing"] = row.has_css_class("sd-submenu-open")
+
+        # Expand and Collapse, for the group that is right-clicked and never for a file
+        searches.set_current_page(first.container)
+        yield
+        view, menu = first.tree_view, first.popup_menu
+        group = next(row for row in view.iterators.values() if view.is_row_expandable(row))
+        view.collapse_all_rows()
+        view.unselect_all_rows()
+        view.select_row(group, should_scroll=False)
+
+        for _time in range(2):
+            menu.callback(menu, view.widget)
+            results["groups"].append([menu.actions[_("Expand")].get_enabled(), view.get_selected_groups_action()])
+            menu.actions[_("Expand")].activate(None)
+            yield
+
+        results["groups"].append(view.is_row_expanded(group))
+        view.expand_all_rows()
+        view.unselect_all_rows()
+        view.select_row(next(row for row in view.iterators.values() if view.get_row_value(row, "filename")),
+                        should_scroll=False)
+        menu.callback(menu, view.widget)
+        results["groups"].append(menu.actions[_("Expand")].get_enabled())
 
         # Every other one, section by section
         for tab in window.tabs.values():

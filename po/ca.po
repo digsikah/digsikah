@@ -865,6 +865,10 @@ msgstr "Respon"
 msgid "Copy Link"
 msgstr "Copia l'enllaç"
 
+#: pynicotine/gtkgui/transfers.py pynicotine/gtkgui/search.py pynicotine/gtkgui/userbrowse.py
+msgid "Copy slsk:// link"
+msgstr "Copia l'enllaç slsk://"
+
 #: pynicotine/gtkgui/chatrooms.py:701
 msgid "View Room Log"
 msgstr "Mostra el registre de la sala"
@@ -9646,7 +9650,7 @@ msgstr[1] "Novetats de qui segueixes · %(num)s carpetes noves"
 
 #: pynicotine/gtkgui/sdusers.py:459
 msgid "Expand"
-msgstr "Mostra"
+msgstr "Desplega"
 
 #: pynicotine/gtkgui/sdusers.py:459
 msgid "Collapse"
@@ -10347,10 +10351,6 @@ msgstr "A Desitjos"
 msgid "Save as wish"
 msgstr "Desa com a desig"
 
-#: pynicotine/gtkgui/search.py:2718
-msgid "Select their results"
-msgstr "Selecciona els seus"
-
 #: pynicotine/gtkgui/search.py:2719
 msgid "Select User's Results"
 msgstr "Selecciona els resultats de l'usuari"
@@ -10587,10 +10587,6 @@ msgstr "%(finished)s de %(total)s · %(percent)s %%"
 #, python-format
 msgid "about %s left"
 msgstr "en queden uns %s"
-
-#: pynicotine/gtkgui/transfers.py:1833
-msgid "Select their transfers"
-msgstr "Selecciona les seves"
 
 #: pynicotine/gtkgui/transfers.py:1834
 msgid "Select User's Transfers"

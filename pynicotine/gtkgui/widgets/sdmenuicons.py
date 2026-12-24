@@ -29,6 +29,10 @@ MENU_ICONS = {
     "Open folder": "sd-folder-open-symbolic",
     "Open in File _Manager": "sd-folder-open-symbolic",
 
+    # A group of a list
+    "Expand": "sd-chevron-down-symbolic",
+    "Collapse": "sd-chevron-up-symbolic",
+
     # Transfers
     "Pause": "sd-pause-symbolic",
     "Abort": "sd-dismiss-symbolic",
@@ -48,7 +52,8 @@ MENU_ICONS = {
     "Delete Private Room…": "sd-remove-symbolic",
 
     # Copy
-    "Copy Link": "sd-link-symbolic",
+    "Copy Link": "sd-link-symbolic",  # The link under the pointer, in the chat
+    "Copy slsk:// link": "sd-link-symbolic",
     "Copy": "sd-fl-document-copy-symbolic",
     "_Copy": "sd-fl-document-copy-symbolic",
     "Copy username": "sd-fl-document-copy-symbolic",
@@ -80,10 +85,6 @@ MENU_ICONS = {
     "Pin to top": "sd-fl-pin-symbolic",
     "Unpin": "sd-fl-pin-symbolic",
     "Archive conversation": "sd-fl-archive-symbolic",
-
-    # Every row of that person in the list
-    "Select their results": "sd-fl-select-all-symbolic",
-    "Select their transfers": "sd-fl-select-all-symbolic",
 
     # Wishes
     "Wish for this album…": "sd-star-symbolic",

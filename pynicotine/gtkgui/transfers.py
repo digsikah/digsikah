@@ -435,10 +435,10 @@ class Transfers:
             # yours; "Folders" in the person's menu opens all of theirs from the top
             self.popup_menu.add_items(("#" + _("Show in their folders"), self.on_browse_folder))
 
-        if not self.window.application.isolated_mode or is_downloads:
-            self.popup_menu.add_items(("", None))
+        self.popup_menu.add_expand_item(self.tree_view)
+        self.popup_menu.add_items(("", None))
 
-        # Pause, Try Again, Find Another Source, Remove | Copy Link, the person ›
+        # Pause, Try Again, Find Another Source, Remove | Copy slsk:// link, the person ›
         if is_downloads:
             # The cause in plain words, and the way out in the same place
             self.popup_menu.add_items(("=" + _("Why isn't it downloading?"), self._on_sd_why_not_downloading),
@@ -466,7 +466,7 @@ class Transfers:
         self.popup_menu.add_items(
             ("#" + _("Remove from list"), self.on_remove_transfer),
             ("", None),
-            ("#" + _("Copy Link"), self.on_copy_file_url),
+            ("#" + _("Copy slsk:// link"), self.on_copy_file_url),
             # No "Clear ›" here: a right click acts on what you click; clearing is in the button. The person's menu, the
             # same everywhere, in "name ›" (see populate_popup_menu_users)
             ("@", self.popup_menu_users)
@@ -2426,8 +2426,7 @@ class Transfers:
 
         popup.add_items(
             ("", None),
-            ("#" + (_("Select their transfers")
-             if SOULDIGGER_THEME_ENABLED else _("Select User's Transfers")), self.on_select_user_transfers, user)
+            ("#" + _("Select User's Transfers"), self.on_select_user_transfers, user)
         )
         popup.update_model()
         popup.toggle_user_items()
@@ -2443,16 +2442,13 @@ class Transfers:
         # the person's in "name ›"
         if len(self.selected_users) > 1 or SOULDIGGER_THEME_ENABLED:
             for username in islice(self.selected_users, 20):
+                popup = UserPopupMenu(self.window.application, username=username, tab_name="transfers")
+
                 if SOULDIGGER_THEME_ENABLED:
-                    # What this section does with the person goes first, not last
-                    popup = UserPopupMenu(
-                        self.window.application, username=username, tab_name="transfers",
-                        leading_items=(("#" + _("Select their transfers"), self.on_select_user_transfers,
-                                        username),))
+                    # Only the person's menu, the same everywhere
                     popup.update_model()
                     popup.toggle_user_items()
                 else:
-                    popup = UserPopupMenu(self.window.application, username=username, tab_name="transfers")
                     self.add_popup_menu_user(popup, username)
 
                 self.popup_menu_users.add_items((">" + username.replace("_", "__"), popup))
@@ -2576,6 +2572,7 @@ class Transfers:
 
         if SOULDIGGER_THEME_ENABLED:
             self._sd_update_popup_sensitivity(menu)
+            menu.update_expand_item(self.tree_view)
 
     def _sd_update_popup_sensitivity(self, menu):
         """As in Windows 11 menus, what would do nothing is greyed out."""
