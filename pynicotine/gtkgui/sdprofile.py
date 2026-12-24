@@ -1533,7 +1533,7 @@ class OwnProfileView:
 
     @staticmethod
     def _dash_link(text, callback):
-        """"All statistics ›": a link with its chevron, at the right of a header."""
+        """"All your history ›": a link with its chevron, at the right of a header."""
 
         content = Gtk.Box(spacing=4)
         content.append(Gtk.Label(label=text))
@@ -1702,8 +1702,7 @@ class OwnProfileView:
     def _build_stats_box(self, period, uploads):
 
         self.dash_period_box = self._create_period_selector()
-        link = self._dash_link(_("All statistics"), lambda: self._open_statistics())
-        box = self._dash_box(_("Statistics"), (self.dash_period_box, link))
+        box = self._dash_box(_("Statistics"), (self.dash_period_box,))
         self.dash_period_box.set_sensitive(self.source.has_history)
 
         up_total = get_total(uploads)
@@ -1720,7 +1719,32 @@ class OwnProfileView:
             self._build_people_cell(uploads, up_total), lambda: self._open_statistics(card_id="users")))
         cells.add_tile(self._build_denied_cell(period))
         box.append(cells)
+        box.append(self._build_statistics_row())
         return box
+
+    def _build_statistics_row(self):
+        """The way to Statistics, as a card of Settings that opens a page: it says what is there, which the link of the
+        other cards doesn't, because it's a lot more than what the profile shows."""
+
+        content = Gtk.Box(spacing=16)
+        icon = Gtk.Image(icon_name="sd-fl-data-histogram-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(icon, "sd-dash-row-icon")
+        content.append(icon)
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
+        texts.append(new_label(_("All statistics"), css_classes=("sd-list-strong",)))
+        texts.append(new_label(_("Map, albums, users, countries, days and hours"), css_classes=("sd-t2", "sd-small")))
+        content.append(texts)
+
+        chevron = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(chevron, "sd-dash-opens")
+        content.append(chevron)
+
+        button = Gtk.Button(child=content)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-dash-row")
+        button.connect("clicked", lambda *_args: self._open_statistics())
+        return button
 
     def _build_people_cell(self, uploads, total):
         """"Users who downloaded from you": how many, from how many countries, and the flags of the first ones: each
@@ -1871,15 +1895,16 @@ class OwnProfileView:
             return box
 
         num_new = count_added_this_month(summary["albums"])
+        albums_text = _("+%(num)s this month") % {"num": humanize(num_new)} if num_new else ngettext(
+            "in %(num)s folder", "in %(num)s folders", summary["folders"]) % {"num": humanize(summary["folders"])}
         cells = self._tiles(3)
+        cells.set_column_homogeneous(False)  # in half a screen, only the artist can be cut
         # Not to be clicked: they would only do the same as "All your collection"
         cells.add_tile(self._cell_content(
             _("Files"), humanize(summary["files"]), human_size(summary["bytes"])))
         cells.add_tile(self._cell_content(
-            _("Albums"), humanize(len(summary["albums"])),
-            _("+%(num)s this month") % {"num": humanize(num_new)} if num_new else
-            ngettext("in %(num)s folder", "in %(num)s folders", summary["folders"]) % {
-                "num": humanize(summary["folders"])}))
+            _("Albums"), humanize(len(summary["albums"])), new_label(albums_text, css_classes=("sd-t2", "sd-small"),
+                                                                     ellipsize=False)))
         cells.add_tile(self._build_artists_cell())
         box.append(cells)
 
@@ -1937,8 +1962,9 @@ class OwnProfileView:
             text = _("Reading the tags of your files…") if own_artists_pending() else _("No artist recognised yet")
             return self._cell_content(_("Artists"), "—" if own_artists_pending() else "0", text)
 
-        content = self._cell_content(_("Artists"), humanize(len(artists)), _("mostly %s") % artists[0][0],
-                                     opens_list=True)
+        detail = new_label(_("mostly %s") % artists[0][0], css_classes=("sd-t2", "sd-small"))
+        detail.set_tooltip_text(artists[0][0])
+        content = self._cell_content(_("Artists"), humanize(len(artists)), detail, opens_list=True)
         flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         flyout.append(new_label(_("The artists you have most"), css_classes=("sd-list-strong",)))
         grid = Gtk.Grid(column_spacing=12, row_spacing=6)
@@ -2092,7 +2118,8 @@ class OwnProfileView:
         else:
             result = describe_result(row)[0]
 
-        details.append(new_label(f" · {result}", css_classes=("sd-t2", "sd-small"), ellipsize=False))
+        # It can be cut too: "Refusé · ne partage pas" didn't fit in half a screen, and the card went out of the page
+        details.append(new_label(f" · {result}", css_classes=("sd-t2", "sd-small")))
         texts.append(details)
         line.append(texts)
 

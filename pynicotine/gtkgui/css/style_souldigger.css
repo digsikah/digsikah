@@ -3122,6 +3122,12 @@ button.sd-stats-row-button:hover { background-color: var(--sd-hover); }
 button.sd-stats-row-button:active { background-color: var(--sd-press); }
 .sd-dash-recent { padding: 4px 0; }
 box.sd-dash-recent-row { min-height: 48px; padding: 0 16px; }
+/* The way to Statistics, under the numbers: like a card of Settings that opens a page */
+button.sd-dash-row { min-height: 60px; padding: 0 16px; border: none; border-top: 1px solid var(--sd-l1); border-radius: 0 0 4px 4px; background: none; box-shadow: none; font-weight: normal; }
+button.sd-dash-row:hover { background-color: var(--sd-hover); }
+button.sd-dash-row:active { background-color: var(--sd-press); }
+button.sd-dash-row:focus-visible { outline-offset: -2px; }
+image.sd-dash-row-icon { -gtk-icon-size: 20px; color: var(--sd-accent); }
 /* Your collection: its latest albums, and a line with the formats */
 box.sd-dash-latest { padding: 12px 16px; border-top: 1px solid var(--sd-l1); }
 button.sd-dash-album { padding: 0; min-height: 0; min-width: 0; border: none; background: none; box-shadow: none; font-weight: normal; }

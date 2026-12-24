@@ -150,6 +150,11 @@ def main():
             selector.append([own.period, selector_bar.is_sliding(), own.dash_period_box is selector_bar])
             wait(2000)
             selector.append([own.period, own.dash_period_box.is_sliding(), own.dash_period_box is selector_bar])
+
+            # The row under the numbers
+            row = own.dash_period_box.get_parent().get_parent().get_last_child()
+            row.emit("clicked")
+            results["statistics_row"] = [row.has_css_class("sd-dash-row"), own.page_id]
             finish()
 
         def check_filters(own):

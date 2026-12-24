@@ -250,7 +250,7 @@ class ProfileForm:
             self.wishes_content.append(readable_text(new_label(
                 _("You have no Wishes yet."), css_classes=("sd-t2",), wrap=True)))
 
-        # It takes you to Wishes, so it's a link as "All statistics ›"; the star is already on the card
+        # It takes you to Wishes, so it's a link as "All your history ›"; the star is already on the card
         wishes_button = own_profile._dash_link(  # pylint: disable=protected-access
             _("Open Wishes"), lambda *_args: self.on_open_wishes())
         wishes_button.set_halign(Gtk.Align.START)

@@ -21981,3 +21981,6 @@ msgstr "+%(num)s questo mese"
 
 msgid "The latest albums you added"
 msgstr "Gli ultimi album che hai aggiunto"
+
+msgid "Map, albums, users, countries, days and hours"
+msgstr "Mappa, album, utenti, paesi, giorni e ore"

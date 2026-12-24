@@ -21155,3 +21155,6 @@ msgstr "+%(num)s aquest mes"
 
 msgid "The latest albums you added"
 msgstr "Els últims discos que hi has afegit"
+
+msgid "Map, albums, users, countries, days and hours"
+msgstr "Mapa, discos, usuaris, països, dies i hores"
