@@ -15504,7 +15504,7 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Your conversations, the rooms and the people you follow, in one list. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
+msgid "Your conversations, the rooms and the people you follow, in one place. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py
@@ -15516,7 +15516,7 @@ msgid "Social: Users and Chat, together"
 msgstr ""
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
+msgid "Your conversations, the rooms and the people you follow are now in one section, Social. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
 msgstr ""
 
 #: pynicotine/gtkgui/sdnews.py
@@ -15526,6 +15526,14 @@ msgstr "Shared folders: one screen"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
 msgstr "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Social: the same, at the top"
+msgstr "Social: the same, at the top"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Conversations, Following, Discover and Rooms are at the top too. Conversations has your chats, the rooms you're in and the people you opened. The search field still finds them from anywhere in Social."
+msgstr "Conversations, Following, Discover and Rooms are at the top too. Conversations has your chats, the rooms you're in and the people you opened. The search field still finds them from anywhere in Social."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"

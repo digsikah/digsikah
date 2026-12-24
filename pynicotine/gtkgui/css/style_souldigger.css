@@ -3190,7 +3190,7 @@ button > .sd-anim-gear.sd-moving > image { transform: rotate(180deg); transition
     button:active > .sd-anim-icon, menubutton > button:active > .sd-anim-icon { transform: none; }
 }
 
-/* Social, one list on the left (Following · Discover · Rooms · Requests, Opened, Conversations, Rooms you're in). Group
+/* The list of Conversations in Social (Requests, Opened, Rooms you're in, Conversations). Group
    titles like WinUI's NavigationView: 14 semibold (Body Strong) */
 box.sd-social-list { padding: 4px 0 8px 0; }
 /* The navigation stays and the rest scrolls under it; the two parts together keep the same space as one */
@@ -3208,6 +3208,7 @@ list.sd-chat-list image.sd-room-row-icon { -gtk-icon-size: 18px; }
 list.sd-chat-list > row.sd-open-row { padding: 8px 12px; }
 box.sd-social-list label { font-size: var(--sd-fs-list); }
 box.sd-social-section { margin: 16px 12px 4px 16px; min-height: 24px; }
+box.sd-social-section.sd-first { margin-top: 8px; }  /* 12 from the box: at the height of a 48 px header */
 box.sd-social-section > label { font-size: var(--sd-fs-body); font-weight: 600; color: var(--sd-t00); }
 box.sd-social-section button.sd-chip { min-height: 24px; padding: 0 8px; }
 separator.sd-social-separator { margin: 8px 12px 0 12px; background-color: var(--sd-l1); min-height: 1px; }
@@ -3215,7 +3216,7 @@ box.sd-social-list button.sd-social-nav-button { min-height: 36px; padding: 0 12
 box.sd-social-list button.sd-social-nav-button image { color: var(--sd-t2); }
 box.sd-rooms-header { min-height: 48px; padding: 0 12px 0 16px; }
 label.sd-rooms-all-title { margin: 0 16px; }
-/* Social's first row (field · New message · Profile|Folders) is as tall as the selector rows of the other sections, so
+/* Social's first row (the views · Profile|Folders · field · New message) is as tall as the selector rows of the other sections, so
    the box starts at the same height */
 box.sd-social-row-strut { min-height: 28px; padding: 2px 0; min-width: 0; }
 

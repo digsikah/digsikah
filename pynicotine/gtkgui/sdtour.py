@@ -41,7 +41,7 @@ class GuidedTour:
                "downloading?” tells you the reason, and “Find another source” looks for other users who have the "
                "same album.")),
             (self._people_tabs, None, _("Social"),
-             _("Your conversations, the rooms and the people you follow, in one list. Each person opens with "
+             _("Your conversations, the rooms and the people you follow, in one place. Each person opens with "
                "their profile and their folders. Follow the ones you like to see what's new, and find people "
                "with your tastes in Discover.")),
             (self._myshares_tab, None, _("My shares"),
