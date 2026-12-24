@@ -18,6 +18,7 @@ def main():
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
     results = {}
@@ -107,6 +108,29 @@ def main():
         shares.show_requests()
         results["shown"] = [shares.details_pane.get_visible(), shares.details_count_label.get_visible(),
                             config.sections["souldigger"]["myshares_show_details"]]
+
+        # The dialog of the files of the list, from the menu or with Alt+Enter; a folder has the pane instead
+        shares.open_folder(music_path)
+        for name in ("Locked", "cover.jpg"):
+            shares.file_selection.unselect_all()
+            shares.file_selection.select_item(next(
+                index for index, row in enumerate(shares.file_rows) if row["name"] == name), True)
+            is_shown = shares.on_file_properties()
+            results.setdefault("properties", []).append(
+                [is_shown, shares.file_properties.properties[0]["file_path"] if is_shown else None])
+
+        shares.file_properties.close()
+
+        # A name of any length doesn't widen the pane: it's cut
+        shares.file_selection.unselect_all()
+        long_path = os.path.join(music_path, "A long name " * 12)
+        database.add_access_request("other", [long_path])
+        database.set_path_mode(long_path, PathMode.LOCKED)
+        database.grant(long_path, username="friend")
+        shares.close_pane_view()
+        shares.refresh()
+        results["pane-width"] = [  # what it asks for and the fixed width
+            shares.details_pane.measure(Gtk.Orientation.HORIZONTAL, -1)[0], shares.details_pane.get_size_request()[0]]
 
         groups.on_revoke(next(group for group in shares.access_groups if group["id"] == group_id)["grants"][0]["id"])
         groups.on_remove_member(group_id, "someone")

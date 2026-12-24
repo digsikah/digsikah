@@ -22,6 +22,7 @@ from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
 from pynicotine.gtkgui.widgets import sdkeyboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.columnview import add_unselect_on_empty_click
@@ -43,10 +44,12 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
+from pynicotine.sdquality import get_shared_file
 from pynicotine.sdsongs import is_song
 from pynicotine.shares import LOCK_LIMIT
 from pynicotine.shares import count_personal_documents
 from pynicotine.shares import PermissionLevel
+from pynicotine.slskmessages import FileAttributes
 from pynicotine.utils import encode_path
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
@@ -279,6 +282,7 @@ class MyShares:
         self._match_cache = {}
         self.locked_only = False  # the flat list of everything with a lock
         self.details_access_entry = None  # the field to give access, in the details pane
+        self.file_properties = None
         self.health_view = None  # "untagged", "unrecognized" or "confusing": those folders, in one list
         self.health = None
         self.health_buttons = {}
@@ -364,7 +368,8 @@ class MyShares:
                                       ("access-panel", lambda *_args: GLib.idle_add(self.show_access_panel)),
                                       ("invisible", self.on_make_invisible_action),
                                       ("visible", self.on_make_visible_action),
-                                      ("note", self.on_note_clicked)):
+                                      ("note", self.on_note_clicked),
+                                      ("properties", self.on_file_properties)):
             action = Gio.SimpleAction(name=action_name)
             action.connect("activate", callback)
             actions.add_action(action)
@@ -953,6 +958,7 @@ class MyShares:
         Accelerator("<Alt>Left", self.container, self.on_back)
         Accelerator("<Alt>Up", self.container, self.on_up)
         Accelerator("BackSpace", self.file_view, self.on_up)
+        Accelerator("<Alt>Return", self.file_view, self.on_file_properties)
         path_box.append(nav_box)
 
         crumb_box = Gtk.Box(spacing=0, hexpand=True, valign=Gtk.Align.CENTER)
@@ -1461,14 +1467,22 @@ class MyShares:
                                          (PathMode.LOCKED, _("On request"), "myshares.lock"),
                                          (PathMode.INVISIBLE, _("Hidden"), "myshares.invisible")):
             if mode != uniform_mode:
-                section.append(title, action_name)
+                section.append_item(self._menu_item(title, action_name))
 
         section.append_item(self._menu_item(_("Who has access…"), "myshares.access-panel"))
         menu.append_section(None, section)
 
         if len(selected_paths) == 1:
             section = Gio.Menu()
-            section.append(_("Public note…"), "myshares.note")
+            section.append_item(self._menu_item(_("Public note…"), "myshares.note"))
+            menu.append_section(None, section)
+
+        if file_paths:
+            # The last one, as everywhere
+            section = Gio.Menu()
+            item = self._menu_item(_("Properties"), "myshares.properties")
+            item.set_attribute_value("accel", GLib.Variant("s", "<Alt>Return"))
+            section.append_item(item)
             menu.append_section(None, section)
 
         popup_menu_at(widget, menu, pos_x, pos_y)
@@ -1479,6 +1493,52 @@ class MyShares:
         selected_paths = set(self._get_selected_paths())
         sdopen.open_files(self.window, [row["path"] for row in self.file_rows
                                         if not row["is_folder"] and row["path"] in selected_paths])
+
+    def on_file_properties(self, *_args):
+        """The same dialog as in Transfers and Search, of the chosen files. What there is to say of a folder is in the
+        details pane."""
+
+        selected_paths = set(self._get_selected_paths())
+        data = []
+
+        for row in self.file_rows:
+            if row["is_folder"] or row["path"] not in selected_paths:
+                continue
+
+            # A picture or a file added a moment ago isn't in the list of the last scan
+            virtual_path, attributes = get_shared_file(core.shares.share_dbs, row["path"]) or (
+                self._get_virtual_path(row["path"]), FileAttributes())
+            folder_path, _separator, basename = virtual_path.rpartition("\\")
+            data.append({
+                "user": config.sections["server"]["login"],
+                "file_path": virtual_path,
+                "basename": basename,
+                "virtual_folder_path": folder_path,
+                "real_folder_path": os.path.dirname(row["path"]),
+                "real_path": row["path"],
+                "is_missing": not os.path.isfile(encode_path(row["path"])),
+                "is_own": True,
+                "size": row["size"] or 0,
+                "file_attributes": attributes
+            })
+
+        if not data:
+            return False
+
+        if self.file_properties is None:
+            self.file_properties = FileProperties(self.window.application)
+
+        self.file_properties.update_properties(
+            data, sum(properties["size"] for properties in data),
+            sum(properties["file_attributes"].length or 0 for properties in data))
+        self.file_properties.present()
+        return True
+
+    def _get_virtual_path(self, path):
+        """"Music\\Album\\cover.jpg", from the name of the shared folder."""
+
+        root_path = self._get_root_path(path) or os.path.dirname(path)
+        return os.path.relpath(path, os.path.dirname(root_path.rstrip(os.sep))).replace(os.sep, "\\")
 
     def on_make_invisible_action(self, *_args):
         self._apply_lock(PermissionLevel.TRUSTED, keep_invisible=False)
@@ -3301,11 +3361,12 @@ class MyShares:
         return avatar
 
     @staticmethod
-    def _icon_and_label(icon_name, text, css_classes=()):
+    def _icon_and_label(icon_name, text, css_classes=(), ellipsize=False):
+        """ellipsize: for the name of a file, which can be any length, in the pane of a fixed width."""
 
         box = Gtk.Box(spacing=6)
         box.append(Gtk.Image(icon_name=icon_name))
-        box.append(_label(text, css_classes=css_classes, ellipsize=False))
+        box.append(_label(text, css_classes=css_classes, ellipsize=ellipsize))
         return box
 
     def _collect_access(self, database):
@@ -3395,7 +3456,8 @@ class MyShares:
         names = [item["name"] or _real_name(item["path"])
                  for item in get_database().get_access_request_items(request["id"])]
         return self._create_access_row(
-            request["username"], self._icon_and_label("sd-lock-symbolic", self._describe_things(names)),
+            request["username"], self._icon_and_label("sd-lock-symbolic", self._describe_things(names),
+                                                      ellipsize=True),
             when=_format_when(request["created_at"]),
             uses_digsikah=core.souldigger.uses_souldigger(request["username"]))
 
@@ -3410,7 +3472,7 @@ class MyShares:
 
         return self._create_access_row(
             username, self._icon_and_label("sd-lock-symbolic", self._describe_things(names),
-                                           css_classes=("dim-label",)), when=expiry)
+                                           css_classes=("dim-label",), ellipsize=True), when=expiry)
 
     def _create_group_row(self, group):
 

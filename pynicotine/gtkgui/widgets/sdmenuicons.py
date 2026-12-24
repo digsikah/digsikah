@@ -83,6 +83,12 @@ MENU_ICONS = {
     "Access to locked files…": "sd-key-symbolic",
     "Who has access…": "sd-key-symbolic",
 
+    # The three levels of the lock, as in its button
+    "Open to everyone": "sd-lock-open-symbolic",
+    "On request": "sd-lock-symbolic",
+    "Hidden": "sd-eye-off-symbolic",
+    "Public note…": "sd-edit-symbolic",
+
     # Who has access to what you locked
     "New group…": "sd-add-symbolic",
     "Automatic rules": "sd-fl-gavel-symbolic",

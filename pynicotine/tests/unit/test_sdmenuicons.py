@@ -74,8 +74,11 @@ class MenuIconsTest(TestCase):
             "sd-key-symbolic",
             # Pause a download, and add downloads already paused
             "sd-pause-symbolic",
-            # Hide a user's picture, and a card of Statistics: both can be shown again
-            "sd-eye-off-symbolic"
+            # Hide a user's picture, a card of Statistics, and a file from everyone without access: all can be shown
+            # again
+            "sd-eye-off-symbolic",
+            # Edit a wish or a rule, and the public note of a file
+            "sd-edit-symbolic"
         }
         counts = {}
 

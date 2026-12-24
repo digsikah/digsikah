@@ -26,6 +26,9 @@ class SharesTest(TestCase):
 
         os.makedirs(os.path.join(MUSIC_FOLDER_PATH, "Locked"), exist_ok=True)
 
+        with open(os.path.join(MUSIC_FOLDER_PATH, "cover.jpg"), "wb") as file_handle:
+            file_handle.write(b"x")
+
         with open(CONFIG_FILE, "w", encoding="utf-8") as file_handle:
             file_handle.write("[server]\nlogin = 'sharestest'\npassw = 'x'\nauto_connect_startup = False\n"
                               f"[transfers]\nshared = [('Music', {MUSIC_FOLDER_PATH!r})]\n"
@@ -64,6 +67,14 @@ class SharesTest(TestCase):
         self.assertEqual(self.results["overview"], [[None, "details"], ["groups", "people"]])
         self.assertEqual(self.results["person"], ["person", "person"])
         self.assertEqual(self.results["back"], [True, [None, "details"]])
+
+    def test_properties_of_your_files(self):
+        self.assertEqual(self.results["properties"], [[False, None], [True, "Music\\cover.jpg"]])
+
+    def test_long_name_does_not_widen_the_pane(self):
+
+        width, fixed_width = self.results["pane-width"]
+        self.assertEqual(width, fixed_width)
 
     def test_selection_goes_before_the_pane(self):
 
