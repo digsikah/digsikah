@@ -19573,8 +19573,8 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr "Pestanya següent: cerques, usuaris oberts, converses"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "At the top, Users, Discover and Rooms. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
-msgstr "A dalt, Usuaris, Descobreix i Sales. A Usuaris hi tens els que segueixes i els que escrius: tria'n un per parlar-hi, amb el seu perfil i les seves carpetes noves al costat del xat. A Descobreix trobaràs usuaris amb els teus gustos."
+msgid "At the top, Users, Rooms and Discover. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
+msgstr "A dalt, Usuaris, Sales i Descobreix. A Usuaris hi tens els que segueixes i els que escrius: tria'n un per parlar-hi, amb el seu perfil i les seves carpetes noves al costat del xat. A Descobreix trobaràs usuaris amb els teus gustos."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -19597,8 +19597,8 @@ msgid "Social: the same, at the top"
 msgstr "Social: el mateix, a dalt"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
-msgstr "Usuaris, Descobreix i Sales també són a dalt. A Usuaris hi ha els que segueixes i els teus xats en una sola llista: tria'n un per parlar-hi, amb el seu perfil i les seves carpetes noves al costat del xat. El botó de la cantonada d'aquesta caixa li dona tota l'amplada. El camp de cerca és a sobre de la llista on busca, també a Carpetes compartides."
+msgid "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Usuaris, Sales i Descobreix també són a dalt. A Usuaris hi ha els que segueixes i els teus xats en una sola llista: tria'n un per parlar-hi, amb el seu perfil i les seves carpetes noves al costat del xat. El botó de la cantonada d'aquesta caixa li dona tota l'amplada. El camp de cerca és a sobre de la llista on busca, també a Carpetes compartides."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"

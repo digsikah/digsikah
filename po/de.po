@@ -20934,8 +20934,8 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr "Nächster Tab: Suchen, geöffnete Benutzer, Unterhaltungen"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "At the top, Users, Discover and Rooms. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
-msgstr "Oben: Benutzer, Entdecken und Räume. Unter Benutzer findest du alle, denen du folgst oder schreibst: Wähle jemanden aus, um zu chatten, mit Profil und neuen Ordnern neben dem Chat. Unter Entdecken findest du Benutzer mit deinem Geschmack."
+msgid "At the top, Users, Rooms and Discover. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
+msgstr "Oben: Benutzer, Räume und Entdecken. Unter Benutzer findest du alle, denen du folgst oder schreibst: Wähle jemanden aus, um zu chatten, mit Profil und neuen Ordnern neben dem Chat. Unter Entdecken findest du Benutzer mit deinem Geschmack."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -20958,8 +20958,8 @@ msgid "Social: the same, at the top"
 msgstr "Social: genauso, oben"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
-msgstr "Benutzer, Entdecken und Räume stehen jetzt auch oben. Unter Benutzer stehen alle, denen du folgst, und deine Chats in einer Liste: Wähle jemanden aus, um zu chatten, mit Profil und neuen Ordnern neben dem Chat. Die Schaltfläche in der Ecke dieser Karte gibt ihr die ganze Breite. Das Suchfeld steht über der Liste, in der es sucht, auch unter Freigegebene Ordner."
+msgid "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Benutzer, Räume und Entdecken stehen jetzt auch oben. Unter Benutzer stehen alle, denen du folgst, und deine Chats in einer Liste: Wähle jemanden aus, um zu chatten, mit Profil und neuen Ordnern neben dem Chat. Die Schaltfläche in der Ecke dieser Karte gibt ihr die ganze Breite. Das Suchfeld steht über der Liste, in der es sucht, auch unter Freigegebene Ordner."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"

@@ -26,7 +26,7 @@ def get_news():
                "right: click one to open it there. With a lock, at the top, shows everything you've locked in one "
                "list.")),
             (_("Social: the same, at the top"),
-             _("Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one "
+             _("Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one "
                "list: pick one to talk with them, with their profile and their new folders beside the chat. The "
                "button in the corner of that card gives it the whole width. The search field is on top of the list it "
                "looks in, also in Shared folders.")),

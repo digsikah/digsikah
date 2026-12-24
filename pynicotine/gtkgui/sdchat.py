@@ -122,8 +122,8 @@ class ChatSidebar:
         # The views of the section start the first row, as in Transfers and Shared folders
         self.view_selector, self.view_buttons = selector_bar((
             ("users", _("Users")),
-            ("discover", _("Discover")),
-            ("rooms", _("Rooms"))
+            ("rooms", _("Rooms")),
+            ("discover", _("Discover"))
         ), self.on_view_clicked)
         # Someone wrote your name in a room: a dot, as in the tab of Social
         self.mention_dot = Gtk.Box(visible=False, valign=Gtk.Align.CENTER)
