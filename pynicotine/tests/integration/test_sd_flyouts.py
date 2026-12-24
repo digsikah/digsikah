@@ -28,7 +28,8 @@ class FlyoutsTest(TestCase):
 
         with open(CONFIG_FILE, "w", encoding="utf-8") as file_handle:
             file_handle.write("[server]\nlogin = 'flyoutstest'\npassw = 'x'\nauto_connect_startup = False\n"
-                              "[ui]\nwidth = 1280\nheight = 800\n[souldigger]\nwhats_new_enabled = False\n")
+                              "[ui]\nwidth = 1280\nheight = 800\ndark_mode = True\n"
+                              "[souldigger]\nwhats_new_enabled = False\n")
 
         output_path = os.path.join(DATA_FOLDER_PATH, "flyouts.json")
         subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_flyouts_probe", output_path,
@@ -52,6 +53,21 @@ class FlyoutsTest(TestCase):
 
     def test_flyouts_open_8_px_away_from_their_button(self):
         self.assertEqual(self.results["gaps"], {"filters": 8, "wishes": 8})
+
+    def test_every_text_can_be_read(self):
+        """The labels of Filters came out dark on dark: the rule for the text of a pressed chip reached the flyout that
+        hangs from it."""
+
+        self.assertGreater(self.results["texts"], 50)
+        self.assertEqual(self.results["unreadable"], [])
+
+    def test_text_as_big_as_the_rest_of_the_window(self):
+        self.assertEqual(self.results["sizes"], {"filters": [12], "wishes": [12], "countries": [12]})
+
+    def test_countries_as_wide_as_their_field(self):
+
+        field_width, list_width = self.results["country_widths"]
+        self.assertLessEqual(abs(field_width - list_width), 2)
 
     def test_submenu_beside_its_row(self):
         """As in WinUI: over the margin of the menu but not over the highlight of the row, with its first row level
