@@ -18,6 +18,7 @@ from pynicotine.sdwishes import DISCARDED
 from pynicotine.sdwishes import DOWNLOADED
 from pynicotine.sdwishes import FOUND
 from pynicotine.sdwishes import PENDING
+from pynicotine.sdwishes import QUALITY_ANY
 from pynicotine.sdwishes import QUALITY_FLAC
 from pynicotine.sdwishes import KIND_ALBUM
 from pynicotine.sdwishes import KIND_ANY
@@ -28,6 +29,7 @@ from pynicotine.sdwishes import get_label
 from pynicotine.sdwishes import guess_record
 from pynicotine.sdwishes import guess_wish_from_records
 from pynicotine.sdwishes import guess_track
+from pynicotine.sdwishes import has_copy
 from pynicotine.sdwishes import parse_wishes_text
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import SharedFile
@@ -226,6 +228,21 @@ class RecordWishesTest(WishesTestBase):
 
         sources = core.wishes.get_sources(query)
         self.assertEqual([path.rpartition("\\")[2] for path, *_rest in sources[0].files], ["02 - Song 2.flac"])
+
+    def test_has_copy(self):
+        """A copy you can download, as good as the locked one, means there's nothing to wish for."""
+
+        mp3 = [("Music\\Pram\\Sargasso Sea\\01 - Loose Threads.mp3", None)]
+        flac = [("Music\\Pram - Sargasso Sea (1995)\\01 - Loose Threads.flac", None)]
+
+        for kind, title in ((KIND_ALBUM, "Sargasso Sea"), (KIND_TRACK, "Loose Threads")):
+            self.assertTrue(has_copy(flac, kind, "Pram", title, QUALITY_FLAC))
+            self.assertTrue(has_copy(mp3, kind, "Pram", title, QUALITY_ANY))
+            self.assertFalse(has_copy(mp3, kind, "Pram", title, QUALITY_FLAC))
+            self.assertFalse(has_copy(flac, kind, "Pram", "Helium", QUALITY_ANY))
+
+        cover = [("Music\\Pram\\Sargasso Sea\\cover.jpg", None)]
+        self.assertFalse(has_copy(cover, KIND_ALBUM, "Pram", "Sargasso Sea", QUALITY_ANY))
 
     def test_only_without_a_lock(self):
 

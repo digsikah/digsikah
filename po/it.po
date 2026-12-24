@@ -18876,6 +18876,20 @@ msgstr "%s non condivide più questo file"
 msgid "They may have moved or deleted it, or it has a lock. Look for another source, or ask them in a message."
 msgstr "Forse l'ha spostato o cancellato, o ha il lucchetto. Cerca un'altra fonte o chiediglielo in un messaggio."
 
+#: pynicotine/gtkgui/sdstatus.py
+#, python-format
+msgid "%s has this file locked"
+msgstr "%s ha questo file con lucchetto"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Their program got your request and said no. We can't tell if they've seen it: write to them to ask for access. Or save it as a wish, and we'll tell you when someone has it unlocked."
+msgstr "Il suo programma ha ricevuto la richiesta e ha detto di no. Non possiamo sapere se l’utente l’ha vista: scrivigli per chiedere l’accesso. Oppure salvalo come desiderio e ti avviseremo quando qualcuno ce l’ha senza lucchetto."
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · locked"
+msgstr "%(finished)s di %(total)s · con lucchetto"
+
 msgid "%s's program can't read the file"
 msgstr "Il programma di %s non riesce a leggere il file"
 
@@ -19229,25 +19243,8 @@ msgstr "Ciò che hai cercato e non hai ottenuto. Trasformalo in un desiderio e c
 msgid "Nothing yet. When a search finds nothing, or a download doesn't finish, you'll see it here."
 msgstr "Ancora niente. Quando una ricerca non trova nulla, o un download non finisce, lo vedrai qui."
 
-msgid "Search with no results"
-msgstr "Ricerca senza risultati"
-
-msgid "Unfinished download from %s"
-msgstr "Download di %s non finito"
-
-msgid "Wish for it"
-msgstr "Desideralo"
-
-msgid "Don't suggest it again"
-msgstr "Non suggerirlo più"
-
 msgid "Open all"
 msgstr "Apri tutto"
-
-msgid "Search with %(num)s result"
-msgid_plural "Search with %(num)s results"
-msgstr[0] "Ricerca con %(num)s risultato"
-msgstr[1] "Ricerca con %(num)s risultati"
 
 #: souldigger D-635-639
 msgid "Clear finished"
@@ -19585,10 +19582,6 @@ msgid "%s · see the results"
 msgstr "%s · vedi i risultati"
 
 #: pynicotine/gtkgui/search.py
-msgid "Ideas · what you didn't find"
-msgstr "Idee · quello che non hai trovato"
-
-#: pynicotine/gtkgui/search.py
 msgid "No results yet"
 msgstr "Ancora nessun risultato"
 
@@ -19619,6 +19612,9 @@ msgstr "Quando una ricerca non trova quello che vuoi, premi «Salva come desider
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "no results"
 msgstr "nessun risultato"
+
+msgid "only locked"
+msgstr "solo con lucchetto"
 
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Save as wish: we'll keep searching for it"
@@ -19671,17 +19667,14 @@ msgstr "Cerchiamo un desiderio ogni %(every)s, a turno: con %(num)s, ciascuno ci
 msgid "Tell me when it's unlocked"
 msgstr "Avvisami quando è senza lucchetto"
 
-msgid "Wish for this album…"
-msgstr "Desidera questo album…"
-
 msgid "Records and songs you want"
 msgstr "Album e brani che vuoi"
 
 msgid "New"
 msgstr "Nuovo"
 
-msgid "A wish is a record or a song you want. Right-click a result and choose “Wish for this album…”, or press “New”, and we'll keep searching for it."
-msgstr "Un desiderio è un album o un brano che vuoi. Fai clic destro su un risultato e scegli «Desidera questo album…», oppure premi «Nuovo», e continueremo a cercarlo."
+msgid "When a search finds nothing, or only locked files, save it as a wish here. We'll keep searching and tell you when you can download it."
+msgstr "Quando una ricerca non trova nulla, o solo file con lucchetto, salvala qui come desiderio. Continueremo a cercare e ti avviseremo quando potrai scaricarlo."
 
 msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
 msgstr "Prova altre parole. Oppure salvalo come desiderio: continueremo a cercarlo e ti avviseremo quando qualcuno ce l’avrà."
@@ -19731,8 +19724,8 @@ msgid "%s · open their profile"
 msgstr "%s · apri il suo profilo"
 
 #: souldigger D-692
-msgid "A record or a song you want. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr "Un disco o una canzone che vuoi. Digsikah lo cerca da solo e ti avvisa quando qualcuno ce l’ha come hai chiesto."
+msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Un disco o una canzone che non puoi ancora scaricare: non ce l’ha nessuno, o solo con lucchetto. Digsikah lo cerca da solo e ti avvisa quando qualcuno ce l’ha come hai chiesto."
 
 #: souldigger D-692
 msgid "Resume downloads"
@@ -20866,12 +20859,12 @@ msgid "The Soulseek server hides some names. Search for the title of a song or a
 msgstr "Il server di Soulseek nasconde alcuni nomi. Cerca il titolo di una canzone o di un album e apri le cartelle di chi ce l'ha. Digsikah ti avvisa quando succede."
 
 #: pynicotine/gtkgui
-msgid "If nobody has it now"
-msgstr "Se ora non ce l'ha nessuno"
+msgid "If nobody has it, or only locked"
+msgstr "Se non ce l’ha nessuno, o solo con lucchetto"
 
 #: pynicotine/gtkgui
-msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. The people online change throughout the day."
-msgstr "Salva la ricerca come desiderio: Digsikah la ripete da solo ogni tanto e ti avvisa quando qualcuno ce l'ha. Le persone connesse cambiano nel corso della giornata."
+msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. For something locked, right-click it and choose “Tell me when it's unlocked”. The people online change throughout the day."
+msgstr "Salva la ricerca come desiderio: Digsikah la ripete da solo ogni tanto e ti avvisa quando qualcuno ce l’ha. Se è con lucchetto, fai clic destro e scegli «Avvisami quando è senza lucchetto». Le persone connesse cambiano nel corso della giornata."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Never charge"

@@ -82,7 +82,6 @@ MENU_ICONS = {
     "Archive conversation": "sd-fl-archive-symbolic",
 
     # Wishes
-    "Wish for this album…": "sd-star-symbolic",
     "Tell me when it's unlocked": "sd-star-symbolic",
 
     # Others

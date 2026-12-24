@@ -64,8 +64,6 @@ class MenuIconsTest(TestCase):
             "sd-remove-symbolic", "sd-fl-document-copy-symbolic", "sd-chat-symbolic", "sd-person-symbolic",
             "sd-send-symbolic", "sd-fl-gift-symbolic", "sd-clear-symbolic", "sd-arrow-download-symbolic",
             "sd-arrow-upload-symbolic", "sd-folder-arrow-down-symbolic",
-            # Both make a wish: of the album, or of a locked song that comes true when unlocked
-            "sd-star-symbolic",
             # Show in their folders opens their Folders, like Folders; Pin and Unpin are one command that toggles
             "sd-browse-symbolic", "sd-fl-pin-symbolic"
         }
