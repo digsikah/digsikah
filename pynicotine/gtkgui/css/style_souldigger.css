@@ -707,8 +707,6 @@ button.sd-chip:checked:active  { background-color: color-mix(in srgb, var(--sd-a
 /* Status dots (3:1 on the background) */
 .sd-dot { min-width: 7px; min-height: 7px; border-radius: 4px; }
 .sd-dot.sd-online  { background-color: var(--sd-ok); }
-.sd-dot.sd-absent  { background-color: var(--sd-away); }
-.sd-dot.sd-offline { background-color: var(--sd-t3); }
 .sd-dot.sd-new     { min-width: 6px; min-height: 6px; background-color: var(--sd-accent); }
 
 separator { background-color: var(--sd-l2); }
@@ -1934,8 +1932,6 @@ label.sd-profile-tile-value { font-size: var(--sd-fs-subtitle); font-weight: 600
 /* "Following · 2 people" lined up with the other values (the link's 2 px) and as bold */
 button.sd-link.sd-profile-value-link { margin-left: -2px; font-weight: 600; }
 .sd-profile-picture { border-radius: 4px; }
-.sd-status-dot.sd-status-away { background-color: var(--sd-away); }
-.sd-status-dot.sd-status-offline { background-color: var(--sd-t3); }
 .sd-status-dot.sd-status-error { background-color: var(--sd-red); }
 /* User status icons (tab chips, user lists): the same colours as the dots */
 .user-status { -gtk-icon-palette: success var(--sd-ok), warning var(--sd-away), error var(--sd-t3); }
@@ -2025,8 +2021,6 @@ label.sd-me-initial {
     box-shadow: 0 0 0 2px var(--sd-win);
 }
 .sd-me-dot.sd-online  { background-color: var(--sd-ok); }
-.sd-me-dot.sd-absent  { background-color: var(--sd-away); }
-.sd-me-dot.sd-offline { background-color: var(--sd-t3); }
 
 /* Search before searching: the last searches as chips, with ✕ */
 .sd-browse-home-card > .sd-search-home-chips { margin: 0 8px 4px 8px; }
@@ -2743,8 +2737,6 @@ box.sd-search-home image.sd-search-home-star {
 }
 .sd-person-avatar-dot { min-width: 10px; min-height: 10px; border-radius: 5px; box-shadow: 0 0 0 2px var(--sd-card); }
 .sd-person-avatar-dot.sd-online  { background-color: var(--sd-ok); }
-.sd-person-avatar-dot.sd-absent  { background-color: var(--sd-away); }
-.sd-person-avatar-dot.sd-offline { background-color: var(--sd-t3); }
 
 /* The header of the list ends on the conversation's line (sdlayout.add_header_line), and the field keeps 12 px under it */
 .sd-chat-title-row { margin: 0 12px; min-height: 48px; }  /* 12 px sides; the title centred in the 48 px header, like the conversation and In the room beside it */
@@ -3412,3 +3404,17 @@ menubutton.sd-chip.sd-country-picker > button {
 menubutton.sd-chip.sd-country-picker > button:hover { background-color: var(--sd-hover); }
 menubutton.sd-chip.sd-country-picker.sd-on > button { background-color: var(--sd-accent); color: var(--sd-onA); box-shadow: none; }
 menubutton.sd-chip.sd-country-picker image { -gtk-icon-size: 12px; }
+
+/* The status of a person has the same shape everywhere, that of the status icons of lists and the status bar: full circle
+   connected, moon away, ring disconnected. So it doesn't depend only on the colour. On a picture, the hollow part is
+   filled as the edge around it */
+.sd-dot.sd-absent, .sd-status-dot.sd-status-away, .sd-me-dot.sd-absent, .sd-person-avatar-dot.sd-absent {
+    background-color: transparent;
+    background-image: radial-gradient(ellipse 40% 40% at 87.5% 12.5%, var(--sd-dot-hollow, transparent) 92%, var(--sd-away) 108%);
+}
+.sd-dot.sd-offline, .sd-status-dot.sd-status-offline, .sd-me-dot.sd-offline, .sd-person-avatar-dot.sd-offline {
+    background-color: transparent;
+    background-image: radial-gradient(ellipse 30% 30% at 50% 50%, var(--sd-dot-hollow, transparent) 90%, var(--sd-t3) 112%);
+}
+.sd-me-dot { --sd-dot-hollow: var(--sd-win); }
+.sd-person-avatar-dot { --sd-dot-hollow: var(--sd-card); }
