@@ -238,7 +238,7 @@ class ColorPicker:
         self.eyedropper_button = Gtk.Button(
             icon_name="sd-eyedropper-symbolic", tooltip_text=_("Pick a color from the screen"),
             visible=self.screen_picker.is_available())
-        add_css_class(self.eyedropper_button, "sd-icon-button")
+        add_css_class(self.eyedropper_button, "sd-color-eyedropper")
         self.eyedropper_button.connect("clicked", lambda *_args: self.screen_picker.pick())
         row.append(self.eyedropper_button)
         self.widget.append(row)
