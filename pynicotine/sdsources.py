@@ -193,6 +193,99 @@ def _split_album_name(name):
     return _folder_words(name), year
 
 
+# In brackets, what isn't the name of the record. The first ones say nothing to anyone ("(db17ce16-…, 2019)",
+# "[Album]"); the others tell one copy from another: country, format and catalogue number
+_NAMELESS_TAG = re.compile(
+    rf"[(\[{{]\s*(?:[0-9a-f]{{8}}(?:-[0-9a-f]{{4}}){{3}}-[0-9a-f]{{12}}(?:\s*,\s*(?P<year>{_YEAR}))?|album)\s*[)\]}}]",
+    re.IGNORECASE)
+_COPY_TAG = re.compile(
+    r"[(\[{]\s*(?:[A-Z]{2}|[A-Z]{2,}[\s-]?\d{2,}[A-Z]*|"
+    r"(?i:\d*\s?cds?|web|vinyl|\d*\s?lps?|sacd|dvd|flac|mp3|lossless|v0|\d{3}(?:\s?kbps)?|"
+    r"(?:16|24)(?:\s?bits?)?(?:[\s-]*\d{2,3}(?:[.,]\d)?(?:\s?khz)?)?))\s*[)\]}]")
+
+
+def split_record_name(name, artist=None):
+    """("Asymmetry", "2013") from "Karnivool - Asymmetry (2013)", "2013 - Asymmetry" or "[2013] Asymmetry": the name of
+    the record as it's written, without its artist, and its year or ""."""
+
+    title = _NAMELESS_TAG.sub(lambda match: f"({match['year']})" if match["year"] else " ", name)
+    year = ""
+
+    for pattern in _YEAR_PATTERNS:
+        match = pattern.search(title)
+
+        if match is None:
+            continue
+
+        before, after = title[:match.start()].rstrip(), title[match.end():].lstrip()
+
+        if _folder_words(before + after):
+            has_dash = before.endswith(("-", "–", "—")) and after.startswith(("-", "–", "—"))
+            before, after = before.rstrip(" -–—_"), after.lstrip(" -–—_.")
+            title, year = (" - " if has_dash else " ").join(part for part in (before, after) if part), match.group(1)
+
+        break
+
+    title = " ".join(title.split())
+
+    if artist:
+        start, dash, rest = title.partition(" - ")
+
+        if dash and _folder_words(start) == _folder_words(artist) and _folder_words(rest):
+            title = rest.strip()
+
+    return (title, year) if _folder_words(title) else (name, "")
+
+
+def group_copies(records):
+    """Which folders of the same person are copies of one record. records: [(name of the folder, its disc or "", artist
+    or None)]. Returns, for each one, (artist, title, year, key): the same key for the copies of a record, None for a
+    folder that stays on its own.
+
+    People keep a record as "Artist - Album (2013)", "2013 - Album" and "Album (2013) (AU) (CD)". A folder without
+    artist gets the one of another folder with the same name and year, and one without year, the only year there is for
+    that artist and name. Without an artist and a year, the same name isn't enough ("Greatest Hits")."""
+
+    from pynicotine.sdcollection import is_confusing_folder_name  # pylint: disable=import-outside-toplevel
+
+    found = []
+    artists = {}  # (words, year): {artist in words: artist}
+    years = {}    # (artist in words, words): years
+
+    for name, disc, artist in records:
+        title, year = split_record_name(name, artist)
+        words = _folder_words(_COPY_TAG.sub(" ", title)) or _folder_words(title)
+
+        if is_confusing_folder_name(name):
+            words = ""
+
+        found.append((artist, title, year, words, _folder_words(disc)))
+
+        if words and artist and year:
+            artists.setdefault((words, year), {}).setdefault(_folder_words(artist), artist)
+
+    for index, (artist, title, year, words, disc) in enumerate(found):
+        known = artists.get((words, year)) if words and year and not artist else None
+
+        if known and len(known) == 1:
+            artist = next(iter(known.values()))
+            found[index] = (artist, title, year, words, disc)
+
+        if year:
+            years.setdefault((_folder_words(artist or ""), words), set()).add(year)
+
+    results = []
+
+    for artist, title, year, words, disc in found:
+        artist_words = _folder_words(artist or "")
+        known_years = years.get((artist_words, words), ())
+        key_year = year or (next(iter(known_years)) if len(known_years) == 1 else "")
+        key = (artist_words, words, key_year, disc) if words and (artist_words or key_year) else None
+        results.append((artist, title, year, key))
+
+    return results
+
+
 def album_group_key(folder_path, num_tracks):
     """What says that two folders of different users are the same album: (the album folder's name, cleaned: case,
     punctuation, spaces, the year and "VA" don't count; its number of tracks; the year, or "" if it doesn't say).

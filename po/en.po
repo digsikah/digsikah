@@ -16421,3 +16421,40 @@ msgstr ""
 #: pynicotine/gtkgui/sdhelp.py
 msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
 msgstr ""
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Songs"
+msgstr "Songs"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Download record"
+msgstr "Download record"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Pick a record"
+msgstr "Pick a record"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You'll see its songs here before you download it."
+msgstr "You'll see its songs here before you download it."
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "%s song"
+msgid_plural "%s songs"
+msgstr[0] "%s song"
+msgstr[1] "%s songs"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "%s version"
+msgid_plural "%s versions"
+msgstr[0] "%s version"
+msgstr[1] "%s versions"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "And %s more song"
+msgid_plural "And %s more songs"
+msgstr[0] "And %s more song"
+msgstr[1] "And %s more songs"

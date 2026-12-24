@@ -20654,3 +20654,40 @@ msgstr "Amb una VPN que obre ports"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
 msgstr "La VPN et dona un número de port, i Digsikah ha de fer servir el mateix. Mira'l a l'aplicació de la VPN, escriu-lo a «Port», a Configuració › Connexió, i desactiva «Obre el port automàticament (UPnP)». El número sol canviar quan et tornes a connectar a la VPN: aleshores has d'escriure el nou. Si deixes de fer servir la VPN, torna a activar l'UPnP."
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Songs"
+msgstr "Cançons"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Download record"
+msgstr "Baixa el disc"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Pick a record"
+msgstr "Tria un disc"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You'll see its songs here before you download it."
+msgstr "Aquí en veuràs les cançons abans de baixar-lo."
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "%s song"
+msgid_plural "%s songs"
+msgstr[0] "%s cançó"
+msgstr[1] "%s cançons"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "%s version"
+msgid_plural "%s versions"
+msgstr[0] "%s versió"
+msgstr[1] "%s versions"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "And %s more song"
+msgid_plural "And %s more songs"
+msgstr[0] "I %s cançó més"
+msgstr[1] "I %s cançons més"

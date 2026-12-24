@@ -1,0 +1,180 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The songs of a record of Discover, in the box on the right: what's inside the folder before you download it, and
+each song on its own. The files come with the person's list, so nothing is asked for."""
+
+from gi.repository import Gtk
+from gi.repository import Pango
+
+from pynicotine.config import config
+from pynicotine.core import core
+from pynicotine.gtkgui.sdlayout import card_header
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
+from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.gtkgui.widgets.columnview import format_quality
+from pynicotine.gtkgui.widgets.sdstate import StateView
+from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sdowned import OWNED
+from pynicotine.utils import human_length
+from pynicotine.utils import human_size
+from pynicotine.utils import humanize
+
+MIN_WIDTH = 320  # px at 100 %; the box hides when it doesn't fit
+MAX_SONGS = 500  # a folder can have thousands of loose songs, and each row is built at once
+
+
+class RecordSongs:
+    """on_download(button, username, item, files) downloads files, or the whole record if files is None."""
+
+    def __init__(self, on_download):
+
+        self._on_download = on_download
+        self._shown = None
+        self.username = None
+        self.item = None
+
+        self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True, visible=True)
+        self.widget.set_size_request(MIN_WIDTH, -1)
+        add_css_class(self.widget, "sd-card")
+        header, self.title = card_header(self.widget, _("Songs"))
+        full_text_when_cut(self.title)
+
+        self.download_button = with_icon(Gtk.Button(label=_("Download record"), valign=Gtk.Align.CENTER),
+                                         "sd-arrow-download-symbolic")
+        self.request_button = with_icon(Gtk.Button(label=_("Request access"), valign=Gtk.Align.CENTER),
+                                        "sd-lock-symbolic")
+
+        for button in (self.download_button, self.request_button):
+            button.set_visible(False)
+            button.connect("clicked", self._on_download_record)
+            header.append(button)
+
+        self.facts = full_text_when_cut(Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, margin_start=16,
+                                                  margin_end=16, margin_top=12, margin_bottom=8, visible=False))
+        add_css_class(self.facts, "sd-t2")
+        self.widget.append(self.facts)
+
+        self.song_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        add_css_class(self.song_list, "sd-discover-folders")
+        add_css_class(self.song_list, "sd-discover-records")
+        self.state = StateView("sd-music-note-symbolic")
+        self.song_list.set_placeholder(self.state.widget)
+        self.scrolled = Gtk.ScrolledWindow(child=self.song_list, vexpand=True,
+                                           hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.widget.append(self.scrolled)
+        self.show_record(None)
+
+    def show_record(self, username, item=None, title=None, has_records=False):
+        """The songs of a record, or none: has_records says whether there's one to pick."""
+
+        shown = (username, item["folder"], title) if item is not None else (has_records,)
+
+        if shown == self._shown:
+            # The list beside it was built again (the window is narrower): these rows, and where you were, stay
+            return
+
+        self._shown = shown
+        self.username = username
+        self.item = item
+
+        while (row := self.song_list.get_row_at_index(0)) is not None:
+            self.song_list.remove(row)
+
+        self.facts.set_visible(item is not None)
+        self.state.widget.set_visible(item is None and has_records)
+        self.title.set_text(title or _("Songs"))
+
+        if item is None:
+            self.download_button.set_visible(False)
+            self.request_button.set_visible(False)
+
+            if has_records:
+                self.state.show_empty(_("Pick a record"), _("You'll see its songs here before you download it."))
+            return
+
+        songs = sorted(item["audio_files"], key=lambda file_data: file_data.path.casefold())
+        owned = [self._is_owned(file_data) for file_data in songs]
+        is_all_owned = all(owned)
+
+        for button, is_shown in ((self.download_button, not item["locked"] and not is_all_owned),
+                                 (self.request_button, item["locked"] and not is_all_owned)):
+            button.set_visible(is_shown)
+            button.set_sensitive(True)
+
+        self.facts.set_text(self._get_facts(songs))
+
+        for file_data, is_owned in zip(songs[:MAX_SONGS], owned):
+            self.song_list.append(self._create_song_row(file_data, is_owned, item["locked"]))
+
+        num_left = len(songs) - MAX_SONGS
+
+        if num_left > 0:
+            more = Gtk.Label(label=ngettext("And %s more song", "And %s more songs", num_left) % humanize(num_left),
+                             xalign=0, margin_start=12, margin_end=12, margin_top=8, margin_bottom=8)
+            add_css_class(more, "sd-t2")
+            self.song_list.append(Gtk.ListBoxRow(child=more, activatable=False, selectable=False))
+
+        self.scrolled.get_vadjustment().set_value(0)
+
+    @staticmethod
+    def _is_owned(file_data):
+        return core.ownedfiles is not None and core.ownedfiles.check(
+            file_data.path.rpartition("\\")[2], file_data.size, file_data.attributes) == OWNED
+
+    @staticmethod
+    def _get_length(file_data):
+        return getattr(file_data.attributes, "length", None) or 0
+
+    def _get_facts(self, songs):
+        """"14 songs · 67 min · FLAC 16 bits · 44.1 kHz · 424 MB"."""
+
+        num_minutes = round(sum(self._get_length(file_data) for file_data in songs) / 60)
+        return " · ".join(text for text in (
+            ngettext("%s song", "%s songs", len(songs)) % humanize(len(songs)),
+            _("%s min") % humanize(num_minutes) if num_minutes else "",
+            format_quality(songs[0].path, songs[0].attributes) if songs else "",
+            human_size(sum(file_data.size for file_data in songs))) if text)
+
+    def _create_song_row(self, file_data, is_owned, is_locked):
+
+        row = Gtk.Box(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
+        row.append(Gtk.Image(icon_name="sd-music-note-symbolic"))
+        name = file_data.path.rpartition("\\")[2].rpartition(".")[0]
+        row.append(full_text_when_cut(Gtk.Label(label=name, xalign=0, hexpand=True,
+                                                ellipsize=Pango.EllipsizeMode.END)))
+
+        if is_owned and config.sections["searches"]["sd_mark_owned"]:
+            tag = Gtk.Label(label=_("you have it"))
+            add_css_class(tag, "sd-t2")
+            row.append(tag)
+
+        length = self._get_length(file_data)
+
+        for text, width in ((human_length(length) if length else "", 6), (human_size(file_data.size), 8)):
+            label = Gtk.Label(label=text, xalign=1, width_chars=width)
+            add_css_class(label, "sd-t2")
+            row.append(label)
+
+        # The same button as the rows of records: it shows with the pointer or the focus on the row
+        text = _("Request access") if is_locked else _("Download")
+        button = Gtk.Button(icon_name="sd-lock-symbolic" if is_locked else "sd-arrow-download-symbolic",
+                            valign=Gtk.Align.CENTER, tooltip_text=text, sensitive=not is_owned)
+        button.update_property([Gtk.AccessibleProperty.LABEL], [f"{text}: {name}"])
+        add_css_class(button, "sd-row-button")
+        add_css_class(button, "sd-row-download")
+
+        if is_owned:
+            # It keeps its place, so the columns of the other rows stay in line
+            button.set_opacity(0)
+        else:
+            button.connect("clicked", self._on_download_song, file_data)
+
+        row.append(button)
+        return Gtk.ListBoxRow(child=row, activatable=False)
+
+    def _on_download_song(self, button, file_data):
+        self._on_download(button, self.username, self.item, [file_data])
+
+    def _on_download_record(self, button):
+        self._on_download(button, self.username, self.item)
