@@ -967,8 +967,8 @@ class SouldiggerChrome:
         self.tabs_box = Gtk.Box()
 
         # The tabs don't set the window's minimum width, so it can be made narrow (Snap, half a screen); below 1008 px
-        # they keep only their icon (watch_width). The accent line under the chosen tab slides to the new one, as in
-        # WinUI's NavigationView
+        # they keep only their icon (watch_width). The accent line shrinks under the old tab and grows under
+        # the new one
         self.tabs_line = SlidingLine(self.tabs_box, self._get_tab_line_rect)
         self.active_group_id = None
         tabs_scroller = Gtk.ScrolledWindow(child=self.tabs_line.widget, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,

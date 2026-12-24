@@ -3369,9 +3369,8 @@ popover.sd-pop-down-1 > contents { animation: sd-pop-down-1 200ms cubic-bezier(0
 popover.sd-pop-up-0 > contents { animation: sd-pop-up-0 200ms cubic-bezier(0, 0, 0, 1); }
 popover.sd-pop-up-1 > contents { animation: sd-pop-up-1 200ms cubic-bezier(0, 0, 0, 1); }
 
-/* The line of the top tab and the pill of Settings slide from one to the other (widgets/sdslide.py, WinUI's
-   NavigationView). Here they don't grow from the middle: the chosen one appears at once when the sliding one gets
-   there, and while it slides (sd-sliding) the CSS one isn't painted */
+/* The line of the top tab and the pill of Settings shrink where they were and grow in the new place
+   (widgets/sdslide.py). While they do (sd-sliding) the CSS one isn't painted, and it appears at once at the end */
 .sd-sliding-line { color: var(--sd-accent); }
 .sd-slide-host > button.sd-maintab:checked { transition: background-color var(--sd-fast) linear, color var(--sd-fast) linear; }
 .sd-slide-host.sd-sliding > button.sd-maintab:checked { background-size: 0 3px; }
