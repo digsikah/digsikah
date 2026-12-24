@@ -43,7 +43,7 @@ TEST_COLORS = {
 _state = {"provider": None, "colors": None, "reduced_motion": None, "timer_id": None}
 
 
-def _read_high_contrast_colors():
+def get_high_contrast_colors():
     """The colours of the contrast theme, or None when Windows does not use one."""
 
     if os.environ.get("SOULDIGGER_HIGH_CONTRAST") == "1":
@@ -135,7 +135,7 @@ link, button.link, .sd-link-button, .sd-link-button label {{ color: {link}; }}
 
 def _apply():
 
-    colors = _read_high_contrast_colors()
+    colors = get_high_contrast_colors()
     reduced_motion = _read_reduced_motion()
 
     if colors != _state["colors"]:

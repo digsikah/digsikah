@@ -23,11 +23,13 @@ def main():
 
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
+    from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
-    results = {"errors": [], "opened": {}, "menus": 0, "focus": {}}
+    results = {"errors": [], "opened": {}, "gaps": {}, "filters": [], "menus": 0, "focus": {},
+               "submenu": {}, "groups": []}
     original_init = mainwindow.MainWindow.__init__
 
     def write_results():
@@ -47,9 +49,37 @@ def main():
 
             child = child.get_next_sibling()
 
+    def find_widgets(widget, css_name):
+
+        child = widget.get_first_child()
+
+        while child is not None:
+            if child.get_css_name() == css_name:
+                yield child
+
+            yield from find_widgets(child, css_name)
+            child = child.get_next_sibling()
+
+    def get_screen_rect(widget):
+        """Left, top, right and bottom of a widget on the screen, whatever window it's in."""
+
+        native = widget.get_native()
+        surface = native.get_surface()
+        transform = native.get_surface_transform()
+        _success, bounds = widget.compute_bounds(native)
+        left, top = bounds.get_x() + transform.x, bounds.get_y() + transform.y
+
+        while surface is not None and hasattr(surface, "get_position_x"):
+            left += surface.get_position_x()
+            top += surface.get_position_y()
+            surface = surface.get_parent()
+
+        return left, top, left + bounds.get_width(), top + bounds.get_height()
+
     def steps(window):
 
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.popupmenu import PopupMenu  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import FileAttributes  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import SharedFile  # pylint: disable=import-outside-toplevel
 
@@ -113,8 +143,82 @@ def main():
                     button.set_active(True)
                     yield
                     opened.append(popover.get_visible())
+                    results["gaps"][name] = popover.get_offset()[1]
                     button.set_active(False)
                     yield
+
+        # A filter picked in plain words, and one written by hand
+        choices = first.sd_filter_choices
+        choices["filterlength"].dropdown.set_selected(3)
+        yield
+        results["filters"].append(first.filters["filterlength"][1])
+        choices["filtersize"].dropdown.set_selected(len(choices["filtersize"].options) + 1)
+        yield
+        results["filters"].append(choices["filtersize"].widget.get_visible_child_name())
+        first.filter_file_size_combobox.set_text(">1m <10m")
+        first.on_refilter()
+        first.sd_reset_filter_choices()
+        results["filters"].append(choices["filtersize"].widget.get_visible_child_name())
+        first.on_clear_undo_filters()
+        yield
+        results["filters"].append([choice.widget.get_visible_child_name() for choice in choices.values()])
+        first.set_filters({"sd_lossless_format": (None, "flac")})
+        results["filters"].append(first.sd_extra_filters["sd_lossless_format"])
+        first.set_filters({})
+        yield
+
+        # A menu with a submenu, opened by right click
+        submenu = PopupMenu(window.application)
+        submenu.add_items(("#" + "One", None), ("#" + "Two", None))
+        menu = PopupMenu(window.application, window.widget.get_child(), connect_events=False)
+        menu.add_items(("#" + "First", None), (">" + "More", submenu))
+        menu.update_model()
+        popover = menu.create_context_menu(window.widget.get_child())
+        rectangle = Gdk.Rectangle()
+        rectangle.x = rectangle.y = 200
+        popover.set_pointing_to(rectangle)
+        popover.popup()
+        yield
+        row = next(row for row in find_widgets(popover, "modelbutton") if any(find_widgets(row, "popover")))
+        row.emit("clicked")
+        yield
+        yield
+        nested = next(find_widgets(row, "popover"))
+        menu_rect, row_rect = get_screen_rect(popover.get_first_child()), get_screen_rect(row)
+        nested_rect = get_screen_rect(nested.get_first_child())
+        first_rect = get_screen_rect(next(find_widgets(nested, "modelbutton")))
+        results["submenu"] = {
+            "over the menu": menu_rect[2] - nested_rect[0],
+            "over the row": row_rect[2] - nested_rect[0],
+            "first row below": first_rect[1] - row_rect[1],
+            "row marked": row.has_css_class("sd-submenu-open")
+        }
+        popover.popdown()
+        yield
+        results["submenu"]["row marked after closing"] = row.has_css_class("sd-submenu-open")
+
+        # Expand and Collapse, for the group that is right-clicked and never for a file
+        searches.set_current_page(first.container)
+        yield
+        view, menu = first.tree_view, first.popup_menu
+        group = next(row for row in view.iterators.values() if view.is_row_expandable(row))
+        view.collapse_all_rows()
+        view.unselect_all_rows()
+        view.select_row(group, should_scroll=False)
+
+        for _time in range(2):
+            menu.callback(menu, view.widget)
+            results["groups"].append([menu.actions[_("Expand")].get_enabled(), view.get_selected_groups_action()])
+            menu.actions[_("Expand")].activate(None)
+            yield
+
+        results["groups"].append(view.is_row_expanded(group))
+        view.expand_all_rows()
+        view.unselect_all_rows()
+        view.select_row(next(row for row in view.iterators.values() if view.get_row_value(row, "filename")),
+                        should_scroll=False)
+        menu.callback(menu, view.widget)
+        results["groups"].append(menu.actions[_("Expand")].get_enabled())
 
         # Every other one, section by section
         for tab in window.tabs.values():

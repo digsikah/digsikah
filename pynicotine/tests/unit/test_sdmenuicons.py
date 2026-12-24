@@ -65,7 +65,9 @@ class MenuIconsTest(TestCase):
             "sd-send-symbolic", "sd-fl-gift-symbolic", "sd-clear-symbolic", "sd-arrow-download-symbolic",
             "sd-arrow-upload-symbolic", "sd-folder-arrow-down-symbolic",
             # Show in their folders opens their Folders, like Folders; Pin and Unpin are one command that toggles
-            "sd-browse-symbolic", "sd-fl-pin-symbolic"
+            "sd-browse-symbolic", "sd-fl-pin-symbolic",
+            # The link in a chat message, and the slsk:// link of a file
+            "sd-link-symbolic"
         }
         counts = {}
 

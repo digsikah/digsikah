@@ -12,6 +12,8 @@ from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.core import core
+from pynicotine.gtkgui.widgets.theme import FIELD_LIST_GAP
+from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -23,13 +25,13 @@ def get_country_name(code):
     return countries.get(code.upper(), code.upper())
 
 
-def get_summary(codes):
+def get_summary(codes, any_text=None):
     """What the button says."""
 
     codes = list(codes)
 
     if not codes:
-        return _("Any country")
+        return any_text or _("Any country")
 
     if len(codes) <= 2:
         return ", ".join(get_country_name(code) for code in codes)
@@ -43,18 +45,19 @@ class CountryPicker:
     WIDTH = 320
     MAX_HEIGHT = 360
 
-    def __init__(self, on_changed, get_counts=None, chip=False):
+    def __init__(self, on_changed, get_counts=None, chip=False, any_text=None):
 
         self.on_changed = on_changed
         self.get_counts = get_counts or dict
+        self.any_text = any_text  # Under a label that already says "Country"
         self.codes = []
         self._updating = False
 
         content = Gtk.Box(spacing=8)
         self.flag = Gtk.Image(icon_name="sd-globe-symbolic")
         content.append(self.flag)
-        self.label = Gtk.Label(label=get_summary(()), ellipsize=Pango.EllipsizeMode.END, max_width_chars=22, xalign=0,
-                               hexpand=not chip)
+        self.label = Gtk.Label(label=get_summary((), any_text), ellipsize=Pango.EllipsizeMode.END,
+                               max_width_chars=8 if any_text else 22, xalign=0, hexpand=not chip)
         content.append(self.label)
         content.append(Gtk.Image(icon_name="sd-chevron-down-symbolic"))
 
@@ -66,7 +69,7 @@ class CountryPicker:
             add_css_class(self.button, "sd-chip")
 
         self.popover = Gtk.Popover(has_arrow=False)
-        self.popover.set_offset(0, 4)
+        self.popover.set_offset(0, FLYOUT_GAP if chip else FIELD_LIST_GAP)
         add_css_class(self.popover, "sd-wishes-flyout")
         self.button.set_popover(self.popover)
         self.popover.connect("show", self._on_show)
@@ -105,7 +108,7 @@ class CountryPicker:
 
     def _update_button(self):
 
-        self.label.set_label(get_summary(self.codes))
+        self.label.set_label(get_summary(self.codes, self.any_text))
         self.flag.set_from_icon_name(get_flag_icon_name(self.codes[0]) if len(self.codes) == 1
                                      else "sd-globe-symbolic")
 

@@ -868,6 +868,10 @@ msgstr "Erantzun"
 msgid "Copy Link"
 msgstr "Kopiatu esteka"
 
+#: pynicotine/gtkgui/transfers.py pynicotine/gtkgui/search.py pynicotine/gtkgui/userbrowse.py
+msgid "Copy slsk:// link"
+msgstr "Kopiatu slsk:// esteka"
+
 #: pynicotine/gtkgui/chatrooms.py:701
 msgid "View Room Log"
 msgstr "Ikusi gelaren erregistroa"
@@ -4097,7 +4101,7 @@ msgstr "Jarduera"
 
 #: pynicotine/gtkgui/sdbell.py:86
 msgid "Mark all as read"
-msgstr "Markatu denak irakurritako gisa"
+msgstr "Markatu irakurrita"
 
 #: pynicotine/gtkgui/sdbell.py:121
 #, python-format
@@ -10430,10 +10434,6 @@ msgstr "Nahi-zerrendan"
 msgid "Save as wish"
 msgstr "Gorde nahi gisa"
 
-#: pynicotine/gtkgui/search.py:2718
-msgid "Select all their results"
-msgstr "Hautatu haren emaitza guztiak"
-
 #: pynicotine/gtkgui/search.py:2719
 msgid "Select User's Results"
 msgstr "Hautatu erabiltzailearen emaitzak"
@@ -10670,10 +10670,6 @@ msgstr "%(finished)s/%(total)s · %% %(percent)s"
 #, python-format
 msgid "about %s left"
 msgstr "%s inguru falta da"
-
-#: pynicotine/gtkgui/transfers.py:1833
-msgid "Select all their transfers"
-msgstr "Hautatu haren transferentzia guztiak"
 
 #: pynicotine/gtkgui/transfers.py:1834
 msgid "Select User's Transfers"
@@ -18512,16 +18508,8 @@ msgid "Clear all"
 msgstr "Garbitu dena"
 
 #: pynicotine/gtkgui/search.py
-msgid "Words"
-msgstr "Hitzak"
-
-#: pynicotine/gtkgui/search.py
 msgid "Must have"
 msgstr "Izan behar du"
-
-#: pynicotine/gtkgui/search.py
-msgid "e.g. live|remaster"
-msgstr "adib. live|remaster"
 
 #: pynicotine/gtkgui/search.py
 msgid "Without"
@@ -18530,6 +18518,90 @@ msgstr "Gabe"
 #: pynicotine/gtkgui/search.py
 msgid "e.g. karaoke"
 msgstr "adib. karaokea"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. live"
+msgstr "adib. live"
+
+#: pynicotine/gtkgui/search.py
+msgid "Only users without a queue"
+msgstr "Ilararik gabeko erabiltzaileak soilik"
+
+#: pynicotine/gtkgui/widgets/sdfilterchoice.py
+msgid "Any value"
+msgstr "Edozein"
+
+#: pynicotine/gtkgui/widgets/sdfilterchoice.py
+msgid "Customize…"
+msgstr "Pertsonalizatu…"
+
+#: pynicotine/gtkgui/search.py
+msgid "Images"
+msgstr "Irudiak"
+
+#: pynicotine/gtkgui/search.py
+msgid "Videos"
+msgstr "Bideoak"
+
+#: pynicotine/gtkgui/search.py
+msgid "Documents"
+msgstr "Dokumentuak"
+
+#: pynicotine/gtkgui/search.py
+msgid "Compressed files"
+msgstr "Konprimituak"
+
+#: pynicotine/gtkgui/search.py
+msgid "320 kbps or more"
+msgstr "320 kbpstik gora"
+
+#: pynicotine/gtkgui/search.py
+msgid "192 to 320 kbps"
+msgstr "192-320 kbps"
+
+#: pynicotine/gtkgui/search.py
+msgid "Under 192 kbps"
+msgstr "192 kbpstik behera"
+
+#: pynicotine/gtkgui/search.py
+msgid "Over 50 MB"
+msgstr "50 MBtik gora"
+
+#: pynicotine/gtkgui/search.py
+msgid "20 to 50 MB"
+msgstr "20-50 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "10 to 20 MB"
+msgstr "10-20 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "5 to 10 MB"
+msgstr "5-10 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "Up to 5 MB"
+msgstr "5 MB arte"
+
+#: pynicotine/gtkgui/search.py
+msgid "Over 15 min"
+msgstr "15 minututik gora"
+
+#: pynicotine/gtkgui/search.py
+msgid "8 to 15 min"
+msgstr "8-15 min"
+
+#: pynicotine/gtkgui/search.py
+msgid "5 to 8 min"
+msgstr "5-8 min"
+
+#: pynicotine/gtkgui/search.py
+msgid "2 to 5 min"
+msgstr "2-5 min"
+
+#: pynicotine/gtkgui/search.py
+msgid "Up to 2 min"
+msgstr "2 min arte"
 
 #: pynicotine/gtkgui/search.py
 msgid "Type"
@@ -18552,16 +18624,8 @@ msgid "e.g. 320"
 msgstr "adib. 320"
 
 #: pynicotine/gtkgui/search.py
-msgid "Who shares it"
-msgstr "Nork partekatzen duen"
-
-#: pynicotine/gtkgui/search.py
 msgid "e.g. ES FR"
 msgstr "adib. ES FR"
-
-#: pynicotine/gtkgui/search.py
-msgid "No queue: they can send it to you now"
-msgstr "Ilararik gabe: orain bertan bidal diezazukete"
 
 #: pynicotine/gtkgui/search.py
 msgid "Only files without a lock"

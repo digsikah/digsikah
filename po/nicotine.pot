@@ -9885,10 +9885,6 @@ msgstr ""
 msgid "Save as wish"
 msgstr ""
 
-#: pynicotine/gtkgui/search.py:2718
-msgid "Select all their results"
-msgstr ""
-
 #: pynicotine/gtkgui/search.py:2719
 msgid "Select User's Results"
 msgstr ""
@@ -10124,10 +10120,6 @@ msgstr ""
 #: pynicotine/gtkgui/transfers.py:1300
 #, python-format
 msgid "about %s left"
-msgstr ""
-
-#: pynicotine/gtkgui/transfers.py:1833
-msgid "Select all their transfers"
 msgstr ""
 
 #: pynicotine/gtkgui/transfers.py:1834
