@@ -615,12 +615,14 @@ class Downloads(Transfers):
 
         try:
             with os.scandir(encode_path(staging_folder_path)) as entries:
-                folder_paths = [os.fsdecode(entry.path) for entry in entries if entry.is_dir()]
+                # Only the names: on Windows, their paths start with \\?\ and are never the same as ours
+                names = [os.fsdecode(entry.name) for entry in entries if entry.is_dir()]
 
         except OSError:
             return
 
-        for folder_path in folder_paths:
+        for name in names:
+            folder_path = safe_path_join(self.get_incomplete_download_folder(), self.ALBUM_STAGING_FOLDER, name)
             destination = self._read_album_staging_info(folder_path).get("destination")
 
             if destination and self._get_album_staging_folder(destination) == folder_path:
