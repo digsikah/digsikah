@@ -17852,8 +17852,8 @@ msgid "Social"
 msgstr "Soziala"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Search for a user, a conversation or a room"
-msgstr "Bilatu erabiltzaile, elkarrizketa edo gela bat"
+msgid "Search for a user or a message"
+msgstr "Bilatu erabiltzaile bat edo mezu bat"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Opened"
@@ -17912,8 +17912,8 @@ msgid "Social: the same, at the top"
 msgstr "Soziala: gauza bera, goian"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field finds users and rooms from anywhere in Social."
-msgstr "Erabiltzaileak, Aurkitu eta Gelak ere goian daude. Erabiltzaileak atalean jarraitzen dituzunak eta zure txatak daude, zerrenda bakarrean: aukeratu bat harekin hitz egiteko, bere profila eta karpeta berriak txataren ondoan dituzula. Bilaketa-eremuak erabiltzaileak eta gelak aurkitzen ditu Soziala ataleko edozein lekutatik."
+msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Erabiltzaileak, Aurkitu eta Gelak ere goian daude. Erabiltzaileak atalean jarraitzen dituzunak eta zure txatak daude, zerrenda bakarrean: aukeratu bat harekin hitz egiteko, bere profila eta karpeta berriak txataren ondoan dituzula. Bilaketa-eremua bilatzen duen zerrendaren gainean dago, baita Partekatutako karpetak atalean ere."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -19069,3 +19069,7 @@ msgstr "Atakak irekitzen dituen VPN batekin"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
 msgstr "VPNak ataka-zenbaki bat ematen dizu, eta Digsikahk zenbaki bera erabili behar du. Begiratu VPNaren aplikazioan, idatzi «Ataka» eremuan, Ezarpenak › Konexioa atalean, eta desaktibatu «Ireki ataka automatikoki (UPnP)». Zenbakia aldatu egin ohi da VPNra berriro konektatzean: orduan, berria idatzi behar duzu. VPNa erabiltzeari uzten badiozu, aktibatu berriro UPnP."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Various artists"
+msgstr "Hainbat artista"

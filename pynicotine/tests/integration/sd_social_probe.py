@@ -37,15 +37,27 @@ def main():
         def search(text):
             sidebar.search_entry.set_text(text)
 
+        def get_field_place():
+            """The list that has the field on top, and what the field says; None when it isn't on screen"""
+
+            entry = sidebar.search_entry
+            cards = {"users": sidebar.users_card, "rooms": sidebar.rooms_card,
+                     "banned": window.sd_users.banned_page.list_card}
+
+            for name, card in cards.items():
+                if entry.get_mapped() and entry.is_ancestor(card.widget):
+                    return [name, entry.get_text()]
+
+            return None
+
         # (name, what to do); what it leaves on screen is written after a moment
         steps = [
             ("start", lambda: (core.privatechat.show_user("someone"),
                                window.change_main_page(window.private_page))),
             ("discover", lambda: choose("discover")),
             ("discover-again", lambda: choose("discover")),
-            ("discover-search", lambda: search("some")),
-            ("discover-search-cleared", lambda: search("")),
             ("rooms", lambda: choose("rooms")),
+            ("rooms-search", lambda: search("jazz")),
             ("back-to-chat", lambda: choose("users")),
             ("person", lambda: window.userbrowse.sd_open_person("other")),
             ("rooms-from-person", lambda: choose("rooms")),
@@ -59,7 +71,7 @@ def main():
             results[name] = [
                 [view_id for view_id, button in sidebar.view_buttons.items() if button.get_active()],
                 sidebar.widget.get_mapped(), sidebar.narrow.back_button.get_mapped(),
-                list(current) if current is not None else None]
+                list(current) if current is not None else None, get_field_place()]
             GLib.timeout_add(50, step)
             return False
 

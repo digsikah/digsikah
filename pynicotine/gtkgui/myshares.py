@@ -399,7 +399,6 @@ class MyShares:
         files_tools.append(watch_box)
 
         # Where you are goes on the left of the row and what you can do on the right, as in Transfers
-        files_tools.append(self._build_folder_search())
         files_tools.append(preview_button)
         files_tools.append(add_folder_button)
         self.compact_labels.append((watch_box, self.watch_label))
@@ -582,11 +581,12 @@ class MyShares:
     # Files and locks #
 
     def _build_folder_search(self):
-        """The field that filters the folder tree, in the first row and always open, as "Search downloads"."""
+        """The field that filters the folder tree, on top of it, as in the lists of Social."""
 
         self.folder_search_entry = Gtk.SearchEntry(
-            placeholder_text=_("Search the folders"), width_chars=22, valign=Gtk.Align.CENTER)
-        self.folder_search_entry.add_css_class("sd-show-search")
+            placeholder_text=_("Search the folders"), valign=Gtk.Align.CENTER, width_chars=8)
+        self.folder_search_entry.add_css_class("sd-panel-search")
+        self.folder_search_entry.add_css_class("sd-tree-search")
         self.folder_search_entry.connect("search-changed", self.on_folder_search_changed)
         self.folder_search_entry.set_search_delay(250)  # the filter reads the disk, so not at every key
         # The shortcut is in the tooltip, as every shortcut of the program and as in File Explorer
@@ -631,6 +631,7 @@ class MyShares:
                            visible=config.sections["souldigger"].get("myshares_show_tree", True))
         add_css_class(left_box, "sd-card")
         self.tree_card = left_box
+        left_box.append(self._build_folder_search())
         left_box.append(folder_scroll)
         paned.set_start_child(left_box)
         paned.set_shrink_start_child(False)

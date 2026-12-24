@@ -59,8 +59,8 @@ class ChatCompact:
         list_widget = sidebar.rooms_card.widget if page_id == "chatrooms" else sidebar.widget
 
         # Only a conversation or a room has a column beside it that needs the room. On Discover, on a room you aren't in
-        # or on someone's page, the whole list comes back
-        if (sidebar.narrow.is_collapsed or page_id not in CONVERSATION_PAGE_IDS
+        # or on someone's page, the whole list comes back; also while you look for someone in it
+        if (sidebar.narrow.is_collapsed or sidebar.is_searching() or page_id not in CONVERSATION_PAGE_IDS
                 or sidebar.get_active_page_id() != page_id
                 or current is None or current[0] == "nav" or self._get_card_holder() is None):
             is_compact = False

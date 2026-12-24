@@ -100,6 +100,11 @@ def main():
         answer(hidden, "one")
         answer(hidden, "two", num_files=3)
         results["repeated"]["tab"] = label.get_text()
+        results["repeated"]["count beside the close button"] = (
+            label.open_count_label.get_visible() and label.open_count_label.get_text())
+        other = searches.get_tab_label(pages[TERMS[-1]].container)
+        results["other"] = [other.open_count_label.get_visible(),
+                            other.end_stack.get_visible_child() is other.count_label]
         results["repeated"]["filters here"] = searches.sd_filters_button.is_ancestor(hidden.container)
 
         # Measured again because a filter changes: the same tabs fit

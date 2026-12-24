@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The tab of an open search: the search text and, smaller and in grey, its number of results. As in the rooms you're
-in, the ✕ takes the place of the number on the open search and on the one under the pointer. Both share one place, as
+"""The tab of an open search: the search text and, smaller and in grey, its number of results. The open search also has
+its ✕ after the number. On the others, the ✕ takes the place of the number under the pointer. Both share one place, as
 wide as the widest of them, so no tab changes size when the pointer goes over the row."""
 
 from gi.repository import Gtk
@@ -21,11 +21,15 @@ class SearchTabLabel(TabLabel):
         self.is_current = self.is_hovered = False
 
         self.count_label = Gtk.Label(xalign=1, valign=Gtk.Align.CENTER, single_line_mode=True)
+        self.open_count_label = Gtk.Label(valign=Gtk.Align.CENTER, single_line_mode=True, visible=False)
         # Digits of one width: the number grows while results arrive, and the tabs after it shouldn't shake
         attributes = Pango.AttrList()
         attributes.insert(Pango.attr_font_features_new("tnum=1"))
-        self.count_label.set_attributes(attributes)
-        add_css_class(self.count_label, "sd-search-tab-count")
+
+        for count_label in (self.count_label, self.open_count_label):
+            count_label.set_attributes(attributes)
+            add_css_class(count_label, "sd-search-tab-count")
+
         self.end_stack = Gtk.Stack(valign=Gtk.Align.CENTER)
         self.end_stack.add_child(self.count_label)
 
@@ -57,6 +61,7 @@ class SearchTabLabel(TabLabel):
     def _add_close_button(self):
 
         if self.end_stack.get_parent() is None:
+            self.container.append(self.open_count_label)
             self.container.append(self.end_stack)
 
         if self.close_button is not None:
@@ -82,7 +87,11 @@ class SearchTabLabel(TabLabel):
     def _update_end(self):
 
         shows_close = self.close_button is not None and (self.is_current or self.is_hovered)
-        self.end_stack.set_visible(self.close_button is not None or bool(self.count_label.get_text()))
+        has_count = bool(self.count_label.get_text())
+        self.open_count_label.set_visible(shows_close and self.is_current and has_count)
+        self.end_stack.set_visible(self.close_button is not None or has_count)
+        # On the open search the place is only for the ✕
+        self.end_stack.set_hhomogeneous(not self.is_current)
         self.end_stack.set_visible_child(self.close_button if shows_close else self.count_label)
 
     def set_current(self, is_current):
@@ -101,6 +110,7 @@ class SearchTabLabel(TabLabel):
 
         if self.count_label.get_text() != count_text:
             self.count_label.set_text(count_text)
+            self.open_count_label.set_text(count_text)
             self._update_end()
 
         if self.name != name:

@@ -20362,8 +20362,8 @@ msgid "Social"
 msgstr "Social"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Search for a user, a conversation or a room"
-msgstr "Chercher un utilisateur, une conversation ou un salon"
+msgid "Search for a user or a message"
+msgstr "Chercher un utilisateur ou un message"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Opened"
@@ -20422,8 +20422,8 @@ msgid "Social: the same, at the top"
 msgstr "Social : pareil, en haut"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field finds users and rooms from anywhere in Social."
-msgstr "Utilisateurs, Découvrir et Salons sont aussi en haut. Utilisateurs réunit ceux que vous suivez et vos discussions dans une seule liste : choisissez-en un pour lui parler, avec son profil et ses nouveaux dossiers à côté de la discussion. Le champ de recherche trouve les utilisateurs et les salons depuis n'importe où dans Social."
+msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Utilisateurs, Découvrir et Salons sont aussi en haut. Utilisateurs réunit ceux que vous suivez et vos discussions dans une seule liste : choisissez-en un pour lui parler, avec son profil et ses nouveaux dossiers à côté de la discussion. Le champ de recherche est au-dessus de la liste où il cherche, aussi dans Dossiers partagés."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -20435,7 +20435,7 @@ msgstr "Cherchez un utilisateur ou un fichier"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Search for a room"
-msgstr "Cherchez un salon"
+msgstr "Chercher un salon"
 
 #: pynicotine/gtkgui/sdusers.py
 msgid "You can follow someone from a conversation, from search results or from their profile. Discover shows users with tastes like yours, and who downloads a lot from you."
@@ -21580,3 +21580,7 @@ msgstr "Avec un VPN qui ouvre des ports"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
 msgstr "Le VPN vous donne un numéro de port, et Digsikah doit utiliser le même. Regardez-le dans l'application du VPN, saisissez-le dans « Port », dans Paramètres › Connexion, et désactivez « Ouvrir le port automatiquement (UPnP) ». Le numéro change généralement quand vous vous reconnectez au VPN : il faut alors saisir le nouveau. Si vous n'utilisez plus le VPN, réactivez l'UPnP."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Various artists"
+msgstr "Artistes divers"

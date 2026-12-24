@@ -16,7 +16,9 @@ from pynicotine.gtkgui.widgets.theme import FIELD_LIST_GAP
 from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
 from pynicotine.utils import humanize
 
 
@@ -42,13 +44,14 @@ def get_summary(codes, any_text=None):
 class CountryPicker:
     """get_counts() → {code: how many} of the countries in the list now; on_changed(codes) when you pick."""
 
-    WIDTH = 320
-    MAX_HEIGHT = 360
+    CHIP_WIDTH = 240  # As a field, the list is as wide as the field, like the drop-down lists beside it
+    MAX_HEIGHT = 268  # Seven rows and a half: the cut one says there's more below
 
     def __init__(self, on_changed, get_counts=None, chip=False, any_text=None):
 
         self.on_changed = on_changed
         self.get_counts = get_counts or dict
+        self.is_chip = chip
         self.any_text = any_text  # Under a label that already says "Country"
         self.codes = []
         self._updating = False
@@ -71,20 +74,24 @@ class CountryPicker:
         self.popover = Gtk.Popover(has_arrow=False)
         self.popover.set_offset(0, FLYOUT_GAP if chip else FIELD_LIST_GAP)
         add_css_class(self.popover, "sd-wishes-flyout")
+        add_css_class(self.popover, "sd-country-flyout")
         self.button.set_popover(self.popover)
         self.popover.connect("show", self._on_show)
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, width_request=self.WIDTH, margin_top=12)
-        top = Gtk.Box(spacing=8, margin_start=12, margin_end=12)
-        self.entry = Gtk.SearchEntry(placeholder_text=_("Find a country"), hexpand=True)
+        box = self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4,
+                                     width_request=self.CHIP_WIDTH if chip else -1)
+        self.entry = Gtk.SearchEntry(placeholder_text=_("Find a country"), hexpand=True, margin_start=8,
+                                     margin_end=8, margin_top=8)
+        self.entry.set_width_chars(1)
+        self.entry.set_max_width_chars(1)
         self.entry.connect("search-changed", lambda *_args: self.list_box.invalidate_filter())
-        top.append(self.entry)
-        self.clear_button = Gtk.Button(label=_("Clear"), valign=Gtk.Align.CENTER)
+        box.append(self.entry)
+        self.clear_button = Gtk.Button(label=_("Clear"), halign=Gtk.Align.START, margin_start=10,
+                                       margin_top=4)
         add_css_class(self.clear_button, "flat")
         add_css_class(self.clear_button, "sd-link")
         self.clear_button.connect("clicked", self._on_clear)
-        top.append(self.clear_button)
-        box.append(top)
+        box.append(self.clear_button)
 
         self.list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True,
                                     margin_start=4, margin_end=4)
@@ -93,7 +100,8 @@ class CountryPicker:
         self.list_box.set_header_func(self._set_header)
         self.list_box.connect("row-activated", self._on_row_activated)
         box.append(Gtk.ScrolledWindow(child=self.list_box, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                      propagate_natural_height=True, max_content_height=self.MAX_HEIGHT))
+                                      propagate_natural_height=True,
+                                      max_content_height=round(self.MAX_HEIGHT * get_ui_scale())))
         self.popover.set_child(box)
 
     @property
@@ -133,6 +141,10 @@ class CountryPicker:
         for code in present + others:
             self.list_box.append(self._create_row(code, counts.get(code), is_present=code in present))
 
+        if not self.is_chip:
+            # What the popover adds around its content (the border) isn't part of the width of the field
+            set_size_request_unscaled(self.content, self.button.get_width() - 2, -1)
+
         self.clear_button.set_visible(bool(self.codes))
         self.entry.set_text("")
         self.entry.grab_focus()
@@ -143,21 +155,40 @@ class CountryPicker:
         row.sd_code = code
         row.sd_present = is_present
         row.sd_name = get_country_name(code)
-        line = Gtk.Box(spacing=12)
-        add_css_class(line, "sd-country-row")  # 36 px, as the rows of a menu: one line, not two
+        line = Gtk.Box(spacing=8)
+        add_css_class(line, "sd-country-row")  # 32 px, as the rows of the drop-down lists
         line.append(Gtk.Image(icon_name=get_flag_icon_name(code), valign=Gtk.Align.CENTER))
-        line.append(Gtk.Label(label=row.sd_name, xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END))
+        name_label = Gtk.Label(label=row.sd_name, xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END,
+                               has_tooltip=True)
+        name_label.connect("query-tooltip", self._on_name_tooltip)
+        line.append(name_label)
 
-        if count:
-            count_label = Gtk.Label(label=humanize(count))
-            add_css_class(count_label, "sd-t2")
-            line.append(count_label)
-
-        row.sd_check = Gtk.Image(icon_name="sd-checkmark-symbolic", opacity=1 if code in self.codes else 0)
+        # How many, or the mark of a chosen one in its place: no empty column at the end
+        row.sd_count = Gtk.Label(label=humanize(count) if count else "")
+        add_css_class(row.sd_count, "sd-t2")
+        line.append(row.sd_count)
+        row.sd_check = Gtk.Image(icon_name="sd-checkmark-symbolic")
         add_css_class(row.sd_check, "accent")
         line.append(row.sd_check)
+        self._update_row(row)
         row.set_child(line)
         return row
+
+    def _update_row(self, row):
+
+        is_chosen = row.sd_code in self.codes
+        row.sd_check.set_visible(is_chosen)
+        row.sd_count.set_visible(not is_chosen and bool(row.sd_count.get_label()))
+
+    @staticmethod
+    def _on_name_tooltip(label, _x, _y, _is_keyboard, tooltip):
+        """The whole name, only when it doesn't fit."""
+
+        if not label.get_layout().is_ellipsized():
+            return False
+
+        tooltip.set_text(label.get_label())
+        return True
 
     def _filter_row(self, row):
 
@@ -178,7 +209,8 @@ class CountryPicker:
             row.set_header(None)
             return
 
-        header = Gtk.Label(label=text, xalign=0, margin_start=12, margin_top=8, margin_bottom=4)
+        header = Gtk.Label(label=text, xalign=0, margin_start=8, margin_top=8, margin_bottom=4,
+                           ellipsize=Pango.EllipsizeMode.END)
         add_css_class(header, "sd-caption")
         add_css_class(header, "sd-t2")
         row.set_header(header)
@@ -190,7 +222,7 @@ class CountryPicker:
         else:
             self.codes.append(row.sd_code)
 
-        row.sd_check.set_opacity(1 if row.sd_code in self.codes else 0)
+        self._update_row(row)
         self.clear_button.set_visible(bool(self.codes))
         self._update_button()
         self.on_changed(list(self.codes))
@@ -205,7 +237,7 @@ class CountryPicker:
             if row is None:
                 break
 
-            row.sd_check.set_opacity(0)
+            self._update_row(row)
 
         self.clear_button.set_visible(False)
         self._update_button()

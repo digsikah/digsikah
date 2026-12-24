@@ -687,7 +687,8 @@ button.sd-chip:hover    { background-color: var(--sd-hover); }
 button.sd-chip:active   { background-color: var(--sd-press); color: color-mix(in srgb, var(--sd-t0) 78.6%, transparent); }
 button.sd-chip:disabled { color: var(--sd-td); }
 button.sd-chip:checked  { background-color: var(--sd-accent); color: var(--sd-onA); box-shadow: none; }
-button.sd-chip:checked .sd-t2  { color: color-mix(in srgb, var(--sd-onA) 75%, transparent); }
+/* Only its own text: a flyout opened by the chip hangs from it too, and its labels came out dark on dark */
+button.sd-chip:checked > .sd-t2, button.sd-chip:checked > box > .sd-t2 { color: color-mix(in srgb, var(--sd-onA) 75%, transparent); }
 button.sd-chip:checked:hover   { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
 button.sd-chip:checked:active  { background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); }
 
@@ -1420,7 +1421,6 @@ list.sd-wish-sources { background-color: transparent; }
 
 /* The bell, the activity center */
 .sd-bell-dot { min-width: 6px; min-height: 6px; border-radius: 3px; background-color: var(--sd-accent); margin-top: 1px; margin-right: 0; }
-popover.sd-activity-popover { font-size: var(--sd-fs-body); }  /* As the flyouts of Wishes and Filters */
 popover.sd-activity-popover > contents { padding: 0 0 8px 0; }
 button.sd-activity-item { padding: 8px 12px; border-radius: 4px; }
 button.sd-activity-item:hover { background-color: var(--sd-hover); }
@@ -1550,9 +1550,7 @@ list.sd-chat-list > row.sd-current {
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat;
 }
 list.sd-chat-list > row image { color: var(--sd-t2); }
-list.sd-chat-list .sd-chat-count { color: var(--sd-t0); font-weight: normal; }
 /* How many are in a room you're in is a grey fact, not a count of what waits for you */
-list.sd-chat-list .sd-chat-count.sd-room-users { color: var(--sd-t2); }
 /* Same button as Follow Someone in Users: one look for the bottom button of a list */
 button.sd-chat-new-room {
     margin: 8px 12px 0 12px;
@@ -1802,8 +1800,7 @@ button.sd-text-preview:hover { background-color: var(--sd-ctl-hover); }
 /* …and the cards clip what's inside, so a long room list ends at the rounded bottom with a margin */
 .sd-chat-card.sd-chat-people { padding-bottom: 8px; }
 /* The search fields of the panels (Chat, Users, Shared Folders) are 24 px with a 12 px icon */
-searchentry.sd-panel-search { min-height: 24px; padding-top: 0; padding-bottom: 0; }
-searchentry.sd-panel-search > image { -gtk-icon-size: 12px; }
+entry.sd-panel-search > image { -gtk-icon-size: 12px; }
 /* The chosen section of Settings in semibold */
 list.sd-settings-sidebar > row:selected label { font-weight: 600; }
 /* Advanced Options as a small heading, and the group names inside its card */
@@ -1817,7 +1814,6 @@ list.sd-chat-list button.sd-row-close:hover { background-color: var(--sd-hover);
 /* Rooms with new messages in semibold; muted rooms in grey with the bell crossed out */
 list.sd-chat-list > row.sd-unread label { font-weight: 600; }
 list.sd-chat-list > row.sd-muted label, list.sd-chat-list > row.sd-muted image { color: var(--sd-t3); }
-list.sd-chat-list image.sd-mute-icon { -gtk-icon-size: 12px; }
 box.sd-chat-notice { margin: 12px 16px 8px 16px;  /* never touching the header line above */
     padding: 8px 12px; border-radius: 4px; background-color: var(--sd-hover); }
 box.sd-chat-notice label, box.sd-chat-notice image { font-size: var(--sd-fs-list); color: var(--sd-t0); }
@@ -1912,7 +1908,6 @@ levelbar.sd-profile-bar > trough { min-height: 4px; padding: 0; border: none; bo
 levelbar.sd-profile-bar > trough > block { min-height: 4px; border: none; border-radius: 2px; box-shadow: none; }
 levelbar.sd-profile-bar > trough > block.filled { background-color: var(--sd-accent); }
 levelbar.sd-profile-bar > trough > block.empty { background-color: transparent; }
-levelbar.sd-profile-bar.sd-profile-bar-red > trough > block.filled { background-color: var(--sd-red); }
 .sd-profile-history { padding: 0; }
 .sd-profile-history > scrolledwindow { border-radius: 0 0 4px 4px; }
 columnview.sd-profile-history-view { background: transparent; }
@@ -2194,7 +2189,7 @@ button.sd-chip.sd-view-chip:checked:active {
     color: var(--sd-t00);
     box-shadow: inset 0 0 0 1px var(--sd-l3);
 }
-button.sd-chip.sd-view-chip:checked .sd-t2 { color: var(--sd-t2); }
+button.sd-chip.sd-view-chip:checked > .sd-t2, button.sd-chip.sd-view-chip:checked > box > .sd-t2 { color: var(--sd-t2); }
 
 /* One vertical line on the left, 20 px from the edge (25 at 125 %): the logo, the icon of the first top tab, the fields
    and the boxes of each section. The text inside the boxes goes 16 px further in (Windows: "16epx between surface and
@@ -2539,7 +2534,8 @@ label.sd-subtab-count {
 /* The rows of Statistics you can click (genres, artists, users) start at the same left edge as the card's title and the
    rows you can't (Others, countries), and their bars in the same column: the row moves left by its padding, so the
    hover still has room around the text. All of them are the same height */
-.sd-profile-card > box.sd-stat-line { padding: 2px 0; }
+.sd-stat-rows > box.sd-stat-line { padding: 2px 0; }
+.sd-profile-card button.sd-link { margin-left: -2px; }  /* The text at the left edge of the rows */
 
 /* Thin dividers between the pieces of a selector, the same colour as the lines between the main tabs (.sd-tab-sep), 16
    px high, like Windows' and iOS' Segmented. The line is drawn at the left edge of every piece but the first, and it
@@ -2962,6 +2958,10 @@ window.sd-mica .sd-card .sd-list-card, window.sd-mica .sd-card .sd-card { backgr
 window.sd-mica popover { --sd-win: var(--sd-fly); --sd-card: var(--sd-fly); --sd-row2: var(--sd-fly); }
 /* The list of a drop-down field shows the colour of its flyout, which follows the wallpaper (sdflyouttint.py) */
 window.sd-mica popover listview { background-color: transparent; }
+/* A field being written in keeps the hue of its flyout: WinUI's plain dark grey looked like another kind of field */
+@media (prefers-color-scheme: dark) {
+    window.sd-mica popover { --sd-input-active: color-mix(in srgb, var(--sd-fly) 72%, black); }
+}
 window.sd-mica tooltip { --sd-card: var(--sd-fly); background-color: var(--sd-fly); }
 
 /* "★ Wishes N" at the end of the row of searches and its flyout, like Edge's downloads flyout; a recent search that
@@ -2985,7 +2985,6 @@ window.sd-mica tooltip { --sd-card: var(--sd-fly); background-color: var(--sd-fl
 .sd-wishes-bar > button.sd-view-tab:hover,
 .sd-wishes-bar > button.sd-view-tab:checked { color: var(--sd-t0); background-color: var(--sd-hover); }
 .sd-wishes-bar image { -gtk-icon-size: 16px; }
-popover.sd-wishes-flyout { font-size: var(--sd-fs-body); }
 /* The same flyout as the bell's (sd-activity-popover): no inner padding, the rows as its items */
 popover.sd-wishes-flyout > contents { padding: 0 0 12px 0; }
 /* The boxes and "Clear all" start where the fields above them do */
@@ -3199,7 +3198,6 @@ list.sd-social-nav > row { min-height: 36px; padding: 0 12px 0 16px; }
 list.sd-social-nav > row image { -gtk-icon-size: 18px; color: var(--sd-t0); }
 list.sd-social-nav > row.sd-current > box > label { font-weight: 600; }
 /* One column for the icons and one for the names in the whole list of Social */
-list.sd-chat-list image.sd-room-row-icon { -gtk-icon-size: 18px; }
 /* Someone's picture has 8 px above and below, as the conversations, so it never touches the edges of the pill */
 list.sd-chat-list > row.sd-open-row { padding: 8px 12px; }
 box.sd-social-section { margin: 16px 12px 4px 16px; min-height: 24px; }
@@ -3237,6 +3235,11 @@ box.sd-private-line entry.sd-note-entry {
    16 px of every card */
 box.sd-template-header button.sd-chat-new-room { margin: 0; }  /* centred in the 48 px, as the title */
 box.sd-template-chips { margin: 12px 16px 4px 16px; }  /* On the line of the title (card_header) */
+/* The field that filters a list, below the header's line: 12 px of air on each side of it */
+.sd-template-field { margin: 12px 16px 0 16px; }
+.sd-template-field + scrolledwindow { margin-top: 8px; }
+/* The same on top of the folder tree, in a row as tall as the header of the card beside it */
+entry.sd-tree-search { margin: 8px 12px; }
 list.sd-template-rows { margin-top: 4px; }
 list.sd-template-rows > row > box.sd-template-row { margin-left: 12px; margin-right: 12px; }
 image.sd-template-row-icon {
@@ -3392,7 +3395,11 @@ button.sd-back-arrow:active image, button:active image.sd-back-arrow { -gtk-icon
 .sd-chip-split > menubutton.sd-chip.sd-on > button:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
 .sd-chip-split > menubutton.sd-chip > button image { -gtk-icon-size: 12px; }
 /* The country picker, one line per country (36 px, like a menu item); its button like the fields beside it */
-box.sd-country-row { min-height: 36px; }
+box.sd-country-row { min-height: 32px; }
+popover.sd-wishes-flyout.sd-country-flyout > contents { padding: 0 0 4px 0; }
+popover.sd-wishes-flyout.sd-country-flyout list.sd-wish-ideas > row { padding: 0 8px; }
+popover.sd-country-flyout entry { padding: 0 8px; }
+popover.sd-country-flyout entry > image { -gtk-icon-size: 12px; }
 menubutton.sd-country-picker > button { padding: 0 8px; }
 /* As a chip (Discover): one frame, on the button inside, 24 px as the other chips; filled with the accent when it
    filters, as a chip that is on */
