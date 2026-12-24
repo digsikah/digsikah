@@ -7,7 +7,6 @@ and then the whole page shows only that: an artist, a day, a country… A right 
 from time import monotonic
 from typing import NamedTuple
 
-from gi.repository import Gdk
 from gi.repository import GLib
 from gi.repository import Graphene
 from gi.repository import Gsk
@@ -34,6 +33,7 @@ from pynicotine.gtkgui.sdstatsdata import get_short_decade
 from pynicotine.gtkgui.sdstatsdata import get_short_weekday_name
 from pynicotine.gtkgui.sdstatsdata import get_weekday_name
 from pynicotine.gtkgui.widgets import sdworldmap
+from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
@@ -73,22 +73,6 @@ def set_css_class(widget, css_class, is_set):
         add_css_class(widget, css_class)
     else:
         remove_css_class(widget, css_class)
-
-
-def add_context_click(widget, callback):
-    """callback(pos_x, pos_y) with the right button, or with a long touch."""
-
-    def on_pressed(gesture, pos_x, pos_y):
-        if callback(pos_x, pos_y):
-            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
-
-    click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-    click.connect("pressed", lambda gesture, _num_press, pos_x, pos_y: on_pressed(gesture, pos_x, pos_y))
-    widget.add_controller(click)
-
-    long_press = Gtk.GestureLongPress(touch_only=True)
-    long_press.connect("pressed", on_pressed)
-    widget.add_controller(long_press)
 
 
 def show_from_start(view, model, adjustment, num_items):

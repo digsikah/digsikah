@@ -6,11 +6,11 @@ views of Users › People, next to the people you follow."""
 
 import time
 
-from gi.repository import Gdk
 from gi.repository import Gtk
 
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.gtkgui.sdcommon import clear_box
@@ -54,7 +54,6 @@ class BrowseHome:
 
         self.window = window
         self.watched = set()
-        self.person_menu = None
 
         # Browse is part of Users. Its list of people browsed lately is a view of Your people, next to the people you
         # follow; saved lists open from its ··· menu
@@ -121,9 +120,7 @@ class BrowseHome:
 
         row.set_child(content)
 
-        right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-        right_click.connect("pressed", self.on_person_right_click, username)
-        row.add_controller(right_click)
+        add_person_menu(row, self.window.application, lambda: username, tab_name="userbrowse")
         return row
 
     @staticmethod
@@ -206,30 +203,6 @@ class BrowseHome:
     def on_clear_recent(self, *_args):
         forget_browsed()
         self._refresh_recent()
-
-    def on_person_right_click(self, gesture, _num_press, pos_x, pos_y, username):
-        """The person's menu, the same everywhere."""
-
-        from gi.repository import GLib
-        from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
-
-        gesture.set_state(Gtk.EventSequenceState.CLAIMED)
-
-        if self.person_menu is None:
-            self.person_menu = UserPopupMenu(self.window.application, tab_name="userbrowse")
-
-        self.person_menu.update_model()
-        self.person_menu.set_user(username)
-        self.person_menu.toggle_user_items()
-
-        row = gesture.get_widget()
-        popover = Gtk.PopoverMenu(menu_model=self.person_menu.model, has_arrow=False, halign=Gtk.Align.START)
-        popover.set_parent(row)
-        rectangle = Gdk.Rectangle()
-        rectangle.x, rectangle.y, rectangle.width, rectangle.height = int(pos_x), int(pos_y), 1, 1
-        popover.set_pointing_to(rectangle)
-        popover.connect("closed", lambda popover: GLib.idle_add(popover.unparent))
-        popover.popup()
 
     def on_user_status(self, msg):
 

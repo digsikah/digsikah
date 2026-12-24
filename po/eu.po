@@ -16974,8 +16974,8 @@ msgid "Open songs with"
 msgstr "Ireki abestiak honekin"
 
 #: souldigger D-635-639
-msgid "When you open a downloaded song. The first time, we ask you"
-msgstr "Deskargatutako abesti bat irekitzean. Lehen aldian, galdetu egingo dizugu"
+msgid "When you open one of your songs. The first time, we ask you"
+msgstr "Zure abestietako bat irekitzean. Lehen aldian, galdetu egingo dizugu"
 
 #: souldigger D-635-639
 msgid "Where single songs go"
@@ -19758,3 +19758,12 @@ msgstr "Inoiz ez da erakusten nork deskargatzen dizun, nongoa den eta zein ordut
 
 msgid "Choose what others see"
 msgstr "Aukeratu besteek zer ikusi"
+
+msgid "Open your song, or download the one you've selected. The same as a double click"
+msgstr "Ireki zure abestia edo deskargatu hautatutakoa. Klik bikoitzaren gauza bera egiten du"
+
+msgid "Properties of the file you've selected"
+msgstr "Hautatu duzun fitxategiaren propietateak"
+
+msgid "The right-click menu of what you've selected"
+msgstr "Hautatu duzunaren eskuineko klikaren menua"

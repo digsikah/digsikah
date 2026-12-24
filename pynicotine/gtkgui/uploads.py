@@ -15,12 +15,12 @@ from gi.repository import Gtk
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.popovers.uploadspeeds import UploadSpeeds
 from pynicotine.gtkgui.transfers import Transfers
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
-from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.transfers import TransferStatus
@@ -205,10 +205,9 @@ class Uploads(Transfers):
 
     def on_open_file(self, *_args):
 
-        for transfer in self.selected_transfers:
-            basename = transfer.virtual_path.rpartition("\\")[-1]
-
-            open_file(os.path.join(transfer.folder_path, basename))
+        sdopen.open_files(self.window, [
+            os.path.join(transfer.folder_path, transfer.virtual_path.rpartition("\\")[-1])
+            for transfer in self.selected_transfers])
 
     def on_browse_folder(self, *_args):
 

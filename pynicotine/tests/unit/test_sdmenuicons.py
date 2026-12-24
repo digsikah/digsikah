@@ -68,6 +68,10 @@ class MenuIconsTest(TestCase):
             "sd-browse-symbolic", "sd-fl-pin-symbolic",
             # The link in a chat message, and the slsk:// link of a file
             "sd-link-symbolic",
+            # Leave a room, from the menu of the list and from the one of Nicotine+
+            "sd-fl-sign-out-symbolic",
+            # Who can download your locked files, from a user and from a folder
+            "sd-key-symbolic",
             # Pause a download, and add downloads already paused
             "sd-pause-symbolic",
             # Hide a user's picture, and a card of Statistics: both can be shown again

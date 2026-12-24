@@ -28,6 +28,7 @@ from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
+from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
@@ -71,7 +72,6 @@ from pynicotine.gtkgui.sdstatspage import FittingRows
 from pynicotine.gtkgui.sdstatspage import Row
 from pynicotine.gtkgui.sdstatspage import RowCell
 from pynicotine.gtkgui.sdstatspage import StatisticsPage
-from pynicotine.gtkgui.sdstatspage import add_context_click
 from pynicotine.gtkgui.sdstatspage import create_reading_notice
 from pynicotine.gtkgui.sdstatspage import TileGrid
 from pynicotine.gtkgui.widgets.sdcharts import Meter

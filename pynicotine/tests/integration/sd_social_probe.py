@@ -110,7 +110,7 @@ def main():
             ("discover", lambda: choose("discover")),
             ("discover-again", lambda: choose("discover")),
             # Choosing someone, and ← to go back to the list
-            ("discover-person", lambda: window.sd_users.discover_page.on_person_activated()),
+            ("discover-person", sidebar.narrow.show_detail),
             ("discover-list", lambda: sidebar.narrow.back_button.emit("clicked")),
             ("rooms", lambda: choose("rooms")),
             ("rooms-search", lambda: search("jazz")),

@@ -1587,16 +1587,21 @@ class Search:  # pylint: disable=too-many-public-methods
                 ("#" + _("Show in their folders"), self.on_browse_folder)  # The same words as in Transfers
             )
             self.popup_menu.add_expand_item(self.tree_view)
+            # The same order as in Transfers
             self.popup_menu.add_items(
-                ("#" + _("Copy slsk:// link"), self.on_copy_file_url),
                 ("", None),
                 # Only for what you can't download: it makes a wish that comes true when someone has it unlocked
                 ("=" + _("Tell me when it's unlocked"), self.on_wish_unlocked),
+                ("", None),
+                ("#" + _("Copy slsk:// link"), self.on_copy_file_url),
                 # The person's menu, the same everywhere, in "name ›" (see populate_popup_menu_users)
-                ("@", self.popup_menu_users)
+                ("@", self.popup_menu_users),
+                ("", None),
+                # Last, as in Windows
+                ("#" + _("Properties"), self.on_file_properties)
             )
             self.popup_menu.update_model()
-            self.popup_menu.set_accel_label("download_files", "Return")
+            self.popup_menu.set_accel_label(_("Properties"), "<Alt>Return")
         else:
             self.popup_menu.add_items(
                 ("#" + "download_files", self.on_download_files),
@@ -4358,6 +4363,10 @@ class Search:  # pylint: disable=too-many-public-methods
                 unlocked_action.set_enabled(self._sd_get_locked_wish() is not None)
 
             menu.update_expand_item(self.tree_view)
+            # Enter downloads what the row is: the file, or the album
+            is_album = self.tree_view.get_selected_groups_action() is not None
+            menu.set_accel_label("download_files", None if is_album else "Return")
+            menu.set_accel_label("download_folders", "Return" if is_album else None)
 
     def _sd_get_locked_wish(self):
         """The wish of "Tell me when it's unlocked", as (kind, artist, title, minimum quality): the song of a locked

@@ -1139,11 +1139,16 @@ class ChatSidebar:
     def _show_room_menu(self, row, x, y):
 
         room_name = row.sd_room[0]
-        menu = Gio.Menu()
-        is_pinned = room_name in config.sections["souldigger"]["pinned_rooms"]
-        item = _menu_item(_("Unpin") if is_pinned else _("Pin to top"))
-        item.set_action_and_target_value("sdchat.toggle-room-pin", GLib.Variant("s", room_name))
-        menu.append_item(item)
+
+        if room_name in self.window.chatrooms.pages:
+            # A room you're in has the same menu as in the conversations
+            menu = create_room_menu(room_name)
+        else:
+            menu = Gio.Menu()
+            is_pinned = room_name in config.sections["souldigger"]["pinned_rooms"]
+            item = _menu_item(_("Unpin") if is_pinned else _("Pin to top"))
+            item.set_action_and_target_value("sdchat.toggle-room-pin", GLib.Variant("s", room_name))
+            menu.append_item(item)
 
         popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=False, halign=Gtk.Align.START)
         popover.set_parent(row)
@@ -2282,7 +2287,7 @@ def create_room_menu(room_name):
             _ACTIONS[0].add_action(action)
             menu.append(_("Rejoin at startup"), "sdchat.rejoin")
 
-    item = Gio.MenuItem.new(_("Leave room"), None)
+    item = _menu_item(_("Leave room"))
     item.set_action_and_target_value("sdchat.leave-room", target)
     menu.append_item(item)
     return menu

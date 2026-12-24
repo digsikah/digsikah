@@ -288,14 +288,14 @@ class PopupMenu:
             submenu.update_model()
 
     def set_accel_label(self, item_id, accel):
-        """Shortcut shown in grey on the right of a menu item, as in Windows 11."""
+        """Shortcut shown in grey on the right of a menu item, as in Windows 11, or none with None."""
 
         item = self.items.get(item_id)
 
         if item is None:
             return
 
-        item.set_attribute_value("accel", GLib.Variant.new_string(accel))
+        item.set_attribute_value("accel", GLib.Variant.new_string(accel) if accel else None)
         label = item.get_attribute_value(Gio.MENU_ATTRIBUTE_LABEL, GLib.VariantType("s"))
 
         if label is not None:
@@ -1057,21 +1057,75 @@ def popup_person_menu(application, widget, username, pos_x=None, pos_y=None, tab
     popup_menu_at(widget, menu.model, pos_x, pos_y)
 
 
-def add_person_menu(widget, application, get_username, tab_name=None):
-    """Right click (or a long press) on the widget opens the person's menu. get_username() says whose: the widget can
-    be a cell that shows another row later."""
+def add_context_click(widget, callback):
+    """callback(pos_x, pos_y) with the right button, a long touch, or Shift+F10 and the menu key when the focus is
+    on the widget or on its row. It returns True if it opened a menu."""
 
-    def on_pressed(gesture, _num_press, pos_x, pos_y):
-        username = get_username()
-
-        if username:
+    def on_pressed(gesture, pos_x, pos_y):
+        if callback(pos_x, pos_y):
             gesture.set_state(Gtk.EventSequenceState.CLAIMED)
-            popup_person_menu(application, widget, username, pos_x, pos_y, tab_name)
 
     click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-    click.connect("pressed", on_pressed)
+    click.connect("pressed", lambda gesture, _num_press, pos_x, pos_y: on_pressed(gesture, pos_x, pos_y))
     widget.add_controller(click)
 
-    long_press = Gtk.GestureLongPress()
-    long_press.connect("pressed", lambda gesture, pos_x, pos_y: on_pressed(gesture, 1, pos_x, pos_y))
+    long_press = Gtk.GestureLongPress(touch_only=True)
+    long_press.connect("pressed", on_pressed)
     widget.add_controller(long_press)
+
+    widget.sd_popup_menu = callback
+
+
+def _find_context_widget(widget):
+    """The widget of add_context_click inside a row, the first one you can see."""
+
+    if getattr(widget, "sd_popup_menu", None) is not None:
+        return widget
+
+    child = widget.get_first_child()
+
+    while child is not None:
+        found = _find_context_widget(child) if child.get_mapped() else None
+
+        if found is not None:
+            return found
+
+        child = child.get_next_sibling()
+
+    return None
+
+
+def popup_focused_menu(window):
+    """Shift+F10 or the menu key: the menu of what has the focus, for every add_context_click of the window. False if it
+    has none, so that the lists with a menu of their own answer the key."""
+
+    focus = window.get_focus()
+    widget = focus
+
+    while widget is not None and getattr(widget, "sd_popup_menu", None) is None:
+        widget = widget.get_parent()
+
+    if widget is None and focus is not None and focus.get_css_name() in {"row", "cell", "child"}:
+        # In a list the focus is on the row, around the widget
+        widget = _find_context_widget(focus)
+
+    if widget is None:
+        return False
+
+    return bool(widget.sd_popup_menu(0, widget.get_height() / 2))
+
+
+def add_person_menu(widget, application, get_username, tab_name=None):
+    """Right click (or a long touch, or the menu key) on the widget opens the person's menu. get_username() says
+    whose: the widget can be a cell that shows another row later."""
+
+    def popup(pos_x, pos_y):
+        username = get_username()
+
+        if not username:
+            return False
+
+        popup_person_menu(application, widget, username, pos_x, pos_y, tab_name)
+        return True
+
+    add_context_click(widget, popup)

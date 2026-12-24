@@ -18,6 +18,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
+from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdlayout import with_icon
@@ -29,7 +30,10 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdstate import StateView
+from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
+from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
@@ -354,7 +358,8 @@ class MyShares:
             actions.add_action(action)
 
         # The right-click menu of the list: on the selected rows, as the bar below
-        for action_name, callback in (("lock", self.on_lock_with_permission),
+        for action_name, callback in (("open-files", self.on_open_files_action),
+                                      ("lock", self.on_lock_with_permission),
                                       ("unlock", self.on_unlock),
                                       ("access-panel", lambda *_args: GLib.idle_add(self.show_access_panel)),
                                       ("invisible", self.on_make_invisible_action),
@@ -995,9 +1000,7 @@ class MyShares:
         box.append(label)
         box.append(lock_icon)
 
-        right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-        right_click.connect("pressed", self.on_folder_row_pressed, list_item)
-        box.add_controller(right_click)
+        add_context_click(box, lambda pos_x, pos_y: self._popup_folder_row_menu(box, list_item, pos_x, pos_y))
         list_item.set_child(box)
 
     def _bind_folder_row(self, _factory, list_item):
@@ -1085,11 +1088,10 @@ class MyShares:
         box = Gtk.Box(spacing=6)
 
         # Right click: the same commands as the bar below, for that row
-        right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-        right_click.connect("pressed", self.on_file_row_pressed, list_item)
-        box.add_controller(right_click)
+        add_context_click(box, lambda pos_x, pos_y: self._popup_file_row_menu(box, list_item, pos_x, pos_y))
         # A click on "Who can download it" opens "Who has access…" for that row
         who_click = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY)
+        who_click.connect("pressed", self.on_who_cell_pressed)
         who_click.connect("released", self.on_who_cell_clicked, list_item)
         box.add_controller(who_click)
         box.sd_is_who = False
@@ -1339,15 +1341,25 @@ class MyShares:
         self.refresh_folders()
 
     @staticmethod
-    def _create_folder_menu(folder_path):
+    def _menu_item(label, action_name, path=None):
+        """A menu item with its icon, the same as in the other menus."""
+
+        item = Gio.MenuItem.new(label, None)
+        item.set_action_and_target_value(action_name, GLib.Variant("s", path) if path is not None else None)
+        icon_name = get_menu_icon(label)
+
+        if icon_name is not None:
+            item.set_icon(Gio.ThemedIcon.new(icon_name))
+
+        return item
+
+    def _create_folder_menu(self, folder_path):
 
         menu = Gio.Menu()
 
         for label, action_name in ((_("Open in File Manager"), "myshares.open-folder"),
                                    (_("Stop sharing this folder…"), "myshares.stop-sharing")):
-            item = Gio.MenuItem.new(label, None)
-            item.set_action_and_target_value(action_name, GLib.Variant("s", folder_path))
-            menu.append_item(item)
+            menu.append_item(self._menu_item(label, action_name, folder_path))
 
         return menu
 
@@ -1356,13 +1368,13 @@ class MyShares:
         root_path = self._get_root_path(self.current_folder)
         menu_button.set_menu_model(self._create_folder_menu(root_path) if root_path else None)
 
-    def on_folder_row_pressed(self, gesture, _num_press, pos_x, pos_y, list_item):
+    def _popup_folder_row_menu(self, widget, list_item, pos_x, pos_y):
         """Right click on a shared folder of the tree: the same menu as the folder button."""
 
         position = list_item.get_position()
 
         if position == Gtk.INVALID_LIST_POSITION or position >= len(self.folder_paths):
-            return
+            return False
 
         folder_path = self.folder_paths[position][1]
 
@@ -1371,19 +1383,16 @@ class MyShares:
         else:
             # A folder inside: open it; its lock is set in the list, as for files
             menu = Gio.Menu()
-            item = Gio.MenuItem.new(_("Open in File Manager"), None)
-            item.set_action_and_target_value("myshares.open-folder", GLib.Variant("s", folder_path))
-            menu.append_item(item)
+            menu.append_item(self._menu_item(_("Open in File Manager"), "myshares.open-folder", folder_path))
 
-        widget = gesture.get_widget()
-        popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=False,
-                                  halign=Gtk.Align.START)
-        popover.set_parent(widget)
-        rectangle = Gdk.Rectangle()
-        rectangle.x, rectangle.y, rectangle.width, rectangle.height = int(pos_x), int(pos_y), 1, 1
-        popover.set_pointing_to(rectangle)
-        popover.connect("closed", lambda *_args: GLib.idle_add(popover.unparent))
-        popover.popup()
+        popup_menu_at(widget, menu, pos_x, pos_y)
+        return True
+
+    def on_who_cell_pressed(self, gesture, num_press, _pos_x, _pos_y):
+        """A double click here opens the access too, not the song or the folder."""
+
+        if num_press > 1 and gesture.get_widget().sd_is_who:
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
 
     def on_who_cell_clicked(self, gesture, _num_press, _pos_x, _pos_y, list_item):
 
@@ -1398,12 +1407,12 @@ class MyShares:
 
         GLib.idle_add(self.show_access_panel)
 
-    def on_file_row_pressed(self, gesture, _num_press, pos_x, pos_y, list_item):
+    def _popup_file_row_menu(self, widget, list_item, pos_x, pos_y):
 
         position = list_item.get_position()
 
         if position == Gtk.INVALID_LIST_POSITION or position >= len(self.file_rows):
-            return
+            return False
 
         if not self.file_selection.is_selected(position):
             self.file_selection.select_item(position, True)
@@ -1411,7 +1420,7 @@ class MyShares:
         database = get_database()
 
         if database is None:
-            return
+            return False
 
         selected_paths = self._get_selected_paths()
         modes = [database.get_effective_rule(path)[1] for path in selected_paths]
@@ -1419,24 +1428,28 @@ class MyShares:
 
         menu = Gio.Menu()
         section = Gio.Menu()
-        open_path = row["path"] if row["is_folder"] else os.path.dirname(row["path"])
-        item = Gio.MenuItem.new(_("Open in File Manager"), None)
-        item.set_action_and_target_value("myshares.open-folder", GLib.Variant("s", open_path))
-        section.append_item(item)
+        file_paths = [selected_row["path"] for selected_row in self.file_rows
+                      if not selected_row["is_folder"] and selected_row["path"] in selected_paths]
+
+        # The same order as in Downloads
+        if not row["is_folder"]:
+            item = self._menu_item(_("_Open File") if len(file_paths) == 1 else _("_Open Files"), "myshares.open-files")
+            item.set_attribute_value("accel", GLib.Variant("s", "Return") if len(file_paths) == 1 else None)
+            section.append_item(item)
 
         if self._is_playable(row):
             # The small player, only if it's on in Settings
-            item = Gio.MenuItem.new(_("Play"), None)
-            item.set_action_and_target_value("app.sd-play-file", GLib.Variant("s", row["path"]))
+            item = self._menu_item(_("Play"), "app.sd-play-file", row["path"])
             item.set_attribute_value("accel", GLib.Variant("s", "<Primary>space"))
             section.append_item(item)
 
         if not row["is_folder"] and sdspectrogram.can_show(row["path"]):
             # With the FLAC Detective add-on
-            item = Gio.MenuItem.new(_("View spectrogram"), None)
-            item.set_action_and_target_value("app.sd-spectrogram", GLib.Variant("s", row["path"]))
-            section.append_item(item)
+            section.append_item(self._menu_item(_("View spectrogram"), "app.sd-spectrogram", row["path"]))
 
+        section.append_item(self._menu_item(
+            _("Open in File Manager") if row["is_folder"] else _("Open folder"), "myshares.open-folder",
+            row["path"] if row["is_folder"] else os.path.dirname(row["path"])))
         menu.append_section(None, section)
 
         section = Gio.Menu()
@@ -1450,7 +1463,7 @@ class MyShares:
             if mode != uniform_mode:
                 section.append(title, action_name)
 
-        section.append(_("Who has access…"), "myshares.access-panel")
+        section.append_item(self._menu_item(_("Who has access…"), "myshares.access-panel"))
         menu.append_section(None, section)
 
         if len(selected_paths) == 1:
@@ -1458,14 +1471,14 @@ class MyShares:
             section.append(_("Public note…"), "myshares.note")
             menu.append_section(None, section)
 
-        widget = gesture.get_widget()
-        popover = Gtk.PopoverMenu(menu_model=menu, has_arrow=False, halign=Gtk.Align.START)
-        popover.set_parent(widget)
-        rectangle = Gdk.Rectangle()
-        rectangle.x, rectangle.y, rectangle.width, rectangle.height = int(pos_x), int(pos_y), 1, 1
-        popover.set_pointing_to(rectangle)
-        popover.connect("closed", lambda *_args: GLib.idle_add(popover.unparent))
-        popover.popup()
+        popup_menu_at(widget, menu, pos_x, pos_y)
+        return True
+
+    def on_open_files_action(self, *_args):
+
+        selected_paths = set(self._get_selected_paths())
+        sdopen.open_files(self.window, [row["path"] for row in self.file_rows
+                                        if not row["is_folder"] and row["path"] in selected_paths])
 
     def on_make_invisible_action(self, *_args):
         self._apply_lock(PermissionLevel.TRUSTED, keep_invisible=False)
@@ -1700,9 +1713,7 @@ class MyShares:
             if index == 0:
                 # The menu of the shared folder (and the others, to go to them) is on its name, also with the tree
                 # hidden; a click on it when you're already there opens the same menu
-                right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-                right_click.connect("pressed", lambda *_args, widget=button: self._show_root_menu(widget))
-                button.add_controller(right_click)
+                add_context_click(button, lambda _pos_x, _pos_y, widget=button: self._show_root_menu(widget))
 
             button.connect("clicked", self.on_crumb_clicked, path)
             self.crumb_box.append(button)
@@ -1720,7 +1731,7 @@ class MyShares:
         root_path = self._get_root_path(self.current_folder)
 
         if root_path is None:
-            return
+            return False
 
         menu = self._create_folder_menu(root_path)
         others = [path for path in self.root_paths if path != root_path]
@@ -1739,6 +1750,7 @@ class MyShares:
         popover.set_parent(widget)
         popover.connect("closed", lambda *_args: GLib.idle_add(popover.unparent))
         popover.popup()
+        return True
 
     def _describe_who(self, path, database):
         """The "Qui ho pot baixar" column: Tothom, N persones, Grup "x", Ningú encara."""
@@ -2267,12 +2279,17 @@ class MyShares:
         self.refresh_files()
 
     def on_file_activated(self, _column_view, position):
-        """Double click on a folder opens it."""
+        """Double click or Enter: goes into a folder, and opens a file, as in Downloads."""
 
-        if position >= len(self.file_rows) or not self.file_rows[position]["is_folder"]:
+        if position >= len(self.file_rows):
             return
 
-        self.open_folder(self.file_rows[position]["path"])
+        row = self.file_rows[position]
+
+        if row["is_folder"]:
+            self.open_folder(row["path"])
+        else:
+            sdopen.open_files(self.window, [row["path"]])
 
     @staticmethod
     def _is_playable(row):

@@ -482,11 +482,8 @@ class Transfers:
         self.popup_menu.set_accel_label(_("Properties"), "<Alt>Return")
         self.popup_menu.set_accel_label(_("Remove from list"), "Delete")
 
-        if not self.window.application.isolated_mode:
-            self.popup_menu.set_accel_label("open_file", "Return")
-
-            if is_downloads:
-                self.popup_menu.set_accel_label(_("Play"), "<Primary>space")
+        if is_downloads and not self.window.application.isolated_mode:
+            self.popup_menu.set_accel_label(_("Play"), "<Primary>space")
 
     def _on_sd_clear_failed(self, *_args):
         self.clear_with_undo(statuses={
@@ -2712,6 +2709,7 @@ class Transfers:
         if SOULDIGGER_THEME_ENABLED:
             self._sd_update_popup_sensitivity(menu)
             menu.update_expand_item(self.tree_view)
+            self._sd_update_enter_label(menu)
 
     def _sd_update_popup_sensitivity(self, menu):
         """As in Windows 11 menus, what would do nothing is greyed out."""
@@ -2756,6 +2754,30 @@ class Transfers:
         transfer = treeview.get_row_value(iterator, "transfer_data")
         return transfer.virtual_path if isinstance(transfer, Transfer) else None
 
+    def _sd_opens_file(self):
+        """A song you have opens with a double click or Enter, as in Windows (the first time it asks with which
+        program): what you upload and what has finished downloading. Nicotine+'s "open its folder" stays for the
+        rest. Settings has no option for it."""
+
+        if not SOULDIGGER_THEME_ENABLED or not self.selected_transfers:
+            return False
+
+        return self.type == "upload" or all(
+            transfer.status == TransferStatus.FINISHED for transfer in self.selected_transfers)
+
+    def _sd_update_enter_label(self, menu):
+        """"Enter", beside what Enter does with this row. On an album it unfolds it: there it's beside nothing."""
+
+        if self.window.application.isolated_mode:
+            return
+
+        is_file = self.tree_view.get_selected_groups_action() is None
+        opens_file = is_file and self._sd_opens_file()
+        opens_folder = (is_file and not opens_file
+                        and config.sections["transfers"][f"{self.type}_doubleclick"] == 2)
+        menu.set_accel_label("open_file", "Return" if opens_file else None)
+        menu.set_accel_label(_("Open folder"), "Return" if opens_folder else None)
+
     def on_row_activated(self, _treeview, iterator, _column_id):
 
         if self.tree_view.collapse_row(iterator):
@@ -2767,10 +2789,7 @@ class Transfers:
         self.select_transfers()
         action = config.sections["transfers"][f"{self.type}_doubleclick"]
 
-        if (SOULDIGGER_THEME_ENABLED and self.type == "download" and self.selected_transfers
-                and all(transfer.status == TransferStatus.FINISHED for transfer in self.selected_transfers)):
-            # A finished song opens, as in Windows (the first time it asks with which program); Nicotine+'s "open its
-            # folder" stays for the rest. Settings has no option for it
+        if self._sd_opens_file():
             action = 1
 
         if self.window.application.isolated_mode and action in {1, 2}:

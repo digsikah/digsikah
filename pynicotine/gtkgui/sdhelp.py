@@ -3,6 +3,7 @@
 
 """Help, opened with F1."""
 
+from gi.repository import Gdk
 from gi.repository import GLib
 from gi.repository import Gtk
 
@@ -31,6 +32,8 @@ def _get_key_names():
         "Shift": _("Shift"),
         # TRANSLATORS: The space bar, as Windows names it in shortcuts
         "Space": _("Space"),
+        # As the menus write it
+        "Enter": Gtk.accelerator_get_label(Gdk.KEY_Return, 0),
         # TRANSLATORS: The Tab key
         "Tab": _("Tab"),
         # TRANSLATORS: The Delete key, as printed on keyboards in your language (short)
@@ -461,6 +464,9 @@ def get_topics():
             ("Ctrl+W", _("Close the search or the conversation, or leave the room")),
             ("Ctrl+Tab", _("Next tab: searches, people in Social, conversations")),
             ("Ctrl+Shift+Tab", _("Previous tab")),
+            ("Enter", _("Open your song, or download the one you've selected. The same as a double click")),
+            ("Alt+Enter", _("Properties of the file you've selected")),
+            ("Shift+F10", _("The right-click menu of what you've selected")),
             ("Del", _("Remove what you've selected from the list (Transfers)")),
             ("Ctrl+Z", _("Undo what you just removed (Transfers)")),
             ("Ctrl+Space", _("Play or pause (if you have the small player on)")),

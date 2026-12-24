@@ -863,7 +863,8 @@ class DiscoverPage(RecordRows):
         left.append(self.artists_area)
         left.append(Gtk.Separator())
 
-        self.people_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
+        # As in Banned users: a click picks someone; double click or Enter opens them
+        self.people_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=False)
         add_css_class(self.people_list, "sd-discover-people")
         self.people_list.set_sort_func(lambda row, other_row: (
             self._order.get(row.sd_username, 0) - self._order.get(other_row.sd_username, 0)))
@@ -1988,9 +1989,14 @@ class DiscoverPage(RecordRows):
         self._picked_by_you = not self._picking_by_itself
         self._show_person(row.sd_username)
 
-    def on_person_activated(self, *_args):
-        """In a narrow window, the one you clicked takes the place of the list."""
-        self.window.sd_chrome.chat_sidebar.narrow.show_detail()
+    def on_person_activated(self, _list_box, row):
+
+        if not self.person_column.get_visible():
+            # In a narrow window, the one you clicked takes the place of the list
+            self.window.sd_chrome.chat_sidebar.narrow.show_detail()
+            return
+
+        self.window.userbrowse.sd_open_person(row.sd_username)
 
     def show_columns(self, shows_list, shows_detail):
         """The list and the chosen person, side by side or one at a time (sdchatnarrow)."""
@@ -2001,6 +2007,7 @@ class DiscoverPage(RecordRows):
         self.people_card.set_visible(shows_list)
         self.people_card.set_hexpand(not shows_detail)
         self.person_column.set_visible(shows_detail)
+        self.people_list.set_activate_on_single_click(not shows_detail)
         # The space between the two is the margin of the person's box; alone, it starts at the edge of the page
         self.person_main.set_margin_start(12 if shows_list else 0)
 

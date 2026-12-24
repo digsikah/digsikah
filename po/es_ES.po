@@ -18890,8 +18890,8 @@ msgid "Open songs with"
 msgstr "Abrir las canciones con"
 
 #: souldigger D-635-639
-msgid "When you open a downloaded song. The first time, we ask you"
-msgstr "Cuando abres una canción descargada. La primera vez, te lo preguntamos"
+msgid "When you open one of your songs. The first time, we ask you"
+msgstr "Cuando abres una de tus canciones. La primera vez, te lo preguntamos"
 
 #: souldigger D-635-639
 msgid "Where single songs go"
@@ -21675,3 +21675,12 @@ msgstr "Quién te descarga, de dónde es y a qué horas no se muestra nunca."
 
 msgid "Choose what others see"
 msgstr "Elige qué ven los demás"
+
+msgid "Open your song, or download the one you've selected. The same as a double click"
+msgstr "Abre tu canción o descarga la que has seleccionado. Hace lo mismo que el doble clic"
+
+msgid "Properties of the file you've selected"
+msgstr "Propiedades del archivo que has seleccionado"
+
+msgid "The right-click menu of what you've selected"
+msgstr "El menú del clic derecho de lo que has seleccionado"

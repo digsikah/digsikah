@@ -83,6 +83,12 @@ class Window:
     def _on_sd_key_pressed(self, _controller, keyval, _keycode, state):
         self._sd_last_key_moves_focus = (
             keyval in self.SD_FOCUS_KEYS and not state & Gdk.ModifierType.CONTROL_MASK)
+
+        if keyval == Gdk.KEY_Menu or (keyval == Gdk.KEY_F10 and state & Gdk.ModifierType.SHIFT_MASK):
+            # pylint: disable-next=import-outside-toplevel
+            from pynicotine.gtkgui.widgets.popupmenu import popup_focused_menu
+            return popup_focused_menu(self.widget)
+
         return False
 
     def _on_sd_focus_visible_changed(self, *_args):

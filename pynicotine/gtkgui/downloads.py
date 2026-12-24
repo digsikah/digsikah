@@ -15,10 +15,10 @@ import time
 from gi.repository import GLib
 from gi.repository import Gtk
 
-from pynicotine import sdsafety
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui import sdopen
 from pynicotine.gtkgui.application import GTK_API_VERSION
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.popovers.downloadspeeds import DownloadSpeeds
@@ -26,7 +26,6 @@ from pynicotine.gtkgui.transfers import Transfers
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
-from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
@@ -537,111 +536,13 @@ class Downloads(Transfers):
 
     def on_open_file(self, *_args):
 
-        if self._sd_open_in_player():
-            return
-
-        self._sd_open_files()
-
-    def _sd_open_in_player(self):
-        """A song, with the small player on, asks the first time where to open it, like Windows' How do you want to
-        open this file?; with Remember it doesn't ask again (Settings › General › Player). True if the player took
-        it or the question is on the screen."""
-
-        if not SOULDIGGER_THEME_ENABLED or getattr(self.window, "sd_player", None) is None:
-            return False
-
         from pynicotine.gtkgui import sdplayer  # pylint: disable=import-outside-toplevel
-        # The first time it asks even if the small player is off; choosing it turns it on
-        file_path = sdplayer.get_playable_download(self.selected_transfers, even_if_off=True)
 
-        if not file_path:
-            return False
-
-        mode = config.sections["souldigger"]["player_open"]
-
-        if mode == "system":
-            return False
-
-        def play_in_small_player():
-
-            if not config.sections["souldigger"]["player_enabled"]:
-                config.sections["souldigger"]["player_enabled"] = True
-                config.write_configuration()
-                self.window.sd_player.update_enabled()
-
-            self.window.sd_player.play_file(file_path)
-
-        if mode == "player":
-            if not sdplayer.is_enabled():
-                # You remembered the small player, then turned it off in Settings: Windows opens it
-                return False
-
-            play_in_small_player()
-            return True
-
-        def on_response(dialog, response_id, _data):
-
-            if dialog.get_option_value():
-                config.sections["souldigger"]["player_open"] = response_id
-                config.write_configuration()
-
-            if response_id == "player":
-                play_in_small_player()
-            else:
-                open_file(file_path)
-
-        OptionDialog(
-            application=self.window.application,
-            title=_("How do you want to open this song?"),
-            message=_("In the small player of Digsikah or in the program Windows uses for music. You can change "
-                      "it later in Settings › General › Player."),
-            option_label=_("Remember my choice"),
-            buttons=[
-                ("player", _("Small player")),  # The first one is the main answer
-                ("system", _("Windows program"))
-            ],
-            callback=on_response
-        ).present()
-        return True
-
-    def _sd_open_files(self):
-
-        programs = []
-
-        for transfer in self.selected_transfers:
-            file_path = core.downloads.get_current_download_file_path(transfer)
-
-            if sdsafety.is_program(file_path):
-                # A program from Soulseek is never run from here
-                programs.append(file_path)
-                continue
-
-            open_file(file_path)
-
-        if programs:
-            self._sd_refuse_programs(programs)
-
-    def _sd_refuse_programs(self, file_paths):
-        """"song.mp3.exe" is a program, not a song: say so, and offer its folder, where Windows warns before
-        it runs it (the download carries the mark of the web)."""
-
-        from pynicotine.gtkgui.widgets.dialogs import MessageDialog  # pylint: disable=import-outside-toplevel
-
-        basename = os.path.basename(file_paths[0])
-
-        def on_response(_dialog, response_id, _data):
-            if response_id == "folder":
-                open_folder(os.path.dirname(file_paths[0]))
-
-        MessageDialog(
-            application=self.window.application,
-            title=_("Digsikah doesn't open programs"),
-            message=_("“%(file)s” is a program (.%(extension)s), not music. Programs shared on Soulseek can "
-                      "carry viruses, so Digsikah doesn't run them. If you trust it, open it from its "
-                      "folder.") % {"file": basename, "extension": sdsafety.get_extension(basename)},
-            buttons=[("cancel", _("Close")), ("folder", _("Open folder"))],
-            callback=on_response
-        ).present()
+        # Only a finished song goes to the small player
+        file_paths = [core.downloads.get_current_download_file_path(transfer) for transfer in self.selected_transfers]
+        sdopen.open_files(
+            self.window, file_paths,
+            can_play=sdplayer.get_playable_download(self.selected_transfers, even_if_off=True) is not None)
 
     def on_browse_folder(self, *_args):
 

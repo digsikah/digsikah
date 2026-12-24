@@ -28,6 +28,8 @@ MENU_ICONS = {
     "Play": "sd-resume-symbolic",  # ▷, as in the player
     "Open folder": "sd-folder-open-symbolic",
     "Open in File _Manager": "sd-folder-open-symbolic",
+    "Open in File Manager": "sd-folder-open-symbolic",
+    "Stop sharing this folder…": "sd-remove-symbolic",
 
     # A group of a list
     "Expand": "sd-chevron-down-symbolic",
@@ -79,6 +81,7 @@ MENU_ICONS = {
     "_Gift privilege days…": "sd-fl-gift-symbolic",
     "Gift privileges…": "sd-fl-gift-symbolic",
     "Access to locked files…": "sd-key-symbolic",
+    "Who has access…": "sd-key-symbolic",
 
     # Who has access to what you locked
     "New group…": "sd-add-symbolic",
@@ -96,6 +99,7 @@ MENU_ICONS = {
     "Find…": "sd-search-symbolic",
     "_Find…": "sd-search-symbolic",
     "_Leave Room": "sd-fl-sign-out-symbolic",
+    "Leave room": "sd-fl-sign-out-symbolic",
     "Clear Message View": "sd-clear-symbolic",
     "Clear Activity View": "sd-clear-symbolic",
     "Clear Log View": "sd-clear-symbolic",

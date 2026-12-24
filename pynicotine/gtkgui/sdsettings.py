@@ -671,9 +671,9 @@ class SouldiggerSettings:
                Row("switch", _("Small player"),
                    _("A bar at the bottom to listen to what you already have, with no playlists or library"),
                    "souldigger", "player_enabled", apply=self._apply_player),
-               # What "Open file" does with a song in Downloads
+               # What "Open file" does with a song in Downloads, Uploads and Shared folders
                Row("choice", _("Open songs with"),
-                   _("When you open a downloaded song. The first time, we ask you"), "souldigger", "player_open",
+                   _("When you open one of your songs. The first time, we ask you"), "souldigger", "player_open",
                    options=[("ask", _("Ask me")), ("player", _("Small player")), ("system", _("Windows program"))],
                    sensitive=lambda: config.sections["souldigger"]["player_enabled"]),
                Row("choice", _("When a song ends"),

@@ -2544,6 +2544,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             _("Download File _To…") if num_files == 1 else _("Download Files _To…")
         )
 
+        # Enter downloads a file, and goes into a folder
+        menu.set_accel_label("download_files", None if self._get_selected_sd_folders() else "Return")
         self.user_popup_menu.toggle_user_items()
 
     def on_download_files(self, *_args, download_folder_path=None, include_folders=True):
