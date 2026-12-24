@@ -21527,3 +21527,9 @@ msgstr "«%s»"
 
 msgid "Only some: port %s is closed. You need to open it by hand on your router"
 msgstr "Només alguns: el port %s és tancat. L'has d'obrir a mà al router"
+
+msgid "No downloads in the list"
+msgstr "No hi ha cap baixada a la llista"
+
+msgid "What you've downloaded is still in History. What you download now will show up here, grouped by album, and will move to your “%s” folder when it's complete."
+msgstr "El que has baixat continua a l'Historial. El que baixis ara apareixerà aquí, agrupat per àlbum, i es mourà a la teva carpeta «%s» quan estigui sencer."

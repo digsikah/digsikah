@@ -19889,3 +19889,9 @@ msgstr "«%s»"
 
 msgid "Only some: port %s is closed. You need to open it by hand on your router"
 msgstr "Batzuk bakarrik: %s ataka itxita dago. Eskuz ireki behar duzu routerrean"
+
+msgid "No downloads in the list"
+msgstr "Ez dago deskargarik zerrendan"
+
+msgid "What you've downloaded is still in History. What you download now will show up here, grouped by album, and will move to your “%s” folder when it's complete."
+msgstr "Deskargatu duzuna Historian dago oraindik. Orain deskargatzen duzuna hemen agertuko da, albumka taldekatuta, eta zure «%s» karpetara joango da osorik dagoenean."

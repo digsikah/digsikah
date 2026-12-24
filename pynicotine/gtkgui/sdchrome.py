@@ -812,8 +812,14 @@ class SouldiggerChrome:
         focus = self.window.widget.get_focus()
 
         if isinstance(focus, (Gtk.Text, Gtk.TextView)) and focus.get_editable():
-            # Esc while you write doesn't take you away from what you're writing
-            return False
+            text_buffer = focus.get_buffer()
+            num_letters = (text_buffer.get_char_count() if isinstance(focus, Gtk.TextView)
+                           else text_buffer.get_length())
+
+            if num_letters:
+                # Esc while you write doesn't take you away from what you're writing. An empty field does: a user's page
+                # opens with the cursor in the field of the message
+                return False
 
         return self.go_back() if self.back_stack else False
 
@@ -1933,8 +1939,10 @@ class SouldiggerChrome:
         label, icon_name, callback = action
         content = Gtk.Box(spacing=8)
         content.append(Gtk.Image(icon_name=icon_name))
-        content.append(Gtk.Label(label=label))
+        text = Gtk.Label(label=label)
+        content.append(text)
         button = Gtk.Button(child=content, halign=Gtk.Align.CENTER, margin_top=8)
+        button.sd_label = text
         add_css_class(button, "suggested-action")
         add_css_class(button, "sd-empty-button")
         button.connect("clicked", callback)
@@ -1946,6 +1954,7 @@ class SouldiggerChrome:
         text_label = self.empty_text_labels.get("downloads")
 
         if text_label is not None and core.downloads is not None:
+            num_downloaded = self._count_finished("down")
             # The folder by its name, not the whole path inside the sentence
             folder_path = os.path.normpath(core.downloads.get_default_download_folder())
             folder_name = os.path.basename(folder_path.rstrip(os.sep)) or folder_path
@@ -1955,6 +1964,22 @@ class SouldiggerChrome:
 
             if self.downloads_folder_link is not None:
                 self.downloads_folder_link.set_tooltip_text(folder_path)
+
+            title_label = self.empty_title_labels.get("downloads")
+            button = self.empty_buttons.get("downloads")
+
+            if num_downloaded:
+                # "You haven't downloaded anything yet" wouldn't be true after clearing the list
+                text_label.set_text(
+                    _("What you've downloaded is still in History. What you download now will show up here, grouped by "
+                      "album, and will move to your “%s” folder when it's complete.") % folder_name)
+
+            if title_label is not None:
+                title_label.set_text(_("No downloads in the list") if num_downloaded
+                                     else _("You haven't downloaded anything yet"))
+
+            if button is not None:
+                button.sd_label.set_text(_("Search for music") if num_downloaded else _("Make your first search"))
 
         text_label = self.empty_text_labels.get("uploads")
 
@@ -1976,7 +2001,7 @@ class SouldiggerChrome:
                       "you'll see who, what and when here."))
                 return
 
-            num_uploaded = self._count_finished_uploads()
+            num_uploaded = self._count_finished("up")
             history_link = getattr(self, "uploads_history_link", None)
 
             if history_link is not None:
@@ -2000,12 +2025,12 @@ class SouldiggerChrome:
                   "you'll see who, what and when here.") % humanize(num_files))
 
     @staticmethod
-    def _count_finished_uploads():
+    def _count_finished(direction):
 
         try:
             from pynicotine.gtkgui.sdcommon import get_database  # pylint: disable=import-outside-toplevel
             database = get_database()
-            return database.count_all_finished("up") if database is not None else 0
+            return database.count_all_finished(direction) if database is not None else 0
 
         except Exception:  # pylint: disable=broad-except
             return 0

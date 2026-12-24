@@ -17170,3 +17170,9 @@ msgstr "Search for an artist or an album. What you download will show up here, g
 
 msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
 msgstr "An album or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+
+msgid "No downloads in the list"
+msgstr ""
+
+msgid "What you've downloaded is still in History. What you download now will show up here, grouped by album, and will move to your “%s” folder when it's complete."
+msgstr ""

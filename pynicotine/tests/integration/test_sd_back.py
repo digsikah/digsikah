@@ -46,6 +46,9 @@ EXPECTED = {
     "shares-access-search": [
         ["main", "myshares", "files", 0], ["main", "myshares", ["files", ["person", "someone"]], 0],
         ["main", "search", "searches", 1], ["main", "myshares", ["files", ["person", "someone"]], 0]],
+    "esc-writing": [
+        ["main", "search", "searches", 0], ["main", "private", "someone", "beside", 1],
+        True, ["main", "private", "someone", "beside", 1], True, ["main", "search", "searches", 0]],
     "bell-from-settings": [
         ["main", "search", "searches", 0], ["settings", "notifications", 1], ["main", "downloads", 2],
         ["settings", "notifications", 1], ["main", "search", "searches", 0]],

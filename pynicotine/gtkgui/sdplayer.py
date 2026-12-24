@@ -180,13 +180,13 @@ class MiniPlayer:
         add_css_class(self.volume_button, "sd-icon-button")
         add_css_class(self.volume_button, "sd-player-volume-icon")
         self.volume_button.connect("clicked", self.on_mute_clicked)
-        self._update_mute_button()
         self.volume_scale = Gtk.Scale(width_request=76, valign=Gtk.Align.CENTER, draw_value=False,
                                       adjustment=Gtk.Adjustment(lower=0, upper=100, step_increment=5,
                                                                 page_increment=10))
         self.volume_scale.update_property([Gtk.AccessibleProperty.LABEL], [_("Volume")])
         self.volume_scale.set_value(self._get_saved_volume())
         self.volume_scale.connect("value-changed", self.on_volume_changed)
+        self._update_mute_button()
 
         separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER,
                                   margin_start=8)
@@ -556,7 +556,9 @@ class MiniPlayer:
     def _update_mute_button(self):
 
         label = _("Unmute") if self.muted else _("Mute")
-        self.volume_button.set_icon_name("sd-speaker-mute-symbolic" if self.muted else "sd-speaker-symbolic")
+        # With the volume at 0 nothing is heard either
+        is_silent = not self._get_volume()
+        self.volume_button.set_icon_name("sd-speaker-mute-symbolic" if is_silent else "sd-speaker-symbolic")
         self.volume_button.set_tooltip_text(label)
         self.volume_button.update_property([Gtk.AccessibleProperty.LABEL], [label])
 
@@ -578,6 +580,7 @@ class MiniPlayer:
             # Moving the volume brings the sound back, as in Windows
             self.set_muted(False)
 
+        self._update_mute_button()
         backend = sdaudio.get_backend()
 
         if backend is not None and self.file_path is not None:

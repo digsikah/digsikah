@@ -21806,3 +21806,9 @@ msgstr "«%s»"
 
 msgid "Only some: port %s is closed. You need to open it by hand on your router"
 msgstr "Solo algunos: el puerto %s está cerrado. Tienes que abrirlo a mano en el router"
+
+msgid "No downloads in the list"
+msgstr "No hay ninguna descarga en la lista"
+
+msgid "What you've downloaded is still in History. What you download now will show up here, grouped by album, and will move to your “%s” folder when it's complete."
+msgstr "Lo que has descargado sigue en el Historial. Lo que descargues ahora aparecerá aquí, agrupado por álbum, y se moverá a tu carpeta «%s» cuando esté completo."

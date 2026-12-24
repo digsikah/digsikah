@@ -80,6 +80,27 @@ def main():
         def back():
             chrome.go_back()
 
+        def find_field(widget):
+
+            if isinstance(widget, Gtk.Text) and widget.get_editable() and widget.is_sensitive():
+                return widget
+
+            child = widget.get_first_child() if widget.get_mapped() else None
+
+            while child is not None:
+                if (field := find_field(child)) is not None:
+                    return field
+
+                child = child.get_next_sibling()
+
+            return None
+
+        def write(text):
+
+            focus = window.widget.get_focus()
+            results["esc-writing"].append(isinstance(focus, (Gtk.Text, Gtk.TextView)))
+            focus.get_buffer().set_text(text, len(text))
+
         def esc_settings():
             application.sd_settings.on_escape()
 
@@ -137,6 +158,13 @@ def main():
                 (lambda: window.myshares.show_access(("person", "someone")), None),
                 (lambda: window.change_main_page(window.search_page), None),
                 (back, None)]),
+            # Esc goes back from a user's page, whose cursor is in the field of the message, unless you're writing
+            ("esc-writing", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: users.show_user("someone"), None),
+                (lambda: (find_field(window.private_page).grab_focus(), write("Hello"),
+                          chrome.on_escape_back()), None),
+                (lambda: (write(""), chrome.on_escape_back()), None)]),
             ("bell-from-settings", [
                 (lambda: by_tab(window.search_page), None),
                 (lambda: settings_section("notifications"), None),
