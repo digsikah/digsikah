@@ -52,5 +52,8 @@ class ProfileTest(TestCase):
     def test_long_profile_is_not_cut(self):
         self.assertGreaterEqual(self.results["box_height"], self.results["column_height"])
 
+    def test_ban_shows_at_once_in_history(self):
+        self.assertEqual(self.results["ban_marks"], [[], ["leecher"], []])
+
     def test_list_in_the_background_with_only_the_profile_open(self):
         self.assertFalse(self.results["browsed"])
