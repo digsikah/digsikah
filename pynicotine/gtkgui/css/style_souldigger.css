@@ -777,7 +777,18 @@ switch.sd-dense:active > slider { min-width: 14px; min-height: 12px; margin: 1px
 /* Check boxes and radio buttons: the accent when checked, as the switches. GTK's own theme (Windows, without
    libadwaita) paints them its blue. Those of the menus have their own style above.
    check.view: the ones a Gtk.TreeView draws in its rows, which GTK places beside the tree and not inside it */
+checkbutton check, checkbutton radio, check.view {
+    border: 1px solid var(--sd-t2);
+    background-image: none;
+    background-color: var(--sd-ctl);
+    box-shadow: none;
+}
 checkbutton check, check.view { border-radius: 4px; }
+/* WinUI's CheckBox: 20 px with its border, and 8 px to the text */
+checkbutton { border-spacing: 8px; }
+checkbutton check, checkbutton radio { min-width: 18px; min-height: 18px; padding: 0; -gtk-icon-size: 14px; }
+checkbutton check:hover, checkbutton radio:hover, check.view:hover { background-color: var(--sd-ctl-hover); }
+checkbutton check:disabled, checkbutton radio:disabled { border-color: var(--sd-td); }
 checkbutton check:checked, checkbutton check:indeterminate, checkbutton radio:checked,
 check.view:checked, check.view:indeterminate {
     background-image: none;
@@ -2515,8 +2526,8 @@ window.sd-quick-access { border-radius: 8px; background-color: var(--sd-fly); bo
 /* The strip to move the dialogs without a title bar (What's new, pictures): no line under it, as a
  * ContentDialog, that has none */
 window.dialog > windowhandle.titlebar { border: none; box-shadow: none; background: none; }
-/* A check box in the band below starts at the same 24 px as the text above it */
-window.dialog .sd-dialog-footer > checkbutton { padding-left: 0; margin-left: 0; }
+/* A check box starts at the same 24 px as the text above it */
+window.dialog checkbutton { padding-left: 0; margin-left: 0; }
 
 
 /* The icons at the top right. 4 px between them, a thin line before your initial (the account apart from the tools),
@@ -3046,7 +3057,7 @@ popover.sd-wishes-flyout > contents { padding: 0 0 12px 0; }
 /* The boxes and "Clear all" start where the fields above them do */
 .sd-filters-flyout-box button.sd-link { margin-left: -2px; }
 .sd-filters-flyout-box checkbutton { margin: 0; padding: 0; }
-.sd-filters-flyout-box checkbutton > check { margin: 0 8px 0 0; }
+.sd-filters-flyout-box checkbutton > check { margin: 0; }
 popover.sd-wishes-flyout list.sd-wish-ideas > row { border-radius: 4px; padding: 0 12px; }
 .sd-search-home .sd-search-home-chip.sd-search-home-chip-idea {
     background-color: transparent;

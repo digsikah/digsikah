@@ -747,7 +747,7 @@ class MyShares:
         self.file_selection.connect("selection-changed", self.on_file_selection_changed)
 
         self.file_view = Gtk.ColumnView(model=self.file_selection, show_column_separators=False,
-                                        show_row_separators=True, reorderable=False,
+                                        show_row_separators=False, reorderable=False,
                                         enable_rubberband=True)
 
         # Checkboxes, which follow the row selection

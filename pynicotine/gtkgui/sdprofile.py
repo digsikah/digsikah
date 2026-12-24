@@ -2415,7 +2415,7 @@ class OwnProfileView:
         refused_button.connect("toggled", self.on_history_refused_toggled, string_filter)
 
         selection = Gtk.NoSelection(model=filter_model)
-        view = Gtk.ColumnView(model=selection, show_column_separators=False, show_row_separators=True,
+        view = Gtk.ColumnView(model=selection, show_column_separators=False, show_row_separators=False,
                               reorderable=False, vexpand=True)
         add_css_class(view, "sd-profile-history-view")
 
