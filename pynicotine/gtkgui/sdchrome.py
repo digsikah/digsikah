@@ -2180,8 +2180,8 @@ class SouldiggerChrome:
                     count_label.set_visible(True)
                     # Says what it counts: what's on its way, and what finished in the last hour
                     count_label.set_tooltip_text(
-                        ngettext("%(num)s album on its way or finished in the last hour",
-                                 "%(num)s albums on their way or finished in the last hour", count)
+                        ngettext("%(num)s folder on its way or finished in the last hour",
+                                 "%(num)s folders on their way or finished in the last hour", count)
                         % {"num": humanize(count)})
                 else:
                     count_label.set_visible(False)

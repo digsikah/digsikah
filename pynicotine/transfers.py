@@ -69,6 +69,7 @@ class Transfer:
     file_attributes: FileAttributes = field(default_factory=FileAttributes)
     status: str | None = None
     current_byte_offset: int | None = None
+    num_folder_songs: int = 0  # in the folder it comes from, when you asked for all of it. 0 if we don't know
 
     sock: socket | None = None
     file_handle: BinaryIO | None = None
@@ -340,6 +341,9 @@ class Transfers:
             # File attributes
             file_attributes = self._load_file_attributes(num_attributes, transfer_row)
 
+            # The songs of its folder. Very old files have the duration here, as text
+            num_folder_songs = transfer_row[7] if num_attributes >= 8 and isinstance(transfer_row[7], int) else 0
+
             yield (
                 Transfer(
                     username=username,
@@ -348,7 +352,8 @@ class Transfers:
                     size=size,
                     file_attributes=file_attributes,
                     status=status,
-                    current_byte_offset=current_byte_offset
+                    current_byte_offset=current_byte_offset,
+                    num_folder_songs=num_folder_songs
                 )
             )
 
@@ -629,10 +634,15 @@ class Transfers:
     def _iter_transfer_rows(self):
         """Get a list of transfers to dump to file."""
         for transfer in self.transfers.values():
-            yield [
+            row = [
                 transfer.username, transfer.virtual_path, transfer.folder_path, transfer.status, transfer.size,
                 transfer.current_byte_offset, transfer.file_attributes
             ]
+
+            if transfer.num_folder_songs:
+                row.append(transfer.num_folder_songs)
+
+            yield row
 
     def _save_transfers_callback(self, file_handle) -> None:
 

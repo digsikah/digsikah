@@ -17,6 +17,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.shares import PermissionLevel
+from pynicotine.sdsongs import count_songs
 from pynicotine.slskmessages import (
     AddAllowedResponse,
     ConnectionType,
@@ -316,11 +317,13 @@ class UserBrowse:
                 username, folder_path, root_folder_path=requested_folder_path,
                 download_folder_path=download_folder_path)
 
+            num_songs = count_songs(file_data.path for file_data in files)
+
             for file_data in files:
                 results.append(core.downloads.enqueue_download(
                     username, virtual_path="\\".join([folder_path, file_data.path]),
                     folder_path=destination_folder_path, size=file_data.size,
-                    file_attributes=file_data.attributes
+                    file_attributes=file_data.attributes, num_folder_songs=num_songs
                 ))
 
         return results

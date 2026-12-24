@@ -560,18 +560,33 @@ class ActivityBell:
 
         if kind == "done":
             folder_path = data.get("path", "")
+            num_songs = data.get("num_songs", 0)
+
+            if data.get("is_album"):
+                text = _("Album finished: %s") % bold(data.get("folder", ""))
+
+            elif num_songs == 1:
+                text = _("Song downloaded: %s") % bold(data.get("song", ""))
+
+            elif num_songs:
+                text = _("%(num)s songs downloaded from: %(folder)s") % {
+                    "num": humanize(num_songs), "folder": bold(data.get("folder", ""))}
+
+            else:
+                # The lines of earlier versions don't say what arrived
+                text = _("Download finished: %s") % bold(data.get("folder", ""))
 
             if folder_path and not self._is_album_in_downloads(folder_path) and os.path.isdir(encode_path(folder_path)):
-                # Cleared from the list, a click would open Downloads and say nothing. The album is on the disk: the
-                # line says so and opens its folder
+                # Cleared from the list, a click would open Downloads and say nothing. The songs are on the disk: the
+                # line says so and opens their folder
                 return (
-                    _("Album finished: %s") % bold(data.get("folder", "")),
+                    text,
                     _("%s · open the folder") % when,
                     lambda path=folder_path: open_folder(path)
                 )
 
             return (
-                _("Album finished: %s") % bold(data.get("folder", "")),
+                text,
                 _("%s · open Downloads") % when,
                 lambda path=folder_path: self.show_download_folder(path)
             )

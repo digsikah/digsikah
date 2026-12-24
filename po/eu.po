@@ -19566,3 +19566,59 @@ msgstr "Ez da karpeta aurkitu: lekuz aldatu, izenez aldatu edo ezabatu da"
 #, python-format
 msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
 msgstr "%(total)s abestitik %(num)sren kalitatea ezagutzen da: %(quality)s"
+
+#: pynicotine/downloads.py
+#, python-format
+msgid "Download complete, moved to %s"
+msgstr "Deskarga osatuta, hona eramana: %s"
+
+#: pynicotine/downloads.py
+msgid "Album finished"
+msgstr "Albuma amaitu da"
+
+#: pynicotine/downloads.py
+msgid "Song downloaded"
+msgstr "Abestia deskargatu da"
+
+#: pynicotine/downloads.py
+msgid "Songs downloaded"
+msgstr "Abestiak deskargatu dira"
+
+#: pynicotine/downloads.py
+msgid "Download finished"
+msgstr "Deskarga amaitu da"
+
+#: pynicotine/downloads.py
+#, python-format
+msgid "%(num)s songs of %(folder)s, from %(user)s"
+msgstr "%(folder)s: %(num)s abesti, %(user)s erabiltzailearengandik"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Song downloaded: %s"
+msgstr "Abestia deskargatu da: %s"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%(num)s songs downloaded from: %(folder)s"
+msgstr "%(num)s abesti deskargatu dira hemendik: %(folder)s"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Download finished: %s"
+msgstr "Deskarga amaitu da: %s"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Finished downloads"
+msgstr "Amaitutako deskargak"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When an album or the songs you picked have arrived"
+msgstr "Album bat edo aukeratutako abestiak iritsi direnean"
+
+#: pynicotine/gtkgui/sdchrome.py
+#, python-format
+msgid "%(num)s folder on its way or finished in the last hour"
+msgid_plural "%(num)s folders on their way or finished in the last hour"
+msgstr[0] "Karpeta %(num)s bidean edo duela ordubete baino gutxiago amaitua"
+msgstr[1] "%(num)s karpeta bidean edo duela ordubete baino gutxiago amaituak"

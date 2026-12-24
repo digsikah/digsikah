@@ -21978,3 +21978,59 @@ msgstr "Cartella non trovata: spostata, rinominata o eliminata"
 #, python-format
 msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
 msgstr "Qualità nota per %(num)s brani su %(total)s: %(quality)s"
+
+#: pynicotine/downloads.py
+#, python-format
+msgid "Download complete, moved to %s"
+msgstr "Download completo, spostato in %s"
+
+#: pynicotine/downloads.py
+msgid "Album finished"
+msgstr "Album finito"
+
+#: pynicotine/downloads.py
+msgid "Song downloaded"
+msgstr "Brano scaricato"
+
+#: pynicotine/downloads.py
+msgid "Songs downloaded"
+msgstr "Brani scaricati"
+
+#: pynicotine/downloads.py
+msgid "Download finished"
+msgstr "Download finito"
+
+#: pynicotine/downloads.py
+#, python-format
+msgid "%(num)s songs of %(folder)s, from %(user)s"
+msgstr "%(num)s brani di %(folder)s, da %(user)s"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Song downloaded: %s"
+msgstr "Brano scaricato: %s"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "%(num)s songs downloaded from: %(folder)s"
+msgstr "%(num)s brani scaricati da: %(folder)s"
+
+#: pynicotine/gtkgui/sdbell.py
+#, python-format
+msgid "Download finished: %s"
+msgstr "Download finito: %s"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Finished downloads"
+msgstr "Download completati"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "When an album or the songs you picked have arrived"
+msgstr "Quando è arrivato un album o i brani che hai scelto"
+
+#: pynicotine/gtkgui/sdchrome.py
+#, python-format
+msgid "%(num)s folder on its way or finished in the last hour"
+msgid_plural "%(num)s folders on their way or finished in the last hour"
+msgstr[0] "%(num)s cartella in corso o finita meno di un'ora fa"
+msgstr[1] "%(num)s cartelle in corso o finite meno di un'ora fa"

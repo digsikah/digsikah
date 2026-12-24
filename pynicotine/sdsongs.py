@@ -4,16 +4,33 @@
 """The songs of a record: telling them from the covers and other files that come with it, reading their quality from the
 file, and which one speaks for the whole record."""
 
+import re
+
 from typing import NamedTuple
 
 from pynicotine.sdsources import quality_rank
 from pynicotine.shares import FileTypes
 from pynicotine.slskmessages import FileAttributes
 
+# "01 - 07 - " or "3. ". Not "7 " alone, which can be the title ("7 Rings")
+TRACK_NUMBERS_PATTERN = re.compile(r"^(?:\d{1,3}(?:\.|\s*-)\s+)+")
+
 
 def is_song(file_path):
     """False for the covers, logs and playlists that come with a record."""
     return file_path.rpartition(".")[2].lower() in FileTypes.AUDIO
+
+
+def count_songs(file_paths):
+    return sum(is_song(file_path) for file_path in file_paths)
+
+
+def get_song_title(file_path):
+    """"Album\\01 - 07 - Boy on a String.flac" → "Boy on a String"."""
+
+    basename = file_path.replace("\\", "/").rpartition("/")[2]
+    title, _dot, _extension = basename.rpartition(".")
+    return TRACK_NUMBERS_PATTERN.sub("", title) or basename
 
 
 def has_quality(attributes):

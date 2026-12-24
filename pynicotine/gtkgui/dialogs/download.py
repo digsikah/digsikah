@@ -114,6 +114,7 @@ class Download(Dialog):
         self.folder_names = {}
         self.pending_folders = {}
         self.failed_usernames = set()
+        self.partial_folders = set()  # username + folder of which we only know the files that Search found
         self.num_files = {}
         self.num_selected_files = {}
         self.is_in_progress = False
@@ -357,6 +358,7 @@ class Download(Dialog):
         self.initial_selected_iterators.clear()
         self.pending_folders.clear()
         self.failed_usernames.clear()
+        self.partial_folders.clear()
         self.num_files.clear()
         self.num_selected_files.clear()
         self.tree_view.clear()
@@ -431,6 +433,8 @@ class Download(Dialog):
                 self.parent_iterators[username + folder_path] = (parent_iterator, deque())
 
                 if partial_files:
+                    self.partial_folders.add(username + folder_path)
+
                     if username not in self.pending_folders:
                         self.pending_folders[username] = set()
 
@@ -565,9 +569,21 @@ class Download(Dialog):
         ):
             self.more_menu.actions[label].set_enabled(is_enabled)
 
+    def _get_num_folder_songs(self, username, folder_path):
+        """The songs of a folder if you download them all, or 0: also while we only know those that Search found."""
+
+        if username + folder_path in self.partial_folders:
+            return 0
+
+        _parent_iterator, child_iterators = self.parent_iterators[username + folder_path]
+        songs = [iterator for iterator in child_iterators if is_song(self.tree_view.get_row_value(iterator, "name"))]
+        is_whole = all(self.tree_view.get_row_value(iterator, "selected") for iterator in songs)
+        return len(songs) if is_whole else 0
+
     def download(self, paused=False):
 
         files = []
+        num_folder_songs = {}
 
         for iterator in self.tree_view.iterators.values():
             selected = self.tree_view.get_row_value(iterator, "selected")
@@ -597,12 +613,16 @@ class Download(Dialog):
 
             files.append((username, file_path, destination_folder_path, size, file_attributes))
 
+            if username + folder_path not in num_folder_songs:
+                num_folder_songs[username + folder_path] = self._get_num_folder_songs(username, folder_path)
+
         files.sort(key=itemgetter(1))
 
         results = [
             core.downloads.enqueue_download(
                 username, file_path, folder_path=destination_folder_path, size=size,
-                file_attributes=file_attributes, paused=paused)
+                file_attributes=file_attributes, paused=paused,
+                num_folder_songs=num_folder_songs[username + file_path.rpartition("\\")[0]])
             for username, file_path, destination_folder_path, size, file_attributes in files
         ]
 
@@ -732,7 +752,9 @@ class Download(Dialog):
                     self.initial_selected_iterators.discard(parent_iterator)
                     unselected_parent = True
 
-            if not files:
+            if files:
+                self.partial_folders.discard(username + folder_path)
+            else:
                 self.set_failed(username, folder_path)
 
             self.pending_folders[username].remove(folder_path)

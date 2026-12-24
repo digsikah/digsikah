@@ -463,6 +463,81 @@ class DownloadsTest(TestCase):
         core.downloads.clear_downloads(downloads=[missing])
         self.assertEqual(os.listdir(destination), ["01.mp3"])
 
+    def _get_finished(self, names, folder, **enqueue_args):
+        """What is said when these files of a folder arrive: [(songs, is it an album?, title and text of the notice)]"""
+
+        said, notices = [], []
+        events.connect("folder-download-finished",
+                       lambda _path, songs, is_album: said.append(([song[-6:] for song in songs], is_album)))
+        events.connect("show-notification", lambda text, title=None, target=None: notices.append((title, text)))
+        config.sections["notifications"]["notification_popup_folder"] = True
+
+        for name in names:
+            core.downloads.enqueue_download("albumuser", f"music\\{folder}\\{name}",
+                                            folder_path=os.path.join(DATA_FOLDER_PATH, folder), size=1, **enqueue_args)
+
+        for name in names:
+            # The user isn't connected in the tests: each file is taken out of what waits, as when it starts to arrive
+            transfer = core.downloads.transfers[f"albumusermusic\\{folder}\\{name}"]
+            core.downloads._dequeue_transfer(transfer)
+            core.downloads._unfail_transfer(transfer)
+            self._finish_with_file(transfer)
+
+        return [(*finished, *notice) for finished, notice in zip(said, notices, strict=True)]
+
+    def test_one_song_is_not_an_album(self):
+
+        self.assertEqual(self._get_finished(["01 - 07 - Boy.mp3"], "Vol.1"), [
+            (["oy.mp3"], False, "Song downloaded", "Boy downloaded from albumuser")])
+
+    def test_some_songs_are_not_an_album(self):
+        """Said once, when the last one arrives. The cover isn't a song."""
+
+        self.assertEqual(self._get_finished(["01.mp3", "02.mp3", "cover.jpg"], "Vol.2"), [
+            (["01.mp3", "02.mp3"], False, "Songs downloaded", "2 songs of Vol.2, from albumuser")])
+
+    def test_whole_folder_is_an_album(self):
+
+        self.assertEqual(self._get_finished(["01.mp3", "02.mp3", "cover.jpg"], "Vol.3", num_folder_songs=2), [
+            (["01.mp3", "02.mp3"], True, "Album finished", "Vol.3 downloaded from albumuser")])
+
+    def test_whole_folder_cleared_as_it_finishes(self):
+
+        config.sections["transfers"]["autoclear_downloads"] = True
+
+        try:
+            self.assertEqual(self._get_finished(["01.mp3", "02.mp3"], "Vol.6", num_folder_songs=2), [
+                (["01.mp3", "02.mp3"], True, "Album finished", "Vol.6 downloaded from albumuser")])
+
+        finally:
+            config.sections["transfers"]["autoclear_downloads"] = False
+
+    def test_whole_folder_with_a_song_left_out(self):
+
+        self.assertEqual(self._get_finished(["01.mp3", "02.mp3"], "Vol.4", num_folder_songs=3), [
+            (["01.mp3", "02.mp3"], False, "Songs downloaded", "2 songs of Vol.4, from albumuser")])
+
+    def test_only_a_cover(self):
+
+        self.assertEqual(self._get_finished(["cover.jpg"], "Vol.5"), [
+            ([], False, "Download finished", "Vol.5 downloaded from albumuser")])
+
+    def test_asked_for_a_whole_folder_is_kept(self):
+        """Browse says so for each folder, and it isn't forgotten when the program closes."""
+
+        core.userbrowse.users["albumuser"] = BrowsedUser("albumuser")
+        core.userbrowse.users["albumuser"].public_folders = {"music\\Whole": [
+            SharedFile(1, name, 1, None, FileAttributes()) for name in ("1.mp3", "2.mp3", "cover.jpg")]}
+        core.userbrowse.download_folder("albumuser", "music\\Whole")
+        core.downloads.enqueue_download("albumuser", "music\\Loose\\1.mp3", size=1)
+
+        core.downloads._allow_saving_transfers = True
+        core.downloads._save_transfers()
+        core.downloads.transfers.clear()
+        core.downloads._load_transfers()
+        self.assertEqual(core.downloads.transfers["albumusermusic\\Whole\\1.mp3"].num_folder_songs, 2)
+        self.assertEqual(core.downloads.transfers["albumusermusic\\Loose\\1.mp3"].num_folder_songs, 0)
+
     @staticmethod
     def _flac_bytes(tags):
         """A tiny FLAC file with only its STREAMINFO and Vorbis comments, enough to read the tags."""

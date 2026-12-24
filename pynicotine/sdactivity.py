@@ -14,6 +14,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.notifications import make_target
+from pynicotine.sdsongs import get_song_title
 
 # Kinds of things, and whether they pop up in Windows by default
 KIND_DEFAULTS = {
@@ -22,7 +23,7 @@ KIND_DEFAULTS = {
     "pm": True,           # Private messages
     "room": True,  # Someone writes your name in a room
     "upload": False,  # Someone starts downloading from you (it's in Uploads anyway)
-    "done": True,         # Albums finished
+    "done": True,         # Albums and songs finished
     "big": False,         # Someone downloads a lot from you at once
     "send": True,         # Someone wants to send you a folder
     "watch": True,        # Someone you watch connects
@@ -204,8 +205,9 @@ class Activity:
         if is_kind_enabled("done") and not is_do_not_disturb():
             core.notifications.show_download_notification(label, title=_("Wish downloaded"))
 
-    def _folder_download_finished(self, folder_path):
-        self.add("done", folder=os.path.basename(folder_path.rstrip("\\/")) or folder_path, path=folder_path)
+    def _folder_download_finished(self, folder_path, songs, is_album):
+        self.add("done", folder=os.path.basename(folder_path.rstrip("\\/")) or folder_path, path=folder_path,
+                 num_songs=len(songs), song=get_song_title(songs[0]) if len(songs) == 1 else "", is_album=is_album)
 
     def _file_checked(self, username, virtual_path, result):
 
