@@ -72,7 +72,7 @@ class CommandPalette:
         login_status = core.users.login_status
 
         if login_status == UserStatus.OFFLINE:
-            commands.append((_("Connect"), "sd-globe-symbolic", "Ctrl+Shift+C", "",
+            commands.append((_("Connect"), "sd-fl-plug-connected-symbolic", "Ctrl+Shift+C", "",
                              lambda: application.lookup_action("connect").activate()))
         else:
             away = (login_status == UserStatus.AWAY)
@@ -80,37 +80,38 @@ class CommandPalette:
             away_icon = "sd-fl-person-available-symbolic" if away else "sd-fl-person-clock-symbolic"
             commands.append((_("Back online") if away else _("Away"), away_icon, "Ctrl+Shift+A", "",
                              application.on_away))
-            commands.append((_("Disconnect"), "sd-globe-symbolic", "Ctrl+Shift+D", "",
+            commands.append((_("Disconnect"), "sd-fl-sign-out-symbolic", "Ctrl+Shift+D", "",
                              lambda: application.lookup_action("disconnect").activate()))
 
         commands += [
-            (_("Pause downloads"), "sd-arrow-download-symbolic", None, _("Downloads"), self._pause_downloads),
+            (_("Pause downloads"), "sd-pause-symbolic", None, _("Downloads"), self._pause_downloads),
         ]
 
         from pynicotine.gtkgui.sdstatus import has_paused_downloads  # pylint: disable=import-outside-toplevel
 
         if has_paused_downloads():
             # What you pause here, you can resume here
-            commands.append((_("Resume downloads"), "sd-arrow-download-symbolic", None, _("Downloads"),
+            commands.append((_("Resume downloads"), "sd-resume-symbolic", None, _("Downloads"),
                              self._resume_downloads))
 
         commands += [
-            (_("Open the downloads folder"), "sd-folder-symbolic", None, "", chrome.on_open_downloads_folder),
+            (_("Open the downloads folder"), "sd-folder-open-symbolic", None, "", chrome.on_open_downloads_folder),
             (_("Go to %s") % _("Wishes"), "sd-star-symbolic", "Ctrl+Shift+W", "", self.window.search.show_wishes),
             # Your own pages, the same as the avatar's menu
             (_("Go to your profile"), "sd-person-symbolic", None, "",
              lambda: chrome.on_show_own_page(None, None, "profile")),
             (_("Go to %s") % _("History"), "sd-history-symbolic", None, _("Downloads") + " " + _("Uploads"),
              lambda: chrome.on_show_own_page(None, None, "history")),
-            (_("Go to %s") % _("Statistics"), "sd-transfers-symbolic", None, _("Downloads") + " " + _("Uploads"),
+            (_("Go to %s") % _("Statistics"), "sd-fl-data-histogram-symbolic", None,
+             _("Downloads") + " " + _("Uploads"),
              lambda: chrome.on_show_own_page(None, None, "stats")),
-            (_("Rescan shares"), "sd-shared-folder-symbolic", "Ctrl+Shift+R", _("My shares"),
+            (_("Rescan shares"), "sd-fl-folder-sync-symbolic", "Ctrl+Shift+R", _("My shares"),
              lambda: application.lookup_action("rescan-shares").activate()),
             # "Light mode" or "Dark mode", as the button at the top says
             (chrome.theme_button.get_tooltip_text() or _("Dark mode"), chrome.theme_button.get_icon_name(), None,
              "", chrome.on_toggle_theme),
             (_("Settings"), "sd-settings-symbolic", "Ctrl+,", "", application.on_preferences),
-            (_("Help and shortcuts"), "sd-help-symbolic", "F1", "",
+            (_("Help and shortcuts"), "sd-fl-book-question-mark-symbolic", "F1", "",
              lambda: application.lookup_action("keyboard-shortcuts").activate()),
             (_("See what's new"), "sd-sparkle-symbolic", None, "", self._show_whats_new),
             (_("About Digsikah"), "sd-info-symbolic", None, "", application.on_about)

@@ -1399,7 +1399,7 @@ class OwnProfileView:
             text = _("Not following anyone yet")
 
         row = Gtk.Box(spacing=4)
-        icon = Gtk.Image(icon_name="sd-fl-people-symbolic", valign=Gtk.Align.CENTER)
+        icon = Gtk.Image(icon_name="sd-users-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(icon, "sd-t2")
         row.append(icon)
         # The same link as the other cards. Without a tooltip, that would only say it again over "Edit profile"
@@ -1701,11 +1701,11 @@ class OwnProfileView:
                   else _("You haven't downloaded anything in the last year"))
             button = Gtk.Button(label=_("Show everything"))
             button.connect("clicked", lambda *_args: show_all_time())
-            self._empty_box(box, "sd-fl-history-symbolic", title, _("But there is activity from before."), button)
+            self._empty_box(box, "sd-history-symbolic", title, _("But there is activity from before."), button)
             return
 
         if is_up:
-            button = Gtk.Button(child=self._icon_and_label("sd-folder-symbolic", _("See what you share")))
+            button = Gtk.Button(child=self._icon_and_label("sd-shared-folder-symbolic", _("See what you share")))
             button.connect("clicked", lambda *_args: self.show_shares())
             self._empty_box(box, "sd-arrow-upload-symbolic", _("Nobody has downloaded anything from you yet"),
                             _("When someone downloads a file of yours, you'll see here who they are, where they are "
@@ -2123,7 +2123,7 @@ class OwnProfileView:
             self.DASHBOARD_MAX_ROWS)
 
         if not rows:
-            self._empty_box(box, "sd-fl-history-symbolic", _("No activity at all yet"),
+            self._empty_box(box, "sd-history-symbolic", _("No activity at all yet"),
                             _("Downloads and uploads will show up here as they happen."))
             return box
 
@@ -2582,7 +2582,7 @@ class OwnProfileView:
         if not rows:
             # The empty state of every other box (icon, title, what will be here), not a grey line at the top
             empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
-            self._empty_box(empty, "sd-fl-history-symbolic", _("Nothing in this period"),
+            self._empty_box(empty, "sd-history-symbolic", _("Nothing in this period"),
                             _("Downloads and uploads will show up here as they happen."))
             card.append(empty)
             scroll.set_visible(False)

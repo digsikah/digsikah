@@ -381,7 +381,7 @@ class SouldiggerWizard(Dialog):
             text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
             text.append(_label(folder_path, "sd-wizard-path", wrap=False, ellipsize=2))
             text.append(_label(self._get_count_text(folder_path), "dim-label", wrap=False))
-            remove_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Stop sharing"),
+            remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Stop sharing"),
                                        valign=Gtk.Align.CENTER)
             add_css_class(remove_button, "flat")
             remove_button.connect("clicked", self.on_remove_share, virtual_name)

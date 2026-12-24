@@ -94,12 +94,12 @@ class TabLabel:
             return
 
         if GTK_API_VERSION >= 4:
-            self.close_button = Gtk.Button(icon_name="window-close-symbolic", valign=Gtk.Align.CENTER)
+            self.close_button = Gtk.Button(icon_name="sd-dismiss-symbolic", valign=Gtk.Align.CENTER)
             self.close_button.is_close_button = True
             self.close_button.get_child().is_close_button = True
             self.container.append(self.close_button)     # pylint: disable=no-member
         else:
-            self.close_button = Gtk.Button(image=Gtk.Image(icon_name="window-close-symbolic"))
+            self.close_button = Gtk.Button(image=Gtk.Image(icon_name="sd-dismiss-symbolic"))
             self.container.add(self.close_button)        # pylint: disable=no-member
             self.close_button.add_events(                # pylint: disable=no-member
                 int(Gdk.EventMask.SCROLL_MASK | Gdk.EventMask.SMOOTH_SCROLL_MASK)
@@ -481,7 +481,7 @@ class IconNotebook:
         tab_pos = self.get_tab_pos()
 
         if self.unread_pages:
-            icon_name = "notifications-symbolic"
+            icon_name = "sd-fl-badge-symbolic"
             num_pages = len(self.unread_pages)
             tooltip_text = ngettext("%s Unread Tab", "%s Unread Tabs", num_pages) % humanize(num_pages)
         else:

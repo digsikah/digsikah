@@ -1177,8 +1177,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_hide_owned_button = hide_owned_button
 
             download_content = Gtk.Box(spacing=8)
-            self.sd_download_folder_icon = Gtk.Image(icon_name="sd-arrow-download-symbolic")
-            download_content.append(self.sd_download_folder_icon)
+            download_content.append(Gtk.Image(icon_name="sd-folder-arrow-down-symbolic"))
             self.sd_download_folder_label = Gtk.Label(label=_("Download the folder"))
             download_content.append(self.sd_download_folder_label)
             self.sd_download_folder_button = Gtk.Button(child=download_content, valign=Gtk.Align.CENTER,
@@ -2025,9 +2024,6 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_hide_owned_button.set_tooltip_text(hide_label if is_compact else None)
             self.sd_download_folder_label.set_visible(not is_compact)
             self.sd_download_folder_button.set_tooltip_text(_("Download the folder") if is_compact else None)
-            # Alone, the icon says "folder" too: a folder with an arrow down
-            self.sd_download_folder_icon.set_from_icon_name(
-                "sd-folder-arrow-down-symbolic" if is_compact else "sd-arrow-download-symbolic")
             self.sd_download_folder_button.update_property(
                 [Gtk.AccessibleProperty.LABEL], [_("Download the folder")])
             self.path_bar_container.set_policy(

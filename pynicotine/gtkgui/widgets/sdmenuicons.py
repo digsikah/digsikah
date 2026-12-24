@@ -47,7 +47,7 @@ MENU_ICONS = {
     "Search _Again": "sd-search-symbolic",
     "Find another source": "sd-search-symbolic",
     "Why isn't it downloading?": "sd-fl-book-question-mark-symbolic",  # An explanation, like Help
-    "Show in their folders": "sd-browse-symbolic",  # as "Folders", where it takes you
+    "Show in their folders": "sd-fl-folder-arrow-right-symbolic",  # as in Properties
 
     # Remove
     "Remove from list": "sd-remove-symbolic",
@@ -83,7 +83,7 @@ MENU_ICONS = {
     # Who has access to what you locked
     "New group…": "sd-add-symbolic",
     "Automatic rules": "sd-fl-gavel-symbolic",
-    "Answered requests": "sd-fl-history-symbolic",
+    "Answered requests": "sd-history-symbolic",
 
     # Statistics
     "Search for “%s”": "sd-search-symbolic",

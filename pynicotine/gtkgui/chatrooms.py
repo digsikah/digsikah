@@ -1316,7 +1316,8 @@ class ChatRoom:
             # Soulseek doesn't keep what was said before you came, so a room you've just joined is empty
             self.chat_view.set_empty_state(
                 _("No messages yet"),
-                _("Soulseek doesn't keep what was said in a room: you'll see the messages from now on."))
+                _("Soulseek doesn't keep what was said in a room: you'll see the messages from now on."),
+                "sd-fl-chat-multiple-symbolic")
 
         if is_global:
             # Nobody is "in" the feed of all public rooms: the conversation takes the whole width

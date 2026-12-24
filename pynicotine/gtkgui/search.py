@@ -901,7 +901,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             # The small icon says where you search
             scope_icon.set_from_icon_name({
                 SearchMode.BUDDIES: "sd-users-symbolic",
-                SearchMode.ROOMS: "sd-chat-symbolic",
+                SearchMode.ROOMS: "sd-fl-chat-multiple-symbolic",
                 SearchMode.USER: "sd-person-symbolic"
             }.get(search_mode, "sd-globe-symbolic"))
 

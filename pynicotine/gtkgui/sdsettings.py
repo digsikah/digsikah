@@ -122,16 +122,16 @@ OPTION_ICONS = {
     'Font size': "sd-text-size-symbolic",
     'Animations': "sd-fl-slide-transition-symbolic",
     'Tab order': "sd-drag-handle-symbolic",
-    'Shared folders': "sd-fl-folder-people-symbolic",
+    'Shared folders': "sd-fl-folder-multiple-symbolic",
     'Share documents too': "sd-fl-document-person-symbolic",
     'Minimum shared files to download': "sd-fl-document-multiple-symbolic",
     'Grace period to get started': "sd-fl-hourglass-half-symbolic",
-    'Automatically accept people in your groups': "sd-fl-people-symbolic",
+    'Automatically accept people in your groups': "sd-fl-people-checkmark-symbolic",
     'Accept users who already downloaded a file from you': "sd-folder-arrow-up-symbolic",
     'Ignore repeated requests from the same user for 24 h': "sd-fl-gavel-symbolic",
     'Rescan shares every day': "sd-fl-folder-sync-symbolic",
     'How the folder tree opens': "sd-fl-text-bullet-list-tree-symbolic",
-    'Slow down anyone who downloads a lot without sharing anything': "sd-prohibited-symbolic",
+    'Slow down anyone who downloads a lot without sharing anything': "sd-fl-animal-turtle-symbolic",
     'How many files they can download first': "sd-fl-number-symbol-symbolic",
     'What happens then': "sd-fl-branch-symbolic",
     "Message for users below the minimum": "sd-fl-chat-warning-symbolic",
@@ -146,7 +146,7 @@ OPTION_ICONS = {
     'Number on the Transfers tab': "sd-fl-badge-symbolic",
     'Folder for files being downloaded': "sd-fl-folder-arrow-right-symbolic",
     "Folder for files you're sent": "sd-fl-mail-inbox-arrow-down-symbolic",
-    'Who can send you folders': "sd-fl-person-available-symbolic",
+    'Who can send you folders': "sd-fl-person-arrow-left-symbolic",
     'Download limit': "sd-fl-top-speed-symbolic",
     'Ask before downloading a big folder': "sd-fl-resize-large-symbolic",
     'Tell me if a download waits too long in a queue': "sd-fl-timer-symbolic",
@@ -177,8 +177,8 @@ OPTION_ICONS = {
     'Set me as away automatically': "sd-fl-person-clock-symbolic",
     "Automatic reply when you're away": "sd-arrow-reply-symbolic",
     'Archive unanswered automatic messages': "sd-fl-chat-dismiss-symbolic",
-    'Watched words': "sd-eye-symbolic",
-    'Separate messages from strangers': "sd-person-add-symbolic",
+    'Watched words': "sd-fl-highlight-symbolic",
+    'Separate messages from strangers': "sd-fl-person-question-mark-symbolic",
     'Show who joins and leaves rooms': "sd-fl-door-symbolic",
     'Hide messages with filtered words': "sd-fl-text-strikethrough-symbolic",
     'Hide junk in rooms': "sd-fl-shield-dismiss-symbolic",
@@ -209,7 +209,7 @@ OPTION_ICONS = {
     'Connect only through': "sd-fl-arrow-routing-symbolic",
     'Port': "sd-fl-serial-port-symbolic",
     'Last backup': "sd-fl-archive-symbolic",
-    'Make a backup every week': "sd-fl-calendar-week-start-symbolic",
+    'Make a backup every week': "sd-fl-calendar-repeat-symbolic",
     'Backup folder': "sd-fl-folder-zip-symbolic",
     'How many backups are kept': "sd-fl-document-copy-symbolic",
     'Save private chats': "sd-fl-chat-history-symbolic",
@@ -225,7 +225,7 @@ OPTION_ICONS = {
     'Linux and Mac': "sd-fl-desktop-symbolic",
     'Free software · GPL 3.0 or later': "sd-fl-certificate-symbolic",
     'Third-party licenses': "sd-document-symbolic",
-    'Tell others which program I use': "sd-globe-symbolic",
+    'Tell others which program I use': "sd-fl-megaphone-symbolic",
     'Source code': "sd-fl-code-symbolic",
     'Original project: Nicotine+': "sd-heart-symbolic",
     'Privilege days you have left': "sd-fl-calendar-star-symbolic",
@@ -1343,7 +1343,7 @@ class SouldiggerSettings:
 
         if section_id not in {"about", "privacy"}:
             restore = Gtk.Button(label=_("Restore this section"), halign=Gtk.Align.START, margin_top=24)
-            with_icon(restore, "sd-fl-arrow-sync-circle-symbolic")
+            with_icon(restore, "sd-fl-arrow-reset-symbolic")
             restore.connect("clicked", self.on_restore_section, rows, title)
             box.append(restore)
 
@@ -1666,7 +1666,7 @@ class SouldiggerSettings:
             # "Restore Text": back to the text that comes with the program
             box = Gtk.Box(spacing=8)
             box.append(long_text)
-            restore = Gtk.Button(icon_name="sd-retry-symbolic", tooltip_text=_("Restore text"),
+            restore = Gtk.Button(icon_name="sd-fl-arrow-reset-symbolic", tooltip_text=_("Restore text"),
                                  valign=Gtk.Align.CENTER)
             add_css_class(restore, "flat")
             restore.connect("clicked", lambda *_args: row.widget.set_text(row.get_default()))
@@ -1779,7 +1779,7 @@ class SouldiggerSettings:
         same_width.append(row.widget)
 
         restore = Gtk.Button(label=_("Restore classic order"), halign=Gtk.Align.START)
-        with_icon(restore, "sd-fl-arrow-sync-circle-symbolic")
+        with_icon(restore, "sd-fl-arrow-reset-symbolic")
         add_css_class(restore, "flat")
         add_css_class(restore, "sd-link-button")
         restore.connect("clicked", self.on_order_restore, row)

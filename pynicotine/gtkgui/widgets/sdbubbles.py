@@ -291,11 +291,11 @@ class BubbleChatView:
         self.entries.append(entry)
         self._add_entry(entry)
 
-    def set_empty_state(self, title, text):
+    def set_empty_state(self, title, text, icon_name="sd-chat-symbolic"):
         """What the conversation shows while it has nothing: a room you've just joined, someone you haven't written
         to."""
 
-        self.empty_state = StateView("sd-chat-symbolic")
+        self.empty_state = StateView(icon_name)
         self.empty_state.show_empty(title, text)
         self.empty_state.widget.set_vexpand(True)
         self.content.insert_child_after(self.empty_state.widget, self.intro_box)

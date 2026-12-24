@@ -71,7 +71,7 @@ TOPIC_ICONS = {
     "soulseek": "sd-users-symbolic", "manners": "sd-person-symbolic", "locks": "sd-lock-symbolic",
     "search": "sd-search-symbolic", "formats": "sd-music-note-symbolic", "bitrate": "sd-headphones-symbolic",
     "fakeflac": "sd-checkmark-symbolic", "tags": "sd-edit-symbolic", "ports": "sd-config-connection-symbolic",
-    "privacy": "sd-config-privacy-symbolic", "artists": "sd-heart-symbolic", "shortcuts": "sd-key-symbolic",
+    "privacy": "sd-config-privacy-symbolic", "artists": "sd-heart-symbolic", "shortcuts": "sd-fl-keyboard-symbolic",
     "glossary": "sd-document-symbolic"
 }
 
