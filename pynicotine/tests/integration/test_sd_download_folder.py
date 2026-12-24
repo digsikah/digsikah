@@ -18,7 +18,8 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class DownloadFolderTest(TestCase):
-    """What closed the program: Download Folder in the menu of a result, and a conversation that archives itself."""
+    """What closed the program: Download Folder in the menu of a result, the pointer over the "›" of a folder, and a
+    conversation that archives itself."""
 
     @classmethod
     def setUpClass(cls):
@@ -57,6 +58,9 @@ class DownloadFolderTest(TestCase):
         self.assertEqual(self.results["choose"], [
             ["waiting", True], ["waiting", False],
             [4, True, False, True], [0, False, False, False], [1, False, True, True], [4, True, False, True]])
+
+    def test_hovering_folders(self):
+        self.assertIn("sd_chevron", self.results["hovered"])
 
     def test_automatic_message_archives_itself(self):
         self.assertEqual(self.results["conversations left"], ["recent"])

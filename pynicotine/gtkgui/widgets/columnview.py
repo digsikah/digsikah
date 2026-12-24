@@ -1278,6 +1278,10 @@ class ColumnTreeView:
         value = tooltip_callback(self, row) if tooltip_callback else None
 
         if value is None:
+            if cell.column_id not in self.column_index:
+                # A virtual column, such as the "›" of a folder, has no value in the row
+                return False
+
             # No text of its own: the whole text, when it doesn't fit
             value = row.values[self.column_index[cell.column_id]]
 
