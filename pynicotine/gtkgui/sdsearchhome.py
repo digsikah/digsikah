@@ -7,6 +7,7 @@ click searches again), your wishes at a glance and a line of search tips."""
 from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine import sdwishideas
 from pynicotine.config import config
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import GAP
@@ -168,7 +169,7 @@ class SearchHome:
         history = [str(term) for term in config.sections["searches"]["history"]][:MAX_RECENT] \
             if history_enabled else []
 
-        # A recent search that found little (an idea for a wish) has a small ☆ to wish for it
+        # A recent search that found nothing, or only locked files, has a small ☆ to wish for it
         ideas = self._get_search_ideas() if history else {}
 
         for term in history:
@@ -187,18 +188,15 @@ class SearchHome:
             chip.append(search_button)
 
             if idea is not None:
-                num_results = idea
                 add_css_class(chip, "sd-search-home-chip-idea")
                 search_content.append(new_label(
-                    "· " + (_("no results") if not num_results else
-                            ngettext("%(num)s result", "%(num)s results", num_results) % {
-                                "num": humanize(num_results)}),
+                    "· " + (_("only locked") if idea == sdwishideas.LOCKED else _("no results")),
                     css_classes=("sd-t2",)))
                 wish_button = Gtk.Button(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER,
                                          tooltip_text=_("Save as wish: we'll keep searching for it"))
                 add_css_class(wish_button, "flat")
                 add_css_class(wish_button, "sd-search-home-chip-wish")
-                wish_button.connect("clicked", self.on_wish_term, term)
+                wish_button.connect("clicked", self.on_wish_term, term, idea)
                 chip.append(wish_button)
 
             remove_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Remove from history"),
@@ -237,23 +235,19 @@ class SearchHome:
         self.searches.on_search()
 
     def _get_search_ideas(self):
-        """{term in lower case: number of results} of the searches that are ideas for wishes."""
-
-        from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
+        """{term in lower case: why it's an idea for a wish}."""
 
         wishes_data = self.searches.wishes_data
 
         if wishes_data is None:
             return {}
 
-        ideas = sdwishideas.get_ideas(wishes_data.get_database(), wishes_data.get_wishes())
-        return {" ".join(query.lower().split()): detail for kind, query, detail, _timestamp in ideas
-                if kind == "search"}
+        return sdwishideas.get_ideas(wishes_data.get_wishes())
 
-    def on_wish_term(self, _button, term):
+    def on_wish_term(self, _button, term, reason):
         # The wish dialog, to say what record it is
         from pynicotine.gtkgui.sdwishdialog import open_for_text  # pylint: disable=import-outside-toplevel
-        open_for_text(self.searches.window, term, search_text=term)
+        open_for_text(self.searches.window, term, search_text=term, unlocked_only=reason == sdwishideas.LOCKED)
 
     def on_remove_term(self, _button, term):
 
@@ -275,8 +269,7 @@ class WishesFlyout:
     """Your wishes, a click away and out of the way. A flat ★ Wishes N button at the end of the row of searches (the
     star lights up when one has been found) opens a flyout, like Edge's downloads: the wishes, found ones first; a
     click opens one as a tab of results (with the wish's own bar). A new wish comes from Save as wish in the
-    results or from the ☆ of a recent search that found little. Under the wishes, the downloads you didn't finish,
-    as ideas."""
+    results or from the ☆ of a recent search, for one that found nothing you can download."""
 
     WIDTH = 360  # Like the bell's flyout
     FILTER_FROM = 10  # with more wishes than this, a field to find one
@@ -352,7 +345,8 @@ class WishesFlyout:
         box.append(self.filter_entry)
 
         # Save this search lives here, not as a second ☆ button in the bar of the results (two buttons with the same
-        # star a few pixels apart, doing different things). Only with a search open
+        # star a few pixels apart, doing different things). Only with a search open that found nothing you can
+        # download
         self.save_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, activate_on_single_click=True,
                                      margin_start=4, margin_end=4, visible=False)
         add_css_class(self.save_list, "sd-wish-ideas")
@@ -360,7 +354,7 @@ class WishesFlyout:
         save_row = Gtk.ListBoxRow(tooltip_text=_("What will count as found is shown before saving it"))
         save_line = Gtk.Box(spacing=12)
         add_css_class(save_line, "sd-wish-idea")
-        # A search, as the ideas from searches (build_idea_row): "+ New" beside the title is the wish by hand
+        # A search icon: "+ New" beside the title is the wish by hand
         save_line.append(Gtk.Image(icon_name="sd-search-symbolic", valign=Gtk.Align.CENTER))
         save_texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         save_texts.append(new_label(_("Save this search as a wish")))
@@ -376,22 +370,13 @@ class WishesFlyout:
         add_css_class(self.wishes_list, "sd-wish-ideas")
         self.wishes_list.connect("row-activated", self.on_wish_activated)
         box.append(self.wishes_list)
-        self.wishes_empty = new_label(_("A wish is a record or a song you want. Right-click a result and choose “Wish "
-                                        "for this album…”, or press “New”, and we'll keep searching for it."),
+        self.wishes_empty = new_label(_("When a search finds nothing, or only locked files, save it as a wish here. "
+                                        "We'll keep searching and tell you when you can download it."),
                                       css_classes=("sd-t2",), wrap=True)
         self.wishes_empty.set_max_width_chars(44)
         self.wishes_empty.set_margin_start(16)
         self.wishes_empty.set_margin_end(16)
         box.append(readable_text(self.wishes_empty))
-
-        self.ideas_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=8)
-        ideas_title = new_label(_("Ideas · what you didn't find"), css_classes=("sd-body-strong",))
-        ideas_title.set_margin_start(16)
-        self.ideas_box.append(ideas_title)
-        self.ideas_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, margin_start=4, margin_end=4)
-        add_css_class(self.ideas_list, "sd-wish-ideas")
-        self.ideas_box.append(self.ideas_list)
-        box.append(self.ideas_box)
 
         # How often each one is searched: the server sets the pace, and it's better to say it
         self.turns_label = new_label(css_classes=("sd-t2", "sd-caption"), wrap=True)
@@ -475,14 +460,12 @@ class WishesFlyout:
 
     def refresh(self, *_args):
 
-        from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.wishes import build_idea_row  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdwishdialog import get_turns_text  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import FOUND  # pylint: disable=import-outside-toplevel
         from pynicotine.sdwishes import get_label  # pylint: disable=import-outside-toplevel
 
         wishes_data = self.searches.wishes_data
-        wishes, active = self._get_wishes()
+        _wishes, active = self._get_wishes()
         self.update_button(active)
 
         page = self._get_open_search()
@@ -521,27 +504,9 @@ class WishesFlyout:
         self.turns_label.set_label(get_turns_text(len(active)))
         self.turns_label.set_visible(bool(active))
 
-        while (child := self.ideas_list.get_row_at_index(0)) is not None:
-            self.ideas_list.remove(child)
-
-        # The searches that found little are ideas in "Recent searches" already (a small ☆ on their chip); here
-        # only the downloads you didn't finish
-        ideas = [idea for idea in sdwishideas.get_ideas(wishes_data.get_database() if wishes_data else None, wishes)
-                 if idea[0] == "download"]
-
-        for kind, query, detail, timestamp in ideas[:4]:
-            self.ideas_list.append(build_idea_row(kind, query, detail, timestamp, self.on_idea_add,
-                                                  self.on_idea_dismiss))
-
-        self.ideas_box.set_visible(bool(ideas))
-
-    def on_idea_add(self, _button, query):
-        from pynicotine.gtkgui.sdwishdialog import open_for_text  # pylint: disable=import-outside-toplevel
-        self.popover.popdown()
-        open_for_text(self.searches.window, query)
-
     def _get_open_search(self):
-        """The search tab you're on, if it can become a wish (not already one, not of a room or a user)."""
+        """The search tab you're on, if it can become a wish: it found nothing, or only locked files (and it isn't
+        already one, nor of a room or a user)."""
 
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
         from pynicotine.search import SearchMode  # pylint: disable=import-outside-toplevel
@@ -552,7 +517,7 @@ class WishesFlyout:
         if page is None or page.mode not in {SearchMode.GLOBAL, SearchMode.BUDDIES} or not page.text:
             return None
 
-        if core.search.is_wish(page.text):
+        if core.search.is_wish(page.text) or page.sd_get_wish_reason() is None:
             return None
 
         return page
@@ -569,11 +534,6 @@ class WishesFlyout:
         from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
         self.popover.popdown()
         WishDialog(self.searches.window).present()
-
-    def on_idea_dismiss(self, _button, query):
-        from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
-        sdwishideas.dismiss(query)
-        self.refresh()
 
     def on_wish_activated(self, _list_box, list_row):
         self.popover.popdown()

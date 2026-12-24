@@ -253,6 +253,37 @@ def quality_for_file(file_path, attributes=None):
     return QUALITY_ANY
 
 
+def best_quality(files):
+    """The minimum quality that keeps the best of these (path, attributes)."""
+    return max((quality_for_file(path, attributes) for path, attributes in files), key=QUALITIES.index,
+               default=QUALITY_ANY)
+
+
+def has_copy(files, kind, artist, title, min_quality):
+    """If one of these (path, attributes) is already what a wish would look for."""
+
+    folders = {}
+
+    for path, attributes in files:
+        folder_path, _separator, basename = path.rpartition("\\")
+
+        if basename.rpartition(".")[2].lower() not in AUDIO_EXTENSIONS:
+            continue
+
+        if kind == KIND_TRACK:
+            matches = file_matches(path, artist, title)
+        else:
+            if folder_path not in folders:
+                folders[folder_path] = folder_matches(folder_path, artist, title)
+
+            matches = folders[folder_path]
+
+        if matches and QUALITIES.index(quality_for_file(path, attributes)) >= QUALITIES.index(min_quality):
+            return True
+
+    return False
+
+
 def parse_wishes_text(text: str) -> list[str]:
     """"Artist - Album" lines, a Discogs CSV export or a Digsikah CSV export."""
 

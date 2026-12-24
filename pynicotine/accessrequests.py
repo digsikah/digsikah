@@ -19,6 +19,7 @@ from pynicotine.logfacility import log
 from pynicotine.sddb import DAY
 from pynicotine.sddb import PathMode
 from pynicotine.shares import LOCKED_FOLDER_SUFFIX
+from pynicotine.slskmessages import TransferRejectReason
 from pynicotine.transfers import TransferStatus
 
 # In English, since people of any client receive them
@@ -53,7 +54,7 @@ class GrantDuration:
 
 
 class AccessRequests:
-    __slots__ = ("_last_message_times", "_locked_downloads", "_address_usernames")
+    __slots__ = ("_last_message_times", "_locked_downloads", "_refused_folders", "_address_usernames")
 
     # Anyone can say they have any username: without these limits, a single computer could fill the list of
     # requests, and make us send a message to thousands of people
@@ -68,6 +69,7 @@ class AccessRequests:
         self._last_message_times: dict[str, float] = {}
         self._address_usernames: dict[str, dict[str, float]] = {}
         self._locked_downloads: set[tuple[str, str]] = set()
+        self._refused_folders: set[tuple[str, str]] | None = None  # (user, folder) of the requests not granted yet
         events.connect("locked-file-requested", self._locked_file_requested)
         events.connect("download-not-shared", self._download_not_shared)
         events.connect("message-user", self._message_user)
@@ -278,7 +280,27 @@ class AccessRequests:
                 return
 
         database.add_sent_request(username, virtual_path)
+        self._refused_folders = None
         events.emit("sent-request-changed", username)
+
+    def is_refused_by_lock(self, username: str, virtual_path: str, status: str | None) -> bool:
+        """If a download didn't start because the file is locked. Their program only answers "File not shared.", the
+        same as for a file that isn't there, so it's the lock only if we knew about it when asking."""
+
+        if status != TransferRejectReason.FILE_NOT_SHARED:
+            return False
+
+        if self._refused_folders is None:
+            database = self._get_database()
+
+            if database is None:
+                return False
+
+            self._refused_folders = {
+                (request["username"], request["path"].rpartition("\\")[0])
+                for request in database.get_sent_requests() if request["state"] != "granted"}
+
+        return (username, virtual_path.rpartition("\\")[0]) in self._refused_folders
 
     def _message_user(self, msg, queued_message: bool = False) -> None:  # pylint: disable=unused-argument
         """The automatic message about unlocked files says that a request you sent was accepted. Only what it names
@@ -311,6 +333,7 @@ class AccessRequests:
                 continue
 
             database.set_sent_request_state(request["id"], "granted")
+            self._refused_folders = None
             folder_parts = self.get_parts(request["path"])[:-1]
 
             if core.activity is not None:

@@ -342,6 +342,20 @@ class LockedFilesOtherClientsTest(TestCase):
         self.assertEqual(sent_messages[-1],
                          "Hey! I've unlocked «Locked Album» for you. Try downloading it again. Cheers!")
 
+    def test_download_refused_by_a_lock(self):
+        """"File not shared." is the lock only if we knew the file was locked when asking for it."""
+
+        requests = core.accessrequests
+        refused = TransferRejectReason.FILE_NOT_SHARED
+        requests.mark_locked_download("laia", "Music\\Album\\01.flac")
+        requests._download_not_shared("laia", "Music\\Album\\01.flac")
+        requests._download_not_shared("laia", "Music\\Moved\\01.flac")
+
+        self.assertTrue(requests.is_refused_by_lock("laia", "Music\\Album\\01.flac", refused))
+        self.assertFalse(requests.is_refused_by_lock("laia", "Music\\Album\\01.flac", "Queued"))
+        self.assertFalse(requests.is_refused_by_lock("laia", "Music\\Moved\\01.flac", refused))
+        self.assertFalse(requests.is_refused_by_lock("pol", "Music\\Album\\01.flac", refused))
+
 
 def _shared(basename):
     from pynicotine.slskmessages import SharedFile

@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The tab of an open search: the search text and, smaller and in grey, its number of results. As in the rooms you're in,
-the ✕ takes the place of the number on the open search and on the one under the pointer. Both share one place, as wide as
-the widest of them, so no tab changes size when the pointer goes over the row."""
+"""The tab of an open search: the search text and, smaller and in grey, its number of results. As in the rooms you're
+in, the ✕ takes the place of the number on the open search and on the one under the pointer. Both share one place, as
+wide as the widest of them, so no tab changes size when the pointer goes over the row."""
 
 from gi.repository import Gtk
 from gi.repository import Pango

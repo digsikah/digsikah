@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The wishes in Search: their data and Import / Export, the ideas, and the bar of a wish open as a tab of results."""
+"""The wishes in Search: their data and Import / Export, and the bar of a wish open as a tab of results."""
 
 import os
 import time
@@ -37,53 +37,6 @@ def get_quality_labels():
         "mp3_320": _("320 or more"),
         "flac": _("Lossless")  # FLAC, WAV, AIFF, ALAC... (any lossless file)
     }
-
-
-def build_idea_row(kind, query, detail, timestamp, on_add, on_dismiss):
-    """One idea for a wish: what, why and when, ☆ to wish for it and ✕ to stop suggesting it."""
-
-    from pynicotine.gtkgui.sdbell import time_ago as bell_time_ago  # pylint: disable=import-outside-toplevel
-
-    row = Gtk.Box(spacing=12)
-    add_css_class(row, "sd-wish-idea")
-    icon = Gtk.Image(icon_name="sd-search-symbolic" if kind == "search" else "sd-arrow-download-symbolic",
-                     valign=Gtk.Align.CENTER)
-    add_css_class(icon, "sd-t2")
-    row.append(icon)
-
-    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
-    # "Artist — Record", like the wishes over them, when the idea says which is which
-    from pynicotine.sdwishes import record_label  # pylint: disable=import-outside-toplevel
-    from pynicotine.sdwishes import split_text  # pylint: disable=import-outside-toplevel
-    shown = record_label(*split_text(query))
-    texts.append(Gtk.Label(label=shown, xalign=0, ellipsize=3, tooltip_text=shown))
-
-    if kind == "search":
-        why = (_("Search with no results") if not detail else
-               ngettext("Search with %(num)s result", "Search with %(num)s results", detail)
-               % {"num": humanize(detail)})
-    else:
-        why = _("Unfinished download from %s") % detail
-
-    why_label = Gtk.Label(label=f"{why} · {bell_time_ago(timestamp)}", xalign=0, ellipsize=3)
-    add_css_class(why_label, "sd-t2")
-    add_css_class(why_label, "sd-caption")
-    texts.append(why_label)
-    row.append(texts)
-
-    # An icon with its name in the tooltip: in a 360 px column the name of the record needs the room
-    # Flat as the ✕ beside it, as the buttons of an icon in a row everywhere else
-    add_button = Gtk.Button(icon_name="sd-star-symbolic", valign=Gtk.Align.CENTER, tooltip_text=_("Wish for it"))
-    add_css_class(add_button, "flat")
-    add_button.connect("clicked", on_add, query)
-    row.append(add_button)
-
-    close_button = Gtk.Button(icon_name="sd-caption-close-symbolic", valign=Gtk.Align.CENTER,
-                              tooltip_text=_("Don't suggest it again"))
-    add_css_class(close_button, "flat")
-    close_button.connect("clicked", on_dismiss, query)
-    row.append(close_button)
-    return row
 
 
 def time_ago(timestamp):
