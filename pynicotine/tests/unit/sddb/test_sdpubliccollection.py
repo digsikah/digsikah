@@ -60,6 +60,14 @@ class PublicCollectionTest(TestCase):
         self.options = config.sections["souldigger"]
         config.sections["userinfo"]["descr"] = repr("Hi")
 
+        # The settings of the other tests stay when they all run together
+        self.options["profile_city"] = ""
+
+        for key in ("profile_rules", "profile_sections", "profile_recommended"):
+            self.options[key] = []
+
+        self.options["profile_wishes_visible"] = "nobody"
+
         for part in ("size", "genres", "artists"):
             self.options[f"profile_collection_{part}"] = True
 
