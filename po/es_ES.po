@@ -18491,8 +18491,12 @@ msgid "%s has this file locked"
 msgstr "%s tiene este archivo con candado"
 
 #: pynicotine/gtkgui/sdstatus.py
-msgid "Their program got your request and said no. We can't tell if they've seen it: write to them to ask for access. Or save it as a wish, and we'll tell you when someone has it unlocked."
-msgstr "Su programa ha recibido la petición y ha dicho que no. No podemos saber si el usuario la ha visto: escríbele para pedirle acceso. O guárdalo como deseo y te avisaremos cuando alguien lo tenga sin candado."
+msgid "Their program got your request and said no. We can't tell if they've seen it."
+msgstr "Su programa ha recibido la petición y ha dicho que no. No podemos saber si el usuario la ha visto."
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Write to them to ask for access. Or save the file as a wish, and we'll tell you when someone has it unlocked."
+msgstr "Escríbele para pedirle acceso. O guarda el archivo como deseo y te avisaremos cuando alguien lo tenga sin candado."
 
 #: pynicotine/gtkgui/transfers.py
 #, python-format

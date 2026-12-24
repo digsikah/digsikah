@@ -18168,8 +18168,12 @@ msgid "%s has this file locked"
 msgstr "%s té aquest fitxer amb candau"
 
 #: pynicotine/gtkgui/sdstatus.py
-msgid "Their program got your request and said no. We can't tell if they've seen it: write to them to ask for access. Or save it as a wish, and we'll tell you when someone has it unlocked."
-msgstr "El seu programa ha rebut la petició i ha dit que no. No podem saber si l'usuari l'ha vista: escriu-li per demanar-li accés. O desa'l com a desig i t'avisarem quan algú el tingui sense candau."
+msgid "Their program got your request and said no. We can't tell if they've seen it."
+msgstr "El seu programa ha rebut la petició i ha dit que no. No podem saber si l'usuari l'ha vista."
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Write to them to ask for access. Or save the file as a wish, and we'll tell you when someone has it unlocked."
+msgstr "Escriu-li per demanar-li accés. O desa el fitxer com a desig i t'avisarem quan algú el tingui sense candau."
 
 #: pynicotine/gtkgui/transfers.py
 #, python-format

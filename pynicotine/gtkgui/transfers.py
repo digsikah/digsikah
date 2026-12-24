@@ -561,7 +561,8 @@ class Transfers:
         if explanation is None:
             return None
 
-        return f"{explanation[0]}. {explanation[1]}"
+        text = explanation[1].replace("\n\n", " ")
+        return f"{explanation[0]}. {text}"
 
     def _on_sd_find_another_source(self, *_args):
 

@@ -206,8 +206,9 @@ def explain_download(transfer):
     if is_refused_by_lock(transfer):
         # What we know is that their program got the request and answered no. Soulseek doesn't say if they've seen it
         return (_("%s has this file locked") % user,
-                _("Their program got your request and said no. We can't tell if they've seen it: write to them to ask "
-                  "for access. Or save it as a wish, and we'll tell you when someone has it unlocked."),
+                _("Their program got your request and said no. We can't tell if they've seen it.") + "\n\n"
+                + _("Write to them to ask for access. Or save the file as a wish, and we'll tell you when someone has "
+                    "it unlocked."),
                 False, False)
 
     if status == TransferRejectReason.FILE_NOT_SHARED:

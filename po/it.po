@@ -18994,8 +18994,12 @@ msgid "%s has this file locked"
 msgstr "%s ha questo file con lucchetto"
 
 #: pynicotine/gtkgui/sdstatus.py
-msgid "Their program got your request and said no. We can't tell if they've seen it: write to them to ask for access. Or save it as a wish, and we'll tell you when someone has it unlocked."
-msgstr "Il suo programma ha ricevuto la richiesta e ha detto di no. Non possiamo sapere se l’utente l’ha vista: scrivigli per chiedere l’accesso. Oppure salvalo come desiderio e ti avviseremo quando qualcuno ce l’ha senza lucchetto."
+msgid "Their program got your request and said no. We can't tell if they've seen it."
+msgstr "Il suo programma ha ricevuto la richiesta e ha detto di no. Non possiamo sapere se l’utente l’ha vista."
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Write to them to ask for access. Or save the file as a wish, and we'll tell you when someone has it unlocked."
+msgstr "Scrivigli per chiedere l’accesso. Oppure salva il file come desiderio e ti avviseremo quando qualcuno ce l’ha senza lucchetto."
 
 #: pynicotine/gtkgui/transfers.py
 #, python-format

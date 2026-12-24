@@ -412,6 +412,8 @@ class MessageDialog(Window):
         self.message_label = None
         self.default_focus_widget = None
         self.sd_primary_response_id = None
+        self.sd_action_area = None
+        self.sd_message_area = None
 
         if not buttons:
             buttons = [("cancel", _("Close"))]
@@ -479,6 +481,7 @@ class MessageDialog(Window):
             message_area.append(title_label)                          # pylint: disable=no-member
             message_area.append(readable_text(self.message_label))  # pylint: disable=no-member
             message_area.append(self.container)                       # pylint: disable=no-member
+            self.sd_message_area = message_area
 
             action_box.append(action_area)                            # pylint: disable=no-member
         else:
@@ -570,6 +573,7 @@ class MessageDialog(Window):
         action_area = action_box.get_first_child() if GTK_API_VERSION >= 4 else None
 
         if action_area is not None:
+            self.sd_action_area = action_area
             action_area.set_hexpand(True)
             action_area.set_halign(Gtk.Align.END)
 
@@ -585,6 +589,19 @@ class MessageDialog(Window):
         self.sd_primary_response_id = other_buttons[0][0] if other_buttons else None
 
         return other_buttons + cancel_buttons
+
+    def _sd_fit_buttons(self):
+        """Three buttons as wide as the longest one can need more room than the text, whose lines stop at 60 letters:
+        the dialog grew with them and left an empty strip beside the text. Then each is as wide as its own label."""
+
+        if self.sd_action_area is None or self.sd_message_area is None:
+            return
+
+        buttons_width, text_width = (
+            area.measure(Gtk.Orientation.HORIZONTAL, -1)[1] for area in (self.sd_action_area, self.sd_message_area))
+
+        if buttons_width > text_width and len(list(self.sd_action_area)) > 2:
+            self.sd_action_area.set_homogeneous(False)
 
     def _add_long_message(self, text):
 
@@ -650,6 +667,8 @@ class MessageDialog(Window):
 
         if self not in Window.active_dialogs:
             Window.active_dialogs.append(self)
+
+        self._sd_fit_buttons()
 
         if self.default_focus_widget:
             self.default_focus_widget.grab_focus()
