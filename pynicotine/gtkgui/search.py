@@ -163,7 +163,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         self.search_combobox = ComboBox(
             container=self.window.search_title, has_entry=True,
-            entry=self.window.search_entry
+            entry=self.window.search_entry, item_selected_callback=self.on_search_suggestion
         )
 
         self.download_dialog = None
@@ -581,7 +581,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         for tab in self.pages.values():
             if tab.container is page:
                 # The search field shows the search of the tab
-                self.window.search_entry.set_text(tab.text)
+                self.search_combobox.set_text(tab.text)
                 break
 
     def _sd_has_searches(self):
@@ -771,6 +771,10 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         self.window.search_entry.set_text("")
         core.search.do_search(text, mode, room=room_name, users=users)
+
+    def on_search_suggestion(self, *_args):
+        """A search picked in the list under the field (click, or arrows and Enter) goes out right away."""
+        self.on_search()
 
     def populate_search_history(self):
 
@@ -4420,11 +4424,11 @@ class Search:  # pylint: disable=too-many-public-methods
             self.window.search.room_search_combobox.set_text(self.room_name)
 
         elif self.mode == SearchMode.USER:
-            self.window.user_search_entry.set_text(self.searched_users[0])
+            self.window.search.user_search_combobox.set_text(self.searched_users[0])
 
         self.window.lookup_action("search-mode").change_state(GLib.Variant.new_string(self.mode))
 
-        self.window.search_entry.set_text(self.text)
+        self.window.search.search_combobox.set_text(self.text)
         self.window.search_entry.set_position(-1)
         self.window.search_entry.grab_focus_without_selecting()
 

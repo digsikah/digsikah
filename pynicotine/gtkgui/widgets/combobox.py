@@ -2,8 +2,6 @@
 # SPDX-FileCopyrightText: 2023-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import os
-
 from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
@@ -41,10 +39,11 @@ class ComboBox:
         self._is_popup_visible = False
         self._is_completion_popup_enabled = True
         self._is_updating_entry = False
+        self._suggestions_model = None
+        self._typed_text = None  # what was typed, while the arrows go through the suggestions
         self._min_completion_key_length = 1
         self._search_delay = 150
         self._search_delay_timer = None
-        self._entry_selection_bound = None
         self._entry_handlers = []
         self._selected_position = None
         self._position_offset = 0
@@ -155,8 +154,7 @@ class ComboBox:
         if has_entry_completion:
             entry_buffer = self.entry.get_buffer()
             self._entry_handlers = [
-                (self.entry, self.entry.connect(
-                    "notify::selection-bound", self._on_entry_selection_bound_changed_gtk4)),
+                (self.entry, self.entry.connect("activate", self._on_entry_activate_gtk4)),
                 (entry_buffer, entry_buffer.connect("inserted-text", self._on_inserted_text_gtk4)),
                 (entry_buffer, entry_buffer.connect_after("deleted-text", self._on_deleted_text_gtk4))
             ]
@@ -175,6 +173,9 @@ class ComboBox:
 
             for accelerator in ("Tab", "<Shift>Tab"):
                 Accelerator(accelerator, self.entry, self._on_focus_out_gtk4)
+
+            for widget in (self.entry, self._list_view):
+                Accelerator("Escape", widget, self._on_escape_accelerator_gtk4)
 
             Accelerator("Up", self._list_view, self._on_list_arrow_key_accelerator_gtk4, "up")
             Accelerator("Down", self._list_view, self._on_list_arrow_key_accelerator_gtk4, "down")
@@ -233,8 +234,8 @@ class ComboBox:
             return
 
         self._entry_completion = Gtk.EntryCompletion(
-            inline_completion=not self._enable_word_completion,
-            inline_selection=not self._enable_word_completion, popup_single_match=False,
+            inline_completion=False, inline_selection=False,
+            popup_single_match=not self._enable_word_completion,
             model=self._model
         )
         self._entry_completion.set_text_column(0)
@@ -255,6 +256,42 @@ class ComboBox:
 
         Accelerator("Up", self.entry, self._on_entry_arrow_key_accelerator, "up")
         Accelerator("Down", self.entry, self._on_entry_arrow_key_accelerator, "down")
+
+    def _set_entry_text(self, text):
+        """Change the text from code. Only what the user types opens the list of suggestions."""
+
+        self._typed_text = None
+        self._replace_entry_text(text)
+        self._hide_suggestions_gtk4()
+
+    def _replace_entry_text(self, text):
+
+        self._is_updating_entry = True
+
+        try:
+            self.entry.set_text(text)
+        finally:
+            self._is_updating_entry = False
+
+    def _restore_typed_text_gtk4(self):
+        """The arrows left the list, or it was closed, without picking anything."""
+
+        if self._typed_text is None:
+            return
+
+        text, self._typed_text = self._typed_text, None
+        self._replace_entry_text(text)
+        self.entry.set_position(-1)
+
+    def _hide_suggestions_gtk4(self):
+
+        if self._search_delay_timer is not None:
+            GLib.source_remove(self._search_delay_timer)
+            self._search_delay_timer = None
+
+        # A list opened with the button closes by itself
+        if self._popover is not None and self._popover.get_visible() and not self._popover.get_autohide():
+            self._popover.set_visible(False)
 
     def _update_item_entry_text(self):
         """Set text entry text to the same value as selected item."""
@@ -279,12 +316,12 @@ class ComboBox:
                 suffix = " ".join(current_text[position:].split(" "))
                 new_text = f"{prefix} {item_text}{suffix}"
 
-                self.entry.set_text(new_text)
+                self._set_entry_text(new_text)
                 self.entry.set_position(len(prefix) + len(item_text) + 1)
                 return
 
             if current_text != item_text:
-                self.entry.set_text(item_text)
+                self._set_entry_text(item_text)
 
         self.entry.set_position(-1)
 
@@ -401,8 +438,7 @@ class ComboBox:
     def set_text(self, text):
 
         if self.entry:
-            self._is_updating_entry = True
-            self.entry.set_text(text)
+            self._set_entry_text(text)
             return
 
         self.set_selected_id(text)
@@ -564,19 +600,18 @@ class ComboBox:
         # Disable focus move with Tab key
         return True
 
-    def _on_changed_text_gtk4(self, position, is_deletion=False):
+    def _on_changed_text_gtk4(self, position):
 
         if not self._has_entry_completion:
             return
 
         if self._is_updating_entry:
-            self._is_updating_entry = False
             return
 
+        self._typed_text = None  # a suggestion edited by hand is typed text too
         text = self.get_text()
         text_lower = text.lower()
         search_query = text
-        matches = []
         show_popover = False
 
         if text:
@@ -608,20 +643,10 @@ class ComboBox:
                     show_popover = self._is_completion_popup_enabled or self.sd_prefix_only
 
                 elif item_lower != text_lower and item_lower.startswith(text_lower):
-                    if item.startswith(text):
-                        matches.append(item)
-
                     show_popover = (self._is_completion_popup_enabled and len(text) >= self._min_completion_key_length)
 
-        prefix = os.path.commonprefix(matches)
-
-        if not is_deletion and prefix and prefix != text:
-            # Entry completion: fill text entry with common prefix of matches
-            self._entry_selection_bound = len(text)
-            self._is_updating_entry = True
-            self.entry.get_buffer().insert_text(
-                position=self._entry_selection_bound, chars=prefix[self._entry_selection_bound:], n_chars=-1)
-
+        # The matches are only offered in the list, as in WinUI's AutoSuggestBox. The field is never filled in with
+        # them: Enter would then submit something that wasn't typed
         if self._search_delay_timer is not None:
             GLib.source_remove(self._search_delay_timer)
             self._search_delay_timer = None
@@ -636,7 +661,7 @@ class ComboBox:
         self._on_changed_text_gtk4(position + n_chars)
 
     def _on_deleted_text_gtk4(self, _entry, position, *_args):
-        self._on_changed_text_gtk4(position, is_deletion=True)
+        self._on_changed_text_gtk4(position)
 
     def _on_search_changed_gtk4(self, search_query):
 
@@ -646,11 +671,15 @@ class ComboBox:
         self._search_entry.set_text(search_query)
         self._search_entry.emit("search-changed")
 
-        if self._list_view.get_model().get_n_items() <= 1:
+        # In the chat, Tab already completes a single match
+        min_items = 2 if self._enable_word_completion else 1
+
+        if self._list_view.get_model().get_n_items() < min_items:
             self._popover.set_visible(False)
             return
 
         if self._popover.get_visible():
+            self._unselect_suggestions_gtk4()
             return
 
         self._selected_position = None
@@ -658,13 +687,57 @@ class ComboBox:
 
         self._popover.set_autohide(False)
         self._popover.set_visible(True)
+        self._unselect_suggestions_gtk4()
 
-    def _on_entry_selection_bound_changed_gtk4(self, *_args):
+    def _unselect_suggestions_gtk4(self):
+        # No row is marked until the arrows reach it: Enter in the field doesn't use any of them
+        if self._enable_word_completion:
+            return
 
-        if self._entry_selection_bound is not None:
-            self.entry.select_region(self._entry_selection_bound, -1)
+        list_model = self._list_view.get_model()
 
-        self._entry_selection_bound = None
+        if list_model is not self._suggestions_model:
+            # Gtk.DropDown makes a new one each time its items are replaced
+            self._suggestions_model = list_model
+            list_model.set_autoselect(False)
+            list_model.set_can_unselect(True)
+            list_model.connect("selection-changed", self._on_suggestion_selected_gtk4)
+
+        list_model.unselect_all()
+
+    def _on_suggestion_selected_gtk4(self, list_model, *_args):
+        """The field shows the suggestion the arrows are on, as in WinUI's AutoSuggestBox."""
+
+        if (self._enable_word_completion or self._popover.get_autohide() or not self._popover.get_visible()
+                or self._list_view.get_focus_child() is None):
+            return
+
+        selection = list_model.get_selection()
+
+        if selection.is_empty():
+            return
+
+        if self._typed_text is None:
+            self._typed_text = self.entry.get_text()
+
+        self._replace_entry_text(list_model.get_item(selection.get_nth(0)).get_string())
+
+    def _on_escape_accelerator_gtk4(self, *_args):
+
+        if not self._popover.get_visible() or self._popover.get_autohide():
+            return False
+
+        if self._list_view.get_focus_child() is not None:
+            # Before closing: otherwise the focus goes to the button of the dropdown, that may be hidden
+            self._restore_typed_text_gtk4()
+            self.entry.grab_focus_without_selecting()
+
+        self._hide_suggestions_gtk4()
+        return True
+
+    def _on_entry_activate_gtk4(self, *_args):
+        # Enter submits the text as typed: a list still waiting to open would cover the result
+        self._hide_suggestions_gtk4()
 
     def _on_focus_out_gtk4(self, *_args):
 
@@ -676,7 +749,7 @@ class ComboBox:
     def _on_list_arrow_key_accelerator_gtk4(self, _list_view, _unused, direction):
 
         if self._popover.get_autohide():
-            return
+            return False
 
         # Entry completion: move focus to text entry when reaching beginning/end of list
         list_model = self._list_view.get_model()
@@ -684,10 +757,17 @@ class ComboBox:
         target_position = 0 if direction == "up" else list_model.get_n_items() - 1
 
         if selected_position != target_position:
-            return
+            return False
 
-        self.entry.grab_focus()
-        list_model.select_item(0, unselect_rest=True)
+        if self._enable_word_completion:
+            self.entry.grab_focus()
+            list_model.select_item(0, unselect_rest=True)
+            return False
+
+        self._restore_typed_text_gtk4()
+        self.entry.grab_focus_without_selecting()
+        self._unselect_suggestions_gtk4()
+        return True
 
     def _on_dropdown_map_gtk4(self, *_args):
 
@@ -696,7 +776,14 @@ class ComboBox:
         container_width = self.entry.get_parent().get_width()
         button_width = self._button.get_width()
 
-        self._popover.set_offset(x_offset=-container_width + button_width, y_offset=0)
+        # Without its button, the dropdown is a thin line in the middle of the field: the list goes under the field
+        container = self.entry.get_parent()
+        _is_computed, entry_bounds = self.entry.compute_bounds(container)
+        _is_computed, dropdown_bounds = self.dropdown.compute_bounds(container)
+        y_offset = ((entry_bounds.get_y() + entry_bounds.get_height())
+                    - (dropdown_bounds.get_y() + dropdown_bounds.get_height()))
+
+        self._popover.set_offset(x_offset=-container_width + button_width, y_offset=max(0, round(y_offset)))
         set_size_request_unscaled(popover_content, container_width, -1)  # measured: already scaled
 
     def _on_dropdown_visible_gtk4(self, *_args):
@@ -773,6 +860,9 @@ class ComboBox:
         GLib.idle_add(self._on_select_callback_status, visible, priority=GLib.PRIORITY_HIGH_IDLE)
 
         if not visible:
+            if self._typed_text is not None:
+                self._restore_typed_text_gtk4()
+
             if self._list_view is not None:
                 self._selected_position = self._list_view.get_model().get_selection().get_nth(0)
 

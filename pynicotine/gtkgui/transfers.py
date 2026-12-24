@@ -1501,7 +1501,7 @@ class Transfers:
         _folder_path, _separator, basename = transfer.virtual_path.rpartition("\\")
         basename_no_extension, _extension = os.path.splitext(basename)
 
-        self.window.search_entry.set_text(basename_no_extension)
+        self.window.search.search_combobox.set_text(basename_no_extension)
         self.window.change_main_page(self.window.search_page)
 
     def on_search_folder_name(self, *_args):
@@ -1514,7 +1514,7 @@ class Transfers:
         folder_path, _separator, _basename = transfer.virtual_path.rpartition("\\")
         folder_name = folder_path.rpartition("\\")[-1]
 
-        self.window.search_entry.set_text(folder_name)
+        self.window.search.search_combobox.set_text(folder_name)
         self.window.change_main_page(self.window.search_page)
 
     def get_status_text(self, transfer, status):
