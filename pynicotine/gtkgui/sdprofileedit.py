@@ -245,11 +245,10 @@ class ProfileForm:
             self.wishes_content.append(readable_text(new_label(
                 _("You have no Wishes yet."), css_classes=("sd-t2",), wrap=True)))
 
-        wishes_button = Gtk.Button(child=_icon_and_label("sd-star-symbolic", _("Open Wishes")),
-                                   halign=Gtk.Align.START)
-        add_css_class(wishes_button, "flat")
-        add_css_class(wishes_button, "sd-profile-add")
-        wishes_button.connect("clicked", lambda *_args: self.on_open_wishes())
+        # It takes you to Wishes, so it's a link as "All statistics ›"; the star is already on the card
+        wishes_button = own_profile._dash_link(  # pylint: disable=protected-access
+            _("Open Wishes"), lambda *_args: self.on_open_wishes())
+        wishes_button.set_halign(Gtk.Align.START)
         self.wishes_content.append(wishes_button)
 
         self.initial = self.get_values()

@@ -2927,6 +2927,8 @@ list.sd-inbox-list image.sd-pin-icon { -gtk-icon-size: 12px; color: var(--sd-t2)
 /* As Windows 11's Settings: the group title in Body Strong */
 .sd-profile-edit-group { font-weight: 600; color: var(--sd-t00); }
 .sd-profile-everyone { padding: 0 12px; }
+/* Its text in line with the one above, the padding outside */
+.sd-profile-edit-card button.sd-link.sd-dash-link { margin-left: -4px; }
 .sd-profile-edit-picture { border-radius: 9999px; }  /* Round, as in the profile */
 .sd-profile-edit-album { min-height: 32px; }
 .sd-profile-edit-card entry.error { box-shadow: inset 0 0 0 1px var(--sd-ctl-stroke), inset 0 -2px var(--sd-red); }
