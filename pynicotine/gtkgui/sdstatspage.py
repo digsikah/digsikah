@@ -1112,10 +1112,6 @@ class StatisticsPage:
 
         self.widget = Gtk.Overlay(hexpand=True, vexpand=True)
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        # Still true when others see "My collection": that is a summary of what you share, not this page
-        self.privacy_line = own_profile.text_with_link(
-            _("Only you can see these statistics."), _("Choose what others see of your collection"), "collection")
-        content.append(self.privacy_line)
         self.figures = {
             "files": Figure(humanize), "data": Figure(human_size), "users": Figure(humanize),
             "artists": Figure(humanize)

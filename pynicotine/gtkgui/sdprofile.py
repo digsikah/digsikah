@@ -856,6 +856,8 @@ class OwnProfileView:
         self.crumb_box = Gtk.Box(valign=Gtk.Align.CENTER)
         add_css_class(self.crumb_box, "sd-own-profile-crumb")
         toolbar.append(self.crumb_box)
+        self.privacy_button = self._create_privacy_button()
+        toolbar.append(self.privacy_button)
         toolbar.append(Gtk.Box(hexpand=True))
 
         # No "N files uploaded · size" summary here: the tiles right below say the same, and the title would be cut and
@@ -909,6 +911,38 @@ class OwnProfileView:
         self.toolbar_rows.append(toolbar)
         return self.toolbar_rows
 
+    def _create_privacy_button(self):
+        """"Only you", beside the title of Statistics: a click says what others can see, and leads to choosing it."""
+
+        content = Gtk.Box(spacing=8)
+        content.append(Gtk.Image(icon_name="sd-eye-off-symbolic"))
+        self.privacy_label = Gtk.Label(label=_("Only you"))
+        content.append(self.privacy_label)
+        flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        flyout.append(new_label(_("Only you can see these statistics"), css_classes=("sd-list-strong",)))
+
+        for text in (_("If you want, your profile can show a summary of the music you share."),
+                     _("Who downloads from you, from where and at what time is never shown.")):
+            label = new_label(text, css_classes=("sd-t2",), wrap=True)
+            label.set_width_chars(40)
+            label.set_max_width_chars(40)
+            flyout.append(label)
+
+        self.privacy_link = Gtk.Button(label=_("Choose what others see"), halign=Gtk.Align.START, margin_top=4)
+        popover = Gtk.Popover(child=flyout)
+        add_css_class(popover, "sd-dash-flyout")
+        self.privacy_link.connect("clicked", self.on_choose_public, popover)
+        flyout.append(self.privacy_link)
+
+        button = Gtk.MenuButton(child=content, popover=popover, always_show_arrow=False, valign=Gtk.Align.CENTER,
+                                margin_start=4)
+        button.update_property([Gtk.AccessibleProperty.LABEL], [_("Only you")])
+        return button
+
+    def on_choose_public(self, _button, popover):
+        popover.popdown()
+        self.show_edit_card("collection")
+
     def on_customize(self, button):
         self.stats_page.popup_customize(button)
 
@@ -923,6 +957,19 @@ class OwnProfileView:
 
         if not self.toolbar_width or not self.selectors_box.get_visible():
             return
+
+        self._show_privacy_text(True)
+        self._move_selectors()
+
+        if self.toolbar.measure(Gtk.Orientation.HORIZONTAL, -1)[1] > self.toolbar_width:
+            # Better the icon alone than the title cut
+            self._show_privacy_text(False)
+
+    def _show_privacy_text(self, is_shown):
+        self.privacy_label.set_visible(is_shown)
+        self.privacy_button.set_tooltip_text(None if is_shown else self.privacy_label.get_label())
+
+    def _move_selectors(self):
 
         is_under = self.selectors_box.get_parent() is self.toolbar_rows
         width = self.toolbar.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
@@ -979,6 +1026,7 @@ class OwnProfileView:
             self.toolbar_clamp.queue_resize()
 
         self.customize_button.set_visible(self.page_id == "stats")
+        self.privacy_button.set_visible(self.page_id == "stats")
         self._place_selectors()
 
     # Showing #

@@ -21262,8 +21262,17 @@ msgstr "«La meva col·lecció» només la veu qui segueixes."
 msgid "“My collection” isn't shown: now it's “Only me”."
 msgstr "«La meva col·lecció» no surt: ara és «Només jo»."
 
-msgid "Only you can see these statistics."
-msgstr "Aquestes estadístiques només les veus tu."
+msgid "Only you"
+msgstr "Només tu"
 
-msgid "Choose what others see of your collection"
-msgstr "Tria què ensenyes de la teva col·lecció"
+msgid "Only you can see these statistics"
+msgstr "Aquestes estadístiques només les veus tu"
+
+msgid "If you want, your profile can show a summary of the music you share."
+msgstr "Si vols, al teu perfil hi pot sortir un resum de la música que comparteixes."
+
+msgid "Who downloads from you, from where and at what time is never shown."
+msgstr "Qui et baixa, d'on és i a quines hores no es mostra mai."
+
+msgid "Choose what others see"
+msgstr "Tria què veuen els altres"

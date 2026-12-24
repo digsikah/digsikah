@@ -21588,8 +21588,17 @@ msgstr "«Mi colección» solo la ve la gente a la que sigues."
 msgid "“My collection” isn't shown: now it's “Only me”."
 msgstr "«Mi colección» no sale: ahora es «Solo yo»."
 
-msgid "Only you can see these statistics."
-msgstr "Estas estadísticas solo las ves tú."
+msgid "Only you"
+msgstr "Solo tú"
 
-msgid "Choose what others see of your collection"
-msgstr "Elige qué enseñas de tu colección"
+msgid "Only you can see these statistics"
+msgstr "Estas estadísticas solo las ves tú"
+
+msgid "If you want, your profile can show a summary of the music you share."
+msgstr "Si quieres, en tu perfil puede salir un resumen de la música que compartes."
+
+msgid "Who downloads from you, from where and at what time is never shown."
+msgstr "Quién te descarga, de dónde es y a qué horas no se muestra nunca."
+
+msgid "Choose what others see"
+msgstr "Elige qué ven los demás"
