@@ -4571,8 +4571,8 @@ msgstr "Li has baixat"
 #, python-format
 msgid "%(num)s album"
 msgid_plural "%(num)s albums"
-msgstr[0] "%(num)s àlbum"
-msgstr[1] "%(num)s àlbums"
+msgstr[0] "%(num)s disc"
+msgstr[1] "%(num)s discos"
 
 #: pynicotine/gtkgui/sdchrome.py:42
 msgid "Transfers"
@@ -21211,3 +21211,115 @@ msgid "%(num)s folder on its way or finished in the last hour"
 msgid_plural "%(num)s folders on their way or finished in the last hour"
 msgstr[0] "%(num)s carpeta en curs o acabada fa menys d'una hora"
 msgstr[1] "%(num)s carpetes en curs o acabades fa menys d'una hora"
+
+msgid "Map, albums, users, countries, days and hours"
+msgstr "Mapa, discos, usuaris, països, dies i hores"
+
+msgid "New artists"
+msgstr "Artistes nous"
+
+msgid "Decades"
+msgstr "Dècades"
+
+#, python-format
+msgid "%(decade)ss"
+msgstr "Anys %(decade)s"
+
+msgid "Most downloaded"
+msgstr "La més baixada"
+
+msgid "Oldest album"
+msgstr "El disc més antic"
+
+#, python-format
+msgid "%s without a year"
+msgstr "%s sense any"
+
+msgid "No file says its year in its tags."
+msgstr "Cap fitxer no diu el seu any a les etiquetes."
+
+msgid "No new artists in this period."
+msgstr "Cap artista nou en aquest període."
+
+msgid "the latest first"
+msgstr "els més recents primer"
+
+#, python-format
+msgid "%(num)s nobody had downloaded from you before"
+msgid_plural "%(num)s nobody had downloaded from you before"
+msgstr[0] "%(num)s que no t'havien baixat mai"
+msgstr[1] "%(num)s que no t'havien baixat mai"
+
+#, python-format
+msgid "%(num)s you had never downloaded"
+msgid_plural "%(num)s you had never downloaded"
+msgstr[0] "%(num)s que no havies baixat mai"
+msgstr[1] "%(num)s que no havies baixat mai"
+
+#, python-format
+msgid "%s a day on average"
+msgstr "%s al dia de mitjana"
+
+msgid "less than 1 a day on average"
+msgstr "menys d'1 al dia de mitjana"
+
+#, python-format
+msgid "%s per file"
+msgstr "%s per fitxer"
+
+#, python-format
+msgid "%(num)s with more than one user"
+msgid_plural "%(num)s with more than one user"
+msgstr[0] "%(num)s amb més d'un usuari"
+msgstr[1] "%(num)s amb més d'un usuari"
+
+#, python-format
+msgid "%(num)s came back another day"
+msgid_plural "%(num)s came back another day"
+msgstr[0] "%(num)s ha tornat un altre dia"
+msgstr[1] "%(num)s han tornat un altre dia"
+
+#, python-format
+msgid "%(num)s on more than one day"
+msgid_plural "%(num)s on more than one day"
+msgstr[0] "%(num)s, en més d'un dia"
+msgstr[1] "%(num)s, en més d'un dia"
+
+msgid "My collection"
+msgstr "La meva col·lecció"
+
+msgid "Their collection"
+msgstr "La seva col·lecció"
+
+msgid "A summary of what you share, without the folders with a lock."
+msgstr "Un resum del que comparteixes, sense les carpetes amb candau."
+
+msgid "Size and formats"
+msgstr "Mida i formats"
+
+msgid "How many files and albums, how much they take up and the main format"
+msgstr "Quants fitxers i discos, quant ocupen i el format principal"
+
+msgid "The three you share most"
+msgstr "Els tres que més comparteixes"
+
+msgid "The five you have most files of"
+msgstr "Els cinc de qui més fitxers tens"
+
+msgid "Other programs"
+msgstr "Altres programes"
+
+msgid "The other Soulseek programs only show text"
+msgstr "Els altres programes de Soulseek només ensenyen text"
+
+msgid "Only the people you follow see “My collection”."
+msgstr "«La meva col·lecció» només la veu qui segueixes."
+
+msgid "“My collection” isn't shown: now it's “Only me”."
+msgstr "«La meva col·lecció» no surt: ara és «Només jo»."
+
+msgid "Only you can see these statistics."
+msgstr "Aquestes estadístiques només les veus tu."
+
+msgid "Choose what others see of your collection"
+msgstr "Tria què ensenyes de la teva col·lecció"

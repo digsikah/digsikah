@@ -17027,3 +17027,115 @@ msgid "%(num)s folder on its way or finished in the last hour"
 msgid_plural "%(num)s folders on their way or finished in the last hour"
 msgstr[0] "%(num)s folder on its way or finished in the last hour"
 msgstr[1] "%(num)s folders on their way or finished in the last hour"
+
+msgid "Map, albums, users, countries, days and hours"
+msgstr "Map, albums, users, countries, days and hours"
+
+msgid "New artists"
+msgstr ""
+
+msgid "Decades"
+msgstr ""
+
+#, python-format
+msgid "%(decade)ss"
+msgstr ""
+
+msgid "Most downloaded"
+msgstr ""
+
+msgid "Oldest album"
+msgstr ""
+
+#, python-format
+msgid "%s without a year"
+msgstr ""
+
+msgid "No file says its year in its tags."
+msgstr ""
+
+msgid "No new artists in this period."
+msgstr ""
+
+msgid "the latest first"
+msgstr ""
+
+#, python-format
+msgid "%(num)s nobody had downloaded from you before"
+msgid_plural "%(num)s nobody had downloaded from you before"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s you had never downloaded"
+msgid_plural "%(num)s you had never downloaded"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%s a day on average"
+msgstr ""
+
+msgid "less than 1 a day on average"
+msgstr ""
+
+#, python-format
+msgid "%s per file"
+msgstr ""
+
+#, python-format
+msgid "%(num)s with more than one user"
+msgid_plural "%(num)s with more than one user"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s came back another day"
+msgid_plural "%(num)s came back another day"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s on more than one day"
+msgid_plural "%(num)s on more than one day"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "My collection"
+msgstr ""
+
+msgid "Their collection"
+msgstr ""
+
+msgid "A summary of what you share, without the folders with a lock."
+msgstr ""
+
+msgid "Size and formats"
+msgstr ""
+
+msgid "How many files and albums, how much they take up and the main format"
+msgstr ""
+
+msgid "The three you share most"
+msgstr ""
+
+msgid "The five you have most files of"
+msgstr ""
+
+msgid "Other programs"
+msgstr ""
+
+msgid "The other Soulseek programs only show text"
+msgstr ""
+
+msgid "Only the people you follow see “My collection”."
+msgstr ""
+
+msgid "“My collection” isn't shown: now it's “Only me”."
+msgstr ""
+
+msgid "Only you can see these statistics."
+msgstr ""
+
+msgid "Choose what others see of your collection"
+msgstr ""

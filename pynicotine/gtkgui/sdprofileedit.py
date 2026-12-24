@@ -221,6 +221,8 @@ class ProfileForm:
         self.recommended_content.append(self.add_button)
         self._fill_recommended()
 
+        self._create_collection()
+
         # Your Likes on Soulseek: the artists you share most come by themselves, and what you add
         from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
 
@@ -250,7 +252,7 @@ class ProfileForm:
             self.wishes_content.append(readable_text(new_label(
                 _("You have no Wishes yet."), css_classes=("sd-t2",), wrap=True)))
 
-        # It takes you to Wishes, so it's a link as "All statistics ›"; the star is already on the card
+        # It takes you to Wishes, so it's a link as "All your history ›"; the star is already on the card
         wishes_button = own_profile._dash_link(  # pylint: disable=protected-access
             _("Open Wishes"), lambda *_args: self.on_open_wishes())
         wishes_button.set_halign(Gtk.Align.START)
@@ -274,6 +276,10 @@ class ProfileForm:
         dropdown.set_tooltip_text(_("Who sees it"))
         dropdown.connect("notify::selected", self._changed)
         self.visibility_dropdowns[visibility_key] = dropdown
+
+        if visibility_key == "profile_collection_visible":
+            dropdown.connect("notify::selected", self.update_collection_checks)
+
         return dropdown
 
     @staticmethod
@@ -383,6 +389,7 @@ class ProfileForm:
             "rules": [values[0] for values in self.rules.get_values()],
             "recommended": [os.path.normpath(path) for path in self.recommended],
             "likes": dict(self.likes),
+            "collection": {key: check.get_active() for key, check in self.collection_checks.items()},
             "visibility": {key: VISIBILITY[dropdown.get_selected()]
                            for key, dropdown in self.visibility_dropdowns.items()}
         }
@@ -397,6 +404,33 @@ class ProfileForm:
 
     def _changed(self, *_args):
         self.on_changed()
+
+    def _create_collection(self):
+        """What the summary of your collection says: three parts, each with its box."""
+
+        self.collection_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        add_css_class(self.collection_content, "sd-profile-edit-checks")
+        self.collection_checks = {}
+
+        for part, title, description in (
+            ("size", _("Size and formats"), _("How many files and albums, how much they take up and the main format")),
+            ("genres", _("Genres"), _("The three you share most")),
+            ("artists", _("Artists"), _("The five you have most files of"))
+        ):
+            key = f"profile_collection_{part}"
+            texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            texts.append(new_label(title, wrap=True))
+            texts.append(readable_text(new_label(description, css_classes=("sd-t2", "sd-small"), wrap=True)))
+            check = Gtk.CheckButton(child=texts, active=bool(config.sections["souldigger"][key]))
+            check.connect("toggled", self._changed)
+            self.collection_content.append(check)
+            self.collection_checks[key] = check
+
+    def update_collection_checks(self, *_args):
+        """They only mean something when somebody sees it."""
+
+        dropdown = self.visibility_dropdowns["profile_collection_visible"]
+        self.collection_content.set_sensitive(VISIBILITY[dropdown.get_selected()] != "nobody")
 
     def _on_about_changed(self, *_args, notify=True):
 
@@ -565,6 +599,12 @@ def build_edit_cards(form):
         _("Up to five of your shared folders, to show others where to start."),
         side=recommended_side, body=form.recommended_content)
     box.append(cards["recommended"])
+    cards["collection"] = settings_card(
+        "sd-fl-library-symbolic", _("My collection"),
+        _("A summary of what you share, without the folders with a lock."),
+        side=form.visibility_dropdown("profile_collection_visible"), body=form.collection_content)
+    box.append(cards["collection"])
+    form.update_collection_checks()
     cards["likes"] = settings_card(
         "sd-heart-symbolic", _("Likes"),
         _("The 10 artists you share most come by themselves. Add others, or remove any."),

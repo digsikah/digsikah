@@ -21,7 +21,6 @@ from pynicotine.sdcollection import is_confusing_folder_name
 from pynicotine.sdcollection import summarize_collection
 from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import is_artist_name
-from pynicotine.sdtitles import read_folder_artist
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
@@ -51,7 +50,11 @@ from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
 from pynicotine.utils import unescape
 from pynicotine.i18n import elide_before_name
+from pynicotine.sdpubliccollection import FOLDER_ARTISTS as _FOLDER_ARTISTS
+from pynicotine.sdpubliccollection import FOLDER_GENRES as _FOLDER_GENRES
+from pynicotine.sdprofiletext import split_collection_lines
 from pynicotine.sdquality import unpack_quality
+from pynicotine.sdstats import clean_genre
 from pynicotine.sdstats import count_by
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_total
@@ -182,6 +185,34 @@ def sections_grid(sections):
             grid.attach(readable_text(new_label(text, wrap=True, hexpand=True)), 0, row, 2, 1)
 
     return grid
+
+
+def collection_blocks(lines):
+    """"My collection": the numbers, a bar for each genre, and the artists."""
+
+    before, genres, after = split_collection_lines(lines)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+
+    def add_lines(found):
+        if found:
+            box.append(readable_text(new_label("\n".join(found), css_classes=("sd-t2",), wrap=True)))
+
+    add_lines(before)
+
+    if genres:
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(rows, "sd-profile-genres")
+        maximum = max(percent for _name, percent in genres) or 1
+
+        for name, percent in genres:
+            cell = RowCell()
+            cell.show_row(Row(name, name, percent / maximum, f"{percent} %"))
+            rows.append(cell)
+
+        box.append(rows)
+
+    add_lines(after)
+    return box
 
 
 def chips(items):
@@ -430,6 +461,34 @@ def _artist_and_album_from_path(virtual_path):
     return None, album_folder
 
 
+def read_folder_artist(file_path):
+    """(artist, genre) in the tags of a file. The album artist, or the artist; "" for compilations (then the folder name
+    isn't used either: "[2020] VA" isn't an artist); None when the file has no artist tags or can't be read."""
+
+    from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
+    from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
+
+    try:
+        tag = TinyTag.get(encode_path(file_path), tags=True, duration=False, image=False)
+
+    except Exception:  # pylint: disable=broad-except
+        return None, None
+
+    genre = clean_genre(tag.genre)
+
+    for value in (tag.albumartist, tag.artist):
+        value = (value or "").strip()
+
+        if is_artist_name(value):
+            return value, genre
+
+        if value:
+            # "Various Artists" as album artist: the track artist would only give one of many
+            return "", genre
+
+    return None, genre
+
+
 def read_album_title(album):
     """The title and the artist of an album of yours, from the tags of its first and last songs. When they aren't of
     the same album (a folder of loose songs), the name of the folder and no artist; "" for various artists."""
@@ -526,7 +585,6 @@ def describe_result(row):
     return _("Failed"), "dim"
 
 
-_FOLDER_ARTISTS = {}     # shared folder (real path): artist from the tags, or None
 _FOLDERS_NOT_READ = set()  # past the first 5000 folders: their tags weren't read, so nothing is said about them
 _ARTIST_READING = {"thread": None, "callbacks": [], "pending": False}
 
@@ -666,7 +724,7 @@ def _read_folder_artists(missing, on_read):
             if index < 5000:
                 found[folder_path] = read_folder_artist(audio_file)
             else:
-                found[folder_path] = None
+                found[folder_path] = (None, None)
                 _FOLDERS_NOT_READ.add(folder_path)
 
         GLib.idle_add(_folder_artists_read, found)
@@ -677,7 +735,10 @@ def _read_folder_artists(missing, on_read):
 
 def _folder_artists_read(found):
 
-    _FOLDER_ARTISTS.update(found)
+    for folder_path, (artist, genre) in found.items():
+        _FOLDER_ARTISTS[folder_path] = artist
+        _FOLDER_GENRES[folder_path] = genre
+
     callbacks = _ARTIST_READING["callbacks"]
     _ARTIST_READING["callbacks"] = []
 
@@ -1159,9 +1220,12 @@ class OwnProfileView:
                                      lambda: self.set_period("all"))
             right.append(box)
 
-        # When the card on the left is taller, the lists grow, with more rows, to end at the same height
+        # When the card on the left is taller, the artists and the genres grow, with more rows, to end at the same
+        # height. The covers of the collection don't grow: it only does when there are no more rows to show
+        has_more_rows = any(len([count for count in count_by(uploads, kind) if count.key is not None])
+                            > self.DASHBOARD_ROWS for kind in ("artist", "genre"))
         last = self._cards_grid()
-        last.set_vexpand(True)
+        last.set_vexpand(not has_more_rows)
         last.add_tile(self._build_collection_box())
         last.add_tile(self._build_recent_box())
         right.append(last)
@@ -1348,6 +1412,7 @@ class OwnProfileView:
         Albums I recommend and Looking for. An empty section says what goes there and links to its card in "Edit
         profile"; in the preview, an empty section doesn't show."""
 
+        from pynicotine.sdprofiletext import get_collection_lines  # pylint: disable=import-outside-toplevel
         from pynicotine.sdprofiletext import get_profile_wishes, get_recommended, get_rules, get_sections
         from pynicotine.sdprofiletext import MAX_RECOMMENDED  # pylint: disable=import-outside-toplevel
 
@@ -1362,7 +1427,7 @@ class OwnProfileView:
             if description:
                 section.append(long_text(description))
             else:
-                section.append(self._empty_section(_("Say who you are and what you like."), _("Write it"),
+                section.append(self.text_with_link(_("Say who you are and what you like."), _("Write it"),
                                                    "about"))
 
             sections_box.append(section)
@@ -1386,7 +1451,7 @@ class OwnProfileView:
                 section.append(rule_row(rule))
 
             if not rules:
-                section.append(self._empty_section(_("What you ask of those who download from you."),
+                section.append(self.text_with_link(_("What you ask of those who download from you."),
                                                    _("Add some"), "rules"))
 
             sections_box.append(section)
@@ -1407,8 +1472,18 @@ class OwnProfileView:
                 section.append(album_row(title, folder_path))
 
             if not recommended:
-                section.append(self._empty_section(_("None yet."), _("Add some"), "recommended"))
+                section.append(self.text_with_link(_("None yet."), _("Add some"), "recommended"))
 
+            sections_box.append(section)
+
+        visibility = options["profile_collection_visible"]
+        collection_lines = get_collection_lines() if visibility != "nobody" else []
+
+        if collection_lines:
+            # Your own numbers are in "Your collection": here, only once others see it
+            section = _section()
+            section.append(section_header(_("My collection"), self._visibility_note(visibility)))
+            section.append(collection_blocks(collection_lines))
             sections_box.append(section)
 
         likes = config.sections["interests"]["likes"]
@@ -1422,7 +1497,7 @@ class OwnProfileView:
             if likes:
                 section.append(chips([get_like_name(key) for key in likes]))
             else:
-                section.append(self._empty_section(_("Artists and genres you like."), _("Add some"), "likes"))
+                section.append(self.text_with_link(_("Artists and genres you like."), _("Add some"), "likes"))
 
             sections_box.append(section)
 
@@ -1442,8 +1517,9 @@ class OwnProfileView:
         box.append(sections_box)
         return True
 
-    def _empty_section(self, text, link_text, card_id):
-        """"Say who you are and what you like. Write it": the grey phrase and its link, on one line while it fits."""
+    def text_with_link(self, text, link_text, card_id):
+        """"Say who you are and what you like. Write it": a grey phrase and the link to a card of "Edit profile", on one
+        line while they fit."""
 
         flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=4, row_spacing=0,
                            max_children_per_line=2, min_children_per_line=1, homogeneous=False,
@@ -1505,7 +1581,7 @@ class OwnProfileView:
 
     @staticmethod
     def _dash_link(text, callback):
-        """"All statistics ›": a link with its chevron, at the right of a header."""
+        """"All your history ›": a link with its chevron, at the right of a header."""
 
         content = Gtk.Box(spacing=4)
         content.append(Gtk.Label(label=text))
@@ -1674,8 +1750,7 @@ class OwnProfileView:
     def _build_stats_box(self, period, uploads):
 
         self.dash_period_box = self._create_period_selector()
-        link = self._dash_link(_("All statistics"), lambda: self._open_statistics())
-        box = self._dash_box(_("Statistics"), (self.dash_period_box, link))
+        box = self._dash_box(_("Statistics"), (self.dash_period_box,))
         self.dash_period_box.set_sensitive(self.source.has_history)
 
         up_total = get_total(uploads)
@@ -1692,7 +1767,32 @@ class OwnProfileView:
             self._build_people_cell(uploads, up_total), lambda: self._open_statistics(card_id="users")))
         cells.add_tile(self._build_denied_cell(period))
         box.append(cells)
+        box.append(self._build_statistics_row())
         return box
+
+    def _build_statistics_row(self):
+        """The way to Statistics, as a card of Settings that opens a page: it says what is there, which the link of the
+        other cards doesn't, because it's a lot more than what the profile shows."""
+
+        content = Gtk.Box(spacing=16)
+        icon = Gtk.Image(icon_name="sd-fl-data-histogram-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(icon, "sd-dash-row-icon")
+        content.append(icon)
+
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
+        texts.append(new_label(_("All statistics"), css_classes=("sd-list-strong",)))
+        texts.append(new_label(_("Map, albums, users, countries, days and hours"), css_classes=("sd-t2", "sd-small")))
+        content.append(texts)
+
+        chevron = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
+        add_css_class(chevron, "sd-dash-opens")
+        content.append(chevron)
+
+        button = Gtk.Button(child=content)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-dash-row")
+        button.connect("clicked", lambda *_args: self._open_statistics())
+        return button
 
     def _build_people_cell(self, uploads, total):
         """"Users who downloaded from you": how many, from how many countries, and the flags of the first ones: each
@@ -1843,15 +1943,16 @@ class OwnProfileView:
             return box
 
         num_new = count_added_this_month(summary["albums"])
+        albums_text = _("+%(num)s this month") % {"num": humanize(num_new)} if num_new else ngettext(
+            "in %(num)s folder", "in %(num)s folders", summary["folders"]) % {"num": humanize(summary["folders"])}
         cells = self._tiles(3)
+        cells.set_column_homogeneous(False)  # in half a screen, only the artist can be cut
         # Not to be clicked: they would only do the same as "All your collection"
         cells.add_tile(self._cell_content(
             _("Files"), humanize(summary["files"]), human_size(summary["bytes"])))
         cells.add_tile(self._cell_content(
-            _("Albums"), humanize(len(summary["albums"])),
-            _("+%(num)s this month") % {"num": humanize(num_new)} if num_new else
-            ngettext("in %(num)s folder", "in %(num)s folders", summary["folders"]) % {
-                "num": humanize(summary["folders"])}))
+            _("Albums"), humanize(len(summary["albums"])), new_label(albums_text, css_classes=("sd-t2", "sd-small"),
+                                                                     ellipsize=False)))
         cells.add_tile(self._build_artists_cell())
         box.append(cells)
 
@@ -1909,8 +2010,9 @@ class OwnProfileView:
             text = _("Reading the tags of your files…") if own_artists_pending() else _("No artist recognised yet")
             return self._cell_content(_("Artists"), "—" if own_artists_pending() else "0", text)
 
-        content = self._cell_content(_("Artists"), humanize(len(artists)), _("mostly %s") % artists[0][0],
-                                     opens_list=True)
+        detail = new_label(_("mostly %s") % artists[0][0], css_classes=("sd-t2", "sd-small"))
+        detail.set_tooltip_text(artists[0][0])
+        content = self._cell_content(_("Artists"), humanize(len(artists)), detail, opens_list=True)
         flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         flyout.append(new_label(_("The artists you have most"), css_classes=("sd-list-strong",)))
         grid = Gtk.Grid(column_spacing=12, row_spacing=6)
@@ -2064,7 +2166,8 @@ class OwnProfileView:
         else:
             result = describe_result(row)[0]
 
-        details.append(new_label(f" · {result}", css_classes=("sd-t2", "sd-small"), ellipsize=False))
+        # It can be cut too: "Refusé · ne partage pas" didn't fit in half a screen, and the card went out of the page
+        details.append(new_label(f" · {result}", css_classes=("sd-t2", "sd-small")))
         texts.append(details)
         line.append(texts)
 
@@ -2111,6 +2214,13 @@ class OwnProfileView:
         preview_column.append(readable_text(new_label(
             _("It changes while you write. Nothing is saved until you press Save."),
             css_classes=("sd-t2", "sd-small"), wrap=True)))
+        self.edit_preview_id = "digsikah"
+        selector = self._segmented((("digsikah", "Digsikah"), ("others", _("Other programs"))),
+                                   self.edit_preview_id, self._on_preview_toggled)
+        selector.set_homogeneous(True)
+        selector.set_margin_top(8)
+        selector.set_tooltip_text(_("The other Soulseek programs only show text"))
+        preview_column.append(selector)
         self.edit_preview_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=8)
         preview_column.append(self.edit_preview_box)
         preview_scrolled = Gtk.ScrolledWindow(child=preview_column, hscrollbar_policy=Gtk.PolicyType.NEVER,
@@ -2155,9 +2265,28 @@ class OwnProfileView:
 
         self._preview_timer = GLib.timeout_add(250, self._update_preview)
 
+    def _on_preview_toggled(self, button, _param, _box, value):
+
+        if button.get_active() and value != self.edit_preview_id:
+            self.edit_preview_id = value
+            self._update_preview()
+
+    def _build_text_preview(self):
+        """What the other programs show: the same text they get. As someone you follow, who sees the most."""
+
+        from pynicotine.sdprofiletext import build_profile_text  # pylint: disable=import-outside-toplevel
+
+        label = new_label(build_profile_text("", followed=True), wrap=True)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(card, "sd-card")
+        add_css_class(card, "sd-profile-card")
+        card.append(readable_text(label))
+        return card
+
     PREVIEW_KEYS = ("profile_city", "profile_rules", "profile_sections", "profile_recommended",
                     "profile_city_visible", "profile_sections_visible", "profile_rules_visible",
-                    "profile_recommended_visible", "profile_wishes_visible")
+                    "profile_recommended_visible", "profile_wishes_visible", "profile_collection_visible",
+                    "profile_collection_size", "profile_collection_genres", "profile_collection_artists")
 
     def _update_preview(self):
         """The same card as your profile, built with what you're writing: the values are put in the settings
@@ -2183,10 +2312,15 @@ class OwnProfileView:
             options["profile_sections"] = [[title, text] for title, text in values["sections"]]
             options["profile_recommended"] = list(values["recommended"])
             options.update(values["visibility"])
+            options.update(values["collection"])
             config.sections["interests"]["likes"] = list(values["likes"])
             options["likes_names"] = {**saved_names, **values["likes"]}
             username = core.users.login_username or config.sections["server"]["login"] or "—"
-            card = self._build_profile_card(username, preview=True)
+
+            if self.edit_preview_id == "others":
+                card = self._build_text_preview()
+            else:
+                card = self._build_profile_card(username, preview=True)
         finally:
             options.update(saved)
             config.sections["userinfo"]["descr"] = saved_about
@@ -2196,6 +2330,16 @@ class OwnProfileView:
         clear_box(self.edit_preview_box)
         card.set_can_target(False)  # a picture of the card, not to be used
         self.edit_preview_box.append(card)
+        note = {
+            "following": _("Only the people you follow see “My collection”."),
+            "nobody": _("“My collection” isn't shown: now it's “Only me”.")
+        }.get(values["visibility"]["profile_collection_visible"])
+
+        if note:
+            note_label = new_label(note, css_classes=("sd-t2", "sd-small"), wrap=True)
+            note_label.set_margin_top(8)
+            self.edit_preview_box.append(readable_text(note_label))
+
         return False
 
     def on_edit_save(self, *_args):
@@ -2258,7 +2402,8 @@ class OwnProfileView:
             if key not in before:
                 DiscoverPage.add_like(name)
 
-    def save_profile(self, about, city, rules, sections, recommended, visibility, likes=None, likes_before=()):
+    def save_profile(self, about, city, rules, sections, recommended, visibility, collection=None, likes=None,
+                     likes_before=()):
         """What "Edit profile" saves, all at once. The rules and "More about me" come as lists, row by row; an old
         text is still read line by line."""
 
@@ -2270,13 +2415,17 @@ class OwnProfileView:
             [title, text] for title, text in sections if title and text]
         options["profile_recommended"] = list(recommended)
 
-        for key, value in visibility.items():
+        for key, value in (*visibility.items(), *(collection or {}).items()):
             options[key] = value
 
         if likes is not None:
             self._save_likes(likes, likes_before)
 
         config.write_configuration()
+
+        if options["profile_collection_visible"] != "nobody":
+            get_own_top_artists(0)  # the tags, if they weren't read yet
+
         # The Likes you removed go away in the next turn of the main loop
         GLib.idle_add(self.refresh)
 

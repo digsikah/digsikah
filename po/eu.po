@@ -19625,3 +19625,115 @@ msgid "%(num)s folder on its way or finished in the last hour"
 msgid_plural "%(num)s folders on their way or finished in the last hour"
 msgstr[0] "Karpeta %(num)s bidean edo duela ordubete baino gutxiago amaitua"
 msgstr[1] "%(num)s karpeta bidean edo duela ordubete baino gutxiago amaituak"
+
+msgid "Map, albums, users, countries, days and hours"
+msgstr "Mapa, albumak, erabiltzaileak, herrialdeak, egunak eta orduak"
+
+msgid "New artists"
+msgstr "Artista berriak"
+
+msgid "Decades"
+msgstr "Hamarkadak"
+
+#, python-format
+msgid "%(decade)ss"
+msgstr "Hamarkada: %(decade)s"
+
+msgid "Most downloaded"
+msgstr "Deskargatuena"
+
+msgid "Oldest album"
+msgstr "Album zaharrena"
+
+#, python-format
+msgid "%s without a year"
+msgstr "%s urterik gabe"
+
+msgid "No file says its year in its tags."
+msgstr "Fitxategi batek ere ez dio bere urtea etiketetan."
+
+msgid "No new artists in this period."
+msgstr "Ez dago artista berririk aldi honetan."
+
+msgid "the latest first"
+msgstr "berrienak lehenengo"
+
+#, python-format
+msgid "%(num)s nobody had downloaded from you before"
+msgid_plural "%(num)s nobody had downloaded from you before"
+msgstr[0] "%(num)s inoiz deskargatu ez dizutena"
+msgstr[1] "%(num)s inoiz deskargatu ez dizkizutenak"
+
+#, python-format
+msgid "%(num)s you had never downloaded"
+msgid_plural "%(num)s you had never downloaded"
+msgstr[0] "%(num)s inoiz deskargatu ez zenuena"
+msgstr[1] "%(num)s inoiz deskargatu ez zenituenak"
+
+#, python-format
+msgid "%s a day on average"
+msgstr "%s egunean, batez beste"
+
+msgid "less than 1 a day on average"
+msgstr "egunean 1 baino gutxiago"
+
+#, python-format
+msgid "%s per file"
+msgstr "%s fitxategiko"
+
+#, python-format
+msgid "%(num)s with more than one user"
+msgid_plural "%(num)s with more than one user"
+msgstr[0] "%(num)s erabiltzaile bat baino gehiagorekin"
+msgstr[1] "%(num)s erabiltzaile bat baino gehiagorekin"
+
+#, python-format
+msgid "%(num)s came back another day"
+msgid_plural "%(num)s came back another day"
+msgstr[0] "%(num)s beste egun batean itzuli da"
+msgstr[1] "%(num)s beste egun batean itzuli dira"
+
+#, python-format
+msgid "%(num)s on more than one day"
+msgid_plural "%(num)s on more than one day"
+msgstr[0] "%(num)s, egun batean baino gehiagotan"
+msgstr[1] "%(num)s, egun batean baino gehiagotan"
+
+msgid "My collection"
+msgstr "Nire bilduma"
+
+msgid "Their collection"
+msgstr "Bere bilduma"
+
+msgid "A summary of what you share, without the folders with a lock."
+msgstr "Partekatzen duzunaren laburpena, giltzarrapoa duten karpetarik gabe."
+
+msgid "Size and formats"
+msgstr "Tamaina eta formatuak"
+
+msgid "How many files and albums, how much they take up and the main format"
+msgstr "Zenbat fitxategi eta album, zenbat betetzen duten eta formatu nagusia"
+
+msgid "The three you share most"
+msgstr "Gehien partekatzen dituzun hirurak"
+
+msgid "The five you have most files of"
+msgstr "Fitxategi gehien dituzun bostak"
+
+msgid "Other programs"
+msgstr "Beste programak"
+
+msgid "The other Soulseek programs only show text"
+msgstr "Soulseekeko beste programek testua bakarrik erakusten dute"
+
+msgid "Only the people you follow see “My collection”."
+msgstr "«Nire bilduma» jarraitzen duzun jendeak bakarrik ikusten du."
+
+msgid "“My collection” isn't shown: now it's “Only me”."
+msgstr "«Nire bilduma» ez da agertzen: orain «Ni bakarrik» da."
+
+msgid "Only you can see these statistics."
+msgstr "Estatistika hauek zuk bakarrik ikusten dituzu."
+
+msgid "Choose what others see of your collection"
+msgstr "Aukeratu zer erakutsi zure bildumatik"

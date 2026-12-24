@@ -71,6 +71,16 @@ class ProfileTest(TestCase):
     def test_selector_slides_before_the_page_changes(self):
         self.assertEqual(self.results["selector"], [["7", True, True], ["7", False, False]])
 
+    def test_the_row_under_the_numbers_opens_statistics(self):
+        self.assertEqual(self.results["statistics_row"], [True, "stats"])
+
+    def test_private_statistics_link_to_what_others_see(self):
+        self.assertEqual(self.results["privacy_link"], "edit")
+
+    def test_collection_is_yours_until_you_say_who_sees_it(self):
+        self.assertEqual(self.results["collection"],
+                         [[False, False], [True, True], [True, True], "nobody", "everyone"])
+
     def test_ban_shows_at_once_in_history(self):
         self.assertEqual(self.results["ban_marks"], [[], ["leecher"], []])
 

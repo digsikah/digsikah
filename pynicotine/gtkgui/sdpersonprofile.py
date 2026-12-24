@@ -28,6 +28,7 @@ from pynicotine.gtkgui.sdprofile import rule_row
 from pynicotine.gtkgui.sdprofile import section_header
 from pynicotine.gtkgui.sdprofile import sections_grid
 from pynicotine.gtkgui.sdprofile import long_text
+from pynicotine.gtkgui.sdprofile import collection_blocks
 from pynicotine.gtkgui.sdprofile import get_own_top_artists
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdtastes import guess_library_artists
@@ -350,6 +351,12 @@ class PersonProfileView:
 
         if blocks.get("recommended"):
             page.append(self._build_recommended(blocks["recommended"], folders))
+
+        if blocks.get("collection"):
+            collection_section = _section()
+            collection_section.append(section_header(_("Their collection")))
+            collection_section.append(collection_blocks(blocks["collection"]))
+            page.append(collection_section)
 
         if blocks.get("wishes"):
             # What they're looking for: maybe you have it

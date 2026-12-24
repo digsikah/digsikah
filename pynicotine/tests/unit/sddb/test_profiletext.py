@@ -40,6 +40,7 @@ class ProfileTextTest(TestCase):
         options["profile_recommended_visible"] = options["profile_city_visible"] = "everyone"
         config.sections["transfers"]["shared"] = []
         options["profile_default_line"] = True
+        options["profile_collection_visible"] = "nobody"
 
     def tearDown(self):
         core.quit()

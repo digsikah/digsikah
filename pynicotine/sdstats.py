@@ -42,6 +42,7 @@ class Album(NamedTuple):
     is_compilation: bool
     folder_paths: tuple  # where its songs are, the newest first, to find its cover
     file_path: str       # the newest of its songs
+    year: "int | None" = None
 
 
 class Transfer(NamedTuple):
@@ -59,6 +60,7 @@ class Transfer(NamedTuple):
     album: "tuple | None"
     format: tuple       # (extension, bits or None)
     size: int
+    decade: "int | None" = None  # 1990: the year its tags say, so a reissue counts by its own
 
 
 class Count:
@@ -98,6 +100,17 @@ def is_audio_file(file_path):
     return os.path.splitext(file_path)[1].lstrip(".").lower() in FileTypes.AUDIO
 
 
+def clean_genre(text):
+    """As written in the tag ("UK Garage"); only a genre all in lower case gets capitals. None if there isn't any."""
+
+    genre = (text or "").strip()
+
+    if genre and genre == genre.lower():
+        genre = " ".join(word[:1].upper() + word[1:] for word in genre.split())
+
+    return genre or None
+
+
 def read_file_tags(file_path):
     """The tags as they are written, all None when the file has none or can't be read."""
 
@@ -109,17 +122,12 @@ def read_file_tags(file_path):
     except Exception:  # pylint: disable=broad-except
         return FileTags()
 
-    genre = (tag.genre or "").strip()
-
-    if genre and genre == genre.lower():
-        # As written in the tag ("UK Garage"); only a genre all in lower case gets capitals
-        genre = " ".join(word[:1].upper() + word[1:] for word in genre.split())
-
+    genre = clean_genre(tag.genre)
     artist = next((value.strip() for value in (tag.artist, tag.albumartist)
                    if is_artist_name((value or "").strip())), None)
     album = LEADING_YEAR_PATTERN.sub("", (tag.album or "").strip()).strip()
 
-    return FileTags(genre or None, artist, album or None, (tag.albumartist or "").strip() or None, get_year(tag.year))
+    return FileTags(genre, artist, album or None, (tag.albumartist or "").strip() or None, get_year(tag.year))
 
 
 def get_year(text):
@@ -281,6 +289,8 @@ class Statistics:
 
         self.albums = {}         # key: Album
         self.first_days = {}     # username: the day of their first file
+        self.main_genres = {}    # artist: the genre most of their files have
+        self.artist_first_days = {}  # artist: the day of the first file of theirs
         self.transfers = []
         self.with_bits = set()   # extensions with some file whose bits are known
         self._formats = {}       # (extension, quality text): (extension, bits)
@@ -289,6 +299,7 @@ class Statistics:
         genres = get_spellings(self._get_tags(row, tags).genre for row in done)
         countries = {}
         album_songs = {}
+        artist_genres = {}
 
         for row in done:
             username = row["username"]
@@ -309,21 +320,34 @@ class Statistics:
                 # Once each: a song many people took doesn't make the album its artist's
                 album_songs.setdefault(album_key, {})[local_path] = file_tags
 
+            artist = artists.get((file_tags.artist or "").casefold())
             self.transfers.append(Transfer(
                 username=username, country=countries[username], day=day,
                 month=moment.tm_year * 12 + moment.tm_mon - 1, weekday=moment.tm_wday, hours=moment.tm_hour // 2,
                 is_song=bool(local_path) and is_audio_file(local_path),
-                artist=artists.get((file_tags.artist or "").casefold()),
+                artist=artist,
                 genre=genres.get((file_tags.genre or "").casefold()),
-                album=album_key, format=self._get_format(row), size=row["size"] or 0))
+                album=album_key, format=self._get_format(row), size=row["size"] or 0,
+                decade=file_tags.year // 10 * 10 if file_tags.year else None))
             self.first_days[username] = min(day, self.first_days.get(username, day))
+
+            if artist is not None:
+                artist_genres.setdefault(artist, Counter())[self.transfers[-1].genre] += 1
+                self.artist_first_days[artist] = min(day, self.artist_first_days.get(artist, day))
+
+        for artist, found_genres in artist_genres.items():
+            del found_genres[None]
+
+            if found_genres:
+                self.main_genres[artist] = found_genres.most_common(1)[0][0]
 
         for album_key, songs in album_songs.items():
             title = Counter(file_tags.album for file_tags in songs.values()).most_common(1)[0][0]
+            years = Counter(file_tags.year for file_tags in songs.values() if file_tags.year).most_common(1)
             self.albums[album_key] = Album(
                 title, *get_album_artist(list(songs.values())),
                 folder_paths=tuple(dict.fromkeys(os.path.dirname(local_path) for local_path in songs)),
-                file_path=next(iter(songs)))
+                file_path=next(iter(songs)), year=years[0][0] if years else None)
 
     @staticmethod
     def _get_tags(row, tags):
@@ -361,6 +385,23 @@ class Statistics:
     def is_new(self, username, period):
         """The first file ever of this user is of the period."""
         return self.first_days[username] >= period.start.toordinal()
+
+    def get_new_artists(self, counts, period):
+        """Of these counts of artists, the ones whose first file ever is of the period, the latest first. With the whole
+        history all of them are, and what it says is who came last."""
+
+        start = period.start.toordinal()
+        found = [count for count in counts
+                 if count.key is not None and self.artist_first_days[count.key] >= start]
+        return sorted(found, key=lambda count: (
+            -self.artist_first_days[count.key], -count.num_files, count.key.casefold()))
+
+    def get_oldest_album(self, counts):
+        """The count of the album whose tags say the earliest year, or None."""
+
+        dated = [count for count in counts if count.key is not None and self.albums[count.key].year]
+        return min(dated, key=lambda count: (
+            self.albums[count.key].year, -count.num_files, self.albums[count.key].title), default=None)
 
     def select(self, transfers, filters, period, skip=None):
         """The transfers that pass the filters, {kind: value}. skip: the kind of the list they are for, which shows

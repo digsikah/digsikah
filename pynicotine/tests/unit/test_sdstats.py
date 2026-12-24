@@ -263,6 +263,56 @@ class StatisticsTest(TestCase):
         self.assertIsNone(get_change(5, 0))
 
 
+class YearsAndNewArtistsTest(TestCase):
+
+    TAGS = {
+        "/m/old/1.flac": FileTags("Dub", "King Tubby", "Dub", None, 1976),
+        "/m/new/1.flac": FileTags("House", "Daft Punk", "Homework", None, 1997),
+        "/m/new/2.flac": FileTags("Disco", "Daft Punk", "Homework", None, 1997),
+        "/m/new/3.flac": FileTags("House", "Daft Punk", "Homework", None, 1998),
+        "/m/none/1.flac": FileTags("Pop", "INNA", "Hot", None, None)
+    }
+
+    def setUp(self):
+
+        self.statistics = Statistics([
+            row("/m/new/1.flac"), row("/m/new/2.flac"), row("/m/new/3.flac"),
+            row("/m/none/1.flac", day=date(2026, 12, 20)),
+            row("/m/old/1.flac", day=date(2026, 12, 19)),
+            row("/m/old/1.flac", day=date(2026, 3, 1))
+        ], self.TAGS, lambda _username: None)
+
+    def test_decades(self):
+
+        counts = {count.key: count.num_files for count in count_by(self.statistics.transfers, "decade")}
+        self.assertEqual(counts, {1990: 3, 1970: 2, None: 1})
+        period = Period("all", TODAY, date(2026, 3, 1))
+        self.assertEqual(
+            len(self.statistics.select(self.statistics.transfers, {"decade": 1990}, period)), 3)
+
+    def test_oldest_album(self):
+
+        oldest = self.statistics.get_oldest_album(count_by(self.statistics.transfers, "album"))
+        self.assertEqual(self.statistics.albums[oldest.key].title, "Dub")
+        self.assertEqual({album.title: album.year for album in self.statistics.albums.values()},
+                         {"Dub": 1976, "Homework": 1997, "Hot": None})
+        self.assertIsNone(self.statistics.get_oldest_album([]))
+
+    def test_new_artists_are_new_the_first_time_ever(self):
+
+        def get_new(period_id):
+            period = Period(period_id, TODAY, date(2026, 3, 1))
+            counts = count_by(self.statistics.get_period_transfers(period), "artist")
+            return [count.key for count in self.statistics.get_new_artists(counts, period)]
+
+        # King Tubby had been downloaded months ago; the last one goes first
+        self.assertEqual(get_new("7"), ["Daft Punk", "INNA"])
+        self.assertEqual(get_new("all"), ["Daft Punk", "INNA", "King Tubby"])
+
+    def test_main_genre_of_an_artist(self):
+        self.assertEqual(self.statistics.main_genres["Daft Punk"], "House")
+
+
 class SavedTagsTest(TestCase):
 
     class Database:
