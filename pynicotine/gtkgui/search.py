@@ -1125,7 +1125,7 @@ class Search:  # pylint: disable=too-many-public-methods
         self.num_results_found = 0
         self.num_results_visible = 0
 
-        # A minute after a search to Everyone, one that found (almost) nothing becomes an idea for a wish
+        # A minute after a search to Everyone, one that found nothing you can download becomes an idea for a wish
         self.sd_idea_timer_id = None
 
         if mode == SearchMode.GLOBAL:
@@ -1390,9 +1390,8 @@ class Search:  # pylint: disable=too-many-public-methods
             self.popup_menu.add_items(
                 ("#" + _("Copy slsk:// link"), self.on_copy_file_url),
                 ("", None),
-                # A wish is a record you want; from a locked file, "tell me when someone has it unlocked"
+                # Only for what you can't download: it makes a wish that comes true when someone has it unlocked
                 ("=" + _("Tell me when it's unlocked"), self.on_wish_unlocked),
-                ("#" + _("Wish for this album…"), self.on_wish_album),
                 # The person's menu, the same everywhere, in "name ›" (see populate_popup_menu_users)
                 ("@", self.popup_menu_users)
             )
@@ -2321,8 +2320,30 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.sd_idea_timer_id = None
         from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
-        sdwishideas.note_search(self.text, self.num_results_found)
+
+        if core.users.login_status != UserStatus.OFFLINE:
+            sdwishideas.note_search(self.text, self.sd_get_wish_reason())
+
         return False
+
+    def sd_get_wish_reason(self):
+        """Why this search can be saved as a wish: it found nothing (sdwishideas.NOT_FOUND), or everything it found is
+        locked (LOCKED). None while results may still arrive, or if there's something you can download now. Results
+        hidden by the filters count as found."""
+
+        from pynicotine import sdwishideas  # pylint: disable=import-outside-toplevel
+
+        if not getattr(self, "sd_quiet", False) or core.users.login_status == UserStatus.OFFLINE:
+            return None
+
+        if not self.num_results_found:
+            # A name the server hides would never come true as a wish
+            return None if self._get_excluded_phrase() else sdwishideas.NOT_FOUND
+
+        if any(row[self.ROW_IS_PUBLIC] for row in self.all_data):
+            return None
+
+        return sdwishideas.LOCKED
 
     def destroy(self):
 
@@ -2977,6 +2998,8 @@ class Search:  # pylint: disable=too-many-public-methods
     # "Searching…", "No results" and "Nothing matches the filters", as in the rest of the program #
 
     QUIET_SECONDS = 20
+    ROW_IS_PUBLIC = 17  # in the rows of all_data: False for a locked file
+    ROW_FILE_DATA = 18
     NEW_RESULTS_PILL_TOP = 32  # the names of the columns, 24 px, and 8 more
 
     def _sd_put_toolbar_in_card(self):
@@ -3833,7 +3856,8 @@ class Search:  # pylint: disable=too-many-public-methods
 
         records = [self.tree_view.get_row_value(iterator, "file_data").path
                    for iterator in getattr(self, "sd_album_rows", {}).values()]
-        open_for_text(self.window, self.text, search_text=self.text, records=records)
+        open_for_text(self.window, self.text, search_text=self.text, records=records,
+                      unlocked_only=self.num_results_found > 0)
 
     def on_store_filters(self, *_args):
 
@@ -4114,59 +4138,59 @@ class Search:  # pylint: disable=too-many-public-methods
             unlocked_action = self.popup_menu.actions.get(_("Tell me when it's unlocked"))
 
             if unlocked_action is not None:
-                unlocked_action.set_enabled(self._sd_get_locked_file() is not None)
+                unlocked_action.set_enabled(self._sd_get_locked_wish() is not None)
 
             menu.update_expand_item(self.tree_view)
 
-    def _sd_get_locked_file(self):
-        """The file of "Tell me when it's unlocked": one locked file, right-clicked alone."""
+    def _sd_get_locked_wish(self):
+        """The wish of "Tell me when it's unlocked", as (kind, artist, title, minimum quality): the song of a locked
+        file, or the album of a locked folder, in the quality it has. None if it isn't locked, or if these results
+        have it unlocked too, in that quality or better: you can download that one."""
 
-        rows = list(self.tree_view.get_selected_rows())
+        from pynicotine import sdwishes  # pylint: disable=import-outside-toplevel
 
-        if len(rows) != 1:
+        iterators = list(self.selected_results.values())
+
+        if not iterators or any(self.tree_view.get_row_value(iterator, "public_data") for iterator in iterators):
             return None
 
-        iterator = rows[0]
+        files = [self.tree_view.get_row_value(iterator, "file_data") for iterator in iterators]
+        folder_paths = {file_data.path.rpartition("\\")[0] for file_data in files}
 
-        if not self.tree_view.get_row_value(iterator, "filename") \
-                or self.tree_view.get_row_value(iterator, "public_data"):
+        if len(folder_paths) > 1:
             return None
 
-        return self.tree_view.get_row_value(iterator, "file_data")
+        selected_rows = list(self.tree_view.get_selected_rows())
 
-    def on_wish_album(self, *_args):
-        """The album of what you right-clicked, with its artist and title guessed from its folder."""
+        if len(selected_rows) == 1 and self.tree_view.get_row_value(selected_rows[0], "filename"):
+            kind = sdwishes.KIND_TRACK
+            artist, title = sdwishes.guess_track(files[0].path)
+        else:
+            kind = sdwishes.KIND_ALBUM
+            artist, title = sdwishes.guess_record(folder_paths.pop())
 
-        from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
-        from pynicotine.sdwishes import KIND_ALBUM  # pylint: disable=import-outside-toplevel
-        from pynicotine.sdwishes import guess_record  # pylint: disable=import-outside-toplevel
+        min_quality = sdwishes.best_quality((file_data.path, file_data.attributes) for file_data in files)
+        unlocked_files = ((row[self.ROW_FILE_DATA].path, row[self.ROW_FILE_DATA].attributes)
+                          for row in self.all_data if row[self.ROW_IS_PUBLIC])
 
-        iterator = next(iter(self.selected_results.values()), None)
+        if sdwishes.has_copy(unlocked_files, kind, artist, title, min_quality):
+            return None
 
-        if iterator is None:
-            return
-
-        folder_path = self.tree_view.get_row_value(iterator, "file_data").path.rpartition("\\")[0]
-        artist, title = guess_record(folder_path)
-        WishDialog(self.window, kind=KIND_ALBUM, artist=artist, title=title).present()
+        return kind, artist, title, min_quality
 
     def on_wish_unlocked(self, *_args):
-        """A FLAC you can only see locked, as a wish that comes true when someone has it unlocked: the song, in its
-        quality or better."""
+        """What you can only see locked, as a wish that comes true when someone has it unlocked."""
 
         from pynicotine.gtkgui.sdwishdialog import WishDialog  # pylint: disable=import-outside-toplevel
-        from pynicotine.sdwishes import KIND_TRACK  # pylint: disable=import-outside-toplevel
-        from pynicotine.sdwishes import guess_track  # pylint: disable=import-outside-toplevel
-        from pynicotine.sdwishes import quality_for_file  # pylint: disable=import-outside-toplevel
 
-        file_data = self._sd_get_locked_file()
+        wish = self._sd_get_locked_wish()
 
-        if file_data is None:
+        if wish is None:
             return
 
-        artist, title = guess_track(file_data.path)
-        WishDialog(self.window, kind=KIND_TRACK, artist=artist, title=title, unlocked_only=True,
-                   min_quality=quality_for_file(file_data.path, file_data.attributes)).present()
+        kind, artist, title, min_quality = wish
+        WishDialog(self.window, kind=kind, artist=artist, title=title, unlocked_only=True,
+                   min_quality=min_quality).present()
 
     def on_browse_folder(self, *_args):
 
@@ -4321,6 +4345,9 @@ class Search:  # pylint: disable=too-many-public-methods
 
                 if i_folder_path != folder_path:
                     continue
+
+                if not self.tree_view.get_row_value(i_iterator, "public_data") and core.accessrequests is not None:
+                    core.accessrequests.mark_locked_download(username, i_file_path)
 
                 i_size = self.tree_view.get_row_value(i_iterator, "size_data")
                 i_selected = self.tree_view.get_row_value(i_iterator, "id_data") in self.selected_results

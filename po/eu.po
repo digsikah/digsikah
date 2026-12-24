@@ -16459,6 +16459,20 @@ msgstr "%s erabiltzaileak jada ez du fitxategi hau partekatzen"
 msgid "They may have moved or deleted it, or it has a lock. Look for another source, or ask them in a message."
 msgstr "Agian lekuz aldatu edo ezabatu du, edo giltzarrapoa du. Bilatu beste iturri bat edo eskatu mezu batean."
 
+#: pynicotine/gtkgui/sdstatus.py
+#, python-format
+msgid "%s has this file locked"
+msgstr "%s erabiltzaileak giltzarrapoarekin du fitxategi hau"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Their program got your request and said no. We can't tell if they've seen it: write to them to ask for access. Or save it as a wish, and we'll tell you when someone has it unlocked."
+msgstr "Haren programak eskaera jaso du eta ezetz esan du. Ezin dugu jakin erabiltzaileak ikusi duen: idatzi sarbidea eskatzeko. Edo gorde nahi gisa, eta norbaitek giltzarrapo gabe duenean abisatuko dizugu."
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · locked"
+msgstr "%(finished)s/%(total)s · giltzarrapoarekin"
+
 msgid "%s's program can't read the file"
 msgstr "%s erabiltzailearen programak ezin du fitxategia irakurri"
 
@@ -16818,25 +16832,8 @@ msgstr "Bilatu eta lortu ez duzuna. Egin ezazu nahi bat eta zuregatik bilatzen j
 msgid "Nothing yet. When a search finds nothing, or a download doesn't finish, you'll see it here."
 msgstr "Ezer ez oraindik. Bilaketa batek ezer aurkitzen ez duenean, edo deskarga bat amaitzen ez denean, hemen ikusiko duzu."
 
-msgid "Search with no results"
-msgstr "Emaitzarik gabeko bilaketa"
-
-msgid "Unfinished download from %s"
-msgstr "%s erabiltzailearen deskarga amaitu gabea"
-
-msgid "Wish for it"
-msgstr "Nahi gisa gehitu"
-
-msgid "Don't suggest it again"
-msgstr "Ez proposatu berriro"
-
 msgid "Open all"
 msgstr "Ireki dena"
-
-msgid "Search with %(num)s result"
-msgid_plural "Search with %(num)s results"
-msgstr[0] "Bilaketa, emaitza %(num)s"
-msgstr[1] "Bilaketa, %(num)s emaitza"
 
 #: souldigger D-635-639
 msgid "Clear finished"
@@ -17174,10 +17171,6 @@ msgid "%s · see the results"
 msgstr "%s · ikusi emaitzak"
 
 #: pynicotine/gtkgui/search.py
-msgid "Ideas · what you didn't find"
-msgstr "Ideiak · aurkitu ez duzuna"
-
-#: pynicotine/gtkgui/search.py
 msgid "No results yet"
 msgstr "Oraindik ez dago emaitzarik"
 
@@ -17208,6 +17201,9 @@ msgstr "Bilaketa batek nahi duzuna aurkitzen ez duenean, sakatu «Gorde nahi gis
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "no results"
 msgstr "emaitzarik ez"
+
+msgid "only locked"
+msgstr "giltzarrapoarekin bakarrik"
 
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Save as wish: we'll keep searching for it"
@@ -17260,17 +17256,14 @@ msgstr "Nahi bat bilatzen dugu %(every)s behin, txandaka: %(num)s izanda, bakoit
 msgid "Tell me when it's unlocked"
 msgstr "Abisatu giltzarrapo gabe dagoenean"
 
-msgid "Wish for this album…"
-msgstr "Nahi dut disko hau…"
-
 msgid "Records and songs you want"
 msgstr "Nahi dituzun diskoak eta abestiak"
 
 msgid "New"
 msgstr "Berria"
 
-msgid "A wish is a record or a song you want. Right-click a result and choose “Wish for this album…”, or press “New”, and we'll keep searching for it."
-msgstr "Nahi bat nahi duzun disko edo abesti bat da. Egin eskuineko klik emaitza batean eta aukeratu «Nahi dut disko hau…», edo sakatu «Berria», eta bilatzen jarraituko dugu."
+msgid "When a search finds nothing, or only locked files, save it as a wish here. We'll keep searching and tell you when you can download it."
+msgstr "Bilaketa batek ezer aurkitzen ez duenean, edo giltzarrapodun fitxategiak bakarrik, gorde hemen nahi gisa. Bilatzen jarraituko dugu eta deskargatu ahal duzunean abisatuko dizugu."
 
 msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
 msgstr "Saiatu beste hitz batzuekin. Edo gorde nahi gisa: bilatzen jarraituko dugu eta norbaitek duenean abisatuko dizugu."
@@ -17320,8 +17313,8 @@ msgid "%s · open their profile"
 msgstr "%s · ireki bere profila"
 
 #: souldigger D-692
-msgid "A record or a song you want. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr "Nahi duzun disko edo abesti bat. Digsikah-ek berak bilatzen du eta abisatzen dizu norbaitek eskatu bezala duenean."
+msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Oraindik deskargatu ezin duzun disko edo abesti bat: inork ez du, edo giltzarrapoarekin bakarrik. Digsikah-ek berak bilatzen du eta abisatzen dizu norbaitek eskatu bezala duenean."
 
 #: souldigger D-692
 msgid "Resume downloads"
@@ -18462,12 +18455,12 @@ msgid "The Soulseek server hides some names. Search for the title of a song or a
 msgstr "Soulseeken zerbitzariak izen batzuk ezkutatzen ditu. Bilatu abesti edo disko baten izenburua eta ireki duenaren karpetak. Digsikahek abisatzen dizu hori gertatzen denean."
 
 #: pynicotine/gtkgui
-msgid "If nobody has it now"
-msgstr "Orain inork ez badu"
+msgid "If nobody has it, or only locked"
+msgstr "Inork ez badu, edo giltzarrapoarekin bakarrik"
 
 #: pynicotine/gtkgui
-msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. The people online change throughout the day."
-msgstr "Gorde bilaketa nahi gisa: Digsikahek noizean behin errepikatzen du bere kabuz eta abisatzen dizu norbaitek duenean. Konektatutako jendea aldatu egiten da egunean zehar."
+msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. For something locked, right-click it and choose “Tell me when it's unlocked”. The people online change throughout the day."
+msgstr "Gorde bilaketa nahi gisa: Digsikahek noizean behin errepikatzen du bere kabuz eta abisatzen dizu norbaitek duenean. Giltzarrapoa badu, egin eskuineko klik eta aukeratu «Abisatu giltzarrapo gabe dagoenean». Konektatutako jendea aldatu egiten da egunean zehar."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Never charge"

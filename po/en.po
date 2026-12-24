@@ -16072,12 +16072,30 @@ msgstr ""
 msgid "The Soulseek server hides some names. Search for the title of a song or an album and open the folders of whoever has it. Digsikah tells you when this happens."
 msgstr ""
 
-#: pynicotine/gtkgui
-msgid "If nobody has it now"
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "only locked"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatus.py
+#, python-format
+msgid "%s has this file locked"
+msgstr ""
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Their program got your request and said no. We can't tell if they've seen it: write to them to ask for access. Or save it as a wish, and we'll tell you when someone has it unlocked."
+msgstr ""
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · locked"
 msgstr ""
 
 #: pynicotine/gtkgui
-msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. The people online change throughout the day."
+msgid "If nobody has it, or only locked"
+msgstr ""
+
+#: pynicotine/gtkgui
+msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. For something locked, right-click it and choose “Tell me when it's unlocked”. The people online change throughout the day."
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py

@@ -18047,6 +18047,20 @@ msgstr "%s ja no comparteix aquest fitxer"
 msgid "They may have moved or deleted it, or it has a lock. Look for another source, or ask them in a message."
 msgstr "Potser l'ha mogut o esborrat, o té candau. Busca una altra font o demana-l'hi en un missatge."
 
+#: pynicotine/gtkgui/sdstatus.py
+#, python-format
+msgid "%s has this file locked"
+msgstr "%s té aquest fitxer amb candau"
+
+#: pynicotine/gtkgui/sdstatus.py
+msgid "Their program got your request and said no. We can't tell if they've seen it: write to them to ask for access. Or save it as a wish, and we'll tell you when someone has it unlocked."
+msgstr "El seu programa ha rebut la petició i ha dit que no. No podem saber si l'usuari l'ha vista: escriu-li per demanar-li accés. O desa'l com a desig i t'avisarem quan algú el tingui sense candau."
+
+#: pynicotine/gtkgui/transfers.py
+#, python-format
+msgid "%(finished)s of %(total)s · locked"
+msgstr "%(finished)s de %(total)s · amb candau"
+
 msgid "%s's program can't read the file"
 msgstr "El programa de %s no pot llegir el fitxer"
 
@@ -18406,25 +18420,8 @@ msgstr "El que has buscat i no has aconseguit. Fes-ne un desig i el continuarem 
 msgid "Nothing yet. When a search finds nothing, or a download doesn't finish, you'll see it here."
 msgstr "Encara res. Quan una cerca no trobi res, o una baixada no acabi, ho veuràs aquí."
 
-msgid "Search with no results"
-msgstr "Cerca sense resultats"
-
-msgid "Unfinished download from %s"
-msgstr "Baixada de %s sense acabar"
-
-msgid "Wish for it"
-msgstr "Desitja-ho"
-
-msgid "Don't suggest it again"
-msgstr "No ho tornis a proposar"
-
 msgid "Open all"
 msgstr "Obre-ho tot"
-
-msgid "Search with %(num)s result"
-msgid_plural "Search with %(num)s results"
-msgstr[0] "Cerca amb %(num)s resultat"
-msgstr[1] "Cerca amb %(num)s resultats"
 
 #: souldigger D-635-639
 msgid "Clear finished"
@@ -18762,10 +18759,6 @@ msgid "%s · see the results"
 msgstr "%s · mira'n els resultats"
 
 #: pynicotine/gtkgui/search.py
-msgid "Ideas · what you didn't find"
-msgstr "Idees · el que no has trobat"
-
-#: pynicotine/gtkgui/search.py
 msgid "No results yet"
 msgstr "Encara sense resultats"
 
@@ -18796,6 +18789,9 @@ msgstr "Quan una cerca no trobi el que vols, prem «Desa com a desig» i ho cont
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "no results"
 msgstr "cap resultat"
+
+msgid "only locked"
+msgstr "només amb candau"
 
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Save as wish: we'll keep searching for it"
@@ -18848,17 +18844,14 @@ msgstr "Busquem un desig cada %(every)s, per torns: amb %(num)s, cadascun més o
 msgid "Tell me when it's unlocked"
 msgstr "Avisa'm quan estigui sense candau"
 
-msgid "Wish for this album…"
-msgstr "Desitja aquest disc…"
-
 msgid "Records and songs you want"
 msgstr "Discos i cançons que vols"
 
 msgid "New"
 msgstr "Nou"
 
-msgid "A wish is a record or a song you want. Right-click a result and choose “Wish for this album…”, or press “New”, and we'll keep searching for it."
-msgstr "Un desig és un disc o una cançó que vols. Fes clic dret en un resultat i tria «Desitja aquest disc…», o prem «Nou», i el continuarem buscant."
+msgid "When a search finds nothing, or only locked files, save it as a wish here. We'll keep searching and tell you when you can download it."
+msgstr "Quan una cerca no trobi res, o només fitxers amb candau, desa-la aquí com a desig. Continuarem buscant i t'avisarem quan ho puguis baixar."
 
 msgid "Try other words. Or save it as a wish: we'll keep searching for it and let you know when someone has it."
 msgstr "Prova altres paraules. O desa-ho com a desig: ho continuarem buscant i t'avisarem quan algú ho tingui."
@@ -18908,8 +18901,8 @@ msgid "%s · open their profile"
 msgstr "%s · obre el seu perfil"
 
 #: souldigger D-692
-msgid "A record or a song you want. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr "Un disc o una cançó que vols. Digsikah el busca tot sol i t'avisa quan algú el té com demanaves."
+msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
+msgstr "Un disc o una cançó que encara no pots baixar: no el té ningú, o només amb candau. Digsikah el busca tot sol i t'avisa quan algú el té com demanaves."
 
 #: souldigger D-692
 msgid "Resume downloads"
@@ -20051,12 +20044,12 @@ msgid "The Soulseek server hides some names. Search for the title of a song or a
 msgstr "El servidor de Soulseek amaga alguns noms. Cerca el títol d'una cançó o d'un disc i obre les carpetes de qui el tingui. Digsikah t'avisa quan passa."
 
 #: pynicotine/gtkgui
-msgid "If nobody has it now"
-msgstr "Si ara no ho té ningú"
+msgid "If nobody has it, or only locked"
+msgstr "Si no ho té ningú, o només amb candau"
 
 #: pynicotine/gtkgui
-msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. The people online change throughout the day."
-msgstr "Desa la cerca com a desig: Digsikah la repeteix sol de tant en tant i t'avisa quan algú ho tingui. La gent connectada canvia al llarg del dia."
+msgid "Save the search as a wish: Digsikah repeats it on its own every so often and lets you know when someone has it. For something locked, right-click it and choose “Tell me when it's unlocked”. The people online change throughout the day."
+msgstr "Desa la cerca com a desig: Digsikah la repeteix sol de tant en tant i t'avisa quan algú ho tingui. Si és amb candau, fes-hi clic dret i tria «Avisa'm quan estigui sense candau». La gent connectada canvia al llarg del dia."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Never charge"

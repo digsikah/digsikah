@@ -124,6 +124,11 @@ def has_paused_downloads():
     return any(transfer.status == TransferStatus.PAUSED for transfer in core.downloads.transfers.values())
 
 
+def is_refused_by_lock(transfer):
+    return core.accessrequests is not None and core.accessrequests.is_refused_by_lock(
+        transfer.username, transfer.virtual_path, transfer.status)
+
+
 def explain_download(transfer):
     """Why isn't it downloading?: the cause in plain words, with what Soulseek already tells us, and what happens
     next. Returns (title, text, can_find_another_source, can_try_again), or None while it downloads or once it's
@@ -197,6 +202,13 @@ def explain_download(transfer):
                 _("They have banned you, or they don't share with you. Waiting won't change it: look for "
                   "another source."),
                 True, False)
+
+    if is_refused_by_lock(transfer):
+        # What we know is that their program got the request and answered no. Soulseek doesn't say if they've seen it
+        return (_("%s has this file locked") % user,
+                _("Their program got your request and said no. We can't tell if they've seen it: write to them to ask "
+                  "for access. Or save it as a wish, and we'll tell you when someone has it unlocked."),
+                False, False)
 
     if status == TransferRejectReason.FILE_NOT_SHARED:
         return (_("%s doesn't share this file any more") % user,
