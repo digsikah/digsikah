@@ -62,7 +62,10 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
     is cut with an ellipsis instead of widening it.
 
     scroll_when_short: on a short screen the column scrolls instead of making the window taller than the screen (the
-    people in a room, with the room's card on top, need 867 px at 125 % scaling, and a 1366×768 screen leaves 708)."""
+    people in a room, with the room's card on top, need 867 px at 125 % scaling, and a 1366×768 screen leaves 708).
+
+    holder.sd_is_alone: set it while the main content is hidden and the column has the whole width. It never hides then,
+    and sd_hidden_by_width still says whether the column would fit beside the main content."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
@@ -75,7 +78,9 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
                                 propagate_natural_height=True, hexpand=column.get_hexpand(),
                                 vexpand=column.get_vexpand())
     holder.sd_hidden_by_width = False
+    holder.sd_is_alone = False
     holder.sd_min_when_hidden = 0
+    holder.sd_min_beside = 0
 
     def on_tick(parent, _clock):
         if holder.get_parent() is not parent:
@@ -91,15 +96,21 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
         if width <= 0:
             return True
 
-        column_min = column.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
-        min_width_func = getattr(column, "sd_min_width_func", None)
+        if holder.sd_is_alone and holder.sd_min_beside:
+            # With the whole width it shows more, and needs more, than it will beside the main content
+            column_min = holder.sd_min_beside
+        else:
+            column_min = column.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+            min_width_func = getattr(column, "sd_min_width_func", None)
 
-        if min_width_func is not None:
-            # A column whose content sits in a frame that asks for nothing (so it keeps its width between tabs) has to
-            # say what it needs, so that it hides instead of being cut on the right
-            column_min = max(column_min, min_width_func())
+            if min_width_func is not None:
+                # A column whose content sits in a frame that asks for nothing (so it keeps its width between tabs) has
+                # to say what it needs, so that it hides instead of being cut on the right
+                column_min = max(column_min, min_width_func())
 
-        column_min += column.get_margin_start() + column.get_margin_end()
+            column_min += column.get_margin_start() + column.get_margin_end()
+            holder.sd_min_beside = column_min
+
         if holder.sd_hidden_by_width:
             # What it needed when it hid: a column can need less once hidden (the chat's card gives Folders back
             # when it's not on screen), and it would come back and hide again at every frame
@@ -107,7 +118,7 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
 
         is_hidden = width < round(main_min * get_ui_scale()) + column_min
 
-        if not is_hidden and not holder.sd_hidden_by_width:
+        if not is_hidden and not holder.sd_hidden_by_width and not holder.sd_is_alone:
             # The window made as narrow as it goes with the column on screen: if the main content can't
             # shrink to main_min, the column has to go, or the window could never get narrower
             is_hidden = width <= parent.measure(Gtk.Orientation.HORIZONTAL, -1)[0] + 1
@@ -115,8 +126,8 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
         # The holder isn't drawn and takes no width; the column keeps what was chosen. While it's shown, it asks
         # for the column's minimum, so it isn't cut; set here, not by the column, so that a column that grows
         # (Folders in the card) hides instead of making the window wider
-        set_size_request_unscaled(holder, 0 if is_hidden else column_min, -1)
-        holder.set_visible(not is_hidden)
+        set_size_request_unscaled(holder, 0 if is_hidden or holder.sd_is_alone else column_min, -1)
+        holder.set_visible(holder.sd_is_alone or not is_hidden)
 
         if is_hidden != holder.sd_hidden_by_width:
             holder.sd_hidden_by_width = is_hidden

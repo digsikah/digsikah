@@ -570,14 +570,15 @@ class IconNotebook:
 
     # Tab Highlights #
 
+    def is_page_on_screen(self, page):
+        return self.window.current_page_id == self.parent_page.id and self.get_current_page() == page
+
     def request_tab_changed(self, page, is_important=False, is_quiet=False):
 
         if self.parent_page is not None:
             has_tab_changed = False
-            is_current_parent = (self.window.current_page_id == self.parent_page.id)
-            is_current_page = (self.get_current_page() == page)
 
-            if is_current_parent and is_current_page:
+            if self.is_page_on_screen(page):
                 return has_tab_changed
 
             if not is_quiet or is_important:

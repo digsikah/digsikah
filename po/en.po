@@ -6627,20 +6627,12 @@ msgstr ""
 msgid "Asking for their profile…"
 msgstr ""
 
-#: pynicotine/gtkgui/sdpersonprofile.py:295
-msgid "Only for you"
-msgstr ""
-
 #: pynicotine/gtkgui/sdpersonprofile.py:306
 #, python-format
 msgid "%(num)s star"
 msgid_plural "%(num)s stars"
 msgstr[0] ""
 msgstr[1] ""
-
-#: pynicotine/gtkgui/sdpersonprofile.py:322
-msgid "Your rating (private)"
-msgstr ""
 
 #: pynicotine/gtkgui/sdpersonprofile.py:326
 msgid "Your note (private)"
@@ -9107,37 +9099,6 @@ msgstr "Enter the username of the user you want to follow."
 
 #: pynicotine/gtkgui/sdusers.py:926
 msgid "_Follow"
-msgstr ""
-
-#: pynicotine/gtkgui/sdusers.py:998
-msgid "Your relationship"
-msgstr ""
-
-#: pynicotine/gtkgui/sdusers.py:1001
-msgid "They have no access to your locked files."
-msgstr ""
-
-#: pynicotine/gtkgui/sdusers.py:1031
-#, python-format
-msgid "They have access because they're in the group “%s”."
-msgstr ""
-
-#: pynicotine/gtkgui/sdusers.py:1033
-msgid "You gave them access yourself."
-msgstr ""
-
-#: pynicotine/gtkgui/sdusers.py:1036 pynicotine/gtkgui/sdusers.py:1064
-#, python-format
-msgid "Until %s."
-msgstr ""
-
-#: pynicotine/gtkgui/sdusers.py:1038
-msgid "No expiry."
-msgstr ""
-
-#: pynicotine/gtkgui/sdusers.py:1041
-#, python-format
-msgid "They're in the group “%s”, which doesn't open anything yet."
 msgstr ""
 
 #: pynicotine/gtkgui/sdusers.py:1046
@@ -14916,10 +14877,6 @@ msgid "Between you two"
 msgstr "Between you two"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "You haven't exchanged any files yet."
-msgstr "You haven't exchanged any files yet."
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Show all in your history"
 msgstr "Show all in your history"
 
@@ -15491,10 +15448,6 @@ msgid "Open at full width"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Back to Social"
-msgstr ""
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "Next tab: searches, people in Social, conversations"
 msgstr ""
 
@@ -15511,7 +15464,7 @@ msgid "Social: Users and Chat, together"
 msgstr ""
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Your conversations, the rooms and the people you follow are now in one section, Social. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
+msgid "Your conversations, the rooms and the people you follow are now in one section, Social. Your profile, history and statistics open from your picture at the top right."
 msgstr ""
 
 #: pynicotine/gtkgui/sdnews.py
@@ -15527,8 +15480,8 @@ msgid "Social: the same, at the top"
 msgstr "Social: the same, at the top"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field is on top of the list it looks in, also in Shared folders."
-msgstr "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field finds users and rooms from anywhere in Social."
+msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -16378,10 +16331,6 @@ msgid "Other rooms"
 msgstr "Other rooms"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Profile open"
-msgstr "Profile open"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "The users you follow and the ones you write to show up here. Discover shows users with tastes like yours, and who downloads a lot from you."
 msgstr "The users you follow and the ones you write to show up here. Discover shows users with tastes like yours, and who downloads a lot from you."
 
@@ -16420,4 +16369,12 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
+msgstr ""
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Access to locked files…"
+msgstr ""
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Back to the chat"
 msgstr ""

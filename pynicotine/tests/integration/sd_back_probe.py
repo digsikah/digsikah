@@ -18,6 +18,7 @@ def main():
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from pynicotine.core import core  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
     results = {}
@@ -52,11 +53,11 @@ def main():
             tab = window.tabs.get(page.id)
 
             if page.id == "userbrowse":
-                view_id, subpage = tab.sd_get_place_state()
-                current = tab.get_current_page()
-                person = next((username for username, user_page in tab.pages.items()
-                               if user_page.container == current), None)
-                result += [person, subpage] if person else ["home", view_id]
+                result.append(tab.get_sd_current_username() or tab.sd_get_place_state()[0])
+
+            elif page.id == "private" and tab.sd_get_place_state() is not None:
+                username, is_full = tab.sd_get_place_state()
+                result += [username, "full" if is_full else "beside"]
 
             elif page.id == "myshares":
                 result.append(tab.sd_get_place_state())  # "files", or the view of Access
@@ -125,10 +126,10 @@ def main():
                 (lambda: users.show_own_profile("stats"), None),
                 (lambda: (users.hide_own_profile(), window.search.show_wishes()), None),
                 (back, None), (back, None)]),
-            ("someones-folders-chat", [
+            ("someones-folders-search", [
                 (lambda: by_tab(window.userbrowse_page), None),
                 (lambda: window.userbrowse.sd_open_person("someone", "folders"), None),
-                (lambda: window.change_main_page(window.private_page), None),
+                (lambda: window.change_main_page(window.search_page), None),
                 (back, None)]),
             ("shares-access-search", [
                 (lambda: by_tab(window.myshares_ui.page), None),
@@ -151,15 +152,31 @@ def main():
                 (users.show_discover, None),
                 (lambda: users.show_user("someone"), None),
                 (back, None)]),
-            ("someone-someone-else-closed", [
+            ("someone-someone-else", [
                 (lambda: (by_tab(window.userbrowse_page), window.userbrowse.sd_show_home()), None),
                 (lambda: window.change_main_page(window.private_page), None),
                 (lambda: users.show_user("someone"), None),
                 (lambda: users.show_user("other"), None),
                 (back, None),
                 (lambda: users.show_user("other"), None),
-                # A closed tab is skipped: back goes to your users
-                (lambda: window.userbrowse.remove_user("someone"), None),
+                (back, None)]),
+            ("conversation-closed", [
+                (lambda: by_tab(window.search_page), None),
+                (lambda: core.privatechat.show_user("kept"), None),
+                (lambda: users.show_user("other"), None),
+                # One you closed is skipped: back goes to the search
+                (lambda: core.privatechat.remove_user("kept"), None),
+                (back, None)]),
+            ("full-width", [
+                (lambda: (by_tab(window.userbrowse_page), users.show_discover(), chrome.back_stack.clear()), None),
+                (lambda: window.userbrowse.sd_open_person("someone", is_full=True), None),
+                (back, None),
+                (lambda: users.show_user("someone"), None),
+                (lambda: window.privatechat.pages["someone"].sd_person_pane.on_open_full(), None),
+                (back, None),
+                # The button that makes it small again is a back too
+                (lambda: window.privatechat.pages["someone"].sd_person_pane.on_open_full(), None),
+                (lambda: window.privatechat.pages["someone"].sd_person_pane.on_leave_full(), None),
                 (back, None)]),
             ("search-folders-mouse-back", [
                 (lambda: by_tab(window.search_page), None),

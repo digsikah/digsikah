@@ -13,7 +13,7 @@ from unittest import TestCase
 DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_social_data")
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
-CHAT, PERSON = ["user", "someone"], ["person", "other"]
+CHAT, PERSON = ["user", "someone"], ["user", "other"]
 DISCOVER, ROOMS = ["nav", "discover"], ["nav", "rooms"]
 
 USERS_FIELD, ROOMS_FIELD, BANNED_FIELD = ["users", ""], ["rooms", ""], ["banned", ""]
@@ -28,6 +28,10 @@ WIDE = {
     "rooms-search": [["rooms"], False, False, ROOMS, ["rooms", "jazz"]],
     "back-to-chat": [["users"], True, False, CHAT, USERS_FIELD],
     "person": [["users"], True, False, PERSON, USERS_FIELD],
+    # Whether the card has the whole width, and the conversations with something new
+    "card-at-full-width": [True, 0],
+    "message-while-hidden": [True, 1],
+    "chat-again": [False, 0],
     "rooms-from-person": [["rooms"], False, False, ROOMS, ROOMS_FIELD],
     "back-to-person": [["users"], True, False, PERSON, USERS_FIELD],
     "banned": [["users"], False, False, ["nav", "banned"], BANNED_FIELD],

@@ -17,7 +17,10 @@ def main():
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from pynicotine.config import config  # pylint: disable=import-outside-toplevel
+    from pynicotine.events import events  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+    from pynicotine.slskmessages import MessageUser  # pylint: disable=import-outside-toplevel
 
     results = {}
     original_init = mainwindow.MainWindow.__init__
@@ -50,6 +53,11 @@ def main():
 
             return None
 
+        def receive_message():
+            config.sections["souldigger"]["separate_strangers"] = False
+            events.emit("message-user", MessageUser(
+                username="other", message="hi", message_id=1, timestamp=1, is_new_message=True), queued_message=True)
+
         # (name, what to do); what it leaves on screen is written after a moment
         steps = [
             ("start", lambda: (core.privatechat.show_user("someone"),
@@ -60,6 +68,10 @@ def main():
             ("rooms-search", lambda: search("jazz")),
             ("back-to-chat", lambda: choose("users")),
             ("person", lambda: window.userbrowse.sd_open_person("other")),
+            ("card-at-full-width", lambda: window.userbrowse.sd_open_person("other", is_full=True)),
+            # The chat is hidden: a message is new until you go back to it
+            ("message-while-hidden", receive_message),
+            ("chat-again", lambda: window.privatechat.pages["other"].sd_person_pane.on_leave_full()),
             ("rooms-from-person", lambda: choose("rooms")),
             ("back-to-person", lambda: choose("users")),
             ("banned", window.sd_users.on_show_banned),
@@ -72,6 +84,11 @@ def main():
                 [view_id for view_id, button in sidebar.view_buttons.items() if button.get_active()],
                 sidebar.widget.get_mapped(), sidebar.narrow.back_button.get_mapped(),
                 list(current) if current is not None else None, get_field_place()]
+
+            if name in {"card-at-full-width", "message-while-hidden", "chat-again"}:
+                results[name] = [window.privatechat.pages["other"].sd_is_person_full,
+                                 len(window.privatechat.unread_pages)]
+
             GLib.timeout_add(50, step)
             return False
 

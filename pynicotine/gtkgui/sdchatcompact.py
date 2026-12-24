@@ -39,6 +39,11 @@ class ChatCompact:
 
         if current[0] == "user":
             page = self.window.privatechat.pages.get(current[1])
+
+            if page is None or (page.sd_is_person_full and not page.sd_is_full_for_width):
+                # The card has the place of the chat too: there's room for the whole list
+                return None
+
             return getattr(page, "sd_person_holder", None)
 
         page = self.window.chatrooms.pages.get(current[1])

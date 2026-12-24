@@ -87,8 +87,6 @@ class UserBrowses(IconNotebook):
             entry=self.window.userbrowse_entry, item_selected_callback=self.on_get_shares
         )
 
-        self.sd_header = None
-
         self.sd_home = None
         self.sd_home_page = None
         self.sd_tab_bar_holder = None
@@ -120,9 +118,7 @@ class UserBrowses(IconNotebook):
     # Top bar #
 
     def _sd_arrange_toolbar(self):
-        """"[👤 vinil_bcn ◉] [Navega] [🕘]  12.480 files · 38 locked   Profile  Follow  Message | You downloaded
-        3 albums from them". One list at a time, without tabs: the 🕘 button switches between the open
-        lists and keeps "Save List" and "Open List"."""
+        """The name of whose list you're looking at, and its numbers after it."""
 
         # 12 px from the edges, lined up with the cards under it
         toolbar_box = self.window.userbrowse_title.get_parent()
@@ -179,40 +175,6 @@ class UserBrowses(IconNotebook):
         for widget in self.window.userbrowse_end:
             widget.set_visible(False)
 
-        self.sd_header = Gtk.Box(spacing=2, valign=Gtk.Align.CENTER, visible=False)
-        self.sd_follow_button = None
-
-        # "Profile" is a sub-tab of the person's tab
-        for icon_name, label, callback in (
-            ("sd-person-add-symbolic", _("Follow"), self.on_sd_follow),
-            ("sd-chat-symbolic", _("Message"), self.on_sd_message)
-        ):
-            content = Gtk.Box(spacing=8)
-            content.append(Gtk.Image(icon_name=icon_name))
-            content.append(Gtk.Label(label=label))
-            button = Gtk.Button(child=content)
-            add_css_class(button, "flat")
-            add_css_class(button, "sd-toolbar-button")
-            button.connect("clicked", callback)
-            self.sd_header.append(button)
-
-            if callback == self.on_sd_follow:
-                self.sd_follow_button = button
-
-        separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER,
-                                  margin_start=8, margin_end=8)
-        add_css_class(separator, "sd-bar-sep")
-        self.sd_header.append(separator)
-
-        self.sd_downloaded_box = Gtk.Box(spacing=8)
-        self.sd_downloaded_box.append(Gtk.Image(icon_name="sd-history-symbolic"))
-        self.sd_downloaded_label = Gtk.Label()
-        self.sd_downloaded_box.append(self.sd_downloaded_label)
-        add_css_class(self.sd_downloaded_box, "dim-label")
-        self.sd_header.append(self.sd_downloaded_box)
-
-        self.window.userbrowse_end.append(self.sd_header)  # pylint: disable=no-member
-
         # One tab per person, like the searches: name, ✕ and the same right click
         add_css_class(self.widget, "sd-search-tabs")
         self.widget.connect("switch-page", self.on_sd_switch_page)
@@ -236,8 +198,8 @@ class UserBrowses(IconNotebook):
         self.sd_home = BrowseHome(self.window)
 
     def _sd_join_first_row(self):
-        """The username field, the tabs and the bar of the open tab (Following, Discover… or Profile, Folders) in one
-        row, so the box below starts at the same height as in every section."""
+        """The username field, the tabs and the bar of the open tab in one row, so the box below starts at the same
+        height as in every section."""
 
         window = self.window
         toolbar = window.userbrowse_toolbar
@@ -294,8 +256,7 @@ class UserBrowses(IconNotebook):
         toolbar_box.set_margin_bottom(0)
         toolbar_box.set_margin_end(8)
 
-        # The selector of the open tab (Following, Discover… or Profile, Folders) starts the row, as "Searches | Wishes"
-        # in Search and the selector of every section
+        # The selector of the section starts the row, as "Searches | Wishes" in Search and the one of every section
         self.sd_selector_holder = Gtk.Box(valign=Gtk.Align.CENTER)
         toolbar_box.prepend(self.sd_selector_holder)
 
@@ -315,41 +276,19 @@ class UserBrowses(IconNotebook):
         toolbar_box.set_margin_start(sdlayout.PAGE_MARGIN - 4)
 
     def _sd_show_tab_bar(self, page_container=None):
-        """The selector of the open tab starts the first row, and the rest of its bar (···, Follow, Message) goes at
-        the end of it."""
+        """On the first tab, the selector of the section starts the first row and its ··· goes after the field."""
 
-        holder = self.sd_tab_bar_holder
-
-        if holder is None:
+        if self.sd_tab_bar_holder is None:
             return
 
         if page_container is None:
             page_container = self.get_current_page()
 
-        bar = selector = None
+        users_view = getattr(self.window, "sd_users", None)
+        is_home = (page_container is not None and page_container is self.sd_home_page and users_view is not None)
 
-        if page_container is not None and page_container is self.sd_home_page:
-            users_view = getattr(self.window, "sd_users", None)
-
-            if users_view is not None:
-                bar = users_view.toolbar
-                selector = users_view.view_tabs
-        else:
-            for page in self.pages.values():
-                if page.container == page_container:
-                    bar = getattr(page, "sd_tab_bar", None)
-                    selector = getattr(page, "sd_tab_selector", None)
-                    break
-
-        self._sd_put_in_holder(self.sd_selector_holder, selector)
-
-        if page_container is not None and page_container is self.sd_home_page:
-            self._sd_put_in_holder(holder, None)
-            self._sd_put_in_holder(self.sd_after_field_holder, bar)
-        else:
-            self._sd_put_in_holder(self.sd_after_field_holder, None)
-            self._sd_put_in_holder(holder, bar)
-
+        self._sd_put_in_holder(self.sd_selector_holder, users_view.view_tabs if is_home else None)
+        self._sd_put_in_holder(self.sd_after_field_holder, users_view.toolbar if is_home else None)
         self.sd_update_field_visibility(page_container)
 
     def sd_update_field_visibility(self, page_container=None):
@@ -434,29 +373,19 @@ class UserBrowses(IconNotebook):
         return page
 
     def sd_get_place_state(self):
-        """Back returns to the same view: Discover or Banned users, and Profile or Folders of a person."""
+        """Back returns to the same view: Discover or Banned users."""
 
         users_view = getattr(self.window, "sd_users", None)
-        current = self.get_current_page()
-        subpage = next((page.sd_subpage for page in self.pages.values() if page.container == current), None)
-        return (users_view.view_id if users_view is not None else None, subpage)
+        return (users_view.view_id if users_view is not None else None,)
 
     def sd_show_place_state(self, state):
 
-        view_id, subpage = state
+        view_id, = state
         users_view = getattr(self.window, "sd_users", None)
-        current = self.get_current_page()
 
-        if current is self.sd_home_page:
-            if users_view is not None and view_id in users_view.view_buttons:
-                users_view.view_buttons[view_id].set_active(True)
-            return
-
-        if subpage is not None:
-            for page in self.pages.values():
-                if page.container == current:
-                    page.sd_select(subpage)
-                    break
+        if (users_view is not None and self.get_current_page() is self.sd_home_page
+                and view_id in users_view.view_buttons):
+            users_view.view_buttons[view_id].set_active(True)
 
     def _sd_remember_place(self, container):
         """Discover › someone, someone › someone else: a jump inside the section, which back must
@@ -471,43 +400,28 @@ class UserBrowses(IconNotebook):
         chrome.remember_current_place()
 
     def sd_local_back(self):
-        """The mouse's back button in someone's Folders: the folder you came from first, as Alt+Left."""
+        """The mouse's back button in your own list: the folder you came from first, as Alt+Left."""
 
-        current = self.get_current_page()
+        page = self.pages.get(self.get_sd_current_username())
+        return page is not None and page.sd_go_back_in_folders()
 
-        for page in self.pages.values():
-            if page.container == current and page.sd_subpage == "folders" and page.sd_back_history:
-                page._on_sd_back()  # pylint: disable=protected-access
-                return True
-
-        return False
-
-    def sd_open_person(self, username, subpage="profile", switch_page=True):
-        """Their tab in Users, on "Profile", without asking for their list."""
+    def sd_open_person(self, username, subpage="profile", switch_page=True, is_full=False):
+        """Someone from anywhere: their conversation with their card beside it, on "profile" or on "folders". is_full
+        gives the card the whole width."""
 
         own_username = core.users.login_username or config.sections["server"]["login"]
         users_view = getattr(self.window, "sd_users", None)
 
-        if username == own_username and subpage != "folders" and users_view is not None:
-            # What's yours opens from the avatar, not as a tab here
-            users_view.show_own_profile(subpage, switch_page=switch_page)
+        if username == own_username:
+            if subpage == "folders" or users_view is None:
+                core.userbrowse.browse_user(username, switch_page=switch_page)
+            else:
+                # What's yours opens from the avatar
+                users_view.show_own_profile(subpage, switch_page=switch_page)
             return
 
-        page = self.pages.get(username)
-
-        if page is None:
-            page = self._sd_create_page(username)
-
-        # opened by you now, so it goes under "Open" in Social
-        page.sd_from_chat = False
-
         if switch_page:
-            self._sd_remember_place(page.container)
-            self.set_current_page(page.container)
-            self.window.change_main_page(self.window.userbrowse_page)
-
-        page.sd_select(subpage)
-        self.update_sd_header()
+            self.window.sd_chrome.chat_sidebar.open_person(username, subpage, is_full=is_full)
 
     def get_sd_current_username(self):
 
@@ -521,22 +435,19 @@ class UserBrowses(IconNotebook):
 
     def update_sd_header(self, username=None):
 
-        if self.sd_header is None:
+        if not hasattr(self, "sd_stats_label"):
             return
 
         username = username or self.get_sd_current_username()
         entry = self.window.userbrowse_entry
 
         if username is None:
-            self.sd_header.set_visible(False)
             self.sd_stats_label.set_text("")
             entry.set_icon_from_icon_name(Gtk.EntryIconPosition.SECONDARY, None)
 
             if entry.get_focus_child() is None:
                 entry.set_text("")
             return
-
-        is_own_list = (username == config.sections["server"]["login"])
 
         if entry.get_focus_child() is None or not entry.get_text():
             # The entry shows whose list you're looking at, unless you're writing another name
@@ -564,35 +475,6 @@ class UserBrowses(IconNotebook):
 
         self.sd_stats_label.set_text(stats_text)
 
-        # Follow, Message, and "You downloaded 3 albums from them". On Profile the card already has Follow and Message,
-        # and "Between you two" what you downloaded: only on Folders
-        page = self.pages.get(username)
-        is_profile = page is not None and getattr(page, "sd_subpage", None) != "folders"
-        self.sd_header.set_visible(not is_own_list and not is_profile)
-        database = None
-
-        if core.souldigger is not None and core.souldigger.db is not None and core.souldigger.db.is_open:
-            database = core.souldigger.db
-
-        from pynicotine.gtkgui.sdusers import show_follow_state
-        show_follow_state(self.sd_follow_button, username)  # as on their profile, not hidden
-
-        num_albums = 0
-
-        if database is not None and not is_own_list:
-            num_albums = len({
-                row["virtual_path"].rpartition("\\")[0]
-                for row in database.get_transfers(direction="down", username=username, limit=5000)
-                if row["result"] == "done" and row["virtual_path"]})
-
-        self.sd_downloaded_box.set_visible(num_albums > 0)
-        self.sd_downloaded_box.get_prev_sibling().set_visible(num_albums > 0)
-
-        if num_albums:
-            self.sd_downloaded_label.set_text(
-                ngettext("You downloaded %(num)s album from them", "You downloaded %(num)s albums from them",
-                         num_albums) % {"num": humanize(num_albums)})
-
     def on_sd_switch_page(self, _notebook, page_container, _page_num):
 
         self._sd_show_tab_bar(page_container)
@@ -600,13 +482,22 @@ class UserBrowses(IconNotebook):
         for username, page in self.pages.items():
             if page.container == page_container:
                 self.update_sd_header(username)
-                # The profile views are one each: they go into the tab you're looking at
-                GLib.idle_add(page.sd_show_subpage)
+
+                if not page.sd_is_own:
+                    # The list of anyone else shows beside their conversation, never as a page of its own
+                    GLib.idle_add(self._sd_leave_lent_page, page_container)
                 return
 
         # Also once the switch is over: the header of the tab you left could be filled in after this
         self.update_sd_header(None)
         GLib.idle_add(self.update_sd_header)
+
+    def _sd_leave_lent_page(self, page_container):
+
+        if self.get_current_page() == page_container and self.sd_home_page is not None:
+            self.set_current_page(self.sd_home_page)
+
+        return False
 
     def update_sd_recent_names(self):
         """The names you browsed lately, under the username field with the Down key."""
@@ -628,24 +519,6 @@ class UserBrowses(IconNotebook):
 
         if users_view is not None:
             users_view.on_query_changed()
-
-    def on_sd_follow(self, *_args):
-
-        username = self.get_sd_current_username()
-
-        if username is None:
-            return
-
-        from pynicotine.gtkgui.sdusers import toggle_follow
-        toggle_follow(username)
-        self.update_sd_header(username)
-
-    def on_sd_message(self, *_args):
-
-        username = self.get_sd_current_username()
-
-        if username is not None:
-            core.privatechat.show_user(username)
 
     def quit(self):
         self.freeze()
@@ -710,7 +583,10 @@ class UserBrowses(IconNotebook):
             remember_browsed(username)
             self.update_sd_recent_names()
 
-        if switch_page:
+        # Anyone's list but yours shows beside their conversation
+        is_beside_chat = not page.sd_is_own and getattr(self.window, "sd_chrome", None) is not None
+
+        if switch_page and not is_beside_chat:
             self._sd_remember_place(page.container)
             self.set_current_page(page.container)
             self.window.change_main_page(self.window.userbrowse_page)
@@ -719,10 +595,8 @@ class UserBrowses(IconNotebook):
             page.clear_model()
             page.set_indeterminate_progress()
 
-        if switch_page:
-            # "Browse files" from anywhere: their tab in Social, on Folders, opened by you
-            page.sd_from_chat = False
-            page.sd_select("folders")
+        if switch_page and is_beside_chat:
+            self.window.sd_chrome.chat_sidebar.open_person(username, "folders")
 
         page.queued_path = path
         page.browse_queued_path()
@@ -734,6 +608,10 @@ class UserBrowses(IconNotebook):
 
         if page is None:
             return
+
+        if self.sd_home_page is not None and self.get_current_page() == page.container:
+            # Not the tab beside it: it may hold the list of someone else, which shows only beside their conversation
+            self.set_current_page(self.sd_home_page)
 
         page.clear()
         self.remove_page(page.container, page_args=(username,))
@@ -810,6 +688,8 @@ class UserBrowses(IconNotebook):
 
 class UserBrowse:  # pylint: disable=too-many-public-methods
 
+    TREE_WIDTH = 256
+
     def __init__(self, userbrowses, username):
 
         (
@@ -838,6 +718,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.userbrowses = userbrowses
         self.window = userbrowses.window
         self.username = username
+        self.sd_is_own = (username == (core.users.login_username or config.sections["server"]["login"]))
         self.indeterminate_progress = False
         self.refreshing = False
         self.sd_retry_on_login = self.sd_retrying = False
@@ -1082,95 +963,64 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         self.expand_button.set_active(config.sections["userbrowse"]["expand_folders"])
 
-        self.sd_subpage = None
-        self.sd_subpage_buttons = {}
-        self.sd_subpage_stack = None
-        self.sd_profile_holder = None
+        self.sd_folders_box = None
         self.sd_folders_widget = None
         self.sd_folders_lent_to = None
-        self.sd_header_extras = None
+        self.sd_files_beside = False
 
         if self.sd_layout:
             self._sd_arrange_page()
-            self._sd_add_subpages()
+            self._sd_add_folders_box()
 
-    # Each person is a tab with Profile and Folders #
+    # The folders, here or in the card beside a private chat #
 
-    def _sd_add_subpages(self):
-        """The Profile | Folders selector at the top of the tab. The profile goes into the tab you're looking at:
-        there's only one. Your own list (seeing it as others do, from Shared folders) has only its folders."""
-
-        is_own = (self.username == (core.users.login_username or config.sections["server"]["login"]))
-        subpages = ((("profile", _("Profile")),) if not is_own else ()) + (("folders", _("Folders")),)
+    def _sd_add_folders_box(self):
+        """Your own list (seeing it as others do, from Shared folders) shows here. Anyone else's is only made here: it
+        shows in the card beside their conversation."""
 
         overlay = self.container.get_first_child()
         self.container.remove(overlay)
-
-        header = Gtk.Box(spacing=8, margin_start=12, margin_end=12, margin_bottom=12)
-        add_css_class(header, "sd-person-tab-bar")
-        tabs = Gtk.Box(valign=Gtk.Align.CENTER)
-        add_css_class(tabs, "sd-subtabs")
-        add_css_class(tabs, "sd-selector-bar")
-        group_button = None
-
-        for subpage, title in subpages:
-            button = Gtk.ToggleButton(label=title, group=group_button)
-            add_css_class(button, "sd-view-tab")
-            button.connect("toggled", self.on_sd_subpage_toggled, subpage)
-            tabs.append(button)
-            self.sd_subpage_buttons[subpage] = button
-            group_button = group_button or button
-
-        header.append(tabs)
-        self.sd_tab_selector = tabs
-        header.set_visible(not is_own)
-        self.sd_header_extras = Gtk.Box(spacing=8, hexpand=True)
-        header.append(self.sd_header_extras)
-
-        self.sd_profile_holder = Gtk.Box(hexpand=True, vexpand=True)
-        self.sd_subpage_stack = Gtk.Stack(hexpand=True, vexpand=True)
-        self.sd_subpage_stack.add_named(self.sd_profile_holder, "profile")
-        self.sd_subpage_stack.add_named(overlay, "folders")
         self.sd_folders_widget = overlay
+        self.sd_folders_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+        self.sd_folders_box.append(overlay)
+        self.container.append(self.sd_folders_box)
 
         # When the tab is shown again, it takes back what a private chat borrowed
-        self.container.connect("map", lambda *_args: self.sd_show_subpage())
+        self.container.connect("map", lambda *_args: self.sd_return_folders())
 
-        # The bar goes at the end of the section's first row while the tab is open
-        self.sd_tab_bar = header
+    def sd_go_back_in_folders(self):
+        """The folder you came from, if the folders are on screen and there's one."""
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-        box.append(self.sd_subpage_stack)
-        self.container.append(box)
+        if not self.sd_back_history or not self.sd_folders_widget.get_mapped():
+            return False
 
-    @staticmethod
-    def _sd_move(widget, parent):
+        return self._on_sd_back()
 
-        old_parent = widget.get_parent()
-
-        if old_parent is parent:
-            return
-
-        if old_parent is not None:
-            old_parent.remove(widget)
-
-        parent.append(widget)
-
-    def sd_lend_folders(self, holder):
-        """The folders go into the card beside a private chat, and come back when this tab is shown."""
+    def sd_lend_folders(self, holder, is_full=False):
+        """The folders go into the card beside a private chat, and come back when this tab is shown. is_full: the card
+        has the whole width."""
 
         folders = self.sd_folders_widget
 
-        if folders is None or folders.get_parent() is holder:
+        if folders is None:
             return
 
-        self.sd_return_folders()
-        self.sd_subpage_stack.remove(folders)
-        holder.append(folders)
-        self.sd_folders_lent_to = holder
-        # Beside a chat there's little room: the buttons over the files keep only their icon
-        self._set_sd_compact_breadcrumb(True)
-        self._set_sd_files_beside(True)
+        if folders.get_parent() is not holder:
+            self.sd_return_folders()
+            self.sd_folders_box.remove(folders)
+            holder.append(folders)
+            self.sd_folders_lent_to = holder
+
+        # Beside a chat there's little room: the buttons over the files keep only their icon. At full width
+        # they have it if they fit (_on_sd_files_card_tick)
+        if is_full:
+            # Squeezed beside the chat, the tree gets its width back
+            paned = self.sd_folders_paned
+            paned.set_position(max(paned.get_position(), int(self.TREE_WIDTH * get_ui_scale())))
+        else:
+            self._set_sd_compact_breadcrumb(True)
+
+        self._set_sd_files_beside(not is_full)
 
     def sd_return_folders(self):
 
@@ -1181,7 +1031,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         self.sd_folders_lent_to = None
         holder.remove(self.sd_folders_widget)
-        self.sd_subpage_stack.add_named(self.sd_folders_widget, "folders")
+        self.sd_folders_box.append(self.sd_folders_widget)
         self._set_sd_files_beside(False)
 
     SD_BESIDE_HIDDEN_COLUMNS = ("quality", "length", "row_action")
@@ -1190,17 +1040,20 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         """Beside a chat the files have two columns, Name and Size, and each row two lines: the name, and under it in
         grey its quality and duration, as a list on a phone. Back on the full page, the columns come back."""
 
-        if not self.sd_layout or not hasattr(self.file_list_view, "set_compact_hidden"):
+        if (is_beside == self.sd_files_beside or not self.sd_layout
+                or not hasattr(self.file_list_view, "set_compact_hidden")):
             return
+
+        self.sd_files_beside = is_beside
 
         self.file_list_view.set_compact_hidden(self.SD_BESIDE_HIDDEN_COLUMNS, is_beside)
         add_or_remove = add_css_class if is_beside else remove_css_class
         add_or_remove(self.file_list_view.widget, "sd-files-two-lines")
-        self.file_list_view.redraw()
+        self.file_list_view.update_cells()
 
     def _get_sd_file_subtitle(self, tree_view, row):
 
-        if self.sd_folders_lent_to is None:
+        if not self.sd_files_beside:
             return ""
 
         if self._is_sd_folder_row(tree_view, row):
@@ -1210,65 +1063,6 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                                  tree_view.get_row_value(row, "file_attributes_data"))
         length = tree_view.get_row_value(row, "length")
         return " · ".join(part for part in (quality, length) if part)
-
-    def sd_select(self, subpage):
-
-        button = self.sd_subpage_buttons.get(subpage)
-
-        if button is None:
-            return
-
-        if button.get_active():
-            self.sd_show_subpage()
-        else:
-            button.set_active(True)
-
-    def on_sd_subpage_toggled(self, button, subpage):
-
-        if not button.get_active():
-            return
-
-        self.sd_subpage = subpage
-        self.userbrowses.update_sd_header()
-
-        if subpage == "folders" and self.username not in core.userbrowse.users:
-            # Their folders are asked for only when you look at them: a profile alone doesn't need the whole list
-            core.userbrowse.browse_user(self.username, switch_page=False)
-
-        self.sd_show_subpage()
-
-    def sd_show_subpage(self):
-        """Shows the chosen sub-tab, with the profile views moved into this tab if needed."""
-
-        subpage = self.sd_subpage
-
-        if subpage is None or self.sd_subpage_stack is None:
-            return
-
-        if not self.container.get_mapped():
-            # A chat may be showing them; they're taken back when this tab is shown
-            return
-
-        self.sd_return_folders()
-        users_view = getattr(self.window, "sd_users", None)
-        is_folders = (subpage == "folders")
-        self.sd_subpage_stack.set_visible_child_name("folders" if is_folders else "profile")
-
-        if users_view is None:
-            return
-
-        if is_folders:
-            return
-
-        person_profile = users_view.person_profile
-        person_profile.sd_borrowed_by = None
-        self._sd_move(person_profile.widget, self.sd_profile_holder)
-
-        if person_profile.username != self.username:
-            users_view.show_person(self.username)
-            person_profile.show(self.username)
-        else:
-            person_profile.refresh()
 
     def _sd_arrange_page(self):
         """Two cards. Left: the search field and the folders. Right: the path, "Hide What I Have", "Download Folder",
@@ -1407,14 +1201,17 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         self.sd_files_stack.add_named(empty, "empty")
         right_card.append(self.sd_files_stack)
 
-        paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL, position=int(256 * get_ui_scale()),
-                          wide_handle=True, vexpand=True, margin_start=12, margin_end=12, margin_bottom=12)
+        paned = self.sd_folders_paned = Gtk.Paned(
+            orientation=Gtk.Orientation.HORIZONTAL, position=int(self.TREE_WIDTH * get_ui_scale()),
+            wide_handle=True, vexpand=True, margin_start=12, margin_end=12, margin_bottom=12)
         add_css_class(paned, "sd-myshares-paned")
         # The tree is a side column: it hides by itself when the files would be left narrower than FILES_MIN_WIDTH (a
         # narrow window, or the folders in the card beside a private chat), as the navigation pane of File Explorer
         self.sd_tree_holder = sdlayout.side_column(left_card, FILES_MIN_WIDTH, on_change=self._on_sd_tree_fits)
         paned.set_start_child(self.sd_tree_holder)
         paned.set_shrink_start_child(False)
+        # What the card gains at full width goes to the files; the tree keeps the width it had
+        paned.set_resize_start_child(False)
         paned.set_end_child(right_card)
         paned.set_shrink_end_child(False)
         # While their list comes, or if it doesn't, the common state screen instead of an empty paned
@@ -2193,7 +1990,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         if not hasattr(self, "sd_hide_owned_button"):
             return False
 
-        is_compact = (self.sd_folders_lent_to is not None
+        is_compact = (self.sd_files_beside
                       or 0 < card.get_width() < round(self.COMPACT_FILES_WIDTH * get_ui_scale()))
 
         self._set_sd_compact_breadcrumb(is_compact)

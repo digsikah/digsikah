@@ -6998,20 +6998,12 @@ msgstr "Ez du erantzun. Agian deskonektatu berri da."
 msgid "Asking for their profile…"
 msgstr "Haren profila eskatzen…"
 
-#: pynicotine/gtkgui/sdpersonprofile.py:433
-msgid "Only for you"
-msgstr "Zuretzat bakarrik"
-
 #: pynicotine/gtkgui/sdpersonprofile.py:444
 #, python-format
 msgid "%(num)s star"
 msgid_plural "%(num)s stars"
 msgstr[0] "%(num)s izar"
 msgstr[1] "%(num)s izar"
-
-#: pynicotine/gtkgui/sdpersonprofile.py:460
-msgid "Your rating (private)"
-msgstr "Zure balorazioa (pribatua)"
 
 #: pynicotine/gtkgui/sdpersonprofile.py:464
 msgid "Your note (private)"
@@ -7020,10 +7012,6 @@ msgstr "Zure oharra (pribatua)"
 #: pynicotine/gtkgui/sdpersonprofile.py:479
 msgid "Between you two"
 msgstr "Zuen artean"
-
-#: pynicotine/gtkgui/sdpersonprofile.py:507
-msgid "You haven't exchanged any files yet."
-msgstr "Oraindik ez duzue fitxategirik trukatu."
 
 #: pynicotine/gtkgui/sdpersonprofile.py:510
 msgid "Show all in your history"
@@ -9822,37 +9810,6 @@ msgstr[1] "%(num)s karpeta berri azken 30 egunetan"
 #: pynicotine/gtkgui/sdusers.py:857
 msgid "away"
 msgstr "kanpoan"
-
-#: pynicotine/gtkgui/sdusers.py:1023
-msgid "Your relationship"
-msgstr "Zuen harremana"
-
-#: pynicotine/gtkgui/sdusers.py:1026
-msgid "They have no access to your locked files."
-msgstr "Ez du sarbiderik giltzarrapoarekin dituzun fitxategietara."
-
-#: pynicotine/gtkgui/sdusers.py:1056
-#, python-format
-msgid "They have access because they're in the group “%s”."
-msgstr "Sarbidea du «%s» taldean dagoelako."
-
-#: pynicotine/gtkgui/sdusers.py:1058
-msgid "You gave them access yourself."
-msgstr "Zuk zeuk eman zenion sarbidea."
-
-#: pynicotine/gtkgui/sdusers.py:1061 pynicotine/gtkgui/sdusers.py:1089
-#, python-format
-msgid "Until %s."
-msgstr "%s arte."
-
-#: pynicotine/gtkgui/sdusers.py:1063
-msgid "No expiry."
-msgstr "Iraungitzerik gabe."
-
-#: pynicotine/gtkgui/sdusers.py:1066
-#, python-format
-msgid "They're in the group “%s”, which doesn't open anything yet."
-msgstr "«%s» taldean dago, oraindik ezer irekitzen ez duena."
 
 #: pynicotine/gtkgui/sdusers.py:1071
 msgid "Access to locked files"
@@ -17872,10 +17829,6 @@ msgid "Open at full width"
 msgstr "Ireki zabalera osoan"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Back to Social"
-msgstr "Itzuli Soziala atalera"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "Next tab: searches, people in Social, conversations"
 msgstr "Hurrengo fitxa: bilaketak, irekitako erabiltzaileak, elkarrizketak"
 
@@ -17892,8 +17845,8 @@ msgid "Social: Users and Chat, together"
 msgstr "Soziala: Erabiltzaileak eta Txata, batera"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Your conversations, the rooms and the people you follow are now in one section, Social. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
-msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak atal bakarrean daude orain, Soziala. Irekitzen dituzun erabiltzaileak «Irekiak» atalean geratzen dira, Profila eta Karpetak dituztela. Zure profila, historia eta estatistikak goian eskuinean dagoen zure argazkitik irekitzen dira."
+msgid "Your conversations, the rooms and the people you follow are now in one section, Social. Your profile, history and statistics open from your picture at the top right."
+msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak atal bakarrean daude orain, Soziala. Zure profila, historia eta estatistikak goian eskuinean dagoen zure argazkitik irekitzen dira."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Shared folders: one screen"
@@ -17908,8 +17861,8 @@ msgid "Social: the same, at the top"
 msgstr "Soziala: gauza bera, goian"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field is on top of the list it looks in, also in Shared folders."
-msgstr "Erabiltzaileak, Aurkitu eta Gelak ere goian daude. Erabiltzaileak atalean jarraitzen dituzunak eta zure txatak daude, zerrenda bakarrean: aukeratu bat harekin hitz egiteko, bere profila eta karpeta berriak txataren ondoan dituzula. Bilaketa-eremua bilatzen duen zerrendaren gainean dago, baita Partekatutako karpetak atalean ere."
+msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Erabiltzaileak, Aurkitu eta Gelak ere goian daude. Erabiltzaileak atalean jarraitzen dituzunak eta zure txatak daude, zerrenda bakarrean: aukeratu bat harekin hitz egiteko, bere profila eta karpeta berriak txataren ondoan dituzula. Koadro horren izkinako botoiak zabalera osoa ematen dio. Bilaketa-eremua bilatzen duen zerrendaren gainean dago, baita Partekatutako karpetak atalean ere."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -19022,10 +18975,6 @@ msgid "Other rooms"
 msgstr "Beste gelak"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Profile open"
-msgstr "Profila irekita"
-
-#: pynicotine/gtkgui/sdchat.py
 msgid "The users you follow and the ones you write to show up here. Discover shows users with tastes like yours, and who downloads a lot from you."
 msgstr "Hemen agertzen dira jarraitzen dituzun eta idazten diezun erabiltzaileak. Aurkitu atalean zure antzeko gustuak dituztenak eta zuregandik asko deskargatzen dutenak daude."
 
@@ -19065,3 +19014,11 @@ msgstr "Atakak irekitzen dituen VPN batekin"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
 msgstr "VPNak ataka-zenbaki bat ematen dizu, eta Digsikahk zenbaki bera erabili behar du. Begiratu VPNaren aplikazioan, idatzi «Ataka» eremuan, Ezarpenak › Konexioa atalean, eta desaktibatu «Ireki ataka automatikoki (UPnP)». Zenbakia aldatu egin ohi da VPNra berriro konektatzean: orduan, berria idatzi behar duzu. VPNa erabiltzeari uzten badiozu, aktibatu berriro UPnP."
+
+#: pynicotine/gtkgui/sdusers.py
+msgid "Access to locked files…"
+msgstr "Giltzarrapoarekin dauden fitxategietarako sarbidea…"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Back to the chat"
+msgstr "Itzuli txatera"

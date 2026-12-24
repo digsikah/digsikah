@@ -123,7 +123,7 @@ class BannedPage:
         username = getattr(row, "sd_username", None)
 
         if username is not None:
-            self.window.userbrowse.sd_open_person(username, subpage="profile")
+            self.window.userbrowse.sd_open_person(username)
 
     def on_map(self, *_args):
         """The profile view is one for the whole program: take it back, a chat may have borrowed it."""
@@ -171,4 +171,4 @@ class BannedPage:
     def on_open_full(self, *_args):
 
         if self.selected_username:
-            self.window.userbrowse.sd_open_person(self.selected_username, subpage="profile")
+            self.window.userbrowse.sd_open_person(self.selected_username, is_full=True)
