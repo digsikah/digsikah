@@ -872,9 +872,9 @@ class Transfers:
             "status": {"position": 3, "width": 170, "use_markup": True, "text_callback": self.get_status_markup,
                        "start_icon_callback": self._get_status_icon, "start_icon_classes": ("sd-red",),
                        **({"tooltip_callback": self._get_sd_status_tooltip} if self.type == "download" else {})},
-            # The "···" right after the status, shown when the pointer is over the row
+            # The "···" at the right edge, shown when the pointer is over the row
             "sd_more": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
-                        "position": 4, "width": 40, "label_callback": self._get_sd_more_button,
+                        "position": 8, "width": 40, "pinned": True, "label_callback": self._get_sd_more_button,
                         "click_callback": self._on_sd_more_clicked, "pass_widget": True,
                         "css_classes": ("sd-row-more",), "button_tooltip": _("More")},
             "percent": {"title": _("Progress"), "position": 5, "width": 100,
@@ -884,7 +884,8 @@ class Transfers:
             # Uploads has the same last column (empty), so Size, Progress and Speed are in the same place in both tabs
             # and nothing jumps when you switch
             "find_missing": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
-                             "position": 7, "width": 170, "label_callback": self.get_find_missing_button,
+                             "position": 7, "width": 170, "pinned": True,
+                             "label_callback": self.get_find_missing_button,
                              "click_callback": self.on_find_missing_clicked,
                              "css_classes": ("sd-row-neutral",)},
             "user": hidden,

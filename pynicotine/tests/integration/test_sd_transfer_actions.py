@@ -10,21 +10,21 @@ import sys
 from unittest import skipIf
 from unittest import TestCase
 
-DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_delete_data")
+DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_transfer_actions_data")
 REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 MUSIC = ["1 - One.mp3", "2 - Two.mp3"]
 
 
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
-class DeleteTest(TestCase):
-    """Delete takes what is selected off the list, and what can't be undone is red."""
+class TransferActionsTest(TestCase):
+    """Delete takes what is selected off the list, the ··· of a row is at its right edge, and red buttons stay red."""
 
     @classmethod
     def setUpClass(cls):
 
         config_path = os.path.join(DATA_FOLDER_PATH, "config")
-        output_path = os.path.join(DATA_FOLDER_PATH, "delete.json")
+        output_path = os.path.join(DATA_FOLDER_PATH, "actions.json")
         music_folder_path = os.path.join(DATA_FOLDER_PATH, "music")
         os.makedirs(music_folder_path, exist_ok=True)
 
@@ -33,10 +33,13 @@ class DeleteTest(TestCase):
                 file_handle.write(b"0123456789")
 
         with open(config_path, "w", encoding="utf-8") as file_handle:
-            file_handle.write("[server]\nlogin = 'deletetest'\npassw = 'x'\nauto_connect_startup = False\n"
-                              "[ui]\nwidth = 1280\nheight = 800\n")
+            file_handle.write("[server]\nlogin = 'actionstest'\npassw = 'x'\nauto_connect_startup = False\n"
+                              "[ui]\nwidth = 1280\nheight = 800\n"
+                              # The ··· in the middle, as an earlier version saved it
+                              "[columns]\nsd_upload = {'filename': {}, 'sd_more': {}, 'speed': {}, "
+                              "'find_missing': {'visible': True}, 'size': {}}\n")
 
-        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_delete_probe", output_path,
+        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_transfer_actions_probe", output_path,
                         music_folder_path, f"--config={config_path}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
                        timeout=120, check=False, cwd=REPO_PATH)
 
@@ -64,6 +67,15 @@ class DeleteTest(TestCase):
                         self.assertEqual(self.results[f"{page} {place} {key_name}"], num_files)
 
             self.assertEqual(self.results[f"{page} nothing"], 0)
+
+    def test_more_button_at_the_right_edge(self):
+
+        for page in ("download", "upload"):
+            with self.subTest(page=page):
+                self.assertEqual(self.results[f"{page} last columns"], [["find_missing", "sd_more"]] * 2)
+                width, height, icon_centre, gap = self.results[f"{page} more"]
+                self.assertEqual((width, height, icon_centre), (24, 24, 12))
+                self.assertLess(gap, 10)
 
     def test_files_stay_on_the_disk(self):
 

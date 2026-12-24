@@ -2422,12 +2422,12 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                         "text_callback": self._get_sd_quality_text},
             "length": {"column_type": "text", "width": 64},
             "row_action": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
-                           "position": 1001, "width": 110, "default_visible": not is_own_list,
+                           "position": 1001, "width": 110, "pinned": True, "default_visible": not is_own_list,
                            "label_callback": self._get_sd_row_action, "click_callback": self._on_sd_row_action,
                            "css_classes": ("sd-row-download",)},
             # A discreet "›" at the end of a folder row: you can go into it (double click)
             "sd_chevron": {"virtual": True, "column_type": "icon", "title": "", "hide_header": True,
-                           "position": 1002, "width": 36, "css_classes": ("sd-row-chevron",),
+                           "position": 1002, "width": 36, "pinned": True, "css_classes": ("sd-row-chevron",),
                            "icon_callback": lambda view, row: "sd-chevron-right-symbolic"
                            if self._is_sd_folder_row(view, row) else None}
         }

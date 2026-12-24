@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Digsikah and presses Delete in Downloads and Uploads with the focus in several places, and draws the red
-button in each state, writing what happened as JSON. Run by test_sd_delete.py; also useful by hand:
-python3 sd_delete_probe.py out.json [args]."""
+"""Starts Digsikah and presses Delete in Downloads and Uploads with the focus in several places, measures the ··· of
+their rows and draws the red button in each state, writing what happened as JSON. Run by
+test_sd_transfer_actions.py; also useful by hand: python3 sd_transfer_actions_probe.py out.json music_folder [args]."""
 
 import json
 import os
@@ -28,16 +28,16 @@ def main():
     results = {"errors": []}
     original_init = mainwindow.MainWindow.__init__
 
-    def get_button(widget):
-        """The first button you can focus."""
+    def get_button(widget, css_class="toggle"):
+        """The first button you can see with this class."""
 
-        if isinstance(widget, Gtk.Button) and widget.get_mapped() and widget.get_sensitive():
+        if isinstance(widget, Gtk.Button) and widget.get_mapped() and widget.has_css_class(css_class):
             return widget
 
         child = widget.get_first_child()
 
         while child is not None:
-            button = get_button(child)
+            button = get_button(child, css_class)
 
             if button is not None:
                 return button
@@ -95,10 +95,27 @@ def main():
             view = page.tree_view
             view.expand_all_rows()
             yield
+
+            columns = view.widget.get_columns()
+            orders = [[column.get_id() for column in columns]]
+            # As when you drag the title of Size to the end
+            size_column = next(column for column in columns if column.get_id() == "size")
+            view.widget.insert_column(len(orders[0]) - 1, size_column)
+            yield
+            orders.append([column.get_id() for column in columns])
+            results[f"{page.type} last columns"] = [order[-2:] for order in orders]
+
+            button = get_button(view.widget, "sd-row-more")
+            image = button.get_child().get_first_child()
+            _is_valid, bounds = image.compute_bounds(button)
+            _is_valid, edge = button.compute_bounds(view.widget)
+            results[f"{page.type} more"] = [
+                button.get_width(), button.get_height(), bounds.get_x() + bounds.get_width() / 2,
+                view.widget.get_width() - edge.get_x() - edge.get_width()]
             focus_places = {
                 "list": view.widget.grab_focus,
                 "nowhere": lambda window=window: window.widget.set_focus(None),
-                "button": get_button(tab).grab_focus
+                "button": get_button(window.widget).grab_focus
             }
 
             if page.sd_search_entry is not None:

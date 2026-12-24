@@ -636,7 +636,12 @@ class ColumnTreeView:
         # Restore the column order of the last session
         default_order = sorted(columns, key=lambda column_id: self._columns[column_id].get("position", 1000))
 
-        for column_id in list(column_config) + default_order:
+        # The buttons of the rows go at the right edge whatever the saved order: a ··· in the middle of the row belonged
+        # to no column
+        pinned = [column_id for column_id in default_order if self._columns[column_id].get("pinned")]
+        order = [column_id for column_id in [*column_config, *default_order] if column_id not in pinned]
+
+        for column_id in order + pinned:
             column = columns.pop(column_id, None)
 
             if column is not None:
@@ -757,7 +762,22 @@ class ColumnTreeView:
         return None
 
     def _on_columns_changed(self, *_args):
+        GLib.idle_add(self._keep_pinned_columns_last)
         GLib.idle_add(self._update_title_lines)
+
+    def _keep_pinned_columns_last(self):
+        """Another column can be dragged after the buttons of the rows: they go back to the right edge."""
+
+        order = [column.get_id() for column in self.widget.get_columns()]
+        pinned = [column_id for column_id, column_data in sorted(
+            self._columns.items(), key=lambda item: item[1].get("position", 1000))
+            if column_data.get("pinned") and column_id in order]
+
+        if pinned and order[-len(pinned):] != pinned:
+            for column_id in pinned:
+                self.widget.insert_column(len(order) - 1, self._view_columns[column_id])
+
+        return False
 
     def _update_title_lines(self):
         """Only the lines that can be dragged are drawn: every line drawn is a handle."""
@@ -1222,7 +1242,7 @@ class ColumnTreeView:
             for css_class in column_data.get("css_classes", ()):
                 add_css_class(button, css_class)
 
-            button_box = Gtk.Box(spacing=6)
+            button_box = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
             cell.button_image = Gtk.Image(visible=False)
             cell.button_label = Gtk.Label()
             button_box.append(cell.button_image)

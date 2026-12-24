@@ -2247,7 +2247,7 @@ class Search:  # pylint: disable=too-many-public-methods
             "speed": {"column_type": "text", "title": _("Queue · Speed"), "position": 4, "width": 170,
                       "use_markup": True, "text_callback": self.get_queue_speed_text, "sensitive_column": None},
             "row_action": {"virtual": True, "column_type": "button", "title": "", "hide_header": True,
-                           "position": 5, "width": 130, "label_callback": self.get_row_action,
+                           "position": 5, "width": 130, "pinned": True, "label_callback": self.get_row_action,
                            "click_callback": self.on_row_action,
                            "css_classes": ("sd-row-download", "sd-row-request")},
             "user": hidden,
