@@ -81,10 +81,35 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
     holder.sd_is_alone = False
     holder.sd_min_when_hidden = 0
     holder.sd_min_beside = 0
+    waiting = {"frames": 0}
+
+    def hide_until_it_fits():
+        """Something else is about to take room beside the main content (a list that comes back): the column hides
+        now, before the window has to grow to hold all of them, and shows again if there's room."""
+
+        # The width it has now is still the one without the other: it looks again once both are placed
+        waiting["frames"] = 2
+
+        if holder.sd_hidden_by_width or holder.sd_is_alone:
+            return
+
+        holder.sd_hidden_by_width = True
+        holder.sd_min_when_hidden = holder.sd_min_beside
+        set_size_request_unscaled(holder, 0, -1)
+        holder.set_visible(False)
+
+        if on_change is not None:
+            on_change(True)
+
+    holder.sd_hide_until_it_fits = hide_until_it_fits
 
     def on_tick(parent, _clock):
         if holder.get_parent() is not parent:
             return False  # moved elsewhere: the new parent ticks instead
+
+        if waiting["frames"] > 0:
+            waiting["frames"] -= 1
+            return True
 
         if not column.get_visible():
             # Not chosen: the holder goes too, so it doesn't take the width it would expand to

@@ -5,13 +5,17 @@
 COLLAPSE_WIDTH the list on the left and the conversation take turns. With a conversation or a room open, only it
 shows, and ← at the start of the first row goes back to the list; choosing one there shows it again.
 
-Rooms does the same with its own list. Discover takes the whole page, in a window of any width."""
+Rooms, Discover and Banned users do the same with their own list."""
 
 from gi.repository import Gtk
 
 from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+
+
+# The pages with a list of people of their own (see show_columns in sddiscover and sdbanned)
+OWN_LIST_KEYS = {("nav", "discover"), ("nav", "banned")}
 
 
 class ChatNarrow:
@@ -68,9 +72,10 @@ class ChatNarrow:
             changed = True
 
         if current != self.last_current:
-            # A conversation or a room chosen in the list (or opened from elsewhere): it shows
+            # A conversation or a room chosen in the list (or opened from elsewhere): it shows. Discover and Banned
+            # users open with their list, to choose someone
             self.last_current = current
-            self.is_showing_list = False
+            self.is_showing_list = current in OWN_LIST_KEYS
             changed = True
 
         if changed:
@@ -136,11 +141,18 @@ class ChatNarrow:
                 child = child.get_next_sibling()
 
         sidebar.update_directory()
+        users_view = getattr(self.window, "sd_users", None)
+
+        for page in (getattr(users_view, "discover_page", None), getattr(users_view, "banned_page", None)):
+            if page is not None:
+                page.show_columns(shows_list=not self.is_collapsed or self.is_showing_list,
+                                  shows_detail=not self.is_collapsed or not self.is_showing_list)
 
         view = sidebar.get_view()
         shows_room = view == "rooms" and not self.is_showing_list and sidebar.get_current_key() != ("nav", "rooms")
         is_list_away = not sidebar.has_own_list() and not show_list
-        self.back_button.set_visible(self.is_collapsed and (shows_room or is_list_away))
+        shows_person = sidebar.get_current_key() in OWN_LIST_KEYS and not self.is_showing_list
+        self.back_button.set_visible(self.is_collapsed and (shows_room or is_list_away or shows_person))
         self.back_button.set_tooltip_text(_("Back to the list"))
 
     def has_detail(self, _page_id):
