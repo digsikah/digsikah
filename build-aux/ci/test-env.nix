@@ -9,6 +9,6 @@ pkgs.buildEnv {
   ignoreCollisions = true;
   paths = with pkgs; [
     (python3.withPackages (p: [ p.pygobject3 p.pycodestyle p.pylint p.setuptools ]))
-    gtk4 libadwaita gsettings-desktop-schemas adwaita-icon-theme inter gettext dbus xvfb-run
+    gtk4 libadwaita glib.dev gsettings-desktop-schemas adwaita-icon-theme inter gettext dbus xvfb-run
   ];
 }

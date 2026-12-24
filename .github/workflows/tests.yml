@@ -84,13 +84,17 @@ jobs:
         run: |
           nix-build build-aux/ci/test-env.nix -o "$RUNNER_TEMP/env"
           E="$RUNNER_TEMP/env"
+          # All the schemas together, as in the Windows package: without GTK's own, its color picker aborts the program
+          mkdir "$RUNNER_TEMP/schemas"
+          cp "$E"/share/gsettings-schemas/*/glib-2.0/schemas/*.xml "$RUNNER_TEMP/schemas"
+          "$E/bin/glib-compile-schemas" "$RUNNER_TEMP/schemas"
           {
             echo "$E/bin"
           } >> "$GITHUB_PATH"
           {
             echo "GI_TYPELIB_PATH=$(ls -d "$E"/lib/girepository-1.0 /nix/store/*/lib/girepository-1.0 2>/dev/null | tr '\n' ':')"
             echo "XDG_DATA_DIRS=$E/share"
-            echo "GSETTINGS_SCHEMA_DIR=$(ls -d "$E"/share/gsettings-schemas/*/glib-2.0/schemas | head -1)"
+            echo "GSETTINGS_SCHEMA_DIR=$RUNNER_TEMP/schemas"
             echo "GSETTINGS_BACKEND=memory"
             echo "FONTCONFIG_FILE=$RUNNER_TEMP/fonts.conf"
           } >> "$GITHUB_ENV"
