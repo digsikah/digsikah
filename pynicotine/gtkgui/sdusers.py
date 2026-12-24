@@ -576,6 +576,13 @@ class UsersView:
         if self.person_profile.widget.get_mapped():
             self.person_profile.refresh()
 
+        # The new folders beside an open conversation, the same number as in the list
+        for page in self.window.privatechat.pages.values():
+            pane = getattr(page, "sd_person_pane", None)
+
+            if pane is not None and pane.widget.get_mapped():
+                pane.refresh_folders()
+
         return False
 
     def get_following(self):

@@ -19065,3 +19065,7 @@ msgstr "Atakak irekitzen dituen VPN batekin"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
 msgstr "VPNak ataka-zenbaki bat ematen dizu, eta Digsikahk zenbaki bera erabili behar du. Begiratu VPNaren aplikazioan, idatzi «Ataka» eremuan, Ezarpenak › Konexioa atalean, eta desaktibatu «Ireki ataka automatikoki (UPnP)». Zenbakia aldatu egin ohi da VPNra berriro konektatzean: orduan, berria idatzi behar duzu. VPNa erabiltzeari uzten badiozu, aktibatu berriro UPnP."
+
+#: pynicotine/gtkgui/sdchat.py
+msgid "Your conversation with them and their profile open here."
+msgstr "Hemen irekitzen dira zuen elkarrizketa eta haren profila."

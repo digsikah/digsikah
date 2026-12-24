@@ -95,9 +95,11 @@ class BrowseHome:
         # The picture of the chat, with the status dot
         from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar  # pylint: disable=import-outside-toplevel
 
+        from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
+
         status = core.users.statuses.get(username, UserStatus.OFFLINE)
         avatar = PersonAvatar(username, size="small", status=status).widget
-        avatar.set_tooltip_text({UserStatus.ONLINE: _("Online"), UserStatus.AWAY: _("Away")}.get(status, _("Offline")))
+        avatar.set_tooltip_text(describe_person_status(status, self.window))
         content.append(avatar)
 
         content.append(new_label(username))

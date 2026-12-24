@@ -897,6 +897,9 @@ class OwnProfileView:
         # The row is as tall as its content (the taller of the two columns), at the top of the page; what the window has
         # left over stays under it, not inside the tiles
         self.profile_box = Gtk.Box(spacing=12, hexpand=True, valign=Gtk.Align.START)
+        # Its rows of four tiles go in two rows of two when four don't fit
+        self.dash_grids = []
+        self.dash_tiles_per_row = 4
         self.history_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         self.stats_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
         # The two columns of Statistics go one under the other when the window is made as narrow as they allow, so it
@@ -905,6 +908,7 @@ class OwnProfileView:
         self.sd_stats_stacked = False
         from pynicotine.gtkgui.sdlayout import wrap_when_squeezed  # pylint: disable=import-outside-toplevel
         wrap_when_squeezed(self.stats_box, self._on_stats_squeezed)
+        wrap_when_squeezed(self.profile_box, self._on_profile_squeezed)
         self.stack.add_named(Gtk.ScrolledWindow(child=Clamp(self.profile_box, self.WIDE_CONTENT_WIDTH),
                                                 hscrollbar_policy=Gtk.PolicyType.NEVER), "profile")
         self.stack.add_named(Clamp(self.history_box, self.WIDE_CONTENT_WIDTH), "history")
@@ -1187,6 +1191,7 @@ class OwnProfileView:
         and what the window has left over stays under them."""
 
         clear_box(self.profile_box)
+        self.dash_grids.clear()
         username = core.users.login_username or config.sections["server"]["login"] or "—"
 
         left = self._build_profile_card(username)
@@ -1550,22 +1555,38 @@ class OwnProfileView:
         button.connect("clicked", lambda *_args: callback())
         return button
 
-    @staticmethod
-    def _tiles(max_per_line=4):
-        """Tiles of the same size side by side, 4 in a row (2 for the rankings). A grid, not a flow box: a flow box
-        puts the fourth tile alone in a second row as soon as one title is long."""
+    def _tiles(self, max_per_line=None):
+        """Tiles of the same size side by side: 4 in a row, or 2 and 2 in a narrow window (always 2 for the rankings).
+        A grid, not a flow box: a flow box puts the fourth tile alone in a second row as soon as one title is long."""
 
         grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, row_spacing=12)
-        grid.sd_columns = max_per_line
-        grid.sd_count = 0
+        grid.sd_columns = max_per_line or self.dash_tiles_per_row
+        grid.sd_tiles = []
+
+        if max_per_line is None:
+            self.dash_grids.append(grid)
+
         return grid
 
     @staticmethod
     def _add_tile(grid, tile):
 
         tile.set_hexpand(True)
-        grid.attach(tile, grid.sd_count % grid.sd_columns, grid.sd_count // grid.sd_columns, 1, 1)
-        grid.sd_count += 1
+        row, column = divmod(len(grid.sd_tiles), grid.sd_columns)
+        grid.attach(tile, column, row, 1, 1)
+        grid.sd_tiles.append(tile)
+
+    def _on_profile_squeezed(self, is_squeezed):
+
+        self.dash_tiles_per_row = 2 if is_squeezed else 4
+
+        for grid in self.dash_grids:
+            tiles, grid.sd_tiles = grid.sd_tiles, []
+            grid.sd_columns = self.dash_tiles_per_row
+
+            for tile in tiles:
+                grid.remove(tile)
+                self._add_tile(grid, tile)
 
     @staticmethod
     def _tile_content(title, value=None, value_detail=None, lines=(), extra=None, strong_title=False):

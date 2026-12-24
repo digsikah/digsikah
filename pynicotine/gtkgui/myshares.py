@@ -3553,8 +3553,8 @@ class MyShares:
             _clear(self.person_header)
             return
 
-        status = core.users.statuses.get(username)
-        status_text = {UserStatus.ONLINE: _("Online"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
+        from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
+        status_text = describe_person_status(core.users.statuses.get(username), self.window)
         self._detail_header(self.person_header, self._avatar(username), username, status_text, (
             ("sd-person-symbolic", _("Profile"), lambda *_args: core.userinfo.show_user(username)),
             ("sd-chat-symbolic", _("Message"), lambda *_args: core.privatechat.show_user(username))

@@ -102,6 +102,16 @@ def main():
         results["repeated"]["tab"] = label.get_text()
         results["repeated"]["filters here"] = searches.sd_filters_button.is_ancestor(hidden.container)
 
+        # Measured again because a filter changes: the same tabs fit
+        for number in (1, 0, 2, 0):
+            hidden.sd_filter_choices["filtertype"].dropdown.set_selected(number)
+            yield
+            yield
+            results.setdefault("fitted again", []).append(get_row())
+
+        hidden.sd_filter_choices["filtertype"].dropdown.set_selected(0)
+        yield
+
         # Full: repeating it makes room for more
         config.sections["searches"]["max_displayed_results"] = 4
         answer(hidden, "three")

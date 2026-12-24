@@ -763,8 +763,18 @@ switch.sd-dense > slider { min-width: 10px; min-height: 10px; margin: 2px; }
 switch.sd-dense:hover > slider  { min-width: 12px; min-height: 12px; margin: 1px; }
 switch.sd-dense:active > slider { min-width: 14px; min-height: 12px; margin: 1px; }
 
-/* Check boxes aren't used; if one shows up, it shouldn't clash */
+/* Check boxes and radio buttons: the accent when checked, as the switches. GTK's own theme (Windows, without
+   libadwaita) paints them its blue. Those of the menus have their own style above */
 checkbutton check { border-radius: 4px; }
+checkbutton check:checked, checkbutton check:indeterminate, checkbutton radio:checked {
+    background-image: none;
+    background-color: var(--sd-accent);
+    border-color: var(--sd-accent);
+    color: var(--sd-onA);
+}
+checkbutton check:checked:hover, checkbutton check:indeterminate:hover, checkbutton radio:checked:hover { background-color: color-mix(in srgb, var(--sd-accent) 90%, transparent); }
+checkbutton check:checked:active, checkbutton check:indeterminate:active, checkbutton radio:checked:active { background-color: color-mix(in srgb, var(--sd-accent) 80%, transparent); }
+checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, checkbutton radio:checked:disabled { background-color: var(--sd-accent-off); border-color: transparent; color: var(--sd-onA-off); }
 
 /* ===== 9. DROPDOWNS AND TEXT FIELDS ===== */
 

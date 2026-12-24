@@ -1135,6 +1135,7 @@ class ChatSidebar:
         GLib.idle_add(self._fill_directory_idle)
 
     def _fill_directory_idle(self):
+        self._refill_id = None
         self._fill_directory()
         return False
 
@@ -1447,6 +1448,27 @@ class ChatSidebar:
         people.sort(key=lambda item: (item[1] not in pinned_chats, -(item[2][1] or 0), item[1].lower()))
         return people, counts
 
+    def _update_empty_conversation(self, num_people):
+        """What the box on the right says with no conversation open: pick someone, when there's someone to pick."""
+
+        chrome = getattr(self.window, "sd_chrome", None)
+        title_label = chrome.empty_title_labels.get("private") if chrome is not None else None
+        text_label = chrome.empty_text_labels.get("private") if chrome is not None else None
+
+        if title_label is None or text_label is None:
+            return
+
+        if num_people:
+            title = _("Pick someone on the left")
+            text = _("Your conversation with them and their profile open here.")
+        else:
+            title = _("No private conversations")
+            text = _("Start one from a search result, someone's profile or the people you follow.")
+
+        if title_label.get_text() != title:
+            title_label.set_text(title)
+            text_label.set_text(text)
+
     def refresh(self):
 
         window = self.window
@@ -1479,6 +1501,7 @@ class ChatSidebar:
                                if page.container in window.privatechat.unread_pages)
         archived = self._get_archived(open_names)
         users, counts = self._get_people(filter_text)
+        self._update_empty_conversation(counts["all"])
         num_found = len(users) + len(requests)
 
         if self._archive_view and not archived and not filter_text:

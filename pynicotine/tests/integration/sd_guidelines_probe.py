@@ -166,7 +166,9 @@ def main():
             except Exception as error:  # pylint: disable=broad-except
                 results.setdefault(state["place"], []).append(["error", repr(error)])
 
-            return True
+            # Counted from now: opening a place can take longer than this, and the page before would still be there
+            GLib.timeout_add(700, step)
+            return False
 
         GLib.timeout_add(700, step)
 

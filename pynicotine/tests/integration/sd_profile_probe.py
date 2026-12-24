@@ -88,6 +88,13 @@ def main():
                 marks.append(marked())
                 own.show("profile")
 
+                # Four tiles in a row need more than half a screen: in two rows of two, the page fits in it
+                results["wide_columns"] = own.dash_grids[0].sd_columns
+                own._on_profile_squeezed(True)  # pylint: disable=protected-access
+                results["squeezed_columns"] = [grid.sd_columns for grid in own.dash_grids]
+                results["squeezed_width"] = own.widget.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+                own._on_profile_squeezed(False)  # pylint: disable=protected-access
+
                 # Their profile open, their list asked for in the background (Discover...)
                 users.show_user("someone")
                 msg = SharedFileListResponse()

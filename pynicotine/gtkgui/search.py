@@ -462,6 +462,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         for page in pages:
             page.set_visible(True)
+            # GTK shows the text of a hidden tab only later: measured without it, every tab seemed to fit
+            self.get_tab_label(page).container.set_visible(True)
 
         for max_chars in self.TAB_MAX_CHARS:
             for page in pages:

@@ -52,6 +52,13 @@ class ProfileTest(TestCase):
     def test_long_profile_is_not_cut(self):
         self.assertGreaterEqual(self.results["box_height"], self.results["column_height"])
 
+    def test_fits_in_half_a_screen(self):
+        """Half of a 2560 px screen at 125 % is 1024."""
+
+        self.assertEqual(self.results["wide_columns"], 4)
+        self.assertEqual(set(self.results["squeezed_columns"]), {2})
+        self.assertLessEqual(self.results["squeezed_width"], 1000)
+
     def test_ban_shows_at_once_in_history(self):
         self.assertEqual(self.results["ban_marks"], [[], ["leecher"], []])
 
