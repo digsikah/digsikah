@@ -303,7 +303,9 @@ def find_cover_file(folder_path):
                 if extension in IMAGE_EXTENSIONS and entry.is_file():
                     rank = next((index for index, cover_name in enumerate(COVER_NAMES) if cover_name in name),
                                 len(COVER_NAMES))
-                    images.append((rank, -entry.stat().st_size, os.fsdecode(entry.path)))
+                    # Not entry.path: on Windows it already starts with \\?\, and it couldn't be opened
+                    file_path = os.path.join(folder_path, os.fsdecode(entry.name))
+                    images.append((rank, -entry.stat().st_size, file_path))
 
     except OSError:
         return None
