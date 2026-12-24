@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Starts Digsikah and draws every kind of selector with each of its pieces chosen, writing, as JSON, before which
-pieces there's a divider. Run by test_sd_selectors.py; also useful by hand: python3 sd_selectors_probe.py out.json [args]."""
+pieces there's a divider. Run by test_sd_selectors.py; also useful by hand: python3 sd_selectors_probe.py out.json
+[args]."""
 
 import json
 import os
