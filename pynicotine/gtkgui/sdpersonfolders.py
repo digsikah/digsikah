@@ -17,6 +17,7 @@ from pynicotine.gtkgui.sddiscover import RecordRows
 from pynicotine.gtkgui.sddiscover import _artist_and_album
 from pynicotine.gtkgui.sddiscover import _normalize
 from pynicotine.gtkgui.widgets.columnview import format_quality
+from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdquality import unpack_quality
@@ -87,7 +88,7 @@ class PersonFolders(RecordRows):
         self._shown = None                # what the rows show, so they aren't built again for nothing
 
         self.widget = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-        tabs = self.view_tabs = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, halign=Gtk.Align.START)
+        tabs = self.view_tabs = SelectorBar(margin_start=16, margin_end=16, margin_top=12, halign=Gtk.Align.START)
         add_css_class(tabs, "sd-subtabs")
         add_css_class(tabs, "sd-selector-bar")
         add_css_class(tabs, "sd-card-tabs")

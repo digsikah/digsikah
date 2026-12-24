@@ -476,7 +476,8 @@ class PopupMenu:
             self.gesture_press = Gtk.GestureLongPress()
             parent.add_controller(self.gesture_press)
 
-            Accelerator("<Shift>F10", parent, self._callback_menu)
+            for accelerator in ("<Shift>F10", "Menu"):
+                Accelerator(accelerator, parent, self._callback_menu)
 
             if sys.platform == "darwin":
                 gesture_click_darwin = Gtk.GestureClick()

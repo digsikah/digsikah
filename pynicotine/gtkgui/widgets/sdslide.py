@@ -1,23 +1,24 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The accent line of the chosen tab slides to the new one, like the selection indicator of WinUI's NavigationView
-(NavigationView.cpp, PlayIndicatorAnimations): in the first third of 600 ms the line stretches from the old tab
-until it reaches the far edge of the new one (it speeds up), and in the rest it shrinks into the new tab (it slows
-down). The line of each tab is still the CSS one; while it slides, the host gets the class sd-sliding (the CSS
-hides the line of the chosen tab) and this piece draws the moving line over it. With the animations of Windows off
-nothing slides: the line jumps."""
+"""The accent line of the chosen tab goes from the old one to the new one without crossing the bar: it shrinks to
+nothing where it was and grows from the middle in the new place, as the pill of the chosen row of a list does. The line
+of each tab is still the CSS one; while it moves, the host gets the class sd-sliding (the CSS hides the line of the
+chosen tab) and this piece draws both lines over it. With the animations of Windows off, it jumps."""
 
 from gi.repository import GLib
 from gi.repository import Graphene
 from gi.repository import Gsk
 from gi.repository import Gtk
 
-DURATION = 0.6        # seconds, as WinUI
-STRETCH_PART = 0.333  # the first third stretches, the rest shrinks
+# Seconds. The new line starts before the old one is gone, so there's always something to look at
+SHRINK_TIME = 0.12
+GROW_START = 0.05
+GROW_TIME = 0.25
+DURATION = GROW_START + GROW_TIME
 
 
-def _bezier(x1, y1, x2, y2):
+def bezier(x1, y1, x2, y2):
     """A CSS cubic-bezier(x1, y1, x2, y2) as a function of the time (0 to 1)."""
 
     def coordinate(t, a, b):
@@ -39,8 +40,9 @@ def _bezier(x1, y1, x2, y2):
     return ease
 
 
-EASE_STRETCH = _bezier(0.9, 0.1, 1.0, 0.2)  # c_frame1 of NavigationView
-EASE_SHRINK = _bezier(0.1, 0.9, 0.2, 1.0)   # c_frame2 of NavigationView
+EASE_AWAY = bezier(0.3, 0, 1, 1)          # speeds up
+EASE_GROW = bezier(0, 0, 0, 1)            # Windows' "fast out, slow in"
+EASE_SHRINK = bezier(0.1, 0.9, 0.2, 1.0)  # c_frame2 of WinUI's NavigationView
 
 
 class _Line(Gtk.Widget):
@@ -50,25 +52,22 @@ class _Line(Gtk.Widget):
     def __init__(self):
         super().__init__(can_target=False, can_focus=False)
         self.add_css_class("sd-sliding-line")
-        self.rect = None
+        self.rects = ()
 
     def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
 
-        if self.rect is None:
-            return
-
-        x, y, width, height = self.rect
-        bounds = Graphene.Rect().init(x, y, width, height)
-        radius = Graphene.Size().init(min(width, height) / 2, min(width, height) / 2)
-        rounded = Gsk.RoundedRect()
-        rounded.init(bounds, radius, radius, radius, radius)
-        snapshot.push_rounded_clip(rounded)
-        snapshot.append_color(self.get_color(), bounds)
-        snapshot.pop()
+        for x, y, width, height in self.rects:
+            bounds = Graphene.Rect().init(x, y, width, height)
+            radius = Graphene.Size().init(min(width, height) / 2, min(width, height) / 2)
+            rounded = Gsk.RoundedRect()
+            rounded.init(bounds, radius, radius, radius, radius)
+            snapshot.push_rounded_clip(rounded)
+            snapshot.append_color(self.get_color(), bounds)
+            snapshot.pop()
 
 
 class SlidingLine:
-    """The line that slides over a row of tabs (horizontal) or a list of sections (vertical).
+    """The line that goes from one to another in a row of tabs (horizontal) or a list of sections (vertical).
 
     host: the widget that holds the tabs; it goes into an overlay, which is .widget (put that where the host was).
     line_rect(item): where the line of a chosen item is, in the host's coordinates, as (x, y, width, height)."""
@@ -109,7 +108,7 @@ class SlidingLine:
         self.from_rect, self.to_rect = from_rect, to_rect
         self.start_time = None
         self.host.add_css_class("sd-sliding")
-        self.line.rect = from_rect
+        self.line.rects = (from_rect,)
         self.line.queue_draw()
 
         if self.tick_id is None:
@@ -122,50 +121,34 @@ class SlidingLine:
         if self.start_time is None:
             self.start_time = now
 
-        progress = (now - self.start_time) / DURATION
+        elapsed = now - self.start_time
 
-        if progress >= 1:
+        if elapsed >= DURATION:
             self._finish()
             return GLib.SOURCE_REMOVE
 
-        axis = 1 if self.vertical else 0
-        size = 3 if self.vertical else 2
-        start, end = self.from_rect[axis], self.to_rect[axis]
-        length = self.to_rect[size]
-        old_length = self.from_rect[size]
-
-        if progress < STRETCH_PART:
-            # The leading edge runs to the far edge of the new item, the trailing one stays
-            amount = EASE_STRETCH(progress / STRETCH_PART)
-
-            if start <= end:
-                low = start
-                high = start + old_length + (end + length - start - old_length) * amount
-            else:
-                high = start + old_length
-                low = start + (end - start) * amount
-        else:
-            # The trailing edge catches up, and the line ends as long as the new one
-            amount = EASE_SHRINK((progress - STRETCH_PART) / (1 - STRETCH_PART))
-
-            if start <= end:
-                high = end + length
-                low = start + (end - start) * amount
-            else:
-                low = end
-                high = start + old_length + (end + length - start - old_length) * amount
-
-        rect = list(self.to_rect)
-        rect[axis] = low
-        rect[size] = high - low
-        self.line.rect = tuple(rect)
+        old_size = 1 - EASE_AWAY(min(elapsed / SHRINK_TIME, 1))
+        new_size = EASE_GROW(max(0, elapsed - GROW_START) / GROW_TIME)
+        self.line.rects = tuple(
+            self._from_the_middle(rect, size)
+            for rect, size in ((self.from_rect, old_size), (self.to_rect, new_size)) if size > 0)
         self.line.queue_draw()
         return GLib.SOURCE_CONTINUE
+
+    def _from_the_middle(self, rect, size):
+        """The line with a part of its length (0 to 1), centred where it was."""
+
+        x, y, width, height = rect
+
+        if self.vertical:
+            return x, y + height * (1 - size) / 2, width, height * size
+
+        return x + width * (1 - size) / 2, y, width * size, height
 
     def _finish(self):
 
         self.tick_id = None
-        self.line.rect = None
+        self.line.rects = ()
         self.line.queue_draw()
         self.host.remove_css_class("sd-sliding")
 

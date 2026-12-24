@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Starts Digsikah, goes through the views of Shared folders (Folders, Requests, Users) and does everything a group
-allows from Users, writing, as JSON, what each step leaves on screen. Run by test_sd_shares.py; also useful by hand:
+"""Starts Digsikah, goes through the views of Shared folders and what its pane on the right opens (requests, users
+and groups), writing, as JSON, what each step leaves on screen. Run by test_sd_shares.py; also useful by hand:
 python3 sd_shares_probe.py out.json music-folder [args]."""
 
 import json
@@ -34,7 +34,9 @@ def main():
 
     def run_steps(window):
 
+        from pynicotine.config import config  # pylint: disable=import-outside-toplevel
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.sddb import PathMode  # pylint: disable=import-outside-toplevel
 
         shares = window.myshares
         database = core.souldigger.db
@@ -44,41 +46,67 @@ def main():
 
         def view():
             chosen = [view_id for view_id, button in shares.view_buttons.items() if button.get_active()]
-            return [chosen, shares.tree_card.get_visible(), shares.folder_search_entry.get_visible()]
+            return [chosen, shares.file_list_stack.get_visible_child_name()]
+
+        def pane():
+            kind = shares.pane_view[0] if shares.pane_view is not None else None
+            return [kind, shares.details_pane.get_visible_child_name()]
 
         def group():
             return next(([group["name"], group["members"], len(group["grants"])] for group in shares.access_groups
-                         if group["id"] == shares.selected_group_id), None)
+                         if group["id"] == group_id), None)
 
-        for view_id in ("requests", "people", "people", "files"):
+        for view_id in ("locked", "locked", "files", "files"):
             shares.view_buttons[view_id].emit("clicked")
             results.setdefault("views", []).append(view())
 
-        shares.show_access_view("requests")
-        shares.on_folder_search_accelerator()
-        results["search"] = view()
-
-        shares.show_access_view("people")
-        results["no-groups"] = shares.groups_header.get_visible()
-
+        # A group: created, renamed, with a user and something it opens
         groups = shares.groups_list
         groups.on_new_group_response(Answer("Friends"))
-        group_id = shares.selected_group_id
-        results["new"] = [view()[0], shares.is_group_selected, shares.groups_header.get_visible(), group()]
-
+        group_id = shares.pane_view[1]
+        results["new"] = [pane(), group()]
         groups.on_rename_response(Answer("Close friends"), None, group_id)
         groups.on_add_member_response(Answer("someone"), None, group_id)
+        database.set_path_mode(locked_path, PathMode.LOCKED)
         database.grant(locked_path, group_id=group_id)
-        shares.refresh_access()
-        results["filled"] = [group(), "someone" in shares.access_people]
+        shares.refresh()
+        results["filled"] = [pane(), group(), "someone" in shares.access_people]
+        shares.view_buttons["locked"].emit("clicked")
+        results["locked"] = [view(), [row["name"] for row in shares.file_rows], pane()[0]]
 
-        shares.people_list.select_row(shares.people_list.get_row_at_index(0))
-        results["user-chosen"] = [shares.is_group_selected, shares.group_list.get_selected_row() is None]
+        # Back in the pane, a row of it, and Back again
+        shares.close_pane_view()
+        results["overview"] = [pane(), sorted(shares.access_lists)]
+        shares.access_lists["people"].emit("row-activated", shares.access_lists["people"].get_row_at_index(0))
+        results["person"] = pane()
+        results["back"] = [shares.sd_local_back(), pane()]
 
-        shares.show_files_view()
+        # What you select in the list goes before what was open in the pane
         shares.show_groups(group_id)
-        results["group-chosen"] = [view()[0], shares.is_group_selected,
-                                   shares.people_list.get_selected_row() is None]
+        shares.file_selection.select_item(0, True)
+        results["selected"] = pane()
+        shares.file_selection.unselect_all()
+        results["unselected"] = pane()
+
+        # A request: what you're writing stays while the rest refreshes, and once answered it's gone
+        database.add_access_request("other", [locked_path])
+        shares.refresh_requests()
+        shares.show_requests()
+        shares.reply_view.get_buffer().set_text("Hello")
+        shares.refresh()
+        results["request"] = [pane(), shares._get_reply()]  # pylint: disable=protected-access
+        database.answer_access_request(shares.pane_view[1], [])
+        shares.refresh_requests()
+        results["answered"] = pane()
+
+        # From a notification with the pane hidden: it shows, and stays hidden the next time
+        shares.details_button.set_active(False)
+        database.add_access_request("other", [locked_path])
+        shares.refresh_requests()
+        results["hidden"] = [shares.details_pane.get_visible(), shares.details_count_label.get_visible()]
+        shares.show_requests()
+        results["shown"] = [shares.details_pane.get_visible(), shares.details_count_label.get_visible(),
+                            config.sections["souldigger"]["myshares_show_details"]]
 
         groups.on_revoke(next(group for group in shares.access_groups if group["id"] == group_id)["grants"][0]["id"])
         groups.on_remove_member(group_id, "someone")

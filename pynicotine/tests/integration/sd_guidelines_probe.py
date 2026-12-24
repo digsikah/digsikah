@@ -61,7 +61,7 @@ def main():
             while shown_dialogs:
                 shown_dialogs.pop().close()
 
-        def show_access_with_people(view_id):
+        def show_access_with_people(kind):
             from pynicotine.core import core  # pylint: disable=import-outside-toplevel
 
             database = core.souldigger.db
@@ -73,10 +73,9 @@ def main():
                 window.myshares.refresh_access()
                 window.myshares.refresh_requests()
 
-            if view_id == "groups":
-                window.myshares.show_groups()
-            else:
-                window.myshares.show_access_view(view_id)
+            keys = {"person": "someone", "group": database.get_groups()[0]["id"],
+                    "request": database.get_access_requests("pending")[0]["id"]}
+            window.myshares.show_access((kind, keys[kind]) if kind in keys else None)
 
         def show_message():
             from pynicotine.gtkgui.widgets.dialogs import OptionDialog  # pylint: disable=import-outside-toplevel
@@ -157,12 +156,12 @@ def main():
             ("chat", lambda: window.privatechat.show_user("someone")),
             ("files", lambda: window.change_main_page(window.myshares_ui.page)),
             ("files-health", lambda: window.myshares.health_banner.set_visible(True)),
-            ("access-people", lambda: window.myshares.show_access_view("people")),
-            ("access-groups", window.myshares.show_groups),
-            ("access-requests", lambda: window.myshares.show_access_view("requests")),
-            ("access-people-filled", lambda: show_access_with_people("people")),
-            ("access-groups-filled", lambda: show_access_with_people("groups")),
-            ("access-requests-filled", lambda: show_access_with_people("requests")),
+            ("access-locked", lambda: window.myshares.set_locked_only(True)),
+            ("access-answers", lambda: window.myshares.show_access(("answers", None))),
+            ("access-filled", lambda: show_access_with_people(None)),
+            ("access-person-filled", lambda: show_access_with_people("person")),
+            ("access-group-filled", lambda: show_access_with_people("group")),
+            ("access-request-filled", lambda: show_access_with_people("request")),
             ("bell", chrome.bell.button.popup),
             ("account", lambda: (chrome.bell.button.popdown(), chrome.me_button.popup())),
             ("status", lambda: (chrome.me_button.popdown(), window.on_toggle_status())),

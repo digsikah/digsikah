@@ -19,7 +19,7 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class SharesTest(TestCase):
-    """The views of Shared folders, and the groups inside Users."""
+    """The views of Shared folders, and the requests, users and groups of its pane."""
 
     @classmethod
     def setUpClass(cls):
@@ -44,24 +44,38 @@ class SharesTest(TestCase):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
 
     def test_one_view_is_always_chosen(self):
-        """A click on the chosen view leaves it chosen, and the tree and its field are only in Folders."""
+        """A click on the chosen view leaves it chosen. With nothing locked, the list says what locks are for."""
 
         self.assertNotIn("error", self.results)
         self.assertEqual(self.results["views"], [
-            [["requests"], False, False], [["people"], False, False], [["people"], False, False],
-            [["files"], True, True]])
+            [["locked"], "empty-locked"], [["locked"], "empty-locked"], [["files"], "files"], [["files"], "files"]])
 
-    def test_search_shortcut_goes_to_folders(self):
-        self.assertEqual(self.results["search"], [["files"], True, True])
+    def test_groups(self):
 
-    def test_groups_are_in_users(self):
-
-        self.assertFalse(self.results["no-groups"])
-        self.assertEqual(self.results["new"], [["people"], True, True, ["Friends", [], 0]])
-        self.assertEqual(self.results["filled"], [["Close friends", ["someone"], 1], True])
+        self.assertEqual(self.results["new"], [["group", "group"], ["Friends", [], 0]])
+        self.assertEqual(self.results["filled"], [["group", "group"], ["Close friends", ["someone"], 1], True])
         self.assertEqual(self.results["emptied"], ["Close friends", [], 0])
 
-    def test_a_user_or_a_group_is_chosen_never_both(self):
+    def test_locked_list_keeps_the_pane(self):
+        self.assertEqual(self.results["locked"], [[["locked"], "files"], ["Locked"], "group"])
 
-        self.assertEqual(self.results["user-chosen"], [False, True])
-        self.assertEqual(self.results["group-chosen"], [["people"], True, True])
+    def test_pane_opens_and_goes_back(self):
+
+        self.assertEqual(self.results["overview"], [[None, "details"], ["groups", "people"]])
+        self.assertEqual(self.results["person"], ["person", "person"])
+        self.assertEqual(self.results["back"], [True, [None, "details"]])
+
+    def test_selection_goes_before_the_pane(self):
+
+        self.assertEqual(self.results["selected"], [None, "details"])
+        self.assertEqual(self.results["unselected"], [None, "details"])
+
+    def test_request(self):
+
+        self.assertEqual(self.results["request"], [["request", "request"], "Hello"])
+        self.assertEqual(self.results["answered"], [None, "details"])
+
+    def test_hidden_pane_says_how_many_requests(self):
+
+        self.assertEqual(self.results["hidden"], [False, True])
+        self.assertEqual(self.results["shown"], [True, False, False])

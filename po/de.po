@@ -3920,10 +3920,6 @@ msgstr "%(num)s ausgewählt"
 msgid "New group…"
 msgstr "Neue Gruppe…"
 
-#: pynicotine/gtkgui/myshares.py:1648
-msgid "Nobody has access to your locked files"
-msgstr "Niemand hat Zugriff auf deine verschlossenen Dateien"
-
 #: pynicotine/gtkgui/myshares.py:1649
 msgid ""
 "When you give someone access to something locked, or accept their request, "
@@ -4016,25 +4012,9 @@ msgstr "Zugriff entziehen"
 msgid "Pending requests"
 msgstr "Ausstehend"
 
-#: pynicotine/gtkgui/myshares.py:1976
-msgid "Answers"
-msgstr "Antworten"
-
 #: pynicotine/gtkgui/myshares.py:1977 pynicotine/gtkgui/sdsettings.py:619
 msgid "Automatic rules"
 msgstr "Automatische Regeln"
-
-#: pynicotine/gtkgui/myshares.py:1999
-msgid "No pending requests"
-msgstr "Keine offenen Anfragen"
-
-#: pynicotine/gtkgui/myshares.py:2000
-msgid ""
-"When someone asks for one of your locked files, the request will show up "
-"here."
-msgstr ""
-"Wenn jemand dich um eine deiner verschlossenen Dateien bittet, erscheint die "
-"Anfrage hier."
 
 #: pynicotine/gtkgui/myshares.py:2025
 msgid "You haven't answered any request yet"
@@ -8549,13 +8529,6 @@ msgstr "%s Tage"
 msgid "Access requests"
 msgstr "Zugriffsanfragen"
 
-#: pynicotine/gtkgui/sdsettings.py:620
-msgid ""
-"Who is accepted without asking you and which repeated requests are ignored"
-msgstr ""
-"Wer ohne Rückfrage angenommen wird und welche wiederholten Anfragen ignoriert"
-" werden"
-
 #: pynicotine/gtkgui/sdsettings.py:623
 msgid "Rescan shares every day"
 msgstr "Freigegebene Ordner täglich neu einlesen"
@@ -10045,13 +10018,6 @@ msgstr "%(what)s · bis %(date)s"
 #, python-format
 msgid "Group “%s”"
 msgstr "Gruppe „%s“"
-
-#: pynicotine/gtkgui/sdusers.py:799
-#, python-format
-msgid "%(num)s group"
-msgid_plural "%(num)s groups"
-msgstr[0] "%(num)s Gruppe"
-msgstr[1] "%(num)s Gruppen"
 
 #: pynicotine/gtkgui/sdusers.py:802
 #, python-format
@@ -15867,6 +15833,41 @@ msgid_plural "Add Music (%s files)"
 msgstr[0] "Musik hinzufügen (%s Datei)"
 msgstr[1] "Musik hinzufügen (%s Dateien)"
 
+#: pynicotine/gtkgui/sdnews.py
+msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, at the top, shows everything you've locked in one list."
+msgstr "Wer dich um Zugriff bittet, wer ihn hat und deine Gruppen stehen jetzt neben deinen Ordnern, im Bereich rechts: Ein Klick öffnet sie gleich dort. „Verschlossen“ oben zeigt alles, was du verschlossen hast, in einer Liste."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "Unter „Freigegebene Ordner“ zeigt der Bereich rechts, worum dich andere bitten, alle mit Zugriff und deine Gruppen. Du kannst den Zugriff jederzeit entziehen. Die automatischen Regeln sind unter Einstellungen › Freigegebene Ordner."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone sees what has a lock and can ask you for it. You decide who you trust."
+msgstr "Alle sehen, was verschlossen ist, und können dich darum bitten. Du entscheidest, wem du vertraust."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing has a lock yet"
+msgstr "Noch ist nichts verschlossen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing with a lock yet."
+msgstr "Noch nichts Verschlossenes."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Answered requests"
+msgstr "Beantwortete Anfragen"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The requests you accept or deny will show up here."
+msgstr "Anfragen, die du annimmst oder ablehnst, erscheinen hier."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Show %(num)s more"
+msgid_plural "Show %(num)s more"
+msgstr[0] "%(num)s weitere anzeigen"
+msgstr[1] "%(num)s weitere anzeigen"
+
 #~ msgid "Chat History"
 #~ msgstr "Chat-Verlauf"
 
@@ -19364,10 +19365,6 @@ msgid "Lock something…"
 msgstr "Etwas abschließen…"
 
 #: souldigger
-msgid "Create a group…"
-msgstr "Gruppe erstellen…"
-
-#: souldigger
 #, python-format
 msgid "for %s"
 msgstr "für %s"
@@ -20513,10 +20510,6 @@ msgstr "Alle sehen es; zum Herunterladen müssen sie dich fragen"
 msgid "Give access"
 msgstr "Zugriff geben"
 
-#: pynicotine/gtkgui/sdhelp.py:211
-msgid "In My shares, Requests has what others ask you for, and Users has everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
-msgstr "In Freigegebene Ordner steht unter Anfragen, worum du gebeten wirst, und unter Benutzer alle, die Zugriff haben, und deine Gruppen. Du kannst den Zugriff jederzeit entziehen. Die automatischen Regeln sind unter Einstellungen › Freigegebene Ordner."
-
 #: pynicotine/gtkgui/myshares.py:2215
 msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
 msgstr "Es ist für alle offen. Wenn du jemanden hinzufügst, bekommt es das Schloss „Auf Anfrage“."
@@ -20865,10 +20858,6 @@ msgid "Back to the folder"
 msgstr "Zurück zum Ordner"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Show it all in the list"
-msgstr "Alles in der Liste anzeigen"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Contents"
 msgstr "Inhalt"
 
@@ -20897,17 +20886,10 @@ msgstr[1] "%(num)s Dateien können insgesamt nicht ohne Erlaubnis heruntergelade
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "%(num)s pending access request"
-msgid_plural "%(num)s pending access requests"
-msgstr[0] "%(num)s ausstehende Zugriffsanfrage"
-msgstr[1] "%(num)s ausstehende Zugriffsanfragen"
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "Everyone · %(num)s with a lock inside"
-msgid_plural "Everyone · %(num)s with a lock inside"
-msgstr[0] "Jeder · %(num)s darin verschlossen"
-msgstr[1] "Jeder · %(num)s darin verschlossen"
+msgid "%(num)s with a lock inside"
+msgid_plural "%(num)s with a lock inside"
+msgstr[0] "%(num)s darin verschlossen"
+msgstr[1] "%(num)s darin verschlossen"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -20949,20 +20931,8 @@ msgid "A group opens your locked items to several people at once, like your grou
 msgstr "Eine Gruppe öffnet dein Gesperrtes für mehrere Personen auf einmal, etwa für deinen Freundeskreis."
 
 #: pynicotine/gtkgui/myshares.py
-msgid "%(num)s user has access"
-msgid_plural "%(num)s users have access"
-msgstr[0] "%(num)s Benutzer hat Zugriff"
-msgstr[1] "%(num)s Benutzer haben Zugriff"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Nobody has access yet"
 msgstr "Noch hat niemand Zugriff"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "%(num)s pending request"
-msgid_plural "%(num)s pending requests"
-msgstr[0] "%(num)s offene Anfrage"
-msgstr[1] "%(num)s offene Anfragen"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "No groups yet"
@@ -21031,8 +21001,8 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr "Nächster Tab: Suchen, geöffnete Benutzer, Unterhaltungen"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "At the top, Users, Discover and Rooms. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
-msgstr "Oben: Benutzer, Entdecken und Räume. Unter Benutzer findest du alle, denen du folgst oder schreibst: Wähle jemanden aus, um zu chatten, mit Profil und neuen Ordnern neben dem Chat. Unter Entdecken findest du Benutzer mit deinem Geschmack."
+msgid "At the top, Users, Rooms and Discover. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
+msgstr "Oben: Benutzer, Räume und Entdecken. Unter Benutzer findest du alle, denen du folgst oder schreibst: Wähle jemanden aus, um zu chatten, mit Profil und neuen Ordnern neben dem Chat. Unter Entdecken findest du Benutzer mit deinem Geschmack."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -21051,16 +21021,12 @@ msgid "Shared folders: one screen"
 msgstr "Freigegebene Ordner: ein Bildschirm"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
-msgstr "Ordner, Anfragen und Benutzer stehen oben, wie Downloads und Uploads unter Übertragungen. Deine Gruppen findest du unter Benutzer, unterhalb derer, die Zugriff haben. Was du auswählst, zeigt rechts seine Details."
-
-#: pynicotine/gtkgui/sdnews.py
 msgid "Social: the same, at the top"
 msgstr "Social: genauso, oben"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
-msgstr "Benutzer, Entdecken und Räume stehen jetzt auch oben. Unter Benutzer stehen alle, denen du folgst, und deine Chats in einer Liste: Wähle jemanden aus, um zu chatten, mit Profil und neuen Ordnern neben dem Chat. Die Schaltfläche in der Ecke dieser Karte gibt ihr die ganze Breite. Das Suchfeld steht über der Liste, in der es sucht, auch unter Freigegebene Ordner."
+msgid "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Benutzer, Räume und Entdecken stehen jetzt auch oben. Unter Benutzer stehen alle, denen du folgst, und deine Chats in einer Liste: Wähle jemanden aus, um zu chatten, mit Profil und neuen Ordnern neben dem Chat. Die Schaltfläche in der Ecke dieser Karte gibt ihr die ganze Breite. Das Suchfeld steht über der Liste, in der es sucht, auch unter Freigegebene Ordner."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -21514,10 +21480,6 @@ msgstr "Benenne deine Ordner gut"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
 msgstr "Eine klare Struktur wie Musik › Künstler › Album (Jahr) und Namen, die sagen, was drin ist, samt Format. Die Leute suchen nach Wörtern: Steht es nicht im Namen, findet es niemand."
-
-#: pynicotine/gtkgui
-msgid "Everyone sees what has a lock and can ask you for it in Requests. You decide who you trust."
-msgstr "Alle sehen, was ein Schloss hat, und können es bei dir unter Anfragen anfragen. Du entscheidest, wem du vertraust."
 
 #: pynicotine/gtkgui
 msgid "You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and share them only with people you trust. Everything else stays open to everyone."

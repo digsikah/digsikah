@@ -32,6 +32,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 
 
 def get_ban_text(username, database=None):
@@ -378,7 +379,7 @@ class UsersView:
 
         toolbar = self.toolbar = Gtk.Box(spacing=8)
 
-        tabs = self.view_tabs = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
+        tabs = self.view_tabs = SelectorBar(halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
         add_css_class(tabs, "sd-users-tabs")
         add_css_class(tabs, "sd-selector-bar")
         self.view_buttons = {}
@@ -804,10 +805,11 @@ class UsersView:
             database.set_private_note(username, new_note or None)
 
     def on_change_access(self, *_args):
-        """Access and groups are managed in Shared Folders › Who Has Access."""
+        """What they can access, in Shared folders, where you give and take it."""
 
+        username = self.selected_username
         self.window.change_main_page(self.window.myshares_ui.page)
-        self.window.myshares.show_groups()
+        self.window.myshares.show_access(("person", username))
 
     def on_ban(self, _button, username):
 

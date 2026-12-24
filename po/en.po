@@ -3973,10 +3973,6 @@ msgstr "%(num)s file selected"
 msgid "New group…"
 msgstr ""
 
-#: pynicotine/gtkgui/myshares.py:1557
-msgid "Nobody has access to your locked files"
-msgstr ""
-
 #: pynicotine/gtkgui/myshares.py:1558
 msgid ""
 "When you give someone access to something locked, or accept their request, "
@@ -4070,25 +4066,11 @@ msgstr "Remove message"
 msgid "Pending requests"
 msgstr ""
 
-#: pynicotine/gtkgui/myshares.py:1885
-msgid "Answers"
-msgstr ""
-
 #: pynicotine/gtkgui/myshares.py:1886 pynicotine/gtkgui/sdsettings.py:476
 #, fuzzy
 #| msgid "Automatic Search"
 msgid "Automatic rules"
 msgstr "Automatic search"
-
-#: pynicotine/gtkgui/myshares.py:1908
-msgid "No pending requests"
-msgstr ""
-
-#: pynicotine/gtkgui/myshares.py:1909
-msgid ""
-"When someone asks for one of your locked files, the request will show up "
-"here."
-msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:1934
 msgid "You haven't answered any request yet"
@@ -7893,11 +7875,6 @@ msgstr ""
 msgid "Access requests"
 msgstr ""
 
-#: pynicotine/gtkgui/sdsettings.py:477
-msgid ""
-"Who is accepted without asking you and which repeated requests are ignored"
-msgstr ""
-
 #: pynicotine/gtkgui/sdsettings.py:480
 #, fuzzy
 #| msgid "Rescan Shares"
@@ -9287,13 +9264,6 @@ msgstr ""
 #, python-format
 msgid "Group “%s”"
 msgstr ""
-
-#: pynicotine/gtkgui/sdusers.py:748
-#, python-format
-msgid "%(num)s group"
-msgid_plural "%(num)s groups"
-msgstr[0] ""
-msgstr[1] ""
 
 #: pynicotine/gtkgui/sdusers.py:751
 #, fuzzy, python-format
@@ -15505,10 +15475,6 @@ msgstr[1] ""
 msgid "%s · open the folder"
 msgstr ""
 
-#: pynicotine/gtkgui/sdhelp.py:211
-msgid "In My shares, Requests has what others ask you for, and Users has everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
-msgstr "In Shared folders, Requests has what others ask you for, and Users has everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
-
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Search for a user"
 msgstr "Search for a user"
@@ -15532,10 +15498,6 @@ msgstr "Nothing has a lock yet. Select a folder or a file and choose a lock in t
 #: pynicotine/gtkgui/myshares.py
 msgid "Back to the folder"
 msgstr "Back to the folder"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "Show it all in the list"
-msgstr "Show it all in the list"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Contents"
@@ -15566,17 +15528,10 @@ msgstr[1] "%(num)s files in all can't be downloaded without permission"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "%(num)s pending access request"
-msgid_plural "%(num)s pending access requests"
-msgstr[0] "%(num)s pending access request"
-msgstr[1] "%(num)s pending access requests"
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "Everyone · %(num)s with a lock inside"
-msgid_plural "Everyone · %(num)s with a lock inside"
-msgstr[0] "Everyone · %(num)s with a lock inside"
-msgstr[1] "Everyone · %(num)s with a lock inside"
+msgid "%(num)s with a lock inside"
+msgid_plural "%(num)s with a lock inside"
+msgstr[0] "%(num)s with a lock inside"
+msgstr[1] "%(num)s with a lock inside"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -15618,20 +15573,8 @@ msgid "A group opens your locked items to several people at once, like your grou
 msgstr "A group opens your locked items to several people at once, like your group of friends."
 
 #: pynicotine/gtkgui/myshares.py
-msgid "%(num)s user has access"
-msgid_plural "%(num)s users have access"
-msgstr[0] "%(num)s user has access"
-msgstr[1] "%(num)s users have access"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Nobody has access yet"
 msgstr "Nobody has access yet"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "%(num)s pending request"
-msgid_plural "%(num)s pending requests"
-msgstr[0] "%(num)s pending request"
-msgstr[1] "%(num)s pending requests"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "No groups yet"
@@ -15700,8 +15643,8 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr ""
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "At the top, Users, Discover and Rooms. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
-msgstr "At the top, Users, Discover and Rooms. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
+msgid "At the top, Users, Rooms and Discover. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
+msgstr "At the top, Users, Rooms and Discover. In Users you have the ones you follow and the ones you write to: pick one to talk with them, with their profile and their new folders beside the chat. In Discover you'll find users with your tastes."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -15720,16 +15663,12 @@ msgid "Shared folders: one screen"
 msgstr "Shared folders: one screen"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
-msgstr "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
-
-#: pynicotine/gtkgui/sdnews.py
 msgid "Social: the same, at the top"
 msgstr "Social: the same, at the top"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
-msgstr "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
+msgid "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Users, Rooms and Discover are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The button in the corner of that card gives it the whole width. The search field is on top of the list it looks in, also in Shared folders."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -16184,10 +16123,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
-msgstr ""
-
-#: pynicotine/gtkgui
-msgid "Everyone sees what has a lock and can ask you for it in Requests. You decide who you trust."
 msgstr ""
 
 #: pynicotine/gtkgui
@@ -16671,3 +16606,38 @@ msgid "And %s more song"
 msgid_plural "And %s more songs"
 msgstr[0] "And %s more song"
 msgstr[1] "And %s more songs"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, at the top, shows everything you've locked in one list."
+msgstr "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, at the top, shows everything you've locked in one list."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone sees what has a lock and can ask you for it. You decide who you trust."
+msgstr "Everyone sees what has a lock and can ask you for it. You decide who you trust."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing has a lock yet"
+msgstr "Nothing has a lock yet"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing with a lock yet."
+msgstr "Nothing with a lock yet."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Answered requests"
+msgstr "Answered requests"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The requests you accept or deny will show up here."
+msgstr "The requests you accept or deny will show up here."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Show %(num)s more"
+msgid_plural "Show %(num)s more"
+msgstr[0] "Show %(num)s more"
+msgstr[1] "Show %(num)s more"

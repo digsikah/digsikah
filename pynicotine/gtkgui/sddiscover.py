@@ -29,6 +29,7 @@ from pynicotine.gtkgui.sdbell import time_ago
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
+from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -828,7 +829,7 @@ class DiscoverPage(RecordRows):
         right, _card = add_person_card(self, body, beside=self.record_songs.widget)
 
         # 16 px from the card's edge and 12 under the profile, as the blocks of the profile above
-        tabs = self.view_tabs = Gtk.Box(margin_start=16, margin_end=16, margin_top=12, halign=Gtk.Align.START)
+        tabs = self.view_tabs = SelectorBar(margin_start=16, margin_end=16, margin_top=12, halign=Gtk.Align.START)
         add_css_class(tabs, "sd-subtabs")
         add_css_class(tabs, "sd-selector-bar")
         self.view_buttons = {}

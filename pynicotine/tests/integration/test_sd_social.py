@@ -22,6 +22,8 @@ USERS_FIELD, ROOMS_FIELD, BANNED_FIELD = ["users", ""], ["rooms", ""], ["banned"
 # search field on top and its text). The field is empty again in each list, and Discover has none
 WIDE = {
     "start": [["users"], True, False, CHAT, USERS_FIELD],
+    # The menu key opens the menu of a conversation, which has no button of its own
+    "row-menu": [True, 0],
     "discover": [["discover"], False, False, DISCOVER, None],
     "discover-again": [["discover"], False, False, DISCOVER, None],
     "rooms": [["rooms"], False, False, ROOMS, ROOMS_FIELD],
