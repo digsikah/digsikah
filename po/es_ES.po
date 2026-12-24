@@ -19797,10 +19797,10 @@ msgstr[1] "%(num)s solicitudes de acceso pendientes"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "Everyone · %(num)s with a lock inside"
-msgid_plural "Everyone · %(num)s with a lock inside"
-msgstr[0] "Todos · %(num)s con candado dentro"
-msgstr[1] "Todos · %(num)s con candado dentro"
+msgid "%(num)s with a lock inside"
+msgid_plural "%(num)s with a lock inside"
+msgstr[0] "%(num)s con candado dentro"
+msgstr[1] "%(num)s con candado dentro"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

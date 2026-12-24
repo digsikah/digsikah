@@ -17886,10 +17886,10 @@ msgstr[1] "%(num)s sarbide-eskaera zain"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "Everyone · %(num)s with a lock inside"
-msgid_plural "Everyone · %(num)s with a lock inside"
-msgstr[0] "Denek · %(num)s giltzarrapoarekin barruan"
-msgstr[1] "Denek · %(num)s giltzarrapoarekin barruan"
+msgid "%(num)s with a lock inside"
+msgid_plural "%(num)s with a lock inside"
+msgstr[0] "%(num)s giltzarrapoarekin barruan"
+msgstr[1] "%(num)s giltzarrapoarekin barruan"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

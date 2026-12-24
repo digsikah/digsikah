@@ -15501,10 +15501,10 @@ msgstr[1] "%(num)s pending access requests"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "Everyone · %(num)s with a lock inside"
-msgid_plural "Everyone · %(num)s with a lock inside"
-msgstr[0] "Everyone · %(num)s with a lock inside"
-msgstr[1] "Everyone · %(num)s with a lock inside"
+msgid "%(num)s with a lock inside"
+msgid_plural "%(num)s with a lock inside"
+msgstr[0] "%(num)s with a lock inside"
+msgstr[1] "%(num)s with a lock inside"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

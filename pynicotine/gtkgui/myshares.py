@@ -1010,19 +1010,26 @@ class MyShares:
         chip.append(Gtk.Image(icon_name="sd-eye-off-symbolic"))
         chip.append(Gtk.Label(label=_("hidden")))
         box.append(chip)
+
+        inside = Gtk.Box(spacing=6, visible=False)
+        inside.append(Gtk.Image(icon_name="sd-lock-symbolic"))
+        inside.append(_label())
+        box.append(inside)
         list_item.set_child(box)
 
     def _bind_file_cell(self, _factory, list_item, key):
 
         row = self.file_rows[list_item.get_position()]
         box = list_item.get_child()
-        icon, label, note_icon, chip = list(box)
+        icon, label, note_icon, chip, inside = list(box)
         box.sd_is_who = key == "who" and self.preview_as is None
         box.set_tooltip_text(_("Who has access…") if box.sd_is_who else None)
         icon.set_visible(False)
         chip.set_visible(False)
         note_icon.set_visible(False)
+        inside.set_visible(False)
         label.remove_css_class("accent")
+        label.remove_css_class("sd-t2")
 
         if key == "name":
             icon.set_from_icon_name("sd-folder-symbolic" if row["is_folder"] else "sd-document-symbolic")
@@ -1053,15 +1060,20 @@ class MyShares:
             label.set_text(row["who"])
 
             if row.get("locked_inside") and self.preview_as is None:
-                label.set_text(ngettext("Everyone · %(num)s with a lock inside",
-                                        "Everyone · %(num)s with a lock inside", row["locked_inside"])
-                               % {"num": humanize(row["locked_inside"])})
+                # The lock goes with the number, as in the status bar: the folder itself is open
+                label.set_text(f"{row['who']} ·")
+                inside.get_last_child().set_text(
+                    ngettext("%(num)s with a lock inside", "%(num)s with a lock inside", row["locked_inside"])
+                    % {"num": humanize(row["locked_inside"])})
+                inside.set_visible(True)
 
             if row["locked_look"]:
                 icon.set_from_icon_name("sd-lock-symbolic")
                 icon.set_visible(True)
                 label.add_css_class("accent")
                 chip.set_visible(row["mode"] == PathMode.INVISIBLE and self.preview_as is None)
+            else:
+                label.add_css_class("sd-t2")  # open to everyone is the usual: what stands out is what has a lock
 
     def refresh_folders(self):
 

@@ -20396,10 +20396,10 @@ msgstr[1] "%(num)s demandes d'accès en attente"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "Everyone · %(num)s with a lock inside"
-msgid_plural "Everyone · %(num)s with a lock inside"
-msgstr[0] "Tout le monde · %(num)s verrouillé à l'intérieur"
-msgstr[1] "Tout le monde · %(num)s verrouillés à l'intérieur"
+msgid "%(num)s with a lock inside"
+msgid_plural "%(num)s with a lock inside"
+msgstr[0] "%(num)s verrouillé à l'intérieur"
+msgstr[1] "%(num)s verrouillés à l'intérieur"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

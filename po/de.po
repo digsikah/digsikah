@@ -20837,10 +20837,10 @@ msgstr[1] "%(num)s ausstehende Zugriffsanfragen"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "Everyone · %(num)s with a lock inside"
-msgid_plural "Everyone · %(num)s with a lock inside"
-msgstr[0] "Jeder · %(num)s darin verschlossen"
-msgstr[1] "Jeder · %(num)s darin verschlossen"
+msgid "%(num)s with a lock inside"
+msgid_plural "%(num)s with a lock inside"
+msgstr[0] "%(num)s darin verschlossen"
+msgstr[1] "%(num)s darin verschlossen"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format

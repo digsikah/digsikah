@@ -19474,10 +19474,10 @@ msgstr[1] "%(num)s peticions d'accés pendents"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "Everyone · %(num)s with a lock inside"
-msgid_plural "Everyone · %(num)s with a lock inside"
-msgstr[0] "Tothom · %(num)s amb candau a dins"
-msgstr[1] "Tothom · %(num)s amb candau a dins"
+msgid "%(num)s with a lock inside"
+msgid_plural "%(num)s with a lock inside"
+msgstr[0] "%(num)s amb candau a dins"
+msgstr[1] "%(num)s amb candau a dins"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
