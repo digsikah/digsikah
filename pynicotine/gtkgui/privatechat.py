@@ -556,7 +556,11 @@ class PrivateChat:
             return
 
         if status is None:
-            status = core.users.statuses.get(self.username, UserStatus.OFFLINE)
+            # Still None while the server hasn't said it: no dot, and only the country beside the name
+            status = core.users.statuses.get(self.username)
+
+            if core.users.login_status == UserStatus.OFFLINE:
+                status = UserStatus.OFFLINE
 
         # While you're not connected, "Reconnecting…" instead of a status nobody knows
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
@@ -568,7 +572,7 @@ class PrivateChat:
         country = format_country(country_code, country)  # "🇸🇦 Saudi Arabia"
 
         if country and core.users.login_status != UserStatus.OFFLINE:
-            text = f"{text} · {country}"
+            text = " · ".join(part for part in (text, country) if part)
 
         self.sd_status_label.set_text(text)
         self.sd_header_avatar.set_status(status)

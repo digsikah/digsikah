@@ -1719,7 +1719,13 @@ class ChatSidebar:
         count_label.set_visible(is_unread)
         (add_css_class if is_unread else remove_css_class)(row, "sd-unread")
         (add_css_class if kind == "user" and name in self._request_names else remove_css_class)(row, "sd-request")
-        status = core.users.statuses.get(name, UserStatus.OFFLINE)
+        # No dot while the server hasn't said it
+        status = core.users.statuses.get(name)
+
+        if core.users.login_status == UserStatus.OFFLINE:
+            status = UserStatus.OFFLINE
+
+        dot.set_visible(status is not None)
 
         for css_class, css_status in (("sd-online", UserStatus.ONLINE), ("sd-absent", UserStatus.AWAY),
                                       ("sd-offline", UserStatus.OFFLINE)):

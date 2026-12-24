@@ -53,7 +53,7 @@ def get_person_line(users_view, username, num_news=0):
     if num_news:
         return ngettext("%(num)s new folder", "%(num)s new folders", num_news) % {"num": humanize(num_news)}
 
-    status = core.users.statuses.get(username, UserStatus.OFFLINE)
+    status = users_view._get_status(username)  # pylint: disable=protected-access
 
     if status == UserStatus.OFFLINE and username in users_view.stats_received:
         return _("Offline")

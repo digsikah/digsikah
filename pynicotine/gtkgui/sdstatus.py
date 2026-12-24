@@ -29,10 +29,14 @@ def describe_connection(window=None):
 
 def describe_person_status(status, window=None):
     """Online now, Away or Offline for someone; while you're not connected nobody's status is known, so it says what
-    your connection is doing instead, like Telegram's Waiting for network...."""
+    your connection is doing instead, like Telegram's Waiting for network.... Nothing with None: the server hasn't said
+    it yet, and Offline would be a guess."""
 
     if core.users is None or core.users.login_status == UserStatus.OFFLINE:
         return describe_connection(window)
+
+    if status is None:
+        return ""
 
     return {UserStatus.ONLINE: _("Online now"), UserStatus.AWAY: _("Away")}.get(status, _("Offline"))
 

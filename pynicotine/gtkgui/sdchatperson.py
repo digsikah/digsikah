@@ -301,7 +301,13 @@ class ChatPersonPane:
         num_files_known = num_files is not None or (
             users_view is not None and username in getattr(users_view, "stats_received", ()))
 
-        if core.users.statuses.get(username, UserStatus.OFFLINE) == UserStatus.OFFLINE:
+        status = core.users.statuses.get(username)
+
+        if status is None and core.users.login_status != UserStatus.OFFLINE:
+            # The server says in a moment whether they're connected: until then, nothing to ask for nor to regret
+            state.show_waiting(_("Their folders"))
+
+        elif status in {None, UserStatus.OFFLINE}:
             state.show_empty(_("You haven't seen their folders yet"),
                              _("They're offline. You'll see them when they connect, and then we keep a copy for "
                                "30 days."), icon_name="sd-folder-symbolic")

@@ -611,7 +611,9 @@ class UsersView:
         return get_ban_text(username) or ""
 
     def _get_status(self, username):
-        return core.users.statuses.get(username, UserStatus.OFFLINE)
+        """None while the server hasn't said it."""
+        return core.users.statuses.get(username, None if core.users.login_status != UserStatus.OFFLINE
+                                       else UserStatus.OFFLINE)
 
     def _get_num_files(self, username):
 
