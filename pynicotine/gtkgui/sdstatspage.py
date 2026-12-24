@@ -40,6 +40,7 @@ from pynicotine.gtkgui.widgets.sdboard import CardShape
 from pynicotine.gtkgui.widgets.sdboard import keep_page_scrolling
 from pynicotine.gtkgui.widgets.sdcharts import Bar
 from pynicotine.gtkgui.widgets.sdcharts import BarChart
+from pynicotine.gtkgui.widgets.sdcharts import FadingScroll
 from pynicotine.gtkgui.widgets.sdcharts import Glide
 from pynicotine.gtkgui.widgets.sdcharts import Meter
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
@@ -85,6 +86,18 @@ def add_context_click(widget, callback):
     long_press = Gtk.GestureLongPress(touch_only=True)
     long_press.connect("pressed", on_pressed)
     widget.add_controller(long_press)
+
+
+def show_from_start(view, model, adjustment, num_items):
+    """Other items in a list, from the first one. Left alone, a list that was scrolled keeps its place among the new
+    items, counted from the end of the old ones: it could open at the last ones."""
+
+    model.splice(0, model.get_n_items(), [])
+    adjustment.set_value(0)
+    model.splice(0, 0, [str(index) for index in range(num_items)])
+
+    if num_items and hasattr(view, "scroll_to"):
+        view.scroll_to(0, Gtk.ListScrollFlags.NONE, None)
 
 
 class Row(NamedTuple):
@@ -218,7 +231,7 @@ class RowList(Gtk.Stack):
         self.view = Gtk.ListView(model=Gtk.NoSelection(model=self.model), factory=factory, single_click_activate=True)
         add_css_class(self.view, "sd-stats-list")
         self.view.connect("activate", self._on_activate)
-        self.scrolled = Gtk.ScrolledWindow(child=self.view, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        self.scrolled = FadingScroll(child=self.view, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
         add_css_class(self.scrolled, "sd-stats-scroll")
         self.add_named(self.scrolled, "list")
 
@@ -256,9 +269,7 @@ class RowList(Gtk.Stack):
             for cell, list_item in self._cells:
                 self._show_cell(cell, list_item.get_position())
         else:
-            num_items = len(rows) + bool(note)
-            self.model.splice(0, self.model.get_n_items(), [str(index) for index in range(num_items)])
-            self.scrolled.get_vadjustment().set_value(0)
+            show_from_start(self.view, self.model, self.scrolled.get_vadjustment(), len(rows) + bool(note))
 
         self._fractions = {row.key: row.fraction for row in rows}
 
@@ -671,8 +682,8 @@ class AlbumShelf(Gtk.Stack):
             for cell, list_item in self._cells:
                 self._show_cell(cell, list_item.get_position())
         else:
-            self.model.splice(0, self.model.get_n_items(), [str(index) for index in range(len(items))])
-            self.scrolled.get_hadjustment().set_value(0)
+            self._scroll.stop()
+            show_from_start(self.view, self.model, self.scrolled.get_hadjustment(), len(items))
 
         self._update_arrows()
 
@@ -725,9 +736,12 @@ class AlbumShelf(Gtk.Stack):
 
         adjustment = self.scrolled.get_hadjustment()
         item_width, num_seen = self._get_seen()
-        first = round(adjustment.get_value() / item_width) + step * num_seen
-        self._scroll.finish()
-        self._scroll.go(adjustment.get_value(), animate=False)
+        # From where it is, also if it was still moving or was moved with two fingers. Pressed again before it gets
+        # there, it goes on from where it was going
+        value = adjustment.get_value()
+        first = round((self._scroll.goal if self._scroll.is_moving else value) / item_width) + step * num_seen
+        self._scroll.stop()
+        self._scroll.go(value, animate=False)
         self._scroll.go(max(0, min(len(self.items) - num_seen, first)) * item_width)
 
 

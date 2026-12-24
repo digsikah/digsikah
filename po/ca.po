@@ -19179,10 +19179,6 @@ msgid "All your history"
 msgstr "Tot l'historial"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Show the users you follow"
-msgstr "Mostra els usuaris que segueixes"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Users who downloaded from you"
 msgstr "Usuaris que t'han baixat"
 

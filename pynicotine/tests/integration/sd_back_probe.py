@@ -195,6 +195,48 @@ def main():
                 (lambda: results["forward"].append(["can-forward", bool(chrome.forward_stack)]), None)]),
         ]
 
+        # The links of your profile, from wherever you opened it: the section under it isn't the one they lead to
+        def social_list():
+            sidebar = chrome.chat_sidebar
+            chip = next(name for name, button in sidebar.users_card.chips.items() if button.get_active())
+            return [sidebar.get_view(), chip, chrome.active_group_id]
+
+        def genre():
+            users.own_profile.on_stats_discover(None, GLib.Variant("s", "Dub"))
+
+        links = {
+            "following": users.show_following,
+            "users": users.show_users,
+            "shares": users.own_profile.show_shares,
+            "search": users.own_profile.on_search_music,
+            "genre": genre,
+            "wishes": users.own_profile.on_open_wishes
+        }
+        starts = {
+            "downloads": lambda: by_tab(window.downloads_page),
+            "search": lambda: by_tab(window.search_page),
+            "shares": lambda: by_tab(window.myshares_ui.page),
+            "rooms": lambda: by_tab(window.chatrooms_page),
+            "discover": lambda: (by_tab(window.userbrowse_page), users.show_discover(), chrome.back_stack.clear()),
+            "someone": lambda: (by_tab(window.private_page), users.show_user("someone"), chrome.back_stack.clear())
+        }
+
+        def note_link(name):
+            results[name].append(social_list())
+
+        for start_name, start in starts.items():
+            for link_name, link in links.items():
+                if link_name != "following" and start_name not in {"downloads", "someone"}:
+                    continue
+
+                name = f"link-{link_name}-from-{start_name}"
+                scenarios.append((name, [
+                    (start, None),
+                    (users.show_own_profile, None),
+                    (link, None),
+                    (lambda name=name: note_link(name), None),
+                    (back, None)]))
+
         queue = []
 
         for name, steps in scenarios:

@@ -20102,10 +20102,6 @@ msgid "All your history"
 msgstr "Tout l'historique"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Show the users you follow"
-msgstr "Afficher les utilisateurs que vous suivez"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Users who downloaded from you"
 msgstr "Utilisateurs qui ont téléchargé chez vous"
 

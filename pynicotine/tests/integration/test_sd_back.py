@@ -113,8 +113,33 @@ class BackTest(TestCase):
 
     def test_back_returns_to_where_you_were(self):
 
-        self.assertEqual(set(self.results), set(EXPECTED))
+        self.assertEqual({name for name in self.results if not name.startswith("link-")}, set(EXPECTED))
 
         for name, expected in EXPECTED.items():
             with self.subTest(jump=name):
                 self.assertEqual(self.results[name], expected)
+
+    def test_links_of_your_profile(self):
+        """Each one goes to its section, whatever was under your profile, and back returns to your profile."""
+
+        page_ids = {"following": {"private"}, "users": {"private"}, "shares": {"myshares"}, "search": {"search"},
+                    "genre": {"userbrowse"}, "wishes": {"search"}}
+        lists = {"following": ["users", "following", "social"], "genre": ["discover", "all", "social"]}
+        links = [name for name in self.results if name.startswith("link-")]
+        self.assertEqual(len(links), 16)
+
+        for name in links:
+            with self.subTest(link=name):
+                link_name = name.split("-")[1]
+                results = self.results[name]
+                self.assertEqual(results[1][:2], ["own-profile", "profile"])
+                self.assertEqual(results[2][0], "main")
+                self.assertIn(results[2][1], page_ids[link_name])
+                self.assertEqual(results[-1][:2], ["own-profile", "profile"])
+
+                if link_name in lists:
+                    self.assertEqual(results[3][0], lists[link_name][0])
+                    self.assertEqual(results[3][2], lists[link_name][2])
+
+                if link_name == "following":
+                    self.assertEqual(results[3][1], "following")

@@ -17594,10 +17594,6 @@ msgid "All your history"
 msgstr "Historia osoa"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Show the users you follow"
-msgstr "Erakutsi jarraitzen dituzun erabiltzaileak"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Users who downloaded from you"
 msgstr "Zuri deskargatu dizuten erabiltzaileak"
 

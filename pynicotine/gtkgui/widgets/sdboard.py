@@ -528,6 +528,14 @@ class Board(Gtk.Widget):
 
         return None
 
+    def _is_on_button(self, pos_x, pos_y):
+        """A press on a button of the header is a click, also when the pointer moves a little before it's released."""
+
+        widget = self.pick(pos_x, pos_y, Gtk.PickFlags.DEFAULT)
+        return widget is not None and (
+            isinstance(widget, (Gtk.Button, Gtk.DropDown))
+            or widget.get_ancestor(Gtk.Button) is not None or widget.get_ancestor(Gtk.DropDown) is not None)
+
     def _on_drag_begin(self, gesture, pos_x, pos_y):
 
         card_id = self._get_card_at(pos_x, pos_y)
@@ -536,7 +544,7 @@ class Board(Gtk.Widget):
         if card_id is not None:
             _left, top = self._places.get(card_id, (0, 0))
 
-            if pos_y - top < round(HEADER_HEIGHT * get_ui_scale()):
+            if pos_y - top < round(HEADER_HEIGHT * get_ui_scale()) and not self._is_on_button(pos_x, pos_y):
                 self._pressed_id = card_id
                 return
 

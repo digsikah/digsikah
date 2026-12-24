@@ -1314,20 +1314,14 @@ class OwnProfileView:
         else:
             text = _("Not following anyone yet")
 
-        content = Gtk.Box(spacing=8)
+        row = Gtk.Box(spacing=4)
         icon = Gtk.Image(icon_name="sd-fl-people-symbolic", valign=Gtk.Align.CENTER)
         add_css_class(icon, "sd-t2")
-        content.append(icon)
-        content.append(new_label(text, css_classes=("sd-accent",)))
-        chevron = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(chevron, "sd-t2")
-        content.append(chevron)
-
-        button = Gtk.Button(child=content, halign=Gtk.Align.START, tooltip_text=_("Show the users you follow"))
-        add_css_class(button, "flat")
-        add_css_class(button, "sd-profile-row-link")
-        button.connect("clicked", lambda *_args: self.users_view.show_following())
-        return button
+        row.append(icon)
+        # The same link as the other cards. Without a tooltip, that would only say it again over "Edit profile"
+        self.following_link = self._dash_link(text, self.users_view.show_following)
+        row.append(self.following_link)
+        return row
 
     def _build_text_blocks(self, box, preview=False):
         """What others read, as sections with a title at 12: About me, More about me, My rules (one ✓ per rule),
@@ -2070,7 +2064,8 @@ class OwnProfileView:
             config.sections["userinfo"]["descr"] = repr(values["about"])
             options["profile_city"] = parse_city(values["city"])
             options["profile_rules"] = list(values["rules"])
-            options["profile_sections"] = [[title, text] for title, text in values["sections"] if title and text]
+            # Also a line without a title, that can't be saved but is there: it's what you're writing
+            options["profile_sections"] = [[title, text] for title, text in values["sections"]]
             options["profile_recommended"] = list(values["recommended"])
             options.update(values["visibility"])
             config.sections["interests"]["likes"] = list(values["likes"])
