@@ -50,6 +50,11 @@ class ListCard:
             trailing.set_valign(Gtk.Align.CENTER)
             self.header.append(trailing)
 
+        # Under the header's line, the field that filters the list (see set_field)
+        self.field_box = Gtk.Box(visible=False)
+        add_css_class(self.field_box, "sd-template-field")
+        self.widget.append(self.field_box)
+
         self.chips = {}
         self.chip_counts = {}
         self.current_chip = None
@@ -98,6 +103,21 @@ class ListCard:
         self.scrolled = Gtk.ScrolledWindow(child=self.body, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
                                            visible=True)
         self.widget.append(self.scrolled)
+
+    def set_field(self, entry):
+        """The field that filters the list, on top of it; None takes it away."""
+
+        while (child := self.field_box.get_first_child()) is not None:
+            self.field_box.remove(child)
+
+        if entry is not None:
+            entry.set_hexpand(True)
+            self.field_box.append(entry)
+
+        self.show_field(entry is not None)
+
+    def show_field(self, is_shown):
+        self.field_box.set_visible(is_shown)
 
     def _on_chip_toggled(self, chip, key):
 

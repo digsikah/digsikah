@@ -17848,8 +17848,8 @@ msgid "Social"
 msgstr "Soziala"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Search for a user, a conversation or a room"
-msgstr "Bilatu erabiltzaile, elkarrizketa edo gela bat"
+msgid "Search for a user or a message"
+msgstr "Bilatu erabiltzaile bat edo mezu bat"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Opened"
@@ -17908,8 +17908,8 @@ msgid "Social: the same, at the top"
 msgstr "Soziala: gauza bera, goian"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field finds users and rooms from anywhere in Social."
-msgstr "Erabiltzaileak, Aurkitu eta Gelak ere goian daude. Erabiltzaileak atalean jarraitzen dituzunak eta zure txatak daude, zerrenda bakarrean: aukeratu bat harekin hitz egiteko, bere profila eta karpeta berriak txataren ondoan dituzula. Bilaketa-eremuak erabiltzaileak eta gelak aurkitzen ditu Soziala ataleko edozein lekutatik."
+msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Erabiltzaileak, Aurkitu eta Gelak ere goian daude. Erabiltzaileak atalean jarraitzen dituzunak eta zure txatak daude, zerrenda bakarrean: aukeratu bat harekin hitz egiteko, bere profila eta karpeta berriak txataren ondoan dituzula. Bilaketa-eremua bilatzen duen zerrendaren gainean dago, baita Partekatutako karpetak atalean ere."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"

@@ -19436,8 +19436,8 @@ msgid "Social"
 msgstr "Social"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Search for a user, a conversation or a room"
-msgstr "Cerca un usuari, una conversa o una sala"
+msgid "Search for a user or a message"
+msgstr "Cerca un usuari o un missatge"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Opened"
@@ -19496,8 +19496,8 @@ msgid "Social: the same, at the top"
 msgstr "Social: el mateix, a dalt"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field finds users and rooms from anywhere in Social."
-msgstr "Usuaris, Descobreix i Sales també són a dalt. A Usuaris hi ha els que segueixes i els teus xats en una sola llista: tria'n un per parlar-hi, amb el seu perfil i les seves carpetes noves al costat del xat. El camp de cerca troba usuaris i sales des de qualsevol lloc de Social."
+msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Usuaris, Descobreix i Sales també són a dalt. A Usuaris hi ha els que segueixes i els teus xats en una sola llista: tria'n un per parlar-hi, amb el seu perfil i les seves carpetes noves al costat del xat. El camp de cerca és a sobre de la llista on busca, també a Carpetes compartides."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"

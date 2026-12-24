@@ -20358,8 +20358,8 @@ msgid "Social"
 msgstr "Social"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Search for a user, a conversation or a room"
-msgstr "Chercher un utilisateur, une conversation ou un salon"
+msgid "Search for a user or a message"
+msgstr "Chercher un utilisateur ou un message"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Opened"
@@ -20418,8 +20418,8 @@ msgid "Social: the same, at the top"
 msgstr "Social : pareil, en haut"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field finds users and rooms from anywhere in Social."
-msgstr "Utilisateurs, Découvrir et Salons sont aussi en haut. Utilisateurs réunit ceux que vous suivez et vos discussions dans une seule liste : choisissez-en un pour lui parler, avec son profil et ses nouveaux dossiers à côté de la discussion. Le champ de recherche trouve les utilisateurs et les salons depuis n'importe où dans Social."
+msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Utilisateurs, Découvrir et Salons sont aussi en haut. Utilisateurs réunit ceux que vous suivez et vos discussions dans une seule liste : choisissez-en un pour lui parler, avec son profil et ses nouveaux dossiers à côté de la discussion. Le champ de recherche est au-dessus de la liste où il cherche, aussi dans Dossiers partagés."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -20431,7 +20431,7 @@ msgstr "Cherchez un utilisateur ou un fichier"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Search for a room"
-msgstr "Cherchez un salon"
+msgstr "Chercher un salon"
 
 #: pynicotine/gtkgui/sdusers.py
 msgid "You can follow someone from a conversation, from search results or from their profile. Discover shows users with tastes like yours, and who downloads a lot from you."

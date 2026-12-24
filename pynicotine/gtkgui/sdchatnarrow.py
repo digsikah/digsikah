@@ -94,16 +94,10 @@ class ChatNarrow:
         self.last_current = self.sidebar.get_current_key()
         self.on_back()
 
-    def update_list(self):
-        """The list comes and goes with what you type in Discover and Banned users."""
-
-        if self.sidebar.widget.get_visible() != self.shows_list(self.sidebar.get_active_page_id()):
-            self.apply()
-
     def shows_list(self, page_id):
 
         if self.sidebar.has_own_list():
-            return self.sidebar.shows_results()
+            return False
 
         return not self.is_collapsed or self.is_showing_list or not self.has_detail(page_id)
 
@@ -122,8 +116,7 @@ class ChatNarrow:
 
         sidebar.widget.set_visible(show_list)
         # Alone, the list takes the whole width, with the page's air on its right as the conversation had
-        is_results = sidebar.has_own_list()
-        is_alone = show_list and (self.is_collapsed or (is_results and not sidebar.has_room_for_results()))
+        is_alone = show_list and self.is_collapsed
         sidebar.widget.set_hexpand(is_alone)
         sidebar.widget.set_margin_end(PAGE_MARGIN if is_alone else 0)
 
@@ -146,7 +139,8 @@ class ChatNarrow:
 
         view = sidebar.get_view()
         shows_room = view == "rooms" and not self.is_showing_list and sidebar.get_current_key() != ("nav", "rooms")
-        self.back_button.set_visible(self.is_collapsed and (shows_room or (not is_results and not show_list)))
+        is_list_away = not sidebar.has_own_list() and not show_list
+        self.back_button.set_visible(self.is_collapsed and (shows_room or is_list_away))
         self.back_button.set_tooltip_text(_("Back to the list"))
 
     def has_detail(self, _page_id):
