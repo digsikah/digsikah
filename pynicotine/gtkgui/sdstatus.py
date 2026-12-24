@@ -4,9 +4,12 @@
 """The state of the connection and the transfers in a few words, and pausing the downloads: for the quick access of
 the tray and the command palette."""
 
+import re
+
 from pynicotine.core import core
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_speed
+from pynicotine.utils import humanize
 
 
 def describe_connection(window=None):
@@ -133,6 +136,29 @@ def is_refused_by_lock(transfer):
         transfer.username, transfer.virtual_path, transfer.status)
 
 
+def get_asked_minimum(status):
+    """The files another Digsikah asks you to share before you download from them, from the reason it sends, always
+    in English (LeechRules.get_deny_reason). 0 when it asks for something without saying how much; None if the
+    status isn't that."""
+
+    if status == "Share some files first":
+        return 0
+
+    match = re.fullmatch(r"Share at least (\d{1,9}) files", status or "")
+    return int(match.group(1)) if match else None
+
+
+def describe_refusal(status):
+    """The same reason, short, for the Status column. None if it isn't one of ours."""
+
+    minimum = get_asked_minimum(status)
+
+    if minimum is None:
+        return None
+
+    return _("Asks for %s files") % humanize(minimum) if minimum else _("Asks you to share")
+
+
 def explain_download(transfer):
     """Why isn't it downloading?: the cause in plain words, with what Soulseek already tells us, and what happens
     next. Returns (title, text, can_find_another_source, can_try_again), or None while it downloads or once it's
@@ -252,12 +278,27 @@ def explain_download(transfer):
         return (_("You paused it"), _("It waits until you resume it."), False, True)
 
     if status == TransferStatus.CANCELLED:
-        return (_("You stopped it"), _("Try again to ask for it once more."), False, True)
+        # Yours are paused, never cancelled: it was at the other end
+        return (_("%s stopped sending it") % user,
+                _("They may have cancelled it, or their program may have closed. Try again, or look for another "
+                  "source."),
+                True, True)
 
     if status == TransferStatus.FILTERED:
         return (_("Skipped as a junk file"),
                 _("It's one of the useless files that are skipped when you download a folder. Try again to download "
                   "it anyway."), False, True)
+
+    minimum = get_asked_minimum(status)
+
+    if minimum is not None:
+        title = (_("%(user)s asks you to share at least %(num)s files") % {"user": user, "num": humanize(minimum)}
+                 if minimum else _("%s asks you to share something first") % user)
+
+        return (title,
+                _("It's their rule, and it applies from the first day. Share a folder and try again, or look for "
+                  "another source."),
+                True, True)
 
     # Any other answer comes from the other program, word for word
     return (_("%s said no") % user,

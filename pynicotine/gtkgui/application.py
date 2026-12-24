@@ -641,7 +641,7 @@ class Application:
             users_view.show_own_profile()
 
     def start_tour(self):
-        """The guided tour of 8 stops."""
+        """The guided tour of 9 stops."""
 
         chrome = getattr(self.window, "sd_chrome", None)
 

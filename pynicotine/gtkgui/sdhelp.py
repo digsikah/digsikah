@@ -264,6 +264,9 @@ def get_topics():
          ])]),
         ("search", _("How to Search"),
          _("A few tricks to find exactly what you're looking for:"), [(None, [
+             (_("To download what you find"),
+              _("Double-click a song, or an album to get it whole. You can also right-click it, or drag it to "
+                "Transfers. It arrives in your downloads folder.")),
              ("stereolab dots", _("Separate words: finds the files that have all the words, in any order.")),
              ('"dots and loops"', _("Exact phrase: in quotes, finds the words together and in that order.")),
              ("stereolab -live", _("Leave a word out: a hyphen in front of the word you don't want.")),

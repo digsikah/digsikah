@@ -191,7 +191,8 @@ class SouldiggerChrome:
         from pynicotine.gtkgui.sdlayout import GAP  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlayout import NOTEBOOK_MARGIN  # pylint: disable=import-outside-toplevel
 
-        self.offline_connecting = bool(config.sections["server"]["auto_connect_startup"])
+        # Without an account yet, nothing is connecting
+        self.offline_connecting = bool(config.sections["server"]["auto_connect_startup"]) and not config.need_config()
         self.offline_timer_id = None
         self.is_relogged = False  # Your account was opened somewhere else
 
@@ -233,6 +234,12 @@ class SouldiggerChrome:
 
         self.update_offline_banner()
 
+    def start_connecting(self):
+        """The first-run assistant signs in."""
+
+        self.offline_connecting = True
+        self.update_offline_banner()
+
     def on_offline_connect(self, *_args):
 
         from pynicotine import sdport  # pylint: disable=import-outside-toplevel
@@ -242,6 +249,11 @@ class SouldiggerChrome:
             # Connected: the button only closes the note about the port
             self.port_notice_dismissed = sdport.get_problem()
             self.update_offline_banner()
+            return
+
+        if config.need_config():
+            # Opens the assistant, to sign in or create the account
+            self.window.application.lookup_action("connect").activate()
             return
 
         self.offline_connecting = True
@@ -293,7 +305,12 @@ class SouldiggerChrome:
         self.offline_spinner.set_visible(connecting)
         self.offline_spinner.set_spinning(connecting)
         self.offline_button.set_visible(not connecting)
-        self.offline_button.set_label(_("Got it") if show_port_note else _("Connect"))
+        needs_account = is_offline and config.need_config()
+
+        if show_port_note:
+            self.offline_button.set_label(_("Got it"))
+        else:
+            self.offline_button.set_label(_("Sign in") if needs_account else _("Connect"))
 
         if show_port_note:
             self.offline_label.set_text(
@@ -302,6 +319,10 @@ class SouldiggerChrome:
 
         elif connecting:
             self.offline_label.set_text(_("Reconnecting…"))
+
+        elif needs_account:
+            self.offline_label.set_text(
+                _("You haven't signed in yet. To search and download, sign in or create your Soulseek account."))
 
         elif self.is_relogged:
             self.offline_label.set_text(

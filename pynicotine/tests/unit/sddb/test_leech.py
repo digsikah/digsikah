@@ -17,6 +17,7 @@ from pynicotine.events import events
 from pynicotine.sddb import DAY
 from pynicotine.sddb import SouldiggerDatabase
 from pynicotine.slskmessages import SetSlowedUsers
+from pynicotine.slskmessages import UploadDenied
 
 
 class FakeUploads:
@@ -76,6 +77,19 @@ class LeechRulesTest(TestCase):
         self.uploads.queued_users.setdefault(user, {})[virtual_path] = transfer
         core.leechrules.upload_queued(user)
         return transfer
+
+    def test_the_reason_goes_with_a_file_already_started(self):
+        """With a free slot, the first file starts before we know what they share."""
+
+        upload = SimpleNamespace(username="leecher", virtual_path="Music\\song.flac")
+        core.leechrules.upload_queued("leecher")
+        self.uploads.active_users["leecher"] = {1: upload}
+        core.leechrules.user_stats("leecher", 3)
+
+        denied = [message for message in self.network_messages if isinstance(message, UploadDenied)]
+        self.assertEqual([(message.username, message.file_path, message.reason) for message in denied],
+                         [("leecher", "Music\\song.flac", "Share at least 10 files")])
+        self.assertEqual(self.uploads.cleared, [([upload], "Share at least 10 files")])
 
     def test_leecher_is_denied_and_messaged_once(self):
 

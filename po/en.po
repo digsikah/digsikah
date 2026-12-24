@@ -9265,11 +9265,6 @@ msgstr ""
 msgid "Hi!"
 msgstr ""
 
-#: pynicotine/gtkgui/sdwizard.py:198
-msgid ""
-"In a few minutes, you'll be ready to share music and discover new music."
-msgstr ""
-
 #: pynicotine/gtkgui/sdwizard.py:213
 msgid ""
 "If you already have a Soulseek username, use the same one. If it doesn't "
@@ -9278,10 +9273,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py:232
 msgid "Coming from Nicotine+?"
-msgstr ""
-
-#: pynicotine/gtkgui/sdwizard.py:242
-msgid "Coming from SoulseekQt or another folder?"
 msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py:297
@@ -9314,25 +9305,14 @@ msgstr ""
 msgid "Counting files…"
 msgstr ""
 
-#: pynicotine/gtkgui/sdwizard.py:387
-#, python-format
-msgid "%(files)s files · %(folders)s folders"
-msgstr ""
-
 #: pynicotine/gtkgui/sdwizard.py:391
 msgid "you can already download"
 msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py:423
 #, python-format
-msgid ""
-"There's no server full of music: each record is on the computer of someone "
-"who chose to share it. To download, we ask you to share at least %(min)s "
-"files. You have a month to get there."
-msgstr ""
-"There's no server full of music: each album is on the computer of someone "
-"who chose to share it. To download, we ask you to share at least %(min)s "
-"files. You have a month to get there."
+msgid "There's no server full of music: each record is on the computer of someone who chose to share it. To download, we ask you to share at least %(min)s files. You have a month to get there, but some users may ask you for a minimum from day one."
+msgstr "There's no server full of music: each album is on the computer of someone who chose to share it. To download, we ask you to share at least %(min)s files. You have a month to get there, but some users may ask you for a minimum from day one."
 
 #: pynicotine/gtkgui/sdwizard.py:431
 msgid ""
@@ -9409,12 +9389,12 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py:678
 #, python-format
-msgid "You share %(files)s files from %(folders)s, and also what you download."
+msgid "You share %(files)s from %(folders)s, and also what you download."
 msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py:681
 #, python-format
-msgid "You share %(files)s files from %(folders)s."
+msgid "You share %(files)s from %(folders)s."
 msgstr ""
 
 #: pynicotine/gtkgui/sdwizard.py:685

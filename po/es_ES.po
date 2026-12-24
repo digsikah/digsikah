@@ -9930,13 +9930,6 @@ msgstr "Después puedes cambiarlo todo en Configuración"
 msgid "Hi!"
 msgstr "¡Hola!"
 
-#: pynicotine/gtkgui/sdwizard.py:198
-msgid ""
-"In a few minutes, you'll be ready to share music and discover new music."
-msgstr ""
-"En pocos minutos lo tendrás todo listo para compartir música y descubrir "
-"música nueva."
-
 #: pynicotine/gtkgui/sdwizard.py:213
 msgid ""
 "If you already have a Soulseek username, use the same one. If it doesn't "
@@ -9948,10 +9941,6 @@ msgstr ""
 #: pynicotine/gtkgui/sdwizard.py:232
 msgid "Coming from Nicotine+?"
 msgstr "¿Vienes de Nicotine+?"
-
-#: pynicotine/gtkgui/sdwizard.py:242
-msgid "Coming from SoulseekQt or another folder?"
-msgstr "¿Vienes de SoulseekQt o de otra carpeta?"
 
 #: pynicotine/gtkgui/sdwizard.py:297
 msgid "This works because we all share."
@@ -9981,25 +9970,14 @@ msgstr "Recomendado: así la red funciona mejor para todos."
 msgid "Counting files…"
 msgstr "Contando archivos…"
 
-#: pynicotine/gtkgui/sdwizard.py:387
-#, python-format
-msgid "%(files)s files · %(folders)s folders"
-msgstr "%(files)s archivos · %(folders)s carpetas"
-
 #: pynicotine/gtkgui/sdwizard.py:391
 msgid "you can already download"
 msgstr "ya puedes descargar"
 
 #: pynicotine/gtkgui/sdwizard.py:423
 #, python-format
-msgid ""
-"There's no server full of music: each record is on the computer of someone "
-"who chose to share it. To download, we ask you to share at least %(min)s "
-"files. You have a month to get there."
-msgstr ""
-"No hay ningún servidor lleno de música: cada álbum está en el ordenador de "
-"alguien que ha querido compartirlo. Para descargar, te pedimos que compartas "
-"al menos %(min)s archivos. Tienes un mes para llegar."
+msgid "There's no server full of music: each record is on the computer of someone who chose to share it. To download, we ask you to share at least %(min)s files. You have a month to get there, but some users may ask you for a minimum from day one."
+msgstr "No hay ningún servidor lleno de música: cada álbum está en el ordenador de alguien que ha querido compartirlo. Para descargar, te pedimos que compartas al menos %(min)s archivos. Tienes un mes para llegar, pero algunos usuarios pueden pedirte un mínimo desde el primer día."
 
 #: pynicotine/gtkgui/sdwizard.py:431
 msgid ""
@@ -10082,14 +10060,14 @@ msgstr "Puedes repetirla cuando quieras desde la Ayuda (F1)."
 
 #: pynicotine/gtkgui/sdwizard.py:678
 #, python-format
-msgid "You share %(files)s files from %(folders)s, and also what you download."
+msgid "You share %(files)s from %(folders)s, and also what you download."
 msgstr ""
-"Compartes %(files)s archivos de %(folders)s, y también lo que descargas."
+"Compartes %(files)s de %(folders)s, y también lo que descargas."
 
 #: pynicotine/gtkgui/sdwizard.py:681
 #, python-format
-msgid "You share %(files)s files from %(folders)s."
-msgstr "Compartes %(files)s archivos de %(folders)s."
+msgid "You share %(files)s from %(folders)s."
+msgstr "Compartes %(files)s de %(folders)s."
 
 #: pynicotine/gtkgui/sdwizard.py:685
 msgid "You share what you download."
@@ -18497,12 +18475,6 @@ msgstr "Lo has pausado"
 msgid "It waits until you resume it."
 msgstr "Espera hasta que lo reanudes."
 
-msgid "You stopped it"
-msgstr "Lo has detenido"
-
-msgid "Try again to ask for it once more."
-msgstr "Reintenta para pedirlo otra vez."
-
 msgid "Skipped as a junk file"
 msgstr "Omitido por ser un archivo basura"
 
@@ -19191,8 +19163,8 @@ msgid "When it shows up, download it without asking"
 msgstr "Cuando aparezca, descárgalo sin preguntar"
 
 #: pynicotine/gtkgui/sdsearchhome.py
-msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. What you can't find, save it as a wish: we keep searching for it, and “Wishes” shows them all."
-msgstr "Busca música en toda la red. Si varios usuarios tienen el mismo álbum, sale en una sola fila. Lo que no encuentres, guárdalo como deseo: lo seguimos buscando, y en «Deseos» los ves todos."
+msgid "Search for music on the whole network. If several users have the same album, it shows up in a single row. Double-click a song or an album to download it. What you can't find, save it as a wish: we keep searching for it, and “Wishes” shows them all."
+msgstr "Busca música en toda la red. Si varios usuarios tienen el mismo álbum, sale en una sola fila. Para descargar una canción o un álbum, haz doble clic. Lo que no encuentres, guárdalo como deseo: lo seguimos buscando, y en «Deseos» los ves todos."
 
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "What we keep searching for you"
@@ -21812,3 +21784,48 @@ msgstr "No hay ninguna descarga en la lista"
 
 msgid "What you've downloaded is still in History. What you download now will show up here, grouped by album, and will move to your “%s” folder when it's complete."
 msgstr "Lo que has descargado sigue en el Historial. Lo que descargues ahora aparecerá aquí, agrupado por álbum, y se moverá a tu carpeta «%s» cuando esté completo."
+
+msgid "%(user)s asks you to share at least %(num)s files"
+msgstr "%(user)s pide que compartas al menos %(num)s archivos"
+
+msgid "%s asks you to share something first"
+msgstr "%s pide que primero compartas algo"
+
+msgid "%s stopped sending it"
+msgstr "%s ha dejado de enviarlo"
+
+msgid "Asks for %s files"
+msgstr "Pide %s archivos"
+
+msgid "Asks you to share"
+msgstr "Pide que compartas"
+
+msgid "Check your internet connection. Digsikah keeps trying on its own"
+msgstr "Comprueba la conexión a internet. Digsikah lo sigue intentando solo"
+
+msgid "Double-click a song, or an album to get it whole. You can also right-click it, or drag it to Transfers. It arrives in your downloads folder."
+msgstr "Haz doble clic en una canción, o en un álbum para tenerlo entero. También puedes hacer clic derecho, o arrastrarlo a Transferencias. Llega a tu carpeta de descargas."
+
+msgid "Import from SoulseekQt or Nicotine+…"
+msgstr "Traer los datos de SoulseekQt o Nicotine+…"
+
+msgid "It's their rule, and it applies from the first day. Share a folder and try again, or look for another source."
+msgstr "Es su norma, y vale desde el primer día. Comparte una carpeta y vuelve a intentarlo, o busca otra fuente."
+
+msgid "Sign in"
+msgstr "Iniciar sesión"
+
+msgid "They may have cancelled it, or their program may have closed. Try again, or look for another source."
+msgstr "Quizá lo ha cancelado, o se le ha cerrado el programa. Vuelve a intentarlo, o busca otra fuente."
+
+msgid "To download what you find"
+msgstr "Para descargar lo que encuentras"
+
+msgid "We couldn't connect to Soulseek"
+msgstr "No hemos podido conectarnos a Soulseek"
+
+msgid "Write it down: Soulseek can't recover it. And don't reuse one from another site: it's sent without encryption."
+msgstr "Apúntatela: Soulseek no puede recuperarla. Y no uses ninguna de otro sitio: se envía sin cifrar."
+
+msgid "You haven't signed in yet. To search and download, sign in or create your Soulseek account."
+msgstr "Aún no has iniciado sesión. Para buscar y descargar, iníciala o crea tu cuenta de Soulseek."
