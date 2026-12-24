@@ -274,13 +274,12 @@ class ProfileForm:
 
     @staticmethod
     def everyone_badge():
-        """"About me" and the picture: every Soulseek program shows them, so they can't be hidden. A grey lock
-        and "Everyone" where the others have their dropdown, with the reason in the tooltip."""
+        """The picture, "About me" and your Likes: every Soulseek program shows them, so they can't be hidden. A grey
+        "Always everyone" where the others have their dropdown, with the reason in the tooltip. No lock: in the rest
+        of the program it means that something is closed."""
 
-        badge = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER,
-                        tooltip_text=_("Every Soulseek program shows it, so it can't be hidden"))
-        badge.append(Gtk.Image(icon_name="sd-lock-symbolic"))
-        badge.append(Gtk.Label(label=_("Everyone")))
+        badge = Gtk.Label(label=_("Always everyone"), valign=Gtk.Align.CENTER,
+                          tooltip_text=_("Every Soulseek program shows it, so it can't be hidden"))
         add_css_class(badge, "sd-t2")
         add_css_class(badge, "sd-profile-everyone")
         return badge

@@ -22232,3 +22232,7 @@ msgstr "Die 10 Künstler, die du am meisten teilst, kommen von selbst. Füge and
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Artists and genres you like."
 msgstr "Künstler und Genres, die du magst."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Always everyone"
+msgstr "Immer alle"

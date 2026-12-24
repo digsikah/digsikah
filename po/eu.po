@@ -19283,3 +19283,7 @@ msgstr "Gehien partekatzen dituzun 10 artistak berez agertzen dira. Gehitu beste
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Artists and genres you like."
 msgstr "Gustuko dituzun artistak eta generoak."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Always everyone"
+msgstr "Beti denek"

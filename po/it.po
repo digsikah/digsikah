@@ -21698,3 +21698,7 @@ msgstr "I 10 artisti che condividi di più ci sono già. Aggiungine altri o togl
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Artists and genres you like."
 msgstr "Artisti e generi che ti piacciono."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Always everyone"
+msgstr "Sempre tutti"

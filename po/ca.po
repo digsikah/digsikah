@@ -20872,3 +20872,7 @@ msgstr "Els 10 artistes que més comparteixes hi surten sols. Afegeix-ne d'altre
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Artists and genres you like."
 msgstr "Artistes i gèneres que t'agraden."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Always everyone"
+msgstr "Sempre tothom"
