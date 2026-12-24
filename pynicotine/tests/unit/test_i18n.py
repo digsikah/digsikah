@@ -282,7 +282,7 @@ class I18nTest(TestCase):
         words = {
             "ca": (
                 (r"\b[Bb]uscant\b|\bBusca\b (?!coses)|\b[Bb]uscar\b", "Cerca"), (r"[Rr]establ", "Restaura"),
-                (r"[Ss]uprimei", "Esborra"), (r"^Oblida", "Neteja"), (r"[Ee]n línia|[Ff]ora de línia", "Connectat"),
+                (r"[Ss]uprimei", "Esborra"), (r"^Oblida", "Esborra, Neteja"), (r"[Ee]n línia|[Ff]ora de línia", "Connectat"),
                 (r"[Tt]orn\w+ a escanejar", "Reescaneja"), (r"[Uu]neix-te", "Entra"), (r"\b[Cc]onnectors?\b", "complement"),
                 (r"Cancel·la(t|da)", "Aturada"), (r"^(Mostra|Mira) (el|les) .*(perfil|carpetes) de %s", "Obre")
             ),
