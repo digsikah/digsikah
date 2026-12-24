@@ -179,7 +179,7 @@ class FileChecker:
         """None while it hasn't been checked (or checking is off)."""
         return self.results.get(username + virtual_path)
 
-    def _download_finished(self, username, virtual_path, local_path, _size):
+    def _download_finished(self, username, virtual_path, local_path, *_args):
 
         if not config.sections["transfers"]["sd_check_files"] or not local_path:
             return

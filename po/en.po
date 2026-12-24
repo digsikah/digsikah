@@ -5095,6 +5095,10 @@ msgstr ""
 msgid "By %s, an artist you also share"
 msgstr ""
 
+#: pynicotine/gtkgui/sdchat.py
+msgid "Your conversation with them and their profile open here."
+msgstr ""
+
 #: pynicotine/gtkgui/sddiscover.py:865
 msgid "Pick someone on the left"
 msgstr ""
@@ -10480,6 +10484,16 @@ msgstr ""
 #: pynicotine/gtkgui/userinfo.py:858
 msgid "Gift Privileges"
 msgstr "Gift privileges"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(format)s %(bits)s-bit"
+msgstr ""
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%s, unknown bits"
+msgstr ""
 
 #: pynicotine/gtkgui/widgets/columnview.py:1520
 #, python-format

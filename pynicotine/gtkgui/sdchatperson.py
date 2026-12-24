@@ -339,6 +339,11 @@ class ChatPersonPane:
     def on_unmap(self, *_args):
         self._return_folders()
 
+    def refresh_folders(self):
+        """They added new folders: the number and the rows of New folders."""
+
+        self.folders.refresh()
+
     def refresh(self, first_moment=None):
         """New messages or a new status: the profile beside the chat shows them (First message is in its header)."""
 

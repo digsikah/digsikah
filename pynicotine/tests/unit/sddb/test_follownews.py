@@ -101,7 +101,7 @@ class DownloadedFoldersTest(TestCase):
 
         for number in range(3):
             self.db.add_transfer("down", "laia", f"@@m\\Björk\\Post\\{number}.flac", "done", size=10,
-                                 quality="FLAC 16 bits", finished_at=1000 + number)
+                                 quality="16/44100", finished_at=1000 + number)
 
         self.db.add_transfer("down", "laia", "@@m\\Björk\\Homogenic\\1.flac", "done", size=5, finished_at=2000)
         self.db.add_transfer("down", "laia", "@@m\\Björk\\Debut\\1.flac", "failed", size=5, finished_at=3000)
@@ -113,5 +113,5 @@ class DownloadedFoldersTest(TestCase):
         self.assertEqual([folder["folder"] for folder in folders], ["@@m\\Björk\\Homogenic", "@@m\\Björk\\Post"])
         self.assertEqual(folders[1]["num_files"], 3)
         self.assertEqual(folders[1]["size"], 30)
-        self.assertEqual(folders[1]["quality"], "FLAC 16 bits")
+        self.assertEqual(folders[1]["quality"], "16/44100")
         self.assertEqual(folders[1]["finished_at"], 1002)

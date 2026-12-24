@@ -4978,6 +4978,10 @@ msgstr "T'agrada %s"
 msgid "By %s, an artist you also share"
 msgstr "De %s, que tu també comparteixes"
 
+#: pynicotine/gtkgui/sdchat.py
+msgid "Your conversation with them and their profile open here."
+msgstr "Aquí s'obren la vostra conversa i el seu perfil."
+
 #: pynicotine/gtkgui/sddiscover.py:869
 msgid "Pick someone on the left"
 msgstr "Tria algú de l'esquerra"
@@ -8981,7 +8985,7 @@ msgstr "Com funciona"
 
 #: pynicotine/gtkgui/sdsettings.py:860
 msgid "Explained in Help, along with what the server and others can see"
-msgstr "Ho expliquem a l'ajuda, amb el que veuen el servidor i els altres"
+msgstr "Ho expliquem a l'Ajuda, amb el que veuen el servidor i els altres"
 
 #: pynicotine/gtkgui/sdsettings.py:861
 msgid "Read it"
@@ -9675,6 +9679,16 @@ msgstr "No s'ha pogut llegir aquesta cançó"
 #, python-format
 msgid "%s kHz"
 msgstr "%s kHz"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(format)s %(bits)s-bit"
+msgstr "%(format)s %(bits)s bits"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%s, unknown bits"
+msgstr "%s, bits desconeguts"
 
 #: pynicotine/gtkgui/sdspectrogramview.py:169
 #: pynicotine/gtkgui/widgets/columnview.py:1679

@@ -5003,6 +5003,10 @@ msgstr "%s duzu gustuko"
 msgid "By %s, an artist you also share"
 msgstr "%s artistarena, zuk ere partekatzen duzuna"
 
+#: pynicotine/gtkgui/sdchat.py
+msgid "Your conversation with them and their profile open here."
+msgstr "Hemen irekitzen dira zuen elkarrizketa eta haren profila."
+
 #: pynicotine/gtkgui/sddiscover.py:869
 msgid "Pick someone on the left"
 msgstr "Aukeratu norbait ezkerrean"
@@ -9751,6 +9755,16 @@ msgstr "Ezin izan da abesti hau irakurri"
 #, python-format
 msgid "%s kHz"
 msgstr "%s kHz"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(format)s %(bits)s-bit"
+msgstr "%(format)s %(bits)s bit"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%s, unknown bits"
+msgstr "%s, bit ezezagunak"
 
 #: pynicotine/gtkgui/sdspectrogramview.py:169
 #: pynicotine/gtkgui/widgets/columnview.py:1679

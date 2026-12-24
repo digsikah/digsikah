@@ -61,6 +61,21 @@ class SearchTabsTest(TestCase):
 
         self.assertLess(row["add"][0] + row["add"][2], row["wishes"][0])
 
+    def test_fitting_again_shows_the_same(self):
+
+        first, *rest = self.results["fitted again"]
+
+        self.assertLess(len(first["shown"]), 10)
+
+        for row in rest:
+            # The number of the open tab changes, and its width with it
+            self.assertEqual([row["shown"], row["more"]], [first["shown"], first["more"]])
+
+            tabs = sorted(row["tabs"])
+
+            for (left, _top, width, _height), (next_left, *_rest) in zip(tabs, tabs[1:]):
+                self.assertGreaterEqual(next_left, left + width)
+
     def test_repeated_search_goes_back_to_its_tab(self):
 
         repeated = self.results["repeated"]

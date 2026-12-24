@@ -44,6 +44,7 @@ class TreeView:
         LIVE_TREE_VIEWS.add(self)
         self.window = window
         self.widget = Gtk.TreeView(fixed_height_mode=True, has_tooltip=True, visible=True)
+        self.widget.connect("state-flags-changed", self.on_state_flags_changed)
         self.widget.x_pos = None
         self.model = None
         self.multi_select = multi_select
@@ -761,6 +762,14 @@ class TreeView:
             return SHARED_FOLDER_ICON_LABELS.get(icon_name, "")
 
         return icon_name
+
+    @staticmethod
+    def on_state_flags_changed(widget, _flags):
+        """The CSS can't tell the row under the pointer from the list itself, also "hovered": without this, the whole
+        list changed colour. GTK still marks the row."""
+
+        if widget.get_state_flags() & Gtk.StateFlags.PRELIGHT:
+            widget.unset_state_flags(Gtk.StateFlags.PRELIGHT)
 
     def on_toggle(self, _widget, path, callback):
         callback(self, self.model.get_iter(path))

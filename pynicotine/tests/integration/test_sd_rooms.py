@@ -5,6 +5,7 @@ import os
 
 from unittest import TestCase
 from unittest import skipIf
+from unittest.mock import Mock
 from unittest.mock import patch
 
 
@@ -37,6 +38,25 @@ class RoomsLikeYourSharesTest(TestCase):
         counts = {"dance": 4}
         rooms = [(3, "House", False), (8, "dance", False), (20, "Dance", False)]
         self.assertEqual(self.rooms(counts, rooms), ["Dance"])
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        "The chat module needs a display")
+class RoomsListTest(TestCase):
+    """The list of rooms, filled again when you join or leave one."""
+
+    def test_can_be_filled_more_than_once(self):
+
+        from pynicotine.gtkgui import sdchat
+
+        sidebar = Mock(_refill_id=None)
+
+        with patch.object(sdchat.GLib, "idle_add", return_value=7) as idle_add:
+            for _time in range(2):
+                sdchat.ChatSidebar._queue_fill_directory(sidebar)  # pylint: disable=protected-access
+                sdchat.ChatSidebar._fill_directory_idle(sidebar)  # pylint: disable=protected-access
+
+        self.assertEqual(idle_add.call_count, 2)
 
 
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
