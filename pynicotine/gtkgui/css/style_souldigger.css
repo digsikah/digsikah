@@ -191,6 +191,9 @@
    #f6f5f4, title bars with a gradient, and no .accent, .success, .warning or .numeric. The same rules as libadwaita's,
    with our variables, so the program looks the same with it and without it */
 .background { color: var(--window-fg-color); background-color: var(--window-bg-color); }
+/* Popovers have this class too, but their window also holds the margin for the shadow, which has to stay see-through:
+   painted, it's a dark rectangle around every menu and list. Only their contents have a colour and an edge */
+popover.background { border: none; background-color: transparent; }
 headerbar { background-image: none; background-color: var(--headerbar-bg-color); border-color: var(--sd-l1); }
 .accent { color: var(--accent-color); }
 .success { color: var(--success-color); }
@@ -926,7 +929,7 @@ popover.sd-tooltip-above > contents {
     font-size: var(--sd-fs-small);
 }
 popover.sd-tooltip-above { margin: 0; padding: 0; box-shadow: none; }
-tooltip {
+tooltip, tooltip.background {
     border-radius: 4px;
     /* Opaque everywhere, also over Mica, where --sd-card is see-through */
     background-color: var(--sd-fly);
