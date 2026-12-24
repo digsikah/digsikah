@@ -22,6 +22,7 @@ TOOLTIP_LENGTH = 250       # Learn gives no number, only that large blocks of te
 SPLIT_ARROW_WIDTH = 35     # SplitButtonSecondaryButtonSize
 PICTURE_AIR = 8
 SETTINGS_CONTROL_WIDTH = 120   # SettingsCardContentControlMinWidth
+SETTINGS_DROPDOWN_WIDTH = 80   # ComboBoxPopupThemeMinWidth
 CARD_TEXT_WIDTH = 540
 SETTINGS_CARD_HEIGHT = 68      # SettingsCardMinHeight
 DIALOG_WIDTHS = (320, 548)     # ContentDialogMinWidth and ContentDialogMaxWidth
@@ -217,7 +218,9 @@ def get_place_problems(widget, classes):
             problems.append(("split-arrow", f"{get_size(arrow)[0]} px: {get_button_text(widget)}"))
 
     if "sd-settings-control" in classes and isinstance(widget, (Gtk.Button, Gtk.DropDown, Gtk.SpinButton)):
-        if get_size(widget)[0] < SETTINGS_CONTROL_WIDTH:
+        # A drop-down is as wide as its longest option, down to the narrowest list of WinUI
+        if get_size(widget)[0] < (SETTINGS_DROPDOWN_WIDTH if isinstance(widget, Gtk.DropDown)
+                                  else SETTINGS_CONTROL_WIDTH):
             problems.append(("settings-control", f"{get_size(widget)[0]} px: {get_button_text(widget)}"))
 
     if "sd-settings-card" in classes and get_size(widget)[1] < SETTINGS_CARD_HEIGHT:

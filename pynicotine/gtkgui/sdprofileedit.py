@@ -11,6 +11,7 @@ from gi.repository import Gtk
 
 from pynicotine.config import config
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import unescape
@@ -263,7 +264,7 @@ class ProfileForm:
         if current not in VISIBILITY:
             current = "everyone"
 
-        dropdown = Gtk.DropDown.new_from_strings([_visibility_text(value) for value in VISIBILITY])
+        dropdown = create_dropdown([_visibility_text(value) for value in VISIBILITY])
         dropdown.set_selected(VISIBILITY.index(current))
         dropdown.set_valign(Gtk.Align.CENTER)
         dropdown.set_tooltip_text(_("Who sees it"))

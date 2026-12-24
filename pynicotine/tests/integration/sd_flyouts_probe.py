@@ -145,6 +145,7 @@ def main():
 
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.dialogs import EntryDialog  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.sddropdown import create_dropdown  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.popupmenu import PopupMenu  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import FileAttributes  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import SharedFile  # pylint: disable=import-outside-toplevel
@@ -292,6 +293,35 @@ def main():
         first.set_filters({"sd_lossless_format": (None, "flac")})
         results["filters"].append(first.sd_extra_filters["sd_lossless_format"])
         first.set_filters({})
+        yield
+
+        # A drop-down is as wide as its longest option, whichever is chosen, and its list as wide as the field
+        short, long = "#", "# # # # # # # # # # # # # # # # # # # #"
+        dropdown = create_dropdown([short, long])
+        holder = Gtk.Window(child=Gtk.Box(halign=Gtk.Align.START), default_width=600, default_height=300)
+        holder.get_child().append(dropdown)
+        holder.present()
+        yield
+        widths = [dropdown.get_width()]
+        dropdown.activate()
+        popover = next(find_widgets(dropdown, "popover"))
+
+        for _attempt in range(20):
+            yield
+
+            if popover.get_mapped() and popover.get_first_child().get_width():
+                break
+
+        widths.append(round(popover.get_first_child().compute_bounds(popover)[1].get_width()))
+        popover.popdown()
+        dropdown.set_selected(1)
+        yield
+        widths.append(dropdown.get_width())
+        dropdown.set_model(Gtk.StringList.new([short]))
+        yield
+        widths.append(dropdown.measure(Gtk.Orientation.HORIZONTAL, -1)[1])
+        results["dropdown_widths"] = widths
+        holder.destroy()
         yield
 
         # The list of a field in a dialog, a window with colours of its own

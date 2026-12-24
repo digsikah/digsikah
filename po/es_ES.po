@@ -8287,9 +8287,9 @@ msgstr ""
 msgid "Stops"
 msgstr "Se detiene"
 
-#: pynicotine/gtkgui/sdsettings.py:562
-msgid "Plays the next one in the folder"
-msgstr "Pasa a la siguiente de la carpeta"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Plays the next one"
+msgstr "Pasa a la siguiente"
 
 #: pynicotine/gtkgui/sdsettings.py:566 pynicotine/gtkgui/sdsettings.py:2289
 msgid "Updates"
@@ -8369,9 +8369,9 @@ msgstr "Claro"
 msgid "Dark"
 msgstr "Oscuro"
 
-#: pynicotine/gtkgui/sdsettings.py:591
-msgid "Use system setting"
-msgstr "Usar la configuración del sistema"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "System"
+msgstr "Sistema"
 
 #: pynicotine/gtkgui/sdsettings.py:592 pynicotine/gtkgui/sdwizard.py:576
 msgid "Accent color"
@@ -8755,13 +8755,13 @@ msgstr "Orden de la cola"
 msgid "Privileged users (those who donated to Soulseek) always go first"
 msgstr "Los privilegiados (los que han donado a Soulseek) siempre pasan delante"
 
-#: pynicotine/gtkgui/sdsettings.py:740
-msgid "Privileged, then your groups, then the rest"
-msgstr "Privilegiados, después tus grupos, después el resto"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your groups first"
+msgstr "Primero tus grupos"
 
-#: pynicotine/gtkgui/sdsettings.py:741
-msgid "Privileged, then everyone else"
-msgstr "Privilegiados, después todos los demás"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Everyone the same"
+msgstr "Todos por igual"
 
 #: pynicotine/gtkgui/sdsettings.py:743
 msgid "How the queue is shared out"
@@ -9117,15 +9117,11 @@ msgstr "Cuando la ventana no está delante. En una sala animada, «Todo» parpad
 
 #: pynicotine/gtkgui/sdsettings.py:888
 msgid "Private messages and mentions"
-msgstr "Mensajes privados y cuando escriben tu nombre"
+msgstr "Mensajes privados y menciones"
 
 #: pynicotine/gtkgui/sdsettings.py:889
 msgid "Only private messages"
 msgstr "Solo mensajes privados"
-
-#: pynicotine/gtkgui/sdsettings.py:890
-msgid "Everything: also people you follow and keywords"
-msgstr "Todo: también los usuarios a los que sigues y las palabras clave"
 
 #: pynicotine/gtkgui/sdsettings.py:891
 msgid "Tell me when…"
@@ -15975,9 +15971,6 @@ msgstr[1] "Mostrar %(num)s más"
 #~ msgid "Chat, Browse and Users"
 #~ msgstr "Chat, Explorar y Usuarios"
 
-#~ msgid "System"
-#~ msgstr "Sistema"
-
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create a "
 #~ "room."
@@ -15992,7 +15985,6 @@ msgstr[1] "Mostrar %(num)s más"
 #~ msgstr ""
 #~ "Busca un artista o un disco. Lo que descargues aparecerá aquí, agrupado por "
 #~ "álbum, y se moverá a %s cuando esté completo."
-
 
 #~ msgid "For example, 09:00"
 #~ msgstr "Por ejemplo, 09:00"
@@ -19005,17 +18997,17 @@ msgstr ""
 "Las que descargas una a una. Las carpetas enteras siempre se guardan con su "
 "nombre"
 
-#: souldigger D-635-639
-msgid "In a folder named like the original one"
-msgstr "En una carpeta con el nombre de la de origen"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "In their original folder"
+msgstr "En su carpeta original"
 
-#: souldigger D-635-639
-msgid "Loose in the download folder"
-msgstr "Sueltas en la carpeta de descargas"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "In the download folder"
+msgstr "En la carpeta de descargas"
 
-#: souldigger D-635-639
-msgid "In a folder for each user"
-msgstr "En una carpeta para cada usuario"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "In a folder per user"
+msgstr "En una carpeta por usuario"
 
 #: souldigger D-561/D-567/D-643
 msgid "Show who"
@@ -19169,7 +19161,6 @@ msgstr "Añadir un disco…"
 msgid "Change the picture…"
 msgstr "Cambiar la foto…"
 
-
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Every Soulseek program shows it, so it can't be hidden"
 msgstr "Todos los programas de Soulseek lo muestran, por eso no se puede ocultar"
@@ -19178,7 +19169,6 @@ msgstr "Todos los programas de Soulseek lo muestran, por eso no se puede ocultar
 msgid "For example: Ask before taking a whole discography"
 msgstr "Por ejemplo: Pide antes de descargar una discografía entera"
 
-
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Others read it in your profile, in any Soulseek program."
 msgstr "Los demás lo leen en tu perfil, con cualquier programa de Soulseek."
@@ -19186,7 +19176,6 @@ msgstr "Los demás lo leen en tu perfil, con cualquier programa de Soulseek."
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Picture"
 msgstr "Foto"
-
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "The picture others see next to your text. It's cut to 3:2, as in your profile."
@@ -20127,8 +20116,6 @@ msgid "%s banned user"
 msgid_plural "%s banned users"
 msgstr[0] "%s usuario vetado"
 msgstr[1] "%s usuarios vetados"
-
-
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "No messages yet"

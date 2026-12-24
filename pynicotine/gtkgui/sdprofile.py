@@ -36,6 +36,7 @@ from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
 from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -1682,7 +1683,7 @@ class OwnProfileView:
     def _build_stats_box(self, up_data, down_data, database):
 
         period_ids = [period_id for period_id, _title in self._dashboard_periods()]
-        dropdown = Gtk.DropDown.new_from_strings([title for _period_id, title in self._dashboard_periods()])
+        dropdown = create_dropdown([title for _period_id, title in self._dashboard_periods()])
         dropdown.set_selected(period_ids.index(self.dashboard_period))
         dropdown.set_tooltip_text(_("Period"))
         dropdown.connect("notify::selected", self.on_dashboard_period_selected, period_ids)
