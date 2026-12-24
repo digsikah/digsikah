@@ -21946,3 +21946,11 @@ msgid "%(num)s song isn't counted: its tags don't say the artist."
 msgid_plural "%(num)s songs aren't counted: their tags don't say the artist."
 msgstr[0] "%(num)s Titel wird nicht gezählt: Seine Tags nennen keinen Künstler."
 msgstr[1] "%(num)s Titel werden nicht gezählt: Ihre Tags nennen keinen Künstler."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "With a VPN that opens ports"
+msgstr "Mit einem VPN, das Ports öffnet"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
+msgstr "Das VPN gibt dir eine Portnummer, und Digsikah muss dieselbe verwenden. Sieh in der VPN-App nach, trag sie unter Einstellungen › Verbindung bei „Port“ ein und schalte „Port automatisch öffnen (UPnP)“ aus. Die Nummer ändert sich meist, wenn du dich neu mit dem VPN verbindest: Dann musst du die neue eintragen. Wenn du das VPN nicht mehr nutzt, schalte UPnP wieder ein."
