@@ -21969,3 +21969,10 @@ msgstr "File non trovato: spostato, rinominato o eliminato"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "Cartella non trovata: spostata, rinominata o eliminata"
+
+#, python-format
+msgid "+%(num)s this month"
+msgstr "+%(num)s questo mese"
+
+msgid "The latest albums you added"
+msgstr "Gli ultimi album che hai aggiunto"

@@ -21469,3 +21469,10 @@ msgstr "No se ha encontrado el archivo: se ha movido, renombrado o borrado"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "No se ha encontrado la carpeta: se ha movido, renombrado o borrado"
+
+#, python-format
+msgid "+%(num)s this month"
+msgstr "+%(num)s este mes"
+
+msgid "The latest albums you added"
+msgstr "Los últimos discos que has añadido"

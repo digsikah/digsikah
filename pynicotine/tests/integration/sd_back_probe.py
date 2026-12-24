@@ -208,6 +208,7 @@ def main():
             "following": users.show_following,
             "users": users.show_users,
             "shares": users.own_profile.show_shares,
+            "album": lambda: users.own_profile.show_shares("/nowhere/Album"),
             "search": users.own_profile.on_search_music,
             "genre": genre,
             "wishes": users.own_profile.on_open_wishes

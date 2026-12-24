@@ -443,6 +443,7 @@ class Cover(Gtk.Widget):
                          accessible_role=Gtk.AccessibleRole.PRESENTATION)
         self.size = size
         self.is_backdrop = is_backdrop
+        self.can_shrink = False  # in columns of the same width, that must not keep the window from getting narrower
         self.key = None
         self.picture = None
         self.icon = None
@@ -501,13 +502,13 @@ class Cover(Gtk.Widget):
         if self.icon is not None:
             self.icon.set_visible(is_shown)
 
-    def do_measure(self, _orientation, _for_size):
+    def do_measure(self, orientation, _for_size):
 
         if self.icon is not None:
             self.icon.measure(Gtk.Orientation.HORIZONTAL, -1)
 
         size = round(self.size * get_ui_scale())
-        return size, size, -1, -1
+        return 0 if self.can_shrink and orientation == Gtk.Orientation.HORIZONTAL else size, size, -1, -1
 
     def do_size_allocate(self, width, height, _baseline):
 

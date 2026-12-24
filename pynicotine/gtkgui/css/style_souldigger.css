@@ -3117,6 +3117,13 @@ button.sd-stats-row-button:hover { background-color: var(--sd-hover); }
 button.sd-stats-row-button:active { background-color: var(--sd-press); }
 .sd-dash-recent { padding: 4px 0; }
 box.sd-dash-recent-row { min-height: 48px; padding: 0 16px; }
+/* Your collection: its latest albums, and a line with the formats */
+box.sd-dash-latest { padding: 12px 16px; border-top: 1px solid var(--sd-l1); }
+button.sd-dash-album { padding: 0; min-height: 0; min-width: 0; border: none; background: none; box-shadow: none; font-weight: normal; }
+button.sd-dash-album:hover .sd-stats-cover { filter: brightness(1.12); }
+button.sd-dash-album:active .sd-stats-cover { filter: brightness(.9); }
+.sd-dash-formats { min-height: 40px; padding: 0 16px; }
+menubutton.sd-dash-formats-cell { border-top: 1px solid var(--sd-l1); }
 image.sd-dash-flag { -gtk-icon-size: 16px; }
 popover.sd-dash-flyout > contents { padding: 16px; min-width: 280px; }
 box.sd-dash-empty { margin: 24px 16px; }

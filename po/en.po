@@ -16959,3 +16959,10 @@ msgstr "File not found: moved, renamed or deleted"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "Folder not found: moved, renamed or deleted"
+
+#, python-format
+msgid "+%(num)s this month"
+msgstr "+%(num)s this month"
+
+msgid "The latest albums you added"
+msgstr "The latest albums you added"

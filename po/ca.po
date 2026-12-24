@@ -21143,3 +21143,10 @@ msgstr "No s'ha trobat el fitxer: s'ha mogut, reanomenat o esborrat"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "No s'ha trobat la carpeta: s'ha mogut, reanomenat o esborrat"
+
+#, python-format
+msgid "+%(num)s this month"
+msgstr "+%(num)s aquest mes"
+
+msgid "The latest albums you added"
+msgstr "Els últims discos que hi has afegit"

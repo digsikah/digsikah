@@ -22066,3 +22066,10 @@ msgstr "Fichier introuvable : déplacé, renommé ou supprimé"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "Dossier introuvable : déplacé, renommé ou supprimé"
+
+#, python-format
+msgid "+%(num)s this month"
+msgstr "+%(num)s ce mois-ci"
+
+msgid "The latest albums you added"
+msgstr "Les derniers albums que vous avez ajoutés"

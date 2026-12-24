@@ -122,11 +122,12 @@ class BackTest(TestCase):
     def test_links_of_your_profile(self):
         """Each one goes to its section, whatever was under your profile, and back returns to your profile."""
 
-        page_ids = {"following": {"private"}, "users": {"private"}, "shares": {"myshares"}, "search": {"search"},
+        page_ids = {"following": {"private"}, "users": {"private"}, "shares": {"myshares"}, "album": {"myshares"},
+                    "search": {"search"},
                     "genre": {"userbrowse"}, "wishes": {"search"}}
         lists = {"following": ["users", "following", "social"], "genre": ["discover", "all", "social"]}
         links = [name for name in self.results if name.startswith("link-")]
-        self.assertEqual(len(links), 16)
+        self.assertEqual(len(links), 18)
 
         for name in links:
             with self.subTest(link=name):

@@ -19557,3 +19557,10 @@ msgstr "Ez da fitxategia aurkitu: lekuz aldatu, izenez aldatu edo ezabatu da"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "Ez da karpeta aurkitu: lekuz aldatu, izenez aldatu edo ezabatu da"
+
+#, python-format
+msgid "+%(num)s this month"
+msgstr "+%(num)s hilabete honetan"
+
+msgid "The latest albums you added"
+msgstr "Gehitu dituzun azken albumak"

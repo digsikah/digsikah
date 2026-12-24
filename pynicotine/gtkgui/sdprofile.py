@@ -14,8 +14,11 @@ from gi.repository import GLib
 from gi.repository import Gtk
 from gi.repository import Pango
 
+from pynicotine.sdcollection import AUDIO_EXTENSIONS
 from pynicotine.sdcollection import album_folder_name
+from pynicotine.sdcollection import count_added_this_month
 from pynicotine.sdcollection import is_confusing_folder_name
+from pynicotine.sdcollection import summarize_collection
 from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import is_artist_name
 from pynicotine.config import config
@@ -54,9 +57,12 @@ from pynicotine.sdstats import get_total
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatsdata import StatisticsSource
 from pynicotine.gtkgui.sdstatsdata import format_files
 from pynicotine.gtkgui.sdstatsdata import get_country_name
+from pynicotine.gtkgui.sdstatspage import AlbumCell
+from pynicotine.gtkgui.sdstatspage import AlbumItem
 from pynicotine.gtkgui.sdstatspage import FittingRows
 from pynicotine.gtkgui.sdstatspage import Row
 from pynicotine.gtkgui.sdstatspage import RowCell
@@ -64,12 +70,12 @@ from pynicotine.gtkgui.sdstatspage import StatisticsPage
 from pynicotine.gtkgui.sdstatspage import add_context_click
 from pynicotine.gtkgui.sdstatspage import create_reading_notice
 from pynicotine.gtkgui.sdstatspage import TileGrid
+from pynicotine.gtkgui.widgets.sdcharts import Meter
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 
 DAY = 24 * 60 * 60
 DONE_RESULTS = {"done"}
 REFUSED_RESULTS = {"denied", "banned"}
-AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "aif", "aiff", "wma", "ape", "wv", "mpc"}
 
 
 def _children(box):
@@ -277,6 +283,7 @@ def format_since(timestamp, now=None):
     return get_since_texts()[first.tm_mon - 1] % {"year": first.tm_year}
 
 
+MAX_LATEST_ALBUMS = 4
 _COLLECTION = {"key": None, "summary": None, "thread": None, "callbacks": []}
 
 
@@ -284,33 +291,6 @@ def collection_pending():
     """True while the sizes of your shared files are being read."""
     thread = _COLLECTION["thread"]
     return thread is not None and thread.is_alive()
-
-
-def summarize_collection(file_paths, get_size=os.path.getsize):
-    """Your collection: files and their size, folders, albums (folders with music) and the formats of the music
-    files, the most common first."""
-
-    folders = set()
-    albums = set()
-    formats = Counter()
-    num_bytes = 0
-
-    for file_path in file_paths:
-        folder_path = os.path.dirname(file_path)
-        folders.add(folder_path)
-        extension = file_path.rpartition(".")[2].lower() if "." in os.path.basename(file_path) else ""
-
-        if extension in AUDIO_EXTENSIONS:
-            albums.add(folder_path)
-            formats[extension.upper()] += 1
-
-        try:
-            num_bytes += get_size(file_path)
-        except OSError:
-            pass
-
-    return {"files": len(file_paths), "bytes": num_bytes, "folders": len(folders), "albums": len(albums),
-            "formats": formats.most_common()}
 
 
 def get_collection_summary(on_read=None):
@@ -337,6 +317,7 @@ def get_collection_summary(on_read=None):
 
     def read():
         summary = summarize_collection(paths)
+        summary["latest"] = [(album, *read_album_title(album)) for album in summary["albums"][:MAX_LATEST_ALBUMS]]
         GLib.idle_add(_collection_read, key, summary)
 
     thread = _COLLECTION["thread"] = threading.Thread(target=read, name="DigsikahCollection", daemon=True)
@@ -465,6 +446,43 @@ def read_folder_artist(file_path):
             return ""
 
     return None
+
+
+def read_album_title(album):
+    """The title and the artist of an album of yours, from the tags of its first and last songs. When they aren't of
+    the same album (a folder of loose songs), the name of the folder and no artist; "" for various artists."""
+
+    from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
+    from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
+
+    titles = set()
+    artists = set()
+
+    for file_path in {album.file_path, album.last_file_path}:
+        try:
+            tag = TinyTag.get(encode_path(file_path), tags=True, duration=False, image=False)
+
+        except Exception:  # pylint: disable=broad-except
+            continue
+
+        titles.add((tag.album or "").strip())
+        artists.add((tag.albumartist or tag.artist or "").strip())
+
+    folder_artist, folder_title = _artist_and_album_from_path(os.path.join(album.folder_path, "song"))
+    title = titles.pop() if len(titles) == 1 else ""
+
+    if not title:
+        title = folder_title or album_folder_name(album.folder_path)
+
+    if len(artists) > 1:
+        return title, ""
+
+    artist = artists.pop() if artists else ""
+
+    if artist:
+        return title, artist if is_artist_name(artist) else ""
+
+    return title, folder_artist
 
 
 def format_when(timestamp, now=None):
@@ -719,6 +737,7 @@ class OwnProfileView:
     # stays as Settings
     WIDE_CONTENT_WIDTH = 1320
     PROFILE_CARD_WIDTH = 320
+    MIN_CARD_WIDTH = 316
     STACKED_WIDTH = 900  # with less, the profile goes over the activity, not beside it
 
     def __init__(self, users_view):
@@ -729,6 +748,8 @@ class OwnProfileView:
         self.period = "30"
         self.data = None
         self.source = StatisticsSource(self._on_statistics_changed)
+        self.covers = CoverLoader()
+        self.latest_covers = []
         self.history_filter = ""
         self.crumb_box = None
         self._history_rows = []
@@ -1099,7 +1120,7 @@ class OwnProfileView:
 
     # Three rows in each card, and up to six when the profile on the left is taller
     DASHBOARD_ROWS = 3
-    DASHBOARD_MAX_ROWS = 6
+    DASHBOARD_MAX_ROWS = 8
     DASHBOARD_FLAGS = 4
 
     def _fill_profile(self):
@@ -1110,6 +1131,7 @@ class OwnProfileView:
         had_focus = self._is_focus_in_period_selector()
         clear_box(self.profile_box)
         self.dash_grids.clear()
+        self.latest_covers.clear()
         username = core.users.login_username or config.sections["server"]["login"] or "—"
 
         left = self._build_profile_card(username)
@@ -1508,7 +1530,7 @@ class OwnProfileView:
         return self.profile_width - (0 if self.is_profile_stacked else self.PROFILE_CARD_WIDTH + 12)
 
     def _cards_grid(self):
-        return self._tiles(2, min_tile_width=316, spacing=12)
+        return self._tiles(2, min_tile_width=self.MIN_CARD_WIDTH, spacing=12)
 
     def on_profile_width(self, width):
         """The window is wider or narrower: the pieces go in the columns that fit."""
@@ -1527,6 +1549,9 @@ class OwnProfileView:
 
         for grid in self.dash_grids:
             grid.set_width(self._get_tiles_width())
+
+        for cover in self.latest_covers:
+            cover.set_size(self._get_latest_cover_size())
 
         return GLib.SOURCE_REMOVE
 
@@ -1787,22 +1812,65 @@ class OwnProfileView:
                               "see here how many albums, artists and formats you have."), add_button)
             return box
 
-        cells = self._tiles(2)
-        cells.set_vexpand(True)
-        cells.set_row_homogeneous(True)
+        num_new = count_added_this_month(summary["albums"])
+        cells = self._tiles(3)
         cells.add_tile(self._cell_button(
-            self._cell_content(_("Files"), humanize(summary["files"]),
-                               human_size(summary["bytes"]) if summary["bytes"] is not None else None),
+            self._cell_content(_("Files"), humanize(summary["files"]), human_size(summary["bytes"])),
             self.show_shares))
         cells.add_tile(self._cell_button(
-            self._cell_content(_("Albums"), humanize(summary["albums"]),
+            self._cell_content(_("Albums"), humanize(len(summary["albums"])),
+                               _("+%(num)s this month") % {"num": humanize(num_new)} if num_new else
                                ngettext("in %(num)s folder", "in %(num)s folders", summary["folders"]) % {
                                    "num": humanize(summary["folders"])}),
             self.show_shares))
         cells.add_tile(self._build_artists_cell())
-        cells.add_tile(self._build_formats_cell(summary))
         box.append(cells)
+
+        if summary["latest"]:
+            box.append(self._build_latest_albums(summary["latest"]))
+
+        box.append(self._build_formats_row(summary["formats"]))
         return box
+
+    def _build_latest_albums(self, albums):
+        """The last albums that got to your shares, by their cover. A click opens them there."""
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, vexpand=True)
+        add_css_class(content, "sd-dash-latest")
+        content.append(new_label(_("The latest albums you added"), css_classes=("sd-t2", "sd-small")))
+        grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, valign=Gtk.Align.START)
+
+        for column in range(MAX_LATEST_ALBUMS):
+            if column >= len(albums):
+                grid.attach(Gtk.Box(hexpand=True), column, 0, 1, 1)  # with fewer, the covers don't get larger
+                continue
+
+            album, title, artist = albums[column]
+            artist = _("Various artists") if artist == "" else artist or "—"
+            cell = AlbumCell(self._get_latest_cover_size())
+            cell.cover.can_shrink = True
+            self.latest_covers.append(cell.cover)
+            cell.labels[-1].set_visible(False)
+            cell.show_item(AlbumItem(album.folder_path, album, title, artist, "", None), self.covers, False, False)
+            button = Gtk.Button(child=cell, hexpand=True, valign=Gtk.Align.START,
+                                tooltip_text="\n".join((title, artist, format_when(album.added_at))))
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-dash-album")
+            button.connect("clicked", lambda _button, path=album.folder_path: self.show_shares(path))
+            grid.attach(button, column, 0, 1, 1)
+
+        content.append(grid)
+        return content
+
+    def _get_latest_cover_size(self):
+        """As wide as its column: the card has half the width, or all of it when they go one under the other."""
+
+        width = self._get_tiles_width()
+
+        if width >= 2 * self.MIN_CARD_WIDTH:
+            width = (width - 12) / 2
+
+        return max(0, int((width - 2 - 2 * 16 - (MAX_LATEST_ALBUMS - 1) * 12) / MAX_LATEST_ALBUMS))
 
     def _build_artists_cell(self):
 
@@ -1834,30 +1902,37 @@ class OwnProfileView:
         flyout.append(grid)
         return self._cell_flyout(content, flyout)
 
-    def _build_formats_cell(self, summary):
+    def _build_formats_row(self, formats):
+        """How much of your music is in each format, in one line. A click opens the whole list."""
 
-        formats = summary["formats"]
         total = sum(count for _name, count in formats)
+        content = Gtk.Box(spacing=12)
+        add_css_class(content, "sd-dash-formats")
+        content.append(new_label(_("Formats"), css_classes=("sd-t2", "sd-small"), ellipsize=False))
 
         if not total:
-            return self._cell_button(self._cell_content(_("Formats"), "—", _("No music files")), self.show_shares)
+            content.append(new_label(_("No music files"), css_classes=("sd-t2", "sd-small")))
+            return content
 
         def percent(count):
             return format_percent(count, total)
 
-        first_name, first_count = formats[0]
-        rest = formats[1:]
-        line_parts = []
+        content.append(Meter(formats[0][1] / total))
+        shown = [(name, percent(count)) for name, count in formats[:2]]
+        others = sum(count for _name, count in formats[2:])
+        texts = Gtk.Box(spacing=8)
 
-        if rest:
-            line_parts.append(f"{percent(rest[0][1])} {rest[0][0]}")
-
-        others = sum(count for _name, count in rest[1:])
+        for name, value in shown:
+            part = Gtk.Box(spacing=4)
+            part.append(new_label(value, css_classes=("sd-stats-strong", "sd-small"), ellipsize=False))
+            part.append(new_label(name, css_classes=("sd-t2", "sd-small"), ellipsize=False))
+            texts.append(part)
 
         if others:
-            line_parts.append(_("%s others") % percent(others))
+            texts.append(new_label(_("%s others") % percent(others), css_classes=("sd-t2", "sd-small"),
+                                   ellipsize=False))
 
-        content = self._cell_content(_("Formats"), f"{percent(first_count)} {first_name}", " · ".join(line_parts))
+        content.append(texts)
 
         flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         flyout.append(new_label(_("Your music files by format"), css_classes=("sd-list-strong",)))
@@ -1873,19 +1948,24 @@ class OwnProfileView:
                                   xalign=1, css_classes=("sd-t2",), ellipsize=False), 3, row_num, 1, 1)
 
         flyout.append(grid)
-        return self._cell_flyout(content, flyout)
+        cell = self._cell_flyout(content, flyout)
+        add_css_class(cell, "sd-dash-formats-cell")
+        return cell
 
     def _on_collection_read(self):
 
         if self.page_id == "profile" and self.widget.get_mapped():
             self.refresh()
 
-    def show_shares(self):
-        """"All your collection": the Shares section."""
+    def show_shares(self, folder_path=None):
+        """"All your collection": the Shares section, or one of its folders."""
 
         window = self.users_view.window
         self.users_view.hide_own_profile()
         window.change_main_page(window.myshares.page)
+
+        if folder_path is not None:
+            window.myshares.show_item(folder_path)
 
     def on_add_shared_folder(self, *_args):
 
