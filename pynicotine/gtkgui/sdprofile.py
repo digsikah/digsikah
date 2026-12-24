@@ -18,6 +18,7 @@ from pynicotine.sdcollection import album_folder_name
 from pynicotine.sdcollection import is_confusing_folder_name
 from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import is_artist_name
+from pynicotine.sdtitles import read_folder_artist
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
@@ -439,32 +440,6 @@ def _artist_and_album_from_path(virtual_path):
         return parts[-3], album_folder
 
     return None, album_folder
-
-
-def read_folder_artist(file_path):
-    """The album artist (or the artist) in the tags of a file; "" for compilations (then the folder name isn't
-    used either: "[2020] VA" isn't an artist); None when the file has no artist tags or can't be read."""
-
-    from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
-    from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
-
-    try:
-        tag = TinyTag.get(encode_path(file_path), tags=True, duration=False, image=False)
-
-    except Exception:  # pylint: disable=broad-except
-        return None
-
-    for value in (tag.albumartist, tag.artist):
-        value = (value or "").strip()
-
-        if is_artist_name(value):
-            return value
-
-        if value:
-            # "Various Artists" as album artist: the track artist would only give one of many
-            return ""
-
-    return None
 
 
 def format_when(timestamp, now=None):

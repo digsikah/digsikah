@@ -1179,6 +1179,11 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             "AND result = 'done' AND local_path IS NOT NULL ORDER BY id DESC LIMIT 1", (username, virtual_path))), None)
         return row["local_path"] if row is not None else None
 
+    def get_recent_download_paths(self, num_days: int = 31) -> list[sqlite3.Row]:
+        return self._query(
+            "SELECT virtual_path, local_path FROM transfer_history WHERE finished_at > ? AND direction = 'down' "
+            "AND result = 'done' AND local_path IS NOT NULL", (_now() - num_days * 24 * 60 * 60,))
+
     def set_missing_qualities(self, qualities: list[tuple[str, str, str]]) -> None:
         """(username, virtual path, quality) of downloads read later from their files."""
 
@@ -1965,8 +1970,11 @@ class Digsikah:
         key = (username, folder_path, time.strftime("%Y-%m-%d"))
 
         if key not in self._notified_locked_downloads:
+            from pynicotine.sdtitles import get_folder_title  # pylint: disable=import-outside-toplevel
+
             self._notified_locked_downloads.add(key)
-            data = {"user": username, "folder": os.path.basename(folder_path), "path": virtual_path}
+            data = {"user": username, "path": virtual_path, "folder": get_folder_title(
+                virtual_path.rpartition("\\")[0], [real_path], folder_name=os.path.basename(folder_path))}
             item_id = self.db.add_activity("locked_download", json.dumps(data))
             events.emit("souldigger-activity-added", item_id, "locked_download", data)
 

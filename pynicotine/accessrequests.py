@@ -18,6 +18,7 @@ from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.sddb import DAY
 from pynicotine.sddb import PathMode
+from pynicotine.sdtitles import get_folder_title
 from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 from pynicotine.slskmessages import TransferRejectReason
 from pynicotine.transfers import TransferStatus
@@ -337,8 +338,10 @@ class AccessRequests:
             folder_parts = self.get_parts(request["path"])[:-1]
 
             if core.activity is not None:
+                # With what they share in front, which is never an artist
+                folder_path = "\\".join([request["path"].partition("\\")[0], *folder_parts])
                 core.activity.access_granted(msg.username, request["path"],
-                                             folder_parts[-1] if folder_parts else request["path"])
+                                             get_folder_title(folder_path) if folder_parts else request["path"])
 
             events.emit("sent-request-changed", msg.username)
 

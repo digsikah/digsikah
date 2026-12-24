@@ -51,6 +51,20 @@ class ActivityTest(TestCase):
         core.activity.mark_all_seen()
         self.assertEqual(core.activity.count_unseen(), 0)
 
+    def test_old_lines_get_the_artist_from_the_history(self):
+
+        folder_path = os.path.join(self.temp_path, "2013 - Primeres")
+        core.souldigger.db.add_transfer(
+            "down", "vinil_bcn", "music\\Maldonados\\2013 - Primeres\\01.mp3", "done",
+            local_path=os.path.join(folder_path, "01.mp3"))
+
+        core.activity.add("done", folder="2013 - Primeres", path=folder_path)
+        core.activity.add("done", folder="Unknown", path=os.path.join(self.temp_path, "Unknown"))
+        core.activity.add("done", folder="Without a path", path="")
+
+        self.assertEqual({item["data"].get("title") for item in core.activity.get_items()},
+                         {"Maldonados — Primeres", "Unknown", None})
+
     def test_leecher_once_a_day(self):
 
         core.activity.leecher_blocked("xavi_lp", 3, 10)

@@ -14,7 +14,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.notifications import make_target
-from pynicotine.sdsongs import get_song_title
+from pynicotine.sdtitles import get_folder_title
 
 # Kinds of things, and whether they pop up in Windows by default
 KIND_DEFAULTS = {
@@ -43,7 +43,7 @@ def is_do_not_disturb():
 
 
 class Activity:
-    __slots__ = ("_pm_items", "_leech_days", "_leech_held", "_leech_timer_id")
+    __slots__ = ("_old_titles", "_pm_items", "_leech_days", "_leech_held", "_leech_timer_id")
 
     # Notification grouping: after a Leecher blocked notice, the next ones wait this long and come together as one. They
     # arrive minutes apart, so a short wait wouldn't join them
@@ -51,6 +51,7 @@ class Activity:
 
     def __init__(self):
 
+        self._old_titles = {}
         self._pm_items = {}
         self._leech_days = set()
         self._leech_held = []
@@ -113,7 +114,30 @@ class Activity:
             items.append({"id": row["id"], "time": row["time"], "kind": row["kind"], "seen": bool(row["seen"]),
                           "data": data})
 
+        self._add_old_titles(items)
         return items
+
+    def _add_old_titles(self, items):
+        """The lines of earlier versions only have the name of the folder. The history says which one it was at the
+        other user, and that tells the artist."""
+
+        old_items = {item["id"]: item["data"] for item in items
+                     if item["kind"] == "done" and "title" not in item["data"] and item["data"].get("path")}
+
+        if old_items.keys() - self._old_titles.keys():
+            downloads = {}
+
+            for row in self.db.get_recent_download_paths():
+                downloads.setdefault(os.path.dirname(row["local_path"]), (row["virtual_path"], row["local_path"]))
+
+            for item_id, data in old_items.items():
+                virtual_path, local_path = downloads.get(data["path"].rstrip("\\/"), ("", ""))
+                self._old_titles[item_id] = get_folder_title(
+                    virtual_path.rpartition("\\")[0], [local_path] if local_path else (),
+                    folder_name=data.get("folder", ""))
+
+        for item_id, data in old_items.items():
+            data["title"] = self._old_titles[item_id]
 
     def count_unseen(self):
         db = self.db
@@ -205,9 +229,8 @@ class Activity:
         if is_kind_enabled("done") and not is_do_not_disturb():
             core.notifications.show_download_notification(label, title=_("Wish downloaded"))
 
-    def _folder_download_finished(self, folder_path, songs, is_album):
-        self.add("done", folder=os.path.basename(folder_path.rstrip("\\/")) or folder_path, path=folder_path,
-                 num_songs=len(songs), song=get_song_title(songs[0]) if len(songs) == 1 else "", is_album=is_album)
+    def _folder_download_finished(self, folder_path, num_songs, is_album, title):
+        self.add("done", path=folder_path, num_songs=num_songs, is_album=is_album, title=title)
 
     def _file_checked(self, username, virtual_path, result):
 

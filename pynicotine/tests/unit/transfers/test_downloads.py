@@ -464,11 +464,12 @@ class DownloadsTest(TestCase):
         self.assertEqual(os.listdir(destination), ["01.mp3"])
 
     def _get_finished(self, names, folder, **enqueue_args):
-        """What is said when these files of a folder arrive: [(songs, is it an album?, title and text of the notice)]"""
+        """What is said when these files of a folder arrive: [(number of songs, is it an album?, title and text of the
+        notice)]"""
 
         said, notices = [], []
         events.connect("folder-download-finished",
-                       lambda _path, songs, is_album: said.append(([song[-6:] for song in songs], is_album)))
+                       lambda _path, num_songs, is_album, _title: said.append((num_songs, is_album)))
         events.connect("show-notification", lambda text, title=None, target=None: notices.append((title, text)))
         config.sections["notifications"]["notification_popup_folder"] = True
 
@@ -488,18 +489,18 @@ class DownloadsTest(TestCase):
     def test_one_song_is_not_an_album(self):
 
         self.assertEqual(self._get_finished(["01 - 07 - Boy.mp3"], "Vol.1"), [
-            (["oy.mp3"], False, "Song downloaded", "Boy downloaded from albumuser")])
+            (1, False, "Song downloaded", "Boy downloaded from albumuser")])
 
     def test_some_songs_are_not_an_album(self):
         """Said once, when the last one arrives. The cover isn't a song."""
 
         self.assertEqual(self._get_finished(["01.mp3", "02.mp3", "cover.jpg"], "Vol.2"), [
-            (["01.mp3", "02.mp3"], False, "Songs downloaded", "2 songs of Vol.2, from albumuser")])
+            (2, False, "Songs downloaded", "2 songs of Vol.2, from albumuser")])
 
     def test_whole_folder_is_an_album(self):
 
         self.assertEqual(self._get_finished(["01.mp3", "02.mp3", "cover.jpg"], "Vol.3", num_folder_songs=2), [
-            (["01.mp3", "02.mp3"], True, "Album finished", "Vol.3 downloaded from albumuser")])
+            (2, True, "Album finished", "Vol.3 downloaded from albumuser")])
 
     def test_whole_folder_cleared_as_it_finishes(self):
 
@@ -507,7 +508,7 @@ class DownloadsTest(TestCase):
 
         try:
             self.assertEqual(self._get_finished(["01.mp3", "02.mp3"], "Vol.6", num_folder_songs=2), [
-                (["01.mp3", "02.mp3"], True, "Album finished", "Vol.6 downloaded from albumuser")])
+                (2, True, "Album finished", "Vol.6 downloaded from albumuser")])
 
         finally:
             config.sections["transfers"]["autoclear_downloads"] = False
@@ -515,12 +516,22 @@ class DownloadsTest(TestCase):
     def test_whole_folder_with_a_song_left_out(self):
 
         self.assertEqual(self._get_finished(["01.mp3", "02.mp3"], "Vol.4", num_folder_songs=3), [
-            (["01.mp3", "02.mp3"], False, "Songs downloaded", "2 songs of Vol.4, from albumuser")])
+            (2, False, "Songs downloaded", "2 songs of Vol.4, from albumuser")])
+
+    def test_artist_in_the_notice(self):
+        """The files of the tests have no tags: the artist is the folder above, never the one they share ("music")."""
+
+        self.assertEqual(self._get_finished(
+            ["01.mp3", "02.mp3"], "Maldonados\\2013 - Primeres", num_folder_songs=2), [
+            (2, True, "Album finished", "Maldonados — Primeres downloaded from albumuser")])
+
+        self.assertEqual(self._get_finished(["03. Maldonados - Boy.mp3"], "Maldonados\\2013 - Segones"), [
+            (1, False, "Song downloaded", "Maldonados — Boy downloaded from albumuser")])
 
     def test_only_a_cover(self):
 
         self.assertEqual(self._get_finished(["cover.jpg"], "Vol.5"), [
-            ([], False, "Download finished", "Vol.5 downloaded from albumuser")])
+            (0, False, "Download finished", "Vol.5 downloaded from albumuser")])
 
     def test_asked_for_a_whole_folder_is_kept(self):
         """Browse says so for each folder, and it isn't forgotten when the program closes."""
