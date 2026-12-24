@@ -19759,8 +19759,8 @@ msgid "Social"
 msgstr "Social"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Search for a user, a conversation or a room"
-msgstr "Busca un usuario, una conversación o una sala"
+msgid "Search for a user or a message"
+msgstr "Buscar un usuario o un mensaje"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Opened"
@@ -19819,8 +19819,8 @@ msgid "Social: the same, at the top"
 msgstr "Social: lo mismo, arriba"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field finds users and rooms from anywhere in Social."
-msgstr "Usuarios, Descubrir y Salas también están arriba. En Usuarios están los que sigues y tus chats en una sola lista: elige uno para hablar con él, con su perfil y sus carpetas nuevas al lado del chat. El campo de búsqueda encuentra usuarios y salas desde cualquier lugar de Social."
+msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Usuarios, Descubrir y Salas también están arriba. En Usuarios están los que sigues y tus chats en una sola lista: elige uno para hablar con él, con su perfil y sus carpetas nuevas al lado del chat. El campo de búsqueda está encima de la lista en la que busca, también en Carpetas compartidas."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
@@ -19832,7 +19832,7 @@ msgstr "Busca un usuario o un archivo"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Search for a room"
-msgstr "Busca una sala"
+msgstr "Buscar una sala"
 
 #: pynicotine/gtkgui/sdusers.py
 msgid "You can follow someone from a conversation, from search results or from their profile. Discover shows users with tastes like yours, and who downloads a lot from you."

@@ -26,7 +26,7 @@ def get_news():
             (_("Social: the same, at the top"),
              _("Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one "
                "list: pick one to talk with them, with their profile and their new folders beside the chat. The "
-               "search field finds users and rooms from anywhere in Social.")),
+               "search field is on top of the list it looks in, also in Shared folders.")),
         ]),
         # Replaces number 2 (Users and Browse, together), whose sections are gone
         (3, [

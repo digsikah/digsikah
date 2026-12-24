@@ -16,26 +16,28 @@ REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.p
 CHAT, PERSON = ["user", "someone"], ["person", "other"]
 DISCOVER, ROOMS = ["nav", "discover"], ["nav", "rooms"]
 
-# (the view chosen in the first row, whether the list of users shows, the ← to it, what is open)
+USERS_FIELD, ROOMS_FIELD, BANNED_FIELD = ["users", ""], ["rooms", ""], ["banned", ""]
+
+# (the view chosen in the first row, whether the list of users shows, the ← to it, what is open, the list with the
+# search field on top and its text). The field is empty again in each list, and Discover has none
 WIDE = {
-    "start": [["users"], True, False, CHAT],
-    "discover": [["discover"], False, False, DISCOVER],
-    "discover-again": [["discover"], False, False, DISCOVER],
-    "discover-search": [["discover"], True, False, DISCOVER],
-    "discover-search-cleared": [["discover"], False, False, DISCOVER],
-    "rooms": [["rooms"], False, False, ROOMS],
-    "back-to-chat": [["users"], True, False, CHAT],
-    "person": [["users"], True, False, PERSON],
-    "rooms-from-person": [["rooms"], False, False, ROOMS],
-    "back-to-person": [["users"], True, False, PERSON],
-    "banned": [["users"], False, False, ["nav", "banned"]],
-    "back-from-banned": [["users"], True, False, PERSON]
+    "start": [["users"], True, False, CHAT, USERS_FIELD],
+    "discover": [["discover"], False, False, DISCOVER, None],
+    "discover-again": [["discover"], False, False, DISCOVER, None],
+    "rooms": [["rooms"], False, False, ROOMS, ROOMS_FIELD],
+    "rooms-search": [["rooms"], False, False, ROOMS, ["rooms", "jazz"]],
+    "back-to-chat": [["users"], True, False, CHAT, USERS_FIELD],
+    "person": [["users"], True, False, PERSON, USERS_FIELD],
+    "rooms-from-person": [["rooms"], False, False, ROOMS, ROOMS_FIELD],
+    "back-to-person": [["users"], True, False, PERSON, USERS_FIELD],
+    "banned": [["users"], False, False, ["nav", "banned"], BANNED_FIELD],
+    "back-from-banned": [["users"], True, False, PERSON, USERS_FIELD]
 }
 # In a narrow window the list and what's open take turns, and Users opens the list
 NARROW = {
     **WIDE,
-    "start": [["users"], False, True, CHAT],
-    "person": [["users"], False, True, PERSON]
+    "start": [["users"], False, True, CHAT, None],
+    "person": [["users"], False, True, PERSON, None]
 }
 
 

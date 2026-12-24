@@ -20799,8 +20799,8 @@ msgid "Social"
 msgstr "Social"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Search for a user, a conversation or a room"
-msgstr "Benutzer, Unterhaltung oder Raum suchen"
+msgid "Search for a user or a message"
+msgstr "Benutzer oder Nachricht suchen"
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "Opened"
@@ -20859,8 +20859,8 @@ msgid "Social: the same, at the top"
 msgstr "Social: genauso, oben"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field finds users and rooms from anywhere in Social."
-msgstr "Benutzer, Entdecken und Räume stehen jetzt auch oben. Unter Benutzer stehen alle, denen du folgst, und deine Chats in einer Liste: Wähle jemanden aus, um zu chatten, mit Profil und neuen Ordnern neben dem Chat. Das Suchfeld findet Benutzer und Räume von überall in Social."
+msgid "Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one list: pick one to talk with them, with their profile and their new folders beside the chat. The search field is on top of the list it looks in, also in Shared folders."
+msgstr "Benutzer, Entdecken und Räume stehen jetzt auch oben. Unter Benutzer stehen alle, denen du folgst, und deine Chats in einer Liste: Wähle jemanden aus, um zu chatten, mit Profil und neuen Ordnern neben dem Chat. Das Suchfeld steht über der Liste, in der es sucht, auch unter Freigegebene Ordner."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"

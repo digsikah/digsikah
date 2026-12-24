@@ -106,7 +106,8 @@ class BannedPage:
                 _("Someone you ban can't download from you or browse your folders. You can ban "
                   "someone from their profile or from the right-click menu."), icon_name="sd-prohibited-symbolic")
 
-        if self.selected_username not in self.rows:
+        # While you search, the one you were looking at stays beside the list, as with your users
+        if self.selected_username not in banned:
             self._show_person(None)
             self._select_first_if_none()
         else:

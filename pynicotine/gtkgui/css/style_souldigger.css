@@ -1540,9 +1540,7 @@ list.sd-chat-list > row.sd-current {
     background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat;
 }
 list.sd-chat-list > row image { color: var(--sd-t2); }
-list.sd-chat-list .sd-chat-count { color: var(--sd-t0); font-weight: normal; }
 /* How many are in a room you're in is a grey fact, not a count of what waits for you */
-list.sd-chat-list .sd-chat-count.sd-room-users { color: var(--sd-t2); }
 /* Same button as Follow Someone in Users: one look for the bottom button of a list */
 button.sd-chat-new-room {
     margin: 8px 12px 0 12px;
@@ -1792,8 +1790,7 @@ button.sd-text-preview:hover { background-color: var(--sd-ctl-hover); }
 /* …and the cards clip what's inside, so a long room list ends at the rounded bottom with a margin */
 .sd-chat-card.sd-chat-people { padding-bottom: 8px; }
 /* The search fields of the panels (Chat, Users, Shared Folders) are 24 px with a 12 px icon */
-searchentry.sd-panel-search { min-height: 24px; padding-top: 0; padding-bottom: 0; }
-searchentry.sd-panel-search > image { -gtk-icon-size: 12px; }
+entry.sd-panel-search > image { -gtk-icon-size: 12px; }
 /* The chosen section of Settings in semibold */
 list.sd-settings-sidebar > row:selected label { font-weight: 600; }
 /* Advanced Options as a small heading, and the group names inside its card */
@@ -1807,7 +1804,6 @@ list.sd-chat-list button.sd-row-close:hover { background-color: var(--sd-hover);
 /* Rooms with new messages in semibold; muted rooms in grey with the bell crossed out */
 list.sd-chat-list > row.sd-unread label { font-weight: 600; }
 list.sd-chat-list > row.sd-muted label, list.sd-chat-list > row.sd-muted image { color: var(--sd-t3); }
-list.sd-chat-list image.sd-mute-icon { -gtk-icon-size: 12px; }
 box.sd-chat-notice { margin: 12px 16px 8px 16px;  /* never touching the header line above */
     padding: 8px 12px; border-radius: 4px; background-color: var(--sd-hover); }
 box.sd-chat-notice label, box.sd-chat-notice image { font-size: var(--sd-fs-list); color: var(--sd-t0); }
@@ -3189,7 +3185,6 @@ list.sd-social-nav > row { min-height: 36px; padding: 0 12px 0 16px; }
 list.sd-social-nav > row image { -gtk-icon-size: 18px; color: var(--sd-t0); }
 list.sd-social-nav > row.sd-current > box > label { font-weight: 600; }
 /* One column for the icons and one for the names in the whole list of Social */
-list.sd-chat-list image.sd-room-row-icon { -gtk-icon-size: 18px; }
 /* Someone's picture has 8 px above and below, as the conversations, so it never touches the edges of the pill */
 list.sd-chat-list > row.sd-open-row { padding: 8px 12px; }
 box.sd-social-section { margin: 16px 12px 4px 16px; min-height: 24px; }
@@ -3227,6 +3222,11 @@ box.sd-private-line entry.sd-note-entry {
    16 px of every card */
 box.sd-template-header button.sd-chat-new-room { margin: 0; }  /* centred in the 48 px, as the title */
 box.sd-template-chips { margin: 12px 16px 4px 16px; }  /* On the line of the title (card_header) */
+/* The field that filters a list, below the header's line: 12 px of air on each side of it */
+.sd-template-field { margin: 12px 16px 0 16px; }
+.sd-template-field + scrolledwindow { margin-top: 8px; }
+/* The same on top of the folder tree, in a row as tall as the header of the card beside it */
+entry.sd-tree-search { margin: 8px 12px; }
 list.sd-template-rows { margin-top: 4px; }
 list.sd-template-rows > row > box.sd-template-row { margin-left: 12px; margin-right: 12px; }
 image.sd-template-row-icon {
