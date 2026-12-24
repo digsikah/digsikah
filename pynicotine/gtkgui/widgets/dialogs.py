@@ -11,6 +11,7 @@ from gi.repository import Gtk
 
 from pynicotine.config import config
 from pynicotine.gtkgui.application import GTK_API_VERSION
+from pynicotine.gtkgui.sdlayout import use_own_peek_icon
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.combobox import ComboBox
 from pynicotine.gtkgui.widgets.sdclamp import make_texts_readable
@@ -721,7 +722,7 @@ class EntryDialog(OptionDialog):
     def __init__(self, *args, default="", use_second_entry=False, entry_editable=True, second_entry_editable=True,
                  second_default="", action_button_label=_("_OK"), droplist=None, second_droplist=None,
                  visibility=True, second_visibility=True, max_length=0, second_max_length=0,
-                 multiline=False, show_emoji_icon=False, **kwargs):
+                 multiline=False, show_emoji_icon=False, placeholder="", **kwargs):
 
         super().__init__(*args, buttons=[
             ("cancel", _("_Cancel")),
@@ -736,6 +737,9 @@ class EntryDialog(OptionDialog):
             default, has_entry=entry_editable, visibility=visibility,
             max_length=max_length, multiline=multiline, show_emoji_icon=show_emoji_icon, droplist=droplist
         )
+
+        if placeholder:
+            self.entry_combobox.set_placeholder_text(placeholder)
 
         if use_second_entry:
             self.second_entry_combobox = self._add_entry_combobox(
@@ -769,6 +773,7 @@ class EntryDialog(OptionDialog):
             )
             text_widget = next(iter(entry))
             text_widget.set_truncate_multiline(True)
+            use_own_peek_icon(entry)
 
         elif multiline:
             box = Gtk.Box(visible=True)
@@ -789,6 +794,9 @@ class EntryDialog(OptionDialog):
             entry = child = mnemonic_widget = Gtk.Entry(
                 activates_default=True, visibility=visibility, show_emoji_icon=show_emoji_icon,
                 truncate_multiline=(not visibility), max_length=max_length, width_chars=50, visible=True)
+
+            if show_emoji_icon:
+                entry.props.secondary_icon_name = "sd-emoji-symbolic"
 
         if GTK_API_VERSION >= 4:
             self.entry_container.append(child)  # pylint: disable=no-member

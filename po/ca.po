@@ -572,7 +572,7 @@ msgid ""
 "them to do so before inviting them again."
 msgstr ""
 "L'usuari %(user)s no ha habilitat les invitacions a sales privades. Envia-li "
-"un missatge i demana-li que ho faci abans de tornar a convidar-lo."
+"un missatge i demana-li que ho faci abans de tornar-ho a provar."
 
 #: pynicotine/gtkgui/application.py:671
 msgid "Open _Private Chat"
@@ -1603,6 +1603,73 @@ msgstr "Les podràs tornar a obrir més tard."
 #: pynicotine/gtkgui
 msgid "Use this color"
 msgstr "Fes servir aquest color"
+
+#: pynicotine/gtkgui
+msgid "Properties"
+msgstr "Propietats"
+
+#: pynicotine/gtkgui
+msgid "How it will look"
+msgstr "Com quedarà"
+
+#: pynicotine/gtkgui
+msgid "Button"
+msgstr "Botó"
+
+#: pynicotine/gtkgui
+msgid "Hue and saturation"
+msgstr "To i saturació"
+
+#: pynicotine/gtkgui
+msgid "Brightness"
+msgstr "Brillantor"
+
+#: pynicotine/gtkgui
+msgid "Color code, such as #2A9D8F"
+msgstr "Codi del color, com ara #2A9D8F"
+
+#: pynicotine/gtkgui
+msgid "Pick a color from the screen"
+msgstr "Agafa un color de la pantalla"
+
+#: pynicotine/gtkgui
+msgid "In your shared folders"
+msgstr "A les teves carpetes compartides"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "In the folders of %s"
+msgstr "A les carpetes de %s"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%s bytes"
+msgstr "%s bytes"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "Queue: %s"
+msgstr "Cua: %s"
+
+#: pynicotine/gtkgui
+msgid "Will be saved on this computer"
+msgstr "Es desarà en aquest ordinador"
+
+#: pynicotine/gtkgui
+msgid "Number of days"
+msgstr "Nombre de dies"
+
+#: pynicotine/gtkgui
+msgid "It goes in private to each one who is connected now."
+msgstr "Arriba en privat a cadascun dels que ara estan connectats."
+
+#: pynicotine/gtkgui
+msgid "Choose what you want to block."
+msgstr "Tria què li vols vetar."
+
+#: pynicotine/gtkgui
+msgid "You can undo it whenever you want in Social › Users, in the ··· menu (“Banned users…”)."
+msgstr "Ho pots desfer a Social › Usuaris › ··· › «Usuaris vetats…»."
 
 #: pynicotine/gtkgui/dialogs/fileproperties.py:51
 #: pynicotine/gtkgui/dialogs/shortcuts.py:78

@@ -213,7 +213,7 @@ class Download(Dialog):
             ("#" + _("_Deselect"), self.on_unselect_files),
             ("", None),
             ("#" + _("_Rename…"), self.on_rename),
-            ("#" + _("F_ile Properties"), self.on_file_properties)
+            ("#" + _("Properties"), self.on_file_properties)
         )
 
         Accelerator("<Alt>Return", self.tree_view.widget, self.on_file_properties_accelerator)

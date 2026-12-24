@@ -2058,7 +2058,7 @@ class SouldiggerSettings:
         Gtk.StyleContext.add_provider_for_display(  # pylint: disable=no-member
             box.get_display(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
 
-        # Any colour, with the system's colour picker, after a line
+        # Any color, with the picker, after a line
         separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         add_css_class(separator, "sd-bar-sep")
         box.append(separator)
@@ -2097,16 +2097,12 @@ class SouldiggerSettings:
 
     def on_custom_accent_clicked(self, _button, row):
 
-        initial = Gdk.RGBA()
-        initial.parse(sdtheme.resolve_accent(row.get_value()))
-
         ColorDialog(
-            self.application, _("Custom color"), initial, lambda rgba: self._set_custom_accent(row, rgba)
+            self.application, _("Custom color"), sdtheme.resolve_accent(row.get_value()),
+            lambda color_hex: self._set_custom_accent(row, color_hex)
         ).present()
 
-    def _set_custom_accent(self, row, rgba):
-
-        value = f"#{round(rgba.red * 255):02x}{round(rgba.green * 255):02x}{round(rgba.blue * 255):02x}"
+    def _set_custom_accent(self, row, value):
 
         # None of the circles stays ringed
         button = row.custom_button.get_parent().get_first_child()

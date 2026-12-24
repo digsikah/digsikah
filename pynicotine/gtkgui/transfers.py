@@ -471,9 +471,13 @@ class Transfers:
             ("#" + _("Copy slsk:// link"), self.on_copy_file_url),
             # No "Clear ›" here: a right click acts on what you click; clearing is in the button. The person's menu, the
             # same everywhere, in "name ›" (see populate_popup_menu_users)
-            ("@", self.popup_menu_users)
+            ("@", self.popup_menu_users),
+            ("", None),
+            # Last, as in Windows
+            ("#" + _("Properties"), self.on_file_properties)
         )
         self.popup_menu.update_model()
+        self.popup_menu.set_accel_label(_("Properties"), "<Alt>Return")
         self.popup_menu.set_accel_label(_("Remove from list"), "Delete")
 
         if not self.window.application.isolated_mode:
@@ -612,7 +616,7 @@ class Transfers:
     def _add_nicotine_popup_items(self):
 
         self.popup_menu.add_items(
-            ("#" + _("F_ile Properties"), self.on_file_properties),
+            ("#" + _("Properties"), self.on_file_properties),
             ("", None),
             ("#" + self.retry_label, self.on_retry_transfer),
             ("#" + self.abort_label, self.on_abort_transfer),
@@ -2832,6 +2836,8 @@ class Transfers:
                 "basename": basename,
                 "virtual_folder_path": folder_path,
                 "real_folder_path": transfer.folder_path,
+                "is_own": self.type == "upload",
+                "is_saved": self.type == "upload" or transfer.status == TransferStatus.FINISHED,
                 "queue_position": transfer.queue_position,
                 "speed": speed,
                 "size": file_size,

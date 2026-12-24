@@ -6,7 +6,10 @@
 Read the license shows the GPL without Internet. Third-party licenses lists the work of other people that travels
 with Digsikah, each with its license, and the full list of the libraries of the Windows version."""
 
+import re
+
 from gi.repository import Gtk
+from gi.repository import Pango
 
 from pynicotine import sdlegal
 from pynicotine.gtkgui.widgets.dialogs import Dialog
@@ -17,6 +20,7 @@ from pynicotine.utils import open_file_path
 from pynicotine.utils import open_uri
 
 BODY_HEIGHT = 480
+TITLE_PATTERN = re.compile(r" {1,2}\d+\. .{3,70}\.$")
 
 
 def _label(text, css_class=None, **kwargs):
@@ -29,27 +33,28 @@ def _label(text, css_class=None, **kwargs):
     return label
 
 
-def _join_lines(text):
-    """The paragraphs of a license in one piece, so that they fill the width of the dialog. The files come cut at
-    about 75 letters, and cut again by a narrower dialog they left loose words. A short line was cut on purpose."""
+def _read_lines(text):
+    """The paragraphs of a license in one piece, so that they fill the width of the dialog, and which ones are titles.
+    The files come cut at about 75 letters, and cut again by a narrower dialog they left loose words. A short line was
+    cut on purpose. The files have no format: a title is centered with spaces, or is a short line with a number."""
 
     lines = []
     is_open = False
 
     for line in text.splitlines():
-        if line.startswith(" " * 10):
-            # A title, centered with spaces for a typewriter font
-            line = line.strip()
-            is_open = False
+        is_title = line.startswith(" " * 10) or TITLE_PATTERN.match(line) is not None
 
         if is_open and line and not line[0].isspace():
-            lines[-1] += " " + line
+            lines[-1][0] += " " + line
+        elif is_title or not line.startswith("   "):
+            lines.append([line.strip(), is_title])
         else:
-            lines.append(line)
+            # The points of a list keep their place
+            lines.append([line, False])
 
-        is_open = len(line) > 50
+        is_open = len(line) > 50 and not is_title
 
-    return "\n".join(lines)
+    return lines
 
 
 class LicenseTextDialog(Dialog):
@@ -72,7 +77,13 @@ class LicenseTextDialog(Dialog):
         else:
             view = Gtk.TextView(editable=False, cursor_visible=False, wrap_mode=Gtk.WrapMode.WORD_CHAR)
             add_css_class(view, "sd-report-text")
-            view.get_buffer().set_text(_join_lines(text))
+            text_buffer = view.get_buffer()
+            title_tag = text_buffer.create_tag(weight=Pango.Weight.SEMIBOLD)
+
+            for line, is_title in _read_lines(text):
+                text_buffer.insert_with_tags(
+                    text_buffer.get_end_iter(), line + "\n", *((title_tag,) if is_title else ()))
+
             box.append(view)
 
         close_button = Gtk.Button(label=_("Close"))

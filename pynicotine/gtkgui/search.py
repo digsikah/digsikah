@@ -1594,7 +1594,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 ("#" + "download_files_to", self.on_download_files_to),
                 ("#" + "download_folders", self.on_download_folders),
                 ("", None),
-                ("#" + _("F_ile Properties"), self.on_file_properties),
+                ("#" + _("Properties"), self.on_file_properties),
                 ("", None),
                 ("#" + _("View User _Profile"), self.on_user_profile),
                 ("#" + _("_Browse Folder"), self.on_browse_folder),

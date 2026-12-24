@@ -107,6 +107,8 @@ class SpectrogramDialog(Dialog):
                     "probably an MP3 saved as FLAC."),
             xalign=0, wrap=True, max_width_chars=60)
         add_css_class(hint, "dim-label")
+        # An MP3 doesn't claim to be anything else
+        hint.set_visible(not file_path.lower().endswith(".mp3"))
         box.append(hint)
 
         close_button = Gtk.Button(label=_("Close"))
@@ -171,13 +173,12 @@ class SpectrogramDialog(Dialog):
             self.overlay.add_overlay(line)
             self.overlay.add_overlay(label)
 
-        details = [result.format_name]
-
         if result.bit_depth:
-            details.append(
-                _("%(bits)s-bit · %(rate)s kHz") % {"bits": result.bit_depth, "rate": _khz(result.sample_rate)})
+            # "FLAC 16-bit · 44.1 kHz", as in the lists
+            quality = _("%(bits)s-bit · %(rate)s kHz") % {"bits": result.bit_depth, "rate": _khz(result.sample_rate)}
+            details = [f"{result.format_name} {quality}".strip()]
         else:
-            details.append(_("%s kHz") % _khz(result.sample_rate))
+            details = [result.format_name, _("%s kHz") % _khz(result.sample_rate)]
 
         details.append(human_length(result.duration))
         self.details_label.set_label(" · ".join(detail for detail in details if detail))

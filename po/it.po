@@ -1610,6 +1610,73 @@ msgstr "Potrai riaprirle più tardi."
 msgid "Use this color"
 msgstr "Usa questo colore"
 
+#: pynicotine/gtkgui
+msgid "Properties"
+msgstr "Proprietà"
+
+#: pynicotine/gtkgui
+msgid "How it will look"
+msgstr "Come apparirà"
+
+#: pynicotine/gtkgui
+msgid "Button"
+msgstr "Pulsante"
+
+#: pynicotine/gtkgui
+msgid "Hue and saturation"
+msgstr "Tonalità e saturazione"
+
+#: pynicotine/gtkgui
+msgid "Brightness"
+msgstr "Luminosità"
+
+#: pynicotine/gtkgui
+msgid "Color code, such as #2A9D8F"
+msgstr "Codice del colore, ad esempio #2A9D8F"
+
+#: pynicotine/gtkgui
+msgid "Pick a color from the screen"
+msgstr "Preleva un colore dallo schermo"
+
+#: pynicotine/gtkgui
+msgid "In your shared folders"
+msgstr "Nelle tue cartelle condivise"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "In the folders of %s"
+msgstr "Nelle cartelle di %s"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%s bytes"
+msgstr "%s byte"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "Queue: %s"
+msgstr "Coda: %s"
+
+#: pynicotine/gtkgui
+msgid "Will be saved on this computer"
+msgstr "Verrà salvato su questo computer"
+
+#: pynicotine/gtkgui
+msgid "Number of days"
+msgstr "Numero di giorni"
+
+#: pynicotine/gtkgui
+msgid "It goes in private to each one who is connected now."
+msgstr "Arriva in privato a ognuno di quelli connessi adesso."
+
+#: pynicotine/gtkgui
+msgid "Choose what you want to block."
+msgstr "Scegli cosa vuoi bannare."
+
+#: pynicotine/gtkgui
+msgid "You can undo it whenever you want in Social › Users, in the ··· menu (“Banned users…”)."
+msgstr "Puoi annullarlo quando vuoi in Social › Utenti, nel menu ··· («Utenti bannati…»)."
+
 #: pynicotine/gtkgui/dialogs/fileproperties.py:51
 #: pynicotine/gtkgui/dialogs/shortcuts.py:78
 #: pynicotine/gtkgui/dialogs/shortcuts.py:88

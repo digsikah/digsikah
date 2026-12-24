@@ -494,10 +494,7 @@ class Application:
 
         from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 
-        shares_list_message = ""
-
-        for virtual_name, folder_path in shares:
-            shares_list_message += f'• "{virtual_name}" {folder_path}\n'
+        shares_list_message = "\n".join(f"{virtual_name} · {folder_path}" for virtual_name, folder_path in shares)
 
         OptionDialog(
             application=self,
@@ -847,7 +844,7 @@ class Application:
         EntryDialog(
             application=self,
             title=_("Message Buddies"),
-            message=_("Send private message to all online buddies:"),
+            message=_("It goes in private to each one who is connected now."),
             action_button_label=_("_Send"),
             callback=self.on_message_users_response,
             callback_data=MessageTarget.BUDDIES,

@@ -128,7 +128,7 @@ def card_text(label):
 
 def make_texts_readable(box):
     """The same for every text that wraps already inside a box, such as the body of a dialog. Not for the whole text of
-    a license, which comes with lines of its own."""
+    a license, which comes with lines of its own, nor for a path, which isn't read as a sentence."""
 
     child = box.get_first_child()
 
@@ -140,7 +140,7 @@ def make_texts_readable(box):
                 make_texts_readable(child)
 
         elif isinstance(box, Gtk.Box) and child.get_wrap() and child.get_ellipsize() == Pango.EllipsizeMode.NONE \
-                and len(child.get_text()) < 2000:
+                and len(child.get_text()) < 2000 and not child.has_css_class("sd-path"):
             previous_child = child.get_prev_sibling()
             box.remove(child)
             box.insert_child_after(readable_text(child, centred=child.get_justify() == Gtk.Justification.CENTER),

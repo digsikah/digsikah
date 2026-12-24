@@ -99,7 +99,7 @@ MENU_ICONS = {
     # Others
     "Edit…": "sd-edit-symbolic",
     "_Rename…": "sd-fl-rename-symbolic",
-    "F_ile Properties": "sd-info-symbolic",
+    "Properties": "sd-info-symbolic",
     "_Hide Picture": "sd-eye-off-symbolic",
     "_Search for Item": "sd-search-symbolic",
     "Search in this room": "sd-search-symbolic"

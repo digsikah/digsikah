@@ -485,6 +485,28 @@ def card_header(card, title=None, margin=16):
     return header, label
 
 
+PEEK_ICONS = {"view-reveal-symbolic": "sd-eye-symbolic", "view-conceal-symbolic": "sd-eye-off-symbolic"}
+
+
+def use_own_peek_icon(password_entry):
+    """The eye of a password field, from the same family as the rest of the icons. GTK puts its own again every time
+    it's pressed."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    def on_icon_name(image, _param):
+
+        icon_name = PEEK_ICONS.get(image.get_icon_name())
+
+        if icon_name is not None:
+            image.set_from_icon_name(icon_name)
+
+    for child in password_entry:
+        if isinstance(child, Gtk.Image) and child.get_icon_name() in PEEK_ICONS:
+            child.connect("notify::icon-name", on_icon_name)
+            on_icon_name(child, None)
+
+
 def first_line_icon(icon_name):
     """The icon at the start of a text that can take more than one line, level with its first line (an icon at the top
     of its row stays higher than the text: it's smaller than the line). It takes its height from the size of the

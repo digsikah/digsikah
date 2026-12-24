@@ -1613,6 +1613,73 @@ msgstr "Geroago berriro ireki ahal izango dituzu."
 msgid "Use this color"
 msgstr "Erabili kolore hau"
 
+#: pynicotine/gtkgui
+msgid "Properties"
+msgstr "Propietateak"
+
+#: pynicotine/gtkgui
+msgid "How it will look"
+msgstr "Nola geratuko den"
+
+#: pynicotine/gtkgui
+msgid "Button"
+msgstr "Botoia"
+
+#: pynicotine/gtkgui
+msgid "Hue and saturation"
+msgstr "Ñabardura eta saturazioa"
+
+#: pynicotine/gtkgui
+msgid "Brightness"
+msgstr "Distira"
+
+#: pynicotine/gtkgui
+msgid "Color code, such as #2A9D8F"
+msgstr "Kolorearen kodea, adibidez #2A9D8F"
+
+#: pynicotine/gtkgui
+msgid "Pick a color from the screen"
+msgstr "Hartu pantailako kolore bat"
+
+#: pynicotine/gtkgui
+msgid "In your shared folders"
+msgstr "Zure partekatutako karpetetan"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "In the folders of %s"
+msgstr "%s erabiltzailearen karpetetan"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%s bytes"
+msgstr "%s byte"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "Queue: %s"
+msgstr "Ilara: %s"
+
+#: pynicotine/gtkgui
+msgid "Will be saved on this computer"
+msgstr "Ordenagailu honetan gordeko da"
+
+#: pynicotine/gtkgui
+msgid "Number of days"
+msgstr "Egun kopurua"
+
+#: pynicotine/gtkgui
+msgid "It goes in private to each one who is connected now."
+msgstr "Pribatuan iritsiko zaio orain konektatuta dagoen bakoitzari."
+
+#: pynicotine/gtkgui
+msgid "Choose what you want to block."
+msgstr "Aukeratu zer debekatu nahi diozun."
+
+#: pynicotine/gtkgui
+msgid "You can undo it whenever you want in Social › Users, in the ··· menu (“Banned users…”)."
+msgstr "Nahi duzunean desegin dezakezu Social › Erabiltzaileak atalean, ··· menuan («Debekatutako erabiltzaileak…»)."
+
 #: pynicotine/gtkgui/dialogs/fileproperties.py:51
 #: pynicotine/gtkgui/dialogs/shortcuts.py:78
 #: pynicotine/gtkgui/dialogs/shortcuts.py:88

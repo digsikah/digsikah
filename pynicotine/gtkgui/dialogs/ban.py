@@ -54,20 +54,20 @@ class BanDialog(Dialog):
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_start=24,
                           margin_end=24)
         content.append(readable_text(_label(
-            _("Choose what you want to block. You can choose one or both."), wrap=True)))
+            _("Choose what you want to block."), wrap=True)))
 
         # What to block
         switches_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
         switches_box.add_css_class("sd-ban-options")
 
         for key, icon_name, title, description, active in (
-            ("hide_messages", "mail-unread-symbolic", _("I don't want to see their messages"),
+            ("hide_messages", "sd-fl-mail-symbolic", _("I don't want to see their messages"),
              _("Not in rooms or in private messages. On Soulseek, this is called “ignoring”."),
              bool(ban["hide_messages"]) if ban is not None else True),
-            ("block_downloads", "folder-download-symbolic", _("They can't download anything from me"),
+            ("block_downloads", "sd-arrow-download-symbolic", _("They can't download anything from me"),
              _("They won't see your folders in search results or in Browse either."),
              bool(ban["block_downloads"]) if ban is not None else True),
-            ("ban_ip", "network-workgroup-symbolic", _("Also ban their IP address"),
+            ("ban_ip", "sd-globe-symbolic", _("Also ban their IP address"),
              _("So they can't get around it by creating a new account. Careful: it can also affect anyone who shares "
                "their connection."),
              ban is not None and ban["ip_address"] is not None)
@@ -76,7 +76,7 @@ class BanDialog(Dialog):
             row.append(sdlayout.first_line_icon(icon_name))
             text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
             text_box.append(_label(title))
-            text_box.append(readable_text(_label(description, css_classes=("dim-label",), wrap=True)))
+            text_box.append(readable_text(_label(description, css_classes=("dim-label", "sd-small"), wrap=True)))
             row.append(text_box)
             switch = Gtk.Switch(active=active, valign=Gtk.Align.CENTER)
             switch.connect("notify::active", self.on_switch_changed)
@@ -116,8 +116,8 @@ class BanDialog(Dialog):
             max_length=200, text=(ban["note"] or "") if ban is not None else "")
         content.append(self.note_entry)
         content.append(readable_text(_label(
-            _("You'll find them in Social › Users, in the ··· menu (“Banned users…”). If the ban has an end "
-              "date, it's lifted automatically on that day."), css_classes=("dim-label",), wrap=True)))
+            _("You can undo it whenever you want in Social › Users, in the ··· menu (“Banned users…”)."),
+            css_classes=("dim-label", "sd-small"), wrap=True)))
 
         # Buttons
         self.ban_button = Gtk.Button(label=_("Ban"))

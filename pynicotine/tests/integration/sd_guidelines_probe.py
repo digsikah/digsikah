@@ -17,7 +17,6 @@ def main():
 
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
-    from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
@@ -141,7 +140,7 @@ def main():
                     ("report", lambda: ReportErrorDialog(application)), ("import", lambda: ImportDialog(application)),
                     ("news", lambda: WhatsNewDialog(application)), ("wish", lambda: WishDialog(window)),
                     ("download", create_download_dialog), ("properties", create_file_properties),
-                    ("color", lambda: ColorDialog(application, "Color", Gdk.RGBA(), print)),
+                    ("color", lambda: ColorDialog(application, "Color", "#2a9d8f", print)),
                     ("license", lambda: LicenseTextDialog(application)),
                     ("third-party", lambda: ThirdPartyDialog(application)))
 

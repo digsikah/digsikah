@@ -802,26 +802,26 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                     ("#" + _("Open in File _Manager"), self.on_file_manager)
                 )
             self.folder_popup_menu.add_items(
-                ("#" + _("F_ile Properties"), self.on_file_properties, True),
-                ("", None),
                 ("#" + _("Copy _Folder Path"), self.on_copy_folder_path),
                 ("#" + (_("Copy slsk:// link") if SOULDIGGER_THEME_ENABLED else _("Copy Folder _URL")),
                  self.on_copy_folder_url),
                 ("", None),
-                user_actions_item(self.user_popup_menu, self.username)
+                user_actions_item(self.user_popup_menu, self.username),
+                ("", None),
+                ("#" + _("Properties"), self.on_file_properties, True)
             )
         else:
             self.folder_popup_menu.add_items(
                 ("#" + "download_folder", self.on_download_folder),
                 ("#" + "download_folder_recursive", self.on_download_folder_recursive),
                 ("", None),
-                ("#" + _("F_ile Properties"), self.on_file_properties, True),
-                ("", None),
                 ("#" + _("Copy _Folder Path"), self.on_copy_folder_path),
                 ("#" + (_("Copy slsk:// link") if SOULDIGGER_THEME_ENABLED else _("Copy Folder _URL")),
                  self.on_copy_folder_url),
                 ("", None),
-                user_actions_item(self.user_popup_menu, self.username)
+                user_actions_item(self.user_popup_menu, self.username),
+                ("", None),
+                ("#" + _("Properties"), self.on_file_properties, True)
             )
 
         # Setup file_list_view
@@ -897,27 +897,31 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                     ("#" + _("Open in File _Manager"), self.on_file_manager)
                 )
             self.file_popup_menu.add_items(
-                ("#" + _("F_ile Properties"), self.on_file_properties),
-                ("", None),
                 ("#" + _("Copy _File Path"), self.on_copy_file_path),
                 ("#" + (_("Copy slsk:// link") if SOULDIGGER_THEME_ENABLED else _("Copy File _URL")),
                  self.on_copy_file_url),
                 ("", None),
-                user_actions_item(self.user_popup_menu, self.username)
+                user_actions_item(self.user_popup_menu, self.username),
+                ("", None),
+                ("#" + _("Properties"), self.on_file_properties)
             )
         else:
             self.file_popup_menu.add_items(
                 ("#" + "download_files", self.on_download_files),
                 ("#" + "download_files_to", self.on_download_files_to),
                 ("", None),
-                ("#" + _("F_ile Properties"), self.on_file_properties),
-                ("", None),
                 ("#" + _("Copy _File Path"), self.on_copy_file_path),
                 ("#" + (_("Copy slsk:// link") if SOULDIGGER_THEME_ENABLED else _("Copy File _URL")),
                  self.on_copy_file_url),
                 ("", None),
-                user_actions_item(self.user_popup_menu, self.username)
+                user_actions_item(self.user_popup_menu, self.username),
+                ("", None),
+                ("#" + _("Properties"), self.on_file_properties)
             )
+
+        for menu in (self.folder_popup_menu, self.file_popup_menu):
+            menu.update_model()
+            menu.set_accel_label(_("Properties"), "<Alt>Return")
 
         # Key Bindings (folder_tree_view)
         Accelerator("Right", self.folder_tree_view.widget, self.on_folder_expand_accelerator)

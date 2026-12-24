@@ -265,6 +265,7 @@ switch:focus-visible,
 checkbutton:focus-visible > check,
 checkbutton:focus-visible > radio,
 scale:focus-visible > trough > slider,
+.sd-color-spectrum:focus-visible,
 tabbar tab:focus-visible,
 notebook > header > tabs > tab:focus-visible,
 stackswitcher > button:focus-visible,
@@ -882,20 +883,42 @@ progressbar.sd-done   > trough > progress { background-color: color-mix(in srgb,
 /* Slider (player, volume): a 4 px track and a 16 px thumb (edge in the menus' colour + an 8 px accent dot; the dot
    grows on hover and shrinks when pressed, as in WinUI) */
 scale { padding: 6px 0; }
-scale > trough { min-height: 4px; padding: 0; border-radius: 2px; background-color: var(--sd-l3); }
-scale > trough > highlight { min-height: 4px; border-radius: 2px; background-color: var(--sd-accent); }
+scale > trough { min-height: 4px; padding: 0; border: none; background-image: none; border-radius: 2px; background-color: var(--sd-l3); }
+scale > trough > highlight { min-height: 4px; border: none; background-image: none; border-radius: 2px; background-color: var(--sd-accent); }
 scale > trough > slider {
     min-width: 8px;
     min-height: 8px;
     margin: -6px;
     border-radius: 8px;
     background-color: var(--sd-accent);
+    background-image: none;
     border: 4px solid var(--sd-fly);
     box-shadow: 0 0 0 1px var(--sd-l3);
     transition: border-width var(--sd-fast) linear, min-width var(--sd-fast) linear, min-height var(--sd-fast) linear;
 }
 scale:hover > trough > slider  { border-width: 3px; min-width: 10px; min-height: 10px; margin: -6px; }
 scale:active > trough > slider { border-width: 5px; min-width: 6px; min-height: 6px; margin: -6px; }
+
+/* Color picker: the bar of 12 px of WinUI's, with the thumb of the sliders; its colors come from widgets/sdcolorpicker.py */
+.sd-color-spectrum { border-radius: 4px; }
+.sd-color-swatch { border-radius: 4px; box-shadow: inset 0 0 0 1px var(--sd-l3); }
+scale.sd-color-value { padding: 4px 0; }
+scale.sd-color-value > trough { min-height: 12px; border-radius: 6px; }
+scale.sd-color-value > trough > highlight { background: none; }
+scale.sd-color-value > trough > slider,
+scale.sd-color-value:hover > trough > slider,
+scale.sd-color-value:active > trough > slider {
+    min-width: 10px;
+    min-height: 10px;
+    margin: -4px 0;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+.sd-accent-preview { padding: 8px 8px 8px 12px; border-radius: 4px; border: 1px solid var(--sd-l2); }
+.sd-accent-preview-light { background-color: #f3f3f3; }
+.sd-accent-preview-dark { background-color: #2b2b2b; }
+.sd-accent-preview-text { font-weight: 600; }
+.sd-accent-preview-button { min-height: 24px; padding: 0 12px; border-radius: 4px; }
 
 /* Thin scroll bar, as in Windows 11 */
 scrollbar { background: transparent; }
@@ -955,6 +978,7 @@ window.sd-content-dialog .dialog-action-box.sd-dialog-footer { margin-top: 24px;
 window.sd-content-dialog .sd-dialog-footer > box,
 window.dialog.sd-content-dialog:not(.message) .sd-dialog-footer > box { border-spacing: 8px; }
 window.sd-content-dialog .sd-dialog-footer button { min-height: 32px; min-width: 96px; }  /* 120 with its padding */
+window.sd-content-dialog .sd-dialog-footer button.sd-icon-button { min-width: 32px; }
 window.sd-content-dialog .sd-dialog-footer .dialog-action-area { margin: 0; padding: 0; }
 .sd-dialog-footer {
     padding: 24px;
@@ -1119,9 +1143,10 @@ menubutton.suggested-action > button:checked { background-color: color-mix(in sr
     border-radius: 4px;
     box-shadow: inset 0 0 0 1px var(--sd-l3);
 }
-.sd-ban-options row:not(:last-child) { box-shadow: inset 0 -1px var(--sd-l2); }
-.sd-ban-options, .sd-ban-options row { background: none; }
-.sd-ban-options { box-shadow: inset 0 1px var(--sd-l2), inset 0 -1px var(--sd-l2); }
+.sd-ban-options row:not(:last-child), .sd-file-places row:not(:last-child) { box-shadow: inset 0 -1px var(--sd-l2); }
+.sd-ban-options, .sd-ban-options row, .sd-file-places, .sd-file-places row { background: none; }
+.sd-file-places row { padding: 0; }
+.sd-ban-options, .sd-file-places { box-shadow: inset 0 1px var(--sd-l2), inset 0 -1px var(--sd-l2); }
 .sd-preview-bar {
     padding: 4px 12px;
     border-radius: 4px;

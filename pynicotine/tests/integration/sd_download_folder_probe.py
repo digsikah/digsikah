@@ -221,7 +221,7 @@ def main():
         core.users.login_username = None
 
     def properties(window):
-        """The arrows go round, and what isn't known has no row."""
+        """The arrows go round, and what is not known is not shown."""
 
         # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
@@ -239,8 +239,8 @@ def main():
 
         for move in (lambda: None, dialog.on_previous, dialog.on_next, dialog.on_next):
             move()
-            seen.append([dialog.rows["name"][1].get_text(), dialog.rows["speed"][1].get_visible(),
-                         dialog.rows["path"][1].get_visible()])
+            seen.append([dialog.name_label.get_text(), dialog.user_row.text_label.get_visible(),
+                         dialog.computer_row.widget.get_parent().get_visible()])
 
         dialog.update_properties({0: files[0]})
         seen.append(dialog.pager.get_visible())

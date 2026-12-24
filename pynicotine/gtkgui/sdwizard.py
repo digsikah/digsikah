@@ -18,6 +18,7 @@ from pynicotine.sdmusicfolder import is_already_shared
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui.sdlayout import use_own_peek_icon
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
@@ -220,6 +221,7 @@ class SouldiggerWizard(Dialog):
         self.username_entry = Gtk.Entry(max_length=core.users.USERNAME_MAX_LENGTH, width_chars=28,
                                         halign=Gtk.Align.START)
         self.password_entry = Gtk.PasswordEntry(show_peek_icon=True, width_chars=28, halign=Gtk.Align.START)
+        use_own_peek_icon(self.password_entry)
 
         for entry in (self.username_entry, self.password_entry):
             entry.connect("changed", self.on_entry_changed)

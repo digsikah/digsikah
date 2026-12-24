@@ -286,6 +286,21 @@ class PopupMenu:
         for submenu in self.submenus:
             submenu.update_model()
 
+    def set_accel_label(self, item_id, accel):
+        """Shortcut shown in grey on the right of a menu item, as in Windows 11."""
+
+        item = self.items.get(item_id)
+
+        if item is None:
+            return
+
+        item.set_attribute_value("accel", GLib.Variant.new_string(accel))
+        label = item.get_attribute_value(Gio.MENU_ATTRIBUTE_LABEL, GLib.VariantType("s"))
+
+        if label is not None:
+            # Insert the item again, so that the menu model gets the shortcut
+            self.update_item_label(item_id, label.get_string())
+
     def add_items(self, *items):
         for item in items:
             self.pending_items.append(item)
@@ -506,21 +521,6 @@ class FilePopupMenu(PopupMenu):
             ("#" + "selected_files", None),
             ("", None)
         )
-
-    def set_accel_label(self, item_id, accel):
-        """Shortcut shown in grey on the right of a menu item, as in Windows 11."""
-
-        item = self.items.get(item_id)
-
-        if item is None:
-            return
-
-        item.set_attribute_value("accel", GLib.Variant.new_string(accel))
-        label = item.get_attribute_value(Gio.MENU_ATTRIBUTE_LABEL, GLib.VariantType("s"))
-
-        if label is not None:
-            # Insert the item again, so that the menu model gets the shortcut
-            self.update_item_label(item_id, label.get_string())
 
     def add_expand_item(self, tree_view):
         """Expand or Collapse, for the selected groups of a list. The same item in every list with groups; hidden when
@@ -883,6 +883,7 @@ class UserPopupMenu(PopupMenu):
             title=_("Gift privilege days"),
             message=message,
             action_button_label=_("_Gift"),
+            placeholder=_("Number of days"),
             callback=self.on_gift_privileges_response,
             callback_data=username
         ).present()
