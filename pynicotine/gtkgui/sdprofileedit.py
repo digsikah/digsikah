@@ -539,7 +539,7 @@ def build_edit_cards(form):
     form.city_entry.set_width_chars(16)
     city_side.append(form.city_entry)
     city_side.append(form.visibility_dropdown("profile_city_visible"))
-    cards["city"] = settings_card("sd-globe-symbolic", _("Where I live"),
+    cards["city"] = settings_card("sd-fl-location-symbolic", _("Where I live"),
                                   _("Under your name, before the country. Empty, only the country shows."),
                                   side=city_side)
     box.append(cards["city"])

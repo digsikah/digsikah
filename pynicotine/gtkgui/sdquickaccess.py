@@ -90,7 +90,7 @@ class QuickAccess:
         self.away_button.connect("clicked", self.on_away)
         self.pause_button, _icon, _label = _tile("sd-pause-symbolic", _("Pause downloads"))
         self.pause_button.connect("clicked", self.on_pause_downloads)
-        folder_button, _icon, _label = _tile("sd-folder-symbolic", _("Download folder"))
+        folder_button, _icon, _label = _tile("sd-folder-open-symbolic", _("Download folder"))
         folder_button.connect("clicked", self.on_open_downloads_folder)
         settings_button, _icon, _label = _tile("sd-settings-symbolic", _("Settings"))
         settings_button.connect("clicked", self.on_settings)
@@ -183,7 +183,7 @@ class QuickAccess:
         self.uploads_label.set_label(sdstatus.describe_transfers(core.uploads))
 
         if status == UserStatus.OFFLINE:
-            label, icon_name = _("Connect"), "sd-globe-symbolic"
+            label, icon_name = _("Connect"), "sd-fl-plug-connected-symbolic"
         else:
             # The icons of the account menu: person ✓ online, person with a clock away
             label, icon_name = ((_("Back online"), "sd-fl-person-available-symbolic") if status == UserStatus.AWAY

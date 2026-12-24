@@ -3180,7 +3180,7 @@ class MyShares:
         for icon_name, title, text in (
             ("sd-lock-symbolic", _("Lock something"),
              _("Choose something in Folders and give it a lock.")),
-            ("sd-person-add-symbolic", _("They ask, you decide"),
+            ("sd-fl-lock-shield-symbolic", _("They ask, you decide"),
              # No trades: a lock is sharing with people you trust, as Soulseek's etiquette asks
              _("Everyone sees what has a lock and can ask you for it. You decide who you trust.")),
             ("sd-fl-people-team-symbolic", _("Or open it to a group"),
@@ -3449,7 +3449,7 @@ class MyShares:
         row.append(text_box)
 
         if remove_callback is not None:
-            remove_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=remove_tooltip,
+            remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=remove_tooltip,
                                        valign=Gtk.Align.CENTER)
             add_css_class(remove_button, "flat")
             add_css_class(remove_button, "sd-icon-button")
@@ -3649,7 +3649,7 @@ class MyShares:
             row.append(_label(username, css_classes=("sd-request-name",)))
             row.get_last_child().set_hexpand(True)
             add_person_menu(row, self.window.application, lambda username=username: username)
-            remove_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Remove from group"),
+            remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Remove from group"),
                                        valign=Gtk.Align.CENTER)
             add_css_class(remove_button, "flat")
             add_css_class(remove_button, "sd-icon-button")
@@ -3908,7 +3908,7 @@ class MyShares:
         split_button.append(duration_button)
         self._update_give_button()
 
-        deny_button = Gtk.Button(child=self._icon_and_label("sd-prohibited-symbolic", _("Deny")))
+        deny_button = Gtk.Button(child=self._icon_and_label("sd-dismiss-symbolic", _("Deny")))
         deny_button.connect("clicked", self.on_deny, request_id)
 
         # The buttons stay at the bottom of the card, below a line

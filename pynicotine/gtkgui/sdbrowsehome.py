@@ -112,7 +112,7 @@ class BrowseHome:
         content.append(new_label(detail, css_classes=("sd-t2", "numeric"), xalign=1, hexpand=True))
 
         if on_remove is not None:
-            remove_button = Gtk.Button(icon_name="window-close-symbolic", valign=Gtk.Align.CENTER,
+            remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", valign=Gtk.Align.CENTER,
                                        tooltip_text=_("Remove from list"))
             add_css_class(remove_button, "flat")
             add_css_class(remove_button, "sd-row-remove")

@@ -1,0 +1,7 @@
+[server]
+login = 'a11ytest'
+passw = 'x'
+auto_connect_startup = False
+[ui]
+width = 1100
+height = 720

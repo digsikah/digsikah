@@ -188,7 +188,7 @@ class Downloads(Transfers):
         self.stuck_banner.add_css_class("sd-own-minimum")
         self.stuck_banner.add_css_class("sd-stuck")
 
-        icon = Gtk.Image(icon_name="alarm-symbolic", valign=Gtk.Align.CENTER)
+        icon = Gtk.Image(icon_name="sd-fl-timer-symbolic", valign=Gtk.Align.CENTER)
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         self.stuck_title = Gtk.Label(xalign=0, wrap=True)
         self.stuck_title.add_css_class("sd-banner-title")
@@ -377,7 +377,7 @@ class Downloads(Transfers):
             end_date = self._sd_day_month(end_time)
 
             self.own_minimum_banner.remove_css_class("sd-blocked")
-            self.own_minimum_icon.set_from_icon_name("alarm-symbolic")
+            self.own_minimum_icon.set_from_icon_name("sd-fl-hourglass-half-symbolic")
             self.own_minimum_title.set_text(
                 _("You have %(days)s days left to share at least %(minimum)s files") % {
                     "days": days_left, "minimum": minimum})
@@ -386,7 +386,7 @@ class Downloads(Transfers):
                   "for the same minimum you ask of others.") % {"num": num_files, "date": end_date})
         else:
             self.own_minimum_banner.add_css_class("sd-blocked")
-            self.own_minimum_icon.set_from_icon_name("action-unavailable-symbolic")
+            self.own_minimum_icon.set_from_icon_name("dialog-warning-symbolic")
             self.own_minimum_title.set_text(
                 _("You can't download anything until you share at least %s files") % minimum)
             self.own_minimum_text.set_text(

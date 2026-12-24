@@ -1806,7 +1806,7 @@ class SouldiggerChrome:
                 "sd-users-symbolic", _("You don't follow anyone yet"),
                 _("You can follow someone from a conversation, from search results or from their profile.")),
             "chatrooms": (
-                "sd-chat-symbolic", _("You're not in any room"),
+                "sd-fl-chat-multiple-symbolic", _("You're not in any room"),
                 _("Join one from “Rooms” on the left, or create one with “New room”."))
         }
 

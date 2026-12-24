@@ -1,0 +1,7 @@
+[server]
+login = 'filestest'
+passw = 'x'
+auto_connect_startup = False
+[ui]
+width = 1280
+height = 800

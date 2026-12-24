@@ -1080,7 +1080,7 @@ class ChatSidebar:
 
         room_name, is_private = row.sd_room
         self._detail_room = row.sd_room
-        detail.icon.set_from_icon_name("sd-myshares-symbolic" if is_private else "sd-chat-symbolic")
+        detail.icon.set_from_icon_name("sd-lock-symbolic" if is_private else "sd-fl-chat-multiple-symbolic")
 
         facts = []
 
@@ -1226,7 +1226,7 @@ class ChatSidebar:
         elif not num_visible and chip == "similar":
             state.show_empty(_("No room looks like what you share."),
                              _("We look for rooms whose name is in the folders you share."),
-                             icon_name="sd-chat-symbolic")
+                             icon_name="sd-fl-chat-multiple-symbolic")
         else:
             card.show_state(False)
             return
@@ -1299,7 +1299,7 @@ class ChatSidebar:
         for accelerator in ("<Shift>F10", "Menu"):
             Accelerator(accelerator, self.directory_list, self.on_directory_menu_accelerator)
 
-        self.room_detail = detail = DetailCard("sd-chat-symbolic")
+        self.room_detail = detail = DetailCard("sd-fl-chat-multiple-symbolic")
         self._detail_room = None
 
         # The chosen room is a side column: in a narrow window it hides, and one click on a room joins it
@@ -1788,7 +1788,7 @@ class ChatSidebar:
         row.sd_preview_label = full_text_when_cut(Gtk.Label(xalign=0, hexpand=True, ellipsize=3, visible=True))
         row.sd_line.append(row.sd_preview_label)
         row.sd_news_box = Gtk.Box(spacing=4, visible=False, tooltip_text=_("New folders"))
-        news_icon = Gtk.Image(icon_name="sd-folder-symbolic", visible=True)
+        news_icon = Gtk.Image(icon_name="sd-sparkle-symbolic", visible=True)
         add_css_class(news_icon, "sd-pin-icon")
         row.sd_news_box.append(news_icon)
         row.sd_news_count = Gtk.Label(visible=True)
@@ -1809,7 +1809,7 @@ class ChatSidebar:
 
         if kind == "open":
             # What you opened is there only until you close it. Archiving a conversation is in its menu
-            close_button = Gtk.Button(icon_name="window-close-symbolic", valign=Gtk.Align.CENTER, visible=True,
+            close_button = Gtk.Button(icon_name="sd-dismiss-symbolic", valign=Gtk.Align.CENTER, visible=True,
                                       tooltip_text=_("Close"))
             add_css_class(close_button, "flat")
             add_css_class(close_button, "sd-row-close")
@@ -2183,7 +2183,7 @@ def get_room_icon_name(room_name, is_private=False):
         # The feed of all public rooms says what it is
         return "sd-globe-symbolic"
 
-    return "sd-myshares-symbolic" if is_private else "sd-chat-symbolic"
+    return "sd-lock-symbolic" if is_private else "sd-fl-chat-multiple-symbolic"
 
 
 def create_chat_header(name, username=None, on_name_clicked=None, icon_name=None):

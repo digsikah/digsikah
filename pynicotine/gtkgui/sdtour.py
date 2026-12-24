@@ -97,7 +97,7 @@ class GuidedTour:
         header = Gtk.Box(spacing=8)
         self.counter_label = Gtk.Label(xalign=0, hexpand=True)
         add_css_class(self.counter_label, "dim-label")
-        close_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Skip the tour"))
+        close_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Skip the tour"))
         add_css_class(close_button, "flat")
         close_button.connect("clicked", self.on_skip)
         header.append(self.counter_label)

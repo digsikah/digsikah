@@ -200,7 +200,7 @@ class SearchHome:
                 wish_button.connect("clicked", self.on_wish_term, term, idea)
                 chip.append(wish_button)
 
-            remove_button = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Remove from history"),
+            remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", tooltip_text=_("Remove from history"),
                                        valign=Gtk.Align.CENTER)
             add_css_class(remove_button, "flat")
             add_css_class(remove_button, "sd-search-home-chip-remove")

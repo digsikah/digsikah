@@ -47,7 +47,7 @@ class GroupsList:
         # Like the other empty pages of Access (People, Answers), with its icon and in the middle (the common
         # StateView), not a bare title at the top
         from pynicotine.gtkgui.widgets.sdstate import StateView  # pylint: disable=import-outside-toplevel
-        empty = StateView("sd-users-symbolic")
+        empty = StateView("sd-fl-people-team-symbolic")
         empty.show_empty(
             _("You don't have any groups yet"),
             _("A group opens your locked items to several people at once. Create one here, or when you lock "
@@ -82,7 +82,7 @@ class GroupsList:
 
         # "👥 Amics · 4 people          Rename…  Delete"
         title_row = Gtk.Box(spacing=8)
-        title_row.append(Gtk.Image(icon_name="system-users-symbolic"))
+        title_row.append(Gtk.Image(icon_name="sd-fl-people-team-symbolic"))
         title_row.append(_label(group["name"], css_classes=("heading",)))
         title_row.append(_label(
             ngettext("%(num)s user", "%(num)s users", len(members)) % {"num": humanize(len(members))},
@@ -153,7 +153,7 @@ class GroupsList:
         chip.append(Gtk.Image(icon_name=icon_name))
         chip.append(Gtk.Label(label=text, ellipsize=3, max_width_chars=28))
 
-        remove_button = Gtk.Button(icon_name="window-close-symbolic", has_frame=False, tooltip_text=remove_tooltip,
+        remove_button = Gtk.Button(icon_name="sd-dismiss-symbolic", has_frame=False, tooltip_text=remove_tooltip,
                                    valign=Gtk.Align.CENTER)
         add_css_class(remove_button, "sd-group-chip-remove")
         remove_button.connect("clicked", lambda *_args: callback(*args))
