@@ -131,7 +131,7 @@ def get_topics():
                "see, and they change when your folders change. The ones you add yourself stay. Discover also "
                "searches the other artists you share, a few each time, and those aren't added to your “Likes”. "
                "With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” "
-               "either."))
+               "either. You have them all in your profile, under Edit profile."))
         ]),
         (_("Other connections: few, and out in the open"), [
             (_("New versions"),

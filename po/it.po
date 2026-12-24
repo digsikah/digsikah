@@ -21688,5 +21688,13 @@ msgid "Its turn comes soon: artists are searched one at a time"
 msgstr "Tra poco tocca a lui: gli artisti si cercano uno alla volta"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. Discover also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either."
-msgstr "Quando ti connetti, i 10 artisti che condividi di più diventano i tuoi «Mi piace» di Soulseek, che tutti possono vedere, e cambiano quando cambiano le tue cartelle. Quelli che aggiungi tu restano. Scopri cerca anche gli altri artisti che condividi, alcuni ogni volta, e questi non si aggiungono ai «Mi piace». Con la ✕ di un artista, non cerca più utenti a partire da lui e non è più nemmeno un «Mi piace»."
+msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. Discover also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
+msgstr "Quando ti connetti, i 10 artisti che condividi di più diventano i tuoi «Mi piace» di Soulseek, che tutti possono vedere, e cambiano quando cambiano le tue cartelle. Quelli che aggiungi tu restano. Scopri cerca anche gli altri artisti che condividi, alcuni ogni volta, e questi non si aggiungono ai «Mi piace». Con la ✕ di un artista, non cerca più utenti a partire da lui e non è più nemmeno un «Mi piace». Li trovi tutti nel tuo profilo, in «Modifica il profilo»."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "The 10 artists you share most come by themselves. Add others, or remove any."
+msgstr "I 10 artisti che condividi di più ci sono già. Aggiungine altri o togli quelli che vuoi."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Artists and genres you like."
+msgstr "Artisti e generi che ti piacciono."

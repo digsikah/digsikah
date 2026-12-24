@@ -20862,5 +20862,13 @@ msgid "Its turn comes soon: artists are searched one at a time"
 msgstr "Aviat li tocarà: els artistes es busquen d'un en un"
 
 #: pynicotine/gtkgui/sdhelp.py
-msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. Discover also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either."
-msgstr "Quan et connectes, els 10 artistes que més comparteixes passen a ser els teus «M'agrada» de Soulseek, que tothom pot veure, i canvien quan canvien les teves carpetes. Els que hi afegeixes tu s'hi queden. Descobreix també busca els altres artistes que comparteixes, uns quants cada vegada, i aquests no s'afegeixen als «M'agrada». Amb la ✕ d'un artista, deixa de buscar usuaris a partir d'ell i també deixa de ser un «M'agrada»."
+msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. Discover also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either. You have them all in your profile, under Edit profile."
+msgstr "Quan et connectes, els 10 artistes que més comparteixes passen a ser els teus «M'agrada» de Soulseek, que tothom pot veure, i canvien quan canvien les teves carpetes. Els que hi afegeixes tu s'hi queden. Descobreix també busca els altres artistes que comparteixes, uns quants cada vegada, i aquests no s'afegeixen als «M'agrada». Amb la ✕ d'un artista, deixa de buscar usuaris a partir d'ell i també deixa de ser un «M'agrada». Els tens tots al teu perfil, a «Edita el perfil»."
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "The 10 artists you share most come by themselves. Add others, or remove any."
+msgstr "Els 10 artistes que més comparteixes hi surten sols. Afegeix-ne d'altres o treu els que vulguis."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Artists and genres you like."
+msgstr "Artistes i gèneres que t'agraden."
