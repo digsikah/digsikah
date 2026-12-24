@@ -1426,8 +1426,8 @@ def _fix_accelerators(popover):
 
 
 def _on_stop_search(entry, *_args):
-    """Escape in a search field inside a flyout. The field keeps the key for itself, so the flyout never closed. Only the
-    nearest one closes: from the countries, back to the filters."""
+    """Escape in a search field inside a flyout. The field keeps the key for itself, so the flyout never closed. Only
+    the nearest one closes: from the countries, back to the filters."""
 
     popover = entry.get_ancestor(Gtk.Popover)
 
