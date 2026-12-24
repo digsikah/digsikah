@@ -780,6 +780,7 @@ def after_first_frame(widget, callback, key=None):
     key before then, it isn't repeated."""
 
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.sdmotion import when_still  # pylint: disable=import-outside-toplevel
 
     pending = _after_first_frame_pending
     key = key if key is not None else callback
@@ -790,9 +791,13 @@ def after_first_frame(widget, callback, key=None):
     pending.add(key)
 
     def run():
+        # Not in the middle of what moves with the change of section
+        when_still(refresh)
+        return False
+
+    def refresh():
         pending.discard(key)
         callback()
-        return False
 
     clock = widget.get_frame_clock()
 

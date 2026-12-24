@@ -265,6 +265,8 @@ class MyShares:
             self.expanded_paths = set(config.sections["souldigger"]["myshares_expanded"])
         else:
             self.expanded_paths = set()
+        self._is_marking_folder = False  # the tree marks the folder on screen: nothing opens
+        self._shown_folders = self._shown_files = None  # what the lists were filled with
         self.folder_expanders = {}
         self.folder_matches = {}  # while filtering: "match", "parent" (grey, on the way to a match) or None
         self.filter_collapsed = set()
@@ -453,7 +455,13 @@ class MyShares:
             self.set_health_view(None, refresh=False)
 
         self._mark_view()
-        self._mark_folder()
+        self._is_marking_folder = True
+
+        try:
+            self._mark_folder()
+        finally:
+            self._is_marking_folder = False
+
         self.file_selection.unselect_all()
         self.refresh_files()
 
@@ -583,7 +591,12 @@ class MyShares:
 
     def on_focus(self, *_args):
 
-        self.refresh()
+        if self.folder_paths:
+            # Back to the section: it shows as you left it, and it's brought up to date right after
+            sdlayout.after_first_frame(self.container, self.refresh, key=(self, "refresh"))
+        else:
+            self.refresh()
+
         return True
 
     def refresh(self):
@@ -591,7 +604,13 @@ class MyShares:
         if GTK_API_VERSION < 4:
             return
 
-        self.refresh_folders()
+        self._is_marking_folder = True
+
+        try:
+            self.refresh_folders()
+        finally:
+            self._is_marking_folder = False
+
         self.refresh_files()
         self.refresh_access()
         self.refresh_requests()
@@ -1167,7 +1186,13 @@ class MyShares:
                 self.root_paths.append(root_path)
                 self._add_folder_rows(root_path, 0, database, query)
 
-        self.folder_store.splice(0, self.folder_store.get_n_items(), [path for _depth, path, _l in self.folder_paths])
+        shown_folders = (self.folder_paths, self.folder_expanders, self.folder_matches)
+
+        if shown_folders != self._shown_folders:
+            self._shown_folders = shown_folders
+            self.folder_store.splice(
+                0, self.folder_store.get_n_items(), [path for _depth, path, _l in self.folder_paths])
+
         self.files_stack.set_visible_child_name("files" if self.root_paths else "empty")
         self.view_selector.set_visible(bool(self.root_paths))  # nothing to choose without folders
         self._mark_view()
@@ -1505,6 +1530,9 @@ class MyShares:
 
     def on_folder_selected(self, selection, _param):
 
+        if self._is_marking_folder:
+            return
+
         position = selection.get_selected()
 
         if position == Gtk.INVALID_LIST_POSITION or position >= len(self.folder_paths):
@@ -1815,7 +1843,11 @@ class MyShares:
         # column is hidden
         self.file_columns["origin"].set_visible(any(row["origin"] != "—" for row in self.file_rows))
 
-        self.file_store.splice(0, self.file_store.get_n_items(), [row["path"] for row in self.file_rows])
+        shown_files = (self.file_rows, self.preview_as)
+
+        if shown_files != self._shown_files:
+            self._shown_files = shown_files
+            self.file_store.splice(0, self.file_store.get_n_items(), [row["path"] for row in self.file_rows])
 
         for index, row in enumerate(self.file_rows):
             if row["path"] in selected_paths:
