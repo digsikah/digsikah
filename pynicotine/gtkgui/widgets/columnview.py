@@ -1481,7 +1481,7 @@ class ColumnTreeView:
         sort_key_callback = self.default_sort_key_callback
         group_sort_callback = self._group_sort_callback or (lambda _row: 0)
 
-        if sort_key_callback is None or self.sort_model.get_model() is self.tree_model:
+        if not callable(sort_key_callback) or self.sort_model.get_model() is self.tree_model:
             return
 
         if self.widget.get_sorter().get_primary_sort_column() is not None:
