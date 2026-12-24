@@ -15990,19 +15990,6 @@ msgstr[1] "%(num)s new folders · %(when)s"
 msgid "Private room"
 msgstr ""
 
-#: pynicotine/gtkgui/sdchat.py
-#, python-format
-msgid "You saw %s there, whom you follow"
-msgstr ""
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "What you saw there"
-msgstr ""
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "The last messages you have saved."
-msgstr ""
-
 #: pynicotine/gtkgui/sdchrome.py
 msgid "You share %(num)s file"
 msgid_plural "You share %(num)s files"
