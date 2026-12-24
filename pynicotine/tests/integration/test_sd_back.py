@@ -113,7 +113,7 @@ class BackTest(TestCase):
 
     def test_back_returns_to_where_you_were(self):
 
-        self.assertEqual({name for name in self.results if not name.startswith("link-")}, set(EXPECTED))
+        self.assertEqual({name for name in self.results if not name.startswith(("link-", "focus-"))}, set(EXPECTED))
 
         for name, expected in EXPECTED.items():
             with self.subTest(jump=name):
@@ -144,3 +144,13 @@ class BackTest(TestCase):
 
                 if link_name == "following":
                     self.assertEqual(results[3][1], "following")
+
+    def test_focus_after_the_command_palette(self):
+        """Settings or your profile opened from the palette, and back: the focus isn't in the palette, already closed,
+        where it took every shortcut until the next click."""
+
+        for page_name in ("settings", "your-profile"):
+            with self.subTest(page=page_name):
+                results = self.results[f"focus-{page_name}"]
+                self.assertEqual(results[3], ["main", "downloads", 0])
+                self.assertIs(results[4], True)

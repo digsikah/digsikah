@@ -425,9 +425,20 @@ class SouldiggerChrome:
             elif not self._left_overlay and self.window.notebook.get_current_page() is not None:
                 self._push_place(self._main_place(self.window.notebook.get_current_page()))
 
+        self._take_focus_out_of_popover()
         self.content_stack.set_visible_child_name(name)
         self.update_back_button()
         settings_widget.child_focus(Gtk.DirectionType.TAB_FORWARD)
+
+    def _take_focus_out_of_popover(self):
+        """The stack remembers which widget had the focus and gives it back when the page shows again. If it was in a
+        menu or in the command palette, by then closed, the keys would go to a window that isn't there, and no shortcut
+        worked until the next click."""
+
+        focus_widget = self.window.widget.get_focus()
+
+        if focus_widget is not None and focus_widget.get_ancestor(Gtk.Popover) is not None:
+            self.window.widget.set_focus(None)
 
     def hide_settings(self):
 
