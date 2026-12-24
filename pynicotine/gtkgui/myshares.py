@@ -29,6 +29,7 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
+from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
@@ -48,7 +49,7 @@ from pynicotine.utils import open_folder_path
 # The details pane hides by itself when the list beside it would be narrower than this
 FILES_MIN_WIDTH = 480
 DETAILS_PANE_WIDTH = 360  # as the side pane of Social and the people of a room
-ACCESS_HOW_WIDTH = 520  # "How access works", at a reading width
+ACCESS_MAX_ROWS = 5  # of each list of the pane; the rest, with "Show N more"
 DETAILS_MAX_LOCKED_ROWS = 50
 
 DURATION_LABELS = {
@@ -276,8 +277,19 @@ class MyShares:
         self.root_paths = []
         self.preview_as = None        # None: your own view; "": anyone; or a username
         self.preview_people = []
-        self.current_request_id = None
+        # What the pane on the right shows with nothing selected: None (who asks and who has access), or
+        # ("request", id), ("person", username), ("group", id) or ("answers", None)
+        self.pane_view = None
+        self.is_pane_view_from_pane = False  # chosen in the pane itself: Back goes to the pane's first screen
+        self.is_pane_alone = False           # a window with no room for both: the pane takes the place of the folder
+        self.expanded_sections = set()       # the lists of the pane shown whole
+        self.shown_request_id = None         # what you're writing in its reply stays while everything refreshes
         self.num_pending_requests = 0
+        self.access_people = {}
+        self.access_groups = []
+        self.locked_without_access = []
+        self.pending_requests = []
+        self.access_lists = {}  # the lists of the pane, by their section
         self.access_button_column = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
         self.request_item_switches = {}
         self.reply_view = None
@@ -306,8 +318,7 @@ class MyShares:
         self.top_bar = top_bar = Gtk.Box(spacing=0)
         top_bar.add_css_class("sd-compact-bar")  # 26 px buttons
 
-        # "Folders | Requests | Users" in the first row, where Transfers has "Downloads | Uploads"
-        self.access_view = None     # None: your folders; "requests" or "people": that list of Access
+        # "Folders | With a lock" in the first row, where Transfers has "Downloads | Uploads"
 
         # An empty strut with the sizes of a selector (28 px buttons inside 2 px of padding), so this row is as tall as
         # the first row of the other sections, also at 125 % and 175 %
@@ -317,8 +328,7 @@ class MyShares:
 
         self.view_selector, self.view_buttons = sdlayout.selector_bar((
             ("files", _("Folders")),
-            ("requests", _("Requests")),
-            ("people", _("Users"))  # your groups are at the end of this list
+            ("locked", _("With a lock"))  # everything with a lock, in one list
         ), self.on_view_clicked)
         self.view_buttons["files"].set_active(True)
         top_bar.append(self.view_selector)
@@ -427,76 +437,148 @@ class MyShares:
 
     def show_files_view(self):
         """Back to the folder you were in: the tree marks it again and the list shows it."""
+        self.set_locked_only(False)
 
-        if self.access_view is None:
+    def set_locked_only(self, is_locked_only):
+        """"With a lock" in the first row: everything with a lock, in one list, in place of the folder."""
+
+        if is_locked_only == self.locked_only:
+            self._mark_view()  # a click on the chosen one doesn't turn it off
             return
 
-        self.access_view = None
-        self._show_folder_content()
-        self._update_accent()
+        self.locked_only = is_locked_only
+
+        if is_locked_only and self.health_view is not None:
+            self.set_health_view(None, refresh=False)
+
+        self._mark_view()
+        self._mark_folder()
+        self.file_selection.unselect_all()
+        self.refresh_files()
+
+    def _mark_folder(self):
+        """The folder on screen is marked in the tree; with the list of everything with a lock, none is."""
+
+        if self.locked_only:
+            self.folder_selection.set_selected(Gtk.INVALID_LIST_POSITION)
+            return
 
         for position, (_depth, folder_path, _is_locked) in enumerate(self.folder_paths):
             if folder_path == self.current_folder:
                 self.folder_selection.set_selected(position)
                 break
 
-    def show_access_view(self, view_id):
-        """Requests or Users, chosen in the first row. Without the folder tree: the list takes its place too, and what
-        you choose in it goes on the right, in the 360 px pane, as a folder and its details."""
-
-        self.access_view = view_id
-        self.content_stack.set_visible_child_name("access")
-        self.folder_selection.set_selected(Gtk.INVALID_LIST_POSITION)
-        self._mark_view()
-        self.new_group_button.set_visible(view_id == "people")
-        self.rules_button.set_visible(view_id == "requests")
-        self._update_access_title()
-        self._show_access_detail()
-
-    def _show_folder_content(self):
-
-        self.content_stack.set_visible_child_name("folder")
-        self._mark_view()
-
     def _mark_view(self):
-        """The chosen view in the first row. The folder tree and its field are only for your folders."""
-
-        view_id = self.access_view or "files"
+        """The chosen view in the first row."""
 
         for button_id, button in self.view_buttons.items():
-            button.set_active(button_id == view_id)
+            button.set_active((button_id == "locked") == self.locked_only)
 
-        self.folder_search_entry.set_visible(view_id == "files" and bool(self.root_paths))
-        self.tree_card.set_visible(view_id == "files" and self.tree_button.get_active())
+        self.folder_search_entry.set_visible(bool(self.root_paths))
 
     def on_view_clicked(self, _button, view_id):
 
-        if view_id == "files":
-            self.show_files_view()
-        else:
-            self.show_access_view(view_id)
-
-        self._mark_view()  # a click on the chosen one doesn't turn it off
+        self._set_pane_alone(False)
+        self.set_locked_only(view_id == "locked")
 
     def sd_get_place_state(self):
-        """Back returns to the same view (your folders, Requests or Users)."""
-        return self.access_view or "files"
+        """Back returns to the same view, with the same request, user or group in the pane."""
+
+        view_id = "locked" if self.locked_only else "files"
+        return view_id if self.pane_view is None else (view_id, self.pane_view)
 
     def sd_show_place_state(self, state):
 
-        if state != "files":
-            self.show_access_view(state)
+        view_id, pane_view = (state, None) if isinstance(state, str) else state
+        self.set_locked_only(view_id == "locked")
+
+        if pane_view is None:
+            self.close_pane_view()
         else:
-            self.show_files_view()
+            self.show_access(pane_view)
 
     def show_requests(self, request_page=None):
+        """From the notifications: the request itself when there's only one."""
 
         if request_page == "rules":
             # The automatic rules are in Settings › Shared folders
             self.on_show_rules()
             return
 
-        self.show_access_view("requests")
+        database = get_database()
+        pending = database.get_access_requests("pending") if database is not None else []
+        self.show_access(("request", pending[0]["id"]) if len(pending) == 1 else None)
+
+    def show_access(self, pane_view=None):
+        """Who asks and who has access, in the pane on the right, or one of them. The pane comes back if you had it
+        hidden, only for now, and with no room for it beside the folder it takes the folder's place."""
+
+        self.is_pane_view_from_pane = False
+        self.pane_view = pane_view
+        self._changing_pane = True
+        self.details_button.set_active(True)
+        self._changing_pane = False
+        self.details_pane.set_visible(True)
+        self._update_pane_count()
+
+        if hasattr(self, "file_selection"):
+            self.file_selection.unselect_all()  # with something selected the pane is about it
+
+        self.refresh_details()
+        self.container.add_tick_callback(self._make_room_for_pane, {"frames": 0})
+
+    def _make_room_for_pane(self, container, _clock, state):
+
+        # The holder looks at the width in the first frame that has one
+        if container.get_width() > 0:
+            state["frames"] += 1
+
+        if state["frames"] < 2:
+            return True
+
+        if self.details_holder.sd_hidden_by_width:
+            self._set_pane_alone(True)
+
+        return False
+
+    def _set_pane_alone(self, is_alone):
+
+        if is_alone == self.is_pane_alone:
+            return
+
+        self.is_pane_alone = is_alone
+        self.details_holder.sd_is_alone = is_alone
+        self.files_card.set_visible(not is_alone)
+        self.details_holder.set_hexpand(is_alone)
+        self.refresh_details()
+
+    def on_pane_fits_changed(self, is_hidden):
+
+        if not is_hidden:
+            self._set_pane_alone(False)
+
+        self._update_pane_count()
+        self._update_action_bar()
+
+    def _update_pane_count(self):
+        """With the pane hidden, its button says how many requests are waiting in it."""
+
+        is_shown = self.details_button.get_active() and not self.details_holder.sd_hidden_by_width
+        self.details_count_label.set_text(humanize(self.num_pending_requests))
+        self.details_count_label.set_visible(bool(self.num_pending_requests) and not is_shown)
+
+    def _open_in_pane(self, kind, key=None):
+        """A click on a row of the pane."""
+
+        self.show_access((kind, key))
+        self.is_pane_view_from_pane = True
+
+    def close_pane_view(self, *_args):
+        """← in the pane: who asks and who has access."""
+
+        self.pane_view = None
+        self.is_pane_view_from_pane = False
+        self.refresh_details()
 
     def on_focus(self, *_args):
 
@@ -794,21 +876,22 @@ class MyShares:
         self.file_list_stack.add_named(self._create_empty_state(
             "sd-eye-off-symbolic", _("They don't see anything here"),
             _("Everything in this folder is hidden from this person.")), "empty-preview")
+        # Nothing with a lock yet: what locks are for, in three steps
+        self.locked_empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+        self.file_list_stack.add_named(self.locked_empty, "empty-locked")
         right_box.append(self.file_list_stack)
         right_box.append(sdlayout.shrinkable(self.action_bar))
         right_box.set_hexpand(True)
 
-        # A details pane on the right, as in File Explorer. With nothing selected it says where your locks are; with one
-        # thing selected, its details, its lock and who has access
+        # A details pane on the right, as in File Explorer. With nothing selected it says who asks you for access and
+        # who has it; with one thing selected, its details, its lock and who has access to it
         files_area = Gtk.Box(spacing=12, hexpand=True)
         files_area.append(right_box)
-        files_area.append(sdlayout.side_column(self._build_details_pane(), FILES_MIN_WIDTH))
-
-        # The folder, or the list chosen in the first row, in the same place
-        self.content_stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=False, interpolate_size=False)
-        self.content_stack.add_named(files_area, "folder")
-        self.content_stack.add_named(self._build_access_page(), "access")
-        paned.set_end_child(self.content_stack)
+        self.files_card = right_box
+        self.details_holder = sdlayout.side_column(
+            self._build_details_pane(), FILES_MIN_WIDTH, on_change=self.on_pane_fits_changed, fixed_width=True)
+        files_area.append(self.details_holder)
+        paned.set_end_child(files_area)
 
         self.folder_paths = []
         self.file_rows = []
@@ -853,24 +936,13 @@ class MyShares:
 
         path_hint.set_visible(False)  # the checkboxes say it
 
-        # A filter chip on the right of the path: a flat list of everything with a lock
-        locked_content = Gtk.Box(spacing=6)
-        locked_content.append(Gtk.Image(icon_name="sd-lock-symbolic"))
-        locked_content.append(Gtk.Label(label=_("With a lock")))
-        self.locked_count_label = Gtk.Label()
-        self.locked_count_label.add_css_class("sd-t2")
-        locked_content.append(self.locked_count_label)
-        self.locked_button = Gtk.ToggleButton(child=locked_content, valign=Gtk.Align.CENTER, visible=False,
-                                              tooltip_text=_("Everything you've locked, in one list"))
-        self.locked_button.add_css_class("sd-chip")
-        self.locked_button.connect("toggled", self.on_locked_toggled)
-        # The chip itself isn't shown (the details pane offers the same list); the toggle stays as the switch of that
-        # list
-        path_box.append(self.locked_button)
-
         # Show or hide the details pane, as the same button in File Explorer; it mirrors the tree's button
+        details_content = Gtk.Box(spacing=4, halign=Gtk.Align.CENTER)
+        details_content.append(Gtk.Image(icon_name="sd-panel-right-symbolic"))
+        self.details_count_label = Gtk.Label(visible=False)
+        details_content.append(self.details_count_label)
         self.details_button = Gtk.ToggleButton(
-            icon_name="sd-panel-right-symbolic", valign=Gtk.Align.CENTER,
+            child=details_content, valign=Gtk.Align.CENTER,
             active=config.sections["souldigger"].get("myshares_show_details", True),
             tooltip_text=_("Show the details pane"))
         self.details_button.add_css_class("flat")
@@ -1099,8 +1171,8 @@ class MyShares:
         self.view_selector.set_visible(bool(self.root_paths))  # nothing to choose without folders
         self._mark_view()
 
-        if self.access_view is not None:
-            # In Access nothing in the tree is marked; the folder comes back when you go back
+        if self.locked_only:
+            # With everything that has a lock nothing in the tree is marked; the folder comes back when you go back
             self.folder_selection.set_selected(Gtk.INVALID_LIST_POSITION)
 
             if self.current_folder is None and self.folder_paths:
@@ -1439,20 +1511,17 @@ class MyShares:
 
         folder_path = self.folder_paths[position][1]
 
-        if self.access_view is not None:
-            # A folder opened from Requests or Users: back to the folders
-            self.access_view = None
-            self._show_folder_content()
-            self._update_accent()
+        if self.current_folder and folder_path != self.current_folder:
+            self._set_pane_alone(False)
 
-        if self.current_folder and folder_path != self.current_folder and not self._going_back:
-            self.back_history.append(self.current_folder)
-            del self.back_history[:-50]
+            if not self._going_back:
+                self.back_history.append(self.current_folder)
+                del self.back_history[:-50]
 
         self.current_folder = folder_path
 
         if self.locked_only:
-            self.locked_button.set_active(False)
+            self.set_locked_only(False)
             return
 
         if self.health_view is not None:
@@ -1465,11 +1534,12 @@ class MyShares:
         """Opens a folder from the list, the path or the buttons, and keeps the tree on it."""
 
         if self.locked_only:
-            self.locked_button.set_active(False)
+            self.set_locked_only(False)
 
         if self.health_view is not None:
             self.set_health_view(None, refresh=False)
 
+        self._set_pane_alone(False)
         root_path = self._get_root_path(folder_path)
 
         if root_path is None:
@@ -1522,9 +1592,14 @@ class MyShares:
         return True
 
     def sd_local_back(self):
-        """The mouse's back button in Files: the folder you came from first, as Alt+Left."""
+        """The mouse's back button: first out of the request, user or group you opened in the pane, then the folder you
+        came from, as Alt+Left."""
 
-        if self.access_view is None and self.back_history:
+        if self.pane_view is not None and self.is_pane_view_from_pane:
+            self.close_pane_view()
+            return True
+
+        if not self.locked_only and self.back_history:
             self.on_back()
             return True
 
@@ -1547,7 +1622,7 @@ class MyShares:
         if not self._compact_changing:
             config.sections["souldigger"]["myshares_show_tree"] = is_visible
 
-        self.tree_card.set_visible(is_visible and self.access_view is None)
+        self.tree_card.set_visible(is_visible)
         self._place_watch_state()
 
     def _update_nav_buttons(self):
@@ -1733,8 +1808,6 @@ class MyShares:
             self.file_rows = self._get_health_rows(database)
             self._populate_locked_crumb(self.HEALTH_TITLES[self.health_view]())
 
-        self._update_locked_chip(database)
-
         # "Origin" only means something for what you downloaded with Digsikah; when nothing in the folder has one, the
         # column is hidden
         self.file_columns["origin"].set_visible(any(row["origin"] != "—" for row in self.file_rows))
@@ -1750,6 +1823,10 @@ class MyShares:
 
         if self.file_rows or not self.current_folder:
             self.file_list_stack.set_visible_child_name("files")
+        elif self.locked_only:
+            _clear(self.locked_empty)
+            self.locked_empty.append(self._create_how_locks_work())
+            self.file_list_stack.set_visible_child_name("empty-locked")
         else:
             self.file_list_stack.set_visible_child_name("empty" if self.preview_as is None else "empty-preview")
         self._update_action_bar()
@@ -1803,17 +1880,6 @@ class MyShares:
         rows.sort(key=lambda row: natural_sort_key(row["path"]))
         return rows
 
-    def _update_locked_chip(self, database):
-
-        num_locked = 0
-
-        if database is not None:
-            num_locked = sum(1 for rule in database.get_path_rules() if PathMode(rule["mode"]) != PathMode.PUBLIC)
-
-        self.locked_count_label.set_text(humanize(num_locked))
-        # No chip with a 0
-        self.locked_button.set_visible(False)  # the details pane does its job
-
     def _populate_locked_crumb(self, title=None):
 
         child = self.crumb_box.get_first_child()
@@ -1827,16 +1893,6 @@ class MyShares:
         label.add_css_class("sd-crumb-current")
         label.add_css_class("sd-crumb")
         self.crumb_box.append(label)
-
-    def on_locked_toggled(self, button):
-
-        self.locked_only = button.get_active()
-
-        if self.locked_only and self.health_view is not None:
-            self.set_health_view(None, refresh=False)
-
-        self.file_selection.unselect_all()
-        self.refresh_files()
 
     # The health of your collection #
 
@@ -1959,7 +2015,8 @@ class MyShares:
 
             if kind is not None and self.locked_only:
                 self.locked_only = False
-                self.locked_button.set_active(False)
+                self._mark_view()
+                self._mark_folder()
         finally:
             self._updating_health_buttons = False
 
@@ -2588,11 +2645,13 @@ class MyShares:
 
     def _build_details_pane(self):
         """As File Explorer's details pane: a card of its own on the right of the folder, with the same 48 px header and
-        line as the path bar beside it."""
+        line as the path bar beside it. A request, a user or a group you open in it takes its place, with ←."""
 
-        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True,
-                       visible=config.sections["souldigger"].get("myshares_show_details", True))
-        card.set_size_request(DETAILS_PANE_WIDTH, -1)
+        from pynicotine.gtkgui.sdgroups import GroupsList  # pylint: disable=import-outside-toplevel
+
+        self.groups_list = GroupsList(self.window, changed_callback=self._groups_changed, real_name_func=_real_name,
+                                      created_callback=self.show_groups)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
         add_css_class(card, "sd-card")
         add_css_class(card, "sd-details-pane")
 
@@ -2603,9 +2662,28 @@ class MyShares:
         self.details_count = _label(css_classes=("sd-t2",), ellipsize=False)
         self.details_count.set_valign(Gtk.Align.CENTER)
         self.details_count.set_hexpand(True)
+        # With no room beside the folder, the way back to it
+        self.details_back_button = self._back_button(
+            _("Back to the folder"), lambda *_args: self._set_pane_alone(False))
+        header.append(self.details_back_button)
         header.append(self.details_icon)
         header.append(self.details_title)
         header.append(self.details_count)
+
+        # What isn't about anyone in particular
+        self.access_menu = PopupMenu(self.window.application)
+        self.access_menu.add_items(
+            ("#" + _("New group…"), self.groups_list.on_new_group),
+            ("#" + _("Automatic rules"), self.on_show_rules),
+            ("#" + _("Answered requests"), lambda *_args: self._open_in_pane("answers"))
+        )
+        self.access_menu.update_model()
+        self.access_menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
+                                                 valign=Gtk.Align.CENTER)
+        add_css_class(self.access_menu_button, "sd-pane-icon-button")
+        sdkeyboard.set_name(self.access_menu_button, _("More"))
+        self.access_menu.set_menu_button(self.access_menu_button)
+        header.append(self.access_menu_button)
         card.append(header)
         sdlayout.add_header_line(card, header, min_space=8)
 
@@ -2616,8 +2694,20 @@ class MyShares:
         scroll = Gtk.ScrolledWindow(child=self.details_content, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                     vexpand=True)
         card.append(scroll)
-        self.details_card = card
-        return card
+
+        self.details_pane = Gtk.Stack(vexpand=True, hhomogeneous=False,
+                                      visible=config.sections["souldigger"].get("myshares_show_details", True))
+        self.details_pane.set_size_request(DETAILS_PANE_WIDTH, -1)
+        self.details_pane.add_named(card, "details")
+        self._build_request_card()
+        self.details_pane.add_named(self.request_card, "request")
+        person_card, self.person_header, self.person_content = self._create_access_card()
+        self.details_pane.add_named(person_card, "person")
+        group_card, self.group_header, self.group_content = self._create_access_card()
+        self.details_pane.add_named(group_card, "group")
+        answers_card, self.answers_header, self.answers_content = self._create_access_card()
+        self.details_pane.add_named(answers_card, "answers")
+        return self.details_pane
 
     def _details_section(self, title=None):
 
@@ -2630,17 +2720,31 @@ class MyShares:
         return section
 
     def _is_details_shown(self):
-        card = getattr(self, "details_card", None)
-        return card is not None and card.get_visible() and card.get_parent() is not None \
-            and card.get_parent().get_visible()
+        pane = getattr(self, "details_pane", None)
+        return pane is not None and pane.get_visible() and pane.get_parent() is not None \
+            and pane.get_parent().get_visible()
+
+    _changing_pane = False
 
     def on_details_toggled(self, button):
+
+        if self._changing_pane:
+            return
+
+        if self.details_holder.sd_hidden_by_width:
+            # No room beside the folder: the pane takes its place
+            self.show_access(self.pane_view)
+            return
 
         is_visible = button.get_active()
         config.sections["souldigger"]["myshares_show_details"] = is_visible
         button.set_tooltip_text(_("Hide the details pane") if is_visible else _("Show the details pane"))
-        self.details_card.set_visible(is_visible)
+        self.details_pane.set_visible(is_visible)
+        self._update_pane_count()
         self._update_action_bar()
+
+        if is_visible:
+            self.container.add_tick_callback(self._make_room_for_pane, {"frames": 0})
 
     def refresh_details(self):
 
@@ -2651,10 +2755,43 @@ class MyShares:
         self.details_access_entry = None
         selected_paths = self._get_selected_paths() if self.preview_as is None else []
 
-        if len(selected_paths) == 1:
+        if selected_paths:
+            self.pane_view = None  # what you select in the list goes before what you had open here
+
+        if self.pane_view is not None and not self._show_pane_view(*self.pane_view):
+            self.pane_view = None  # answered, or nobody any more
+
+        if self.pane_view is not None:
+            self.details_pane.set_visible_child_name(self.pane_view[0])
+            return
+
+        self.shown_request_id = None
+        self.details_pane.set_visible_child_name("details")
+        is_item = len(selected_paths) == 1
+        self.details_icon.set_visible(is_item)
+        self.access_menu_button.set_visible(not is_item)
+        self.details_back_button.set_visible(self.is_pane_alone)
+
+        if is_item:
             self._fill_details_item(selected_paths[0])
         else:
-            self._fill_details_summary()
+            self._fill_access_summary()
+
+    def _show_pane_view(self, kind, key):
+        """The request, user or group open in the pane. False if it's gone."""
+
+        if kind == "request":
+            return self._show_request_detail(key)
+
+        if kind == "person":
+            self._fill_person_detail(key)
+            return True
+
+        if kind == "group":
+            return self._fill_group_detail(key)
+
+        self._fill_answers()
+        return True
 
     def _locked_rows_inside(self, database, folder_path=None):
 
@@ -2705,7 +2842,7 @@ class MyShares:
         folder_path = path if is_root else os.path.dirname(path)
 
         if self.locked_only:
-            self.locked_button.set_active(False)
+            self.set_locked_only(False)
 
         self.open_folder(folder_path)
 
@@ -2718,80 +2855,135 @@ class MyShares:
                 self.file_view.scroll_to(index, None, Gtk.ListScrollFlags.FOCUS, None)
                 break
 
-    def _fill_details_summary(self):
+    def _fill_access_summary(self):
+        """Who asks you for access, who has it and your groups: a click on one opens it here."""
+
+        self.details_title.set_text(_("Access"))
+        self.details_count.set_text("")
+
+        if self.pending_requests:
+            self._add_access_list("requests", _("Requests"), [
+                (("request", request["id"]), self._create_request_row(request)) for request in self.pending_requests])
+
+        if self.access_people:
+            section = self._add_access_list("people", _("Who has access"), [
+                (("person", username), self._create_person_row(username, grants))
+                for username, grants in self.access_people.items()])
+
+            if self.locked_without_access and not self.locked_only:
+                section.append(self._create_nobody_link())
+
+        if self.access_groups:
+            self._add_access_list("groups", _("Groups"), [
+                (("group", group["id"]), self._create_group_row(group)) for group in self.access_groups])
 
         database = get_database()
-        rows = self._locked_rows_inside(database) if database is not None else []
+        num_locked = len(self._locked_rows_inside(database)) if database is not None else 0
 
-        self.details_icon.set_from_icon_name("sd-lock-symbolic")
-        self.details_title.set_text(_("Locks"))
-        self.details_count.set_text(humanize(len(rows)) if rows else "")
-
-        overview = self._details_section()
-
-        if not rows:
-            overview.append(readable_text(_label(
-                _("Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below."),
-                css_classes=("sd-t2",), wrap=True)))
+        if not num_locked:
+            text = _("Nothing has a lock yet. Select a folder or a file and choose a lock in the bar below.")
+        elif not self.pending_requests and not self.access_people:
+            text = _("Nobody has asked you for your locked files yet. This is where you decide who can download them.")
         else:
-            tiles = Gtk.Box(spacing=8, homogeneous=True)
+            text = None
 
-            for mode in (PathMode.LOCKED, PathMode.INVISIBLE):
-                tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)  # as the tiles of a profile
-                add_css_class(tile, "sd-stat-tile")
-                tile.append(_label(humanize(sum(1 for row in rows if row["mode"] == mode)),
-                                   css_classes=("sd-stat-value",)))
-                tile.append(_label(self._mode_text(mode), css_classes=("sd-t2",)))
-                tiles.append(tile)
+        if text is not None:
+            self._details_section().append(readable_text(_label(text, css_classes=("sd-t2",), wrap=True)))
 
-            overview.append(tiles)
+        # The number of files in the status bar, next to the number of things you locked. "11 locks" and "24 files"
+        # read as two numbers that don't add up, so it says how they go together
+        num_files = len(core.shares.share_dbs.get("buddy_files") or {}) if core.shares else 0
 
-            # The number of files in the status bar, next to the number of things you locked. "11 locks" and "24 files"
-            # read as two numbers that don't add up, so it says how they go together
-            num_files = len(core.shares.share_dbs.get("buddy_files", {})) if core.shares else 0
+        if self.locked_only and num_locked and num_files:
+            self._details_section().append(readable_text(_label(
+                ngettext("In all they lock %(num)s file: the number next to the lock in the status bar",
+                         "In all they lock %(num)s files: the number next to the lock in the status bar",
+                         num_files)
+                % {"num": humanize(num_files)}, css_classes=("sd-t2",), wrap=True)))
 
-            if num_files:
-                overview.append(readable_text(_label(
-                    ngettext("In all they lock %(num)s file: the number next to the lock in the status bar",
-                             "In all they lock %(num)s files: the number next to the lock in the status bar",
-                             num_files)
-                    % {"num": humanize(num_files)}, css_classes=("sd-t2",), wrap=True)))
+    def _add_access_list(self, section_id, title, rows):
+        """A list of the pane with its title and how many there are. A long one starts with the first five."""
 
-        if self.num_pending_requests:
-            requests_button = Gtk.Button(css_classes=["sd-details-requests"])
-            requests_box = Gtk.Box(spacing=8)
-            requests_label = _label(
-                ngettext("%(num)s pending access request", "%(num)s pending access requests",
-                         self.num_pending_requests) % {"num": humanize(self.num_pending_requests)})
-            requests_label.set_hexpand(True)
-            requests_box.append(requests_label)
-            requests_box.append(Gtk.Image(icon_name="sd-chevron-right-symbolic"))
-            requests_button.set_child(requests_box)
-            requests_button.connect("clicked", lambda *_args: self.show_access_view("requests"))
-            overview.append(requests_button)
+        section = self._details_section()
+        heading = Gtk.Box(spacing=8)
+        heading.append(_label(title, css_classes=("sd-body-strong",), ellipsize=False))
+        heading.append(_label(humanize(len(rows)), css_classes=("sd-t2",), ellipsize=False))
+        section.append(heading)
 
-        if not rows:
-            return
+        list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        add_css_class(list_box, "sd-request-list")
+        add_css_class(list_box, "sd-pane-list")
+        sdkeyboard.set_name(list_box, title)
+        list_box.connect("row-activated", lambda _list_box, row: self._open_in_pane(*row.sd_view))
+        num_hidden = 0 if section_id in self.expanded_sections else len(rows) - ACCESS_MAX_ROWS
 
-        if self.locked_only:
-            # The list on the left already is everything with a lock: the pane doesn't repeat it
-            link = Gtk.Button(label=_("Back to the folder"), halign=Gtk.Align.START, css_classes=["flat", "sd-link"])
-            link.connect("clicked", lambda *_args: self.locked_button.set_active(False))
-            overview.append(link)
-            return
+        if num_hidden < 2:
+            num_hidden = 0  # the link would take the place of the row
 
-        section = self._details_section(_("With a lock"))
-        list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-
-        for row in rows[:DETAILS_MAX_LOCKED_ROWS]:
-            list_box.append(self._details_locked_row(row))
+        for pane_view, row in rows[:len(rows) - num_hidden]:
+            row.sd_view = pane_view
+            list_box.append(row)
 
         section.append(list_box)
+        self.access_lists[section_id] = list_box
 
-        link = Gtk.Button(label=_("Show it all in the list"), halign=Gtk.Align.START,
-                          css_classes=["flat", "sd-link"])
-        link.connect("clicked", lambda *_args: self.locked_button.set_active(True))
-        section.append(link)
+        if num_hidden:
+            link = Gtk.Button(label=ngettext("Show %(num)s more", "Show %(num)s more", num_hidden)
+                              % {"num": humanize(num_hidden)}, halign=Gtk.Align.START)
+            add_css_class(link, "sd-link")
+            link.connect("clicked", self.on_show_whole_section, section_id)
+            section.append(link)
+
+        return section
+
+    def on_show_whole_section(self, _button, section_id):
+        self.expanded_sections.add(section_id)
+        self.refresh_details()
+
+    def _create_nobody_link(self):
+        """"Nobody can download N locked files" shows them, in the list of everything with a lock."""
+
+        if len(self.locked_without_access) == 1:
+            text = _("Nobody can download “%(item)s”") % {"item": self.locked_without_access[0]}
+        else:
+            text = ngettext("Nobody can download %(num)s locked file", "Nobody can download %(num)s locked files",
+                            len(self.locked_without_access)) % {"num": humanize(len(self.locked_without_access))}
+
+        link = Gtk.Button(label=text, halign=Gtk.Align.START, tooltip_text=_("Everything you've locked, in one list"))
+        add_css_class(link, "sd-link")
+        link.get_child().set_ellipsize(Pango.EllipsizeMode.END)
+        link.connect("clicked", lambda *_args: self.on_view_clicked(None, "locked"))
+        return link
+
+    def _fill_answers(self):
+        """The requests you answered, newest first."""
+
+        _clear(self.answers_content)
+        self._detail_header(self.answers_header, None, _("Answered requests"), None, ())
+        database = get_database()
+        requests = database.get_access_requests("answered")[:200] if database is not None else []
+
+        if not requests:
+            self.answers_content.append(readable_text(_label(
+                _("The requests you accept or deny will show up here."), css_classes=("sd-t2",), wrap=True)))
+            return
+
+        list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        add_css_class(list_box, "sd-request-list")
+        add_css_class(list_box, "sd-pane-list")
+        list_box.connect("row-activated", lambda _list_box, row: self._open_in_pane(*row.sd_view))
+
+        for request in requests:
+            for item in database.get_access_request_items(request["id"]):
+                result = _("Access given") if item["result"] == "granted" else _("Denied")
+                name = item["name"] or _real_name(item["path"])
+                row = self._create_access_row(
+                    request["username"], _label(f"{result} · {name}", css_classes=("dim-label",)),
+                    when=_format_when(request["answered_at"]))
+                row.sd_view = ("person", request["username"])
+                list_box.append(row)
+
+        self.answers_content.append(list_box)
 
     def _fill_details_item(self, path):
 
@@ -2920,36 +3112,24 @@ class MyShares:
 
     # Who has access #
 
-    def _create_how_access_works(self):
-        """With nobody and no groups yet, the box on the right says what Access is for, in three steps, with the first
-        thing to do, instead of a lone message in a big empty box."""
+    def _create_how_locks_work(self):
+        """With nothing locked yet, "With a lock" says what locks are for, in three steps, with the first thing to do,
+        instead of a lone message in a big empty box."""
 
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, valign=Gtk.Align.CENTER,
                         halign=Gtk.Align.CENTER, vexpand=True, margin_start=24, margin_end=24, margin_top=24,
                         margin_bottom=24)
-        outer.set_size_request(ACCESS_HOW_WIDTH, -1)
-        add_css_class(outer, "sd-access-how")
 
-        # It starts as every empty screen (StateView): icon, title and sentence centred, then the steps, and the buttons
+        # It starts as every empty screen (StateView): icon, title and sentence centred, then the steps, and the button
         # centred at the end
         head = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        head_icon = Gtk.Image(icon_name="sd-users-symbolic")
+        head_icon = Gtk.Image(icon_name="sd-lock-symbolic")
         add_css_class(head_icon, "sd-empty-icon")
         head.append(head_icon)
-        head_title = _label(_("Nobody has access to your locked files"),
-                            # The title of an empty state is the same everywhere
-                            css_classes=("sd-empty-title",), wrap=True)
+        head_title = _label(_("Nothing has a lock yet"), css_classes=("sd-empty-title",), wrap=True)
         head.append(head_title)
-        # With locks already on, the first step isn't "Lock something" any more, nor
-        # the button: what's missing is that someone asks, or a group
-        database = get_database()
-        has_locks = database is not None and any(
-            PathMode(rule["mode"]) != PathMode.PUBLIC for rule in database.get_path_rules())
-        head_text = _label(
-            _("Nobody has asked you for your locked files yet. This is where you decide who can download them.")
-            if has_locks and not database.get_access_requests(None)
-            else _("This is where you decide who can download what you've locked."),
-            css_classes=("sd-empty-text",), wrap=True)
+        head_text = _label(_("This is where you decide who can download what you've locked."),
+                           css_classes=("sd-empty-text",), wrap=True)
         head.append(readable_text(head_text, centred=True))
 
         for label in (head_title, head_text):
@@ -2959,16 +3139,13 @@ class MyShares:
         outer.append(head)
 
         steps = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        lock_step = () if has_locks else (
-            ("sd-lock-symbolic", _("Lock something"),
-             _("Choose something in Folders and give it a lock.")),)
 
         for icon_name, title, text in (
-            *lock_step,
+            ("sd-lock-symbolic", _("Lock something"),
+             _("Choose something in Folders and give it a lock.")),
             ("sd-person-add-symbolic", _("They ask, you decide"),
              # No trades: a lock is sharing with people you trust, as Soulseek's etiquette asks
-             _("Everyone sees what has a lock and can ask you for it in Requests. You decide who you "
-               "trust.")),
+             _("Everyone sees what has a lock and can ask you for it. You decide who you trust.")),
             ("sd-fl-people-team-symbolic", _("Or open it to a group"),
              _("A group opens your locked items to several people at once, like your group of friends."))
         ):
@@ -2983,19 +3160,11 @@ class MyShares:
 
         outer.append(steps)
 
-        buttons = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
-        lock_button = Gtk.Button(child=self._icon_and_label("sd-lock-symbolic", _("Lock something…")))
+        lock_button = Gtk.Button(child=self._icon_and_label("sd-lock-symbolic", _("Lock something…")),
+                                 halign=Gtk.Align.CENTER)
         lock_button.connect("clicked", lambda *_args: self.show_files_view())
-        group_button = Gtk.Button(child=self._icon_and_label("sd-users-symbolic", _("Create a group…")))
-        group_button.connect("clicked", lambda *_args: self.groups_list.on_new_group())
-        # The page's main action in the accent colour: locking, or the group with locks already on
-        add_css_class(group_button if has_locks else lock_button, "suggested-action")
-
-        if not has_locks:
-            buttons.append(lock_button)
-
-        buttons.append(group_button)
-        outer.append(buttons)
+        add_css_class(lock_button, "suggested-action")
+        outer.append(lock_button)
         return outer
 
     @staticmethod
@@ -3038,188 +3207,12 @@ class MyShares:
         card.append(Gtk.ScrolledWindow(child=content, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER))
         return card, header, content
 
-    def _build_access_view(self):
-        """The list chosen in the first row, with a 48 px header that says what there is, and what you choose in it on
-        the right, in a 360 px pane as the details of a folder."""
-
-        from pynicotine.gtkgui.sdgroups import GroupsList  # pylint: disable=import-outside-toplevel
-
-        self.groups_list = GroupsList(self.window, changed_callback=self._groups_changed, real_name_func=_real_name,
-                                      created_callback=self.show_groups)
-        self.selected_person = None
-        self.selected_group_id = None
-        self.is_group_selected = False  # one choice for the two lists of Users: a user or a group
-
-        page = Gtk.Box(spacing=12, vexpand=True)
-
-        # The list: the header has the title and the action of the view
-        list_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-        add_css_class(list_card, "sd-card")
-        header = Gtk.Box(spacing=8)
-        add_css_class(header, "sd-access-list-header")
-        self.access_title = _label(css_classes=("sd-box-title",))
-        self.access_title.set_valign(Gtk.Align.CENTER)
-        self.access_title.set_hexpand(True)
-        header.append(self.access_title)
-
-        self.new_group_button = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", _("New group…")),
-                                           valign=Gtk.Align.CENTER, visible=False)
-        self.new_group_button.connect("clicked", self.groups_list.on_new_group)
-        header.append(self.new_group_button)
-
-        # The rules are in Settings; from Requests, the way there
-        self.rules_button = Gtk.Button(child=self._icon_and_label("sd-fl-gavel-symbolic", _("Automatic rules")),
-                                       valign=Gtk.Align.CENTER, visible=False,
-                                       tooltip_text=_("Who is accepted without asking you and which repeated "
-                                                      "requests are ignored"))
-        self.rules_button.connect("clicked", self.on_show_rules)
-        header.append(self.rules_button)
-        self.compact_labels += [(self.new_group_button, self.new_group_button.get_child().get_last_child()),
-                                (self.rules_button, self.rules_button.get_child().get_last_child())]
-        list_card.append(header)
-        sdlayout.add_header_line(list_card, header)
-
-        self.access_list_stack = Gtk.Stack(vexpand=True, hhomogeneous=False)
-        list_card.append(self.access_list_stack)
-        # The list doesn't set the window's minimum width (Snap, half a screen)
-        page.append(Gtk.ScrolledWindow(child=list_card, hexpand=True, vexpand=True,
-                                       hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
-                                       vscrollbar_policy=Gtk.PolicyType.NEVER))
-
-        # Users: one row per person, and your groups under them, with titles only when there are groups
-        self.people_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
-        self.people_list.add_css_class("sd-request-list")
-        self.people_list.connect("row-selected", self.on_person_selected)
-        people_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        self.people_header = self._create_list_header(_("Users"))
-        self.groups_header = self._create_list_header(_("Groups"))
-        self.group_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
-        self.group_list.add_css_class("sd-request-list")
-        self.group_list.connect("row-selected", self.on_group_selected)
-        lists_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-
-        for widget in (self.people_header, self.people_list, self.groups_header, self.group_list):
-            lists_box.append(widget)
-
-        people_box.append(Gtk.ScrolledWindow(child=lists_box, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER))
-        # "Nobody can download N locked files" shows them, in the folders
-        self.access_nobody = Gtk.Button(halign=Gtk.Align.START, margin_start=8, margin_end=8, margin_top=8,
-                                        margin_bottom=8, visible=False,
-                                        tooltip_text=_("Everything you've locked, in one list"))
-        add_css_class(self.access_nobody, "sd-link")
-        self.access_nobody.connect("clicked", self.on_show_locked_list)
-        people_box.append(self.access_nobody)
-        self.access_list_stack.add_named(people_box, "people")
-
-        # Requests: the pending ones, and the answered ones under them
-        self.access_list_stack.add_named(Gtk.ScrolledWindow(child=self.request_list_content, vexpand=True,
-                                                            hscrollbar_policy=Gtk.PolicyType.NEVER), "requests")
-        self.access_list_stack.add_named(self._create_empty_state(
-            "sd-lock-symbolic", _("No pending requests"),
-            _("When someone asks for one of your locked files, the request will show up here.")), "requests-empty")
-
-        # With nobody and no groups yet: what Access is for, in three steps, in the middle box
-        self.access_how = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-        self.access_list_stack.add_named(self.access_how, "how")
-
-        # What you chose, in the 360 px pane on the right
-        self.access_detail_stack = Gtk.Stack(vexpand=True, hexpand=False, hhomogeneous=False)
-        self.access_detail_stack.set_size_request(DETAILS_PANE_WIDTH, -1)
-        self.request_detail_card.set_hexpand(False)
-        self.access_detail_stack.add_named(self.request_detail_card, "requests")
-        card, self.person_header, self.person_content = self._create_access_card()
-        card.set_hexpand(False)
-        self.access_detail_stack.add_named(card, "people")
-        card, self.group_header, self.group_content = self._create_access_card()
-        card.set_hexpand(False)
-        self.access_detail_stack.add_named(card, "groups")
-        # As wide as it asks (360), never as wide as its longest line: what's long wraps or is cut
-        self.access_detail_holder = Gtk.ScrolledWindow(
-            child=self.access_detail_stack, hexpand=False, vexpand=True, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
-            vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=False, width_request=DETAILS_PANE_WIDTH)
-        page.append(self.access_detail_holder)
-        return page
-
-    @staticmethod
-    def _create_list_header(title):
-
-        header = Gtk.Box()
-        add_css_class(header, "sd-social-section")  # the title of a group of rows, as "Archived" in Social
-        header.append(_label(title))
-        return header
-
-    def _current_access_view(self):
-        return self.access_view or "people"
-
-    def _update_access_title(self):
-        """The title of the list says what there is, as "2 unread · 6 conversations" in Social."""
-
-        view_id = self._current_access_view()
-        num_people = len(self.access_people)
-        num_groups = len(self.access_groups)
-
-        # With nothing, the number too ("0 users"): the empty state under it says what to do
-        if view_id == "people" and num_groups:
-            text = " · ".join((
-                ngettext("%(num)s user", "%(num)s users", num_people) % {"num": humanize(num_people)},
-                ngettext("%(num)s group", "%(num)s groups", num_groups) % {"num": humanize(num_groups)}))
-        elif view_id == "people":
-            text = ngettext("%(num)s user has access", "%(num)s users have access", num_people) % {
-                "num": humanize(num_people)}
-        else:
-            text = ngettext("%(num)s pending request", "%(num)s pending requests", self.num_pending_requests) % {
-                "num": humanize(self.num_pending_requests)}
-
-        self.access_title.set_text(text)
-
-    def _show_access_detail(self):
-
-        view_id = self._current_access_view()
-        self._update_accent()
-
-        if view_id == "requests":
-            has_answers = self.answered_list.get_visible()
-            self.access_list_stack.set_visible_child_name(
-                "requests" if self.num_pending_requests or has_answers else "requests-empty")
-            # The pane shows only with a request to answer: an empty pane would say nothing
-            self.access_detail_holder.set_visible(bool(self.num_pending_requests))
-            self.access_detail_stack.set_visible_child_name("requests")
-            return
-
-        if not self.access_people and not self.access_groups:
-            _clear(self.access_how)
-            self.access_how.append(self._create_how_access_works())
-            self.access_list_stack.set_visible_child_name("how")
-            self.access_detail_holder.set_visible(False)
-            return
-
-        self.access_list_stack.set_visible_child_name("people")
-
-        if self.is_group_selected:
-            self._fill_group_detail(self.selected_group_id)
-        else:
-            self._fill_person_detail(self.selected_person)
-
-        self.access_detail_holder.set_visible(True)
-        self.access_detail_stack.set_visible_child_name("groups" if self.is_group_selected else "people")
-
-    def on_show_locked_list(self, *_args):
-
-        self.show_files_view()
-        self.locked_button.set_active(True)
-
     def on_show_rules(self, *_args):
         self.window.application.on_preferences(page_id="shares")
 
     def show_groups(self, group_id=None):
-        """"Change…" in a person's card comes here, and so does a group's chip in a user's details."""
-
-        if group_id is not None:
-            self.selected_group_id = group_id
-
-        self.is_group_selected = bool(self.access_groups)
-        self._mark_access_choice()
-        self.show_access_view("people")
+        """A new group, and a group's chip in a user's details."""
+        self.show_access(("group", group_id) if group_id is not None else None)
 
     def _groups_changed(self):
         self.refresh_access()
@@ -3291,7 +3284,7 @@ class MyShares:
 
     def refresh_access(self):
 
-        if not hasattr(self, "access_detail_stack"):
+        if not hasattr(self, "details_pane"):
             return
 
         database = get_database()
@@ -3299,7 +3292,7 @@ class MyShares:
         self.groups_list.refresh()
 
         # Nobody can download them: locked files nobody has access to (counted in files, as the status bar)
-        locked_without_access = []
+        self.locked_without_access = []
 
         if database is not None:
             granted_paths = {database.normalize_path(grant["path"]) for grant in database.get_grants()}
@@ -3309,106 +3302,61 @@ class MyShares:
                 normalized_path = database.normalize_path(file_path)
 
                 if not any(database.is_inside(normalized_path, granted_path) for granted_path in granted_paths):
-                    locked_without_access.append(os.path.basename(file_path))
+                    self.locked_without_access.append(os.path.basename(file_path))
 
-        if len(locked_without_access) == 1:
-            self.access_nobody.set_label(
-                _("Nobody can download “%(item)s”") % {"item": locked_without_access[0]})
-        elif locked_without_access:
-            self.access_nobody.set_label(
-                ngettext("Nobody can download %(num)s locked file", "Nobody can download %(num)s locked files",
-                         len(locked_without_access)) % {"num": humanize(len(locked_without_access))})
+        self.refresh_details()
 
-        self.access_nobody.set_visible(bool(locked_without_access) and bool(self.access_people))
-
-        # The lists. What was chosen stays chosen; otherwise the first one
-        if self.selected_person not in self.access_people:
-            self.selected_person = next(iter(self.access_people), None)
-
-        group_ids = [group["id"] for group in self.access_groups]
-
-        if self.selected_group_id not in group_ids:
-            self.selected_group_id = group_ids[0] if group_ids else None
-            self.is_group_selected = False
-
-        if not self.access_people:
-            self.is_group_selected = bool(self.access_groups)
-
-        self._refreshing_access = True
-        _clear(self.people_list)
-
-        for username, grants in self.access_people.items():
-            self.people_list.append(self._create_person_row(username, grants))
-
-        _clear(self.group_list)
-
-        for group in self.access_groups:
-            self.group_list.append(self._create_group_row(group))
-
-        self._refreshing_access = False
-        self.people_header.set_visible(bool(self.access_people) and bool(self.access_groups))
-        self.groups_header.set_visible(bool(self.access_groups))
-        self._mark_access_choice()
-
-        self._update_access_title()
-        self._show_access_detail()
-
-    def _mark_access_choice(self):
-        """Marks the chosen user or group; the other list of Users has nothing marked."""
-
-        self._refreshing_access = True
-
-        if self.is_group_selected:
-            self.people_list.unselect_all()
-            self._select_access_row(self.group_list, self.selected_group_id)
-        else:
-            self.group_list.unselect_all()
-            self._select_access_row(self.people_list, self.selected_person)
-
-        self._refreshing_access = False
-
-    @staticmethod
-    def _select_access_row(list_box, key):
-
-        index = 0
-
-        while (row := list_box.get_row_at_index(index)) is not None:
-            if row.sd_key == key:
-                list_box.select_row(row)
-                return
-
-            index += 1
-
-    def _create_person_row(self, username, grants):
-
-        names = sorted({_real_name(grant["path"]) for grant in grants}, key=str.lower)
-        item_text = names[0] if len(names) == 1 else _("%(item)s and %(num)s more") % {
-            "item": names[0], "num": len(names) - 1}
+    def _create_access_row(self, username, description, when=None, uses_digsikah=False):
+        """A user in a list of the pane: picture, name, one line under it and, at the end of the first one, when."""
 
         text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True, valign=Gtk.Align.CENTER)
         top = Gtk.Box(spacing=6)
         top.append(_label(username, css_classes=("sd-request-name",)))
+
+        if uses_digsikah:
+            top.append(self._souldigger_mark())
+
         top.append(Gtk.Box(hexpand=True))
 
-        # The nearest end of access, when it ends (as the time of a request)
-        expiries = [grant["expires_at"] for grant in grants if grant["expires_at"]]
-
-        if expiries:
-            top.append(_label(_format_expiry(min(grants, key=lambda grant: grant["expires_at"] or float("inf"))),
-                              css_classes=("dim-label",)))
+        if when:
+            top.append(_label(when, css_classes=("dim-label",)))
 
         text_box.append(top)
-        text_box.append(self._icon_and_label("sd-lock-symbolic", item_text, css_classes=("dim-label",)))
+        text_box.append(description)
 
-        row_box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
+        row_box = Gtk.Box(spacing=12, margin_top=4, margin_bottom=4, margin_start=8, margin_end=8)
         row_box.append(self._avatar(username))
         row_box.append(text_box)
         # The person's menu, the same everywhere
-        add_person_menu(row_box, self.window.application, lambda username=username: username)
+        add_person_menu(row_box, self.window.application, lambda: username)
+        return Gtk.ListBoxRow(child=row_box)
 
-        row = Gtk.ListBoxRow(child=row_box)
-        row.sd_key = username
-        return row
+    @staticmethod
+    def _describe_things(names):
+        return names[0] if len(names) == 1 else _("%(item)s and %(num)s more") % {
+            "item": names[0], "num": len(names) - 1}
+
+    def _create_request_row(self, request):
+
+        names = [item["name"] or _real_name(item["path"])
+                 for item in get_database().get_access_request_items(request["id"])]
+        return self._create_access_row(
+            request["username"], self._icon_and_label("sd-lock-symbolic", self._describe_things(names)),
+            when=_format_when(request["created_at"]),
+            uses_digsikah=core.souldigger.uses_souldigger(request["username"]))
+
+    def _create_person_row(self, username, grants):
+
+        names = sorted({_real_name(grant["path"]) for grant in grants}, key=str.lower)
+        # The nearest end of access, when it ends (as the time of a request)
+        expiry = None
+
+        if any(grant["expires_at"] for grant in grants):
+            expiry = _format_expiry(min(grants, key=lambda grant: grant["expires_at"] or float("inf")))
+
+        return self._create_access_row(
+            username, self._icon_and_label("sd-lock-symbolic", self._describe_things(names),
+                                           css_classes=("dim-label",)), when=expiry)
 
     def _create_group_row(self, group):
 
@@ -3422,33 +3370,11 @@ class MyShares:
         text_box.append(_label(group["name"], css_classes=("sd-request-name",)))
         text_box.append(_label(text, css_classes=("dim-label",)))
 
-        row_box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
+        row_box = Gtk.Box(spacing=12, margin_top=4, margin_bottom=4, margin_start=8, margin_end=8)
         row_box.append(self._round_icon("sd-fl-people-team-symbolic"))
         row_box.append(text_box)
 
-        row = Gtk.ListBoxRow(child=row_box)
-        row.sd_key = group["id"]
-        return row
-
-    def on_person_selected(self, _list_box, row):
-
-        if row is None or getattr(self, "_refreshing_access", False):
-            return
-
-        self.selected_person = row.sd_key
-        self.is_group_selected = False
-        self._mark_access_choice()
-        self._show_access_detail()
-
-    def on_group_selected(self, _list_box, row):
-
-        if row is None or getattr(self, "_refreshing_access", False):
-            return
-
-        self.selected_group_id = row.sd_key
-        self.is_group_selected = True
-        self._mark_access_choice()
-        self._show_access_detail()
+        return Gtk.ListBoxRow(child=row_box)
 
     def _where(self, path):
         """"musica › Electrònica": the folder where it is, from the shared folder (as the details pane)."""
@@ -3544,7 +3470,11 @@ class MyShares:
     def _detail_header(self, header, picture, title, subtitle, buttons):
 
         _clear(header)
-        header.append(picture)
+        header.append(self._back_button(_("Back"), self.close_pane_view))
+
+        if picture is not None:
+            header.append(picture)
+
         names = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
         names.append(_label(title, css_classes=("sd-body-strong",)))
 
@@ -3554,6 +3484,18 @@ class MyShares:
         header.append(names)
 
         header.append(self._pane_buttons(buttons))
+
+    @staticmethod
+    def _back_button(label, callback):
+
+        button = Gtk.Button(icon_name="sd-arrow-left-symbolic", tooltip_text=label, valign=Gtk.Align.CENTER)
+
+        for css_class in ("flat", "sd-pane-icon-button", "sd-back-arrow"):
+            add_css_class(button, css_class)
+
+        sdkeyboard.set_name(button, label)
+        button.connect("clicked", callback)
+        return button
 
     def _pane_buttons(self, buttons):
         """The buttons of a header of the pane, 8 px apart (as the buttons of a CommandBar)."""
@@ -3579,11 +3521,7 @@ class MyShares:
     def _fill_person_detail(self, username):
 
         _clear(self.person_content)
-        grants = self.access_people.get(username)
-
-        if not grants:
-            _clear(self.person_header)
-            return
+        grants = self.access_people.get(username, [])
 
         from pynicotine.gtkgui.sdstatus import describe_person_status  # pylint: disable=import-outside-toplevel
         status_text = describe_person_status(core.users.statuses.get(username), self.window)
@@ -3593,6 +3531,10 @@ class MyShares:
         ))
 
         content = self._access_section(self.person_content, _("What they can access"))
+
+        if not grants:
+            content.append(readable_text(_label(
+                _("Nothing with a lock yet."), css_classes=("sd-t2",), wrap=True)))
 
         for grant in sorted(grants, key=lambda grant: _real_name(grant["path"]).lower()):
             if grant["group_id"] is not None:
@@ -3625,6 +3567,9 @@ class MyShares:
         self._give_more_box(self.person_content,
                             {grant["path"] for grant in grants if grant["group_id"] is None}, username=username)
 
+        if not grants:
+            return
+
         self.person_content.append(readable_text(_label(
             _("If you remove someone's access, they aren't told. What they already downloaded can't be removed from "
               "their computer, but they won't be able to download anything else."), css_classes=("sd-t2",), wrap=True)))
@@ -3635,8 +3580,7 @@ class MyShares:
         group = next((group for group in self.access_groups if group["id"] == group_id), None)
 
         if group is None:
-            _clear(self.group_header)
-            return
+            return False
 
         num_members = len(group["members"])
         self._detail_header(
@@ -3696,6 +3640,7 @@ class MyShares:
         content.append(line)
 
         self._give_more_box(self.group_content, {grant["path"] for grant in group["grants"]}, group_id=group["id"])
+        return True
 
     def _real_path(self, path):
         """Grants keep paths without case on Windows: the real path, from the shared folders down."""
@@ -3778,161 +3723,48 @@ class MyShares:
 
     # Access requests #
 
-    def _build_requests_view(self):
+    def _build_request_card(self):
+        """A request: who it's from on the 48 px header line (as a user or a group), the rest under it."""
 
-        # The pending requests and the answered ones are the list in the middle box; the chosen request goes in the pane
-        # on the right. "Folders" opens their folders in Social
-        self.request_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
-        self.request_list.add_css_class("sd-request-list")
-        self.request_list.connect("row-selected", self.on_request_selected)
-
-        # The answered ones under the pending requests, in grey, as read mail under unread
-        self.answered_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        self.answered_list.add_css_class("sd-request-list")
-        self.answered_list.add_css_class("sd-answered-list")
-        self.answered_title = _label(_("Answers"), css_classes=("sd-t2",), ellipsize=False)
-        self.answered_title.set_margin_start(12)
-        self.answered_title.set_margin_top(16)
-        self.answered_title.set_margin_bottom(4)
-        list_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        list_content.append(self.request_list)
-        list_content.append(self.answered_title)
-        list_content.append(self.answered_list)
-        self.request_list_content = list_content
-
-        # The request: who it's from on the 48 px header line (as a user or a group), the rest under it
-        detail_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
-        add_css_class(detail_card, "sd-card")
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, vexpand=True)
+        add_css_class(card, "sd-card")
         self.request_header = Gtk.Box(spacing=12)
         add_css_class(self.request_header, "sd-access-detail-header")
-        detail_card.append(self.request_header)
-        sdlayout.add_header_line(detail_card, self.request_header)
+        card.append(self.request_header)
+        sdlayout.add_header_line(card, self.request_header)
         self.request_detail = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_start=16,
                                       margin_end=16, margin_top=16, margin_bottom=16)
         self.request_detail.add_css_class("sd-request-detail")
-        detail_card.append(Gtk.ScrolledWindow(child=self.request_detail, vexpand=True,
-                                              hscrollbar_policy=Gtk.PolicyType.NEVER))
-        self.request_detail_card = detail_card
-
-    def _build_access_page(self):
-        """Requests or Users, chosen in the first row."""
-
-        self._build_requests_view()
-        return self._build_access_view()
+        card.append(Gtk.ScrolledWindow(child=self.request_detail, vexpand=True,
+                                       hscrollbar_policy=Gtk.PolicyType.NEVER))
+        self.request_card = card
 
     def refresh_requests(self):
 
-        if not hasattr(self, "request_list"):
+        if not hasattr(self, "details_pane"):
             return
 
         database = get_database()
-        pending = database.get_access_requests("pending") if database is not None else []
-
-        _clear(self.request_list)
-        selected_row = None
-
-        for request in pending:
-            items = database.get_access_request_items(request["id"])
-            names = [item["name"] or _real_name(item["path"]) for item in items]
-            item_text = names[0] if len(names) == 1 else _("%(item)s and %(num)s more") % {
-                "item": names[0], "num": len(names) - 1}
-
-            text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-            top = Gtk.Box(spacing=6)
-            top.append(_label(request["username"], css_classes=("sd-request-name",)))
-
-            if core.souldigger.uses_souldigger(request["username"]):
-                top.append(self._souldigger_mark())
-
-            top.append(Gtk.Box(hexpand=True))
-            top.append(_label(_format_when(request["created_at"]), css_classes=("dim-label",)))
-            text_box.append(top)
-            text_box.append(self._icon_and_label("sd-lock-symbolic", item_text))
-
-            row_box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
-            row_box.append(self._avatar(request["username"], valign=Gtk.Align.START))
-            row_box.append(text_box)
-
-            row = Gtk.ListBoxRow(child=row_box)
-            row.request_id = request["id"]
-            self.request_list.append(row)
-
-            if request["id"] == self.current_request_id:
-                selected_row = row
-
-        if selected_row is None:
-            selected_row = self.request_list.get_row_at_index(0)
-
-        self.request_list.select_row(selected_row)
-
-        if selected_row is None:
-            self.current_request_id = None
-            self._show_request_detail(None)
-
-        # Answered: under the pending ones, in grey, newest first
-        _clear(self.answered_list)
-        num_answered = 0
-
-        for request in database.get_access_requests("answered")[:200] if database is not None else []:
-            for item in database.get_access_request_items(request["id"]):
-                result = _("Access given") if item["result"] == "granted" else _("Denied")
-                text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-                top = Gtk.Box(spacing=6)
-                top.append(_label(request["username"], css_classes=("sd-request-name",)))
-                top.append(Gtk.Box(hexpand=True))
-                top.append(_label(_format_when(request["answered_at"]), css_classes=("dim-label",)))
-                text_box.append(top)
-                text_box.append(_label(f"{result} · {item['name'] or _real_name(item['path'])}",
-                                       css_classes=("dim-label",)))
-
-                row_box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
-                row_box.append(self._avatar(request["username"], valign=Gtk.Align.START))
-                row_box.append(text_box)
-                add_person_menu(row_box, self.window.application, lambda username=request["username"]: username)
-                self.answered_list.append(row_box)
-                num_answered += 1
-
-        self.answered_title.set_visible(bool(num_answered))
-        # The answers right under the pending ones
-        self.answered_list.set_visible(bool(num_answered))
-
-        self.num_pending_requests = len(pending)
-        self.refresh_details()  # the pending requests show in the details pane
-
-        # Number of pending requests beside "Requests", in the first row; the list's title says it too
-        badge = self.view_buttons["requests"].sd_count
-        badge.set_text(humanize(len(pending)))
-        badge.set_visible(bool(pending))
-
-        if hasattr(self, "access_detail_stack"):
-            self._update_access_title()
-
-            if self._current_access_view() == "requests":
-                self._show_access_detail()
-
-    def on_request_selected(self, _list_box, row):
-
-        if row is None:
-            return
-
-        self.current_request_id = row.request_id
-        self._show_request_detail(row.request_id)
+        self.pending_requests = database.get_access_requests("pending") if database is not None else []
+        self.num_pending_requests = len(self.pending_requests)
+        self._update_pane_count()
+        self.refresh_details()
 
     def _show_request_detail(self, request_id):
+        """False if it isn't waiting for an answer any more."""
 
-        _clear(self.request_detail)
-        _clear(self.request_header)
-        self.request_item_switches = {}
         database = get_database()
+        request = database.get_access_request(request_id) if database is not None else None
 
-        if request_id is None or database is None:
-            return
+        if request is None or not any(pending["id"] == request_id for pending in self.pending_requests):
+            return False
 
-        request = database.get_access_request(request_id)
+        if self.shown_request_id == request_id:
+            return True  # what you're writing and what you turned off stay
 
-        if request is None:
-            return
-
+        self.shown_request_id = request_id
+        _clear(self.request_detail)
+        self.request_item_switches = {}
         username = request["username"]
         person = database.get_person(username)
         is_following = person is not None and bool(person["following"])
@@ -3941,35 +3773,11 @@ class MyShares:
         if core.souldigger.uses_souldigger(username):
             relation.append(_("uses Digsikah") if relation else _("Uses Digsikah"))
 
-        # Who: avatar, name, Profile, Follow and Message, on the header line
-        header = self.request_header
-        header.append(self._avatar(username))
-        name_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
-        name_row = Gtk.Box(spacing=6)
-        name_row.append(_label(username, css_classes=("sd-body-strong",)))
-
-        if core.souldigger.uses_souldigger(username):
-            name_row.append(self._souldigger_mark())
-
-        name_box.append(name_row)
-
-        if relation:
-            name_box.append(readable_text(_label(" · ".join(relation), css_classes=("dim-label",), wrap=True)))
-        header.append(name_box)
-
-        buttons = [
-            ("sd-person-symbolic", _("Profile"), lambda *_a: core.userinfo.show_user(username))
-        ]
-
-        if not is_following:
-            buttons.append(("sd-person-add-symbolic", _("Follow"),
-                            lambda *_a: self.on_follow(username, request_id)))
-
-        buttons.append(("sd-chat-symbolic", _("Message"), lambda *_a: core.privatechat.show_user(username)))
-        # As the button that opens someone's folders in Discover and Social
-        buttons.append(("sd-browse-symbolic", _("Folders"), lambda *_a: core.userbrowse.browse_user(username)))
-
-        header.append(self._pane_buttons(buttons))
+        # Who, as in the details of a user: following them and their folders are in their profile
+        self._detail_header(self.request_header, self._avatar(username), username, " · ".join(relation), (
+            ("sd-person-symbolic", _("Profile"), lambda *_args: core.userinfo.show_user(username)),
+            ("sd-chat-symbolic", _("Message"), lambda *_args: core.privatechat.show_user(username))
+        ))
 
         # What we know about them, from our own history
         stats = self._create_request_stats(username, database, person)
@@ -4014,6 +3822,7 @@ class MyShares:
         reply_placeholder = _label(
             _("For example: “I'll give it to you if you send me Haha Sound” · it's sent as a private message, "
               "whether you accept or not"), css_classes=("dim-label",), wrap=True)
+        reply_placeholder = readable_text(reply_placeholder)
         reply_placeholder.set_can_target(False)
         reply_placeholder.set_valign(Gtk.Align.START)
         reply_placeholder.set_margin_start(10)
@@ -4076,6 +3885,7 @@ class MyShares:
         buttons.append(Gtk.Box(hexpand=True))
         buttons.append(deny_button)
         self.request_detail.append(buttons)
+        return True
 
     @classmethod
     def _create_request_stats(cls, username, database, person):
@@ -4165,15 +3975,6 @@ class MyShares:
         action.set_state(state)
         self.grant_duration = state.get_string()
         self._update_give_button()
-
-    def on_follow(self, username, request_id):
-
-        database = get_database()
-
-        if database is not None:
-            database.follow(username)
-
-        self._show_request_detail(request_id)
 
     def _get_reply(self):
 

@@ -3832,10 +3832,6 @@ msgstr "%(num)s seleccionados"
 msgid "New group…"
 msgstr "Grupo nuevo…"
 
-#: pynicotine/gtkgui/myshares.py:1648
-msgid "Nobody has access to your locked files"
-msgstr "Nadie tiene acceso a tus archivos con candado"
-
 #: pynicotine/gtkgui/myshares.py:1649
 msgid ""
 "When you give someone access to something locked, or accept their request, "
@@ -3927,25 +3923,9 @@ msgstr "Quitar el acceso"
 msgid "Pending requests"
 msgstr "Pendientes"
 
-#: pynicotine/gtkgui/myshares.py:1976
-msgid "Answers"
-msgstr "Respuestas"
-
 #: pynicotine/gtkgui/myshares.py:1977 pynicotine/gtkgui/sdsettings.py:619
 msgid "Automatic rules"
 msgstr "Reglas automáticas"
-
-#: pynicotine/gtkgui/myshares.py:1999
-msgid "No pending requests"
-msgstr "No hay peticiones pendientes"
-
-#: pynicotine/gtkgui/myshares.py:2000
-msgid ""
-"When someone asks for one of your locked files, the request will show up "
-"here."
-msgstr ""
-"Cuando alguien te pida uno de tus archivos con candado, la petición saldrá "
-"aquí."
 
 #: pynicotine/gtkgui/myshares.py:2025
 msgid "You haven't answered any request yet"
@@ -8418,12 +8398,6 @@ msgstr "%s días"
 msgid "Access requests"
 msgstr "Solicitudes de acceso"
 
-#: pynicotine/gtkgui/sdsettings.py:620
-msgid ""
-"Who is accepted without asking you and which repeated requests are ignored"
-msgstr ""
-"A quién se acepta sin preguntarte y qué peticiones repetidas se ignoran"
-
 #: pynicotine/gtkgui/sdsettings.py:623
 msgid "Rescan shares every day"
 msgstr "Volver a escanear las carpetas compartidas cada día"
@@ -9909,13 +9883,6 @@ msgstr "%(what)s · hasta el %(date)s"
 #, python-format
 msgid "Group “%s”"
 msgstr "Grupo «%s»"
-
-#: pynicotine/gtkgui/sdusers.py:799
-#, python-format
-msgid "%(num)s group"
-msgid_plural "%(num)s groups"
-msgstr[0] "%(num)s grupo"
-msgstr[1] "%(num)s grupos"
 
 #: pynicotine/gtkgui/sdusers.py:802
 #, python-format
@@ -15719,6 +15686,41 @@ msgid_plural "Add Music (%s files)"
 msgstr[0] "Añadir Música (%s archivo)"
 msgstr[1] "Añadir Música (%s archivos)"
 
+#: pynicotine/gtkgui/sdnews.py
+msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, at the top, shows everything you've locked in one list."
+msgstr "Quién te pide acceso, quién lo tiene y tus grupos están ahora al lado de tus carpetas, en el panel de la derecha: haz clic en uno para abrirlo allí mismo. «Con candado», arriba, muestra todo lo que has cerrado en una sola lista."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "En Carpetas compartidas, el panel de la derecha tiene lo que te piden los demás, todos los que tienen acceso y tus grupos. Puedes quitar el acceso cuando quieras. Las reglas automáticas están en Configuración › Carpetas compartidas."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone sees what has a lock and can ask you for it. You decide who you trust."
+msgstr "Todos ven lo que tiene candado y pueden pedírtelo. Tú decides en quién confías."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing has a lock yet"
+msgstr "Todavía no hay nada con candado"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing with a lock yet."
+msgstr "Todavía nada con candado."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Answered requests"
+msgstr "Peticiones respondidas"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The requests you accept or deny will show up here."
+msgstr "Las peticiones que aceptes o deniegues aparecerán aquí."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Show %(num)s more"
+msgid_plural "Show %(num)s more"
+msgstr[0] "Mostrar %(num)s más"
+msgstr[1] "Mostrar %(num)s más"
+
 #~ msgid "Chat History"
 #~ msgstr "Historial del chat"
 
@@ -18261,10 +18263,6 @@ msgid "Lock something…"
 msgstr "Poner un candado…"
 
 #: souldigger
-msgid "Create a group…"
-msgstr "Crear un grupo…"
-
-#: souldigger
 #, python-format
 msgid "for %s"
 msgstr "para %s"
@@ -19406,10 +19404,6 @@ msgstr "Todo el mundo lo ve; para descargarlo, te lo tienen que pedir"
 msgid "Give access"
 msgstr "Dar acceso"
 
-#: pynicotine/gtkgui/sdhelp.py:211
-msgid "In My shares, Requests has what others ask you for, and Users has everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
-msgstr "En Carpetas compartidas, en Peticiones está lo que te piden, y en Usuarios, todos los que tienen acceso y tus grupos. Puedes quitar el acceso cuando quieras. Las reglas automáticas están en Configuración › Carpetas compartidas."
-
 #: pynicotine/gtkgui/myshares.py:2215
 msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
 msgstr "Está abierto a todo el mundo. Si añades a alguien, se le pone el candado «A petición»."
@@ -19758,10 +19752,6 @@ msgid "Back to the folder"
 msgstr "Volver a la carpeta"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Show it all in the list"
-msgstr "Mostrarlo todo en la lista"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Contents"
 msgstr "Contenido"
 
@@ -19787,13 +19777,6 @@ msgid "%(num)s file in all can't be downloaded without permission"
 msgid_plural "%(num)s files in all can't be downloaded without permission"
 msgstr[0] "%(num)s archivo en total no se puede descargar sin permiso"
 msgstr[1] "%(num)s archivos en total no se pueden descargar sin permiso"
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s pending access request"
-msgid_plural "%(num)s pending access requests"
-msgstr[0] "%(num)s solicitud de acceso pendiente"
-msgstr[1] "%(num)s solicitudes de acceso pendientes"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -19842,20 +19825,8 @@ msgid "A group opens your locked items to several people at once, like your grou
 msgstr "Un grupo abre lo que tienes con candado a varios usuarios a la vez, como tu grupo de amigos."
 
 #: pynicotine/gtkgui/myshares.py
-msgid "%(num)s user has access"
-msgid_plural "%(num)s users have access"
-msgstr[0] "%(num)s usuario tiene acceso"
-msgstr[1] "%(num)s usuarios tienen acceso"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Nobody has access yet"
 msgstr "Todavía no tiene acceso nadie"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "%(num)s pending request"
-msgid_plural "%(num)s pending requests"
-msgstr[0] "%(num)s petición pendiente"
-msgstr[1] "%(num)s peticiones pendientes"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "No groups yet"
@@ -19942,10 +19913,6 @@ msgstr "Tus conversaciones, las salas y los usuarios que sigues están ahora en 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Shared folders: one screen"
 msgstr "Carpetas compartidas: una sola pantalla"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
-msgstr "Carpetas, Peticiones y Usuarios están arriba, como Descargas y Subidas en Transferencias. Tus grupos están en Usuarios, debajo de quienes tienen acceso. Lo que eliges muestra sus detalles a la derecha."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Social: the same, at the top"
@@ -20407,10 +20374,6 @@ msgstr "Pon buenos nombres a las carpetas"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
 msgstr "Un árbol claro, como Música › Artista › Álbum (Año), y nombres que digan qué hay dentro, formato incluido. La gente busca por palabras: si el nombre no lo dice, nadie lo encontrará."
-
-#: pynicotine/gtkgui
-msgid "Everyone sees what has a lock and can ask you for it in Requests. You decide who you trust."
-msgstr "Todo el mundo ve qué tiene candado y te lo puede pedir en Peticiones. Tú decides de quién te fías."
 
 #: pynicotine/gtkgui
 msgid "You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and share them only with people you trust. Everything else stays open to everyone."

@@ -98,7 +98,7 @@ def main():
                  ("users", lambda: self.change_main_page(self.userbrowse_page)),
                  ("discover", lambda: self.sd_users.view_buttons["discover"].set_active(True)),
                  ("myshares", lambda: self.change_main_page(self.myshares_ui.page)),
-                 ("access", lambda: self.myshares.show_access_view("people")),
+                 ("access", lambda: self.myshares.show_access(("person", "someone"))),
                  # The menus that float: they are drawn in a surface of their own
                  ("activity", chrome.bell.button.popup),
                  ("me-menu", lambda: (chrome.bell.button.popdown(), chrome.me_button.popup())),

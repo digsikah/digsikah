@@ -22,8 +22,9 @@ def get_news():
         # Replaces number 4 (Requests, Users and Groups under the folders), which only test versions had
         (5, [
             (_("Shared folders: one screen"),
-             _("Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in "
-               "Users, under the people who have access. What you choose shows its details on the right.")),
+             _("Who asks you for access, who has it and your groups are now beside your folders, in the pane on the "
+               "right: click one to open it there. With a lock, at the top, shows everything you've locked in one "
+               "list.")),
             (_("Social: the same, at the top"),
              _("Users, Discover and Rooms are at the top too. Users has the ones you follow and your chats in one "
                "list: pick one to talk with them, with their profile and their new folders beside the chat. The "

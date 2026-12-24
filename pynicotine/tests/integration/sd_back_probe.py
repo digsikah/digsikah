@@ -60,7 +60,7 @@ def main():
                 result += [username, "full" if is_full else "beside"]
 
             elif page.id == "myshares":
-                result.append(tab.sd_get_place_state())  # "files", or the view of Access
+                result.append(tab.sd_get_place_state())  # "files", with what is open in its pane
 
             elif page.id == "search":
                 result.append("searches")  # The wishes are a flyout, not a page of Search
@@ -133,7 +133,7 @@ def main():
                 (back, None)]),
             ("shares-access-search", [
                 (lambda: by_tab(window.myshares_ui.page), None),
-                (lambda: window.myshares.show_requests(), None),
+                (lambda: window.myshares.show_access(("person", "someone")), None),
                 (lambda: window.change_main_page(window.search_page), None),
                 (back, None)]),
             ("bell-from-settings", [

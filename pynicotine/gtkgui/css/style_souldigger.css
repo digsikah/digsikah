@@ -536,6 +536,9 @@ popover.menu modelbutton.sd-mi-eye-off { background-image: -gtk-icontheme("sd-ey
 popover.menu modelbutton.sd-mi-fl-document-copy { background-image: -gtk-icontheme("sd-fl-document-copy-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-gift { background-image: -gtk-icontheme("sd-fl-gift-symbolic"); }
 popover.menu modelbutton.sd-mi-key { background-image: -gtk-icontheme("sd-key-symbolic"); }
+popover.menu modelbutton.sd-mi-add { background-image: -gtk-icontheme("sd-add-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-gavel { background-image: -gtk-icontheme("sd-fl-gavel-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-history { background-image: -gtk-icontheme("sd-fl-history-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-rename { background-image: -gtk-icontheme("sd-fl-rename-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-sign-out { background-image: -gtk-icontheme("sd-fl-sign-out-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-pin { background-image: -gtk-icontheme("sd-fl-pin-symbolic"); }
@@ -1748,6 +1751,9 @@ dropdown.sd-flat-dropdown > button:hover arrow, dropdown.sd-flat-dropdown > butt
 .sd-wishes paned > separator { background: none; min-width: 12px; }  /* GAP, like Shared folders */
 /* Requests: three cards, the request in the middle and their library on the right */
 list.sd-request-list { background-color: transparent; }
+/* In the pane the pictures start in line with the title of the list, and the hover goes a little past it, as the other
+   rows of the pane */
+list.sd-request-list.sd-pane-list { margin: 0 -12px; }
 list.sd-request-list > row { padding: 4px; border-bottom: 1px solid var(--sd-l1); }
 list.sd-request-list > row:selected { background-color: var(--sd-sel); background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat; color: inherit; }
 label.sd-request-name { font-weight: 600; color: var(--sd-t00); }

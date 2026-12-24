@@ -3816,10 +3816,6 @@ msgstr "%(num)s seleccionats"
 msgid "New group…"
 msgstr "Grup nou…"
 
-#: pynicotine/gtkgui/myshares.py:1648
-msgid "Nobody has access to your locked files"
-msgstr "Ningú té accés als teus fitxers amb candau"
-
 #: pynicotine/gtkgui/myshares.py:1649
 msgid ""
 "When you give someone access to something locked, or accept their request, "
@@ -3911,24 +3907,9 @@ msgstr "Treu l'accés"
 msgid "Pending requests"
 msgstr "Pendents"
 
-#: pynicotine/gtkgui/myshares.py:1976
-msgid "Answers"
-msgstr "Respostes"
-
 #: pynicotine/gtkgui/myshares.py:1977 pynicotine/gtkgui/sdsettings.py:619
 msgid "Automatic rules"
 msgstr "Regles automàtiques"
-
-#: pynicotine/gtkgui/myshares.py:1999
-msgid "No pending requests"
-msgstr "No hi ha peticions pendents"
-
-#: pynicotine/gtkgui/myshares.py:2000
-msgid ""
-"When someone asks for one of your locked files, the request will show up "
-"here."
-msgstr ""
-"Quan algú et demani un dels teus fitxers amb candau, la petició sortirà aquí."
 
 #: pynicotine/gtkgui/myshares.py:2025
 msgid "You haven't answered any request yet"
@@ -8393,12 +8374,6 @@ msgstr "%s dies"
 msgid "Access requests"
 msgstr "Peticions d'accés"
 
-#: pynicotine/gtkgui/sdsettings.py:620
-msgid ""
-"Who is accepted without asking you and which repeated requests are ignored"
-msgstr ""
-"Qui s'accepta sense preguntar-te i quines peticions repetides s'ignoren"
-
 #: pynicotine/gtkgui/sdsettings.py:623
 msgid "Rescan shares every day"
 msgstr "Torna a escanejar les carpetes compartides cada dia"
@@ -9871,13 +9846,6 @@ msgstr "%(what)s · fins al %(date)s"
 #, python-format
 msgid "Group “%s”"
 msgstr "Grup «%s»"
-
-#: pynicotine/gtkgui/sdusers.py:799
-#, python-format
-msgid "%(num)s group"
-msgid_plural "%(num)s groups"
-msgstr[0] "%(num)s grup"
-msgstr[1] "%(num)s grups"
 
 #: pynicotine/gtkgui/sdusers.py:802
 #, python-format
@@ -15638,6 +15606,41 @@ msgid_plural "Add Music (%s files)"
 msgstr[0] "Afegeix Música (%s fitxer)"
 msgstr[1] "Afegeix Música (%s fitxers)"
 
+#: pynicotine/gtkgui/sdnews.py
+msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, at the top, shows everything you've locked in one list."
+msgstr "Qui et demana accés, qui en té i els teus grups ara són al costat de les carpetes, al panell de la dreta: clica'n un per obrir-lo allà mateix. «Amb candau», a dalt, mostra tot el que has tancat en una sola llista."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "A Carpetes compartides, el panell de la dreta té el que et demanen els altres, tothom qui té accés i els teus grups. Pots treure l'accés quan vulguis. Les regles automàtiques són a Configuració › Carpetes compartides."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone sees what has a lock and can ask you for it. You decide who you trust."
+msgstr "Tothom veu què té candau i te'l pot demanar. Tu decideixes de qui et fies."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing has a lock yet"
+msgstr "Encara no hi ha res amb candau"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing with a lock yet."
+msgstr "Encara res amb candau."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Answered requests"
+msgstr "Peticions contestades"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The requests you accept or deny will show up here."
+msgstr "Les peticions que acceptis o deneguis sortiran aquí."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Show %(num)s more"
+msgid_plural "Show %(num)s more"
+msgstr[0] "Mostra'n %(num)s més"
+msgstr[1] "Mostra'n %(num)s més"
+
 #~ msgid "Chat History"
 #~ msgstr "Historial de xat"
 
@@ -17938,10 +17941,6 @@ msgid "Lock something…"
 msgstr "Posa un candau…"
 
 #: souldigger
-msgid "Create a group…"
-msgstr "Crea un grup…"
-
-#: souldigger
 #, python-format
 msgid "for %s"
 msgstr "per a %s"
@@ -19083,10 +19082,6 @@ msgstr "Tothom ho veu; per baixar-ho, t'ho han de demanar"
 msgid "Give access"
 msgstr "Dona accés"
 
-#: pynicotine/gtkgui/sdhelp.py:211
-msgid "In My shares, Requests has what others ask you for, and Users has everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
-msgstr "A Carpetes compartides, a Peticions hi ha el que et demanen, i a Usuaris, tothom qui hi té accés i els teus grups. Pots treure l'accés quan vulguis. Les regles automàtiques són a Configuració › Carpetes compartides."
-
 #: pynicotine/gtkgui/myshares.py:2215
 msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
 msgstr "És obert a tothom. Si hi afegeixes algú, se li posa el candau «A petició»."
@@ -19435,10 +19430,6 @@ msgid "Back to the folder"
 msgstr "Torna a la carpeta"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Show it all in the list"
-msgstr "Mostra-ho tot a la llista"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Contents"
 msgstr "Contingut"
 
@@ -19464,13 +19455,6 @@ msgid "%(num)s file in all can't be downloaded without permission"
 msgid_plural "%(num)s files in all can't be downloaded without permission"
 msgstr[0] "%(num)s fitxer en total no es pot baixar sense permís"
 msgstr[1] "%(num)s fitxers en total no es poden baixar sense permís"
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s pending access request"
-msgid_plural "%(num)s pending access requests"
-msgstr[0] "%(num)s petició d'accés pendent"
-msgstr[1] "%(num)s peticions d'accés pendents"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -19519,20 +19503,8 @@ msgid "A group opens your locked items to several people at once, like your grou
 msgstr "Un grup obre el que tens amb candau a diversos usuaris alhora, com la teva colla d'amics."
 
 #: pynicotine/gtkgui/myshares.py
-msgid "%(num)s user has access"
-msgid_plural "%(num)s users have access"
-msgstr[0] "%(num)s usuari té accés"
-msgstr[1] "%(num)s usuaris tenen accés"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Nobody has access yet"
 msgstr "Encara no hi té accés ningú"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "%(num)s pending request"
-msgid_plural "%(num)s pending requests"
-msgstr[0] "%(num)s petició pendent"
-msgstr[1] "%(num)s peticions pendents"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "No groups yet"
@@ -19619,10 +19591,6 @@ msgstr "Les teves converses, les sales i els usuaris que segueixes ara són en u
 #: pynicotine/gtkgui/sdnews.py
 msgid "Shared folders: one screen"
 msgstr "Carpetes compartides: una sola pantalla"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
-msgstr "Carpetes, Peticions i Usuaris són a dalt, com Baixades i Pujades a Transferències. Els teus grups són a Usuaris, sota els que hi tenen accés. El que tries mostra els detalls a la dreta."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Social: the same, at the top"
@@ -20084,10 +20052,6 @@ msgstr "Posa bons noms a les carpetes"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
 msgstr "Un arbre clar, com Música › Artista › Àlbum (Any), i noms que diguin què hi ha a dins, format inclòs. La gent cerca per paraules: si el nom no ho diu, ningú no ho trobarà."
-
-#: pynicotine/gtkgui
-msgid "Everyone sees what has a lock and can ask you for it in Requests. You decide who you trust."
-msgstr "Tothom veu què té candau i te'l pot demanar a Peticions. Tu decideixes de qui et fies."
 
 #: pynicotine/gtkgui
 msgid "You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and share them only with people you trust. Everything else stays open to everyone."

@@ -804,10 +804,11 @@ class UsersView:
             database.set_private_note(username, new_note or None)
 
     def on_change_access(self, *_args):
-        """Access and groups are managed in Shared Folders › Who Has Access."""
+        """What they can access, in Shared folders, where you give and take it."""
 
+        username = self.selected_username
         self.window.change_main_page(self.window.myshares_ui.page)
-        self.window.myshares.show_groups()
+        self.window.myshares.show_access(("person", username))
 
     def on_ban(self, _button, username):
 

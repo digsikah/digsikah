@@ -3865,10 +3865,6 @@ msgstr "%(num)s sélectionnés"
 msgid "New group…"
 msgstr "Nouveau groupe…"
 
-#: pynicotine/gtkgui/myshares.py:1648
-msgid "Nobody has access to your locked files"
-msgstr "Personne n'a accès à vos fichiers verrouillés"
-
 #: pynicotine/gtkgui/myshares.py:1649
 msgid ""
 "When you give someone access to something locked, or accept their request, "
@@ -3961,25 +3957,9 @@ msgstr "Retirer l'accès"
 msgid "Pending requests"
 msgstr "En attente"
 
-#: pynicotine/gtkgui/myshares.py:1976
-msgid "Answers"
-msgstr "Réponses"
-
 #: pynicotine/gtkgui/myshares.py:1977 pynicotine/gtkgui/sdsettings.py:619
 msgid "Automatic rules"
 msgstr "Règles automatiques"
-
-#: pynicotine/gtkgui/myshares.py:1999
-msgid "No pending requests"
-msgstr "Aucune demande en attente"
-
-#: pynicotine/gtkgui/myshares.py:2000
-msgid ""
-"When someone asks for one of your locked files, the request will show up "
-"here."
-msgstr ""
-"Quand quelqu'un vous demande un de vos fichiers verrouillés, la demande "
-"apparaîtra ici."
 
 #: pynicotine/gtkgui/myshares.py:2025
 msgid "You haven't answered any request yet"
@@ -8509,12 +8489,6 @@ msgstr "%s jours"
 msgid "Access requests"
 msgstr "Demandes d'accès"
 
-#: pynicotine/gtkgui/sdsettings.py:620
-msgid ""
-"Who is accepted without asking you and which repeated requests are ignored"
-msgstr ""
-"Qui est accepté sans vous demander et quelles demandes répétées sont ignorées"
-
 #: pynicotine/gtkgui/sdsettings.py:623
 msgid "Rescan shares every day"
 msgstr "Réanalyser les dossiers partagés chaque jour"
@@ -9994,13 +9968,6 @@ msgstr "%(what)s · jusqu'au %(date)s"
 #, python-format
 msgid "Group “%s”"
 msgstr "Groupe « %s »"
-
-#: pynicotine/gtkgui/sdusers.py:799
-#, python-format
-msgid "%(num)s group"
-msgid_plural "%(num)s groups"
-msgstr[0] "%(num)s groupe"
-msgstr[1] "%(num)s groupes"
 
 #: pynicotine/gtkgui/sdusers.py:802
 #, python-format
@@ -15857,6 +15824,41 @@ msgid_plural "Add Music (%s files)"
 msgstr[0] "Ajouter Musique (%s fichier)"
 msgstr[1] "Ajouter Musique (%s fichiers)"
 
+#: pynicotine/gtkgui/sdnews.py
+msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, at the top, shows everything you've locked in one list."
+msgstr "Ceux qui vous demandent l'accès, ceux qui l'ont et vos groupes sont maintenant à côté de vos dossiers, dans le panneau de droite : cliquez sur l'un d'eux pour l'ouvrir sur place. « Verrouillés », en haut, montre tout ce que vous avez verrouillé dans une seule liste."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "Dans Dossiers partagés, le panneau de droite contient ce que les autres vous demandent, tous ceux qui ont accès et vos groupes. Vous pouvez retirer l'accès quand vous voulez. Les règles automatiques sont dans Paramètres › Dossiers partagés."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone sees what has a lock and can ask you for it. You decide who you trust."
+msgstr "Tout le monde voit ce qui est verrouillé et peut vous le demander. Vous décidez à qui vous faites confiance."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing has a lock yet"
+msgstr "Rien n'est encore verrouillé"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing with a lock yet."
+msgstr "Rien de verrouillé pour l'instant."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Answered requests"
+msgstr "Demandes traitées"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The requests you accept or deny will show up here."
+msgstr "Les demandes que vous acceptez ou refusez apparaîtront ici."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Show %(num)s more"
+msgid_plural "Show %(num)s more"
+msgstr[0] "En afficher %(num)s de plus"
+msgstr[1] "En afficher %(num)s de plus"
+
 #~ msgid "Chat History"
 #~ msgstr "Historique de discussions"
 
@@ -18854,10 +18856,6 @@ msgid "Lock something…"
 msgstr "Verrouiller quelque chose…"
 
 #: souldigger
-msgid "Create a group…"
-msgstr "Créer un groupe…"
-
-#: souldigger
 #, python-format
 msgid "for %s"
 msgstr "pour %s"
@@ -20005,10 +20003,6 @@ msgstr "Tout le monde le voit ; pour le télécharger, il faut vous le demande
 msgid "Give access"
 msgstr "Donner l'accès"
 
-#: pynicotine/gtkgui/sdhelp.py:211
-msgid "In My shares, Requests has what others ask you for, and Users has everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
-msgstr "Dans Dossiers partagés, Demandes contient ce que l'on vous demande, et Utilisateurs, tous ceux qui ont accès et vos groupes. Vous pouvez retirer l'accès quand vous voulez. Les règles automatiques sont dans Paramètres › Dossiers partagés."
-
 #: pynicotine/gtkgui/myshares.py:2215
 msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
 msgstr "C'est ouvert à tous. Si vous ajoutez quelqu'un, il reçoit le verrou « Sur demande »."
@@ -20357,10 +20351,6 @@ msgid "Back to the folder"
 msgstr "Revenir au dossier"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Show it all in the list"
-msgstr "Tout afficher dans la liste"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Contents"
 msgstr "Contenu"
 
@@ -20386,13 +20376,6 @@ msgid "%(num)s file in all can't be downloaded without permission"
 msgid_plural "%(num)s files in all can't be downloaded without permission"
 msgstr[0] "%(num)s fichier au total ne peut pas être téléchargé sans autorisation"
 msgstr[1] "%(num)s fichiers au total ne peuvent pas être téléchargés sans autorisation"
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s pending access request"
-msgid_plural "%(num)s pending access requests"
-msgstr[0] "%(num)s demande d'accès en attente"
-msgstr[1] "%(num)s demandes d'accès en attente"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -20441,20 +20424,8 @@ msgid "A group opens your locked items to several people at once, like your grou
 msgstr "Un groupe ouvre ce que tu as verrouillé à plusieurs personnes à la fois, comme ta bande d'amis."
 
 #: pynicotine/gtkgui/myshares.py
-msgid "%(num)s user has access"
-msgid_plural "%(num)s users have access"
-msgstr[0] "%(num)s utilisateur a accès"
-msgstr[1] "%(num)s utilisateurs ont accès"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Nobody has access yet"
 msgstr "Personne n'a encore accès"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "%(num)s pending request"
-msgid_plural "%(num)s pending requests"
-msgstr[0] "%(num)s demande en attente"
-msgstr[1] "%(num)s demandes en attente"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "No groups yet"
@@ -20541,10 +20512,6 @@ msgstr "Vos conversations, les salons et les utilisateurs que vous suivez sont m
 #: pynicotine/gtkgui/sdnews.py
 msgid "Shared folders: one screen"
 msgstr "Dossiers partagés : un seul écran"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
-msgstr "Dossiers, Demandes et Utilisateurs sont en haut, comme Téléchargements et Envois dans Transferts. Vos groupes sont dans Utilisateurs, sous ceux qui ont accès. Ce que vous choisissez affiche ses détails à droite."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Social: the same, at the top"
@@ -21006,10 +20973,6 @@ msgstr "Nommez bien vos dossiers"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
 msgstr "Une arborescence claire, comme Musique › Artiste › Album (Année), et des noms qui disent ce qu'il y a dedans, format compris. Les gens cherchent par mots : si le nom ne le dit pas, personne ne le trouvera."
-
-#: pynicotine/gtkgui
-msgid "Everyone sees what has a lock and can ask you for it in Requests. You decide who you trust."
-msgstr "Tout le monde voit ce qui a un verrou et peut vous le demander dans Demandes. C'est vous qui décidez à qui vous faites confiance."
 
 #: pynicotine/gtkgui
 msgid "You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and share them only with people you trust. Everything else stays open to everyone."

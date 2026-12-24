@@ -3834,10 +3834,6 @@ msgstr "%(num)s hautatuta"
 msgid "New group…"
 msgstr "Talde berria…"
 
-#: pynicotine/gtkgui/myshares.py:1648
-msgid "Nobody has access to your locked files"
-msgstr "Inork ez du sarbiderik giltzarrapoarekin dituzun fitxategietara"
-
 #: pynicotine/gtkgui/myshares.py:1649
 msgid ""
 "When you give someone access to something locked, or accept their request, "
@@ -3931,25 +3927,9 @@ msgstr "Kendu sarbidea"
 msgid "Pending requests"
 msgstr "Zain daudenak"
 
-#: pynicotine/gtkgui/myshares.py:1976
-msgid "Answers"
-msgstr "Erantzunak"
-
 #: pynicotine/gtkgui/myshares.py:1977 pynicotine/gtkgui/sdsettings.py:619
 msgid "Automatic rules"
 msgstr "Arau automatikoak"
-
-#: pynicotine/gtkgui/myshares.py:1999
-msgid "No pending requests"
-msgstr "Ez dago eskaerarik zain"
-
-#: pynicotine/gtkgui/myshares.py:2000
-msgid ""
-"When someone asks for one of your locked files, the request will show up "
-"here."
-msgstr ""
-"Norbaitek giltzarrapoarekin dituzun fitxategietako bat eskatzen duenean, "
-"eskaera hemen agertuko da."
 
 #: pynicotine/gtkgui/myshares.py:2025
 msgid "You haven't answered any request yet"
@@ -8450,13 +8430,6 @@ msgstr "%s egun"
 msgid "Access requests"
 msgstr "Sarbide-eskaerak"
 
-#: pynicotine/gtkgui/sdsettings.py:620
-msgid ""
-"Who is accepted without asking you and which repeated requests are ignored"
-msgstr ""
-"Nor onartzen den zuri galdetu gabe eta zer eskaera errepikatu ez diren "
-"kontuan hartzen"
-
 #: pynicotine/gtkgui/sdsettings.py:623
 msgid "Rescan shares every day"
 msgstr "Eskaneatu berriro partekatutako karpetak egunero"
@@ -9948,13 +9921,6 @@ msgstr "%(what)s · %(date)s arte"
 #, python-format
 msgid "Group “%s”"
 msgstr "«%s» taldea"
-
-#: pynicotine/gtkgui/sdusers.py:799
-#, python-format
-msgid "%(num)s group"
-msgid_plural "%(num)s groups"
-msgstr[0] "Talde %(num)s"
-msgstr[1] "%(num)s talde"
 
 #: pynicotine/gtkgui/sdusers.py:802
 #, python-format
@@ -15749,6 +15715,41 @@ msgid_plural "Add Music (%s files)"
 msgstr[0] "Gehitu Musika (fitxategi %s)"
 msgstr[1] "Gehitu Musika (%s fitxategi)"
 
+#: pynicotine/gtkgui/sdnews.py
+msgid "Who asks you for access, who has it and your groups are now beside your folders, in the pane on the right: click one to open it there. With a lock, at the top, shows everything you've locked in one list."
+msgstr "Nork eskatzen dizun sarbidea, nork duen eta zure taldeak karpeten ondoan daude orain, eskuineko panelean: egin klik batean bertan irekitzeko. «Giltzarrapoarekin», goian, giltzapetu duzun guztia zerrenda bakarrean erakusten du."
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "In Shared folders, the pane on the right has what others ask you for, everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "Partekatutako karpetetan, eskuineko panelak besteek eskatzen dizutena, sarbidea duten guztiak eta zure taldeak ditu. Sarbidea nahi duzunean ken dezakezu. Arau automatikoak Ezarpenak › Partekatutako karpetak atalean daude."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Everyone sees what has a lock and can ask you for it. You decide who you trust."
+msgstr "Denek ikusten dute zerk duen giltzarrapoa, eta eska diezazukete. Zuk erabakitzen duzu norekin fidatu."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing has a lock yet"
+msgstr "Oraindik ez dago ezer giltzarrapoarekin"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Nothing with a lock yet."
+msgstr "Oraindik ezer ez giltzarrapoarekin."
+
+#: pynicotine/gtkgui/myshares.py
+msgid "Answered requests"
+msgstr "Erantzundako eskaerak"
+
+#: pynicotine/gtkgui/myshares.py
+msgid "The requests you accept or deny will show up here."
+msgstr "Onartzen edo ukatzen dituzun eskaerak hemen agertuko dira."
+
+#: pynicotine/gtkgui/myshares.py
+#, python-format
+msgid "Show %(num)s more"
+msgid_plural "Show %(num)s more"
+msgstr[0] "Erakutsi %(num)s gehiago"
+msgstr[1] "Erakutsi %(num)s gehiago"
+
 #~ msgid "Chat History"
 #~ msgstr "Txat-historia"
 
@@ -16348,10 +16349,6 @@ msgstr "Giltzarrapoa duen guztia"
 #: souldigger
 msgid "Lock something…"
 msgstr "Jarri giltzarrapo bat…"
-
-#: souldigger
-msgid "Create a group…"
-msgstr "Sortu talde bat…"
 
 #: souldigger
 #, python-format
@@ -17495,10 +17492,6 @@ msgstr "Denek ikusten dute; deskargatzeko, eskatu egin behar dizute"
 msgid "Give access"
 msgstr "Eman sarbidea"
 
-#: pynicotine/gtkgui/sdhelp.py:211
-msgid "In My shares, Requests has what others ask you for, and Users has everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
-msgstr "Partekatutako karpetak atalean, Eskaerak fitxan eskatzen dizutena dago, eta Erabiltzaileak fitxan, sarbidea duten guztiak eta zure taldeak. Nahi duzunean ken dezakezu sarbidea. Arau automatikoak Ezarpenak › Partekatutako karpetak atalean daude."
-
 #: pynicotine/gtkgui/myshares.py:2215
 msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
 msgstr "Denentzat irekita dago. Norbait gehitzen baduzu, «Eskaera bidez» giltzarrapoa jartzen zaio."
@@ -17847,10 +17840,6 @@ msgid "Back to the folder"
 msgstr "Itzuli karpetara"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Show it all in the list"
-msgstr "Erakutsi dena zerrendan"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Contents"
 msgstr "Edukia"
 
@@ -17876,13 +17865,6 @@ msgid "%(num)s file in all can't be downloaded without permission"
 msgid_plural "%(num)s files in all can't be downloaded without permission"
 msgstr[0] "Guztira %(num)s fitxategi ezin da baimenik gabe deskargatu"
 msgstr[1] "Guztira %(num)s fitxategi ezin dira baimenik gabe deskargatu"
-
-#: pynicotine/gtkgui/myshares.py
-#, python-format
-msgid "%(num)s pending access request"
-msgid_plural "%(num)s pending access requests"
-msgstr[0] "Sarbide-eskaera %(num)s zain"
-msgstr[1] "%(num)s sarbide-eskaera zain"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -17931,20 +17913,8 @@ msgid "A group opens your locked items to several people at once, like your grou
 msgstr "Talde batek giltzarrapodun gauzak hainbat erabiltzaileri irekitzen dizkie aldi berean, zure lagun taldeari adibidez."
 
 #: pynicotine/gtkgui/myshares.py
-msgid "%(num)s user has access"
-msgid_plural "%(num)s users have access"
-msgstr[0] "Erabiltzaile %(num)s-ek du sarbidea"
-msgstr[1] "%(num)s erabiltzailek dute sarbidea"
-
-#: pynicotine/gtkgui/myshares.py
 msgid "Nobody has access yet"
 msgstr "Oraindik inork ez du sarbiderik"
-
-#: pynicotine/gtkgui/myshares.py
-msgid "%(num)s pending request"
-msgid_plural "%(num)s pending requests"
-msgstr[0] "Eskaera %(num)s zain"
-msgstr[1] "%(num)s eskaera zain"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "No groups yet"
@@ -18031,10 +18001,6 @@ msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak atal bak
 #: pynicotine/gtkgui/sdnews.py
 msgid "Shared folders: one screen"
 msgstr "Partekatutako karpetak: pantaila bakarra"
-
-#: pynicotine/gtkgui/sdnews.py
-msgid "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
-msgstr "Karpetak, Eskaerak eta Erabiltzaileak goian daude, Transferentziak ataleko Deskargak eta Igoerak bezala. Zure taldeak Erabiltzaileak atalean daude, sarbidea dutenen azpian. Aukeratzen duzunak bere xehetasunak erakusten ditu eskuinean."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Social: the same, at the top"
@@ -18496,10 +18462,6 @@ msgstr "Jarri izen onak karpetei"
 #: pynicotine/gtkgui/sdhelp.py
 msgid "A clear tree, like Music › Artist › Album (Year), and names that say what's inside, format included. People search by words: if the name doesn't say it, nobody will find it."
 msgstr "Zuhaitz argi bat, Musika › Artista › Diskoa (Urtea) bezalakoa, eta barruan zer dagoen esaten duten izenak, formatua barne. Jendeak hitzen bidez bilatzen du: izenak esaten ez badu, inork ez du aurkituko."
-
-#: pynicotine/gtkgui
-msgid "Everyone sees what has a lock and can ask you for it in Requests. You decide who you trust."
-msgstr "Denek ikusten dute zerk duen giltzarrapoa eta Eskaeretan eska diezazukete. Zuk erabakitzen duzu norengan fidatu."
 
 #: pynicotine/gtkgui
 msgid "You can keep your gems locked (rarities, digitized vinyl, unreleased recordings) and share them only with people you trust. Everything else stays open to everyone."

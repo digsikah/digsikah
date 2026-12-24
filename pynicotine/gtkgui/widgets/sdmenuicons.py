@@ -75,6 +75,11 @@ MENU_ICONS = {
     "Gift privileges…": "sd-fl-gift-symbolic",
     "Access to locked files…": "sd-key-symbolic",
 
+    # Who has access to what you locked
+    "New group…": "sd-add-symbolic",
+    "Automatic rules": "sd-fl-gavel-symbolic",
+    "Answered requests": "sd-fl-history-symbolic",
+
     # Statistics
     "Search for “%s”": "sd-search-symbolic",
     "Find people who like it": "sd-fl-people-search-symbolic",  # as Discover, where it takes you

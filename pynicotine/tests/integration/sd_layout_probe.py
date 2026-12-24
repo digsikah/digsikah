@@ -273,9 +273,9 @@ def main():
                                                              self.downloads.stuck_banner) if banner is not None]),
                  ("wishes", self.search_page, self.search.show_wishes),
                  ("myshares-health", self.myshares_ui.page, lambda: self.myshares.health_banner.set_visible(True)),
-                 # Users and Requests of Access, chosen under the folder tree
-                 ("access", self.myshares_ui.page, lambda: self.myshares.show_access_view("people")),
-                 ("access-requests", self.myshares_ui.page, lambda: self.myshares.show_access_view("requests")),
+                 # A user in the pane on the right, and everything with a lock in one list
+                 ("access", self.myshares_ui.page, lambda: self.myshares.show_access(("person", "someone"))),
+                 ("myshares-locked", self.myshares_ui.page, lambda: self.myshares.set_locked_only(True)),
                  ("banned", self.userbrowse_page,
                   lambda: self.sd_users.view_buttons["banned"].set_active(True))]
         state = {"index": 0}
