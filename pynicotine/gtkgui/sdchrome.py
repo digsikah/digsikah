@@ -573,20 +573,29 @@ class SouldiggerChrome:
             self.back_stack.pop()
             self.update_back_button()
 
-    def _local_back(self):
-        """Back inside what you're looking at first, as Alt+Left does: the folders you came from in someone's
-        Folders, as in File Explorer."""
+    def _call_page(self, name):
+        """What the section on screen answers with the method of that name. False if it doesn't have it."""
 
         if self._is_settings_visible():
             return False
 
         page = self.window.notebook.get_current_page()
-        handler = getattr(self.window.tabs.get(page.id), "sd_local_back", None) if page is not None else None
+        handler = getattr(self.window.tabs.get(page.id), name, None) if page is not None else None
 
         try:
             return bool(handler is not None and handler())
         except Exception:  # pylint: disable=broad-except
             return False
+
+    def _leave_subview(self):
+        """What has a ← of its own inside the section (who has access in Shared folders, a member of a room, the
+        archived conversations…): Esc, Alt+Left and the mouse's back button do the same as that ←."""
+        return self._call_page("sd_leave_subview")
+
+    def _local_back(self):
+        """Back inside what you're looking at first: out of what has its own ←, then the folders you came from, as in
+        File Explorer."""
+        return self._leave_subview() or self._call_page("sd_local_back")
 
     def before_main_page_change(self):
 
@@ -624,9 +633,17 @@ class SouldiggerChrome:
     def replace_main_page(self, page):
         """Another page instead of the current one, which had nothing to show: it isn't a place to go back to."""
 
+        self.show_without_remembering(lambda: self.window.change_main_page(page))
+
+    def show_without_remembering(self, show):
+        """The page that show() leaves isn't a place to go back to."""
+
         self._replacing_page = True
-        self.window.change_main_page(page)
-        self._replacing_page = False
+
+        try:
+            show()
+        finally:
+            self._replacing_page = False
 
     def on_main_page_switched(self, page):
 
@@ -774,8 +791,31 @@ class SouldiggerChrome:
         if place[0] == "overlay":
             return self.overlay_places.get(place[1], (None, None, None))[0]
 
-        group_id = self.group_of_page.get(place[1].id)
-        return next((group[1] for group in self.GROUPS if group[0] == group_id), None)
+        page_id, state = place[1].id, place[3]
+        group = next((group for group in self.GROUPS if group[0] == self.group_of_page.get(page_id)), None)
+
+        if group is None:
+            return None
+
+        group_id, group_label, _icon, page_ids, sub_labels = group
+
+        if self._is_settings_visible() or group_id != self.group_of_page.get(self.current_page_id):
+            return group_label
+
+        # In the same section, "Back to Social" wouldn't say where: the part of it, or the person
+        if sub_labels:
+            return dict(zip(page_ids, sub_labels)).get(page_id, group_label)
+
+        if page_id == "private":
+            return state[0] if state is not None else _("Users")
+
+        if page_id == "chatrooms":
+            return _("Rooms")
+
+        if page_id == "userbrowse" and state == ("discover",):
+            return _("Discover")
+
+        return group_label
 
     def update_back_button(self):
 
@@ -801,13 +841,17 @@ class SouldiggerChrome:
         self.back_button.set_visible(True)
 
     def on_back_shortcut(self, *_args):
-        return self.go_back()
+        return self._local_back() or self.go_back()
 
     def on_escape_back(self, *_args):
 
         if self._is_settings_visible():
-            # Settings and Help answer Esc themselves
-            return False
+            # Settings, Help and your profile answer Esc themselves when the focus is inside. It can be outside: opening
+            # History from your profile leaves it in the title bar
+            if self.content_stack.get_visible_child_name() == "own-profile":
+                return self.window.sd_users.on_own_profile_escape()
+
+            return self.go_back()
 
         focus = self.window.widget.get_focus()
 
@@ -821,7 +865,7 @@ class SouldiggerChrome:
                 # opens with the cursor in the field of the message
                 return False
 
-        return self.go_back() if self.back_stack else False
+        return self._leave_subview() or (self.go_back() if self.back_stack else False)
 
     def on_forward_shortcut(self, *_args):
         return self.go_forward()

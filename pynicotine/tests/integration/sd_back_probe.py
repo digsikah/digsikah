@@ -212,6 +212,48 @@ def main():
                 (lambda: window.userbrowse.show_user("third"), None),
                 # No folder to go back to in their Folders: the mouse's back button goes to Search
                 (lambda: chrome._local_back() or back(), None)]),  # pylint: disable=protected-access
+            # What has a ← of its own: Esc, Alt+Left and the mouse's back button do the same as it
+            ("subview-shares", [
+                (lambda: by_tab(window.myshares_ui.page), None),
+                (lambda: window.myshares._open_in_pane("person", "someone"), None),  # pylint: disable=protected-access
+                (chrome.on_escape_back, None),
+                (lambda: window.myshares._open_in_pane("person", "someone"), None),  # pylint: disable=protected-access
+                (chrome.on_back_shortcut, None),
+                (window.myshares.on_preview_clicked, None),
+                (chrome.on_escape_back, None),
+                (lambda: results["subview-shares"].append(window.myshares.preview_as is None), None)]),
+            # Opened from another section, it goes back there
+            ("subview-shares-from-downloads", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: (window.change_main_page(window.myshares.page),
+                          window.myshares.show_access(("person", "someone"))), None),
+                (chrome.on_back_shortcut, None)]),
+            ("subview-banned", [
+                (lambda: by_tab(window.private_page), None),
+                (users.on_show_banned, None),
+                (chrome.on_escape_back, None),
+                (users.on_show_banned, None),
+                # Its own ← doesn't leave Banned users behind, for the one in the title bar to open it again
+                (lambda: users.banned_page.back_button.emit("clicked"), None)]),
+            ("subview-banned-from-discover", [
+                (lambda: (by_tab(window.userbrowse_page), users.show_discover(), chrome.back_stack.clear()), None),
+                (users.on_show_banned, None),
+                (lambda: results["subview-banned-from-discover"].append(
+                    chrome._place_label(chrome.back_stack[-1])), None),  # pylint: disable=protected-access
+                (chrome.on_back_shortcut, None)]),
+            # The focus can be out of your profile, in the title bar: Esc goes back all the same
+            ("esc-history", [
+                (lambda: by_tab(window.downloads_page), None),
+                (lambda: users.show_own_profile("history"), None),
+                (lambda: (chrome.back_button.grab_focus(), chrome.on_escape_back()), None),
+                (chrome.on_escape_back, None)]),
+            ("rooms-focus", [
+                (lambda: by_tab(window.private_page), None),
+                (lambda: (window.chatrooms_entry.set_sensitive(True), window.change_main_page(window.chatrooms_page)),
+                 None),
+                # The field of the old toolbar is hidden: with the focus there, no key worked
+                (lambda: results["rooms-focus"].append(
+                    window.widget.get_focus() is None or window.widget.get_focus().get_mapped()), None)]),
             # Forward undoes a back, and a new jump forgets it
             ("forward", [
                 (lambda: by_tab(window.downloads_page), None),

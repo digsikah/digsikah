@@ -219,6 +219,10 @@ class PrivateChats(IconNotebook):
 
         return self.pages[state[0]].container
 
+    def sd_leave_subview(self):
+        """Out of the archived conversations; in a narrow window, then to the list."""
+        return self.window.sd_chrome.chat_sidebar.leave_subview()
+
     def sd_local_back(self):
         """The mouse's back button in someone's folders: the folder you came from first, as Alt+Left."""
 

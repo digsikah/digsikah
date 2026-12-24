@@ -432,9 +432,23 @@ class UsersView:
 
     def on_show_banned(self, *_args):
 
+        chrome = self.window.sd_chrome
         self.hide_own_profile()
+
+        if chrome.chat_sidebar.get_current_key() == ("nav", "discover"):
+            chrome.remember_current_place()  # the same page of Social, so nobody else sees the jump
+
         self.window.userbrowse.sd_show_home()
         self.view_buttons["banned"].set_active(True)
+        chrome.chat_sidebar.refresh()  # the selector on top: Banned users is in Users
+
+    def leave_banned(self):
+        """← in Banned users, to your users. Banned users isn't a place to go back to then: the ← of the title bar would
+        open it again."""
+
+        chrome = self.window.sd_chrome
+        chrome.show_without_remembering(self.show_users)
+        chrome.forget_current_place()
 
     def on_forget_recent(self, *_args):
         """The names under "Username" (Down key), browsed lately."""

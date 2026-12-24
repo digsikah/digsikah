@@ -78,6 +78,26 @@ EXPECTED = {
     "search-folders-mouse-back": [
         ["main", "search", "searches", 0], ["main", "private", "third", "beside", 1],
         ["main", "search", "searches", 0]],
+    # What has a ← of its own closes with Esc and Alt+Left too
+    "subview-shares": [
+        ["main", "myshares", ["files", ["person", "someone"]], 0],
+        ["main", "myshares", ["files", ["person", "someone"]], 0], ["main", "myshares", "files", 0],
+        ["main", "myshares", ["files", ["person", "someone"]], 0], ["main", "myshares", "files", 0],
+        ["main", "myshares", "files", 0], ["main", "myshares", "files", 0], True, ["main", "myshares", "files", 0]],
+    "subview-shares-from-downloads": [
+        ["main", "downloads", 0], ["main", "myshares", ["files", ["person", "someone"]], 1], ["main", "downloads", 0]],
+    "subview-banned": [
+        ["main", "private", "third", "beside", 0], ["main", "userbrowse", "banned", 1],
+        ["main", "private", "third", "beside", 0], ["main", "userbrowse", "banned", 1],
+        ["main", "private", "third", "beside", 0]],
+    "subview-banned-from-discover": [
+        ["main", "userbrowse", "discover", 0], ["main", "userbrowse", "banned", 1], "Discover",
+        ["main", "userbrowse", "banned", 1], ["main", "userbrowse", "discover", 0]],
+    "esc-history": [
+        ["main", "downloads", 0], ["own-profile", "history", "", 1], ["own-profile", "profile", "", 1],
+        ["main", "downloads", 0]],
+    "rooms-focus": [
+        ["main", "private", "third", "beside", 0], ["main", "chatrooms", 1], True, ["main", "chatrooms", 1]],
     "forward": [
         ["main", "downloads", 0], ["settings", "privacy", 1], ["own-profile", "profile", "", 2],
         ["settings", "privacy", 1], ["main", "downloads", 0],

@@ -565,6 +565,20 @@ class ChatSidebar:
 
         self.refresh()
 
+    def leave_subview(self):
+        """What the ← of the list and the one of a narrow window do, for Esc, Alt+Left and the mouse's back button.
+        In a narrow window, someone opened from another section goes back there instead."""
+
+        if self.archived_back_button.get_mapped():
+            self.on_archived_clicked()
+            return True
+
+        if self.narrow.back_button.get_mapped() and not self.window.sd_chrome.back_stack:
+            self.narrow.on_back()
+            return True
+
+        return False
+
     def _show_user(self, username, is_visit=False):
         """Someone in the list: their conversation, with their profile beside it. Looking at someone you haven't
         written to doesn't leave an empty conversation behind: it goes when you move on to someone else. is_visit: you

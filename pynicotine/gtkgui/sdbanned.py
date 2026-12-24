@@ -35,7 +35,7 @@ class BannedPage:
         back_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Back to your users")])
         add_css_class(back_button, "flat")
         add_css_class(back_button, "sd-icon-button")
-        back_button.connect("clicked", lambda *_args: self.users.show_users())
+        back_button.connect("clicked", lambda *_args: self.users.leave_banned())
 
         self.list_card = sdlistdetail.ListCard(_("Banned users"), trailing=back_button)
         # ← goes before the title, as in Shared folders and in the title bar, not at the end

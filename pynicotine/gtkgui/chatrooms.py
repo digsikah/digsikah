@@ -166,11 +166,24 @@ class ChatRooms(IconNotebook):
         if self.get_n_pages():
             return True
 
-        if self.window.chatrooms_entry.is_sensitive():
+        # Hidden while the list of rooms has its own field: with the focus in it, no key worked until the next click
+        if self.window.chatrooms_entry.is_sensitive() and self.window.chatrooms_entry.get_mapped():
             self.window.chatrooms_entry.grab_focus()
             return True
 
         return False
+
+    def sd_leave_subview(self):
+        """Out of the profile or folders of someone in the room; in a narrow window, then to the list of rooms."""
+
+        page = self.get_current_page()
+
+        for room in self.pages.values():
+            if room.container == page and room.sd_member_view is not None and room.sd_member_view.widget.get_mapped():
+                room.sd_show_room_view(None)
+                return True
+
+        return self.window.sd_chrome.chat_sidebar.leave_subview()
 
     def on_remove_all_pages(self, *_args):
         core.chatrooms.remove_all_rooms()

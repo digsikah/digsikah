@@ -927,7 +927,7 @@ class MyShares:
         tree_button.connect("toggled", self.on_tree_toggled)
         back_button.connect("clicked", self.on_back)
         up_button.connect("clicked", self.on_up)
-        Accelerator("<Alt>Left", self.container, self.on_back)
+        Accelerator("<Alt>Left", self.container, self.on_back_accelerator)
         Accelerator("<Alt>Up", self.container, self.on_up)
         Accelerator("BackSpace", self.file_view, self.on_up)
         Accelerator("<Alt>Return", self.file_view, self.on_file_properties)
@@ -1667,19 +1667,33 @@ class MyShares:
         self._update_nav_buttons()
         return True
 
-    def sd_local_back(self):
-        """The mouse's back button: first out of the request, user or group you opened in the pane, then the folder you
-        came from, as Alt+Left."""
+    def on_back_accelerator(self, *_args):
+        return self.sd_leave_subview() or self.on_back()
 
-        if self.pane_view is not None and self.is_pane_view_from_pane:
+    def sd_leave_subview(self):
+        """Out of "You're seeing it as", or of the request, user or group in the pane. One opened from somewhere else
+        (the bell, a profile) goes back there instead."""
+
+        if self.preview_as is not None:
+            self.on_preview_back()
+            return True
+
+        chrome = getattr(self.window, "sd_chrome", None)
+        has_place_behind = chrome is not None and bool(chrome.back_stack)
+
+        if self.pane_view is not None and (self.is_pane_view_from_pane or not has_place_behind):
             self.close_pane_view()
             return True
 
-        if not self.locked_only and self.back_history:
-            self.on_back()
+        if self.is_pane_alone and not (self.pane_view is not None and has_place_behind):
+            self._set_pane_alone(False)
             return True
 
         return False
+
+    def sd_local_back(self):
+        """The folder you came from."""
+        return bool(self.back_history) and self.on_back()
 
     def on_up(self, *_args):
 

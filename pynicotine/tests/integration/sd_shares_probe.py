@@ -80,7 +80,7 @@ def main():
         results["overview"] = [pane(), sorted(shares.access_lists)]
         shares.access_lists["people"].emit("row-activated", shares.access_lists["people"].get_row_at_index(0))
         results["person"] = pane()
-        results["back"] = [shares.sd_local_back(), pane()]
+        results["back"] = [shares.sd_leave_subview(), pane()]
 
         # What you select in the list goes before what was open in the pane
         shares.show_groups(group_id)
