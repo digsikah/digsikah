@@ -19338,3 +19338,39 @@ msgstr "Gustuko dituzun artistak eta generoak."
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Always everyone"
 msgstr "Beti denek"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py
+msgid "It's no longer in its folder"
+msgstr "Jada ez dago bere karpetan"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py
+#, python-format
+msgid "Moved, renamed or deleted. It was at %s"
+msgstr "Lekuz aldatu, izenez aldatu edo ezabatu da. Hemen zegoen: %s"
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "%s's program doesn't say the quality."
+msgstr "%s erabiltzailearen programak ez du kalitatea adierazten."
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "%s's program doesn't say the quality. You'll see it when it has downloaded."
+msgstr "%s erabiltzailearen programak ez du kalitatea adierazten. Deskargatutakoan ikusiko duzu."
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "%s's program didn't say the quality, and the file isn't there to read it."
+msgstr "%s erabiltzailearen programak ez zuen kalitatea adierazi, eta fitxategia ez dago hor irakurtzeko."
+
+#: pynicotine/gtkgui/widgets/columnview.py
+msgid "The quality can't be read from the file."
+msgstr "Ezin izan da fitxategiaren kalitatea irakurri."
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "File not found: moved, renamed or deleted"
+msgstr "Ez da fitxategia aurkitu: lekuz aldatu, izenez aldatu edo ezabatu da"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Folder not found: moved, renamed or deleted"
+msgstr "Ez da karpeta aurkitu: lekuz aldatu, izenez aldatu edo ezabatu da"

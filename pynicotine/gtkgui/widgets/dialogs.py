@@ -333,15 +333,50 @@ class Dialog(Window):
         GLib.idle_add(self._finish_present, super().present, priority=GLib.PRIORITY_HIGH_IDLE)
 
 
+def _sd_title_row(title_label):
+    """The title of a dialog without buttons, and the × that closes it."""
+
+    close_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=_("Close"),
+                              valign=Gtk.Align.START, margin_end=16, visible=True)
+    add_css_class(close_button, "sd-icon-button")
+    add_css_class(close_button, "sd-dialog-close")
+    close_button.connect("clicked", lambda button: button.get_root().close())
+
+    title_label.set_hexpand(True)
+    title_label.set_margin_end(12)
+    title_row = Gtk.Box(visible=True)
+    title_row.append(title_label)
+    title_row.append(close_button)
+    return title_row, close_button
+
+
 def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=True):
     """The content of a dialog like the Windows 11 ContentDialog. Title of 20 px in the dialog, the text, and a
     footer band with the buttons on the right, each as wide as the widest: the main one first (accent), Cancel
     last. start_buttons (such as Back in a step-by-step dialog) go apart, at the left of the band. Three buttons with a
     long text don't fit in the 548 px of a dialog if they are all as wide as the longest: even_buttons=False. After
-    creating the Dialog, call sd_content_dialog_finish()."""
+    creating the Dialog, call sd_content_dialog_finish().
+
+    A dialog that only shows something, with nothing to decide, has no buttons: a × beside the title closes it
+    (content.sd_close_button, its default_button) and there is no footer."""
 
     title_label = Gtk.Label(label=title, xalign=0, wrap=True, margin_start=24, margin_end=24)
     add_css_class(title_label, "sd-dialog-title")
+
+    # On a short screen only the text scrolls: the title and the buttons stay in sight (Dialog._sd_fit_body)
+    scrolled = Gtk.ScrolledWindow(child=body, hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
+                                  vexpand=True)
+
+    content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    content.sd_title_label = title_label
+    content.sd_body_scrolled = scrolled
+
+    if not buttons:
+        title_row, content.sd_close_button = _sd_title_row(title_label)
+        scrolled.set_margin_bottom(24)
+        content.append(title_row)
+        content.append(scrolled)
+        return content
 
     footer = Gtk.Box()
     add_css_class(footer, "dialog-action-box")
@@ -365,15 +400,9 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
 
     footer.append(action_area)
 
-    # On a short screen only the text scrolls: the title and the buttons stay in sight (Dialog._sd_fit_body)
-    scrolled = Gtk.ScrolledWindow(child=body, hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True,
-                                  vexpand=True)
-
-    content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     content.append(title_label)
     content.append(scrolled)
     content.append(footer)
-    content.sd_body_scrolled = scrolled
     return content
 
 
@@ -506,6 +535,20 @@ class MessageDialog(Window):
         if SOULDIGGER_THEME_ENABLED:
             buttons = self._sd_arrange_content_dialog(widget, title_label, action_box, buttons)
 
+            if GTK_API_VERSION >= 4 and all(response_type == "cancel" for response_type, _label in buttons):
+                # Nothing to answer: the × beside the title closes it, with no footer
+                message_area.remove(title_label)               # pylint: disable=no-member
+                title_label.set_margin_start(24)
+                title_row, close_button = _sd_title_row(title_label)
+                internal_vbox.prepend(title_row)               # pylint: disable=no-member
+                message_area.set_margin_top(10)
+                box.set_margin_bottom(24)
+                vbox.remove(action_box)                        # pylint: disable=no-member
+                self.sd_action_area = None
+                self.default_focus_widget = close_button
+                widget.set_default_widget(close_button)        # pylint: disable=no-member
+                return widget
+
         for response_type, button_label in buttons:
             button = Gtk.Button(use_underline=True, hexpand=True, visible=True)
             button.connect("clicked", self._on_button_pressed, response_type)
@@ -569,6 +612,9 @@ class MessageDialog(Window):
 
         add_css_class(widget, "sd-content-dialog")
         add_css_class(action_box, "sd-dialog-footer")
+
+        if GTK_API_VERSION >= 4:
+            add_css_class(widget.get_titlebar(), "sd-dialog-strip")
 
         # Buttons on the right, each as wide as the widest, not filling the whole footer 50/50
         action_area = action_box.get_first_child() if GTK_API_VERSION >= 4 else None

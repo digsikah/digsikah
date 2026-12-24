@@ -20,11 +20,11 @@ from pynicotine.gtkgui.popovers.uploadspeeds import UploadSpeeds
 from pynicotine.gtkgui.transfers import Transfers
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
+from pynicotine.gtkgui.widgets.sdnote import open_file
+from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.transfers import TransferStatus
 from pynicotine.utils import human_speed
-from pynicotine.utils import open_file_path
-from pynicotine.utils import open_folder_path
 
 
 class Uploads(Transfers):
@@ -203,14 +203,14 @@ class Uploads(Transfers):
         transfer = next(iter(self.selected_transfers), None)
 
         if transfer:
-            open_folder_path(transfer.folder_path)
+            open_folder(transfer.folder_path)
 
     def on_open_file(self, *_args):
 
         for transfer in self.selected_transfers:
             basename = transfer.virtual_path.rpartition("\\")[-1]
 
-            open_file_path(os.path.join(transfer.folder_path, basename))
+            open_file(os.path.join(transfer.folder_path, basename))
 
     def on_browse_folder(self, *_args):
 

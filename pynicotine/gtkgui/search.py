@@ -34,6 +34,7 @@ from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets import ui
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
+from pynicotine.gtkgui.widgets.columnview import explain_missing_quality
 from pynicotine.gtkgui.widgets.combobox import ComboBox
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
@@ -4297,6 +4298,13 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if not file_data or not file_data.attributes:
             return None
+
+        explanation = explain_missing_quality(
+            treeview.get_row_value(iterator, "filename") or "", file_data.attributes,
+            username=treeview.get_row_value(iterator, "user"))
+
+        if explanation is not None:
+            return explanation
 
         # Always include bitrate in tooltip
         size = treeview.get_row_value(iterator, "size_data")

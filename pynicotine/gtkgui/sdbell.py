@@ -15,6 +15,7 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import events
+from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.sdactivity import is_do_not_disturb
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
@@ -27,8 +28,8 @@ from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.utils import human_duration_approx
 from pynicotine.utils import humanize
+from pynicotine.transfers import TransferStatus
 from pynicotine.utils import encode_path
-from pynicotine.utils import open_folder_path
 
 
 def time_ago(timestamp):
@@ -566,7 +567,7 @@ class ActivityBell:
                 return (
                     _("Album finished: %s") % bold(data.get("folder", "")),
                     _("%s · open the folder") % when,
-                    lambda path=folder_path: open_folder_path(path)
+                    lambda path=folder_path: open_folder(path)
                 )
 
             return (
@@ -659,7 +660,20 @@ class ActivityBell:
             if getattr(tree_view.get_row_value(iterator, "transfer_data"), "folder_path", None) == folder_path:
                 tree_view.unselect_all_rows()
                 tree_view.select_row(iterator)
-                break
+                return
+
+        # Not in the list with that folder: Clean up the names moved it to another one, or it was cleared
+        for iterator in list(tree_view.iterators.values()):
+            transfer = tree_view.get_row_value(iterator, "transfer_data")
+
+            if (getattr(transfer, "status", None) == TransferStatus.FINISHED
+                    and os.path.dirname(core.downloads.get_current_download_file_path(transfer)) == folder_path):
+                tree_view.unselect_all_rows()
+                tree_view.select_row(iterator)
+                return
+
+        if not os.path.isdir(encode_path(folder_path)):
+            open_folder(folder_path)
 
     def show_access_requests(self):
         self.window.change_main_page(self.window.myshares.page)

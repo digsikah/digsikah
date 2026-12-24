@@ -5,6 +5,8 @@
 by itself, like a TeachingTip of WinUI without a target, and a button that shows ✓ for a moment, like the CopyButton
 of PowerToys."""
 
+import os
+
 from gi.repository import Gdk
 from gi.repository import GLib
 from gi.repository import Gtk
@@ -14,7 +16,10 @@ from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
+from pynicotine.utils import encode_path
 from pynicotine.utils import humanize
+from pynicotine.utils import open_file_path
+from pynicotine.utils import open_folder_path
 
 BUTTON_TIME = 1500  # ms
 SHORT_TIME = 1500   # one word: "Copied"
@@ -159,3 +164,20 @@ def show_saved_note(is_saved):
         show_note(_("File saved"))
     else:
         show_note(_("Couldn't save the file"), "sd-error-circle-symbolic")
+
+
+def open_file(file_path):
+    """Opens a file of yours, or says why it can't: moved or deleted outside Digsikah, nothing would happen."""
+
+    if file_path and os.path.isfile(encode_path(file_path)):
+        open_file_path(file_path)
+    else:
+        show_note(_("File not found: moved, renamed or deleted"), INFO_ICON)
+
+
+def open_folder(folder_path):
+
+    if folder_path and os.path.isdir(encode_path(folder_path)):
+        open_folder_path(folder_path)
+    else:
+        show_note(_("Folder not found: moved, renamed or deleted"), INFO_ICON)

@@ -123,6 +123,12 @@ def main():
                 buttons=[("message", _("Write to them")), ("wish", _("Save as wish")), ("cancel", _("Close"))],
                 button_icons={"wish": "sd-star-symbolic"})
 
+        def show_notice():
+            # Nothing to answer: only the × beside the title
+            from pynicotine.gtkgui.widgets.dialogs import MessageDialog  # pylint: disable=import-outside-toplevel
+            return MessageDialog(application=application, title=_("This folder isn't shared"), message=_(
+                "Choose a folder inside your shared folders: others can only open what you share."))
+
         def get_dialogs():
             # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.dialogs.ban import BanDialog
@@ -135,7 +141,7 @@ def main():
             from pynicotine.gtkgui.sdnews import WhatsNewDialog
             from pynicotine.gtkgui.sdwishdialog import WishDialog
 
-            return (("message", show_message), ("three-buttons", show_three_buttons),
+            return (("message", show_message), ("three-buttons", show_three_buttons), ("notice", show_notice),
                     ("ban", lambda: BanDialog(application, "someone")),
                     ("delete-data", lambda: DeleteDataDialog(application)),
                     ("report", lambda: ReportErrorDialog(application)), ("import", lambda: ImportDialog(application)),

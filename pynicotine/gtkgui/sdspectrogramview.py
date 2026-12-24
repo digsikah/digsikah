@@ -111,15 +111,13 @@ class SpectrogramDialog(Dialog):
         hint.set_visible(not file_path.lower().endswith(".mp3"))
         box.append(hint)
 
-        close_button = Gtk.Button(label=_("Close"))
-        close_button.connect("clicked", lambda *_args: self.close())
-        content = sd_content_dialog_box(_("Spectrogram of %s") % os.path.basename(file_path), box, (close_button,))
+        content = sd_content_dialog_box(_("Spectrogram of %s") % os.path.basename(file_path), box, ())
 
         # Wider than a ContentDialog: the picture needs the room
         super().__init__(
             application=application,
             content_box=content,
-            default_button=close_button,
+            default_button=content.sd_close_button,
             close_callback=self.on_close,
             title=_("Spectrogram of %s") % os.path.basename(file_path),
             width=self.WIDTH + 48,

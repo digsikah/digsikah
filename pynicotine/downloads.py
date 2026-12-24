@@ -38,6 +38,7 @@ from pynicotine.events import events
 from pynicotine.events import StopEventPropagation
 from pynicotine.logfacility import log
 from pynicotine.notifications import make_target
+from pynicotine.sddb import DatabaseError
 from pynicotine.sdquality import pack_quality
 from pynicotine.sdsongs import has_quality
 from pynicotine.sdsongs import is_song
@@ -1264,9 +1265,34 @@ class Downloads(Transfers):
                 if staged_file_exists:
                     return staged_file_path
 
-            return file_path
+            # Its tags were changed (so its size too), or it isn't there anymore: the place where it was saved
+            return self._get_history_file_path(transfer) or file_path
 
         return self.get_incomplete_download_file_path(transfer.username, transfer.virtual_path)
+
+    @staticmethod
+    def _get_history_file_path(transfer: Transfer) -> str | None:
+
+        database = getattr(core.souldigger, "db", None)
+
+        if database is None:
+            return None
+
+        try:
+            return database.get_download_path(transfer.username, transfer.virtual_path)
+
+        except DatabaseError:
+            # Closed already
+            return None
+
+    def read_missing_quality(self, transfer: Transfer, file_path: str) -> None:
+        """For a file that is back in its place since the program started."""
+
+        if self._lacks_quality(transfer):
+            attributes = read_quality(encode_path(file_path))
+
+            if attributes is not None:
+                self._set_qualities([(transfer, attributes)])
 
     def request_folder(self, username: str, folder_path: str) -> None:
 
@@ -1393,11 +1419,8 @@ class Downloads(Transfers):
                 if download.status != TransferStatus.FINISHED:
                     continue
 
-                _file_path, file_exists = self.get_complete_download_file_path(
-                    download.username, download.virtual_path, download.size,
-                    download.folder_path or self.get_loose_file_folder(download))
-
-                if file_exists:
+                # Also with other tags (so another size), or renamed by Clean up the names
+                if os.path.isfile(encode_path(self.get_current_download_file_path(download))):
                     continue
 
             self._clear_transfer(download, update_parent=False)

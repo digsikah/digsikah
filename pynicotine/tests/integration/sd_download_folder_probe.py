@@ -253,6 +253,14 @@ def main():
 
         dialog.update_properties({0: files[0]})
         seen.append(dialog.pager.get_visible())
+
+        # A song without quality says why, and a path that isn't there anymore isn't shown as if it were
+        real_path = os.path.join(os.sep, "nowhere", "01 - Song.flac")
+        dialog.update_properties({0: {
+            **files[0], "real_folder_path": os.path.dirname(real_path), "real_path": real_path, "is_missing": True}})
+        seen.append([dialog.quality_note.get_text().replace("\u00a0", " "), dialog.computer_row.title_label.get_text(),
+                     real_path in dialog.computer_row.text_label.get_text(),
+                     dialog.computer_row.button.get_visible() and dialog.computer_row.button.get_sensitive()])
         dialog.close()
         results["properties"] = seen
 
