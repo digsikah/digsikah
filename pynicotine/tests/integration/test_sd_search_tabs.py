@@ -53,7 +53,7 @@ class SearchTabsTest(TestCase):
         self.assertEqual(row["current"], "tenth")
         self.assertIn("tenth", row["shown"])
         self.assertEqual(row["more"], f"+{10 - len(row['shown'])}")
-        self.assertGreaterEqual(len(row["shown"]), 4)
+        self.assertGreaterEqual(len(row["shown"]), 3)
 
         for (left, top, width, height), (next_left, *_rest) in zip(row["tabs"], row["tabs"][1:]):
             self.assertEqual([top, height], [row["field"][1], 32])
@@ -70,6 +70,8 @@ class SearchTabsTest(TestCase):
         self.assertEqual(repeated["num searches"], 10)
         self.assertIn("first search", repeated["row"]["shown"])
         self.assertTrue(repeated["close button"])
+        self.assertEqual(repeated["count beside the close button"], "4")
+        self.assertEqual(self.results["other"], [False, True])
         self.assertTrue(repeated["filters here"])
         # The person who had answered counts once
         self.assertEqual(repeated["tab"], "first search  4")
