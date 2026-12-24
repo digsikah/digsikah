@@ -768,9 +768,11 @@ switch.sd-dense:hover > slider  { min-width: 12px; min-height: 12px; margin: 1px
 switch.sd-dense:active > slider { min-width: 14px; min-height: 12px; margin: 1px; }
 
 /* Check boxes and radio buttons: the accent when checked, as the switches. GTK's own theme (Windows, without
-   libadwaita) paints them its blue. Those of the menus have their own style above */
-checkbutton check { border-radius: 4px; }
-checkbutton check:checked, checkbutton check:indeterminate, checkbutton radio:checked {
+   libadwaita) paints them its blue. Those of the menus have their own style above.
+   check.view: the ones a Gtk.TreeView draws in its rows, which GTK places beside the tree and not inside it */
+checkbutton check, check.view { border-radius: 4px; }
+checkbutton check:checked, checkbutton check:indeterminate, checkbutton radio:checked,
+check.view:checked, check.view:indeterminate {
     background-image: none;
     background-color: var(--sd-accent);
     border-color: var(--sd-accent);
