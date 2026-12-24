@@ -18,17 +18,19 @@ class Clamp(Gtk.Widget):
 
     __gtype_name__ = "DigsikahClamp"
 
-    def __init__(self, child, maximum, start=False, maximum_callback=None):
+    def __init__(self, child, maximum, start=False, maximum_callback=None, slack=0):
 
         super().__init__(hexpand=True, vexpand=child.get_vexpand())
         self.child = child
         self.maximum = maximum
         self.start = start
+        # With no more than this left over, the whole width: a narrow empty strip looks like a mistake
+        self.slack = slack
         # A width that follows another widget (in pixels, already scaled), or None
         self.maximum_callback = maximum_callback
         child.set_parent(self)
 
-    def _get_maximum(self, _width=0):
+    def _get_maximum(self, width=0):
 
         if self.maximum_callback is not None:
             maximum = self.maximum_callback()
@@ -37,7 +39,13 @@ class Clamp(Gtk.Widget):
                 return maximum
 
         from pynicotine.gtkgui.widgets.theme import get_ui_scale
-        return int(self.maximum * get_ui_scale())
+        scale = get_ui_scale()
+        maximum = int(self.maximum * scale)
+
+        if maximum < width <= maximum + int(self.slack * scale):
+            return width
+
+        return maximum
 
     def do_get_request_mode(self):
         # Without it GTK takes the clamp as constant size, keeps the height measured for another width and cuts the end

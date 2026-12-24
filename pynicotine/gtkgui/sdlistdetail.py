@@ -20,12 +20,13 @@ LIST_WIDTH = 360  # Side lists are 360 px
 # the folders stretches up to about 470 px (an "Artist — 1971 - Album" name fits whole) and the format, the size and
 # Download stay right after it; the buttons of the header stay near the name
 DETAIL_MAX_WIDTH = 880
+DETAIL_SLACK = 120  # up to this much more, it reaches the edge of the window (as at 1366 px)
 
 
 def detail_width(widget):
     """The box on the right of Discover, Following and Rooms, next to the list and no wider than DETAIL_MAX_WIDTH."""
 
-    return Clamp(widget, DETAIL_MAX_WIDTH, start=True)
+    return Clamp(widget, DETAIL_MAX_WIDTH, start=True, slack=DETAIL_SLACK)
 
 
 class ListCard:
