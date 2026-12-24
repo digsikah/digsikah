@@ -18,6 +18,7 @@ def main():
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.core import core  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
@@ -237,6 +238,21 @@ def main():
                     (link, None),
                     (lambda name=name: note_link(name), None),
                     (back, None)]))
+
+        def note_focus(name):
+            focus_widget = window.widget.get_focus()
+            results[name].append(focus_widget is None or focus_widget.get_ancestor(Gtk.Popover) is None)
+
+        # From the command palette, whose field has the focus: back doesn't return it there
+        for page_name, open_page in (("settings", lambda: settings_section("privacy")),
+                                     ("your-profile", users.show_own_profile)):
+            name = f"focus-{page_name}"
+            scenarios.append((name, [
+                (starts["downloads"], None),
+                (chrome.on_command_palette, None),
+                (lambda open_page=open_page: (chrome.command_palette.popover.popdown(), open_page()), None),
+                (back, None),
+                (lambda name=name: note_focus(name), None)]))
 
         queue = []
 
