@@ -185,19 +185,24 @@ def sections_grid(sections):
 
 
 def chips(items):
-    """"Looking for": one chip per Wish, side by side as long as they fit."""
+    """"Looking for" and "Likes": one chip per name, side by side as long as they fit."""
 
-    flow_box = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=6, row_spacing=6,
-                           max_children_per_line=12, halign=Gtk.Align.START, valign=Gtk.Align.START)
+    from pynicotine.gtkgui.sddiscover import create_wrap_box  # pylint: disable=import-outside-toplevel
+
+    wrap_box = create_wrap_box()
+
+    if hasattr(wrap_box, "set_natural_line_length"):
+        # They wrap at the width of the card, instead of widening it
+        wrap_box.set_natural_line_length(200)
 
     for item in items:
-        chip = Gtk.Label(label=item, tooltip_text=item, halign=Gtk.Align.START)
+        chip = Gtk.Label(label=item, tooltip_text=item, halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
         chip.set_ellipsize(Pango.EllipsizeMode.END)
         chip.set_max_width_chars(28)
         add_css_class(chip, "sd-chip")
-        flow_box.append(Gtk.FlowBoxChild(child=chip, focusable=False, halign=Gtk.Align.START))
+        wrap_box.append(chip)
 
-    return flow_box
+    return wrap_box
 
 
 def album_row(title, tooltip=None):
@@ -1451,11 +1456,26 @@ class OwnProfileView:
 
             sections_box.append(section)
 
+        likes = config.sections["interests"]["likes"]
+
+        if likes or not preview:
+            from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
+
+            section = _section(spacing=8 if likes else 4)
+            section.append(section_header(_("Likes")))
+
+            if likes:
+                section.append(chips([get_like_name(key) for key in likes]))
+            else:
+                section.append(self._empty_section(_("Artists and genres you like."), _("Add some"), "likes"))
+
+            sections_box.append(section)
+
         wishes = get_profile_wishes()
 
         if wishes:
             # By default "Looking for" is yours alone: then it says "Only me", as any other section
-            section = _section(spacing=4)
+            section = _section(spacing=8)
             note = self._visibility_note(options.get("profile_wishes_visible", "nobody"))
             section.append(section_header(_("Looking for"), note or _("From your Wishes")))
             section.append(chips(wishes))
@@ -2122,6 +2142,8 @@ class OwnProfileView:
         options = config.sections["souldigger"]
         saved = {key: options.get(key) for key in self.PREVIEW_KEYS}
         saved_about = config.sections["userinfo"]["descr"]
+        saved_likes = config.sections["interests"]["likes"]
+        saved_names = options["likes_names"]
 
         try:
             config.sections["userinfo"]["descr"] = repr(values["about"])
@@ -2130,11 +2152,15 @@ class OwnProfileView:
             options["profile_sections"] = [[title, text] for title, text in values["sections"] if title and text]
             options["profile_recommended"] = list(values["recommended"])
             options.update(values["visibility"])
+            config.sections["interests"]["likes"] = list(values["likes"])
+            options["likes_names"] = {**saved_names, **values["likes"]}
             username = core.users.login_username or config.sections["server"]["login"] or "—"
             card = self._build_profile_card(username, preview=True)
         finally:
             options.update(saved)
             config.sections["userinfo"]["descr"] = saved_about
+            config.sections["interests"]["likes"] = saved_likes
+            options["likes_names"] = saved_names
 
         clear_box(self.edit_preview_box)
         card.set_can_target(False)  # a picture of the card, not to be used
@@ -2146,7 +2172,7 @@ class OwnProfileView:
         if self.edit_form is None or not self.edit_form.validate():
             return
 
-        self.save_profile(**self.edit_form.get_values())
+        self.save_profile(**self.edit_form.get_values(), likes_before=self.edit_form.initial["likes"])
         self.edit_form = None
         self.show("profile")
 
@@ -2165,7 +2191,7 @@ class OwnProfileView:
 
             if response_id == "save":
                 if self.edit_form is not None and self.edit_form.validate():
-                    self.save_profile(**self.edit_form.get_values())
+                    self.save_profile(**self.edit_form.get_values(), likes_before=self.edit_form.initial["likes"])
                     self.edit_form = None
                     then()
 
@@ -2181,7 +2207,27 @@ class OwnProfileView:
             callback=on_response
         ).present()
 
-    def save_profile(self, about, city, rules, sections, recommended, visibility):
+    def _save_likes(self, likes, before):
+        """Only what you changed: the ones that follow your folders may have changed while you were editing."""
+
+        from pynicotine.gtkgui.sddiscover import DiscoverPage, remove_like  # pylint: disable=import-outside-toplevel
+
+        discover_page = self.users_view.discover_page
+
+        for key in before:
+            if key in likes:
+                continue
+
+            if discover_page is not None:
+                discover_page.on_remove_artist(None, key)
+            else:
+                remove_like(key)
+
+        for key, name in likes.items():
+            if key not in before:
+                DiscoverPage.add_like(name)
+
+    def save_profile(self, about, city, rules, sections, recommended, visibility, likes=None, likes_before=()):
         """What "Edit profile" saves, all at once. The rules and "More about me" come as lists, row by row; an old
         text is still read line by line."""
 
@@ -2196,8 +2242,12 @@ class OwnProfileView:
         for key, value in visibility.items():
             options[key] = value
 
+        if likes is not None:
+            self._save_likes(likes, likes_before)
+
         config.write_configuration()
-        self.refresh()
+        # The Likes you removed go away in the next turn of the main loop
+        GLib.idle_add(self.refresh)
 
     def on_rules_saved(self, dialog, *_args):
 

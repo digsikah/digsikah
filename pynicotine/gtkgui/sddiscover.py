@@ -154,7 +154,7 @@ def _capitalize(name):
     return " ".join(word[:1].upper() + word[1:] for word in name.split())
 
 
-def _create_wrap_box():
+def create_wrap_box():
     """Chips one after the other, wrapping to the next line (a FlowBox spreads them out)."""
 
     try:
@@ -167,6 +167,46 @@ def _create_wrap_box():
     except (AttributeError, ImportError, ValueError):
         return Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, hexpand=True, column_spacing=8, row_spacing=8,
                            max_children_per_line=30)
+
+
+def create_removable_chip(text, tooltip, on_remove, *args):
+    """A name with its ✕, as the artists of Discover and your Likes in "Edit profile"."""
+
+    chip = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
+    add_css_class(chip, "sd-chip")
+    add_css_class(chip, "sd-chip-removable")  # 24 px high with room inside, as a Fluent token
+
+    label = Gtk.Label(label=text, ellipsize=Pango.EllipsizeMode.END, max_width_chars=30)
+    sdlayout.full_text_when_cut(label)
+    chip.append(label)
+
+    remove_button = Gtk.Button(icon_name="sd-caption-close-symbolic", tooltip_text=tooltip)
+    add_css_class(remove_button, "flat")
+    add_css_class(remove_button, "sd-chip-remove")
+    remove_button.connect("clicked", on_remove, *args)
+    chip.append(remove_button)
+    return chip
+
+
+def get_like_name(key):
+    """As it's written: "Parov Stelar", not "parov stelar". At least each word with a capital."""
+    return config.sections["souldigger"]["likes_names"].get(key) or _capitalize(key)
+
+
+def remove_like(key):
+    """Out of your Likes, and Discover no longer looks for people by it. It doesn't come back by itself."""
+
+    settings = config.sections["souldigger"]
+    settings["likes_names"].pop(key, None)
+
+    if key in settings["likes_auto"]:
+        settings["likes_auto"].remove(key)
+
+    if key not in settings["likes_removed"]:
+        settings["likes_removed"].append(key)
+
+    if key in config.sections["interests"]["likes"]:
+        GLib.idle_add(core.interests.remove_thing_i_like, key)
 
 
 class PersonBlock:
@@ -661,7 +701,7 @@ class DiscoverPage(RecordRows):
         self.artists_area = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16,
                                     margin_end=16, margin_bottom=12)
         self.artists_area.append(self._create_call_to_action())
-        self.artists_box = _create_wrap_box()
+        self.artists_box = create_wrap_box()
 
         if hasattr(self.artists_box, "set_natural_line_length"):
             self.artists_box.set_natural_line_length(self._get_chips_width())
@@ -727,7 +767,7 @@ class DiscoverPage(RecordRows):
         self.call_to_action_text = Gtk.Label(xalign=0, wrap=True, max_width_chars=1, hexpand=True)
         add_css_class(self.call_to_action_text, "sd-t2")
         texts.append(self.call_to_action_text)
-        self.call_to_action_chips = _create_wrap_box()
+        self.call_to_action_chips = create_wrap_box()
         self.call_to_action_chips.set_margin_top(4)
 
         if hasattr(self.call_to_action_chips, "set_natural_line_length"):
@@ -881,9 +921,12 @@ class DiscoverPage(RecordRows):
     # The artists of this round #
 
     def _get_artist_name(self, key):
-        """As it's written: "Parov Stelar", not "parov stelar". At least each word with a capital."""
-        return (config.sections["souldigger"]["likes_names"].get(key) or self._searched_names.get(key)
-                or _capitalize(key))
+        """An artist of your collection isn't among your Likes: its name comes from your folders."""
+
+        if key in config.sections["souldigger"]["likes_names"]:
+            return get_like_name(key)
+
+        return self._searched_names.get(key) or get_like_name(key)
 
     def _update_artists(self):
         """The chips over the people: the artists this round looks for, in two lines; "+6" unfolds the rest there."""
@@ -912,7 +955,10 @@ class DiscoverPage(RecordRows):
             chip.set_has_tooltip(False)
             chip.get_last_child().set_has_tooltip(False)
 
-        self._artist_chips = {key: self._create_artist_chip(key) for key in self._artists} if has_artists else {}
+        self._artist_chips = {
+            key: create_removable_chip(self._get_artist_name(key), _("Don't look for users by this artist"),
+                                       self.on_remove_artist, key)
+            for key in self._artists} if has_artists else {}
 
         for chip in self._artist_chips.values():
             self.artists_box.append(chip)
@@ -931,24 +977,6 @@ class DiscoverPage(RecordRows):
         self.refresh_button.set_sensitive(has_likes)
         self.refresh_button.set_tooltip_text(
             _("Look with other artists of yours") if has_likes else _("Add some tastes to be able to look"))
-
-    def _create_artist_chip(self, key):
-
-        chip = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
-        add_css_class(chip, "sd-chip")
-        add_css_class(chip, "sd-chip-removable")  # 24 px high with room inside, as a Fluent token
-
-        label = Gtk.Label(label=self._get_artist_name(key), ellipsize=Pango.EllipsizeMode.END, max_width_chars=30)
-        sdlayout.full_text_when_cut(label)
-        chip.append(label)
-
-        remove_button = Gtk.Button(icon_name="sd-caption-close-symbolic",
-                                   tooltip_text=_("Don't look for users by this artist"))
-        add_css_class(remove_button, "flat")
-        add_css_class(remove_button, "sd-chip-remove")
-        remove_button.connect("clicked", self.on_remove_artist, key)
-        chip.append(remove_button)
-        return chip
 
     def _fold_artists(self):
 
@@ -1109,17 +1137,10 @@ class DiscoverPage(RecordRows):
     def on_remove_artist(self, _button, key):
         """The ✕ means one thing: don't look for people by this artist, now or in the next rounds."""
 
-        settings = config.sections["souldigger"]
-        settings["likes_names"].pop(key, None)
+        remove_like(key)
 
-        if key in settings["likes_auto"]:
-            settings["likes_auto"].remove(key)
-
-        if key not in settings["likes_removed"]:
-            settings["likes_removed"].append(key)
-
-        if key in config.sections["interests"]["likes"]:
-            GLib.idle_add(core.interests.remove_thing_i_like, key)
+        if key not in self._artists:
+            return
 
         self._artists = [artist for artist in self._artists if artist != key]
         self._likes_to_search = [artist for artist in self._likes_to_search if artist != key]

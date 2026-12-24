@@ -216,6 +216,23 @@ class ProfileForm:
         self.recommended_content.append(self.add_button)
         self._fill_recommended()
 
+        # Your Likes on Soulseek: the artists you share most come by themselves, and what you add
+        from pynicotine.gtkgui.sddiscover import get_like_name  # pylint: disable=import-outside-toplevel
+
+        self.likes = {key: get_like_name(key) for key in config.sections["interests"]["likes"]}
+        self.likes_content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.likes_box = Gtk.Box()
+        self.likes_content.append(self.likes_box)
+        self.like_entry = Gtk.Entry(placeholder_text=_("Add an artist or a genre"), hexpand=True, max_length=100)
+        self.like_entry.connect("activate", self.on_add_like)
+        like_button = Gtk.Button(child=_icon_and_label("sd-add-symbolic", _("Add")))
+        like_button.connect("clicked", self.on_add_like)
+        like_row = Gtk.Box(spacing=8)
+        like_row.append(self.like_entry)
+        like_row.append(like_button)
+        self.likes_content.append(like_row)
+        self._fill_likes()
+
         # "Looking for" is written in Wishes: here the same chips others see, and the way there
         from pynicotine.gtkgui.sdprofile import chips  # pylint: disable=import-outside-toplevel
 
@@ -228,11 +245,10 @@ class ProfileForm:
             self.wishes_content.append(readable_text(new_label(
                 _("You have no Wishes yet."), css_classes=("sd-t2",), wrap=True)))
 
-        wishes_button = Gtk.Button(child=_icon_and_label("sd-star-symbolic", _("Open Wishes")),
-                                   halign=Gtk.Align.START)
-        add_css_class(wishes_button, "flat")
-        add_css_class(wishes_button, "sd-profile-add")
-        wishes_button.connect("clicked", lambda *_args: self.on_open_wishes())
+        # It takes you to Wishes, so it's a link as "All statistics ›"; the star is already on the card
+        wishes_button = own_profile._dash_link(  # pylint: disable=protected-access
+            _("Open Wishes"), lambda *_args: self.on_open_wishes())
+        wishes_button.set_halign(Gtk.Align.START)
         self.wishes_content.append(wishes_button)
 
         self.initial = self.get_values()
@@ -257,13 +273,12 @@ class ProfileForm:
 
     @staticmethod
     def everyone_badge():
-        """"About me" and the picture: every Soulseek program shows them, so they can't be hidden. A grey lock
-        and "Everyone" where the others have their dropdown, with the reason in the tooltip."""
+        """The picture, "About me" and your Likes: every Soulseek program shows them, so they can't be hidden. A grey
+        "Always everyone" where the others have their dropdown, with the reason in the tooltip. No lock: in the rest
+        of the program it means that something is closed."""
 
-        badge = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER,
-                        tooltip_text=_("Every Soulseek program shows it, so it can't be hidden"))
-        badge.append(Gtk.Image(icon_name="sd-lock-symbolic"))
-        badge.append(Gtk.Label(label=_("Everyone")))
+        badge = Gtk.Label(label=_("Always everyone"), valign=Gtk.Align.CENTER,
+                          tooltip_text=_("Every Soulseek program shows it, so it can't be hidden"))
         add_css_class(badge, "sd-t2")
         add_css_class(badge, "sd-profile-everyone")
         return badge
@@ -335,6 +350,22 @@ class ProfileForm:
         count = {"num": len(self.recommended), "total": MAX_RECOMMENDED}
         self.recommended_count.set_text(_("%(num)s of %(total)s") % count)
 
+    def _fill_likes(self):
+
+        from pynicotine.gtkgui.sddiscover import create_removable_chip  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sddiscover import create_wrap_box  # pylint: disable=import-outside-toplevel
+
+        if (old_box := self.likes_box.get_first_child()) is not None:
+            self.likes_box.remove(old_box)
+
+        wrap_box = create_wrap_box()
+
+        for key, name in self.likes.items():
+            wrap_box.append(create_removable_chip(name, _("Remove"), self.on_remove_like, key))
+
+        self.likes_box.append(wrap_box)
+        self.likes_box.set_visible(bool(self.likes))
+
     # Values #
 
     def get_values(self):
@@ -346,6 +377,7 @@ class ProfileForm:
             "sections": self.sections.get_values(),
             "rules": [values[0] for values in self.rules.get_values()],
             "recommended": [os.path.normpath(path) for path in self.recommended],
+            "likes": dict(self.likes),
             "visibility": {key: VISIBILITY[dropdown.get_selected()]
                            for key, dropdown in self.visibility_dropdowns.items()}
         }
@@ -411,6 +443,28 @@ class ProfileForm:
             self.recommended.remove(folder_path)
 
         self._fill_recommended()
+        self.on_changed()
+
+    def on_add_like(self, *_args):
+
+        from pynicotine.sdtastes import like_key  # pylint: disable=import-outside-toplevel
+
+        name = " ".join(self.like_entry.get_text().split())
+        self.like_entry.set_text("")
+
+        if not name:
+            return
+
+        self.likes.setdefault(like_key(name), name)
+        self._fill_likes()
+        self.on_changed()
+
+    def on_remove_like(self, button, key):
+
+        button.set_has_tooltip(False)
+        self.likes.pop(key, None)
+        self.like_entry.grab_focus()
+        self._fill_likes()
         self.on_changed()
 
     def on_open_wishes(self, *_args):
@@ -506,6 +560,11 @@ def build_edit_cards(form):
         _("Up to five of your shared folders, to show others where to start."),
         side=recommended_side, body=form.recommended_content)
     box.append(cards["recommended"])
+    cards["likes"] = settings_card(
+        "sd-heart-symbolic", _("Likes"),
+        _("The 10 artists you share most come by themselves. Add others, or remove any."),
+        side=form.everyone_badge(), body=form.likes_content)
+    box.append(cards["likes"])
     cards["wishes"] = settings_card(
         "sd-star-symbolic", _("Looking for"), _("Your open Wishes, the newest first."),
         side=form.visibility_dropdown("profile_wishes_visible"), body=form.wishes_content)

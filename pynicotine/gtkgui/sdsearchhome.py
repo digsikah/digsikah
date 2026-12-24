@@ -87,8 +87,8 @@ class SearchHome:
         self.clear_button = _link(_("Delete them all"), self.on_clear_history)
         self.clear_button.set_tooltip_text(_("Forget your search history"))
         # One after the other, each as wide as its text (a FlowBox spread them out with gaps)
-        from pynicotine.gtkgui.sddiscover import _create_wrap_box
-        self.chips = _create_wrap_box()
+        from pynicotine.gtkgui.sddiscover import create_wrap_box
+        self.chips = create_wrap_box()
         add_css_class(self.chips, "sd-search-home-chips")
         self.recent_card.append(self.chips)
         self.recent_empty = new_label(css_classes=("sd-t2",), wrap=True)

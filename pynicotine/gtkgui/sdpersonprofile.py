@@ -600,10 +600,10 @@ class PersonProfileView:
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         add_css_class(content, "sd-person-chips")
 
-        from pynicotine.gtkgui.sddiscover import _create_wrap_box  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sddiscover import create_wrap_box  # pylint: disable=import-outside-toplevel
 
         own_artists = {artist.lower() for artist, _count in get_own_top_artists(100000)}
-        wrap = _create_wrap_box()
+        wrap = create_wrap_box()
         wrap.set_size_request(-1, -1)
         has_common = False
         artists = [artist for artist, _count in counts.most_common(12)] if counts else likes
