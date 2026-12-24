@@ -76,14 +76,14 @@ class SearchHome:
 
         # The field stays in the first row of the section, so the start page is what helps you search: your last
         # searches and how to search.
-        # Last searches, as chips. Recent searches is the title of the box itself (its 48 px header with Clear and the
-        # line, set by install_header), not a card inside a big empty box; the chips start 16 px from the box's edge, as
+        # Last searches, as chips. Recent searches is the title of the box itself (its 48 px header with the line,
+        # set by install_header), not a card inside a big empty box; the chips start 16 px from the box's edge, as
         # the content of every box with a header (Access, the details pane)
         self.recent_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         add_css_class(self.recent_card, "sd-search-home-recent")
-        self.clear_button = _link(_("Clear"), self.on_clear_history)
+        # After the last chip, not in the header: at the far right of a wide window it was too far from what it deletes
+        self.clear_button = _link(_("Delete them all"), self.on_clear_history)
         self.clear_button.set_tooltip_text(_("Forget your search history"))
-        self.clear_button.set_valign(Gtk.Align.CENTER)
         # One after the other, each as wide as its text (a FlowBox spread them out with gaps)
         from pynicotine.gtkgui.sddiscover import _create_wrap_box
         self.chips = _create_wrap_box()
@@ -97,7 +97,7 @@ class SearchHome:
         # How to search, in one line, like the ⓘ of the field: small and grey, a hint and not a block
         tips = Gtk.Box(spacing=6)
         add_css_class(tips, "sd-search-home-tip")
-        tips.append(Gtk.Image(icon_name="sd-info-symbolic", valign=Gtk.Align.START))
+        tips.append(sdlayout.first_line_icon("sd-info-symbolic"))
         tips.append(readable_text(new_label(
             _("How to search: \"exact phrase\" for words together, -word to leave a word out, *ord for part of a "
               "word. More in Help (F1)"), css_classes=("sd-t2",), wrap=True, hexpand=True)))
@@ -112,7 +112,6 @@ class SearchHome:
         """The 48 px header of the box the start page is in."""
 
         header, _title = sdlayout.card_header(box, _("Recent searches"))
-        header.append(self.clear_button)
         return header
 
     def _get_column_width(self):
@@ -211,8 +210,10 @@ class SearchHome:
 
             self.chips.append(chip)
 
+        if history:
+            self.chips.append(self.clear_button)
+
         self.chips.set_visible(bool(history))
-        self.clear_button.set_visible(bool(history))
 
         if not history_enabled:
             self.empty_state.show_empty(_("The search history is turned off"),

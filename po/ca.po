@@ -20560,3 +20560,7 @@ msgid "%s result"
 msgid_plural "%s results"
 msgstr[0] "%s resultat"
 msgstr[1] "%s resultats"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Delete them all"
+msgstr "Esborra-les totes"

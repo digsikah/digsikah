@@ -21482,3 +21482,7 @@ msgid "%s result"
 msgid_plural "%s results"
 msgstr[0] "%s résultat"
 msgstr[1] "%s résultats"
+
+#: pynicotine/gtkgui/sdsearchhome.py
+msgid "Delete them all"
+msgstr "Tout effacer"

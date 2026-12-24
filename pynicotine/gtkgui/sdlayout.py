@@ -395,6 +395,18 @@ def card_header(card, title=None, margin=16):
     return header, label
 
 
+def first_line_icon(icon_name):
+    """The icon at the start of a text that can take more than one line, level with its first line (an icon at the top
+    of its row stays higher than the text: it's smaller than the line). It takes its height from the size of the
+    letter it inherits, so a size set on the text goes on its box, not on the label alone."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.START, visible=True)
+    icon.add_css_class("sd-line-icon")
+    return icon
+
+
 def add_header_line(box, after_widget, min_space=0):
     """On a screen with blocks side by side, the headers of all of them end on the same line. Puts a subtle line in the
     vertical box after after_widget, at the height where the shown reference header ends (add_header_reference), with

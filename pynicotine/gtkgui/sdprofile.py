@@ -22,6 +22,7 @@ from pynicotine.sdtastes import guess_folder_artists
 from pynicotine.sdtastes import is_artist_name
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import EDGE
 from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
@@ -250,7 +251,7 @@ def rule_row(text):
 
     row = Gtk.Box(spacing=8)
     add_css_class(row, "sd-profile-rule-row")
-    icon = Gtk.Image(icon_name="sd-checkmark-symbolic", valign=Gtk.Align.START)
+    icon = sdlayout.first_line_icon("sd-checkmark-symbolic")
     add_css_class(icon, "sd-t2")
     row.append(icon)
     row.append(readable_text(new_label(text, wrap=True, hexpand=True)))
@@ -2469,7 +2470,7 @@ class OwnProfileView:
             note = Gtk.Box(spacing=8)
             add_css_class(note, "sd-card")
             add_css_class(note, "sd-profile-card")
-            note.append(Gtk.Image(icon_name="sd-info-symbolic", valign=Gtk.Align.START))
+            note.append(sdlayout.first_line_icon("sd-info-symbolic"))
             note.append(readable_text(new_label(
                 _("Not many uploads in this period yet: the statistics fill up as people download from you.")
                 if is_up else
