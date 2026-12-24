@@ -241,9 +241,9 @@ def get_topics():
                 "parts of your profile you show to “People I follow”. Giving access opens the locks to a person or "
                 "a group. Banning means someone sees nothing of yours. Nobody knows who you follow.")),
              (_("Who has access"),
-              _("In My shares, under “Access” below the folders, you see the requests, everyone who has access and "
-                "your groups, and you can take access away whenever you want. The automatic rules are in Settings › "
-                "Shared folders.")),
+              _("In My shares, Requests has what others ask you for, and Users has everyone who has access and your "
+                "groups. You can take access away whenever you want. The automatic rules are in Settings › Shared "
+                "folders.")),
              (_("If you say no"),
               _("You can give access to only part of what they ask for. What you deny can't be asked for "
                 "again for 7 days.")),
