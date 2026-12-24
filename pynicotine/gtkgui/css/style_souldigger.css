@@ -3314,10 +3314,10 @@ list.sd-settings-sidebar > row .sd-pill { min-height: 0; }
 list.sd-settings-sidebar > row:selected .sd-pill { min-height: 16px; transition: min-height 333ms cubic-bezier(0, 0, 0, 1); }
 list.sd-settings-sidebar > row:selected:active .sd-pill { min-height: 10px; transition: min-height 167ms cubic-bezier(0, 0, 0, 1); }
 
-/* Tabs: the line underneath grows from the middle outwards (top NavigationView: ScaleX from 0 to 1) */
+/* Tabs: the line underneath grows from the middle outwards (top NavigationView: ScaleX from 0 to 1). Not the pieces of
+   a selector (.sd-view-tab): they have no line underneath, and their background is the divider between them */
 button.sd-tab:not(:checked), button.sd-subtab:not(:checked),
 notebook > header > tabs > tab:not(:checked),
-button.sd-view-tab:not(:checked),
 button.sd-maintab:not(:checked) { background-size: 0 3px; }
 
 button.sd-tab:checked, button.sd-subtab:checked,
