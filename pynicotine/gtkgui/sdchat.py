@@ -2022,7 +2022,7 @@ class ChatSidebar:
                 # They answered (or something else is there): it stays
                 continue
 
-            last_moment = self._get_last_moment(page)
+            last_moment, _preview = self._get_last_message(page)
 
             if last_moment and now - last_moment > days * 86400:
                 core.privatechat.remove_user(username)

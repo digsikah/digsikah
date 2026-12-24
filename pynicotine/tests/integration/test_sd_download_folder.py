@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+from unittest import skipIf
+from unittest import TestCase
+
+DATA_FOLDER_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "temp_download_folder_data")
+CONFIG_FILE = os.path.join(DATA_FOLDER_PATH, "config")
+REPO_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
+
+
+@skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
+        reason="Needs a display (e.g. xvfb-run)")
+class DownloadFolderTest(TestCase):
+    """What closed the program: Download Folder in the menu of a result, and a conversation that archives itself."""
+
+    @classmethod
+    def setUpClass(cls):
+
+        os.makedirs(DATA_FOLDER_PATH, exist_ok=True)
+
+        with open(CONFIG_FILE, "w", encoding="utf-8") as file_handle:
+            file_handle.write("[server]\nlogin = 'foldertest'\npassw = 'x'\nauto_connect_startup = False\n"
+                              "[souldigger]\nwhats_new_enabled = False\n")
+
+        output_path = os.path.join(DATA_FOLDER_PATH, "folder.json")
+        subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_download_folder_probe", output_path,
+                        f"--config={CONFIG_FILE}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
+                       timeout=120, check=False, cwd=REPO_PATH)
+
+        with open(output_path, encoding="utf-8") as file_handle:
+            cls.results = json.load(file_handle)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
+
+    def test_no_error(self):
+        self.assertEqual(self.results["errors"], [])
+
+    def test_search_result(self):
+        self.assertEqual(self.results["search"], {
+            "visible": True, "files": 3, "folder button": True, "folder": True, "downloads": 3, "visible after": False})
+
+    def test_user_files(self):
+        self.assertEqual(self.results["browse"], {"visible": True, "files": 1})
+
+    def test_automatic_message_archives_itself(self):
+        self.assertEqual(self.results["conversations left"], ["recent"])
