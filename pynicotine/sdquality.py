@@ -36,8 +36,8 @@ def unpack_quality(text):
         return None
 
 
-def get_shared_quality(share_dbs, real_path):
-    """The quality of one of your files, read from it when your folders were scanned."""
+def get_shared_file(share_dbs, real_path):
+    """(virtual path, FileAttributes) of one of your files, as they were when your folders were scanned, or None."""
 
     for destination in ("public_files", "buddy_files", "trusted_files"):
         share_db = share_dbs.get(destination)
@@ -45,13 +45,15 @@ def get_shared_quality(share_dbs, real_path):
         if share_db is None or real_path not in share_db:
             continue
 
-        quality = (list(share_db[real_path]) + [None] * 4)[2]
-
-        if quality:
-            bitrate, is_vbr, sample_rate, bit_depth = quality
-            return pack_quality(FileAttributes(
-                bitrate=bitrate, vbr=is_vbr, sample_rate=sample_rate, bit_depth=bit_depth))
-
-        return None
+        virtual_path, _size, quality, length = (list(share_db[real_path]) + [None] * 4)[:4]
+        bitrate, is_vbr, sample_rate, bit_depth = quality or (None,) * 4
+        return virtual_path, FileAttributes(
+            bitrate=bitrate, length=length, vbr=is_vbr, sample_rate=sample_rate, bit_depth=bit_depth)
 
     return None
+
+
+def get_shared_quality(share_dbs, real_path):
+
+    shared_file = get_shared_file(share_dbs, real_path)
+    return pack_quality(shared_file[1]) if shared_file is not None else None

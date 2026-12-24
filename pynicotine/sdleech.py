@@ -308,6 +308,11 @@ class LeechRules:
         return self.get_own_grace_days_left(now) <= 0
 
     def _shares_ready(self, _successful):
+        # The shared folders are still closed, with 0 files: they open in their own answer to this event, which comes
+        # later
+        events.invoke_main_thread(self._start_paused_downloads)
+
+    def _start_paused_downloads(self):
         """Paused downloads start by themselves when you reach the minimum."""
 
         if core.downloads is None or self.own_downloads_blocked():

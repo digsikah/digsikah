@@ -7,13 +7,21 @@ import os
 import shutil
 import tempfile
 
+from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import patch
 
+from pynicotine.config import config
+from pynicotine.core import core
+from pynicotine.events import events
 from pynicotine.sddb import SouldiggerDatabase
+from pynicotine.sdquality import get_shared_file
 from pynicotine.sdquality import get_shared_quality
 from pynicotine.sdquality import pack_quality
 from pynicotine.sdquality import unpack_quality
 from pynicotine.slskmessages import FileAttributes
+from pynicotine.transfers import Transfer
+from pynicotine.transfers import TransferStatus
 
 
 class QualityTextTest(TestCase):
@@ -46,6 +54,52 @@ class QualityTextTest(TestCase):
         self.assertEqual(get_shared_quality(share_dbs, "/m/1.flac"), "16/44100")
         self.assertIsNone(get_shared_quality(share_dbs, "/m/cover.jpg"))
         self.assertIsNone(get_shared_quality(share_dbs, "/m/other.flac"))
+        virtual_path, attributes = get_shared_file(share_dbs, "/m/1.flac")
+        self.assertEqual((virtual_path, attributes.length, attributes.bit_depth), ("m\\1.flac", 200, 16))
+        virtual_path, attributes = get_shared_file(share_dbs, "/m/cover.jpg")
+        self.assertEqual((virtual_path, attributes.length, attributes.bit_depth), ("m\\cover.jpg", None, None))
+        self.assertIsNone(get_shared_file(share_dbs, "/m/other.flac"))
+
+
+class SharesReadyTest(TestCase):
+    """After a scan, in the order of the real program: our part gets the event before the shared folders open."""
+
+    def setUp(self):
+
+        self.temp_path = tempfile.mkdtemp()
+        config.set_data_folder(self.temp_path)
+        config.set_config_file(os.path.join(self.temp_path, "temp_config"))
+        core.init_components(enabled_components={"souldigger", "leechrules", "shares"})
+        core.souldigger.db = SouldiggerDatabase(":memory:")
+        core.souldigger.db.open()
+
+    def tearDown(self):
+        core.quit()
+        shutil.rmtree(self.temp_path)
+
+    def test_the_shared_folders_are_open(self):
+
+        core.souldigger.db.add_transfer("up", "pol", "m\\1.flac", "done", local_path="/m/1.flac")
+        core.shares.share_dbs = {}
+        retried = []
+        config.sections["souldigger"]["min_shared_files"] = 1
+        core.downloads = SimpleNamespace(
+            transfers={"": Transfer("pol", "m\\2.flac", "", 1, status=TransferStatus.NOT_ENOUGH_SHARED_FILES)},
+            retry_downloads=retried.append)
+
+        def open_shares(*_args, **_kwargs):
+            core.shares.share_dbs = {"public_files": {"/m/1.flac": ("m\\1.flac", 5, (900, 0, 44100, 16), 200)}}
+
+        with patch.object(type(core.shares), "load_shares", open_shares), \
+                patch.object(type(core.shares), "send_num_shared_folders_files"), \
+                patch.object(type(core.leechrules), "get_own_grace_days_left", return_value=0):
+            events.emit("shares-ready", True)
+            events.process_thread_events()
+
+        core.downloads = None
+        core.shares.share_dbs = {}
+        self.assertEqual(core.souldigger.db.get_history("up")[0]["quality"], "16/44100")
+        self.assertEqual(len(retried), 1)
 
 
 class QualityHistoryTest(TestCase):

@@ -1940,9 +1940,13 @@ class Digsikah:
                 return
 
     def _shares_ready(self, _successful: bool) -> None:
+        # The shared folders are still closed: they open in their own answer to this event, which comes later
+        events.invoke_main_thread(self._fill_missing_qualities)
+
+    def _fill_missing_qualities(self) -> None:
         """The quality of what the history has without it, if the file is still in your shared folders."""
 
-        if self.db is not None and core.shares is not None:
+        if self.db is not None and self.db.is_open and core.shares is not None:
             self.db.fill_missing_qualities(lambda path: get_shared_quality(core.shares.share_dbs, path))
 
     def _upload_finished(self, username: str, virtual_path: str, real_path: str, size: int | None) -> None:
