@@ -22081,3 +22081,106 @@ msgstr "Les derniers albums que vous avez ajoutés"
 
 msgid "Map, albums, users, countries, days and hours"
 msgstr "Carte, albums, utilisateurs, pays, jours et heures"
+
+msgid "New artists"
+msgstr "Nouveaux artistes"
+
+msgid "Decades"
+msgstr "Décennies"
+
+#, python-format
+msgid "%(decade)ss"
+msgstr "Années %(decade)s"
+
+msgid "Most downloaded"
+msgstr "La plus téléchargée"
+
+msgid "Oldest album"
+msgstr "Plus vieil album"
+
+#, python-format
+msgid "%s without a year"
+msgstr "%s sans année"
+
+msgid "No file says its year in its tags."
+msgstr "Aucun fichier n'indique son année dans ses balises."
+
+msgid "No new artists in this period."
+msgstr "Aucun nouvel artiste sur cette période."
+
+msgid "the latest first"
+msgstr "les plus récents d'abord"
+
+#, python-format
+msgid "%(num)s nobody had downloaded from you before"
+msgid_plural "%(num)s nobody had downloaded from you before"
+msgstr[0] "%(num)s jamais téléchargé chez vous"
+msgstr[1] "%(num)s jamais téléchargés chez vous"
+
+#, python-format
+msgid "%(num)s you had never downloaded"
+msgid_plural "%(num)s you had never downloaded"
+msgstr[0] "%(num)s que vous n'aviez jamais téléchargé"
+msgstr[1] "%(num)s que vous n'aviez jamais téléchargés"
+
+#, python-format
+msgid "%s a day on average"
+msgstr "%s par jour en moyenne"
+
+msgid "less than 1 a day on average"
+msgstr "moins de 1 par jour en moyenne"
+
+#, python-format
+msgid "%s per file"
+msgstr "%s par fichier"
+
+#, python-format
+msgid "%(num)s with more than one user"
+msgid_plural "%(num)s with more than one user"
+msgstr[0] "%(num)s avec plus d'un utilisateur"
+msgstr[1] "%(num)s avec plus d'un utilisateur"
+
+#, python-format
+msgid "%(num)s came back another day"
+msgid_plural "%(num)s came back another day"
+msgstr[0] "%(num)s est revenu un autre jour"
+msgstr[1] "%(num)s sont revenus un autre jour"
+
+#, python-format
+msgid "%(num)s on more than one day"
+msgid_plural "%(num)s on more than one day"
+msgstr[0] "%(num)s, sur plus d'un jour"
+msgstr[1] "%(num)s, sur plus d'un jour"
+
+msgid "My collection"
+msgstr "Ma collection"
+
+msgid "Their collection"
+msgstr "Sa collection"
+
+msgid "A summary of what you share, without the folders with a lock."
+msgstr "Un résumé de ce que vous partagez, sans les dossiers verrouillés."
+
+msgid "Size and formats"
+msgstr "Taille et formats"
+
+msgid "How many files and albums, how much they take up and the main format"
+msgstr "Combien de fichiers et d'albums, la place qu'ils prennent et le format principal"
+
+msgid "The three you share most"
+msgstr "Les trois que vous partagez le plus"
+
+msgid "The five you have most files of"
+msgstr "Les cinq dont vous avez le plus de fichiers"
+
+msgid "Other programs"
+msgstr "Autres programmes"
+
+msgid "The other Soulseek programs only show text"
+msgstr "Les autres programmes Soulseek n'affichent que du texte"
+
+msgid "Only the people you follow see “My collection”."
+msgstr "Seules les personnes que vous suivez voient « Ma collection »."
+
+msgid "“My collection” isn't shown: now it's “Only me”."
+msgstr "« Ma collection » n'apparaît pas : c'est « Moi seul »."

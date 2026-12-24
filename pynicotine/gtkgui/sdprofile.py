@@ -50,7 +50,11 @@ from pynicotine.utils import human_speed
 from pynicotine.utils import humanize
 from pynicotine.utils import unescape
 from pynicotine.i18n import elide_before_name
+from pynicotine.sdpubliccollection import FOLDER_ARTISTS as _FOLDER_ARTISTS
+from pynicotine.sdpubliccollection import FOLDER_GENRES as _FOLDER_GENRES
+from pynicotine.sdprofiletext import split_collection_lines
 from pynicotine.sdquality import unpack_quality
+from pynicotine.sdstats import clean_genre
 from pynicotine.sdstats import count_by
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_total
@@ -181,6 +185,34 @@ def sections_grid(sections):
             grid.attach(readable_text(new_label(text, wrap=True, hexpand=True)), 0, row, 2, 1)
 
     return grid
+
+
+def collection_blocks(lines):
+    """"My collection": the numbers, a bar for each genre, and the artists."""
+
+    before, genres, after = split_collection_lines(lines)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+
+    def add_lines(found):
+        if found:
+            box.append(readable_text(new_label("\n".join(found), css_classes=("sd-t2",), wrap=True)))
+
+    add_lines(before)
+
+    if genres:
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(rows, "sd-profile-genres")
+        maximum = max(percent for _name, percent in genres) or 1
+
+        for name, percent in genres:
+            cell = RowCell()
+            cell.show_row(Row(name, name, percent / maximum, f"{percent} %"))
+            rows.append(cell)
+
+        box.append(rows)
+
+    add_lines(after)
+    return box
 
 
 def chips(items):
@@ -430,8 +462,8 @@ def _artist_and_album_from_path(virtual_path):
 
 
 def read_folder_artist(file_path):
-    """The album artist (or the artist) in the tags of a file; "" for compilations (then the folder name isn't
-    used either: "[2020] VA" isn't an artist); None when the file has no artist tags or can't be read."""
+    """(artist, genre) in the tags of a file. The album artist, or the artist; "" for compilations (then the folder name
+    isn't used either: "[2020] VA" isn't an artist); None when the file has no artist tags or can't be read."""
 
     from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
     from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
@@ -440,19 +472,21 @@ def read_folder_artist(file_path):
         tag = TinyTag.get(encode_path(file_path), tags=True, duration=False, image=False)
 
     except Exception:  # pylint: disable=broad-except
-        return None
+        return None, None
+
+    genre = clean_genre(tag.genre)
 
     for value in (tag.albumartist, tag.artist):
         value = (value or "").strip()
 
         if is_artist_name(value):
-            return value
+            return value, genre
 
         if value:
             # "Various Artists" as album artist: the track artist would only give one of many
-            return ""
+            return "", genre
 
-    return None
+    return None, genre
 
 
 def read_album_title(album):
@@ -551,7 +585,6 @@ def describe_result(row):
     return _("Failed"), "dim"
 
 
-_FOLDER_ARTISTS = {}     # shared folder (real path): artist from the tags, or None
 _FOLDERS_NOT_READ = set()  # past the first 5000 folders: their tags weren't read, so nothing is said about them
 _ARTIST_READING = {"thread": None, "callbacks": [], "pending": False}
 
@@ -691,7 +724,7 @@ def _read_folder_artists(missing, on_read):
             if index < 5000:
                 found[folder_path] = read_folder_artist(audio_file)
             else:
-                found[folder_path] = None
+                found[folder_path] = (None, None)
                 _FOLDERS_NOT_READ.add(folder_path)
 
         GLib.idle_add(_folder_artists_read, found)
@@ -702,7 +735,10 @@ def _read_folder_artists(missing, on_read):
 
 def _folder_artists_read(found):
 
-    _FOLDER_ARTISTS.update(found)
+    for folder_path, (artist, genre) in found.items():
+        _FOLDER_ARTISTS[folder_path] = artist
+        _FOLDER_GENRES[folder_path] = genre
+
     callbacks = _ARTIST_READING["callbacks"]
     _ARTIST_READING["callbacks"] = []
 
@@ -1376,6 +1412,7 @@ class OwnProfileView:
         Albums I recommend and Looking for. An empty section says what goes there and links to its card in "Edit
         profile"; in the preview, an empty section doesn't show."""
 
+        from pynicotine.sdprofiletext import get_collection_lines  # pylint: disable=import-outside-toplevel
         from pynicotine.sdprofiletext import get_profile_wishes, get_recommended, get_rules, get_sections
         from pynicotine.sdprofiletext import MAX_RECOMMENDED  # pylint: disable=import-outside-toplevel
 
@@ -1437,6 +1474,16 @@ class OwnProfileView:
             if not recommended:
                 section.append(self._empty_section(_("None yet."), _("Add some"), "recommended"))
 
+            sections_box.append(section)
+
+        visibility = options["profile_collection_visible"]
+        collection_lines = get_collection_lines() if visibility != "nobody" else []
+
+        if collection_lines:
+            # Your own numbers are in "Your collection": here, only once others see it
+            section = _section()
+            section.append(section_header(_("My collection"), self._visibility_note(visibility)))
+            section.append(collection_blocks(collection_lines))
             sections_box.append(section)
 
         likes = config.sections["interests"]["likes"]
@@ -2166,6 +2213,13 @@ class OwnProfileView:
         preview_column.append(readable_text(new_label(
             _("It changes while you write. Nothing is saved until you press Save."),
             css_classes=("sd-t2", "sd-small"), wrap=True)))
+        self.edit_preview_id = "digsikah"
+        selector = self._segmented((("digsikah", "Digsikah"), ("others", _("Other programs"))),
+                                   self.edit_preview_id, self._on_preview_toggled)
+        selector.set_homogeneous(True)
+        selector.set_margin_top(8)
+        selector.set_tooltip_text(_("The other Soulseek programs only show text"))
+        preview_column.append(selector)
         self.edit_preview_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=8)
         preview_column.append(self.edit_preview_box)
         preview_scrolled = Gtk.ScrolledWindow(child=preview_column, hscrollbar_policy=Gtk.PolicyType.NEVER,
@@ -2210,9 +2264,28 @@ class OwnProfileView:
 
         self._preview_timer = GLib.timeout_add(250, self._update_preview)
 
+    def _on_preview_toggled(self, button, _param, _box, value):
+
+        if button.get_active() and value != self.edit_preview_id:
+            self.edit_preview_id = value
+            self._update_preview()
+
+    def _build_text_preview(self):
+        """What the other programs show: the same text they get. As someone you follow, who sees the most."""
+
+        from pynicotine.sdprofiletext import build_profile_text  # pylint: disable=import-outside-toplevel
+
+        label = new_label(build_profile_text("", followed=True), wrap=True)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        add_css_class(card, "sd-card")
+        add_css_class(card, "sd-profile-card")
+        card.append(readable_text(label))
+        return card
+
     PREVIEW_KEYS = ("profile_city", "profile_rules", "profile_sections", "profile_recommended",
                     "profile_city_visible", "profile_sections_visible", "profile_rules_visible",
-                    "profile_recommended_visible", "profile_wishes_visible")
+                    "profile_recommended_visible", "profile_wishes_visible", "profile_collection_visible",
+                    "profile_collection_size", "profile_collection_genres", "profile_collection_artists")
 
     def _update_preview(self):
         """The same card as your profile, built with what you're writing: the values are put in the settings
@@ -2238,10 +2311,15 @@ class OwnProfileView:
             options["profile_sections"] = [[title, text] for title, text in values["sections"]]
             options["profile_recommended"] = list(values["recommended"])
             options.update(values["visibility"])
+            options.update(values["collection"])
             config.sections["interests"]["likes"] = list(values["likes"])
             options["likes_names"] = {**saved_names, **values["likes"]}
             username = core.users.login_username or config.sections["server"]["login"] or "—"
-            card = self._build_profile_card(username, preview=True)
+
+            if self.edit_preview_id == "others":
+                card = self._build_text_preview()
+            else:
+                card = self._build_profile_card(username, preview=True)
         finally:
             options.update(saved)
             config.sections["userinfo"]["descr"] = saved_about
@@ -2251,6 +2329,16 @@ class OwnProfileView:
         clear_box(self.edit_preview_box)
         card.set_can_target(False)  # a picture of the card, not to be used
         self.edit_preview_box.append(card)
+        note = {
+            "following": _("Only the people you follow see “My collection”."),
+            "nobody": _("“My collection” isn't shown: now it's “Only me”.")
+        }.get(values["visibility"]["profile_collection_visible"])
+
+        if note:
+            note_label = new_label(note, css_classes=("sd-t2", "sd-small"), wrap=True)
+            note_label.set_margin_top(8)
+            self.edit_preview_box.append(readable_text(note_label))
+
         return False
 
     def on_edit_save(self, *_args):
@@ -2313,7 +2401,8 @@ class OwnProfileView:
             if key not in before:
                 DiscoverPage.add_like(name)
 
-    def save_profile(self, about, city, rules, sections, recommended, visibility, likes=None, likes_before=()):
+    def save_profile(self, about, city, rules, sections, recommended, visibility, collection=None, likes=None,
+                     likes_before=()):
         """What "Edit profile" saves, all at once. The rules and "More about me" come as lists, row by row; an old
         text is still read line by line."""
 
@@ -2325,13 +2414,17 @@ class OwnProfileView:
             [title, text] for title, text in sections if title and text]
         options["profile_recommended"] = list(recommended)
 
-        for key, value in visibility.items():
+        for key, value in (*visibility.items(), *(collection or {}).items()):
             options[key] = value
 
         if likes is not None:
             self._save_likes(likes, likes_before)
 
         config.write_configuration()
+
+        if options["profile_collection_visible"] != "nobody":
+            get_own_top_artists(0)  # the tags, if they weren't read yet
+
         # The Likes you removed go away in the next turn of the main loop
         GLib.idle_add(self.refresh)
 

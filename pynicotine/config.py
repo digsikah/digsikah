@@ -326,6 +326,10 @@ class Config:
                 "profile_wishes_visible": "nobody",
                 "profile_recommended": [],
                 "profile_recommended_visible": "everyone",
+                "profile_collection_visible": "nobody",  # What you share, summed up; nobody sees it until you say so
+                "profile_collection_size": True,
+                "profile_collection_genres": True,
+                "profile_collection_artists": True,
                 "profile_city": "",
                 "profile_city_visible": "everyone",
                 "profile_default_line": True,

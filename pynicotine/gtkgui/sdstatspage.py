@@ -16,10 +16,13 @@ from gi.repository import Gtk
 from pynicotine.config import config
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatsdata import format_artists
 from pynicotine.gtkgui.sdstatsdata import format_day
 from pynicotine.gtkgui.sdstatsdata import format_days
+from pynicotine.gtkgui.sdstatsdata import format_days_ago
+from pynicotine.gtkgui.sdstatsdata import format_decade
 from pynicotine.gtkgui.sdstatsdata import format_files
 from pynicotine.gtkgui.sdstatsdata import format_format
 from pynicotine.gtkgui.sdstatsdata import format_hours
@@ -27,6 +30,7 @@ from pynicotine.gtkgui.sdstatsdata import format_month
 from pynicotine.gtkgui.sdstatsdata import format_users
 from pynicotine.gtkgui.sdstatsdata import get_country_name
 from pynicotine.gtkgui.sdstatsdata import get_month_name
+from pynicotine.gtkgui.sdstatsdata import get_short_decade
 from pynicotine.gtkgui.sdstatsdata import get_short_weekday_name
 from pynicotine.gtkgui.sdstatsdata import get_weekday_name
 from pynicotine.gtkgui.widgets import sdworldmap
@@ -61,8 +65,6 @@ from pynicotine.sdstats import get_change
 from pynicotine.sdstats import get_total
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
-
-MAX_FORMAT_ROWS = 4  # with more, three and "Others"
 
 
 def set_css_class(widget, css_class, is_set):
@@ -109,6 +111,8 @@ class Row(NamedTuple):
     tooltip: str = ""
     username: "str | None" = None   # with their picture and the menu of a user
     country: "str | None" = None    # a flag: after the name of a user, or before the name of the country
+    detail: str = ""                # in grey, beside the name
+    second_line: str = ""           # under the name, instead of the bar
 
 
 class RowCell(Gtk.Box):
@@ -135,6 +139,8 @@ class RowCell(Gtk.Box):
         add_css_class(name_box, "sd-stats-name")
         self.name_label = new_label()
         name_box.append(self.name_label)
+        self.detail_label = new_label(css_classes=("sd-t2", "sd-small"), ellipsize=False)
+        name_box.append(self.detail_label)
         self.flag = Gtk.Image(valign=Gtk.Align.CENTER)
         add_css_class(self.flag, "sd-stats-flag")
         name_box.append(self.flag)
@@ -145,6 +151,8 @@ class RowCell(Gtk.Box):
         self.middle.append(name_box)
         self.meter = Meter()
         self.middle.append(self.meter)
+        self.second_label = new_label(css_classes=("sd-t2", "sd-small"))
+        self.middle.append(self.second_label)
         self.append(self.middle)
 
         self.value_label = new_label(xalign=1, css_classes=("sd-t2",), ellipsize=False)
@@ -180,6 +188,12 @@ class RowCell(Gtk.Box):
         self.value_label.set_visible(True)
         self.name_label.set_label(row.name)
         self.value_label.set_label(row.value)
+        self.detail_label.set_label(row.detail)
+        self.detail_label.set_visible(bool(row.detail))
+        self.second_label.set_label(row.second_line)
+        self.second_label.set_visible(bool(row.second_line))
+        self.middle.set_spacing(0 if row.second_line else 4)
+        self.meter.set_visible(not row.second_line)
         self.meter.set_fraction(row.fraction, start=row.fraction if start is None else start)
         self.set_tooltip_text(row.tooltip or None)
 
@@ -763,13 +777,16 @@ class FormatTable(Gtk.Box):
     COLUMN_WIDTHS = {"files": 52, "data": 64, "users": 56}
     MIN_WIDTHS = {"files": 320, "users": 400}
     MIN_ROW_HEIGHT = 44
-    MAX_ROW_HEIGHT = 64
+    MAX_ROW_HEIGHT = 76
+    HEADING_HEIGHT = 34
 
     def __init__(self, on_click):
 
         super().__init__(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
         self.on_click = on_click
         self.card_width = 0
+        self._rows_height = LOW_CARD_HEIGHT - HEADER_HEIGHT - self.HEADING_HEIGHT
+        self._shown = None  # what set_counts was given
         self._columns = []  # (column id, label)
         self._fractions = {}
 
@@ -800,16 +817,29 @@ class FormatTable(Gtk.Box):
 
         return columns
 
-    def set_card_size(self, width, _height=None):
+    def set_card_size(self, width, height=None):
 
         self.card_width = width
         scale = get_ui_scale()
+
+        if height is not None:
+            rows_height = int(height / scale) - HEADER_HEIGHT - self.HEADING_HEIGHT
+
+            if rows_height != self._rows_height:
+                self._rows_height = rows_height
+
+                if self._shown is not None:
+                    self.set_counts(*self._shown)
+                    return
 
         for column_id, label in self._heading_columns + self._columns:
             label.set_visible(width >= self.MIN_WIDTHS.get(column_id, 0) * scale)
 
     def set_counts(self, counts, with_bits, selected=None):
+        """As many formats as fit; the ones that don't, together in "Others"."""
 
+        self._shown = (counts, with_bits, selected)
+        max_rows = max(2, self._rows_height // self.MIN_ROW_HEIGHT)
         clear_box(self.rows_box)
         self._columns = []
         total = sum(count.num_files for count in counts)
@@ -818,11 +848,11 @@ class FormatTable(Gtk.Box):
         self.text_label.set_label(_("Nothing with this filter."))
         rows = [(format_format(count.key, with_bits), count.key, (count,)) for count in counts]
 
-        if len(rows) > MAX_FORMAT_ROWS:
-            shown = rows[:MAX_FORMAT_ROWS - 1]
+        if len(rows) > max_rows:
+            shown = rows[:max_rows - 1]
             rows = shown + [(_("Others"), None, tuple(counts[len(shown):]))]
 
-        height = max(self.MIN_ROW_HEIGHT, min(self.MAX_ROW_HEIGHT, 188 // max(1, len(rows))))
+        height = max(self.MIN_ROW_HEIGHT, min(self.MAX_ROW_HEIGHT, self._rows_height // max(1, len(rows))))
         fractions = {}
 
         for name, key, found in rows:
@@ -1058,11 +1088,13 @@ class StatisticsPage:
         "artists": CardShape(),
         "genres": CardShape(),
         "albums": CardShape(is_row=True),
+        "new_artists": CardShape(),
+        "formats": CardShape(narrow_rank=1, is_low=True),
+        "decades": CardShape(narrow_rank=2, is_low=True),
         "users": CardShape(),
         "map": CardShape(),
         "countries": CardShape(narrow_rank=2),
         "days": CardShape(is_low=True),
-        "formats": CardShape(narrow_rank=1, is_low=True),
         "hours": CardShape(narrow_rank=2, is_low=True)
     }
 
@@ -1123,6 +1155,7 @@ class StatisticsPage:
 
         self.lists = {
             "artist": RowList(lambda key: self.toggle("artist", key), self._popup_row_menu),
+            "new_artist": RowList(lambda key: self.toggle("artist", key), self._popup_row_menu, is_tall=True),
             "genre": RowList(lambda key: self.toggle("genre", key), self._popup_genre_menu),
             "username": RowList(lambda key: self.toggle("username", key), self._popup_user_menu, is_tall=True,
                                 on_hover=self._on_user_hovered, ban_marks=self.own_profile.stats_ban_marks),
@@ -1143,6 +1176,7 @@ class StatisticsPage:
         contents = {
             "highlights": self.highlights_stack, "artists": self.lists["artist"], "genres": self.lists["genre"],
             "albums": self.shelf, "users": self.lists["username"], "countries": self.lists["country"],
+            "new_artists": self.lists["new_artist"], "decades": self._create_decades(),
             "days": self._create_days(), "formats": self.formats, "hours": self._create_hours()
         }
 
@@ -1170,6 +1204,10 @@ class StatisticsPage:
         cards["formats"].on_size_changed = self.formats.set_card_size
         self.countries_label = new_label(css_classes=("sd-t2", "sd-small"))
         cards["countries"].extras.append(self.countries_label)
+        self.new_artists_label = full_text_when_cut(new_label(css_classes=("sd-t2", "sd-small")))
+        cards["new_artists"].extras.append(self.new_artists_label)
+        self.decades_label = new_label(css_classes=("sd-t2", "sd-small"))
+        cards["decades"].extras.append(self.decades_label)
         cards["days"].extras.append(self.metric_dropdown)
         cards["days"].extras.append(self.average_label)
 
@@ -1222,6 +1260,46 @@ class StatisticsPage:
         box.append(tabs)
         box.append(self.hours_stack)
         return box
+
+    def _create_decades(self):
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        facts = Gtk.Box(homogeneous=True)
+        add_css_class(facts, "sd-stats-tabs")
+        self.decade_facts = {}  # kind: (button, label)
+
+        for kind, title in (("decade", _("Most downloaded")), ("album", _("Oldest album"))):
+            texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            texts.append(new_label(title, css_classes=("sd-t2", "sd-small")))
+            label = new_label(css_classes=("sd-stats-strong",))
+            texts.append(label)
+            button = Gtk.Button(child=texts)
+            button.sd_key = None
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-stats-tab")
+            button.connect("clicked", lambda button, kind=kind: self.toggle(kind, button.sd_key))
+            facts.append(button)
+            self.decade_facts[kind] = (button, label)
+
+        self.decades_chart = BarChart(lambda key: self.toggle("decade", key), gap=8)
+        add_css_class(self.decades_chart, "sd-quiet-chart")
+        self.decades_chart.set_margin_start(16)
+        self.decades_chart.set_margin_end(16)
+        self.decades_chart.set_margin_top(12)
+        self.decades_chart.set_margin_bottom(8)
+        box.append(facts)
+        box.append(self.decades_chart)
+
+        self.decades_text_label = new_label(css_classes=("sd-t2",), wrap=True)
+        self.decades_text_label.set_valign(Gtk.Align.START)
+        text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=16, margin_end=16, margin_top=12)
+        text_box.append(readable_text(self.decades_text_label))
+
+        self.decades_stack = Gtk.Stack(vexpand=True)
+        self.decades_stack.add_named(box, "content")
+        self.decades_stack.add_named(text_box, "text")
+        self.decades_stack.add_named(create_reading_notice(), "reading")
+        return self.decades_stack
 
     def _create_filter_bar(self):
 
@@ -1340,7 +1418,8 @@ class StatisticsPage:
 
         return {
             "country": get_country_name, "day": format_day, "month": format_month, "hours": format_hours,
-            "weekday": get_weekday_name, "format": lambda key: format_format(key, self.statistics.with_bits)
+            "weekday": get_weekday_name, "decade": format_decade,
+            "format": lambda key: format_format(key, self.statistics.with_bits)
         }[kind](value)
 
     def _fill_filters(self):
@@ -1554,6 +1633,8 @@ class StatisticsPage:
             "artists": (_("Artists they download most") if is_up else _("Artists you download most"), _("Artists")),
             "genres": (_("Genres they download most") if is_up else _("Genres you download most"), _("Genres")),
             "albums": (_("Albums they download most") if is_up else _("Albums you download most"), _("Albums")),
+            "new_artists": (_("New artists"), None),
+            "decades": (_("Decades"), None),
             "users": (_("Who downloads most from you") if is_up else _("Who you download most from"), _("Users")),
             "map": (_("Where they download from") if is_up else _("Where you download from"), _("Map")),
             "countries": (_("Countries"), None),
@@ -1588,17 +1669,47 @@ class StatisticsPage:
                 continue
 
             value = get_value(total)
-            self.figures[metric].show(title, value, *self._get_change_texts(
-                value, get_value(before) if before is not None else None, can_compare))
+            if not can_compare:
+                texts = ("", None)
+            elif before is None:
+                texts = (self._get_figure_detail(metric, total), None)
+            else:
+                texts = self._get_change_texts(value, get_value(before))
 
-    def _get_change_texts(self, value, value_before, can_compare):
+            self.figures[metric].show(title, value, *texts)
+
+    def _get_figure_detail(self, metric, total):
+        """What there is to say about a number when there is nothing before to compare it with."""
+
+        if not total.num_files:
+            return ""
+
+        if metric == "files":
+            first_day = max(self.period.start, self.period.first_day or self.period.start)
+            per_day = total.num_files / ((self.period.today - first_day).days + 1)
+            return _("%s a day on average") % humanize(round(per_day)) if per_day >= 1 else (
+                _("less than 1 a day on average"))
+
+        if metric == "data":
+            return _("%s per file") % human_size(total.num_bytes // total.num_files)
+
+        if metric == "artists":
+            num_shared = sum(1 for count in count_by(self._select(), "artist")
+                             if count.key is not None and len(count.usernames) > 1)
+            return ngettext("%(num)s with more than one user", "%(num)s with more than one user", num_shared) % {
+                "num": humanize(num_shared)}
+
+        num_back = sum(1 for count in count_by(self._select(), "username") if len(count.days) > 1)
+
+        if self._is_up:
+            return ngettext("%(num)s came back another day", "%(num)s came back another day", num_back) % {
+                "num": humanize(num_back)}
+
+        return ngettext("%(num)s on more than one day", "%(num)s on more than one day", num_back) % {
+            "num": humanize(num_back)}
+
+    def _get_change_texts(self, value, value_before):
         """What it was before, in words, and what "before" is, for the tooltip."""
-
-        if not can_compare:
-            return "", None
-
-        if value_before is None:
-            return (_("All the history") if self.period.period_id == "all" else _("Nothing to compare with yet")), None
 
         tooltip = {
             "7": _("Compared with the 7 days before"), "30": _("Compared with the 30 days before"),
@@ -1625,9 +1736,13 @@ class StatisticsPage:
         """What comes from the tags: artists, genres and albums."""
 
         if self._is_reading:
-            for widget in (self.lists["artist"], self.lists["genre"], self.shelf):
+            for widget in (self.lists["artist"], self.lists["new_artist"], self.lists["genre"], self.shelf):
                 widget.show_reading()
 
+            for label in (self.new_artists_label, self.decades_label):
+                label.set_label("")
+
+            self.decades_stack.set_visible_child_name("reading")
             return
 
         for kind in ("artist", "genre"):
@@ -1657,9 +1772,102 @@ class StatisticsPage:
                     detail = f"{format_files(count.num_files)} · {users_text}"
 
                 rows.append(Row(count.key, count.key, count.num_files / maximum, value,
-                                self._join_tooltip(detail, is_selected=self.filters.get(kind) == count.key)))
+                                self._join_tooltip(detail, is_selected=self.filters.get(kind) == count.key),
+                                detail=users_text if kind == "artist" else ""))
 
             self._show_rows(kind, rows, note)
+
+        self._fill_new_artists()
+        self._fill_albums()
+        self._fill_decades()
+
+    def _fill_new_artists(self):
+        """The artists that weren't there before, the last one first."""
+
+        counts = self.statistics.get_new_artists(self.counts["artist"].values(), self.period)
+        genres = self.statistics.main_genres
+        rows = [
+            Row(count.key, count.key, 0, format_days_ago(
+                self.statistics.artist_first_days[count.key], self.period.today.toordinal()),
+                self._join_tooltip(f"{human_size(count.num_bytes)} · {format_users(len(count.usernames))}",
+                                   is_selected=self.filters.get("artist") == count.key),
+                second_line=" · ".join(text for text in (
+                    genres.get(count.key), format_files(count.num_files)) if text))
+            for count in counts
+        ]
+        text = ""
+
+        if rows and self.period.covers_everything:
+            text = _("the latest first")
+        elif rows and self._is_up:
+            text = ngettext("%(num)s nobody had downloaded from you before",
+                            "%(num)s nobody had downloaded from you before", len(rows)) % {"num": humanize(len(rows))}
+        elif rows:
+            text = ngettext("%(num)s you had never downloaded", "%(num)s you had never downloaded", len(rows)) % {
+                "num": humanize(len(rows))}
+
+        self.new_artists_label.set_label(text)
+
+        if rows:
+            self.lists["new_artist"].set_rows(rows, self.filters.get("artist"))
+        else:
+            self.lists["new_artist"].show_text(self._get_nothing_text(_("No new artists in this period.")))
+
+    def _fill_decades(self):
+        """By the year of the tags, one after the other also when there is nothing of some of them."""
+
+        counts = self._count("decade")
+        known = [count for count in counts if count.key is not None]
+        num_songs = sum(1 for transfer in self._select("decade" if "decade" in self.filters else None)
+                        if transfer.is_song)
+        num_unknown = num_songs - sum(count.num_files for count in known)
+        self.decades_label.set_label(
+            _("%s without a year") % format_percent(num_unknown, num_songs) if known and num_unknown else "")
+
+        if not known:
+            self.decades_text_label.set_label(self._get_nothing_text(_("No file says its year in its tags.")))
+            self.decades_stack.set_visible_child_name("text")
+            return
+
+        self.decades_stack.set_visible_child_name("content")
+        # The bars stay where they are when something is filtered
+        decades = {transfer.decade for transfer in self._transfers if transfer.decade is not None}
+        this_decade = self.period.today.year // 10 * 10
+        bars = []
+
+        for key in range(min(*decades, 1990), max(*decades, this_decade) + 10, 10):
+            count = self.counts["decade"].get(key)
+            num_files = count.num_files if count is not None else 0
+            text = f"{format_decade(key)}: {format_percent(num_files, num_songs)}"
+            detail = f"{format_files(num_files)} · {format_users(len(count.usernames))}" if count is not None else ""
+            bars.append(Bar(
+                key, num_files, name=text, tooltip=self._join_tooltip(
+                    text, detail, is_selected=count is None or self.filters.get("decade") == key),
+                axis_text=str(get_short_decade(key)), is_top=key == known[0].key, is_empty=count is None))
+
+        self.decades_chart.set_bars(bars, self.filters.get("decade"))
+        self._show_decade_fact("decade", known[0].key, format_decade(known[0].key))
+        oldest = self.statistics.get_oldest_album(count_by(self._select(), "album"))
+
+        if oldest is None:
+            self._show_decade_fact("album", None, "–")
+            return
+
+        album = self.statistics.albums[oldest.key]
+        artist = _("Various artists") if album.is_compilation else album.artist
+        self._show_decade_fact("album", oldest.key, str(album.year), " · ".join(
+            text for text in (album.title, artist) if text))
+
+    def _show_decade_fact(self, kind, key, text, detail=""):
+
+        button, label = self.decade_facts[kind]
+        button.sd_key = key
+        button.set_sensitive(key is not None)
+        tooltip = self._join_tooltip(detail, is_selected=self.filters.get(kind) == key) if key is not None else ""
+        button.set_tooltip_text(tooltip or None)
+        label.set_label(text)
+
+    def _fill_albums(self):
 
         counts = self.statistics.sort_albums(self._count("album"), by_people=self._is_up)
 

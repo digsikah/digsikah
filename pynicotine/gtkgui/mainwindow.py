@@ -1523,6 +1523,11 @@ class MainWindow(Window):
             self.sd_chrome.scan_failed_button.set_visible(False)
 
         if successful:
+            if config.sections["souldigger"]["profile_collection_visible"] != "nobody":
+                # What others read of your collection comes from the tags
+                from pynicotine.gtkgui.sdprofile import get_own_top_artists  # pylint: disable=import-outside-toplevel
+                get_own_top_artists(0)
+
             return
 
         label = _("Rescan Failed")

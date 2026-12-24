@@ -88,6 +88,35 @@ def format_month(month):
     return f"{get_month_name(month % 12)} {month // 12}"
 
 
+def format_days_ago(day, today):
+    """"today", "yesterday", "3 days ago", "12 Dec", or "Dec 2025" in another year."""
+
+    if day >= today:
+        return _("today").lower()  # inside a sentence elsewhere, a value by itself in some languages
+
+    if day == today - 1:
+        return _("yesterday").lower()
+
+    if today - day < 7:
+        return _("%s days ago") % (today - day)
+
+    moment = date.fromordinal(day)
+
+    if moment.year != date.fromordinal(today).year:
+        return format_month(moment.year * 12 + moment.month - 1)
+
+    return f"{moment.day} {get_month_name(moment.month - 1)}"
+
+
+def get_short_decade(decade):
+    """90, 2000: how it's said in most languages. Before 1900, whole."""
+    return decade % 100 if 1900 < decade < 2000 else decade
+
+
+def format_decade(decade):
+    return _("%(decade)ss") % {"decade": get_short_decade(decade)}
+
+
 def format_hours(hours):
     """A block of two hours, "22–24 h"."""
     return f"{hours * 2}–{hours * 2 + 2} h"

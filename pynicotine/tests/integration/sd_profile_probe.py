@@ -155,7 +155,45 @@ def main():
             row = own.dash_period_box.get_parent().get_parent().get_last_child()
             row.emit("clicked")
             results["statistics_row"] = [row.has_css_class("sd-dash-row"), own.page_id]
+            check_collection(own)
             finish()
+
+        def check_collection(own):
+            """"My collection" is yours alone until you choose who sees it, and the preview says so."""
+
+            from pynicotine.gtkgui.widgets.sdselector import SelectorBar  # pylint: disable=import-outside-toplevel
+
+            options = config.sections["souldigger"]
+            options["profile_collection_visible"] = "nobody"
+            core.shares.share_dbs["public_files"] = {"/m/Artist - Album/1.flac": ("", 1000, None, None)}
+            own.show("edit")
+            form = own.edit_form
+
+            def get_texts(widget):
+                texts = [widget.get_label()] if isinstance(widget, Gtk.Label) else []
+                child = widget.get_first_child()
+
+                while child is not None:
+                    texts += get_texts(child)
+                    child = child.get_next_sibling()
+
+                return texts
+
+            def look():
+                own._update_preview()  # pylint: disable=protected-access
+                return [form.collection_content.get_sensitive(),
+                        any("FLAC" in text for text in get_texts(own.edit_preview_box))]
+
+            results["collection"] = [look()]
+            form.visibility_dropdowns["profile_collection_visible"].set_selected(0)
+            results["collection"].append(look())
+            selector = own.edit_preview_box.get_prev_sibling()
+            assert isinstance(selector, SelectorBar)
+            selector.get_last_child().set_active(True)
+            results["collection"].append(look())
+            results["collection"].append(options["profile_collection_visible"])  # nothing saved yet
+            own.on_edit_save()
+            results["collection"].append(options["profile_collection_visible"])
 
         def check_filters(own):
             """A click on an artist leaves only its files in the whole page, a second one brings everything back."""
