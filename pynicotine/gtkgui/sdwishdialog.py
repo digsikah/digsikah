@@ -9,6 +9,7 @@ from gi.repository import Gtk
 
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdwishes import KIND_ALBUM
 from pynicotine.sdwishes import KIND_ANY
@@ -128,7 +129,7 @@ class WishDialog(Dialog):
         footer = Gtk.Box()
         add_css_class(footer, "dialog-action-box")
         add_css_class(footer, "sd-dialog-footer")
-        action_area = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END)
+        action_area = Gtk.Box(hexpand=True, halign=Gtk.Align.END)
         add_css_class(action_area, "dialog-action-area")
         # The main button first and cancelling last, as in every dialog
         action_area.append(self.save_button)
@@ -146,12 +147,7 @@ class WishDialog(Dialog):
             title=dialog_title,
             resizable=False
         )
-
-        # Like the other ContentDialogs: no title bar, only a strip to move it
-        self.widget.set_titlebar(Gtk.WindowHandle(child=Gtk.Box(height_request=16)))
-
-        for css_class in ("dialog", "messagedialog", "sd-content-dialog"):
-            add_css_class(self.widget, css_class)
+        sd_content_dialog_finish(self)
 
         for entry in (self.artist_entry, self.title_entry):
             entry.connect("changed", self.on_changed)

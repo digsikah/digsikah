@@ -168,8 +168,8 @@ class Uploads(Transfers):
 
         OptionDialog(
             application=self.window.application,
-            title=_("Clear All Uploads"),
-            message=_("Do you really want to clear all uploads?"),
+            title=_("Clear all uploads?"),
+            message=_("The uploads in progress stop. You can undo it right after."),
             buttons=[
                 ("cancel", _("_Cancel")),
                 ("ok", _("Clear All"))

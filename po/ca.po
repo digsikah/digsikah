@@ -1045,7 +1045,7 @@ msgstr "Escriu el nom de qui vols afegir a la sala privada:"
 #: pynicotine/gtkgui/dialogs/chathistory.py:301
 #: pynicotine/gtkgui/privatechat.py:637
 msgid "Delete Logged Messages?"
-msgstr "Vols suprimir els missatges registrats?"
+msgstr "Vols esborrar els missatges desats?"
 
 #: pynicotine/gtkgui/chatrooms.py:1597
 msgid ""
@@ -1503,6 +1503,106 @@ msgid ""
 msgstr ""
 "El nom d'usuari %s no és vàlid; tria'n un altre. Els noms d'usuari només "
 "poden tenir lletres (A-Z), números i espais."
+
+#: pynicotine/gtkgui
+msgid "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
+msgstr "Mira que els discos externs estiguin connectats. Si escaneges igualment, el que falta es deixa de compartir fins al pròxim escaneig que ho trobi."
+
+#: pynicotine/gtkgui
+msgid "Scan anyway"
+msgstr "Escaneja igualment"
+
+#: pynicotine/gtkgui
+msgid "What this computer has saved from this room is deleted. It can't be undone."
+msgstr "S'esborra el que aquest ordinador ha desat d'aquesta sala. No es pot desfer."
+
+#: pynicotine/gtkgui
+msgid "What this computer has saved from this conversation is deleted. It can't be undone."
+msgstr "S'esborra el que aquest ordinador ha desat d'aquesta conversa. No es pot desfer."
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%s in total"
+msgstr "%s en total"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%(size)s (%(bytes)s bytes)"
+msgstr "%(size)s (%(bytes)s bytes)"
+
+#: pynicotine/gtkgui
+msgid "On this computer"
+msgstr "En aquest ordinador"
+
+#: pynicotine/gtkgui
+msgid "Clear all downloads?"
+msgstr "Vols netejar totes les baixades?"
+
+#: pynicotine/gtkgui
+msgid "Clear all uploads?"
+msgstr "Vols netejar totes les pujades?"
+
+#: pynicotine/gtkgui
+msgid "What hasn't finished stops downloading. The songs you already have stay on this computer. You can undo it right after."
+msgstr "El que no ha acabat es deixa de baixar. Les cançons que ja tens es queden en aquest ordinador. Just després ho pots desfer."
+
+#: pynicotine/gtkgui
+msgid "The uploads in progress stop. You can undo it right after."
+msgstr "Les pujades en curs s'aturen. Just després ho pots desfer."
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "It's the folder “%(folder)s” of %(user)s."
+msgstr "És la carpeta «%(folder)s» de %(user)s."
+
+#: pynicotine/gtkgui
+msgid "The wall is empty"
+msgstr "El mur és buit"
+
+#: pynicotine/gtkgui
+msgid "Leave the first note."
+msgstr "Deixa-hi la primera nota."
+
+#: pynicotine/gtkgui
+msgid "One note from each user, for whoever comes in later."
+msgstr "Una nota de cada usuari, per a qui entri més tard."
+
+#: pynicotine/gtkgui
+msgid "Your note on the wall"
+msgstr "La teva nota al mur"
+
+#: pynicotine/gtkgui
+msgid "Post"
+msgstr "Publica"
+
+#: pynicotine/gtkgui
+msgid "Delete my note"
+msgstr "Esborra la meva nota"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%s (you)"
+msgstr "%s (tu)"
+
+#: pynicotine/gtkgui
+msgid "Open their profile"
+msgstr "Obre'n el perfil"
+
+#: pynicotine/gtkgui
+msgid "Upload files to a user"
+msgstr "Puja fitxers a un usuari"
+
+#: pynicotine/gtkgui
+msgid "You'll lose their results, but you can search again."
+msgstr "En perdràs els resultats, però pots tornar a cercar."
+
+#: pynicotine/gtkgui
+msgid "You can open them again later."
+msgstr "Les podràs tornar a obrir més tard."
+
+#: pynicotine/gtkgui
+msgid "Use this color"
+msgstr "Fes servir aquest color"
 
 #: pynicotine/gtkgui/dialogs/fileproperties.py:51
 #: pynicotine/gtkgui/dialogs/shortcuts.py:78

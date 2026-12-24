@@ -19,6 +19,7 @@ from gi.repository import Gtk
 from pynicotine import sdprofilepicture
 from pynicotine.config import config
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.logfacility import log
@@ -372,12 +373,7 @@ class PictureDialog(Dialog):
             width=548,
             resizable=False
         )
-
-        # No title bar, as a ContentDialog: only a strip to move it, like the confirmation dialogs
-        self.widget.set_titlebar(Gtk.WindowHandle(child=Gtk.Box(height_request=16)))
-
-        for css_class in ("dialog", "messagedialog", "sd-content-dialog"):
-            add_css_class(self.widget, css_class)
+        sd_content_dialog_finish(self)
 
         self.show_picture(pixbuf, source_path)
 

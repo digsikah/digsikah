@@ -108,6 +108,10 @@ def get_line_problems(label):
         # A name on one line, cut where the box ends
         return []
 
+    if label.has_css_class("sd-path"):
+        # Not a text to read, and tying its last words would change what is copied
+        return []
+
     lines = get_lines(label)
     is_short = len(label.get_text()) < SHORT_TEXT
     # The texts of Settings have a width of their own, between a text to read and a whole SettingsCard

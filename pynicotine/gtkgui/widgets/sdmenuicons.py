@@ -47,7 +47,6 @@ MENU_ICONS = {
     # Remove
     "Remove from list": "sd-remove-symbolic",
     "Remove": "sd-remove-symbolic",
-    "Remove Message": "sd-remove-symbolic",
     "Delete Chat Log…": "sd-remove-symbolic",
     "Delete Room Log…": "sd-remove-symbolic",
     "Delete Private Room…": "sd-remove-symbolic",

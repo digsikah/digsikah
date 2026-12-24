@@ -1540,6 +1540,106 @@ msgid ""
 "contain letters (A-Z), numbers and spaces."
 msgstr ""
 
+#: pynicotine/gtkgui
+msgid "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
+msgstr "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
+
+#: pynicotine/gtkgui
+msgid "Scan anyway"
+msgstr "Scan anyway"
+
+#: pynicotine/gtkgui
+msgid "What this computer has saved from this room is deleted. It can't be undone."
+msgstr "What this computer has saved from this room is deleted. It can't be undone."
+
+#: pynicotine/gtkgui
+msgid "What this computer has saved from this conversation is deleted. It can't be undone."
+msgstr "What this computer has saved from this conversation is deleted. It can't be undone."
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%s in total"
+msgstr "%s in total"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%(size)s (%(bytes)s bytes)"
+msgstr "%(size)s (%(bytes)s bytes)"
+
+#: pynicotine/gtkgui
+msgid "On this computer"
+msgstr "On this computer"
+
+#: pynicotine/gtkgui
+msgid "Clear all downloads?"
+msgstr "Clear all downloads?"
+
+#: pynicotine/gtkgui
+msgid "Clear all uploads?"
+msgstr "Clear all uploads?"
+
+#: pynicotine/gtkgui
+msgid "What hasn't finished stops downloading. The songs you already have stay on this computer. You can undo it right after."
+msgstr "What hasn't finished stops downloading. The songs you already have stay on this computer. You can undo it right after."
+
+#: pynicotine/gtkgui
+msgid "The uploads in progress stop. You can undo it right after."
+msgstr "The uploads in progress stop. You can undo it right after."
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "It's the folder “%(folder)s” of %(user)s."
+msgstr "It's the folder “%(folder)s” of %(user)s."
+
+#: pynicotine/gtkgui
+msgid "The wall is empty"
+msgstr "The wall is empty"
+
+#: pynicotine/gtkgui
+msgid "Leave the first note."
+msgstr "Leave the first note."
+
+#: pynicotine/gtkgui
+msgid "One note from each user, for whoever comes in later."
+msgstr "One note from each user, for whoever comes in later."
+
+#: pynicotine/gtkgui
+msgid "Your note on the wall"
+msgstr "Your note on the wall"
+
+#: pynicotine/gtkgui
+msgid "Post"
+msgstr "Post"
+
+#: pynicotine/gtkgui
+msgid "Delete my note"
+msgstr "Delete my note"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%s (you)"
+msgstr "%s (you)"
+
+#: pynicotine/gtkgui
+msgid "Open their profile"
+msgstr "Open their profile"
+
+#: pynicotine/gtkgui
+msgid "Upload files to a user"
+msgstr "Upload files to a user"
+
+#: pynicotine/gtkgui
+msgid "You'll lose their results, but you can search again."
+msgstr "You'll lose their results, but you can search again."
+
+#: pynicotine/gtkgui
+msgid "You can open them again later."
+msgstr "You can open them again later."
+
+#: pynicotine/gtkgui
+msgid "Use this color"
+msgstr "Use this color"
+
 #: pynicotine/gtkgui/dialogs/fileproperties.py:51
 #: pynicotine/gtkgui/dialogs/shortcuts.py:78
 #: pynicotine/gtkgui/dialogs/shortcuts.py:88

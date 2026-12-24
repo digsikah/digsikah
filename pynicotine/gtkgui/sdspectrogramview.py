@@ -15,6 +15,8 @@ from gi.repository import Pango
 
 from pynicotine import sdspectrogram
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import get_decimal_separator
@@ -60,15 +62,15 @@ def _khz(frequency):
 class SpectrogramDialog(Dialog):
 
     WIDTH = 800
-    HEIGHT = 400
+    HEIGHT = 288  # Whole in a screen of 1366x768 at 125 %, with the text below it
 
     def __init__(self, application, file_path):
 
         self.file_path = file_path
         self._closed = False
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_bottom=24,
-                      margin_start=24, margin_end=24)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_start=24,
+                      margin_end=24)
 
         self.details_label = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, visible=False)
         add_css_class(self.details_label, "dim-label")
@@ -103,18 +105,25 @@ class SpectrogramDialog(Dialog):
         hint = Gtk.Label(
             label=_("A real FLAC usually reaches 20–22 kHz. If the colors stop flat at about 16 kHz, it's "
                     "probably an MP3 saved as FLAC."),
-            xalign=0, wrap=True, max_width_chars=80)
+            xalign=0, wrap=True, max_width_chars=60)
         add_css_class(hint, "dim-label")
         box.append(hint)
 
+        close_button = Gtk.Button(label=_("Close"))
+        close_button.connect("clicked", lambda *_args: self.close())
+        content = sd_content_dialog_box(_("Spectrogram of %s") % os.path.basename(file_path), box, (close_button,))
+
+        # Wider than a ContentDialog: the picture needs the room
         super().__init__(
             application=application,
-            content_box=box,
+            content_box=content,
+            default_button=close_button,
             close_callback=self.on_close,
             title=_("Spectrogram of %s") % os.path.basename(file_path),
             width=self.WIDTH + 48,
             resizable=False
         )
+        sd_content_dialog_finish(self)
 
         thread = threading.Thread(target=self._compute, name="SpectrogramThread", daemon=True)
         thread.start()

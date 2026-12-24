@@ -13,6 +13,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdsources import find_sources
@@ -118,7 +119,7 @@ class SwitchSourceDialog(Dialog):
         footer = Gtk.Box()
         add_css_class(footer, "dialog-action-box")
         add_css_class(footer, "sd-dialog-footer")
-        action_area = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END)
+        action_area = Gtk.Box(hexpand=True, halign=Gtk.Align.END)
         add_css_class(action_area, "dialog-action-area")
         action_area.append(search_button)
         action_area.append(close_button)
@@ -137,12 +138,7 @@ class SwitchSourceDialog(Dialog):
             resizable=False,
             close_callback=self.on_close
         )
-
-        # Like the other ContentDialogs: no title bar, only a strip to move it
-        self.widget.set_titlebar(Gtk.WindowHandle(child=Gtk.Box(height_request=16)))
-
-        for css_class in ("dialog", "messagedialog", "sd-content-dialog"):
-            add_css_class(self.widget, css_class)
+        sd_content_dialog_finish(self)
 
         events.connect("hidden-search-response", self.on_search_response)
         self.start_search()

@@ -153,8 +153,7 @@ class Download(Dialog):
             default_button=self.download_button,
             close_callback=self.on_close,
             title=_("Download the folder"),
-            # GTK leaves the size of a window as it is at 125 %, while everything inside grows
-            width=round(self.WIDTH * get_ui_scale()),
+            width=self.WIDTH,
             resizable=False
         )
         sd_content_dialog_finish(self)

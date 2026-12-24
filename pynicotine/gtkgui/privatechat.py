@@ -720,7 +720,7 @@ class PrivateChat:
         OptionDialog(
             application=self.window.application,
             title=_("Delete Logged Messages?"),
-            message=_("Do you really want to permanently delete all logged messages for this user?"),
+            message=_("What this computer has saved from this conversation is deleted. It can't be undone."),
             buttons=[
                 ("cancel", _("_Cancel")),
                 ("ok", _("Delete"))

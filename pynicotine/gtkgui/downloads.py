@@ -466,8 +466,9 @@ class Downloads(Transfers):
 
         OptionDialog(
             application=self.window.application,
-            title=_("Clear All Downloads"),
-            message=_("Do you really want to clear all downloads?"),
+            title=_("Clear all downloads?"),
+            message=_("What hasn't finished stops downloading. The songs you already have stay on this computer. "
+                      "You can undo it right after."),
             buttons=[
                 ("cancel", _("_Cancel")),
                 ("ok", _("Clear All"))
@@ -493,11 +494,7 @@ class Downloads(Transfers):
                 "Download %(num)s Files?",
                 num_files
             ) % {"num": humanize(num_files)},
-            message=ngettext(
-                "Do you really want to download %(num)s file from %(user)s's folder %(folder)s?",
-                "Do you really want to download %(num)s files from %(user)s's folder %(folder)s?",
-                num_files
-            ) % {"num": humanize(num_files), "user": username, "folder": folder},
+            message=_("It's the folder “%(folder)s” of %(user)s.") % {"folder": folder, "user": username},
             buttons=[
                 ("cancel", _("_Cancel")),
                 ("download", _("_Download"))

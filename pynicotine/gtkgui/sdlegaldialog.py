@@ -10,9 +10,13 @@ from gi.repository import Gtk
 
 from pynicotine import sdlegal
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import open_file_path
 from pynicotine.utils import open_uri
+
+BODY_HEIGHT = 480
 
 
 def _label(text, css_class=None, **kwargs):
@@ -25,15 +29,38 @@ def _label(text, css_class=None, **kwargs):
     return label
 
 
+def _join_lines(text):
+    """The paragraphs of a license in one piece, so that they fill the width of the dialog. The files come cut at
+    about 75 letters, and cut again by a narrower dialog they left loose words. A short line was cut on purpose."""
+
+    lines = []
+    is_open = False
+
+    for line in text.splitlines():
+        if line.startswith(" " * 10):
+            # A title, centered with spaces for a typewriter font
+            line = line.strip()
+            is_open = False
+
+        if is_open and line and not line[0].isspace():
+            lines[-1] += " " + line
+        else:
+            lines.append(line)
+
+        is_open = len(line) > 50
+
+    return "\n".join(lines)
+
+
 class LicenseTextDialog(Dialog):
     """The whole text of a license, to read and select."""
 
     def __init__(self, application, license_id="GPL-3.0-or-later", title=None):
 
         text = sdlegal.read_license(license_id)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8, margin_bottom=16,
-                      margin_start=24, margin_end=24)
-        buttons_end = []
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8, margin_start=24,
+                      margin_end=24)
+        buttons = []
 
         if text is None:
             # The file isn't there (it should be): the web page, as before
@@ -41,30 +68,29 @@ class LicenseTextDialog(Dialog):
             web_button = Gtk.Button(label=_("Open in the browser"))
             add_css_class(web_button, "suggested-action")
             web_button.connect("clicked", lambda *_args: open_uri(sdlegal.LICENSE_URL))
-            buttons_end.append(web_button)
+            buttons.append(web_button)
         else:
-            view = Gtk.TextView(editable=False, cursor_visible=False, monospace=True,
-                                wrap_mode=Gtk.WrapMode.WORD_CHAR, top_margin=8, bottom_margin=8, left_margin=8,
-                                right_margin=8)
+            view = Gtk.TextView(editable=False, cursor_visible=False, wrap_mode=Gtk.WrapMode.WORD_CHAR)
             add_css_class(view, "sd-report-text")
-            view.get_buffer().set_text(text)
-            scrolled = Gtk.ScrolledWindow(child=view, vexpand=True, min_content_height=360,
-                                          hscrollbar_policy=Gtk.PolicyType.NEVER)
-            box.append(scrolled)
+            view.get_buffer().set_text(_join_lines(text))
+            box.append(view)
 
         close_button = Gtk.Button(label=_("Close"))
         close_button.connect("clicked", lambda *_args: self.close())
-        buttons_end.append(close_button)
+        buttons.append(close_button)
+        title = title or _("License")
+        content = sd_content_dialog_box(title, box, buttons)
+        content.sd_body_scrolled.set_max_content_height(BODY_HEIGHT)
 
         super().__init__(
             application=application,
-            content_box=box,
-            buttons_end=tuple(buttons_end),
+            content_box=content,
             default_button=close_button,
-            title=title or _("License"),
-            width=720,
-            height=560
+            title=title,
+            width=540,
+            resizable=False
         )
+        sd_content_dialog_finish(self)
 
 
 class ThirdPartyDialog(Dialog):
@@ -73,8 +99,8 @@ class ThirdPartyDialog(Dialog):
     def __init__(self, application):
 
         self.application_ref = application
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_bottom=16,
-                      margin_start=24, margin_end=24)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_start=24,
+                      margin_end=24)
         box.append(_label(_("Digsikah carries work made by other people, each under its own free license. "
                             "Thank you to all of them."), "dim-label"))
 
@@ -96,20 +122,20 @@ class ThirdPartyDialog(Dialog):
 
         box.append(card)
 
-        scrolled = Gtk.ScrolledWindow(child=box, vexpand=True, min_content_height=420,
-                                      hscrollbar_policy=Gtk.PolicyType.NEVER)
         close_button = Gtk.Button(label=_("Close"))
         close_button.connect("clicked", lambda *_args: self.close())
+        content = sd_content_dialog_box(_("Third-party licenses"), box, (close_button,))
+        content.sd_body_scrolled.set_max_content_height(BODY_HEIGHT)
 
         super().__init__(
             application=application,
-            content_box=scrolled,
-            buttons_end=(close_button,),
+            content_box=content,
             default_button=close_button,
             title=_("Third-party licenses"),
-            width=640,
-            height=560
+            width=540,
+            resizable=False
         )
+        sd_content_dialog_finish(self)
 
     def _create_card(self, name, purpose, license_id, copyright_text, url):
 

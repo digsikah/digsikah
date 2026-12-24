@@ -68,6 +68,7 @@
     --sd-away: #b06f00;
     --sd-warn: #9d5d00;
     --sd-red: #c42b1c;
+    --sd-onred: #ffffff;
     --sd-redtint: #f6dcdc;
 
     /* WinUI state layers */
@@ -139,6 +140,7 @@
         --sd-away: #e5a50a;
         --sd-warn: #fce100;
         --sd-red: #ff8a80;
+        --sd-onred: #111111;
         --sd-redtint: #5a3a3a;
 
         --sd-ctl: rgba(255, 255, 255, 0.0605);
@@ -325,7 +327,7 @@ button.suggested-action:disabled, button.sd-primary:disabled {
     box-shadow: none;
 }
 
-button.destructive-action { background-color: var(--sd-red); color: #ffffff; box-shadow: none; }
+button.destructive-action { background-color: var(--sd-red); color: var(--sd-onred); box-shadow: none; }
 
 /* Subtle buttons: command bar (icon + text, no border), icon buttons and row buttons */
 button.flat, button.sd-cmd, button.sd-icon, button.sd-rowbtn, .action-area button {
@@ -933,9 +935,12 @@ window.dialog.csd, window.messagedialog.csd, .sd-dialog {
    band below, the main one in the accent */
 window.sd-content-dialog { min-width: 400px; }
 window.sd-content-dialog .dialog-vbox { padding-top: 8px; }
+/* The strip to move it is the margin of 24 above the title: without this, it takes the height of a title bar */
+window.sd-content-dialog > windowhandle.sd-dialog-strip { min-height: 0; padding: 0; margin: 0; }
 label.sd-dialog-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); margin-bottom: 4px; }
 window.sd-content-dialog .dialog-action-box.sd-dialog-footer { margin-top: 24px; }
-window.sd-content-dialog .sd-dialog-footer > box { border-spacing: 8px; }
+window.sd-content-dialog .sd-dialog-footer > box,
+window.dialog.sd-content-dialog:not(.message) .sd-dialog-footer > box { border-spacing: 8px; }
 window.sd-content-dialog .sd-dialog-footer button { min-height: 32px; min-width: 96px; }  /* 120 with its padding */
 window.sd-content-dialog .sd-dialog-footer .dialog-action-area { margin: 0; padding: 0; }
 .sd-dialog-footer {
@@ -1104,8 +1109,6 @@ menubutton.suggested-action > button:checked { background-color: color-mix(in sr
 .sd-ban-options row:not(:last-child) { box-shadow: inset 0 -1px var(--sd-l2); }
 .sd-ban-options, .sd-ban-options row { background: none; }
 .sd-ban-options { box-shadow: inset 0 1px var(--sd-l2), inset 0 -1px var(--sd-l2); }
-.sd-ban-dialog button { min-width: 96px; }  /* 120 with its padding */
-.sd-ban-dialog .sd-segmented button { min-width: 0; }
 .sd-preview-bar {
     padding: 4px 12px;
     border-radius: 4px;
@@ -2612,7 +2615,7 @@ button.sd-me-item .sd-me-accel { color: var(--sd-t2); font-size: var(--sd-fs-sma
 .sd-bubble-found { box-shadow: inset 0 0 0 2px var(--sd-accent); }
 .sd-bubble-gap { min-height: 8px; }
 .sd-bubble-text { color: var(--sd-t0); font-size: var(--sd-fs-list); }
-.sd-bubble-text link { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); }
+.sd-bubble-text link, .sd-room-wall link { color: color-mix(in srgb, var(--sd-accent) 75%, var(--sd-t00)); }
 .sd-bubble-text link:hover { text-decoration: underline; }
 .sd-bubble-time { color: var(--sd-t2); font-size: var(--sd-fs-small); margin-left: 10px; }
 .sd-bubble-own .sd-bubble-time { color: color-mix(in srgb, var(--sd-accent) 55%, var(--sd-t2)); }
@@ -3018,6 +3021,7 @@ button.sd-profile-row-link { padding: 0; min-height: 0; margin: 0; background: n
 button.sd-profile-row-link:hover label { text-decoration: underline; }
 label.sd-accent { color: var(--sd-accent); }
 button.sd-link.sd-inline-link { padding: 0; min-height: 0; margin: 0; }
+.sd-room-wall-name { font-size: var(--sd-fs-body); }
 flowbox.sd-profile-empty-section > flowboxchild { padding: 0; background: none; }
 grid.sd-profile-facts label.sd-profile-value { font-weight: 600; }
 

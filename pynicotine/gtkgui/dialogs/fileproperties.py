@@ -1,11 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-FileCopyrightText: 2020-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from gi.repository import Gtk
 from gi.repository import Pango
 
 from pynicotine.core import core
-from pynicotine.gtkgui.widgets import ui
+from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
+from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import human_length
 from pynicotine.utils import human_size
 from pynicotine.utils import human_speed
@@ -20,81 +25,103 @@ class FileProperties(Dialog):
         self.total_size = 0
         self.total_length = 0
         self.current_index = 0
+        self.rows = {}
 
-        (
-            self.container,
-            self.country_row,
-            self.country_value_label,
-            self.folder_value_label,
-            self.length_row,
-            self.length_value_label,
-            self.name_value_label,
-            self.next_button,
-            self.path_row,
-            self.path_value_label,
-            self.previous_button,
-            self.quality_row,
-            self.quality_value_label,
-            self.queue_row,
-            self.queue_value_label,
-            self.size_value_label,
-            self.speed_row,
-            self.speed_value_label,
-            self.username_value_label
-        ) = ui.load(scope=self, path="dialogs/fileproperties.ui")
+        close_button = Gtk.Button(label=_("Close"))
+        close_button.connect("clicked", lambda *_args: self.close())
+        content = sd_content_dialog_box(_("File Properties"), self._create_body(), (close_button,))
 
         super().__init__(
             application=application,
-            content_box=self.container,
-            buttons_start=(self.previous_button, self.next_button),
-            default_button=self.next_button,
+            content_box=content,
+            default_button=close_button,
             title=_("File Properties"),
-            width=600
+            width=540,
+            resizable=False
         )
+        sd_content_dialog_finish(self)
 
-    def update_title(self):
+        Accelerator("<Alt>Left", self.widget, self.on_previous)
+        Accelerator("<Alt>Right", self.widget, self.on_next)
 
-        index = humanize(self.current_index + 1)
-        total_files = humanize(len(self.properties))
-        total_size = human_size(self.total_size)
+    def _create_body(self):
+
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_start=24, margin_end=24)
+
+        # Several files selected: which one is shown, all of them together, and the arrows to go through them
+        self.pager = Gtk.Box(spacing=8)
+        self.pager_label = Gtk.Label(xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END)
+        add_css_class(self.pager_label, "sd-t2")
+        self.pager.append(self.pager_label)
+
+        for icon_name, tooltip_text, callback in (
+            ("go-previous-symbolic", _("Previous File"), self.on_previous),
+            ("go-next-symbolic", _("Next File"), self.on_next)
+        ):
+            button = Gtk.Button(icon_name=icon_name, tooltip_text=tooltip_text, valign=Gtk.Align.CENTER)
+            add_css_class(button, "sd-icon-button")
+            button.connect("clicked", callback)
+            self.pager.append(button)
+
+        body.append(self.pager)
+
+        grid = Gtk.Grid(column_spacing=16, row_spacing=8)
+
+        for index, (key, title) in enumerate((
+            ("name", _("Name")),
+            ("size", _("Size")),
+            ("quality", _("Quality")),
+            ("length", _("Duration")),
+            ("folder", _("Folder")),
+            ("path", _("On this computer")),
+            ("user", _("User")),
+            ("country", _("Country")),
+            ("speed", _("Last Speed")),
+            ("queue", _("In Queue"))
+        )):
+            value_label = Gtk.Label(xalign=0, yalign=0, hexpand=True, selectable=True)
+            value_label.set_wrap(True)
+            value_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+            title_label = Gtk.Label(label=title, xalign=0, yalign=0, mnemonic_widget=value_label)
+            add_css_class(title_label, "sd-t2")
+            grid.attach(title_label, 0, index, 1, 1)
+            grid.attach(value_label, 1, index, 1, 1)
+            self.rows[key] = (title_label, value_label)
+
+        for key in ("name", "folder", "path"):
+            add_css_class(self.rows[key][1], "sd-path")
+
+        body.append(grid)
+        return body
+
+    def _set_row(self, key, text):
+
+        title_label, value_label = self.rows[key]
+        value_label.set_text(text)
+
+        for label in (title_label, value_label):
+            label.set_visible(bool(text))
+
+    def update_pager(self):
+
+        num_files = len(self.properties)
+        self.pager.set_visible(num_files > 1)
+
+        parts = [
+            _("%(num)s of %(total)s") % {"num": humanize(self.current_index + 1), "total": humanize(num_files)},
+            _("%s in total") % human_size(self.total_size)
+        ]
 
         if self.total_length:
-            self.set_title(_("File Properties  -  %(num)s of %(total)s  /  %(size)s  /  %(length)s") % {
-                "num": index, "total": total_files, "size": total_size,
-                "length": human_length(self.total_length)
-            })
-            return
+            parts.append(human_length(self.total_length))
 
-        self.set_title(_("File Properties  -  %(num)s of %(total)s  /  %(size)s") % {
-                       "num": index, "total": total_files, "size": total_size})
+        self.pager_label.set_text(" · ".join(parts))
 
     def update_current_file(self):
         """Updates the UI with properties for the selected file."""
 
         properties = self.properties[self.current_index]
-
-        for button in (self.previous_button, self.next_button):
-            button.set_visible(len(self.properties) > 1)
-
-        basename = properties["basename"]
-        folder_path = properties["virtual_folder_path"]
         size = properties["size"]
-        h_size = human_size(size)
-        wrap_char_limit = 512
-
-        self.name_value_label.set_ellipsize(
-            Pango.EllipsizeMode.MIDDLE if len(basename) > wrap_char_limit else Pango.EllipsizeMode.NONE
-        )
-        self.folder_value_label.set_ellipsize(
-            Pango.EllipsizeMode.MIDDLE if len(folder_path) > wrap_char_limit else Pango.EllipsizeMode.NONE
-        )
-
-        self.name_value_label.set_text(basename)
-        self.folder_value_label.set_text(folder_path)
-        self.size_value_label.set_text(f"{h_size} ({size} B)")  # Don't humanize exact size for easier use in filter
-        self.username_value_label.set_text(properties["user"])
-
-        real_folder_path = properties.get("real_folder_path", "")
         h_quality, _bitrate, h_length, _length = properties["file_attributes"].parse_quality_length(
             size, always_show_bitrate=True
         )
@@ -102,27 +129,19 @@ class FileProperties(Dialog):
         speed = properties.get("speed", 0)
         country_code = properties.get("country_code")
         country_name = core.network_filter.COUNTRIES.get(country_code)
-        country = f"{country_name} ({country_code})" if country_name else ""
 
-        self.path_value_label.set_text(real_folder_path)
-        self.path_row.set_visible(bool(real_folder_path))
+        self._set_row("name", properties["basename"])
+        self._set_row("size", _("%(size)s (%(bytes)s bytes)") % {"size": human_size(size), "bytes": humanize(size)})
+        self._set_row("quality", h_quality)
+        self._set_row("length", h_length)
+        self._set_row("folder", properties["virtual_folder_path"])
+        self._set_row("path", properties.get("real_folder_path") or "")
+        self._set_row("user", properties["user"])
+        self._set_row("country", country_name or "")
+        self._set_row("speed", human_speed(speed) if speed else "")
+        self._set_row("queue", humanize(queue_position) if queue_position else "")
 
-        self.quality_value_label.set_text(h_quality)
-        self.quality_row.set_visible(bool(h_quality))
-
-        self.length_value_label.set_text(h_length)
-        self.length_row.set_visible(bool(h_length))
-
-        self.queue_value_label.set_text(humanize(queue_position))
-        self.queue_row.set_visible(bool(queue_position))
-
-        self.speed_value_label.set_text(human_speed(speed))
-        self.speed_row.set_visible(bool(speed))
-
-        self.country_value_label.set_text(country)
-        self.country_row.set_visible(bool(country))
-
-        self.update_title()
+        self.update_pager()
 
     def update_properties(self, properties, total_size=0, total_length=0):
 
@@ -133,20 +152,15 @@ class FileProperties(Dialog):
 
         self.update_current_file()
 
-    def on_previous(self, *_args):
+    def _show_file(self, index):
 
-        self.current_index -= 1
-
-        if self.current_index < 0:
-            self.current_index = len(self.properties) - 1
-
+        self.current_index = index % len(self.properties)
         self.update_current_file()
+
+    def on_previous(self, *_args):
+        self._show_file(self.current_index - 1)
+        return True
 
     def on_next(self, *_args):
-
-        self.current_index += 1
-
-        if self.current_index >= len(self.properties):
-            self.current_index = 0
-
-        self.update_current_file()
+        self._show_file(self.current_index + 1)
+        return True

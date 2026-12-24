@@ -466,7 +466,8 @@ class IconNotebook:
         OptionDialog(
             application=self.window.application,
             title=_("Close All Tabs?"),
-            message=_("Do you really want to close all tabs?"),
+            message=(_("You'll lose their results, but you can search again.")
+                     if self.parent_page is self.window.search_page else _("You can open them again later.")),
             buttons=[
                 ("cancel", _("_Cancel")),
                 ("ok", _("Close All"))

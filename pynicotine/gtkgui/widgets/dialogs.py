@@ -18,6 +18,7 @@ from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.textview import TextView
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.window import Window
 
 
@@ -26,6 +27,10 @@ class Dialog(Window):
     def __init__(self, application, content_box=None, buttons_start=(), buttons_end=(),
                  default_button=None, show_callback=None, close_callback=None, title="", width=0, height=0,
                  modal=True, resizable=True, show_title=True, show_title_buttons=True):
+
+        if GTK_API_VERSION >= 4:
+            # GTK leaves the size of a window as it is at 125 %, while everything inside grows
+            width, height = (round(size * get_ui_scale()) for size in (width, height))
 
         self.application = application
         self.modal = modal
@@ -342,7 +347,7 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
     add_css_class(footer, "sd-dialog-footer")
 
     if start_buttons:
-        start_area = Gtk.Box(spacing=8, homogeneous=True)
+        start_area = Gtk.Box(homogeneous=True)
         add_css_class(start_area, "dialog-action-area")
 
         for button in start_buttons:
@@ -350,7 +355,8 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
 
         footer.append(start_area)
 
-    action_area = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END, homogeneous=even_buttons)
+    # The 8 px between buttons come from the CSS, and would add up with a spacing given here
+    action_area = Gtk.Box(hexpand=True, halign=Gtk.Align.END, homogeneous=even_buttons)
     add_css_class(action_area, "dialog-action-area")
 
     for button in buttons:
@@ -373,7 +379,9 @@ def sd_content_dialog_box(title, body, buttons, start_buttons=(), even_buttons=T
 def sd_content_dialog_finish(dialog):
     """No title bar, only a strip to move the dialog, like the other ContentDialogs."""
 
-    dialog.widget.set_titlebar(Gtk.WindowHandle(child=Gtk.Box(height_request=16)))
+    strip = Gtk.WindowHandle(child=Gtk.Box(height_request=24))
+    add_css_class(strip, "sd-dialog-strip")
+    dialog.widget.set_titlebar(strip)
 
     for css_class in ("dialog", "messagedialog", "sd-content-dialog"):
         add_css_class(dialog.widget, css_class)
@@ -406,7 +414,7 @@ class MessageDialog(Window):
         self.sd_primary_response_id = None
 
         if not buttons:
-            buttons = [("cancel", _("_Dismiss"))]
+            buttons = [("cancel", _("Close"))]
 
         widget = self._create_dialog(title, message, buttons, selectable)
         super().__init__(widget=widget)
@@ -596,7 +604,10 @@ class MessageDialog(Window):
             self.container.add(frame)     # pylint: disable=no-member
 
         textview = self.default_focus_widget = TextView(scrolled_window, editable=False)
-        textview.add_line(text)
+        textview.add_line(text.rstrip("\n"))
+
+        if GTK_API_VERSION >= 4:
+            textview.widget.set_cursor_visible(False)
 
         self.container.set_visible(True)
 

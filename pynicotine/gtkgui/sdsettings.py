@@ -19,6 +19,7 @@ import pynicotine
 from pynicotine import sdport
 from pynicotine.config import config
 from pynicotine.core import core
+from pynicotine.gtkgui.sdcolordialog import ColorDialog
 from pynicotine.gtkgui.sdimportdialog import last_import_text
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
@@ -2094,38 +2095,14 @@ class SouldiggerSettings:
             remove_css_class(row.custom_button, "sd-swatch-on")
             row.custom_button.get_child().set_visible(True)
 
-    def on_custom_accent_clicked(self, button, row):
+    def on_custom_accent_clicked(self, _button, row):
 
         initial = Gdk.RGBA()
         initial.parse(sdtheme.resolve_accent(row.get_value()))
-        parent = button.get_root()
 
-        if hasattr(Gtk, "ColorDialog"):
-            dialog = Gtk.ColorDialog(title=_("Custom color"), with_alpha=False, modal=True)
-            dialog.choose_rgba(parent, initial, None, self._on_custom_accent_chosen, row)
-            return
-
-        dialog = Gtk.ColorChooserDialog(title=_("Custom color"), transient_for=parent, modal=True,
-                                        use_alpha=False, rgba=initial)
-        dialog.connect("response", self._on_custom_accent_response, row)
-        dialog.present()
-
-    def _on_custom_accent_chosen(self, dialog, result, row):
-
-        try:
-            rgba = dialog.choose_rgba_finish(result)
-        except GLib.Error:
-            # Closed without choosing
-            return
-
-        self._set_custom_accent(row, rgba)
-
-    def _on_custom_accent_response(self, dialog, response_id, row):
-
-        if response_id == Gtk.ResponseType.OK:
-            self._set_custom_accent(row, dialog.get_rgba())
-
-        dialog.destroy()
+        ColorDialog(
+            self.application, _("Custom color"), initial, lambda rgba: self._set_custom_accent(row, rgba)
+        ).present()
 
     def _set_custom_accent(self, row, rgba):
 

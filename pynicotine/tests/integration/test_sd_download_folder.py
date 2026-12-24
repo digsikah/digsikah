@@ -60,3 +60,16 @@ class DownloadFolderTest(TestCase):
 
     def test_automatic_message_archives_itself(self):
         self.assertEqual(self.results["conversations left"], ["recent"])
+
+    def test_room_wall(self):
+        """The state shown, the notes, whether it can be posted and whether there is one to delete."""
+
+        self.assertEqual(self.results["wall"], [
+            "Jazz", ["empty", 0, False, False], ["empty", 0, True, False], ["list", 1, False, True],
+            ["list", 2, False, True], ["list", 1, False, False], [False, True]])
+        self.assertEqual(self.results["wall sent"], [["Jazz", "Hello"], ["Jazz", ""]])
+
+    def test_file_properties(self):
+        self.assertEqual(self.results["properties"], [
+            ["0.flac", False, False], ["2.flac", True, False], ["0.flac", False, False], ["1.flac", True, False],
+            False])

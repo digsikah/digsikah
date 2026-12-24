@@ -17,6 +17,7 @@ def main():
 
     import gi  # pylint: disable=import-outside-toplevel
     gi.require_version("Gtk", "4.0")
+    from gi.repository import Gdk  # pylint: disable=import-outside-toplevel
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
@@ -96,12 +97,32 @@ def main():
             dialog.set_failed("someone", "@@a\\Music\\A very long name of a folder with the whole works\\CD1", True)
             return dialog
 
+        def create_file_properties():
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
+            from pynicotine.slskmessages import FileAttributes
+
+            dialog = FileProperties(application)
+            dialog.update_properties({
+                number: {
+                    "user": "someone", "basename": f"{number} - A song.flac", "size": 30_000_000,
+                    "virtual_folder_path": "Music\\A very long name of a folder with the whole works\\CD1",
+                    "real_folder_path": "C:\\Users\\Me\\Music\\A very long name of a folder with the whole works",
+                    "file_attributes": FileAttributes(length=300, sample_rate=44100, bit_depth=16),
+                    "queue_position": 12, "speed": 900_000, "country_code": "ES"
+                } for number in range(3)}, total_size=90_000_000, total_length=900)
+            dialog.on_next()
+            return dialog
+
         def get_dialogs():
             # pylint: disable=import-outside-toplevel
             from pynicotine.gtkgui.dialogs.ban import BanDialog
+            from pynicotine.gtkgui.sdcolordialog import ColorDialog
             from pynicotine.gtkgui.sddata import DeleteDataDialog
             from pynicotine.gtkgui.sddata import ReportErrorDialog
             from pynicotine.gtkgui.sdimportdialog import ImportDialog
+            from pynicotine.gtkgui.sdlegaldialog import LicenseTextDialog
+            from pynicotine.gtkgui.sdlegaldialog import ThirdPartyDialog
             from pynicotine.gtkgui.sdnews import WhatsNewDialog
             from pynicotine.gtkgui.sdwishdialog import WishDialog
 
@@ -109,7 +130,10 @@ def main():
                     ("delete-data", lambda: DeleteDataDialog(application)),
                     ("report", lambda: ReportErrorDialog(application)), ("import", lambda: ImportDialog(application)),
                     ("news", lambda: WhatsNewDialog(application)), ("wish", lambda: WishDialog(window)),
-                    ("download", create_download_dialog))
+                    ("download", create_download_dialog), ("properties", create_file_properties),
+                    ("color", lambda: ColorDialog(application, "Color", Gdk.RGBA(), print)),
+                    ("license", lambda: LicenseTextDialog(application)),
+                    ("third-party", lambda: ThirdPartyDialog(application)))
 
         yield from (
             ("downloads", lambda: window.change_main_page(window.downloads_page)),
@@ -177,7 +201,10 @@ def main():
             except Exception as error:  # pylint: disable=broad-except
                 results.setdefault(state["place"], []).append(["error", repr(error)])
 
-            return True
+            # Counted once this place is drawn: in a busy computer the next step came first, and the last place was
+            # measured again under this name
+            GLib.idle_add(lambda: GLib.timeout_add(700, step) and False, priority=GLib.PRIORITY_LOW)
+            return False
 
         GLib.timeout_add(700, step)
 

@@ -2796,7 +2796,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         EntryDialog(
             application=self.window.application,
-            title=_("Upload File To User") if len(self.selected_files) == 1 else ("Upload Files To User"),
+            title=_("Upload files to a user"),
             message=_("Enter the name of the user you want to upload to:"),
             action_button_label=_("_Upload"),
             callback=self.on_upload_files_response,

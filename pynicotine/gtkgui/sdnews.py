@@ -10,6 +10,7 @@ from gi.repository import Gtk
 
 from pynicotine.config import config
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
@@ -102,9 +103,8 @@ class WhatsNewDialog(Dialog):
             items = [item for _number, entry_items in get_news() for item in entry_items]
 
         # Windows 11 ContentDialog, like the other dialogs: title and text on the left, with room around them, and the
-        # button in the band below, on the right. 24 px from the top as a ContentDialog: 16 of the strip to move it and
-        # 8 here
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_top=8, margin_bottom=24,
+        # button in the band below, on the right
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin_bottom=24,
                       margin_start=24, margin_end=24)
         title_label = Gtk.Label(label=_("What's new in Digsikah"), xalign=0, wrap=True)
         add_css_class(title_label, "sd-dialog-title")
@@ -154,12 +154,7 @@ class WhatsNewDialog(Dialog):
             width=548,
             resizable=False
         )
-
-        # No title bar, as a ContentDialog: only a strip to move it, like the confirmation dialogs
-        self.widget.set_titlebar(Gtk.WindowHandle(child=Gtk.Box(height_request=16)))
-
-        for css_class in ("dialog", "messagedialog", "sd-content-dialog"):
-            add_css_class(self.widget, css_class)
+        sd_content_dialog_finish(self)
 
     @staticmethod
     def on_show_toggled(check_button):

@@ -1528,6 +1528,106 @@ msgstr ""
 "d'utilisateurs ne peuvent contenir que des lettres (A-Z), des chiffres et des"
 " espaces."
 
+#: pynicotine/gtkgui
+msgid "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
+msgstr "Vérifiez que les disques externes sont branchés. Si vous analysez quand même, ce qui manque ne sera plus partagé jusqu'à la prochaine analyse qui le trouvera."
+
+#: pynicotine/gtkgui
+msgid "Scan anyway"
+msgstr "Analyser quand même"
+
+#: pynicotine/gtkgui
+msgid "What this computer has saved from this room is deleted. It can't be undone."
+msgstr "Ce que cet ordinateur a enregistré de ce salon est supprimé. C'est irréversible."
+
+#: pynicotine/gtkgui
+msgid "What this computer has saved from this conversation is deleted. It can't be undone."
+msgstr "Ce que cet ordinateur a enregistré de cette conversation est supprimé. C'est irréversible."
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%s in total"
+msgstr "%s au total"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%(size)s (%(bytes)s bytes)"
+msgstr "%(size)s (%(bytes)s octets)"
+
+#: pynicotine/gtkgui
+msgid "On this computer"
+msgstr "Sur cet ordinateur"
+
+#: pynicotine/gtkgui
+msgid "Clear all downloads?"
+msgstr "Effacer tous les téléchargements ?"
+
+#: pynicotine/gtkgui
+msgid "Clear all uploads?"
+msgstr "Effacer tous les envois ?"
+
+#: pynicotine/gtkgui
+msgid "What hasn't finished stops downloading. The songs you already have stay on this computer. You can undo it right after."
+msgstr "Ce qui n'est pas terminé cesse de se télécharger. Les morceaux que vous avez déjà restent sur cet ordinateur. Vous pouvez annuler juste après."
+
+#: pynicotine/gtkgui
+msgid "The uploads in progress stop. You can undo it right after."
+msgstr "Les envois en cours s'arrêtent. Vous pouvez annuler juste après."
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "It's the folder “%(folder)s” of %(user)s."
+msgstr "C'est le dossier « %(folder)s » de %(user)s."
+
+#: pynicotine/gtkgui
+msgid "The wall is empty"
+msgstr "Le mur est vide"
+
+#: pynicotine/gtkgui
+msgid "Leave the first note."
+msgstr "Laissez la première note."
+
+#: pynicotine/gtkgui
+msgid "One note from each user, for whoever comes in later."
+msgstr "Une note de chaque utilisateur, pour ceux qui entrent plus tard."
+
+#: pynicotine/gtkgui
+msgid "Your note on the wall"
+msgstr "Votre note sur le mur"
+
+#: pynicotine/gtkgui
+msgid "Post"
+msgstr "Publier"
+
+#: pynicotine/gtkgui
+msgid "Delete my note"
+msgstr "Supprimer ma note"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%s (you)"
+msgstr "%s (vous)"
+
+#: pynicotine/gtkgui
+msgid "Open their profile"
+msgstr "Ouvrir son profil"
+
+#: pynicotine/gtkgui
+msgid "Upload files to a user"
+msgstr "Envoyer des fichiers à un utilisateur"
+
+#: pynicotine/gtkgui
+msgid "You'll lose their results, but you can search again."
+msgstr "Vous perdrez leurs résultats, mais vous pouvez relancer la recherche."
+
+#: pynicotine/gtkgui
+msgid "You can open them again later."
+msgstr "Vous pourrez les rouvrir plus tard."
+
+#: pynicotine/gtkgui
+msgid "Use this color"
+msgstr "Utiliser cette couleur"
+
 #: pynicotine/gtkgui/dialogs/fileproperties.py:51
 #: pynicotine/gtkgui/dialogs/shortcuts.py:78
 #: pynicotine/gtkgui/dialogs/shortcuts.py:88

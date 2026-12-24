@@ -141,6 +141,80 @@ def main():
         application.on_room_list()
         application.on_chat_history()
 
+    def room_wall(window):
+        """A note on the wall: written, posted, deleted, and a click on the name of someone else."""
+
+        # pylint: disable=import-outside-toplevel,protected-access
+        from pynicotine.core import core
+        from pynicotine.events import events
+        from pynicotine.slskmessages import JoinRoom, RoomType, UserStats, UserStatus
+
+        core.users.login_username = "me"
+        core.users.login_status = UserStatus.ONLINE
+        core.chatrooms.show_room("Jazz")
+        events.emit("join-room", JoinRoom(room_name="Jazz", room_type=RoomType.PUBLIC, owner=None, users=[
+            UserStats(username=username, status=2, upload_speed=1, num_files=1, num_folders=1, country_code="ES")
+            for username in ("someone",)]))
+        yield
+
+        sent = []
+        type(core.chatrooms).request_update_ticker = lambda _self, room, message: sent.append((room, message))
+        page = window.chatrooms.pages["Jazz"]
+        wall = window.chatrooms.room_wall
+        states = [wall.room_name]
+
+        def add_state():
+            rows = list(wall.list_box)
+            states.append([wall.stack.get_visible_child_name(), len(rows), wall.post_button.get_sensitive(),
+                           wall.remove_button.get_visible()])
+
+        page.room_wall_button.popup()
+        yield
+        add_state()
+        wall.message_entry.set_text("Hello")
+        add_state()
+        wall.on_post()
+        add_state()
+        core.chatrooms.joined_rooms["Jazz"].tickers["someone"] = "Hi slsk://someone/Music/"
+        wall.update_list()
+        add_state()
+        wall.on_remove()
+        add_state()
+        wall.on_name_clicked(None, "someone")
+        yield
+        states.append([wall.is_visible(), page.sd_member_view is not None])
+        results["wall"] = states
+        results["wall sent"] = sent
+        core.users.login_status = UserStatus.OFFLINE
+        core.users.login_username = None
+
+    def properties(window):
+        """The arrows go round, and what isn't known has no row."""
+
+        # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.dialogs.fileproperties import FileProperties
+        from pynicotine.slskmessages import FileAttributes
+
+        dialog = FileProperties(window.application)
+        files = {number: {
+            "user": "someone", "basename": f"{number}.flac", "size": 1000, "virtual_folder_path": "Music",
+            "file_attributes": FileAttributes(), "speed": number * 1000} for number in range(3)}
+        dialog.update_properties(files, 3000, 0)
+        dialog.present()
+        yield
+
+        seen = []
+
+        for move in (lambda: None, dialog.on_previous, dialog.on_next, dialog.on_next):
+            move()
+            seen.append([dialog.rows["name"][1].get_text(), dialog.rows["speed"][1].get_visible(),
+                         dialog.rows["path"][1].get_visible()])
+
+        dialog.update_properties({0: files[0]})
+        seen.append(dialog.pager.get_visible())
+        dialog.close()
+        results["properties"] = seen
+
     def archive(window):
 
         from pynicotine.config import config  # pylint: disable=import-outside-toplevel
@@ -169,7 +243,7 @@ def main():
         def run_steps():
             """Each yield lets the program draw what was just opened."""
 
-            for step in (search_folder, browse_folder, choose_files, other_dialogs, archive):
+            for step in (search_folder, browse_folder, choose_files, other_dialogs, room_wall, properties, archive):
                 try:
                     yield from step(self) or ()
                 except Exception as error:  # pylint: disable=broad-except

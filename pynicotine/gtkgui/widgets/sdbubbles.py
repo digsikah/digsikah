@@ -51,6 +51,11 @@ AVATAR_WIDTH = 32
 MAX_MESSAGES = 1500
 
 
+def get_links_markup(text):
+    """A text from someone as markup, with its links to click."""
+    return BubbleChatView._get_markup(text, None)  # pylint: disable=protected-access
+
+
 class _BubbleList(Gtk.Box):
     """The column of bubbles. It takes margins on screen, as a text view does, so ReadingWidth can centre
     it when the person's card is hidden."""

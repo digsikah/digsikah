@@ -502,14 +502,14 @@ class Application:
         OptionDialog(
             application=self,
             title=_("Shares Not Available"),
-            message=_("Verify that external disks are mounted and folder permissions are correct."),
+            message=_("Check that the external drives are plugged in. If you scan anyway, what is missing stops being "
+                      "shared until the next scan that finds it."),
             long_message=shares_list_message,
             buttons=[
                 ("cancel", _("_Cancel")),
                 ("ok", _("_Retry")),
-                ("force_rescan", _("_Force Rescan"))
+                ("force_rescan", _("Scan anyway"))
             ],
-            destructive_response_id="force_rescan",
             callback=self.on_shares_unavailable_response
         ).present()
 

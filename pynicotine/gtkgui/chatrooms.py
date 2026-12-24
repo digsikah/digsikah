@@ -309,7 +309,7 @@ class ChatRooms(IconNotebook):
 
             if self.room_wall is not None:
                 self.room_wall.set_menu_button(None)
-                self.room_wall.room = None
+                self.room_wall.room_name = None
 
         page.clear()
         self.remove_page(page.container, page_args=(room_name, page.is_private))
@@ -2174,7 +2174,7 @@ class ChatRoom:
         OptionDialog(
             application=self.window.application,
             title=_("Delete Logged Messages?"),
-            message=_("Do you really want to permanently delete all logged messages for this room?"),
+            message=_("What this computer has saved from this room is deleted. It can't be undone."),
             buttons=[
                 ("cancel", _("_Cancel")),
                 ("ok", _("Delete"))

@@ -1513,6 +1513,106 @@ msgstr ""
 "%s erabiltzaile-izena ez da baliozkoa; aukeratu beste bat. Erabiltzaile-"
 "izenek letrak (A-Z), zenbakiak eta zuriuneak bakarrik izan ditzakete."
 
+#: pynicotine/gtkgui
+msgid "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
+msgstr "Begiratu kanpoko diskoak konektatuta dauden. Hala ere eskaneatzen baduzu, falta dena partekatzeari utziko zaio, hurrengo eskaneatze batek aurkitu arte."
+
+#: pynicotine/gtkgui
+msgid "Scan anyway"
+msgstr "Eskaneatu hala ere"
+
+#: pynicotine/gtkgui
+msgid "What this computer has saved from this room is deleted. It can't be undone."
+msgstr "Ordenagailu honek gela honetatik gordetakoa ezabatuko da. Ezin da desegin."
+
+#: pynicotine/gtkgui
+msgid "What this computer has saved from this conversation is deleted. It can't be undone."
+msgstr "Ordenagailu honek elkarrizketa honetatik gordetakoa ezabatuko da. Ezin da desegin."
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%s in total"
+msgstr "%s guztira"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%(size)s (%(bytes)s bytes)"
+msgstr "%(size)s (%(bytes)s byte)"
+
+#: pynicotine/gtkgui
+msgid "On this computer"
+msgstr "Ordenagailu honetan"
+
+#: pynicotine/gtkgui
+msgid "Clear all downloads?"
+msgstr "Deskarga guztiak garbitu?"
+
+#: pynicotine/gtkgui
+msgid "Clear all uploads?"
+msgstr "Igoera guztiak garbitu?"
+
+#: pynicotine/gtkgui
+msgid "What hasn't finished stops downloading. The songs you already have stay on this computer. You can undo it right after."
+msgstr "Amaitu ez dena deskargatzeari utziko zaio. Dagoeneko dituzun abestiak ordenagailu honetan geratuko dira. Berehala desegin dezakezu."
+
+#: pynicotine/gtkgui
+msgid "The uploads in progress stop. You can undo it right after."
+msgstr "Martxan dauden igoerak geldituko dira. Berehala desegin dezakezu."
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "It's the folder “%(folder)s” of %(user)s."
+msgstr "«%(folder)s» karpeta da, %(user)s erabiltzailearena."
+
+#: pynicotine/gtkgui
+msgid "The wall is empty"
+msgstr "Horma hutsik dago"
+
+#: pynicotine/gtkgui
+msgid "Leave the first note."
+msgstr "Utzi lehen oharra."
+
+#: pynicotine/gtkgui
+msgid "One note from each user, for whoever comes in later."
+msgstr "Erabiltzaile bakoitzaren ohar bat, geroago sartzen denarentzat."
+
+#: pynicotine/gtkgui
+msgid "Your note on the wall"
+msgstr "Zure oharra horman"
+
+#: pynicotine/gtkgui
+msgid "Post"
+msgstr "Argitaratu"
+
+#: pynicotine/gtkgui
+msgid "Delete my note"
+msgstr "Ezabatu nire oharra"
+
+#: pynicotine/gtkgui
+#, python-format
+msgid "%s (you)"
+msgstr "%s (zu)"
+
+#: pynicotine/gtkgui
+msgid "Open their profile"
+msgstr "Ireki profila"
+
+#: pynicotine/gtkgui
+msgid "Upload files to a user"
+msgstr "Igo fitxategiak erabiltzaile bati"
+
+#: pynicotine/gtkgui
+msgid "You'll lose their results, but you can search again."
+msgstr "Haien emaitzak galduko dituzu, baina berriro bila dezakezu."
+
+#: pynicotine/gtkgui
+msgid "You can open them again later."
+msgstr "Geroago berriro ireki ahal izango dituzu."
+
+#: pynicotine/gtkgui
+msgid "Use this color"
+msgstr "Erabili kolore hau"
+
 #: pynicotine/gtkgui/dialogs/fileproperties.py:51
 #: pynicotine/gtkgui/dialogs/shortcuts.py:78
 #: pynicotine/gtkgui/dialogs/shortcuts.py:88

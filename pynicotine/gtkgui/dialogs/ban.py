@@ -11,6 +11,8 @@ from gi.repository import Gtk
 from pynicotine.core import core
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.dialogs import Dialog
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
+from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 
@@ -48,16 +50,9 @@ class BanDialog(Dialog):
         database = core.souldigger.db if core.souldigger is not None else None
         ban = database.get_ban(username) if database is not None and database.is_open else None
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=24, margin_end=24,
-                          margin_top=12, margin_bottom=24)
-        content.add_css_class("sd-ban-dialog")
-
-        title_box = Gtk.Box(spacing=12)
-        title_icon = Gtk.Image(icon_name="action-unavailable-symbolic")
-        title_icon.add_css_class("error")
-        title_box.append(title_icon)
-        title_box.append(_label(_("Ban %(user)s") % {"user": username}, css_classes=("title-2",)))
-        content.append(title_box)
+        dialog_title = _("Ban %(user)s") % {"user": username}
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=8, margin_start=24,
+                          margin_end=24)
         content.append(readable_text(_label(
             _("Choose what you want to block. You can choose one or both."), wrap=True)))
 
@@ -131,20 +126,15 @@ class BanDialog(Dialog):
         cancel_button = Gtk.Button(label=_("Cancel"))
         cancel_button.connect("clicked", self.on_cancel)
 
-        buttons = Gtk.Box(spacing=8, halign=Gtk.Align.END, margin_top=12)
-        buttons.append(self.ban_button)
-        buttons.append(cancel_button)
-        content.append(buttons)
-
         super().__init__(
             application=application,
-            content_box=content,
+            content_box=sd_content_dialog_box(dialog_title, content, (self.ban_button, cancel_button)),
             default_button=self.ban_button,
-            title=_("Ban %(user)s") % {"user": username},
+            title=dialog_title,
             width=540,
-            resizable=False,
-            show_title=False
+            resizable=False
         )
+        sd_content_dialog_finish(self)
 
     def get_duration(self):
 
