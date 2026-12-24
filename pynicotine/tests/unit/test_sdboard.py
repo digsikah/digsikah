@@ -11,6 +11,7 @@ gi.require_version("Gtk", "4.0")
 # pylint: disable=wrong-import-position
 from pynicotine.gtkgui.sdstatspage import StatisticsPage        # noqa: E402
 from pynicotine.gtkgui.widgets.sdboard import arrange           # noqa: E402
+from pynicotine.gtkgui.widgets.sdboard import keep_inside       # noqa: E402
 from pynicotine.gtkgui.widgets.sdboard import place_rows        # noqa: E402
 from pynicotine.gtkgui.widgets.sdboard import swap              # noqa: E402
 from pynicotine.gtkgui.widgets.sdworldmap import WORLD          # noqa: E402
@@ -68,6 +69,12 @@ class BoardTest(TestCase):
 
         # With fewer than three, they go last
         self.assertEqual(place_rows(SHAPES, ["albums", "users", "map"]), ["users", "map", "albums"])
+
+    def test_dragged_card_is_never_cut_by_the_sides(self):
+
+        for wanted, expected in ((-170, 0), (300, 300), (900, 800)):
+            with self.subTest(wanted=wanted):
+                self.assertEqual(keep_inside(wanted, 200, 1000), expected)
 
     def test_dragged_card_swaps_with_the_last_one_it_goes_over(self):
 

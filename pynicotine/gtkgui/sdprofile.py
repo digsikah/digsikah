@@ -33,6 +33,7 @@ from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
 from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
+from pynicotine.gtkgui.widgets.sdboard import scroll_beside
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
@@ -2295,6 +2296,7 @@ class OwnProfileView:
         preview_scrolled = Gtk.ScrolledWindow(child=preview_column, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                               vexpand=True)
         preview_scrolled.set_size_request(self.PREVIEW_WIDTH, -1)
+        scroll_beside(preview_scrolled, cards_scrolled)
 
         page = Gtk.Box(spacing=24, hexpand=True, vexpand=True)
         page.append(cards_scrolled)

@@ -204,6 +204,13 @@ def main():
 
         search("nothing at all")
         yield
+
+        for _attempt in range(10):
+            if not is_in(entry):
+                break
+
+            yield
+
         second = get_open_page()
         results["focus"]["field after a search without results"] = is_in(entry)
 

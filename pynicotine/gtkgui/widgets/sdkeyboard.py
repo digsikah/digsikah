@@ -15,6 +15,8 @@ every widget made after install():
   GTK also stopped at empty and hidden ones, with nothing to see.
 - A button that opens a menu is read with the name of its tooltip (GTK gave the name to the outer
   widget, and Narrator reads the inner button, which has the focus).
+- The focus shows again in a menu opened or moved through with the keyboard: GTK hides it after a few seconds
+  without keys, and the keys pressed inside a popover never brought it back.
 - ReadingArea: a page of text (Help) is a stop of Tab, and the arrows scroll it.
 - label_control(): a switch, a list to choose from or a field in a row is read with the title of its row
   ("Start with Windows, toggle switch, on") and not as a bare "toggle switch"."""
@@ -25,6 +27,9 @@ from gi.repository import Gdk
 from gi.repository import Gtk
 
 TAB_KEYS = {Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab, Gdk.KEY_KP_Tab}
+OPEN_KEYS = {Gdk.KEY_Return, Gdk.KEY_KP_Enter, Gdk.KEY_ISO_Enter, Gdk.KEY_space, Gdk.KEY_KP_Space}
+MOVE_KEYS = TAB_KEYS | {Gdk.KEY_Up, Gdk.KEY_Down, Gdk.KEY_Left, Gdk.KEY_Right, Gdk.KEY_KP_Up, Gdk.KEY_KP_Down,
+                        Gdk.KEY_KP_Left, Gdk.KEY_KP_Right, Gdk.KEY_Home, Gdk.KEY_End}
 VALUE_CONTROLS = (Gtk.Switch, Gtk.DropDown, Gtk.SpinButton, Gtk.Entry, Gtk.Scale, Gtk.CheckButton)
 _state = {"installed": False}
 
@@ -216,6 +221,16 @@ def _has_something_to_scroll(scrolled):
                for adjustment in (scrolled.get_vadjustment(), scrolled.get_hadjustment()))
 
 
+def _on_popover_key(controller, keyval, *_args):
+
+    window = controller.get_widget().get_root()
+
+    if keyval in MOVE_KEYS and isinstance(window, Gtk.Window) and not isinstance(window.get_focus(), Gtk.Text):
+        window.set_focus_visible(True)
+
+    return False
+
+
 def _on_realize(widget, *_args):
 
     if isinstance(widget, (Gtk.ListBox, Gtk.ListView, Gtk.ColumnView, Gtk.GridView)):
@@ -247,6 +262,14 @@ def _on_realize(widget, *_args):
         _name_menu_button(widget)
         widget.connect("notify::tooltip-text", _name_menu_button)
 
+    elif (isinstance(widget, Gtk.Popover) and not isinstance(widget, Gtk.PopoverMenu)
+          and not getattr(widget, "_sd_keys", False)):
+        # A menu made from a model marks the row it is on by itself
+        widget._sd_keys = True  # pylint: disable=protected-access
+        controller = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        controller.connect("key-pressed", _on_popover_key)
+        widget.add_controller(controller)
+
     return True
 
 
@@ -258,6 +281,10 @@ def _on_window_key(_controller, keyval, _keycode, state, window):
             Gtk.DirectionType.TAB_BACKWARD if backward else Gtk.DirectionType.TAB_FORWARD)
         window._sd_tab_from = window.get_focus()  # pylint: disable=protected-access
         GLib.idle_add(_forget_tab, window)
+
+    elif keyval in OPEN_KEYS and isinstance(window.get_focus(), Gtk.Button):
+        # If it opens a menu, its first item is seen to have the focus
+        window.set_focus_visible(True)
 
     return False
 

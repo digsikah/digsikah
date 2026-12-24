@@ -47,6 +47,12 @@ class CardShape(NamedTuple):
     is_never_narrow: bool = False
 
 
+def keep_inside(left, card_width, board_width):
+    """Where a dragged card is drawn: never out of the board by its sides, as the page would cut it"""
+
+    return max(0, min(board_width - card_width, left))
+
+
 def arrange(shapes, card_ids, is_default):
     """The rows for these cards, in order: [[(card id, width)]], where width is "wide", "narrow" or "rest" (what the
     others leave). No row has a hole. In the original order, each row puts its narrowest card in the narrow column;
@@ -487,7 +493,8 @@ class Board(Gtk.Widget):
             pos_y = from_y + (goal_y - from_y) * progress
 
             if self._drag is not None and self._drag["card_id"] == card_id:
-                pos_x, pos_y = self._drag["x"], self._drag["y"]
+                pos_x = keep_inside(self._drag["x"], self._drag["width"], width)
+                pos_y = self._drag["y"]
                 _place(self._slot, goal_x, goal_y, card_width, card_height)
                 card_width, card_height = self._drag["width"], self._drag["height"]
 
@@ -715,6 +722,34 @@ def _place(widget, left, top, width, height):
     widget.allocate(width, height, -1, Gsk.Transform().translate(Graphene.Point().init(round(left), round(top))))
 
 
+def _scroll_page(page, controller, delta_y):
+
+    adjustment = page.get_vadjustment()
+    # The same step as GTK's
+    step = 1 if controller.get_unit() == Gdk.ScrollUnit.SURFACE else adjustment.get_page_size() ** (2 / 3)
+    adjustment.set_value(adjustment.get_value() + delta_y * step)
+
+
+def scroll_beside(side, page):
+    """The wheel over "side", a column next to the page, scrolls the page while the column fits whole: there is nothing
+    else to move, and the wheel seemed broken there. A column that doesn't fit scrolls by itself."""
+
+    def on_scroll(controller, _delta_x, delta_y):
+
+        adjustment = side.get_vadjustment()
+
+        if adjustment.get_upper() > adjustment.get_page_size() + 1:
+            return Gdk.EVENT_PROPAGATE
+
+        _scroll_page(page, controller, delta_y)
+        return Gdk.EVENT_STOP
+
+    scroll = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL,
+                                       propagation_phase=Gtk.PropagationPhase.CAPTURE)
+    scroll.connect("scroll", on_scroll)
+    side.add_controller(scroll)
+
+
 def keep_page_scrolling(page):
     """The wheel goes on scrolling the page when a list inside it passes under the pointer, and only enters a list
     after the page has been still for a moment, as in web browsers. A list that can't go further gives it back."""
@@ -762,10 +797,7 @@ def keep_page_scrolling(page):
         if now - state["scrolled_at"] > 0.5 and not is_at_end:
             return Gdk.EVENT_PROPAGATE
 
-        adjustment = page.get_vadjustment()
-        # The same step as GTK's
-        step = 1 if controller.get_unit() == Gdk.ScrollUnit.SURFACE else adjustment.get_page_size() ** (2 / 3)
-        adjustment.set_value(adjustment.get_value() + delta_y * step)
+        _scroll_page(page, controller, delta_y)
         state["scrolled_at"] = now
         return Gdk.EVENT_STOP
 
