@@ -47,7 +47,8 @@ class DownloadFolderTest(TestCase):
 
     def test_search_result(self):
         self.assertEqual(self.results["search"], {
-            "visible": True, "files": 3, "folder button": True, "folder": True, "downloads": 3, "visible after": False})
+            "visible": True, "files": 3, "folder button": True, "folder": True, "downloads": 3, "visible after": False,
+            "note": "3 files added to Downloads", "note again": "Already in Downloads", "note after": False})
 
     def test_user_files(self):
         self.assertEqual(self.results["browse"], {"visible": True, "files": 1})

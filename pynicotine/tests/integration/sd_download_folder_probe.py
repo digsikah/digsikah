@@ -63,6 +63,15 @@ def main():
 
         results["search"]["downloads"] = len(core.downloads.transfers)
         results["search"]["visible after"] = dialog.is_visible()
+        note = window.sd_chrome.note
+        results["search"]["note"] = note.label.get_label()
+
+        # The same again: nothing is added, and it says so
+        page.on_download_files()
+        results["search"]["note again"] = note.label.get_label()
+        note.fade_out()
+        yield
+        results["search"]["note after"] = note.popover.get_visible()
 
     def browse_folder(window):
 

@@ -48,6 +48,8 @@ from pynicotine.gtkgui.sdlayout import PAGE_MARGIN
 from pynicotine.gtkgui.widgets.sdclickaway import get_focused_field
 from pynicotine.gtkgui.widgets.sdclickaway import leave_field
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.sdnote import show_access_note
+from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.sdsearchtab import SearchTabLabel
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
@@ -2388,6 +2390,7 @@ class Search:  # pylint: disable=too-many-public-methods
             return
 
         destination = core.downloads.get_folder_destination(username, album.path)
+        results = []
 
         for iterator in folder_data[1]:
             file_data = self.tree_view.get_row_value(iterator, "file_data")
@@ -2395,12 +2398,14 @@ class Search:  # pylint: disable=too-many-public-methods
             if not self.tree_view.get_row_value(iterator, "public_data"):
                 continue
 
-            core.downloads.enqueue_download(
+            results.append(core.downloads.enqueue_download(
                 username, file_data.path, folder_path=destination,
-                size=self.tree_view.get_row_value(iterator, "size_data"), file_attributes=file_data.attributes)
+                size=self.tree_view.get_row_value(iterator, "size_data"), file_attributes=file_data.attributes))
 
             file_data.is_downloading = True
             self.tree_view.set_row_value(iterator, "downloading", "folder-download-symbolic")
+
+        show_download_note(results)
 
     @staticmethod
     def get_quality_text(tree_view, row):
@@ -4465,6 +4470,10 @@ class Search:  # pylint: disable=too-many-public-methods
 
     def on_download_files(self, *_args, download_folder_path=None):
 
+        results = []
+        locked_usernames = set()
+        num_locked = 0
+
         for iterator in self.selected_results.values():
             username = self.tree_view.get_row_value(iterator, "user")
             file_data = self.tree_view.get_row_value(iterator, "file_data")
@@ -4474,13 +4483,20 @@ class Search:  # pylint: disable=too-many-public-methods
             if not self.tree_view.get_row_value(iterator, "public_data") and core.accessrequests is not None:
                 # Downloading something locked asks for it; remember it as a request you sent
                 core.accessrequests.mark_locked_download(username, file_path)
+                locked_usernames.add(username)
+                num_locked += 1
 
-            core.downloads.enqueue_download(
+            results.append(core.downloads.enqueue_download(
                 username, file_path, folder_path=download_folder_path, size=size,
-                file_attributes=file_data.attributes)
+                file_attributes=file_data.attributes))
 
             file_data.is_downloading = True
             self.tree_view.set_row_value(iterator, "downloading", "folder-download-symbolic")
+
+        if num_locked == len(results) and len(locked_usernames) == 1:
+            show_access_note(locked_usernames.pop(), results)
+        else:
+            show_download_note(results)
 
     def on_download_files_to_selected(self, selected_folder_paths, _data):
 

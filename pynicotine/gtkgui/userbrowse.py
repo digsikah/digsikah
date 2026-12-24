@@ -38,6 +38,8 @@ from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import FilePopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import user_actions_item
+from pynicotine.gtkgui.widgets.sdnote import confirm_on_button
+from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
@@ -1181,7 +1183,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.sd_download_folder_button = Gtk.Button(child=download_content, valign=Gtk.Align.CENTER,
                                                         sensitive=False)
             add_css_class(self.sd_download_folder_button, "suggested-action")
-            self.sd_download_folder_button.connect("clicked", self.on_download_folder)
+            self.sd_download_folder_button.connect("clicked", self._on_sd_download_folder_button)
             path_header.append(self.sd_download_folder_button)
 
         self.file_list_container.set_vexpand(True)
@@ -2205,9 +2207,18 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
     def on_download_folder(self, *_args):
 
+        results = []
+
         for iterator in self.folder_tree_view.get_selected_rows():
             folder_path = self.folder_tree_view.get_row_value(iterator, "folder_path_data")
-            core.userbrowse.download_folder(self.username, folder_path)
+            results += core.userbrowse.download_folder(self.username, folder_path) or []
+
+        return show_download_note(results)
+
+    def _on_sd_download_folder_button(self, button):
+
+        if self.on_download_folder():
+            confirm_on_button(button, None if self.sd_compact_breadcrumb else _("Added"))
 
     def on_download_folder_recursive(self, *_args):
         self._download_folders_recursive(
@@ -2553,14 +2564,18 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
 
         locked_files = set(browsed_user.private_folders.get(folder_path + LOCKED_FOLDER_SUFFIX) or ())
 
+        results = []
+
         for file_data in files:
             # Find the wanted file
             if self.selected_files and file_data.path not in self.selected_files:
                 continue
 
-            core.userbrowse.download_file(
+            results.append(core.userbrowse.download_file(
                 self.username, folder_path + LOCKED_FOLDER_SUFFIX if file_data in locked_files else folder_path,
-                file_data, download_folder_path=download_folder_path)
+                file_data, download_folder_path=download_folder_path))
+
+        show_download_note(results)
 
     def on_download_files_to_selected(self, selected_folder_paths, _data):
 

@@ -26,6 +26,7 @@ from pynicotine.gtkgui.transfers import Transfers
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdsongs import get_album_quality
@@ -480,7 +481,7 @@ class Downloads(Transfers):
 
     def folder_download_response(self, _dialog, _response_id, data):
         download_callback, callback_args = data
-        download_callback(*callback_args)
+        show_download_note(download_callback(*callback_args) or [])
 
     def folder_download_finished(self, _folder_path):
         if self.window.current_page_id != self.transfer_page.id:

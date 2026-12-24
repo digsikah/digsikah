@@ -20863,3 +20863,44 @@ msgid "And %s more song"
 msgid_plural "And %s more songs"
 msgstr[0] "I %s cançó més"
 msgstr[1] "I %s cançons més"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+#, python-format
+msgid "%s file added to Downloads"
+msgid_plural "%s files added to Downloads"
+msgstr[0] "%s fitxer afegit a Baixades"
+msgstr[1] "%s fitxers afegits a Baixades"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Already in Downloads"
+msgstr "Ja és a Baixades"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Nothing new to download"
+msgstr "No hi ha res de nou per baixar"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Access requested"
+msgstr "Accés demanat"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "File saved"
+msgstr "Fitxer desat"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Couldn't save the file"
+msgstr "No s'ha pogut desar el fitxer"
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Added to your Wishes"
+msgstr "Afegit als teus Desitjos"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py
+#, python-format
+msgid "You no longer follow %s"
+msgstr "Ja no segueixes %s"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py
+#, python-format
+msgid "You now follow %s"
+msgstr "Ara segueixes %s"

@@ -1304,7 +1304,9 @@ class Downloads(Transfers):
         ))
 
     def enqueue_download(self, username: str, virtual_path: str, folder_path=None, size: int = 0, file_attributes=None,
-                         bypass_filter=False, paused=False) -> None:
+                         bypass_filter=False, paused=False) -> bool | None:
+        """True: added to the list. False: it was already there. None: it didn't stay in the list (left out by the
+        filters, or already on this computer, when those are cleared by themselves)."""
 
         transfer = self.transfers.get(username + virtual_path)
 
@@ -1321,7 +1323,7 @@ class Downloads(Transfers):
 
         if transfer is not None:
             # Duplicate download found, stop here
-            return
+            return False
 
         transfer = Transfer(
             username=username,
@@ -1335,6 +1337,8 @@ class Downloads(Transfers):
 
         if paused or self._enqueue_transfer(transfer, bypass_filter=bypass_filter):
             self._update_transfer(transfer)
+
+        return True if username + virtual_path in self.transfers else None
 
     def retry_download(self, transfer: Transfer, bypass_filter: bool = False) -> None:
 

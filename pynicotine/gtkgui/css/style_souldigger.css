@@ -2426,12 +2426,18 @@ image.sd-settings-row-icon { color: var(--sd-t0); -gtk-icon-size: 16px; }
 .sd-own-minimum.sd-blocked > image { color: var(--sd-red); }
 .sd-main infobar.info { background-color: var(--sd-card); color: var(--sd-t0); }
 
-/* "Copied": a small note above the status bar after a copy from a menu, like a WinUI TeachingTip */
-.sd-copied-toast > contents {
+/* "Copied", "3 files added to Downloads": a small note above the status bar that fades away, like a WinUI
+   TeachingTip */
+.sd-note > contents {
   padding: 8px 12px;
+  transition: opacity 167ms ease-out;
 }
 
-.sd-copied-toast image {
+.sd-note.sd-note-out > contents {
+  opacity: 0;
+}
+
+.sd-note image {
   color: var(--sd-accent);
 }
 

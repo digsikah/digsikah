@@ -16641,3 +16641,44 @@ msgid "Show %(num)s more"
 msgid_plural "Show %(num)s more"
 msgstr[0] "Show %(num)s more"
 msgstr[1] "Show %(num)s more"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+#, python-format
+msgid "%s file added to Downloads"
+msgid_plural "%s files added to Downloads"
+msgstr[0] "%s file added to Downloads"
+msgstr[1] "%s files added to Downloads"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Already in Downloads"
+msgstr "Already in Downloads"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Nothing new to download"
+msgstr "Nothing new to download"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Access requested"
+msgstr "Access requested"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "File saved"
+msgstr "File saved"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Couldn't save the file"
+msgstr "Couldn't save the file"
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Added to your Wishes"
+msgstr "Added to your Wishes"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py
+#, python-format
+msgid "You no longer follow %s"
+msgstr "You no longer follow %s"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py
+#, python-format
+msgid "You now follow %s"
+msgstr "You now follow %s"

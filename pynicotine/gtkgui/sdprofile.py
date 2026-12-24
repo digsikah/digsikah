@@ -37,6 +37,7 @@ from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
+from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
@@ -2916,6 +2917,10 @@ class OwnProfileView:
 
         except OSError as error:
             log.add(_("Cannot write %(path)s: %(error)s"), {"path": file_path, "error": error})
+            show_saved_note(False)
+            return
+
+        show_saved_note(True)
 
     def _stat_rows(self, list_id, num_found, get_rows):
         """The rows of a list of Statistics: the first ones, and the others with "Show more", as in a long text.

@@ -21185,3 +21185,44 @@ msgid "And %s more song"
 msgid_plural "And %s more songs"
 msgstr[0] "Y %s canción más"
 msgstr[1] "Y %s canciones más"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+#, python-format
+msgid "%s file added to Downloads"
+msgid_plural "%s files added to Downloads"
+msgstr[0] "%s archivo añadido a Descargas"
+msgstr[1] "%s archivos añadidos a Descargas"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Already in Downloads"
+msgstr "Ya está en Descargas"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Nothing new to download"
+msgstr "No hay nada nuevo que descargar"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Access requested"
+msgstr "Acceso pedido"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "File saved"
+msgstr "Archivo guardado"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Couldn't save the file"
+msgstr "No se ha podido guardar el archivo"
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Added to your Wishes"
+msgstr "Añadido a tus Deseos"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py
+#, python-format
+msgid "You no longer follow %s"
+msgstr "Ya no sigues a %s"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py
+#, python-format
+msgid "You now follow %s"
+msgstr "Ahora sigues a %s"

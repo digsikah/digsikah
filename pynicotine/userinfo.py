@@ -166,19 +166,21 @@ class UserInfo:
             self.remove_user(username)
 
     @staticmethod
-    def save_user_picture(file_path: str, picture_bytes: bytes) -> None:
+    def save_user_picture(file_path: str, picture_bytes: bytes) -> bool:
 
         try:
             with open(encode_path(file_path), "wb") as file_handle:
                 file_handle.write(picture_bytes)
 
             log.add(_("Picture saved to %s"), file_path)
+            return True
 
         except Exception as error:
             log.add(_("Cannot save picture to %(filename)s: %(error)s"), {
                 "filename": file_path,
                 "error": error
             })
+            return False
 
     def _peer_connection_error(self, username: str, conn_type: ConnectionType, msgs, is_offline: bool = False) -> None:
 

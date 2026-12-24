@@ -30,6 +30,8 @@ from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
+from pynicotine.gtkgui.widgets.sdnote import show_access_note
+from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -540,17 +542,23 @@ class RecordRows:
         """files: only some of the record's. Downloading something with a lock is what sends the request."""
 
         destination = core.downloads.get_folder_destination(username, item["folder"])
+        results = []
 
         for file_data in files or item["files"]:
             if item["locked"] and core.accessrequests is not None:
                 # A request you sent
                 core.accessrequests.mark_locked_download(username, "\\".join([item["folder"], file_data.path]))
 
-            core.downloads.enqueue_download(
+            results.append(core.downloads.enqueue_download(
                 username, virtual_path="\\".join([item["folder"], file_data.path]), folder_path=destination,
-                size=file_data.size, file_attributes=file_data.attributes)
+                size=file_data.size, file_attributes=file_data.attributes))
 
         button.set_sensitive(False)
+
+        if item["locked"]:
+            show_access_note(username, results)
+        else:
+            show_download_note(results)
 
 
 class DiscoverPage(RecordRows):

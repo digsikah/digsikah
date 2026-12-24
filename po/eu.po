@@ -19272,3 +19272,44 @@ msgid "And %s more song"
 msgid_plural "And %s more songs"
 msgstr[0] "Eta beste abesti %s"
 msgstr[1] "Eta beste %s abesti"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+#, python-format
+msgid "%s file added to Downloads"
+msgid_plural "%s files added to Downloads"
+msgstr[0] "Fitxategi %s gehitu da Deskargetara"
+msgstr[1] "%s fitxategi gehitu dira Deskargetara"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Already in Downloads"
+msgstr "Dagoeneko Deskargetan dago"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Nothing new to download"
+msgstr "Ez dago ezer berririk deskargatzeko"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Access requested"
+msgstr "Sarbidea eskatuta"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "File saved"
+msgstr "Fitxategia gordeta"
+
+#: pynicotine/gtkgui/widgets/sdnote.py
+msgid "Couldn't save the file"
+msgstr "Ezin izan da fitxategia gorde"
+
+#: pynicotine/gtkgui/sdwishdialog.py
+msgid "Added to your Wishes"
+msgstr "Zure Nahietara gehituta"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py
+#, python-format
+msgid "You no longer follow %s"
+msgstr "Jada ez diozu %s erabiltzaileari jarraitzen"
+
+#: pynicotine/gtkgui/widgets/popupmenu.py
+#, python-format
+msgid "You now follow %s"
+msgstr "Orain %s erabiltzaileari jarraitzen diozu"

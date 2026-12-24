@@ -268,9 +268,9 @@ class UserBrowse:
 
     def download_file(
         self, username: str, folder_path: str, file_data, download_folder_path: str | None = None
-    ) -> None:
+    ) -> bool | None:
 
-        core.downloads.enqueue_download(
+        return core.downloads.enqueue_download(
             username, virtual_path="\\".join([folder_path, file_data.path]),
             folder_path=download_folder_path, size=file_data.size, file_attributes=file_data.attributes
         )
@@ -278,12 +278,13 @@ class UserBrowse:
     def download_folder(
         self, username: str, requested_folder_path, download_folder_path: str | None = None,
         recurse: bool = False, check_num_files: bool = True
-    ) -> None:
+    ) -> list | None:
+        """What enqueue_download answered for each file, or None if nothing was tried (yet)."""
 
         browsed_user = self.users.get(username)
 
         if browsed_user is None:
-            return
+            return None
 
         num_files = 0
 
@@ -303,7 +304,9 @@ class UserBrowse:
                     username, requested_folder_path, download_folder_path, recurse, check_num_files
                 )
             )
-            return
+            return None
+
+        results = []
 
         for folder_path, files in self.iter_matching_folders(
             requested_folder_path, browsed_user=browsed_user, recurse=recurse
@@ -314,11 +317,13 @@ class UserBrowse:
                 download_folder_path=download_folder_path)
 
             for file_data in files:
-                core.downloads.enqueue_download(
+                results.append(core.downloads.enqueue_download(
                     username, virtual_path="\\".join([folder_path, file_data.path]),
                     folder_path=destination_folder_path, size=file_data.size,
                     file_attributes=file_data.attributes
-                )
+                ))
+
+        return results
 
     def upload_file(self, username: str, folder_path: str, basename) -> None:
         core.uploads.enqueue_upload(username, virtual_path="\\".join([folder_path, basename]))
