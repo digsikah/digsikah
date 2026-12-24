@@ -464,7 +464,7 @@ class WishesFlyout:
         from pynicotine.sdwishes import get_label  # pylint: disable=import-outside-toplevel
 
         wishes_data = self.searches.wishes_data
-        wishes, active = self._get_wishes()
+        _wishes, active = self._get_wishes()
         self.update_button(active)
 
         page = self._get_open_search()

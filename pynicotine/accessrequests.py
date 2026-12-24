@@ -281,6 +281,7 @@ class AccessRequests:
 
         database.add_sent_request(username, virtual_path)
         self._refused_folders = None
+        events.emit("sent-request-changed", username)
 
     def is_refused_by_lock(self, username: str, virtual_path: str, status: str | None) -> bool:
         """If a download didn't start because the file is locked. Their program only answers "File not shared.", the
@@ -300,7 +301,6 @@ class AccessRequests:
                 for request in database.get_sent_requests() if request["state"] != "granted"}
 
         return (username, virtual_path.rpartition("\\")[0]) in self._refused_folders
-        events.emit("sent-request-changed", username)
 
     def _message_user(self, msg, queued_message: bool = False) -> None:  # pylint: disable=unused-argument
         """The automatic message about unlocked files says that a request you sent was accepted. Only what it names
