@@ -28,6 +28,7 @@ except ImportError:
 from collections import defaultdict
 from dataclasses import dataclass
 from socket import socket
+from threading import Thread
 
 from pynicotine import sdrename
 from pynicotine import sdsafety
@@ -38,6 +39,9 @@ from pynicotine.events import StopEventPropagation
 from pynicotine.logfacility import log
 from pynicotine.notifications import make_target
 from pynicotine.sdquality import pack_quality
+from pynicotine.sdsongs import has_quality
+from pynicotine.sdsongs import is_song
+from pynicotine.sdsongs import read_quality
 from pynicotine.slskmessages import (
     AddAllowedResponse,
     ConnectionType,
@@ -142,6 +146,7 @@ class Downloads(Transfers):
     def _start(self) -> None:
         super()._start()
         self.update_download_filters()
+        self._find_missing_qualities()
 
     def _quit(self) -> None:
 
@@ -235,6 +240,70 @@ class Downloads(Transfers):
             if transfer.status == TransferStatus.USER_LOGGED_OFF:
                 # Mark transfer as failed in order to resume it when connected
                 self._fail_transfer(transfer)
+
+    # Quality #
+
+    QUALITY_BATCH_SIZE = 50
+
+    @staticmethod
+    def _lacks_quality(transfer: Transfer) -> bool:
+        return is_song(transfer.virtual_path) and not has_quality(transfer.file_attributes)
+
+    def _find_missing_qualities(self) -> None:
+        """Many clients don't send the quality with the contents of a folder. The songs already here say it
+        themselves; reading them all takes a while, so it's done apart."""
+
+        transfers = [transfer for transfer in self.transfers.values()
+                     if transfer.status == TransferStatus.FINISHED and self._lacks_quality(transfer)]
+
+        if transfers:
+            Thread(target=self._read_missing_qualities, args=(transfers,), name="DigsikahQualities",
+                   daemon=True).start()
+
+    def _read_missing_qualities(self, transfers: list[Transfer]) -> None:
+
+        staging_folder_path = os.path.join(self.get_incomplete_download_folder(), self.ALBUM_STAGING_FOLDER)
+        found = []
+
+        for transfer in transfers:
+            try:
+                file_path = self.get_current_download_file_path(transfer)
+
+            except OSError:
+                continue
+
+            if file_path.startswith(staging_folder_path):
+                # It can move at any moment, and Windows doesn't move a file that is open
+                continue
+
+            attributes = read_quality(encode_path(file_path))
+
+            if attributes is not None:
+                found.append((transfer, attributes))
+
+            if len(found) >= self.QUALITY_BATCH_SIZE:
+                events.invoke_main_thread(self._set_qualities, found)
+                found = []
+
+        if found:
+            events.invoke_main_thread(self._set_qualities, found)
+
+    def _set_qualities(self, found: list[tuple[Transfer, FileAttributes]]) -> None:
+
+        database = getattr(core.souldigger, "db", None)
+
+        for transfer, attributes in found:
+            if self.transfers.get(transfer.username + transfer.virtual_path) is not transfer:
+                # Taken off the list meanwhile
+                continue
+
+            transfer.file_attributes = attributes
+            self._update_transfer(transfer)
+
+        if database is not None and database.is_open:
+            database.set_missing_qualities([
+                (transfer.username, transfer.virtual_path, pack_quality(attributes))
+                for transfer, attributes in found])
 
     # File Actions #
 
@@ -794,6 +863,10 @@ class Downloads(Transfers):
         incomplete_file_path = transfer.file_handle.name if not already_exists else None
 
         super()._finish_transfer(transfer)
+
+        if incomplete_file_path is not None and self._lacks_quality(transfer):
+            # Before the file moves, so the history and the list get it with the rest. Only its header is read
+            transfer.file_attributes = read_quality(incomplete_file_path) or transfer.file_attributes
 
         staged = False
         is_album = not already_exists and self._is_album_download(transfer)

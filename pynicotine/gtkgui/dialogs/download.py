@@ -29,6 +29,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.treeview import TreeView
 from pynicotine.slskmessages import UserStatus
+from pynicotine.sdsongs import is_song
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
@@ -162,6 +163,7 @@ class Download(Dialog):
             application.window, parent=self.list_container, has_tree=True, multi_select=True,
             activate_row_callback=self.on_row_activated,
             select_row_callback=self.on_row_selected,
+            group_sort_callback=self._get_sort_group,
             columns={
                 # Visible columns
                 "name": {
@@ -666,6 +668,12 @@ class Download(Dialog):
         for folders in self.num_selected_files.values():
             for folder_path in folders:
                 folders[folder_path] = 0
+
+    def _get_sort_group(self, iterator):
+        """The songs of a folder first and its covers and other files at the end, whatever you sort by."""
+
+        is_folder = self.tree_view.model.iter_depth(iterator) == 0
+        return 0 if is_folder or is_song(self.tree_view.get_row_value(iterator, "name")) else 1
 
     def folder_contents_response(self, msg):
 

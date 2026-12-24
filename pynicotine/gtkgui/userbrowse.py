@@ -48,6 +48,7 @@ from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.sdowned import OWNED
+from pynicotine.sdsongs import is_song
 from pynicotine.shares import FileTypes
 from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 from pynicotine.shares import PermissionLevel
@@ -2416,8 +2417,14 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         }
 
     def _get_sd_sort_group(self, row):
-        """Folders first, whatever you sort by."""
-        return 0 if row.values[self.file_list_view.column_index["sd_folder_data"]] else 1
+        """Folders first, then the songs, then the covers and other files, whatever you sort by."""
+
+        column_index = self.file_list_view.column_index
+
+        if row.values[column_index["sd_folder_data"]]:
+            return 0
+
+        return 1 if is_song(row.values[column_index["filename"]]) else 2
 
     @staticmethod
     def _is_sd_folder_row(tree_view, row):

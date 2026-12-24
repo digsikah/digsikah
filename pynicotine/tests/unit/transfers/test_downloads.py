@@ -4,6 +4,7 @@
 
 import os
 import shutil
+import threading
 
 from unittest import TestCase
 
@@ -408,6 +409,39 @@ class DownloadsTest(TestCase):
         self.assertEqual(sorted(os.listdir(destination)), ["01.mp3", "02.mp3", "03.mp3"])
         self.assertEqual(qualities, {"01.mp3": "16/44100", "02.mp3": "24/44100", "03.mp3": "16/44100"})
         self.assertFalse(os.path.isdir(staging))
+
+    def test_quality_read_from_the_file(self):
+        """Nobody said the quality (many clients don't with a whole folder): the song itself says it when it finishes,
+        and those finished before are read when the program starts."""
+
+        destination = os.path.join(DATA_FOLDER_PATH, "No Quality")
+        content = (b"\xff\xfb\xe0\x00" + bytes(1040)) * 100  # MP3, 320 kbps
+        core.downloads.transfers.clear()
+
+        for name in ("01.mp3", "cover.jpg"):
+            core.downloads.enqueue_download("albumuser", f"music\\Quality\\{name}", folder_path=destination,
+                                            size=len(content))
+
+        song, cover = core.downloads.transfers.values()
+        qualities = {}
+        events.connect("souldigger-download-finished",
+                       lambda _user, path, _local_path, _size, quality: qualities.update({path: quality}))
+        self._finish_with_file(song, content)
+        self._finish_with_file(cover, content)
+
+        self.assertEqual(song.file_attributes.bitrate, 320)
+        self.assertIsNone(cover.file_attributes.bitrate)
+        self.assertEqual(qualities, {song.virtual_path: "320", cover.virtual_path: None})
+
+        song.file_attributes = FileAttributes()
+        core.downloads._find_missing_qualities()  # pylint: disable=protected-access
+
+        for thread in threading.enumerate():
+            if thread.name == "DigsikahQualities":
+                thread.join()
+
+        events.process_thread_events()
+        self.assertEqual(song.file_attributes.bitrate, 320)
 
     def test_album_moves_when_missing_files_are_removed(self):
         """If files are missing and you take them off the list, what's there moves."""

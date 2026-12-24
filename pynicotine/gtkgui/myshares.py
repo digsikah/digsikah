@@ -37,6 +37,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
+from pynicotine.sdsongs import is_song
 from pynicotine.shares import LOCK_LIMIT
 from pynicotine.shares import count_personal_documents
 from pynicotine.shares import PermissionLevel
@@ -1753,8 +1754,10 @@ class MyShares:
 
             try:
                 with os.scandir(encode_path(self.current_folder, prefix=False)) as entries:
-                    for entry in sorted(entries, key=lambda e: (not e.is_dir(), natural_sort_key(
-                            e.name.decode("utf-8", "replace")))):
+                    # Folders, songs, and the covers and other files at the end, as in the other lists
+                    for entry in sorted(entries, key=lambda e: (
+                            not e.is_dir(), not is_song(e.name.decode("utf-8", "replace")),
+                            natural_sort_key(e.name.decode("utf-8", "replace")))):
                         if entry.name.startswith(b"."):
                             continue
 

@@ -68,6 +68,7 @@ from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
 from pynicotine.logfacility import log
 from pynicotine.search import SearchMode
+from pynicotine.sdsongs import is_song
 from pynicotine.shares import FileTypes
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.slskmessages import UserStatus
@@ -1366,7 +1367,8 @@ class Search:  # pylint: disable=too-many-public-methods
             self.window, parent=self.tree_container, name="file_search",
             persistent_sort=True, multi_select=True, activate_row_callback=self.on_row_activated,
             focus_in_callback=self.on_refilter,
-            **({"column_overrides": self.get_album_column_overrides()} if self.sd_albums else {}),
+            **({"column_overrides": self.get_album_column_overrides(),
+                "group_sort_callback": self._get_sort_group} if self.sd_albums else {}),
             columns={
                 # Visible columns
                 "user": {
@@ -1505,7 +1507,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         if self.sd_albums:
             self.tree_view.group_row_class = "sd-group-row"
-            self.tree_view.default_sort_callback = self.compare_result_groups
+            self.tree_view.default_sort_key_callback = self.get_result_sort_key
 
             # Drag what you've selected to Transfers to download it
             from pynicotine.gtkgui.sddragresults import add_drag_source  # pylint: disable=import-outside-toplevel
@@ -2886,49 +2888,34 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_people[username] = order = (int(is_banned), -stars)
         return order
 
-    def compare_result_groups(self, row_a, row_b):
+    def _get_sort_group(self, row):
+        """Inside a folder the songs go first and the covers and other files at the end, whatever you sort by."""
+
+        if row.parent is None or self.grouping_mode != "folder_grouping":
+            return 0
+
+        filename = row.values[self.tree_view.column_index["filename"]]
+        return int(bool(filename) and not is_song(filename))
+
+    def get_result_sort_key(self, row):
         """Folders of results: who will download sooner first (free slot, shorter queue, faster), private stars break
         ties, folders with only locked files after the rest, as in SoulseekQt, and banned people last. Inside a
-        folder, locked files go after the others, and the files go by name, as in the folder."""
+        folder, locked files go after the others, and the files go by name, as in the folder. Only rows with the same
+        parent are compared."""
 
         view = self.tree_view
+        is_locked = not view.get_row_value(row, "public_data")
+        banned, stars = self.get_person_order(view.get_row_value(row, "user"))
+        group_key = (banned, is_locked, view.get_row_value(row, "in_queue_data"),
+                     -view.get_row_value(row, "speed_data"), stars)
 
-        if (row_a.parent is not None and row_a.parent is row_b.parent
-                and isinstance(view.get_row_value(row_a.parent, "file_data"), SdAlbumGroup)):
-            # The users of one album: who gives it first, as the albums themselves
-            pass
+        if row.parent is None or isinstance(view.get_row_value(row.parent, "file_data"), SdAlbumGroup):
+            # The users of one album go as the albums themselves: who gives it first
+            return group_key
 
-        elif row_a.parent is not None or row_b.parent is not None:
-            if row_a.parent is None or row_b.parent is None:
-                return 0
-
-            locked_a = not view.get_row_value(row_a, "public_data")
-            locked_b = not view.get_row_value(row_b, "public_data")
-
-            if locked_a != locked_b:
-                return int(locked_a) - int(locked_b)
-
-            # "01, 02… 13" for everyone. They came in the order each person's client
-            # sends them, and some send them backwards (ShuuNii's went from 13 to 01, elmanetES's from 01 to 13)
-            name_a = view.get_row_value(row_a, "filename")
-            name_b = view.get_row_value(row_b, "filename")
-
-            if not name_a or not name_b:
-                return 0
-
-            key_a = natural_sort_key(name_a)
-            key_b = natural_sort_key(name_b)
-            return (key_a > key_b) - (key_a < key_b)
-
-        keys = []
-
-        for row in (row_a, row_b):
-            username = view.get_row_value(row, "user")
-            banned, stars = self.get_person_order(username)
-            keys.append((banned, not view.get_row_value(row, "public_data"), view.get_row_value(row, "in_queue_data"),
-                         -view.get_row_value(row, "speed_data"), stars))
-
-        return (keys[0] > keys[1]) - (keys[0] < keys[1])
+        # "01, 02… 13" for everyone. They came in the order each person's client
+        # sends them, and some send them backwards (ShuuNii's went from 13 to 01, elmanetES's from 01 to 13)
+        return (is_locked, natural_sort_key(view.get_row_value(row, "filename")), group_key)
 
     # The same album from several users, in one row #
 
@@ -3945,7 +3932,13 @@ class Search:  # pylint: disable=too-many-public-methods
         self.folders.clear()
         self.sd_album_rows.clear()
         self.sd_key_sources.clear()
-        self.tree_view.clear()
+
+        if stored_results:
+            self.tree_view.clear()
+        else:
+            # update_model() comes right after: the list on screen stays until the new one is ready
+            self.tree_view.begin_rebuild()
+
         self.row_id = 0
         self.sd_moved_row_id = -1
         self.num_results_visible = 0
@@ -3963,7 +3956,6 @@ class Search:  # pylint: disable=too-many-public-methods
         self.sd_held_users.clear()
         self.sd_regroup_pending = False
         self._update_new_results_pill()
-        self.tree_view.freeze()
         visible_rows = [row for row in self.all_data if self.check_filter(row)]
         self._sd_count_album_sources(visible_rows)
 
@@ -3973,16 +3965,18 @@ class Search:  # pylint: disable=too-many-public-methods
 
         self.row_id = end_row_id + 1
 
-        # Update number of results
-        self.update_result_counter()
-
-        self.tree_view.unfreeze()
+        self.tree_view.presort()
         self.update_expand_state()
         self._sd_collapse_albums()
 
         if self.sd_folded:
             # A filter or a new grouping rebuilds the list: it stays as "Collapse all" left it
             self.tree_view.collapse_all_rows()
+
+        self.tree_view.end_rebuild()
+
+        # Update number of results
+        self.update_result_counter()
 
         self.initialized = True
 
@@ -4878,10 +4872,23 @@ class Search:  # pylint: disable=too-many-public-methods
         self.filters = filters
         self.update_filter_widgets()
         self.sync_filter_chips()
+        self.refiltering = False
+
+        if SOULDIGGER_THEME_ENABLED and self.all_data and self.container.get_mapped():
+            # What you clicked shows its new state first, and the list follows. Several filters in a row: once
+            sdlayout.after_first_frame(self.container, self._sd_apply_filters)
+            return
+
+        self._sd_apply_filters()
+
+    def _sd_apply_filters(self):
+
+        if not hasattr(self, "tree_view"):
+            # Closed in the meantime
+            return
+
         self.clear_model()
         self.update_model()
-
-        self.refiltering = False
 
     def on_filter_entry_deleted_text(self, buffer, *_args):
         if not self.refiltering and buffer.get_length() <= 0:

@@ -5,8 +5,8 @@
 make up albums (the same disc in two folders of theirs). Each file can then take three rows (the album, its folder
 and itself), and the ids saved for the message ran out: two rows shared one id and the program closed. Then more
 people answer once the list no longer moves by itself. Writes, as JSON, the error if there is one, how many rows the
-list has, how many show a flag, and the counts shown before and after "Show new results". Run by
-test_sd_search_rows.py; also useful by
+list has, how many show a flag, the counts shown before and after "Show new results", and how the list changes when a
+filter is clicked. Run by test_sd_search_rows.py; also useful by
 hand: python3 sd_search_rows_probe.py out.json [args]."""
 
 import json
@@ -111,6 +111,33 @@ def main():
                 config.sections["searches"]["sd_show_flags"] = show
                 view.update_cells()
                 results["flags"].append(get_num_flags())
+
+            # A filter that changes nothing in this list: the same rows, built again
+            results["rows_before_filter"] = get_names(view)
+            view.widget.get_vadjustment().set_value(400)
+            changes = []
+            view.view_model.connect("items-changed", lambda *_args: changes.append(True))
+            page.filter_slot_available_button.set_active(not page.filter_slot_available_button.get_active())
+            results["changes_in_click"] = len(changes)
+            GLib.timeout_add(1500, check_filtered, page, changes)
+
+        def get_names(view):
+
+            rows = [view.view_model.get_item(index).get_item() for index in range(view.view_model.get_n_items())]
+            return [[view.get_row_value(row, column_id) for column_id in ("user", "folder", "filename")]
+                    for row in rows]
+
+        def check_filtered(page, changes):
+
+            view = page.tree_view
+            results["filtered_rows"] = get_names(view)
+            results["changes"] = len(changes)
+            results["scroll"] = view.widget.get_vadjustment().get_value()
+
+            # Without presort(), GTK sorts the rows by itself
+            view.presort = lambda: None
+            page._sd_apply_filters()  # pylint: disable=protected-access
+            results["rows_sorted_by_gtk"] = get_names(view)
 
             with open(output_path, "w", encoding="utf-8") as file_handle:
                 json.dump(results, file_handle)
