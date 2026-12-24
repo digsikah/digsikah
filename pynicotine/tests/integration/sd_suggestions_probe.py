@@ -1,0 +1,151 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Starts Digsikah with a few past searches and types the beginning of one of them, in the search field and in the
+others with suggestions. Writes, as JSON, what each field holds, what its list offers and what was searched. Run by
+test_sd_suggestions.py; also useful by hand: python3 sd_suggestions_probe.py out.json [args]."""
+
+import json
+import os
+import sys
+
+
+def main():
+
+    output_path = sys.argv[1]
+    sys.argv = ["souldigger"] + sys.argv[2:]
+
+    import gi  # pylint: disable=import-outside-toplevel
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import GLib  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+
+    results = {"errors": [], "searched": [], "fields": {}}
+    original_init = mainwindow.MainWindow.__init__
+
+    def type_text(combobox, text):
+        """One letter at a time where the cursor is, as the keyboard does."""
+
+        entry = combobox.entry
+        entry.grab_focus()
+        entry.set_text("")
+
+        for letter in text:
+            position = entry.get_position()
+            entry.get_buffer().insert_text(position, letter, -1)
+            entry.set_position(position + 1)
+
+    def get_state(combobox):
+
+        # pylint: disable=protected-access
+        is_open = combobox._popover.get_visible()
+        model = combobox._list_view.get_model()
+
+        return {
+            "text": combobox.entry.get_text(),
+            "open": is_open,
+            "offered": [model.get_item(i).get_string() for i in range(model.get_n_items())] if is_open else []
+        }
+
+    def steps(window):
+
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+
+        search = window.search
+        field = search.search_combobox
+        search_class = type(core.search)  # the object itself has slots
+        original_do_search = search_class.do_search
+
+        def do_search(self, text, *args, **kwargs):
+            results["searched"].append(text)
+            return original_do_search(self, text, *args, **kwargs)
+
+        search_class.do_search = do_search
+        window.change_main_page(window.search_page)
+        yield 500
+
+        # One past search matches
+        type_text(field, "daft")
+        yield 600
+        results["one_match"] = get_state(field)
+
+        # Several do, with a common beginning
+        type_text(field, "chin")
+        yield 600
+        results["several_matches"] = get_state(field)
+
+        # The arrows show each search in the field, and going back up brings the typed text back
+        # pylint: disable=protected-access
+        results["marked_on_open"] = not field._list_view.get_model().get_selection().is_empty()
+        field._on_entry_arrow_key_accelerator(field.entry, None, "down")
+        yield 200
+        results["after_down"] = get_state(field)["text"]
+        field._on_list_arrow_key_accelerator_gtk4(field._list_view, None, "up")
+        yield 200
+        results["after_up"] = get_state(field)
+
+        # Enter, with the list open
+        field.entry.emit("activate")
+        yield 800
+        results["after_enter"] = get_state(field)
+
+        # Enter before the list has had time to open
+        type_text(field, "chi")
+        field.entry.emit("activate")
+        yield 800
+        results["after_quick_enter"] = get_state(field)
+
+        # A search picked in the list
+        type_text(field, "chinese man r")
+        yield 600
+        field._on_entry_arrow_key_accelerator(field.entry, None, "down")
+        yield 200
+        field._list_view.emit("activate", 0)
+        yield 800
+        results["after_picking"] = get_state(field)
+
+        # The other fields that share the widget
+        window.search.user_search_combobox.set_visible(True)
+
+        for name, combobox in (
+            ("user_search", search.user_search_combobox),
+            ("user_browse", window.userbrowse.userbrowse_combobox),
+            ("user_info", window.userinfo.userinfo_combobox),
+            ("private_chat", window.privatechat.username_combobox),
+            ("join_room", window.chatrooms.join_room_combobox)
+        ):
+            combobox.append("vinil_bcn")
+            type_text(combobox, "vin")
+            results["fields"][name] = combobox.entry.get_text()
+            combobox.entry.set_text("")
+
+        yield 300
+
+    def init(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+        generator = steps(self)
+
+        def advance():
+            try:
+                GLib.timeout_add(next(generator), advance)
+                return False
+            except StopIteration:
+                pass
+            except Exception as error:  # pylint: disable=broad-except
+                results["errors"].append(repr(error))
+
+            with open(output_path, "w", encoding="utf-8") as file_handle:
+                json.dump(results, file_handle)
+
+            os._exit(0)  # pylint: disable=protected-access
+
+        GLib.timeout_add(2500, advance)
+
+    mainwindow.MainWindow.__init__ = init
+
+    from pynicotine import run  # pylint: disable=import-outside-toplevel
+    run()
+
+
+if __name__ == "__main__":
+    main()

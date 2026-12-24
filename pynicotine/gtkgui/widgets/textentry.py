@@ -713,6 +713,10 @@ class TextSearchBar:
     def on_hide_search_accelerator(self, *_args):
         """Escape - hide search bar."""
 
+        if not self.search_bar.get_search_mode():
+            # Nothing to hide: Escape is for what has the focus, such as the list of names while writing
+            return False
+
         self.set_visible(False)
         return True
 

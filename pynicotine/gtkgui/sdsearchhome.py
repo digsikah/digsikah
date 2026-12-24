@@ -233,7 +233,7 @@ class SearchHome:
     # Actions #
 
     def on_search_again(self, _button, term):
-        self.window.search_entry.set_text(term)
+        self.searches.search_combobox.set_text(term)
         self.searches.on_search()
 
     def _get_search_ideas(self):
