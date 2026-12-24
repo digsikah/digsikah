@@ -20795,3 +20795,40 @@ msgstr "Torna al xat"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Various artists"
 msgstr "Diversos artistes"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Songs"
+msgstr "Cançons"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Download record"
+msgstr "Baixa el disc"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Pick a record"
+msgstr "Tria un disc"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You'll see its songs here before you download it."
+msgstr "Aquí en veuràs les cançons abans de baixar-lo."
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "%s song"
+msgid_plural "%s songs"
+msgstr[0] "%s cançó"
+msgstr[1] "%s cançons"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "%s version"
+msgid_plural "%s versions"
+msgstr[0] "%s versió"
+msgstr[1] "%s versions"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "And %s more song"
+msgid_plural "And %s more songs"
+msgstr[0] "I %s cançó més"
+msgstr[1] "I %s cançons més"

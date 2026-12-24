@@ -19206,3 +19206,40 @@ msgstr "Itzuli txatera"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Various artists"
 msgstr "Hainbat artista"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Songs"
+msgstr "Abestiak"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Download record"
+msgstr "Deskargatu diskoa"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Pick a record"
+msgstr "Aukeratu disko bat"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You'll see its songs here before you download it."
+msgstr "Hemen ikusiko dituzu abestiak deskargatu aurretik."
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "%s song"
+msgid_plural "%s songs"
+msgstr[0] "Abesti %s"
+msgstr[1] "%s abesti"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "%s version"
+msgid_plural "%s versions"
+msgstr[0] "Bertsio %s"
+msgstr[1] "%s bertsio"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "And %s more song"
+msgid_plural "And %s more songs"
+msgstr[0] "Eta beste abesti %s"
+msgstr[1] "Eta beste %s abesti"

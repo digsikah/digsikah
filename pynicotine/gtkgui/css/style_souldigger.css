@@ -1368,6 +1368,17 @@ columnview > listview > row:not(:hover):not(:selected) button.sd-row-download { 
 list.sd-discover-folders { background-color: transparent; }
 list.sd-discover-folders > row { padding-left: 0; padding-right: 0; }
 list.sd-discover-folders > row:not(:hover):not(:focus-within) button.sd-row-download { opacity: 0; }
+/* Discover: a record you can pick, with the pill of every list, and its songs */
+list.sd-discover-records > row { margin: 0 4px; border-radius: 4px; }
+list.sd-discover-records > row:hover { background-color: var(--sd-hover); }
+list.sd-discover-records > row:selected {
+    background-color: color-mix(in srgb, var(--sd-t0) 6%, transparent);
+    color: inherit;
+    background-image: linear-gradient(var(--sd-accent), var(--sd-accent)); background-size: 3px 16px; background-position: left center; background-repeat: no-repeat;
+}
+list.sd-discover-records > row.sd-discover-group-row { margin: 0; }
+list.sd-discover-records > row.sd-discover-group-row:hover { background-color: transparent; }
+list.sd-discover-records button.sd-discover-copies { min-height: 24px; padding: 4px 12px; border-radius: 4px; }
 button.sd-row-request { background-color: transparent; color: var(--sd-accent); box-shadow: inset 0 0 0 1px var(--sd-accent); }
 button.sd-row-request:hover { background-color: color-mix(in srgb, var(--sd-accent) 12%, transparent); }
 /* One Request access per folder; on its locked files, only on hover */
@@ -3259,6 +3270,7 @@ listview.sd-rows > row:not(:selected), list.sd-rows > row:not(:selected),
 list.sd-wishes-list > row:not(:selected),
 list.sd-request-list > row:not(:selected),
 list.sd-discover-people > row:not(:selected),
+list.sd-discover-records > row:not(:selected),
 listview.sd-folder-tree > row:not(:selected),
 columnview.sd-browse-tree > listview > row:not(:selected),
 list.sd-chat-list > row:not(.sd-current),
@@ -3271,6 +3283,7 @@ listview.sd-rows > row:selected, list.sd-rows > row:selected,
 list.sd-wishes-list > row:selected,
 list.sd-request-list > row:selected,
 list.sd-discover-people > row:selected,
+list.sd-discover-records > row:selected,
 listview.sd-folder-tree > row:selected,
 columnview.sd-browse-tree > listview > row:selected,
 list.sd-chat-list > row.sd-current,
@@ -3283,6 +3296,7 @@ listview.sd-rows > row:selected:active, list.sd-rows > row:selected:active,
 list.sd-wishes-list > row:selected:active,
 list.sd-request-list > row:selected:active,
 list.sd-discover-people > row:selected:active,
+list.sd-discover-records > row:selected:active,
 listview.sd-folder-tree > row:selected:active,
 columnview.sd-browse-tree > listview > row:selected:active,
 list.sd-chat-list > row.sd-current:active,

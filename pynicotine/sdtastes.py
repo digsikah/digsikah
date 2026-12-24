@@ -41,6 +41,11 @@ COMPILATION_WORD_PATTERN = re.compile(r"(?:^|[\s\[\]()_.-])(?:v\.?\s?a\.?|variou
 FORMAT_WORD_PATTERN = re.compile(r"(?:^|[\W_])(?:mp3s?|flacs?|m4a|wavs?|lossless|kbps)(?:$|[\W_])", re.IGNORECASE)
 # "[2011] Cross The Line", "(1997) Aquarium", "2013 - Zeitgeist": an album folder, so the folder above is the artist
 YEAR_ALBUM_PATTERN = re.compile(r"^\s*(?:[\[(]\s*(?:19|20)\d{2}\s*[\])]|(?:19|20)\d{2}\s*[-–.]\s)")
+# "Asymmetry (2013)", "ASCEND (db17ce16-…, 2019)", "Death Certificate (Complete Edition)": a record too, whatever it has
+# inside ("Bonus", "Live"), so never the name of an artist
+ALBUM_TAG_PATTERN = re.compile(
+    r"[\[({]\s*(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b[^)\]}]*|(?:19|20)\d{2}|album|"
+    r"[^)\]}]*\b(?:edition|remaster(?:ed)?|reissue|deluxe|expanded|anniversary))\s*[\])}]", re.IGNORECASE)
 # "Artist\Album" without a year: the folder above counts as the artist only if it doesn't hold many albums
 # (a genre folder holds many artists; an artist rarely has this many albums shared)
 MAX_ALBUMS_PER_ARTIST = 15
@@ -64,6 +69,11 @@ def is_artist_name(name):
         return False
 
     return bool(name) and not NOT_ARTIST_PATTERN.match(name) and not COMPILATION_WORD_PATTERN.search(name)
+
+
+def is_album_name(name):
+    """"[2011] Cross The Line", "Asymmetry (2013)" or "CD 01": the name of a record, not of its artist."""
+    return bool(YEAR_ALBUM_PATTERN.match(name) or ALBUM_TAG_PATTERN.search(name) or DISC_FOLDER_PATTERN.match(name))
 
 
 def artist_from_folder_name(folder_name):
@@ -105,10 +115,11 @@ def guess_folder_artists(music_folders, share_roots):
         return any(lowered.startswith(root + "/") for root in roots)
 
     def album_folder(path):
-        name = _name(path)
 
-        if DISC_FOLDER_PATTERN.match(name) and is_inside_a_share(_parent(path)):
-            return _parent(path)
+        # "The Wall\CD1" and "[2013] Asymmetry\Bonus": part of the record above
+        while is_inside_a_share(_parent(path)) and (
+                DISC_FOLDER_PATTERN.match(_name(path)) or is_album_name(_name(_parent(path)))):
+            path = _parent(path)
 
         return path
 
@@ -131,7 +142,12 @@ def guess_folder_artists(music_folders, share_roots):
 
     for folder, path in album_folders.items():
         name = _name(path)
+        own_name = _name(folders[folder])
         artist = artist_from_folder_name(name)
+
+        if artist is None and not is_album_name(own_name.partition(" - ")[0]):
+            # "CD 01\Karnivool - Themata"
+            artist = artist_from_folder_name(own_name)
 
         if artist is None:
             parent = _parent(path)
@@ -147,7 +163,7 @@ def guess_folder_artists(music_folders, share_roots):
                 # folders beside it are albums, not artists with albums of their own (then it's a genre)
                 artist = parent_name
 
-            elif (is_inside_a_share(path) and is_artist_name(name) and not YEAR_ALBUM_PATTERN.match(name)
+            elif (is_inside_a_share(path) and is_artist_name(name) and not is_album_name(name)
                   and (has_year_albums(path)
                        or num_with_albums > (1 if path.casefold() in albums_in else 0))):
                 # "Kormac" with loose songs and "[2016] Doorways" inside, or "Bru-C" with loose songs beside

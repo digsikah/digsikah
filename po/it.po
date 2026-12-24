@@ -21621,3 +21621,40 @@ msgstr "Torna alla chat"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Various artists"
 msgstr "Artisti vari"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Songs"
+msgstr "Brani"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Download record"
+msgstr "Scarica il disco"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "Pick a record"
+msgstr "Scegli un disco"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+msgid "You'll see its songs here before you download it."
+msgstr "Qui vedrai i brani prima di scaricarlo."
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "%s song"
+msgid_plural "%s songs"
+msgstr[0] "%s brano"
+msgstr[1] "%s brani"
+
+#: pynicotine/gtkgui/sddiscover.py
+#, python-format
+msgid "%s version"
+msgid_plural "%s versions"
+msgstr[0] "%s versione"
+msgstr[1] "%s versioni"
+
+#: pynicotine/gtkgui/sdrecordsongs.py
+#, python-format
+msgid "And %s more song"
+msgid_plural "And %s more songs"
+msgstr[0] "E un altro brano (%s)"
+msgstr[1] "E altri %s brani"

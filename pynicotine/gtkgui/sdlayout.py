@@ -149,11 +149,13 @@ def side_column(column, main_min, on_change=None, fixed_width=False, scroll_when
     return holder
 
 
-def split_in_half(conversation, holder, maximum):
+def split_in_half(conversation, holder, maximum, end_gap=GAP):
     """A conversation and the column beside it, holder (side_column): each takes half of the width, the conversation
     never more than maximum effective px, as lines longer than that are hard to read. Alone, while the column is hidden
     or there isn't one, the conversation takes the whole width. Returns the widget that takes the conversation's place
-    in the row, before the holder."""
+    in the row, before the holder.
+
+    end_gap: the margin of the column at the end of the row, 0 where the page around them already has it."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui.widgets.sdclamp import Clamp  # pylint: disable=import-outside-toplevel
@@ -169,10 +171,11 @@ def split_in_half(conversation, holder, maximum):
         if parent is None or holder is None or not holder.get_visible() or parent.get_width() <= 0:
             return None
 
-        # The cards leave GAP before the conversation, between the two and at the end of the row; the first two are the
-        # conversation's own margins
+        # The cards leave GAP before the conversation and between the two, which are the conversation's own margins, and
+        # end_gap at the end of the row
         gap = round(GAP * get_ui_scale())
-        return min((parent.get_width() - 3 * gap) // 2, round(maximum * get_ui_scale())) + 2 * gap
+        half = (parent.get_width() - 2 * gap - round(end_gap * get_ui_scale())) // 2
+        return min(half, round(maximum * get_ui_scale())) + 2 * gap
 
     clamp = Clamp(conversation, 100000, start=True, maximum_callback=get_width)
     clamp.set_vexpand(True)
