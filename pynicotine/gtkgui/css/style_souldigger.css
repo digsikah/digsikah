@@ -1631,7 +1631,7 @@ image.large-icons, .large-icons image { -gtk-icon-size: 32px; }
 /* My shares */
 .sd-status-dot { min-width: 8px; min-height: 8px; border-radius: 4px; background-color: var(--sd-ok); }
 .sd-myshares-paned > separator { background: transparent; min-width: 12px; }
-listview.sd-folder-tree { background: transparent; padding: 4px; }  /* The pills 4 px from the card, like the rows of Requests · Users · Groups above and of every list */
+listview.sd-folder-tree { background: transparent; padding: 4px; }  /* The pills 4 px from the card, like the rows of every list */
 listview.sd-folder-tree > row { min-height: 36px; padding: 0 8px; border-radius: 4px; margin: 2px 0; }
 listview.sd-folder-tree > row:selected {
     background-color: var(--sd-sel);
@@ -3149,7 +3149,7 @@ menubutton.sd-tastes-source > button,
 .sd-access-filters { margin: 12px 12px 8px 12px; }
 .sd-access-detail-header { margin: 0 16px; min-height: 48px; }
 box.sd-card-header { min-height: 48px; }  /* sdlayout.card_header, the header of every box */
-.sd-access-list-header { margin: 0 12px; min-height: 48px; }  /* The ◫ of Access where the path bar has it */
+.sd-access-list-header { margin: 0 12px 0 16px; min-height: 48px; }  /* In line with the titles of the rows below */
 /* Icon only, square, beside buttons with text */
 button.sd-pane-icon-button, menubutton.sd-pane-icon-button > button { min-width: 32px; min-height: 32px; padding: 0; }
 .sd-access-row { min-height: 32px; }

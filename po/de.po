@@ -20320,8 +20320,8 @@ msgid "Give access"
 msgstr "Zugriff geben"
 
 #: pynicotine/gtkgui/sdhelp.py:211
-msgid "In My shares, under “Access” below the folders, you see the requests, everyone who has access and your groups, and you can take access away whenever you want. The automatic rules are in Settings › Shared folders."
-msgstr "In Freigegebene Ordner siehst du unter „Zugriff“ unterhalb der Ordner die Anfragen, alle, die Zugriff haben, und deine Gruppen, und du kannst den Zugriff jederzeit entziehen. Die automatischen Regeln sind unter Einstellungen › Freigegebene Ordner."
+msgid "In My shares, Requests has what others ask you for, and Users has everyone who has access and your groups. You can take access away whenever you want. The automatic rules are in Settings › Shared folders."
+msgstr "In Freigegebene Ordner steht unter Anfragen, worum du gebeten wirst, und unter Benutzer alle, die Zugriff haben, und deine Gruppen. Du kannst den Zugriff jederzeit entziehen. Die automatischen Regeln sind unter Einstellungen › Freigegebene Ordner."
 
 #: pynicotine/gtkgui/myshares.py:2215
 msgid "It's open to everyone. If you add someone, it gets the “On request” lock."
@@ -20735,8 +20735,8 @@ msgid "Lock something"
 msgstr "Sperre etwas"
 
 #: pynicotine/gtkgui/myshares.py
-msgid "Choose a folder on the left and give it a lock."
-msgstr "Wähle links einen Ordner und gib ihm eine Sperre."
+msgid "Choose something in Folders and give it a lock."
+msgstr "Wähle etwas unter Ordner aus und gib ihm ein Schloss."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "They ask, you decide"
@@ -20861,8 +20861,8 @@ msgid "Shared folders: one screen"
 msgstr "Freigegebene Ordner: ein Bildschirm"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Files and Access are no longer two views: the requests, the users with access and your groups are under your folders, on the left, as in File Explorer. What you choose shows its details on the right."
-msgstr "Dateien und Zugriff sind keine zwei Ansichten mehr: Die Anfragen, die Benutzer mit Zugriff und deine Gruppen stehen links unter deinen Ordnern, wie im Datei-Explorer. Was du auswählst, zeigt rechts seine Details."
+msgid "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
+msgstr "Ordner, Anfragen und Benutzer stehen oben, wie Downloads und Uploads unter Übertragungen. Deine Gruppen findest du unter Benutzer, unterhalb derer, die Zugriff haben. Was du auswählst, zeigt rechts seine Details."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"

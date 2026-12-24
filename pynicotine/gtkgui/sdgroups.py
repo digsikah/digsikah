@@ -33,10 +33,11 @@ def _label(text="", css_classes=(), wrap=False, hexpand=False):
 
 class GroupsList:
 
-    def __init__(self, window, changed_callback, real_name_func):
+    def __init__(self, window, changed_callback, real_name_func, created_callback):
 
         self.window = window
         self.changed_callback = changed_callback
+        self.created_callback = created_callback  # with the id of a new group, to show it
         self.real_name = real_name_func
 
         self.list_box = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
@@ -183,8 +184,9 @@ class GroupsList:
         database = get_database()
 
         if name and database is not None:
-            database.get_or_create_group(name)
+            group_id = database.get_or_create_group(name)
             self._changed()
+            self.created_callback(group_id)
 
     def on_rename(self, _button, group_id, name):
 

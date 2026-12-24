@@ -255,10 +255,9 @@ def add_column_view_type_ahead(tree_view, column_id):
 
 
 def nav_list(items, on_activated):
-    """The navigation rows at the top of a side list, shared by Social (Following, Discover, Rooms) and Shared folders
-    (Requests, Users, Groups): 36 px rows with an icon, the text and a badge with the number of things waiting for
-    you, shown only above 0, as the items of Windows' NavigationView. Returns the list and its rows by id; each row
-    has sd_id, sd_texts and sd_count."""
+    """The navigation rows at the top of a side list, in Social (Following, Discover, Rooms): 36 px rows
+    with an icon, the text and a badge with the number of things waiting for you, shown only above 0, as the items of
+    Windows' NavigationView. Returns the list and its rows by id; each row has sd_id, sd_texts and sd_count."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 
@@ -284,6 +283,34 @@ def nav_list(items, on_activated):
         rows[item_id] = row
 
     return list_box, rows
+
+
+def selector_bar(items, on_clicked):
+    """The views of a section in its first row, as "Downloads | Uploads": text, and a badge with the number of things
+    waiting for you, shown only above 0. Returns the bar and its buttons by id; each button has sd_count."""
+
+    from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+
+    selector = Gtk.Box(valign=Gtk.Align.CENTER, visible=True)
+    selector.add_css_class("sd-subtabs")
+    selector.add_css_class("sd-selector-bar")
+    buttons = {}
+
+    for item_id, text in items:
+        content = Gtk.Box(spacing=4, visible=True)
+        content.append(Gtk.Label(label=text, visible=True))
+        count_label = Gtk.Label(visible=False, valign=Gtk.Align.CENTER)
+        count_label.add_css_class("sd-badge")
+        content.append(count_label)
+
+        button = Gtk.ToggleButton(child=content, visible=True)
+        button.add_css_class("sd-view-tab")
+        button.sd_count = count_label
+        button.connect("clicked", on_clicked, item_id)
+        selector.append(button)
+        buttons[item_id] = button
+
+    return selector, buttons
 
 
 def with_icon(button, icon_name):
