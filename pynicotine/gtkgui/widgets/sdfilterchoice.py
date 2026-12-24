@@ -7,6 +7,7 @@
 from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
 
 
@@ -20,7 +21,7 @@ class FilterChoice:
         self.on_changed = on_changed
         self._updating = False
 
-        self.dropdown = Gtk.DropDown.new_from_strings(
+        self.dropdown = create_dropdown(
             [_("Any value")] + [text for _condition, text in options] + [_("Customize…")])
         self.dropdown.set_valign(Gtk.Align.CENTER)
         set_name(self.dropdown, name)

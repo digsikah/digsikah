@@ -21,6 +21,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui.sdlayout import use_own_peek_icon
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.filechooser import FolderChooser
+from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
@@ -204,7 +205,7 @@ class SouldiggerWizard(Dialog):
 
         # Only complete languages: with just one, there is nothing to choose
         self.languages = list(OFFERED_LANGUAGES)
-        self.language_dropdown = Gtk.DropDown.new_from_strings([name for _code, name in self.languages])
+        self.language_dropdown = create_dropdown([name for _code, name in self.languages])
         self.language_dropdown.set_halign(Gtk.Align.START)
         self.language_dropdown.connect("notify::selected", self.on_language_changed)
         language_field = self._field(_("Language"), self.language_dropdown,

@@ -1232,7 +1232,11 @@ def _on_popover_show(popover, *_args):
     has_pointing_to, _rect = popover.get_pointing_to()
     root = parent.get_root() if parent is not None else None
 
-    if parent is not None and root is not None and not has_pointing_to and popover.get_halign() == Gtk.Align.FILL:
+    # GTK starts the list of a drop-down field at its left, whatever room there is. A field with text has it at its end
+    is_own_list = isinstance(parent, Gtk.DropDown) and not parent.has_css_class("entry")
+
+    if parent is not None and root is not None and not has_pointing_to and (
+            popover.get_halign() == Gtk.Align.FILL or is_own_list):
         success, bounds = parent.compute_bounds(root)
 
         if success:

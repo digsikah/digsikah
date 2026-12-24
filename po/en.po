@@ -8167,14 +8167,6 @@ msgstr "Queued uploads"
 msgid "Privileged users (those who donated to Soulseek) always go first"
 msgstr ""
 
-#: pynicotine/gtkgui/sdsettings.py:573
-msgid "Privileged, then your groups, then the rest"
-msgstr ""
-
-#: pynicotine/gtkgui/sdsettings.py:574
-msgid "Privileged, then everyone else"
-msgstr ""
-
 #: pynicotine/gtkgui/sdsettings.py:576
 msgid "How the queue is shared out"
 msgstr ""
@@ -8545,9 +8537,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:713
 msgid ""
-"When the window isn't in the foreground. In a busy room, “Everything” "
-"flashes very often"
-msgstr ""
+"“Everything” adds people you follow and watched words: in a busy room, it flashes very often"
+msgstr "“Everything” adds users you follow and watched words: in a busy room, it flashes very often"
 
 #: pynicotine/gtkgui/sdsettings.py:715
 #, fuzzy
@@ -8558,10 +8549,6 @@ msgstr "Private message from %(user)s"
 #: pynicotine/gtkgui/sdsettings.py:716
 msgid "Only private messages"
 msgstr ""
-
-#: pynicotine/gtkgui/sdsettings.py:717
-msgid "Everything: also people you follow and keywords"
-msgstr "Everything: also users you follow and keywords"
 
 #: pynicotine/gtkgui/sdsettings.py:718
 msgid "Tell me when…"

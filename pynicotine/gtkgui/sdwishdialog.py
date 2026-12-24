@@ -10,6 +10,7 @@ from gi.repository import Gtk
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
+from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdwishes import KIND_ALBUM
@@ -97,7 +98,7 @@ class WishDialog(Dialog):
         self.title_entry = self._add_field(box, title_label, title)
 
         quality_labels = get_quality_labels()
-        self.quality = Gtk.DropDown.new_from_strings([quality_labels[key] for key in QUALITIES])
+        self.quality = create_dropdown([quality_labels[key] for key in QUALITIES])
         self.quality.set_halign(Gtk.Align.START)
         self.quality.set_selected(QUALITIES.index(min_quality) if min_quality in QUALITIES else 0)
         self._add_caption(box, _("Minimum quality")).set_margin_top(8)

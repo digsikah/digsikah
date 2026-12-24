@@ -31,6 +31,7 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -866,7 +867,7 @@ class MyShares:
         self.preview_bar.add_css_class("sd-preview-bar")
         self.preview_bar.append(Gtk.Image(icon_name="sd-eye-symbolic"))
         self.preview_bar.append(_label(_("You're seeing it as"), ellipsize=False))
-        self.preview_dropdown = Gtk.DropDown(model=Gtk.StringList())
+        self.preview_dropdown = create_dropdown()
         self.preview_dropdown.connect("notify::selected", self.on_preview_person_changed)
         self.preview_bar.append(self.preview_dropdown)
         self.preview_hint = _label(css_classes=("dim-label",))
@@ -3084,7 +3085,7 @@ class MyShares:
         # Lock: its three levels
         section = self._details_section(_("Lock"))
         modes = (PathMode.PUBLIC, PathMode.LOCKED, PathMode.INVISIBLE)
-        dropdown = Gtk.DropDown.new_from_strings([_("Open to everyone"), _("On request"), _("Hidden")])
+        dropdown = create_dropdown([_("Open to everyone"), _("On request"), _("Hidden")])
         current_mode = database.get_effective_rule(path)[1]
         dropdown.set_selected(modes.index(current_mode) if current_mode in modes else 0)
         dropdown.connect("notify::selected", self.on_details_lock_changed, modes)
@@ -3481,8 +3482,8 @@ class MyShares:
             return
 
         line = Gtk.Box(spacing=8)  # as wide as the 360 px pane
-        dropdown = Gtk.DropDown(model=Gtk.StringList(strings=[row["name"] for row in rows]), enable_search=True,
-                                tooltip_text=_("One of your locked folders or files"), hexpand=True)
+        dropdown = create_dropdown([row["name"] for row in rows], can_shrink=True, enable_search=True,
+                                   tooltip_text=_("One of your locked folders or files"), hexpand=True)
         dropdown.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"))
         give_button = Gtk.Button(label=_("Give access"))
         add_css_class(give_button, "suggested-action")
