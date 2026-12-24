@@ -9,6 +9,7 @@ from pynicotine.sdstats import FileTags
 from pynicotine.sdstats import count_albums
 from pynicotine.sdstats import count_spellings
 from pynicotine.sdstats import format_percent
+from pynicotine.sdstats import get_album_artist
 from pynicotine.sdstats import is_audio_file
 
 
@@ -34,6 +35,27 @@ class StatsTest(TestCase):
         albums = count_albums([row(path) for path in tags], tags, by_people=True)
 
         self.assertEqual([(album.title, album.artist, album.num_files) for album in albums], [("Hits", "", 4)])
+
+    def test_artist_of_an_album(self):
+
+        for files, expected in (
+            ([FileTags(None, "A", "X"), FileTags(None, "A feat. B", "X")], ("A", False)),
+            ([FileTags(None, "B", "X", "A")], ("A", False)),
+            # One song of a compilation: its artist isn't the album's
+            ([FileTags(None, "A", "X", "Various Artists")], ("", True)),
+            ([FileTags(None, "A", "X"), FileTags(None, "B", "X")], ("", True)),
+            # Not known: not made up, and not called a compilation
+            ([FileTags(None, None, "X")], ("", False)),
+            ([FileTags(None, "A", "X"), FileTags(None, None, "X"), FileTags(None, None, "X")], ("", False))
+        ):
+            self.assertEqual(get_album_artist(files), expected)
+
+    def test_a_song_taken_many_times_is_one_song(self):
+
+        tags = {"/m/1.mp3": FileTags(None, "A", "Hits"), "/m/2.mp3": FileTags(None, "B", "Hits")}
+        album, = count_albums([row("/m/1.mp3")] * 5 + [row("/m/2.mp3")], tags, by_people=True)
+
+        self.assertEqual((album.artist, album.is_compilation), ("", True))
 
     def test_same_title_of_two_artists_is_two_albums(self):
 

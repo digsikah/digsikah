@@ -1898,7 +1898,6 @@ levelbar.sd-profile-bar > trough { min-height: 4px; padding: 0; border: none; bo
 levelbar.sd-profile-bar > trough > block { min-height: 4px; border: none; border-radius: 2px; box-shadow: none; }
 levelbar.sd-profile-bar > trough > block.filled { background-color: var(--sd-accent); }
 levelbar.sd-profile-bar > trough > block.empty { background-color: transparent; }
-levelbar.sd-profile-bar.sd-profile-bar-red > trough > block.filled { background-color: var(--sd-red); }
 .sd-profile-history { padding: 0; }
 .sd-profile-history > scrolledwindow { border-radius: 0 0 4px 4px; }
 columnview.sd-profile-history-view { background: transparent; }
@@ -2525,7 +2524,8 @@ label.sd-subtab-count {
 /* The rows of Statistics you can click (genres, artists, users) start at the same left edge as the card's title and the
    rows you can't (Others, countries), and their bars in the same column: the row moves left by its padding, so the
    hover still has room around the text. All of them are the same height */
-.sd-profile-card > box.sd-stat-line { padding: 2px 0; }
+.sd-stat-rows > box.sd-stat-line { padding: 2px 0; }
+.sd-profile-card button.sd-link { margin-left: -2px; }  /* The text at the left edge of the rows */
 
 /* Thin dividers between the pieces of a selector, the same colour as the lines between the main tabs (.sd-tab-sep), 16
    px high, like Windows' and iOS' Segmented. The line is drawn at the left edge of every piece but the first, and it
