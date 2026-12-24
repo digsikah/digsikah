@@ -1038,7 +1038,11 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         if getattr(self, "sd_new_search_page", None) is not None:
             self.remove_page(self.sd_new_search_page)
 
-        self.add_search_history_item(search.term_sanitized)
+        if self.get_current_page() is page.container:
+            # The tab doesn't change, so nothing else puts the search back in the field
+            self.search_combobox.set_text(page.text)
+
+        self.add_search_history_item(search.term)
 
     def show_search(self, token):
 

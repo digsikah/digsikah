@@ -39,7 +39,9 @@ class ComboBox:
         self._is_popup_visible = False
         self._is_completion_popup_enabled = True
         self._is_updating_entry = False
+        self._pointer_controller = None
         self._suggestions_model = None
+        self._suggestion_position = None  # the row the arrows are on, in the filtered list
         self._typed_text = None  # what was typed, while the arrows go through the suggestions
         self._min_completion_key_length = 1
         self._search_delay = 150
@@ -73,7 +75,8 @@ class ComboBox:
             self._search_delay_timer = None
 
         if self._focus_controller is not None:
-            self.widget.remove_controller(self._focus_controller)
+            self.entry.remove_controller(self._focus_controller)
+            self._popover.remove_controller(self._pointer_controller)
 
         # The entry can still tell that its text or selection changed while it goes away (e.g. when Digsikah quits),
         # after this object has been emptied: that ended in the crash dialog
@@ -159,9 +162,14 @@ class ComboBox:
                 (entry_buffer, entry_buffer.connect_after("deleted-text", self._on_deleted_text_gtk4))
             ]
 
+            # Of the entry and not of the box around it, that takes the focus after a click outside (sdclickaway)
             self._focus_controller = Gtk.EventControllerFocus()
-            self._focus_controller.connect("leave", self._on_focus_out_gtk4)
-            self.widget.add_controller(self._focus_controller)
+            self._focus_controller.connect("leave", self._on_focus_leave_gtk4)
+            self.entry.add_controller(self._focus_controller)
+
+            self._pointer_controller = Gtk.EventControllerMotion()
+            self._pointer_controller.connect("leave", self._on_pointer_leave_gtk4)
+            self._popover.add_controller(self._pointer_controller)
 
             self.dropdown.set_enable_search(True)
 
@@ -174,11 +182,11 @@ class ComboBox:
             for accelerator in ("Tab", "<Shift>Tab"):
                 Accelerator(accelerator, self.entry, self._on_focus_out_gtk4)
 
-            for widget in (self.entry, self._list_view):
-                Accelerator("Escape", widget, self._on_escape_accelerator_gtk4)
+            Accelerator("Escape", self.entry, self._on_escape_accelerator_gtk4)
 
-            Accelerator("Up", self._list_view, self._on_list_arrow_key_accelerator_gtk4, "up")
-            Accelerator("Down", self._list_view, self._on_list_arrow_key_accelerator_gtk4, "down")
+            if self._enable_word_completion:
+                for accelerator in ("Return", "KP_Enter"):
+                    Accelerator(accelerator, self.entry, self._on_pick_word_accelerator_gtk4)
 
         self._button.set_sensitive(False)
 
@@ -608,7 +616,9 @@ class ComboBox:
         if self._is_updating_entry:
             return
 
-        self._typed_text = None  # a suggestion edited by hand is typed text too
+        # A suggestion edited by hand is typed text too
+        self._typed_text = None
+        self._suggestion_position = None
         text = self.get_text()
         text_lower = text.lower()
         search_query = text
@@ -685,15 +695,15 @@ class ComboBox:
         self._selected_position = None
         self._position_offset = 0
 
+        # The keyboard stays in the field, so you can go on typing at any time
         self._popover.set_autohide(False)
+        self._list_view.set_can_focus(False)
         self._popover.set_visible(True)
         self._unselect_suggestions_gtk4()
 
     def _unselect_suggestions_gtk4(self):
         # No row is marked until the arrows reach it: Enter in the field doesn't use any of them
-        if self._enable_word_completion:
-            return
-
+        self._suggestion_position = None
         list_model = self._list_view.get_model()
 
         if list_model is not self._suggestions_model:
@@ -701,73 +711,95 @@ class ComboBox:
             self._suggestions_model = list_model
             list_model.set_autoselect(False)
             list_model.set_can_unselect(True)
-            list_model.connect("selection-changed", self._on_suggestion_selected_gtk4)
 
         list_model.unselect_all()
 
-    def _on_suggestion_selected_gtk4(self, list_model, *_args):
-        """The field shows the suggestion the arrows are on, as in WinUI's AutoSuggestBox."""
+    def _move_suggestion_gtk4(self, direction):
+        """The arrows mark the next row while the keyboard stays in the field, which shows it, as in WinUI's
+        AutoSuggestBox. Past either end of the list, the typed text is back."""
 
-        if (self._enable_word_completion or self._popover.get_autohide() or not self._popover.get_visible()
-                or self._list_view.get_focus_child() is None):
+        list_model = self._list_view.get_model()
+        num_items = list_model.get_n_items()
+        position = self._suggestion_position
+
+        if position is None:
+            position = 0 if direction == "down" else num_items - 1
+        else:
+            position += 1 if direction == "down" else -1
+
+        if not 0 <= position < num_items:
+            self._restore_typed_text_gtk4()
+            self._unselect_suggestions_gtk4()
             return
 
-        selection = list_model.get_selection()
+        self._suggestion_position = position
+        list_model.select_item(position, unselect_rest=True)
 
-        if selection.is_empty():
+        try:
+            self._list_view.scroll_to(position, Gtk.ListScrollFlags.NONE)
+        except AttributeError:
+            # GTK <4.12
+            pass
+
+        if self._enable_word_completion:
+            # In a message, the word is only put in when it's picked
             return
 
         if self._typed_text is None:
             self._typed_text = self.entry.get_text()
 
-        self._replace_entry_text(list_model.get_item(selection.get_nth(0)).get_string())
+        self._replace_entry_text(list_model.get_item(position).get_string())
+        self.entry.set_position(-1)
+
+    def _on_pick_word_accelerator_gtk4(self, *_args):
+        """Enter puts in the word the arrows are on, instead of sending the message."""
+
+        if (self._suggestion_position is None or not self._popover.get_visible() or self._popover.get_autohide()):
+            return False
+
+        item = self._list_view.get_model().get_item(self._suggestion_position)
+        self._hide_suggestions_gtk4()
+
+        if item is None:
+            return False
+
+        self.set_selected_id(item.get_string())
+        self._update_item_entry_text()
+        return True
 
     def _on_escape_accelerator_gtk4(self, *_args):
 
         if not self._popover.get_visible() or self._popover.get_autohide():
             return False
 
-        if self._list_view.get_focus_child() is not None:
-            # Before closing: otherwise the focus goes to the button of the dropdown, that may be hidden
-            self._restore_typed_text_gtk4()
-            self.entry.grab_focus_without_selecting()
-
         self._hide_suggestions_gtk4()
         return True
 
     def _on_entry_activate_gtk4(self, *_args):
-        # Enter submits the text as typed: a list still waiting to open would cover the result
+        # Enter submits what the field shows: the typed text, or the suggestion the arrows are on. A list still
+        # waiting to open would cover the result
+        self._typed_text = None
         self._hide_suggestions_gtk4()
 
     def _on_focus_out_gtk4(self, *_args):
 
         is_visible = self._popover.get_visible()
-        self._popover.set_visible(False)
+        self._hide_suggestions_gtk4()
 
         return is_visible
 
-    def _on_list_arrow_key_accelerator_gtk4(self, _list_view, _unused, direction):
+    def _on_focus_leave_gtk4(self, *_args):
 
-        if self._popover.get_autohide():
-            return False
+        if self._pointer_controller.contains_pointer():
+            # On Windows, a click on the list takes the focus of the window: closing now would lose the click
+            return
 
-        # Entry completion: move focus to text entry when reaching beginning/end of list
-        list_model = self._list_view.get_model()
-        selected_position = list_model.get_selection().get_nth(0)
-        target_position = 0 if direction == "up" else list_model.get_n_items() - 1
+        self._hide_suggestions_gtk4()
 
-        if selected_position != target_position:
-            return False
-
-        if self._enable_word_completion:
-            self.entry.grab_focus()
-            list_model.select_item(0, unselect_rest=True)
-            return False
-
-        self._restore_typed_text_gtk4()
-        self.entry.grab_focus_without_selecting()
-        self._unselect_suggestions_gtk4()
-        return True
+    def _on_pointer_leave_gtk4(self, *_args):
+        # The focus may have gone while the pointer was on the list
+        if not self._focus_controller.contains_focus():
+            self._hide_suggestions_gtk4()
 
     def _on_dropdown_map_gtk4(self, *_args):
 
@@ -810,22 +842,8 @@ class ComboBox:
 
     def _on_entry_arrow_key_accelerator(self, _entry, _unused, direction):
 
-        # Entry completion: scroll to the first item on arrow down, last item on arrow up
         if GTK_API_VERSION >= 4 and self._popover.get_visible():
-            new_position = 0 if direction == "down" else self._list_view.get_model().get_n_items() - 1
-
-            self._popover.child_focus(Gtk.DirectionType.TAB_FORWARD)
-
-            try:
-                self._list_view.scroll_to(new_position, Gtk.ListScrollFlags.FOCUS | Gtk.ListScrollFlags.SELECT)
-
-            except AttributeError:
-                # Workaround for GTK <4.12 versions without scroll_to()
-                for _ in range(new_position):
-                    self._list_view.child_focus(Gtk.DirectionType.TAB_FORWARD)
-
-                self._list_view.get_model().select_item(new_position, unselect_rest=True)
-
+            self._move_suggestion_gtk4(direction)
             return True
 
         if not self._enable_arrow_keys:
@@ -868,7 +886,10 @@ class ComboBox:
             if self._typed_text is not None:
                 self._restore_typed_text_gtk4()
 
+            self._suggestion_position = None
+
             if self._list_view is not None:
+                self._list_view.set_can_focus(True)
                 self._selected_position = self._list_view.get_model().get_selection().get_nth(0)
 
             if self._popover is not None:
