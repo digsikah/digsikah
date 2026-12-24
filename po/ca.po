@@ -20583,3 +20583,11 @@ msgstr[1] "%(num)s cançons no hi compten: les etiquetes no diuen l'artista."
 #: pynicotine/gtkgui/search.py
 msgid "More open searches"
 msgstr "Més cerques obertes"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "With a VPN that opens ports"
+msgstr "Amb una VPN que obre ports"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. The number usually changes when you reconnect to the VPN: then you have to type in the new one. If you stop using the VPN, turn UPnP back on."
+msgstr "La VPN et dona un número de port, i Digsikah ha de fer servir el mateix. Mira'l a l'aplicació de la VPN, escriu-lo a «Port», a Configuració › Connexió, i desactiva «Obre el port automàticament (UPnP)». El número sol canviar quan et tornes a connectar a la VPN: aleshores has d'escriure el nou. Si deixes de fer servir la VPN, torna a activar l'UPnP."

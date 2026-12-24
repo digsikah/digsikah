@@ -409,6 +409,12 @@ def get_topics():
               _("Your internet provider may share one IP address among several customers (it's called CGNAT, and "
                 "it's common on mobile and some fiber connections). Then no router setting will open the port. You "
                 "can ask your provider for your own public IP address, or use a VPN that lets you open ports.")),
+             # The port the VPN gives isn't read automatically yet, so it has to be typed in by hand
+             (_("With a VPN that opens ports"),
+              _("The VPN gives you a port number, and Digsikah has to use the same one. Look it up in the VPN app, "
+                "type it in “Port” in Settings › Connection and turn off “Open the port automatically (UPnP)”. "
+                "The number usually changes when you reconnect to the VPN: then you have to type in the new one. If "
+                "you stop using the VPN, turn UPnP back on.")),
              (_("If another program is using the port"),
               _("If another Soulseek program is open with the same port, Digsikah tells you in the strip at the "
                 "top and connects through the next free port."))
