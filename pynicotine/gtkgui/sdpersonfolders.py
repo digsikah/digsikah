@@ -228,8 +228,10 @@ class PersonFolders(RecordRows):
     @staticmethod
     def _quality_text(folder):
 
-        attributes = unpack_quality(folder["quality"])
-        return format_quality(folder["quality_path"], attributes) if attributes is not None else None
+        if not folder["quality_path"]:
+            return None
+
+        return format_quality(folder["quality_path"], unpack_quality(folder["quality"]))
 
     def _fill_news(self, username, news):
 

@@ -33,8 +33,10 @@ from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
+from pynicotine.gtkgui.widgets.theme import add_colors_listener
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.gtkgui.widgets.theme import is_dark_mode
 from pynicotine.gtkgui.widgets.theme import set_dark_mode
 from pynicotine.gtkgui.widgets.theme import windows_accelerator_text
 from pynicotine.utils import humanize
@@ -1083,11 +1085,7 @@ class SouldiggerChrome:
         self.window.content.prepend(self.tab_row)
         self.update_theme_button()
 
-        from pynicotine.gtkgui.application import LIBADWAITA_API_VERSION
-
-        if LIBADWAITA_API_VERSION:
-            from gi.repository import Adw  # pylint: disable=no-name-in-module
-            Adw.StyleManager.get_default().connect("notify::dark", self.update_theme_button)
+        add_colors_listener(self.update_theme_button)
 
     def on_top_popover_show(self, popover, button):
 
@@ -1583,14 +1581,7 @@ class SouldiggerChrome:
 
     def on_toggle_theme(self, *_args):
 
-        from pynicotine.gtkgui.application import LIBADWAITA_API_VERSION
-
-        if LIBADWAITA_API_VERSION:
-            from gi.repository import Adw  # pylint: disable=no-name-in-module
-            is_dark = Adw.StyleManager.get_default().get_dark()
-        else:
-            is_dark = config.sections["ui"]["dark_mode"]
-
+        is_dark = is_dark_mode()  # "System" can be dark too
         config.sections["ui"]["dark_mode"] = not is_dark
         config.sections["ui"]["sd_theme"] = "light" if is_dark else "dark"
         set_dark_mode(not is_dark)
@@ -1606,15 +1597,7 @@ class SouldiggerChrome:
 
     def update_theme_button(self, *_args):
 
-        from pynicotine.gtkgui.application import LIBADWAITA_API_VERSION
-
-        is_dark = config.sections["ui"]["dark_mode"]
-
-        if LIBADWAITA_API_VERSION:
-            # "System" can be dark too
-            from gi.repository import Adw  # pylint: disable=no-name-in-module
-            is_dark = Adw.StyleManager.get_default().get_dark()
-
+        is_dark = is_dark_mode()
         self.theme_button.set_icon_name("sd-theme-dark-symbolic" if is_dark else "sd-theme-light-symbolic")
         self.theme_button.set_tooltip_text(_("Light mode") if is_dark else _("Dark mode"))
 

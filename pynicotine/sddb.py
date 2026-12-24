@@ -1093,6 +1093,7 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
         """The folders you downloaded from someone, newest first: folder, files, size, quality, when."""
 
         folders = {}
+        unknown = set()  # (folder, extension) with a file that doesn't say its quality
 
         for row in self._query(
                 "SELECT virtual_path, size, quality, finished_at FROM transfer_history "
@@ -1111,8 +1112,16 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
                 folder["quality"] = row["quality"]
                 folder["quality_path"] = row["virtual_path"]
 
+            if not row["quality"]:
+                unknown.add((folder_path, row["virtual_path"].rpartition(".")[2].lower()))
+
             folder["num_files"] += 1
             folder["size"] += row["size"] or 0
+
+        for folder_path, folder in folders.items():
+            # The quality of one song isn't said to be that of all of them: then only the format is known
+            if folder["quality"] and (folder_path, folder["quality_path"].rpartition(".")[2].lower()) in unknown:
+                folder["quality"] = None
 
         return list(folders.values())
 

@@ -22507,3 +22507,8 @@ msgstr "Datei nicht gefunden: verschoben, umbenannt oder gelöscht"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "Ordner nicht gefunden: verschoben, umbenannt oder gelöscht"
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
+msgstr "Qualität von %(num)s von %(total)s Titeln bekannt: %(quality)s"

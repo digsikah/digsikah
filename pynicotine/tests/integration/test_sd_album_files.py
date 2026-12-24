@@ -54,6 +54,21 @@ class AlbumFilesTest(TestCase):
                     ["2 - Two.mp3", "10 - Ten.mp3", "rip.log", "cover.jpg", "Folder.jpg"]
                 ])
 
+    def test_one_song_does_not_speak_for_the_album(self):
+
+        for name in ("download", "upload", "search"):
+            with self.subTest(name):
+                self.assertEqual(self.results[f"{name} partial"],
+                                 ["MP3", "Quality known for 1 of 2 songs: MP3 320 kbps"])
+
+    def test_colours_follow_the_theme(self):
+
+        for name, colour in (("dark", "#ff8a80"), ("light", "#c42b1c")):
+            with self.subTest(name):
+                labels = self.results[f"{name} status"]
+                self.assertTrue(labels)
+                self.assertTrue(all(colour in label for label in labels), labels)
+
     def test_the_songs_say_the_quality(self):
 
         for name in ("download", "upload"):

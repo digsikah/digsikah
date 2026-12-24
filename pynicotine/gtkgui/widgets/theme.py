@@ -321,6 +321,7 @@ def update_souldigger_css():
         "SOULDIGGER_FONT_SIZE", config.sections["ui"]["sd_font_size"] or sdtheme.DEFAULT_FONT_SIZE)
 
     load_css(SOULDIGGER_ACCENT_PROVIDER, scale_css_px(sdtheme.get_css(accent=accent, font_size=font_size)).encode())
+    _update_code_colors_later()
 
     # The Windows accent: it changes when you change it in Windows (checked every 5 seconds)
     timer_id = _windows_accent_state["timer_id"]
@@ -339,6 +340,48 @@ def update_souldigger_css():
 # The same values as --sd-ok, --sd-warn and --sd-red in style_souldigger.css
 SOULDIGGER_LIGHT_COLORS = {"ok": "#0f7b0f", "warn": "#9d5d00", "red": "#c42b1c", "t2": "#555555", "t3": "#666666"}
 SOULDIGGER_DARK_COLORS = {"ok": "#6ccb5f", "warn": "#fce100", "red": "#ff8a80", "t2": "#ababab", "t3": "#959595"}
+
+
+_colors_listeners = []
+_code_colors_state = {"idle_id": None, "is_dark": None}
+
+
+def add_colors_listener(callback):
+    """callback: called after changing between light and dark, or the accent."""
+    _colors_listeners.append(callback)
+
+
+def _update_code_colors_later():
+    """The colours written by the code (in the text of the rows, the tags of the chats) don't follow the CSS: with the
+    window open, the ones of the old theme stayed. Once, after everything else has changed."""
+
+    if _code_colors_state["idle_id"] is None:
+        _code_colors_state["idle_id"] = GLib.idle_add(_update_code_colors)
+
+
+def _update_code_colors():
+
+    _code_colors_state["idle_id"] = None
+
+    # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets import sdmica
+    from pynicotine.gtkgui.widgets.columnview import update_all_cells
+    from pynicotine.gtkgui.widgets.textview import update_all_chat_colors
+
+    update_all_cells()
+    update_all_chat_colors()
+
+    for callback in _colors_listeners:
+        callback()
+
+    is_dark = _is_dark()
+
+    if not LIBADWAITA_API_VERSION and _code_colors_state["is_dark"] not in {None, is_dark}:
+        # The edge of the window. With libadwaita it already listens to it
+        sdmica.refresh()
+
+    _code_colors_state["is_dark"] = is_dark
+    return False
 
 
 def _is_dark():
@@ -420,6 +463,8 @@ if LIBADWAITA_API_VERSION:
 
         Adw.StyleManager.get_default().connect("notify::dark", on_dark_mode_media_query)
 
+    Adw.StyleManager.get_default().connect("notify::dark", lambda *_args: _update_code_colors_later())
+
 
 _windows_dark_state = {"dark": None, "timer_id": None}
 
@@ -490,6 +535,8 @@ def set_dark_mode(enabled):
 
         for css_provider in SOULDIGGER_CSS_PROVIDERS:
             css_provider.props.prefers_color_scheme = provider_scheme
+
+        _update_code_colors_later()
         return
 
     GTK_SETTINGS.props.gtk_application_prefer_dark_theme = enabled

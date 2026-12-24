@@ -34,6 +34,7 @@ from pynicotine.i18n import elide_before_name
 from pynicotine.sdsongs import has_quality
 from pynicotine.sdsongs import is_song
 from pynicotine.utils import get_decimal_separator
+from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
 
 
@@ -318,6 +319,13 @@ def _forget_saved_widths(column_config):
 
     for value in column_config.values():
         _forget_saved_widths(value)
+
+
+def update_all_cells():
+    """The rows on screen are drawn again, for the colours written in their text."""
+
+    for view in list(LIVE_COLUMN_VIEWS):
+        view.update_cells()
 
 
 def reset_all_column_widths():
@@ -2247,6 +2255,24 @@ def explain_missing_quality(basename, attributes, username=None, is_saved=True, 
         text = _("%s's program doesn't say the quality.")
 
     return elide_before_name(text % username, username)
+
+
+def format_album_quality(quality, markup=False):
+    """An AlbumQuality in words, the format with most songs first: "MP3 320 kbps · FLAC". Only "MP3" while some of
+    its songs don't say theirs."""
+
+    return " · ".join([format_quality(quality.name, quality.attributes, markup=markup), *quality.others])
+
+
+def explain_partial_quality(quality):
+    """How many songs say theirs, when only some do. None if all or none of them do."""
+
+    if not 0 < quality.num_known < quality.num_songs:
+        return None
+
+    return _("Quality known for %(num)s of %(total)s songs: %(quality)s") % {
+        "num": humanize(quality.num_known), "total": humanize(quality.num_songs),
+        "quality": format_quality(quality.name, quality.known_attributes)}
 
 
 def get_list_view_class():

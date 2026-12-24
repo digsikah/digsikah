@@ -77,6 +77,7 @@ def main():
         # pylint: disable=import-outside-toplevel
         from pynicotine.core import core
         from pynicotine.slskmessages import FileAttributes
+        from pynicotine.gtkgui.widgets.theme import set_dark_mode
         from pynicotine.transfers import Transfer
         from pynicotine.transfers import TransferStatus
 
@@ -106,14 +107,29 @@ def main():
 
             view = page.tree_view
             album = next(row for row in view.iterators.values() if row.parent is None)
-            results[f"{page.type} quality"] = page.get_quality_markup(view, album)
+            results[f"{page.type} partial"] = [
+                page.get_quality_markup(view, album),
+                page._get_quality_tooltip(view, album)]  # pylint: disable=protected-access
 
             # The quality of the other song arrives later
             component.transfers[f"someone{FOLDER}\\10 - Ten.mp3"].file_attributes = FileAttributes(bitrate=192)
             page.update_model(component.transfers[f"someone{FOLDER}\\10 - Ten.mp3"])
+            results[f"{page.type} quality"] = page.get_quality_markup(view, album)
             results[f"{page.type} qualities"] = sorted(
                 view.get_row_value(row, "quality") for row in view.iterators.values() if row.parent is not None)
             yield from add_orders(page.type, view, "filename")
+
+        # A colour written in the text of a row follows the theme with the window open
+        failed = component.transfers[f"someone{FOLDER}\\10 - Ten.mp3"]
+        failed.status = "File not shared."
+        page.update_model(failed)
+
+        for is_dark in (True, False):
+            set_dark_mode(is_dark)
+            yield
+            results["dark status" if is_dark else "light status"] = [
+                cell.label.get_label() for row in view.iterators.values() for cell in tuple(row.cells)
+                if cell.column_id == "status" and "foreground" in cell.label.get_label()]
 
     def show_search(window):
 
@@ -130,7 +146,8 @@ def main():
         page = window.search.pages[token]
         page.file_search_response(types.SimpleNamespace(
             username="someone", token=token, slot_available=True, upload_speed=500000, num_queued_uploads=0,
-            public_files=[SharedFile(1, f"{FOLDER}\\{basename}", size, None, FileAttributes())
+            public_files=[SharedFile(1, f"{FOLDER}\\{basename}", size, None, FileAttributes(
+                bitrate=320 if basename == "2 - Two.mp3" else None))
                           for basename, size in FILES],
             private_files=[], addr=types.SimpleNamespace(ip="1.2.3.4"), unknown=None))
         window.change_main_page(window.search_page)
@@ -144,6 +161,10 @@ def main():
         yield
         page.tree_view.expand_all_rows()
         yield
+        folder = next(row for row in page.tree_view.iterators.values()
+                      if page.get_row_quality(row, page.tree_view.get_row_value(row, "file_data")) is not None)
+        results["search partial"] = [
+            page.get_quality_text(page.tree_view, folder), page.on_quality_tooltip(page.tree_view, folder)]
         yield from add_orders("search", page.tree_view, "filename")
         results["search"] = [[name for name in order if name] for order in results["search"]]
 

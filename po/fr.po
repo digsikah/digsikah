@@ -22070,3 +22070,8 @@ msgstr "Fichier introuvable : déplacé, renommé ou supprimé"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "Dossier introuvable : déplacé, renommé ou supprimé"
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
+msgstr "Qualité connue pour %(num)s morceaux sur %(total)s : %(quality)s"

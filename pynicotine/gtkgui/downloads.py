@@ -331,9 +331,10 @@ class Downloads(Transfers):
         """Search the same album, with Free Slot and the same quality filters on."""
 
         search_term = self.get_album_name(folder_path).replace(" — ", " ")
-        name, attributes, _others = get_album_quality([
+        quality = get_album_quality([
             (transfer.virtual_path, transfer.file_attributes) for transfer in transfers])
-        extension = name.rpartition(".")[2].lower()
+        attributes = quality.attributes
+        extension = quality.name.rpartition(".")[2].lower()
         chips = ["free_slot"]
 
         if extension == "flac":

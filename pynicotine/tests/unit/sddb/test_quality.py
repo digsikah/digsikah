@@ -81,3 +81,8 @@ class QualityHistoryTest(TestCase):
 
         folder = self.db.get_downloaded_folders("anna")[0]
         self.assertEqual([folder["quality"], folder["quality_path"]], ["16/44100", "m\\A\\1.flac"])
+
+        # One song that doesn't say it, and only the format is known
+        self.db.add_transfer("down", "anna", "m\\A\\2.flac", "done", finished_at=3)
+        folder = self.db.get_downloaded_folders("anna")[0]
+        self.assertEqual([folder["quality"], folder["quality_path"]], [None, "m\\A\\1.flac"])

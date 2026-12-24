@@ -19561,3 +19561,8 @@ msgstr "Ez da fitxategia aurkitu: lekuz aldatu, izenez aldatu edo ezabatu da"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "Ez da karpeta aurkitu: lekuz aldatu, izenez aldatu edo ezabatu da"
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
+msgstr "%(total)s abestitik %(num)sren kalitatea ezagutzen da: %(quality)s"

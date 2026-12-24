@@ -21973,3 +21973,8 @@ msgstr "File non trovato: spostato, rinominato o eliminato"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "Cartella non trovata: spostata, rinominata o eliminata"
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
+msgstr "Qualità nota per %(num)s brani su %(total)s: %(quality)s"

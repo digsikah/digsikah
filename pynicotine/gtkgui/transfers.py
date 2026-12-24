@@ -40,6 +40,8 @@ from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
 from pynicotine.gtkgui.widgets.theme import get_souldigger_semantic_color
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
+from pynicotine.gtkgui.widgets.columnview import explain_partial_quality
+from pynicotine.gtkgui.widgets.columnview import format_album_quality
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.treeview import create_grouping_menu
@@ -656,12 +658,14 @@ class Transfers:
     def _get_album_quality_text(self, transfers, markup=False):
         """As a folder in Search: the format with most songs first, then the others ("MP3 320 kbps · FLAC")."""
 
-        name, attributes, others = get_album_quality([
+        return format_album_quality(self._get_album_quality(transfers), markup=markup)
+
+    def _get_album_quality(self, transfers):
+        return get_album_quality([
             (transfer.virtual_path.rpartition("\\")[2], self._get_attributes(transfer)) for transfer in transfers])
-        return " · ".join([format_quality(name, attributes, markup=markup), *others])
 
     def _get_quality_tooltip(self, view, row):
-        """Only when a song doesn't say its quality: why."""
+        """Only when a song doesn't say its quality, why, or how many of an album do."""
 
         transfer = view.get_row_value(row, "transfer_data")
 
@@ -673,12 +677,15 @@ class Transfers:
         if not transfers:
             return None
 
-        name, attributes, _others = get_album_quality([
-            (transfer_i.virtual_path.rpartition("\\")[2], self._get_attributes(transfer_i))
-            for transfer_i in transfers])
+        quality = self._get_album_quality(transfers)
+        name = quality.name
+        explanation = explain_partial_quality(quality)
+
+        if explanation is not None:
+            return explanation
 
         if self.type == "upload":
-            return explain_missing_quality(name, attributes)
+            return explain_missing_quality(name, quality.attributes)
 
         transfer = next(transfer_i for transfer_i in transfers
                         if transfer_i.virtual_path.rpartition("\\")[2] == name)

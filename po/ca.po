@@ -21147,3 +21147,8 @@ msgstr "No s'ha trobat el fitxer: s'ha mogut, reanomenat o esborrat"
 #: pynicotine/gtkgui/widgets/sdnote.py
 msgid "Folder not found: moved, renamed or deleted"
 msgstr "No s'ha trobat la carpeta: s'ha mogut, reanomenat o esborrat"
+
+#: pynicotine/gtkgui/widgets/columnview.py
+#, python-format
+msgid "Quality known for %(num)s of %(total)s songs: %(quality)s"
+msgstr "Se sap la qualitat de %(num)s de %(total)s cançons: %(quality)s"

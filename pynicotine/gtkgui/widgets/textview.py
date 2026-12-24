@@ -4,6 +4,7 @@
 
 import re
 import time
+import weakref
 
 from gi.repository import Gdk
 from gi.repository import GLib
@@ -405,6 +406,16 @@ def _get_local_date_order():
     return _LOCAL_DATE_ORDER[0]
 
 
+LIVE_CHAT_VIEWS = weakref.WeakSet()
+
+
+def update_all_chat_colors():
+    """The theme or the accent changed with the chats open."""
+
+    for view in list(LIVE_CHAT_VIEWS):
+        view.update_tags()
+
+
 class ChatView(TextView):
 
     def __init__(self, *args, status_users=None, room_name_event=None, username_event=None, **kwargs):
@@ -420,6 +431,8 @@ class ChatView(TextView):
 
         if SOULDIGGER_THEME_ENABLED:
             self._set_up_columns()
+
+        LIVE_CHAT_VIEWS.add(self)
 
         if status_users is not None:
             # In chatrooms, we only want to set the online status for users that are
