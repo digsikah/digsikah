@@ -22175,3 +22175,125 @@ msgstr "Chi scarica da te, da dove e a che ora non viene mai mostrato."
 
 msgid "Choose what others see"
 msgstr "Scegli cosa vedono gli altri"
+
+msgid "%s doesn't send this type of file"
+msgstr "%s non invia questo tipo di file"
+
+msgid "%s wish added"
+msgid_plural "%s wishes added"
+msgstr[0] "%s desiderio aggiunto"
+msgstr[1] "%s desideri aggiunti"
+
+msgid "Checking…"
+msgstr "Verifica in corso…"
+
+msgid "Couldn't open “%s”. Check that the file is still there."
+msgstr "Impossibile aprire «%s». Controlla che il file ci sia ancora."
+
+msgid "Couldn't open “%s”: no program on this computer opens it"
+msgstr "Impossibile aprire «%s»: nessun programma di questo computer lo apre"
+
+msgid "Couldn't save the file. Try another folder."
+msgstr "Impossibile salvare il file. Prova un'altra cartella."
+
+msgid "Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own."
+msgstr "Digsikah non può scrivere in «%s». Controlla che il disco sia collegato. Riproverà da solo."
+
+msgid "Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked files only show up there"
+msgstr "Download, richieste, desideri ed errori vanno anche nella campanella, per 30 giorni. I download con lucchetto escono solo lì"
+
+msgid "Gift sent to %s"
+msgstr "Regalo inviato a %s"
+
+msgid "It couldn't be made. Check that there's space left on the disk and try again"
+msgstr "Non è riuscita. Controlla che ci sia spazio sul disco e riprova"
+
+msgid "Not opened: only web, email and slsk:// links are safe"
+msgstr "Non aperto: si aprono solo link web, e-mail e slsk://"
+
+msgid "Nothing pops up until you turn it off. Messages wait in Social, and the rest in the bell"
+msgstr "Nessun avviso finché non lo disattivi. I messaggi aspettano in Social, il resto nella campanella"
+
+msgid "Only some: port %s is closed. Open it on your router, or try the option below"
+msgstr "Solo alcuni: la porta %s è chiusa. Aprila sul router o prova l'opzione qui sotto"
+
+msgid "Only the official Soulseek server has privileges"
+msgstr "Solo il server ufficiale di Soulseek ha i privilegi"
+
+msgid "The Soulseek server is full right now. Try again in a few minutes."
+msgstr "Il server di Soulseek al momento è pieno. Riprova tra qualche minuto."
+
+msgid "The Soulseek server isn't accepting connections right now. Try again later."
+msgstr "Il server di Soulseek al momento non accetta connessioni. Riprova più tardi."
+
+msgid "The Soulseek server no longer accepts this version of Digsikah. Look for a newer one in Settings › About."
+msgstr "Il server di Soulseek non accetta più questa versione di Digsikah. Cercane una più recente in Impostazioni › Riguardo al programma."
+
+msgid "The Soulseek server said no: “%s”. Try again in a few minutes."
+msgstr "Il server di Soulseek ha detto di no: «%s». Riprova tra qualche minuto."
+
+msgid "The file isn't a saved list, or it's damaged. If they're connected, ask for their folders again and save it."
+msgstr "Il file non è un elenco salvato oppure è danneggiato. Se l'utente è connesso, chiedi di nuovo le sue cartelle e salvale."
+
+msgid "The file may be damaged or no longer be there. Try playing it: if it doesn't play either, download it again."
+msgstr "Forse il file è danneggiato o non c'è più. Prova ad ascoltarlo: se non si sente, scaricalo di nuovo."
+
+msgid "The website that checks it didn't answer. Try again in a while"
+msgstr "Il sito che lo verifica non ha risposto. Riprova tra un po'"
+
+msgid "Their program doesn't let this type through. Look for another source."
+msgstr "Il suo programma non lascia passare questo tipo. Cerca un'altra fonte."
+
+msgid "Their queue is full"
+msgstr "La sua coda è piena"
+
+msgid "There's already a private room called “%s”, and you're not in it. Ask its owner to add you, or create yours with another name."
+msgstr "C'è già un canale privato che si chiama «%s» e tu non ne fai parte. Chiedi al proprietario di aggiungerti o crea il tuo con un altro nome."
+
+msgid "There's no space left on the disk"
+msgstr "Non c'è più spazio sul disco"
+
+msgid "They don't accept more files from you right now. Try again when some of yours have arrived."
+msgstr "Adesso non accetta altri file da te. Riprova quando ne saranno arrivati alcuni."
+
+msgid "Type of file not allowed"
+msgstr "Tipo di file non consentito"
+
+msgid "Windows didn't allow it. Try in Windows Settings › Apps › Startup"
+msgstr "Windows non lo ha permesso. Prova in Impostazioni di Windows › App › Avvio"
+
+msgid "Yes: port %s is open"
+msgstr "Sì: la porta %s è aperta"
+
+msgid "You asked to know when they connect."
+msgstr "Hai chiesto di sapere quando si connette."
+
+msgid "You can't join this room"
+msgstr "Non puoi entrare in questo canale"
+
+msgid "You're not connected. Connect and check it again"
+msgstr "Non sei connesso. Connettiti e verifica di nuovo"
+
+msgid "You're not connected. Connect and try again."
+msgstr "Non sei connesso. Connettiti e riprova."
+
+msgid "Your account was opened somewhere else, and Soulseek only allows one at a time. If it wasn't you, connect and change your password."
+msgstr "Il tuo account è stato aperto altrove e Soulseek ne permette solo uno alla volta. Se non sei stato tu, connettiti e cambia la password."
+
+msgid "Your downloads can't be saved"
+msgstr "I tuoi download non si possono salvare"
+
+msgid "Your downloads don't fit. Free up some space and Digsikah will try again on its own."
+msgstr "I download non ci stanno. Libera spazio e Digsikah riproverà da solo."
+
+msgid "Your password is kept by Soulseek, so you can only change it while you're connected. Connect and try again."
+msgstr "La password la conserva Soulseek, quindi puoi cambiarla solo mentre sei connesso. Connettiti e riprova."
+
+msgid "Your password is missing. Connect again and type it."
+msgstr "Manca la password. Connettiti di nuovo e scrivila."
+
+msgid "“%s”"
+msgstr "«%s»"
+
+msgid "Only some: port %s is closed. You need to open it by hand on your router"
+msgstr "Solo alcuni: la porta %s è chiusa. Devi aprirla a mano sul router"

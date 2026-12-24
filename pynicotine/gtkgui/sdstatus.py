@@ -203,6 +203,16 @@ def explain_download(transfer):
                   "another source."),
                 True, False)
 
+    if status in {TransferRejectReason.TOO_MANY_FILES, TransferRejectReason.TOO_MANY_MEGABYTES}:
+        return (_("%s's queue is full") % user,
+                _("They don't accept more files from you right now. Try again when some of yours have arrived."),
+                True, True)
+
+    if status == TransferRejectReason.DISALLOWED_EXTENSION:
+        return (_("%s doesn't send this type of file") % user,
+                _("Their program doesn't let this type through. Look for another source."),
+                True, False)
+
     if is_refused_by_lock(transfer):
         # What we know is that their program got the request and answered no. Soulseek doesn't say if they've seen it
         return (_("%s has this file locked") % user,

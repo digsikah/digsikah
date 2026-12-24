@@ -192,6 +192,7 @@ class SouldiggerChrome:
 
         self.offline_connecting = bool(config.sections["server"]["auto_connect_startup"])
         self.offline_timer_id = None
+        self.is_relogged = False  # Your account was opened somewhere else
 
         self.offline_banner = banner = Gtk.Box(spacing=12, visible=False, margin_start=EDGE, margin_end=EDGE,
                                                margin_top=NOTEBOOK_MARGIN, margin_bottom=GAP)
@@ -266,7 +267,8 @@ class SouldiggerChrome:
 
         if isinstance(msg, ServerDisconnect):
             # Dropped by itself: it tries again on its own. You disconnected: it waits for you
-            self.offline_connecting = not msg.manual_disconnect
+            self.is_relogged = self.is_relogged or msg.is_relogged
+            self.offline_connecting = not msg.manual_disconnect and not msg.is_relogged
 
         elif isinstance(msg, ServerReconnect):
             self.offline_connecting = True
@@ -274,6 +276,10 @@ class SouldiggerChrome:
         from pynicotine import sdport  # pylint: disable=import-outside-toplevel
 
         is_offline = core.users is None or core.users.login_status == UserStatus.OFFLINE
+
+        if not is_offline:
+            self.is_relogged = False
+
         connecting = is_offline and self.offline_connecting
         port_problem = sdport.get_problem()
         show_port_note = (not is_offline and port_problem is not None and port_problem[0] == "moved"
@@ -293,6 +299,11 @@ class SouldiggerChrome:
 
         elif connecting:
             self.offline_label.set_text(_("Reconnecting…"))
+
+        elif self.is_relogged:
+            self.offline_label.set_text(
+                _("Your account was opened somewhere else, and Soulseek only allows one at a time. If it wasn't you, "
+                  "connect and change your password."))
 
         elif port_problem is not None and port_problem[0] == "busy":
             self.offline_label.set_text(

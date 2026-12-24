@@ -24,10 +24,12 @@ from pynicotine.utils import open_folder_path
 BUTTON_TIME = 1500  # ms
 SHORT_TIME = 1500   # one word: "Copied"
 LONG_TIME = 3000    # a sentence
+ERROR_TIME = 6000   # what went wrong and what to do
 FADE_TIME = 167     # as in the CSS
 
 CHECK_ICON = "sd-checkmark-symbolic"
 INFO_ICON = "sd-info-symbolic"
+ERROR_ICON = "sd-error-circle-symbolic"
 
 
 def confirm_on_button(button, text=None):
@@ -129,6 +131,12 @@ def show_note(text, icon_name=CHECK_ICON):
         Note.current.show(text, icon_name)
 
 
+def show_error_note(text):
+
+    if Note.current is not None:
+        Note.current.show(text, ERROR_ICON, show_time=ERROR_TIME)
+
+
 def show_download_note(results):
     """results: what enqueue_download answered for each file. Returns whether something was added."""
 
@@ -163,7 +171,7 @@ def show_saved_note(is_saved):
     if is_saved:
         show_note(_("File saved"))
     else:
-        show_note(_("Couldn't save the file"), "sd-error-circle-symbolic")
+        show_error_note(_("Couldn't save the file. Try another folder."))
 
 
 def open_file(file_path):

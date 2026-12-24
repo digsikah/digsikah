@@ -109,7 +109,8 @@ class ActivityBell:
         "check": "sd-fl-document-error-symbolic",
         "pm": "sd-fl-mail-symbolic",
         "version": "sd-fl-arrow-circle-up-symbolic",
-        "leech": "sd-fl-person-prohibited-symbolic"
+        "leech": "sd-fl-person-prohibited-symbolic",
+        "disk": "sd-error-circle-symbolic"
     }
     GROUPED_KINDS = {"leech"}
 
@@ -504,7 +505,7 @@ class ActivityBell:
             return f"<b>{escape(str(text))}</b>"
 
         def quoted(text):
-            return f"«{escape(str(text))}»"
+            return escape(_("“%s”") % text)
 
         if kind == "request":
             database = core.souldigger.db if core.souldigger is not None else None
@@ -555,7 +556,7 @@ class ActivityBell:
             return (
                 _("Wish downloaded: %s") % bold(data.get("label") or data.get("query", "")),
                 _("%s · open Downloads") % when,
-                lambda: window.change_main_page(window.downloads_page)
+                lambda path=data.get("path", ""): self.show_download_folder(path)
             )
 
         if kind == "done":
@@ -597,6 +598,15 @@ class ActivityBell:
                 else _("Broken file: %(file)s in %(folder)s")
             return (
                 text % {"file": escape(data.get("file", "")), "folder": bold(data.get("folder", ""))},
+                _("%s · open Downloads") % when,
+                lambda: window.change_main_page(window.downloads_page)
+            )
+
+        if kind == "disk":
+            title, text = core.activity.get_folder_error_text(data.get("path", ""), data.get("is_full"))
+            return (
+                # A line doesn't end in "D:" (word joiner)
+                bold(title) + "\n" + escape(text.replace(":\\", ":\u2060\\")),
                 _("%s · open Downloads") % when,
                 lambda: window.change_main_page(window.downloads_page)
             )

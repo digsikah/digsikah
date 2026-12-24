@@ -13,6 +13,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import StopEventPropagation, events
 from pynicotine.logfacility import log
+from pynicotine.notifications import show_note
 from pynicotine.slskmessages import (
     Address,
     AdminMessage,
@@ -145,19 +146,26 @@ class Users:
         default_server_hostname, _port = config.defaults["server"]["server"]
         default_server_domain = default_server_hostname.split(".", maxsplit=1)[-1]
 
-        if not self.server_hostname or not self.server_hostname.endswith(f".{default_server_domain}"):
+        if self.server_hostname and not self.server_hostname.endswith(f".{default_server_domain}"):
             # Only official server is supported for now
+            show_note(_("Only the official Soulseek server has privileges"), is_error=True)
             return
 
         import urllib.parse
 
-        login = urllib.parse.quote(self.login_username)
+        login = urllib.parse.quote(self.login_username or config.sections["server"]["login"])
         open_uri(pynicotine.__privileges_url__ % login)
 
     def request_change_password(self, password: str) -> None:
         core.send_message_to_server(ChangePassword(password))
 
     def request_check_privileges(self, should_open_url: bool = False) -> None:
+
+        if should_open_url and self.login_status == UserStatus.OFFLINE:
+            # The page doesn't need the server, and nobody would answer
+            self.open_privileges_url()
+            return
+
         self._should_open_privileges_url = should_open_url
         core.send_message_to_server(CheckPrivileges())
 
@@ -311,7 +319,26 @@ class Users:
             events.emit("invalid-password")
             return
 
-        log.add(_("Unable to connect to the server. Reason: %s"), msg.rejection_reason, title=_("Cannot Connect"))
+        log.add_debug("The server rejected the login: %s", msg.rejection_reason)
+        log.add(self._describe_login_rejection(msg.rejection_reason), title=_("Cannot Connect"))
+
+    @staticmethod
+    def _describe_login_rejection(reason) -> str:
+
+        if reason == LoginRejectReason.SERVER_FULL:
+            return _("The Soulseek server is full right now. Try again in a few minutes.")
+
+        if reason == LoginRejectReason.INVALID_VERSION:
+            return _("The Soulseek server no longer accepts this version of Digsikah. Look for a newer one in "
+                     "Settings › About.")
+
+        if reason == LoginRejectReason.EMPTY_PASSWORD:
+            return _("Your password is missing. Connect again and type it.")
+
+        if reason == LoginRejectReason.SERVER_PRIVATE:
+            return _("The Soulseek server isn't accepting connections right now. Try again later.")
+
+        return _("The Soulseek server said no: “%s”. Try again in a few minutes.") % reason
 
     def _get_peer_address(self, msg: GetPeerAddress) -> None:
         """Server code 3."""
@@ -502,14 +529,15 @@ class Users:
         if seconds <= 0:
             log.add(_("You have no Soulseek privileges. While privileges are active, your downloads "
                       "will be queued ahead of those of non-privileged users."))
-
-            if self._should_open_privileges_url:
-                self.open_privileges_url()
         else:
             log.add(_("%(duration)s of Soulseek privileges left"), {"duration": human_duration_approx(seconds)})
 
         self.privileges_left = seconds
-        self._should_open_privileges_url = False
+
+        if self._should_open_privileges_url:
+            # Also with days left: the button says that it opens the page
+            self._should_open_privileges_url = False
+            self.open_privileges_url()
 
     @staticmethod
     def _change_password(msg: ChangePassword) -> None:

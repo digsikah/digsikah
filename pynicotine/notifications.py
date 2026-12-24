@@ -25,6 +25,13 @@ def parse_target(target: str | None) -> tuple[str | None, str]:
     return place, argument
 
 
+def show_note(message: str, is_error: bool = False) -> None:
+    """Answers a click with the small note that fades away. The log line isn't on the screen, so what only goes to the
+    log is never seen. From any thread."""
+
+    events.emit_main_thread("souldigger-note", message, is_error)
+
+
 class Notifications:
     __slots__ = ()
 

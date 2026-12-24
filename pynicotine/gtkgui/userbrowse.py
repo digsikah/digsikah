@@ -43,6 +43,7 @@ from pynicotine.gtkgui.widgets.sdnote import confirm_on_button
 from pynicotine.gtkgui.widgets.sdnote import open_file
 from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
+from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_file_type_icon_name
@@ -52,6 +53,7 @@ from pynicotine.gtkgui.widgets.columnview import ColumnTreeView
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.sdstate import StateView
+from pynicotine.logfacility import log
 from pynicotine.sdowned import OWNED
 from pynicotine.sdsongs import is_song
 from pynicotine.shares import FileTypes
@@ -1486,7 +1488,9 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             return
 
         if disk_error is not None:
-            error_message = _("Failed to load shares from disk: %(error)s") % {"error": disk_error}
+            log.add_debug("Can't open the saved list of %s: %s", (self.username, disk_error))
+            error_message = _("The file isn't a saved list, or it's damaged. If they're connected, ask for their "
+                              "folders again and save it.")
             retry_enabled = False
 
         elif self.sd_page_stack is not None and self.folder_tree_view.is_empty():
@@ -1498,12 +1502,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             self.set_finished()
             return
 
-        elif is_offline:
-            error_message = _("Cannot request information from the user, since they are offline")
-
         else:
-            error_message = _("Cannot request information from the user, possibly due to "
-                              "a closed listening port or temporary connectivity issue")
+            from pynicotine.gtkgui.sdstatus import describe_unreachable  # pylint: disable=import-outside-toplevel
+
+            error_message = ". ".join(describe_unreachable(self.username, is_offline))
 
         if self.sd_page_stack is not None and self.folder_tree_view.is_empty():
             # Nothing to show yet: say so in the middle, with "Try again"
@@ -1582,6 +1584,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         stack.set_visible_child(self.save_icon)
 
         self.save_spinner.stop()
+        show_saved_note(False)
 
     def shared_file_list_saved(self, _file_path):
 
@@ -1589,6 +1592,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         stack.set_visible_child(self.save_success_icon)
 
         self.save_spinner.stop()
+        show_saved_note(True)
 
         def reset_button():
 

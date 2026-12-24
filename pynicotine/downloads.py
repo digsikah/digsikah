@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import sys
@@ -105,11 +106,12 @@ class Downloads(Transfers):
                  "_folder_basename_byte_limits", "_pending_queue_messages", "_download_queue_timer_id",
                  "_retry_connection_downloads_timer_id", "_retry_io_downloads_timer_id",
                  "_queue_full_retry_times", "_holding_limited_user", "_queue_full_timer_id",
-                 "_unverified_requests")
+                 "_unverified_requests", "_folder_errors")
 
     MAX_UNVERIFIED_REQUESTS = 200
 
     QUEUE_FULL_RETRY_DELAY = 15 * 60
+    FOLDER_ERROR_WINDOW = 10 * 60  # The same problem with the disk is told once, however many files it stops
 
     def __init__(self):
 
@@ -128,6 +130,7 @@ class Downloads(Transfers):
         self._holding_limited_user = None
         self._queue_full_timer_id = None
         self._unverified_requests = {}  # username: requests to send us files, until we know where the user is
+        self._folder_errors = {}  # whether the disk is full: when we told you
 
         for event_name, callback in (
             ("download-file-error", self._download_file_error),
@@ -355,10 +358,54 @@ class Downloads(Transfers):
             })
             incomplete_file_path = None
             self._abort_transfer(transfer, status=TransferStatus.DOWNLOAD_FOLDER_ERROR)
-            core.notifications.show_download_notification(
-                str(error), title=_("Download Folder Error"), high_priority=True)
+            self._report_folder_error(error, incomplete_folder_path)
 
         return incomplete_file_path, offset
+
+    # Problems with the disk #
+
+    @staticmethod
+    def _is_disk_full(error) -> bool:
+        # 112 and 39: how Windows says it
+        return (getattr(error, "errno", None) in {errno.ENOSPC, getattr(errno, "EDQUOT", errno.ENOSPC)}
+                or getattr(error, "winerror", None) in {112, 39})
+
+    def _report_folder_error(self, error, folder_path: str) -> None:
+        """One notice for each problem, not for each file. It's told again if it comes back once it was solved."""
+
+        is_full = self._is_disk_full(error)
+
+        if is_full in self._folder_errors:
+            return
+
+        self._folder_errors[is_full] = time.monotonic()
+        events.emit("souldigger-folder-error", folder_path, is_full)
+
+    def _forget_folder_errors(self) -> None:
+        """A file has been saved. Not right after telling you: with the disk almost full, small files still fit."""
+
+        for is_full, told_at in list(self._folder_errors.items()):
+            if time.monotonic() - told_at > self.FOLDER_ERROR_WINDOW:
+                del self._folder_errors[is_full]
+
+    def _move_file(self, file_path: bytes, new_file_path: bytes) -> None:
+        """Between two disks it's a copy: if it stops halfway, half a file doesn't stay there."""
+
+        existed = os.path.lexists(new_file_path)
+
+        try:
+            shutil.move(file_path, new_file_path)
+
+        except OSError:
+            if not existed and os.path.lexists(file_path):
+                try:
+                    os.remove(new_file_path)
+                except OSError:
+                    pass
+
+            raise
+
+        self._forget_folder_errors()
 
     # Albums arrive whole #
 
@@ -397,9 +444,14 @@ class Downloads(Transfers):
 
     def _write_album_staging_info(self, staging_folder_path: str, info: dict) -> None:
 
-        with open(encode_path(os.path.join(staging_folder_path, self.ALBUM_STAGING_INFO)), "w",
-                  encoding="utf-8") as file_handle:
+        # On the side first: with the disk full, the one that was there isn't lost
+        info_file_path = os.path.join(staging_folder_path, self.ALBUM_STAGING_INFO)
+        new_info_file_path = encode_path(info_file_path + ".new")
+
+        with open(new_info_file_path, "w", encoding="utf-8") as file_handle:
             json.dump(info, file_handle, ensure_ascii=False)
+
+        os.replace(new_info_file_path, encode_path(info_file_path))
 
     def _stage_album_file(self, transfer: Transfer, incomplete_file_path) -> str | None:
         """Keep a finished file of an album aside until the album is whole."""
@@ -410,13 +462,13 @@ class Downloads(Transfers):
 
         try:
             os.makedirs(encode_path(staging_folder_path), exist_ok=True)
-            shutil.move(incomplete_file_path, encode_path(staged_file_path))
 
             info = self._read_album_staging_info(staging_folder_path)
             info["destination"] = transfer.folder_path
             info.setdefault("files", {})[basename] = [transfer.username, transfer.virtual_path, transfer.size]
             info.setdefault("qualities", {})[basename] = pack_quality(transfer.file_attributes)
             self._write_album_staging_info(staging_folder_path, info)
+            self._move_file(incomplete_file_path, encode_path(staged_file_path))
 
         except OSError as error:
             log.add(_("Couldn't move '%(tempfile)s' to '%(file)s': %(error)s"), {
@@ -432,7 +484,8 @@ class Downloads(Transfers):
     def _move_album_when_whole(self, folder_path: str, last_transfer: Transfer | None = None) -> bool:
         """Move the files kept aside to the album's folder, once nothing else of the
         album is on its way (or when the album is taken off the list: what's there).
-        last_transfer: the one that has just finished. True if something moved, and then it's been said."""
+        last_transfer: the one that has just finished. True if there was something aside: either the album has been
+        told, or it couldn't be moved whole and it's tried again later."""
 
         if not folder_path:
             return False
@@ -453,7 +506,13 @@ class Downloads(Transfers):
         files = info.get("files", {})
         new_names = self._get_album_new_names(staging_folder_path, files) if sdrename.is_enabled() else {}
 
-        if new_names.get(None):
+        # What an earlier try that stopped halfway left in its place
+        file_paths = info.get("moved") or {}
+
+        if file_paths and info.get("final_destination"):
+            destination = info["final_destination"]
+
+        elif new_names.get(None):
             # The album folder, from the tags, under the download folder (or where you chose)
             username = next(iter(files.values()), (None,))[0]
             root_folder_path = self.get_default_download_folder(username)
@@ -464,6 +523,7 @@ class Downloads(Transfers):
             destination = safe_path_join(root_folder_path, *new_names[None])
 
         moved_files = []
+        folder_error = None
 
         try:
             os.makedirs(encode_path(destination), exist_ok=True)
@@ -472,29 +532,22 @@ class Downloads(Transfers):
                 for entry in entries:
                     basename = entry.name.decode("utf-8", "replace") if isinstance(entry.name, bytes) else entry.name
 
-                    if basename == self.ALBUM_STAGING_INFO or not entry.is_file():
+                    if basename.startswith(self.ALBUM_STAGING_INFO) or not entry.is_file():
                         continue
 
                     final_basename = self.get_download_basename(
                         new_names.get(basename) or basename, destination, avoid_conflict=True)
                     final_file_path = safe_path_join(destination, final_basename)
-                    shutil.move(entry.path, encode_path(final_file_path))
-                    sdsafety.mark_as_downloaded(encode_path(final_file_path))
+                    self._move_file(entry.path, encode_path(final_file_path))
                     moved_files.append((basename, final_file_path))
-
-            os.remove(encode_path(os.path.join(staging_folder_path, self.ALBUM_STAGING_INFO)))
-            os.rmdir(encode_path(staging_folder_path))
+                    sdsafety.mark_as_downloaded(encode_path(final_file_path))
 
         except OSError as error:
+            folder_error = error
             log.add(_("Couldn't move the album to '%(folder)s': %(error)s"), {
                 "folder": destination,
                 "error": error
             })
-
-        if not moved_files:
-            return False
-
-        log.add_download(_("Download complete, moved to %s"), destination)
 
         for basename, final_file_path in moved_files:
             username, virtual_path, size = files.get(basename, (None, None, None))
@@ -512,18 +565,66 @@ class Downloads(Transfers):
                         info.get("qualities", {}).get(basename))
 
         username = next(iter(files.values()), (None,))[0]
+        file_paths.update({files[basename][1]: path for basename, path in moved_files if basename in files})
+        num_folder_songs = max([info.get("num_folder_songs", 0)] + [
+            transfer.num_folder_songs for transfer in self.transfers.values() if transfer.folder_path == folder_path])
+
+        if last_transfer is not None:
+            file_paths.setdefault(last_transfer.virtual_path, None)
+            num_folder_songs = max(num_folder_songs, last_transfer.num_folder_songs)
+
+        if folder_error is not None:
+            # The rest stays aside, and nobody says that the album is here
+            info.update(moved=file_paths, final_destination=destination if moved_files or info.get("moved") else None,
+                        num_folder_songs=num_folder_songs)
+
+            try:
+                self._write_album_staging_info(staging_folder_path, info)
+            except OSError as error:
+                log.add_debug("Cannot write down what's left of the album in %s: %s", (staging_folder_path, error))
+
+            self._report_folder_error(folder_error, destination)
+            return True
+
+        try:
+            os.remove(encode_path(os.path.join(staging_folder_path, self.ALBUM_STAGING_INFO)))
+            os.rmdir(encode_path(staging_folder_path))
+
+        except OSError as error:
+            # The album is in its place all the same
+            log.add_debug("Cannot delete the folder %s: %s", (staging_folder_path, error))
+
+        if not moved_files and not info.get("moved"):
+            return False
+
+        log.add_download(_("Download complete, moved to %s"), destination)
 
         if username:
-            file_paths = {files[basename][1]: path for basename, path in moved_files if basename in files}
-
-            if last_transfer is not None:
-                file_paths.setdefault(last_transfer.virtual_path, None)
-
-            self._folder_downloaded_actions(
-                username, destination, file_paths,
-                last_transfer.num_folder_songs if last_transfer is not None else 0)
+            self._folder_downloaded_actions(username, destination, file_paths, num_folder_songs)
 
         return True
+
+    def _retry_waiting_albums(self) -> None:
+        """The whole albums that couldn't be moved to their folder, because of the disk."""
+
+        if not self._allow_saving_transfers:
+            # Without the list, we don't know what's missing from each one
+            return
+
+        staging_folder_path = os.path.join(self.get_incomplete_download_folder(), self.ALBUM_STAGING_FOLDER)
+
+        try:
+            with os.scandir(encode_path(staging_folder_path)) as entries:
+                folder_paths = [os.fsdecode(entry.path) for entry in entries if entry.is_dir()]
+
+        except OSError:
+            return
+
+        for folder_path in folder_paths:
+            destination = self._read_album_staging_info(folder_path).get("destination")
+
+            if destination and self._get_album_staging_folder(destination) == folder_path:
+                self._move_album_when_whole(destination)
 
     @staticmethod
     def _get_album_new_names(staging_folder_path, files):
@@ -588,7 +689,7 @@ class Downloads(Transfers):
             if not os.path.isdir(download_folder_path_encoded):
                 os.makedirs(download_folder_path_encoded)
 
-            shutil.move(incomplete_file_path, encode_path(download_file_path))
+            self._move_file(incomplete_file_path, encode_path(download_file_path))
 
             # Marked as coming from the internet, as browsers do
             sdsafety.mark_as_downloaded(encode_path(download_file_path))
@@ -602,9 +703,7 @@ class Downloads(Transfers):
                 }
             )
             self._abort_transfer(transfer, status=TransferStatus.DOWNLOAD_FOLDER_ERROR)
-            core.notifications.show_download_notification(
-                str(error), title=_("Download Folder Error"), high_priority=True
-            )
+            self._report_folder_error(error, download_folder_path)
             return None
 
         return download_file_path
@@ -890,9 +989,12 @@ class Downloads(Transfers):
                 next(iter(file_paths)).rpartition("\\")[0], [file_paths[song] for song in songs if file_paths[song]],
                 folder_name=folder)
 
-        events.emit("folder-download-finished", folder_path, len(songs), is_album, title)
+        # A wish says it itself, with its name
+        is_wish = core.wishes is not None and core.wishes.is_wish_download(username, file_paths)
 
-        if config.sections["notifications"]["notification_popup_folder"]:
+        events.emit("folder-download-finished", folder_path, len(songs), is_album, title, is_wish)
+
+        if not is_wish and config.sections["notifications"]["notification_popup_folder"]:
             # The folder's name, not its whole path (it would be cut off), and a click selects the album in Downloads,
             # as the bell's line does
             title, text = self._get_folder_notice(username, title, len(songs), is_album)
@@ -1085,6 +1187,8 @@ class Downloads(Transfers):
                     self._update_transfer(download)
 
     def _retry_failed_io_downloads(self) -> None:
+
+        self._retry_waiting_albums()
 
         statuses = {
             TransferStatus.DOWNLOAD_FOLDER_ERROR, TransferStatus.LOCAL_FILE_ERROR, TransferRejectReason.FILE_READ_ERROR}
@@ -1785,6 +1889,9 @@ class Downloads(Transfers):
 
         self._abort_transfer(download, status=TransferStatus.LOCAL_FILE_ERROR)
         log.add(_("Download I/O error: %s"), error)
+
+        if isinstance(error, OSError):
+            self._report_folder_error(error, self.get_incomplete_download_folder())
 
     def _file_download_init(self, username: str, token: int, sock) -> None:
         """A peer is requesting to start uploading a file to us."""

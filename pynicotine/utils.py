@@ -693,9 +693,16 @@ def _open_path(path: str | None, is_folder: bool = False, create_folder: bool = 
     except Exception as error:
         from pynicotine.logfacility import log
         log.add(_("Cannot open file path %(path)s: %(error)s"), {"path": path, "error": error})
+        _say_not_opened(os.path.basename(path.rstrip("\\/")) or path)
         return False
 
     return True
+
+
+def _say_not_opened(name: str) -> None:
+
+    from pynicotine.notifications import show_note
+    show_note(_("Couldn't open “%s”: no program on this computer opens it") % name, is_error=True)
 
 
 def open_file_path(file_path: str, create_file: bool = False) -> bool:
@@ -737,7 +744,9 @@ def open_uri(uri: str) -> bool:
 
         if not is_safe_link(uri):
             from pynicotine.logfacility import log
+            from pynicotine.notifications import show_note
             log.add(_("Digsikah only opens web, email and slsk:// links: %s"), uri)
+            show_note(_("Not opened: only web, email and slsk:// links are safe"), is_error=True)
             return False
 
         # Situation 2, user did not define a way of handling the protocol
@@ -748,6 +757,7 @@ def open_uri(uri: str) -> bool:
     except Exception as error:
         from pynicotine.logfacility import log
         log.add(_("Cannot open URL %(url)s: %(error)s"), {"url": uri, "error": error})
+        _say_not_opened(uri[:40])
 
     return False
 

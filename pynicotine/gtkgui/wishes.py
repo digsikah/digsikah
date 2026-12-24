@@ -14,6 +14,8 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.filechooser import FileChooser
 from pynicotine.gtkgui.widgets.filechooser import FileChooserSave
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
+from pynicotine.gtkgui.widgets.sdnote import show_error_note
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.logfacility import log
@@ -163,6 +165,7 @@ class WishesData:
 
         except OSError as error:
             log.add(_("Cannot read %(path)s: %(error)s"), {"path": file_path, "error": error})
+            show_error_note(_("Couldn't open “%s”. Check that the file is still there.") % os.path.basename(file_path))
             return
 
         database = self.get_database()
@@ -205,7 +208,8 @@ class WishesData:
         if response_id != "ok":
             return
 
-        core.wishes.import_wishes(wishes, auto_download=bool(dialog.get_option_value()))
+        num_added = core.wishes.import_wishes(wishes, auto_download=bool(dialog.get_option_value()))
+        show_note(ngettext("%s wish added", "%s wishes added", num_added) % humanize(num_added))
 
     def on_export(self, *_args):
 

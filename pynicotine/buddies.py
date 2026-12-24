@@ -286,12 +286,11 @@ class Buddies:
             # Buddy status didn't change, don't show notification'
             return
 
+        was_offline = (self.users[username].status == UserStatus.OFFLINE)
         self.users[username].status = msg.status
         self.set_buddy_last_seen(username, is_online=bool(msg.status))
 
-        notify = self.users[username].notify_status
-
-        if not notify:
+        if not self.users[username].notify_status:
             return
 
         if msg.status == UserStatus.AWAY:
@@ -304,5 +303,11 @@ class Buddies:
             status_text = _("%(user)s is offline")
 
         log.add(status_text, {"user": username})
-        core.notifications.show_notification(status_text % {"user": username}, title=_("Buddy Status"),
-                                             target=make_target("person", username))
+
+        if not was_offline or msg.status == UserStatus.OFFLINE:
+            # "Tell me when they connect": not when they leave, nor when they go away and come back
+            return
+
+        core.notifications.show_notification(
+            _("You asked to know when they connect."), title=status_text % {"user": username},
+            target=make_target("person", username))

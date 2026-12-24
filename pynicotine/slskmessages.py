@@ -364,6 +364,7 @@ class ServerConnect(InternalMessage):
 @dataclass(slots=True, eq=False, repr=False)
 class ServerDisconnect(InternalMessage):
     manual_disconnect: bool = False
+    is_relogged: bool = False  # Your account was opened somewhere else
 
 
 @dataclass(slots=True, eq=False, repr=False)
@@ -3220,6 +3221,7 @@ class CantCreateRoom(ServerMessage):
     """
 
     CODE = 1003
+    EVENT_NAME = "cant-create-room"
 
     room_name: str
 
