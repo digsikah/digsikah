@@ -52,12 +52,18 @@ class ProfileTest(TestCase):
     def test_long_profile_is_not_cut(self):
         self.assertGreaterEqual(self.results["box_height"], self.results["column_height"])
 
-    def test_fits_in_half_a_screen(self):
-        """Half of a 2560 px screen at 125 % is 1024."""
+    def test_numbers_go_in_two_rows_when_there_is_no_room(self):
+        self.assertEqual(self.results["columns"], {"1240": 4, "984": 2, "633": 2})
 
-        self.assertEqual(self.results["wide_columns"], 4)
-        self.assertEqual(set(self.results["squeezed_columns"]), {2})
-        self.assertLessEqual(self.results["squeezed_width"], 1000)
+    def test_fits_in_half_a_small_screen(self):
+        """Half of 1366 px, less the margins."""
+
+        for page_id, width in self.results["min_widths"].items():
+            with self.subTest(page=page_id):
+                self.assertLessEqual(width, 640)
+
+    def test_statistics_with_a_filter(self):
+        self.assertEqual(self.results["filters"], [[3, 2], [2, 1], [3, 2], False])
 
     def test_ban_shows_at_once_in_history(self):
         self.assertEqual(self.results["ban_marks"], [[], ["leecher"], []])

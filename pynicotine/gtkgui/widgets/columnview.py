@@ -24,6 +24,7 @@ from gi.repository import Pango
 from pynicotine.config import config
 from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
+from pynicotine.gtkgui.widgets.sdbars import SmoothBars
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_text_scale
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
@@ -56,7 +57,8 @@ class _Cell:
     """The widgets of one cell while it's bound to a row."""
 
     __slots__ = ("view", "column_id", "column_data", "widget", "label", "expander", "row", "list_item",
-                 "start_image", "end_image", "tag_image", "tag_label", "button_image", "button_label", "subtitle_label")
+                 "start_image", "end_image", "tag_image", "tag_label", "button_image", "button_label", "subtitle_label",
+                 "bar_row")
 
     def __init__(self, view, column_id, column_data):
 
@@ -75,6 +77,7 @@ class _Cell:
         self.button_image = None
         self.button_label = None
         self.subtitle_label = None
+        self.bar_row = None
 
     def update(self):
 
@@ -213,8 +216,9 @@ class _Cell:
         elif column_type == "progress":
             fraction = max(min((value or 0) / 100, 1), 0)
 
-            if target.get_fraction() != fraction:
-                target.set_fraction(fraction)
+            # It glides only while it's the same row: one that comes in while scrolling starts at its own value
+            view.smooth_bars.set_fraction(target, fraction, glide=self.bar_row is row)
+            self.bar_row = row
 
             class_callback = column_data.get("progress_class_callback")
 
@@ -413,6 +417,7 @@ class ColumnTreeView:
             show_row_separators=False, show_column_separators=False, reorderable=True, hexpand=True, vexpand=True)
         self.widget.x_pos = None
         add_css_class(self.widget, "sd-columnview")
+        self.smooth_bars = SmoothBars(self.widget)
 
         self._create_columns()
 
@@ -1256,6 +1261,10 @@ class ColumnTreeView:
             row.cells.discard(cell)
 
         cell.row = None
+
+        if cell.bar_row is not None:
+            cell.bar_row = None
+            self.smooth_bars.forget(cell.label)
 
         if cell.expander is not None:
             cell.expander.set_list_row(None)

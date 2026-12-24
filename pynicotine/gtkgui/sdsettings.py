@@ -37,6 +37,7 @@ from pynicotine.gtkgui.sdsettingskeywords import get_option_keywords
 from pynicotine.gtkgui.widgets.sdclamp import PageColumn
 from pynicotine.gtkgui.widgets.sdclamp import card_text
 from pynicotine.gtkgui.widgets.sdclamp import card_width
+from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdfindpage import FindEntry
 from pynicotine.gtkgui.widgets.sdfindpage import FindPage
 from pynicotine.gtkgui.widgets.sdfindpage import connect_field
@@ -119,6 +120,7 @@ OPTION_ICONS = {
     'Theme': "sd-theme-dark-symbolic",
     'Accent color': "sd-color-symbolic",
     'Font size': "sd-text-size-symbolic",
+    'Animations': "sd-fl-slide-transition-symbolic",
     'Tab order': "sd-drag-handle-symbolic",
     'Shared folders': "sd-fl-folder-people-symbolic",
     'Share documents too': "sd-fl-document-person-symbolic",
@@ -406,6 +408,11 @@ def _apply_mica():
     sdmica.refresh()
 
 
+def _apply_animations():
+    from pynicotine.gtkgui.widgets import sdaccess  # pylint: disable=import-outside-toplevel
+    sdaccess.refresh()
+
+
 def _apply_css():
 
     from pynicotine.gtkgui.widgets.theme import update_souldigger_css
@@ -668,7 +675,7 @@ class SouldiggerSettings:
                Row("choice", _("When a song ends"),
                    _("In the small player. It doesn't make playlists: at most, it goes on with the folder"),
                    "souldigger", "player_end",
-                   options=[("stop", _("Stops")), ("next", _("Plays the next one in the folder"))],
+                   options=[("stop", _("Stops")), ("next", _("Plays the next one"))],
                    sensitive=lambda: config.sections["souldigger"]["player_enabled"])]
               if sdaudio.is_available() else []),
             # Everything about updates in one place, as PowerToys › General
@@ -696,7 +703,7 @@ class SouldiggerSettings:
         appearance = [
             Row("choice", _("Theme"), _("Light, dark or the same as Windows"), get=_get_theme, set=_set_theme,
                 apply=self._apply_theme_and_button,
-                options=[("light", _("Light")), ("dark", _("Dark")), ("system", _("Use system setting"))]),
+                options=[("light", _("Light")), ("dark", _("Dark")), ("system", _("System"))]),
             Row("choice", _("Accent color"),
                 _("We make it lighter or darker so text is always readable"), "ui", "sd_accent", options=accent_options,
                 apply=_apply_css),
@@ -708,6 +715,9 @@ class SouldiggerSettings:
                    _("The window takes a faint tint from your desktop wallpaper, like Windows 11's own apps"),
                    "ui", "sd_mica", apply=_apply_mica)]
               if _is_mica_supported() else []),
+            Row("switch", _("Animations"),
+                _("Turn them off if your computer is slow. If they're off in Windows, they stay off"),
+                "ui", "sd_animations", apply=_apply_animations),
             # With arrows, the usual way on Windows and with the keyboard (no dragging)
             Row("order", _("Tab order"), _("The first one is on the left"), "souldigger", "tab_order"),
             # It's about how the tabs look, not about downloads
@@ -797,9 +807,9 @@ class SouldiggerSettings:
             Row("choice", _("Where single songs go"),
                 _("The ones you download one by one. Whole folders are always saved with their own name"),
                 "transfers", "sd_download_layout",
-                options=[("origin", _("In a folder named like the original one")),
-                         ("flat", _("Loose in the download folder")),
-                         ("user", _("In a folder for each user"))]),
+                options=[("origin", _("In their original folder")),
+                         ("flat", _("In the download folder")),
+                         ("user", _("In a folder per user"))]),
             Row("switch", _("Also share what you download"),
                 _("Others can download it from you too. That way music spreads and the network works "
                   "better"), "transfers",
@@ -875,8 +885,8 @@ class SouldiggerSettings:
             Row("choice", _("Queue order"),
                 _("Privileged users (those who donated to Soulseek) always go first"),
                 "souldigger", "queue_order",
-                options=[("levels", _("Privileged, then your groups, then the rest")),
-                         ("privileged", _("Privileged, then everyone else"))]),
+                options=[("levels", _("Your groups first")),
+                         ("privileged", _("Everyone the same"))]),
             ADVANCED,
             Row("choice", _("How the queue is shared out"),
                 _("Round robin: one file per user each time, so whoever asks for 300 doesn't make everyone "
@@ -1047,11 +1057,11 @@ class SouldiggerSettings:
                 options=[(sdsounds.DISCREET, _("Discreet (Windows 11)")), (sdsounds.RETRO, _("Retro (2000s)")),
                          (sdsounds.NONE, _("None"))]),
             Row("choice", _("Flash the icon on the taskbar"),
-                _("When the window isn't in the foreground. In a busy room, “Everything” flashes very often"),
+                _("“Everything” adds people you follow and watched words: in a busy room, it flashes very often"),
                 "souldigger", "taskbar_flash",
                 options=[("mentions", _("Private messages and mentions")),
                          ("private", _("Only private messages")), ("never", _("Never")),
-                         ("all", _("Everything: also people you follow and keywords"))]),
+                         ("all", _("Everything"))]),
             group(_("Tell me when…")),
         ]
 
@@ -1619,12 +1629,11 @@ class SouldiggerSettings:
             if len(row.options) <= 3 and sum(len(str(label)) for _value, label in row.options) <= 40:
                 segmented = self._create_segmented(row, values, current)
 
-                # The buttons are as wide as the longest choice: in German, French or Italian "Use system setting" makes
-                # a 700 px control that widens the window
+                # The buttons are as wide as the longest choice, so a long one makes a control that widens the window
                 if segmented.measure(Gtk.Orientation.HORIZONTAL, -1)[1] <= SEGMENTED_MAX_WIDTH * get_ui_scale():
                     return segmented
 
-            row.widget = Gtk.DropDown.new_from_strings([label for _value, label in row.options])
+            row.widget = create_dropdown([label for _value, label in row.options])
             row.widget.set_selected(values.index(current))
             row.values = values
             row.widget.connect("notify::selected",
@@ -1711,10 +1720,10 @@ class SouldiggerSettings:
         add_css_class(box, "linked")
         add_css_class(box, "sd-time-picker")
 
-        hour_dropdown = Gtk.DropDown.new_from_strings([f"{value:02d}" for value in range(24)])
+        hour_dropdown = create_dropdown([f"{value:02d}" for value in range(24)])
         hour_dropdown.set_selected(hours)
         hour_dropdown.update_property([Gtk.AccessibleProperty.LABEL], [_("Hour")])
-        minute_dropdown = Gtk.DropDown.new_from_strings([f"{value:02d}" for value in minute_values])
+        minute_dropdown = create_dropdown([f"{value:02d}" for value in minute_values])
         minute_dropdown.set_selected(minute_values.index(minutes))
         minute_dropdown.update_property([Gtk.AccessibleProperty.LABEL], [_("Minute")])
         # They keep "Hour" and "Minute" as their names; the row's title only describes them

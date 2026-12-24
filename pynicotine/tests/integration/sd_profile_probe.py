@@ -8,6 +8,7 @@ profile is open. Writes, as JSON, the errors and the heights. Run by test_sd_pro
 import json
 import os
 import sys
+import time
 import traceback
 
 
@@ -39,6 +40,8 @@ def main():
         from pynicotine.config import config  # pylint: disable=import-outside-toplevel
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
         from pynicotine.events import events  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import SharedFileListResponse  # pylint: disable=import-outside-toplevel
 
         users = self.sd_users
@@ -89,11 +92,23 @@ def main():
                 own.show("profile")
 
                 # Four tiles in a row need more than half a screen: in two rows of two, the page fits in it
-                results["wide_columns"] = own.dash_grids[0].sd_columns
-                own._on_profile_squeezed(True)  # pylint: disable=protected-access
-                results["squeezed_columns"] = [grid.sd_columns for grid in own.dash_grids]
-                results["squeezed_width"] = own.widget.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
-                own._on_profile_squeezed(False)  # pylint: disable=protected-access
+                results["columns"] = {}
+
+                for width in (1240, 984, 633):
+                    own.on_profile_width(round(width * get_ui_scale()))
+                    results["columns"][width] = own.dash_grids[0].num_columns
+
+                results["min_widths"] = {}
+
+                for page_id in ("profile", "stats", "history"):
+                    own.show(page_id)
+                    results["min_widths"][page_id] = (
+                        own.widget.measure(Gtk.Orientation.HORIZONTAL, -1)[0] / get_ui_scale())
+
+                own.on_profile_width(round(1240 * get_ui_scale()))
+                own.show("profile")
+
+                results["filters"] = check_filters(own)
 
                 # Their profile open, their list asked for in the background (Discover...)
                 users.show_user("someone")
@@ -112,6 +127,36 @@ def main():
 
             GLib.timeout_add(500, finish)
             return False
+
+        def check_filters(own):
+            """A click on an artist leaves only its files in the whole page, a second one brings everything back."""
+
+            database = core.souldigger.db
+            paths = {"/m/1.flac": "Portishead", "/m/2.flac": "Portishead", "/m/3.flac": "Congo Natty"}
+            database.set_file_tags({
+                path: (FileTags(genre="Trip Hop", artist=artist, album=f"Album of {artist}"), 1)
+                for path, artist in paths.items()})
+
+            for path in paths:
+                database.add_transfer("up", "leecher", "Music\\Album\\" + os.path.basename(path), "done",
+                                      local_path=path, size=1000, finished_at=time.time())
+
+            own.source.load()
+            own.show("stats")
+            page = own.stats_page
+            seen = []
+
+            def look():
+                seen.append([len(page._select()),  # pylint: disable=protected-access
+                             len([item for item in page.shelf.items if not item.is_outside])])
+
+            look()
+            page.toggle("artist", "Portishead")
+            look()
+            page.on_escape()
+            look()
+            seen.append(page.on_escape())
+            return seen
 
         def finish():
             with open(output_path, "w", encoding="utf-8") as file_handle:

@@ -1312,7 +1312,7 @@ class OwnProfileView:
             text = ngettext("You follow %(num)s user", "You follow %(num)s users", num_following) % {
                 "num": humanize(num_following)}
         else:
-            text = _("You don't follow anyone yet")
+            text = _("Not following anyone yet")
 
         content = Gtk.Box(spacing=8)
         icon = Gtk.Image(icon_name="sd-fl-people-symbolic", valign=Gtk.Align.CENTER)

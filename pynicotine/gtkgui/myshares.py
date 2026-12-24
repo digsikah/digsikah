@@ -31,6 +31,7 @@ from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -265,6 +266,8 @@ class MyShares:
             self.expanded_paths = set(config.sections["souldigger"]["myshares_expanded"])
         else:
             self.expanded_paths = set()
+        self._is_marking_folder = False  # the tree marks the folder on screen: nothing opens
+        self._shown_folders = self._shown_files = None  # what the lists were filled with
         self.folder_expanders = {}
         self.folder_matches = {}  # while filtering: "match", "parent" (grey, on the way to a match) or None
         self.filter_collapsed = set()
@@ -453,7 +456,13 @@ class MyShares:
             self.set_health_view(None, refresh=False)
 
         self._mark_view()
-        self._mark_folder()
+        self._is_marking_folder = True
+
+        try:
+            self._mark_folder()
+        finally:
+            self._is_marking_folder = False
+
         self.file_selection.unselect_all()
         self.refresh_files()
 
@@ -583,7 +592,12 @@ class MyShares:
 
     def on_focus(self, *_args):
 
-        self.refresh()
+        if self.folder_paths:
+            # Back to the section: it shows as you left it, and it's brought up to date right after
+            sdlayout.after_first_frame(self.container, self.refresh, key=(self, "refresh"))
+        else:
+            self.refresh()
+
         return True
 
     def refresh(self):
@@ -591,7 +605,13 @@ class MyShares:
         if GTK_API_VERSION < 4:
             return
 
-        self.refresh_folders()
+        self._is_marking_folder = True
+
+        try:
+            self.refresh_folders()
+        finally:
+            self._is_marking_folder = False
+
         self.refresh_files()
         self.refresh_access()
         self.refresh_requests()
@@ -847,7 +867,7 @@ class MyShares:
         self.preview_bar.add_css_class("sd-preview-bar")
         self.preview_bar.append(Gtk.Image(icon_name="sd-eye-symbolic"))
         self.preview_bar.append(_label(_("You're seeing it as"), ellipsize=False))
-        self.preview_dropdown = Gtk.DropDown(model=Gtk.StringList())
+        self.preview_dropdown = create_dropdown()
         self.preview_dropdown.connect("notify::selected", self.on_preview_person_changed)
         self.preview_bar.append(self.preview_dropdown)
         self.preview_hint = _label(css_classes=("dim-label",))
@@ -1167,7 +1187,13 @@ class MyShares:
                 self.root_paths.append(root_path)
                 self._add_folder_rows(root_path, 0, database, query)
 
-        self.folder_store.splice(0, self.folder_store.get_n_items(), [path for _depth, path, _l in self.folder_paths])
+        shown_folders = (self.folder_paths, self.folder_expanders, self.folder_matches)
+
+        if shown_folders != self._shown_folders:
+            self._shown_folders = shown_folders
+            self.folder_store.splice(
+                0, self.folder_store.get_n_items(), [path for _depth, path, _l in self.folder_paths])
+
         self.files_stack.set_visible_child_name("files" if self.root_paths else "empty")
         self.view_selector.set_visible(bool(self.root_paths))  # nothing to choose without folders
         self._mark_view()
@@ -1505,6 +1531,9 @@ class MyShares:
 
     def on_folder_selected(self, selection, _param):
 
+        if self._is_marking_folder:
+            return
+
         position = selection.get_selected()
 
         if position == Gtk.INVALID_LIST_POSITION or position >= len(self.folder_paths):
@@ -1815,7 +1844,11 @@ class MyShares:
         # column is hidden
         self.file_columns["origin"].set_visible(any(row["origin"] != "—" for row in self.file_rows))
 
-        self.file_store.splice(0, self.file_store.get_n_items(), [row["path"] for row in self.file_rows])
+        shown_files = (self.file_rows, self.preview_as)
+
+        if shown_files != self._shown_files:
+            self._shown_files = shown_files
+            self.file_store.splice(0, self.file_store.get_n_items(), [row["path"] for row in self.file_rows])
 
         for index, row in enumerate(self.file_rows):
             if row["path"] in selected_paths:
@@ -3052,7 +3085,7 @@ class MyShares:
         # Lock: its three levels
         section = self._details_section(_("Lock"))
         modes = (PathMode.PUBLIC, PathMode.LOCKED, PathMode.INVISIBLE)
-        dropdown = Gtk.DropDown.new_from_strings([_("Open to everyone"), _("On request"), _("Hidden")])
+        dropdown = create_dropdown([_("Open to everyone"), _("On request"), _("Hidden")])
         current_mode = database.get_effective_rule(path)[1]
         dropdown.set_selected(modes.index(current_mode) if current_mode in modes else 0)
         dropdown.connect("notify::selected", self.on_details_lock_changed, modes)
@@ -3449,8 +3482,8 @@ class MyShares:
             return
 
         line = Gtk.Box(spacing=8)  # as wide as the 360 px pane
-        dropdown = Gtk.DropDown(model=Gtk.StringList(strings=[row["name"] for row in rows]), enable_search=True,
-                                tooltip_text=_("One of your locked folders or files"), hexpand=True)
+        dropdown = create_dropdown([row["name"] for row in rows], can_shrink=True, enable_search=True,
+                                   tooltip_text=_("One of your locked folders or files"), hexpand=True)
         dropdown.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"))
         give_button = Gtk.Button(label=_("Give access"))
         add_css_class(give_button, "suggested-action")

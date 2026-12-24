@@ -239,7 +239,7 @@ class CropArea(Gtk.Widget):
 
         self.grab_focus()
         self.drag_center = (self.center_x, self.center_y)
-        self.set_cursor(get_grab_cursor(dragging=True))
+        self.set_cursor(get_grab_cursor(is_grabbing=True))
 
     def on_drag_update(self, _gesture, offset_x, offset_y):
 

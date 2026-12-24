@@ -69,7 +69,9 @@ class MenuIconsTest(TestCase):
             # The link in a chat message, and the slsk:// link of a file
             "sd-link-symbolic",
             # Pause a download, and add downloads already paused
-            "sd-pause-symbolic"
+            "sd-pause-symbolic",
+            # Hide a user's picture, and a card of Statistics: both can be shown again
+            "sd-eye-off-symbolic"
         }
         counts = {}
 

@@ -6,10 +6,11 @@ nothing where it was and grows from the middle in the new place, as the pill of 
 of each tab is still the CSS one; while it moves, the host gets the class sd-sliding (the CSS hides the line of the
 chosen tab) and this piece draws both lines over it. With the animations of Windows off, it jumps."""
 
-from gi.repository import GLib
 from gi.repository import Graphene
 from gi.repository import Gsk
 from gi.repository import Gtk
+
+from pynicotine.gtkgui.widgets.sdmotion import Motion
 
 # Seconds. The new line starts before the old one is gone, so there's always something to look at
 SHRINK_TIME = 0.12
@@ -82,8 +83,7 @@ class SlidingLine:
         self.widget.add_overlay(self.line)
         self.widget.set_measure_overlay(self.line, False)
         self.host.add_css_class("sd-slide-host")
-        self.tick_id = None
-        self.start_time = None
+        self.motion = Motion(self.line, DURATION, self._on_step, self._finish)
         self.from_rect = self.to_rect = None
 
     def slide(self, from_item, to_item):
@@ -106,34 +106,21 @@ class SlidingLine:
             return
 
         self.from_rect, self.to_rect = from_rect, to_rect
-        self.start_time = None
         self.host.add_css_class("sd-sliding")
         self.line.rects = (from_rect,)
         self.line.queue_draw()
 
-        if self.tick_id is None:
-            self.tick_id = self.line.add_tick_callback(self._on_tick)
+        self.motion.start()
 
-    def _on_tick(self, _widget, frame_clock):
+    def _on_step(self, progress):
 
-        now = frame_clock.get_frame_time() / 1_000_000
-
-        if self.start_time is None:
-            self.start_time = now
-
-        elapsed = now - self.start_time
-
-        if elapsed >= DURATION:
-            self._finish()
-            return GLib.SOURCE_REMOVE
-
+        elapsed = progress * DURATION
         old_size = 1 - EASE_AWAY(min(elapsed / SHRINK_TIME, 1))
         new_size = EASE_GROW(max(0, elapsed - GROW_START) / GROW_TIME)
         self.line.rects = tuple(
             self._from_the_middle(rect, size)
             for rect, size in ((self.from_rect, old_size), (self.to_rect, new_size)) if size > 0)
         self.line.queue_draw()
-        return GLib.SOURCE_CONTINUE
 
     def _from_the_middle(self, rect, size):
         """The line with a part of its length (0 to 1), centred where it was."""
@@ -147,7 +134,6 @@ class SlidingLine:
 
     def _finish(self):
 
-        self.tick_id = None
         self.line.rects = ()
         self.line.queue_draw()
         self.host.remove_css_class("sd-sliding")

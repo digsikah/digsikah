@@ -273,6 +273,7 @@ class PersonProfileView:
             return None
 
         picture = Gtk.Picture(paintable=texture, can_shrink=True, content_fit=Gtk.ContentFit.COVER)
+        picture.sd_key = hash(picture_bytes)
         add_css_class(picture, "sd-profile-picture")
         return picture
 

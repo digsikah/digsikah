@@ -7206,12 +7206,6 @@ msgstr ""
 msgid "Who you download most from"
 msgstr ""
 
-#: pynicotine/gtkgui/sdprofile.py:1056 pynicotine/gtkgui/sdprofile.py:1152
-#: pynicotine/gtkgui/sdprofile.py:1347 pynicotine/gtkgui/sdprofile.py:1596
-#: pynicotine/gtkgui/sdprofile.py:1741
-msgid "Nothing in this period."
-msgstr ""
-
 #: pynicotine/gtkgui/sdprofile.py:1081
 #, fuzzy, python-format
 #| msgid "%(num)s Filter Enabled"
@@ -7256,48 +7250,8 @@ msgstr "Open file"
 msgid "Result"
 msgstr "Result filters"
 
-#: pynicotine/gtkgui/sdprofile.py:1253
-msgid ""
-"Not many uploads in this period yet: the statistics fill up as people "
-"download from you."
-msgstr "Not many uploads in this period yet: the statistics fill up as users download from you."
-
-#: pynicotine/gtkgui/sdprofile.py:1255
-msgid ""
-"Not many downloads in this period yet: the statistics fill up as you "
-"download."
-msgstr ""
-
 #: pynicotine/gtkgui/sdprofile.py:1290
 msgid "All the cards are hidden. Choose which ones to show with “Customize”."
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1301
-msgid "What they download"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1301
-msgid "What you download"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1302
-msgid "Who and when"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1302
-msgid "From whom and when"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1326
-msgid "Different artists"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1333
-msgid "Different Users"
-msgstr "Different users"
-
-#: pynicotine/gtkgui/sdprofile.py:1340
-msgid "Most downloaded artists"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1340
@@ -7306,10 +7260,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1343
 msgid "Reading the tags of the files…"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1358
-msgid "Top albums"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1365
@@ -7363,29 +7313,8 @@ msgid ""
 "from."
 msgstr "No countries yet: they show up as Soulseek tells us where users connect from."
 
-#: pynicotine/gtkgui/sdprofile.py:1422
-msgid "What time they download from you"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1422
-msgid "What time you download"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1426
-#, python-format
-msgid "Busiest hour: %s"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1478
-msgid "Cards to show, and their order"
-msgstr ""
-
 #: pynicotine/gtkgui/sdprofile.py:1480
 msgid "Genres"
-msgstr ""
-
-#: pynicotine/gtkgui/sdprofile.py:1480
-msgid "Artists and top albums"
 msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1481
@@ -7393,10 +7322,6 @@ msgstr ""
 #| msgid "Country Code:"
 msgid "Countries"
 msgstr "Country code:"
-
-#: pynicotine/gtkgui/sdprofile.py:1481
-msgid "Hours"
-msgstr ""
 
 #: pynicotine/gtkgui/sdprofile.py:1497 pynicotine/gtkgui/sdsettings.py:1236
 msgid "Move Up"
@@ -7419,26 +7344,14 @@ msgstr ""
 msgid "Genres you download most"
 msgstr ""
 
-#: pynicotine/gtkgui/sdprofile.py:1603
-msgid "Reading the genre tags of the files…"
-msgstr ""
-
 #: pynicotine/gtkgui/sdprofile.py:1623 pynicotine/gtkgui/sdprofile.py:1634
 #: pynicotine/gtkgui/sdprofile.py:1748
 msgid "Others"
 msgstr ""
 
-#: pynicotine/gtkgui/sdprofile.py:1627 pynicotine/gtkgui/sdprofile.py:1634
-msgid "No genre tag"
-msgstr ""
-
 #: pynicotine/gtkgui/sdprofile.py:1642
 msgid "Find people who like it"
 msgstr "Find users who like it"
-
-#: pynicotine/gtkgui/sdprofile.py:1646
-msgid "From the genre tag of the files."
-msgstr ""
 
 #: pynicotine/gtkgui/sdrequestlib.py:107 pynicotine/gtkgui/transfers.py:831
 msgid "All"
@@ -8167,14 +8080,6 @@ msgstr "Queued uploads"
 msgid "Privileged users (those who donated to Soulseek) always go first"
 msgstr ""
 
-#: pynicotine/gtkgui/sdsettings.py:573
-msgid "Privileged, then your groups, then the rest"
-msgstr ""
-
-#: pynicotine/gtkgui/sdsettings.py:574
-msgid "Privileged, then everyone else"
-msgstr ""
-
 #: pynicotine/gtkgui/sdsettings.py:576
 msgid "How the queue is shared out"
 msgstr ""
@@ -8545,9 +8450,8 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdsettings.py:713
 msgid ""
-"When the window isn't in the foreground. In a busy room, “Everything” "
-"flashes very often"
-msgstr ""
+"“Everything” adds people you follow and watched words: in a busy room, it flashes very often"
+msgstr "“Everything” adds users you follow and watched words: in a busy room, it flashes very often"
 
 #: pynicotine/gtkgui/sdsettings.py:715
 #, fuzzy
@@ -8558,10 +8462,6 @@ msgstr "Private message from %(user)s"
 #: pynicotine/gtkgui/sdsettings.py:716
 msgid "Only private messages"
 msgstr ""
-
-#: pynicotine/gtkgui/sdsettings.py:717
-msgid "Everything: also people you follow and keywords"
-msgstr "Everything: also users you follow and keywords"
 
 #: pynicotine/gtkgui/sdsettings.py:718
 msgid "Tell me when…"
@@ -15061,10 +14961,6 @@ msgid "Your activity"
 msgstr "Your activity"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Last 30 days"
-msgstr "Last 30 days"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Latest activity"
 msgstr "Latest activity"
 
@@ -15266,13 +15162,6 @@ msgstr ""
 msgid "and %s more"
 msgstr ""
 
-#: souldigger D-773
-#, python-format
-msgid "%(num)s time, the last %(when)s"
-msgid_plural "%(num)s times, the last %(when)s"
-msgstr[0] ""
-msgstr[1] ""
-
 #: souldigger D-561/D-643
 #, python-format
 msgid "%(num)s person who doesn't share: uploads denied"
@@ -15372,7 +15261,6 @@ msgstr ""
 msgid "Change the picture…"
 msgstr ""
 
-
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Every Soulseek program shows it, so it can't be hidden"
 msgstr ""
@@ -15381,7 +15269,6 @@ msgstr ""
 msgid "For example: Ask before taking a whole discography"
 msgstr ""
 
-
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Others read it in your profile, in any Soulseek program."
 msgstr ""
@@ -15389,7 +15276,6 @@ msgstr ""
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Picture"
 msgstr ""
-
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "The picture others see next to your text. It's cut to 3:2, as in your profile."
@@ -15813,8 +15699,6 @@ msgid "%s banned user"
 msgid_plural "%s banned users"
 msgstr[0] ""
 msgstr[1] ""
-
-
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "No messages yet"
@@ -16461,13 +16345,6 @@ msgstr[1] ""
 msgid "Delete them all"
 msgstr ""
 
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(num)s song isn't counted: its tags don't say the artist."
-msgid_plural "%(num)s songs aren't counted: their tags don't say the artist."
-msgstr[0] "%(num)s song isn't counted: its tags don't say the artist."
-msgstr[1] "%(num)s songs aren't counted: their tags don't say the artist."
-
 #: pynicotine/gtkgui/sdpersonfolders.py
 #, python-format
 msgid "%(num)s new folder"
@@ -16711,3 +16588,338 @@ msgstr "Artists and genres you like."
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Always everyone"
 msgstr "Always everyone"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody has downloaded anything from you in the last 7 days"
+msgstr "Nobody has downloaded anything from you in the last 7 days"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't downloaded anything in the last 7 days"
+msgstr "You haven't downloaded anything in the last 7 days"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody has downloaded anything from you in the last 30 days"
+msgstr "Nobody has downloaded anything from you in the last 30 days"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't downloaded anything in the last 30 days"
+msgstr "You haven't downloaded anything in the last 30 days"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody has downloaded anything from you in the last year"
+msgstr "Nobody has downloaded anything from you in the last year"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't downloaded anything in the last year"
+msgstr "You haven't downloaded anything in the last year"
+
+#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/sdstatspage.py
+msgid "Show everything"
+msgstr "Show everything"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "But there is activity from before."
+msgstr "But there is activity from before."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "See what you share"
+msgstr "See what you share"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "When someone downloads a file of yours, you'll see here who they are, where they are from and what they like."
+msgstr "When someone downloads a file of yours, you'll see here who they are, where they are from and what they like."
+
+#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/sdtour.py
+msgid "Search for music"
+msgstr "Search for music"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "When you download music, you'll see here which artists and genres you go for most."
+msgstr "When you download music, you'll see here which artists and genres you go for most."
+
+#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/sdstatspage.py
+msgid "Artists they download most"
+msgstr "Artists they download most"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No song of this period has an artist tag."
+msgstr "No song of this period has an artist tag."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No song of this period has a genre tag."
+msgstr "No song of this period has a genre tag."
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "mostly %s"
+msgstr "mostly %s"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Who sees it"
+msgstr "Who sees it"
+
+#: pynicotine/gtkgui/sdstatsdata.py
+#, python-format
+msgid "%(weekday)s, %(day)s %(month)s"
+msgstr "%(weekday)s, %(day)s %(month)s"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py pynicotine/gtkgui/sdhelp.py
+msgid "Previous"
+msgstr "Previous"
+
+#: pynicotine/config.py pynicotine/external/tinytag.py
+msgid "Data"
+msgstr "Data"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Nothing with this filter."
+msgstr "Nothing with this filter."
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s per file on average"
+msgstr "%s per file on average"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Click to see only this"
+msgstr "Click to see only this"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "What the bars count"
+msgstr "What the bars count"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Busiest hours"
+msgstr "Busiest hours"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Busiest day"
+msgstr "Busiest day"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "New users"
+msgstr "New users"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "New sources"
+msgstr "New sources"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Only:"
+msgstr "Only:"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "Remove %s"
+msgstr "Remove %s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Search for the artist"
+msgstr "Search for the artist"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "“%s” is hidden. You can bring it back in Customize."
+msgstr "“%s” is hidden. You can bring it back in Customize."
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Cards to show"
+msgstr "Cards to show"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Put it back as it was at first"
+msgstr "Put it back as it was at first"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Month by month"
+msgstr "Month by month"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Day by day"
+msgstr "Day by day"
+
+#: pynicotine/gtkgui/sdstatspage.py pynicotine/gtkgui/widgets/iconnotebook.py
+msgid "Highlights"
+msgstr "Highlights"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Albums they download most"
+msgstr "Albums they download most"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Albums you download most"
+msgstr "Albums you download most"
+
+#: pynicotine/config.py pynicotine/core.py
+msgid "Map"
+msgstr "Map"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Formats they download most"
+msgstr "Formats they download most"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Formats you download most"
+msgstr "Formats you download most"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "When they download from you"
+msgstr "When they download from you"
+
+#: pynicotine/gtkgui/sdhelp.py pynicotine/gtkgui/sdpersonfolders.py
+msgid "When you download"
+msgstr "When you download"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Hours and days"
+msgstr "Hours and days"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "All the history"
+msgstr "All the history"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Nothing to compare with yet"
+msgstr "Nothing to compare with yet"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Compared with the 7 days before"
+msgstr "Compared with the 7 days before"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Compared with the 30 days before"
+msgstr "Compared with the 30 days before"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Compared with the same months a year before"
+msgstr "Compared with the same months a year before"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "None before"
+msgstr "None before"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "The same as before"
+msgstr "The same as before"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s %% more than before"
+msgstr "%s %% more than before"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s %% less than before"
+msgstr "%s %% less than before"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s without a genre tag"
+msgstr "%s without a genre tag"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "No file says in its tags what album it's from."
+msgstr "No file says in its tags what album it's from."
+
+#: pynicotine/gtkgui/sdstatspage.py pynicotine/slskproto.py
+#, python-format
+msgid "%s unknown"
+msgstr "%s unknown"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "Average: %s"
+msgstr "Average: %s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "The album most users want"
+msgstr "The album most users want"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "The album you have downloaded most"
+msgstr "The album you have downloaded most"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Best month"
+msgstr "Best month"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Best day"
+msgstr "Best day"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Who comes back most"
+msgstr "Who comes back most"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Who you go back to most"
+msgstr "Who you go back to most"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "They discovered you"
+msgstr "They discovered you"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s of all"
+msgstr "%s of all"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Most downloaded genre"
+msgstr "Most downloaded genre"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Most downloaded artist"
+msgstr "Most downloaded artist"
+
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Card options"
+msgstr "Card options"
+
+#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
+msgid "Move before"
+msgstr "Move before"
+
+#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
+msgid "Move after"
+msgstr "Move after"
+
+#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
+msgid "Hide this card"
+msgstr "Hide this card"
+
+#: pynicotine/sdlegal.py
+msgid "World map in Statistics"
+msgstr "World map in Statistics"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(num)s country"
+msgid_plural "%(num)s countries"
+msgstr[0] "%(num)s country"
+msgstr[1] "%(num)s countries"
+
+#: pynicotine/gtkgui/sdstatsdata.py
+#, python-format
+msgid "%(num)s artist"
+msgid_plural "%(num)s artists"
+msgstr[0] "%(num)s artist"
+msgstr[1] "%(num)s artists"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s file without an artist tag"
+msgid_plural "%(num)s files without an artist tag"
+msgstr[0] "%(num)s file without an artist tag"
+msgstr[1] "%(num)s files without an artist tag"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s new user"
+msgid_plural "%(num)s new users"
+msgstr[0] "%(num)s new user"
+msgstr[1] "%(num)s new users"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Not following anyone yet"
+msgstr "Not following anyone yet"

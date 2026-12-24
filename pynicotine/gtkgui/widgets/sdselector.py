@@ -7,18 +7,16 @@ under the texts, and the buttons involved only paint their content. With the ani
 
 from time import monotonic
 
-from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Graphene
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.widgets.sdmotion import Motion
 from pynicotine.gtkgui.widgets.sdslide import bezier
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
 
 DURATION = 0.333                   # seconds, the longest of Windows' point to point movements
 EASE = bezier(0.55, 0.55, 0, 1)   # and their curve: it leaves at once and slows down for a long time
-MAX_FRAME = 0.034       # a page that takes long to paint makes the piece wait, not skip a part of the way
-MAX_WAIT = 1.5          # the bar went off the screen halfway: nothing left to slide when it's back
 MOVED_PAGE = 0.2        # the bar of Social is off the screen for a moment when it goes from one page to another
 
 
@@ -33,12 +31,9 @@ class SelectorBar(Gtk.Box):
         self._chosen = None
         self._from_button = None
         self._from_rect = None      # where the piece left from
-        self.piece_rect = None           # where it is now, or None when it isn't sliding
-        self._progress = 0
-        self._last_frame_time = None
-        self._started_at = 0
+        self.piece_rect = None      # where it is now, or None when it isn't sliding
         self._unmapped_at = 0
-        self._tick_id = None
+        self._motion = Motion(self, DURATION, lambda _progress: self.queue_draw(), self._forget)
         self.connect("unmap", self._on_unmap)
 
     def append(self, child):  # pylint: disable=arguments-differ
@@ -51,7 +46,7 @@ class SelectorBar(Gtk.Box):
             self._chosen = child
 
     def is_sliding(self):
-        return self._tick_id is not None
+        return self._motion.is_running()
 
     def slide_from(self, button):
         """The piece comes from this button to the chosen one: for pages with a bar each, where the one you see was
@@ -101,37 +96,15 @@ class SelectorBar(Gtk.Box):
 
         self._from_button = from_button
         self._from_rect = self.piece_rect = from_rect
-        self._progress = 0
-        self._last_frame_time = None
-        self._started_at = monotonic()
-
-        if self._tick_id is None:
-            self._tick_id = self.add_tick_callback(self._on_tick)
-
+        self._motion.start()
         self.queue_draw()
-
-    def _on_tick(self, _widget, frame_clock):
-
-        now = frame_clock.get_frame_time() / 1_000_000
-
-        if self._last_frame_time is not None:
-            self._progress += min(now - self._last_frame_time, MAX_FRAME) / DURATION
-
-        self._last_frame_time = now
-
-        if self._progress >= 1 or monotonic() - self._started_at > MAX_WAIT:
-            self._tick_id = None
-            self._finish()
-            return GLib.SOURCE_REMOVE
-
-        self.queue_draw()
-        return GLib.SOURCE_CONTINUE
 
     def _finish(self):
 
-        if self._tick_id is not None:
-            self.remove_tick_callback(self._tick_id)
-            self._tick_id = None
+        self._motion.stop()
+        self._forget()
+
+    def _forget(self):
 
         self._from_button = self._from_rect = self.piece_rect = None
         self.queue_draw()
@@ -149,7 +122,7 @@ class SelectorBar(Gtk.Box):
             self.piece_rect = None
             return
 
-        amount = EASE(self._progress)
+        amount = EASE(self._motion.progress)
         self.piece_rect = tuple(start + (end - start) * amount for start, end in zip(self._from_rect, to_rect))
 
     def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ

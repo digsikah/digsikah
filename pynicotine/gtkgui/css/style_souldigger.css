@@ -528,6 +528,8 @@ popover.menu modelbutton.sd-mi-ind {
 }
 popover.menu modelbutton.sd-mi-arrow-download { background-image: -gtk-icontheme("sd-arrow-download-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-reply { background-image: -gtk-icontheme("sd-arrow-reply-symbolic"); }
+popover.menu modelbutton.sd-mi-arrow-left { background-image: -gtk-icontheme("sd-arrow-left-symbolic"); }
+popover.menu modelbutton.sd-mi-arrow-right { background-image: -gtk-icontheme("sd-arrow-right-symbolic"); }
 popover.menu modelbutton.sd-mi-arrow-upload { background-image: -gtk-icontheme("sd-arrow-upload-symbolic"); }
 popover.menu modelbutton.sd-mi-browse { background-image: -gtk-icontheme("sd-browse-symbolic"); }
 popover.menu modelbutton.sd-mi-chat { background-image: -gtk-icontheme("sd-chat-symbolic"); }
@@ -805,9 +807,12 @@ checkbutton check:checked:disabled, checkbutton check:indeterminate:disabled, ch
 /* The ⌄ of a ComboBox is 14 px from the edge */
 dropdown > button { min-height: 32px; padding: 0 14px 0 12px; }
 dropdown > button arrow { color: var(--sd-t2); }
-dropdown > button:checked arrow { color: var(--sd-accent); }
 /* The list shows the colour of its flyout, which follows the wallpaper with Mica (sdflyouttint.py) */
 popover listview { background-color: transparent; }
+/* 5 px around the rows, as ComboBoxItem; libadwaita adds 6 more and makes no list narrower than 120 px, and
+   GTK's own theme adds 8 */
+dropdown > popover.menu > contents { min-width: 0; }
+dropdown > popover.menu listview { margin: 0; padding: 0; min-width: 0; }
 dropdown popover listview > row { min-height: 32px; border-radius: 4px; padding: 0 12px; }
 dropdown popover listview > row:selected {
     background-color: var(--sd-sel);
@@ -1925,7 +1930,10 @@ treeview.view:selected:hover { background-color: color-mix(in srgb, var(--sd-acc
 /* A card with only a note is as tall as the others: 68 px with the 16 px around it */
 .sd-settings-card > * > label.sd-card-text { min-height: 36px; }
 /* The narrowest control of a SettingsCard is 120 px (SettingsCardContentControlMinWidth), with the button's own padding */
-dropdown.sd-settings-control, spinbutton.sd-settings-control { min-width: 120px; }
+spinbutton.sd-settings-control { min-width: 120px; }
+/* A drop-down is as wide as its longest option (widgets/sddropdown.py): with 120 px, "Dark" had more air than text. Never
+   narrower than its list (ComboBoxPopupThemeMinWidth) */
+dropdown.sd-settings-control { min-width: 80px; }
 button.sd-settings-control { min-width: 96px; }
 /* The options under a ˅ slide inside a revealer; they keep the height they had as direct children */
 .sd-settings-card > revealer > box.sd-settings-children > box { min-height: 52px; }
@@ -3118,6 +3126,7 @@ button.sd-history-refused:checked { color: var(--sd-t00); background-color: var(
    each pill as well) */
 dropdown popover listview > row, .sd-palette-list > row.sd-palette-row,
 popover.sd-wishes-flyout list.sd-wish-ideas > row { margin-top: 2px; margin-bottom: 2px; }
+dropdown > popover.menu listview > row { margin-left: 0; margin-right: 0; }
 
 /* The profile in the card beside a private chat, as wide as their folders: the picture round, and the artists as chips
    (in colour the ones you have too) */
@@ -3584,7 +3593,7 @@ button.sd-chart-column:focus-visible { outline-offset: -2px; }
 button.sd-stats-tab + button.sd-stats-tab { border-left: 1px solid var(--sd-l1); }
 .sd-main button.sd-stats-tab:hover { background-color: var(--sd-hover); }
 .sd-main button.sd-stats-tab:checked { background: linear-gradient(to top, var(--sd-accent) 3px, transparent 3px) no-repeat 16px 0 / calc(100% - 32px) 100%; }
-dropdown.sd-stats-metric > button { min-height: 24px; padding: 0 6px; background: none; box-shadow: none; border: none; font-size: var(--sd-fs-small); color: var(--sd-t2); }
+dropdown.sd-stats-metric > button { min-height: 24px; padding: 0 8px; background: none; box-shadow: none; border: none; font-size: var(--sd-fs-small); color: var(--sd-t2); }
 dropdown.sd-stats-metric > button arrow { -gtk-icon-size: 12px; min-width: 12px; min-height: 12px; }
 dropdown.sd-stats-metric > button:hover { background-color: var(--sd-hover); }
 

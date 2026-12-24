@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Statistics: a board of cards about what is downloaded from you, or what you download. Everything in it can be clicked,
+"""Statistics: a board of cards about what others download from you, or what you download. All of it can be clicked,
 and then the whole page shows only that: an artist, a day, a country… A right click opens the menu of the thing."""
 
 from typing import NamedTuple
@@ -44,6 +44,8 @@ from pynicotine.gtkgui.widgets.sdcharts import Glide
 from pynicotine.gtkgui.widgets.sdcharts import Meter
 from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
+from pynicotine.gtkgui.widgets.sdfade import fade_in
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdworldmap import WorldMap
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -394,6 +396,30 @@ def create_reading_notice(num_bars=4):
     return box
 
 
+class CoverPicture(Gtk.Widget):
+    """An image that covers all its space, cut at the sides if the shape isn't the same."""
+
+    __gtype_name__ = "SdStatsCoverPicture"
+
+    def __init__(self, texture):
+        super().__init__(can_target=False, accessible_role=Gtk.AccessibleRole.PRESENTATION)
+        self.texture = texture
+
+    def do_measure(self, _orientation, _for_size):
+        return 0, 0, -1, -1
+
+    def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
+
+        width = self.get_width()
+        height = self.get_height()
+        scale = max(width / self.texture.get_width(), height / self.texture.get_height())
+        image_width = self.texture.get_width() * scale
+        image_height = self.texture.get_height() * scale
+        snapshot.append_scaled_texture(
+            self.texture, Gsk.ScalingFilter.TRILINEAR,
+            Graphene.Rect().init((width - image_width) / 2, (height - image_height) / 2, image_width, image_height))
+
+
 class Cover(Gtk.Widget):
     """The cover of an album, square, or a grey tile with a disc when it has none."""
 
@@ -407,7 +433,7 @@ class Cover(Gtk.Widget):
         self.size = size
         self.is_backdrop = is_backdrop
         self.key = None
-        self.texture = None
+        self.picture = None
         self.icon = None
         add_css_class(self, "sd-stats-backdrop" if is_backdrop else "sd-stats-cover")
 
@@ -441,13 +467,28 @@ class Cover(Gtk.Widget):
 
     def _set_texture(self, texture):
 
-        self.texture = texture
+        if self.picture is not None:
+            self.picture.unparent()
+            self.picture = None
+
+        if texture is None:
+            self._show_icon(True)
+            return
+
+        self.picture = picture = CoverPicture(texture)
+        picture.set_parent(self)
+
+        def on_whole():
+            if self.picture is picture:
+                self._show_icon(False)
+
+        # The grey tile stays under it until it's whole
+        self._show_icon(fade_in(picture, ("statistics", self.is_backdrop, self.key), on_whole))
+
+    def _show_icon(self, is_shown):
 
         if self.icon is not None:
-            self.icon.set_visible(texture is None)
-
-        set_css_class(self, "sd-has-cover", texture is not None)
-        self.queue_draw()
+            self.icon.set_visible(is_shown)
 
     def do_measure(self, _orientation, _for_size):
 
@@ -464,24 +505,15 @@ class Cover(Gtk.Widget):
             self.icon.measure(Gtk.Orientation.VERTICAL, -1)
             self.icon.allocate(width, height, -1, None)
 
-    def do_snapshot(self, snapshot):  # pylint: disable=arguments-differ
-
-        if self.texture is None:
-            if self.icon is not None:
-                self.snapshot_child(self.icon, snapshot)
-            return
-
-        width = self.get_width()
-        height = self.get_height()
-        # It covers the whole square, cut at the sides if it isn't one
-        scale = max(width / self.texture.get_width(), height / self.texture.get_height())
-        image_width = self.texture.get_width() * scale
-        image_height = self.texture.get_height() * scale
-        snapshot.append_scaled_texture(
-            self.texture, Gsk.ScalingFilter.TRILINEAR,
-            Graphene.Rect().init((width - image_width) / 2, (height - image_height) / 2, image_width, image_height))
+        if self.picture is not None:
+            self.picture.measure(Gtk.Orientation.HORIZONTAL, -1)
+            self.picture.allocate(width, height, -1, None)
 
     def do_dispose(self):
+
+        if self.picture is not None:
+            self.picture.unparent()
+            self.picture = None
 
         if self.icon is not None:
             self.icon.unparent()
@@ -823,7 +855,7 @@ class Highlights(Gtk.Box):
 
     # In a row of lists, and in a low one: (height of the album, cover)
     SIZES = (112, 80)
-    LOW_SIZES = (76, 56)
+    LOW_SIZES = (80, 56)
 
     def __init__(self, on_click, on_menu, loader):
 
@@ -1124,9 +1156,8 @@ class StatisticsPage:
         self.days_chart.set_margin_end(16)
         self.days_chart.set_margin_top(12)
         self.days_chart.set_margin_bottom(8)
-        self.metric_dropdown = Gtk.DropDown.new_from_strings(
-            [_("Files"), _("Data"), _("Users"), _("Artists")])
-        self.metric_dropdown.set_valign(Gtk.Align.CENTER)
+        self.metric_dropdown = create_dropdown(
+            [_("Files"), _("Data"), _("Users"), _("Artists")], valign=Gtk.Align.CENTER)
         add_css_class(self.metric_dropdown, "sd-stats-metric")
         self.metric_dropdown.set_tooltip_text(_("What the bars count"))
         self.metric_dropdown.connect("notify::selected", self._on_metric_selected)

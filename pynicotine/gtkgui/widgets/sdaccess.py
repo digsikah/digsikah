@@ -17,6 +17,7 @@ import sys
 from gi.repository import GLib
 from gi.repository import Gtk
 
+from pynicotine.config import config
 from pynicotine.logfacility import log
 
 # Windows system colours (GetSysColor)
@@ -136,7 +137,8 @@ link, button.link, .sd-link-button, .sd-link-button label {{ color: {link}; }}
 def _apply():
 
     colors = get_high_contrast_colors()
-    reduced_motion = _read_reduced_motion()
+    # Off in Windows or in Settings › Appearance: either is enough
+    reduced_motion = _read_reduced_motion() or not config.sections["ui"]["sd_animations"]
 
     if colors != _state["colors"]:
         _state["colors"] = colors
@@ -190,6 +192,12 @@ def install(display):
 
     if sys.platform == "win32":
         _state["timer_id"] = GLib.timeout_add_seconds(5, _check)
+
+
+def refresh():
+    """Animations were turned on or off in Settings: apply it right away."""
+
+    _check()
 
 
 def _check():

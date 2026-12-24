@@ -7554,10 +7554,6 @@ msgstr ""
 msgid "Your activity"
 msgstr "Zure jarduera"
 
-#: pynicotine/gtkgui/sdprofile.py:935
-msgid "Last 30 days"
-msgstr "Azken 30 egunak"
-
 #: pynicotine/gtkgui/sdprofile.py:955 pynicotine/gtkgui/sdprofile.py:1393
 #: pynicotine/gtkgui/sdprofile.py:1694
 msgid "Files uploaded"
@@ -7567,10 +7563,6 @@ msgstr "Igotako fitxategiak"
 #: pynicotine/gtkgui/sdprofile.py:1694
 msgid "Files downloaded"
 msgstr "Deskargatutako fitxategiak"
-
-#: pynicotine/gtkgui/sdprofile.py:957 pynicotine/gtkgui/sdprofile.py:1697
-msgid "Different Users"
-msgstr "Erabiltzaile desberdinak"
 
 #: pynicotine/gtkgui/sdprofile.py:958 pynicotine/gtkgui/sdprofile.py:1389
 msgid "Denied requests"
@@ -7599,15 +7591,6 @@ msgstr "Erakutsi estatistika guztiak"
 #: pynicotine/gtkgui/sdprofile.py:1000 pynicotine/gtkgui/sdprofile.py:1419
 msgid "Who downloads most from you"
 msgstr "Nork deskargatzen dizun gehien"
-
-#: pynicotine/gtkgui/sdprofile.py:1009 pynicotine/gtkgui/sdprofile.py:1014
-#: pynicotine/gtkgui/sdprofile.py:1671
-msgid "What they download"
-msgstr "Zer deskargatzen dizuten"
-
-#: pynicotine/gtkgui/sdprofile.py:1009 pynicotine/gtkgui/sdprofile.py:1974
-msgid "Reading the genre tags of the files…"
-msgstr "Fitxategien genero-etiketak irakurtzen…"
 
 #: pynicotine/gtkgui/sdprofile.py:1050 pynicotine/gtkgui/sdprofile.py:1269
 msgid "Where I live"
@@ -7763,12 +7746,6 @@ msgstr "Erabiltzaile desberdinak"
 msgid "Who you download most from"
 msgstr "Nori deskargatzen diozun gehien"
 
-#: pynicotine/gtkgui/sdprofile.py:1424 pynicotine/gtkgui/sdprofile.py:1521
-#: pynicotine/gtkgui/sdprofile.py:1717 pynicotine/gtkgui/sdprofile.py:1967
-#: pynicotine/gtkgui/sdprofile.py:2102
-msgid "Nothing in this period."
-msgstr "Ezer ez epe honetan."
-
 #: pynicotine/gtkgui/sdprofile.py:1449
 #, python-format
 msgid "%(num)s denied"
@@ -7805,47 +7782,11 @@ msgstr "Fitxategia"
 msgid "Result"
 msgstr "Emaitza"
 
-#: pynicotine/gtkgui/sdprofile.py:1623
-msgid ""
-"Not many uploads in this period yet: the statistics fill up as people "
-"download from you."
-msgstr ""
-"Oraindik igoera gutxi epe honetan: estatistikak betetzen joaten dira "
-"erabiltzaileek zuri deskargatu ahala."
-
-#: pynicotine/gtkgui/sdprofile.py:1625
-msgid ""
-"Not many downloads in this period yet: the statistics fill up as you "
-"download."
-msgstr ""
-"Oraindik deskarga gutxi epe honetan: estatistikak betetzen joaten dira zuk "
-"deskargatu ahala."
-
 #: pynicotine/gtkgui/sdprofile.py:1660
 msgid "All the cards are hidden. Choose which ones to show with “Customize”."
 msgstr ""
 "Txartel guztiak ezkutatuta daude. Aukeratu zein erakutsi «Pertsonalizatu» "
 "botoiarekin."
-
-#: pynicotine/gtkgui/sdprofile.py:1671
-msgid "What you download"
-msgstr "Zer deskargatzen duzun"
-
-#: pynicotine/gtkgui/sdprofile.py:1672
-msgid "Who and when"
-msgstr "Nork eta noiz"
-
-#: pynicotine/gtkgui/sdprofile.py:1672
-msgid "From whom and when"
-msgstr "Norengandik eta noiz"
-
-#: pynicotine/gtkgui/sdprofile.py:1696
-msgid "Different artists"
-msgstr "Artista desberdinak"
-
-#: pynicotine/gtkgui/sdprofile.py:1710
-msgid "Most downloaded artists"
-msgstr "Gehien deskargatutako artistak"
 
 #: pynicotine/gtkgui/sdprofile.py:1710
 msgid "Artists you download most"
@@ -7854,10 +7795,6 @@ msgstr "Gehien deskargatzen dituzun artistak"
 #: pynicotine/gtkgui/sdprofile.py:1713
 msgid "Reading the tags of the files…"
 msgstr "Fitxategien etiketak irakurtzen…"
-
-#: pynicotine/gtkgui/sdprofile.py:1728
-msgid "Top albums"
-msgstr "Album nagusiak"
 
 #: pynicotine/gtkgui/sdprofile.py:1735
 #, python-format
@@ -7905,38 +7842,13 @@ msgstr ""
 "Oraindik ez dago herrialderik: Soulseek-ek erabiltzaileak nondik konektatzen "
 "diren esan ahala agertzen dira."
 
-#: pynicotine/gtkgui/sdprofile.py:1792
-msgid "What time they download from you"
-msgstr "Zer ordutan deskargatzen dizuten"
-
-#: pynicotine/gtkgui/sdprofile.py:1792
-msgid "What time you download"
-msgstr "Zer ordutan deskargatzen duzun"
-
-#: pynicotine/gtkgui/sdprofile.py:1796
-#, python-format
-msgid "Busiest hour: %s"
-msgstr "Mugimendu handieneko ordua: %s"
-
-#: pynicotine/gtkgui/sdprofile.py:1848
-msgid "Cards to show, and their order"
-msgstr "Erakusteko txartelak, eta haien ordena"
-
 #: pynicotine/gtkgui/sdprofile.py:1850
 msgid "Genres"
 msgstr "Generoak"
 
-#: pynicotine/gtkgui/sdprofile.py:1850
-msgid "Artists and top albums"
-msgstr "Artistak eta album nagusiak"
-
 #: pynicotine/gtkgui/sdprofile.py:1851
 msgid "Countries"
 msgstr "Herrialdeak"
-
-#: pynicotine/gtkgui/sdprofile.py:1851
-msgid "Hours"
-msgstr "Orduak"
 
 #: pynicotine/gtkgui/sdprofile.py:1867 pynicotine/gtkgui/sdsettings.py:1585
 msgid "Move Up"
@@ -7964,17 +7876,9 @@ msgstr "Gehien deskargatzen dituzun generoak"
 msgid "Others"
 msgstr "Beste batzuk"
 
-#: pynicotine/gtkgui/sdprofile.py:1987 pynicotine/gtkgui/sdprofile.py:1994
-msgid "No genre tag"
-msgstr "Genero-etiketarik gabe"
-
 #: pynicotine/gtkgui/sdprofile.py:2002
 msgid "Find people who like it"
 msgstr "Aurkitu gustuko duten erabiltzaileak"
-
-#: pynicotine/gtkgui/sdprofile.py:2006
-msgid "From the genre tag of the files."
-msgstr "Fitxategien genero-etiketatik."
 
 #: pynicotine/gtkgui/sdprofile.py:2177
 msgid "Uploaded"
@@ -8320,9 +8224,9 @@ msgstr ""
 msgid "Stops"
 msgstr "Gelditu egiten da"
 
-#: pynicotine/gtkgui/sdsettings.py:562
-msgid "Plays the next one in the folder"
-msgstr "Karpetako hurrengora pasatzen da"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Plays the next one"
+msgstr "Hurrengora pasatzen da"
 
 #: pynicotine/gtkgui/sdsettings.py:566 pynicotine/gtkgui/sdsettings.py:2289
 msgid "Updates"
@@ -8402,9 +8306,9 @@ msgstr "Argia"
 msgid "Dark"
 msgstr "Iluna"
 
-#: pynicotine/gtkgui/sdsettings.py:591
-msgid "Use system setting"
-msgstr "Erabili sistemaren ezarpena"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "System"
+msgstr "Sistema"
 
 #: pynicotine/gtkgui/sdsettings.py:592 pynicotine/gtkgui/sdwizard.py:576
 msgid "Accent color"
@@ -8789,13 +8693,13 @@ msgstr "Ilararen ordena"
 msgid "Privileged users (those who donated to Soulseek) always go first"
 msgstr "Pribilegiatuak (Soulseek-i dohaintza egin diotenak) beti aurretik pasatzen dira"
 
-#: pynicotine/gtkgui/sdsettings.py:740
-msgid "Privileged, then your groups, then the rest"
-msgstr "Pribilegiatuak, gero zure taldeak, gero gainerakoak"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Your groups first"
+msgstr "Zure taldeak lehenik"
 
-#: pynicotine/gtkgui/sdsettings.py:741
-msgid "Privileged, then everyone else"
-msgstr "Pribilegiatuak, gero beste guztiak"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Everyone the same"
+msgstr "Denak berdin"
 
 #: pynicotine/gtkgui/sdsettings.py:743
 msgid "How the queue is shared out"
@@ -9156,10 +9060,6 @@ msgstr "Mezu pribatuak eta aipamenak"
 #: pynicotine/gtkgui/sdsettings.py:889
 msgid "Only private messages"
 msgstr "Mezu pribatuak bakarrik"
-
-#: pynicotine/gtkgui/sdsettings.py:890
-msgid "Everything: also people you follow and keywords"
-msgstr "Dena: baita jarraitzen dituzun erabiltzaileak eta gako-hitzak ere"
 
 #: pynicotine/gtkgui/sdsettings.py:891
 msgid "Tell me when…"
@@ -16006,9 +15906,6 @@ msgstr[1] "Erakutsi %(num)s gehiago"
 #~ msgid "Chat, Browse and Users"
 #~ msgstr "Txata, Arakatu eta Erabiltzaileak"
 
-#~ msgid "System"
-#~ msgstr "Sistema"
-
 #~ msgid ""
 #~ "Pick one from the list on the left, or type a name in the field to create a "
 #~ "room."
@@ -16023,7 +15920,6 @@ msgstr[1] "Erakutsi %(num)s gehiago"
 #~ msgstr ""
 #~ "Bilatu artista edo disko bat. Deskargatzen duzuna hemen agertuko da, albumka "
 #~ "multzokatuta, eta karpeta honetara eramango da osorik dagoenean: %s."
-
 
 #~ msgid "For example, 09:00"
 #~ msgstr "Adibidez, 09:00"
@@ -17094,17 +16990,17 @@ msgstr ""
 "Banan-banan deskargatzen dituzunak. Karpeta osoak beren izenarekin gordetzen "
 "dira beti"
 
-#: souldigger D-635-639
-msgid "In a folder named like the original one"
-msgstr "Jatorrizkoaren izena duen karpeta batean"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "In their original folder"
+msgstr "Jatorrizko karpetan"
 
-#: souldigger D-635-639
-msgid "Loose in the download folder"
-msgstr "Solte deskargen karpetan"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "In the download folder"
+msgstr "Deskargen karpetan"
 
-#: souldigger D-635-639
-msgid "In a folder for each user"
-msgstr "Erabiltzaile bakoitzeko karpeta batean"
+#: pynicotine/gtkgui/sdsettings.py
+msgid "In a folder per user"
+msgstr "Erabiltzaileko karpeta batean"
 
 #: souldigger D-561/D-567/D-643
 msgid "Show who"
@@ -17132,13 +17028,6 @@ msgstr "Nahi zuen: %s"
 #, python-format
 msgid "and %s more"
 msgstr "eta beste %s"
-
-#: souldigger D-773
-#, python-format
-msgid "%(num)s time, the last %(when)s"
-msgid_plural "%(num)s times, the last %(when)s"
-msgstr[0] "%(num)s aldiz, azkena %(when)s"
-msgstr[1] "%(num)s aldiz, azkena %(when)s"
 
 #: souldigger D-561/D-643
 #, python-format
@@ -17258,7 +17147,6 @@ msgstr "Gehitu disko bat…"
 msgid "Change the picture…"
 msgstr "Aldatu argazkia…"
 
-
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Every Soulseek program shows it, so it can't be hidden"
 msgstr "Soulseek programa guztiek erakusten dute; beraz, ezin da ezkutatu"
@@ -17267,7 +17155,6 @@ msgstr "Soulseek programa guztiek erakusten dute; beraz, ezin da ezkutatu"
 msgid "For example: Ask before taking a whole discography"
 msgstr "Adibidez: Galdetu diskografia oso bat jaitsi aurretik"
 
-
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Others read it in your profile, in any Soulseek program."
 msgstr "Besteek zure profilean irakurtzen dute, edozein Soulseek programatan."
@@ -17275,7 +17162,6 @@ msgstr "Besteek zure profilean irakurtzen dute, edozein Soulseek programatan."
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Picture"
 msgstr "Argazkia"
-
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "The picture others see next to your text. It's cut to 3:2, as in your profile."
@@ -17344,6 +17230,18 @@ msgstr "Tolestu dena"
 #: souldigger fold all
 msgid "Expand all"
 msgstr "Zabaldu dena"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Animations"
+msgstr "Animazioak"
+
+#: pynicotine/gtkgui/sdsettings.py
+msgid "Turn them off if your computer is slow. If they're off in Windows, they stay off"
+msgstr "Desaktibatu PCa motel badabil. Windowsen desaktibatuta badaude, hala geratuko dira"
+
+#: pynicotine/gtkgui/sdsettingskeywords.py
+msgid "motion, movement, effects, slow, performance"
+msgstr "mugimendua, efektuak, motela, errendimendua"
 
 #: pynicotine/sdexperimental.py
 msgid "Mica background"
@@ -17676,10 +17574,6 @@ msgid "On Digsikah since today"
 msgstr "Digsikah-en gaurtik"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Period"
-msgstr "Epea"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "All statistics"
 msgstr "Estatistika guztiak"
 
@@ -17700,24 +17594,8 @@ msgid "All your history"
 msgstr "Historia osoa"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "Last 7 days"
-msgstr "Azken 7 egunak"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Last year"
-msgstr "Azken urtea"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "Show the users you follow"
 msgstr "Erakutsi jarraitzen dituzun erabiltzaileak"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "No activity yet"
-msgstr "Oraindik ez dago mugimendurik"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "When someone downloads something from you or you download from others, the summary of the period shows up here: how much, who and what."
-msgstr "Norbaitek zuri zerbait deskargatzen dizunean edo zuk besteei deskargatzen diezunean, epearen laburpena hemen ikusiko duzu: zenbat, nork eta zer."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Users who downloaded from you"
@@ -17730,10 +17608,6 @@ msgstr "Zuri gehien deskargatzen dizuten erabiltzaileak"
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Nobody in this period."
 msgstr "Inor ez epe honetan."
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "Genres downloaded most from you"
-msgstr "Zuri gehien deskargatzen dizkizuten generoak"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "On Soulseek, those who share can download. Choose the folder of your music and you'll see here how many albums, artists and formats you have."
@@ -17804,10 +17678,6 @@ msgid "Counting your shared files…"
 msgstr "Partekatutako fitxategiak zenbatzen…"
 
 #: pynicotine/gtkgui/sdprofile.py
-msgid "the one you have most: %s"
-msgstr "gehien duzuna: %s"
-
-#: pynicotine/gtkgui/sdprofile.py
 msgid "No music files"
 msgstr "Musika-fitxategirik ez"
 
@@ -17820,12 +17690,6 @@ msgid "You follow %(num)s user"
 msgid_plural "You follow %(num)s users"
 msgstr[0] "%(num)s erabiltzaile jarraitzen dituzu"
 msgstr[1] "%(num)s erabiltzaile jarraitzen dituzu"
-
-#: pynicotine/gtkgui/sdprofile.py
-msgid "from %(num)s country"
-msgid_plural "from %(num)s countries"
-msgstr[0] "%(num)s herrialdetatik"
-msgstr[1] "%(num)s herrialdetatik"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "%(num)s with no known country"
@@ -17876,9 +17740,6 @@ msgstr "Zerbitzariak norbaitek erabiltzaile honi zerbait deskargatzen dionean ne
 #: pynicotine/gtkgui/userbrowse.py
 msgid "Search for a user"
 msgstr "Bilatu erabiltzaile bat"
-
-msgid "Artists downloaded most from you"
-msgstr "Zuri gehien deskargatzen dizkizuten artistak"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Show the details pane"
@@ -18216,8 +18077,6 @@ msgid "%s banned user"
 msgid_plural "%s banned users"
 msgstr[0] "Debekatutako erabiltzaile %s"
 msgstr[1] "Debekatutako %s erabiltzaile"
-
-
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "No messages yet"
@@ -19123,13 +18982,6 @@ msgstr[1] "%s emaitza"
 msgid "Delete them all"
 msgstr "Ezabatu guztiak"
 
-#: pynicotine/gtkgui/sdprofile.py
-#, python-format
-msgid "%(num)s song isn't counted: its tags don't say the artist."
-msgid_plural "%(num)s songs aren't counted: their tags don't say the artist."
-msgstr[0] "Abesti %(num)s ez da zenbatzen: etiketek ez dute artista esaten."
-msgstr[1] "%(num)s abesti ez dira zenbatzen: etiketek ez dute artista esaten."
-
 #: pynicotine/gtkgui/sdpersonfolders.py
 #, python-format
 msgid "%(num)s new folder"
@@ -19338,3 +19190,338 @@ msgstr "Gustuko dituzun artistak eta generoak."
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Always everyone"
 msgstr "Beti denek"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody has downloaded anything from you in the last 7 days"
+msgstr "Azken 7 egunetan inork ez dizu ezer deskargatu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't downloaded anything in the last 7 days"
+msgstr "Azken 7 egunetan ez duzu ezer deskargatu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody has downloaded anything from you in the last 30 days"
+msgstr "Azken 30 egunetan inork ez dizu ezer deskargatu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't downloaded anything in the last 30 days"
+msgstr "Azken 30 egunetan ez duzu ezer deskargatu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Nobody has downloaded anything from you in the last year"
+msgstr "Azken urtean inork ez dizu ezer deskargatu"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "You haven't downloaded anything in the last year"
+msgstr "Azken urtean ez duzu ezer deskargatu"
+
+#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/sdstatspage.py
+msgid "Show everything"
+msgstr "Erakutsi dena"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "But there is activity from before."
+msgstr "Baina lehenagoko jarduera badago."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "See what you share"
+msgstr "Ikusi zer partekatzen duzun"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "When someone downloads a file of yours, you'll see here who they are, where they are from and what they like."
+msgstr "Norbaitek zure fitxategi bat deskargatzen duenean, hemen ikusiko duzu nor den, nongoa den eta zer gustatzen zaion."
+
+#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/sdtour.py
+msgid "Search for music"
+msgstr "Bilatu musika"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "When you download music, you'll see here which artists and genres you go for most."
+msgstr "Musika deskargatzen duzunean, hemen ikusiko duzu zein artista eta genero dituzun gustukoen."
+
+#: pynicotine/gtkgui/sdprofile.py pynicotine/gtkgui/sdstatspage.py
+msgid "Artists they download most"
+msgstr "Gehien deskargatzen dizkizuten artistak"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No song of this period has an artist tag."
+msgstr "Epe honetako abesti bakar batek ere ez du artista-etiketarik."
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "No song of this period has a genre tag."
+msgstr "Epe honetako abesti bakar batek ere ez du genero-etiketarik."
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "mostly %s"
+msgstr "batez ere %s"
+
+#: pynicotine/gtkgui/sdprofileedit.py
+msgid "Who sees it"
+msgstr "Nork ikusten duen"
+
+#: pynicotine/gtkgui/sdstatsdata.py
+#, python-format
+msgid "%(weekday)s, %(day)s %(month)s"
+msgstr "%(weekday)s, %(month)s %(day)s"
+
+#: pynicotine/gtkgui/dialogs/fileproperties.py pynicotine/gtkgui/sdhelp.py
+msgid "Previous"
+msgstr "Aurrekoa"
+
+#: pynicotine/config.py pynicotine/external/tinytag.py
+msgid "Data"
+msgstr "Datuak"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Nothing with this filter."
+msgstr "Ezer ez iragazki honekin."
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s per file on average"
+msgstr "%s fitxategiko, batez beste"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Click to see only this"
+msgstr "Egin klik hau bakarrik ikusteko"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "What the bars count"
+msgstr "Zer zenbatzen duten barrek"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Busiest hours"
+msgstr "Puntako orduak"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Busiest day"
+msgstr "Egunik indartsuena"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "New users"
+msgstr "Erabiltzaile berriak"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "New sources"
+msgstr "Iturri berriak"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Only:"
+msgstr "Bakarrik:"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "Remove %s"
+msgstr "Kendu %s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Search for the artist"
+msgstr "Bilatu artista"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "“%s” is hidden. You can bring it back in Customize."
+msgstr "«%s» ezkutatuta dago. Pertsonalizatu botoian berreskura dezakezu."
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Cards to show"
+msgstr "Erakutsi beharreko txartelak"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Put it back as it was at first"
+msgstr "Utzi hasieran bezala"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Month by month"
+msgstr "Hilez hile"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Day by day"
+msgstr "Egunez egun"
+
+#: pynicotine/gtkgui/sdstatspage.py pynicotine/gtkgui/widgets/iconnotebook.py
+msgid "Highlights"
+msgstr "Nabarmenak"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Albums they download most"
+msgstr "Gehien deskargatzen dizkizuten albumak"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Albums you download most"
+msgstr "Gehien deskargatzen dituzun albumak"
+
+#: pynicotine/config.py pynicotine/core.py
+msgid "Map"
+msgstr "Mapa"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Formats they download most"
+msgstr "Gehien deskargatzen dizkizuten formatuak"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Formats you download most"
+msgstr "Gehien deskargatzen dituzun formatuak"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "When they download from you"
+msgstr "Noiz deskargatzen dizuten"
+
+#: pynicotine/gtkgui/sdhelp.py pynicotine/gtkgui/sdpersonfolders.py
+msgid "When you download"
+msgstr "Noiz deskargatzen duzun"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Hours and days"
+msgstr "Orduak eta egunak"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "All the history"
+msgstr "Historia osoa"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Nothing to compare with yet"
+msgstr "Oraindik konparaziorik ez"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Compared with the 7 days before"
+msgstr "Aurreko 7 egunekin alderatuta"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Compared with the 30 days before"
+msgstr "Aurreko 30 egunekin alderatuta"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Compared with the same months a year before"
+msgstr "Aurreko urteko hilabete berberekin alderatuta"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "None before"
+msgstr "Lehen, bat ere ez"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "The same as before"
+msgstr "Lehen bezala"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s %% more than before"
+msgstr "Lehen baino %% %s gehiago"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s %% less than before"
+msgstr "Lehen baino %% %s gutxiago"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s without a genre tag"
+msgstr "%s genero-etiketarik gabe"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "No file says in its tags what album it's from."
+msgstr "Fitxategi batek ere ez du etiketetan esaten zein albumetakoa den."
+
+#: pynicotine/gtkgui/sdstatspage.py pynicotine/slskproto.py
+#, python-format
+msgid "%s unknown"
+msgstr "%s ezezaguna"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "Average: %s"
+msgstr "Batezbestekoa: %s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "The album most users want"
+msgstr "Erabiltzaile gehienek nahi duten albuma"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "The album you have downloaded most"
+msgstr "Gehien deskargatu duzun albuma"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Best month"
+msgstr "Hilabete errekorra"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Best day"
+msgstr "Egun errekorra"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Who comes back most"
+msgstr "Nor itzultzen den gehien"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Who you go back to most"
+msgstr "Norengana itzultzen zaren gehien"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "They discovered you"
+msgstr "Zu aurkitu zaituzte"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%s of all"
+msgstr "guztizkoaren %s"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Most downloaded genre"
+msgstr "Genero deskargatuena"
+
+#: pynicotine/gtkgui/sdstatspage.py
+msgid "Most downloaded artist"
+msgstr "Artista deskargatuena"
+
+#: pynicotine/gtkgui/widgets/sdboard.py
+msgid "Card options"
+msgstr "Txartelaren aukerak"
+
+#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
+msgid "Move before"
+msgstr "Eraman aurrera"
+
+#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
+msgid "Move after"
+msgstr "Eraman atzera"
+
+#: pynicotine/gtkgui/widgets/sdboard.py pynicotine/gtkgui/widgets/sdmenuicons.py
+msgid "Hide this card"
+msgstr "Ezkutatu txartel hau"
+
+#: pynicotine/sdlegal.py
+msgid "World map in Statistics"
+msgstr "Estatistiketako munduko mapa"
+
+#: pynicotine/gtkgui/sdprofile.py
+#, python-format
+msgid "%(num)s country"
+msgid_plural "%(num)s countries"
+msgstr[0] "Herrialde %(num)s"
+msgstr[1] "%(num)s herrialde"
+
+#: pynicotine/gtkgui/sdstatsdata.py
+#, python-format
+msgid "%(num)s artist"
+msgid_plural "%(num)s artists"
+msgstr[0] "Artista %(num)s"
+msgstr[1] "%(num)s artista"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s file without an artist tag"
+msgid_plural "%(num)s files without an artist tag"
+msgstr[0] "Fitxategi %(num)s artista-etiketarik gabe"
+msgstr[1] "%(num)s fitxategi artista-etiketarik gabe"
+
+#: pynicotine/gtkgui/sdstatspage.py
+#, python-format
+msgid "%(num)s new user"
+msgid_plural "%(num)s new users"
+msgstr[0] "Erabiltzaile berri %(num)s"
+msgstr[1] "%(num)s erabiltzaile berri"
+
+#: pynicotine/gtkgui/sdprofile.py
+msgid "Not following anyone yet"
+msgstr "Oraindik ez duzu inor jarraitzen"

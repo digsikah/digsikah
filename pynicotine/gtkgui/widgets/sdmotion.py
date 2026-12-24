@@ -1,0 +1,118 @@
+# SPDX-FileCopyrightText: 2026 Digsikah Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The clock of the small movements that come with a change of page (the line of the tabs, the piece of a selector).
+
+The page you go to is built and painted in one long frame, and what's left to refresh in it comes right after. Moving
+something meanwhile gives a few frames far apart: a jerk. So the page goes first, the movement starts when the frames
+come on time, and the work that can wait (when_still) comes after it. A computer that never gets there sees a jump, as
+with the animations of Windows off."""
+
+from time import monotonic
+
+from gi.repository import GLib
+
+LONGEST_FRAME = 0.034   # seconds; with longer ones nothing looks fluid
+LONGEST_WAIT = 0.6      # for the page to be ready
+LONGEST_MOTION = 1.5    # its widget went off the screen halfway
+
+_running = set()
+_waiting_callbacks = []
+
+
+class Motion:
+    """on_step(progress, from 0 to 1) for every frame, then on_end(). Started again halfway, it starts over."""
+
+    def __init__(self, widget, duration, on_step, on_end):
+
+        self.widget = widget
+        self.duration = duration
+        self.on_step = on_step
+        self.on_end = on_end
+        self.progress = 0
+        self._is_ready = False
+        self._started_at = 0
+        self._last_time = None
+        self._tick_id = None
+
+        # Off the screen there are no more frames, and what waits for the movement would wait for nothing
+        widget.connect_after("unmap", lambda *_args: self.stop())
+
+    def is_running(self):
+        return self._tick_id is not None
+
+    def start(self):
+
+        self.progress = 0
+        self._is_ready = False
+        self._started_at = monotonic()
+        self._last_time = None
+        _running.add(self)
+
+        if self._tick_id is None:
+            self._tick_id = self.widget.add_tick_callback(self._on_tick)
+
+    def stop(self):
+
+        if self._tick_id is not None:
+            self.widget.remove_tick_callback(self._tick_id)
+            self._end()
+
+    def _end(self):
+
+        self._tick_id = None
+        _running.discard(self)
+        self.on_end()
+
+        if not _running and _waiting_callbacks:
+            # After the last frame, not before it
+            GLib.idle_add(_run_waiting_callbacks)
+
+    def _on_tick(self, *_args):
+
+        now = monotonic()
+        elapsed = now - self._last_time if self._last_time is not None else None
+        self._last_time = now
+
+        if not self._is_ready:
+            self._is_ready = elapsed is not None and elapsed <= LONGEST_FRAME
+
+            if not self._is_ready and now - self._started_at > LONGEST_WAIT:
+                self._end()
+                return GLib.SOURCE_REMOVE
+
+        else:
+            # After a long frame it goes on from where it was, instead of skipping a part of the way
+            self.progress += min(elapsed, LONGEST_FRAME) / self.duration
+
+        if self.progress >= 1 or now - self._started_at > LONGEST_MOTION:
+            self._end()
+            return GLib.SOURCE_REMOVE
+
+        self.on_step(self.progress)
+        return GLib.SOURCE_CONTINUE
+
+
+def when_still(callback):
+    """Runs callback now, or when what's moving gets there."""
+
+    if not _running:
+        callback()
+        return
+
+    _waiting_callbacks.append(callback)
+
+    if len(_waiting_callbacks) == 1:
+        # A widget that goes off the screen gets no more frames, and its movement doesn't end
+        GLib.timeout_add(round(LONGEST_MOTION * 1000), _run_waiting_callbacks)
+
+
+def _run_waiting_callbacks():
+
+    callbacks = _waiting_callbacks[:]
+    _waiting_callbacks.clear()
+
+    for callback in callbacks:
+        callback()
+
+    return GLib.SOURCE_REMOVE

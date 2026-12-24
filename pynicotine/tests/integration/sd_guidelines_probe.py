@@ -8,6 +8,7 @@ test_sd_guidelines.py; also useful by hand: python3 -m pynicotine.tests.integrat
 import json
 import os
 import sys
+import time
 
 
 def main():
@@ -52,6 +53,23 @@ def main():
     def get_places(window):
         application = window.application
         chrome = window.sd_chrome
+
+        def show_own_profile(page_id):
+
+            # pylint: disable=import-outside-toplevel
+            from pynicotine.core import core
+            from pynicotine.sdstats import FileTags
+
+            database = core.souldigger.db
+
+            if page_id == "profile":
+                database.set_file_tags({"/m/1.flac": (FileTags(genre="Dub", artist="King Tubby", album="Roots"), 1)})
+
+                for direction in ("up", "down"):
+                    database.add_transfer(direction, "someone", "Music\\1.flac", "done", local_path="/m/1.flac",
+                                          size=1000, finished_at=time.time())
+
+            window.sd_users.show_own_profile(page_id)
 
         def show_dialog(create):
             close_dialogs()
@@ -155,6 +173,9 @@ def main():
             ("users", lambda: window.change_main_page(window.userbrowse_page)),
             ("discover", lambda: window.sd_users.view_buttons["discover"].set_active(True)),
             ("rooms", lambda: window.change_main_page(window.chatrooms_page)),
+            ("profile", lambda: show_own_profile("profile")),
+            ("statistics", lambda: show_own_profile("stats")),
+            ("statistics-downloads", lambda: window.sd_users.own_profile.show("stats", direction="down")),
             ("chat", lambda: window.privatechat.show_user("someone")),
             ("files", lambda: window.change_main_page(window.myshares_ui.page)),
             ("files-health", lambda: window.myshares.health_banner.set_visible(True)),

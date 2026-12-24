@@ -21,6 +21,7 @@ def get_option_keywords():
         _("Theme"): _("dark, light, mode, night, black, white"),
         _("Accent color"): _("highlight, tone, appearance"),
         _("Font size"): _("letter, zoom, scale, bigger, smaller, read"),
+        _("Animations"): _("motion, movement, effects, slow, performance"),
         _("Tab order"): _("sections, menu, move, reorder"),
         _("Do not disturb"): _("silence, mute, quiet, notifications"),
         _("Sounds"): _("audio, volume, mute, beep"),

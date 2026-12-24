@@ -33,6 +33,7 @@ from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sddropdown import create_dropdown
 from pynicotine.gtkgui.widgets.textentry import MessageEntry
 from pynicotine.gtkgui.widgets.textentry import TextSearchBar
 from pynicotine.gtkgui.widgets.textview import ChatView
@@ -1544,9 +1545,8 @@ class ChatRoom:
 
         self.sd_filter_keys = [None]
         self.sd_filter_labels = []
-        self.sd_filter_dropdown = Gtk.DropDown(model=Gtk.StringList(), width_request=160, visible=True,
-                                               valign=Gtk.Align.CENTER,
-                                               tooltip_text=_("Show only some of the people in the room"))
+        self.sd_filter_dropdown = create_dropdown(visible=True, valign=Gtk.Align.CENTER,
+                                                  tooltip_text=_("Show only some of the people in the room"))
         self.sd_filter_handler = self.sd_filter_dropdown.connect("notify::selected", self.on_sd_filter_selected)
         box.append(self.sd_filter_dropdown)
 

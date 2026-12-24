@@ -76,6 +76,13 @@ class FlyoutsTest(TestCase):
         field_width, list_width = self.results["country_widths"]
         self.assertLessEqual(abs(field_width - list_width), 2)
 
+    def test_dropdown_as_wide_as_its_longest_option(self):
+
+        field_width, list_width, width_with_long_option, width_after_removing_it = self.results["dropdown_widths"]
+        self.assertEqual(field_width, width_with_long_option)
+        self.assertLessEqual(abs(field_width - list_width), 1)
+        self.assertLess(width_after_removing_it, field_width)
+
     def test_submenu_beside_its_row(self):
         """As in WinUI: over the margin of the menu but not over the highlight of the row, with its first row level
         with it."""
