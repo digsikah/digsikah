@@ -20215,8 +20215,8 @@ msgid "Join to see what's being said"
 msgstr "Entra para ver qué se dice"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Soulseek doesn't say who's in a room or what was said until you join it. Double-click a room to join it straight away."
-msgstr "Soulseek no dice quién hay en una sala ni qué se ha dicho hasta que entras. Haz doble clic en una sala para entrar directamente."
+msgid "Soulseek doesn't say who's in a room or what was said until you join it."
+msgstr "Soulseek no dice quién hay en una sala ni qué se ha dicho hasta que entras."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "There's no room with that name"
@@ -20311,19 +20311,6 @@ msgstr[1] "%(num)s carpetas nuevas · %(when)s"
 #: pynicotine/gtkgui/sdchat.py
 msgid "Private room"
 msgstr "Sala privada"
-
-#: pynicotine/gtkgui/sdchat.py
-#, python-format
-msgid "You saw %s there, whom you follow"
-msgstr "Viste allí a %s, a quien sigues"
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "What you saw there"
-msgstr "Lo que viste allí"
-
-#: pynicotine/gtkgui/sdchat.py
-msgid "The last messages you have saved. Join to see what's being said now."
-msgstr "Son los últimos mensajes que tienes guardados. Entra para ver qué se dice ahora."
 
 #: pynicotine/gtkgui/sdchrome.py
 msgid "You share %(num)s file"

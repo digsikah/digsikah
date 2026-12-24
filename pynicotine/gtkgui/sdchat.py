@@ -1061,12 +1061,11 @@ class ChatSidebar:
         self.refresh()
         self.narrow.show_detail()
 
-    ROOM_PREVIEW_LINES = 40
-
     def _show_room_detail(self, row):
-        """The chosen room on the right, with the header of Discover and Following: the room's icon, its name, a grey
-        line with what we know, and Join and Pin at the end. Soulseek says nothing about a room until you join it,
-        so under the head goes what you saw there last time, if it's in your logs, or else a line that says so."""
+        """The chosen room on the right, with the header it will have once you're in: its icon, its name and a grey
+        line with what we know. Soulseek says nothing about a room until you join it, so under the head goes an empty
+        page with Join in the middle. Join is the only thing to do here: Pin to top is in the right
+        click on the list, and in the ··· of a room you're in."""
 
         detail = self.room_detail
 
@@ -1079,9 +1078,7 @@ class ChatSidebar:
 
         room_name, is_private = row.sd_room
         self._detail_room = row.sd_room
-        is_pinned = room_name in config.sections["souldigger"]["pinned_rooms"]
         detail.icon.set_from_icon_name("sd-myshares-symbolic" if is_private else "sd-chat-symbolic")
-        self.room_pin_label.set_text(_("Unpin") if is_pinned else _("Pin to top"))
 
         facts = []
 
@@ -1095,71 +1092,13 @@ class ChatSidebar:
         if row.sd_reason:
             facts.append(row.sd_reason)
 
-        log_lines = self._read_room_preview(room_name)
-        followed = self._followed_in_log(log_lines)
+        text = _("Soulseek doesn't say who's in a room or what was said until you join it.")
 
-        if followed:
-            facts.append(_("You saw %s there, whom you follow") % ", ".join(followed))
+        if is_private:
+            text += "\n" + _("Private room: only its members can join.")
 
-        line = " · ".join(facts)
-
-        if log_lines:
-            # When you were there is already in the grey line of the head
-            detail.show_item(room_name, line, _("What you saw there"),
-                             _("The last messages you have saved. Join to see what's being said now."),
-                             show_view=True)
-            self._fill_room_preview(log_lines)
-            return
-
-        detail.show_item(room_name, line, _("Join to see what's being said"),
-                         _("Soulseek doesn't say who's in a room or what was said until you join it. "
-                           "Double-click a room to join it straight away.")
-                         + ("\n" + _("Private room: only its members can join.") if is_private else ""))
-
-    @classmethod
-    def _read_room_preview(cls, room_name):
-        """The last lines of the room's log, the same ones the room shows when you join it (None: no log)."""
-
-        if not config.sections["logging"]["chatrooms"] and room_name not in config.sections["logging"]["rooms"]:
-            return None
-
-        lines = log.read_log(folder_path=log.room_folder_path, basename=room_name, num_lines=cls.ROOM_PREVIEW_LINES)
-        return lines or None
-
-    @staticmethod
-    def _followed_in_log(log_lines):
-        """Up to three people you follow who wrote in those lines, last first."""
-
-        if not log_lines:
-            return []
-
-        from pynicotine.gtkgui.sdusers import is_following  # pylint: disable=import-outside-toplevel
-
-        names = []
-
-        for _timestamp, username, _message, _message_type in reversed(list(ChatView.decode_log_lines(log_lines))):
-            if username and username not in names and is_following(username):
-                names.append(username)
-
-                if len(names) == 3:
-                    break
-
-        return names
-
-    def _fill_room_preview(self, log_lines):
-
-        from pynicotine.gtkgui.widgets.sdbubbles import BubbleChatView  # pylint: disable=import-outside-toplevel
-
-        if self._room_preview is None:
-            # The bubbles of a room, with the names, read only (no box to write in)
-            self._room_preview = BubbleChatView(self.room_detail.view, show_names=True)
-            # The pictures start on the line of the title above, 16 px from the card's edge
-            self._room_preview._base_right_margin = 0  # pylint: disable=protected-access
-
-        preview = self._room_preview
-        preview.clear()
-        preview.prepend_log_lines(log_lines, login_username=config.sections["server"]["login"])
-        preview.scroll_bottom()
+        detail.show_item(room_name, " · ".join(facts), _("Join to see what's being said"), text, _("Join"),
+                         self.on_room_join_clicked)
 
     def on_room_join_clicked(self, *_args):
 
@@ -1170,11 +1109,6 @@ class ChatSidebar:
 
         if row is not None:
             self.on_directory_row_activated(self.directory_list, row)
-
-    def on_room_pin_clicked(self, *_args):
-
-        if self._detail_room is not None:
-            self.on_toggle_room_pin_action(None, GLib.Variant("s", self._detail_room[0]))
 
     def on_directory_row_menu(self, controller, _num_press, x, y):
 
@@ -1339,7 +1273,6 @@ class ChatSidebar:
         Similar, and the list of rooms, the ones you're in on top; on the right, the conversation of the room you're
         in, or what we know about the chosen one. When the window has no room for that, one click joins."""
 
-        from pynicotine.gtkgui.sdlistdetail import detail_width  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdlistdetail import DetailCard  # pylint: disable=import-outside-toplevel
 
         new_room = self.new_room_button = self._header_button(_("New room"), self.on_new_room)
@@ -1365,27 +1298,12 @@ class ChatSidebar:
             Accelerator(accelerator, self.directory_list, self.on_directory_menu_accelerator)
 
         self.room_detail = detail = DetailCard("sd-chat-symbolic")
-        pin_button = Gtk.Button(valign=Gtk.Align.CENTER, visible=True)
-        pin_content = Gtk.Box(spacing=8, visible=True)
-        pin_content.append(Gtk.Image(icon_name="sd-fl-pin-symbolic", visible=True))
-        self.room_pin_label = Gtk.Label(visible=True)
-        pin_content.append(self.room_pin_label)
-        pin_button.set_child(pin_content)
-        pin_button.connect("clicked", self.on_room_pin_clicked)
-        join_button = Gtk.Button(valign=Gtk.Align.CENTER, visible=True)
-        join_content = Gtk.Box(spacing=8, visible=True)
-        join_content.append(Gtk.Image(icon_name="sd-chat-symbolic", visible=True))
-        join_content.append(Gtk.Label(label=_("Join"), visible=True))
-        join_button.set_child(join_content)
-        add_css_class(join_button, "suggested-action")  # the thing to do here
-        join_button.connect("clicked", self.on_room_join_clicked)
-        detail.actions.append(join_button)
-        detail.actions.append(pin_button)
         self._detail_room = None
-        self._room_preview = None
 
         # The chosen room is a side column: in a narrow window it hides, and one click on a room joins it
-        self.room_detail_column = detail_width(detail.widget)
+        # In the place of the conversation and the people of a room: the box keeps its edges when you join
+        self.room_detail_column = Gtk.Box(hexpand=True, visible=True)
+        self.room_detail_column.append(detail.widget)
         self.room_detail_column.set_margin_start(GAP)
         self.room_detail_column.set_margin_end(PAGE_MARGIN)
         self.room_detail_column.set_margin_bottom(PAGE_MARGIN)

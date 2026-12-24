@@ -10,7 +10,6 @@ from gi.repository import Gtk
 from pynicotine.gtkgui.sdlayout import card_header
 from pynicotine.gtkgui.sdlayout import full_text_when_cut
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
-from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.utils import humanize
@@ -206,10 +205,9 @@ def two_line_row(icon_name, title, line, tags=()):
 
 
 class DetailCard:
-    """The right box: the chosen item in the header of Discover and Following: a round icon, the name, a grey line
-    with what we know and the buttons at the end. Under the header, one section: a title, a grey text and,
-    if there is one, a view that fills the rest (what you saw in a room). With nothing chosen, the state screen.
-    No made-up blocks to fill the space."""
+    """The right box: a room you haven't joined, with the header it will have once you're in: a round icon, the name, a
+    grey line with what we know. Under it, the same screen as every empty page in the middle of the box, with the only
+    button. With nothing chosen, the state screen alone. No made-up blocks to fill the space."""
 
     def __init__(self, icon_name="sd-search-symbolic"):
 
@@ -217,68 +215,32 @@ class DetailCard:
         add_css_class(self.widget, "sd-card")
         add_css_class(self.widget, "sd-template-detail")
 
-        # The header of a room or a conversation, its line level with the box on the left, with the buttons at the end
+        # The header of a room or a conversation, its line level with the box on the left
         from pynicotine.gtkgui.sdchat import create_chat_header  # pylint: disable=import-outside-toplevel
         self.header, self.line = create_chat_header("", icon_name=icon_name)
         self.header.set_visible(False)
         self.icon = self.header.sd_icon
         self.title = self.header.sd_name_label
         full_text_when_cut(self.line)
-        self.actions = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER, visible=True)
-        self.header.append(self.actions)
         self.widget.append(self.header)
-
-        # 16 px from the card's edges and 12 between blocks, like the profile beside a chat
-        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_start=16, margin_end=16,
-                            margin_top=16, margin_bottom=16, vexpand=True, visible=False)
-        self.widget.append(self.body)
-
-        # The section under the head: the same title and grey text as the profile's sections (sdprofile)
-        self.section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, vexpand=True,
-                               visible=True)
-        section_header = Gtk.Box(spacing=8, visible=True)
-        self.section_title = Gtk.Label(xalign=0, hexpand=True, wrap=True, visible=True)
-        add_css_class(self.section_title, "sd-profile-card-title")
-        section_header.append(self.section_title)
-        self.section_note = Gtk.Label(visible=False)
-        add_css_class(self.section_note, "sd-t2")
-        add_css_class(self.section_note, "sd-small")
-        section_header.append(self.section_note)
-        self.section.append(section_header)
-        self.section_text = Gtk.Label(xalign=0, wrap=True, visible=True)
-        add_css_class(self.section_text, "sd-t2")
-        self.section.append(readable_text(self.section_text))
-        self.view = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True, margin_top=8,
-                                       visible=False)
-        add_css_class(self.view, "sd-template-view")
-        self.section.append(self.view)
-        self.body.append(self.section)
 
         self.state = StateView(icon_name)
         self.state.widget.set_visible(True)
         self.widget.append(self.state.widget)
 
-    def show_item(self, title, line, section_title, section_text, note=None, show_view=False):
+    def show_item(self, title, line, state_title, state_text, button_label, callback):
 
-        self.state.widget.set_visible(False)
         self.header.set_visible(True)
-        self.body.set_visible(True)
         self.title.set_text(title)
         self.line.set_text(line)
         self.line.set_visible(bool(line))
-        self.section_title.set_text(section_title)
-        self.section_note.set_text(note or "")
-        self.section_note.set_visible(bool(note))
-        self.section_text.set_text(section_text)
-        self.section_text.set_visible(bool(section_text))
-        self.view.set_visible(show_view)
-        self.section.set_vexpand(show_view)
+        self.state.show_empty(state_title, state_text, button_label=button_label, callback=callback, primary=True)
+        self.state.widget.set_visible(True)
 
     def show_nothing(self, text):
         """Nothing chosen: the state screen alone (empty text when the list on the left already says why)."""
 
         self.header.set_visible(False)
-        self.body.set_visible(False)
+        self.state.show_empty(text)
         # With no text the box is empty, as Following: a lone icon read as a broken screen
         self.state.widget.set_visible(bool(text))
-        self.state.show_empty(text)
