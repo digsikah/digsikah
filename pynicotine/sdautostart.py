@@ -36,9 +36,10 @@ def is_enabled():
 
 
 def set_enabled(enabled):
+    """Returns whether Windows let us."""
 
     if not is_available():
-        return
+        return False
 
     import winreg  # pylint: disable=import-outside-toplevel,import-error
 
@@ -54,4 +55,9 @@ def set_enabled(enabled):
 
     except OSError as error:
         from pynicotine.logfacility import log  # pylint: disable=import-outside-toplevel
+        from pynicotine.notifications import show_note  # pylint: disable=import-outside-toplevel
         log.add(_("Cannot change starting with Windows: %s"), error)
+        show_note(_("Windows didn't allow it. Try in Windows Settings › Apps › Startup"), is_error=True)
+        return False
+
+    return True

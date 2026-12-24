@@ -9585,7 +9585,7 @@ msgid ""
 " page in the bell."
 msgstr ""
 "Ha sortit Digsikah %s. No s'instal·la sol: la pàgina de baixada és a la "
-"campaneta."
+"campana."
 
 #: pynicotine/gtkgui/sdsettings.py:2287
 msgid "You have the latest version."
@@ -21405,3 +21405,125 @@ msgstr "Propietats del fitxer que has seleccionat"
 
 msgid "The right-click menu of what you've selected"
 msgstr "El menú del clic dret del que has seleccionat"
+
+msgid "%s doesn't send this type of file"
+msgstr "%s no envia aquest tipus de fitxer"
+
+msgid "%s wish added"
+msgid_plural "%s wishes added"
+msgstr[0] "%s desig afegit"
+msgstr[1] "%s desitjos afegits"
+
+msgid "Checking…"
+msgstr "Comprovant-ho…"
+
+msgid "Couldn't open “%s”. Check that the file is still there."
+msgstr "No s'ha pogut obrir «%s». Comprova que el fitxer encara hi sigui."
+
+msgid "Couldn't open “%s”: no program on this computer opens it"
+msgstr "No s'ha pogut obrir «%s»: cap programa d'aquest ordinador l'obre"
+
+msgid "Couldn't save the file. Try another folder."
+msgstr "No s'ha pogut desar el fitxer. Prova una altra carpeta."
+
+msgid "Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own."
+msgstr "Digsikah no pot escriure a «%s». Comprova que el disc estigui connectat. Ho tornarà a provar sol."
+
+msgid "Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked files only show up there"
+msgstr "Baixades, peticions, desitjos i errors també van a la campana, durant 30 dies. Les baixades amb candau només surten allà"
+
+msgid "Gift sent to %s"
+msgstr "Regal enviat a %s"
+
+msgid "It couldn't be made. Check that there's space left on the disk and try again"
+msgstr "No s'ha pogut fer. Comprova que quedi espai al disc i torna-ho a provar"
+
+msgid "Not opened: only web, email and slsk:// links are safe"
+msgstr "No s'ha obert: només s'obren enllaços web, de correu i slsk://"
+
+msgid "Nothing pops up until you turn it off. Messages wait in Social, and the rest in the bell"
+msgstr "No salta cap avís fins que ho apaguis. Els missatges t'esperen a Social, i la resta a la campana"
+
+msgid "Only some: port %s is closed. Open it on your router, or try the option below"
+msgstr "Només alguns: el port %s és tancat. Obre'l al router o prova l'opció d'aquí sota"
+
+msgid "Only the official Soulseek server has privileges"
+msgstr "Només el servidor oficial de Soulseek té privilegis"
+
+msgid "The Soulseek server is full right now. Try again in a few minutes."
+msgstr "El servidor de Soulseek ara mateix és ple. Torna-ho a provar d'aquí a uns minuts."
+
+msgid "The Soulseek server isn't accepting connections right now. Try again later."
+msgstr "El servidor de Soulseek ara mateix no accepta connexions. Torna-ho a provar més tard."
+
+msgid "The Soulseek server no longer accepts this version of Digsikah. Look for a newer one in Settings › About."
+msgstr "El servidor de Soulseek ja no accepta aquesta versió de Digsikah. Cerca'n una de més nova a Configuració › Quant a."
+
+msgid "The Soulseek server said no: “%s”. Try again in a few minutes."
+msgstr "El servidor de Soulseek ha dit que no: «%s». Torna-ho a provar d'aquí a uns minuts."
+
+msgid "The file isn't a saved list, or it's damaged. If they're connected, ask for their folders again and save it."
+msgstr "El fitxer no és una llista desada o està malmès. Si està connectat, torna a demanar les seves carpetes i desa-la."
+
+msgid "The file may be damaged or no longer be there. Try playing it: if it doesn't play either, download it again."
+msgstr "Potser el fitxer està malmès o ja no hi és. Prova d'escoltar-lo: si tampoc sona, torna'l a baixar."
+
+msgid "The website that checks it didn't answer. Try again in a while"
+msgstr "El web que ho comprova no ha contestat. Torna-ho a provar d'aquí a una estona"
+
+msgid "Their program doesn't let this type through. Look for another source."
+msgstr "El seu programa no deixa passar aquest tipus. Cerca una altra font."
+
+msgid "Their queue is full"
+msgstr "La seva cua és plena"
+
+msgid "There's already a private room called “%s”, and you're not in it. Ask its owner to add you, or create yours with another name."
+msgstr "Ja hi ha una sala privada que es diu «%s» i no hi ets. Demana al propietari que t'hi afegeixi o crea la teva amb un altre nom."
+
+msgid "There's no space left on the disk"
+msgstr "No queda espai al disc"
+
+msgid "They don't accept more files from you right now. Try again when some of yours have arrived."
+msgstr "Ara no t'accepta més fitxers. Torna-ho a provar quan n'hagin arribat uns quants."
+
+msgid "Type of file not allowed"
+msgstr "Tipus de fitxer no permès"
+
+msgid "Windows didn't allow it. Try in Windows Settings › Apps › Startup"
+msgstr "Windows no ho ha permès. Prova-ho a la Configuració de Windows › Aplicacions › Inici"
+
+msgid "Yes: port %s is open"
+msgstr "Sí: el port %s és obert"
+
+msgid "You asked to know when they connect."
+msgstr "Has demanat saber quan es connecta."
+
+msgid "You can't join this room"
+msgstr "No pots entrar a aquesta sala"
+
+msgid "You're not connected. Connect and check it again"
+msgstr "No estàs connectat. Connecta't i torna-ho a comprovar"
+
+msgid "You're not connected. Connect and try again."
+msgstr "No estàs connectat. Connecta't i torna-ho a provar."
+
+msgid "Your account was opened somewhere else, and Soulseek only allows one at a time. If it wasn't you, connect and change your password."
+msgstr "El teu compte s'ha obert en un altre lloc, i Soulseek només en permet un alhora. Si no has estat tu, connecta't i canvia la contrasenya."
+
+msgid "Your downloads can't be saved"
+msgstr "Les teves baixades no es poden desar"
+
+msgid "Your downloads don't fit. Free up some space and Digsikah will try again on its own."
+msgstr "Les baixades no hi caben. Allibera espai i Digsikah ho tornarà a provar sol."
+
+msgid "Your password is kept by Soulseek, so you can only change it while you're connected. Connect and try again."
+msgstr "La contrasenya la guarda Soulseek, i per això només la pots canviar mentre estàs connectat. Connecta't i torna-ho a provar."
+
+msgid "Your password is missing. Connect again and type it."
+msgstr "Falta la contrasenya. Torna a connectar-te i escriu-la."
+
+msgid "“%s”"
+msgstr "«%s»"
+
+msgid "Only some: port %s is closed. You need to open it by hand on your router"
+msgstr "Només alguns: el port %s és tancat. L'has d'obrir a mà al router"

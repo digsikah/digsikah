@@ -53,7 +53,10 @@ def tie_words(text, last_letters=0):
 
 
 def tie_label_words(label, last_letters=0):
-    """The same for a label, now and each time its text changes. Returns the label."""
+    """The same for a label, now and each time its text changes. Returns the label.
+
+    The text of a strip across the whole window (an InfoBar) needs only this: it takes the width there is, in one line
+    if it fits. In lines of 60 letters (readable_text) it's a tall narrow column in an almost empty strip."""
 
     def on_label_changed(*_args):
 

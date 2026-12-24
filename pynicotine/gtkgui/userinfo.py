@@ -27,6 +27,8 @@ from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.infobar import InfoBar
 from pynicotine.gtkgui.widgets.popupmenu import PopupMenu
 from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
+from pynicotine.gtkgui.widgets.sdnote import show_error_note
+from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.textview import TextView
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -545,13 +547,10 @@ class UserInfo:
 
     def user_info_failed(self, is_offline=False):
 
-        if is_offline:
-            error_message = _("Cannot request information from the user, since they are offline")
-        else:
-            error_message = _("Cannot request information from the user, possibly due to "
-                              "a closed listening port or temporary connectivity issue")
+        # The same plain words as in their Folders and in "Why isn't it downloading?"
+        from pynicotine.gtkgui.sdstatus import describe_unreachable  # pylint: disable=import-outside-toplevel
 
-        self.info_bar.show_error_message(error_message)
+        self.info_bar.show_error_message(". ".join(describe_unreachable(self.username, is_offline)))
         self.set_finished()
 
     def pulse_progress(self, repeat=True):
@@ -836,7 +835,13 @@ class UserInfo:
             self.on_give_privileges(error=_("Please enter a valid number of days."))
             return
 
+        if core.users.login_status == UserStatus.OFFLINE:
+            show_error_note(_("You're not connected. Connect and try again."))
+            return
+
         core.users.request_give_privileges(self.username, days)
+        core.users.request_check_privileges()  # the days you have left now
+        show_note(_("Gift sent to %s") % self.username)
 
     def on_give_privileges(self, *_args, error=None):
 

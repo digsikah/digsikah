@@ -12,6 +12,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.events import StopEventPropagation, events
 from pynicotine.logfacility import log
+from pynicotine.notifications import show_note
 from pynicotine.slskmessages import (
     SERVER_USERNAME,
     AddRoomMember,
@@ -74,7 +75,8 @@ class PrivateRoom:
 
 
 class ChatRooms:
-    __slots__ = ("completions", "server_rooms", "joined_rooms", "private_rooms", "sd_revoked_rooms")
+    __slots__ = ("completions", "server_rooms", "joined_rooms", "private_rooms", "sd_revoked_rooms",
+                 "_requested_changes")
 
     # Trailing spaces to avoid conflict with regular rooms
     GLOBAL_ROOM_NAME = "Public "
@@ -89,6 +91,7 @@ class ChatRooms:
         # again when you connect, or the server would make a public room with their name
         self.sd_revoked_rooms: set[str] = set()
         self.private_rooms: dict[str, PrivateRoom] = {}
+        self._requested_changes: set[tuple] = set()
 
         for event_name, callback in (
             ("add-room-operator", self._add_room_operator),
@@ -101,6 +104,7 @@ class ChatRooms:
             ("remove-room-member", self._remove_room_member),
             ("remove-room-operator", self._remove_room_operator),
             ("room-invitation-rejected", self._room_invitation_rejected),
+            ("cant-create-room", self._cant_create_room),
             ("room-members", self._room_members),
             ("room-membership-granted", self._room_membership_granted),
             ("room-membership-revoked", self._room_membership_revoked),
@@ -297,17 +301,35 @@ class ChatRooms:
             core.send_message_to_server(SayChatroom(room_name=room_name, message=line))
             core.pluginhandler.outgoing_public_chat_notification(room_name, line)
 
+    def _request_room_change(self, msg) -> None:
+
+        if core.users.login_status == UserStatus.OFFLINE:
+            show_note(_("You're not connected. Connect and try again."), is_error=True)
+            return
+
+        self._requested_changes.add((type(msg), msg.room_name, msg.username))
+        core.send_message_to_server(msg)
+
+    def _say_room_change(self, msg, text: str) -> None:
+        """The server did what you asked for. What others change in the room isn't told: you didn't click."""
+
+        change = (type(msg), msg.room_name, msg.username)
+
+        if change in self._requested_changes:
+            self._requested_changes.discard(change)
+            show_note(text % {"user": msg.username, "room": msg.room_name})
+
     def request_remove_room_operator(self, room_name, username) -> None:
-        core.send_message_to_server(RemoveRoomOperator(room_name=room_name, username=username))
+        self._request_room_change(RemoveRoomOperator(room_name=room_name, username=username))
 
     def request_add_room_member(self, room_name, username) -> None:
-        core.send_message_to_server(AddRoomMember(room_name=room_name, username=username))
+        self._request_room_change(AddRoomMember(room_name=room_name, username=username))
 
     def request_add_room_operator(self, room_name, username) -> None:
-        core.send_message_to_server(AddRoomOperator(room_name=room_name, username=username))
+        self._request_room_change(AddRoomOperator(room_name=room_name, username=username))
 
     def request_remove_room_member(self, room_name, username) -> None:
-        core.send_message_to_server(RemoveRoomMember(room_name=room_name, username=username))
+        self._request_room_change(RemoveRoomMember(room_name=room_name, username=username))
 
     def is_room_owner(self, room_name) -> bool:
         private_room = self.private_rooms.get(room_name)
@@ -387,6 +409,21 @@ class ChatRooms:
     def _room_invitation_rejected(self, username: str) -> None:
         log.add(_("User %(user)s has not enabled private room invitations"), {"user": username})
 
+    def _cant_create_room(self, msg) -> None:
+        """Server code 1003. A private room with that name exists, and you aren't in it."""
+
+        log.add(
+            _("There's already a private room called “%s”, and you're not in it. Ask its owner to add you, or create "
+              "yours with another name.") % msg.room_name,
+            title=_("You can't join this room"))
+        self.remove_room(msg.room_name)
+
+        # Neither pinned, or it would be asked for again each time you open Digsikah
+        pinned_rooms = config.sections["souldigger"]["pinned_rooms"]
+
+        if msg.room_name in pinned_rooms:
+            pinned_rooms.remove(msg.room_name)
+
     def _join_room(self, msg: JoinRoom) -> None:
         """Server code 14."""
 
@@ -448,6 +485,7 @@ class ChatRooms:
                 "user": username,
                 "room": room_name
             })
+            self._say_room_change(msg, _("User %(user)s has been added to private room %(room)s"))
 
     def _remove_room_member(self, msg: RemoveRoomMember) -> None:
         """Server code 135."""
@@ -467,6 +505,7 @@ class ChatRooms:
                 "user": username,
                 "room": room_name
             })
+            self._say_room_change(msg, _("User %(user)s has been removed from private room %(room)s"))
 
     def _room_membership_granted(self, msg: RoomMembershipGranted) -> None:
         """Server code 139."""
@@ -483,6 +522,7 @@ class ChatRooms:
             self.show_room(room_name, is_private=True, switch_page=False)
 
         log.add(_("You have been added to private room %(room)s"), {"room": room_name})
+        show_note(_("You have been added to private room %(room)s") % {"room": room_name})
 
     def _room_membership_revoked(self, msg: RoomMembershipRevoked) -> None:
         """Server code 140."""
@@ -504,6 +544,7 @@ class ChatRooms:
                 config.sections["server"]["autojoin"].remove(room_name)
 
         log.add(_("You have been removed from private room %(room)s"), {"room": room_name})
+        show_note(_("You have been removed from private room %(room)s") % {"room": room_name})
 
     def _enable_room_invitations(self, msg: EnableRoomInvitations) -> None:
         """Server code 141."""
@@ -528,6 +569,7 @@ class ChatRooms:
                 "user": username,
                 "room": room_name
             })
+            self._say_room_change(msg, _("User %(user)s is now an operator of room %(room)s"))
 
     def _remove_room_operator(self, msg: RemoveRoomOperator) -> None:
         """Server code 144."""
@@ -547,6 +589,7 @@ class ChatRooms:
                 "user": username,
                 "room": room_name
             })
+            self._say_room_change(msg, _("User %(user)s is no longer an operator of room %(room)s"))
 
     def _room_operatorship_granted(self, msg: RoomOperatorshipGranted) -> None:
         """Server code 145."""
@@ -561,6 +604,7 @@ class ChatRooms:
         core.pluginhandler.private_room_operatorship_granted_notification(room_name)
 
         log.add(_("You are now an operator of room %(room)s"), {"room": room_name})
+        show_note(_("You are now an operator of room %(room)s") % {"room": room_name})
 
     def _room_operatorship_revoked(self, msg: RoomOperatorshipRevoked) -> None:
         """Server code 146."""
@@ -575,6 +619,7 @@ class ChatRooms:
         core.pluginhandler.private_room_operatorship_revoked_notification(room_name)
 
         log.add(_("You are no longer an operator of room %(room)s"), {"room": room_name})
+        show_note(_("You are no longer an operator of room %(room)s") % {"room": room_name})
 
     def _room_operators(self, msg: RoomOperators) -> None:
         """Server code 148."""

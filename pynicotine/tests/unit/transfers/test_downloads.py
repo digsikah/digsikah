@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2021-2026 Nicotine+ Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import errno
 import os
 import shutil
 import threading
@@ -469,7 +470,7 @@ class DownloadsTest(TestCase):
 
         said, notices = [], []
         events.connect("folder-download-finished",
-                       lambda _path, num_songs, is_album, _title: said.append((num_songs, is_album)))
+                       lambda _path, num_songs, is_album, _title, _is_wish: said.append((num_songs, is_album)))
         events.connect("show-notification", lambda text, title=None, target=None: notices.append((title, text)))
         config.sections["notifications"]["notification_popup_folder"] = True
 
@@ -645,3 +646,94 @@ class DownloadsTest(TestCase):
 
         for basename, exists in file_names:
             self.assertEqual(os.path.isfile(os.path.join(DATA_FOLDER_PATH, basename)), exists)
+
+    # The disk #
+
+    def _download_with_full_disk(self, is_refused, clean_up_names=False):
+        """An album of three songs, when the disk refuses some. What's said: the notices of the album, those of the
+        disk, and the download folder. Then, the same once there's room."""
+
+        folder_path = os.path.join(DATA_FOLDER_PATH, "Full Disk")
+        shutil.rmtree(folder_path, ignore_errors=True)
+        shutil.rmtree(core.downloads._get_album_staging_folder(folder_path), ignore_errors=True)
+        core.downloads.transfers.clear()
+        core.downloads._folder_errors.clear()
+        finished, errors = [], []
+        events.connect("folder-download-finished", lambda *args: finished.append(args[1:3]))
+        events.connect("souldigger-folder-error", lambda *args: errors.append(args))
+        move = shutil.move
+        is_full = True
+
+        def move_or_fail(source, target):
+
+            if is_full and os.fsdecode(target).startswith(folder_path) and is_refused(os.fsdecode(target)):
+                with open(target, "wb"):
+                    # What a copy between two disks leaves when it stops halfway
+                    pass
+
+                raise OSError(errno.ENOSPC, "No space left on device")
+
+            return move(source, target)
+
+        with (patch("pynicotine.downloads.shutil.move", move_or_fail),
+              patch("pynicotine.downloads.sdrename.is_enabled", lambda: clean_up_names)):
+            for number in range(1, 4):
+                core.downloads.enqueue_download(
+                    "albumuser", f"music\\Full Disk\\0{number}.mp3", folder_path=folder_path, size=1,
+                    num_folder_songs=3)
+
+            for transfer in list(core.downloads.transfers.values()):
+                core.downloads._dequeue_transfer(transfer)
+                core.downloads._unfail_transfer(transfer)
+                self._finish_with_file(transfer)
+
+            before = (list(finished), list(errors), sorted(os.listdir(folder_path)))
+            is_full = False
+            core.downloads._retry_failed_io_downloads()
+
+        return before, (finished, errors, sorted(os.listdir(folder_path)))
+
+    def test_album_that_does_not_fit_is_not_finished(self):
+
+        folder_path = os.path.join(DATA_FOLDER_PATH, "Full Disk")
+
+        for clean_up_names in (False, True):
+            with self.subTest(clean_up_names=clean_up_names):
+                before, after = self._download_with_full_disk(
+                    lambda path: not path.endswith("01.mp3"), clean_up_names=clean_up_names)
+
+                self.assertEqual(before[0], [])
+                self.assertEqual(before[1], [(folder_path, True)])  # once, not for each song
+                self.assertNotIn("02.mp3", before[2])
+
+        # With the names cleaned up, the three were waiting: they move by themselves when there's room
+        self.assertEqual(after[0], [(3, True)])
+        self.assertEqual(after[1], [(folder_path, True)])
+        self.assertEqual(after[2], ["01.mp3", "02.mp3", "03.mp3"])
+
+    def test_last_song_fits_but_the_others_do_not(self):
+
+        before, after = self._download_with_full_disk(lambda path: not path.endswith("03.mp3"))
+
+        self.assertEqual((before[0], before[2]), ([], ["03.mp3"]))
+        self.assertEqual((after[0], after[2]), ([(3, True)], ["01.mp3", "02.mp3", "03.mp3"]))
+
+    def test_disk_problem_is_told_again_once_solved(self):
+
+        errors = []
+        events.connect("souldigger-folder-error", lambda *args: errors.append(args))
+        full, unplugged = OSError(errno.ENOSPC, "full"), OSError(errno.ENOENT, "gone")
+
+        for error in (full, full, unplugged, full):
+            core.downloads._report_folder_error(error, "folder")
+
+        self.assertEqual(errors, [("folder", True), ("folder", False)])
+
+        core.downloads._forget_folder_errors()  # a small file that still fits, right after
+        core.downloads._report_folder_error(full, "folder")
+        self.assertEqual(len(errors), 2)
+
+        core.downloads._folder_errors = dict.fromkeys(core.downloads._folder_errors, float("-inf"))
+        core.downloads._forget_folder_errors()
+        core.downloads._report_folder_error(full, "folder")
+        self.assertEqual(len(errors), 3)

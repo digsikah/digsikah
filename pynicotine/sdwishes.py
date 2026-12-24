@@ -367,18 +367,20 @@ def get_label(row):
 
 
 class Wishes:
-    __slots__ = ("sources", "_syncing", "_auto_timers")
+    __slots__ = ("sources", "_syncing", "_auto_timers", "_downloaded_folders")
 
     SLOW_AFTER = 90 * 24 * 60 * 60   # Not found in 3 months...
     SLOW_INTERVAL = 24 * 60 * 60     # ...searched once a day
     AUTO_DOWNLOAD_DELAY = 10         # Seconds to wait for more results before choosing
     MAX_SOURCES = 30
+    JUST_DOWNLOADED = 5              # The folder's notice comes right after
 
     def __init__(self):
 
         self.sources: dict[str, dict[tuple[str, str], WishSource]] = {}
         self._syncing = False
         self._auto_timers = {}
+        self._downloaded_folders = {}  # (username, folder) of the wishes that have just been downloaded: when
 
         for event_name, callback in (
             ("add-wish", self._wish_added),
@@ -900,8 +902,31 @@ class Wishes:
             )
 
             if not unfinished:
+                self._downloaded_folders[(username, folder_path)] = time.monotonic()
                 self._set_inactive(row["query"], DOWNLOADED)
                 events.emit("souldigger-wish-downloaded", row["query"])
+
+    def is_wish_download(self, username, virtual_paths):
+        """Whether these files are of a wish that you chose where to download from. It has a notice of its own, a
+        moment before or after the folder's."""
+
+        db = self.db
+
+        if db is None:
+            return False
+
+        folders = {(row["source_user"], row["source_folder"]) for row in db.get_wishes(FOUND) if row["source_folder"]}
+        self._downloaded_folders = {
+            folder: downloaded_at for folder, downloaded_at in self._downloaded_folders.items()
+            if time.monotonic() - downloaded_at < self.JUST_DOWNLOADED}
+        folders |= self._downloaded_folders.keys()
+
+        return any(source_user == username and self._is_inside(virtual_paths, folder_path)
+                   for source_user, folder_path in folders)
+
+    @staticmethod
+    def _is_inside(virtual_paths, folder_path):
+        return bool(virtual_paths) and all(path.startswith(folder_path + "\\") for path in virtual_paths)
 
     # Import and export #
 

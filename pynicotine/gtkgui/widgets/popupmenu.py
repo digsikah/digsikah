@@ -23,8 +23,10 @@ from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.sdmenuicons import get_menu_icon
+from pynicotine.gtkgui.widgets.sdnote import show_error_note
 from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
+from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import TRANSLATE_PUNCTUATION
 from pynicotine.utils import humanize
 
@@ -857,7 +859,13 @@ class UserPopupMenu(PopupMenu):
             self.on_gift_privileges(username=username, error=_("Enter a number of days."))
             return
 
+        if core.users.login_status == UserStatus.OFFLINE:
+            show_error_note(_("You're not connected. Connect and try again."))
+            return
+
         core.users.request_give_privileges(username, days)
+        core.users.request_check_privileges()  # the days you have left now
+        show_note(_("Gift sent to %s") % username)
 
     def on_gift_privileges(self, *_args, username=None, error=None):
 

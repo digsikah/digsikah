@@ -19767,3 +19767,125 @@ msgstr "Hautatu duzun fitxategiaren propietateak"
 
 msgid "The right-click menu of what you've selected"
 msgstr "Hautatu duzunaren eskuineko klikaren menua"
+
+msgid "%s doesn't send this type of file"
+msgstr "%s erabiltzaileak ez du fitxategi mota hau bidaltzen"
+
+msgid "%s wish added"
+msgid_plural "%s wishes added"
+msgstr[0] "Nahi %s gehitu da"
+msgstr[1] "%s nahi gehitu dira"
+
+msgid "Checking…"
+msgstr "Egiaztatzen…"
+
+msgid "Couldn't open “%s”. Check that the file is still there."
+msgstr "Ezin izan da «%s» ireki. Egiaztatu fitxategia hor dagoela oraindik."
+
+msgid "Couldn't open “%s”: no program on this computer opens it"
+msgstr "Ezin izan da «%s» ireki: ordenagailu honetako programa batek ere ez du irekitzen"
+
+msgid "Couldn't save the file. Try another folder."
+msgstr "Ezin izan da fitxategia gorde. Saiatu beste karpeta batekin."
+
+msgid "Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own."
+msgstr "Digsikah-k ezin du «%s» karpetan idatzi. Egiaztatu diskoa konektatuta dagoela. Bere kabuz saiatuko da berriro."
+
+msgid "Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked files only show up there"
+msgstr "Deskargak, eskaerak, nahiak eta erroreak kanpaira ere joaten dira, 30 egunez. Giltzarrapodun deskargak han bakarrik agertzen dira"
+
+msgid "Gift sent to %s"
+msgstr "Oparia bidali da: %s"
+
+msgid "It couldn't be made. Check that there's space left on the disk and try again"
+msgstr "Ezin izan da egin. Egiaztatu diskoan lekua geratzen dela eta saiatu berriro"
+
+msgid "Not opened: only web, email and slsk:// links are safe"
+msgstr "Ez da ireki: web, posta eta slsk:// estekak bakarrik irekitzen dira"
+
+msgid "Nothing pops up until you turn it off. Messages wait in Social, and the rest in the bell"
+msgstr "Ez da jakinarazpenik agertuko desaktibatu arte. Mezuak Social atalean daude; gainerakoa, kanpaian"
+
+msgid "Only some: port %s is closed. Open it on your router, or try the option below"
+msgstr "Batzuk bakarrik: %s ataka itxita dago. Ireki routerrean, edo probatu beheko aukera"
+
+msgid "Only the official Soulseek server has privileges"
+msgstr "Soulseek-en zerbitzari ofizialak bakarrik ditu pribilegioak"
+
+msgid "The Soulseek server is full right now. Try again in a few minutes."
+msgstr "Soulseek-en zerbitzaria beteta dago une honetan. Saiatu berriro minutu batzuk barru."
+
+msgid "The Soulseek server isn't accepting connections right now. Try again later."
+msgstr "Soulseek-en zerbitzariak ez du konexiorik onartzen une honetan. Saiatu berriro geroago."
+
+msgid "The Soulseek server no longer accepts this version of Digsikah. Look for a newer one in Settings › About."
+msgstr "Soulseek-en zerbitzariak ez du Digsikah-ren bertsio hau onartzen jada. Bilatu berriago bat hemen: Ezarpenak › Honi buruz."
+
+msgid "The Soulseek server said no: “%s”. Try again in a few minutes."
+msgstr "Soulseek-en zerbitzariak ezetz esan du: «%s». Saiatu berriro minutu batzuk barru."
+
+msgid "The file isn't a saved list, or it's damaged. If they're connected, ask for their folders again and save it."
+msgstr "Fitxategia ez da gordetako zerrenda bat, edo hondatuta dago. Erabiltzailea konektatuta badago, eskatu berriro haren karpetak eta gorde."
+
+msgid "The file may be damaged or no longer be there. Try playing it: if it doesn't play either, download it again."
+msgstr "Agian fitxategia hondatuta dago edo ez dago jada. Saiatu entzuten: entzuten ez bada, deskargatu berriro."
+
+msgid "The website that checks it didn't answer. Try again in a while"
+msgstr "Egiaztatzen duen webguneak ez du erantzun. Saiatu berriro geroxeago"
+
+msgid "Their program doesn't let this type through. Look for another source."
+msgstr "Haren programak ez du mota hau uzten. Bilatu beste iturri bat."
+
+msgid "Their queue is full"
+msgstr "Haren ilara beteta dago"
+
+msgid "There's already a private room called “%s”, and you're not in it. Ask its owner to add you, or create yours with another name."
+msgstr "Badago «%s» izeneko gela pribatu bat, eta ez zaude bertan. Eskatu jabeari zu gehitzeko, edo sortu zurea beste izen batekin."
+
+msgid "There's no space left on the disk"
+msgstr "Ez da lekurik geratzen diskoan"
+
+msgid "They don't accept more files from you right now. Try again when some of yours have arrived."
+msgstr "Oraingoz ez dizu fitxategi gehiago onartzen. Saiatu berriro batzuk iritsi direnean."
+
+msgid "Type of file not allowed"
+msgstr "Baimendu gabeko fitxategi mota"
+
+msgid "Windows didn't allow it. Try in Windows Settings › Apps › Startup"
+msgstr "Windowsek ez du baimendu. Saiatu Windowsen ezarpenetan, abioko aplikazioetan"
+
+msgid "Yes: port %s is open"
+msgstr "Bai: %s ataka irekita dago"
+
+msgid "You asked to know when they connect."
+msgstr "Noiz konektatzen den jakitea eskatu duzu."
+
+msgid "You can't join this room"
+msgstr "Ezin zara gela honetan sartu"
+
+msgid "You're not connected. Connect and check it again"
+msgstr "Ez zaude konektatuta. Konektatu eta egiaztatu berriro"
+
+msgid "You're not connected. Connect and try again."
+msgstr "Ez zaude konektatuta. Konektatu eta saiatu berriro."
+
+msgid "Your account was opened somewhere else, and Soulseek only allows one at a time. If it wasn't you, connect and change your password."
+msgstr "Zure kontua beste leku batean ireki da, eta Soulseek-ek bakarra onartzen du aldi berean. Zu izan ez bazara, konektatu eta aldatu pasahitza."
+
+msgid "Your downloads can't be saved"
+msgstr "Ezin dira zure deskargak gorde"
+
+msgid "Your downloads don't fit. Free up some space and Digsikah will try again on its own."
+msgstr "Deskargak ez dira sartzen. Egin lekua eta Digsikah bere kabuz saiatuko da berriro."
+
+msgid "Your password is kept by Soulseek, so you can only change it while you're connected. Connect and try again."
+msgstr "Zure pasahitza Soulseek-ek gordetzen du; beraz, konektatuta zaudela bakarrik alda dezakezu. Konektatu eta saiatu berriro."
+
+msgid "Your password is missing. Connect again and type it."
+msgstr "Pasahitza falta da. Konektatu berriro eta idatzi."
+
+msgid "“%s”"
+msgstr "«%s»"
+
+msgid "Only some: port %s is closed. You need to open it by hand on your router"
+msgstr "Batzuk bakarrik: %s ataka itxita dago. Eskuz ireki behar duzu routerrean"

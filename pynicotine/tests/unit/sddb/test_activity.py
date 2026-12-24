@@ -123,3 +123,29 @@ class ActivityTest(TestCase):
 
         config.sections["notifications"]["sd_kinds"] = {"request": False}
         self.assertFalse(is_kind_enabled("request"))
+
+    def test_full_disk(self):
+
+        notices = []
+        events.connect("show-notification", lambda text, title=None, target=None: notices.append((title, target)))
+        events.emit("souldigger-folder-error", "D:\\Music", True)
+
+        item = core.activity.get_items()[0]
+        self.assertEqual((item["kind"], item["data"]), ("disk", {"path": "D:\\Music", "is_full": True}))
+        self.assertEqual(notices, [("There's no space left on the disk", "downloads:")])
+
+        config.sections["notifications"]["sd_dnd"] = True
+        self.addCleanup(config.sections["notifications"].__setitem__, "sd_dnd", False)
+        events.emit("souldigger-folder-error", "D:\\Music", False)
+
+        # It waits in the bell
+        self.assertEqual((len(core.activity.get_items()), len(notices)), (2, 1))
+
+    def test_wish_is_told_once(self):
+        """"Wish downloaded" already says that its folder is here."""
+
+        events.emit("folder-download-finished", "folder", 9, True, "Artist — Album", True)
+        self.assertEqual(core.activity.get_items(), [])
+
+        events.emit("folder-download-finished", "folder", 9, True, "Artist — Album", False)
+        self.assertEqual([item["kind"] for item in core.activity.get_items()], ["done"])

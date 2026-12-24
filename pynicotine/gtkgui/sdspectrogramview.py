@@ -19,6 +19,7 @@ from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.logfacility import log
 from pynicotine.utils import get_decimal_separator
 from pynicotine.utils import human_length
 
@@ -137,15 +138,19 @@ class SpectrogramDialog(Dialog):
             result = sdspectrogram.compute(self.file_path, width=self.WIDTH, height=self.HEIGHT)
 
         except Exception as error:  # pylint: disable=broad-except
-            GLib.idle_add(self._show_error, str(error))
+            log.add_debug("Can't draw the spectrogram of %s: %s", (self.file_path, error))
+            GLib.idle_add(self._show_error)
             return
 
         GLib.idle_add(self._show_result, result)
 
-    def _show_error(self, error):
+    def _show_error(self):
 
         if not self._closed:
-            self.state.show_error(_("Couldn't read this song"), error)
+            self.state.show_error(
+                _("Couldn't read this song"),
+                _("The file may be damaged or no longer be there. Try playing it: if it doesn't play either, download "
+                  "it again."))
 
         return False
 

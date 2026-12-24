@@ -13,6 +13,7 @@ from gi.repository import Pango  # noqa: E402  pylint: disable=wrong-import-posi
 from pynicotine.gtkgui.widgets.theme import get_ui_scale  # noqa: E402  pylint: disable=wrong-import-position
 
 LINE_LENGTH = 60           # Typography, "Character count": 50-60 letters per line, never more
+STRIP_CLASSES = ("sd-offline-banner", "sd-own-minimum")
 LONG_WORD = 16             # Tied to the one before, a longer one could be wider than the label
 SHORT_TEXT = 40            # A title or a label in a narrow tile isn't a text to read (sdlinebreaks)
 BUTTON_TEXT_LENGTH = 26    # Buttons, "Button text"
@@ -41,6 +42,17 @@ SMALL_BUTTON_PLACES = {"sd-segmented", "sd-selector-bar", "sd-wishes-bar", "sd-s
 # Their text is what someone wrote or chose, not the name of an action, or a link in a text
 CONTENT_BUTTON_CLASSES = {"sd-text-preview", "sd-link", "link", "sd-wizard-inline-link"}
 ACCENT_CLASSES = {"suggested-action", "sd-primary"}
+
+
+def _is_inside(widget, css_class):
+
+    while widget is not None:
+        if widget.has_css_class(css_class):
+            return True
+
+        widget = widget.get_parent()
+
+    return False
 
 
 def walk(widget, popovers=False):
@@ -117,6 +129,8 @@ def get_line_problems(label):
     is_short = len(label.get_text()) < SHORT_TEXT
     # The texts of Settings have a width of their own, between a text to read and a whole SettingsCard
     is_card_text = label.has_css_class("sd-card-text")
+    # A strip across the window is an InfoBar: its message takes the width there is
+    is_strip_text = any(_is_inside(label, css_class) for css_class in STRIP_CLASSES)
     problems = []
 
     if is_card_text and label.get_width() > CARD_TEXT_WIDTH:
@@ -127,7 +141,7 @@ def get_line_problems(label):
         problems.append(("card-text-lines", label.get_text()))
 
     for index, (line, is_wrapped) in enumerate(lines):
-        if len(line) > LINE_LENGTH and " " in line and not is_card_text:
+        if len(line) > LINE_LENGTH and " " in line and not is_card_text and not is_strip_text:
             problems.append(("line-length", f"{len(line)}: {line}"))
 
         words = line.split()

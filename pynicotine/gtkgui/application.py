@@ -394,6 +394,16 @@ class Application:
             high_priority=high_priority
         )
 
+    @staticmethod
+    def on_note(message, is_error):
+
+        from pynicotine.gtkgui.widgets import sdnote
+
+        if is_error:
+            sdnote.show_error_note(message)
+        else:
+            sdnote.show_note(message)
+
     def _show_download_notification(self, message, title=None, high_priority=False):
 
         self._show_notification(
@@ -1074,6 +1084,7 @@ class Application:
             ("setup", self.on_fast_configure),
             ("shares-unavailable", self.on_shares_unavailable),
             ("show-notification", self._show_notification),
+            ("souldigger-note", self.on_note),
             ("show-chatroom-notification", self._show_chatroom_notification),
             ("show-download-notification", self._show_download_notification),
             ("show-private-chat-notification", self._show_private_chat_notification),

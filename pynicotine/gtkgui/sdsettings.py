@@ -544,6 +544,7 @@ class SouldiggerSettings:
 
         from pynicotine.events import events
         events.connect("souldigger-addon-changed", self.update_addons)
+        events.connect("check-port-status", self.on_check_port_status)
 
         container = Gtk.Box()
         add_css_class(container, "sd-settings")
@@ -655,7 +656,7 @@ class SouldiggerSettings:
             group(_("Start and window")),
             *([Row("switch", _("Start with Windows"),
                    _("When you turn on the computer, it opens on its own and starts sharing"),
-                   get=sdautostart.is_enabled, set=sdautostart.set_enabled)] if sdautostart.is_available() else []),
+                   get=sdautostart.is_enabled, set=self._set_autostart)] if sdautostart.is_available() else []),
             Row("choice", _("Start screen"), _("What you see when you open Digsikah"), "souldigger",
                 "start_page", options=start_pages),
             Row("switch", _("When you close the window, stay in the tray"),
@@ -1053,8 +1054,8 @@ class SouldiggerSettings:
         notifications = [
             group(_("In general")),
             Row("switch", _("Do not disturb"),
-                _("Silences all notifications until you turn it off. They'll be waiting in the bell"), "notifications",
-                "sd_dnd", apply=self._update_bell),
+                _("Nothing pops up until you turn it off. Messages wait in Social, and the rest in the bell"),
+                "notifications", "sd_dnd", apply=self._update_bell),
             # Windows' own sound, our retro ones, or none
             Row("choice", _("Sounds"), _("For notifications and messages"), get=sdsounds.get_pack,
                 set=sdsounds.set_pack, apply=sdsounds.play_sample,
@@ -1099,7 +1100,12 @@ class SouldiggerSettings:
                 set=lambda value, kind=kind: _set_notification_kind(kind, value)))
 
         notifications.append(Row(
-            "note", _("Everything also goes to the bell, for 30 days. Downloads of locked files only show up there")))
+            "note", _("Downloads, requests, wishes and errors also go to the bell, for 30 days. Downloads of locked "
+                      "files only show up there")))
+
+        self.port_row = Row(
+            "button", _("Can others connect to you?"), _("We check that your port is open"),
+            button=_("Check the connection"), callback=self.on_check_port)
 
         connection = [
             group(_("Your account")),
@@ -1110,8 +1116,7 @@ class SouldiggerSettings:
             Row("button", _("Session"), _("Disconnects from Soulseek. You'll need your password to sign in again"),
                 button=_("Sign out"), callback=self.on_log_out),
             group(_("Network")),
-            Row("button", _("Can others connect to you?"), _("We check that your port is open"),
-                button=_("Check the connection"), callback=self.on_check_port),
+            self.port_row,
             Row("switch", _("Open the port automatically (UPnP)"),
                 _("Digsikah asks the router to open the port. It works in most homes"), "server", "upnp",
                 apply=_apply_upnp),
@@ -2644,13 +2649,41 @@ class SouldiggerSettings:
         from pynicotine.gtkgui.sdnews import WhatsNewDialog  # pylint: disable=import-outside-toplevel
         WhatsNewDialog(self.application).present()
 
+    def _set_autostart(self, enabled):
+
+        if not sdautostart.set_enabled(enabled):
+            # The switch goes back to what Windows has
+            GLib.idle_add(self._update_values_once)
+
+    def _update_values_once(self):
+        self.update_values()
+        return False
+
+    def _is_connected(self):
+        """For what only the server can do. If you aren't connected, it says so."""
+
+        if core.users.login_status != UserStatus.OFFLINE:
+            return True
+
+        from pynicotine.gtkgui.widgets.dialogs import MessageDialog  # pylint: disable=import-outside-toplevel
+
+        MessageDialog(
+            application=self.application, title=_("You're not connected"),
+            message=_("Your password is kept by Soulseek, so you can only change it while you're connected. Connect "
+                      "and try again.")
+        ).present()
+        return False
+
     def on_change_password(self):
+
+        if not self._is_connected():
+            return
 
         def on_response(dialog, _response_id, _data):
 
             password = dialog.get_entry_value()
 
-            if password:
+            if password and self._is_connected():
                 core.users.request_change_password(password)
 
         EntryDialog(
@@ -2665,10 +2698,40 @@ class SouldiggerSettings:
     def on_log_out(self):
         core.disconnect()
 
+    @staticmethod
+    def _set_row_text(row, text):
+
+        subtitle_label = getattr(row, "subtitle_label", None)
+
+        if subtitle_label is not None:
+            subtitle_label.set_label(text)
+
     def on_check_port(self):
 
-        if core.port_checker is not None:
-            core.port_checker.check_status(sdport.get_port())  # the port it really listens on
+        if core.port_checker is None:
+            return
+
+        if core.users.login_status == UserStatus.OFFLINE:
+            # The port is only open while you're connected
+            self._set_row_text(self.port_row, _("You're not connected. Connect and check it again"))
+            return
+
+        self._set_row_text(self.port_row, _("Checking…"))
+        core.port_checker.check_status(sdport.get_port())  # the port it really listens on
+
+    def on_check_port_status(self, port, is_successful):
+
+        if is_successful is None:
+            text = _("The website that checks it didn't answer. Try again in a while")
+        elif is_successful:
+            text = _("Yes: port %s is open") % port
+        elif config.sections["server"]["upnp"]:
+            # The option below is already on, and it wasn't enough
+            text = _("Only some: port %s is closed. You need to open it by hand on your router") % port
+        else:
+            text = _("Only some: port %s is closed. Open it on your router, or try the option below") % port
+
+        self._set_row_text(self.port_row, text)
 
     @staticmethod
     def _get_last_backup_text():
@@ -2752,18 +2815,17 @@ class SouldiggerSettings:
 
         reset_all_column_widths()
         self.application.window.reset_window_size()
-        subtitle_label = getattr(self.reset_sizes_row, "subtitle_label", None)
-
-        if subtitle_label is not None:
-            subtitle_label.set_label(_("Done: the window and all columns are back to their original size"))
+        self._set_row_text(
+            self.reset_sizes_row, _("Done: the window and all columns are back to their original size"))
 
     def on_backup_now(self):
 
-        core.souldigger.backup_now()
-        subtitle_label = getattr(self.backup_row, "subtitle_label", None)
+        if core.souldigger.backup_now() is None:
+            text = _("It couldn't be made. Check that there's space left on the disk and try again")
+        else:
+            text = self._get_last_backup_text()
 
-        if subtitle_label is not None:
-            subtitle_label.set_label(self._get_last_backup_text())
+        self._set_row_text(self.backup_row, text)
 
     @staticmethod
     def on_open_logs():

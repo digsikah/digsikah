@@ -62,6 +62,7 @@ class Activity:
             ("folder-download-finished", self._folder_download_finished),
             ("message-user", self._message_user),
             ("souldigger-file-checked", self._file_checked),
+            ("souldigger-folder-error", self._folder_error),
             ("souldigger-wish-downloaded", self._wish_downloaded),
             ("souldigger-wish-found", self._wish_found)
         ):
@@ -224,12 +225,49 @@ class Activity:
         # "Artist — Album", as Wish found says it, not the text we search with
         row = self.db.get_wish(query) if self.db is not None else None
         label = get_label(row) if row is not None else query
-        self.add("wish_done", query=query, label=label)
+        folder_path = self._get_wish_folder(row) if row is not None else ""
+        self.add("wish_done", query=query, label=label, path=folder_path)
 
         if is_kind_enabled("done") and not is_do_not_disturb():
-            core.notifications.show_download_notification(label, title=_("Wish downloaded"))
+            core.notifications.show_notification(
+                label, title=_("Wish downloaded"), target=make_target("downloads", folder_path))
 
-    def _folder_download_finished(self, folder_path, num_songs, is_album, title):
+    @staticmethod
+    def _get_wish_folder(row):
+        """Where the album you wished for was downloaded, so that a click selects it."""
+
+        prefix = (row["source_folder"] or "") + "\\"
+
+        return next((
+            transfer.folder_path for transfer in core.downloads.transfers.values()
+            if transfer.username == row["source_user"] and transfer.virtual_path.startswith(prefix)), "") or ""
+
+    @staticmethod
+    def get_folder_error_text(folder_path, is_full):
+        """The title and what to do. The same words in the notice and in the bell."""
+
+        if is_full:
+            return (_("There's no space left on the disk"),
+                    _("Your downloads don't fit. Free up some space and Digsikah will try again on its own."))
+
+        return (_("Your downloads can't be saved"),
+                _("Digsikah can't write in “%s”. Check that the disk is connected. It'll try again on its own.")
+                % folder_path)
+
+    def _folder_error(self, folder_path, is_full):
+
+        self.add("disk", path=folder_path, is_full=is_full)
+
+        if not is_do_not_disturb():
+            title, text = self.get_folder_error_text(folder_path, is_full)
+            core.notifications.show_notification(text, title=title, target=make_target("downloads"))
+
+    def _folder_download_finished(self, folder_path, num_songs, is_album, title, is_wish=False):
+
+        if is_wish:
+            # "Wish downloaded" already says it
+            return
+
         self.add("done", path=folder_path, num_songs=num_songs, is_album=is_album, title=title)
 
     def _file_checked(self, username, virtual_path, result):

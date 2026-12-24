@@ -154,7 +154,10 @@ class Transfers:
         TransferRejectReason.BANNED: _("Banned"),
         TransferRejectReason.FILE_NOT_SHARED: _("File not shared"),
         TransferRejectReason.PENDING_SHUTDOWN: _("Pending shutdown"),
-        TransferRejectReason.FILE_READ_ERROR: _("File read error")
+        TransferRejectReason.FILE_READ_ERROR: _("File read error"),
+        TransferRejectReason.TOO_MANY_FILES: _("Their queue is full"),
+        TransferRejectReason.TOO_MANY_MEGABYTES: _("Their queue is full"),
+        TransferRejectReason.DISALLOWED_EXTENSION: _("Type of file not allowed")
     }
     STATUS_PRIORITIES = {
         TransferStatus.FILTERED: 0,
@@ -174,6 +177,9 @@ class Transfers:
         TransferStatus.LOCAL_FILE_ERROR: 11,
         TransferStatus.DOWNLOAD_FOLDER_ERROR: 12,
         TransferRejectReason.BANNED: 13,
+        TransferRejectReason.TOO_MANY_FILES: 14,
+        TransferRejectReason.TOO_MANY_MEGABYTES: 14,
+        TransferRejectReason.DISALLOWED_EXTENSION: 15,
         TransferStatus.GETTING_STATUS: 9998,
         TransferStatus.TRANSFERRING: 9999
     }
