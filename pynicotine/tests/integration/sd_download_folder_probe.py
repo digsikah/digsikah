@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Starts Digsikah, searches, and downloads the folder of a result from its context menu; then the folder of a user
-whose files are open; and then lets a conversation with only an automatic message archive itself. Each of them closed
-the program. Writes, as JSON, the errors and what was seen. Run by test_sd_download_folder.py; also useful by hand:
-python3 sd_download_folder_probe.py out.json [args]."""
+whose files are open; hovers the folders of a user; and then lets a conversation with only an automatic message
+archive itself. Each of them closed the program. Writes, as JSON, the errors and what was seen. Run by
+test_sd_download_folder.py; also useful by hand: python3 sd_download_folder_probe.py out.json [args]."""
 
 import json
 import os
@@ -77,6 +77,38 @@ def main():
         results["browse"] = {"visible": dialog.is_visible(), "files": dialog.num_files["second"]["@@b\\Music\\Disc"]}
         dialog.close()
 
+    def hover_folders(window):
+        """The pointer over every cell of the folders of a user, whose "›" has no value in the row."""
+
+        from pynicotine.core import core  # pylint: disable=import-outside-toplevel
+        from pynicotine.events import events  # pylint: disable=import-outside-toplevel
+        from pynicotine.slskmessages import FileAttributes  # pylint: disable=import-outside-toplevel
+        from pynicotine.slskmessages import SharedFile  # pylint: disable=import-outside-toplevel
+        from pynicotine.slskmessages import SharedFileListResponse  # pylint: disable=import-outside-toplevel
+
+        songs = [SharedFile(1, "1 - Song.flac", 30_000_000, "flac",
+                            FileAttributes(length=300, sample_rate=44100, bit_depth=16))]
+        response = SharedFileListResponse(
+            public_folders=[("Music\\Band\\First", songs), ("Music\\Band\\Second", songs)], private_folders=[])
+        response.username = "third"
+        core.userbrowse.browse_user("third")
+        events.emit("shared-file-list-response", response)
+        yield
+
+        page = window.userbrowse.pages["third"]
+        page.folder_tree_view.select_row(page.folder_tree_view.iterators["Music\\Band"])
+        yield
+
+        view = page.file_list_view
+        results["hovered"] = set()
+
+        for row in view.iterators.values():
+            for cell in row.cells:
+                view.on_cell_tooltip(cell.widget, 0, 0, False, types.SimpleNamespace(set_text=lambda text: None), cell)
+                results["hovered"].add(cell.column_id)
+
+        results["hovered"] = sorted(results["hovered"])
+
     def other_dialogs(window):
         """The rest of the windows with buttons at the bottom open too."""
 
@@ -132,7 +164,7 @@ def main():
         def run_steps():
             """Each yield lets the program draw what was just opened."""
 
-            for step in (search_folder, browse_folder, other_dialogs, archive):
+            for step in (search_folder, browse_folder, hover_folders, other_dialogs, archive):
                 try:
                     yield from step(self) or ()
                 except Exception as error:  # pylint: disable=broad-except
