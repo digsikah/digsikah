@@ -223,7 +223,6 @@ class I18nTest(TestCase):
         brings the old data folder over knows it (config.py)."""
 
         import ast
-        import re
         from xml.etree import ElementTree
         from pynicotine.i18n import OFFERED_LANGUAGES
 
