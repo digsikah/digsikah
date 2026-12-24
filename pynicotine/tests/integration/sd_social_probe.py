@@ -23,7 +23,8 @@ def main():
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
     from pynicotine.slskmessages import MessageUser  # pylint: disable=import-outside-toplevel
 
-    results = {}
+    minimum = [0, 0]
+    results = {"minimum": minimum}
     original_init = mainwindow.MainWindow.__init__
 
     def init(self, *args, **kwargs):
@@ -85,6 +86,10 @@ def main():
             events.emit("message-user", MessageUser(
                 username="other", message="hi", message_id=1, timestamp=1, is_new_message=True), queued_message=True)
 
+        def get_columns(page, list_card):
+            """Whether the list of the page, the chosen person and ← show"""
+            return [list_card.get_mapped(), page.person_column.get_mapped(), sidebar.narrow.back_button.get_mapped()]
+
         # (name, what to do); what it leaves on screen is written after a moment
         steps = [
             ("start", lambda: (core.privatechat.show_user("someone"),
@@ -92,6 +97,9 @@ def main():
             ("row-menu", lambda: None),
             ("discover", lambda: choose("discover")),
             ("discover-again", lambda: choose("discover")),
+            # Choosing someone, and ← to go back to the list
+            ("discover-person", lambda: window.sd_users.discover_page.on_person_activated()),
+            ("discover-list", lambda: sidebar.narrow.back_button.emit("clicked")),
             ("rooms", lambda: choose("rooms")),
             ("rooms-search", lambda: search("jazz")),
             ("back-to-chat", lambda: choose("users")),
@@ -103,6 +111,8 @@ def main():
             ("rooms-from-person", lambda: choose("rooms")),
             ("back-to-person", lambda: choose("users")),
             ("banned", window.sd_users.on_show_banned),
+            ("banned-person", sidebar.narrow.show_detail),
+            ("banned-list", lambda: sidebar.narrow.back_button.emit("clicked")),
             ("back-from-banned", lambda: choose("users"))
         ]
 
@@ -115,6 +125,18 @@ def main():
 
             if name == "row-menu":
                 results[name] = get_row_menu(sidebar.private_list, lambda row: row.sd_key == ("user", "someone"))
+
+            if name in {"discover-person", "discover-list"}:
+                page = window.sd_users.discover_page
+                results[name] = get_columns(page, page.people_card)
+
+            if name in {"banned-person", "banned-list"}:
+                page = window.sd_users.banned_page
+                results[name] = get_columns(page, page.list_card.widget)
+
+            # The smallest window that holds every step
+            for index, orientation in enumerate((Gtk.Orientation.HORIZONTAL, Gtk.Orientation.VERTICAL)):
+                minimum[index] = max(minimum[index], window.widget.measure(orientation, -1)[0])
 
             if name in {"card-at-full-width", "message-while-hidden", "chat-again"}:
                 results[name] = [window.privatechat.pages["other"].sd_is_person_full,

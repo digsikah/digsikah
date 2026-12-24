@@ -26,6 +26,9 @@ WIDE = {
     "row-menu": [True, 0],
     "discover": [["discover"], False, False, DISCOVER, None],
     "discover-again": [["discover"], False, False, DISCOVER, None],
+    # The list of people, the chosen one and ←
+    "discover-person": [True, True, False],
+    "discover-list": [True, True, False],
     "rooms": [["rooms"], False, False, ROOMS, ROOMS_FIELD],
     "rooms-search": [["rooms"], False, False, ROOMS, ["rooms", "jazz"]],
     "back-to-chat": [["users"], True, False, CHAT, USERS_FIELD],
@@ -37,13 +40,19 @@ WIDE = {
     "rooms-from-person": [["rooms"], False, False, ROOMS, ROOMS_FIELD],
     "back-to-person": [["users"], True, False, PERSON, USERS_FIELD],
     "banned": [["users"], False, False, ["nav", "banned"], BANNED_FIELD],
+    "banned-person": [True, True, False],
+    "banned-list": [True, True, False],
     "back-from-banned": [["users"], True, False, PERSON, USERS_FIELD]
 }
 # In a narrow window the list and what's open take turns, and Users opens the list
 NARROW = {
     **WIDE,
     "start": [["users"], False, True, CHAT, None],
-    "person": [["users"], False, True, PERSON, None]
+    "person": [["users"], False, True, PERSON, None],
+    "discover-person": [False, True, True],
+    "discover-list": [True, False, False],
+    "banned-person": [False, True, True],
+    "banned-list": [True, False, False]
 }
 
 
@@ -55,7 +64,8 @@ class SocialTest(TestCase):
     def tearDown(self):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
 
-    def _get_results(self, width):
+    def _get_results(self, width, height=720, scale="1"):
+        """What each step shows, and the smallest window (width, height) that holds them all"""
 
         os.makedirs(DATA_FOLDER_PATH, exist_ok=True)
         config_path = os.path.join(DATA_FOLDER_PATH, "config")
@@ -63,17 +73,29 @@ class SocialTest(TestCase):
 
         with open(config_path, "w", encoding="utf-8") as file_handle:
             file_handle.write("[server]\nlogin = 'socialtest'\npassw = 'x'\nauto_connect_startup = False\n"
-                              f"[ui]\nwidth = {width}\nheight = 720\n[souldigger]\nwindow_size_set = True\n")
+                              f"[ui]\nwidth = {width}\nheight = {height}\n[souldigger]\nwindow_size_set = True\n")
 
         subprocess.run([sys.executable, "-m", "pynicotine.tests.integration.sd_social_probe", output_path,
                         f"--config={config_path}", f"--user-data={DATA_FOLDER_PATH}", "--ci-mode"],
-                       timeout=120, check=False, cwd=REPO_PATH)
+                       timeout=120, check=False, cwd=REPO_PATH, env={**os.environ, "SOULDIGGER_UI_SCALE": scale})
 
         with open(output_path, encoding="utf-8") as file_handle:
-            return json.load(file_handle)
+            results = json.load(file_handle)
+
+        return results, results.pop("minimum")
 
     def test_wide_window(self):
-        self.assertEqual(self._get_results(1366), WIDE)
+        results, _minimum = self._get_results(1366)
+        self.assertEqual(results, WIDE)
 
     def test_narrow_window(self):
-        self.assertEqual(self._get_results(760), NARROW)
+        results, minimum = self._get_results(760)
+        self.assertEqual(results, NARROW)
+        self.assertLessEqual(minimum[0], 700)
+
+    def test_small_screen_at_125(self):
+        """A 1366×768 screen at 125 %, without the taskbar"""
+
+        _results, minimum = self._get_results(1366, height=708, scale="1.25")
+        self.assertLessEqual(minimum[0], 1366)
+        self.assertLessEqual(minimum[1], 708)

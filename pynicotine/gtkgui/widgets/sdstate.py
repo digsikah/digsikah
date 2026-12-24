@@ -11,6 +11,7 @@ Error: a warning icon, what happened, what may be the cause, and Try again when 
 
 from gi.repository import Gtk
 
+from pynicotine.gtkgui.widgets.sdclamp import ShrinkableWidth
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.theme import add_css_class
 
@@ -31,18 +32,19 @@ def _create_skeleton():
         add_css_class(row, "sd-skeleton-row")
         add_css_class(row, f"sd-skeleton-d{row_index % 4}")
 
-        for bar_index, width in enumerate(SKELETON_WIDTHS[row_index % len(SKELETON_WIDTHS)]):
-            skel_bar = Gtk.Box(valign=Gtk.Align.CENTER, hexpand=(width == 0))
+        for width in SKELETON_WIDTHS[row_index % len(SKELETON_WIDTHS)]:
+            skel_bar = Gtk.Box(valign=Gtk.Align.CENTER)
             add_css_class(skel_bar, "sd-skeleton-bar")
 
             if width:
                 skel_bar.set_size_request(width, -1)
-            else:
-                # The name column: long and short names
-                skel_bar.set_halign(Gtk.Align.START)
-                skel_bar.set_size_request((240, 320, 180, 280)[row_index % 4] - (bar_index * 8), -1)
+                row.append(skel_bar)
+                continue
 
-            row.append(skel_bar)
+            # The name column: long and short names, shorter in a narrow box so the other bars aren't cut
+            name_width = (240, 320, 180, 280)[row_index % 4]
+            row.append(ShrinkableWidth(skel_bar, name_width, name_width // 4))
+            row.append(Gtk.Box(hexpand=True))
 
         # The grey rows don't set the window's minimum width: they took 640 px at 125 %, and the window got wider than a
         # 1366×768 screen while someone's list was on its way (Discover). In a narrow box the end of each row is cut

@@ -1201,7 +1201,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         # A folder without files or folders of its own: say so instead of an empty list
         empty_state = StateView("sd-folder-symbolic")
         empty_state.show_empty(_("This folder is empty"), _("It has no files or folders inside."))
-        empty = empty_state.widget
+        # It scrolls, like the state of the whole list below: hidden, it still sets the height of the box
+        empty = Gtk.ScrolledWindow(child=empty_state.widget, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
 
         self.sd_files_stack = Gtk.Stack(vexpand=True)
         self.sd_files_stack.add_named(self.file_list_container, "files")
@@ -1226,7 +1227,10 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
         state_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True, margin_start=12, margin_end=12,
                              margin_bottom=12)
         add_css_class(state_card, "sd-card")
-        state_card.append(self.sd_state.widget)
+        # On a short screen (1366×768 at 125 %) it scrolls: with its grey rows it made the window taller than the
+        # screen, also once the list was there, and the field to write to them ended up off it
+        state_card.append(Gtk.ScrolledWindow(child=self.sd_state.widget, vexpand=True,
+                                             hscrollbar_policy=Gtk.PolicyType.NEVER))
         self.sd_page_stack = Gtk.Stack(vexpand=True)
         self.sd_page_stack.add_named(paned, "list")
         self.sd_page_stack.add_named(state_card, "state")

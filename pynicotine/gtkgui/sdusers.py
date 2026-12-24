@@ -242,7 +242,9 @@ class UsersView:
         # page has the other two: Discover and Banned users
         from pynicotine.gtkgui.sdbanned import BannedPage  # pylint: disable=import-outside-toplevel
         self.banned_page = BannedPage(self)
-        self.view_stack = Gtk.Stack(hexpand=True, vexpand=True)
+        # Not homogeneous, so the page underneath (Discover, with someone's records and songs side by side) doesn't
+        # set the minimum width of the other
+        self.view_stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=False)
         self.view_stack.add_named(Gtk.Box(), "following")
         self.view_stack.add_named(self.banned_page.container, "banned")
         self.people_widget.append(self.view_stack)
@@ -513,6 +515,12 @@ class UsersView:
         # The selector stays at the start of the section's first row (Users' own, userbrowse.py), as in every view
         self.toolbar.set_visible(False)
         self.view_stack.set_visible_child_name("discover")
+
+        sidebar = getattr(getattr(self.window, "sd_chrome", None), "chat_sidebar", None)
+
+        if sidebar is not None:
+            # Created only now: in a narrow window, one column
+            sidebar.narrow.apply()
 
     def show_discover(self):
 

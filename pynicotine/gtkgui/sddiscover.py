@@ -370,7 +370,8 @@ class PersonHead:
 def add_person_card(page, parent, beside=None):
     """The card of the chosen person on the right of Discover and Banned users: who they are in its header, then the
     short head of their profile. Sets page.person_block, person_views, person_head and profile_holder. Returns (the box
-    that holds the profile, the card), to add the page's own tabs to one of them.
+    that holds the profile, the card), to add the page's own tabs to one of them. page.person_column is what shows and
+    hides in a narrow window (sdchatnarrow).
 
     beside: a box that goes on the right of the card, each half of the width, as a conversation and the profile."""
 
@@ -386,7 +387,7 @@ def add_person_card(page, parent, beside=None):
         propagate_natural_width=False, hexpand=True, vexpand=True)
 
     if beside is None:
-        parent.append(detail_width(frame))
+        page.person_column = detail_width(frame)
     else:
         from pynicotine.gtkgui.sdchatperson import CONVERSATION_MAX_WIDTH  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdchatperson import CONVERSATION_MIN_WIDTH  # pylint: disable=import-outside-toplevel
@@ -400,7 +401,11 @@ def add_person_card(page, parent, beside=None):
                                       on_change=lambda is_hidden: main.set_margin_end(0 if is_hidden else 12))
         pair.append(sdlayout.split_in_half(main, holder, CONVERSATION_MAX_WIDTH, end_gap=0))
         pair.append(holder)
-        parent.append(pair)
+        page.person_column = pair
+        page.person_main = main
+        page.beside_holder = holder
+
+    parent.append(page.person_column)
 
     page.person_head = PersonHead(page.on_open_full)
     card.append(page.person_head.widget)
@@ -822,11 +827,11 @@ class DiscoverPage(RecordRows):
     def _create_body(self):
 
         # The space between the boxes is the margin of the ones on the right, as in the conversations
-        body = Gtk.Box(vexpand=True, margin_start=12, margin_bottom=12)
+        body = self.body = Gtk.Box(vexpand=True, margin_start=12, margin_bottom=12)
         self.content.append(body)
 
         # Left: similar people, 360 px as every side box, so the title, your tastes and "Look again" fit
-        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=LEFT_WIDTH, hexpand=False)
+        left = self.people_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, width_request=LEFT_WIDTH, hexpand=False)
         add_css_class(left, "sd-card")
         # The title says what the list really has; the long explanation is its tooltip. The 48 px header of every box
         # has only the title and "Look again"; the artists they share go under its line, as the field under the rows of
@@ -858,6 +863,7 @@ class DiscoverPage(RecordRows):
         self.people_list.set_sort_func(lambda row, other_row: (
             self._order.get(row.sd_username, 0) - self._order.get(other_row.sd_username, 0)))
         self.people_list.connect("row-selected", self.on_person_selected)
+        self.people_list.connect("row-activated", self.on_person_activated)
         self.people_empty = self._create_empty_state("sd-users-symbolic", "", "")
         self.people_list.set_placeholder(self.people_empty)
         scrolled = Gtk.ScrolledWindow(child=self.people_list, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
@@ -1974,6 +1980,22 @@ class DiscoverPage(RecordRows):
 
         self._picked_by_you = not self._picking_by_itself
         self._show_person(row.sd_username)
+
+    def on_person_activated(self, *_args):
+        """In a narrow window, the one you clicked takes the place of the list."""
+        self.window.sd_chrome.chat_sidebar.narrow.show_detail()
+
+    def show_columns(self, shows_list, shows_detail):
+        """The list and the chosen person, side by side or one at a time (sdchatnarrow)."""
+
+        if shows_list and not self.people_card.get_visible():
+            self.beside_holder.sd_hide_until_it_fits()
+
+        self.people_card.set_visible(shows_list)
+        self.people_card.set_hexpand(not shows_detail)
+        self.person_column.set_visible(shows_detail)
+        # The space between the two is the margin of the person's box; alone, it starts at the edge of the page
+        self.person_main.set_margin_start(12 if shows_list else 0)
 
     # Their library #
 

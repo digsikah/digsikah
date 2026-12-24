@@ -122,8 +122,23 @@ class BannedPage:
 
         username = getattr(row, "sd_username", None)
 
-        if username is not None:
-            self.window.userbrowse.sd_open_person(username)
+        if username is None:
+            return
+
+        if not self.person_column.get_visible():
+            # In a narrow window, the one you clicked takes the place of the list
+            self.window.sd_chrome.chat_sidebar.narrow.show_detail()
+            return
+
+        self.window.userbrowse.sd_open_person(username)
+
+    def show_columns(self, shows_list, shows_detail):
+        """The list and the chosen person, side by side or one at a time (sdchatnarrow)."""
+
+        self.list_card.widget.set_visible(shows_list)
+        self.list_card.widget.set_hexpand(not shows_detail)
+        self.list_card.list.set_activate_on_single_click(not shows_detail)
+        self.person_column.set_visible(shows_detail)
 
     def on_map(self, *_args):
         """The profile view is one for the whole program: take it back, a chat may have borrowed it."""
