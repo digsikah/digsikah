@@ -315,7 +315,8 @@ def selector_bar(items, on_clicked):
 
 def with_icon(button, icon_name):
     """A command button with its Fluent icon before the text, 8 px apart as in WinUI. The text stays the button's own
-    (mnemonic included). Dialog buttons (OK, Cancel, Next) and links don't get an icon, as in Windows."""
+    (mnemonic included). Dialog buttons (OK, Cancel, Next) and links don't get an icon, as in Windows; in a
+    dialog, only a command that has its icon everywhere else does (see MessageDialog.button_icons)."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 

@@ -544,7 +544,7 @@ class Transfers:
                 self._sd_wish_for([transfer])
 
         MessageDialog(application=self.window.application, title=title, message=text, buttons=buttons,
-                      callback=on_response).present()
+                      button_icons={"wish": "sd-star-symbolic"}, callback=on_response).present()
 
     def _get_sd_status_tooltip(self, view, row):
         """Over the status of a download: why it isn't downloading, in a few words."""
