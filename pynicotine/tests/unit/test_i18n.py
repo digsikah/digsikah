@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
+import re
 import subprocess
 
 from unittest import TestCase
@@ -271,6 +272,64 @@ class I18nTest(TestCase):
                 for line_number, line in enumerate(file_handle, start=1):
                     if old_name.search(line):
                         offending.append((relative_path, line_number, line.strip()))
+
+        self.assertFalse(offending, offending)
+
+    def test_same_thing_same_name(self):
+        """Each action and each thing has one name in the whole program. These words are the other names they once
+        had: the message says which one to use instead."""
+
+        words = {
+            "ca": (
+                (r"\b[Bb]uscant\b|\bBusca\b (?!coses)|\b[Bb]uscar\b", "Cerca"), (r"[Rr]establ", "Restaura"),
+                (r"[Ss]uprimei", "Esborra"), (r"^Oblida", "Neteja"), (r"[Ee]n línia|[Ff]ora de línia", "Connectat"),
+                (r"[Tt]orn\w+ a escanejar", "Reescaneja"), (r"[Uu]neix-te", "Entra"), (r"\b[Cc]onnectors?\b", "complement"),
+                (r"Cancel·la(t|da)", "Aturada"), (r"^(Mostra|Mira) (el|les) .*(perfil|carpetes) de %s", "Obre")
+            ),
+            "es": (
+                (r"[Rr]e+stable[cz]", "Restaurar"), (r"^Olvidar", "Limpiar"), (r"[Ee]n línea|[Ff]uera de línea", "Conectado"),
+                (r"[Vv]olver a escanear", "Reescanear"), (r"[Uu]nirse|[Úú]nete|[Aa]bandonar", "Entrar, Salir"),
+                (r"\b[Pp]lugins?\b", "complemento"), (r"[Ii]nterrumpi", "Detener"), (r"[Rr]enombrar", "Cambiar nombre")
+            ),
+            "fr": (
+                (r"\b([Tt]u|[Tt]on|[Tt]es|[Tt]oi)\b", "vous"), (r"^Oublier", "Effacer"), (r"^Enlever", "Retirer"),
+                (r"[Cc]réneau", "place d'envoi"), (r"[Tt]aux d'encodage", "débit"), (r"^Abandonner", "Arrêter")
+            ),
+            "de": (
+                (r"\b[Pp]lugins?\b", "Erweiterung"), (r"\b[Ss]cannen\b", "einlesen"), (r"[Cc]hat-Räume", "Chaträume"),
+                (r"(aus|ein)klappen", "auf-, zuklappen"), (r"\bPlatten?\b,? ", "Album"), (r"vergessen$", "leeren")
+            ),
+            "it": (
+                (r"\b[Pp]lugin\b", "componente aggiuntivo"), (r"^_?Rimuovi", "Togli"), (r"^Cancell", "Elimina"),
+                (r"^Dimentica", "Pulisci"), (r"[Oo]ffline|[Ii]n linea", "disconnesso"), (r"[Aa]bbandona", "Esci")
+            ),
+            "eu": (
+                (r"\b[Pp]lugin", "gehigarri"), (r"^Ahaztu", "Garbitu"), (r"bertan behera", "eten")
+            )
+        }
+        keywords = re.compile(r"^[^.…:]+(, [^.…:]+){2,}$")   # What you can type to find a row of Settings
+        offending = []
+
+        for language, rules in words.items():
+            po_language = "es_ES" if language == "es" else language
+
+            for entry in self._read_po_texts(os.path.join(BASE_PATH, "po", f"{po_language}.po")):
+                if entry.get("fuzzy") or not entry["msgid"]:
+                    continue
+
+                if entry["sources"] and not any(
+                        os.path.exists(os.path.join(BASE_PATH, source)) for source in entry["sources"]):
+                    continue
+
+                # Real drives, and shops and markets of records
+                if re.search(r"second-hand|record shops|\bdisk\b", entry["msgid"]) or keywords.match(entry["msgid"]):
+                    continue
+
+                for key, text in entry.items():
+                    if not key.startswith("msgstr"):
+                        continue
+
+                    offending += [(language, text, f"use: {name}") for old, name in rules if re.search(old, text)]
 
         self.assertFalse(offending, offending)
 

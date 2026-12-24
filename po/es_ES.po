@@ -89,7 +89,7 @@ msgstr "Descargas"
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:670
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:842
 msgid "Browse Shares"
-msgstr "Explorar compartidos"
+msgstr "Explorar carpetas compartidas"
 
 #: data/org.nicotine_plus.Nicotine.metainfo.xml.in:42
 #: data/org.nicotine_plus.Nicotine.metainfo.xml.in:58
@@ -128,7 +128,7 @@ msgstr "Carpeta"
 
 #: pynicotine/__init__.py:51
 msgid "alternative folder for user data and plugins"
-msgstr "directorio alternativo para los datos de usuario y los plugins"
+msgstr "carpeta alternativa para los datos de usuario y los complementos"
 
 #: pynicotine/__init__.py:55
 msgid "start the program without showing window"
@@ -208,7 +208,7 @@ msgstr "El usuario %(user)s ha sido añadido a la sala privada %(room)s"
 #: pynicotine/chatrooms.py:424
 #, python-format
 msgid "User %(user)s has been removed from private room %(room)s"
-msgstr "El usuario %(user)s ha sido eliminado de la sala privada %(room)s"
+msgstr "El usuario %(user)s ha sido expulsado de la sala privada %(room)s"
 
 #: pynicotine/chatrooms.py:443
 #, python-format
@@ -380,7 +380,7 @@ msgstr "Descarga finalizada: usuario %(user)s, archivo %(file)s"
 #: pynicotine/downloads.py:840
 #, python-format
 msgid "Download aborted, user %(user)s file %(file)s"
-msgstr "Descarga interrumpida: usuario %(user)s, archivo %(file)s"
+msgstr "Descarga detenida: usuario %(user)s, archivo %(file)s"
 
 #: pynicotine/downloads.py:1511
 #, python-format
@@ -436,7 +436,7 @@ msgstr "Examinar los _compartidos de amigos de confianza"
 
 #: pynicotine/gtkgui/application.py:382 pynicotine/gtkgui/application.py:455
 msgid "_Rescan Shares"
-msgstr "_Volver a escanear las carpetas compartidas"
+msgstr "_Reescanear las carpetas compartidas"
 
 #: pynicotine/gtkgui/application.py:383 pynicotine/gtkgui/application.py:457
 msgid "Configure _Shares"
@@ -485,7 +485,7 @@ msgstr "_Ayuda"
 
 #: pynicotine/gtkgui/application.py:456
 msgid "_Browse Shares"
-msgstr "_Examinar compartidos"
+msgstr "_Explorar carpetas compartidas"
 
 #: pynicotine/gtkgui/application.py:525
 #, python-format
@@ -523,7 +523,7 @@ msgstr "Salir de Digsikah"
 
 #: pynicotine/gtkgui/application.py:639
 msgid "Shares Not Available"
-msgstr "Compartidos no disponibles"
+msgstr "Carpetas compartidas no disponibles"
 
 #: pynicotine/gtkgui/application.py:640 pynicotine/headless/application.py:125
 msgid ""
@@ -606,7 +606,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/application.py:1090
 msgid "Select a Saved Shares List File"
-msgstr "Selecciona un archivo de lista de compartidos guardada"
+msgstr "Elegir un archivo de lista guardado"
 
 #: pynicotine/gtkgui/application.py:1184
 msgid "Digsikah has to close"
@@ -766,7 +766,7 @@ msgstr "Añadir _nota de usuario…"
 #: pynicotine/gtkgui/ui/settings/urlhandlers.ui:143
 #: pynicotine/gtkgui/ui/settings/urlhandlers.ui:159
 msgid "Remove"
-msgstr "Eliminar"
+msgstr "Quitar"
 
 #: pynicotine/gtkgui/buddies.py:272 pynicotine/gtkgui/chatrooms.py:1524
 #: pynicotine/gtkgui/interests.py:617
@@ -879,7 +879,7 @@ msgstr "Ver registro de la sala"
 
 #: pynicotine/gtkgui/chatrooms.py:704
 msgid "Delete Room Log…"
-msgstr "Borrar registro de la sala…"
+msgstr "Borrar el registro de la sala…"
 
 #: pynicotine/gtkgui/chatrooms.py:706 pynicotine/gtkgui/privatechat.py:436
 msgid "Clear Message View"
@@ -942,7 +942,7 @@ msgstr "Mensaje de %(user)s en la sala %(room)s"
 #: pynicotine/gtkgui/chatrooms.py:1486
 #, python-format
 msgid "%s joined the room"
-msgstr "%s se ha unido a la sala"
+msgstr "%s ha entrado en la sala"
 
 #: pynicotine/gtkgui/chatrooms.py:1076 pynicotine/gtkgui/chatrooms.py:1077
 #: pynicotine/gtkgui/chatrooms.py:1504
@@ -1014,7 +1014,7 @@ msgstr "Miembros"
 #: pynicotine/gtkgui/widgets/iconnotebook.py:641
 #: pynicotine/gtkgui/widgets/theme.py:635 pynicotine/gtkgui/ui/chatrooms.ui:170
 msgid "Online"
-msgstr "En línea"
+msgstr "Conectados"
 
 #: pynicotine/gtkgui/chatrooms.py:1501
 msgid "--- disconnected ---"
@@ -1064,7 +1064,7 @@ msgstr ""
 #: pynicotine/gtkgui/privatechat.py:641 pynicotine/gtkgui/sdgroups.py:103
 #: pynicotine/gtkgui/sdgroups.py:237 pynicotine/gtkgui/sdsettings.py:796
 msgid "Delete"
-msgstr "Eliminar"
+msgstr "Borrar"
 
 #: pynicotine/gtkgui/chatrooms.py:1613
 msgid "Hide Room Users"
@@ -1241,8 +1241,8 @@ msgstr "Introduce el nombre del usuario al que deseas enviar un mensaje:"
 msgid ""
 "Do you really want to permanently delete all logged messages for this user?"
 msgstr ""
-"¿De verdad quieres eliminar permanentemente todos los mensajes registrados de"
-" este usuario?"
+"¿De verdad quieres borrar para siempre todos los mensajes registrados de "
+"este usuario?"
 
 #: pynicotine/gtkgui/dialogs/download.py:60
 msgid "Download Files"
@@ -1282,7 +1282,7 @@ msgstr "_Deseleccionar"
 #: pynicotine/gtkgui/dialogs/download.py:534
 #: pynicotine/gtkgui/ui/dialogs/download.ui:155
 msgid "_Rename…"
-msgstr "_Renombrar…"
+msgstr "_Cambiar nombre…"
 
 #: pynicotine/gtkgui/dialogs/download.py:139 pynicotine/gtkgui/search.py:1234
 #: pynicotine/gtkgui/transfers.py:404 pynicotine/gtkgui/userbrowse.py:796
@@ -1322,7 +1322,7 @@ msgstr "Contenido de carpeta incompleto (%(user)s)"
 
 #: pynicotine/gtkgui/dialogs/download.py:572
 msgid "Rename Folder"
-msgstr "Renombrar carpeta"
+msgstr "Cambiar nombre de la carpeta"
 
 #: pynicotine/gtkgui/dialogs/download.py
 msgid "Choose another folder…"
@@ -1350,7 +1350,7 @@ msgstr "Pidiendo la lista completa…"
 
 #: pynicotine/gtkgui/dialogs/download.py
 msgid "Rename Folder…"
-msgstr "Cambiar el nombre de la carpeta…"
+msgstr "Cambiar nombre de la carpeta…"
 
 #: pynicotine/gtkgui/dialogs/download.py
 msgid "Select only the ones from Search"
@@ -1372,7 +1372,8 @@ msgstr "No tienes conexión. Aquí solo están los archivos que ya habías encon
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
 msgid "%s isn't connected. These are only the files you had already found."
-msgstr "%s no está en línea. Aquí solo están los archivos que ya habías encontrado."
+msgstr ""
+"%s no está conectado. Aquí solo están los archivos que ya habías encontrado."
 
 #: pynicotine/gtkgui/dialogs/download.py
 #, python-format
@@ -1393,7 +1394,7 @@ msgstr "Escribe el nuevo nombre de la carpeta «%s»:"
 
 #: pynicotine/gtkgui/dialogs/download.py:575 pynicotine/gtkgui/sdgroups.py:204
 msgid "_Rename"
-msgstr "_Renombrar"
+msgstr "_Cambiar nombre"
 
 #: pynicotine/gtkgui/dialogs/download.py:720 pynicotine/gtkgui/search.py:3203
 #: pynicotine/gtkgui/transfers.py:1870 pynicotine/gtkgui/userbrowse.py:2766
@@ -1594,7 +1595,7 @@ msgstr "%s (tú)"
 
 #: pynicotine/gtkgui
 msgid "Open their profile"
-msgstr "Abrir su perfil"
+msgstr "Abrir el perfil"
 
 #: pynicotine/gtkgui
 msgid "Upload files to a user"
@@ -1786,7 +1787,7 @@ msgstr "Editar un elemento"
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:1867
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:1915
 msgid "Reset"
-msgstr "Restablecer"
+msgstr "Restaurar"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:140
 #: pynicotine/gtkgui/ui/settings/network.ui:78
@@ -2093,7 +2094,7 @@ msgstr "Modifique el siguiente filtro de compartición:"
 #: pynicotine/gtkgui/transfers.py:354 pynicotine/gtkgui/transfers.py:1977
 #: pynicotine/gtkgui/ui/uploads.ui:45
 msgid "Abort"
-msgstr "Interrumpir"
+msgstr "Detener"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:1172
 #: pynicotine/gtkgui/mainwindow.py:1436 pynicotine/gtkgui/transfers.py:355
@@ -2147,7 +2148,7 @@ msgstr "* es un comodín"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:1665
 msgid "Ban Users"
-msgstr "Banear Usuarios"
+msgstr "Vetar usuarios"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:1666
 msgid "Enter a list of usernames you want to ban:"
@@ -2155,7 +2156,7 @@ msgstr "Introduzca una lista de nombres de usuarios que desee banear:"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:1715
 msgid "Ban IP Addresses"
-msgstr "Banear dirección IP"
+msgstr "Vetar direcciones IP"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:1716
 msgid "Enter a list of IP addresses you want to ban:"
@@ -2319,7 +2320,7 @@ msgstr "Ausente"
 #: pynicotine/gtkgui/widgets/theme.py:637
 #: pynicotine/gtkgui/ui/mainwindow.ui:1789
 msgid "Offline"
-msgstr "Fuera de línea"
+msgstr "Desconectado"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:2474
 msgid "Tab Changed"
@@ -2335,7 +2336,7 @@ msgstr "Ventana"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:2480
 msgid "Online (Tray)"
-msgstr "Conectado (Bandeja)"
+msgstr "Conectado (bandeja)"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:2481
 msgid "Away (Tray)"
@@ -2343,7 +2344,7 @@ msgstr "Ausente (Bandeja)"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:2482
 msgid "Offline (Tray)"
-msgstr "Fuera de línea (Bandeja)"
+msgstr "Desconectado (bandeja)"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:2483
 msgid "Message (Tray)"
@@ -2421,7 +2422,7 @@ msgstr "Duración"
 #: pynicotine/gtkgui/sdhelp.py:371
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:278
 msgid "Bitrate"
-msgstr "Bitrate"
+msgstr "Tasa de bits"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3404
 msgid "Comment"
@@ -2473,7 +2474,7 @@ msgstr "_Configuración"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3509
 msgid "Reset Settings…"
-msgstr "_Reestablecer ajustes…"
+msgstr "Restaurar ajustes…"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3510
 #: pynicotine/gtkgui/dialogs/preferences.py:3580
@@ -2483,7 +2484,7 @@ msgstr "Desinstalar…"
 #: pynicotine/gtkgui/dialogs/preferences.py:3563
 #, python-format
 msgid "Error Loading Plugin %(name)s"
-msgstr "Error al cargar el plugin %(name)s"
+msgstr "Error al cargar el complemento %(name)s"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3585
 msgid "No Plugin Selected"
@@ -2494,24 +2495,25 @@ msgid ""
 "Plugin is not provided by Digsikah, and is not guaranteed to be safe. Only "
 "enable plugins you trust."
 msgstr ""
-"El plugin no es provisto por Digsikah, y no se garantiza que sea seguro. "
-"Habilite solo plugins en los que confíe."
+"El complemento no es provisto por Digsikah, y no se garantiza que sea "
+"seguro. Habilite solo complementos en los que confíe."
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3682
 msgid "Select a Zip File"
-msgstr "Seleccione un archivo zip"
+msgstr "Elegir un archivo zip"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3690
 msgid "Install External Plugins?"
-msgstr "¿Instalar plugins externos?"
+msgstr "¿Instalar complementos externos?"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3691
 msgid ""
 "External plugins are not verified or sandboxed, and can be malicious. Only "
 "install plugins you trust."
 msgstr ""
-"Los plugins externos no son verificados ni probados en entornos aislados, y "
-"pueden ser maliciosos. Solo instale plugins en los que confíe."
+"Los complementos externos no son verificados ni probados en entornos "
+"aislados, y pueden ser maliciosos. Solo instale complementos en los que "
+"confíe."
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3695
 msgid "_Proceed"
@@ -2519,17 +2521,17 @@ msgstr "_Proceder"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3710
 msgid "Reset Plugin Settings?"
-msgstr "¿Reestablecer ajustes de plugin?"
+msgstr "¿Restaurar los ajustes del complemento?"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3711
 #, python-format
 msgid "Do you really want to restore the default settings for plugin %s?"
 msgstr ""
-"¿Realmente desea reestablecer los ajustes predeterminados para el plugin %s?"
+"¿De verdad quieres restaurar los ajustes predeterminados del complemento %s?"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3734
 msgid "Uninstall Plugin?"
-msgstr "¿Desinstalar Plugin?"
+msgstr "¿Desinstalar el complemento?"
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3735
 #, python-format
@@ -2537,8 +2539,8 @@ msgid ""
 "Do you really want to uninstall plugin %s? This will delete all settings and "
 "data stored by the plugin."
 msgstr ""
-"¿Realmente desea desinstalar el plugin %s? Esto eliminará todos los ajustes y"
-" datos almacenados por el plugin."
+"¿Realmente desea desinstalar el complemento %s? Esto eliminará todos los "
+"ajustes y datos almacenados por el complemento."
 
 #: pynicotine/gtkgui/dialogs/preferences.py:3739
 msgid "Uninstall"
@@ -2652,12 +2654,12 @@ msgstr "Usuarios"
 #: pynicotine/gtkgui/dialogs/roomlist.py:82
 #: pynicotine/gtkgui/dialogs/roomlist.py:296
 msgid "_Join Room"
-msgstr "_Unirse a la sala"
+msgstr "_Entrar en la sala"
 
 #: pynicotine/gtkgui/dialogs/roomlist.py:85
 #: pynicotine/gtkgui/dialogs/roomlist.py:299
 msgid "Delete Private Room…"
-msgstr "Eliminar sala privada…"
+msgstr "Borrar la sala privada…"
 
 #: pynicotine/gtkgui/dialogs/roomlist.py:86
 #: pynicotine/gtkgui/dialogs/roomlist.py:300
@@ -2676,12 +2678,12 @@ msgstr "Miembro de la sala"
 
 #: pynicotine/gtkgui/dialogs/roomlist.py:336
 msgid "Delete Private Room?"
-msgstr "¿Eliminar la sala privada?"
+msgstr "¿Borrar la sala privada?"
 
 #: pynicotine/gtkgui/dialogs/roomlist.py:337
 #, python-format
 msgid "Do you really want to permanently delete your private room %s?"
-msgstr "¿De verdad quieres eliminar para siempre tu sala privada %s?"
+msgstr "¿De verdad quieres borrar para siempre tu sala privada %s?"
 
 #: pynicotine/gtkgui/dialogs/roomlist.py:364
 msgid ""
@@ -2732,7 +2734,7 @@ msgstr "Desconectar"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:38
 msgid "Rescan Shares"
-msgstr "Volver a escanear las carpetas compartidas"
+msgstr "Reescanear las carpetas compartidas"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:41
 msgid "Confirm Quit"
@@ -2827,7 +2829,7 @@ msgstr "Encontrar"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:64
 msgid "Remove Row"
-msgstr "Eliminar fila"
+msgstr "Quitar fila"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:66
 #: pynicotine/gtkgui/dialogs/shortcuts.py:103
@@ -2893,7 +2895,7 @@ msgstr "Reanudar transferencia"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:93
 msgid "Abort Transfer"
-msgstr "Cancelar transferencia"
+msgstr "Detener transferencia"
 
 #: pynicotine/gtkgui/dialogs/shortcuts.py:100
 msgid "Main Tabs"
@@ -2910,7 +2912,7 @@ msgstr "Total desde %(date)s"
 
 #: pynicotine/gtkgui/dialogs/statistics.py:109
 msgid "Reset Transfer Statistics?"
-msgstr "¿Reiniciar las estadísticas de transferencia?"
+msgstr "¿Poner a cero las estadísticas de transferencia?"
 
 #: pynicotine/gtkgui/dialogs/statistics.py:110
 msgid "Do you really want to reset transfer statistics?"
@@ -2922,7 +2924,7 @@ msgstr "¿De verdad quieres reiniciar las estadísticas de transferencia?"
 #: pynicotine/gtkgui/ui/settings/shares.ui:306
 #: pynicotine/gtkgui/ui/settings/shares.ui:322
 msgid "Reset All"
-msgstr "Reestablecer todo"
+msgstr "Restaurar todo"
 
 #: pynicotine/gtkgui/dialogs/wishlist.py:28
 #: pynicotine/gtkgui/ui/settings/search.ui:212
@@ -2965,7 +2967,7 @@ msgstr "Código de país:"
 #: pynicotine/gtkgui/ui/settings/search.ui:412
 #: pynicotine/gtkgui/ui/userinfo.ui:265
 msgid "Upload Slot Available"
-msgstr "Lugar de subida disponible"
+msgstr "Hay una plaza libre"
 
 #: pynicotine/gtkgui/dialogs/wishlist.py:36
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:445
@@ -3002,11 +3004,11 @@ msgstr "Establecer _filtros personalizados…"
 
 #: pynicotine/gtkgui/dialogs/wishlist.py:116
 msgid "Reset Seen Results"
-msgstr "Reestablecer resultados vistos"
+msgstr "Restaurar resultados vistos"
 
 #: pynicotine/gtkgui/dialogs/wishlist.py:117
 msgid "Reset Filters"
-msgstr "Reestablecer filtros"
+msgstr "Restaurar filtros"
 
 #: pynicotine/gtkgui/dialogs/wishlist.py:197
 #, python-format
@@ -3084,7 +3086,7 @@ msgstr "¿De verdad quieres limpiar tu lista de deseos?"
 #: pynicotine/gtkgui/downloads.py:434 pynicotine/gtkgui/transfers.py:414
 #: pynicotine/gtkgui/uploads.py:154 pynicotine/gtkgui/uploads.py:171
 msgid "Clear All"
-msgstr "Borrar todo"
+msgstr "Limpiar todo"
 
 #: pynicotine/gtkgui/dialogs/wishlist.py:418
 #, python-format
@@ -3182,7 +3184,7 @@ msgstr "Filtrada"
 
 #: pynicotine/gtkgui/downloads.py:81
 msgid "Deleted"
-msgstr "Eliminada"
+msgstr "Borrada"
 
 #: pynicotine/gtkgui/downloads.py:82 pynicotine/gtkgui/uploads.py:66
 msgid "Queued…"
@@ -3490,7 +3492,7 @@ msgstr "Limpiar la vista de registro"
 
 #: pynicotine/gtkgui/mainwindow.py:1382
 msgid "Scanning Shares"
-msgstr "Escaneando compartidos"
+msgstr "Escaneando las carpetas compartidas"
 
 #: pynicotine/gtkgui/mainwindow.py:1388
 #, python-format
@@ -3499,7 +3501,7 @@ msgstr "Carpetas escaneadas: %s"
 
 #: pynicotine/gtkgui/mainwindow.py:1391
 msgid "Preparing Shares"
-msgstr "Preparando compartidos"
+msgstr "Preparando las carpetas compartidas"
 
 #: pynicotine/gtkgui/mainwindow.py:1408
 msgid "Stop Scanning"
@@ -3507,7 +3509,7 @@ msgstr "Detener escaneo"
 
 #: pynicotine/gtkgui/mainwindow.py:1420
 msgid "Rescan Failed"
-msgstr "Falló el reescaneo"
+msgstr "No se ha podido reescanear"
 
 #: pynicotine/gtkgui/mainwindow.py:1441
 msgid "Shares not updated"
@@ -3656,7 +3658,7 @@ msgstr "No hemos podido leer tus carpetas compartidas."
 
 #: pynicotine/gtkgui/myshares.py:420
 msgid "Rescan failed"
-msgstr "Falló el reescaneo"
+msgstr "No se ha podido reescanear"
 
 #: pynicotine/gtkgui/myshares.py:459 pynicotine/gtkgui/myshares.py:490
 msgid "Search your shared folders"
@@ -4258,7 +4260,7 @@ msgstr "Mostrar la ficha del usuario"
 
 #: pynicotine/gtkgui/privatechat.py:574 pynicotine/gtkgui/sdchat.py:948
 msgid "View profile"
-msgstr "Ver perfil"
+msgstr "Abrir el perfil"
 
 #: pynicotine/gtkgui/privatechat.py:575 pynicotine/gtkgui/sddiscover.py:269
 #: pynicotine/gtkgui/sdpersonprofile.py:352 pynicotine/gtkgui/sdusers.py:885
@@ -4430,7 +4432,7 @@ msgstr "Explorados hace poco"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:96
 msgid "Forget the people you browsed lately"
-msgstr "Olvidar los usuarios que has explorado hace poco"
+msgstr "Limpiar la lista de usuarios explorados hace poco"
 
 #: pynicotine/gtkgui/sdbrowsehome.py:146 pynicotine/gtkgui/transfers.py:372
 #: pynicotine/gtkgui/transfers.py:380
@@ -4670,7 +4672,7 @@ msgstr "Mi perfil"
 
 #: pynicotine/gtkgui/sdchrome.py:815
 msgid "Show your profile"
-msgstr "Mostrar tu perfil"
+msgstr "Abrir el perfil"
 
 #: pynicotine/gtkgui/sdchrome.py:1078 pynicotine/gtkgui/sdchrome.py:1084
 msgid "Light mode"
@@ -4690,7 +4692,7 @@ msgid ""
 "Search for an artist or a record. What you download will show up here, "
 "grouped by album, and will move to your downloads folder when it's complete."
 msgstr ""
-"Busca un artista o un disco. Lo que descargues aparecerá aquí, agrupado por "
+"Busca un artista o un álbum. Lo que descargues aparecerá aquí, agrupado por "
 "álbum, y se moverá a tu carpeta de descargas cuando esté completo."
 
 #: pynicotine/gtkgui/sdchrome.py:1213 pynicotine/gtkgui/sdchrome.py:1361
@@ -4759,7 +4761,7 @@ msgid ""
 "Search for an artist or a record. What you download will show up here, "
 "grouped by album, and will move to your “%s” folder when it's complete."
 msgstr ""
-"Busca un artista o un disco. Lo que descargues aparecerá aquí, agrupado por "
+"Busca un artista o un álbum. Lo que descargues aparecerá aquí, agrupado por "
 "álbum, y se moverá a tu carpeta «%s» cuando esté completo."
 
 #: pynicotine/gtkgui/sdchrome.py:1353
@@ -5100,7 +5102,7 @@ msgstr "En común"
 
 #: pynicotine/gtkgui/sddiscover.py:905
 msgid "You already have all their records."
-msgstr "Ya tienes todos sus discos."
+msgstr "Ya tienes todos sus álbumes."
 
 #: pynicotine/gtkgui/sddiscover.py:907
 msgid "Nothing in common"
@@ -5108,7 +5110,7 @@ msgstr "Nada en común"
 
 #: pynicotine/gtkgui/sddiscover.py:908
 msgid "You don't have any of the same records."
-msgstr "No tenéis ningún disco en común."
+msgstr "No tenéis ningún álbum en común."
 
 #: pynicotine/gtkgui/sddiscover.py:929
 #, python-format
@@ -5171,7 +5173,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdgroups.py:99
 #: pynicotine/gtkgui/ui/dialogs/download.ui:139
 msgid "Rename…"
-msgstr "Renombrar…"
+msgstr "Cambiar nombre…"
 
 #: pynicotine/gtkgui/sdgroups.py:111
 msgid "Opens"
@@ -5879,7 +5881,7 @@ msgstr "Nunca, por el mismo motivo: más tamaño y la misma calidad."
 
 #: pynicotine/gtkgui/sdhelp.py:248
 msgid "Bitrate and quality"
-msgstr "Bitrate y calidad"
+msgstr "Tasa de bits y calidad"
 
 #: pynicotine/gtkgui/sdhelp.py:249
 msgid ""
@@ -5887,9 +5889,9 @@ msgid ""
 "formats, the more kbps, the less sound is thrown away and the more space the "
 "file takes."
 msgstr ""
-"El bitrate es la cantidad de datos por segundo de música, en kbps. En los "
-"formatos con pérdida, cuantos más kbps, menos sonido se desecha y más ocupa "
-"el archivo."
+"La tasa de bits (bitrate) es la cantidad de datos por segundo de música, en "
+"kbps. En los formatos con pérdida, cuantos más kbps, menos sonido se desecha "
+"y más ocupa el archivo."
 
 #: pynicotine/gtkgui/sdhelp.py:251
 msgid "128 kbps"
@@ -5918,8 +5920,8 @@ msgstr "320 kbps (CBR)"
 #: pynicotine/gtkgui/sdhelp.py:256
 msgid "The maximum MP3 allows. CBR means the bitrate is the same all the time."
 msgstr ""
-"El máximo que permite el MP3. CBR significa que el bitrate es el mismo todo "
-"el rato."
+"El máximo que permite el MP3. CBR significa que la tasa de bits es la misma "
+"todo el rato."
 
 #: pynicotine/gtkgui/sdhelp.py:257
 msgid "V0 (VBR)"
@@ -5931,9 +5933,9 @@ msgid ""
 "simple ones. On average it's around 220–260 kbps, and it's usually considered"
 " as good as 320 while taking less space."
 msgstr ""
-"Bitrate variable: el codificador usa más en los pasajes complicados y menos "
-"en los sencillos. De media sale hacia 220–260 kbps, y se suele considerar tan"
-" bueno como un 320 ocupando menos."
+"Tasa de bits variable: el codificador usa más en los pasajes complicados y "
+"menos en los sencillos. De media sale hacia 220–260 kbps, y se suele "
+"considerar tan bueno como un 320 ocupando menos."
 
 #: pynicotine/gtkgui/sdhelp.py:261
 msgid "16-bit / 44.1 kHz"
@@ -5963,7 +5965,8 @@ msgstr "En los formatos sin pérdida"
 msgid ""
 "The bitrate only says how much space it takes: it doesn't mean more or less "
 "quality."
-msgstr "El bitrate solo dice cuánto ocupa: no significa más o menos calidad."
+msgstr ""
+"La tasa de bits solo dice cuánto ocupa: no significa más o menos calidad."
 
 #: pynicotine/gtkgui/sdhelp.py:268
 msgid "How to spot a fake FLAC"
@@ -6224,9 +6227,9 @@ msgid ""
 "you really like a record, here are ways to give something back:"
 msgstr ""
 "Compartir archivos es el corazón de Soulseek, y lo celebramos. Pero los "
-"artistas viven de la música, y lo que descargas alguien lo ha hecho con mucho"
-" trabajo. Si un disco te gusta de verdad, aquí tienes maneras de devolverle "
-"algo:"
+"artistas viven de la música, y lo que descargas alguien lo ha hecho con "
+"mucho trabajo. Si un álbum te gusta de verdad, aquí tienes maneras de "
+"devolverle algo:"
 
 #: pynicotine/gtkgui/sdhelp.py:338
 msgid "Bandcamp"
@@ -6348,8 +6351,7 @@ msgstr "Ponerte ausente o volver a estar conectado"
 
 #: pynicotine/gtkgui/sdhelp.py:367
 msgid "Rescan your shares now (it usually happens automatically)"
-msgstr ""
-"Volver a escanear las carpetas compartidas ahora (normalmente se hace solo)"
+msgstr "Reescanear las carpetas compartidas ahora (normalmente se hace solo)"
 
 #: pynicotine/gtkgui/sdhelp.py:370
 msgid "Glossary"
@@ -6764,7 +6766,7 @@ msgstr "Perfil e intereses"
 
 #: pynicotine/gtkgui/sdimportdialog.py:287
 msgid "The text, the picture and what you like or dislike"
-msgstr "El texto, la imagen y lo que te gusta o no te gusta"
+msgstr "El texto, la foto y lo que te gusta o no te gusta"
 
 #: pynicotine/gtkgui/sdimportdialog.py:289
 msgid "Options"
@@ -7088,11 +7090,11 @@ msgstr "Estadísticas"
 #: pynicotine/gtkgui/sdpalette.py:107
 #: pynicotine/plugins/core_commands/__init__.py:223
 msgid "Rescan shares"
-msgstr "Volver a escanear las carpetas compartidas"
+msgstr "Reescanear las carpetas compartidas"
 
 #: pynicotine/gtkgui/sdpalette.py:115 pynicotine/gtkgui/sdsettings.py:573
 msgid "See what's new"
-msgstr "Ver las novedades"
+msgstr "Mostrar las novedades"
 
 #: pynicotine/gtkgui/sdpalette.py:200
 #, python-format
@@ -7219,7 +7221,7 @@ msgstr[1] "%(num)s carpetas"
 
 #: pynicotine/gtkgui/sdpersonprofile.py:568
 msgid "Albums they recommend"
-msgstr "Discos que recomienda"
+msgstr "Álbumes que recomienda"
 
 #: pynicotine/gtkgui/sdpersonprofile.py:575
 msgid "Open their Folders to find it"
@@ -7286,7 +7288,7 @@ msgstr "_Guardar"
 #: pynicotine/gtkgui/ui/settings/userinfo.ui:10
 #: pynicotine/gtkgui/ui/settings/userinfo.ui:26
 msgid "Remove Picture"
-msgstr "Eliminar imagen"
+msgstr "Quitar la foto"
 
 #: pynicotine/gtkgui/sdpicturedialog.py:396
 #, python-format
@@ -7416,7 +7418,7 @@ msgstr "Candado · denegada"
 
 #: pynicotine/gtkgui/sdprofile.py:277
 msgid "Cancelled by the user"
-msgstr "Cancelada por el usuario"
+msgstr "Detenida por el usuario"
 
 #: pynicotine/gtkgui/sdprofile.py:279 pynicotine/gtkgui/uploads.py:64
 msgid "Failed"
@@ -7598,7 +7600,7 @@ msgstr ""
 #: pynicotine/gtkgui/sdprofile.py:1097 pynicotine/gtkgui/sdprofile.py:1290
 #: pynicotine/sdprofiletext.py:175
 msgid "Albums I recommend"
-msgstr "Discos que recomiendo"
+msgstr "Álbumes que recomiendo"
 
 #: pynicotine/gtkgui/sdprofile.py:1098
 msgid "Up to five of your shared folders, to show others where to start."
@@ -7780,7 +7782,7 @@ msgstr "Añadir a Deseos"
 #: pynicotine/gtkgui/sdprofile.py:1752
 #, python-format
 msgid "View %s's profile"
-msgstr "Ver el perfil de %s"
+msgstr "Abrir el perfil de %s"
 
 #: pynicotine/gtkgui/sdprofile.py:1752
 #, python-format
@@ -7963,7 +7965,7 @@ msgstr "No hemos podido obtener su lista. Quizá no está conectado."
 
 #: pynicotine/gtkgui/sdsearchhome.py:70
 msgid "Search for an artist, a record or a song"
-msgstr "Busca un artista, un disco o una canción"
+msgstr "Busca un artista, un álbum o una canción"
 
 #: pynicotine/gtkgui/sdsearchhome.py:71
 msgid ""
@@ -7979,7 +7981,7 @@ msgstr "Búsquedas recientes"
 
 #: pynicotine/gtkgui/sdsearchhome.py:78
 msgid "Forget your search history"
-msgstr "Olvidar el historial de búsquedas"
+msgstr "Borrar el historial de búsquedas"
 
 #: pynicotine/gtkgui/sdsearchhome.py:108
 msgid ""
@@ -8013,7 +8015,7 @@ msgid ""
 "Add the records you can't find. We'll keep searching for them every few "
 "minutes and let you know when they show up."
 msgstr ""
-"Apunta los discos que no encuentras. Seguiremos buscándolos cada pocos "
+"Apunta los álbumes que no encuentras. Seguiremos buscándolos cada pocos "
 "minutos y te avisaremos cuando aparezcan."
 
 #: pynicotine/gtkgui/sdsearchhome.py:186
@@ -8364,7 +8366,7 @@ msgstr "Solicitudes de acceso"
 
 #: pynicotine/gtkgui/sdsettings.py:623
 msgid "Rescan shares every day"
-msgstr "Volver a escanear las carpetas compartidas cada día"
+msgstr "Reescanear las carpetas compartidas cada día"
 
 #: pynicotine/gtkgui/sdsettings.py:624
 msgid "It runs at midnight. While the program is open, changes already show up right away"
@@ -8817,7 +8819,7 @@ msgstr "Los que has guardado salen bajo la barra de búsqueda. Para quitar uno, 
 
 #: pynicotine/gtkgui/sdsettings.py:805
 msgid "Delete all"
-msgstr "Eliminar todos"
+msgstr "Borrar todos"
 
 #: pynicotine/gtkgui/sdsettings.py:808
 msgid "Maximum results you send per search"
@@ -8970,7 +8972,7 @@ msgstr "En Mi perfil, donde también están tu historial y tus estadísticas"
 
 #: pynicotine/gtkgui/sdsettings.py:867
 msgid "Show my picture"
-msgstr "Mostrar mi imagen"
+msgstr "Mostrar mi foto"
 
 #: pynicotine/gtkgui/sdsettings.py:867
 msgid "Soulseek shows it to everyone, in any program"
@@ -9765,7 +9767,7 @@ msgstr "Abrir una lista guardada…"
 
 #: pynicotine/gtkgui/sdusers.py:369
 msgid "Forget recent names"
-msgstr "Olvidar los nombres recientes"
+msgstr "Limpiar los nombres recientes"
 
 #: pynicotine/gtkgui/sdusers.py:455
 msgid "News from people you follow"
@@ -9995,7 +9997,7 @@ msgid ""
 "who chose to share it. To download, we ask you to share at least %(min)s "
 "files. You have a month to get there."
 msgstr ""
-"No hay ningún servidor lleno de música: cada disco está en el ordenador de "
+"No hay ningún servidor lleno de música: cada álbum está en el ordenador de "
 "alguien que ha querido compartirlo. Para descargar, te pedimos que compartas "
 "al menos %(min)s archivos. Tienes un mes para llegar."
 
@@ -10004,7 +10006,7 @@ msgid ""
 "There's no server full of music: each record is on the computer of someone "
 "who chose to share it."
 msgstr ""
-"No hay ningún servidor lleno de música: cada disco está en el ordenador de "
+"No hay ningún servidor lleno de música: cada álbum está en el ordenador de "
 "alguien que ha querido compartirlo."
 
 #: pynicotine/gtkgui/sdwizard.py:483
@@ -10254,7 +10256,7 @@ msgstr "Explorar sus carpetas"
 #: pynicotine/gtkgui/search.py:1236 pynicotine/gtkgui/transfers.py:410
 #: pynicotine/gtkgui/widgets/popupmenu.py:542
 msgid "View User _Profile"
-msgstr "Ver el _perfil del usuario"
+msgstr "Abrir el _perfil del usuario"
 
 #: pynicotine/gtkgui/search.py:1237 pynicotine/gtkgui/transfers.py:411
 msgid "_Browse Folder"
@@ -10495,7 +10497,7 @@ msgstr "_Descargar carpetas…"
 
 #: pynicotine/gtkgui/search.py:3040 pynicotine/gtkgui/userbrowse.py:2447
 msgid "Select Destination Folder for Files"
-msgstr "Seleccionar la carpeta de destino de los archivos"
+msgstr "Elegir la carpeta de destino de los archivos"
 
 #: pynicotine/gtkgui/transfers.py:69
 msgid "Queued"
@@ -10531,7 +10533,7 @@ msgstr "Usuario desconectado"
 
 #: pynicotine/gtkgui/transfers.py:78 pynicotine/gtkgui/uploads.py:63
 msgid "Cancelled"
-msgstr "Cancelada"
+msgstr "Detenida"
 
 #: pynicotine/gtkgui/transfers.py:81
 msgid "Download folder error"
@@ -10706,15 +10708,15 @@ msgstr "lo sigues"
 
 #: pynicotine/gtkgui/uploads.py:34
 msgid "_Abort"
-msgstr "_Interrumpir"
+msgstr "_Detener"
 
 #: pynicotine/gtkgui/uploads.py:59
 msgid "Finished / Cancelled / Failed"
-msgstr "Terminadas / interrumpidas / fallidas"
+msgstr "Terminadas / detenidas / fallidas"
 
 #: pynicotine/gtkgui/uploads.py:60
 msgid "Finished / Cancelled"
-msgstr "Terminadas / interrumpidas"
+msgstr "Terminadas / detenidas"
 
 #: pynicotine/gtkgui/uploads.py:65
 msgid "User Logged Off"
@@ -10770,7 +10772,7 @@ msgstr[1] "Le has descargado %(num)s álbumes"
 
 #: pynicotine/gtkgui/userbrowse.py:774
 msgid "_Save Shares List to Disk"
-msgstr "_Guardar la lista de compartidos en el disco"
+msgstr "_Guardar la lista de archivos compartidos en el disco"
 
 #: pynicotine/gtkgui/userbrowse.py:788 pynicotine/gtkgui/userbrowse.py:880
 msgid "_Lock"
@@ -10846,7 +10848,7 @@ msgstr ""
 #: pynicotine/gtkgui/userbrowse.py:1450
 #, python-format
 msgid "Failed to load shares from disk: %(error)s"
-msgstr "No se han podido cargar los compartidos del disco: %(error)s"
+msgstr "No se han podido cargar los archivos compartidos del disco: %(error)s"
 
 #: pynicotine/gtkgui/userbrowse.py:1454 pynicotine/gtkgui/userinfo.py:547
 msgid "Cannot request information from the user, since they are offline"
@@ -10971,28 +10973,28 @@ msgstr "_Igual que la carpeta de arriba"
 
 #: pynicotine/gtkgui/userinfo.py:371
 msgid "_Copy Picture"
-msgstr "_Copiar imagen"
+msgstr "_Copiar la foto"
 
 #: pynicotine/gtkgui/userinfo.py:372
 msgid "_Save Picture"
-msgstr "_Guardar la imagen"
+msgstr "_Guardar la foto"
 
 #: pynicotine/gtkgui/userinfo.py:374
 msgid "_Hide Picture"
-msgstr "_Ocultar la imagen"
+msgstr "_Ocultar la foto"
 
 #: pynicotine/gtkgui/userinfo.py:504
 #, python-format
 msgid "Failed to load picture for user %(user)s: %(error)s"
-msgstr "No se ha podido cargar la imagen del usuario %(user)s: %(error)s"
+msgstr "No se ha podido cargar la foto del usuario %(user)s: %(error)s"
 
 #: pynicotine/gtkgui/userinfo.py:528
 msgid "Hide Pi_cture"
-msgstr "O_cultar la imagen"
+msgstr "O_cultar la foto"
 
 #: pynicotine/gtkgui/userinfo.py:540 pynicotine/gtkgui/ui/userinfo.ui:704
 msgid "Show Pi_cture"
-msgstr "Mostrar la _imagen"
+msgstr "Mostrar la _foto"
 
 #: pynicotine/gtkgui/userinfo.py:616
 msgid "Remove _Buddy"
@@ -11091,15 +11093,15 @@ msgstr "_Aceptar"
 
 #: pynicotine/gtkgui/widgets/filechooser.py:25
 msgid "Select a File"
-msgstr "Seleccionar un archivo"
+msgstr "Elegir un archivo"
 
 #: pynicotine/gtkgui/widgets/filechooser.py:166
 msgid "Select a Folder"
-msgstr "Seleccionar una carpeta"
+msgstr "Elegir una carpeta"
 
 #: pynicotine/gtkgui/widgets/filechooser.py:188
 msgid "Select an Image"
-msgstr "Seleccionar una imagen"
+msgstr "Elegir una imagen"
 
 #: pynicotine/gtkgui/widgets/filechooser.py:195
 msgid "All images"
@@ -11725,7 +11727,7 @@ msgid ""
 "Add the records you can't find. We'll look for them every few minutes, even "
 "when you're away from the computer, and let you know when they show up."
 msgstr ""
-"Apunta los discos que no encuentras. Los buscaremos cada pocos minutos, "
+"Apunta los álbumes que no encuentras. Los buscaremos cada pocos minutos, "
 "incluso cuando no estés en el ordenador, y te avisaremos cuando aparezcan."
 
 #: pynicotine/gtkgui/wishes.py:517
@@ -11862,12 +11864,12 @@ msgstr ""
 
 #: pynicotine/headless/application.py:120
 msgid "The following shares are unavailable:"
-msgstr "Los siguientes compartidos no están disponibles:"
+msgstr "Las siguientes carpetas compartidas no están disponibles:"
 
 #: pynicotine/headless/application.py:128
 #, python-format
 msgid "Retry rescan? %s"
-msgstr "¿Volver a escanear? %s"
+msgstr "¿Volver a intentar el reescaneo? %s"
 
 #: pynicotine/logfacility.py:158
 #, python-format
@@ -12987,11 +12989,11 @@ msgstr "Anunciar la canción que se está reproduciendo"
 
 #: pynicotine/plugins/core_commands/__init__.py:77
 msgid "Join chat room"
-msgstr "Unirse a una sala de chat"
+msgstr "Entrar en una sala de chat"
 
 #: pynicotine/plugins/core_commands/__init__.py:85
 msgid "Leave chat room"
-msgstr "Abandonar la sala del chat"
+msgstr "Salir de la sala de chat"
 
 #: pynicotine/plugins/core_commands/__init__.py:93
 msgid "Say message in specified chat room"
@@ -13186,7 +13188,7 @@ msgid ""
 "level (rescan required)"
 msgstr ""
 "Se ha añadido la carpeta compartida «%(virtual_name)s» con el nivel de "
-"permiso «%(permission_level)s» (hay que volver a escanear)"
+"permiso «%(permission_level)s» (hay que reescanear)"
 
 #: pynicotine/plugins/core_commands/__init__.py:594
 #, python-format
@@ -13196,7 +13198,7 @@ msgstr "No hay ninguna carpeta compartida con el nombre «%s»"
 #: pynicotine/plugins/core_commands/__init__.py:597
 #, python-format
 msgid "Removed share \"%s\" (rescan required)"
-msgstr "Se ha quitado la carpeta compartida «%s» (hay que volver a escanear)"
+msgstr "Se ha quitado la carpeta compartida «%s» (hay que reescanear)"
 
 #: pynicotine/plugins/core_commands/__init__.py:620
 msgid "enabled"
@@ -13330,8 +13332,7 @@ msgstr ""
 #: pynicotine/pluginsystem.py:938
 #, python-format
 msgid "Restored default settings for plugin %(name)s"
-msgstr ""
-"Se han restablecido los ajustes predeterminados del complemento %(name)s"
+msgstr "Se han restaurado los ajustes predeterminados del complemento %(name)s"
 
 #: pynicotine/pluginsystem.py:970
 msgid "No description"
@@ -13710,9 +13711,10 @@ msgid ""
 "delete %(dir)s/*.dbn and try again. If that doesn't help, please file a bug "
 "report with this stack trace included: %(trace)s"
 msgstr ""
-"Se ha producido un error grave al reescanear los compartidos. Si el problema "
-"persiste, borra %(dir)s/*.dbn e inténtalo de nuevo. Si eso no lo soluciona, "
-"por favor, envía un informe de error con este stack trace incluido: %(trace)s"
+"Se ha producido un error grave al reescanear las carpetas compartidas. Si el "
+"problema persiste, borra %(dir)s/*.dbn e inténtalo de nuevo. Si eso no lo "
+"soluciona, por favor, envía un informe de error con este stack trace "
+"incluido: %(trace)s"
 
 #: pynicotine/shares.py:818
 #, python-format
@@ -13739,7 +13741,7 @@ msgstr ""
 #, python-format
 msgid "Rescan aborted due to unavailable shares: %s"
 msgstr ""
-"Reescaneo interrumpido porque hay carpetas compartidas no disponibles: %s"
+"Reescaneo detenido porque hay carpetas compartidas no disponibles: %s"
 
 #: pynicotine/shares.py:1814
 #, python-format
@@ -13808,7 +13810,7 @@ msgstr ""
 #: pynicotine/uploads.py:481
 #, python-format
 msgid "Upload aborted, user %(user)s file %(file)s"
-msgstr "Subida interrumpida: usuario %(user)s, archivo %(file)s"
+msgstr "Subida detenida: usuario %(user)s, archivo %(file)s"
 
 #: pynicotine/uploads.py:771
 #, python-format
@@ -13885,12 +13887,12 @@ msgstr ""
 #: pynicotine/userinfo.py:174
 #, python-format
 msgid "Picture saved to %s"
-msgstr "Imagen guardada en %s"
+msgstr "Foto guardada en %s"
 
 #: pynicotine/userinfo.py:177
 #, python-format
 msgid "Cannot save picture to %(filename)s: %(error)s"
-msgstr "No se ha podido guardar la imagen en %(filename)s: %(error)s"
+msgstr "No se ha podido guardar la foto en %(filename)s: %(error)s"
 
 #: pynicotine/userinfo.py:210
 #, python-format
@@ -14112,11 +14114,11 @@ msgstr "Deseleccionar _todo"
 
 #: pynicotine/gtkgui/ui/dialogs/download.ui:238
 msgid "Reset Selection"
-msgstr "Restablecer la selección"
+msgstr "Restaurar la selección"
 
 #: pynicotine/gtkgui/ui/dialogs/download.ui:254
 msgid "_Reset Selection"
-msgstr "_Restablecer la selección"
+msgstr "_Restaurar la selección"
 
 #: pynicotine/gtkgui/ui/dialogs/fastconfigure.ui:102
 msgid "Welcome to Nicotine+"
@@ -14274,7 +14276,7 @@ msgstr "Total"
 
 #: pynicotine/gtkgui/ui/dialogs/statistics.ui:307
 msgid "_Reset…"
-msgstr "_Reiniciar…"
+msgstr "_Restaurar…"
 
 #: pynicotine/gtkgui/ui/dialogs/wishlist.ui:30
 msgid "Search wish terms…"
@@ -14425,7 +14427,7 @@ msgstr "Sigue a usuarios para recibir avisos cuando se conecten"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:1282
 msgid "Join or create room…"
-msgstr "Únete o crea una sala"
+msgstr "Entra en una sala o crea una"
 
 #: pynicotine/gtkgui/ui/mainwindow.ui:1340
 msgid "All _Rooms"
@@ -14724,8 +14726,8 @@ msgid ""
 "Only show results from users who have at least one upload slot available, "
 "i.e. files that are available immediately."
 msgstr ""
-"Mostrar solo resultados de usuarios que tengan al menos un lugar de subida "
-"disponible, es decir, archivos que están disponibles inmediatamente."
+"Mostrar solo resultados de usuarios que tengan al menos una plaza de subida "
+"libre, es decir, archivos que están disponibles inmediatamente."
 
 #: pynicotine/gtkgui/ui/popovers/searchfilterhelp.ui:456
 msgid ""
@@ -14958,7 +14960,7 @@ msgstr "Formato de sala de chat:"
 #: pynicotine/gtkgui/ui/settings/downloads.ui:91
 msgid "Automatically remove finished and filtered downloads from list"
 msgstr ""
-"Borrar automáticamente las descargas terminadas o filtradas de la lista"
+"Quitar automáticamente de la lista las descargas terminadas y filtradas"
 
 #: pynicotine/gtkgui/ui/settings/downloads.ui:115
 msgid "Store completed downloads in username subfolders"
@@ -15202,7 +15204,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/settings/search.ui:447
 msgid "Only show files that are shared publicly"
-msgstr "Mostrar solo los ficheros compartidos públicamente"
+msgstr "Mostrar solo los archivos compartidos públicamente"
 
 #: pynicotine/gtkgui/ui/settings/search.ui:468
 msgid "Network Searches"
@@ -15224,7 +15226,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/settings/search.ui:616
 msgid "Clear Search History"
-msgstr "Limpiar el historial de búsqueda"
+msgstr "Borrar el historial de búsquedas"
 
 #: pynicotine/gtkgui/ui/settings/search.ui:664
 msgid "Clear Filter History"
@@ -15232,15 +15234,15 @@ msgstr "Limpiar el historial de filtros"
 
 #: pynicotine/gtkgui/ui/settings/shares.ui:141
 msgid "File Manager"
-msgstr "Gestor de ficheros"
+msgstr "Gestor de archivos"
 
 #: pynicotine/gtkgui/ui/settings/shares.ui:157
 msgid "File _Manager"
-msgstr "_Gestor de ficheros"
+msgstr "_Gestor de archivos"
 
 #: pynicotine/gtkgui/ui/settings/shares.ui:381
 msgid "Rescan shares:"
-msgstr "Reescanear los compartidos:"
+msgstr "Reescanear las carpetas compartidas:"
 
 #: pynicotine/gtkgui/ui/settings/shares.ui:395
 msgid "On startup"
@@ -15260,7 +15262,7 @@ msgstr "_Visible Para"
 
 #: pynicotine/gtkgui/ui/settings/uploads.ui:70
 msgid "Automatically remove finished and cancelled uploads from list"
-msgstr "Borrar automáticamente las subidas terminadas o canceladas de la lista"
+msgstr "Quitar automáticamente de la lista las subidas terminadas y detenidas"
 
 #: pynicotine/gtkgui/ui/settings/uploads.ui:93
 msgid "Double-click action for uploads:"
@@ -15281,7 +15283,7 @@ msgstr "Total de transferencias"
 #: pynicotine/gtkgui/ui/settings/uploads.ui:222
 #: pynicotine/gtkgui/ui/userinfo.ui:292
 msgid "Upload Slots"
-msgstr "Puestos de subida"
+msgstr "Plazas de subida"
 
 #: pynicotine/gtkgui/ui/settings/uploads.ui:236
 msgid ""
@@ -15351,7 +15353,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/ui/settings/userinfo.ui:94
 msgid "Picture:"
-msgstr "Imagen:"
+msgstr "Foto:"
 
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:53
 msgid "Prefer dark mode"
@@ -15507,7 +15509,7 @@ msgstr "Estado de los usuarios"
 
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:1366
 msgid "Online color:"
-msgstr "Color en línea:"
+msgstr "Color de conectado:"
 
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:1406
 msgid "Away color:"
@@ -15515,7 +15517,7 @@ msgstr "Color del visitante:"
 
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:1446
 msgid "Offline color:"
-msgstr "Color sin conexión:"
+msgstr "Color de desconectado:"
 
 #: pynicotine/gtkgui/ui/settings/userinterface.ui:1489
 msgid "Text Entries"
@@ -15571,15 +15573,15 @@ msgstr "Carpeta del tema de iconos:"
 
 #: pynicotine/gtkgui/ui/uploads.ui:61
 msgid "Abor_t"
-msgstr "In_terrumpir"
+msgstr "De_tener"
 
 #: pynicotine/gtkgui/ui/uploads.ui:76
 msgid "Abort Users"
-msgstr "Interrumpir usuarios"
+msgstr "Detener usuarios"
 
 #: pynicotine/gtkgui/ui/uploads.ui:92
 msgid "Abort _Users"
-msgstr "Interrumpir _usuarios"
+msgstr "Detener _usuarios"
 
 #: pynicotine/gtkgui/ui/uploads.ui:116
 msgid "Message All"
@@ -15587,15 +15589,15 @@ msgstr "Enviar mensaje a todos"
 
 #: pynicotine/gtkgui/ui/uploads.ui:146
 msgid "Clear All Finished/Cancelled Uploads"
-msgstr "Borrar todas las subidas finalizadas/canceladas"
+msgstr "Limpiar todas las subidas terminadas y detenidas"
 
 #: pynicotine/gtkgui/ui/uploads.ui:177
 msgid "Clear Specific Uploads"
-msgstr "Eliminar subidas específicas"
+msgstr "Limpiar subidas específicas"
 
 #: pynicotine/gtkgui/ui/userbrowse.ui:170
 msgid "Save Shares List to Disk"
-msgstr "Guardar la lista de compartidos en el disco"
+msgstr "Guardar la lista de archivos compartidos en el disco"
 
 #: pynicotine/gtkgui/ui/userbrowse.ui:206
 msgid "Refresh Files"
@@ -17954,7 +17956,7 @@ msgstr "Ayuda"
 
 #: souldigger
 msgid "View %s's folders"
-msgstr "Ver las carpetas de %s"
+msgstr "Abrir las carpetas de %s"
 
 #: souldigger
 msgid "Go to your profile"
@@ -18578,7 +18580,9 @@ msgid "Nobody else has this folder right now"
 msgstr "Ahora mismo nadie más tiene esta carpeta"
 
 msgid "Try again later, or do a full search to look for other versions."
-msgstr "Vuelve a intentarlo más tarde, o haz una búsqueda completa para buscar otras versiones."
+msgstr ""
+"Vuelve a intentarlo más tarde, o haz una búsqueda completa para encontrar "
+"otras versiones."
 
 msgid "Now (no queue)"
 msgstr "Ahora (sin cola)"
@@ -19052,7 +19056,7 @@ msgstr "Añadir una norma"
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Add an album…"
-msgstr "Añadir un disco…"
+msgstr "Añadir un álbum…"
 
 #: pynicotine/gtkgui/sdprofileedit.py
 msgid "Change the picture…"
@@ -19218,7 +19222,7 @@ msgstr "Deja de avisarme cuando se conecte"
 
 # Digsikah D-688: a wish is a record you want
 msgid "Wish for this album"
-msgstr "Desear este disco"
+msgstr "Desear este álbum"
 
 msgid "Wish for this song"
 msgstr "Desear esta canción"
@@ -19230,7 +19234,7 @@ msgid "Song"
 msgstr "Canción"
 
 msgid "Album or song"
-msgstr "Disco o canción"
+msgstr "Álbum o canción"
 
 msgid "Only if it's unlocked"
 msgstr "Solo si está sin candado"
@@ -19257,7 +19261,7 @@ msgid "Tell me when it's unlocked"
 msgstr "Avísame cuando esté sin candado"
 
 msgid "Records and songs you want"
-msgstr "Discos y canciones que quieres"
+msgstr "Álbumes y canciones que quieres"
 
 msgid "New"
 msgstr "Nuevo"
@@ -19305,16 +19309,19 @@ msgstr "Nuevos para ti"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "%s record"
 msgid_plural "%s records"
-msgstr[0] "%s disco"
-msgstr[1] "%s discos"
+msgstr[0] "%s álbum"
+msgstr[1] "%s álbumes"
 
 #: souldigger D-692
 msgid "%s · open their profile"
-msgstr "%s · abrir su perfil"
+msgstr "%s · abrir el perfil"
 
 #: souldigger D-692
 msgid "A record or a song you can't download yet: nobody has it, or only locked. Digsikah keeps searching for it on its own and tells you when someone has it as you asked."
-msgstr "Un disco o una canción que todavía no puedes descargar: no lo tiene nadie, o solo con candado. Digsikah lo busca solo y te avisa cuando alguien lo tiene como pediste."
+msgstr ""
+"Un álbum o una canción que todavía no puedes descargar: no lo tiene nadie, o "
+"solo con candado. Digsikah lo busca solo y te avisa cuando alguien lo tiene "
+"como pediste."
 
 #: souldigger D-692
 msgid "Resume downloads"
@@ -19518,7 +19525,9 @@ msgstr "Nadie en este periodo."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "On Soulseek, those who share can download. Choose the folder of your music and you'll see here how many albums, artists and formats you have."
-msgstr "En Soulseek, quien comparte puede descargar. Elige la carpeta de tu música y aquí verás cuántos discos, artistas y formatos tienes."
+msgstr ""
+"En Soulseek, quien comparte puede descargar. Elige la carpeta de tu música y "
+"aquí verás cuántos álbumes, artistas y formatos tienes."
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Reading the tags of your files…"
@@ -19719,7 +19728,7 @@ msgstr "Aquí decides quién puede descargar lo que tienes con candado."
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Lock something"
-msgstr "Pon un candado"
+msgstr "Poner un candado"
 
 #: pynicotine/gtkgui/myshares.py
 msgid "Choose something in Folders and give it a lock."
@@ -19841,7 +19850,7 @@ msgstr "Usuarios, Salas y Descubrir también están arriba. En Usuarios están l
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"
-msgstr "Busca un artista, un disco o una canción"
+msgstr "Busca un artista, un álbum o una canción"
 
 #: pynicotine/gtkgui/sdprofile.py
 msgid "Search for a user or a file"
@@ -19885,7 +19894,7 @@ msgstr "De sus intereses en Soulseek. En color, los que también tienes tú."
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "Reset window and column sizes"
-msgstr "Restablecer el tamaño de la ventana y de las columnas"
+msgstr "Restaurar el tamaño de la ventana y de las columnas"
 
 #: pynicotine/gtkgui/sdsettings.py
 msgid "If a column is too narrow or the window doesn't fit, everything goes back to its first size"
@@ -19971,7 +19980,7 @@ msgstr "Aún no has abierto su lista. Pedirla es una petición a su conexión."
 
 #: pynicotine/gtkgui/sdchatperson.py
 msgid "Show their folders"
-msgstr "Mostrar sus carpetas"
+msgstr "Abrir sus carpetas"
 
 #: pynicotine/gtkgui/sdusers.py
 msgid "%s user you follow"
@@ -20003,7 +20012,7 @@ msgstr "Lo que te han descargado sigue en el Historial. Cuando alguien te descar
 
 #: pynicotine/gtkgui/transfers.py
 msgid "Write to them"
-msgstr "Escríbele"
+msgstr "Enviarle un mensaje"
 
 #: pynicotine/gtkgui/transfers.py
 msgid "from %s"
@@ -20016,7 +20025,7 @@ msgstr[0] "%(num)s álbum en curso o terminado hace menos de una hora"
 msgstr[1] "%(num)s álbumes en curso o terminados hace menos de una hora"
 #: pynicotine/gtkgui/sddiscover.py
 msgid "Records you don't have"
-msgstr "Discos que no tienes"
+msgstr "Álbumes que no tienes"
 
 #: pynicotine/gtkgui/sddiscover.py
 msgid "By artists you like"
@@ -20219,7 +20228,9 @@ msgstr "Aún no has buscado nada"
 
 #: pynicotine/gtkgui/sdsearchhome.py
 msgid "Type an artist, a record or a song above. Your searches will show up here, so you can repeat them with one click."
-msgstr "Escribe arriba un artista, un disco o una canción. Tus búsquedas aparecerán aquí, para repetirlas con un clic."
+msgstr ""
+"Escribe arriba un artista, un álbum o una canción. Tus búsquedas aparecerán "
+"aquí, para repetirlas con un clic."
 
 #: pynicotine/gtkgui/wishes.py
 msgid "Found · open it to see who has it"
@@ -20333,8 +20344,8 @@ msgstr "Comparte también documentos"
 msgid ""
 "PDF, Word, Excel… like album booklets. Make sure none of them are personal"
 msgstr ""
-"PDF, Word, Excel… como los libretos de los discos. Vigila que no haya ninguno"
-" personal"
+"PDF, Word, Excel… como los libretos de los álbumes. Vigila que no haya "
+"ninguno personal"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
@@ -20350,7 +20361,10 @@ msgstr "Soulseek oculta este nombre"
 #: pynicotine/gtkgui
 #, python-format
 msgid "The Soulseek server doesn't return results with “%(phrase)s”. Search for the title of a song or an album instead, and open the folders of whoever has it to find the rest."
-msgstr "El servidor de Soulseek no devuelve resultados con «%(phrase)s». Busca el título de una canción o de un disco, y abre las carpetas de quien lo tenga para encontrar el resto."
+msgstr ""
+"El servidor de Soulseek no devuelve resultados con «%(phrase)s». Busca el "
+"título de una canción o de un álbum, y abre las carpetas de quien lo tenga "
+"para encontrar el resto."
 
 #: pynicotine/gtkgui
 msgid "If an artist gives no results"
@@ -20358,7 +20372,10 @@ msgstr "Si un artista no da resultados"
 
 #: pynicotine/gtkgui
 msgid "The Soulseek server hides some names. Search for the title of a song or an album and open the folders of whoever has it. Digsikah tells you when this happens."
-msgstr "El servidor de Soulseek oculta algunos nombres. Busca el título de una canción o de un disco y abre las carpetas de quien lo tenga. Digsikah te avisa cuando pasa."
+msgstr ""
+"El servidor de Soulseek oculta algunos nombres. Busca el título de una "
+"canción o de un álbum y abre las carpetas de quien lo tenga. Digsikah te "
+"avisa cuando pasa."
 
 #: pynicotine/gtkgui
 msgid "If nobody has it, or only locked"
@@ -20423,7 +20440,7 @@ msgstr "Antes de guardarlo verás qué contará como encontrado"
 
 #: pynicotine/gtkgui/search.py
 msgid "Clear all"
-msgstr "Borrar todo"
+msgstr "Limpiar todo"
 
 #: pynicotine/gtkgui/search.py
 msgid "Must have"
@@ -20670,7 +20687,7 @@ msgstr "días, mínimo, principiante"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "refresh, update, index"
-msgstr "actualizar, refrescar, índice"
+msgstr "actualizar, refrescar, índice, escanear"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "leechers, throttle, limit, speed"
@@ -20746,7 +20763,7 @@ msgstr "duplicados, repetidos, biblioteca"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "group, duplicates, results"
-msgstr "agrupar, duplicados, disco, resultados"
+msgstr "agrupar, duplicados, disco, resultados, álbum"
 
 msgid "search, results, users, nationality"
 msgstr "búsqueda, resultados, usuarios, nacionalidad"
@@ -20845,7 +20862,7 @@ msgstr "eliminar, desinstalar, privacidad"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "default, width, restore"
-msgstr "por defecto, ancho, restaurar"
+msgstr "por defecto, ancho, restaurar, restablecer"
 
 #: pynicotine/gtkgui/sdsettingskeywords.py
 msgid "add-on, plugin, fake, quality, spectrum"
@@ -20983,11 +21000,11 @@ msgstr "Canciones"
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "Download record"
-msgstr "Descargar el disco"
+msgstr "Descargar el álbum"
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "Pick a record"
-msgstr "Elige un disco"
+msgstr "Elige un álbum"
 
 #: pynicotine/gtkgui/sdrecordsongs.py
 msgid "You'll see its songs here before you download it."
@@ -21480,7 +21497,7 @@ msgid "+%(num)s this month"
 msgstr "+%(num)s este mes"
 
 msgid "The latest albums you added"
-msgstr "Los últimos discos que has añadido"
+msgstr "Los últimos álbumes que has añadido"
 
 #: pynicotine/downloads.py
 #, python-format
