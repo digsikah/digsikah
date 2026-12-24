@@ -68,6 +68,7 @@ FOLDER_NAME_WIDTH = 420  # px at 100 %: the name column of their folders
 FOLDER_NAME_MIN_WIDTH = 140  # how narrow it can get in a small window (160 squeezes Social's list at 1366 px)
 # Below this card width (px at 100 %) the format and the size go under the name, so the name keeps the row
 FOLDER_ROWS_TWO_LINES_BELOW = 720
+PERSON_MIN_WIDTH = 368  # px at 100 %: the card of the person, with only the icons of the buttons
 HEAD_ICONS_BELOW = 560  # px at 100 %: the buttons of the person keep only their icon
 SEEDED_LIKES = 10
 # Who downloads most from you, and who shares your artists (background searches, one at a time)
@@ -382,10 +383,11 @@ def add_person_card(page, parent, beside=None):
     card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
     add_css_class(card, "sd-card")
     add_css_class(card, "sd-discover-person")
-    # Only its minimum width counts, so Social's list beside it keeps 360 px whatever the card holds
+    # Its content doesn't set the width, so Social's list beside it keeps 360 px whatever the card holds, and a window
+    # made narrower elsewhere doesn't grow back for the texts of the buttons, which go once the card is narrow
     frame = Gtk.ScrolledWindow(
-        child=card, hscrollbar_policy=Gtk.PolicyType.NEVER, vscrollbar_policy=Gtk.PolicyType.NEVER,
-        propagate_natural_width=False, hexpand=True, vexpand=True)
+        child=card, width_request=PERSON_MIN_WIDTH, hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
+        vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=False, hexpand=True, vexpand=True)
 
     if beside is None:
         page.person_column = detail_width(frame)
@@ -912,8 +914,9 @@ class DiscoverPage(RecordRows):
         self.folder_list.connect("row-activated", self.on_record_activated)
         self.folders_empty = self._create_empty_state("sd-search-symbolic", "", "")
         self.folder_list.set_placeholder(self.folders_empty)
-        scrolled = Gtk.ScrolledWindow(child=self.folder_list, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                      margin_top=8)
+        # The rows don't set the card's minimum width: they take two lines when it's narrow
+        scrolled = Gtk.ScrolledWindow(child=self.folder_list, vexpand=True,
+                                      hscrollbar_policy=Gtk.PolicyType.EXTERNAL, margin_top=8)
         right.append(self._watch_folder_width(scrolled))
 
         self.view_buttons["only"][0].set_active(True)
@@ -927,8 +930,8 @@ class DiscoverPage(RecordRows):
         return state.widget
 
     @staticmethod
-    def _set_empty(box, title, text):
-        box.sd_state.show_empty(title, text)
+    def _set_empty(box, title, text, icon_name=None):
+        box.sd_state.show_empty(title, text, icon_name=icon_name)
 
     @staticmethod
     def _set_waiting(box, title, text):
@@ -1680,11 +1683,12 @@ class DiscoverPage(RecordRows):
             # The Country chip left nobody: say so, not "Looking for people…"
             self._set_empty(self.people_empty, _("Nobody from these countries"),
                             _("Nobody found is from these countries, or we don't know their country yet. "
-                              "Pick other countries, or clear the chip."))
+                              "Pick other countries, or clear the chip."), "sd-filter-symbolic")
 
         elif core.users.login_status == UserStatus.OFFLINE:
             self._set_empty(self.people_empty, _("You're not connected"),
-                            _("When you're connected, you'll see people with tastes like yours here."))
+                            _("When you're connected, you'll see people with tastes like yours here."),
+                            "sd-globe-symbolic")
 
         elif not config.sections["interests"]["likes"]:
             # The box above already asks for them
@@ -2338,7 +2342,8 @@ class DiscoverPage(RecordRows):
 
         if username is None:
             self._set_empty(self.folders_empty, _("Pick someone on the left"),
-                            _("You'll see what they have that you don't, and what you have in common."))
+                            _("You'll see what they have that you don't, and what you have in common."),
+                            "sd-users-symbolic")
             return
 
         if username not in self.libraries:
@@ -2389,10 +2394,11 @@ class DiscoverPage(RecordRows):
 
         if not items:
             if self.view == "only":
-                self._set_empty(self.folders_empty, _("Nothing new"), _("You already have all their records."))
+                self._set_empty(self.folders_empty, _("Nothing new"), _("You already have all their records."),
+                                "sd-sparkle-symbolic")
             else:
                 self._set_empty(self.folders_empty, _("Nothing in common"),
-                                _("You don't have any of the same records."))
+                                _("You don't have any of the same records."), "sd-heart-symbolic")
 
         if self.view == "common":
             self._append_records(username, records["common"], MAX_FOLDERS)

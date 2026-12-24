@@ -760,6 +760,8 @@ class MyShares:
         left_box.append(self.tree_footer)
         paned.set_start_child(left_box)
         paned.set_shrink_start_child(False)
+        # In a narrower window the files get narrower, not the tree: its title and field were cut
+        paned.set_resize_start_child(False)
 
         # Contents of the selected folder
         self.file_store = Gtk.StringList()

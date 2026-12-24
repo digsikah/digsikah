@@ -1587,14 +1587,14 @@ class OwnProfileView:
         if is_up:
             button = Gtk.Button(child=self._icon_and_label("sd-folder-symbolic", _("See what you share")))
             button.connect("clicked", lambda *_args: self.show_shares())
-            self._empty_box(box, "sd-fl-data-histogram-symbolic", _("Nobody has downloaded anything from you yet"),
+            self._empty_box(box, "sd-arrow-upload-symbolic", _("Nobody has downloaded anything from you yet"),
                             _("When someone downloads a file of yours, you'll see here who they are, where they are "
                               "from and what they like."), button)
             return
 
         button = Gtk.Button(child=self._icon_and_label("sd-search-symbolic", _("Search for music")))
         button.connect("clicked", self.on_search_music)
-        self._empty_box(box, "sd-fl-data-histogram-symbolic", _("You haven't downloaded anything yet"),
+        self._empty_box(box, "sd-arrow-download-symbolic", _("You haven't downloaded anything yet"),
                         _("When you download music, you'll see here which artists and genres you go for most."), button)
 
     def on_search_music(self, *_args):

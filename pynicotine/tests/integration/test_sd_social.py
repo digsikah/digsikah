@@ -42,7 +42,11 @@ WIDE = {
     "banned": [["users"], False, False, ["nav", "banned"], BANNED_FIELD],
     "banned-person": [True, True, False],
     "banned-list": [True, True, False],
-    "back-from-banned": [["users"], True, False, PERSON, USERS_FIELD]
+    "back-from-banned": [["users"], True, False, PERSON, USERS_FIELD],
+    # Whether the songs show beside the list and the person, and whether the window keeps the width it was given
+    "three-columns": [True, False],
+    "narrower-elsewhere": [True, True],
+    "discover-in-a-narrower-window": [False, True]
 }
 # In a narrow window the list and what's open take turns, and Users opens the list
 NARROW = {

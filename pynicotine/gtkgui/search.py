@@ -3271,7 +3271,7 @@ class Search:  # pylint: disable=too-many-public-methods
                 # The bar above says why; no ring turning for nothing. What it is, why and what to do
                 state.show_empty(_("You're not connected"), _("Searches go to the other users, so they need a "
                                                               "connection. This one goes out when you connect."),
-                                 button_label=_("Connect"),
+                                 icon_name="sd-globe-symbolic", button_label=_("Connect"),
                                  callback=lambda: self.window.application.lookup_action("connect").activate())
             elif self.sd_quiet and core.search.is_wish(self.text):
                 # A wish with nothing yet. The bar on top says it keeps looking

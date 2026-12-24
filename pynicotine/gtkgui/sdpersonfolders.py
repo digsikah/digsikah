@@ -237,7 +237,8 @@ class PersonFolders(RecordRows):
         if not news:
             self.folders_state.show_empty(
                 elide_before_name(_("Nothing new from %s") % username, username),
-                _("Once a day, while they're on Soulseek, we check their list and show the folders they add here."))
+                _("Once a day, while they're on Soulseek, we check their list and show the folders they add here."),
+                icon_name="sd-sparkle-symbolic")
             return
 
         items = [(self._item(folder_path, self._their_files(username, folder_path), num_files), first_seen)
@@ -264,7 +265,8 @@ class PersonFolders(RecordRows):
 
         if not downloaded:
             self.folders_state.show_empty(_("You haven't downloaded anything from them yet"),
-                                          _("When you download from them, you'll see it here."))
+                                          _("When you download from them, you'll see it here."),
+                                          icon_name="sd-arrow-download-symbolic")
             return
 
         items = [self._item(folder["folder"], [], folder["num_files"], quality=self._quality_text(folder),
