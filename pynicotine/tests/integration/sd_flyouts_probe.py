@@ -225,6 +225,11 @@ def main():
         picker.get_counts = lambda: {"US": 32, "ES": 13}
         picker.set_codes(["ES"])
 
+        # Without the fade between the colours of both modes: with the computer busy, it was measured halfway
+        settings = Gtk.Settings.get_default()
+        animations = settings.props.gtk_enable_animations
+        settings.props.gtk_enable_animations = False
+
         for is_dark in (False, True):
             set_dark_mode(is_dark)
             searches.sd_filters_button.set_active(True)
@@ -240,6 +245,7 @@ def main():
             searches.sd_filters_button.set_active(False)
             yield
 
+        settings.props.gtk_enable_animations = animations
         picker.set_codes([])
 
         # A filter picked in plain words, and one written by hand
