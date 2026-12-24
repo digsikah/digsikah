@@ -282,12 +282,15 @@ class I18nTest(TestCase):
         words = {
             "ca": (
                 (r"\b[Bb]uscant\b|\bBusca\b (?!coses)|\b[Bb]uscar\b", "Cerca"), (r"[Rr]establ", "Restaura"),
-                (r"[Ss]uprimei", "Esborra"), (r"^Oblida", "Esborra, Neteja"), (r"[Ee]n línia|[Ff]ora de línia", "Connectat"),
-                (r"[Tt]orn\w+ a escanejar", "Reescaneja"), (r"[Uu]neix-te", "Entra"), (r"\b[Cc]onnectors?\b", "complement"),
+                (r"[Ss]uprimei", "Esborra"), (r"^Oblida", "Esborra, Neteja"),
+                (r"[Ee]n línia|[Ff]ora de línia", "Connectat"),
+                (r"[Tt]orn\w+ a escanejar", "Reescaneja"), (r"[Uu]neix-te", "Entra"),
+                (r"\b[Cc]onnectors?\b", "complement"),
                 (r"Cancel·la(t|da)", "Aturada"), (r"^(Mostra|Mira) (el|les) .*(perfil|carpetes) de %s", "Obre")
             ),
             "es": (
-                (r"[Rr]e+stable[cz]", "Restaurar"), (r"^Olvidar", "Limpiar"), (r"[Ee]n línea|[Ff]uera de línea", "Conectado"),
+                (r"[Rr]e+stable[cz]", "Restaurar"), (r"^Olvidar", "Limpiar"),
+                (r"[Ee]n línea|[Ff]uera de línea", "Conectado"),
                 (r"[Vv]olver a escanear", "Reescanear"), (r"[Uu]nirse|[Úú]nete|[Aa]bandonar", "Entrar, Salir"),
                 (r"\b[Pp]lugins?\b", "complemento"), (r"[Ii]nterrumpi", "Detener"), (r"[Rr]enombrar", "Cambiar nombre")
             ),
@@ -387,8 +390,6 @@ class I18nTest(TestCase):
     def _is_title_case(cls, text):
         """A short label (no full sentence) with an inner word in capitals that isn't a name. Each part
         after ":", "·", "›" or "→" starts again, and quoted names (“Likes”) don't count."""
-
-        import re
 
         if (text in cls.ALLOWED_TITLE_TEXTS or text.startswith("[Debug]") or "I/O" in text
                 or re.search(r"[.!?]\s|[.!?]$", text.replace("…", ""))):
