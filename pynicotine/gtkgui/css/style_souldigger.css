@@ -3225,8 +3225,10 @@ box.sd-template-chips { margin: 12px 16px 4px 16px; }  /* On the line of the tit
 /* The field that filters a list, below the header's line: 12 px of air on each side of it */
 .sd-template-field { margin: 12px 16px 0 16px; }
 .sd-template-field + scrolledwindow { margin-top: 8px; }
-/* The same on top of the folder tree, in a row as tall as the header of the card beside it */
-entry.sd-tree-search { margin: 8px 12px; }
+entry.sd-tree-search { margin: 12px 16px 8px 16px; }
+.sd-tree-header { margin-right: 16px; }  /* "+ Add" ends where the field under it ends */
+/* As tall as the bar of the box beside it, whose buttons are 32 px */
+.sd-tree-footer { min-height: 32px; padding-left: 16px; padding-right: 16px; }
 list.sd-template-rows { margin-top: 4px; }
 list.sd-template-rows > row > box.sd-template-row { margin-left: 12px; margin-right: 12px; }
 image.sd-template-row-icon {
