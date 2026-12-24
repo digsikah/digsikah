@@ -352,8 +352,9 @@ def selector_bar(items, on_clicked):
     waiting for you, shown only above 0. Returns the bar and its buttons by id; each button has sd_count."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.sdselector import SelectorBar  # pylint: disable=import-outside-toplevel
 
-    selector = Gtk.Box(valign=Gtk.Align.CENTER, visible=True)
+    selector = SelectorBar(valign=Gtk.Align.CENTER, visible=True)
     selector.add_css_class("sd-subtabs")
     selector.add_css_class("sd-selector-bar")
     buttons = {}

@@ -30,6 +30,7 @@ from pynicotine.gtkgui.sdlayout import with_shortcut
 from pynicotine.gtkgui.widgets.iconnotebook import IconNotebook
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
+from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
 from pynicotine.gtkgui.widgets.theme import add_css_class
@@ -1660,7 +1661,7 @@ class SouldiggerChrome:
                     continue
 
                 # Text 24 px from the window edge
-                switcher = Gtk.Box(valign=Gtk.Align.CENTER)
+                switcher = SelectorBar(valign=Gtk.Align.CENTER)
                 add_css_class(switcher, "sd-subtabs")
                 add_css_class(switcher, "sd-selector-bar")
                 buttons = {}
@@ -1689,6 +1690,8 @@ class SouldiggerChrome:
 
         if sub_page_id != page_id:
             self.window.change_main_page(self.window.tabs[sub_page_id].page)
+            buttons = self.sub_buttons[sub_page_id]
+            buttons[sub_page_id][0].get_parent().slide_from(buttons[page_id][0])
 
     # Status bar: "● Connected · You share 4,212 files (38 locked) · minimum…" … ↓ ↑ #
 

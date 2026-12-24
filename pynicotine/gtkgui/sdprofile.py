@@ -57,6 +57,7 @@ from pynicotine.sdstats import read_file_tags
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 
 DAY = 24 * 60 * 60
 PERIODS = (("7", 7 * DAY), ("30", 30 * DAY), ("365", 365 * DAY), ("all", None))
@@ -980,7 +981,7 @@ class OwnProfileView:
     @staticmethod
     def _segmented(choices, current, callback):
 
-        box = Gtk.Box(valign=Gtk.Align.CENTER)
+        box = SelectorBar(valign=Gtk.Align.CENTER)
         add_css_class(box, "sd-segmented")
         group_button = None
 

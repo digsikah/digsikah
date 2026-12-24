@@ -15,6 +15,7 @@ from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_box
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
+from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 
 DAY = 24 * 60 * 60
 DURATIONS = (
@@ -88,7 +89,7 @@ class BanDialog(Dialog):
 
         # For how long
         content.append(_label(_("For how long"), css_classes=("heading",)))
-        duration_box = Gtk.Box(halign=Gtk.Align.START)
+        duration_box = SelectorBar(halign=Gtk.Align.START)
         duration_box.add_css_class("sd-segmented")
         selected_duration = DEFAULT_DURATION
 

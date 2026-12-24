@@ -32,6 +32,7 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 
 
 def get_ban_text(username, database=None):
@@ -378,7 +379,7 @@ class UsersView:
 
         toolbar = self.toolbar = Gtk.Box(spacing=8)
 
-        tabs = self.view_tabs = Gtk.Box(halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
+        tabs = self.view_tabs = SelectorBar(halign=Gtk.Align.START, valign=Gtk.Align.CENTER)
         add_css_class(tabs, "sd-users-tabs")
         add_css_class(tabs, "sd-selector-bar")
         self.view_buttons = {}

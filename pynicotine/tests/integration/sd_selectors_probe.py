@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Starts Digsikah and draws every kind of selector with each of its pieces chosen, writing, as JSON, before which
-pieces there's a divider. Run by test_sd_selectors.py; also useful by hand: python3 sd_selectors_probe.py out.json
-[args]."""
+pieces there's a divider, and where the chosen piece goes when you pick another one. Run by
+test_sd_selectors.py; also useful by hand: python3 sd_selectors_probe.py out.json [args]."""
 
 import json
 import os
@@ -29,15 +29,16 @@ def main():
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
+    from pynicotine.gtkgui.widgets.sdselector import SelectorBar  # pylint: disable=import-outside-toplevel
 
     original_init = mainwindow.MainWindow.__init__
 
     def create_selector(bar_classes, piece_classes, chosen, hidden=None):
 
-        bar = Gtk.Box(css_classes=bar_classes, halign=Gtk.Align.START)
+        bar = SelectorBar(css_classes=bar_classes, halign=Gtk.Align.START)
 
         for number, text in enumerate(PIECES):
-            bar.append(Gtk.ToggleButton(label=text, css_classes=piece_classes, active=number == chosen,
+            bar.append(Gtk.ToggleButton(label=text, name=text, css_classes=piece_classes, active=number == chosen,
                                         visible=number != hidden))
 
         return bar
@@ -66,7 +67,7 @@ def main():
                     row + int((bounds.get_x() - bar_bounds.get_x() + distance) * scale) * 4 for distance in (0.5, 4.5))
 
                 if pixels[left:left + 4] != pixels[inside:inside + 4]:
-                    dividers.append(piece.get_label())
+                    dividers.append(piece.get_name())
 
             piece = piece.get_next_sibling()
 
@@ -92,10 +93,49 @@ def main():
 
         window.present()
 
+        results = {}
+
+        def choose(bar, name):
+            for piece in list(bar):
+                piece.set_active(piece.get_name() == name)
+
         def record():
 
+            results["dividers"] = {name: get_dividers(window, bar) for name, bar in selectors.items()}
+
+            # From the first piece to the last, writing down the left edge of the one that slides in every frame
+            bar = selectors["views-One"]
+            pieces = list(bar)
+            results["edges"] = [piece.compute_bounds(bar)[1].get_x() for piece in (pieces[0], pieces[-1])]
+            results["places"] = places = []
+            choose(bar, "Four")
+
+            def on_tick(*_args):
+
+                if bar.is_sliding():
+                    if bar.piece_rect is not None:
+                        places.append(bar.piece_rect[0])
+                    return GLib.SOURCE_CONTINUE
+
+                record_still()
+                return GLib.SOURCE_REMOVE
+
+            bar.add_tick_callback(on_tick)
+
+        def record_still():
+
+            results["edges_after"] = [
+                piece.compute_bounds(selectors["views-One"])[1].get_x()
+                for piece in list(selectors["views-One"])[::len(PIECES) - 1]]
+            results["dividers_after"] = get_dividers(window, selectors["views-One"])
+
+            # With the animations of Windows off
+            Gtk.Settings.get_default().props.gtk_enable_animations = False
+            choose(selectors["views-Two"], "Four")
+            results["slides_without_animations"] = selectors["views-Two"].is_sliding()
+
             with open(output_path, "w", encoding="utf-8") as file_handle:
-                json.dump({name: get_dividers(window, bar) for name, bar in selectors.items()}, file_handle)
+                json.dump(results, file_handle)
 
             os._exit(0)  # pylint: disable=protected-access
 

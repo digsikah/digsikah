@@ -17,7 +17,7 @@ DURATION = 0.6        # seconds, as WinUI
 STRETCH_PART = 0.333  # the first third stretches, the rest shrinks
 
 
-def _bezier(x1, y1, x2, y2):
+def bezier(x1, y1, x2, y2):
     """A CSS cubic-bezier(x1, y1, x2, y2) as a function of the time (0 to 1)."""
 
     def coordinate(t, a, b):
@@ -39,8 +39,8 @@ def _bezier(x1, y1, x2, y2):
     return ease
 
 
-EASE_STRETCH = _bezier(0.9, 0.1, 1.0, 0.2)  # c_frame1 of NavigationView
-EASE_SHRINK = _bezier(0.1, 0.9, 0.2, 1.0)   # c_frame2 of NavigationView
+EASE_STRETCH = bezier(0.9, 0.1, 1.0, 0.2)  # c_frame1 of NavigationView
+EASE_SHRINK = bezier(0.1, 0.9, 0.2, 1.0)   # c_frame2 of NavigationView
 
 
 class _Line(Gtk.Widget):

@@ -26,7 +26,7 @@ DIVIDERS = {
 @skipIf(os.environ.get("NICOTINE_GUI_TESTS") == "0" or not os.environ.get("DISPLAY"),
         reason="Needs a display (e.g. xvfb-run)")
 class SelectorsTest(TestCase):
-    """Every kind of selector draws the dividers between the pieces that aren't chosen."""
+    """Every kind of selector draws the dividers between the pieces that aren't chosen, and its chosen piece slides."""
 
     def tearDown(self):
         shutil.rmtree(DATA_FOLDER_PATH, ignore_errors=True)
@@ -50,13 +50,34 @@ class SelectorsTest(TestCase):
 
     def _check_dividers(self, is_dark):
 
-        for name, dividers in self._get_results(is_dark).items():
+        results = self._get_results(is_dark)
+
+        for name, dividers in results["dividers"].items():
             with self.subTest(selector=name):
                 self.assertEqual(dividers, next(expected for chosen, expected in DIVIDERS.items()
                                                 if name.endswith(f"-{chosen}")))
 
+        return results
+
+    def _check_slide(self, results):
+
+        start, end = results["edges"]
+        places = results["places"]
+
+        # It goes through many places, always forwards, and ends at the piece you pick
+        self.assertGreater(len(set(places)), 5)
+        self.assertEqual(places, sorted(places))
+        self.assertGreaterEqual(places[0], start)
+        self.assertLessEqual(places[-1], end)
+        self.assertGreater(places[-1], end - 5)
+
+        # The pieces stay in their place, although the name of the chosen one is in semibold
+        self.assertEqual(results["edges_after"], results["edges"])
+        self.assertEqual(results["dividers_after"], DIVIDERS["Four"])
+        self.assertFalse(results["slides_without_animations"])
+
     def test_dark(self):
-        self._check_dividers(is_dark=True)
+        self._check_slide(self._check_dividers(is_dark=True))
 
     def test_light(self):
         self._check_dividers(is_dark=False)

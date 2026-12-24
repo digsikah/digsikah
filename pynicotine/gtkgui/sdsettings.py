@@ -21,6 +21,7 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.sdcolordialog import ColorDialog
 from pynicotine.gtkgui.sdimportdialog import last_import_text
+from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 from pynicotine.gtkgui.widgets.sdslide import SlidingLine
 from pynicotine.gtkgui.widgets.sdslide import widget_rect
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
@@ -2007,7 +2008,7 @@ class SouldiggerSettings:
     def _create_segmented(row, values, current):
         """Two or three choices: buttons side by side (Light · Dark · System)."""
 
-        box = Gtk.Box(homogeneous=True)
+        box = SelectorBar(homogeneous=True)
         add_css_class(box, "sd-segmented")
         group_button = None
 
