@@ -17891,8 +17891,8 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr "Hurrengo fitxa: bilaketak, irekitako erabiltzaileak, elkarrizketak"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Your conversations, the rooms and the people you follow, in one list. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
-msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak, zerrenda bakarrean. Erabiltzaile bakoitza bere profilarekin eta karpetekin irekitzen da. Jarraitu gustuko dituzunei berritasunak ikusteko, eta aurkitu zure gustuak dituzten erabiltzaileak Aurkitu atalean."
+msgid "Your conversations, the rooms and the people you follow, in one place. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
+msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak, leku bakarrean. Erabiltzaile bakoitza bere profilarekin eta karpetekin irekitzen da. Jarraitu gustuko dituzunei berritasunak ikusteko, eta aurkitu zure gustuak dituzten erabiltzaileak Aurkitu atalean."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -17903,8 +17903,8 @@ msgid "Social: Users and Chat, together"
 msgstr "Soziala: Erabiltzaileak eta Txata, batera"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
-msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak atal bakarrean daude orain, Soziala, ezkerrean zerrenda bakar batekin. Irekitzen dituzun erabiltzaileak «Irekiak» atalean geratzen dira, Profila eta Karpetak dituztela. Zure profila, historia eta estatistikak goian eskuinean dagoen zure argazkitik irekitzen dira."
+msgid "Your conversations, the rooms and the people you follow are now in one section, Social. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
+msgstr "Zure elkarrizketak, gelak eta jarraitzen dituzun erabiltzaileak atal bakarrean daude orain, Soziala. Irekitzen dituzun erabiltzaileak «Irekiak» atalean geratzen dira, Profila eta Karpetak dituztela. Zure profila, historia eta estatistikak goian eskuinean dagoen zure argazkitik irekitzen dira."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Shared folders: one screen"
@@ -17913,6 +17913,14 @@ msgstr "Partekatutako karpetak: pantaila bakarra"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
 msgstr "Karpetak, Eskaerak eta Erabiltzaileak goian daude, Transferentziak ataleko Deskargak eta Igoerak bezala. Zure taldeak Erabiltzaileak atalean daude, sarbidea dutenen azpian. Aukeratzen duzunak bere xehetasunak erakusten ditu eskuinean."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Social: the same, at the top"
+msgstr "Soziala: gauza bera, goian"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Conversations, Following, Discover and Rooms are at the top too. Conversations has your chats, the rooms you're in and the people you opened. The search field still finds them from anywhere in Social."
+msgstr "Elkarrizketak, Jarraitzen, Aurkitu eta Gelak ere goian daude. Elkarrizketak atalean zure txatak, zauden gelak eta ireki dituzun erabiltzaileak daude. Bilaketa-eremuak Soziala ataleko edozein lekutatik aurkitzen ditu oraindik."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"

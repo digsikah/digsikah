@@ -23,13 +23,17 @@ def get_news():
             (_("Shared folders: one screen"),
              _("Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in "
                "Users, under the people who have access. What you choose shows its details on the right.")),
+            (_("Social: the same, at the top"),
+             _("Conversations, Following, Discover and Rooms are at the top too. Conversations has your chats, the "
+               "rooms you're in and the people you opened. The search field still finds them from anywhere in "
+               "Social.")),
         ]),
         # Replaces number 2 (Users and Browse, together), whose sections are gone
         (3, [
             (_("Social: Users and Chat, together"),
-             _("Your conversations, the rooms and the people you follow are now in one section, Social, with one "
-               "list on the left. The people you open stay under “Opened”, with Profile and Folders. Your "
-               "profile, history and statistics open from your picture at the top right.")),
+             _("Your conversations, the rooms and the people you follow are now in one section, Social. The "
+               "people you open stay under “Opened”, with Profile and Folders. Your profile, history and "
+               "statistics open from your picture at the top right.")),
         ]),
         (1, [
             (_("Small player"),

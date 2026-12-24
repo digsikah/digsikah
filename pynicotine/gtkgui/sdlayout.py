@@ -255,9 +255,9 @@ def add_column_view_type_ahead(tree_view, column_id):
 
 
 def nav_list(items, on_activated):
-    """The navigation rows at the top of a side list, in Social (Following, Discover, Rooms): 36 px rows
-    with an icon, the text and a badge with the number of things waiting for you, shown only above 0, as the items of
-    Windows' NavigationView. Returns the list and its rows by id; each row has sd_id, sd_texts and sd_count."""
+    """The navigation rows at the top of a side list, as the message requests in Social: 36 px rows with an icon,
+    the text and a badge with the number of things waiting for you, shown only above 0, as the items of Windows'
+    NavigationView. Returns the list and its rows by id; each row has sd_id, sd_texts and sd_count."""
 
     from gi.repository import Gtk  # pylint: disable=import-outside-toplevel
 

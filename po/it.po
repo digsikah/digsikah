@@ -20304,8 +20304,8 @@ msgid "Next tab: searches, people in Social, conversations"
 msgstr "Scheda successiva: ricerche, utenti aperti, conversazioni"
 
 #: pynicotine/gtkgui/sdchat.py
-msgid "Your conversations, the rooms and the people you follow, in one list. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
-msgstr "Le tue conversazioni, i canali e gli utenti che segui, in un unico elenco. Ogni utente si apre con il suo profilo e le sue cartelle. Segui quelli che ti piacciono per vedere le novità, e trova utenti con i tuoi gusti in Scopri."
+msgid "Your conversations, the rooms and the people you follow, in one place. Each person opens with their profile and their folders. Follow the ones you like to see what's new, and find people with your tastes in Discover."
+msgstr "Le tue conversazioni, i canali e gli utenti che segui, in un unico posto. Ogni utente si apre con il suo profilo e le sue cartelle. Segui quelli che ti piacciono per vedere le novità, e trova utenti con i tuoi gusti in Scopri."
 
 #: pynicotine/gtkgui/sdchat.py
 msgid "You'll find them in Social › Following, in the ··· menu (“Banned users…”). If the ban has an end date, it's lifted automatically on that day."
@@ -20316,8 +20316,8 @@ msgid "Social: Users and Chat, together"
 msgstr "Social: Utenti e Chat insieme"
 
 #: pynicotine/gtkgui/sdnews.py
-msgid "Your conversations, the rooms and the people you follow are now in one section, Social, with one list on the left. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
-msgstr "Le tue conversazioni, i canali e gli utenti che segui ora sono in un'unica sezione, Social, con un solo elenco a sinistra. Gli utenti che apri restano in «Aperti», con Profilo e Cartelle. Il tuo profilo, la cronologia e le statistiche si aprono dalla tua foto, in alto a destra."
+msgid "Your conversations, the rooms and the people you follow are now in one section, Social. The people you open stay under “Opened”, with Profile and Folders. Your profile, history and statistics open from your picture at the top right."
+msgstr "Le tue conversazioni, i canali e gli utenti che segui ora sono in un'unica sezione, Social. Gli utenti che apri restano in «Aperti», con Profilo e Cartelle. Il tuo profilo, la cronologia e le statistiche si aprono dalla tua foto, in alto a destra."
 
 #: pynicotine/gtkgui/sdnews.py
 msgid "Shared folders: one screen"
@@ -20326,6 +20326,14 @@ msgstr "Cartelle condivise: una sola schermata"
 #: pynicotine/gtkgui/sdnews.py
 msgid "Folders, Requests and Users are at the top, as Downloads and Uploads in Transfers. Your groups are in Users, under the people who have access. What you choose shows its details on the right."
 msgstr "Cartelle, Richieste e Utenti sono in alto, come Download e Upload in Trasferimenti. I tuoi gruppi sono in Utenti, sotto chi ha accesso. Ciò che scegli mostra i dettagli a destra."
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Social: the same, at the top"
+msgstr "Social: lo stesso, in alto"
+
+#: pynicotine/gtkgui/sdnews.py
+msgid "Conversations, Following, Discover and Rooms are at the top too. Conversations has your chats, the rooms you're in and the people you opened. The search field still finds them from anywhere in Social."
+msgstr "Anche Conversazioni, Seguendo, Scopri e Canali sono in alto. In Conversazioni ci sono le tue chat, i canali in cui sei e gli utenti che hai aperto. Il campo di ricerca li trova ancora da qualsiasi punto di Social."
 
 #: pynicotine/gtkgui/search.py
 msgid "Search for an artist, an album or a song"

@@ -179,9 +179,10 @@ def main():
                 ancestor = ancestor.get_parent()
 
             rect = bounds(widget, window.widget)
-            before = widget.get_prev_sibling()
+            before = next((button for button in walk(window.notebook.widget)
+                           if button.has_css_class("sd-narrow-back") and button.get_mapped()), None)
 
-            if rect and before is not None and before.get_visible() and before.has_css_class("sd-narrow-back"):
+            if rect and before is not None:
                 # In a narrow window, ← back to the list starts the row, at the edge, before the tabs
                 rect = bounds(before, window.widget)
 
