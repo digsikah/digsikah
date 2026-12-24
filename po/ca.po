@@ -865,6 +865,10 @@ msgstr "Respon"
 msgid "Copy Link"
 msgstr "Copia l'enllaç"
 
+#: pynicotine/gtkgui/transfers.py pynicotine/gtkgui/search.py pynicotine/gtkgui/userbrowse.py
+msgid "Copy slsk:// link"
+msgstr "Copia l'enllaç slsk://"
+
 #: pynicotine/gtkgui/chatrooms.py:701
 msgid "View Room Log"
 msgstr "Mostra el registre de la sala"
@@ -9646,7 +9650,7 @@ msgstr[1] "Novetats de qui segueixes · %(num)s carpetes noves"
 
 #: pynicotine/gtkgui/sdusers.py:459
 msgid "Expand"
-msgstr "Mostra"
+msgstr "Desplega"
 
 #: pynicotine/gtkgui/sdusers.py:459
 msgid "Collapse"
@@ -10347,10 +10351,6 @@ msgstr "A Desitjos"
 msgid "Save as wish"
 msgstr "Desa com a desig"
 
-#: pynicotine/gtkgui/search.py:2718
-msgid "Select all their results"
-msgstr "Selecciona tots els seus resultats"
-
 #: pynicotine/gtkgui/search.py:2719
 msgid "Select User's Results"
 msgstr "Selecciona els resultats de l'usuari"
@@ -10587,10 +10587,6 @@ msgstr "%(finished)s de %(total)s · %(percent)s %%"
 #, python-format
 msgid "about %s left"
 msgstr "en queden uns %s"
-
-#: pynicotine/gtkgui/transfers.py:1833
-msgid "Select all their transfers"
-msgstr "Selecciona totes les seves transferències"
 
 #: pynicotine/gtkgui/transfers.py:1834
 msgid "Select User's Transfers"
@@ -20108,16 +20104,8 @@ msgid "Clear all"
 msgstr "Esborra-ho tot"
 
 #: pynicotine/gtkgui/search.py
-msgid "Words"
-msgstr "Paraules"
-
-#: pynicotine/gtkgui/search.py
 msgid "Must have"
 msgstr "Ha de tenir"
-
-#: pynicotine/gtkgui/search.py
-msgid "e.g. live|remaster"
-msgstr "p. ex. live|remaster"
 
 #: pynicotine/gtkgui/search.py
 msgid "Without"
@@ -20126,6 +20114,90 @@ msgstr "Sense"
 #: pynicotine/gtkgui/search.py
 msgid "e.g. karaoke"
 msgstr "p. ex. karaoke"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. live"
+msgstr "p. ex. live"
+
+#: pynicotine/gtkgui/search.py
+msgid "Only users without a queue"
+msgstr "Només qui no té cua"
+
+#: pynicotine/gtkgui/widgets/sdfilterchoice.py
+msgid "Any value"
+msgstr "Qualsevol"
+
+#: pynicotine/gtkgui/widgets/sdfilterchoice.py
+msgid "Customize…"
+msgstr "Personalitza…"
+
+#: pynicotine/gtkgui/search.py
+msgid "Images"
+msgstr "Imatges"
+
+#: pynicotine/gtkgui/search.py
+msgid "Videos"
+msgstr "Vídeos"
+
+#: pynicotine/gtkgui/search.py
+msgid "Documents"
+msgstr "Documents"
+
+#: pynicotine/gtkgui/search.py
+msgid "Compressed files"
+msgstr "Comprimits"
+
+#: pynicotine/gtkgui/search.py
+msgid "320 kbps or more"
+msgstr "320 kbps o més"
+
+#: pynicotine/gtkgui/search.py
+msgid "192 to 320 kbps"
+msgstr "De 192 a 320 kbps"
+
+#: pynicotine/gtkgui/search.py
+msgid "Under 192 kbps"
+msgstr "Menys de 192 kbps"
+
+#: pynicotine/gtkgui/search.py
+msgid "Over 50 MB"
+msgstr "Més de 50 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "20 to 50 MB"
+msgstr "De 20 a 50 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "10 to 20 MB"
+msgstr "De 10 a 20 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "5 to 10 MB"
+msgstr "De 5 a 10 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "Up to 5 MB"
+msgstr "Fins a 5 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "Over 15 min"
+msgstr "Més de 15 min"
+
+#: pynicotine/gtkgui/search.py
+msgid "8 to 15 min"
+msgstr "De 8 a 15 min"
+
+#: pynicotine/gtkgui/search.py
+msgid "5 to 8 min"
+msgstr "De 5 a 8 min"
+
+#: pynicotine/gtkgui/search.py
+msgid "2 to 5 min"
+msgstr "De 2 a 5 min"
+
+#: pynicotine/gtkgui/search.py
+msgid "Up to 2 min"
+msgstr "Fins a 2 min"
 
 #: pynicotine/gtkgui/search.py
 msgid "Type"
@@ -20148,16 +20220,8 @@ msgid "e.g. 320"
 msgstr "p. ex. 320"
 
 #: pynicotine/gtkgui/search.py
-msgid "Who shares it"
-msgstr "Qui ho comparteix"
-
-#: pynicotine/gtkgui/search.py
 msgid "e.g. ES FR"
 msgstr "p. ex. ES FR"
-
-#: pynicotine/gtkgui/search.py
-msgid "No queue: they can send it to you now"
-msgstr "Sense cua: te'l poden enviar ara mateix"
 
 #: pynicotine/gtkgui/search.py
 msgid "Only files without a lock"

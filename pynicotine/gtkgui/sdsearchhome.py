@@ -12,6 +12,7 @@ from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import GAP
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
 from pynicotine.gtkgui.widgets.sdkeyboard import set_name
+from pynicotine.gtkgui.widgets.theme import FLYOUT_GAP
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.utils import humanize
@@ -276,7 +277,7 @@ class WishesFlyout:
     results or from the ☆ of a recent search that found little. Under the wishes, the downloads you didn't finish,
     as ideas."""
 
-    WIDTH = 340  # Like the bell's flyout
+    WIDTH = 360  # Like the bell's flyout
     FILTER_FROM = 10  # with more wishes than this, a field to find one
     MAX_HEIGHT = 480
 
@@ -300,10 +301,10 @@ class WishesFlyout:
         add_css_class(self.button, "sd-wishes-bar")
         self.button.append(self.toggle)
 
-        # The same flyout as the bell's: its right edge on the button's, 4 px under it, 340 px wide and
+        # The same flyout as the bell's: its right edge on the button's, 8 px under it, 360 px wide and
         # the rows as the items of Activity
         self.popover = Gtk.Popover(has_arrow=False, position=Gtk.PositionType.BOTTOM, halign=Gtk.Align.END)
-        self.popover.set_offset(0, 4)
+        self.popover.set_offset(0, FLYOUT_GAP)
         add_css_class(self.popover, "sd-wishes-flyout")
         self.popover.set_parent(self.toggle)
         self.toggle.connect("toggled", self._on_toggled)

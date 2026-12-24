@@ -521,6 +521,27 @@ class FilePopupMenu(PopupMenu):
             # Insert the item again, so that the menu model gets the shortcut
             self.update_item_label(item_id, label.get_string())
 
+    def add_expand_item(self, tree_view):
+        """Expand or Collapse, for the selected groups of a list. The same item in every list with groups; hidden when
+        only files are selected. update_expand_item() sets it before the menu shows."""
+
+        def on_activate(*_args):
+            if tree_view.get_selected_groups_action() == "collapse":
+                tree_view.collapse_selected_rows()
+            else:
+                tree_view.expand_selected_rows()
+
+        self.add_items(("=" + _("Expand"), on_activate))
+
+    def update_expand_item(self, tree_view):
+
+        action = tree_view.get_selected_groups_action()
+        item_id = _("Expand")
+
+        self.actions[item_id].set_enabled(action is not None)
+        self.update_item_label(item_id, _("Collapse") if action == "collapse" else _("Expand"))
+        self.set_accel_label(item_id, "Left" if action == "collapse" else "Right")
+
     def set_num_selected_files(self, num_files):
 
         if "selected_files" not in self.actions:
@@ -547,14 +568,12 @@ def user_actions_item(user_menu, username=None):
 class UserPopupMenu(PopupMenu):
 
     def __init__(self, application, parent=None, callback=None, connect_events=True, username=None,
-                 tab_name=None, leading_items=()):
+                 tab_name=None):
 
         super().__init__(application=application, parent=parent, callback=callback,
                          connect_events=connect_events)
 
         self.username = username
-        # Items of the place the menu is in, first: Select all their transfers in Transfers
-        self.leading_items = leading_items
         self.tab_name = tab_name
         self.popup_menu_private_rooms = None
         # In the chat, Profile and Folders open beside the conversation or the room, as a click does, instead of taking
@@ -608,10 +627,9 @@ class UserPopupMenu(PopupMenu):
         )
 
     def _setup_souldigger_user_menu(self):
-        """The same short menu for a person everywhere: Folders · Message · Profile · Follow · ─ · what the page adds
-        (Transfers: Select all their transfers) · ─ · Ban... and, if you have private rooms, Invite to Private
-        Room ›. Without the item that leads where you already are. Send them a folder, Gift privilege days and
-        Copy name are in the ··· of their profile, to keep this one short."""
+        """The same short menu for a person everywhere: Folders · Message · Profile · Follow · ─ · Ban... and, if you
+        have private rooms, Invite to Private Room ›. Without the item that leads where you already are. Send them a
+        folder, Gift privilege days and Copy name are in the ··· of their profile, to keep this one short."""
 
         if self.tab_name != "userbrowse":
             self.add_items(("#" + _("Folders"), self.on_browse_user))  # Like the tab it opens
@@ -627,9 +645,6 @@ class UserPopupMenu(PopupMenu):
         if self.tab_name == "userlist":
             # In the ··· of each person in Users, beside Follow
             self.add_items(("$" + _("Alert me when they come online"), self.on_toggle_alert))
-
-        if self.leading_items:
-            self.add_items(("", None), *self.leading_items)
 
         self.add_items(
             ("", None),

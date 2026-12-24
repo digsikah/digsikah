@@ -1728,10 +1728,7 @@ class ColumnTreeView:
 
     def expand_row(self, iterator):
 
-        if iterator.children is None or iterator.children.get_n_items() <= 0:
-            return False
-
-        if self.flatten_single_child_groups and iterator.children.get_n_items() == 1:
+        if not self.is_row_expandable(iterator):
             return False
 
         tree_row = self._get_row_tree_list_row(iterator)
@@ -1796,6 +1793,32 @@ class ColumnTreeView:
     def is_row_expanded(self, iterator):
         tree_row = self._get_row_tree_list_row(iterator)
         return tree_row is not None and tree_row.get_expanded()
+
+    def is_row_expandable(self, iterator):
+        """Whether a row is a group that opens and closes."""
+
+        if iterator.children is None or iterator.children.get_n_items() <= 0:
+            return False
+
+        return not (self.flatten_single_child_groups and iterator.children.get_n_items() == 1)
+
+    def get_selected_groups_action(self):
+        """What the menu offers for the selected groups: "expand" if one is closed, "collapse" if they are all open,
+        or None without any group selected."""
+
+        states = {self.is_row_expanded(row) for row in self.get_selected_rows() if self.is_row_expandable(row)}
+
+        if not states:
+            return None
+
+        return "collapse" if states == {True} else "expand"
+
+    def expand_selected_rows(self):
+        return any([self.expand_row(row) for row in list(self.get_selected_rows())])
+
+    def collapse_selected_rows(self):
+        # The inner groups first, while they are still shown
+        return any([self.collapse_row(row) for row in reversed(list(self.get_selected_rows()))])
 
     # Other #
 
@@ -1994,14 +2017,10 @@ class ColumnTreeView:
         return True
 
     def on_collapse_row_accelerator(self, *_args):
-
-        row = self.get_focused_row()
-        return row is not None and self.collapse_row(row)
+        return self.collapse_selected_rows()
 
     def on_expand_row_accelerator(self, *_args):
-
-        row = self.get_focused_row()
-        return row is not None and self.expand_row(row)
+        return self.expand_selected_rows()
 
 
 class _ColumnInfo:

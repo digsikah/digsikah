@@ -105,7 +105,8 @@ SOULDIGGER_CSS_PROVIDERS = []
 # Always on: GTK 4.20 is required at startup (gtkgui/__init__.py)
 SOULDIGGER_THEME_ENABLED = (GTK_API_VERSION, GTK_MINOR_VERSION) >= (4, 20)
 SOULDIGGER_ACCENT_PROVIDER = Gtk.CssProvider()
-SOULDIGGER_CSS_PROVIDERS.append(SOULDIGGER_ACCENT_PROVIDER)
+SOULDIGGER_FLYOUT_PROVIDER = Gtk.CssProvider()  # The colour of menus and flyouts with Mica (sdflyouttint.py)
+SOULDIGGER_CSS_PROVIDERS += [SOULDIGGER_ACCENT_PROVIDER, SOULDIGGER_FLYOUT_PROVIDER]
 _windows_accent_state = {"color": None, "timer_id": None}
 _ui_scale_state = {"scale": None}
 
@@ -657,6 +658,7 @@ def set_global_css():
 
     if SOULDIGGER_THEME_ENABLED and GTK_API_VERSION >= 4:
         add_provider_func(display, SOULDIGGER_ACCENT_PROVIDER, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        add_provider_func(display, SOULDIGGER_FLYOUT_PROVIDER, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         update_souldigger_css()
 
         # Contrast themes and animation effects of Windows
@@ -1173,7 +1175,21 @@ def install_accessible_names():
 
 
 def _windows_accelerator_text(text):
-    """GTK writes "Shift+Ctrl+D"; Windows always orders the modifiers Ctrl, Alt, Shift."""
+    """GTK writes "Shift+Ctrl+D"; Windows always orders the modifiers Ctrl, Alt, Shift. The arrow keys are written as in
+    Help ("Alt+→"), as "Right" alone doesn't say it's a key."""
+
+    arrows = _px_scaling_state.get("arrow_names")
+
+    if arrows is None:
+        arrows = _px_scaling_state["arrow_names"] = {
+            Gtk.accelerator_get_label(key, 0): arrow
+            for key, arrow in ((Gdk.KEY_Left, "←"), (Gdk.KEY_Right, "→"), (Gdk.KEY_Up, "↑"), (Gdk.KEY_Down, "↓"))
+        }
+
+    prefix, separator, last_key = text.rpartition("+")
+
+    if last_key in arrows:
+        text = prefix + separator + arrows[last_key]
 
     names = _px_scaling_state.get("modifier_names")
 
@@ -1234,13 +1250,16 @@ def _on_popover_show(popover, *_args):
 
 
 TAILED_POPOVERS = ("sd-tour-popover", "sd-teaching-tip")
+FLYOUT_GAP = 8  # Between a button and its flyout (Windows guidelines, content basics)
+FIELD_LIST_GAP = 4  # Between a field and its own list, which belongs to it
+SUBMENU_RISE = 2  # How far above its row a submenu starts, so its first row is level with it (WinUI, 3 px lower)
 
 
 def _shape_as_flyout(popover, parent, has_pointing_to):
     """Windows 11 flyouts and menus have no arrow pointing at their button; only teaching tips (and the guided tour,
     which is made of them) have a tail. GTK puts the arrow by default, so it's removed here for every flyout
-    instead of relying on each one setting has_arrow=False. A flyout opened from a button is 4 px away from it, as
-    in WinUI."""
+    instead of relying on each one setting has_arrow=False. A flyout opened from a button is 8 px away from it; the
+    list of a drop-down field stays closer."""
 
     if any(popover.has_css_class(css_class) for css_class in TAILED_POPOVERS):
         return
@@ -1248,16 +1267,33 @@ def _shape_as_flyout(popover, parent, has_pointing_to):
     if popover.get_has_arrow():
         popover.set_has_arrow(False)
 
+    if parent is not None and parent.get_css_name() == "modelbutton":
+        _attach_submenu(popover, parent)
+        return
+
     if has_pointing_to or parent is None or popover.get_offset() != (0, 0):
         return
 
     position = popover.get_position()
+    gap = FIELD_LIST_GAP if isinstance(parent, (Gtk.DropDown, Gtk.ComboBox)) else FLYOUT_GAP
 
     if position == Gtk.PositionType.BOTTOM:
-        popover.set_offset(0, 4)
+        popover.set_offset(0, gap)
 
     elif position == Gtk.PositionType.TOP:
-        popover.set_offset(0, -4)
+        popover.set_offset(0, -gap)
+
+
+def _attach_submenu(popover, row):
+    """A submenu goes beside its row, as in WinUI (CascadingMenuHelper): over the margin of its menu, up to the edge of
+    the row's highlight without covering it. GTK already places it there, and on the left when there's no room."""
+
+    popover.set_offset(0, -SUBMENU_RISE)
+    row.add_css_class("sd-submenu-open")
+
+    if not getattr(popover, "sd_submenu_attached", False):
+        popover.sd_submenu_attached = True
+        popover.connect("unmap", lambda *_args: row.remove_css_class("sd-submenu-open"))
 
 
 def _play_popover_entrance(popover):

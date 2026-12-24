@@ -872,6 +872,10 @@ msgstr "Antworten"
 msgid "Copy Link"
 msgstr "Link kopieren"
 
+#: pynicotine/gtkgui/transfers.py pynicotine/gtkgui/search.py pynicotine/gtkgui/userbrowse.py
+msgid "Copy slsk:// link"
+msgstr "slsk://-Link kopieren"
+
 #: pynicotine/gtkgui/chatrooms.py:701
 msgid "View Room Log"
 msgstr "Raumprotokoll anzeigen"
@@ -4118,7 +4122,7 @@ msgstr "Aktivität"
 
 #: pynicotine/gtkgui/sdbell.py:86
 msgid "Mark all as read"
-msgstr "Alles als gelesen markieren"
+msgstr "Als gelesen markieren"
 
 #: pynicotine/gtkgui/sdbell.py:121
 #, python-format
@@ -9751,11 +9755,11 @@ msgstr[1] "Neues von Benutzern, denen du folgst · %(num)s neue Ordner"
 
 #: pynicotine/gtkgui/sdusers.py:459
 msgid "Expand"
-msgstr "Anzeigen"
+msgstr "Aufklappen"
 
 #: pynicotine/gtkgui/sdusers.py:459
 msgid "Collapse"
-msgstr "Einklappen"
+msgstr "Zuklappen"
 
 #: pynicotine/gtkgui/sdusers.py:469
 msgid ""
@@ -10457,10 +10461,6 @@ msgstr "In Wünschen"
 msgid "Save as wish"
 msgstr "Als Wunsch speichern"
 
-#: pynicotine/gtkgui/search.py:2718
-msgid "Select all their results"
-msgstr "Alle Ergebnisse der Person auswählen"
-
 #: pynicotine/gtkgui/search.py:2719
 msgid "Select User's Results"
 msgstr "Ergebnisse des Benutzers auswählen"
@@ -10697,10 +10697,6 @@ msgstr "%(finished)s von %(total)s · %(percent)s %%"
 #, python-format
 msgid "about %s left"
 msgstr "noch etwa %s"
-
-#: pynicotine/gtkgui/transfers.py:1833
-msgid "Select all their transfers"
-msgstr "Alle Übertragungen der Person auswählen"
 
 #: pynicotine/gtkgui/transfers.py:1834
 msgid "Select User's Transfers"
@@ -20164,7 +20160,7 @@ msgid "Save as wish: we'll keep searching for it"
 msgstr "Als Wunsch speichern: Wir suchen weiter danach"
 #: pynicotine/gtkgui/sdpersonprofile.py pynicotine/gtkgui/widgets/popupmenu.py
 msgid "Alert me when they come online"
-msgstr "Benachrichtige mich, wenn die Person online kommt"
+msgstr "Bei Anmeldung benachrichtigen"
 
 #: pynicotine/gtkgui/sdpersonprofile.py
 msgid "Stop alerting me when they come online"
@@ -20208,7 +20204,7 @@ msgid "We search for one wish every %(every)s, taking turns: with %(num)s, each 
 msgstr "Wir suchen alle %(every)s einen Wunsch, abwechselnd: bei %(num)s kommt jeder etwa alle %(each)s dran."
 
 msgid "Tell me when it's unlocked"
-msgstr "Sag mir Bescheid, wenn es nicht mehr verschlossen ist"
+msgstr "Bei Freischaltung melden"
 
 msgid "Wish for this album…"
 msgstr "Dieses Album wünschen …"
@@ -21467,16 +21463,8 @@ msgid "Clear all"
 msgstr "Alle löschen"
 
 #: pynicotine/gtkgui/search.py
-msgid "Words"
-msgstr "Wörter"
-
-#: pynicotine/gtkgui/search.py
 msgid "Must have"
 msgstr "Muss enthalten"
-
-#: pynicotine/gtkgui/search.py
-msgid "e.g. live|remaster"
-msgstr "z. B. live|remaster"
 
 #: pynicotine/gtkgui/search.py
 msgid "Without"
@@ -21485,6 +21473,90 @@ msgstr "Ohne"
 #: pynicotine/gtkgui/search.py
 msgid "e.g. karaoke"
 msgstr "z. B. Karaoke"
+
+#: pynicotine/gtkgui/search.py
+msgid "e.g. live"
+msgstr "z. B. live"
+
+#: pynicotine/gtkgui/search.py
+msgid "Only users without a queue"
+msgstr "Nur Benutzer ohne Warteschlange"
+
+#: pynicotine/gtkgui/widgets/sdfilterchoice.py
+msgid "Any value"
+msgstr "Beliebig"
+
+#: pynicotine/gtkgui/widgets/sdfilterchoice.py
+msgid "Customize…"
+msgstr "Anpassen…"
+
+#: pynicotine/gtkgui/search.py
+msgid "Images"
+msgstr "Bilder"
+
+#: pynicotine/gtkgui/search.py
+msgid "Videos"
+msgstr "Videos"
+
+#: pynicotine/gtkgui/search.py
+msgid "Documents"
+msgstr "Dokumente"
+
+#: pynicotine/gtkgui/search.py
+msgid "Compressed files"
+msgstr "Archive"
+
+#: pynicotine/gtkgui/search.py
+msgid "320 kbps or more"
+msgstr "Ab 320 kbps"
+
+#: pynicotine/gtkgui/search.py
+msgid "192 to 320 kbps"
+msgstr "192 bis 320 kbps"
+
+#: pynicotine/gtkgui/search.py
+msgid "Under 192 kbps"
+msgstr "Unter 192 kbps"
+
+#: pynicotine/gtkgui/search.py
+msgid "Over 50 MB"
+msgstr "Über 50 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "20 to 50 MB"
+msgstr "20 bis 50 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "10 to 20 MB"
+msgstr "10 bis 20 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "5 to 10 MB"
+msgstr "5 bis 10 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "Up to 5 MB"
+msgstr "Bis 5 MB"
+
+#: pynicotine/gtkgui/search.py
+msgid "Over 15 min"
+msgstr "Über 15 Min."
+
+#: pynicotine/gtkgui/search.py
+msgid "8 to 15 min"
+msgstr "8 bis 15 Min."
+
+#: pynicotine/gtkgui/search.py
+msgid "5 to 8 min"
+msgstr "5 bis 8 Min."
+
+#: pynicotine/gtkgui/search.py
+msgid "2 to 5 min"
+msgstr "2 bis 5 Min."
+
+#: pynicotine/gtkgui/search.py
+msgid "Up to 2 min"
+msgstr "Bis 2 Min."
 
 #: pynicotine/gtkgui/search.py
 msgid "Type"
@@ -21507,16 +21579,8 @@ msgid "e.g. 320"
 msgstr "z. B. 320"
 
 #: pynicotine/gtkgui/search.py
-msgid "Who shares it"
-msgstr "Wer es teilt"
-
-#: pynicotine/gtkgui/search.py
 msgid "e.g. ES FR"
 msgstr "z. B. ES FR"
-
-#: pynicotine/gtkgui/search.py
-msgid "No queue: they can send it to you now"
-msgstr "Ohne Warteschlange: kann dir sofort geschickt werden"
 
 #: pynicotine/gtkgui/search.py
 msgid "Only files without a lock"
