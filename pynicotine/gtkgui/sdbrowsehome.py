@@ -12,7 +12,6 @@ from pynicotine.config import config
 from pynicotine.core import core
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.theme import add_css_class
-from pynicotine.slskmessages import UserStatus
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import new_label
 

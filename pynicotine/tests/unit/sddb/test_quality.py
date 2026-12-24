@@ -74,7 +74,10 @@ class SharesReadyTest(TestCase):
         core.souldigger.db.open()
 
     def tearDown(self):
+
         core.quit()
+        # The tests after this one don't expect it
+        core.leechrules = None
         shutil.rmtree(self.temp_path)
 
     def test_the_shared_folders_are_open(self):
