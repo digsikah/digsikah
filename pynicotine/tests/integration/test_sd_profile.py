@@ -65,6 +65,9 @@ class ProfileTest(TestCase):
     def test_statistics_with_a_filter(self):
         self.assertEqual(self.results["filters"], [[3, 2], [2, 1], [3, 2], False])
 
+    def test_selector_slides_before_the_page_changes(self):
+        self.assertEqual(self.results["selector"], [["7", True, True], ["7", False, False]])
+
     def test_ban_shows_at_once_in_history(self):
         self.assertEqual(self.results["ban_marks"], [[], ["leecher"], []])
 

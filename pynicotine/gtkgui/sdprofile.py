@@ -907,8 +907,9 @@ class OwnProfileView:
         for value, label in choices:
             button = Gtk.ToggleButton(label=label, group=group_button, active=(value == current))
             button.sd_value = value
-            button.connect("toggled", callback, value)
             box.append(button)
+            # After append(), so the piece is already on its way when the page is made again
+            button.connect("notify::active", callback, box, value)
             group_button = group_button or button
 
         return box
@@ -1091,29 +1092,38 @@ class OwnProfileView:
     def on_back(self, *_args):
         self.users_view.hide_own_profile()
 
-    def on_direction_toggled(self, button, direction):
+    def on_direction_toggled(self, button, _pspec, selector_bar, direction):
 
         if button.get_active() and not self._setting_toggle:
             self.direction = direction
             # What they download and what you download have little in common
             self.stats_page.filters.clear()
-            self.refresh()
+            selector_bar.call_when_there(self._refresh_after_selector)
 
-    def on_period_toggled(self, button, period):
+    def on_period_toggled(self, button, _pspec, selector_bar, period):
 
         if button.get_active() and not self._setting_toggle:
-            self.set_period(period)
+            self.set_period(period, selector_bar)
 
-    def set_period(self, period):
+    def set_period(self, period, selector_bar=None):
+        """selector_bar: the one it was chosen in. Its piece answers the click, and the page changes as it arrives: on
+        the profile the whole page is made again, the selector too."""
 
         self.period = period
         self.stats_page.forget_period_filters()
         self._update_selectors()
 
+        if selector_bar is not None:
+            selector_bar.call_when_there(self._refresh_after_selector)
+        else:
+            self._refresh_after_selector()
+
+    def _refresh_after_selector(self):
+
         if self.page_id == "profile":
             # Once its selector has finished: the page is made again with it
             GLib.idle_add(self._refresh_profile_later)
-        else:
+        elif self.page_id != "edit":
             self.refresh()
 
     # Profile #
