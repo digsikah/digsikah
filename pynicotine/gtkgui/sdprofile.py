@@ -389,6 +389,13 @@ def _bar(fraction):
     return level
 
 
+def opens_icon():
+
+    icon = Gtk.Image(icon_name="sd-chevron-down-symbolic", valign=Gtk.Align.CENTER)
+    add_css_class(icon, "sd-dash-opens")
+    return icon
+
+
 def _split_path(virtual_path):
     return [part for part in virtual_path.replace("/", "\\").split("\\") if part and not part.endswith(":")]
 
@@ -964,6 +971,12 @@ class OwnProfileView:
         self.source.load()
         self._update_selectors()
         self.refresh()
+
+    def _open_statistics(self, direction="up", filters=None, card_id=None):
+        """From a number or a name of your profile: at the top of the page, or at the card that says more of it."""
+
+        self.show("stats", direction=direction, filters=filters)
+        self.stats_page.show_from_card(card_id)
 
     def _update_selectors(self):
 
@@ -1566,12 +1579,21 @@ class OwnProfileView:
         return GLib.SOURCE_REMOVE
 
     @staticmethod
-    def _cell_content(title, value, detail=None):
+    def _cell_content(title, value, detail=None, opens_list=False):
         """A number as on Statistics: what it is, the number, and a grey line. detail: a text or a widget."""
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         add_css_class(content, "sd-stats-figure")
-        content.append(new_label(title, css_classes=("sd-t2", "sd-small")))
+        title_label = new_label(title, css_classes=("sd-t2", "sd-small"))
+
+        if opens_list:
+            # What says that a click opens something here, as in a drop-down button
+            title_row = Gtk.Box(spacing=4)
+            title_row.append(title_label)
+            title_row.append(opens_icon())
+            title_label = title_row
+
+        content.append(title_label)
         content.append(new_label(value, css_classes=("sd-profile-tile-value",)))
         content.append(new_label(detail or "\u00a0", css_classes=("sd-t2", "sd-small"))
                        if not isinstance(detail, Gtk.Widget) else detail)
@@ -1585,6 +1607,24 @@ class OwnProfileView:
         add_css_class(button, "sd-dash-cell")
         button.connect("clicked", lambda *_args: callback())
         return button
+
+    @staticmethod
+    def _cell_with_buttons(content, callback):
+        """A number that can be clicked and has buttons of its own: a button inside another would press both."""
+
+        button = Gtk.Button()
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-dash-cell")
+        button.connect("clicked", lambda *_args: callback())
+        button.update_property([Gtk.AccessibleProperty.LABEL], [content.get_first_child().get_label()])
+        click = Gtk.GestureClick()
+        click.connect("released", lambda *_args: callback())
+        content.add_controller(click)
+        cell = Gtk.Overlay(child=button)
+        add_css_class(cell, "sd-dash-cell-over")
+        cell.add_overlay(content)
+        cell.set_measure_overlay(content, True)
+        return cell
 
     @staticmethod
     def _cell_flyout(content, popover_content):
@@ -1659,7 +1699,7 @@ class OwnProfileView:
     def _build_stats_box(self, period, uploads):
 
         self.dash_period_box = self._create_period_selector()
-        link = self._dash_link(_("All statistics"), lambda: self.show("stats", direction="up"))
+        link = self._dash_link(_("All statistics"), lambda: self._open_statistics())
         box = self._dash_box(_("Statistics"), (self.dash_period_box, link))
         self.dash_period_box.set_sensitive(self.source.has_history)
 
@@ -1671,9 +1711,10 @@ class OwnProfileView:
                                         (_("Files downloaded"), down_total, "down")):
             cells.add_tile(self._cell_button(
                 self._cell_content(title, humanize(total.num_files), human_size(total.num_bytes)),
-                lambda direction=direction: self.show("stats", direction=direction)))
+                lambda direction=direction: self._open_statistics(direction)))
 
-        cells.add_tile(self._build_people_cell(uploads, up_total))
+        cells.add_tile(self._cell_with_buttons(
+            self._build_people_cell(uploads, up_total), lambda: self._open_statistics(card_id="users")))
         cells.add_tile(self._build_denied_cell(period))
         box.append(cells)
         return box
@@ -1700,8 +1741,8 @@ class OwnProfileView:
             button.update_property([Gtk.AccessibleProperty.LABEL], [name])
             add_css_class(button, "flat")
             add_css_class(button, "sd-dash-flag-button")
-            button.connect("clicked", lambda _button, code=count.key: self.show(
-                "stats", direction="up", filters={"country": code}))
+            button.connect("clicked", lambda _button, code=count.key: self._open_statistics(
+                filters={"country": code}))
             detail.append(button)
 
         if not countries:
@@ -1737,9 +1778,13 @@ class OwnProfileView:
             lines.append(ngettext("%(num)s for other reasons", "%(num)s for other reasons", others) % {
                 "num": humanize(others)})
 
+        content = self._cell_content(_("Denied requests"), humanize(num_refused), lines[0] if lines else None)
+
+        if not num_refused:
+            return content
+
         return self._cell_button(
-            self._cell_content(_("Denied requests"), humanize(num_refused), lines[0] if lines else None),
-            self.show_denied, tooltip="\n".join(lines) if len(lines) > 1 else None)
+            content, self.show_denied, tooltip="\n".join(lines) if len(lines) > 1 else None)
 
     def show_denied(self):
 
@@ -1771,8 +1816,8 @@ class OwnProfileView:
             button = Gtk.Button(child=cell)
             add_css_class(button, "flat")
             add_css_class(button, "sd-stats-row-button")
-            button.connect("clicked", lambda _button, key=count.key: self.show(
-                "stats", direction="up", filters={kind: key}))
+            button.connect("clicked", lambda _button, key=count.key: self._open_statistics(
+                filters={kind: key}))
             create_menu = self.create_item_menu if kind == "artist" else self.create_genre_menu
             add_context_click(button, lambda pos_x, pos_y, button=button, key=count.key, create_menu=create_menu: (
                 popup_menu_at(button, create_menu(key), pos_x, pos_y) or True))
@@ -1824,15 +1869,14 @@ class OwnProfileView:
 
         num_new = count_added_this_month(summary["albums"])
         cells = self._tiles(3)
-        cells.add_tile(self._cell_button(
-            self._cell_content(_("Files"), humanize(summary["files"]), human_size(summary["bytes"])),
-            self.show_shares))
-        cells.add_tile(self._cell_button(
-            self._cell_content(_("Albums"), humanize(len(summary["albums"])),
-                               _("+%(num)s this month") % {"num": humanize(num_new)} if num_new else
-                               ngettext("in %(num)s folder", "in %(num)s folders", summary["folders"]) % {
-                                   "num": humanize(summary["folders"])}),
-            self.show_shares))
+        # Not to be clicked: they would only do the same as "All your collection"
+        cells.add_tile(self._cell_content(
+            _("Files"), humanize(summary["files"]), human_size(summary["bytes"])))
+        cells.add_tile(self._cell_content(
+            _("Albums"), humanize(len(summary["albums"])),
+            _("+%(num)s this month") % {"num": humanize(num_new)} if num_new else
+            ngettext("in %(num)s folder", "in %(num)s folders", summary["folders"]) % {
+                "num": humanize(summary["folders"])}))
         cells.add_tile(self._build_artists_cell())
         box.append(cells)
 
@@ -1888,10 +1932,10 @@ class OwnProfileView:
 
         if not artists:
             text = _("Reading the tags of your files…") if own_artists_pending() else _("No artist recognised yet")
-            content = self._cell_content(_("Artists"), "—" if own_artists_pending() else "0", text)
-            return self._cell_button(content, self.show_shares)
+            return self._cell_content(_("Artists"), "—" if own_artists_pending() else "0", text)
 
-        content = self._cell_content(_("Artists"), humanize(len(artists)), _("mostly %s") % artists[0][0])
+        content = self._cell_content(_("Artists"), humanize(len(artists)), _("mostly %s") % artists[0][0],
+                                     opens_list=True)
         flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         flyout.append(new_label(_("The artists you have most"), css_classes=("sd-list-strong",)))
         grid = Gtk.Grid(column_spacing=12, row_spacing=6)
@@ -1944,6 +1988,12 @@ class OwnProfileView:
 
         content.append(texts)
 
+        if not others:
+            # It's all in the line: nothing more to open
+            add_css_class(content, "sd-dash-formats-cell")
+            return content
+
+        texts.append(opens_icon())
         flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         flyout.append(new_label(_("Your music files by format"), css_classes=("sd-list-strong",)))
         grid = Gtk.Grid(column_spacing=12, row_spacing=6)

@@ -209,6 +209,7 @@ class Bar(NamedTuple):
     tooltip: "str | None" = None
     axis_text: str = ""     # under the bar; "" when it has none
     is_top: bool = False    # painted in the accent colour in a quiet chart
+    is_empty: bool = False  # nothing to filter by: it is only said
 
 
 class BarChart(Gtk.Widget):
@@ -261,7 +262,8 @@ class BarChart(Gtk.Widget):
             for css_class, is_set in (
                 ("sd-on", selected is not None and chart_bar.key == selected),
                 ("sd-dim", selected is not None and chart_bar.key != selected),
-                ("sd-top", chart_bar.is_top)
+                ("sd-top", chart_bar.is_top),
+                ("sd-empty", chart_bar.is_empty)
             ):
                 if is_set:
                     button.add_css_class(css_class)
@@ -300,8 +302,12 @@ class BarChart(Gtk.Widget):
             self.labels.append(label)
 
     def _on_clicked(self, _button, index):
+
         self._set_current(index)
-        self.on_click(self.bars[index].key)
+
+        if not self.bars[index].is_empty or self.buttons[index].has_css_class("sd-on"):
+            # Only an empty day would leave the whole page empty
+            self.on_click(self.bars[index].key)
 
     def _set_current(self, index):
 

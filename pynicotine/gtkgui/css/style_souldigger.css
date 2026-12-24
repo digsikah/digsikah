@@ -3101,8 +3101,8 @@ button.sd-dash-cell, menubutton.sd-dash-cell > button, .sd-main menubutton.sd-da
     box-shadow: none;
     font-weight: normal;
 }
-button.sd-dash-cell:hover, menubutton.sd-dash-cell > button:hover { background-color: var(--sd-hover); }
-button.sd-dash-cell:active, menubutton.sd-dash-cell > button:active,
+button.sd-dash-cell:hover, .sd-dash-cell-over:hover > button.sd-dash-cell, menubutton.sd-dash-cell > button:hover { background-color: var(--sd-hover); }
+button.sd-dash-cell:active, .sd-dash-cell-over:active > button.sd-dash-cell, menubutton.sd-dash-cell > button:active,
 menubutton.sd-dash-cell > button:checked { background-color: var(--sd-press); }
 button.sd-dash-cell:focus-visible, menubutton.sd-dash-cell > button:focus-visible { outline-offset: -2px; }
 /* The lines go between the numbers: the card already has its border */
@@ -3123,7 +3123,8 @@ button.sd-dash-album { padding: 0; min-height: 0; min-width: 0; border: none; ba
 button.sd-dash-album:hover .sd-stats-cover { filter: brightness(1.12); }
 button.sd-dash-album:active .sd-stats-cover { filter: brightness(.9); }
 .sd-dash-formats { min-height: 40px; padding: 0 16px; }
-menubutton.sd-dash-formats-cell { border-top: 1px solid var(--sd-l1); }
+.sd-dash-formats-cell { border-top: 1px solid var(--sd-l1); }
+.sd-dash-opens { color: var(--sd-t2); -gtk-icon-size: 12px; }
 image.sd-dash-flag { -gtk-icon-size: 16px; }
 popover.sd-dash-flyout > contents { padding: 16px; min-width: 280px; }
 box.sd-dash-empty { margin: 24px 16px; }
@@ -3586,6 +3587,7 @@ button.sd-stats-table-row:active { background-color: var(--sd-press); }
 /* The charts */
 button.sd-chart-column { padding: 0; min-width: 0; min-height: 0; border-radius: 2px 2px 0 0; background: none; border: none; box-shadow: none; }
 button.sd-chart-column:hover { background-color: var(--sd-tile); }
+button.sd-chart-column.sd-empty:not(.sd-on):hover, button.sd-chart-column.sd-empty:not(.sd-on):active { background: none; }
 button.sd-chart-column:focus-visible { outline-offset: -2px; }
 .sd-chart-average { border-top: 1px dashed var(--sd-t2); min-height: 0; }
 .sd-quiet-chart .sd-meter-bar { color: color-mix(in srgb, var(--sd-t2) 45%, var(--sd-card)); }

@@ -180,6 +180,17 @@ def main():
             page.on_escape()
             look()
             seen.append(page.on_escape())
+
+            # A day with nothing isn't a filter, that would empty the page; one with files is
+            results["bars"] = []
+
+            for is_empty in (True, False):
+                chart = page.days_chart
+                index = next(index for index, chart_bar in enumerate(chart.bars) if chart_bar.is_empty is is_empty)
+                chart.buttons[index].emit("clicked")
+                results["bars"].append(bool(page.filters))
+
+            page.clear_filters()
             return seen
 
         def finish():

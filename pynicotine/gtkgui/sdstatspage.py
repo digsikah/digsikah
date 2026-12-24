@@ -4,6 +4,7 @@
 """Statistics: a board of cards about what others download from you, or what you download. All of it can be clicked,
 and then the whole page shows only that: an artist, a day, a country… A right click opens the menu of the thing."""
 
+from time import monotonic
 from typing import NamedTuple
 
 from gi.repository import Gdk
@@ -847,7 +848,8 @@ class FormatTable(Gtk.Box):
                 row.append(content)
             else:
                 row = Gtk.Button(child=content, tooltip_text="\n".join((
-                    _("%s per file on average") % human_size(num_bytes // num_files), _("Click to see only this"))))
+                    _("%s per file on average") % human_size(num_bytes // num_files),
+                    *(() if key == selected else (_("Click to see only this"),)))))
                 add_css_class(row, "flat")
                 row.connect("clicked", lambda _button, key=key: self.on_click(key))
                 set_css_class(row, "sd-on", key == selected)
@@ -954,7 +956,7 @@ class Highlights(Gtk.Box):
         texts.append(line)
         content.append(texts)
         content.append(new_label(value, css_classes=("sd-t2",), ellipsize=False))
-        button = Gtk.Button(child=content, tooltip_text=_("Click to see only this"))
+        button = Gtk.Button(child=content, tooltip_text=None if is_selected else _("Click to see only this"))
         add_css_class(button, "flat")
         add_css_class(button, "sd-stats-highlight")
         set_css_class(button, "sd-on", is_selected)
@@ -1263,6 +1265,33 @@ class StatisticsPage:
             return True
 
         return False
+
+    def show_from_card(self, card_id=None):
+        """Where the page is when it opens: at a card, once it has its size, or at the top (also if it's hidden)."""
+
+        adjustment = self.scrolled.get_vadjustment()
+        adjustment.set_value(0)
+
+        if card_id is None or card_id in self.board.hidden:
+            return
+
+        started_at = monotonic()
+
+        def on_tick(*_args):
+
+            if monotonic() - started_at > 1:
+                return GLib.SOURCE_REMOVE
+
+            is_valid, bounds = self.board.cards[card_id].compute_bounds(self.content)
+
+            if (not self.widget.get_mapped() or not is_valid or bounds.get_height() <= 0
+                    or adjustment.get_upper() < bounds.get_y() + bounds.get_height()):
+                return GLib.SOURCE_CONTINUE
+
+            adjustment.set_value(bounds.get_y())
+            return GLib.SOURCE_REMOVE
+
+        self.widget.add_tick_callback(on_tick)
 
     def forget_period_filters(self):
         """A day, or being new, only mean something in their period."""
@@ -1580,8 +1609,10 @@ class StatisticsPage:
         return text % humanize(abs(change)), tooltip
 
     @staticmethod
-    def _join_tooltip(*lines):
-        return "\n".join(line for line in (*lines, _("Click to see only this")) if line)
+    def _join_tooltip(*lines, is_selected=False):
+        """With what a click does, except on what the page already is about."""
+
+        return "\n".join(line for line in (*lines, "" if is_selected else _("Click to see only this")) if line)
 
     def _fill_songs(self):
         """What comes from the tags: artists, genres and albums."""
@@ -1618,7 +1649,8 @@ class StatisticsPage:
                     value = format_percent(count.num_files, num_songs)
                     detail = f"{format_files(count.num_files)} · {users_text}"
 
-                rows.append(Row(count.key, count.key, count.num_files / maximum, value, self._join_tooltip(detail)))
+                rows.append(Row(count.key, count.key, count.num_files / maximum, value,
+                                self._join_tooltip(detail, is_selected=self.filters.get(kind) == count.key)))
 
             self._show_rows(kind, rows, note)
 
@@ -1662,7 +1694,8 @@ class StatisticsPage:
         return AlbumItem(
             key=count.key, album=album, title=album.title,
             artist=_("Various artists") if album.is_compilation else album.artist, value=texts[0],
-            tooltip=self._join_tooltip(f"{texts[1]} · {human_size(count.num_bytes)}"))
+            tooltip=self._join_tooltip(f"{texts[1]} · {human_size(count.num_bytes)}",
+                                       is_selected=self.filters.get("album") == count.key))
 
     def _fill_users(self):
 
@@ -1674,7 +1707,8 @@ class StatisticsPage:
             Row(count.key, count.key, count.num_files / maximum, format_files(count.num_files),
                 self._join_tooltip(" · ".join(text for text in (
                     get_country_name(countries[count.key]) if countries[count.key] else "",
-                    human_size(count.num_bytes), format_days(len(count.days))) if text)),
+                    human_size(count.num_bytes), format_days(len(count.days))) if text),
+                    is_selected=self.filters.get("username") == count.key),
                 username=count.key, country=countries[count.key])
             for count in counts
         ]
@@ -1691,7 +1725,8 @@ class StatisticsPage:
         rows = [
             Row(count.key, get_country_name(count.key), count.num_files / maximum,
                 format_percent(count.num_files, total),
-                self._join_tooltip(f"{format_files(count.num_files)} · {format_users(len(count.usernames))}"),
+                self._join_tooltip(f"{format_files(count.num_files)} · {format_users(len(count.usernames))}",
+                                   is_selected=self.filters.get("country") == count.key),
                 country=count.key)
             for count in known
         ]
@@ -1713,7 +1748,8 @@ class StatisticsPage:
         count = self.counts["country"][code]
         return self._join_tooltip(
             f"{get_country_name(code)} · {format_percent(count.num_files, self._num_country_files)}",
-            f"{format_files(count.num_files)} · {format_users(len(count.usernames))}")
+            f"{format_files(count.num_files)} · {format_users(len(count.usernames))}",
+            is_selected=self.filters.get("country") == code)
 
     def _get_metric(self, count):
 
@@ -1748,8 +1784,9 @@ class StatisticsPage:
 
             bars.append(Bar(
                 key, value, name=f"{name}: {self._format_metric(value)}",
-                tooltip="\n".join(line for line in (f"{name}: {self._format_metric(value)}", detail) if line),
-                axis_text=self._get_axis_text(index, key, len(buckets))))
+                tooltip=self._join_tooltip(f"{name}: {self._format_metric(value)}", detail,
+                                           is_selected=count is None or self.filters.get(kind) == key),
+                axis_text=self._get_axis_text(index, key, len(buckets)), is_empty=count is None))
 
         self.days_chart.set_bars(bars, self.filters.get(kind))
         average = sum(chart_bar.value for chart_bar in bars) / max(1, len(bars))
@@ -1790,9 +1827,10 @@ class StatisticsPage:
                 text = f"{format_key(key)}: {format_files(num_files)}"
                 axis_text = get_short_weekday_name(key) if kind == "weekday" else (
                     f"{key * 2} h" if key % 3 == 0 else "")
-                bars.append(Bar(key, num_files, name=text, tooltip="\n".join(line for line in (
-                    text, format_users(len(count.usernames)) if count is not None else "") if line),
-                    axis_text=axis_text, is_top=key == top))
+                bars.append(Bar(key, num_files, name=text, tooltip=self._join_tooltip(
+                    text, format_users(len(count.usernames)) if count is not None else "",
+                    is_selected=count is None or self.filters.get(kind) == key),
+                    axis_text=axis_text, is_top=key == top, is_empty=count is None))
 
             self.hours_charts[kind].set_bars(bars, self.filters.get(kind))
 
