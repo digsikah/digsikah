@@ -380,6 +380,8 @@ class MainWindow(Window):
             config.sections["ui"]["maximized"] = False
             config.sections["souldigger"]["window_size_set"] = True
 
+        self._repair_window_size()
+
         # Set main window size
         self.widget.set_default_size(
             width=0 if isolated_mode else config.sections["ui"]["width"],
@@ -576,6 +578,24 @@ class MainWindow(Window):
         elif sys.platform == "win32":
             GLib.idle_add(self._center_window_win32)
 
+    @staticmethod
+    def _repair_window_size():
+        """Earlier versions could save the size of the maximized window as its normal size: once restored, it still
+        filled the screen and its status bar was behind the taskbar. Such a size goes back to the first one."""
+
+        if GTK_API_VERSION == 3 or Gdk.Display.get_default() is None:
+            return
+
+        width = config.sections["ui"]["width"]
+        height = config.sections["ui"]["height"]
+        monitors = [monitor.get_geometry() for monitor in Gdk.Display.get_default().get_monitors()]
+
+        # Nine tenths of the height: the rest can be the taskbar
+        if monitors and all(width >= monitor.width and height >= monitor.height * 0.9 for monitor in monitors):
+            ui_scale = get_ui_scale()
+            config.sections["ui"]["width"] = round(1100 * ui_scale)
+            config.sections["ui"]["height"] = round(720 * ui_scale)
+
     def _center_window_win32(self):
         """GTK 4 can't place a window: on Windows it's moved with SetWindowPos (as sdquickaccess does)."""
 
@@ -616,8 +636,13 @@ class MainWindow(Window):
         if config.sections["ui"]["maximized"]:
             return
 
-        width = self.get_width()
-        height = self.get_height()
+        if GTK_API_VERSION >= 4:
+            # The size it had when neither maximized nor full screen: while the window is being minimized or maximized,
+            # is_maximized() can be False and get_width() still that of the whole screen
+            width, height = self.widget.get_default_size()
+        else:
+            width = self.get_width()
+            height = self.get_height()
 
         if width <= 0 or height <= 0:
             return
