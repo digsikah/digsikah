@@ -54,6 +54,13 @@ class FlyoutsTest(TestCase):
     def test_flyouts_open_8_px_away_from_their_button(self):
         self.assertEqual(self.results["gaps"], {"filters": 8, "wishes": 8})
 
+    def test_nothing_painted_around_the_box(self):
+        """New message: the list of users came with a dark rectangle as big as its shadow, over the field."""
+        self.assertEqual(self.results["margins"], {"dialog": 0, "menu": 0})
+
+    def test_escape_in_the_countries_closes_only_them(self):
+        self.assertEqual(self.results["escape"], {"was open": True, "countries": False, "filters": True})
+
     def test_every_text_can_be_read(self):
         """The labels of Filters came out dark on dark: the rule for the text of a pressed chip reached the flyout that
         hangs from it."""

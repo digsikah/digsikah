@@ -1425,6 +1425,18 @@ def _fix_accelerators(popover):
     return False
 
 
+def _on_stop_search(entry, *_args):
+    """Escape in a search field inside a flyout. The field keeps the key for itself, so the flyout never closed. Only
+    the nearest one closes: from the countries, back to the filters."""
+
+    popover = entry.get_ancestor(Gtk.Popover)
+
+    if popover is not None:
+        popover.popdown()
+
+    return True  # Keep the hook
+
+
 def install_popover_rules():
     """Placement of flyouts and the order of shortcuts in menus, for every popover."""
 
@@ -1433,3 +1445,5 @@ def install_popover_rules():
 
     _px_scaling_state["popovers_installed"] = True
     GObject.add_emission_hook(Gtk.Popover, "show", _on_popover_show)
+    GObject.type_class_ref(Gtk.SearchEntry)  # Its signals don't exist until the class is first used
+    GObject.add_emission_hook(Gtk.SearchEntry, "stop-search", _on_stop_search)
