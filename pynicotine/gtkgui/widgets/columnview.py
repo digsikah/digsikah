@@ -1492,6 +1492,7 @@ class ColumnTreeView:
         sign = -1 if self._default_sort_descending else 1
 
         def get_key(row):
+            # pylint: disable-next=not-callable  # pylint only sometimes sees that it isn't None here
             return group_sort_callback(row), sort_key_callback(row), sign * row.values[index]
 
         def sort_store(store):
