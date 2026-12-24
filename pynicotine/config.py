@@ -359,8 +359,9 @@ class Config:
                 "last_grant_duration": "week",
                 "watch_interval": 120,
                 "public_interest": False,
-                "stats_order": [],  # Statistics blocks in the order chosen in Customize
-                "stats_hidden": [],
+                # The cards of Statistics, in the order chosen by dragging them; empty, the original one
+                "stats_board_order": [],
+                "stats_board_hidden": [],
                 # Artists already added to Likes automatically (normalized); only read when migrating
                 "likes_seeded": [],
                 "likes_auto": [],  # Likes that came automatically from your shares (they follow them)
@@ -368,7 +369,6 @@ class Config:
                 "likes_auto_migrated": False,
                 "start_page": "transfers",  # Digsikah: the screen at start (a top tab group, or "last")
                 "nicotine_room_removed": False,
-                "stats_curious_hidden": False,
                 "discover_artist_hits": {},  # Artist key: people who answered its last background search
                 "discover_recent": [],  # Artists searched in the last rounds of Discover (they wait)
                 "discover_countries": [],  # The countries picked on Discover's Country chip
@@ -798,12 +798,6 @@ class Config:
 
             if "nicotine" in autojoin:
                 autojoin.remove("nicotine")
-
-        # The more curious Statistics cards (hours, countries) start hidden, also in older configs
-        if not self.sections["souldigger"]["stats_curious_hidden"]:
-            self.sections["souldigger"]["stats_curious_hidden"] = True
-            hidden = self.sections["souldigger"]["stats_hidden"]
-            hidden.extend(block_id for block_id in ("countries", "hours") if block_id not in hidden)
 
         # The first time, the Windows language if we offer it, otherwise English. Never a half-translated language mixed
         # with English

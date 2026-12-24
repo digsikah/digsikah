@@ -6,7 +6,6 @@
 × 512 pixels is saved."""
 
 import os
-import sys
 import tempfile
 
 from gi.repository import Gdk
@@ -22,6 +21,7 @@ from pynicotine.gtkgui.widgets.dialogs import Dialog
 from pynicotine.gtkgui.widgets.dialogs import sd_content_dialog_finish
 from pynicotine.gtkgui.widgets.dialogs import MessageDialog
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.gtkgui.widgets.theme import get_grab_cursor
 from pynicotine.logfacility import log
 
 WORK_SIDE = 2400   # bigger photos are reduced first: enough for 512 px at the biggest zoom
@@ -45,16 +45,6 @@ def load_picture(file_path):
         pixbuf = pixbuf.scale_simple(max(1, round(width * scale)), max(1, round(height * scale)),
                                      GdkPixbuf.InterpType.HYPER)
     return pixbuf
-
-
-def _get_move_cursor(dragging=False):
-    """GTK on Windows has no "grab" / "grabbing" cursors and shows none at all over the photo; there it's Windows'
-    own four-arrow "move". Elsewhere the hand."""
-
-    if sys.platform == "win32":
-        return Gdk.Cursor.new_from_name("move")
-
-    return Gdk.Cursor.new_from_name("grabbing" if dragging else "grab")
 
 
 class PictureFrame(Gtk.Widget):
@@ -137,7 +127,7 @@ class CropArea(Gtk.Widget):
         keys.connect("key-pressed", self.on_key_pressed)
         self.add_controller(keys)
 
-        self.set_cursor(_get_move_cursor())
+        self.set_cursor(get_grab_cursor())
 
     def set_pixbuf(self, pixbuf, crop=None):
 
@@ -249,7 +239,7 @@ class CropArea(Gtk.Widget):
 
         self.grab_focus()
         self.drag_center = (self.center_x, self.center_y)
-        self.set_cursor(_get_move_cursor(dragging=True))
+        self.set_cursor(get_grab_cursor(dragging=True))
 
     def on_drag_update(self, _gesture, offset_x, offset_y):
 
@@ -264,7 +254,7 @@ class CropArea(Gtk.Widget):
     def on_drag_end(self, *_args):
 
         self.drag_center = None
-        self.set_cursor(_get_move_cursor())
+        self.set_cursor(get_grab_cursor())
 
     def on_scroll(self, _controller, _delta_x, delta_y):
 

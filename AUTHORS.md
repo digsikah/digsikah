@@ -594,6 +594,10 @@ furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
+**[world-atlas](https://github.com/topojson/world-atlas) world map licensed under the ISC License.**  
+Copyright 2013-2019 Michael Bostock  
+The borders are those of [Natural Earth](https://www.naturalearthdata.com), in the public domain.
+
 **IP2Location country data licensed under the [CC-BY-SA-4.0 License](https://creativecommons.org/licenses/by-sa/4.0/).**  
 Copyright (c) 2001–2025 Hexasoft Development Sdn. Bhd.  
 Nicotine+ uses the IP2Location LITE database for [IP geolocation](https://lite.ip2location.com).

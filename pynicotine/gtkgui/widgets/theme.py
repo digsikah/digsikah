@@ -1447,3 +1447,21 @@ def install_popover_rules():
     GObject.add_emission_hook(Gtk.Popover, "show", _on_popover_show)
     GObject.type_class_ref(Gtk.SearchEntry)  # Its signals don't exist until the class is first used
     GObject.add_emission_hook(Gtk.SearchEntry, "stop-search", _on_stop_search)
+
+
+def get_grab_cursor(is_grabbing=False):
+    """The open hand over what can be dragged, and the closed one while it is."""
+
+    name = "grabbing" if is_grabbing else "grab"
+
+    if sys.platform == "win32":
+        # GTK on Windows doesn't know these two and shows no cursor at all, but it carries their picture
+        try:
+            texture = Gdk.Texture.new_from_resource(f"/org/gtk/libgdk/cursor/{name}")
+            return Gdk.Cursor.new_from_texture(texture, texture.get_width() // 2, texture.get_height() // 2,
+                                               Gdk.Cursor.new_from_name("move"))
+
+        except (GLib.Error, TypeError):
+            return Gdk.Cursor.new_from_name("move")
+
+    return Gdk.Cursor.new_from_name(name)

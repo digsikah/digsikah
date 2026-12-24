@@ -1,19 +1,26 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""What the tags of the uploaded or downloaded files say, counted for Statistics and for your profile."""
+"""What Statistics and your profile count: the finished transfers, with what the tags of their files say."""
 
 import os
 import re
+import time
 
 from collections import Counter
+from datetime import date
+from datetime import timedelta
+from operator import attrgetter
 from typing import NamedTuple
 
+from pynicotine.sdquality import unpack_quality
 from pynicotine.sdtastes import COMPILATION_WORD_PATTERN
 from pynicotine.sdtastes import LEADING_YEAR_PATTERN
 from pynicotine.sdtastes import is_artist_name
 from pynicotine.shares import FileTypes
+from pynicotine.utils import encode_path
 
+YEAR_PATTERN = re.compile(r"(?<!\d)(?:18|19|20)\d\d(?!\d)")
 # "Artist feat. Someone", "Artist (ft. Someone)": a song of the artist's album
 GUEST_PATTERN = re.compile(r"\s+[\[(]?(?:feat|ft|featuring)\b.*$", re.IGNORECASE)
 
@@ -23,15 +30,67 @@ class FileTags(NamedTuple):
     artist: "str | None" = None
     album: "str | None" = None
     album_artist: "str | None" = None
+    year: "int | None" = None
 
 
-class AlbumCount(NamedTuple):
+NO_TAGS = FileTags()
+
+
+class Album(NamedTuple):
     title: str
-    artist: str  # "" for a compilation, or when the tags don't say it
+    artist: str         # "" for a compilation, or when the tags don't say it
     is_compilation: bool
-    num_files: int
-    num_bytes: int
-    usernames: list
+    folder_paths: tuple  # where its songs are, the newest first, to find its cover
+    file_path: str       # the newest of its songs
+
+
+class Transfer(NamedTuple):
+    """A finished file, with everything it can be counted by. None is "not known"."""
+
+    username: str
+    country: "str | None"
+    day: int            # date.toordinal()
+    month: int          # year * 12 + month (0-11): the same month of two years isn't the same one
+    weekday: int        # 0 is Monday
+    hours: int          # blocks of two hours, 0 to 11
+    is_song: bool       # it can have tags; a cover or a playlist can't
+    artist: "str | None"
+    genre: "str | None"
+    album: "tuple | None"
+    format: tuple       # (extension, bits or None)
+    size: int
+
+
+class Count:
+    """How much there is of something: files, data, and different users, artists and days."""
+
+    __slots__ = ("key", "num_files", "num_bytes", "usernames", "artists", "days")
+
+    def __init__(self, key=None):
+
+        self.key = key
+        self.num_files = 0
+        self.num_bytes = 0
+        self.usernames = set()
+        self.artists = set()
+        self.days = set()
+
+    def add(self, transfer):
+
+        self.num_files += 1
+        self.num_bytes += transfer.size
+        self.usernames.add(transfer.username)
+        self.days.add(transfer.day)
+
+        if transfer.artist is not None:
+            self.artists.add(transfer.artist)
+
+
+class Highlight(NamedTuple):
+    role: str     # "album", "record", "regular", "new", "genre" or "artist"
+    kind: str     # what a click filters by
+    value: object
+    count: Count
 
 
 def is_audio_file(file_path):
@@ -43,7 +102,6 @@ def read_file_tags(file_path):
     """The tags as they are written, all None when the file has none or can't be read."""
 
     from pynicotine.external.tinytag import TinyTag  # pylint: disable=import-outside-toplevel
-    from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
 
     try:
         tag = TinyTag.get(encode_path(file_path), tags=True, duration=False, image=False)
@@ -61,19 +119,68 @@ def read_file_tags(file_path):
                    if is_artist_name((value or "").strip())), None)
     album = LEADING_YEAR_PATTERN.sub("", (tag.album or "").strip()).strip()
 
-    return FileTags(genre or None, artist, album or None, (tag.albumartist or "").strip() or None)
+    return FileTags(genre or None, artist, album or None, (tag.albumartist or "").strip() or None, get_year(tag.year))
+
+
+def get_year(text):
+    """The year of a tag ("1994", "1994-05-02", "02/05/1994"), or None. "0000" and "19" aren't years."""
+
+    found = YEAR_PATTERN.search(str(text or ""))
+    return int(found.group()) if found else None
+
+
+def update_file_tags(database, known, batch_size=200):
+    """Reads and saves the tags of the files that changed since they were read. known: {path: the date the file had, or
+    None if it was never read}. A file that isn't there any more keeps what was saved. Returns {path: FileTags} of the
+    ones read. For a thread: the disk may be slow."""
+
+    found = {}
+    pending = {}
+
+    for local_path, modified_at in known.items():
+        if not is_audio_file(local_path):
+            continue
+
+        try:
+            file_modified_at = int(os.stat(encode_path(local_path)).st_mtime)
+
+        except (OSError, ValueError):
+            continue
+
+        if file_modified_at == modified_at:
+            continue
+
+        found[local_path] = read_file_tags(local_path)
+        pending[local_path] = (found[local_path], file_modified_at)
+
+        if len(pending) >= batch_size:
+            # Little by little, so that quitting halfway doesn't lose it
+            database.set_file_tags(pending)
+            pending = {}
+
+    if pending:
+        database.set_file_tags(pending)
+
+    return found
+
+
+def get_spellings(names):
+    """The most usual spelling of each name without case: "rock" and "Rock" are the same. None isn't a name."""
+
+    spellings = {}
+
+    for name, _count in Counter(name for name in names if name).most_common():
+        spellings.setdefault(name.casefold(), name)
+
+    return spellings
 
 
 def count_spellings(names):
     """How many of each name, "Rock" and "rock" together under the most usual spelling. None isn't counted."""
 
-    counts = Counter()
-    spellings = {}
-
-    for name, count in Counter(name for name in names if name).most_common():
-        counts[spellings.setdefault(name.casefold(), name)] += count
-
-    return counts
+    names = [name for name in names if name]
+    spellings = get_spellings(names)
+    return Counter(spellings[name.casefold()] for name in names)
 
 
 def get_album_artist(files):
@@ -103,40 +210,248 @@ def get_album_artist(files):
     return "", len(artists) > 1
 
 
-def count_albums(rows, tags, by_people):
-    """Albums from the album tag (a folder name is never an album), most downloaded first: by how many people took
-    something from them, or by how many of their files you have. A compilation is one album, not one per artist."""
-
-    albums = {}
-
-    for row in rows:
-        local_path = row["local_path"]
-        file_tags = tags[local_path]
-
-        if not file_tags.album:
-            continue
-
-        # Two albums can have the same title: the album artist tells them apart, or else the folder
-        owner = (file_tags.album_artist or "").casefold() or os.path.dirname(local_path)
-        titles, files, people, sizes = albums.setdefault(
-            (file_tags.album.casefold(), owner), (Counter(), {}, set(), []))
-        titles[file_tags.album] += 1
-        files[local_path] = file_tags  # Once each: a song many people took doesn't make the album its artist's
-        people.add(row["username"])
-        sizes.append(row["size"] or 0)
-
-    found = [
-        AlbumCount(titles.most_common(1)[0][0], *get_album_artist(list(files.values())), len(sizes), sum(sizes),
-                   sorted(people))
-        for titles, files, people, sizes in albums.values()
-    ]
-
-    return sorted(found, key=lambda album: (
-        -len(album.usernames) if by_people else -album.num_files, -album.num_bytes, album.title))
-
-
 def format_percent(count, total):
     """"<1 %" for something that is there but rounds to nothing, never "0 %"."""
 
     percent = round(100 * count / total) if total else 0
     return "<1 %" if count and not percent else f"{percent} %"
+
+
+class Period:
+    """The days that are counted: whole days until today, in local time. A year goes by whole months, so that no bar of
+    the chart is half empty; everything, by days while it's short."""
+
+    MAX_DAYS_BY_DAY = 45
+
+    def __init__(self, period_id, today, first_day=None):
+        """first_day: when the history begins, or None when it's empty."""
+
+        self.period_id = period_id
+        self.today = today
+        self.first_day = first_day
+        self.previous = None  # (first day, last day) of what it's compared with
+        self.by_month = False
+
+        if period_id in {"7", "30"}:
+            num_days = int(period_id)
+            self.start = today - timedelta(days=num_days - 1)
+            self.previous = (self.start - timedelta(days=num_days), self.start - timedelta(days=1))
+
+        elif period_id == "365":
+            self.by_month = True
+            month = today.year * 12 + today.month - 1 - 11
+            self.start = date(month // 12, month % 12 + 1, 1)
+            last_day = date(today.year - 1, today.month, min(today.day, 28) if today.month == 2 else today.day)
+            self.previous = (date(self.start.year - 1, self.start.month, 1), last_day)
+
+        else:
+            self.start = first_day or today
+            self.by_month = (today - self.start).days > self.MAX_DAYS_BY_DAY
+
+        if first_day is None or self.previous is not None and first_day > self.previous[0]:
+            # The history doesn't cover all of it: it would always look as if it had grown
+            self.previous = None
+
+    @property
+    def covers_everything(self):
+        return self.first_day is None or self.start <= self.first_day
+
+    @property
+    def bucket_kind(self):
+        """What each bar of the chart is."""
+        return "month" if self.by_month else "day"
+
+    def get_buckets(self):
+
+        if self.by_month:
+            return list(range(self.start.year * 12 + self.start.month - 1,
+                              self.today.year * 12 + self.today.month))
+
+        return list(range(self.start.toordinal(), self.today.toordinal() + 1))
+
+
+class Statistics:
+    """The finished transfers of one direction, to count them by anything, with any filter."""
+
+    MAX_HIGHLIGHTS = 4
+
+    def __init__(self, rows, tags, get_country):
+        """rows: the whole history of the direction, newest first, not only of a period: a user is new the first time
+        ever. tags: {local path: FileTags}, what is known of them so far."""
+
+        self.albums = {}         # key: Album
+        self.first_days = {}     # username: the day of their first file
+        self.transfers = []
+        self.with_bits = set()   # extensions with some file whose bits are known
+        self._formats = {}       # (extension, quality text): (extension, bits)
+        done = [row for row in rows if row["result"] == "done"]
+        artists = get_spellings(self._get_tags(row, tags).artist for row in done)
+        genres = get_spellings(self._get_tags(row, tags).genre for row in done)
+        countries = {}
+        album_songs = {}
+
+        for row in done:
+            username = row["username"]
+            local_path = row["local_path"]
+            file_tags = self._get_tags(row, tags)
+            moment = time.localtime(row["finished_at"] or 0)
+            day = date(moment.tm_year, moment.tm_mon, moment.tm_mday).toordinal()
+            album_key = None
+
+            if username not in countries:
+                countries[username] = get_country(username)
+
+            if file_tags.album:
+                # Two albums can have the same title: the album artist tells them apart, or else the folder. A folder
+                # name is never an album
+                owner = (file_tags.album_artist or "").casefold() or os.path.dirname(local_path)
+                album_key = (file_tags.album.casefold(), owner)
+                # Once each: a song many people took doesn't make the album its artist's
+                album_songs.setdefault(album_key, {})[local_path] = file_tags
+
+            self.transfers.append(Transfer(
+                username=username, country=countries[username], day=day,
+                month=moment.tm_year * 12 + moment.tm_mon - 1, weekday=moment.tm_wday, hours=moment.tm_hour // 2,
+                is_song=bool(local_path) and is_audio_file(local_path),
+                artist=artists.get((file_tags.artist or "").casefold()),
+                genre=genres.get((file_tags.genre or "").casefold()),
+                album=album_key, format=self._get_format(row), size=row["size"] or 0))
+            self.first_days[username] = min(day, self.first_days.get(username, day))
+
+        for album_key, songs in album_songs.items():
+            title = Counter(file_tags.album for file_tags in songs.values()).most_common(1)[0][0]
+            self.albums[album_key] = Album(
+                title, *get_album_artist(list(songs.values())),
+                folder_paths=tuple(dict.fromkeys(os.path.dirname(local_path) for local_path in songs)),
+                file_path=next(iter(songs)))
+
+    @staticmethod
+    def _get_tags(row, tags):
+        return tags.get(row["local_path"]) or NO_TAGS
+
+    def _get_format(self, row):
+        """Lossless ones by bits (FLAC 16-bit, FLAC 24-bit), which is what sets them apart; the rest only by name, as
+        their kbps are too many."""
+
+        extension = os.path.splitext(row["virtual_path"])[1].lstrip(".").upper()
+        key = (extension, row["quality"])
+
+        if key not in self._formats:
+            attributes = unpack_quality(row["quality"])
+            bits = attributes.bit_depth if attributes is not None else None
+            self._formats[key] = (extension, bits or None)
+
+            if bits:
+                self.with_bits.add(extension)
+
+        return self._formats[key]
+
+    def get_period_transfers(self, period, previous=False):
+
+        if previous:
+            if period.previous is None:
+                return []
+
+            first, last = (moment.toordinal() for moment in period.previous)
+            return [transfer for transfer in self.transfers if first <= transfer.day <= last]
+
+        start = period.start.toordinal()
+        return [transfer for transfer in self.transfers if transfer.day >= start]
+
+    def is_new(self, username, period):
+        """The first file ever of this user is of the period."""
+        return self.first_days[username] >= period.start.toordinal()
+
+    def select(self, transfers, filters, period, skip=None):
+        """The transfers that pass the filters, {kind: value}. skip: the kind of the list they are for, which shows
+        what the others leave and not only its chosen row."""
+
+        for kind, value in filters.items():
+            if kind == skip:
+                continue
+
+            if kind == "new":
+                transfers = [transfer for transfer in transfers if self.is_new(transfer.username, period)]
+                continue
+
+            get_value = attrgetter(kind)
+            transfers = [transfer for transfer in transfers if get_value(transfer) == value]
+
+        return transfers
+
+    def sort_albums(self, counts, by_people):
+        """Albums most downloaded first: by how many people took something from them, or by how many of their files you
+        have. A compilation is one album, not one per artist."""
+
+        return sorted((count for count in counts if count.key is not None), key=lambda count: (
+            -len(count.usernames) if by_people else -count.num_files, -count.num_bytes,
+            self.albums[count.key].title))
+
+    def get_highlights(self, transfers, period, by_people, is_new_filtered=False):
+        """What stands out: the album first, then up to three things more. Nobody who came twice, or everybody new, says
+        nothing: then the genre or the artist takes its place."""
+
+        highlights = []
+        total = get_total(transfers)
+        albums = self.sort_albums(count_by(transfers, "album"), by_people)
+
+        if albums:
+            highlights.append(Highlight("album", "album", albums[0].key, albums[0]))
+
+        records = count_by(transfers, period.bucket_kind)
+
+        if records:
+            highlights.append(Highlight("record", period.bucket_kind, records[0].key, records[0]))
+
+        people = sorted(count_by(transfers, "username"), key=lambda count: (-len(count.days), -count.num_files))
+
+        if people and len(people[0].days) > 1:
+            highlights.append(Highlight("regular", "username", people[0].key, people[0]))
+
+        if not period.covers_everything and not is_new_filtered:
+            newcomers = get_total(
+                [transfer for transfer in transfers if self.is_new(transfer.username, period)])
+
+            if 0 < len(newcomers.usernames) < len(total.usernames):
+                highlights.append(Highlight("new", "new", True, newcomers))
+
+        for kind in ("genre", "artist"):
+            found = next((count for count in count_by(transfers, kind) if count.key is not None), None)
+
+            if len(highlights) < self.MAX_HIGHLIGHTS and found is not None:
+                highlights.append(Highlight(kind, kind, found.key, found))
+
+        return highlights
+
+
+def count_by(transfers, kind):
+    """A Count for each value of a kind ("artist", "country"...), the most files first. None counts what isn't known."""
+
+    counts = {}
+    get_value = attrgetter(kind)
+
+    for transfer in transfers:
+        value = get_value(transfer)
+        count = counts.get(value)
+
+        if count is None:
+            count = counts[value] = Count(value)
+
+        count.add(transfer)
+
+    return sorted(counts.values(), key=lambda count: (-count.num_files, -count.num_bytes, str(count.key)))
+
+
+def get_total(transfers):
+
+    total = Count()
+
+    for transfer in transfers:
+        total.add(transfer)
+
+    return total
+
+
+def get_change(value, value_before):
+    """How much more or less than before, in percent, or None if there was nothing before."""
+    return round(100 * (value / value_before - 1)) if value_before else None

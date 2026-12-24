@@ -18,6 +18,7 @@ from pynicotine.sddb import Access
 from pynicotine.sddb import DatabaseError
 from pynicotine.sddb import PathMode
 from pynicotine.sddb import SouldiggerDatabase
+from pynicotine.sdstats import FileTags
 
 
 class DatabaseTestCase(TestCase):
@@ -466,3 +467,29 @@ class CountriesTest(DatabaseTestCase):
 
         self.assertEqual(self.db.get_history_users_without_country(), ["anna", "laia"])
         self.assertEqual(self.db.get_history_users_without_country(limit=1), ["anna"])
+
+
+class FileTagsTest(DatabaseTestCase):
+    """What the tags say is kept: the file can be moved or deleted later."""
+
+    def test_keeps_tags(self):
+
+        self.assertEqual(self.db.get_file_tags(), {})
+        self.assertIsNone(self.db.get_tags_modified_at("/m/1.flac"))
+
+        self.db.set_file_tags({
+            "/m/1.flac": (FileTags("Dub", "A", "X", "A", 1976), 100),
+            "/m/2.flac": (FileTags(), 100)
+        })
+        self.db.set_file_tags({"/m/1.flac": (FileTags("Dub", "B", "X", None, 1977), 200)})
+
+        self.assertEqual(self.db.get_file_tags(), {
+            "/m/1.flac": (FileTags("Dub", "B", "X", None, 1977), 200), "/m/2.flac": (FileTags(), 100)})
+        self.assertEqual(self.db.get_tags_modified_at("/m/1.flac"), 200)
+
+    def test_first_transfer_time(self):
+
+        self.assertIsNone(self.db.get_first_transfer_time())
+        self.db.add_transfer("up", "nigel", "@@a\\1.flac", "denied", finished_at=300)
+        self.db.add_transfer("down", "anna", "@@a\\2.flac", "done", finished_at=200)
+        self.assertEqual(self.db.get_first_transfer_time(), 200)

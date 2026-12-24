@@ -362,6 +362,10 @@ class UsersView:
 
     def on_own_profile_escape(self, *_args):
 
+        if self.own_profile.page_id == "stats" and self.own_profile.stats_page.on_escape():
+            # First, the card being dragged or the filters of Statistics
+            return True
+
         chrome = getattr(self.window, "sd_chrome", None)
 
         if chrome is not None:

@@ -1976,16 +1976,6 @@ columnview.sd-profile-history-view { background: transparent; }
 columnview.sd-profile-history-view > listview > row { min-height: 32px; }
 button.sd-profile-name-button { padding: 0 4px; min-height: 24px; font-weight: normal; }
 button.sd-profile-name-button label { color: var(--sd-t00); }
-.sd-format-strip { min-height: 8px; }
-.sd-format-swatch { min-width: 10px; min-height: 10px; border-radius: 2px; }
-.sd-format-0 { background-color: var(--sd-accent); color: var(--sd-accent); }
-.sd-format-1 { background-color: #c8a07a; color: #c8a07a; }
-.sd-format-2 { background-color: var(--sd-t3); color: var(--sd-t3); }
-.sd-format-3 { background-color: var(--sd-l3); color: var(--sd-l3); }
-/* Grey bars: soft in light mode (dark grey weighs too much) */
-.sd-hour-bar { background-color: var(--sd-l4); border-radius: 2px 2px 0 0; }
-@media (prefers-color-scheme: dark) { .sd-hour-bar { background-color: var(--sd-t3); } }
-.sd-hour-bar.sd-hour-bar-top { background-color: var(--sd-accent); }
 button.sd-users-me { min-height: 32px; padding: 0 10px 0 6px; }
 .sd-own-profile-bar .sd-segmented > button { padding: 0 12px; }
 /* The controls of a bar in a row are all 32 px, top and bottom edges aligned */
@@ -2014,9 +2004,6 @@ box.sd-profile-rule-row > image { margin-top: 1px; }
 }
 .sd-main infobar > revealer > box { background-color: transparent; color: inherit; border-radius: 4px; }
 
-/* Clickable rows of Statistics, and the Move Up arrow */
-.sd-main button.sd-stat-row { padding: 2px 4px; margin: 0 -4px; min-height: 0; border-radius: 4px; }
-.sd-flip-vertical image { -gtk-icon-transform: rotate(180deg); }
 /* Browse with no list open: recent ones, people you follow and saved lists */
 .sd-browse-home { margin: 12px 12px 16px 12px; }
 label.sd-browse-home-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
@@ -2070,11 +2057,6 @@ image.sd-search-home-found { color: var(--sd-accent); }
    to the edge, the text in the normal colour, so the tags have room to breathe */
 box.sd-chip.sd-chip-removable { min-height: 24px; padding: 0 2px 0 10px; font-size: var(--sd-fs-list); color: var(--sd-t0); }
 box.sd-chip.sd-chip-removable button.sd-chip-remove { min-width: 20px; min-height: 20px; margin: 0; border-radius: 4px; }
-/* Statistics: the rows are plain lines; only the pointer over them shows they open a menu */
-button.sd-stat-row { background: none; box-shadow: none; border: none; }
-button.sd-stat-row:hover { background-color: var(--sd-hover); }
-button.sd-stat-row:active { background-color: var(--sd-press); }
-
 /* Browse and Search before starting, inside a card like the rest: the blocks inside have a slightly lighter background
    and no border, so there are no cards inside cards */
 .sd-home-page { margin: 0 12px 12px 12px; }
@@ -2138,8 +2120,6 @@ label.sd-person-title { font-size: var(--sd-fs-title); font-weight: 600; color: 
 /* The panel's title and the first step of the path, flush with the cards below (no ← in front) */
 label.sd-person-title.sd-own-profile-title { margin-left: 0; }
 button.sd-person-crumb.sd-own-profile-crumb-first { margin-left: -8px; }
-flowbox.sd-dashboard-halves > flowboxchild { padding: 0; background: none; }  /* "inherit" painted the card twice (a lighter band) */
-flowbox.sd-dashboard-halves > flowboxchild:hover, flowbox.sd-dashboard-halves > flowboxchild:focus { background: none; }
 
 /* The tabs of the open searches, in the row of the field: as tall as it, 4 px apart, with
    the 12 px down to the card in the header. A soft fill and no border, so they aren't mistaken for the filters under
@@ -3077,7 +3057,7 @@ list.sd-settings-sidebar > row, list.sd-nav > row, list.sd-chat-list > row, list
 list.sd-wishes-list > row, listview.sd-folder-tree > row, columnview.sd-browse-tree > listview > row,
 list.sd-browse-home-list > row, list.sd-order-list > row { margin-top: 2px; margin-bottom: 2px; }
 
-/* ===== Your profile: sheet on the left, three boxes with a 48 px header on the right ===== */
+/* ===== Your profile: sheet on the left, the cards of your activity on the right ===== */
 .sd-profile-left > separator { margin: 0; }
 /* The picture is a circle everywhere (no square around it); the square is only the editor's frame */
 .sd-profile-picture-frame { border-radius: 9999px; }  /* no background: the colour of an initial would change over it */
@@ -3099,34 +3079,38 @@ grid.sd-profile-facts label.sd-profile-value { font-weight: 600; }
 .sd-dash-box { padding: 0; }
 /* The same 48 px and line under it as the chat and the rooms */
 box.sd-dash-header { min-height: 49px; padding: 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
-image.sd-dash-icon { -gtk-icon-size: 20px; color: var(--sd-t0); }
-label.sd-dash-title { margin-top: 2px; }  /* The title a little lower, its baseline near the bottom of the icon (3 px is off the scale of spaces) */
-box.sd-dash-header dropdown > button { min-height: 32px; }
 button.sd-dash-link { padding: 0 4px; margin-right: -4px; min-height: 24px; font-weight: normal; }
 button.sd-dash-link label, button.sd-dash-link image { color: var(--sd-accent); }
 button.sd-dash-link image { -gtk-icon-size: 12px; }
-box.sd-dash-content { padding: 16px; }
-box.sd-dash-content.sd-dash-content-list { padding: 8px 16px 16px 16px; }
-
-/* A tile: a card inside the box that you can click (Fluent's SettingsCard as a button) */
-button.sd-dash-tile, menubutton.sd-dash-tile > button {
-    padding: 12px 16px;
+/* A number inside a card, that opens where it comes from */
+button.sd-dash-cell, menubutton.sd-dash-cell > button, .sd-main menubutton.sd-dash-cell.popup > button {
+    padding: 0;
     min-height: 0;
-    border-radius: 4px;
-    border: 1px solid var(--sd-card-stroke);
-    background-color: var(--sd-tile);
+    border-radius: 0;
+    border: none;
+    background: none;
     box-shadow: none;
     font-weight: normal;
 }
-button.sd-dash-tile:hover, menubutton.sd-dash-tile > button:hover { background-color: var(--sd-tile-hover); }
-button.sd-dash-tile:active, menubutton.sd-dash-tile > button:active,
-menubutton.sd-dash-tile > button:checked { background-color: var(--sd-tile-press); }
-menubutton.sd-dash-tile > button > box { margin: 0; }
-.sd-main menubutton.sd-dash-tile.popup > button { padding: 12px 16px; }  /* over the 32 px of the menu buttons */
-button.sd-dash-tile label.sd-profile-tile-value, menubutton.sd-dash-tile label.sd-profile-tile-value { color: var(--sd-t00); }
-image.sd-dash-flag { -gtk-icon-size: 20px; }  /* The flags of the country lists, 20 × 14 */
+button.sd-dash-cell:hover, menubutton.sd-dash-cell > button:hover { background-color: var(--sd-hover); }
+button.sd-dash-cell:active, menubutton.sd-dash-cell > button:active,
+menubutton.sd-dash-cell > button:checked { background-color: var(--sd-press); }
+button.sd-dash-cell:focus-visible, menubutton.sd-dash-cell > button:focus-visible { outline-offset: -2px; }
+/* The lines go between the numbers: the card already has its border */
+grid > .sd-dash-cell-after:not(.sd-card) { border-left: 1px solid var(--sd-l1); }
+grid > .sd-dash-cell-below:not(.sd-card) { border-top: 1px solid var(--sd-l1); }
+button.sd-dash-flag-button { min-width: 0; min-height: 0; padding: 0 2px; margin: -2px 0; border-radius: 4px; }
+button.sd-dash-flag-button:hover { background-color: var(--sd-hover); }
+.sd-dash-top { padding-bottom: 4px; }
+.sd-dash-top > box.sd-dash-header { margin-bottom: 4px; }
+button.sd-stats-row-button { padding: 0 8px; margin: 0 8px; min-height: 40px; border-radius: 4px; font-weight: normal; background: none; }
+button.sd-stats-row-button:hover { background-color: var(--sd-hover); }
+button.sd-stats-row-button:active { background-color: var(--sd-press); }
+.sd-dash-recent { padding: 4px 0; }
+box.sd-dash-recent-row { min-height: 48px; padding: 0 16px; }
+image.sd-dash-flag { -gtk-icon-size: 16px; }
 popover.sd-dash-flyout > contents { padding: 16px; min-width: 280px; }
-box.sd-dash-empty { margin: 16px 0; }
+box.sd-dash-empty { margin: 24px 16px; }
 button.sd-history-refused:checked { color: var(--sd-t00); background-color: var(--sd-tint);  /* Accent text on the tint was 4.2:1; like a chosen segment */
     box-shadow: inset 0 0 0 1px var(--sd-accent); }
 /* The same 4 px in the lists that pop up (dropdown menus, command palette, wish ideas): there too the row picked with
@@ -3513,3 +3497,113 @@ window.sd-content-dialog .sd-dialog-footer .sd-split-button > button { min-width
     box-shadow: none;
     filter: opacity(var(--disabled-opacity, 1));
 }
+
+/* ===== Statistics: a board of cards that can be moved, hidden and clicked ===== */
+box.sd-board-header { min-height: 49px; padding: 0 8px 0 16px; box-shadow: inset 0 -1px var(--sd-l1); }
+.sd-board-card menubutton.sd-board-menu > button { color: var(--sd-t2); }
+/* What is being dragged is over the page, with the shadow of a flyout */
+.sd-board-card.sd-lifted { box-shadow: 0 8px 16px rgba(0, 0, 0, .28), 0 2px 4px rgba(0, 0, 0, .28); }
+.sd-board-slot { border-radius: 4px; border: 1px solid var(--sd-accent); background-color: var(--sd-tint); }
+
+.sd-stats-figure { padding: 8px 16px; }
+.sd-stats-figure label { font-feature-settings: "tnum"; }
+label.sd-stats-strong { font-weight: 600; color: var(--sd-t00); }
+image.sd-stats-flag { -gtk-icon-size: 20px; }  /* 20 × 14 */
+box.sd-stats-name { min-height: 20px; }  /* as tall with a flag as without it, so the rows are alike */
+
+/* The thin bars: the colour is what is filled, the background the track */
+.sd-meter { color: var(--sd-accent); background-color: var(--sd-l2); border-radius: 2px; }
+.sd-meter-bar { color: var(--sd-accent); }
+
+/* The lists: 16 px from the card to the text, 8 of them outside the row, that shows a pill on hover */
+listview.sd-stats-list { background: none; padding: 4px 8px; }
+listview.sd-stats-list > row { padding: 0; margin: 0; border-radius: 4px; background: none; }
+listview.sd-stats-list > row:hover { background-color: var(--sd-hover); }
+listview.sd-stats-list > row:active { background-color: var(--sd-press); }
+listview.sd-stats-list > row:not(.activatable):hover { background: none; }
+box.sd-stats-row { min-height: 40px; padding: 0 8px; border-radius: 4px; }
+box.sd-stats-row.sd-stats-row-tall { min-height: 48px; }
+box.sd-stats-row > box > box > label:first-child { color: var(--sd-t00); }
+button.sd-stats-row-button box.sd-stats-row { padding: 0; }
+/* Instead of a line, the last row fades: there is more below */
+scrolledwindow.sd-stats-scroll > undershoot.bottom {
+    background: linear-gradient(to top, var(--sd-card), alpha(var(--sd-card), 0) 40px);
+    border: none;
+    box-shadow: none;
+}
+scrolledwindow.sd-stats-scroll > undershoot.top { background: none; border: none; box-shadow: none; }
+
+/* What the page is filtered by, and what isn't */
+.sd-stats-row, .sd-stats-album, .sd-stats-table-row, .sd-chart-column { transition: opacity 167ms ease-out; }
+.sd-stats-row.sd-dim, .sd-stats-album.sd-dim, .sd-stats-table-row.sd-dim, .sd-chart-column.sd-dim { opacity: .4; }
+.sd-stats-row.sd-on, .sd-stats-table-row.sd-on, button.sd-stats-highlight.sd-on, button.sd-stats-hero.sd-on {
+    background-color: var(--sd-tint);
+}
+
+/* The covers */
+listview.sd-stats-shelf { background: none; padding: 0; }
+listview.sd-stats-shelf > row { padding: 0 12px 0 0; margin: 0; background: none; border-radius: 4px; }
+listview.sd-stats-shelf > row:hover, listview.sd-stats-shelf > row:active { background: none; }
+.sd-stats-cover { border-radius: 4px; background-color: var(--sd-tile); color: var(--sd-t2); }
+.sd-stats-cover image { -gtk-icon-size: 32px; }
+listview.sd-stats-shelf > row:hover .sd-stats-cover { filter: brightness(1.12); }
+.sd-stats-album > label:nth-child(2) { color: var(--sd-t00); }
+.sd-stats-album.sd-on > .sd-stats-cover { outline: 2px solid var(--sd-accent); outline-offset: 0; }
+
+/* Highlights */
+.sd-main button.sd-stats-hero { padding: 0; border: none; border-radius: 0; box-shadow: inset 0 -1px var(--sd-l1); background: none; }
+button.sd-stats-hero:focus-visible, button.sd-stats-table-row:focus-visible, button.sd-stats-tab:focus-visible { outline-offset: -2px; }
+.sd-stats-backdrop { opacity: .3; transition: opacity 167ms ease-out; border-radius: 0; }
+button.sd-stats-hero:hover .sd-stats-backdrop { opacity: .42; }
+box.sd-stats-hero-content { padding: 0 16px; }
+box.sd-stats-hero-content > .sd-stats-cover { box-shadow: 0 4px 8px rgba(0, 0, 0, .26); }
+label.sd-stats-hero-title { font-size: var(--sd-fs-subtitle); font-weight: 600; color: var(--sd-t00); }
+label.sd-stats-hero-text { color: color-mix(in srgb, var(--sd-t00) 80%, transparent); font-weight: normal; }
+.sd-stats-highlights { padding: 0 8px; }
+button.sd-stats-highlight { min-height: 48px; padding: 0 8px; border-radius: 4px; background: none; font-weight: normal; }
+button.sd-stats-highlight:hover { background-color: var(--sd-hover); }
+button.sd-stats-highlight:active { background-color: var(--sd-press); }
+image.sd-stats-tile { min-width: 32px; min-height: 32px; border-radius: 4px; background-color: var(--sd-tile); color: var(--sd-t0); }
+
+/* The table of formats */
+box.sd-stats-table-heading { min-height: 32px; padding: 0 16px; }
+.sd-stats-table-row { border: none; border-top: 1px solid var(--sd-l1); border-radius: 0; padding: 0 16px; background: none; font-weight: normal; box-shadow: none; }
+button.sd-stats-table-row:hover { background-color: var(--sd-hover); }
+button.sd-stats-table-row:active { background-color: var(--sd-press); }
+
+/* The charts */
+button.sd-chart-column { padding: 0; min-width: 0; min-height: 0; border-radius: 2px 2px 0 0; background: none; border: none; box-shadow: none; }
+button.sd-chart-column:hover { background-color: var(--sd-tile); }
+button.sd-chart-column:focus-visible { outline-offset: -2px; }
+.sd-chart-average { border-top: 1px dashed var(--sd-t2); min-height: 0; }
+.sd-quiet-chart .sd-meter-bar { color: color-mix(in srgb, var(--sd-t2) 45%, var(--sd-card)); }
+.sd-quiet-chart button.sd-top .sd-meter-bar, .sd-quiet-chart button.sd-on .sd-meter-bar { color: var(--sd-accent); }
+/* The number and its chart, as the tabs of a Pivot */
+.sd-stats-tabs { box-shadow: inset 0 -1px var(--sd-l1); }
+.sd-main button.sd-stats-tab { padding: 8px 16px; min-height: 0; border: none; border-radius: 0; background: none; box-shadow: none; font-weight: normal; }
+button.sd-stats-tab + button.sd-stats-tab { border-left: 1px solid var(--sd-l1); }
+.sd-main button.sd-stats-tab:hover { background-color: var(--sd-hover); }
+.sd-main button.sd-stats-tab:checked { background: linear-gradient(to top, var(--sd-accent) 3px, transparent 3px) no-repeat 16px 0 / calc(100% - 32px) 100%; }
+dropdown.sd-stats-metric > button { min-height: 24px; padding: 0 6px; background: none; box-shadow: none; border: none; font-size: var(--sd-fs-small); color: var(--sd-t2); }
+dropdown.sd-stats-metric > button arrow { -gtk-icon-size: 12px; min-width: 12px; min-height: 12px; }
+dropdown.sd-stats-metric > button:hover { background-color: var(--sd-hover); }
+
+/* The map */
+.sd-map-land { color: color-mix(in srgb, var(--sd-t00) 11%, var(--sd-card)); }
+.sd-map-border { color: var(--sd-card); }
+.sd-map-full { color: var(--sd-accent); }
+.sd-map-mark { color: var(--sd-t00); }
+
+/* What the page shows only, over the bottom of the page */
+box.sd-stats-filters {
+    padding: 8px 8px 8px 16px;
+    border-radius: 8px;
+    background-color: var(--sd-fly);
+    border: 1px solid var(--sd-card-stroke);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, .28);
+    margin: 0 16px 20px 16px;
+}
+box.sd-chip.sd-stats-chip { min-height: 32px; border-radius: 16px; padding: 0 4px 0 12px; font-size: var(--sd-fs-body); color: var(--sd-t00);
+    background-color: var(--sd-tint); box-shadow: inset 0 0 0 1px var(--sd-accent); }
+box.sd-chip.sd-stats-chip button.sd-chip-remove { min-width: 24px; min-height: 24px; border-radius: 12px; }
+box.sd-stats-customize { padding: 12px; }

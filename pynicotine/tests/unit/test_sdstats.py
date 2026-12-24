@@ -3,18 +3,42 @@
 
 """Statistics counts everything it says it counts, and invents nothing."""
 
-from unittest import TestCase
+import os
+import tempfile
+import time
 
+from datetime import date
+from unittest import TestCase
+from unittest.mock import patch
+
+from pynicotine import sdstats
 from pynicotine.sdstats import FileTags
-from pynicotine.sdstats import count_albums
+from pynicotine.sdstats import Period
+from pynicotine.sdstats import Statistics
+from pynicotine.sdstats import count_by
 from pynicotine.sdstats import count_spellings
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_album_artist
+from pynicotine.sdstats import get_change
+from pynicotine.sdstats import get_total
 from pynicotine.sdstats import is_audio_file
 
+TODAY = date(2026, 12, 24)
 
-def row(local_path, username="anna", size=10):
-    return {"local_path": local_path, "username": username, "size": size}
+
+def row(local_path, username="anna", size=10, day=TODAY, hour=12, result="done", quality=None):
+    return {
+        "local_path": local_path, "virtual_path": local_path.replace("/", "\\"), "username": username, "size": size,
+        "finished_at": int(time.mktime((day.year, day.month, day.day, hour, 0, 0, 0, 0, -1))), "result": result,
+        "quality": quality
+    }
+
+
+def count_albums(rows, tags, by_people):
+
+    statistics = Statistics(rows, tags, lambda _username: None)
+    counts = statistics.sort_albums(count_by(statistics.transfers, "album"), by_people)
+    return [(statistics.albums[count.key], count) for count in counts]
 
 
 class StatsTest(TestCase):
@@ -34,7 +58,7 @@ class StatsTest(TestCase):
         tags = {f"/m/hits/{number}.mp3": FileTags(None, f"Artist {number}", "Hits") for number in range(4)}
         albums = count_albums([row(path) for path in tags], tags, by_people=True)
 
-        self.assertEqual([(album.title, album.artist, album.num_files) for album in albums], [("Hits", "", 4)])
+        self.assertEqual([(album.title, album.artist, count.num_files) for album, count in albums], [("Hits", "", 4)])
 
     def test_artist_of_an_album(self):
 
@@ -53,7 +77,7 @@ class StatsTest(TestCase):
     def test_a_song_taken_many_times_is_one_song(self):
 
         tags = {"/m/1.mp3": FileTags(None, "A", "Hits"), "/m/2.mp3": FileTags(None, "B", "Hits")}
-        album, = count_albums([row("/m/1.mp3")] * 5 + [row("/m/2.mp3")], tags, by_people=True)
+        (album, _count), = count_albums([row("/m/1.mp3")] * 5 + [row("/m/2.mp3")], tags, by_people=True)
 
         self.assertEqual((album.artist, album.is_compilation), ("", True))
 
@@ -81,8 +105,8 @@ class StatsTest(TestCase):
         tags = {"/x/1.mp3": FileTags(None, "X", "X"), "/y/1.mp3": FileTags(None, "Y", "Y")}
         rows = [row("/x/1.mp3")] * 5 + [row("/y/1.mp3", "pol"), row("/y/1.mp3", "marta")]
 
-        self.assertEqual(count_albums(rows, tags, by_people=True)[0].title, "Y")
-        self.assertEqual(count_albums(rows, tags, by_people=False)[0].title, "X")
+        self.assertEqual(count_albums(rows, tags, by_people=True)[0][0].title, "Y")
+        self.assertEqual(count_albums(rows, tags, by_people=False)[0][0].title, "X")
 
     def test_covers_are_not_songs(self):
 
@@ -90,9 +114,185 @@ class StatsTest(TestCase):
         self.assertFalse(is_audio_file("C:\\Music\\cover.jpg"))
         self.assertFalse(is_audio_file("C:\\Music\\list.m3u"))
 
+    def test_year(self):
+
+        for text, year in (("1994", 1994), ("1994-05-02", 1994), ("02/05/1994", 1994), ("0000", None), ("19", None),
+                           ("", None), (None, None)):
+            self.assertEqual(sdstats.get_year(text), year)
+
     def test_something_is_never_zero_percent(self):
 
         self.assertEqual(format_percent(1, 697), "<1 %")
         self.assertEqual(format_percent(0, 697), "0 %")
         self.assertEqual(format_percent(1, 4), "25 %")
         self.assertEqual(format_percent(0, 0), "0 %")
+
+
+class PeriodTest(TestCase):
+
+    def test_days_are_whole_and_end_today(self):
+
+        period = Period("7", TODAY, first_day=date(2026, 1, 1))
+
+        self.assertEqual(period.start, date(2026, 12, 18))
+        self.assertEqual(period.previous, (date(2026, 12, 11), date(2026, 12, 17)))
+        self.assertEqual(len(period.get_buckets()), 7)
+        self.assertEqual(period.bucket_kind, "day")
+
+    def test_a_year_is_twelve_whole_months(self):
+
+        period = Period("365", TODAY, first_day=date(2024, 1, 1))
+
+        self.assertEqual(period.start, date(2026, 1, 1))
+        self.assertEqual(period.previous, (date(2025, 1, 1), date(2025, 12, 24)))
+        self.assertEqual(len(period.get_buckets()), 12)
+        # Not only the month: December 2025 isn't December 2026
+        self.assertEqual(Period("365", date(2027, 3, 1)).get_buckets()[0], 2026 * 12 + 3)
+
+    def test_leap_day(self):
+        self.assertEqual(Period("365", date(2028, 2, 29), first_day=date(2020, 1, 1)).previous[1], date(2027, 2, 28))
+
+    def test_not_compared_with_days_without_history(self):
+
+        self.assertIsNone(Period("30", TODAY, first_day=date(2026, 11, 1)).previous)
+        self.assertIsNotNone(Period("30", TODAY, first_day=date(2026, 10, 1)).previous)
+        self.assertIsNone(Period("30", TODAY).previous)
+
+    def test_everything_goes_by_days_while_it_is_short(self):
+
+        short = Period("all", TODAY, first_day=date(2026, 12, 1))
+        long = Period("all", TODAY, first_day=date(2025, 12, 1))
+
+        self.assertEqual((short.bucket_kind, len(short.get_buckets())), ("day", 24))
+        self.assertEqual((long.bucket_kind, len(long.get_buckets())), ("month", 13))
+        self.assertTrue(long.covers_everything)
+        self.assertEqual(len(Period("all", TODAY).get_buckets()), 1)
+
+
+class StatisticsTest(TestCase):
+
+    TAGS = {
+        "/m/1.flac": FileTags("House", "Daft Punk", "Discovery", "Daft Punk"),
+        "/m/2.flac": FileTags("house", "Daft Punk", "Discovery", "Daft Punk"),
+        "/n/1.mp3": FileTags("Dub", "The Upsetters", "Super Ape")
+    }
+
+    def setUp(self):
+
+        rows = [
+            row("/m/1.flac", "anna", 30, hour=23, quality="16"),
+            row("/m/2.flac", "anna", 30, day=date(2026, 12, 23)),
+            row("/m/cover.jpg", "anna", 1, day=date(2026, 12, 23)),
+            row("/n/1.mp3", "pol", 10, day=date(2026, 12, 22)),
+            row("/n/gone.mp3", "marta", 10, day=date(2026, 12, 22)),
+            row("/n/1.mp3", "pol", 10, result="denied"),
+            row("/n/1.mp3", "anna", 10, day=date(2026, 6, 1))
+        ]
+        self.statistics = Statistics(rows, self.TAGS, {"anna": "ES", "pol": "GB"}.get)
+        self.period = Period("7", TODAY, first_day=date(2026, 6, 1))
+        self.transfers = self.statistics.get_period_transfers(self.period)
+
+    def test_counts_what_finished_in_the_period(self):
+
+        total = get_total(self.transfers)
+
+        self.assertEqual((total.num_files, total.num_bytes), (5, 81))
+        self.assertEqual(total.usernames, {"anna", "pol", "marta"})
+        self.assertEqual(total.artists, {"Daft Punk", "The Upsetters"})
+
+    def test_what_is_not_known_is_counted_apart(self):
+
+        self.assertEqual([(count.key, count.num_files) for count in count_by(self.transfers, "country")],
+                         [("ES", 3), ("GB", 1), (None, 1)])
+        songs = [transfer for transfer in self.transfers if transfer.is_song]
+        # The cover isn't a song without genre; the file that is gone is
+        self.assertEqual({count.key: count.num_files for count in count_by(songs, "genre")},
+                         {"House": 2, "Dub": 1, None: 1})
+
+    def test_filters_add_up(self):
+
+        select = self.statistics.select
+
+        self.assertEqual(len(select(self.transfers, {"username": "anna"}, self.period)), 3)
+        self.assertEqual(len(select(self.transfers, {"username": "anna", "genre": "House"}, self.period)), 2)
+        # The list of genres shows all the genres of anna, not only the chosen one
+        self.assertEqual(
+            len(select(self.transfers, {"username": "anna", "genre": "Dub"}, self.period, skip="genre")), 3)
+        self.assertEqual(select(self.transfers, {"username": "anna", "genre": "Dub"}, self.period), [])
+
+    def test_new_users_are_new_the_first_time_ever(self):
+
+        self.assertFalse(self.statistics.is_new("anna", self.period))  # she came in June
+        self.assertEqual({transfer.username for transfer in self.statistics.select(
+            self.transfers, {"new": True}, self.period)}, {"pol", "marta"})
+
+    def test_formats(self):
+
+        with patch.object(sdstats, "unpack_quality",
+                          lambda quality: type("Quality", (), {"bit_depth": 16})() if quality else None):
+            statistics = Statistics([row("/m/1.flac", quality="16"), row("/m/2.flac"), row("/n/1.mp3")], {},
+                                    lambda _username: None)
+
+        self.assertEqual({count.key for count in count_by(statistics.transfers, "format")},
+                         {("FLAC", 16), ("FLAC", None), ("MP3", None)})
+        self.assertEqual(statistics.with_bits, {"FLAC"})
+
+    def test_highlights(self):
+
+        highlights = self.statistics.get_highlights(self.transfers, self.period, by_people=True)
+
+        self.assertEqual([highlight.role for highlight in highlights], ["album", "record", "regular", "new"])
+        self.assertEqual(highlights[2].value, "anna")
+        self.assertEqual(highlights[3].count.usernames, {"pol", "marta"})
+
+    def test_highlights_say_nothing_empty(self):
+
+        # Everybody is new, and nobody came twice: the genre and the artist take their place
+        rows = [row("/m/1.flac", "anna"), row("/n/1.mp3", "pol")]
+        statistics = Statistics(rows, self.TAGS, lambda _username: None)
+        period = Period("7", TODAY, first_day=date(2026, 6, 1))
+        roles = [highlight.role for highlight in statistics.get_highlights(statistics.transfers, period, True)]
+
+        self.assertEqual(roles, ["album", "record", "genre", "artist"])
+        self.assertEqual(statistics.get_highlights([], period, True), [])
+
+    def test_change(self):
+
+        self.assertEqual(get_change(150, 100), 50)
+        self.assertEqual(get_change(50, 100), -50)
+        self.assertIsNone(get_change(5, 0))
+
+
+class SavedTagsTest(TestCase):
+
+    class Database:
+
+        def __init__(self):
+            self.saved = {}
+
+        def set_file_tags(self, found):
+            self.saved.update(found)
+
+    def test_only_changed_files_are_read(self):
+
+        database = self.Database()
+
+        with tempfile.TemporaryDirectory() as folder_path, \
+                patch.object(sdstats, "read_file_tags", return_value=FileTags("Dub")) as read:
+            song_path = os.path.join(folder_path, "1.mp3")
+            cover_path = os.path.join(folder_path, "cover.jpg")
+
+            for file_path in (song_path, cover_path):
+                with open(file_path, "wb"):
+                    pass
+
+            gone_path = os.path.join(folder_path, "gone.mp3")
+            known = {song_path: None, cover_path: None, gone_path: 5}
+
+            self.assertEqual(sdstats.update_file_tags(database, known), {song_path: FileTags("Dub")})
+            # The file that isn't there any more keeps what was saved
+            self.assertEqual(list(database.saved), [song_path])
+
+            known[song_path] = database.saved[song_path][1]
+            self.assertEqual(sdstats.update_file_tags(database, known), {})
+            self.assertEqual(read.call_count, 1)

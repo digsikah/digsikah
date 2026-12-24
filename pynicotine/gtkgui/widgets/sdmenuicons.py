@@ -33,6 +33,11 @@ MENU_ICONS = {
     "Expand": "sd-chevron-down-symbolic",
     "Collapse": "sd-chevron-up-symbolic",
 
+    # A card of Statistics
+    "Move before": "sd-arrow-left-symbolic",
+    "Move after": "sd-arrow-right-symbolic",
+    "Hide this card": "sd-eye-off-symbolic",
+
     # Transfers
     "Pause": "sd-pause-symbolic",
     "Add them paused": "sd-pause-symbolic",

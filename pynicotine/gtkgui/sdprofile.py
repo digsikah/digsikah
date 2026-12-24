@@ -8,9 +8,7 @@ import threading
 import time
 
 from collections import Counter
-from collections import defaultdict
 
-from gi.repository import Gdk
 from gi.repository import Gio
 from gi.repository import GLib
 from gi.repository import Gtk
@@ -25,14 +23,13 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.sdlayout import EDGE
-from pynicotine.gtkgui.sdlayout import shrinkable
 from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.dialogs import OptionDialog
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
-from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import get_colour_index
 from pynicotine.gtkgui.widgets.sdavatar import get_initial
+from pynicotine.gtkgui.widgets.sdclamp import AdaptiveWidth
 from pynicotine.gtkgui.widgets.sdclamp import Clamp
 from pynicotine.gtkgui.widgets.sdclamp import FixedColumn
 from pynicotine.gtkgui.widgets.sdclamp import readable_text
@@ -41,6 +38,7 @@ from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
+from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import UserStatus
@@ -50,33 +48,28 @@ from pynicotine.utils import humanize
 from pynicotine.utils import unescape
 from pynicotine.i18n import elide_before_name
 from pynicotine.sdquality import unpack_quality
-from pynicotine.sdstats import count_albums
-from pynicotine.sdstats import count_spellings
+from pynicotine.sdstats import count_by
 from pynicotine.sdstats import format_percent
-from pynicotine.sdstats import is_audio_file
-from pynicotine.sdstats import read_file_tags
+from pynicotine.sdstats import get_total
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
+from pynicotine.gtkgui.sdstatsdata import StatisticsSource
+from pynicotine.gtkgui.sdstatsdata import format_files
+from pynicotine.gtkgui.sdstatsdata import get_country_name
+from pynicotine.gtkgui.sdstatspage import FittingRows
+from pynicotine.gtkgui.sdstatspage import Row
+from pynicotine.gtkgui.sdstatspage import RowCell
+from pynicotine.gtkgui.sdstatspage import StatisticsPage
+from pynicotine.gtkgui.sdstatspage import add_context_click
+from pynicotine.gtkgui.sdstatspage import create_reading_notice
+from pynicotine.gtkgui.sdstatspage import TileGrid
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
 
 DAY = 24 * 60 * 60
-PERIODS = (("7", 7 * DAY), ("30", 30 * DAY), ("365", 365 * DAY), ("all", None))
 DONE_RESULTS = {"done"}
 REFUSED_RESULTS = {"denied", "banned"}
-# In every list of Statistics, before and after "Show more". "Others", "No genre tag" and "Unknown country" are extra
-STATS_ROWS = 5
-STATS_MORE_ROWS = 10
 AUDIO_EXTENSIONS = {"mp3", "flac", "ogg", "oga", "opus", "m4a", "aac", "wav", "aif", "aiff", "wma", "ape", "wv", "mpc"}
-
-
-def get_user_country(username):
-    """The country now if Soulseek told us, otherwise the last one we saw (kept in the database)."""
-
-    if core.souldigger is not None:
-        return core.souldigger.get_country(username)
-
-    return core.users.countries.get(username) if core.users is not None else None
 
 
 def _children(box):
@@ -694,77 +687,6 @@ def _folder_artists_read(found):
     return False
 
 
-def get_peak_hours(hours):
-    """The busiest hours in colour, the rest grey. With only a few hours used, only the busiest one, or every bar
-    would be coloured."""
-
-    maximum = max(hours, default=0)
-
-    if not maximum:
-        return set()
-
-    ranked = sorted((hour for hour in range(24) if hours[hour]), key=lambda hour: -hours[hour])
-    peaks = {hour for hour in ranked[:4] if hours[hour] >= maximum * 0.6}
-
-    if len(peaks) >= len(ranked):
-        peaks = {hour for hour in ranked if hours[hour] == maximum}
-
-        if len(peaks) >= len(ranked) > 1:
-            return set()
-
-    return peaks
-
-
-class ProportionalStrip(Gtk.Widget):
-    """The bar of formats: one coloured piece per format, as wide as its share. Made of widgets, not drawn
-    with cairo: the Windows build has no cairo for Python, and drawing made Digsikah close."""
-
-    __gtype_name__ = "DigsikahProportionalStrip"
-
-    def __init__(self, fractions):
-
-        super().__init__(hexpand=True, overflow=Gtk.Overflow.HIDDEN)
-        self.fractions = fractions
-
-        for index, _fraction in enumerate(fractions):
-            piece = Gtk.Box()
-            add_css_class(piece, f"sd-format-{index}")
-            piece.set_parent(self)
-
-    def do_measure(self, orientation, _for_size):
-
-        if orientation == Gtk.Orientation.VERTICAL:
-            return 8, 8, -1, -1
-
-        return 0, 0, -1, -1
-
-    def do_size_allocate(self, width, height, _baseline):
-
-        from gi.repository import Graphene  # pylint: disable=import-outside-toplevel
-        from gi.repository import Gsk  # pylint: disable=import-outside-toplevel
-
-        position = 0.0
-        piece = self.get_first_child()
-
-        for fraction in self.fractions:
-            if piece is None:
-                break
-
-            part_width = width * fraction
-            point = Graphene.Point()
-            point.x = round(position)
-            point.y = 0
-            piece.allocate(max(1, round(position + part_width) - round(position) - 2), height, -1,
-                           Gsk.Transform().translate(point))
-            position += part_width
-            piece = piece.get_next_sibling()
-
-    def do_dispose(self):
-
-        while (piece := self.get_first_child()) is not None:
-            piece.unparent()
-
-
 def get_quality_text(row):
     """"FLAC 16-bit · 44.1 kHz", or nothing if it isn't known."""
 
@@ -773,7 +695,7 @@ def get_quality_text(row):
 
 
 class HistoryData:
-    """Everything the two pages show, worked out once per direction and period."""
+    """The rows of History, and its numbers."""
 
     def __init__(self, rows, direction):
 
@@ -783,85 +705,21 @@ class HistoryData:
         self.num_files = len(done)
         self.num_bytes = sum(row["size"] or 0 for row in done)
         self.num_people = len({row["username"] for row in rows})  # also who was denied: History lists them
-        self.num_done_people = len({row["username"] for row in done})
         self.num_refused = sum(1 for row in rows if row["result"] in REFUSED_RESULTS)
         self.num_albums = len({_folder_of(row["virtual_path"]) for row in done if _folder_of(row["virtual_path"])})
 
-        people = defaultdict(lambda: [0, 0])
-
-        for row in done:
-            people[row["username"]][0] += 1
-            people[row["username"]][1] += row["size"] or 0
-
-        self.top_people = sorted(people.items(), key=lambda item: (-item[1][0], item[0]))[:STATS_MORE_ROWS]
-
-        # Formats and hours from the paths and times. Artists, albums and genres come from the tags of the
-        # files (OwnProfileView.tags): a folder name is never taken as an artist ("Playlists", "music")
-        hours = [0] * 24
-
-        for row in done:
-            if row["finished_at"]:
-                hours[time.localtime(row["finished_at"]).tm_hour] += 1
-
-        self.formats = self._get_formats(done)
-        self.hours = hours
-
-        # The country we last saw for each person (kept in the database), not only for who is connected now; people
-        # whose country we don't know are counted apart, so the percentages are of every file
-        countries = Counter()
-        files_by_user = Counter(row["username"] for row in done)
-        self.num_unknown_country_files = 0
-
-        for username, num_user_files in files_by_user.items():
-            country_code = get_user_country(username)
-
-            if country_code:
-                countries[country_code] += num_user_files
-            else:
-                self.num_unknown_country_files += num_user_files
-
-        self.countries = countries
-        self.num_country_files = sum(countries.values()) + self.num_unknown_country_files
-
-    @staticmethod
-    def _get_formats(rows):
-        """How many of each format, the most common first. Lossless ones by bits (FLAC 16-bit, FLAC 24-bit), which is
-        what sets them apart; the rest only by name, as their kbps are too many."""
-
-        formats = Counter()
-
-        for row in rows:
-            extension = os.path.splitext(row["virtual_path"])[1].lstrip(".").upper()
-            attributes = unpack_quality(row["quality"])
-            formats[extension, attributes.bit_depth if attributes is not None else None] += 1
-
-        with_bits = {extension for extension, bit_depth in formats if bit_depth}
-
-        def get_name(extension, bit_depth):
-
-            if bit_depth:
-                return _("%(format)s %(bits)s-bit") % {"format": extension, "bits": bit_depth}
-
-            if extension in with_bits:
-                # Beside "FLAC 16-bit", only "FLAC" would look like another format
-                return _("%s, unknown bits") % extension
-
-            return extension or _("Other")
-
-        return [(get_name(*key), count) for key, count in formats.most_common()]
-
 
 class OwnProfileView:
-    """Your profile as a dashboard: who you are, your activity of the last 30 days and what others read, with "Show
-    all" to History and Statistics ("Your profile › History"; back returns to it)."""
+    """Your profile as a dashboard: who you are, your activity of a period and your collection. A number, an artist or
+    a flag opens Statistics with only that ("Your profile › Statistics"; back returns to it). The period is the same
+    on every page."""
 
     CONTENT_WIDTH = 1000  # as Windows 11 Settings
-    # History and Statistics are as wide as the profile, so nothing jumps between them. The profile is a dashboard of
-    # two columns and three boxes of four tiles; "Edit profile" is a form and stays as Settings
+    # History and Statistics are as wide as the profile, so nothing jumps between them; "Edit profile" is a form and
+    # stays as Settings
     WIDE_CONTENT_WIDTH = 1320
-    STATS_BLOCKS = ("genres", "artists", "people", "formats", "countries", "hours")
-    # Two columns by theme, so cards of different heights leave no holes
-    STATS_GROUPS = (("music", ("artists", "genres", "formats")), ("people", ("people", "countries", "hours")))
+    PROFILE_CARD_WIDTH = 320
+    STACKED_WIDTH = 900  # with less, the profile goes over the activity, not beside it
 
     def __init__(self, users_view):
 
@@ -870,19 +728,17 @@ class OwnProfileView:
         self.direction = "up"
         self.period = "30"
         self.data = None
-        self.tags = {}              # local path: FileTags, read from the files in a thread
-        self._tag_thread = None
+        self.source = StatisticsSource(self._on_statistics_changed)
         self.history_filter = ""
         self.crumb_box = None
         self._history_rows = []
-        self.stats_expanded = set()  # the lists of Statistics opened with "Show more"
         self._ban_signs = []        # the names (or ⊘) of the page, to follow a ban without redrawing it
+        self.stats_ban_marks = []   # those of Statistics, whose rows stay from one time to the next
         self._setting_toggle = False
         self.opened_from_person = False
         self._before_person = (self.direction, self.period)
         self.edit_form = None
         self._preview_timer = None
-        self.dashboard_period = "30"  # the period of Statistics on your profile
         self.history_only_refused = False  # "Denied requests" opens History with only those
 
         # The same EDGE from the window as the boxes of every section
@@ -891,36 +747,38 @@ class OwnProfileView:
         add_css_class(self.widget, "sd-own-profile")
 
         # Reading pages: no wider than a readable column, centred, with the tabs above lined up with it
-        self.toolbar_clamp = Clamp(shrinkable(self._build_toolbar()), self.WIDE_CONTENT_WIDTH)
+        self.toolbar_width = 0
+        self.toolbar_clamp = Clamp(AdaptiveWidth(self._build_toolbar(), 480, self.on_toolbar_width),
+                                   self.WIDE_CONTENT_WIDTH)
         self.widget.append(self.toolbar_clamp)
 
-        self.stack = Gtk.Stack(hexpand=True, vexpand=True, transition_type=Gtk.StackTransitionType.CROSSFADE)
+        # Each page as narrow as it can be, not as the widest of the hidden ones
+        self.stack = Gtk.Stack(hexpand=True, vexpand=True, hhomogeneous=False,
+                               transition_type=Gtk.StackTransitionType.CROSSFADE)
         # The row is as tall as its content (the taller of the two columns), at the top of the page; what the window has
         # left over stays under it, not inside the tiles
         self.profile_box = Gtk.Box(spacing=12, hexpand=True, valign=Gtk.Align.START)
-        # Its rows of four tiles go in two rows of two when four don't fit
+        # When they don't fit, the four numbers go in two rows of two, and the cards one under the other; in an even
+        # narrower window, half a small screen, also who you are and your activity
         self.dash_grids = []
-        self.dash_tiles_per_row = 4
+        self.profile_width = self.WIDE_CONTENT_WIDTH
+        self.is_profile_stacked = False
         self.history_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
-        self.stats_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
-        # The two columns of Statistics go one under the other when the window is made as narrow as they allow, so it
-        # fits in half a screen
-        self.sd_stats_columns = None
-        self.sd_stats_stacked = False
-        from pynicotine.gtkgui.sdlayout import wrap_when_squeezed  # pylint: disable=import-outside-toplevel
-        wrap_when_squeezed(self.stats_box, self._on_stats_squeezed)
-        wrap_when_squeezed(self.profile_box, self._on_profile_squeezed)
-        self.stack.add_named(Gtk.ScrolledWindow(child=Clamp(self.profile_box, self.WIDE_CONTENT_WIDTH),
+        profile_width = AdaptiveWidth(self.profile_box, 480, self.on_profile_width)
+        self.stack.add_named(Gtk.ScrolledWindow(child=self.clamp(profile_width),
                                                 hscrollbar_policy=Gtk.PolicyType.NEVER), "profile")
         self.stack.add_named(Clamp(self.history_box, self.WIDE_CONTENT_WIDTH), "history")
         self.stack.add_named(self._build_edit_page(), "edit")
-        self.stack.add_named(Gtk.ScrolledWindow(child=Clamp(self.stats_box, self.WIDE_CONTENT_WIDTH),
-                                                hscrollbar_policy=Gtk.PolicyType.NEVER), "stats")
+        self.stats_page = StatisticsPage(self)
+        self.stack.add_named(self.stats_page.widget, "stats")
         self.widget.append(self.stack)
         self._create_stats_actions()
 
         for event_name in ("ban-user", "unban-user"):
             events.connect(event_name, self.on_ban_changed)
+
+    def clamp(self, content):
+        return Clamp(content, self.WIDE_CONTENT_WIDTH)
 
     # Toolbar #
 
@@ -945,7 +803,7 @@ class OwnProfileView:
         customize_content.append(Gtk.Image(icon_name="sd-settings-symbolic"))
         customize_content.append(Gtk.Label(label=_("Customize")))
         self.customize_button.set_child(customize_content)
-        self.customize_button.connect("clicked", self.on_stats_customize)
+        self.customize_button.connect("clicked", self.on_customize)
 
         # "Export CSV", on Statistics and History
         self.stats_menu_button = Gtk.MenuButton(icon_name="sd-more-symbolic", tooltip_text=_("More"),
@@ -957,17 +815,16 @@ class OwnProfileView:
 
         self.direction_box = self._segmented(
             (("up", _("Uploads")), ("down", _("Downloads"))), self.direction, self.on_direction_toggled)
-        toolbar.append(self.direction_box)
+
+        # In a row of their own, under the title, when both don't fit
+        self.selectors_box = Gtk.Box(spacing=16)
+        self.selectors_box.append(self.direction_box)
 
         # No "Period:" before the choice: "7 days · 30 days · 1 year · All time" already says it, and the label would
         # cut the title of Statistics
-        self.period_box_spacer = Gtk.Box(width_request=8)
-        toolbar.append(self.period_box_spacer)
-
-        self.period_box = self._segmented(
-            (("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("All time"))),
-            self.period, self.on_period_toggled)
-        toolbar.append(self.period_box)
+        self.period_box = self._create_period_selector()
+        self.selectors_box.append(self.period_box)
+        toolbar.append(self.selectors_box)
         toolbar.append(self.customize_button)
         toolbar.append(self.stats_menu_button)
 
@@ -982,7 +839,42 @@ class OwnProfileView:
             button.set_size_request(120, -1)
             self.edit_actions.append(button)
         toolbar.append(self.edit_actions)
-        return toolbar
+
+        self.toolbar = toolbar
+        self.toolbar_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.toolbar_rows.append(toolbar)
+        return self.toolbar_rows
+
+    def on_customize(self, button):
+        self.stats_page.popup_customize(button)
+
+    def on_toolbar_width(self, width):
+
+        self.toolbar_width = width
+        self._place_selectors()
+        return GLib.SOURCE_REMOVE
+
+    def _place_selectors(self):
+        """Uploads or downloads, and the period, beside the title if they fit, or under it."""
+
+        if not self.toolbar_width or not self.selectors_box.get_visible():
+            return
+
+        is_under = self.selectors_box.get_parent() is self.toolbar_rows
+        width = self.toolbar.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
+
+        if is_under:
+            width += self.selectors_box.measure(Gtk.Orientation.HORIZONTAL, -1)[1] + self.toolbar.get_spacing()
+
+        if (width > self.toolbar_width) == is_under:
+            return
+
+        self.selectors_box.get_parent().remove(self.selectors_box)
+
+        if is_under:
+            self.toolbar.insert_child_after(self.selectors_box, self.customize_button.get_prev_sibling())
+        else:
+            self.toolbar_rows.append(self.selectors_box)
 
     @staticmethod
     def _segmented(choices, current, callback):
@@ -1000,11 +892,16 @@ class OwnProfileView:
 
         return box
 
+    def _create_period_selector(self):
+        return self._segmented(
+            (("7", _("7 days")), ("30", _("30 days")), ("365", _("1 year")), ("all", _("All time"))),
+            self.period, self.on_period_toggled)
+
     def _update_toolbar(self):
 
         is_profile = self.page_id in {"profile", "edit"}
 
-        for widget in (self.direction_box, self.period_box_spacer, self.period_box, self.stats_menu_button):
+        for widget in (self.selectors_box, self.stats_menu_button):
             widget.set_visible(not is_profile)
 
         self.edit_actions.set_visible(self.page_id == "edit")
@@ -1017,10 +914,12 @@ class OwnProfileView:
             self.toolbar_clamp.queue_resize()
 
         self.customize_button.set_visible(self.page_id == "stats")
+        self._place_selectors()
 
     # Showing #
 
-    def show(self, page_id=None, history_filter=None, direction=None):
+    def show(self, page_id=None, history_filter=None, direction=None, filters=None):
+        """filters: what Statistics starts with, {kind: value}."""
 
         if page_id is not None:
             if page_id == "edit" and self.page_id != "edit":
@@ -1039,14 +938,19 @@ class OwnProfileView:
         if direction is not None:
             self.direction = direction
 
+        self.stats_page.filters = dict(filters or {})
+        self.source.load()
+        self._update_selectors()
+        self.refresh()
+
+    def _update_selectors(self):
+
         for box, value in ((self.direction_box, self.direction), (self.period_box, self.period)):
             for button in _children(box):
                 if button.sd_value == value and not button.get_active():
                     self._setting_toggle = True
                     button.set_active(True)
                     self._setting_toggle = False
-
-        self.refresh()
 
     def go_back(self):
         """Back and Esc on History and Statistics return to the dashboard first; opened from someone's "Between you
@@ -1072,11 +976,11 @@ class OwnProfileView:
     def get_place_state(self):
         """The page you were on, and the filters, to come back to it."""
         return (self.page_id, self.history_filter, self.direction, self.period, self.opened_from_person,
-                getattr(self, "_before_person", None))
+                getattr(self, "_before_person", None), dict(self.stats_page.filters))
 
     def show_place_state(self, state):
 
-        page_id, history_filter, direction, period, opened_from_person, before_person = state
+        page_id, history_filter, direction, period, opened_from_person, before_person, filters = state
         self.opened_from_person = opened_from_person
 
         if before_person is not None:
@@ -1084,7 +988,7 @@ class OwnProfileView:
 
         self.period = period
         self.history_filter = history_filter
-        self.show(page_id, direction=direction)
+        self.show(page_id, direction=direction, filters=filters)
 
     def show_person_history(self, username, direction):
         """Your History with only what you and this person exchanged."""
@@ -1135,7 +1039,7 @@ class OwnProfileView:
             if self.page_id == "history":
                 self._fill_history()
             else:
-                self._fill_stats()
+                self.stats_page.refresh()
 
         self._update_toolbar()
 
@@ -1144,7 +1048,7 @@ class OwnProfileView:
 
         from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
 
-        for widget in self._ban_signs:
+        for widget in self._ban_signs + self.stats_ban_marks:
             if widget.sd_username != username:
                 continue
 
@@ -1154,12 +1058,14 @@ class OwnProfileView:
                 _update_banned_name(widget)
 
     def _load_data(self):
+        self.data = HistoryData(
+            self.source.get_rows(self.direction, self.source.get_period(self.period)), self.direction)
 
-        database = get_database()
-        seconds = dict(PERIODS)[self.period]
-        since = int(time.time() - seconds) if seconds else None
-        rows = database.get_history(self.direction, since) if database is not None else []
-        self.data = HistoryData(rows, self.direction)
+    def _on_statistics_changed(self):
+        """More tags were read."""
+
+        if self.page_id in {"stats", "profile"} and self.widget.get_mapped():
+            self.refresh()
 
     def on_back(self, *_args):
         self.users_view.hide_own_profile()
@@ -1168,54 +1074,89 @@ class OwnProfileView:
 
         if button.get_active() and not self._setting_toggle:
             self.direction = direction
+            # What they download and what you download have little in common
+            self.stats_page.filters.clear()
             self.refresh()
 
     def on_period_toggled(self, button, period):
 
         if button.get_active() and not self._setting_toggle:
-            self.period = period
+            self.set_period(period)
+
+    def set_period(self, period):
+
+        self.period = period
+        self.stats_page.forget_period_filters()
+        self._update_selectors()
+
+        if self.page_id == "profile":
+            # Once its selector has finished: the page is made again with it
+            GLib.idle_add(self._refresh_profile_later)
+        else:
             self.refresh()
 
     # Profile #
 
-    DASHBOARD_RECENT = 5
-    DASHBOARD_TOP = 3
+    # Three rows in each card, and up to six when the profile on the left is taller
+    DASHBOARD_ROWS = 3
+    DASHBOARD_MAX_ROWS = 6
     DASHBOARD_FLAGS = 4
 
-    @staticmethod
-    def _dashboard_periods():
-        return (("7", _("Last 7 days")), ("30", _("Last 30 days")), ("365", _("Last year")), ("all", _("All time")))
-
     def _fill_profile(self):
-        """On the left who you are, as a sheet; on the right three boxes with a 48 px header: Statistics for a period
-        you choose, your collection as it is now and your latest activity. Both columns end at the same height,
-        and what the window has left over stays under them."""
+        """On the left who you are, as a sheet; on the right your activity in a period, what they download most, your
+        collection and the latest activity. Both columns end at the same height, and what the window has left over
+        stays under them."""
 
+        had_focus = self._is_focus_in_period_selector()
         clear_box(self.profile_box)
         self.dash_grids.clear()
         username = core.users.login_username or config.sections["server"]["login"] or "—"
 
         left = self._build_profile_card(username)
-        column = FixedColumn(left)
-        column.set_valign(Gtk.Align.FILL)  # the card ends where the boxes on the right end
-        self.profile_box.append(column)
+
+        if self.is_profile_stacked:
+            self.profile_box.append(left)
+        else:
+            column = FixedColumn(left)
+            column.set_valign(Gtk.Align.FILL)  # the card ends where the boxes on the right end
+            self.profile_box.append(column)
 
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True)
-        database = get_database()
-        seconds = dict(PERIODS)[self.dashboard_period]
-        since = int(time.time() - seconds) if seconds else None
-        up_data = HistoryData(database.get_history("up", since) if database is not None else [], "up")
-        down_data = HistoryData(database.get_history("down", since) if database is not None else [], "down")
+        period = self.source.get_period(self.period)
+        uploads = self.source.get_statistics("up").get_period_transfers(period)
+        right.append(self._build_stats_box(period, uploads))
 
-        right.append(self._build_stats_box(up_data, down_data, database))
-        right.append(self._build_collection_box())
-        recent = self._build_recent_box(database)
-        # When the card on the left is taller, only the last box grows to end at the same height (its rows stay at the
-        # top); the tiles never stretch
-        recent.set_vexpand(True)
-        recent.sd_dash_content.set_vexpand(True)
-        right.append(recent)
+        if uploads:
+            top = self._cards_grid()
+            top.set_vexpand(True)
+            top.add_tile(self._build_top_card("artist", period, uploads))
+            top.add_tile(self._build_top_card("genre", period, uploads))
+            right.append(top)
+        else:
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            add_css_class(box, "sd-card")
+            self.fill_empty_activity(box, True, period, bool(self.source.get_statistics("up").transfers),
+                                     lambda: self.set_period("all"))
+            right.append(box)
+
+        # When the card on the left is taller, the lists grow, with more rows, to end at the same height
+        last = self._cards_grid()
+        last.set_vexpand(True)
+        last.add_tile(self._build_collection_box())
+        last.add_tile(self._build_recent_box())
+        right.append(last)
         self.profile_box.append(right)
+
+        if had_focus:
+            for button in _children(self.dash_period_box):
+                if button.get_active():
+                    button.grab_focus()
+
+    def _is_focus_in_period_selector(self):
+
+        focused = self.widget.get_root().get_focus() if self.widget.get_root() is not None else None
+        period_box = getattr(self, "dash_period_box", None)
+        return focused is not None and period_box is not None and focused.is_ancestor(period_box)
 
     # The card on the left #
 
@@ -1225,7 +1166,7 @@ class OwnProfileView:
 
         left = _card(spacing=16)
         add_css_class(left, "sd-profile-left")
-        left.set_size_request(320, -1)
+        left.set_size_request(self.PROFILE_CARD_WIDTH, -1)
         left.set_hexpand(False)
 
         # Round, as everywhere (the editor's square frame gives the same circle)
@@ -1529,9 +1470,9 @@ class OwnProfileView:
 
     # The boxes on the right #
 
-    def _dash_box(self, icon_name, title, controls=()):
-        """A box with its 48 px header: the 20 px icon, the title and, at the right, its controls; a line under the
-        header and the content 16 px from it."""
+    @staticmethod
+    def _dash_box(title, controls=()):
+        """A card with its 48 px header, as those of Statistics: the title and, at the right, its controls."""
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         add_css_class(box, "sd-card")
@@ -1539,23 +1480,14 @@ class OwnProfileView:
 
         header = Gtk.Box(spacing=12)
         add_css_class(header, "sd-dash-header")
-        icon = Gtk.Image(icon_name=icon_name, valign=Gtk.Align.CENTER)
-        add_css_class(icon, "sd-dash-icon")
-        header.append(icon)
-        header.append(new_label(title, css_classes=("sd-box-title", "sd-dash-title"), hexpand=True))
+        header.append(new_label(title, css_classes=("sd-box-title",), hexpand=True))
 
         for control in controls:
             control.set_valign(Gtk.Align.CENTER)
             header.append(control)
 
         box.append(header)
-        # As tall as what it holds (an empty state that expands mustn't stretch the box either)
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, vexpand=False)
-        add_css_class(content, "sd-dash-content")
-        box.append(content)
-        box.set_vexpand(False)
-        box.sd_dash_content = content
-        return box, content
+        return box
 
     @staticmethod
     def _dash_link(text, callback):
@@ -1571,90 +1503,106 @@ class OwnProfileView:
         button.connect("clicked", lambda *_args: callback())
         return button
 
-    def _tiles(self, max_per_line=None):
-        """Tiles of the same size side by side: 4 in a row, or 2 and 2 in a narrow window (always 2 for the rankings).
-        A grid, not a flow box: a flow box puts the fourth tile alone in a second row as soon as one title is long."""
+    def _tiles(self, num_columns, min_tile_width=0, spacing=0):
 
-        grid = Gtk.Grid(column_homogeneous=True, column_spacing=12, row_spacing=12)
-        grid.sd_columns = max_per_line or self.dash_tiles_per_row
-        grid.sd_tiles = []
-
-        if max_per_line is None:
-            self.dash_grids.append(grid)
-
+        grid = TileGrid(num_columns, min_tile_width, spacing)
+        grid.set_width(self._get_tiles_width())
+        self.dash_grids.append(grid)
         return grid
 
-    @staticmethod
-    def _add_tile(grid, tile):
+    def _get_tiles_width(self):
+        return self.profile_width - (0 if self.is_profile_stacked else self.PROFILE_CARD_WIDTH + 12)
 
-        tile.set_hexpand(True)
-        row, column = divmod(len(grid.sd_tiles), grid.sd_columns)
-        grid.attach(tile, column, row, 1, 1)
-        grid.sd_tiles.append(tile)
+    def _cards_grid(self):
+        return self._tiles(2, min_tile_width=316, spacing=12)
 
-    def _on_profile_squeezed(self, is_squeezed):
+    def on_profile_width(self, width):
+        """The window is wider or narrower: the pieces go in the columns that fit."""
 
-        self.dash_tiles_per_row = 2 if is_squeezed else 4
+        self.profile_width = width / get_ui_scale()
+        is_stacked = self.profile_width < self.STACKED_WIDTH
+
+        if is_stacked != self.is_profile_stacked:
+            self.is_profile_stacked = is_stacked
+            self.profile_box.set_orientation(Gtk.Orientation.VERTICAL if is_stacked else Gtk.Orientation.HORIZONTAL)
+
+            if self.page_id == "profile":
+                self._fill_profile()
+
+            return GLib.SOURCE_REMOVE
 
         for grid in self.dash_grids:
-            tiles, grid.sd_tiles = grid.sd_tiles, []
-            grid.sd_columns = self.dash_tiles_per_row
+            grid.set_width(self._get_tiles_width())
 
-            for tile in tiles:
-                grid.remove(tile)
-                self._add_tile(grid, tile)
+        return GLib.SOURCE_REMOVE
 
     @staticmethod
-    def _tile_content(title, value=None, value_detail=None, lines=(), extra=None, strong_title=False):
-        """Title and ›, the number (with its size beside it, after "·", on the same baseline), then grey lines."""
+    def _cell_content(title, value, detail=None):
+        """A number as on Statistics: what it is, the number, and a grey line. detail: a text or a widget."""
 
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        head = Gtk.Box(spacing=8)
-        head.append(new_label(title, css_classes=("sd-list-strong",) if strong_title else ("sd-t2",), hexpand=True))
-        chevron = Gtk.Image(icon_name="sd-chevron-right-symbolic", valign=Gtk.Align.CENTER)
-        add_css_class(chevron, "sd-t2")
-        head.append(chevron)
-        content.append(head)
-
-        if value is not None:
-            baseline = getattr(Gtk.Align, "BASELINE_FILL", Gtk.Align.BASELINE)
-            value_row = Gtk.Box(spacing=8)
-            value_row.append(new_label(value, css_classes=("sd-profile-tile-value",), ellipsize=False,
-                                       hexpand=False))
-            value_row.get_first_child().set_valign(baseline)
-
-            if value_detail:
-                for text in ("·", value_detail):
-                    detail = new_label(text, css_classes=("sd-body", "sd-t2"))
-                    detail.set_valign(baseline)
-                    value_row.append(detail)
-
-            content.append(value_row)
-
-        for line in lines:
-            content.append(new_label(line, css_classes=("sd-t2",)))
-
-        if extra is not None:
-            content.append(extra)
-
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
+        add_css_class(content, "sd-stats-figure")
+        content.append(new_label(title, css_classes=("sd-t2", "sd-small")))
+        content.append(new_label(value, css_classes=("sd-profile-tile-value",)))
+        content.append(new_label(detail or "\u00a0", css_classes=("sd-t2", "sd-small"))
+                       if not isinstance(detail, Gtk.Widget) else detail)
         return content
 
-    def _tile_button(self, content, callback, tooltip=None):
+    @staticmethod
+    def _cell_button(content, callback, tooltip=None):
 
-        button = Gtk.Button(child=content, tooltip_text=tooltip)  # as tall as the tallest of its row
-        add_css_class(button, "sd-dash-tile")
+        button = Gtk.Button(child=content, tooltip_text=tooltip)
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-dash-cell")
         button.connect("clicked", lambda *_args: callback())
         return button
 
     @staticmethod
-    def _tile_flyout(content, popover_content):
-        """A tile that opens a flyout (Fluent's Flyout) with the whole list, as "Artists" and "Formats"."""
+    def _cell_flyout(content, popover_content):
+        """A number that opens a flyout (Fluent's Flyout) with the whole list, as "Artists" and "Formats"."""
 
         popover = Gtk.Popover(child=popover_content)
         add_css_class(popover, "sd-dash-flyout")
         button = Gtk.MenuButton(child=content, popover=popover, always_show_arrow=False)
-        add_css_class(button, "sd-dash-tile")
+        add_css_class(button, "flat")
+        add_css_class(button, "sd-dash-cell")
         return button
+
+    def fill_empty_activity(self, box, is_up, period, has_transfers, show_all_time):
+        """No upload (or download) in the period, or not one yet: what will be here, and how to go on."""
+
+        if has_transfers:
+            title = {
+                "7": _("Nobody has downloaded anything from you in the last 7 days") if is_up
+                else _("You haven't downloaded anything in the last 7 days"),
+                "30": _("Nobody has downloaded anything from you in the last 30 days") if is_up
+                else _("You haven't downloaded anything in the last 30 days")
+            }.get(period.period_id, _("Nobody has downloaded anything from you in the last year") if is_up
+                  else _("You haven't downloaded anything in the last year"))
+            button = Gtk.Button(label=_("Show everything"))
+            button.connect("clicked", lambda *_args: show_all_time())
+            self._empty_box(box, "sd-fl-history-symbolic", title, _("But there is activity from before."), button)
+            return
+
+        if is_up:
+            button = Gtk.Button(child=self._icon_and_label("sd-folder-symbolic", _("See what you share")))
+            button.connect("clicked", lambda *_args: self.show_shares())
+            self._empty_box(box, "sd-fl-data-histogram-symbolic", _("Nobody has downloaded anything from you yet"),
+                            _("When someone downloads a file of yours, you'll see here who they are, where they are "
+                              "from and what they like."), button)
+            return
+
+        button = Gtk.Button(child=self._icon_and_label("sd-search-symbolic", _("Search for music")))
+        button.connect("clicked", self.on_search_music)
+        self._empty_box(box, "sd-fl-data-histogram-symbolic", _("You haven't downloaded anything yet"),
+                        _("When you download music, you'll see here which artists and genres you go for most."), button)
+
+    def on_search_music(self, *_args):
+
+        window = self.users_view.window
+        self.users_view.hide_own_profile()
+        window.change_main_page(window.search_page)
+        window.search_entry.grab_focus()
 
     def _empty_box(self, content, icon_name, title, text, button=None):
         """An empty box says what will be there and, if something is needed, what to do."""
@@ -1679,107 +1627,71 @@ class OwnProfileView:
 
     # Statistics #
 
-    def _build_stats_box(self, up_data, down_data, database):
+    def _build_stats_box(self, period, uploads):
 
-        period_ids = [period_id for period_id, _title in self._dashboard_periods()]
-        dropdown = Gtk.DropDown.new_from_strings([title for _period_id, title in self._dashboard_periods()])
-        dropdown.set_selected(period_ids.index(self.dashboard_period))
-        dropdown.set_tooltip_text(_("Period"))
-        dropdown.connect("notify::selected", self.on_dashboard_period_selected, period_ids)
-        link = self._dash_link(_("All statistics"), lambda: self.show_from_dashboard("stats", "up"))
-        box, content = self._dash_box("sd-fl-data-histogram-symbolic", _("Statistics"), (dropdown, link))
+        self.dash_period_box = self._create_period_selector()
+        link = self._dash_link(_("All statistics"), lambda: self.show("stats", direction="up"))
+        box = self._dash_box(_("Statistics"), (self.dash_period_box, link))
+        self.dash_period_box.set_sensitive(self.source.has_history)
 
-        has_history = bool(up_data.rows or down_data.rows) or (
-            database is not None and bool(database.get_transfers(limit=1)))
+        up_total = get_total(uploads)
+        down_total = get_total(self.source.get_statistics("down").get_period_transfers(period))
+        cells = self._tiles(4, min_tile_width=196)
 
-        if not has_history:
-            dropdown.set_sensitive(False)
-            self._empty_box(content, "sd-fl-data-histogram-symbolic", _("No activity yet"),
-                            _("When someone downloads something from you or you download from others, the summary "
-                              "of the period shows up here: how much, who and what."))
-            return box
+        for title, total, direction in ((_("Files uploaded"), up_total, "up"),
+                                        (_("Files downloaded"), down_total, "down")):
+            cells.add_tile(self._cell_button(
+                self._cell_content(title, humanize(total.num_files), human_size(total.num_bytes)),
+                lambda direction=direction: self.show("stats", direction=direction)))
 
-        tiles = self._tiles()
-        self._add_tile(tiles, self._tile_button(
-            self._tile_content(_("Files uploaded"), humanize(up_data.num_files),
-                               human_size(up_data.num_bytes) if up_data.num_files else None),
-            lambda: self.show_from_dashboard("history", "up")))
-        self._add_tile(tiles, self._tile_button(
-            self._tile_content(_("Files downloaded"), humanize(down_data.num_files),
-                               human_size(down_data.num_bytes) if down_data.num_files else None),
-            lambda: self.show_from_dashboard("history", "down")))
-        self._add_tile(tiles, self._build_people_tile(up_data))
-        self._add_tile(tiles, self._build_denied_tile(up_data))
-        content.append(tiles)
-
-        rankings = self._tiles(max_per_line=2)
-        # What they download from you, artists and genres; who, in "All statistics"
-        self._add_tile(rankings, self._build_artist_ranking(up_data))
-        self._add_tile(rankings, self._build_genre_ranking(up_data))
-        content.append(rankings)
+        cells.add_tile(self._build_people_cell(uploads, up_total))
+        cells.add_tile(self._build_denied_cell(period))
+        box.append(cells)
         return box
 
-    def _build_people_tile(self, data):
-        """"Users who downloaded from you": how many, from how many countries and their flags; the hover says
-        the first countries, a click opens Statistics (where the countries are)."""
+    def _build_people_cell(self, uploads, total):
+        """"Users who downloaded from you": how many, from how many countries, and the flags of the first ones: each
+        opens Statistics with only that country."""
 
-        usernames = {row["username"] for row in data.rows if row["result"] in DONE_RESULTS}
-        countries = Counter()
-        num_unknown = 0
-
-        for username in usernames:
-            # The country we last saw (kept in the database), not only for who is connected now
-            country_code = get_user_country(username)
-
-            if country_code:
-                countries[country_code] += 1
-            else:
-                num_unknown += 1
-
-        lines = []
-        extra = None
-        tooltip = None
+        countries = [count for count in count_by(uploads, "country") if count.key is not None]
+        unknown = {transfer.username for transfer in uploads if transfer.country is None}
+        detail = Gtk.Box(spacing=4)
 
         if countries:
-            lines.append(ngettext("from %(num)s country", "from %(num)s countries", len(countries)) % {
-                "num": humanize(len(countries))})
+            detail.append(new_label(ngettext("%(num)s country", "%(num)s countries", len(countries)) % {
+                "num": humanize(len(countries))}, css_classes=("sd-t2", "sd-small"), ellipsize=False))
 
-        if num_unknown:
-            # The users whose country we don't know yet aren't hidden in "from N countries"
-            lines.append(ngettext("%(num)s with no known country", "%(num)s with no known country",
-                                  num_unknown) % {"num": humanize(num_unknown)})
-
-        if countries:
-            top = countries.most_common()
+        for count in countries[:self.DASHBOARD_FLAGS]:
+            name = get_country_name(count.key)
             # The flags as the pictures of the country lists (FlagKit), not as emojis: Windows' emoji font has no flags
             # and shows the letters ("GB")
-            extra = Gtk.Box(spacing=6)  # 4 px under "from N countries", as every line of a tile
-            add_css_class(extra, "sd-dash-flags")
+            flag = Gtk.Image(icon_name=get_flag_icon_name(count.key))
+            add_css_class(flag, "sd-dash-flag")
+            button = Gtk.Button(child=flag, tooltip_text=name, valign=Gtk.Align.CENTER)
+            button.update_property([Gtk.AccessibleProperty.LABEL], [name])
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-dash-flag-button")
+            button.connect("clicked", lambda _button, code=count.key: self.show(
+                "stats", direction="up", filters={"country": code}))
+            detail.append(button)
 
-            for code, _count in top[:self.DASHBOARD_FLAGS]:
-                flag = Gtk.Image(icon_name=get_flag_icon_name(code), valign=Gtk.Align.CENTER)
-                add_css_class(flag, "sd-dash-flag")
-                extra.append(flag)
+        if not countries:
+            detail.append(new_label("", css_classes=("sd-t2", "sd-small")))
 
-            if len(top) > self.DASHBOARD_FLAGS:
-                extra.append(new_label(f"+{len(top) - self.DASHBOARD_FLAGS}", css_classes=("sd-t2",),
-                                       ellipsize=False))
+        content = self._cell_content(_("Users who downloaded from you"), humanize(len(total.usernames)), detail)
 
-            country_names = core.network_filter.COUNTRIES if core.network_filter is not None else {}
-            tooltip = "\n".join(
-                f"{country_names.get(code, code)} · " + ngettext(
-                    "%(num)s user", "%(num)s users", count) % {"num": humanize(count)}
-                for code, count in top[:4])
+        if unknown:
+            content.set_tooltip_text(ngettext("%(num)s with no known country", "%(num)s with no known country",
+                                              len(unknown)) % {"num": humanize(len(unknown))})
 
-        return self._tile_button(
-            self._tile_content(_("Users who downloaded from you"), humanize(len(usernames)), lines=lines,
-                               extra=extra),
-            lambda: self.show_from_dashboard("stats", "up"), tooltip=tooltip)
+        return content
 
-    def _build_denied_tile(self, data):
+    def _build_denied_cell(self, period):
         """Denied requests: most are from users who don't share, not from the lock."""
 
-        reasons = Counter(row["reason"] for row in data.rows if row["result"] in REFUSED_RESULTS)
+        reasons = Counter(row["reason"] for row in self.source.get_rows("up", period)
+                          if row["result"] in REFUSED_RESULTS)
+        num_refused = sum(reasons.values())
         lines = []
 
         if reasons["no_share"]:
@@ -1790,90 +1702,64 @@ class OwnProfileView:
             lines.append(ngettext("%(num)s because of the lock", "%(num)s because of the lock",
                                   reasons["locked"]) % {"num": humanize(reasons["locked"])})
 
-        others = data.num_refused - reasons["no_share"] - reasons["locked"]
+        others = num_refused - reasons["no_share"] - reasons["locked"]
 
         if others and lines:
             lines.append(ngettext("%(num)s for other reasons", "%(num)s for other reasons", others) % {
                 "num": humanize(others)})
 
-        return self._tile_button(
-            self._tile_content(_("Denied requests"), humanize(data.num_refused), lines=lines),
-            lambda: self.show_from_dashboard("history", "up", only_refused=True))
+        return self._cell_button(
+            self._cell_content(_("Denied requests"), humanize(num_refused), lines[0] if lines else None),
+            self.show_denied, tooltip="\n".join(lines) if len(lines) > 1 else None)
 
-    def _ranking_content(self, title, lines, empty_text):
+    def show_denied(self):
 
-        content = self._tile_content(title, strong_title=True)
+        self.history_filter = ""
+        self.history_only_refused = True
+        self.show("history", direction="up")
 
-        if not lines:
-            content.append(readable_text(new_label(empty_text, css_classes=("sd-t2",), wrap=True)))
-            return content
+    def _build_top_card(self, kind, period, uploads):
+        """The first three artists or genres, as on Statistics, where a click goes with only that one."""
 
-        grid = Gtk.Grid(column_spacing=12, row_spacing=8, margin_top=8)
-        add_css_class(grid, "sd-dash-ranking")
-        application = self.users_view.window.application
+        box = self._dash_box(_("Artists they download most") if kind == "artist" else _("Genres they download most"))
+        add_css_class(box, "sd-dash-top")
+        box.set_vexpand(True)
 
-        for row_num, (name, fraction, value, is_person) in enumerate(lines):
-            grid.attach(new_label(str(row_num + 1), css_classes=("sd-t2",)), 0, row_num, 1, 1)
-            name_label = new_label(name)
-            name_label.set_width_chars(12)
-            name_label.set_max_width_chars(16)
+        if self.source.is_reading("up", period):
+            box.append(create_reading_notice(3))
+            return box
 
-            if is_person:
-                add_person_menu(name_label, application, lambda name=name: name)
+        counts = [count for count in count_by(uploads, kind) if count.key is not None][:self.DASHBOARD_MAX_ROWS]
+        rows = FittingRows(40, self.DASHBOARD_ROWS)
+        values = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)  # every bar ends at the same place
+        num_songs = sum(1 for transfer in uploads if transfer.is_song)
 
-            grid.attach(name_label, 1, row_num, 1, 1)
-            grid.attach(_bar(fraction), 2, row_num, 1, 1)
-            value_label = new_label(value, xalign=1, css_classes=("sd-t2",), ellipsize=False)
-            grid.attach(value_label, 3, row_num, 1, 1)
+        for count in counts:
+            value = format_files(count.num_files) if kind == "artist" else format_percent(count.num_files, num_songs)
+            cell = RowCell()
+            cell.show_row(Row(count.key, count.key, count.num_files / counts[0].num_files, value))
+            values.add_widget(cell.value_label)
+            button = Gtk.Button(child=cell)
+            add_css_class(button, "flat")
+            add_css_class(button, "sd-stats-row-button")
+            button.connect("clicked", lambda _button, key=count.key: self.show(
+                "stats", direction="up", filters={kind: key}))
+            create_menu = self.create_item_menu if kind == "artist" else self.create_genre_menu
+            add_context_click(button, lambda pos_x, pos_y, button=button, key=count.key, create_menu=create_menu: (
+                popup_menu_at(button, create_menu(key), pos_x, pos_y) or True))
+            rows.append(button)
 
-        content.append(grid)
-        return content
+        box.append(rows)
 
-    def _build_artist_ranking(self, data):
-        """"Artists downloaded most from you": from the artist tag of the files, as in "All statistics"."""
+        if not counts:
+            note = new_label(_("No song of this period has an artist tag.") if kind == "artist"
+                             else _("No song of this period has a genre tag."), css_classes=("sd-t2",), wrap=True)
+            note.set_margin_start(16)
+            note.set_margin_end(16)
+            note.set_margin_top(12)
+            box.append(readable_text(note))
 
-        artists = self._count_artists(data)
-
-        if artists is None:
-            lines = []
-            empty_text = _("Reading the tags of the files…")
-        else:
-            top = artists.most_common(self.DASHBOARD_TOP)
-            maximum = (top[0][1] if top else 0) or 1
-            lines = [(artist, count / maximum,
-                      ngettext("%(num)s file", "%(num)s files", count) % {"num": humanize(count)}, False)
-                     for artist, count in top]
-            empty_text = _("Nothing in this period.")
-
-        return self._tile_button(
-            self._ranking_content(_("Artists downloaded most from you"), lines, empty_text),
-            lambda: self.show_from_dashboard("stats", "up"))
-
-    def _build_genre_ranking(self, data):
-
-        genres = self._count_genres(data)
-
-        if genres is None:
-            lines = []
-            empty_text = _("Reading the genre tags of the files…")
-        else:
-            counts, total = genres
-            top = counts.most_common(self.DASHBOARD_TOP)
-            maximum = (top[0][1] if top else 0) or 1
-            lines = [(genre, count / maximum, format_percent(count, total), False) for genre, count in top]
-            empty_text = _("Nothing in this period.")
-
-        return self._tile_button(
-            self._ranking_content(_("Genres downloaded most from you"), lines, empty_text),
-            lambda: self.show_from_dashboard("stats", "up"))
-
-    def on_dashboard_period_selected(self, dropdown, _param, period_ids):
-
-        period = period_ids[dropdown.get_selected()]
-
-        if period != self.dashboard_period:
-            self.dashboard_period = period
-            GLib.idle_add(self._refresh_profile_later)
+        return box
 
     def _refresh_profile_later(self):
 
@@ -1882,62 +1768,58 @@ class OwnProfileView:
 
         return False
 
-    def show_from_dashboard(self, page_id, direction, only_refused=False):
-        """A tile of Statistics: the same period on History or Statistics."""
-
-        self.period = self.dashboard_period
-        self.history_filter = ""
-        self.history_only_refused = only_refused
-        self.show(page_id, direction=direction)
-
     # Your collection #
 
     def _build_collection_box(self):
 
         link = self._dash_link(_("All your collection"), self.show_shares)
-        box, content = self._dash_box("sd-fl-library-symbolic", _("Your collection"), (link,))
+        box = self._dash_box(_("Your collection"), (link,))
         summary = get_collection_summary(self._on_collection_read)
 
         if summary is None or not summary["files"]:
             if summary is None and collection_pending():
-                content.append(new_label(_("Counting your shared files…"), css_classes=("sd-t2",)))
+                note = new_label(_("Counting your shared files…"), css_classes=("sd-t2",))
+                note.set_margin_start(16)
+                note.set_margin_top(12)
+                box.append(note)
                 return box
 
             add_button = Gtk.Button(label=_("Add a folder…"))
             add_css_class(add_button, "suggested-action")
             add_css_class(add_button, "sd-empty-button")
             add_button.connect("clicked", self.on_add_shared_folder)
-            self._empty_box(content, "sd-fl-library-symbolic", _("You don't share anything yet"),
+            self._empty_box(box, "sd-fl-library-symbolic", _("You don't share anything yet"),
                             _("On Soulseek, those who share can download. Choose the folder of your music and you'll "
                               "see here how many albums, artists and formats you have."), add_button)
             return box
 
-        tiles = self._tiles()
-        self._add_tile(tiles, self._tile_button(
-            self._tile_content(_("Files"), humanize(summary["files"]),
+        cells = self._tiles(2)
+        cells.set_vexpand(True)
+        cells.set_row_homogeneous(True)
+        cells.add_tile(self._cell_button(
+            self._cell_content(_("Files"), humanize(summary["files"]),
                                human_size(summary["bytes"]) if summary["bytes"] is not None else None),
             self.show_shares))
-        self._add_tile(tiles, self._tile_button(
-            self._tile_content(_("Albums"), humanize(summary["albums"]),
+        cells.add_tile(self._cell_button(
+            self._cell_content(_("Albums"), humanize(summary["albums"]),
                                ngettext("in %(num)s folder", "in %(num)s folders", summary["folders"]) % {
                                    "num": humanize(summary["folders"])}),
             self.show_shares))
-        self._add_tile(tiles, self._build_artists_tile())
-        self._add_tile(tiles, self._build_formats_tile(summary))
-        content.append(tiles)
+        cells.add_tile(self._build_artists_cell())
+        cells.add_tile(self._build_formats_cell(summary))
+        box.append(cells)
         return box
 
-    def _build_artists_tile(self):
+    def _build_artists_cell(self):
 
         artists = get_own_top_artists(None, self._on_folder_artists_read)
 
         if not artists:
             text = _("Reading the tags of your files…") if own_artists_pending() else _("No artist recognised yet")
-            content = self._tile_content(_("Artists"), "—" if own_artists_pending() else "0", lines=(text,))
-            return self._tile_button(content, self.show_shares)
+            content = self._cell_content(_("Artists"), "—" if own_artists_pending() else "0", text)
+            return self._cell_button(content, self.show_shares)
 
-        content = self._tile_content(_("Artists"), humanize(len(artists)), lines=(
-            _("the one you have most: %s") % artists[0][0],))
+        content = self._cell_content(_("Artists"), humanize(len(artists)), _("mostly %s") % artists[0][0])
         flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         flyout.append(new_label(_("The artists you have most"), css_classes=("sd-list-strong",)))
         grid = Gtk.Grid(column_spacing=12, row_spacing=6)
@@ -1956,16 +1838,15 @@ class OwnProfileView:
                                   xalign=1, css_classes=("sd-t2",), ellipsize=False), 3, row_num, 1, 1)
 
         flyout.append(grid)
-        return self._tile_flyout(content, flyout)
+        return self._cell_flyout(content, flyout)
 
-    def _build_formats_tile(self, summary):
+    def _build_formats_cell(self, summary):
 
         formats = summary["formats"]
         total = sum(count for _name, count in formats)
 
         if not total:
-            return self._tile_button(self._tile_content(_("Formats"), "—", lines=(_("No music files"),)),
-                                     self.show_shares)
+            return self._cell_button(self._cell_content(_("Formats"), "—", _("No music files")), self.show_shares)
 
         def percent(count):
             return format_percent(count, total)
@@ -1982,13 +1863,7 @@ class OwnProfileView:
         if others:
             line_parts.append(_("%s others") % percent(others))
 
-        fractions = [first_count / total] + ([rest[0][1] / total] if rest else []) + (
-            [others / total] if others else [])
-        strip = ProportionalStrip(fractions)
-        add_css_class(strip, "sd-format-strip")
-        strip.set_margin_top(4)
-        content = self._tile_content(_("Formats"), f"{percent(first_count)} {first_name}",
-                                     lines=(" · ".join(line_parts),) if line_parts else (), extra=strip)
+        content = self._cell_content(_("Formats"), f"{percent(first_count)} {first_name}", " · ".join(line_parts))
 
         flyout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         flyout.append(new_label(_("Your music files by format"), css_classes=("sd-list-strong",)))
@@ -2004,7 +1879,7 @@ class OwnProfileView:
                                   xalign=1, css_classes=("sd-t2",), ellipsize=False), 3, row_num, 1, 1)
 
         flyout.append(grid)
-        return self._tile_flyout(content, flyout)
+        return self._cell_flyout(content, flyout)
 
     def _on_collection_read(self):
 
@@ -2027,37 +1902,76 @@ class OwnProfileView:
 
     # Latest activity #
 
-    def _build_recent_box(self, database):
+    def _build_recent_box(self):
 
-        link = self._dash_link(_("All your history"), lambda: self.show_from_dashboard("history", self.direction))
-        box, content = self._dash_box("sd-fl-history-symbolic", _("Latest activity"), (link,))
-        add_css_class(content, "sd-dash-content-list")
-
+        link = self._dash_link(_("All your history"), self.show_history)
+        box = self._dash_box(_("Latest activity"), (link,))
+        database = get_database()
         rows, repeats = group_repeated(
-            database.get_transfers(limit=self.DASHBOARD_RECENT * 10) if database is not None else [],
-            self.DASHBOARD_RECENT)
+            database.get_transfers(limit=self.DASHBOARD_MAX_ROWS * 10) if database is not None else [],
+            self.DASHBOARD_MAX_ROWS)
 
         if not rows:
-            self._empty_box(content, "sd-fl-history-symbolic", _("No activity at all yet"),
+            self._empty_box(box, "sd-fl-history-symbolic", _("No activity at all yet"),
                             _("Downloads and uploads will show up here as they happen."))
             return box
 
-        grid = history_grid(rows, self.users_view.window.application, show_username=True, repeats=repeats)
-        self._ban_signs += grid.sd_names
-        grid.set_row_spacing(12)  # rows of 28 px
-        grid.set_valign(Gtk.Align.START)
-        content.append(grid)
+        content = FittingRows(48, self.DASHBOARD_ROWS)
+        add_css_class(content, "sd-dash-recent")
+
+        for row, times in zip(rows, repeats):
+            content.append(self._build_recent_row(row, times))
+
+        box.append(content)
         return box
 
-    def _count_genres(self, data):
-        """(genres, total files) from the tags, "Rock" and "rock" together; None while the tags are read."""
+    def _build_recent_row(self, row, times):
+        """The file, and under it who and how big it is (or why not); when it was, at the right."""
 
-        songs = self._get_songs(data)
+        is_up = (row["direction"] == "up")
+        username = row["username"]
+        line = Gtk.Box(spacing=12)
+        add_css_class(line, "sd-dash-recent-row")
+        icon = Gtk.Image(icon_name="sd-arrow-upload-symbolic" if is_up else "sd-arrow-download-symbolic",
+                         tooltip_text=_("Uploaded") if is_up else _("Downloaded"), valign=Gtk.Align.CENTER)
+        add_css_class(icon, "sd-t2")
+        line.append(icon)
 
-        if not self._are_tags_read(songs):
-            return None
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
+        file_label = new_label(self._history_file_text(row["virtual_path"]))
+        file_label.set_tooltip_text(row["virtual_path"])
+        texts.append(file_label)
 
-        return count_spellings(self.tags[row["local_path"]].genre for row in songs), len(songs)
+        details = Gtk.Box()
+        name_label = new_label(username, css_classes=("sd-t2", "sd-small"))
+        name_label.sd_username = username
+        _show_ban_in_name(name_label)
+        _update_banned_name(name_label)
+        self._ban_signs.append(name_label)
+        details.append(name_label)
+
+        if row["result"] in DONE_RESULTS:
+            result = human_size(row["size"]) if row["size"] else "—"
+        else:
+            result = describe_result(row)[0]
+
+        details.append(new_label(f" · {result}", css_classes=("sd-t2", "sd-small"), ellipsize=False))
+        texts.append(details)
+        line.append(texts)
+
+        when_label = new_label(format_when(times[0]), xalign=1, css_classes=("sd-t2", "sd-small"), ellipsize=False)
+
+        if len(times) > 1:
+            when_label.set_tooltip_text(ngettext("%(num)s time", "%(num)s times", len(times)) % {
+                "num": humanize(len(times))} + "\n" + "\n".join(format_when(timestamp) for timestamp in times))
+
+        line.append(when_label)
+        add_person_menu(line, self.users_view.window.application, lambda: username)
+        return line
+
+    def show_history(self):
+        self.history_filter = ""
+        self.show("history")
 
     @staticmethod
     def _visibility_note(value):
@@ -2095,7 +2009,8 @@ class OwnProfileView:
 
         page = Gtk.Box(spacing=24, hexpand=True, vexpand=True)
         page.append(cards_scrolled)
-        page.append(preview_scrolled)
+        # Without room for both, the cards that are edited
+        page.append(sdlayout.side_column(preview_scrolled, main_min=440))
         return Clamp(page, self.CONTENT_WIDTH)
 
     def _fill_edit(self):
@@ -2338,48 +2253,6 @@ class OwnProfileView:
         body.append(self._build_history_list(data, is_up))
         self.history_box.append(body)
 
-    def _build_top_people(self, data, is_up):
-
-        from pynicotine.gtkgui.sdusers import name_with_banned_mark  # pylint: disable=import-outside-toplevel
-        from pynicotine.gtkgui.sdusers import update_banned_mark  # pylint: disable=import-outside-toplevel
-
-        card = _card(_("Who downloads most from you") if is_up else _("Who you download most from"))
-        card.set_size_request(320, -1)
-        card.set_hexpand(False)
-
-        if not data.top_people:
-            card.append(new_label(_("Nothing in this period."), css_classes=("sd-t2",)))
-            return card
-
-        maximum = max(numbers[0] for _username, numbers in data.top_people)
-
-        def get_rows(num_rows):
-            for index, (username, (num_files, num_bytes)) in enumerate(data.top_people[:num_rows], start=1):
-                line = Gtk.Box(spacing=12)
-                add_css_class(line, "sd-stat-line")
-                position = new_label(str(index), css_classes=("sd-t2",))
-                position.set_width_chars(2)
-                line.append(position)
-
-                name_label = new_label(username)
-                name_box, ban_mark = name_with_banned_mark(name_label)
-                ban_mark.sd_username = username
-                update_banned_mark(ban_mark, username)
-                name_box.set_size_request(120, -1)  # name and ⊘ together, so the bars stay lined up
-                line.append(name_box)
-                self._ban_signs.append(ban_mark)
-
-                line.append(_bar(num_files / maximum))
-                files_text = ngettext("%(num)s file", "%(num)s files", num_files) % {"num": humanize(num_files)}
-                text = f"{files_text} · {human_size(num_bytes)}"
-                line.append(new_label(text, xalign=1, css_classes=("sd-t2",)))
-                yield self._clickable(
-                    line, lambda widget, pos_x, pos_y, username=username: popup_person_menu(
-                        self.users_view.window.application, widget, username, pos_x, pos_y))
-
-        card.append(self._stat_rows("people", len(data.top_people), get_rows))
-        return card
-
     def _build_history_list(self, data, is_up):
 
         card = _card(spacing=0)
@@ -2538,190 +2411,7 @@ class OwnProfileView:
 
         return file_name
 
-    # Statistics #
-
-    def _fill_stats(self):
-
-        clear_box(self.stats_box)
-        data = self.data
-        is_up = (self.direction == "up")
-        artists = self._count_artists(data)
-
-        self.stats_box.append(self._build_figures(data, is_up, artists))
-
-        if data.num_files < 5:
-            # Kind, not empty: what fills these blocks
-            note = Gtk.Box(spacing=8)
-            add_css_class(note, "sd-card")
-            add_css_class(note, "sd-profile-card")
-            note.append(sdlayout.first_line_icon("sd-info-symbolic"))
-            note.append(readable_text(new_label(
-                _("Not many uploads in this period yet: the statistics fill up as people download from you.")
-                if is_up else
-                _("Not many downloads in this period yet: the statistics fill up as you download."),
-                css_classes=("sd-t2",), wrap=True, hexpand=True)))
-            self.stats_box.append(note)
-
-        builders = {
-            "genres": lambda: self._build_genres(data, is_up),
-            "artists": lambda: self._build_artists(data, artists, is_up),
-            "people": lambda: self._build_top_people(data, is_up),
-            "formats": lambda: self._build_formats_card(data),
-            "countries": lambda: self._build_countries(data, is_up),
-            "hours": lambda: self._build_hours_card(data, is_up)
-        }
-        group_titles = self._get_stats_group_titles(is_up)
-        columns = Gtk.Box(spacing=12, homogeneous=True)
-        self.sd_stats_columns = columns
-        self._on_stats_squeezed(self.sd_stats_stacked)
-
-        for group_id, block_ids in self._get_stats_groups():
-            shown = [block_id for block_id in block_ids
-                     if block_id not in config.sections["souldigger"]["stats_hidden"]]
-
-            if not shown:
-                continue
-
-            column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.START)
-            title = new_label(group_titles[group_id], css_classes=("sd-group-title",))
-            title.set_margin_top(4)
-            column.append(title)
-
-            for block_id in shown:
-                card = builders[block_id]()
-                card.set_hexpand(True)
-                column.append(card)
-
-            columns.append(column)
-
-        if columns.get_first_child() is None:
-            note = new_label(_("All the cards are hidden. Choose which ones to show with “Customize”."),
-                             css_classes=("sd-t2",), wrap=True)
-            note.set_margin_top(12)
-            self.stats_box.append(readable_text(note))
-            return
-
-        self.stats_box.append(columns)
-
-    def _on_stats_squeezed(self, is_stacked):
-
-        self.sd_stats_stacked = is_stacked
-
-        if self.sd_stats_columns is not None:
-            self.sd_stats_columns.set_orientation(
-                Gtk.Orientation.VERTICAL if is_stacked else Gtk.Orientation.HORIZONTAL)
-
-    @staticmethod
-    def _get_stats_group_titles(is_up):
-        return {
-            "music": _("What they download") if is_up else _("What you download"),
-            "people": _("Who and when") if is_up else _("From whom and when")
-        }
-
-    def _get_stats_groups(self):
-        """The cards of each column, in the order chosen in "Customize"."""
-
-        order = self._get_stats_order()
-        return [(group_id, sorted(block_ids, key=order.index)) for group_id, block_ids in self.STATS_GROUPS]
-
-    def _get_stats_order(self):
-
-        order = [block_id for block_id in config.sections["souldigger"]["stats_order"]
-                 if block_id in self.STATS_BLOCKS]
-        return order + [block_id for block_id in self.STATS_BLOCKS if block_id not in order]
-
-    def _build_figures(self, data, is_up, artists):
-        """Files, size, different artists and different users, as in History. The favourite hour is on the hours
-        card."""
-
-        tiles = Gtk.Box(spacing=12, homogeneous=True)
-
-        for title, value in (
-            (_("Files uploaded") if is_up else _("Files downloaded"), humanize(data.num_files)),
-            (_("Data sent") if is_up else _("Data received"), human_size(data.num_bytes)),
-            (_("Different artists"), humanize(len(artists)) if artists is not None else "…"),
-            (_("Different Users"), humanize(data.num_done_people))
-        ):
-            tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            add_css_class(tile, "sd-card")
-            add_css_class(tile, "sd-profile-tile")
-            tile.append(new_label(title, css_classes=("sd-t2",)))
-            tile.append(new_label(value, css_classes=("sd-profile-tile-value",)))
-            tiles.append(tile)
-
-        return tiles
-
-    def _build_artists(self, data, artists, is_up):
-
-        card = _card(_("Most downloaded artists") if is_up else _("Artists you download most"))
-
-        if artists is None:
-            card.append(new_label(_("Reading the tags of the files…"), css_classes=("sd-t2",)))
-            return card
-
-        songs = self._get_songs(data)
-
-        if not songs:
-            card.append(new_label(_("Nothing in this period."), css_classes=("sd-t2",)))
-            return card
-
-        def get_artist_rows(num_rows):
-
-            top = artists.most_common(num_rows)
-
-            for artist, count in top:
-                line = self._stat_line(artist, count / top[0][1],
-                                       ngettext("%(num)s file", "%(num)s files", count) % {"num": humanize(count)})
-                yield self._clickable_with_menu(line, self._item_menu(artist))
-
-        card.append(self._stat_rows("artists", len(artists), get_artist_rows))
-
-        num_without_artist = len(songs) - sum(artists.values())
-
-        if num_without_artist:
-            # Said, not hidden: they are in "Files uploaded" but can't be in this list
-            note = new_label(ngettext(
-                "%(num)s song isn't counted: its tags don't say the artist.",
-                "%(num)s songs aren't counted: their tags don't say the artist.",
-                num_without_artist) % {"num": humanize(num_without_artist)},
-                css_classes=("sd-t2", "sd-small"), wrap=True)
-            note.set_margin_top(4)
-            card.append(note)
-
-        albums = count_albums(songs, self.tags, by_people=is_up)
-
-        def get_album_rows(num_rows):
-
-            for album in albums[:num_rows]:
-                # Uploads: how many people took it. Downloads: how many of its files you have
-                if is_up:
-                    num_users = len(album.usernames)
-                    text = ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
-                else:
-                    text = ngettext("%(num)s file", "%(num)s files", album.num_files) % {
-                        "num": humanize(album.num_files)}
-
-                line = Gtk.Box(spacing=12)
-                name_box = Gtk.Box(spacing=8, hexpand=True)
-                name_box.append(new_label(album.title))
-                artist = _("Various artists") if album.is_compilation else album.artist
-
-                if artist:
-                    name_box.append(new_label(artist, css_classes=("sd-t2",)))
-
-                line.append(name_box)
-                line.append(new_label(f"{text} · {human_size(album.num_bytes)}", css_classes=("sd-t2",),
-                                      ellipsize=False))
-                term = f"{album.artist} {album.title}".strip()
-                yield self._clickable_with_menu(line, self._item_menu(term, users=album.usernames, is_up=is_up))
-
-        if albums:
-            title = new_label(_("Top albums"), css_classes=("sd-box-title",))
-            title.set_margin_top(12)
-            card.append(title)
-            card.append(self._stat_rows("albums", len(albums), get_album_rows))
-
-        return card
+    # Menus #
 
     @staticmethod
     def _append_menu_item(menu, text, name, action, label=None):
@@ -2732,7 +2422,7 @@ class OwnProfileView:
         item.set_icon(Gio.ThemedIcon.new(get_menu_icon(text)))
         menu.append_item(item)
 
-    def _item_menu(self, term, users=(), is_up=False):
+    def create_item_menu(self, term, users=(), is_up=False):
         """Search, and see who it came from or went to. No "Add to Wishes": these are records you already have,
         downloaded or shared, and a wish is a record you want."""
 
@@ -2746,86 +2436,12 @@ class OwnProfileView:
 
         return menu
 
-    @staticmethod
-    def _clickable(line, popup):
-        """A row that opens its menu: at the pointer with a right click, as everywhere, and under the row with a click
-        or the keyboard. popup(widget, pos_x, pos_y) opens it, without a point below the row."""
+    def create_genre_menu(self, genre):
+        """Search for it, or find people who like it in Discover."""
 
-        button = Gtk.Button(child=line)
-        add_css_class(button, "flat")
-        add_css_class(button, "sd-stat-row")
-        button.connect("clicked", lambda button: popup(button, None, None))
-
-        def on_pressed(gesture, pos_x, pos_y):
-            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
-            popup(button, pos_x, pos_y)
-
-        right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-        right_click.connect("pressed", lambda gesture, _num_press, pos_x, pos_y: on_pressed(gesture, pos_x, pos_y))
-        button.add_controller(right_click)
-
-        long_press = Gtk.GestureLongPress(touch_only=True)
-        long_press.connect("pressed", on_pressed)
-        button.add_controller(long_press)
-        return button
-
-    def _clickable_with_menu(self, line, menu):
-        return self._clickable(line, lambda widget, pos_x, pos_y: popup_menu_at(widget, menu, pos_x, pos_y))
-
-    def _build_formats_card(self, data):
-
-        card = _card(_("Formats"))
-        card.append(self._build_formats(data))
-        return card
-
-    def _build_countries(self, data, is_up):
-
-        card = _card(_("Where they download from") if is_up else _("Where you download from"))
-
-        if not data.countries:
-            # The country is known once Soulseek gives the person's address
-            card.append(readable_text(new_label(
-                _("No countries yet: they show up as Soulseek tells us where people connect from."),
-                css_classes=("sd-t2",), wrap=True)))
-            return card
-
-        # The name of the country with its flag, as in the profiles, not its two letters; the files of people whose
-        # country we don't know get a line of their own, so the percentages add up to every file
-        country_names = core.network_filter.COUNTRIES if core.network_filter is not None else {}
-
-        def get_rows(num_rows):
-
-            top = data.countries.most_common(num_rows)
-            lines = [(format_country(country_code, country_names.get(country_code, country_code)), count)
-                     for country_code, count in top]
-            others = sum(data.countries.values()) - sum(count for _country_code, count in top)
-
-            if others:
-                lines.append((_("Others"), others))
-
-            if data.num_unknown_country_files:
-                lines.append((_("Unknown country"), data.num_unknown_country_files))
-
-            maximum = max(count for _name, count in lines)
-
-            for name, count in lines:
-                yield self._stat_line(name, count / maximum, format_percent(count, data.num_country_files))
-
-        card.append(self._stat_rows("countries", len(data.countries), get_rows))
-        return card
-
-    def _build_hours_card(self, data, is_up):
-
-        card = _card(_("What time they download from you") if is_up else _("What time you download"))
-
-        if any(data.hours):
-            favourite_hour = max(range(24), key=lambda hour: data.hours[hour])
-            card.append(new_label(_("Busiest hour: %s") % f"{favourite_hour}–{(favourite_hour + 1) % 24} h",
-                                  css_classes=("sd-t2",)))
-
-        # As tall as it takes for both columns to end at about the same height
-        card.append(self._build_hours(data, height=192))
-        return card
+        menu = self.create_item_menu(genre)
+        self._append_menu_item(menu, _("Find people who like it"), genre, "sdstats.discover")
+        return menu
 
     # Statistics menu #
 
@@ -2863,74 +2479,6 @@ class OwnProfileView:
 
         self.users_view.window.search.show_discover()
         self.users_view.discover_page.add_artist(parameter.get_string())
-
-    def on_stats_customize(self, *_args):
-
-        popover = Gtk.Popover(has_arrow=False)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=12, margin_end=12,
-                      margin_top=12, margin_bottom=12)
-        box.append(new_label(_("Cards to show, and their order"), css_classes=("sd-profile-card-title",)))
-        names = {
-            "genres": _("Genres"), "artists": _("Artists and top albums"), "people": _("People"),
-            "formats": _("Formats"), "countries": _("Countries"), "hours": _("Hours")
-        }
-        hidden = config.sections["souldigger"]["stats_hidden"]
-        group_titles = self._get_stats_group_titles(self.direction == "up")
-
-        for group_id, block_ids in self._get_stats_groups():
-            title = new_label(group_titles[group_id], css_classes=("sd-t2",))
-            title.set_margin_top(8)
-            box.append(title)
-
-            for index, block_id in enumerate(block_ids):
-                line = Gtk.Box(spacing=4)
-                check = Gtk.CheckButton(label=names[block_id], active=block_id not in hidden, hexpand=True)
-                check.connect("toggled", self.on_stats_block_toggled, block_id)
-                line.append(check)
-
-                for step, tooltip in ((-1, _("Move Up")), (1, _("Move Down"))):
-                    button = Gtk.Button(icon_name="sd-chevron-down-symbolic", tooltip_text=tooltip,
-                                        sensitive=0 <= index + step < len(block_ids))
-                    add_css_class(button, "flat")
-
-                    if step < 0:
-                        add_css_class(button, "sd-flip-vertical")
-
-                    button.connect("clicked", self.on_stats_block_moved, block_ids, block_id, step, popover)
-                    line.append(button)
-
-                box.append(line)
-
-        popover.set_child(box)
-        popover.set_parent(self.customize_button)
-        popover.connect("closed", lambda widget: GLib.idle_add(widget.unparent))
-        popover.popup()
-
-    def on_stats_block_toggled(self, check, block_id):
-
-        hidden = config.sections["souldigger"]["stats_hidden"]
-
-        if check.get_active() and block_id in hidden:
-            hidden.remove(block_id)
-
-        elif not check.get_active() and block_id not in hidden:
-            hidden.append(block_id)
-
-        config.write_configuration()
-        self._fill_stats()
-
-    def on_stats_block_moved(self, _button, group_block_ids, block_id, step, popover):
-        """Up or down inside its column."""
-
-        order = self._get_stats_order()
-        other_id = group_block_ids[group_block_ids.index(block_id) + step]
-        index, other_index = order.index(block_id), order.index(other_id)
-        order[index], order[other_index] = other_id, block_id
-        config.sections["souldigger"]["stats_order"] = order
-        config.write_configuration()
-        popover.popdown()
-        self._fill_stats()
-        GLib.idle_add(self.on_stats_customize)
 
     def on_stats_export(self, *_args):
 
@@ -2972,213 +2520,6 @@ class OwnProfileView:
 
         show_saved_note(True)
 
-    def _stat_rows(self, list_id, num_found, get_rows):
-        """The rows of a list of Statistics: the first ones, and the others with "Show more", as in a long text.
-        get_rows(num_rows) gives the widgets."""
-
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        rows_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        add_css_class(rows_box, "sd-stat-rows")
-        box.append(rows_box)
-        button = Gtk.Button(halign=Gtk.Align.START, visible=num_found > STATS_ROWS)
-        add_css_class(button, "flat")
-        add_css_class(button, "sd-link")
-        box.append(button)
-
-        def fill():
-            is_expanded = list_id in self.stats_expanded
-            clear_box(rows_box)
-
-            for row in get_rows(STATS_MORE_ROWS if is_expanded else STATS_ROWS):
-                rows_box.append(row)
-
-            button.set_label(_("Show less") if is_expanded else _("Show more"))
-
-        def on_clicked(*_args):
-            self.stats_expanded ^= {list_id}
-            fill()
-
-        button.connect("clicked", on_clicked)
-        fill()
-        return box
-
-    @staticmethod
-    def _stat_line(name, fraction, value_text):
-
-        line = Gtk.Box(spacing=12)
-        add_css_class(line, "sd-stat-line")
-        name_label = new_label(name)
-        name_label.set_width_chars(16)
-        name_label.set_max_width_chars(16)
-        line.append(name_label)
-        line.append(_bar(fraction))
-        value = new_label(value_text, xalign=1, css_classes=("sd-t2",), ellipsize=False)
-        value.set_width_chars(9)
-        line.append(value)
-        return line
-
-    def _build_genres(self, data, is_up):
-
-        card = _card(_("Genres they download most") if is_up else _("Genres you download most"))
-
-        if not self._get_songs(data):
-            card.append(new_label(_("Nothing in this period."), css_classes=("sd-t2",)))
-            return card
-
-        genres = self._count_genres(data)
-
-        if genres is None:
-            # Reading the tags takes a while: in a thread, and the page is drawn again when it's done
-            card.append(new_label(_("Reading the genre tags of the files…"), css_classes=("sd-t2",)))
-            return card
-
-        genres, total = genres
-        untagged = total - sum(genres.values())
-
-        def get_rows(num_rows):
-
-            top = genres.most_common(num_rows)
-            others = sum(genres.values()) - sum(count for _genre, count in top)
-            # As more rows, so the percentages add up to 100
-            rest = [(name, count) for name, count in ((_("Others"), others), (_("No genre tag"), untagged)) if count]
-            maximum = max(count for _genre, count in top + rest)
-
-            for genre, count in top:
-                # A genre: search for it, or find people who like it in Discover
-                menu = self._item_menu(genre)
-                self._append_menu_item(menu, _("Find people who like it"), genre, "sdstats.discover")
-                yield self._clickable_with_menu(
-                    self._stat_line(genre, count / maximum, format_percent(count, total)), menu)
-
-            for name, count in rest:
-                yield self._stat_line(name, count / maximum, format_percent(count, total))
-
-        card.append(self._stat_rows("genres", len(genres), get_rows))
-
-        note = new_label(_("From the genre tag of the files."), css_classes=("sd-t2", "sd-small"), wrap=True)
-        note.set_margin_top(4)
-        card.append(note)
-        return card
-
-    @staticmethod
-    def _get_songs(data):
-        """The finished files that can have tags."""
-        return [row for row in data.rows
-                if row["result"] in DONE_RESULTS and row["local_path"] and is_audio_file(row["local_path"])]
-
-    def _are_tags_read(self, songs):
-        """False while the tags are read, in a thread; the page is drawn again when it's done."""
-
-        # A file uploaded many times is read once
-        missing = list({row["local_path"]: None for row in songs if row["local_path"] not in self.tags})
-
-        if missing:
-            self._read_tags(missing)
-
-        return not missing
-
-    def _count_artists(self, data):
-        """Songs of every artist, from their tags; None while they are read. A folder name is never an artist."""
-
-        songs = self._get_songs(data)
-
-        if not self._are_tags_read(songs):
-            return None
-
-        return count_spellings(self.tags[row["local_path"]].artist for row in songs)
-
-    def _read_tags(self, local_paths):
-
-        if self._tag_thread is not None:
-            return
-
-        def read():
-            found = {local_path: read_file_tags(local_path) for local_path in local_paths}
-            GLib.idle_add(self._tags_read, found)
-
-        self._tag_thread = threading.Thread(target=read, name="DigsikahTags", daemon=True)
-        self._tag_thread.start()
-
-    def _tags_read(self, found):
-
-        self._tag_thread = None
-        self.tags.update(found)
-
-        if self.page_id in {"stats", "profile"} and self.widget.get_mapped():
-            # On the dashboard, the genres of "Your uploads"
-            self.refresh()
-
-        return False
-
-    @staticmethod
-    def _build_formats(data):
-
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        total = sum(count for _format, count in data.formats)
-
-        if not total:
-            box.append(new_label(_("Nothing in this period."), css_classes=("sd-t2",)))
-            return box
-
-        top = data.formats[:3]
-        others = total - sum(count for _format, count in top)
-
-        if others:
-            top.append((_("Others"), others))
-
-        legend = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=12, row_spacing=4,
-                             max_children_per_line=4)
-        fractions = [count / total for _name, count in top]
-        strip = ProportionalStrip(fractions)
-        add_css_class(strip, "sd-format-strip")
-
-        for index, (name, count) in enumerate(top):
-            item = Gtk.Box(spacing=6)
-            swatch = Gtk.Box(valign=Gtk.Align.CENTER)
-            add_css_class(swatch, "sd-format-swatch")
-            add_css_class(swatch, f"sd-format-{index}")
-            item.append(swatch)
-            item.append(new_label(name, ellipsize=False))
-            item.append(new_label(format_percent(count, total), css_classes=("sd-t2",), ellipsize=False))
-            legend.append(item)
-
-        box.append(strip)
-        box.append(legend)
-        return box
-
-    @staticmethod
-    def _build_hours(data, height=120):
-
-        maximum = max(data.hours) or 1
-        top_hours = get_peak_hours(data.hours)
-
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        bars = Gtk.Box(spacing=2, height_request=height, homogeneous=True, vexpand=False)
-
-        for hour, count in enumerate(data.hours):
-            column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, tooltip_text=f"{hour} h · {humanize(count)}",
-                             valign=Gtk.Align.END)
-            hour_bar = Gtk.Box()
-            hour_bar.set_size_request(-1, max(2, int((height - 4) * count / maximum)))
-            add_css_class(hour_bar, "sd-hour-bar")
-
-            if hour in top_hours and count:
-                add_css_class(hour_bar, "sd-hour-bar-top")
-
-            column.append(hour_bar)
-            bars.append(column)
-
-        box.append(bars)
-
-        axis = Gtk.Box(homogeneous=True)
-
-        for hour in (0, 6, 12, 18, 23):
-            axis.append(new_label(f"{hour} h", css_classes=("sd-t2", "sd-small"),
-                                  xalign=0 if hour == 0 else (1 if hour == 23 else 0.5)))
-
-        box.append(axis)
-        return box
-
 
 def group_repeated(rows, count):
     """In the summaries, the same file refused to the same user again (another attempt) is one row, the newest, with
@@ -3208,18 +2549,6 @@ def group_repeated(rows, count):
         grouped.append((row, times))
 
     return [row for row, _times in grouped], [times for _row, times in grouped]
-
-
-def _when_label(times, **kwargs):
-    """When it happened; for a repeated refusal "2 times, the last yesterday 23:22", every time on hover."""
-
-    if len(times) <= 1:
-        return new_label(format_when(times[0]), **kwargs)
-
-    label = new_label(ngettext("%(num)s time, the last %(when)s", "%(num)s times, the last %(when)s", len(times)) % {
-        "num": humanize(len(times)), "when": format_when(times[0])}, **kwargs)
-    label.set_tooltip_text("\n".join(format_when(timestamp) for timestamp in times))
-    return label
 
 
 def _show_ban_in_name(label):
@@ -3261,99 +2590,3 @@ def _update_banned_name(label):
 
     # Not only a colour: screen readers say it too
     label.update_property([Gtk.AccessibleProperty.DESCRIPTION], [label.sd_ban_text or ""])
-
-
-def history_grid(rows, application=None, show_username=True, two_lines=False, repeats=None):
-    """Rows of the history in a summary: up or down arrow, the file, who, its size (or why it failed) and when, as
-    the columns of History. A grid, so the columns line up, and in a narrow window the file and the name give way
-    first. two_lines (someone's profile, also in the narrow card beside a chat): the size or why it failed and
-    when go under the file, so neither is cut."""
-
-    grid = Gtk.Grid(column_spacing=12, row_spacing=8)
-    add_css_class(grid, "sd-dashboard-history")
-    grid.sd_names = []
-
-    for row_num, row in enumerate(rows):
-        times = repeats[row_num] if repeats else [row["finished_at"]]
-
-        if two_lines:
-            _attach_two_line_row(grid, row_num, row, times)
-            continue
-
-        column = 0
-        is_up = (row["direction"] == "up")
-        icon = Gtk.Image(icon_name="sd-arrow-upload-symbolic" if is_up else "sd-arrow-download-symbolic",
-                         tooltip_text=_("Uploaded") if is_up else _("Downloaded"))
-        add_css_class(icon, "sd-t2")
-        grid.attach(icon, column, row_num, 1, 1)
-        column += 1
-
-        file_text = OwnProfileView._history_file_text(row["virtual_path"])  # pylint: disable=protected-access
-        file_label = new_label(file_text, hexpand=True)
-        file_label.set_tooltip_text(row["virtual_path"])
-        grid.attach(file_label, column, row_num, 1, 1)
-        column += 1
-
-        if show_username:
-            username = row["username"]
-            name_label = new_label(username, css_classes=("sd-t2",))
-            name_label.set_max_width_chars(16)
-
-            name_label.sd_username = username
-            _show_ban_in_name(name_label)
-            _update_banned_name(name_label)
-            grid.sd_names.append(name_label)
-
-            if application is not None:
-                add_person_menu(name_label, application, lambda username=username: username)
-
-            grid.attach(name_label, column, row_num, 1, 1)
-            column += 1
-
-        if row["result"] in DONE_RESULTS:
-            result_label = new_label(human_size(row["size"]) if row["size"] else "—", xalign=1,
-                                     css_classes=("sd-t2",), ellipsize=False)
-        else:
-            text, colour = describe_result(row)
-            result_label = new_label(text, xalign=1, css_classes=(
-                {"ok": "sd-ok", "red": "sd-red", "accent": "sd-accent"}.get(colour, "sd-t2"),))
-            result_label.set_tooltip_text(text)
-
-        grid.attach(result_label, column, row_num, 1, 1)
-        column += 1
-
-        when_label = _when_label(times, xalign=1, css_classes=("sd-t2",), ellipsize=False)
-        grid.attach(when_label, column, row_num, 1, 1)
-
-    return grid
-
-
-def _attach_two_line_row(grid, row_num, row, times):
-
-    is_up = (row["direction"] == "up")
-    icon = Gtk.Image(icon_name="sd-arrow-upload-symbolic" if is_up else "sd-arrow-download-symbolic",
-                     tooltip_text=_("Uploaded") if is_up else _("Downloaded"), valign=Gtk.Align.START)
-    add_css_class(icon, "sd-t2")
-    grid.attach(icon, 0, row_num, 1, 1)
-
-    texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
-    file_label = new_label(OwnProfileView._history_file_text(row["virtual_path"]))  # pylint: disable=protected-access
-    file_label.set_tooltip_text(row["virtual_path"])
-    texts.append(file_label)
-
-    details = Gtk.Box()
-
-    if row["result"] in DONE_RESULTS:
-        result_label = new_label(human_size(row["size"]) if row["size"] else "—", css_classes=("sd-t2",),
-                                 ellipsize=False)
-    else:
-        text, colour = describe_result(row)
-        result_label = new_label(text, css_classes=(
-            {"ok": "sd-ok", "red": "sd-red", "accent": "sd-accent"}.get(colour, "sd-t2"),))
-        result_label.set_tooltip_text(text)
-
-    details.append(result_label)
-    details.append(new_label(" · ", css_classes=("sd-t2",), ellipsize=False))
-    details.append(_when_label(times, css_classes=("sd-t2",), ellipsize=False))
-    texts.append(details)
-    grid.attach(texts, 1, row_num, 1, 1)

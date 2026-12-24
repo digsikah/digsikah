@@ -22,6 +22,7 @@ import sys
 import threading
 import time
 
+from collections import deque
 from collections.abc import Callable
 from contextlib import contextmanager
 from enum import Enum
@@ -289,6 +290,21 @@ SCHEMA_MIGRATIONS = (
         username     TEXT PRIMARY KEY,
         country_code TEXT NOT NULL,
         seen_at      INTEGER NOT NULL
+    );
+    """,
+
+    # Version 10: what the tags of the files of the history say, for the Statistics. Without it, a song that was moved
+    # or deleted would lose its artist, album and genre, and every start would read all the files again. modified_at is
+    # the date of the file when it was read: another date means that its tags may have changed.
+    """
+    CREATE TABLE file_tags (
+        local_path   TEXT PRIMARY KEY,
+        genre        TEXT,
+        artist       TEXT,
+        album        TEXT,
+        album_artist TEXT,
+        year         INTEGER,
+        modified_at  INTEGER NOT NULL
     );
     """,
 )
@@ -1132,6 +1148,34 @@ class SouldiggerDatabase:  # pylint: disable=too-many-public-methods
             "SELECT * FROM transfer_history WHERE direction = ? AND finished_at >= ? "
             "ORDER BY finished_at DESC, id DESC", (direction, since))
 
+    def get_first_transfer_time(self) -> int | None:
+        """When the history begins, whatever it has."""
+
+        row = self._query_one("SELECT MIN(finished_at) AS first_at FROM transfer_history")
+        return row["first_at"] if row is not None else None
+
+    def get_file_tags(self) -> dict[str, tuple]:
+        """What the tags of every file say, and the date the file had: {path: (FileTags, modified_at)}."""
+
+        from pynicotine.sdstats import FileTags  # pylint: disable=import-outside-toplevel
+
+        return {row["local_path"]: (
+            FileTags(row["genre"], row["artist"], row["album"], row["album_artist"], row["year"]), row["modified_at"])
+            for row in self._query("SELECT * FROM file_tags")}
+
+    def get_tags_modified_at(self, local_path: str) -> int | None:
+
+        row = self._query_one("SELECT modified_at FROM file_tags WHERE local_path = ?", (local_path,))
+        return row["modified_at"] if row is not None else None
+
+    def set_file_tags(self, found: dict[str, tuple]) -> None:
+
+        with self.transaction() as connection:
+            connection.executemany(
+                "INSERT OR REPLACE INTO file_tags (local_path, genre, artist, album, album_artist, year, "
+                "modified_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                [(local_path, *tags, modified_at) for local_path, (tags, modified_at) in found.items()])
+
     def set_missing_qualities(self, qualities: list[tuple[str, str, str]]) -> None:
         """(username, virtual path, quality) of downloads read later from their files."""
 
@@ -1495,7 +1539,7 @@ class Digsikah:
     does the hourly maintenance and the weekly backup."""
 
     __slots__ = ("db", "watcher", "_maintenance_timer_id", "_notified_locked_downloads", "_refused_uploads",
-                 "_seen_online", "_countries", "_country_asked", "_country_timer_id")
+                 "_seen_online", "_countries", "_country_asked", "_country_timer_id", "_tag_paths", "_tag_thread")
 
     MAX_REFUSED_UPLOADS_PER_DAY = 5000
     MAX_REFUSED_PATH_LENGTH = 1024
@@ -1512,6 +1556,8 @@ class Digsikah:
         self._countries = None  # username: country code, kept in the database (loaded at start)
         self._country_asked = {}  # username: when we last asked Soulseek for their address
         self._country_timer_id = None
+        self._tag_paths = deque()  # finished files whose tags are waiting to be read, in a thread
+        self._tag_thread = None
 
         if "shares" in core.enabled_components:
             # Watcher of the shared folders
@@ -1856,6 +1902,34 @@ class Digsikah:
         if self.db is not None:
             self.db.add_transfer("down", username, virtual_path, "done", local_path=local_path, size=size,
                                  quality=quality)
+            self._save_tags(local_path)
+
+    def _save_tags(self, local_path: str) -> None:
+        """The tags of a finished file, for the Statistics: later it may not be there any more. In a thread, as the disk
+        may be slow."""
+
+        self._tag_paths.append(local_path)
+
+        if self._tag_thread is not None and self._tag_thread.is_alive():
+            return
+
+        self._tag_thread = threading.Thread(target=self._read_waiting_tags, args=(self.db,), name="DigsikahSaveTags",
+                                            daemon=True)
+        self._tag_thread.start()
+
+    def _read_waiting_tags(self, database: SouldiggerDatabase) -> None:
+
+        from pynicotine.sdstats import update_file_tags  # pylint: disable=import-outside-toplevel
+
+        while self._tag_paths:
+            local_path = self._tag_paths.popleft()
+
+            try:
+                update_file_tags(database, {local_path: database.get_tags_modified_at(local_path)})
+
+            except (sqlite3.Error, DatabaseError):
+                # Closed while quitting: they are read when Statistics opens
+                return
 
     def _shares_ready(self, _successful: bool) -> None:
         """The quality of what the history has without it, if the file is still in your shared folders."""
@@ -1875,6 +1949,7 @@ class Digsikah:
 
         self.db.add_transfer("up", username, virtual_path, "done", local_path=real_path, size=size, locked=is_locked,
                              quality=get_shared_quality(core.shares.share_dbs, real_path) if core.shares else None)
+        self._save_tags(real_path)
 
         if not is_locked:
             return

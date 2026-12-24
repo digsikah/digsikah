@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Digsikah Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from gi.repository import GLib
 from gi.repository import GObject
 from gi.repository import Graphene
 from gi.repository import Gsk
@@ -287,6 +288,58 @@ class FixedColumn(Gtk.Widget):
             self.child = None
 
 
+class AdaptiveWidth(Gtk.Widget):
+    """Says how wide it is, on_width(width), so its content is arranged for that width. What it holds now never sets the
+    minimum width of the window: a page opened in a narrow window would make it wider before it could adapt."""
+
+    __gtype_name__ = "DigsikahAdaptiveWidth"
+
+    def __init__(self, child, minimum, on_width):
+
+        super().__init__(hexpand=True, overflow=Gtk.Overflow.HIDDEN)
+        self.child = child
+        self.minimum = minimum
+        self.on_width = on_width
+        self.width = 0
+        child.set_parent(self)
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.HEIGHT_FOR_WIDTH
+
+    def _get_child_width(self, width):
+        return max(width, self.child.measure(Gtk.Orientation.HORIZONTAL, -1)[0])
+
+    def do_measure(self, orientation, for_size):
+
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            from pynicotine.gtkgui.widgets.theme import get_ui_scale  # pylint: disable=import-outside-toplevel
+            minimum = round(self.minimum * get_ui_scale())
+            return minimum, max(minimum, self.child.measure(orientation, -1)[1]), -1, -1
+
+        if for_size >= 0:
+            for_size = self._get_child_width(for_size)
+
+        minimum, natural, _min_baseline, _nat_baseline = self.child.measure(orientation, for_size)
+        return minimum, natural, -1, -1
+
+    def do_size_allocate(self, width, height, _baseline):
+
+        if width != self.width:
+            self.width = width
+            # The content can't change while it's being given its place
+            GLib.idle_add(self.on_width, width)
+
+        child_width = self._get_child_width(width)
+        self.child.allocate(child_width, max(height, self.child.measure(Gtk.Orientation.VERTICAL, child_width)[0]),
+                            -1, None)
+
+    def do_dispose(self):
+
+        if self.child is not None:
+            self.child.unparent()
+            self.child = None
+
+
 class ShrinkableWidth(Gtk.Widget):
     """A column of a fixed width that can still shrink in a narrow window: its natural width is `width`, its minimum
     `minimum`. All the rows of a list shrink the same, so they stay lined up; a fixed width request made the
@@ -363,7 +416,6 @@ class WidthWatcher(Gtk.Widget):
         is_narrow = width < int(self.threshold * get_ui_scale())
 
         if is_narrow != self.is_narrow and self._idle_id is None:
-            from gi.repository import GLib
             self._idle_id = GLib.idle_add(self._on_idle)
 
     def _on_idle(self):
@@ -386,7 +438,6 @@ class WidthWatcher(Gtk.Widget):
     def do_dispose(self):
 
         if self._idle_id is not None:
-            from gi.repository import GLib
             GLib.source_remove(self._idle_id)
             self._idle_id = None
 

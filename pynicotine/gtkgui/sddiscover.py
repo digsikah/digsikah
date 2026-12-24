@@ -1706,7 +1706,7 @@ class DiscoverPage(RecordRows):
     def _get_people_countries(self):
         """How many of the people found are from each country (the ones we know)."""
 
-        from pynicotine.gtkgui.sdprofile import get_user_country  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdstatsdata import get_user_country  # pylint: disable=import-outside-toplevel
 
         counts = {}
 
@@ -1725,7 +1725,7 @@ class DiscoverPage(RecordRows):
         if not codes:
             return True
 
-        from pynicotine.gtkgui.sdprofile import get_user_country  # pylint: disable=import-outside-toplevel
+        from pynicotine.gtkgui.sdstatsdata import get_user_country  # pylint: disable=import-outside-toplevel
         return (get_user_country(username) or "").upper() in codes
 
     def _fill_people(self):

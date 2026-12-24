@@ -18,7 +18,8 @@ LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 THIRD_PARTY_NOTICES_FILE = "THIRD-PARTY-NOTICES.txt"
 SOURCE_CODE_FILE = "SOURCE-CODE.txt"  # written by build-aux/windows/third_party_notices.py
 LICENSE_NAMES = {
-    "GPL-3.0-or-later": "GPL 3.0+", "MIT": "MIT", "CC-BY-4.0": "CC BY 4.0", "CC-BY-SA-4.0": "CC BY-SA 4.0"
+    "GPL-3.0-or-later": "GPL 3.0+", "MIT": "MIT", "CC-BY-4.0": "CC BY 4.0", "CC-BY-SA-4.0": "CC BY-SA 4.0",
+    "ISC": "ISC"
 }
 
 # The license files, by SPDX identifier: their name in the "licenses" folder of the Windows version
@@ -27,7 +28,8 @@ LICENSE_FILES = {
     "GPL-3.0-or-later": ("COPYING.txt", "COPYING"),
     "MIT": ("MIT.txt", os.path.join("LICENSES", "MIT.txt")),
     "CC-BY-4.0": ("CC-BY-4.0.txt", os.path.join("LICENSES", "CC-BY-4.0.txt")),
-    "CC-BY-SA-4.0": ("CC-BY-SA-4.0.txt", os.path.join("LICENSES", "CC-BY-SA-4.0.txt"))
+    "CC-BY-SA-4.0": ("CC-BY-SA-4.0.txt", os.path.join("LICENSES", "CC-BY-SA-4.0.txt")),
+    "ISC": ("ISC.txt", os.path.join("LICENSES", "ISC.txt"))
 }
 
 
@@ -50,6 +52,9 @@ def get_third_party():
          "https://github.com/talkjs/country-flag-emoji-polyfill"),
         ("tinytag", _("Reads the tags of audio files"), "MIT",
          "© 2014–2026 Tom Wallroth, Mat (mathiascode) et al.", "https://github.com/tinytag/tinytag"),
+        # The borders are Natural Earth's (public domain); world-atlas is who gives them ready to use
+        ("world-atlas", _("World map in Statistics"), "ISC", "© 2013–2019 Michael Bostock",
+         "https://github.com/topojson/world-atlas"),
         # CC BY-SA 4.0 §3: creator, copyright, license, link, and that it was adapted. IP2Location asks for the sentence
         # "... uses the IP2Location LITE database for IP geolocation"
         ("IP2Location LITE",
