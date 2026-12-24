@@ -67,3 +67,18 @@ class SearchRowsTest(TestCase):
         self.assertEqual(at_start, 0)
         self.assertGreater(with_option, 0)
         self.assertEqual(without_option, 0)
+
+    def test_filter_builds_the_list_out_of_sight(self):
+        """Row by row on screen, a filter over 2500 results froze the program for more than a second."""
+
+        self.assertEqual(self.results["changes_in_click"], 0)
+        self.assertGreater(self.results["changes"], 0)
+        self.assertLess(self.results["changes"], 6)
+
+    def test_filter_ends_with_every_row_from_the_top(self):
+
+        self.assertEqual(sorted(self.results["filtered_rows"]), sorted(self.results["rows_before_filter"]))
+        self.assertEqual(self.results["scroll"], 0)
+
+    def test_filter_keeps_the_order(self):
+        self.assertEqual(self.results["filtered_rows"], self.results["rows_sorted_by_gtk"])

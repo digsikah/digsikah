@@ -550,6 +550,19 @@ class TreeView:
         if self._sort_column is not None and self._sort_type is not None:
             self.model.set_sort_column_id(self._sort_column, self._sort_type)
 
+    def begin_rebuild(self):
+        """Empty the list to fill it again (see ColumnTreeView)."""
+
+        self.clear()
+        self.freeze()
+
+    def presort(self):
+        # Gtk.TreeStore sorts by itself
+        pass
+
+    def end_rebuild(self):
+        self.unfreeze()
+
     def set_show_expanders(self, show):
         self.widget.set_show_expanders(show)
 

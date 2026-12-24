@@ -138,6 +138,12 @@ def main():
         yield
         page.tree_view.expand_all_rows()
         yield
+        # Built again, as after a filter
+        page.clear_model()
+        page.update_model()
+        yield
+        page.tree_view.expand_all_rows()
+        yield
         yield from add_orders("search", page.tree_view, "filename")
         results["search"] = [[name for name in order if name] for order in results["search"]]
 
