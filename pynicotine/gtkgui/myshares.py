@@ -39,7 +39,6 @@ from pynicotine.sddb import PathMode
 from pynicotine.shares import LOCK_LIMIT
 from pynicotine.shares import count_personal_documents
 from pynicotine.shares import PermissionLevel
-from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import encode_path
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
