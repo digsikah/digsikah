@@ -666,7 +666,10 @@ class DownloadsTest(TestCase):
 
         def move_or_fail(source, target):
 
-            if is_full and os.fsdecode(target).startswith(folder_path) and is_refused(os.fsdecode(target)):
+            # On Windows, the path to move to starts with \\?\ and has only backslashes
+            target_path = os.fsdecode(target)
+
+            if is_full and os.path.normpath(folder_path) in os.path.normpath(target_path) and is_refused(target_path):
                 with open(target, "wb"):
                     # What a copy between two disks leaves when it stops halfway
                     pass
