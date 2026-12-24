@@ -3179,62 +3179,62 @@ msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:40
 #, python-format
-msgid "%s January"
+msgid "January %s"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:40
 #, python-format
-msgid "%s February"
+msgid "February %s"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:40
 #, python-format
-msgid "%s March"
+msgid "March %s"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:40
 #, python-format
-msgid "%s April"
+msgid "April %s"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:40
 #, python-format
-msgid "%s May"
+msgid "May %s"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:40
 #, python-format
-msgid "%s June"
+msgid "June %s"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:41
 #, python-format
-msgid "%s July"
+msgid "July %s"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:41
 #, python-format
-msgid "%s August"
+msgid "August %s"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:41
 #, python-format
-msgid "%s September"
+msgid "September %s"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:41
 #, python-format
-msgid "%s October"
+msgid "October %s"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:41
 #, python-format
-msgid "%s November"
+msgid "November %s"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:41
 #, python-format
-msgid "%s December"
+msgid "December %s"
 msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:47
@@ -3315,13 +3315,17 @@ msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:248
 #, python-format
-msgid "%(num)s more albums are waiting too."
-msgstr ""
+msgid "%(num)s more album is waiting too."
+msgid_plural "%(num)s more albums are waiting too."
+msgstr[0] ""
+msgstr[1] ""
 
 #: pynicotine/gtkgui/downloads.py:340
 #, python-format
-msgid "You have %(days)s days left to share at least %(minimum)s files"
-msgstr ""
+msgid "You have %(days)s day left to share at least %(minimum)s files"
+msgid_plural "You have %(days)s days left to share at least %(minimum)s files"
+msgstr[0] ""
+msgstr[1] ""
 
 #: pynicotine/gtkgui/downloads.py:343
 #, python-format
@@ -3600,15 +3604,6 @@ msgstr "Rescan failed"
 msgid "Once"
 msgstr ""
 
-#: pynicotine/gtkgui/myshares.py:105
-msgid "Just now"
-msgstr ""
-
-#: pynicotine/gtkgui/myshares.py:108
-#, python-format
-msgid "%(minutes)s min ago"
-msgstr ""
-
 #: pynicotine/gtkgui/myshares.py:122 pynicotine/gtkgui/sdimportdialog.py:487
 msgid "today"
 msgstr ""
@@ -3675,8 +3670,10 @@ msgstr ""
 
 #: pynicotine/gtkgui/myshares.py:145
 #, python-format
-msgid "Expires in %(days)s days"
-msgstr ""
+msgid "Expires in %(days)s day"
+msgid_plural "Expires in %(days)s days"
+msgstr[0] ""
+msgstr[1] ""
 
 #: pynicotine/gtkgui/myshares.py:209
 msgid "This page needs GTK 4"
@@ -4375,15 +4372,6 @@ msgstr ""
 msgid "* Messages sent while you were offline"
 msgstr ""
 
-#: pynicotine/gtkgui/sdbell.py:25
-msgid "now"
-msgstr ""
-
-#: pynicotine/gtkgui/sdbell.py:27 pynicotine/gtkgui/wishes.py:62
-#, python-format
-msgid "%s ago"
-msgstr ""
-
 #: pynicotine/gtkgui/sdbell.py:36 pynicotine/gtkgui/widgets/textview.py:618
 msgid "Today"
 msgstr ""
@@ -4509,8 +4497,10 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdbell.py:308
 #, python-format
-msgid "%(user)s shares %(num)s files: uploads denied"
-msgstr ""
+msgid "%(user)s shares %(num)s file: uploads denied"
+msgid_plural "%(user)s shares %(num)s files: uploads denied"
+msgstr[0] ""
+msgstr[1] ""
 
 #: pynicotine/gtkgui/sdbell.py:311
 #, python-format
@@ -6781,11 +6771,6 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdimportdialog.py:490
 msgid "yesterday"
-msgstr ""
-
-#: pynicotine/gtkgui/sdimportdialog.py:492
-#, python-format
-msgid "%s days ago"
 msgstr ""
 
 #: pynicotine/gtkgui/sdpersonprofile.py:70 pynicotine/gtkgui/sdprofile.py:530
@@ -10052,7 +10037,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/transfers.py:1275
 #, python-format
-msgid "%(finished)s of %(total)s · %(percent)s %%"
+msgid "%(finished)s of %(total)s · %(percent)s"
 msgstr ""
 
 #: pynicotine/gtkgui/transfers.py:1283
@@ -10423,8 +10408,10 @@ msgstr ""
 
 #: pynicotine/gtkgui/userinfo.py:854
 #, python-format
-msgid "%(days)s days left"
-msgstr ""
+msgid "%(days)s day left"
+msgid_plural "%(days)s days left"
+msgstr[0] ""
+msgstr[1] ""
 
 #: pynicotine/gtkgui/userinfo.py:858
 msgid "Gift Privileges"
@@ -10641,15 +10628,17 @@ msgstr ""
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:747
 #, python-format
-msgid ""
-"%(num)s files are in %(user)s's queue. They'll get them if their program "
-"lets you send them files: in Digsikah, if you're in one of their groups."
-msgstr ""
+msgid "%(num)s file is in %(user)s's queue. They'll get it if their program lets you send them files: in Digsikah, if you're in one of their groups."
+msgid_plural "%(num)s files are in %(user)s's queue. They'll get them if their program lets you send them files: in Digsikah, if you're in one of their groups."
+msgstr[0] ""
+msgstr[1] ""
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:752
 #, python-format
-msgid "%s locked files are left out because they have no access."
-msgstr ""
+msgid "%s locked file is left out because they have no access."
+msgid_plural "%s locked files are left out because they have no access."
+msgstr[0] ""
+msgstr[1] ""
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:755
 #, fuzzy
@@ -10997,7 +10986,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/wishes.py:354
 #, python-format
-msgid "Downloading · %s %%"
+msgid "Downloading · %s"
 msgstr ""
 
 #: pynicotine/gtkgui/wishes.py:362
@@ -12867,8 +12856,10 @@ msgstr "File downloaded"
 
 #: pynicotine/sdactivity.py:205
 #, python-format
-msgid "%(user)s only shares %(num)s files: uploads denied"
-msgstr ""
+msgid "%(user)s only shares %(num)s file: uploads denied"
+msgid_plural "%(user)s only shares %(num)s files: uploads denied"
+msgstr[0] ""
+msgstr[1] ""
 
 #: pynicotine/sdactivity.py:206
 msgid "Leecher blocked"
@@ -12905,14 +12896,17 @@ msgstr ""
 
 #: pynicotine/sdleech.py:134
 #, python-format
-msgid "%(user)s now shares %(num)s files: they can download from you again"
-msgstr ""
+msgid "%(user)s now shares %(num)s file: they can download from you again"
+msgid_plural "%(user)s now shares %(num)s files: they can download from you again"
+msgstr[0] ""
+msgstr[1] ""
 
 #: pynicotine/sdleech.py:139
 #, python-format
-msgid ""
-"%(user)s only shares %(num)s files (minimum %(minimum)s): uploads denied"
-msgstr ""
+msgid "%(user)s only shares %(num)s file (minimum %(minimum)s): uploads denied"
+msgid_plural "%(user)s only shares %(num)s files (minimum %(minimum)s): uploads denied"
+msgstr[0] ""
+msgstr[1] ""
 
 #: pynicotine/sdleech.py:179
 #, python-format
@@ -12980,7 +12974,7 @@ msgstr ""
 
 #: pynicotine/sdslowdown.py:105
 #, python-format
-msgid "Uploads slowed down to %(speed)s kB/s (%(reasons)s)"
+msgid "Uploads slowed down to %(speed)s (%(reasons)s)"
 msgstr ""
 
 #: pynicotine/sdwatcher.py:208
@@ -15967,12 +15961,12 @@ msgstr ""
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "At most %(limit)s%% of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
+msgid "At most %(limit)s of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
 msgstr ""
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "Right now, %(percent)s%% of what you share is locked."
+msgid "Right now, %(percent)s of what you share is locked."
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py
@@ -15982,7 +15976,7 @@ msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py
 #, python-format
-msgid "At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
+msgid "At most %(limit)s of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
 msgstr ""
 
 #: pynicotine/gtkgui/sdhelp.py
@@ -16659,8 +16653,8 @@ msgstr "Who sees it"
 
 #: pynicotine/gtkgui/sdstatsdata.py
 #, python-format
-msgid "%(weekday)s, %(day)s %(month)s"
-msgstr "%(weekday)s, %(day)s %(month)s"
+msgid "%(weekday)s, %(month)s %(day)s"
+msgstr "%(weekday)s, %(month)s %(day)s"
 
 #: pynicotine/gtkgui/dialogs/fileproperties.py pynicotine/gtkgui/sdhelp.py
 msgid "Previous"
@@ -16803,13 +16797,13 @@ msgstr "The same as before"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
-msgid "%s %% more than before"
-msgstr "%s %% more than before"
+msgid "%s more than before"
+msgstr "%s more than before"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
-msgid "%s %% less than before"
-msgstr "%s %% less than before"
+msgid "%s less than before"
+msgstr "%s less than before"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format

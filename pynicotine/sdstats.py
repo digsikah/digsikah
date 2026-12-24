@@ -19,6 +19,7 @@ from pynicotine.sdtastes import LEADING_YEAR_PATTERN
 from pynicotine.sdtastes import is_artist_name
 from pynicotine.shares import FileTypes
 from pynicotine.utils import encode_path
+from pynicotine.utils import human_percent
 
 YEAR_PATTERN = re.compile(r"(?<!\d)(?:18|19|20)\d\d(?!\d)")
 # "Artist feat. Someone", "Artist (ft. Someone)": a song of the artist's album
@@ -219,10 +220,10 @@ def get_album_artist(files):
 
 
 def format_percent(count, total):
-    """"<1 %" for something that is there but rounds to nothing, never "0 %"."""
+    """"<1 %" for something that is there but rounds to nothing, never "0 %". As each language writes it."""
 
     percent = round(100 * count / total) if total else 0
-    return "<1 %" if count and not percent else f"{percent} %"
+    return human_percent("<1" if count and not percent else percent)
 
 
 class Period:

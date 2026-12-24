@@ -45,6 +45,7 @@ from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import get_souldigger_semantic_color
 from pynicotine.gtkgui.widgets.treeview import TreeView
 from pynicotine.logfacility import log
+from pynicotine.sddates import format_clock
 from pynicotine.slskmessages import MentionType
 from pynicotine.slskmessages import MessageType
 from pynicotine.slskmessages import RoomType
@@ -1732,7 +1733,7 @@ class ChatRoom:
         return False
 
     def _sd_update_summary(self):
-        """"39 users · 32 online · sharing 11,212,000 files" under the room's name. While you aren't in it, why."""
+        """"39 users · sharing 11,212,000 files" under the room's name. While you aren't in it, why."""
 
         joined_room = core.chatrooms.joined_rooms.get(self.room_name)
         absence = self.sd_absence_text()
@@ -1744,19 +1745,16 @@ class ChatRoom:
             return
 
         num_users = len(self.users_list_view.iterators) + len(self.sd_hidden_rows)
-        num_online = num_files = 0
+        num_files = 0
 
         for username in joined_room.users:
-            if core.users.statuses.get(username, UserStatus.OFFLINE) != UserStatus.OFFLINE:
-                num_online += 1
-
             watched_user = core.users.watched.get(username)
 
             if watched_user is not None and watched_user.stats is not None:
                 num_files += watched_user.stats.num_files or 0
 
-        parts = [ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)},
-                 _("%s online") % humanize(num_online)]
+        # Not how many are online: the server only lists those who are
+        parts = [ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}]
 
         if num_files:
             parts.append(ngettext("Sharing %s file", "Sharing %s files", num_files) % humanize(num_files))
@@ -2021,7 +2019,7 @@ class ChatRoom:
 
         if getattr(self, "sd_missed_from", False) and not self.is_global:
             self.sd_missed_from = False
-            self.chat_view.add_event(_("Back in the room at %s") % time.strftime("%H:%M"))
+            self.chat_view.add_event(_("Back in the room at %s") % format_clock())
 
         self.activity_view.add_line(
             _("%s joined the room") % core.users.login_username,
@@ -2084,7 +2082,7 @@ class ChatRoom:
         if was_in and not self.is_global and core.users.login_status == UserStatus.OFFLINE:
             # Soulseek doesn't keep what's said in a room: mark the gap in the conversation
             self.chat_view.add_event(_("Disconnected at %s: what's said meanwhile won't reach you")
-                                     % time.strftime("%H:%M"))
+                                     % format_clock())
             self.sd_missed_from = True
 
     def on_focus(self, *_args):

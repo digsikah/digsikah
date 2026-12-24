@@ -140,7 +140,7 @@ class PublicCollectionTest(TestCase):
         rest, blocks = split_profile_text(build_profile_text("anna"))
         self.assertEqual(rest, "Hi")
         before, genres, after = split_collection_lines(blocks["collection"])
-        self.assertEqual(before[1], "100 % FLAC")
+        self.assertEqual(before[1], "100% FLAC")
         self.assertEqual(genres, [("Techno", 50), ("Ragga Jungle", 38), ("eurodance", 12)])
         self.assertEqual(len(after), 1)
 

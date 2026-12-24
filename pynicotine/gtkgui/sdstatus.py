@@ -5,6 +5,7 @@
 the tray and the command palette."""
 
 from pynicotine.core import core
+from pynicotine.sddates import format_clock
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_speed
 
@@ -140,7 +141,6 @@ def explain_download(transfer):
 
     from pynicotine.slskmessages import TransferRejectReason  # pylint: disable=import-outside-toplevel
     from pynicotine.transfers import TransferStatus  # pylint: disable=import-outside-toplevel
-    import time  # pylint: disable=import-outside-toplevel
 
     status = transfer.status
     user = transfer.username
@@ -163,7 +163,7 @@ def explain_download(transfer):
         if retry_time is not None:
             return (_("%s's queue is full") % user,
                     _("They don't accept more files from you right now. We'll ask again on our own at %s.")
-                    % time.strftime("%H:%M", time.localtime(retry_time)),
+                    % format_clock(retry_time),
                     True, False)
 
         title = _("You're in %s's queue") % user

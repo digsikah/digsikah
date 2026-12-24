@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import time
 
 from dataclasses import dataclass, field
 
@@ -14,6 +13,7 @@ from pynicotine.core import core
 from pynicotine.events import StopEventPropagation, events
 from pynicotine.logfacility import log
 from pynicotine.notifications import show_note
+from pynicotine.sddates import format_date
 from pynicotine.slskmessages import (
     Address,
     AdminMessage,
@@ -509,7 +509,7 @@ class Users:
 
         log.add(
             _("Server Announcement (%(date)s): %(message)s") % {
-                "date": time.strftime("%x"),
+                "date": format_date(),
                 "message": msg.message
             },
             title=_("Server Announcement")

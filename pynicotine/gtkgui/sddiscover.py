@@ -27,7 +27,7 @@ from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets.popupmenu import add_person_menu
 from pynicotine.gtkgui.widgets.sdavatar import PersonAvatar
-from pynicotine.gtkgui.sdbell import time_ago
+from pynicotine.sddates import format_time_ago
 from pynicotine.gtkgui.sdcommon import clear_box
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
@@ -1895,7 +1895,7 @@ class DiscoverPage(RecordRows):
                                   num_files) % {"num": humanize(num_files)}
 
             if last_at:
-                reason = f"{reason} · {time_ago(last_at)}"
+                reason = f"{reason} · {format_time_ago(last_at)}"
 
         elif num_downloads:
             reason = ngettext("Has downloaded %s file from you", "Has downloaded %s files from you",

@@ -164,14 +164,14 @@ class BrowseHome:
 
     def _refresh_recent(self):
 
-        from pynicotine.gtkgui.wishes import time_ago
+        from pynicotine.sddates import format_time_ago
 
         clear_box(self.recent_list)
         recent = get_recent()
 
         for username, timestamp in recent:
             self._watch(username)
-            self.recent_list.append(self._person_row(username, time_ago(timestamp), on_remove=self.on_forget))
+            self.recent_list.append(self._person_row(username, format_time_ago(timestamp), on_remove=self.on_forget))
 
         if not recent:
             self.recent_list.append(self._empty_row(_("The people whose folders you browse will show up here.")))

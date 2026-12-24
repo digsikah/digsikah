@@ -20,7 +20,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.gtkgui import sdlayout
 from pynicotine.gtkgui.widgets import clipboard
-from pynicotine.gtkgui.sdbell import time_ago
+from pynicotine.sddates import format_time_ago
 from pynicotine.gtkgui.sdlayout import after_first_frame
 from pynicotine.gtkgui.sdlayout import with_icon
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
@@ -33,6 +33,7 @@ from pynicotine.slskmessages import UserStatus
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sdcommon import new_label
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
+from pynicotine.sddates import format_date
 
 
 def get_ban_text(username, database=None):
@@ -59,7 +60,7 @@ def get_ban_text(username, database=None):
 
     if ban["expires_at"]:
         text = _("%(what)s · until %(date)s") % {
-            "what": text, "date": GLib.DateTime.new_from_unix_local(ban["expires_at"]).format("%x")}
+            "what": text, "date": format_date(ban["expires_at"])}
 
     return text
 
@@ -740,7 +741,7 @@ class UsersView:
                 lines.append(_("“%s”: no answer · you can try again") % name)
             else:
                 lines.append(_("“%(item)s”: asked %(when)s") % {
-                    "item": name, "when": time_ago(request["created_at"]).lower()})
+                    "item": name, "when": format_time_ago(request["created_at"]).lower()})
 
         if granted_path is not None:
             button = Gtk.Button(label=_("Download it now"), valign=Gtk.Align.CENTER)

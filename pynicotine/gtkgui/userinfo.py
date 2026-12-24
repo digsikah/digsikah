@@ -848,9 +848,10 @@ class UserInfo:
         core.users.request_check_privileges()
 
         if core.users.privileges_left is None:
-            days = _("Unknown")
+            days_left = _("Unknown")
         else:
             days = core.users.privileges_left // 60 // 60 // 24
+            days_left = ngettext("%(days)s day left", "%(days)s days left", days) % {"days": humanize(days)}
 
         message = ""
 
@@ -858,7 +859,7 @@ class UserInfo:
             message += error + "\n\n"
 
         message += (_("Gift days of your Soulseek privileges to user %(user)s (%(days_left)s):") %
-                    {"user": self.username, "days_left": _("%(days)s days left") % {"days": days}})
+                    {"user": self.username, "days_left": days_left})
 
         EntryDialog(
             application=self.window.application,

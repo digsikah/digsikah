@@ -46,6 +46,7 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.slskmessages import UserStatus
+from pynicotine.sddates import format_when
 from pynicotine.utils import humanize
 from pynicotine.utils import open_folder_path
 from pynicotine import sdaudio
@@ -54,6 +55,8 @@ from pynicotine import sdsounds
 from pynicotine.sdlegal import get_copyright_lines
 from pynicotine.sdlegal import get_source_url
 from pynicotine.sdprivacy import DONATION_URL
+from pynicotine.utils import human_size_limit
+from pynicotine.utils import human_speed_limit
 from pynicotine.utils import open_uri
 
 SOURCE_URL = "https://github.com/digsikah/digsikah"
@@ -604,7 +607,7 @@ class SouldiggerSettings:
         # Results of the search: every option that matches, from all sections
         self.find_page = FindPage(
             self.CONTENT_WIDTH, lambda query: _("Results for “%s”") % query,
-            lambda count: ngettext("%s setting", "%s settings", count) % count,
+            lambda count: ngettext("%s setting", "%s settings", count) % humanize(count),
             lambda query: (_("No option matches “%s”") % query, _("Try another word or a shorter one.")))
         self.found_query = None  # What you had typed when you opened a result: back returns to the results
         self.stack.add_named(self.find_page.widget, "search-results")
@@ -646,8 +649,9 @@ class SouldiggerSettings:
         accents = accent_labels()
         accent_options = [(accent_id, accents.get(accent_id, accent_id))
                           for accent_id in (sdtheme.WINDOWS_ACCENT, *sdtheme.ACCENTS)]
-        speeds = [(0, _("No limit"))] + [(value, f"{value} kB/s") for value in (50, 100, 250, 500, 1000, 2000, 5000)]
-        slow_speeds = [(value, f"{value} kB/s") for value in (10, 20, 50, 100, 250, 500)]
+        speeds = [(0, _("No limit"))] + [
+            (value, human_speed_limit(value)) for value in (50, 100, 250, 500, 1000, 2000, 5000)]
+        slow_speeds = [(value, human_speed_limit(value)) for value in (10, 20, 50, 100, 250, 500)]
 
         start_pages = [("last", _("The one I left open"))] + [
             group_data[:2] for group_data in self.application.window.sd_chrome.get_ordered_groups()]
@@ -775,7 +779,8 @@ class SouldiggerSettings:
             Row("choice", _("How many files they can download first"),
                 _("What someone who shares nothing can download from you before the rule applies"),
                 "souldigger", "heavy_downloaders_files",
-                options=[(value, ngettext("%s file", "%s files", value) % value) for value in (20, 50, 100, 200, 500)],
+                options=[(value, ngettext("%s file", "%s files", value) % humanize(value))
+                         for value in (20, 50, 100, 200, 500)],
                 sensitive=lambda: config.sections["souldigger"]["heavy_downloaders"]),
             Row("choice", _("What happens then"), "", "souldigger", "heavy_downloaders_action",
                 options=[("slow", _("Slow them down")), ("deny", _("Don't let them download"))],
@@ -849,7 +854,8 @@ class SouldiggerSettings:
             Row("choice", _("Ask before downloading a big folder"),
                 _("If it has more files than this, it asks you before starting and tells you its size"),
                 "transfers", "sd_large_folder_files",
-                options=[(0, _("Never"))] + [(value, _("%s files") % value) for value in (200, 500, 1000, 2000)]),
+                options=[(0, _("Never"))] + [
+                    (value, _("%s files") % humanize(value)) for value in (200, 500, 1000, 2000)]),
             Row("choice", _("Tell me if a download waits too long in a queue"),
                 _("It offers to look for it from another user. It never changes it on its own"),
                 "transfers", "sd_stuck_queue_hours",
@@ -931,7 +937,7 @@ class SouldiggerSettings:
                 _("How much space one user's waiting files can take up, all added together"), "transfers",
                 "queuelimit", options=[
                     # The value you have, even if it isn't one of ours, with its unit
-                    (value, f"{value // 1024} GB" if value >= 1024 and not value % 1024 else f"{humanize(value)} MB")
+                    (value, human_size_limit(value))
                     for value in sorted({256, 512, 1024, 2048, 5120, config.sections["transfers"]["queuelimit"]})]),
             Row("switch", _("Small files skip the queue"),
                 _("Those under 100 kB (covers, .cue, .log) don't queue"), "souldigger", "small_files_now"),
@@ -2736,7 +2742,6 @@ class SouldiggerSettings:
     @staticmethod
     def _get_last_backup_text():
 
-        from pynicotine.gtkgui.sdprofile import format_when  # pylint: disable=import-outside-toplevel
         from pynicotine.sddb import SouldiggerDatabase  # pylint: disable=import-outside-toplevel
         from pynicotine.utils import encode_path  # pylint: disable=import-outside-toplevel
 

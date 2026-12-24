@@ -18,6 +18,7 @@ from pynicotine.gtkgui.widgets.sdfindpage import connect_field
 from pynicotine.gtkgui.widgets.sdfindpage import show_found
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.utils import human_percent
 from pynicotine.utils import humanize
 from pynicotine.utils import open_uri
 
@@ -240,9 +241,9 @@ def get_topics():
                 "people or one of your groups: they download it without asking.")),
              # Locking everything is widely disliked in the community
              (_("How much you can lock"),
-              _("At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but "
+              _("At most %(limit)s of what you share, by size, can have a lock. Your gems stay protected, but "
                 "most of your music stays open to everyone, as Soulseek has always been.")
-              % {"limit": round(LOCK_LIMIT * 100)}),
+              % {"limit": human_percent(round(LOCK_LIMIT * 100))}),
              (_("When someone asks you for access"),
               _("They can leave you a message. With one click, you give them access for the same time as last time "
                 "(7 days by default). Use the small arrow to change it: once, 7 days, 30 days or forever.")),
@@ -550,7 +551,7 @@ class HelpDialog:
         # The results, as the results of Settings: the paragraphs under the name of their topic
         self.find_page = FindPage(
             self.CONTENT_WIDTH, lambda query: _("Results for “%s”") % query,
-            lambda count: ngettext("%s result", "%s results", count) % count,
+            lambda count: ngettext("%s result", "%s results", count) % humanize(count),
             lambda query: (_("Nothing in Help matches “%s”") % query, _("Try another word or a shorter one.")),
             always_text=True)
         self.found_query = None  # What you had typed when you opened a result: back returns to the results

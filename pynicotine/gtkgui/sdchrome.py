@@ -2168,12 +2168,12 @@ class SouldiggerChrome:
             has_news = any(window.tabs[page_id].page in unread_main_pages for page_id in page_ids)
 
             if group_id == "social" and num_unread_chats:
-                badge.set_text(str(num_unread_chats))
+                badge.set_text(humanize(num_unread_chats))
                 badge.set_visible(True)
 
             elif group_id == "transfers" and num_downloading:
                 # Only the files downloading right now (it can be turned off)
-                badge.set_text(str(num_downloading))
+                badge.set_text(humanize(num_downloading))
                 badge.set_visible(True)
             else:
                 badge.set_visible(False)
@@ -2226,7 +2226,7 @@ class SouldiggerChrome:
                 count = counts.get(sub_page_id)
 
                 if count:
-                    count_label.set_text(str(count))
+                    count_label.set_text(humanize(count))
                     count_label.set_visible(True)
                     # Says what it counts: what's on its way, and what finished in the last hour
                     count_label.set_tooltip_text(

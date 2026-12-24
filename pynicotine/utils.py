@@ -26,10 +26,16 @@ UINT32_LIMIT = 4294967295
 UINT64_LIMIT = 18446744073709551615
 # "4,1 MB" and "310 kB/s", as in Windows (still 1024-based)
 FILE_SIZE_SUFFIXES = ["B", "kB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"]
+FRENCH_FILE_SIZE_SUFFIXES = {"B": "o", "kB": "ko", "MB": "Mo", "GB": "Go", "TB": "To", "PB": "Po", "EB": "Eo",
+                             "ZB": "Zo", "YB": "Yo"}
 DECIMAL_COMMA_LANGUAGES = {
     "ca", "cs", "da", "de", "es", "eu", "fi", "fr", "gl", "hu", "it", "lt", "lv", "nb", "nl", "pl", "pt", "ro",
     "ru", "sk", "sl", "sv", "tr", "uk"
 }
+# "1.332", as Windows; a narrow space that doesn't break the line in French, and a comma in the rest
+THOUSANDS_SEPARATORS = {"ca": ".", "de": ".", "es": ".", "eu": ".", "fr": "\u202f", "it": "."}
+# "38 %" in most languages
+PERCENT_FORMATS = {"en": "%s%%", "eu": "%% %s", "fr": "%s\u202f%%", "it": "%s%%"}
 PUNCTUATION = [  # ASCII and Unicode punctuation
     "!", '"', "#", "$", "%", "&", "'", "(", ")", "*", "+", ",", "-", ".", "/", ":", ";",
     "<", "=", ">", "?", "@", "[", "\\", "]", "^", "_", "`", "{", "|", "}", "~",
@@ -261,19 +267,30 @@ def _human_speed_or_size(number: int, unit: Literal["B"] | None = None) -> str:
                 # Always three digits, like Windows Explorer ("29,0 MB" next to "14,1 MB", not "29 MB")
                 text = f"{number:#.3g}".rstrip(".")
 
-            return f"{text.replace('.', get_decimal_separator())} {suffix}"
+            return f"{text.replace('.', get_decimal_separator())} {get_size_unit(suffix)}"
 
         number /= 1024
 
     return str(number)
 
 
-def get_decimal_separator() -> str:
+def get_language() -> str:
+    """The two letters of the language of the program. Numbers and dates follow it, and not the region of Windows, so
+    that they go with the words around them."""
 
     language = (os.environ.get("LANGUAGE") or os.environ.get("LC_ALL") or os.environ.get("LANG") or "")
     language = language.split(":", maxsplit=1)[0][:2].lower()
 
-    return "," if language in DECIMAL_COMMA_LANGUAGES else "."
+    return language if language.isalpha() else "en"
+
+
+def get_decimal_separator() -> str:
+    return "," if get_language() in DECIMAL_COMMA_LANGUAGES else "."
+
+
+def get_size_unit(suffix: str) -> str:
+    """"MB", or "Mo" in French, as Windows says it."""
+    return FRENCH_FILE_SIZE_SUFFIXES[suffix] if get_language() == "fr" else suffix
 
 
 def human_speed(speed: int) -> str:
@@ -284,6 +301,20 @@ def human_size(filesize: int, unit: Literal["B"] | None = None) -> str:
     return _human_speed_or_size(filesize, unit)
 
 
+def human_speed_limit(kilobytes: int) -> str:
+    """"1.000 kB/s": a limit to choose, exactly as it's set."""
+    return f"{humanize(kilobytes)} {get_size_unit('kB')}/s"
+
+
+def human_size_limit(megabytes: int) -> str:
+    """"500 MB", "2 GB": a limit to choose, exactly as it's set."""
+
+    if megabytes >= 1024 and not megabytes % 1024:
+        return f"{humanize(megabytes // 1024)} {get_size_unit('GB')}"
+
+    return f"{humanize(megabytes)} {get_size_unit('MB')}"
+
+
 def natural_sort_key(name: str) -> list:
     """Sorts 2. before 10., as Windows Explorer does."""
     return [(0, int(part), "") if part.isdigit() else (1, 0, part.casefold())
@@ -291,7 +322,20 @@ def natural_sort_key(name: str) -> list:
 
 
 def humanize(number: float) -> str:
-    return f"{number:n}"
+    """"1.332", with the separators of the language of the program."""
+
+    text = f"{number:,}" if isinstance(number, int) else f"{number:,g}"
+    integer, point, decimals = text.partition(".")
+    integer = integer.replace(",", THOUSANDS_SEPARATORS.get(get_language(), ","))
+
+    return f"{integer}{get_decimal_separator()}{decimals}" if point else integer
+
+
+def human_percent(percent: float | str) -> str:
+    """"38 %", as each language writes it."""
+
+    text = percent if isinstance(percent, str) else humanize(percent)
+    return PERCENT_FORMATS.get(get_language(), "%s %%") % text
 
 
 def factorize(
@@ -305,7 +349,7 @@ def factorize(
 
     filesize = filesize.lower()
 
-    if filesize.endswith("b"):
+    if filesize.endswith(("b", "o")):  # "Mo" in French
         base = 1000  # Byte suffix detected, prepare to use decimal if necessary
         filesize = filesize[:-1]
 

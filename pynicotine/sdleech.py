@@ -21,6 +21,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.logfacility import log
 from pynicotine.slskmessages import SetSlowedUsers
+from pynicotine.utils import humanize
 
 DAY = 24 * 60 * 60
 
@@ -129,13 +130,15 @@ class LeechRules:
 
             if username in config.sections["souldigger"]["messaged_leechers"]:
                 config.sections["souldigger"]["messaged_leechers"].remove(username)
-                log.add(_("%(user)s now shares %(num)s files: they can download from you again"),
-                        {"user": username, "num": num_files})
+                log.add(ngettext("%(user)s now shares %(num)s file: they can download from you again",
+                                 "%(user)s now shares %(num)s files: they can download from you again", num_files),
+                        {"user": username, "num": humanize(num_files)})
             return
 
         self._probed_users[username] = "leecher"
-        log.add(_("%(user)s only shares %(num)s files (minimum %(minimum)s): uploads denied"),
-                {"user": username, "num": num_files, "minimum": minimum})
+        log.add(ngettext("%(user)s only shares %(num)s file (minimum %(minimum)s): uploads denied",
+                         "%(user)s only shares %(num)s files (minimum %(minimum)s): uploads denied", num_files),
+                {"user": username, "num": humanize(num_files), "minimum": humanize(minimum)})
         self.deny_uploads(username)
         self.message_leecher(username)
 

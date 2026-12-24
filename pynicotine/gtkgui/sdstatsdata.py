@@ -18,6 +18,9 @@ from gi.repository import GLib
 from pynicotine.core import core
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.sdcovers import IMAGE_EXTENSIONS
+from pynicotine.sddates import format_day_month
+from pynicotine.sddates import format_month_year
+from pynicotine.sddates import format_weekday_day_month
 from pynicotine.sddb import DatabaseError
 from pynicotine.sdstats import NO_TAGS
 from pynicotine.sdstats import Period
@@ -61,51 +64,22 @@ def format_days(num_days):
     return ngettext("%(num)s day", "%(num)s days", num_days) % {"num": humanize(num_days)}
 
 
-def get_month_name(month):
-    """The short name of a month, from 0."""
-    return (_("Jan"), _("Feb"), _("Mar"), _("Apr"), _("May"), _("Jun"), _("Jul"), _("Aug"), _("Sep"), _("Oct"),
-            _("Nov"), _("Dec"))[month]
-
-
-def get_weekday_name(weekday):
-    return (_("Monday"), _("Tuesday"), _("Wednesday"), _("Thursday"), _("Friday"), _("Saturday"),
-            _("Sunday"))[weekday]
-
-
-def get_short_weekday_name(weekday):
-    return (_("Mon"), _("Tue"), _("Wed"), _("Thu"), _("Fri"), _("Sat"), _("Sun"))[weekday]
-
-
 def format_day(day):
-    """"Thursday, 24 Dec"."""
+    """"Thursday, Dec 24"."""
 
     moment = date.fromordinal(day)
-    return _("%(weekday)s, %(day)s %(month)s") % {
-        "weekday": get_weekday_name(moment.weekday()), "day": moment.day, "month": get_month_name(moment.month - 1)}
+    return format_weekday_day_month(moment.weekday(), moment.day, moment.month - 1)
+
+
+def format_short_day(day):
+    """"Dec 24"."""
+
+    moment = date.fromordinal(day)
+    return format_day_month(moment.day, moment.month - 1)
 
 
 def format_month(month):
-    return f"{get_month_name(month % 12)} {month // 12}"
-
-
-def format_days_ago(day, today):
-    """"today", "yesterday", "3 days ago", "12 Dec", or "Dec 2025" in another year."""
-
-    if day >= today:
-        return _("today").lower()  # inside a sentence elsewhere, a value by itself in some languages
-
-    if day == today - 1:
-        return _("yesterday").lower()
-
-    if today - day < 7:
-        return _("%s days ago") % (today - day)
-
-    moment = date.fromordinal(day)
-
-    if moment.year != date.fromordinal(today).year:
-        return format_month(moment.year * 12 + moment.month - 1)
-
-    return f"{moment.day} {get_month_name(moment.month - 1)}"
+    return format_month_year(month % 12, month // 12)
 
 
 def get_short_decade(decade):

@@ -20,6 +20,8 @@ from pynicotine.gtkgui.widgets.filechooser import FolderChooser
 from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.sddates import format_date
+from pynicotine.sddates import format_date_ago
 from pynicotine.utils import humanize
 
 
@@ -58,7 +60,7 @@ def last_import_text():
         return ""
 
     return _("Last time: %(date)s, from %(program)s") % {
-        "date": time.strftime("%x", time.localtime(int(when))), "program": source_name}
+        "date": format_date(int(when)), "program": source_name}
 
 
 class ImportDialog(Dialog):
@@ -142,7 +144,7 @@ class ImportDialog(Dialog):
             details = [_("Found on this computer"), _("user “%s”") % found.sections["server"]["login"]]
 
             if found.last_used:
-                details.append(_("used %s") % humanize_time_ago(found.last_used))
+                details.append(_("used %s") % format_date_ago(found.last_used))
 
             subtitle = " · ".join(details)
             add_css_class(nicotine_button, "suggested-action")
@@ -495,16 +497,3 @@ class ImportDialog(Dialog):
         self.back_button.set_visible(page_name == "items")
         self.bring_button.set_visible(page_name == "items")
         self.continue_button.set_visible(page_name == "done")
-
-
-def humanize_time_ago(timestamp):
-
-    days = int((time.time() - timestamp) // 86400)
-
-    if days <= 0:
-        return _("today")
-
-    if days == 1:
-        return _("yesterday")
-
-    return _("%s days ago") % humanize(days)

@@ -836,13 +836,17 @@ class UserPopupMenu(PopupMenu):
                             "access first in My Shares.") % username
 
             else:
-                message = _("%(num)s files are in %(user)s's queue. They'll get them if their program lets you "
-                            "send them files: in Digsikah, if you're in one of their groups.") % {
+                message = ngettext(
+                    "%(num)s file is in %(user)s's queue. They'll get it if their program lets you send them files: in "
+                    "Digsikah, if you're in one of their groups.",
+                    "%(num)s files are in %(user)s's queue. They'll get them if their program lets you send them "
+                    "files: in Digsikah, if you're in one of their groups.", num_sent) % {
                     "num": humanize(num_sent), "user": username}
 
                 if num_locked:
-                    message += " " + _("%s locked files are left out because they have no access.") % humanize(
-                        num_locked)
+                    message += " " + ngettext(
+                        "%s locked file is left out because they have no access.",
+                        "%s locked files are left out because they have no access.", num_locked) % humanize(num_locked)
 
             MessageDialog(application=self.application, title=_("Send them a folder"), message=message).present()
             return

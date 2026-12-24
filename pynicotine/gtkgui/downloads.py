@@ -30,6 +30,7 @@ from pynicotine.gtkgui.widgets.sdnote import open_folder
 from pynicotine.gtkgui.widgets.sdnote import show_download_note
 from pynicotine.gtkgui.widgets.theme import SOULDIGGER_THEME_ENABLED
 from pynicotine.gtkgui.widgets.theme import add_css_class
+from pynicotine.sddates import format_long_day_month
 from pynicotine.sdsongs import get_album_quality
 from pynicotine.transfers import TransferStatus
 from pynicotine.utils import human_speed
@@ -37,16 +38,6 @@ from pynicotine.utils import humanize
 
 
 class Downloads(Transfers):
-
-    @staticmethod
-    def _sd_day_month(when):
-        """"11 January", in the user's language (strftime would use the system's)."""
-
-        months = (
-            _("%s January"), _("%s February"), _("%s March"), _("%s April"), _("%s May"), _("%s June"),
-            _("%s July"), _("%s August"), _("%s September"), _("%s October"), _("%s November"), _("%s December")
-        )
-        return months[when.tm_mon - 1] % when.tm_mday
 
     def __init__(self, window):
 
@@ -267,7 +258,7 @@ class Downloads(Transfers):
 
         self.stuck_title.set_text(
             _("You've been waiting %(hours)s h for %(album)s") % {
-                "hours": max(waited_hours, 1), "album": self.get_album_name(folder_path)})
+                "hours": humanize(max(waited_hours, 1)), "album": self.get_album_name(folder_path)})
 
         if positions:
             text = _("You're number %(position)s in %(user)s's queue and it hasn't moved.") % {
@@ -278,7 +269,9 @@ class Downloads(Transfers):
         text += " " + _("We can look for the same album, in the same quality, from someone with a free slot.")
 
         if len(stuck_albums) > 1:
-            text += " " + _("%(num)s more albums are waiting too.") % {"num": humanize(len(stuck_albums) - 1)}
+            text += " " + ngettext(
+                "%(num)s more album is waiting too.", "%(num)s more albums are waiting too.", len(stuck_albums) - 1) % {
+                    "num": humanize(len(stuck_albums) - 1)}
 
         self.stuck_text.set_text(text)
         self.stuck_banner.set_visible(True)
@@ -373,25 +366,26 @@ class Downloads(Transfers):
 
         if days_left > 0:
             end_time = time.localtime(time.time() + days_left * 24 * 60 * 60)
-            end_date = self._sd_day_month(end_time)
+            end_date = format_long_day_month(end_time.tm_mday, end_time.tm_mon - 1)
 
             self.own_minimum_banner.remove_css_class("sd-blocked")
             self.own_minimum_icon.set_from_icon_name("sd-fl-hourglass-half-symbolic")
             self.own_minimum_title.set_text(
-                _("You have %(days)s days left to share at least %(minimum)s files") % {
-                    "days": days_left, "minimum": minimum})
+                ngettext("You have %(days)s day left to share at least %(minimum)s files",
+                         "You have %(days)s days left to share at least %(minimum)s files", days_left) % {
+                    "days": humanize(days_left), "minimum": humanize(minimum)})
             self.own_minimum_text.set_text(
                 _("You share %(num)s now. You can download anyway until %(date)s; after that, Digsikah asks you "
-                  "for the same minimum you ask of others.") % {"num": num_files, "date": end_date})
+                  "for the same minimum you ask of others.") % {"num": humanize(num_files), "date": end_date})
         else:
             self.own_minimum_banner.add_css_class("sd-blocked")
             self.own_minimum_icon.set_from_icon_name("dialog-warning-symbolic")
             self.own_minimum_title.set_text(
-                _("You can't download anything until you share at least %s files") % minimum)
+                _("You can't download anything until you share at least %s files") % humanize(minimum))
             self.own_minimum_text.set_text(
                 _("You share %(num)s now and your grace period is over. You ask others for %(minimum)s files, so you "
                   "have to meet that minimum too. You can change it in Settings › Shared folders (0 = as Soulseek "
-                  "has always worked).") % {"num": num_files, "minimum": minimum})
+                  "has always worked).") % {"num": humanize(num_files), "minimum": humanize(minimum)})
 
         self.own_minimum_banner.set_visible(True)
 

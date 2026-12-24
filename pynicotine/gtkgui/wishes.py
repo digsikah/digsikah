@@ -4,7 +4,6 @@
 """The wishes in Search: their data and Import / Export, and the bar of a wish open as a tab of results."""
 
 import os
-import time
 
 from gi.repository import Gtk
 
@@ -19,6 +18,7 @@ from pynicotine.gtkgui.widgets.sdnote import show_note
 from pynicotine.gtkgui.widgets.sdnote import show_saved_note
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.logfacility import log
+from pynicotine.sddates import format_time_ago
 from pynicotine.sdwishes import ACTIVE_STATES
 from pynicotine.sdwishes import DOWNLOADED
 from pynicotine.sdwishes import FOUND
@@ -30,7 +30,7 @@ from pynicotine.sdwishes import get_kind
 from pynicotine.sdwishes import get_label
 from pynicotine.sdwishes import is_unlocked_only
 from pynicotine.sdwishes import parse_wishes_text
-from pynicotine.utils import human_duration_approx
+from pynicotine.utils import human_percent
 from pynicotine.utils import humanize
 
 
@@ -40,19 +40,6 @@ def get_quality_labels():
         "mp3_320": _("320 or more"),
         "flac": _("Lossless")  # FLAC, WAV, AIFF, ALAC... (any lossless file)
     }
-
-
-def time_ago(timestamp):
-
-    if not timestamp:
-        return ""
-
-    seconds = max(time.time() - timestamp, 0)
-
-    if seconds < 60:
-        return _("just now")
-
-    return _("%s ago") % human_duration_approx(seconds)
 
 
 class WishesData:
@@ -101,7 +88,7 @@ class WishesData:
                 return _("Slow · once a day")
 
             if row["last_search_at"]:
-                return _("Searching · %s") % time_ago(row["last_search_at"])
+                return _("Searching · %s") % format_time_ago(row["last_search_at"])
 
             return _("Waiting to search")
 
@@ -110,7 +97,7 @@ class WishesData:
                 progress = core.wishes.get_progress(row)
 
                 if progress is not None and progress < 1:
-                    return _("Downloading · %s %%") % int(progress * 100)
+                    return _("Downloading · %s") % human_percent(int(progress * 100))
 
                 return _("Downloading")
 
@@ -138,9 +125,9 @@ class WishesData:
             return ngettext("%s user has it", "%s users have it", num_users) % humanize(num_users)
 
         if state == DOWNLOADED:
-            return _("Downloaded %s") % time_ago(row["done_at"])
+            return _("Downloaded %s") % format_time_ago(row["done_at"])
 
-        return _("Discarded by you %s") % time_ago(row["done_at"])
+        return _("Discarded by you %s") % format_time_ago(row["done_at"])
 
     # Import and export #
 

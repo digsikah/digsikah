@@ -58,7 +58,8 @@ from pynicotine.transfers import (
 )
 from pynicotine.utils import (
     encode_path,
-    human_size
+    human_size,
+    humanize
 )
 
 
@@ -789,16 +790,16 @@ class Uploads(Transfers):
             elif num_folders == 1:
                 message = _("%(user)s is downloading %(files)s files (%(size)s) from folder %(folder)s") % {
                     "user": username,
-                    "files": num_files,
+                    "files": humanize(num_files),
                     "size": total_size,
                     "folder": next(iter(queued_uploads)).virtual_path.rpartition("\\")[0]
                 }
             else:
                 message = _("%(user)s is downloading %(files)s files (%(size)s) from %(folders)s folders") % {
                     "user": username,
-                    "files": num_files,
+                    "files": humanize(num_files),
                     "size": total_size,
-                    "folders": num_folders
+                    "folders": humanize(num_folders)
                 }
 
             core.notifications.show_upload_notification(

@@ -36,6 +36,9 @@ from pynicotine.gtkgui.widgets.textview import ChatView
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.logfacility import log
+from pynicotine.sddates import format_clock
+from pynicotine.sddates import format_when
+from pynicotine.sddates import format_day_heading
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import humanize
 
@@ -44,9 +47,9 @@ def _conversation_time(moment):
     """The hour today, else "Yesterday", the day of the week or the date: the time of a conversation in the list."""
 
     if time.localtime(moment)[:3] == time.localtime()[:3]:
-        return time.strftime("%H:%M", time.localtime(moment))
+        return format_clock(moment)
 
-    return ChatView.sd_day_text(moment)
+    return format_day_heading(moment)
 
 
 def _menu_item(label):
@@ -932,8 +935,6 @@ class ChatSidebar:
         (newest first), "Similar" for the ones whose name is in what you share (more of your folders first). Returns
         (reasons, groups, order)."""
 
-        from pynicotine.gtkgui.sdprofile import format_when  # pylint: disable=import-outside-toplevel
-
         reasons, groups, order = {}, {}, {}
         history = config.sections["souldigger"].get("room_history") or {}
 
@@ -1563,7 +1564,7 @@ class ChatSidebar:
         self._update_users_state(bool(users), num_found)
 
         badge = self.view_buttons["users"].sd_count
-        badge.set_text(str(num_unread_users))
+        badge.set_text(humanize(num_unread_users))
         badge.set_visible(bool(num_unread_users))
         self.mention_dot.set_visible(has_mention)
         self._update_joined_rows()
@@ -2604,7 +2605,7 @@ class RoomResources:
         for moment, url in self._get_shared_links(joined_room):
             owner, path = split_soulseek_url(url)
             title = next((part for part in reversed((path or "").split("\\")) if part), owner)
-            when = time.strftime("%H:%M", time.localtime(moment)) if moment is not None else _("On the wall")
+            when = format_clock(moment) if moment is not None else _("On the wall")
             link_rows.append(_resource_row(
                 _resource_icon("sd-folder-symbolic"), title, f"{owner} · {when}", _("Open"),
                 lambda _button, owner=owner, path=path: self.room_page.sd_show_member(owner, "folders", path)))

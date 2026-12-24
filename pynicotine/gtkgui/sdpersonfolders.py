@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from gi.repository import Gtk
 
 from pynicotine.core import core
-from pynicotine.gtkgui.sdbell import time_ago
+from pynicotine.sddates import format_time_ago
 from pynicotine.gtkgui.sdcommon import get_database
 from pynicotine.gtkgui.sddiscover import MAX_FOLDERS
 from pynicotine.gtkgui.sddiscover import RecordRows
@@ -259,7 +259,7 @@ class PersonFolders(RecordRows):
                 continue
 
             for item, first_seen in group:
-                self.folder_list.append(self._create_folder_row(username, item, line=time_ago(first_seen)))
+                self.folder_list.append(self._create_folder_row(username, item, line=format_time_ago(first_seen)))
 
     def _fill_downloaded(self, username, downloaded):
 
@@ -276,5 +276,5 @@ class PersonFolders(RecordRows):
 
         for item, folder in zip(items, downloaded):
             # You have it: no "Download"
-            self.folder_list.append(self._create_folder_row(username, item, line=time_ago(folder["finished_at"]),
+            self.folder_list.append(self._create_folder_row(username, item, line=format_time_ago(folder["finished_at"]),
                                                             can_download=False))

@@ -104,7 +104,8 @@ def get_collection_lines(collection=None):
     return lines
 
 
-GENRE_PATTERN = re.compile(r"(.+?) \(<?(\d+) ?%\)(?:, |$)")
+# "Rock (38 %)", "Rock (38%)" or "Rock (% 38)": the other user's program writes it in its own language
+GENRE_PATTERN = re.compile(r"(.+?) \((?:% ?)?<?(\d+)\s?%?\)(?:, |$)")
 
 
 def split_collection_lines(lines):

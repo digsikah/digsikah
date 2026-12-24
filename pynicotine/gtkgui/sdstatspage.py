@@ -20,18 +20,15 @@ from pynicotine.gtkgui.sdstatsdata import CoverLoader
 from pynicotine.gtkgui.sdstatsdata import format_artists
 from pynicotine.gtkgui.sdstatsdata import format_day
 from pynicotine.gtkgui.sdstatsdata import format_days
-from pynicotine.gtkgui.sdstatsdata import format_days_ago
 from pynicotine.gtkgui.sdstatsdata import format_decade
 from pynicotine.gtkgui.sdstatsdata import format_files
 from pynicotine.gtkgui.sdstatsdata import format_format
 from pynicotine.gtkgui.sdstatsdata import format_hours
 from pynicotine.gtkgui.sdstatsdata import format_month
+from pynicotine.gtkgui.sdstatsdata import format_short_day
 from pynicotine.gtkgui.sdstatsdata import format_users
 from pynicotine.gtkgui.sdstatsdata import get_country_name
-from pynicotine.gtkgui.sdstatsdata import get_month_name
 from pynicotine.gtkgui.sdstatsdata import get_short_decade
-from pynicotine.gtkgui.sdstatsdata import get_short_weekday_name
-from pynicotine.gtkgui.sdstatsdata import get_weekday_name
 from pynicotine.gtkgui.widgets import sdworldmap
 from pynicotine.gtkgui.widgets.popupmenu import add_context_click
 from pynicotine.gtkgui.widgets.popupmenu import popup_menu_at
@@ -59,10 +56,15 @@ from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_size_request_unscaled
+from pynicotine.sddates import format_days_ago
+from pynicotine.sddates import get_month_name
+from pynicotine.sddates import get_short_weekday_name
+from pynicotine.sddates import get_weekday_name
 from pynicotine.sdstats import count_by
 from pynicotine.sdstats import format_percent
 from pynicotine.sdstats import get_change
 from pynicotine.sdstats import get_total
+from pynicotine.utils import human_percent
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 
@@ -1707,8 +1709,8 @@ class StatisticsPage:
         if not change:
             return _("The same as before"), tooltip
 
-        text = _("%s %% more than before") if change > 0 else _("%s %% less than before")
-        return text % humanize(abs(change)), tooltip
+        text = _("%s more than before") if change > 0 else _("%s less than before")
+        return text % human_percent(abs(change)), tooltip
 
     @staticmethod
     def _join_tooltip(*lines, is_selected=False):
@@ -2002,7 +2004,7 @@ class StatisticsPage:
             # Several years: only their January, by the year
             return str(key // 12) if key % 12 == 0 or not index else ""
 
-        text = format_day(key).partition(", ")[2]
+        text = format_short_day(key)
 
         if num_buckets <= 7:
             from datetime import date  # pylint: disable=import-outside-toplevel

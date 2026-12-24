@@ -123,10 +123,10 @@ class StatsTest(TestCase):
 
     def test_something_is_never_zero_percent(self):
 
-        self.assertEqual(format_percent(1, 697), "<1 %")
-        self.assertEqual(format_percent(0, 697), "0 %")
-        self.assertEqual(format_percent(1, 4), "25 %")
-        self.assertEqual(format_percent(0, 0), "0 %")
+        self.assertEqual(format_percent(1, 697), "<1%")
+        self.assertEqual(format_percent(0, 697), "0%")
+        self.assertEqual(format_percent(1, 4), "25%")
+        self.assertEqual(format_percent(0, 0), "0%")
 
 
 class PeriodTest(TestCase):

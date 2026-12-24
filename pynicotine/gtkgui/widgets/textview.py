@@ -17,6 +17,8 @@ from pynicotine.gtkgui.widgets import clipboard
 from pynicotine.gtkgui.widgets.accelerator import Accelerator
 from pynicotine.gtkgui.widgets.theme import update_tag_visuals
 from pynicotine.gtkgui.widgets.theme import USER_STATUS_COLORS
+from pynicotine.sddates import format_clock
+from pynicotine.sddates import format_day_heading
 from pynicotine.slskmessages import MessageType, UserStatus
 from pynicotine.utils import find_whole_word
 from pynicotine.utils import open_uri
@@ -639,28 +641,6 @@ class ChatView(TextView):
         except (OverflowError, ValueError):
             return None
 
-    @staticmethod
-    def sd_day_text(moment, now=None):
-        """"Today", "Yesterday", the day of the week in the last week, or the date."""
-
-        now = time.time() if now is None else now
-        day = time.localtime(moment)
-        today = time.localtime(now)
-        days_ago = round((time.mktime((today.tm_year, today.tm_mon, today.tm_mday, 12, 0, 0, 0, 0, -1))
-                          - time.mktime((day.tm_year, day.tm_mon, day.tm_mday, 12, 0, 0, 0, 0, -1))) / 86400)
-
-        if days_ago == 0:
-            return _("Today")
-
-        if days_ago == 1:
-            return _("Yesterday")
-
-        if 1 < days_ago < 7:
-            return (_("Monday"), _("Tuesday"), _("Wednesday"), _("Thursday"), _("Friday"), _("Saturday"),
-                    _("Sunday"))[day.tm_wday]
-
-        return f"{day.tm_mday}/{day.tm_mon}/{day.tm_year}"
-
     def _sd_generate_group_line(self, message, message_type, moment, room_name, username):
         """[(text, tag)] of one message: the day if it changes, the name and hour if the person changes or a
         few minutes went by, then the message."""
@@ -671,7 +651,7 @@ class ChatView(TextView):
         lines = []
 
         if day is not None and (group is None or group[2] != day):
-            lines.append([(self.sd_day_text(moment), self.sd_day_tag)])
+            lines.append([(format_day_heading(moment), self.sd_day_tag)])
             group = None
 
         is_action = (message_type == MessageType.ACTION)
@@ -700,7 +680,7 @@ class ChatView(TextView):
                 header.append((username, self.sd_own_tag if is_own else self.get_user_tag(username)))
 
                 if moment is not None:
-                    header.append(("   " + time.strftime("%H:%M", time.localtime(moment)), self.sd_time_tag))
+                    header.append(("   " + format_clock(moment), self.sd_time_tag))
 
                 lines.append(header)
 

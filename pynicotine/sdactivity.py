@@ -15,6 +15,7 @@ from pynicotine.core import core
 from pynicotine.events import events
 from pynicotine.notifications import make_target
 from pynicotine.sdtitles import get_folder_title
+from pynicotine.utils import humanize
 
 # Kinds of things, and whether they pop up in Windows by default
 KIND_DEFAULTS = {
@@ -319,9 +320,15 @@ class Activity:
 
         # A denied upload isn't in Uploads: their card, where you can let them through or ban them
         core.notifications.show_notification(
-            _("%(user)s only shares %(num)s files: uploads denied") % {"user": username, "num": num_files},
+            self._get_leech_text(username, num_files),
             title=_("Leecher blocked"), target=make_target("person", username))
         self._leech_timer_id = events.schedule(delay=self.LEECH_NOTICE_WINDOW, callback=self._show_held_leechers)
+
+    @staticmethod
+    def _get_leech_text(username, num_files):
+        return ngettext("%(user)s only shares %(num)s file: uploads denied",
+                        "%(user)s only shares %(num)s files: uploads denied", num_files) % {
+            "user": username, "num": humanize(num_files)}
 
     def _show_held_leechers(self):
 
@@ -334,12 +341,12 @@ class Activity:
         if len(held) == 1:
             username, num_files = held[0]
             core.notifications.show_notification(
-                _("%(user)s only shares %(num)s files: uploads denied") % {"user": username, "num": num_files},
+                self._get_leech_text(username, num_files),
                 title=_("Leecher blocked"), target=make_target("person", username))
         else:
             core.notifications.show_notification(
                 ngettext("%(num)s person who doesn't share: uploads denied",
-                         "%(num)s people who don't share: uploads denied", len(held)) % {"num": len(held)},
+                         "%(num)s people who don't share: uploads denied", len(held)) % {"num": humanize(len(held))},
                 title=_("Leechers blocked"), target=make_target("activity"))
 
         # The next one waits again, so they never come one after another

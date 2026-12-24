@@ -60,9 +60,11 @@ from pynicotine.utils import human_length
 from pynicotine.utils import human_size
 from pynicotine.utils import natural_sort_key
 from pynicotine.utils import human_speed
-from pynicotine.utils import human_duration_approx
 from pynicotine.utils import humanize
 from pynicotine.i18n import elide_before_name
+from pynicotine.sddates import format_clock
+from pynicotine.sddates import format_time_ago
+from pynicotine.utils import human_percent
 
 
 _NO_OWN_QUALITY = set()  # files of yours without a quality (pictures…), so they're only looked up once
@@ -105,17 +107,6 @@ def _own_file_attributes(transfer):
         pass
 
     return attributes
-
-
-def _time_ago(timestamp):
-    """When a transfer finished: "just now", "5 minutes ago"."""
-
-    seconds = max(time.time() - timestamp, 0)
-
-    if seconds < 60:
-        return _("just now")
-
-    return _("%s ago") % human_duration_approx(seconds)
 
 
 # "01 ", "01. ", "01 - ", "A1 " at the start of a song's name
@@ -770,7 +761,7 @@ class Transfers:
             finished_at = max((self._get_finished_at(child) or 0 for child in self.get_album_transfers(row)),
                               default=0)
 
-        return _time_ago(finished_at) if finished_at else ""
+        return format_time_ago(finished_at) if finished_at else ""
 
     def _get_finished_at(self, transfer):
         """When a file finished: this session's own count, or the history kept in the database."""
@@ -1656,7 +1647,7 @@ class Transfers:
                 retry_time = core.downloads.get_queue_full_retry_time(username)
 
                 if retry_time is not None:
-                    return _("Queue full · back at %s") % time.strftime("%H:%M", time.localtime(retry_time))
+                    return _("Queue full · back at %s") % format_clock(retry_time)
 
         if self.type == "download" and status == TransferStatus.FINISHED and core.filechecker is not None:
             # Result of checking the file
@@ -1946,10 +1937,10 @@ class Transfers:
             return _("%(finished)s of %(total)s · %(missing)s missing") % {
                 "finished": num_finished, "total": num_files, "missing": num_missing}
 
-        text = _("%(finished)s of %(total)s · %(percent)s %%") % {
+        text = _("%(finished)s of %(total)s · %(percent)s") % {
             "finished": num_finished,
             "total": num_files,
-            "percent": self.get_percent(current_byte_offset, total_size)
+            "percent": human_percent(self.get_percent(current_byte_offset, total_size))
         }
 
         if speed > 0 and total_size > current_byte_offset:
@@ -1985,7 +1976,7 @@ class Transfers:
 
     @staticmethod
     def get_hqueue_position(queue_position):
-        return str(queue_position) if queue_position > 0 else ""
+        return humanize(queue_position) if queue_position > 0 else ""
 
     @staticmethod
     def get_hsize(current_byte_offset, size):

@@ -20,6 +20,7 @@ from pynicotine.gtkgui.widgets.popupmenu import UserPopupMenu
 from pynicotine.gtkgui.widgets.theme import USER_STATUS_ICON_NAMES
 from pynicotine.gtkgui.widgets.theme import get_flag_icon_name
 from pynicotine.gtkgui.widgets.treeview import TreeView
+from pynicotine.sddates import format_date_time
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import UINT64_LIMIT
 from pynicotine.utils import humanize
@@ -366,7 +367,7 @@ class Buddies:
             try:
                 last_seen_time = time.strptime(user_data.last_seen, "%m/%d/%Y %H:%M:%S")
                 last_seen = time.mktime(last_seen_time)
-                h_last_seen = time.strftime("%x %X", last_seen_time)
+                h_last_seen = format_date_time(last_seen)
 
             except ValueError:
                 last_seen = 0
@@ -455,7 +456,7 @@ class Buddies:
 
         if not online:
             last_seen = time.time()
-            h_last_seen = time.strftime("%x %X", time.localtime(last_seen))
+            h_last_seen = format_date_time(last_seen)
 
         self.list_view.set_row_values(
             iterator,

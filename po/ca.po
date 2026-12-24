@@ -3083,62 +3083,62 @@ msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:40
 #, python-format
-msgid "%s January"
+msgid "January %s"
 msgstr "%s de gener"
 
 #: pynicotine/gtkgui/downloads.py:40
 #, python-format
-msgid "%s February"
+msgid "February %s"
 msgstr "%s de febrer"
 
 #: pynicotine/gtkgui/downloads.py:40
 #, python-format
-msgid "%s March"
+msgid "March %s"
 msgstr "%s de març"
 
 #: pynicotine/gtkgui/downloads.py:40
 #, python-format
-msgid "%s April"
+msgid "April %s"
 msgstr "%s d'abril"
 
 #: pynicotine/gtkgui/downloads.py:40
 #, python-format
-msgid "%s May"
+msgid "May %s"
 msgstr "%s de maig"
 
 #: pynicotine/gtkgui/downloads.py:40
 #, python-format
-msgid "%s June"
+msgid "June %s"
 msgstr "%s de juny"
 
 #: pynicotine/gtkgui/downloads.py:41
 #, python-format
-msgid "%s July"
+msgid "July %s"
 msgstr "%s de juliol"
 
 #: pynicotine/gtkgui/downloads.py:41
 #, python-format
-msgid "%s August"
+msgid "August %s"
 msgstr "%s d'agost"
 
 #: pynicotine/gtkgui/downloads.py:41
 #, python-format
-msgid "%s September"
+msgid "September %s"
 msgstr "%s de setembre"
 
 #: pynicotine/gtkgui/downloads.py:41
 #, python-format
-msgid "%s October"
+msgid "October %s"
 msgstr "%s d'octubre"
 
 #: pynicotine/gtkgui/downloads.py:41
 #, python-format
-msgid "%s November"
+msgid "November %s"
 msgstr "%s de novembre"
 
 #: pynicotine/gtkgui/downloads.py:41
 #, python-format
-msgid "%s December"
+msgid "December %s"
 msgstr "%s de desembre"
 
 #: pynicotine/gtkgui/downloads.py:47
@@ -3217,13 +3217,17 @@ msgstr ""
 
 #: pynicotine/gtkgui/downloads.py:248
 #, python-format
-msgid "%(num)s more albums are waiting too."
-msgstr "També n'esperen %(num)s àlbums més."
+msgid "%(num)s more album is waiting too."
+msgid_plural "%(num)s more albums are waiting too."
+msgstr[0] "També n'espera %(num)s àlbum més."
+msgstr[1] "També n'esperen %(num)s àlbums més."
 
 #: pynicotine/gtkgui/downloads.py:340
 #, python-format
-msgid "You have %(days)s days left to share at least %(minimum)s files"
-msgstr "Et queden %(days)s dies per compartir com a mínim %(minimum)s fitxers"
+msgid "You have %(days)s day left to share at least %(minimum)s files"
+msgid_plural "You have %(days)s days left to share at least %(minimum)s files"
+msgstr[0] "Et queda %(days)s dia per compartir com a mínim %(minimum)s fitxers"
+msgstr[1] "Et queden %(days)s dies per compartir com a mínim %(minimum)s fitxers"
 
 #: pynicotine/gtkgui/downloads.py:343
 #, python-format
@@ -3505,15 +3509,6 @@ msgstr "Clica per veure per què, a Carpetes compartides"
 msgid "Once"
 msgstr "Una vegada"
 
-#: pynicotine/gtkgui/myshares.py:107
-msgid "Just now"
-msgstr "Ara mateix"
-
-#: pynicotine/gtkgui/myshares.py:110
-#, python-format
-msgid "%(minutes)s min ago"
-msgstr "Fa %(minutes)s min"
-
 #: pynicotine/gtkgui/myshares.py:124 pynicotine/gtkgui/sdimportdialog.py:487
 msgid "today"
 msgstr "Avui"
@@ -3580,8 +3575,10 @@ msgstr "S'acaba avui"
 
 #: pynicotine/gtkgui/myshares.py:147
 #, python-format
-msgid "Expires in %(days)s days"
-msgstr "S'acaba d'aquí a %(days)s dies"
+msgid "Expires in %(days)s day"
+msgid_plural "Expires in %(days)s days"
+msgstr[0] "S'acaba d'aquí a %(days)s dia"
+msgstr[1] "S'acaba d'aquí a %(days)s dies"
 
 #: pynicotine/gtkgui/myshares.py:211
 msgid "This page needs GTK 4"
@@ -4268,15 +4265,6 @@ msgstr "Mentre no hi eres"
 msgid "* Messages sent while you were offline"
 msgstr "* Missatges enviats mentre estaves desconnectat"
 
-#: pynicotine/gtkgui/sdbell.py:25
-msgid "now"
-msgstr "ara"
-
-#: pynicotine/gtkgui/sdbell.py:27 pynicotine/gtkgui/wishes.py:65
-#, python-format
-msgid "%s ago"
-msgstr "fa %s"
-
 #: pynicotine/gtkgui/sdbell.py:36 pynicotine/gtkgui/widgets/textview.py:636
 msgid "Today"
 msgstr "Avui"
@@ -4400,8 +4388,10 @@ msgstr "%s · obre la pàgina de baixada"
 
 #: pynicotine/gtkgui/sdbell.py:311
 #, python-format
-msgid "%(user)s shares %(num)s files: uploads denied"
-msgstr "%(user)s comparteix %(num)s fitxers: pujades denegades"
+msgid "%(user)s shares %(num)s file: uploads denied"
+msgid_plural "%(user)s shares %(num)s files: uploads denied"
+msgstr[0] "%(user)s comparteix %(num)s fitxer: pujades denegades"
+msgstr[1] "%(user)s comparteix %(num)s fitxers: pujades denegades"
 
 #: pynicotine/gtkgui/sdbell.py:314
 #, python-format
@@ -4622,11 +4612,6 @@ msgstr "Maximitza"
 #: pynicotine/gtkgui/sdchrome.py:479
 msgid "Close"
 msgstr "Tanca"
-
-#: pynicotine/gtkgui/sdchrome.py:590
-#, python-format
-msgid "Downloading: %s %%"
-msgstr "Baixant: %s %%"
 
 #: pynicotine/gtkgui/sdchrome.py:674 pynicotine/gtkgui/sdhelp.py:355
 #: pynicotine/gtkgui/sdpalette.py:112 pynicotine/gtkgui/sdquickaccess.py:94
@@ -5044,7 +5029,7 @@ msgstr "Demanant la seva llista…"
 
 #: pynicotine/gtkgui/sddiscover.py:876
 msgid "It takes a few seconds, or longer if their list is big."
-msgstr "Tarda uns segons, o més si la llista és gran."
+msgstr "Triga uns segons, o més si la llista és gran."
 
 #: pynicotine/gtkgui/sddiscover.py:882
 msgid ""
@@ -5132,11 +5117,6 @@ msgstr "Només es poden compartir carpetes"
 #, python-format
 msgid "%s folders"
 msgstr "%s carpetes"
-
-#: pynicotine/gtkgui/sddropzone.py:116
-#, python-format
-msgid "%(folder)s · %(files)s files · %(size)s"
-msgstr "%(folder)s · %(files)s fitxers · %(size)s"
 
 #: pynicotine/gtkgui/sdgroups.py:55
 msgid "You don't have any groups yet"
@@ -6934,11 +6914,6 @@ msgstr "Fet"
 #: pynicotine/gtkgui/sdimportdialog.py:490
 msgid "yesterday"
 msgstr "Ahir"
-
-#: pynicotine/gtkgui/sdimportdialog.py:492
-#, python-format
-msgid "%s days ago"
-msgstr "fa %s dies"
 
 #: pynicotine/gtkgui/sdnews.py:22
 msgid "Users and Browse, together"
@@ -10638,8 +10613,8 @@ msgstr "%(finished)s de %(total)s · en falten %(missing)s"
 
 #: pynicotine/gtkgui/transfers.py:1292
 #, python-format
-msgid "%(finished)s of %(total)s · %(percent)s %%"
-msgstr "%(finished)s de %(total)s · %(percent)s %%"
+msgid "%(finished)s of %(total)s · %(percent)s"
+msgstr "%(finished)s de %(total)s · %(percent)s"
 
 #: pynicotine/gtkgui/transfers.py:1300
 #, python-format
@@ -11017,8 +10992,10 @@ msgstr ""
 
 #: pynicotine/gtkgui/userinfo.py:854
 #, python-format
-msgid "%(days)s days left"
-msgstr "Queden %(days)s dies"
+msgid "%(days)s day left"
+msgid_plural "%(days)s days left"
+msgstr[0] "Queda %(days)s dia"
+msgstr[1] "Queden %(days)s dies"
 
 #: pynicotine/gtkgui/userinfo.py:858
 msgid "Gift Privileges"
@@ -11214,17 +11191,17 @@ msgstr ""
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:747
 #, python-format
-msgid ""
-"%(num)s files are in %(user)s's queue. They'll get them if their program lets"
-" you send them files: in Digsikah, if you're in one of their groups."
-msgstr ""
-"Hi ha %(num)s fitxers a la cua de %(user)s. Els rebrà si el seu programa et "
-"deixa enviar-li fitxers: a Digsikah, si ets en algun dels seus grups."
+msgid "%(num)s file is in %(user)s's queue. They'll get it if their program lets you send them files: in Digsikah, if you're in one of their groups."
+msgid_plural "%(num)s files are in %(user)s's queue. They'll get them if their program lets you send them files: in Digsikah, if you're in one of their groups."
+msgstr[0] "Hi ha %(num)s fitxer a la cua de %(user)s. El rebrà si el seu programa et deixa enviar-li fitxers: a Digsikah, si ets en algun dels seus grups."
+msgstr[1] "Hi ha %(num)s fitxers a la cua de %(user)s. Els rebrà si el seu programa et deixa enviar-li fitxers: a Digsikah, si ets en algun dels seus grups."
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:752
 #, python-format
-msgid "%s locked files are left out because they have no access."
-msgstr "%s fitxers amb candau queden fora perquè no hi té accés."
+msgid "%s locked file is left out because they have no access."
+msgid_plural "%s locked files are left out because they have no access."
+msgstr[0] "%s fitxer amb candau queda fora perquè no hi té accés."
+msgstr[1] "%s fitxers amb candau queden fora perquè no hi té accés."
 
 #: pynicotine/gtkgui/widgets/popupmenu.py:755
 msgid "Send them a folder"
@@ -11577,8 +11554,8 @@ msgstr "Esperant per cercar"
 
 #: pynicotine/gtkgui/wishes.py:369
 #, python-format
-msgid "Downloading · %s %%"
-msgstr "Baixant · %s %%"
+msgid "Downloading · %s"
+msgstr "Baixant · %s"
 
 #: pynicotine/gtkgui/wishes.py:377
 msgid "Search again to see who has it"
@@ -13429,8 +13406,10 @@ msgstr "Desig baixat"
 
 #: pynicotine/sdactivity.py:205
 #, python-format
-msgid "%(user)s only shares %(num)s files: uploads denied"
-msgstr "%(user)s només comparteix %(num)s fitxers: pujades denegades"
+msgid "%(user)s only shares %(num)s file: uploads denied"
+msgid_plural "%(user)s only shares %(num)s files: uploads denied"
+msgstr[0] "%(user)s només comparteix %(num)s fitxer: pujades denegades"
+msgstr[1] "%(user)s només comparteix %(num)s fitxers: pujades denegades"
 
 #: pynicotine/sdactivity.py:206
 msgid "Leecher blocked"
@@ -13472,16 +13451,17 @@ msgstr "Amics"
 
 #: pynicotine/sdleech.py:134
 #, python-format
-msgid "%(user)s now shares %(num)s files: they can download from you again"
-msgstr "%(user)s ara comparteix %(num)s fitxers: et pot tornar a baixar coses"
+msgid "%(user)s now shares %(num)s file: they can download from you again"
+msgid_plural "%(user)s now shares %(num)s files: they can download from you again"
+msgstr[0] "%(user)s ara comparteix %(num)s fitxer: et pot tornar a baixar coses"
+msgstr[1] "%(user)s ara comparteix %(num)s fitxers: et pot tornar a baixar coses"
 
 #: pynicotine/sdleech.py:139
 #, python-format
-msgid ""
-"%(user)s only shares %(num)s files (minimum %(minimum)s): uploads denied"
-msgstr ""
-"%(user)s només comparteix %(num)s fitxers (mínim %(minimum)s): no li deixes "
-"baixar"
+msgid "%(user)s only shares %(num)s file (minimum %(minimum)s): uploads denied"
+msgid_plural "%(user)s only shares %(num)s files (minimum %(minimum)s): uploads denied"
+msgstr[0] "%(user)s només comparteix %(num)s fitxer (mínim %(minimum)s): no li deixes baixar"
+msgstr[1] "%(user)s només comparteix %(num)s fitxers (mínim %(minimum)s): no li deixes baixar"
 
 #: pynicotine/sdleech.py:179
 #, python-format
@@ -13587,8 +13567,8 @@ msgstr "amb bateria"
 
 #: pynicotine/sdslowdown.py:105
 #, python-format
-msgid "Uploads slowed down to %(speed)s kB/s (%(reasons)s)"
-msgstr "Pujades frenades a %(speed)s kB/s (%(reasons)s)"
+msgid "Uploads slowed down to %(speed)s (%(reasons)s)"
+msgstr "Pujades frenades a %(speed)s (%(reasons)s)"
 
 #: pynicotine/sdwatcher.py:208
 #, python-format
@@ -17646,10 +17626,6 @@ msgid "Wall"
 msgstr "Mur de la sala"
 
 #, python-format
-msgid "%s online"
-msgstr "%s connectats"
-
-#, python-format
 msgid "%s's folder"
 msgstr "Carpeta de %s"
 
@@ -18066,8 +18042,8 @@ msgid "Receiving %s's list…"
 msgstr "Rebent la llista de %s…"
 
 #, python-format
-msgid "%(percent)s%% received"
-msgstr "%(percent)s %% rebut"
+msgid "%(percent)s received"
+msgstr "%(percent)s rebut"
 
 msgid "Rescanning…"
 msgstr "Reescanejant…"
@@ -19977,13 +19953,13 @@ msgstr "No pots posar tants candaus"
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "At most %(limit)s%% of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
-msgstr "Com a molt el %(limit)s %% del que comparteixes pot tenir candau. Soulseek funciona perquè tothom comparteix: guarda les teves joies amb candau i deixa la resta oberta a tothom."
+msgid "At most %(limit)s of what you share can have a lock. Soulseek works because everyone shares: keep your gems locked and leave the rest open to everyone."
+msgstr "Com a molt el %(limit)s del que comparteixes pot tenir candau. Soulseek funciona perquè tothom comparteix: guarda les teves joies amb candau i deixa la resta oberta a tothom."
 
 #: pynicotine/gtkgui/myshares.py
 #, python-format
-msgid "Right now, %(percent)s%% of what you share is locked."
-msgstr "Ara mateix, el %(percent)s %% del que comparteixes té candau."
+msgid "Right now, %(percent)s of what you share is locked."
+msgstr "Ara mateix, el %(percent)s del que comparteixes té candau."
 
 #: pynicotine/gtkgui/sdhelp.py
 #, python-format
@@ -19992,8 +19968,8 @@ msgstr "Quant pots tancar amb candau"
 
 #: pynicotine/gtkgui/sdhelp.py
 #, python-format
-msgid "At most %(limit)s%% of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
-msgstr "Com a molt el %(limit)s %% del que comparteixes, per mida, pot tenir candau. Les teves joies queden protegides, però la major part de la teva música continua oberta a tothom, com sempre ha estat Soulseek."
+msgid "At most %(limit)s of what you share, by size, can have a lock. Your gems stay protected, but most of your music stays open to everyone, as Soulseek has always been."
+msgstr "Com a molt el %(limit)s del que comparteixes, per mida, pot tenir candau. Les teves joies queden protegides, però la major part de la teva música continua oberta a tothom, com sempre ha estat Soulseek."
 
 #: pynicotine/gtkgui/sdhelp.py
 msgid "Name your folders well"
@@ -20908,7 +20884,7 @@ msgstr "Qui ho veu"
 
 #: pynicotine/gtkgui/sdstatsdata.py
 #, python-format
-msgid "%(weekday)s, %(day)s %(month)s"
+msgid "%(weekday)s, %(month)s %(day)s"
 msgstr "%(weekday)s, %(day)s %(month)s"
 
 #: pynicotine/gtkgui/dialogs/fileproperties.py pynicotine/gtkgui/sdhelp.py
@@ -21052,13 +21028,13 @@ msgstr "Igual que abans"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
-msgid "%s %% more than before"
-msgstr "%s %% més que abans"
+msgid "%s more than before"
+msgstr "%s més que abans"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
-msgid "%s %% less than before"
-msgstr "%s %% menys que abans"
+msgid "%s less than before"
+msgstr "%s menys que abans"
 
 #: pynicotine/gtkgui/sdstatspage.py
 #, python-format
@@ -21533,3 +21509,29 @@ msgstr "No hi ha cap baixada a la llista"
 
 msgid "What you've downloaded is still in History. What you download now will show up here, grouped by album, and will move to your “%s” folder when it's complete."
 msgstr "El que has baixat continua a l'Historial. El que baixis ara apareixerà aquí, agrupat per àlbum, i es mourà a la teva carpeta «%s» quan estigui sencer."
+
+#, python-format
+msgid "%(month)s %(day)s"
+msgstr "%(day)s %(month)s"
+
+#, python-format
+msgid "%(month)s %(year)s"
+msgstr "%(month)s %(year)s"
+
+#, python-format
+msgid "%(num)s minute ago"
+msgid_plural "%(num)s minutes ago"
+msgstr[0] "fa %(num)s minut"
+msgstr[1] "fa %(num)s minuts"
+
+#, python-format
+msgid "%(num)s hour ago"
+msgid_plural "%(num)s hours ago"
+msgstr[0] "fa %(num)s hora"
+msgstr[1] "fa %(num)s hores"
+
+#, python-format
+msgid "%(num)s day ago"
+msgid_plural "%(num)s days ago"
+msgstr[0] "fa %(num)s dia"
+msgstr[1] "fa %(num)s dies"

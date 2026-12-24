@@ -112,9 +112,8 @@ class FolderDropZone:
             return folder_path
 
         num_files, total_size = counted
-        return _("%(folder)s · %(files)s files · %(size)s") % {
-            "folder": folder_path, "files": humanize(num_files), "size": human_size(total_size)
-        }
+        return " · ".join((folder_path, ngettext("%(num)s file", "%(num)s files", num_files) % {
+            "num": humanize(num_files)}, human_size(total_size)))
 
     def on_enter(self, *_args):
 

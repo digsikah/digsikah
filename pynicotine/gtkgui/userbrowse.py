@@ -8,7 +8,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
-import time
 
 from collections import Counter
 
@@ -54,12 +53,14 @@ from pynicotine.gtkgui.widgets.columnview import format_quality
 from pynicotine.gtkgui.widgets.columnview import get_list_view_class
 from pynicotine.gtkgui.widgets.sdstate import StateView
 from pynicotine.logfacility import log
+from pynicotine.sddates import format_date
 from pynicotine.sdowned import OWNED
 from pynicotine.sdsongs import is_song
 from pynicotine.shares import FileTypes
 from pynicotine.shares import LOCKED_FOLDER_SUFFIX
 from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import UserStatus
+from pynicotine.utils import human_percent
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
@@ -1443,7 +1444,7 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
                     callback=lambda: core.privatechat.show_user(self.username))
 
         if msg.sd_saved_time is not None and not is_empty:
-            saved_day = time.strftime("%x", time.localtime(msg.sd_saved_time))
+            saved_day = format_date(msg.sd_saved_time)
 
             if core.users.statuses.get(self.username, UserStatus.OFFLINE) != UserStatus.OFFLINE:
                 # Shown without asking them (beside a chat): the copy we kept, and refresh asks for the new one
@@ -1550,7 +1551,8 @@ class UserBrowse:  # pylint: disable=too-many-public-methods
             if percent != getattr(self, "sd_last_percent", None):
                 self.sd_last_percent = percent
                 self.sd_state.show_waiting(_("Receiving %s's list…") % self.username,
-                                           _("%(percent)s%% received") % {"percent": percent}, skeleton=True)
+                                           _("%(percent)s received") % {
+                                               "percent": human_percent(percent)}, skeleton=True)
 
     def set_indeterminate_progress(self):
 

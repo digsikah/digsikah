@@ -26,20 +26,11 @@ from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.sdlayout import animated_icon
 from pynicotine.gtkgui.sdlayout import animations_enabled
 from pynicotine.gtkgui.sdlayout import with_icon
-from pynicotine.utils import human_duration_approx
+from pynicotine.sddates import format_day_heading
+from pynicotine.sddates import format_time_ago
 from pynicotine.utils import humanize
 from pynicotine.transfers import TransferStatus
 from pynicotine.utils import encode_path
-
-
-def time_ago(timestamp):
-
-    seconds = max(time.time() - timestamp, 0)
-
-    if seconds < 60:
-        return _("now")
-
-    return _("%s ago") % human_duration_approx(seconds)
 
 
 def _bold(text):
@@ -74,20 +65,6 @@ def get_refused_songs(username, timestamp):
             songs.append(song)
 
     return songs
-
-
-def get_day_label(timestamp):
-
-    day = time.localtime(timestamp)
-    today = time.localtime()
-
-    if day[:3] == today[:3]:
-        return _("Today")
-
-    if day[:3] == time.localtime(time.time() - 86400)[:3]:
-        return _("Yesterday")
-
-    return time.strftime("%x", day)
 
 
 # How long the bell swings (the CSS animation sd-bell-ring lasts the same)
@@ -309,7 +286,7 @@ class ActivityBell:
             if self.get_item_text(item) is None:
                 continue
 
-            day = get_day_label(item["time"])
+            day = format_day_heading(item["time"])
             last = groups[-1] if groups else None
 
             if (item["kind"] in self.GROUPED_KINDS and last is not None and last[0] == day
@@ -344,7 +321,7 @@ class ActivityBell:
         if num_users > 3:
             names = _("%(names)s and %(num)s more") % {"names": names, "num": humanize(num_users - 3)}
 
-        detail = "%s · %s" % (time_ago(first["time"]), names)
+        detail = "%s · %s" % (format_time_ago(first["time"]), names)
         summary = {"id": first["id"], "kind": first["kind"], "seen": all(item["seen"] for item in group),
                    "data": first["data"], "time": first["time"], "is_group": True}
 
@@ -498,7 +475,7 @@ class ActivityBell:
 
         kind = item["kind"]
         data = item["data"]
-        when = time_ago(item["time"])
+        when = format_time_ago(item["time"])
         window = self.window
 
         def bold(text):
@@ -633,7 +610,9 @@ class ActivityBell:
 
         if kind == "leech":
             return (
-                _("%(user)s shares %(num)s files: uploads denied") % {
+                ngettext("%(user)s shares %(num)s file: uploads denied",
+                         "%(user)s shares %(num)s files: uploads denied",
+                         data.get("files", 0)) % {
                     "user": bold(data.get("user", "")), "num": humanize(data.get("files", 0))},
                 # A denied upload isn't in Uploads: their profile, where you can let them through or ban them.
                 # "Card" (fitxa) is the pane beside a private chat, not this

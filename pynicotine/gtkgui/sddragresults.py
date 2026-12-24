@@ -8,6 +8,7 @@ or on the Downloads list. A folder row downloads the folder, as a double click d
 from gi.repository import Gdk
 from gi.repository import GObject
 from gi.repository import Gtk
+from pynicotine.utils import humanize
 
 _current = {}  # "search": the Search the drag comes from; "folders": True if it started on a folder row
 
@@ -48,7 +49,7 @@ def _on_prepare(_source, pos_x, pos_y, search):
     _current["folders"] = not basename
 
     # What the pointer carries, also the text shown under it
-    text = _("%s files") % num_files if num_files > 1 else (basename or folder_path)
+    text = _("%s files") % humanize(num_files) if num_files > 1 else (basename or folder_path)
     value = GObject.Value(GObject.TYPE_STRING, text)
     return Gdk.ContentProvider.new_for_value(value)
 

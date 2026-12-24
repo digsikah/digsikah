@@ -42,6 +42,8 @@ from pynicotine.gtkgui.widgets.sdlinebreaks import tie_label_words
 from pynicotine.gtkgui.widgets.sdteachingtip import TeachingTip
 from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
+from pynicotine.sddates import format_date_ago
+from pynicotine.sddates import format_time_ago
 from pynicotine.sddb import Access
 from pynicotine.sddb import PathMode
 from pynicotine.sdquality import get_shared_file
@@ -51,6 +53,7 @@ from pynicotine.shares import count_personal_documents
 from pynicotine.shares import PermissionLevel
 from pynicotine.slskmessages import FileAttributes
 from pynicotine.utils import encode_path
+from pynicotine.utils import human_percent
 from pynicotine.utils import human_size
 from pynicotine.utils import humanize
 from pynicotine.utils import natural_sort_key
@@ -113,38 +116,6 @@ def _clear(box):
         child = next_child
 
 
-def _format_when(timestamp):
-
-    if not timestamp:
-        return ""
-
-    seconds = time.time() - timestamp
-
-    if seconds < 60:
-        return _("Just now")
-
-    if seconds < 60 * 60:
-        return _("%(minutes)s min ago") % {"minutes": max(int(seconds // 60), 1)}
-
-    if seconds < 24 * 60 * 60:
-        return time.strftime("%H:%M", time.localtime(timestamp))
-
-    return time.strftime("%d/%m/%Y", time.localtime(timestamp))
-
-
-def _format_day(timestamp):
-    """Today, or the date as "3 Nov"."""
-
-    when = time.localtime(timestamp)
-
-    if time.strftime("%Y-%m-%d", when) == time.strftime("%Y-%m-%d"):
-        return _("today")
-
-    months = (_("Jan"), _("Feb"), _("Mar"), _("Apr"), _("May"), _("Jun"), _("Jul"), _("Aug"), _("Sep"),
-              _("Oct"), _("Nov"), _("Dec"))
-    return f"{when.tm_mday} {months[when.tm_mon - 1]}"
-
-
 def _format_expiry(grant):
 
     if grant["group_id"] is not None:
@@ -161,7 +132,7 @@ def _format_expiry(grant):
     if days < 1:
         return _("Expires today")
 
-    return _("Expires in %(days)s days") % {"days": days}
+    return ngettext("Expires in %(days)s day", "Expires in %(days)s days", days) % {"days": humanize(days)}
 
 
 def _real_name(path):
@@ -200,12 +171,12 @@ def lock_limit_reached(application, real_paths, permission_level):
     MessageDialog(
         application=application,
         title=_("You can't lock that much"),
-        message=(_("At most %(limit)s%% of what you share can have a lock. Soulseek works because everyone "
+        message=(_("At most %(limit)s of what you share can have a lock. Soulseek works because everyone "
                    "shares: keep your gems locked and leave the rest open to everyone.")
-                 % {"limit": round(LOCK_LIMIT * 100)}
+                 % {"limit": human_percent(round(LOCK_LIMIT * 100))}
                  + "\n\n"
-                 + _("Right now, %(percent)s%% of what you share is locked.")
-                 % {"percent": round(100 * locked_bytes / total_bytes) if total_bytes else 0})
+                 + _("Right now, %(percent)s of what you share is locked.")
+                 % {"percent": human_percent(round(100 * locked_bytes / total_bytes) if total_bytes else 0)})
     ).present()
     return True
 
@@ -235,7 +206,8 @@ def check_personal_documents(application, folder_paths, callback):
         application=application,
         title=_("This folder has documents"),
         message=(ngettext("It has %(num)s document (PDF, Word, Excel…).",
-                          "It has %(num)s documents (PDF, Word, Excel…).", num_documents) % {"num": num_documents}
+                          "It has %(num)s documents (PDF, Word, Excel…).", num_documents) % {
+                              "num": humanize(num_documents)}
                  + " "
                  + _("If any are personal, like ID scans or bills, anyone on Soulseek could see them. You can "
                      "change this later in Settings › Shared Folders.")),
@@ -1830,10 +1802,10 @@ class MyShares:
         if groups and not people:
             text = _("Group “%(group)s”") % {"group": ", ".join(groups)}
         elif people and not groups:
-            text = ngettext("%(num)s user", "%(num)s users", len(people)) % {"num": len(people)}
+            text = ngettext("%(num)s user", "%(num)s users", len(people)) % {"num": humanize(len(people))}
         elif groups and people:
             text = ngettext("Group “%(group)s” and %(num)s person", "Group “%(group)s” and %(num)s people",
-                            len(people)) % {"group": ", ".join(groups), "num": len(people)}
+                            len(people)) % {"group": ", ".join(groups), "num": humanize(len(people))}
         else:
             text = _("Nobody yet")
 
@@ -2207,7 +2179,7 @@ class MyShares:
             return "—"
 
         username, finished_at = found
-        return f"{username} · {_format_day(finished_at)}" if finished_at else username
+        return f"{username} · {format_date_ago(finished_at)}" if finished_at else username
 
     def _describe_preview(self, path, database):
         """What someone else sees: (mode, text, shown with a lock). Text None: they
@@ -2588,7 +2560,7 @@ class MyShares:
                 image = Gtk.Image(icon_name="sd-fl-people-team-symbolic", pixel_size=24)
                 name = grant["group_name"]
                 detail = ngettext("Group · %(num)s user", "Group · %(num)s users", len(members)) % {
-                    "num": len(members)}
+                    "num": humanize(len(members))}
             else:
                 image = self._avatar(grant["username"])
                 name = grant["username"]
@@ -2644,7 +2616,7 @@ class MyShares:
                 chip = Gtk.Button(child=self._icon_and_label("sd-add-symbolic", group["name"]))
                 chip.add_css_class("sd-chip")
                 chip.set_tooltip_text(ngettext("%(num)s user", "%(num)s users", group["num_members"]) % {
-                    "num": group["num_members"]})
+                    "num": humanize(group["num_members"])})
                 chip.connect("clicked", lambda _button, group_id=group["id"]: self._give_access(group_id=group_id))
                 chips.append(chip)
 
@@ -3093,7 +3065,7 @@ class MyShares:
                 name = item["name"] or _real_name(item["path"])
                 row = self._create_access_row(
                     request["username"], _label(f"{result} · {name}", css_classes=("dim-label",)),
-                    when=_format_when(request["answered_at"]))
+                    when=format_time_ago(request["answered_at"]))
                 row.sd_view = ("person", request["username"])
                 list_box.append(row)
 
@@ -3449,7 +3421,7 @@ class MyShares:
     @staticmethod
     def _describe_things(names):
         return names[0] if len(names) == 1 else _("%(item)s and %(num)s more") % {
-            "item": names[0], "num": len(names) - 1}
+            "item": names[0], "num": humanize(len(names) - 1)}
 
     def _create_request_row(self, request):
 
@@ -3458,7 +3430,7 @@ class MyShares:
         return self._create_access_row(
             request["username"], self._icon_and_label("sd-lock-symbolic", self._describe_things(names),
                                                       ellipsize=True),
-            when=_format_when(request["created_at"]),
+            when=format_time_ago(request["created_at"]),
             uses_digsikah=core.souldigger.uses_souldigger(request["username"]))
 
     def _create_person_row(self, username, grants):
@@ -4058,7 +4030,7 @@ class MyShares:
 
     @staticmethod
     def _files_text(num):
-        return ngettext("%(num)s file", "%(num)s files", num) % {"num": num}
+        return ngettext("%(num)s file", "%(num)s files", num) % {"num": humanize(num)}
 
     @staticmethod
     def _describe_item(path):
@@ -4081,7 +4053,7 @@ class MyShares:
             return ""
 
         return " · ".join(("", _("folder"), ngettext("%(num)s file", "%(num)s files", num_files) % {
-            "num": num_files}, human_size(total_size))).strip()
+            "num": humanize(num_files)}, human_size(total_size))).strip()
 
     def _update_give_button(self):
         self.give_button.set_label(GIVE_ACCESS_LABELS[self.grant_duration])

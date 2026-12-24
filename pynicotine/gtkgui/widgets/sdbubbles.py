@@ -29,6 +29,9 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.gtkgui.widgets.theme import get_ui_scale
 from pynicotine.gtkgui.widgets.theme import remove_css_class
 from pynicotine.gtkgui.widgets.theme import set_margin_unscaled
+from pynicotine.sddates import format_clock
+from pynicotine.sddates import format_date_time
+from pynicotine.sddates import format_day_heading
 from pynicotine.slskmessages import MessageType
 from pynicotine.utils import open_uri
 
@@ -352,7 +355,7 @@ class BubbleChatView:
         day = time.localtime(moment)[:3] if moment is not None else None
 
         if day is not None and (self.group is None or self.group[2] != day):
-            label = Gtk.Label(label=ChatView.sd_day_text(moment), halign=Gtk.Align.CENTER)
+            label = Gtk.Label(label=format_day_heading(moment), halign=Gtk.Align.CENTER)
             add_css_class(label, "sd-bubble-day")
             self.widget.append(label)
             self.group = (None, 0, day)
@@ -478,7 +481,7 @@ class BubbleChatView:
         title_label = Gtk.Label(label=title, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=48)
         add_css_class(title_label, "sd-bubble-transfer-title")
         texts.append(title_label)
-        hour = f" · {time.strftime('%H:%M', time.localtime(moment))}" if moment is not None else ""
+        hour = f" · {format_clock(moment)}" if moment is not None else ""
         subtitle_label = Gtk.Label(label=subtitle + hour, xalign=0, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(subtitle_label, "sd-bubble-transfer-subtitle")
         texts.append(subtitle_label)
@@ -514,7 +517,7 @@ class BubbleChatView:
         title_label = Gtk.Label(label=title, xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=48)
         add_css_class(title_label, "sd-bubble-transfer-title")
         texts.append(title_label)
-        subtitle_label = Gtk.Label(label=f"{subtitle} · {time.strftime('%H:%M', time.localtime(moment))}",
+        subtitle_label = Gtk.Label(label=f"{subtitle} · {format_clock(moment)}",
                                    xalign=0, ellipsize=Pango.EllipsizeMode.END)
         add_css_class(subtitle_label, "sd-bubble-transfer-subtitle")
         texts.append(subtitle_label)
@@ -624,8 +627,8 @@ class BubbleChatView:
         add_css_class(time_label, "sd-bubble-time")
 
         if moment is not None:
-            time_label.set_text(time.strftime("%H:%M", time.localtime(moment)))
-            bubble.set_tooltip_text(time.strftime("%x %H:%M", time.localtime(moment)))
+            time_label.set_text(format_clock(moment))
+            bubble.set_tooltip_text(format_date_time(moment))
 
         if len(text) < SHORT_MESSAGE and "\n" not in text and bubble.get_last_child() in (None, name_label):
             row = Gtk.Box()

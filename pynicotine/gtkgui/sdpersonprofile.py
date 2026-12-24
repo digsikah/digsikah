@@ -34,6 +34,8 @@ from pynicotine.gtkgui.widgets.theme import add_css_class
 from pynicotine.sdtastes import guess_library_artists
 from pynicotine.gtkgui.widgets.theme import format_country
 from pynicotine.gtkgui.widgets.theme import remove_css_class
+from pynicotine.sddates import format_date_ago
+from pynicotine.sddates import format_when
 from pynicotine.search import SearchMode
 from pynicotine.slskmessages import UserStatus
 from pynicotine.utils import human_size
@@ -246,7 +248,6 @@ class PersonProfileView:
             last_seen = core.souldigger.get_last_seen(username)
 
             if last_seen:
-                from pynicotine.gtkgui.sdprofile import format_when  # pylint: disable=import-outside-toplevel
                 status_text = _("Last seen %s") % format_when(last_seen)
 
         # "Barcelona, Spain · Online now": the country from their address, the city if they wrote it. If they're offline
@@ -308,8 +309,7 @@ class PersonProfileView:
         first_text = None
 
         if first_moment:
-            from pynicotine.gtkgui.widgets.textview import ChatView  # pylint: disable=import-outside-toplevel
-            first_text = _("First message: %s") % ChatView.sd_day_text(first_moment)
+            first_text = _("First message: %s") % format_date_ago(first_moment)
 
         if pane is not None:
             # Beside their conversation, who they are is in its header, and the buttons in the header of this card. In a
@@ -701,7 +701,7 @@ class PersonProfileView:
 
         for number in range(1, 6):
             star = Gtk.Button(icon_name="sd-star-symbolic", tooltip_text=ngettext(
-                "%(num)s star", "%(num)s stars", number) % {"num": number})
+                "%(num)s star", "%(num)s stars", number) % {"num": humanize(number)})
             add_css_class(star, "flat")
             add_css_class(star, "sd-rating-star")
             star.set_sensitive(database is not None)

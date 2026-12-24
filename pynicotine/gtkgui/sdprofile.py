@@ -77,6 +77,8 @@ from pynicotine.gtkgui.sdstatspage import create_reading_notice
 from pynicotine.gtkgui.sdstatspage import TileGrid
 from pynicotine.gtkgui.widgets.sdcharts import Meter
 from pynicotine.gtkgui.widgets.sdselector import SelectorBar
+from pynicotine.sddates import format_when
+from pynicotine.utils import human_percent
 
 DAY = 24 * 60 * 60
 DONE_RESULTS = {"done"}
@@ -207,7 +209,7 @@ def collection_blocks(lines):
 
         for name, percent in genres:
             cell = RowCell()
-            cell.show_row(Row(name, name, percent / maximum, f"{percent} %"))
+            cell.show_row(Row(name, name, percent / maximum, human_percent(percent)))
             rows.append(cell)
 
         box.append(rows)
@@ -525,34 +527,6 @@ def read_album_title(album):
         return title, artist if is_artist_name(artist) else ""
 
     return title, folder_artist
-
-
-def format_when(timestamp, now=None):
-    """The time of a history row: "today 03:58", "yesterday 23:05", "Mon 20:15", or the date."""
-
-    if not timestamp:
-        return "—"
-
-    if now is None:
-        now = time.time()
-
-    moment = time.localtime(timestamp)
-    today = time.localtime(now)
-    clock = time.strftime("%H:%M", moment)
-    days_ago = (time.mktime((today.tm_year, today.tm_mon, today.tm_mday, 0, 0, 0, 0, 0, -1))
-                - time.mktime((moment.tm_year, moment.tm_mon, moment.tm_mday, 0, 0, 0, 0, 0, -1))) // DAY
-
-    if days_ago <= 0:
-        return _("today %s") % clock
-
-    if days_ago == 1:
-        return _("yesterday %s") % clock
-
-    if days_ago < 7:
-        weekdays = (_("Mon"), _("Tue"), _("Wed"), _("Thu"), _("Fri"), _("Sat"), _("Sun"))
-        return f"{weekdays[moment.tm_wday]} {clock}"
-
-    return time.strftime("%d/%m/%Y", moment)
 
 
 def describe_result(row):
