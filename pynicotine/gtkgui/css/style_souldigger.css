@@ -538,6 +538,7 @@ popover.menu modelbutton.sd-mi-fl-sign-out { background-image: -gtk-icontheme("s
 popover.menu modelbutton.sd-mi-fl-pin { background-image: -gtk-icontheme("sd-fl-pin-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-archive { background-image: -gtk-icontheme("sd-fl-archive-symbolic"); }
 popover.menu modelbutton.sd-mi-fl-book-question-mark { background-image: -gtk-icontheme("sd-fl-book-question-mark-symbolic"); }
+popover.menu modelbutton.sd-mi-fl-people-search { background-image: -gtk-icontheme("sd-fl-people-search-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-arrow-down { background-image: -gtk-icontheme("sd-folder-arrow-down-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-arrow-up { background-image: -gtk-icontheme("sd-folder-arrow-up-symbolic"); }
 popover.menu modelbutton.sd-mi-folder-open { background-image: -gtk-icontheme("sd-folder-open-symbolic"); }
@@ -2003,8 +2004,7 @@ box.sd-profile-rule-row > image { margin-top: 1px; }
 .sd-main infobar > revealer > box { background-color: transparent; color: inherit; border-radius: 4px; }
 
 /* Clickable rows of Statistics, and the Move Up arrow */
-.sd-stat-row { padding: 2px 4px; margin: 0 -4px; min-height: 0; border-radius: 4px; }
-.sd-stat-row > button, menubutton.sd-stat-row > button { padding: 2px 4px; min-height: 0; }
+.sd-main button.sd-stat-row { padding: 2px 4px; margin: 0 -4px; min-height: 0; border-radius: 4px; }
 .sd-flip-vertical image { -gtk-icon-transform: rotate(180deg); }
 /* Browse with no list open: recent ones, people you follow and saved lists */
 .sd-browse-home { margin: 12px 12px 16px 12px; }
@@ -2060,10 +2060,9 @@ image.sd-search-home-found { color: var(--sd-accent); }
 box.sd-chip.sd-chip-removable { min-height: 24px; padding: 0 2px 0 10px; font-size: var(--sd-fs-list); color: var(--sd-t0); }
 box.sd-chip.sd-chip-removable button.sd-chip-remove { min-width: 20px; min-height: 20px; margin: 0; border-radius: 4px; }
 /* Statistics: the rows are plain lines; only the pointer over them shows they open a menu */
-menubutton.sd-stat-row > button,
-menubutton.sd-stat-row > button:checked { background: none; box-shadow: none; border: none; }
-menubutton.sd-stat-row > button:hover { background-color: var(--sd-hover); }
-menubutton.sd-stat-row > button:active { background-color: var(--sd-press); }
+button.sd-stat-row { background: none; box-shadow: none; border: none; }
+button.sd-stat-row:hover { background-color: var(--sd-hover); }
+button.sd-stat-row:active { background-color: var(--sd-press); }
 
 /* Browse and Search before starting, inside a card like the rest: the blocks inside have a slightly lighter background
    and no border, so there are no cards inside cards */
@@ -2549,17 +2548,9 @@ label.sd-subtab-count {
     background-color: color-mix(in srgb, var(--sd-t00) 9%, transparent);
 }
 
-/* The rows of Statistics you can click (genres, artists...) start at the same left edge as the card's title, Others and
-   the note, and their bars in the same column (the padding of the outer menubutton added to the inner button's put them
-   4 px further right). Only the inner button has padding, and the row moves left by the same amount, so the hover still
-   has room around the text */
-menubutton.sd-stat-row { padding: 0; margin: 0 -4px; min-height: 0; }
-menubutton.sd-stat-row > button,
-.sd-main menubutton.sd-stat-row.popup > button { padding: 2px 4px; min-height: 0; }
-/* The "popup" class GTK gives every menu button makes them 32 px tall in the main window (.sd-main menubutton.popup >
-   button): the clickable rows (genres, artists) were twice as tall as the plain rows beside them (who downloads from
-   you). All rows of Statistics are the same height: the rows you can't click get the same 2 px above and below as the
-   ones you can */
+/* The rows of Statistics you can click (genres, artists, users) start at the same left edge as the card's title and the
+   rows you can't (Others, countries), and their bars in the same column: the row moves left by its padding, so the
+   hover still has room around the text. All of them are the same height */
 .sd-profile-card > box.sd-stat-line { padding: 2px 0; }
 
 /* Thin dividers between the pieces of a selector, the same colour as the lines between the main tabs (.sd-tab-sep), 16

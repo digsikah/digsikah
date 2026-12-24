@@ -29,7 +29,7 @@ def main():
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
     results = {"errors": [], "opened": {}, "gaps": {}, "filters": [], "menus": 0, "focus": {},
-               "submenu": {}, "groups": []}
+               "submenu": {}, "groups": [], "person_menu": []}
     original_init = mainwindow.MainWindow.__init__
 
     def write_results():
@@ -76,12 +76,24 @@ def main():
 
         return left, top, left + bounds.get_width(), top + bounds.get_height()
 
+    def find_popover_menus(widget):
+
+        child = widget.get_first_child()
+
+        while child is not None:
+            if isinstance(child, Gtk.PopoverMenu):
+                yield child
+
+            child = child.get_next_sibling()
+
     def steps(window):
 
         from pynicotine.core import core  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.widgets.popupmenu import PopupMenu  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import FileAttributes  # pylint: disable=import-outside-toplevel
         from pynicotine.slskmessages import SharedFile  # pylint: disable=import-outside-toplevel
+
+        from pynicotine.gtkgui.widgets.popupmenu import popup_person_menu  # pylint: disable=import-outside-toplevel
 
         searches = window.search
         entry = window.search_entry
@@ -233,6 +245,30 @@ def main():
                     yield
 
                 results["menus"] += 1
+
+        # The person's menu on a name that is only a label, as in Statistics, has room for all its items
+        label = Gtk.Label(label="someone")
+        line = Gtk.Box()
+        line.append(label)
+        window.change_main_page(window.search_page)
+        window.search_page.append(line)
+        yield
+        popup_person_menu(window.application, label, "someone", 5, 5)
+        yield
+        yield
+        yield
+        popover = [*find_popover_menus(line), *find_popover_menus(label)][0]
+        scrolled = popover.get_child()
+
+        while not isinstance(scrolled, Gtk.ScrolledWindow):
+            scrolled = scrolled.get_first_child()
+
+        results["person_menu"] = [
+            [adjustment.get_upper(), adjustment.get_page_size()]
+            for adjustment in (scrolled.get_hadjustment(), scrolled.get_vadjustment())
+        ]
+        popover.popdown()
+        yield
 
     def init(self, *args, **kwargs):
 

@@ -1751,7 +1751,7 @@ class Transfers:
         """Album row: the title ("Artist — Album") in normal weight, then in grey the user, the number of files (a
         folded album says how many it has) and the quality."""
 
-        from pynicotine.gtkgui.sdprofile import LEADING_YEAR_PATTERN  # pylint: disable=import-outside-toplevel
+        from pynicotine.sdtastes import LEADING_YEAR_PATTERN  # pylint: disable=import-outside-toplevel
         from pynicotine.gtkgui.sdprofile import is_artist_name  # pylint: disable=import-outside-toplevel
 
         parts = [part for part in folder_path.split("\\") if part]
