@@ -20832,3 +20832,35 @@ msgid "And %s more song"
 msgid_plural "And %s more songs"
 msgstr[0] "I %s cançó més"
 msgstr[1] "I %s cançons més"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "They share:"
+msgstr "Que comparteixen:"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Look for users by another artist or genre"
+msgstr "Busca usuaris a partir d'un altre artista o gènere"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Add an artist or a genre"
+msgstr "Afegeix un artista o gènere"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Look with other artists of yours"
+msgstr "Busca amb altres artistes teus"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Don't look for users by this artist"
+msgstr "No busquis usuaris per aquest artista"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Show all the artists"
+msgstr "Mostra tots els artistes"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Its turn comes soon: artists are searched one at a time"
+msgstr "Aviat li tocarà: els artistes es busquen d'un en un"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. Discover also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either."
+msgstr "Quan et connectes, els 10 artistes que més comparteixes passen a ser els teus «M'agrada» de Soulseek, que tothom pot veure, i canvien quan canvien les teves carpetes. Els que hi afegeixes tu s'hi queden. Descobreix també busca els altres artistes que comparteixes, uns quants cada vegada, i aquests no s'afegeixen als «M'agrada». Amb la ✕ d'un artista, deixa de buscar usuaris a partir d'ell i també deixa de ser un «M'agrada»."

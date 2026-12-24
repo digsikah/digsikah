@@ -19243,3 +19243,35 @@ msgid "And %s more song"
 msgid_plural "And %s more songs"
 msgstr[0] "Eta beste abesti %s"
 msgstr[1] "Eta beste %s abesti"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "They share:"
+msgstr "Partekatzen dute:"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Look for users by another artist or genre"
+msgstr "Bilatu erabiltzaileak beste artista edo genero batetik abiatuta"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Add an artist or a genre"
+msgstr "Gehitu artista edo genero bat"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Look with other artists of yours"
+msgstr "Bilatu zure beste artista batzuekin"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Don't look for users by this artist"
+msgstr "Ez bilatu erabiltzailerik artista honekin"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Show all the artists"
+msgstr "Erakutsi artista guztiak"
+
+#: pynicotine/gtkgui/sddiscover.py
+msgid "Its turn comes soon: artists are searched one at a time"
+msgstr "Laster iritsiko zaio txanda: artistak banan-banan bilatzen dira"
+
+#: pynicotine/gtkgui/sdhelp.py
+msgid "When you connect, the 10 artists you share most become your Soulseek “Likes”, which everyone can see, and they change when your folders change. The ones you add yourself stay. Discover also searches the other artists you share, a few each time, and those aren't added to your “Likes”. With the ✕ of an artist, it stops looking for users by them, and they're no longer a “Like” either."
+msgstr "Konektatzean, gehien partekatzen dituzun 10 artistak zure Soulseekeko «Gustukoak» bihurtzen dira, denek ikus ditzaketenak, eta zure karpetak aldatzean aldatzen dira. Zuk gehitutakoak gelditu egiten dira. Aurkitu atalak partekatzen dituzun beste artistak ere bilatzen ditu, batzuk aldi bakoitzean, eta horiek ez dira «Gustukoetara» gehitzen. Artista baten ✕ sakatuta, hura erabiliz erabiltzaileak bilatzeari uzten dio, eta «Gustukoa» izateari ere bai."

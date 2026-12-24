@@ -266,9 +266,8 @@ def plan_auto_likes(top_artists, likes, auto, removed):
 # The artists Discover looks for in the background: each time, a few artists from your whole collection, rarer ones
 # first; your public likes don't change. Always the first 10 likes in the same order would give the same artists every
 # day, and every row would say "Shares Parov Stelar".
-SEARCH_POOL = 60        # artists you share most that can be searched (with your likes)
 SEARCHED_ARTISTS = 10   # artists searched each time Discover looks for people
-RECENT_ROUNDS = 2       # artists searched in the last rounds wait their turn
+RECENT_ROUNDS = 5       # artists searched in the last rounds wait their turn
 EMPTY_WEIGHT = 0.15  # Nobody answered last time: tried again now and then, rarely
 
 
@@ -287,25 +286,26 @@ def artist_weight(key, hits):
     return 1.0 / (1.0 + found / 10.0)
 
 
-def pick_searched_artists(own_artists, likes, hits, recent, rng, count=SEARCHED_ARTISTS):
-    """Which artists Discover searches this time. own_artists: names from your collection, the ones you share most
-    first; likes: your likes (the ones you added by hand are searched too); hits: key: people who answered the
-    last time it was searched; recent: keys searched in the last rounds. Returns names."""
+def pick_searched_artists(own_artists, likes, hits, recent, rng, count=SEARCHED_ARTISTS, removed=()):
+    """Which artists Discover searches this time. own_artists: names from your collection; likes: your likes (the ones
+    you added by hand are searched too); hits: key: people who answered the last time it was searched; recent: keys
+    searched in the last rounds, newest last; removed: keys you don't want to find people by. Returns names."""
 
     candidates = {}
+    removed = set(removed)
 
-    for name in list(likes) + list(own_artists)[:SEARCH_POOL]:
+    for name in list(likes) + list(own_artists):
         key = like_key(name)
 
-        if key and key not in candidates:
+        if key and key not in candidates and key not in removed:
             candidates[key] = name
 
-    recent = set(recent)
+    recent = [key for key in recent if key in candidates]
     fresh = [key for key in candidates if key not in recent]
 
     if len(fresh) < count:
-        # Small collections: the recent ones come back before searching fewer than asked
-        fresh += [key for key in candidates if key in recent]
+        # Small collections: the ones searched longest ago come back before searching fewer than asked
+        fresh += recent[:count - len(fresh)]
 
     picked = []
 
@@ -324,3 +324,27 @@ def remember_searched(recent, picked, rounds=RECENT_ROUNDS, count=SEARCHED_ARTIS
     recent = [key for key in recent if key not in {like_key(name) for name in picked}]
     recent += [like_key(name) for name in picked]
     return recent[-(rounds * count):]
+
+
+def count_in_lines(widths, line_width, more_width, spacing=8, lines=2):
+    """How many chips fit in the first lines, one after the other, leaving room after them for the "+6" chip that shows
+    the rest. All of them when they fit without it."""
+
+    def fits(chips):
+
+        line = 1
+        used = 0
+
+        for width in chips:
+            if used and used + spacing + width > line_width:
+                line += 1
+                used = width
+            else:
+                used += width + (spacing if used else 0)
+
+        return line <= lines
+
+    if fits(widths):
+        return len(widths)
+
+    return next((number for number in range(len(widths) - 1, 0, -1) if fits([*widths[:number], more_width])), 1)
