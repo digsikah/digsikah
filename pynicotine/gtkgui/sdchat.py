@@ -1207,7 +1207,7 @@ class ChatSidebar:
 
         if not self.server_rooms and core.users.login_status == UserStatus.OFFLINE and not num_visible:
             state.show_empty(_("You're not connected"), _("The list of rooms shows up when you're connected."),
-                             icon_name="sd-chat-symbolic")
+                             icon_name="sd-globe-symbolic")
         elif not self.server_rooms and self._is_waiting_for_room_list() and not num_visible:
             state.show_waiting(_("Getting the list of rooms…"), skeleton=True)
         elif not self.server_rooms and not num_visible:
@@ -1216,11 +1216,11 @@ class ChatSidebar:
         elif not num_visible and filter_text:
             state.show_empty(_("There's no room with that name"),
                              _("Press Enter to create “%s”.") % self.search_entry.get_text().strip(),
-                             icon_name="sd-chat-symbolic")
+                             icon_name="sd-search-symbolic")
         elif not num_visible and chip == "visited":
             state.show_empty(_("You haven't been in any room yet."),
                              _("The rooms you join show up here, with the day you were there."),
-                             icon_name="sd-chat-symbolic")
+                             icon_name="sd-history-symbolic")
         elif not num_visible and chip == "similar":
             state.show_empty(_("No room looks like what you share."),
                              _("We look for rooms whose name is in the folders you share."),
@@ -1581,7 +1581,7 @@ class ChatSidebar:
         elif chip == "news":
             state.show_empty(_("Nothing new"),
                              _("Once a day, while they're online, we check the list of each person you follow and "
-                               "show the folders they add here."), icon_name="sd-folder-symbolic")
+                               "show the folders they add here."), icon_name="sd-sparkle-symbolic")
         else:
             users_view = getattr(self.window, "sd_users", None)
             state.show_empty(_("You don't follow anyone yet") if chip == "following" else _("Nobody here yet"),

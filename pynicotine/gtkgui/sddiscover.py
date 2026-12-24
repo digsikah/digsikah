@@ -929,8 +929,8 @@ class DiscoverPage(RecordRows):
         return state.widget
 
     @staticmethod
-    def _set_empty(box, title, text):
-        box.sd_state.show_empty(title, text)
+    def _set_empty(box, title, text, icon_name=None):
+        box.sd_state.show_empty(title, text, icon_name=icon_name)
 
     @staticmethod
     def _set_waiting(box, title, text):
@@ -1682,11 +1682,12 @@ class DiscoverPage(RecordRows):
             # The Country chip left nobody: say so, not "Looking for people…"
             self._set_empty(self.people_empty, _("Nobody from these countries"),
                             _("Nobody found is from these countries, or we don't know their country yet. "
-                              "Pick other countries, or clear the chip."))
+                              "Pick other countries, or clear the chip."), "sd-filter-symbolic")
 
         elif core.users.login_status == UserStatus.OFFLINE:
             self._set_empty(self.people_empty, _("You're not connected"),
-                            _("When you're connected, you'll see people with tastes like yours here."))
+                            _("When you're connected, you'll see people with tastes like yours here."),
+                            "sd-globe-symbolic")
 
         elif not config.sections["interests"]["likes"]:
             # The box above already asks for them
@@ -2340,7 +2341,8 @@ class DiscoverPage(RecordRows):
 
         if username is None:
             self._set_empty(self.folders_empty, _("Pick someone on the left"),
-                            _("You'll see what they have that you don't, and what you have in common."))
+                            _("You'll see what they have that you don't, and what you have in common."),
+                            "sd-users-symbolic")
             return
 
         if username not in self.libraries:
@@ -2391,10 +2393,11 @@ class DiscoverPage(RecordRows):
 
         if not items:
             if self.view == "only":
-                self._set_empty(self.folders_empty, _("Nothing new"), _("You already have all their records."))
+                self._set_empty(self.folders_empty, _("Nothing new"), _("You already have all their records."),
+                                "sd-sparkle-symbolic")
             else:
                 self._set_empty(self.folders_empty, _("Nothing in common"),
-                                _("You don't have any of the same records."))
+                                _("You don't have any of the same records."), "sd-heart-symbolic")
 
         if self.view == "common":
             self._append_records(username, records["common"], MAX_FOLDERS)
