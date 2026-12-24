@@ -60,7 +60,7 @@ class SuggestionsTest(TestCase):
         self.assertTrue(self.results["after_up"]["open"])
 
     def test_enter_searches_the_typed_text_and_picking_searches_the_suggestion(self):
-        self.assertEqual(self.results["searched"], ["chin", "chi", "chinese man remix"])
+        self.assertEqual(self.results["searched"], ["chin", "chi", "chinese man remix", "AC/DC"])
 
     def test_the_list_does_not_cover_the_results(self):
         for moment, text in (("after_enter", "chin"), ("after_quick_enter", "chi"),
@@ -68,6 +68,13 @@ class SuggestionsTest(TestCase):
             with self.subTest(moment=moment):
                 self.assertFalse(self.results[moment]["open"])
                 self.assertEqual(self.results[moment]["text"], text)
+
+    def test_the_arrows_without_a_list_keep_the_text(self):
+        self.assertEqual(self.results["down_without_list"], "AC/DC")
+        self.assertEqual(set(self.results["fields_after_down"].values()), {"nobody"})
+
+    def test_symbols_stay_as_typed_but_are_not_sent(self):
+        self.assertEqual(self.results["with_symbols"], {"field": "AC/DC", "tab": "AC/DC", "transmitted": "AC DC"})
 
     def test_the_other_fields_keep_what_was_typed(self):
         self.assertEqual(self.results["fields"], dict.fromkeys(

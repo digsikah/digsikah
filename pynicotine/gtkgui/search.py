@@ -164,7 +164,8 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         self.search_combobox = ComboBox(
             container=self.window.search_title, has_entry=True,
-            entry=self.window.search_entry, item_selected_callback=self.on_search_suggestion
+            entry=self.window.search_entry, item_selected_callback=self.on_search_suggestion,
+            enable_arrow_keys=False
         )
 
         self.download_dialog = None
@@ -487,7 +488,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
     def _sd_arrange_search_field(self):
         """A globe on the scope button, an info icon with the search tips inside the field, and no history button
-        next to it (the history still opens with the Down key)."""
+        next to it (past searches are offered while typing, and on the start page)."""
 
         window = self.window
         scope_box = window.search_mode_label.get_parent()
@@ -853,7 +854,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
         elif mode == SearchMode.BUDDIES:
             mode_label = _("Buddies")
 
-        self.create_page(token, search.term_sanitized, mode, mode_label, room_name=room_name, users=users)
+        self.create_page(token, search.term, mode, mode_label, room_name=room_name, users=users)
 
         if switch_page:
             self.show_search(token)
@@ -862,7 +863,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
             # The empty search becomes this search
             self.remove_page(self.sd_new_search_page)
 
-        self.add_search_history_item(search.term_sanitized)
+        self.add_search_history_item(search.term)
 
     def show_search(self, token):
 
@@ -3117,8 +3118,12 @@ class Search:  # pylint: disable=too-many-public-methods
     def _get_excluded_phrase(self):
         """The phrase the server excludes from results that this search contains, if any."""
 
-        text = (self.text or "").lower()
-        return next((phrase for phrase in core.search.excluded_phrases if phrase and phrase.lower() in text), None)
+        search = core.search.searches.get(self.token)
+        # As typed ("foo-bar") and as sent, without symbols ("foo bar")
+        texts = [text.lower() for text in (self.text, search.term_transmitted if search else None) if text]
+
+        return next((phrase for phrase in core.search.excluded_phrases
+                     if phrase and any(phrase.lower() in text for text in texts)), None)
 
     def _create_new_results_pill(self):
 

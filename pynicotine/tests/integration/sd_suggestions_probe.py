@@ -20,7 +20,7 @@ def main():
     from gi.repository import GLib  # pylint: disable=import-outside-toplevel
     from pynicotine.gtkgui import mainwindow  # pylint: disable=import-outside-toplevel
 
-    results = {"errors": [], "searched": [], "fields": {}}
+    results = {"errors": [], "searched": [], "fields": {}, "fields_after_down": {}}
     original_init = mainwindow.MainWindow.__init__
 
     def type_text(combobox, text):
@@ -104,6 +104,18 @@ def main():
         yield 800
         results["after_picking"] = get_state(field)
 
+        # The arrows without a list leave the text alone, and symbols stay as typed
+        type_text(field, "AC/DC")
+        yield 400
+        field._on_entry_arrow_key_accelerator(field.entry, None, "down")
+        results["down_without_list"] = field.entry.get_text()
+        field.entry.emit("activate")
+        yield 800
+        results["with_symbols"] = {
+            "field": field.entry.get_text(), "tab": search.get_current_page() is not None and next(
+                page.text for page in search.pages.values() if page.container is search.get_current_page()),
+            "transmitted": list(core.search.searches.values())[-1].term_transmitted}
+
         # The other fields that share the widget
         window.search.user_search_combobox.set_visible(True)
 
@@ -115,6 +127,9 @@ def main():
             ("join_room", window.chatrooms.join_room_combobox)
         ):
             combobox.append("vinil_bcn")
+            type_text(combobox, "nobody")
+            combobox._on_entry_arrow_key_accelerator(combobox.entry, None, "down")
+            results["fields_after_down"][name] = combobox.entry.get_text()
             type_text(combobox, "vin")
             results["fields"][name] = combobox.entry.get_text()
             combobox.entry.set_text("")

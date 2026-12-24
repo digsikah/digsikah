@@ -378,10 +378,11 @@ class Search:
         if config.sections["searches"]["enable_history"]:
             items = config.sections["searches"]["history"]
 
-            if search.term_sanitized in items:
-                items.remove(search.term_sanitized)
+            # As typed ("AC/DC"): only what goes out to the network loses its symbols
+            if search.term in items:
+                items.remove(search.term)
 
-            items.insert(0, search.term_sanitized)
+            items.insert(0, search.term)
 
             # Clear old items
             del items[self.SEARCH_HISTORY_LIMIT:]

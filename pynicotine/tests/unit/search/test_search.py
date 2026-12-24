@@ -63,7 +63,7 @@ class SearchTest(TestCase):
         self.assertEqual(
             search.term_transmitted, '70 Gwen test -mp3 what s up don t -nothanks a b c d *ello auto -No yes'
         )
-        self.assertEqual(config.sections["searches"]["history"][0], search.term_sanitized)
+        self.assertEqual(config.sections["searches"]["history"][0], search.term)
         self.assertIn("ello", search.included_words)
         self.assertIn("gwen", search.included_words)
         self.assertIn("what's up", search.included_words)
