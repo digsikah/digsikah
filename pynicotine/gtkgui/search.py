@@ -691,7 +691,7 @@ class Searches(IconNotebook):  # pylint: disable=too-many-public-methods
 
         text = page.text if page.mode_label is None else f"({page.mode_label}) {page.text}"
 
-        if page.num_results_visible:
+        if page.num_results_matching:
             # The same figure as "2,500+ results" on the right, with its "+"
             text = f"{text}  {page.get_count_text()}"
 
@@ -1286,6 +1286,7 @@ class Search:  # pylint: disable=too-many-public-methods
                                  "sd_hide_owned": False,
                                  "sd_music_only": bool(config.sections["searches"]["sd_music_only"])}
         self.sd_held_rows = []
+        self.sd_held_users = set()
         # The same album from several users in one row
         self.sd_album_keys = sdsources.AlbumKeys()
         self.sd_folder_keys = {}      # user + folder: album key
@@ -2510,7 +2511,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         username = msg.username
 
-        if username in self.users:
+        if username in self.users or username in self.sd_held_users:
             return
 
         self.initialized = True
@@ -2576,6 +2577,7 @@ class Search:  # pylint: disable=too-many-public-methods
         if self.sd_holding:
             # Late results wait, so that the list doesn't move under you
             self.sd_held_rows.append(row)
+            self.sd_held_users.add(row[0])
             self._update_new_results_pill()
             return True
 
@@ -3130,6 +3132,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         held_rows = self.sd_held_rows
         self.sd_held_rows = []
+        self.sd_held_users.clear()
         self.tree_view.freeze()
 
         for row in held_rows:
@@ -3673,6 +3676,7 @@ class Search:  # pylint: disable=too-many-public-methods
 
         # Everything is shown again, the late results too
         self.sd_held_rows = []
+        self.sd_held_users.clear()
         self.sd_regroup_pending = False
         self._update_new_results_pill()
         self.tree_view.freeze()
@@ -3902,19 +3906,25 @@ class Search:  # pylint: disable=too-many-public-methods
         for iterator in self.tree_view.get_selected_rows():
             self.select_result(iterator)
 
+    @property
+    def num_results_matching(self):
+        """The results that pass the filters: those in the list, and the late ones that wait for "Show new results"."""
+        return self.num_results_visible + len(self.sd_held_rows)
+
     def get_count_text(self):
-        """"2,500+": the results you see, with "+" if there are more (filtered out, or past the maximum)."""
+        """"2,500+": the results that pass the filters, with "+" if there are more (filtered out, or past the
+        maximum)."""
 
         max_limit = config.sections["searches"]["max_displayed_results"]
-        is_more = self.num_results_found >= max_limit or self.num_results_found > self.num_results_visible
-        return humanize(self.num_results_visible) + ("+" if is_more else "")
+        is_more = self.num_results_found >= max_limit or self.num_results_found > self.num_results_matching
+        return humanize(self.num_results_matching) + ("+" if is_more else "")
 
     def update_result_counter(self):
 
         max_limit = config.sections["searches"]["max_displayed_results"]
         max_limited = (self.num_results_found >= max_limit)
 
-        if max_limited or self.num_results_found > self.num_results_visible:
+        if max_limited or self.num_results_found > self.num_results_matching:
             # Append plus symbol "+" if Results are Filtered and/or reached 'Maximum per search'
             str_plus = "+"
 
@@ -3932,7 +3942,7 @@ class Search:  # pylint: disable=too-many-public-methods
             if self.results_button.get_tooltip_text() != tooltip_text:
                 self.results_button.set_tooltip_text(tooltip_text)
 
-        self.results_label.set_text(humanize(self.num_results_visible) + str_plus)
+        self.results_label.set_text(humanize(self.num_results_matching) + str_plus)
         self._update_state_view()
         self.update_sd_fold_button()
 
@@ -3940,10 +3950,10 @@ class Search:  # pylint: disable=too-many-public-methods
             self.searches.update_search_tab_count(self)
 
         if self.sd_summary_label is not None:
-            num_users = len(self.users)
+            num_users = len(self.users) + len(self.sd_held_users)
             self.sd_summary_label.set_text(
-                (ngettext("%(num)s result", "%(num)s results", self.num_results_visible)
-                 % {"num": humanize(self.num_results_visible) + str_plus})
+                (ngettext("%(num)s result", "%(num)s results", self.num_results_matching)
+                 % {"num": humanize(self.num_results_matching) + str_plus})
                 + " · "
                 + ngettext("%(num)s user", "%(num)s users", num_users) % {"num": humanize(num_users)}
             )
