@@ -1506,7 +1506,7 @@ msgstr ""
 
 #: pynicotine/gtkgui
 msgid "Check that the external drives are plugged in. If you scan anyway, what is missing stops being shared until the next scan that finds it."
-msgstr "Mira que els discos externs estiguin connectats. Si escaneges igualment, el que falta es deixa de compartir fins al pròxim escaneig que ho trobi."
+msgstr "Mira que els discos externs estiguin connectats. Si escaneges igualment, el que falta es deixa de compartir fins al proper escaneig que ho trobi."
 
 #: pynicotine/gtkgui
 msgid "Scan anyway"
